@@ -19,6 +19,8 @@ Die produktiven Änderungen in 2d.5 betreffen die
 [Fristprüfung im Zugplaner](#fristprüfung-im-zugplaner), die
 [Wahl zwischen HQ und F&E](#hq-und-fe-in-der-gemeinsamen-zugplanung)
 und die [Bindung von Geldaktionen](#geld-für-die-zweite-zentrale-oder-die-wertung).
+Die [Prüfung der acht Starts](#erneute-prüfung-der-acht-starts) auf
+`0261c7b27` ergänzt die Schutzwahl und die Finanzierung über mehrere Projekte.
 
 ## Vom Deck bis zur Aktion
 
@@ -240,7 +242,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v6` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v7` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -376,6 +378,16 @@ Die letzte Gruppe enthält unter anderem 55 Fälle, in denen der
 keine zusätzliche Wertungsreserve abdeckt. Die bloße Differenz zu einem
 höheren Guthaben beweist keine gleichbleibende Schutzwirkung.
 
+**Wie oft entscheidet der neue Vergleich?** In 23 Hauptfenstern liegen
+ein Schutzauftrag und allgemeine Verteidigung gemeinsam vor. Neunmal
+entscheiden die Prioritäten und einmal die finanzierte Eröffnung.
+Die übrigen 13 Vergleiche erreichen die gewöhnliche P4-Präferenz.
+Neunmal stehen zwei Einbauten an einem neuen Fort zur Wahl, zweimal
+Nachziehen und Einbau, zweimal ist nur die Ziehaktion sichtbar. Keiner
+dieser 13 Fälle bietet die geforderte Konkurrenz um dasselbe ICE für
+eine gefährdete Zentrale und eine bezahlbare Wertung. Ein Vergleich
+im Planer kann außerdem durch einen dritten Auftrag verdrängt werden.
+
 **Start 8, Universal Fast Advance gegen Ice Destruction Runner.**
 Bei Aktionsindex 3 sind mit fünf Credits und drei Klicks der Datenwall
 vor HQ, vor F&E oder vor einem neuen Wertungsfort für Superserum einzeln
@@ -384,42 +396,87 @@ Credit, die drei Entwicklungen je einen weiteren. Es gibt eine zweite
 ICE-Karte in HQ. Der Schneewall hat zu diesem Zeitpunkt keinen belegten
 gleichwertigen Schutzeffekt.
 
-1. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
-   ermittelt für die Zentrale F&E. Der erwartete Verlust beträgt dort
-   6/13 Agendapunkte gegenüber 1/3 im HQ. Die HQ-Variante scheidet in
-   der Zentralenauswahl aus (`central_preselection`).
-2. In `selectedDefensePortfolioBand` ist F&E ein ausführbarer P3-Vorschlag.
-   `fundedOpeningScoreProtection` lässt in der Eröffnung den geschützten
-   Wertungsweg P4 vorgehen. Die Agenda kann jetzt installiert und im
-   nächsten eigenen Zug fertiggestellt werden. Es droht weder akute noch
-   terminale Zentralengefahr. Diese vorhandene Sonderregel wirkt vor
-   der gemeinsamen Suche (`funded_opening`). Der letzte P4-Gewinner allein
-   würde die vorherige Entscheidung über P3 verschleiern.
-3. Der Datenwall geht ans neue Fort. Nach der Neubewertung installiert
-   die Corp den Schneewall vor F&E und dann Superserum. Der Runner wird
-   am Wertungsfort gestoppt und greift später auf F&E und HQ zu.
-   Die Corp entwickelt nach der Pflichtziehung dreimal und wertet an
-   Index 23. Ein zusätzlicher Einbau hätte bei keinem dieser drei
-   Entwicklungsschritte die sofortige Wertung zugelassen.
+1. [Die gemeinsame Planung](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+   erhält die Zentralenzuteilung, die verfügbaren Einbauten und den
+   ersten ausführbaren Schutzauftrag. F&E hat den höheren erwarteten
+   Verlust mit 6/13 Agendapunkten gegenüber 1/3 im HQ. Die Planung prüft
+   zunächst, ob das Ziel überhaupt bedient werden kann. Beide bezahlbaren
+   Einbauten bleiben in `band.decision.centrals` sichtbar. Die erste
+   Begrenzung für HQ heißt `central_preselection`.
+2. Der Datenwall vor F&E gehört zur Verteidigung P3. Die Eröffnung erlaubt
+   hier den Schutz des Wertungsprojekts P4 (`funded_opening`). Der Einbau
+   unterbindet den Zugriff in der Projektion, wahrt die Reserven und lässt
+   die Agendainstallation noch im selben Zug zu. Danach bleibt ein Klick
+   für die drei Entwicklungen. Im nächsten Zug sind drei weitere möglich.
+   Weder akute noch terminale Gefahr verdrängt diese Ausnahme.
+   Der [Test](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+   prüft an denselben Angeboten die Fristgrenze, fehlende Finanzierung,
+   akute Gefahr und eine dringende P2-Antwort einzeln.
+3. Das Verteidigungsmodul bindet die gewählte Route an den Auftrag. Die
+   spätere Zugrestsuche bekommt nur diese Verwendung des Datenwalls.
+   Bei allgemeinem Schutz können dagegen beide Zentralen weiter
+   konkurrieren. Die Auswahl der konkreten ICE-Kopie je Fort, die
+   Prüfung von Ziehen und die fachliche Reihenfolge mehrerer
+   schutzbedürftiger Agenden verbleiben im Modul.
 
-Das sind zwei paarweise Vergleiche in einer Stellung und **keine freie
-Wahl**. Die [Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
-bewertet beide Zentralen im jeweiligen Paar höher. Der tatsächliche
-Verlauf belegt nur den gespielten Wertungsweg. Die Vorteile einer
-alternativen Zuteilung sind unbekannt.
+**Gegenprobe auf `0261c7b27`.** Einmal die Sonderregel nur vor Index 3
+aussetzen. Im zweiten Versuch zusätzlich bei gleichrangigen P3-Wegen
+HQ bevorzugen. Alle Wege gehen über die regulären Planer, die legalen
+Aktionen und die Engine. Ab dem zweiten Klick gelten wieder alle
+bisherigen Regeln. Die Ergebniszahlen nennen die Corp zuerst.
 
-**Vier Abweichungen zwischen Suche und Ausführung.** In Start 2 an
-Index 51 und 52 sowie in Start 5 an Index 103 und 104 schlägt die Suche
-einen vorbereitenden ICE-Einbau vor. Der vorläufige Geldklick für eine
-andere Agenda bleibt bei P4 ausführbar. Der Aufrufer berücksichtigt
-`continuationScope === "same_root"` des Helfers, obwohl die beiden
-Hauptprojekte verschieden sind. `search.retainedBy` meldet
-`support_scope`. Alle vier Entscheidungen sind Neuplanungen nach
-Zugwechsel oder Informationsgrenze. Es bestand keine fortgesetzte
-Verpflichtung zum Geldklick. Der Einbau hatte in Start 2 offene
-Schutzkosten und in Start 5 eine Finanzierungslücke. Vor einer Änderung
-der Ausführung zuerst prüfen, welche Wirkung ein solcher Einbau zusagt
-und ob die Bindung eines Helfers auch fremde Projekte verdrängen darf.
+| Erster Einbau des Datenwalls | Folge im Eröffnungszug | Superserum | Ende |
+| --- | --- | --- | --- |
+| Neues Wertungsfort | Schneewall vor F&E, Superserum ins Fort | Erster Angriff gestoppt, Wertung an Index 23 im nächsten eigenen Zug | 7 zu 5 |
+| F&E | Schneewall vor HQ, Superserum ins ungeschützte Fort | Der Runner stiehlt die Agenda an Index 18 | 7 zu 4 |
+| HQ | Schneewall vor F&E, Niederlassung Chicago ins neue Fort | Erst an Index 41 installiert, an Index 51 gestohlen | 8 zu 3 |
+
+Die Eröffnung schützt das konkrete Zwei-Punkte-Ziel. Der Endstand allein
+verrät diesen Unterschied nicht. Das sind zwei Diagnosevarianten derselben
+Stellung. Für beide Empfehlungen der [Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
+bleibt der Eingriff gesperrt. Die Regel zieht der Wertungsrichtung einen
+Punkt für drei Entwicklungen bei zwei verbleibenden Klicks ab. Die
+Installation der Agenda und der belegte Folgezug stehen in diesem
+Zeitterm noch nicht zur Verfügung. Rechnet man allein die fehlenden
+Entwicklungen bis zur belegten Frist, sinkt der Fehlbetrag auf null.
+Der Wert steigt von −1,89 auf −0,89 und überholt HQ (−1,67) und
+F&E (−1,54). Das ist eine Nachrechnung an einem Beispiel. Sie ändert
+weder die laufende Formel noch die Prioritätsklasse.
+
+**Geld für eine andere Agenda.** Die vier früheren Abweichungen zwischen
+Suche und Ausführung waren Neuplanungen. `continuationScope` beschränkt
+die Fortsetzung eines Helfers auf sein eigenes Vorhaben. In der
+[Zugplanung](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+müssen dafür jetzt Instanz und Modul des Elternplans übereinstimmen.
+Ein bereits zugesagter Schritt geht am neuen Vergleich vorbei.
+
+Bei einer neuen Wahl [vergleicht der Planer](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+den vorgeschlagenen vorbereitenden Einbau für eine Agenda mit der
+nächsten gleichrangigen Verwendung für eine andere. Beide gehören zu P4.
+Ein garantierter Geldeingang verkleinert eine aktuell belegte Lücke.
+Der vorbereitende Einbau sagt noch keinen wirksamen Schutz zu.
+Der Vergleich gilt nur für diese Kombination. Ein bezahlter wirksamer
+Schutz, derselbe Elternplan oder ein vorgeschalteter anderer Zweck
+fallen heraus. `search.scoreSupport` hält den ursprünglichen Vorschlag,
+beide Aufträge und das Ergebnis fest. Die gewählte Suchlinie bestimmt
+den ausgeführten Schritt.
+
+| Start und Index | Gewählte Finanzierung und Restlücke | Alternative bei Aussetzen des Vergleichs nur an diesem Index |
+| --- | --- | --- |
+| C2/R2 · 51 | Sicherheitsnetz-Optimierung, 3 Credits | Kristallwall für die Tycho-Erweiterung. Die Agenda liegt früher im Fort. |
+| C2/R2 · 52 | Tycho-Erweiterung, 1 Credit | Kristallwall für die Sicherheitsnetz-Optimierung. Die Tycho-Erweiterung folgt im nächsten Zug. |
+| C1/R2 · 103 | Überlegene Netzbarrieren, 9 Credits | Nervenlabyrinth für den KI-Finanzvorstand. Der Runner stiehlt ihn an Index 139. |
+| C1/R2 · 104 | KI-Finanzvorstand, 7 Credits | Nervenlabyrinth für Überlegene Netzbarrieren. Nach Index 104 ergibt sich derselbe Zustand wie im vorigen Gegenfall. |
+
+Der Kristallwall hat in dieser Stellung keine bestätigte Rezprognose.
+Die Tycho-Erweiterung wird in allen drei Verläufen im selben Corp-Zug
+gewertet (Zugkennung 12, Indizes 77, 76 und 78). Beim Nervenlabyrinth
+fehlen für den wirksamen Schutz drei Credits. Beide Abzweigungen führen
+ab Index 104 bis zum Ende zu identischen Zustandshashes. Auch in diesen
+Partien gewinnt die Corp. Die offene Agenda ist ein konkreter Nachteil,
+die Stichprobe erlaubt keine allgemeine Aussage über die Siegquote.
+Die vier Abzweigungen auf dem bisherigen Code und ihre Reproduktionen
+auf dem neuen Code stimmen im jeweiligen Verlauf vollständig überein.
 
 #### Vergleich zweier Wertungsforts
 
@@ -1171,7 +1228,7 @@ keine Aufträge an die spielende KI.
 | Welches Wertungsziel erhält Schutz? | [buildCorpDefenseProtectionSignals](../../../packages/ai/src/corp/defense/defense-discovery.ts) sortiert die Vorhaben mit `compareCorpScoreProtectionProjects`. Alle zugelassenen Projekte werden auf ICE geprüft. Die reguläre Auswahl endet beim ersten passenden Auftrag für Installation, Vorbereitung oder Ziehen. Terminale Aufträge werden gesondert behandelt. | `resources.scans` bewahrt Reihenfolge und Ergebnis je Karte. `selected` und `finalSupport` zeigen, für welches Projekt ein Auftrag entstand und was nach der Zuteilung übrig blieb. Unbekannte Einzelrouten können neben einer vollständig belegten Route stehen. |
 | Hilft eine weitere Schicht vor HQ oder F&E? | [Beurteilung der Installation](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts) prüft Wirkung, Kosten und bedrohte Rezreserven. Erst danach greift zum Beispiel der Vorrang eines Wertungsorts vor einer zusätzlichen Schicht. | `resources.central` enthält das Ergebnis vor den späteren `exclusions`. Einen nicht weiter reduzierbaren Zugriff und fehlendes Wissen getrennt zählen. Auch ein späterer Filter am selben Ziel belegt keinen zweiten verlorenen Weg. |
 | Was finanziert der nächste Credit? | [Bedarf](../../../packages/ai/src/corp/economy/economy-signals.ts) setzt einen aktuellen Auftrag voraus. Ein vorhandener Schutzauftrag kann einen zusätzlichen Geldauftrag für dieselbe Agenda ausschließen. [Economy](../../../packages/ai/src/corp/economy/economy-discovery.ts) prüft die verfügbaren Quellen und die Fortsetzung einer früheren Finanzierung. | `offers`, `assessed` und `finalFunding` unterscheiden Auftrag, bewerteten Einstieg und Übernahme. Bei derselben Geldaktion Planinstanz und Bedarf mit dem Gewinner verbinden. Eine Teilfinanzierung lässt einen Rest offen. |
-| Was gelangt zur Suche? | [selectedDefensePortfolioBand](../../../packages/ai/src/corp/defense/defense-plan-module.ts) wägt den besten Schutzauftrag gegen die allgemeine Verteidigung ab. Priorität, akute Gefahr und besondere Eröffnungsfenster gehen ein. | `band` zeigt die gewählte Gruppe und ihre ausführbaren Aktionen. `admission` unterscheidet Planinstanzen, Sperren, ausführbare Routen und erste Schritte vor der Bereinigung. `search` zeigt die verbleibenden Kandidaten und untersuchten Einstiege. Diese Beobachtungen verwenden dasselbe Entscheidungsfenster. |
+| Was gelangt zur Suche? | [planCorpProtection](../../../packages/ai/src/plans/corp-protection-allocation.ts) vergleicht den angebotenen Schutzauftrag mit der allgemeinen Verteidigung vor der Bindung. Priorität, akute Gefahr und besondere Eröffnungsfenster gehen ein. | `band` zeigt die gewählte Gruppe und ihre ausführbaren Aktionen. `admission` unterscheidet Planinstanzen, Sperren, ausführbare Routen und erste Schritte vor der Bereinigung. `search` zeigt die verbleibenden Kandidaten und untersuchten Einstiege. Diese Beobachtungen verwenden dasselbe Entscheidungsfenster. |
 
 Die zentrale Gegenprobe ist eine Stellung von Ivory Bastion. Bei sechs
 Credits reichten vier für die Wertungsreserve und zwei für den Rez.

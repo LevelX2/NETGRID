@@ -65,9 +65,10 @@ Der Zugplaner vergleicht auch die Restkosten mehrerer Wertungsorte.
 Die [Wiederholung von 1–8](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
 ergibt eine Stellung mit zwei technischen Paaren und keine frei
 beeinflussbare Zuteilung. Die Versuchsregel aus 2e läuft ausschließlich
-zur Beobachtung. Vor einem Eingriff und der Fortsetzung mit 9–40 den
-frühen Ausschluss im Verteidigungsmodul prüfen. Die 160 reservierten
-Starts bleiben unbenutzt.
+zur Beobachtung. Die gemeinsame Planung entscheidet jetzt über die
+geschützte Eröffnung und konkurrierende Hilfsaufträge. Vor 9–40 ist
+eine tatsächlich offene Wahl erforderlich. Die 160 reservierten Starts
+bleiben unbenutzt.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
 Versuch. Gemessene Werte sind dem jeweiligen Quellstand zugeordnet.
@@ -475,8 +476,8 @@ gelten auch für gleich aussehende erste Aktionen.
 
 **Umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
 und die [Zusammenführung im Simulator](../../../packages/ai/src/simulation/corp-plan-offers.ts)
-liefern in `corp-strategy-v6` pro beobachtetem Planungsfenster
-`corp-plan-offers-v2`. Der bestehende Planer entscheidet unverändert.
+liefern in `corp-strategy-v7` pro beobachtetem Planungsfenster
+`corp-plan-offers-v2`. Der Beobachter steuert keine Aktionen.
 Die Module melden ihre Alternativen zu unterschiedlichen Zeitpunkten.
 Die Erfassung unterscheidet frühe Vorschläge, später ergänzte Aufträge,
 lokale Vorauswahl und tatsächlich ausgeführte Schritte.
@@ -680,33 +681,34 @@ dann keinen Austausch. Der Simulator verknüpft Auftrag, tatsächliche
 Ausführung, Ende der Bindung und Beobachtung bis zum nächsten eigenen
 Zug. Ein unbekannter Folgeaufwand bleibt offen.
 
-**Abnahme für den Eingriff offen.** Auf `d6ca84a5d` stimmen die acht
-Wiederholungen mit der jeweiligen Kontrolle überein. Alle 1.659 Aktionen,
-891 Zufallsziehungen und 474 Hauptfenster sind geprüft. Unter 151
-einfachen Geldklicks gab es 64 mit mehreren Aufträgen. Die vier
-Abweichungen der Suche von der Ausführung betreffen den Vorrang eines
-Helfers für ein anderes Wertungsprojekt. Die einzige Stellung mit
-beiden Schutzmöglichkeiten gehört zur finanzierten Eröffnung.
-[Die Prüfung der Ursachen](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
-zeigt, wo die zweite Route verschwindet. Die ursprünglichen acht
-Paarungen zählen jeweils einmal. Aus ihren Wiederholungen entstehen
-keine zusätzlichen Trainingspartien.
+**Übernahme in die gemeinsame Planung.** Auf `0261c7b27` entscheidet
+[planCorpProtection](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+vor der Bindung des Verteidigungsplans. Die ausführbaren Zentralenwege,
+der Schutzauftrag und die Reichweite der aktuellen und nächsten
+Entwicklungsklicks stehen am Vergleich bereit. Akute Gefahr,
+ungedeckter Rez oder ein zu spätes Wertungsfenster schließen die
+Eröffnungsausnahme aus. Enger Gleichstand bei vorgeschriebenem Zufall
+bleibt Sache der Engine.
 
-**Nächste Prüfung vor 9–40.** Den Fall C4/R1 an Index 3 vor
-`selectedDefensePortfolioBand` aufgreifen. Die früh geprüften Angebote
-zusammen mit der Eröffnungsbedingung und der Einstufung der Zentrale an
-die Planung geben. Gegenfälle mit akuter Gefahr, fehlender Rezreserve
-und verpasstem Wertungsfenster prüfen. Ein P3-Auftrag darf durch keine
-experimentelle Präferenz verdrängt werden. Die bestehende Ausnahme für
-die Eröffnung fachlich prüfen. Separat die vier Fälle mit verschiedenen
-Elternprojekten prüfen. Solange eine frühe Regel alle Vergleiche dieser
-Art festlegt, liefert eine größere Serie keine freie Entscheidung für
-die Bewertung. Danach einheitlich auf demselben Messstand fortsetzen.
+Bei Neuplanung kann der [Vergleich gleichrangiger P4-Aufträge](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+eine reale Finanzierungslücke vor der bloßen Vorbereitung eines anderen
+Wertungsorts schließen oder verringern. Die vier Geldklicks bleiben
+erhalten. Auswahl und Ausführung stimmen nun bereits beim Elternprojekt
+überein. Das frühere Beibehalten eines fremden Helfers entfällt.
+Der [Abgleich samt Gegenproben](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
+verfolgt beide Entscheidungen bis zur tatsächlichen Folge.
+
+**Abnahme der ersten acht Starts.** Die technische Wiederholung mit
+und ohne Erfassung prüft 1.659 Aktionen, 891 Zufallsziehungen und
+474 Corp-Hauptfenster. Alle stimmen auch mit dem bisherigen Messstand
+`d6ca84a5d` überein. Die bisherigen acht Paarungen zählen jeweils
+einmal. Die sechs gezielten Abzweigungen liefern keine neuen
+unabhängigen Trainingspartien.
 
 ### 2e. Deterministische Bewertung
 
-**Stand der Erprobung.** Die gewöhnliche Reihenfolge des
-Verteidigungsmoduls für P4 gegenüber P5/P6 ist als
+**Stand der Erprobung.** Die gewöhnliche Reihenfolge der
+Planung für P4 gegenüber P5/P6 ist als
 [`ordinaryProtectionReference`](../../../packages/ai/src/plans/corp-allocation-evaluation.ts)
 ausgedrückt. Sie bevorzugt die Wertung. Sonderfälle der Eröffnung und
 Pflichten liegen außerhalb dieses Vergleichs. Der private Simulator
@@ -719,11 +721,38 @@ aufgegebene Schutz am anderen Ort. Die Skala ist eine Arbeitshypothese.
 Gleichstand bleibt sichtbar. Fehlen die Wertungskosten, bleibt die
 Empfehlung offen.
 
-In beiden Paaren aus Start 8 bevorzugt diese Rechnung den Zentralenschutz.
-Die Sonderregel der Eröffnung entscheidet bereits vor der gemeinsamen
-Wahl. Es war kein Eingriff zulässig. Keine Gewichte gelernt, keine
-Aussage zum Spielstärkegewinn. Voraussetzung für 2f bleibt eine
-beeinflussbare Entscheidung nach [4a](#4a-die-entscheidung-eingrenzen).
+In beiden Paaren aus Start 8 bevorzugt die Rechnung den Zentralenschutz.
+Die finanzierte Eröffnung legt die Wahl fest. Eine isolierte Prüfung
+der anderen beiden Wege zeigt, dass Superserum in beiden Fällen
+gestohlen wird. Ein Nachrechnen des Zeitbedarfs bis zum belegten
+Folgezug dreht beide Empfehlungen um. Dies ist ein konkreter
+Prüfauftrag für die Formel. Der Versuch hat keine Gewichte verändert.
+
+**Grenze vor 9–40.** Für eine freie Wahl nach [4a](#4a-die-entscheidung-eingrenzen)
+müssen beide Zwecke gleichrangig wählbar sein. Der
+[Beobachter](../../../packages/ai/src/corp/defense/corp-allocation-offers.ts)
+verlangt eine gefährdete Zentrale. Der [Prioritätsvertrag](../../../packages/ai/src/plans/corp-defense-funding-contract.ts)
+stuft einen direkten ICE-Einbau bei konkretem oder akutem Druck als
+P3 oder dringender ein. Damit erreicht dieser Fall die gewöhnliche
+P4-Abwägung nicht. Eine größere Serie desselben Vergleichs löst
+das Problem nicht. Die 32 weiteren Pilotstarts und 2f bleiben offen.
+
+**Nächste Schritte.**
+
+1. Den Zeitbedarf mit der belegten Agendainstallation, garantierten
+   Folgezugklicks und fälligen Reserven in einer neuen Fassung der
+   Bewertungsdaten prüfen. Sofortige, spätere und verpasste Wertung
+   sowie fehlende Prognose unterscheiden. Die sechs Beiträge getrennt
+   gegen die bisherige Formel prüfen.
+2. In einem getrennten Versuch die Reihenfolge zweier Vorhaben prüfen,
+   wenn beide die bestehende Pflicht rechtzeitig erfüllen können.
+   Als Gegenfall den letzten sicheren Abwehrklick verwenden. Wo ein
+   Vorhaben schon durch die Pflicht ausscheidet, bleibt es gesperrt.
+3. Nur bei nachgewiesener Wahlfreiheit die Empfehlung im Simulator an
+   diese Stelle binden und den Verlauf gegen die Referenz vergleichen.
+   Den Messstand vor 9–40 festlegen. Erst zehn unabhängige freie
+   Gelegenheiten aus mindestens zwei Familien tragen die gezielte
+   Verbesserung. Bei zu geringer Reichweite die Fragestellung neu wählen.
 
 **Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
 Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
@@ -1023,7 +1052,11 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
-- **Abnahme und aktueller Versuchsplan ab 2d.6** im Hauptcheckout unter
+- **Planwahl und Gegenproben** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2d7-corp-planwahl-20261214/Stand.md`
+  und `Versuchsplan.md` daneben. Der lokale Bericht liegt unter
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Planwahl.html`.
+- **Erste Abnahme ab 2d.6** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2d6-corp-pilot-20261214/Stand.md`
   und `Versuchsplan.md` daneben. Das Unterverzeichnis `abnahme/` bindet
   die serielle Wiederholungsprüfung an Manifest, Aufrufer und Prüfsummen.
