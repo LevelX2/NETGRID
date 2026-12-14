@@ -1,4 +1,4 @@
-# Freiwillige Tagentfernung in Runner-Preps
+# Freiwillige Tagentfernung beim Ausspielen und Aktivieren
 
 `remove_tags` mit `mode: "up_to_amount"` verwendet eine tatsächliche
 Mengenauswahl von null bis zum kleineren Wert aus gedruckter Höchstmenge und
@@ -12,10 +12,13 @@ projiziert diese spätere freiwillige Entfernung nicht als bereits gewählte
 Tagreduktion. Aktuell unterstützt die gemeinsame Mengenauswahl genau einen
 optionalen Tagentfernungseffekt je Fähigkeit.
 
-Die aktivierte Ressource **Danshis Zweitidentität** liegt außerhalb dieser
-On-Play-Auswahl. Ihr Text erlaubt „bis zu drei Tags“. Die Engine bietet derzeit
-eine einzelne Aktivierung an und entfernt automatisch das Minimum aus drei und
-dem aktuellen Tagbestand. Eine freie Mengenwahl ist für diese Aktivierung offen.
+Bei einer aktivierten Fähigkeit mit alleiniger optionaler Tagentfernung
+bindet jede angebotene Aktion ihre eigene Menge vor der Kostenzahlung.
+**Danshis Zweitidentität** setzt mindestens einen Tag voraus. Der Runner
+wählt zwischen null und höchstens drei vorhandenen Tags. Jede Aktivierung
+kostet eine Aktion und die Ressource selbst, auch bei der Wahl von null.
+Die Engine prüft die Menge gegen den aktuellen Tagbestand, die Fähigkeit
+und den Ausführungsparameter. Die KI bewertet die tatsächliche Reduktion.
 
 Eine vorausgehende Runner-Ziehfolge darf für Rezfenster, Ziehsteuer,
 Tagvermeidung und Ziehersatz unterbrechen. `pendingRunnerOnPlay` bindet die
@@ -68,6 +71,9 @@ werden nicht veröffentlicht.
 
 Nachweise:
 
+- `activated-tag-removal.test.ts`, `tag-removal-variants.native.test.ts`
+  und `activated-tag-removal-presentation.test.tsx` prüfen Aktivierung,
+  Kosten, Replay, KI-Auswahl, nummerierte Aktionen und beide Chroniksichten.
 - `packages/engine/src/index-tests/mechanics/one-step-ahead.test.ts`: Wirkung,
   knapper Stack, beide Entscheidungen, Ziehsteuer/-ersatz, Revalidierung,
   Snapshot und Replay.

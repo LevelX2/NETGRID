@@ -659,6 +659,26 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", count),
     });
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationTagMode === "up_to_amount"
+  ) {
+    const count = action.payload.removeTagAmount;
+    if (
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      count !== action.payload.cardImplementationTagAmount
+    )
+      throw Error("card_action_invalid_selected_tag_amount");
+    const removal = actionPresentationText(locale, "actionRemoveSelectedTags", {
+      count,
+      tags: actionPresentationNoun(locale, "tag", count),
+    });
+    return action.payload.cardImplementationTrashSourceCost === true
+      ? `${actionPresentationText(locale, "actionTrashSource")} · ${removal}`
+      : removal;
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&

@@ -114,9 +114,9 @@ export function actionAmountParameterKey(
   )
     return "hostedCreditTakeAmount";
   if (
-    type === "play_event" &&
     payload.cardImplementationTagMode === "up_to_amount" &&
-    payload.removeTagAmount !== undefined
+    (type === "activated_card_ability" ||
+      (type === "play_event" && payload.removeTagAmount !== undefined))
   )
     return "removeTagAmount";
   if (type === "play_operation" && payload.iceRepairAmount !== undefined)

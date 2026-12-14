@@ -314,6 +314,8 @@ export function shouldMergeCardResolverEffect(
   const activatedCardAbility =
     actionType === "activated_card_ability" &&
     stringValue(payload.cardImplementationAbility) === "activated";
+  const activatedTagRemoval =
+    activatedCardAbility && effect.kind === "remove_tags";
   const resolvedDrawChoice =
     actionType === "resolve_choice" &&
     effect.kind === "draw_cards" &&
@@ -362,18 +364,19 @@ export function shouldMergeCardResolverEffect(
     );
   }
   if (
-    ![
-      "draw_cards",
-      "gain_credits",
-      "gain_actions",
-      "lose_credits",
-      "add_tags",
-      "damage",
-      "add_hosted_credits",
-      "take_hosted_credits",
-      "trash_source_when_empty",
-      "trash_source",
-    ].includes(effect.kind) ||
+    (!activatedTagRemoval &&
+      ![
+        "draw_cards",
+        "gain_credits",
+        "gain_actions",
+        "lose_credits",
+        "add_tags",
+        "damage",
+        "add_hosted_credits",
+        "take_hosted_credits",
+        "trash_source_when_empty",
+        "trash_source",
+      ].includes(effect.kind)) ||
     effect.visibility !== "public"
   )
     return false;
@@ -388,7 +391,12 @@ export function shouldMergeCardResolverEffect(
     return false;
   const amount = numberValue(effect.amount);
   if (amount === undefined || amount < 0) return false;
-  if (effect.kind !== "lose_credits" && amount <= 0 && !resolvedDrawChoice)
+  if (
+    effect.kind !== "lose_credits" &&
+    amount <= 0 &&
+    !resolvedDrawChoice &&
+    !activatedTagRemoval
+  )
     return false;
   const playedDefinitionId = cardDefinitionIdValue(payload.cardDefinitionId);
   const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
