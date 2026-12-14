@@ -2823,24 +2823,40 @@ export function chronicleEventDetail(
       count: known(n("stackRemainderCount")),
     });
   if (hidden === "p3_37_look_top_stack_take_matching") {
-    if (n("takenCardCount") === undefined || action === "install_card")
+    const count = n("takenCardCount");
+    const looked = n("privateLookCount");
+    if (count === undefined || looked === 0)
       return say(
         action === "install_card"
           ? "stackInspectionInstalled"
           : "stackInspectionOpened",
-        { count: known(n("privateLookCount")) },
+        { count: known(looked) },
       );
-    const count = n("takenCardCount")!;
-    const result = say(
-      count ? "stackInspectionTaken" : "stackInspectionDeclined",
-      {
-        cards: titles("publicRevealDefinitionIds").join(", "),
-        count,
-        paid: known(n("paidCredits")),
-      },
-    );
+    const cards = titles("publicRevealDefinitionIds");
+    const paid = n("paidCredits");
+    if (cards.length !== count || (count > 0 && paid === undefined))
+      throw Error("chronicle_stack_inspection_result_unbound");
+    const result =
+      action === "install_card"
+        ? say("stackInspectionInstalled", { count: known(looked) })
+        : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
+            cards: cards.join(", "),
+            count,
+            paid: known(paid),
+          });
+    if (action === "install_card") {
+      result.title +=
+        " " +
+        detail(count ? "stackInspectionAdded" : "stackInspectionSkipped", {
+          cards: cards.join(", "),
+          count,
+        });
+      if (paid)
+        result.title +=
+          " " + t("effect.creditsPaidChip", { amount: paid }) + ".";
+    }
     const remainder = n("stackRemainderCount");
-    if (remainder !== undefined)
+    if (remainder !== undefined && remainder > 0)
       result.title +=
         " " +
         detail(

@@ -153,6 +153,61 @@ export function chronicleChoiceProgressProjection(
     if ((outcome.actionType ?? result.type) !== "resolve_choice") continue;
 
     if (
+      sameActor &&
+      progress.actor === "runner" &&
+      progress.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
+      sameSource("sourceDefinitionId") &&
+      !hasSeparateOutcome(progress) &&
+      !hasSeparateOutcome(outcome)
+    ) {
+      const taken = outcome.takenCardCount;
+      const remaining = outcome.stackRemainderCount;
+      if (
+        (progress.actionType ?? previous.type) === "install_card" &&
+        progress.takenCardCount === undefined &&
+        outcome.hiddenZoneAction === progress.hiddenZoneAction &&
+        progress.privateLookCount === outcome.privateLookCount &&
+        typeof taken === "number" &&
+        typeof remaining === "number" &&
+        taken + remaining === progress.privateLookCount &&
+        typeof outcome.stackRemainderPending === "boolean"
+      ) {
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...progress,
+            ...outcome,
+            actionType: "install_card",
+            creditChanges: [
+              ...(progress.creditChanges ?? []),
+              ...(outcome.creditChanges ?? []),
+            ],
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      } else if (
+        (progress.actionType ?? previous.type) === "resolve_choice" &&
+        progress.stackRemainderPending === true &&
+        outcome.hiddenZoneAction === "stack_inspection_remainder" &&
+        outcome.stackRemainderPending === false &&
+        !outcome.creditChanges?.length &&
+        typeof remaining === "number" &&
+        remaining === progress.stackRemainderCount
+      ) {
+        // Carry the installation and the public reveal through the private ordering.
+        const selection = eventOverridesById[previous.eventId] ?? previous;
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...selection.publicPayload,
+            stackRemainderPending: false,
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
+
+    if (
       progress.scoreBuildStatus === "choice" &&
       sameSource("scoreBuildSourceDefinitionId") &&
       ["drawing", "drawn", "installed"].includes(

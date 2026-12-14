@@ -204,6 +204,16 @@ prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
 
+Bei einer Installation mit [Stack-Sichtung](../card-rules/top-stack-inspection.md)
+führt die Chronik die Installation, die Handaufnahme oder den Verzicht und
+die Restablage in einem Eintrag mit der ursprünglichen Aktionsnummer fort.
+Nur unmittelbar folgende Entscheidungen derselben Quelle mit passenden
+Kartenzahlen ersetzen den bisherigen Stand. Bis zur Bestätigung bleibt die
+Sortierung als offen erkennbar. Sichtbar sind nur vorgezeigte Karten, positive
+Aufnahmekosten und die Zahl der Restkarten. Die gerenderte Regression
+`apps/web/app/stack-inspection-presentation.test.tsx` prüft beide Sichten
+und Detailmodi in DE/EN/FR.
+
 Bei der normalen Programminstallation mit vorgeschaltetem Programmtrash
 ersetzt das gebundene Ergebnis den unmittelbar vorangehenden MU-Auswahlhinweis.
 Der Haupteintrag nennt das installierte Programm und alle dafür getrashten
