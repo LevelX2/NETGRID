@@ -351,10 +351,13 @@ Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
 neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
 in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
 entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
-Ab 1181 Pixeln Breite sitzen angedockte Aktionen und das angedockte
-Run-Fenster am unteren Rand der linken Spalte. Sie wachsen nach oben.
-Die Unterkante berücksichtigt die eigene Leiste und einen Handfächer,
-der in die Spalte hineinragt. Lange Inhalte scrollen innerhalb des Fensters.
+Ab 1181 Pixeln Breite ist die linke Spalte im aktiven Spiel am Fenster
+fixiert. Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
+10 Pixel über der eigenen Spielerleiste. Ragt der Handfächer in die Spalte,
+gilt der Abstand zu seiner Oberkante. Ohne beide bleibt der Abstand zum
+unteren Fensterrand. Die Oberkante der Spalte folgt der sichtbaren Kopfzeile
+und dem Beginn des Spielfelds unter Hinweisen oder Matchdetails.
+Die Aktionen wachsen nach oben. Lange Inhalte scrollen im Aktionsfenster.
 Aktionshinweise öffnen sich wie im Kartenmenü als Popover über den
 Scrollbereichen. Ihre Position richtet sich nach der gemessenen Größe und
 dem sichtbaren Fenster. Beim Scrollen im Aktionsbereich schließen sie sich.
