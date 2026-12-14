@@ -1,17 +1,117 @@
 # Welche Entscheidungen die Corp-Planmodule vorwegnehmen
 
-Phase 2d.2 · 13.12.2026 · Untersucht auf `8504546be0117a82f7822e6abdd57e4ec7b4f65f`
+Stand 15.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
 
-**Der gemeinsame Planer braucht die Folgen der Alternativen, solange
-noch eine Wahl besteht.** Besonders früh wird festgelegt, welche Agenda
-Schutz erhält, welches Fort ausgebaut wird und welches Vorhaben den
-nächsten Geldklick beansprucht. Ein Bonus in der letzten Suche kann eine
-bereits ausgeschiedene Verwendung nicht zurückholen.
+Der [Zugplaner](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
+führt die vor einer Bindung verfügbaren Vorhaben zusammen. Die
+[Umsetzungsstrategie](learned-evaluation.md#fünf-große-entwicklungsschritte)
+beschreibt die fünf Entwicklungsschritte. Die Einzelanalysen ab
+[Umfang und Maßstab](#umfang-und-maßstab) dokumentieren die Ausgangslage
+vom 13.12.2026 auf `8504546be`. Der aktuelle Vertrag folgt hier.
 
-Die [Umsetzungsstrategie](learned-evaluation.md#2d-gemeinsame-schnittstelle)
-führt die nächsten Schritte. Dieser Befund beschreibt den derzeitigen
-Code und trennt davon die Empfehlungen für den Versuch. Er belegt
-keine Fehlentscheidung allein aufgrund einer Vorauswahl.
+## Gemeinsames Angebot vor der Bindung
+
+Die zehn [Aufgaben](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+verwenden dieselbe Trennung von Hauptziel und Ausführung. Ein Beispiel
+ist ein Geldklick. Die Wirtschaft kann damit eine konkrete Wertung
+finanzieren, die Verteidigung eines Forts vorbereiten oder den
+verfügbaren Geldbestand erhöhen. Der ausführende Schritt allein verrät
+das Ziel nicht. Ebenso kann der Schutz eines Wertungsforts von der
+Verteidigung ausgeführt werden, ohne dass das Fort selbst eine
+unmittelbare Aktion anbietet.
+
+| Zuständigkeit | Informationen oder Aufgabe im Vergleich | Was fachlich gebunden bleibt |
+| --- | --- | --- |
+| Wertung | Punkte, verbleibende Schritte, Finanzierung, Frist, aktuelle Gefahr und Wertungszeitpunkt | Gültigkeit der Agenda, Zahlungsweg und unmittelbare Wertungsfenster |
+| Wertungsfort | Ort, Aufbauphase, Bedarf, verfügbare Zeit und Wiederverwendung | Belegbarkeit des Orts und bestätigte Unterstützung |
+| Verteidigung | Fort, Druck, Schutz nach Einbau, Rez- und Wertungsreserven soweit belegt | Rechtzeitige Antwort und genaue Ausführung am gewählten Ziel |
+| Wirtschaft | Geldbedarf, Begünstigter, Nettozufluss, Restlücke und Kosten | Gedeckte Zahlung und Quellen des Geldes |
+| Virusdruck | Zähler, Dringlichkeit und Rettung vor dem Pflichtziehen | Nützlichkeit und aktuelle Bereinigungskosten |
+| Bestrafung | Kampagne, Verlässlichkeit, belegtes Spielende und Kosten einer vollständigen Folge | Zulässigkeit der Route und der Reaktion |
+| Ausführung der Bestrafung | Bereits gewählte Folge ausführen | Keine eigene freie Wahl des Hauptziels |
+| Fallen und Bluff | Ort, Phase, geplante Entwicklung und Wissen des Runners über die Falle | Gültigkeit des Ziels und Reaktionen während des Zugriffs |
+| Hand und Agenden | Handgröße, Agenden, Limit und Zweck der Handaktion | Konkrete Auswahlen, Abwurf und Auflösung |
+| Zugabschluss | Abschluss des Zugs | Abschlussprüfung und ausstehende Pflichten |
+
+Die Fachmodule liefern ihre vorhandenen ausführbaren Beiträge. Der
+gemeinsame Vergleich kann eine Präferenz für einen bestimmten Einstieg
+überstimmen und auch einen Einstieg wählen, dessen beste zulässige Linie
+die letzte Auswahl der regulären Suche nicht überstanden hat. Die
+Herkunftsmessung trennt vorhandene und bereite Instanzen, aktuelle Wege,
+erzeugte und gebündelte Einstiege sowie die Zuordnung zum ausführenden
+Modul. Noch vor der Erzeugung eines Angebots verworfene Wege, etwa
+andere Kampagnenrouten oder Standorte einer Falle, bleiben außerhalb
+der Auswahl. Eine hohe Zahl legaler Kartenaktionen ist daher keine
+Messung strategischer Alternativen.
+
+### Was die Bewertung sieht
+
+Die [Eingabe](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+`corp-strategy-options-v1` umfasst die eigene automatische Deckvorbereitung,
+verfügbare Werkzeuge auf der Hand, geprüfte Vorgaben, gegebenenfalls
+die validierte externe Hypothese, aktuelle Absicht und Reserve sowie
+die Corp-Sicht auf die Stellung. Druck auf HQ, F&E und Außenforts,
+beobachtete Runs, Installationen und sichtbare Eisbrecher stammen aus
+der bisherigen Beobachtung des Runners. Weder sein Deck noch verdeckte
+Handkarten werden gelesen. Externe Hinweise erteilen keine Spielaufträge.
+
+Je Option sieht die Bewertung Aufgabe, Ausführung, Zielart, Investition,
+belegte Kosten, Folgeschritte, verbleibende Mittel, Nutzenbeiträge
+und die Grenze der Vorschau. Fehlende optionale Risiko- oder
+Finanzierungsdaten bleiben unbekannt. Die Reihenfolge folgt den
+Angebotsmerkmalen. Die Kennungen der Aktionen, Karten, Pläne und die
+bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
+unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
+Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
+
+### Versuch und Nachweis
+
+`simulateAiGame` benötigt für `corpStrategyExperiment` den privaten
+`corpStrategyCapture`. Mit `mode: "observe"` wird nur erfasst. Mit
+`mode: "evaluate"` erhält die Funktion `evaluate` alle freien Vergleiche
+oder mit `actionIndex` genau eine vorher bestimmte Entscheidung.
+Ein gebundener oder unerreichter Zielindex, ungültige Werte und eine
+Abweichung zwischen gewähltem Auftrag und Ausführung brechen den Versuch ab.
+Die kleineren Versuche `corpProjectTrial` und `corpOrderTrial` können
+nicht gleichzeitig eingreifen. Der reguläre Betrieb aktiviert keine
+dieser Varianten.
+
+Das [Protokoll](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
+verknüpft Entscheidungsindex, Zustand, Wahl, Hauptziel, konkreten Bedarf,
+Plan, Schritt und tatsächlich angewandte Aktion. Die
+[Regressionen](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+prüfen Beobachter, Gleichstand, tatsächlichen Wechsel, Fortsetzungsprüfung
+und ungültige Eingaben. Die [Tests der Suche](../../../packages/ai/src/plans/turn-remainder-search.test.ts)
+prüfen auch fachliche Eingaben für seltene Aufgaben, zusätzliche Einstiege
+und reine Folgeschritte.
+
+### Reichweite am 15.12.2026
+
+Auf `6aec280e9` erreichten 6.144 Einstiege den Zugplaner. Von
+6.280 erzeugten Einstiegen wurden zuvor 133 zusammengefasst und
+drei einem anderen zuständigen Modul zugeordnet. Die zehn Rollen
+sind in jedem Hauptfenster erfasst. Die letzte Spalte zählt die
+freien Vergleiche, in denen das jeweilige Ziel angeboten wurde.
+Mehrere Ziele können in derselben Entscheidung vorkommen.
+
+| Hauptaufgabe | Fenster mit bereiter Instanz | Einstiege als Ausführer | Einstiege als Hauptziel | Freie Vergleiche als Ziel |
+| --- | ---: | ---: | ---: | ---: |
+| Wertung | 969 | 607 | 1.405 | 118 |
+| Wertungsfort | 1.455 | 0 | 39 | 19 |
+| Verteidigung | 1.027 | 899 | 880 | 43 |
+| Wirtschaft | 2.215 | 3.481 | 2.670 | 130 |
+| Virusdruck | 0 | 0 | 0 | 0 |
+| Bestrafung | 1 | 2 | 2 | 0 |
+| Ausführung der Bestrafung | 0 | 0 | 0 | 0 |
+| Fallen und Bluff | 0 | 0 | 0 | 0 |
+| Hand und Agenden | 178 | 435 | 428 | 36 |
+| Zugabschluss | 720 | 720 | 720 | 0 |
+
+Fünf Hauptaufgaben erreichten eine freie Wahl. Die zwei Einstiege der
+Bestrafung erreichten keine freie Wahl. Virusdruck, gebundene
+Bestrafungsfolge und Fallen traten in diesen Starts nicht als eigene
+Angebote auf. Für sie prüfen Modultests die Verarbeitung. Eine Aussage
+über ihre Spielstärke lässt sich daraus nicht ableiten.
 
 ## Umfang und Maßstab
 
@@ -409,6 +509,9 @@ tatsächlicher Befehl zusammen. Dieselbe Engine-Stellung kann nach
 unterschiedlichen Aufträgen zu einem anderen nächsten Schritt führen.
 
 ## Priorität für den Umbau
+
+Die folgenden Empfehlungen stammen aus 2d.2. Den heutigen Stand und die
+Reichweite nennt der [gemeinsame Vertrag](#gemeinsames-angebot-vor-der-bindung).
 
 1. **Zuerst den gemeinsamen Konflikt sichtbar machen.** Bei Wertung,
    Fortwahl, Verteidigung und Finanzierung vor der ersten Auswahl die
