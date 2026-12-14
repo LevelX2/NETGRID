@@ -1,0 +1,841 @@
+import { visibleCardFields } from "./card-details";
+import type {
+  ChronicleCategory,
+  ChronicleContext,
+  ChronicleTranslate,
+  ChronicleItem,
+  ChronicleIcon,
+  ChronicleVisibility,
+} from "./types";
+import type { PublicGameEvent, Side } from "@netgrid/shared";
+import {
+  stringValue,
+  sideValue,
+  numberValue,
+  positiveIntegerValue,
+  resolvedEffectsFromPayload,
+} from "./payload";
+import { payloadAbilityId } from "../../actions/action-payload";
+import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { SOCIAL_ENGINEERING_ID } from "./card-ids";
+import { semanticChronicleSubject } from "./wording";
+import { shouldMergeCardResolverEffect } from "./card-summary";
+import { publicCardTitle } from "../../cards/public-card-presentation";
+import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
+import {
+  semanticSocialEngineeringChoicePresentation,
+  semanticTraceChoicePresentation,
+} from "./localized-choice";
+import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
+import { formatSemanticChronicleEffect } from "./localized-effect";
+import { actionUseFromPayload } from "./action-use";
+import { chronicleEventDetail } from "./event-detail";
+import { chronicleEventSupplement } from "./event-supplements";
+import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
+import { chronicleTurnNarration } from "./chronicle-narration";
+
+function semanticChronicleCategory(actionType: string): ChronicleCategory {
+  if (
+    ["mandatory_draw", "end_turn", "forgo_action", "gain_actions"].includes(
+      actionType,
+    )
+  )
+    return "turn";
+  if (
+    [
+      "gain_credit",
+      "gain_credits",
+      "corp_gain_credit",
+      "lose_credits",
+      "runner_lose_credits",
+      "take_hosted_credits",
+      "add_hosted_credits",
+    ].includes(actionType)
+  )
+    return "economy";
+  if (
+    actionType.includes("run") ||
+    [
+      "rez_ice",
+      "decline_rez",
+      "pump_breaker",
+      "break_subroutine",
+      "resolve_subroutine",
+      "jack_out",
+      "access_card",
+      "decline_trash",
+    ].includes(actionType)
+  )
+    return "run";
+  if (["score_agenda", "steal_agenda"].includes(actionType)) return "agenda";
+  if (
+    [
+      "damage",
+      "add_tags",
+      "give_runner_tag",
+      "remove_tag",
+      "remove_tags",
+      "bad_publicity",
+      "time_expired",
+    ].includes(actionType)
+  )
+    return "danger";
+  if (actionType === "game_created") return "system";
+  return "card";
+}
+
+function semanticChronicleTitleKey(actionType: string): string {
+  if (actionType === "game_created") return "event.gameCreated";
+  if (actionType === "time_expired") return "event.timeExpired";
+  if (["mandatory_draw", "draw_card", "draw_cards"].includes(actionType))
+    return "event.cardsDrawn";
+  if (["gain_credit", "gain_credits", "corp_gain_credit"].includes(actionType))
+    return "event.creditsGained";
+  if (["lose_credits", "runner_lose_credits"].includes(actionType))
+    return "event.creditsLost";
+  if (actionType === "install_card") return "event.cardInstalled";
+  if (["play_event", "play_operation"].includes(actionType))
+    return "event.cardPlayed";
+  if (["rez_card", "rez_ice"].includes(actionType)) return "event.cardRezzed";
+  if (actionType === "advance_card") return "event.cardAdvanced";
+  if (actionType === "repair_card") return "event.cardMaintained";
+  if (actionType === "score_agenda") return "event.agendaScored";
+  if (actionType === "steal_agenda") return "event.agendaStolen";
+  if (actionType === "start_run") return "event.runStarted";
+  if (actionType === "continue_run") return "event.runContinued";
+  if (actionType === "jack_out") return "event.runJackedOut";
+  if (actionType.includes("end_the_run")) return "event.runEnded";
+  if (actionType === "access_card") return "event.cardAccessed";
+  if (
+    [
+      "trash_card",
+      "trash_accessed_card",
+      "trash_resource",
+      "trash_source",
+      "trash_source_when_empty",
+      "trash_installed_program",
+    ].includes(actionType)
+  )
+    return "event.cardTrashed";
+  if (actionType === "damage") return "event.damage";
+  if (["add_tags", "give_runner_tag"].includes(actionType))
+    return "event.tagsGained";
+  if (["remove_tag", "remove_tags"].includes(actionType))
+    return "event.tagsRemoved";
+  if (actionType === "bad_publicity") return "event.badPublicity";
+  if (actionType === "initiate_trace") return "event.traceStarted";
+  if (actionType === "resolve_choice") return "event.choiceResolved";
+  if (actionType === "break_subroutine") return "event.subroutineBroken";
+  if (actionType === "resolve_subroutine") return "event.subroutineResolved";
+  if (actionType === "pump_breaker") return "event.breakerPumped";
+  if (
+    [
+      "purge_counters",
+      "purge_virus_counters",
+      "purge_runner_virus_counters",
+    ].includes(actionType)
+  )
+    return "event.countersPurged";
+  if (["trigger_ability", "activated_card_ability"].includes(actionType))
+    return "event.abilityUsed";
+  if (actionType === "end_turn") return "event.turnEnded";
+  if (actionType === "forgo_action") return "event.actionForgone";
+  return "event.actionResolved";
+}
+
+export function formatSemanticChronicleEvent(
+  event: PublicGameEvent,
+  side: Side,
+  context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
+): ChronicleItem {
+  const translate = context.translate;
+  const payload = event.publicPayload ?? {};
+  const actionType = stringValue(payload.actionType) ?? event.type;
+  const abilityId = payloadAbilityId(payload);
+  const actor = sideValue(payload.actor);
+  const optionalBonusRunDeclined =
+    actionType === "trigger_ability" &&
+    abilityId === "decline_optional_bonus_run";
+  const socialEngineeringChoice =
+    actionType === "resolve_choice" &&
+    cardDefinitionIdValue(payload.sourceDefinitionId) === SOCIAL_ENGINEERING_ID;
+  const publicStackToGripReveal =
+    actionType === "resolve_choice" &&
+    stringValue(payload.hiddenZoneAction) === "p3_37_search_stack_to_grip" &&
+    stringValue(payload.publicRevealKind) === "reveal" &&
+    cardDefinitionIdValue(payload.publicRevealDefinitionId) !== undefined;
+  const temporaryEncounterChosen =
+    actionType === "resolve_choice" &&
+    payload.hiddenZoneAction === "successful_run_temporary_encounter";
+  const temporaryEncounterDeclined =
+    actionType === "resolve_choice" &&
+    payload.hiddenZoneAction === "successful_run_intervention_declined";
+  const publicStackRevealDefinitionId = publicStackToGripReveal
+    ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
+    : undefined;
+  const publicAccessRevealDefinitionId =
+    actionType === "access_card" && payload.publicRevealKind === "reveal"
+      ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
+      : undefined;
+  const hostedCreditsTaken = numberValue(payload.hostedCreditsTaken);
+  const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
+  const hostedCreditAbility =
+    actionType === "trigger_ability" || actionType === "activated_card_ability";
+  let category =
+    actionType === "play_event" && payload.runnerEventRun === true
+      ? "run"
+      : semanticChronicleCategory(actionType);
+  const isAi = Boolean(
+    stringValue(payload.aiExplanation) || stringValue(payload.aiReasonCode),
+  );
+  const subject = semanticChronicleSubject(actor, side, isAi, translate);
+  const amount =
+    numberValue(payload.gainedCredits) ??
+    numberValue(payload.gainCreditsAmount) ??
+    numberValue(payload.amount) ??
+    numberValue(payload.count) ??
+    numberValue(payload.discardCount) ??
+    1;
+  const sourceDefinitionId = cardDefinitionIdValue(payload.sourceDefinitionId);
+  const cardDefinitionId =
+    publicStackRevealDefinitionId ??
+    publicAccessRevealDefinitionId ??
+    cardDefinitionIdValue(payload.cardDefinitionId) ??
+    sourceDefinitionId ??
+    cardDefinitionIdValue(payload.targetCardDefinitionId);
+  const mergedEffects = resolvedEffectsFromPayload(
+    payload.resolvedEffects,
+  ).filter((effect) => shouldMergeCardResolverEffect(event, effect));
+  const resolverTitle =
+    cardDefinitionId === undefined
+      ? undefined
+      : mergedEffects.find(
+          (effect) =>
+            effect.sourceDefinitionId === cardDefinitionId &&
+            effect.sourceTitle,
+        )?.sourceTitle;
+  const cardTitle =
+    (socialEngineeringChoice ? "Social Engineering" : undefined) ??
+    context.cardTitle ??
+    publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
+    stringValue(payload.title) ??
+    (cardDefinitionId === sourceDefinitionId
+      ? stringValue(payload.sourceTitle)
+      : undefined) ??
+    resolverTitle ??
+    translate("card.unknown");
+  const server = semanticServerLabel(
+    stringValue(payload.serverLabel) ??
+      context.accessContext?.serverLabel ??
+      stringValue(payload.selectedServerLabel) ??
+      stringValue(payload.serverId) ??
+      context.runServerLabel ??
+      undefined,
+    translate,
+  );
+  let titleKey = semanticChronicleTitleKey(actionType);
+  let titleSubject = subject;
+  let titleCount = amount;
+  let icon: ChronicleIcon | undefined;
+  let explicitTitle: string | undefined;
+  let description: string | undefined;
+  let detailChips: string[] = [];
+  const payloadAccessIndex = numberValue(payload.accessIndex);
+  const payloadAccessNumber =
+    payloadAccessIndex !== undefined && payloadAccessIndex >= 0
+      ? Math.floor(payloadAccessIndex) + 1
+      : undefined;
+  const accessNumber = context.accessContext?.number ?? payloadAccessNumber;
+  const accessTotal =
+    context.accessContext?.total ??
+    positiveIntegerValue(payload.effectiveAccessCount);
+  const numberedAccess =
+    accessNumber !== undefined && accessTotal !== undefined && accessTotal > 1;
+  const accessPosition = numberedAccess
+    ? `${translate("access.cardPosition", {
+        number: accessNumber,
+        total: Math.max(accessNumber, accessTotal),
+      })}: `
+    : "";
+  const socialEngineeringPresentation = socialEngineeringChoice
+    ? semanticSocialEngineeringChoicePresentation(
+        payload,
+        subject,
+        server,
+        translate,
+      )
+    : undefined;
+  if (socialEngineeringPresentation) {
+    explicitTitle = socialEngineeringPresentation.title;
+    description = socialEngineeringPresentation.description;
+    detailChips = socialEngineeringPresentation.chips;
+    category = socialEngineeringPresentation.category;
+  } else if (temporaryEncounterChosen || temporaryEncounterDeclined) {
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.sourceDefinitionId),
+        context.cardPresentationsById,
+      ) ??
+      stringValue(payload.fortWindowSourceTitle) ??
+      translate("card.unknown");
+    if (temporaryEncounterChosen) {
+      const ice =
+        publicCardTitle(
+          cardDefinitionIdValue(payload.publicRevealDefinitionId),
+          context.cardPresentationsById,
+        ) ?? translate("card.unknown");
+      explicitTitle = translate("event.temporaryEncounterChosen", {
+        subject,
+        source,
+        ice,
+      });
+      description = translate("event.temporaryEncounterDescription", { ice });
+      detailChips = [source, ice];
+    } else {
+      explicitTitle = translate("event.temporaryEncounterDeclined", {
+        subject,
+        source,
+      });
+      detailChips = [source];
+    }
+    category = "run";
+  } else if (publicStackToGripReveal) {
+    const sourceDefinitionId = cardDefinitionIdValue(
+      payload.sourceDefinitionId,
+    );
+    const sourceTitle =
+      publicCardTitle(sourceDefinitionId, context.cardPresentationsById) ??
+      stringValue(payload.sourceTitle) ??
+      translate("card.unknown");
+    explicitTitle = translate(
+      actor === side
+        ? "event.stackProgramRevealedYou"
+        : "event.stackProgramRevealedOther",
+      { subject, source: sourceTitle, program: cardTitle },
+    );
+    detailChips = [sourceTitle, cardTitle];
+    category = "card";
+  } else if (hostedCreditAbility && hostedCreditsTaken !== undefined) {
+    explicitTitle = translate(
+      payload.hostedCreditsAfter === 0
+        ? "effect.allHostedCreditsTaken"
+        : "effect.hostedCreditsTaken",
+      { subject, amount: hostedCreditsTaken, source: cardTitle },
+    );
+    detailChips = [cardTitle, `+${hostedCreditsTaken}`];
+    category = "economy";
+  } else if (hostedCreditAbility && hostedCreditsAdded !== undefined) {
+    explicitTitle = translate("effect.hostedCreditsAdded", {
+      subject,
+      amount: hostedCreditsAdded,
+      source: cardTitle,
+    });
+    detailChips = [cardTitle];
+    category = "economy";
+  } else if (
+    context.accessContext &&
+    (actionType === "steal_agenda" || actionType === "trash_accessed_card")
+  ) {
+    explicitTitle = translate(
+      actionType === "steal_agenda"
+        ? actor === side
+          ? "event.cardAccessedAndStolenYou"
+          : "event.cardAccessedAndStolenOther"
+        : actor === side
+          ? "event.cardAccessedAndTrashedYou"
+          : "event.cardAccessedAndTrashedOther",
+      { position: accessPosition, subject, card: cardTitle, server },
+    );
+    detailChips = [
+      ...(numberedAccess && accessNumber !== undefined
+        ? [
+            translate("access.cardPosition", {
+              number: accessNumber,
+              total: accessTotal,
+            }),
+          ]
+        : []),
+      cardTitle,
+      server,
+    ];
+  } else if (
+    actionType === "resolve_choice" &&
+    payload.discardResolved === true
+  ) {
+    const discardCount = numberValue(payload.discardCount);
+    const discardZone = stringValue(payload.discardZone);
+    titleKey =
+      discardCount === undefined ||
+      (discardZone !== "archives" && discardZone !== "heap")
+        ? "event.discardResultMissing"
+        : discardZone === "archives"
+          ? "event.cardsDiscardedToArchives"
+          : "event.cardsDiscardedToHeap";
+    if (discardCount !== undefined) titleCount = discardCount;
+    category = "hidden";
+    icon = "discard";
+  } else if (
+    actionType === "resolve_choice" &&
+    payload.setupStep === "mulligan"
+  ) {
+    const setupSide = sideValue(payload.setupSide) ?? actor;
+    titleSubject = semanticChronicleSubject(setupSide, side, isAi, translate);
+    const setupDecision = stringValue(payload.setupDecision);
+    titleKey =
+      setupDecision === "keep"
+        ? "event.mulliganKept"
+        : setupDecision === "mulligan"
+          ? "event.mulliganTaken"
+          : "event.mulliganDecisionMissing";
+    category = "system";
+  } else if (actionType === "resolve_choice" && payload.traceStep) {
+    const tracePresentation = semanticTraceChoicePresentation(
+      payload,
+      side,
+      actor,
+      isAi,
+      translate,
+    );
+    if (tracePresentation) {
+      explicitTitle = tracePresentation.title;
+      description = tracePresentation.description;
+      detailChips = tracePresentation.chips;
+      category = "danger";
+    }
+  } else if (
+    (actionType === "trigger_ability" || actionType === "gain_credit") &&
+    abilityId === "pay_to_remove_run_lock" &&
+    payload.runnerRunLockCleared === true
+  ) {
+    const paid = numberValue(payload.runnerRunLockCreditCost) ?? 0;
+    explicitTitle = translate(
+      actor === side ? "trace.runLockClearedYou" : "trace.runLockClearedOther",
+      { subject, amount: paid },
+    );
+    detailChips = [
+      translate("trace.runLockClearedChip"),
+      translate("trace.creditsPaidChip", { amount: paid }),
+    ];
+    category = "run";
+  } else if (optionalBonusRunDeclined) {
+    titleKey = "event.optionalBonusRunDeclined";
+    category = "run";
+  } else if (actionType === "set_hosted_credit_reservation") {
+    const remaining = numberValue(payload.hostedCreditsAfter);
+    if (
+      typeof payload.hostedCreditsReserved !== "boolean" ||
+      remaining === undefined ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < 0
+    )
+      throw new Error("chronicle_hosted_credit_reservation_result_missing");
+    titleKey = payload.hostedCreditsReserved
+      ? "event.hostedCreditsReserved"
+      : "event.hostedCreditsReleased";
+    titleCount = remaining;
+  } else if (actionType === "repair_card") {
+    description = maintenancePaymentChronicle(
+      payload,
+      context.cardPresentationsById,
+      translate,
+    );
+    if (cardDefinitionId === undefined || payload.redactedKind) {
+      const placement = stringValue(payload.installPlacement);
+      titleKey =
+        placement === "ice"
+          ? "event.hiddenIceMaintained"
+          : placement === "root"
+            ? "event.hiddenRootMaintained"
+            : "event.hiddenCardMaintained";
+    }
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hostDefinitionId !== undefined
+  ) {
+    const host = publicCardTitle(
+      cardDefinitionIdValue(payload.hostDefinitionId),
+      context.cardPresentationsById,
+    );
+    if (!host) throw Error("chronicle_program_install_host_missing");
+    explicitTitle = translate("event.programHosted", {
+      subject: titleSubject,
+      card: cardTitle,
+      host,
+    });
+  } else if (actionType === "install_card" && actor === "corp") {
+    const installPlacement = stringValue(payload.installPlacement);
+    if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
+    if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+  } else if (
+    actionType === "install_card" &&
+    actor === "runner" &&
+    payload.hiddenRunnerResourceInstall === true
+  ) {
+    titleKey = "event.hiddenRunnerResourceInstalled";
+  } else if (actionType === "advance_card" && actor === "corp") {
+    const placement = stringValue(payload.installPlacement);
+    const hiddenCard =
+      cardDefinitionId === undefined ||
+      Boolean(stringValue(payload.redactedKind)) ||
+      payload.hiddenZoneBarrier === true;
+    if (placement === "root")
+      titleKey = hiddenCard
+        ? "event.corpRootAdvanced"
+        : "event.cardAdvancedInRoot";
+    else if (placement === "ice")
+      titleKey = hiddenCard
+        ? "event.corpIceAdvanced"
+        : "event.cardAdvancedBeforeServer";
+    else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
+      titleKey = "event.cardAdvancedAtServer";
+  } else if (actionType === "pump_breaker") {
+    titleKey =
+      (numberValue(payload.pumpStrengthAmount) ?? 0) < 0
+        ? "event.breakerStrengthReducedByAmount"
+        : "event.breakerPumpedByAmount";
+  } else if (actionType === "break_subroutine") {
+    const rawSubroutineIndex = numberValue(payload.subroutineIndex);
+    const targetIceTitle =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.targetIceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? stringValue(payload.targetIceTitle);
+    const indexes = payload.subroutineIndexes;
+    if (indexes !== undefined) {
+      if (
+        !Array.isArray(indexes) ||
+        indexes.length === 0 ||
+        !indexes.every((index) => Number.isSafeInteger(index) && index >= 0) ||
+        new Set(indexes).size !== indexes.length ||
+        !targetIceTitle ||
+        cardTitle === translate("card.unknown")
+      )
+        throw new Error("chronicle_multi_break_result_binding_invalid");
+      explicitTitle = translate(
+        indexes.length === 1
+          ? "event.numberedSubroutineBrokenWithBreaker"
+          : "event.numberedSubroutinesBrokenWithBreaker",
+        {
+          subject,
+          number: indexes[0] + 1,
+          numbers: indexes.map((index) => index + 1).join(", "),
+          ice: targetIceTitle,
+          breaker: cardTitle,
+        },
+      );
+    } else if (
+      targetIceTitle &&
+      rawSubroutineIndex !== undefined &&
+      cardTitle !== translate("card.unknown")
+    ) {
+      explicitTitle = translate("event.numberedSubroutineBrokenWithBreaker", {
+        subject,
+        number: rawSubroutineIndex + 1,
+        ice: targetIceTitle,
+        breaker: cardTitle,
+      });
+    } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
+      titleKey = "event.numberedSubroutineBroken";
+    }
+    if (explicitTitle && payload.breakerCreditsPaid !== undefined) {
+      const paid = numberValue(payload.breakerCreditsPaid);
+      const ids = stringValue(payload.breakerCreditSourceDefinitionIds);
+      const amounts = stringValue(payload.breakerCreditSourceAmounts);
+      if (
+        paid === undefined ||
+        !Number.isSafeInteger(paid) ||
+        paid < 0 ||
+        typeof payload.breakerCreditSourceDefinitionIds !== "string" ||
+        typeof payload.breakerCreditSourceAmounts !== "string"
+      )
+        throw new Error("chronicle_breaker_payment_missing");
+      const sourceIds = ids ? ids.split(",").map(Number) : [];
+      const sourceAmounts = amounts ? amounts.split(",").map(Number) : [];
+      if (
+        sourceIds.length !== sourceAmounts.length ||
+        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0)
+      )
+        throw new Error("chronicle_breaker_payment_sources_invalid");
+      let total = sourceAmounts.reduce((sum, n) => sum + n, 0);
+      const sources = sourceIds.map((id, index) => {
+        const source = publicCardTitle(
+          cardDefinitionIdValue(id),
+          context.cardPresentationsById,
+        );
+        if (!source)
+          throw new Error("chronicle_breaker_payment_source_missing");
+        return translate("event.breakerPaymentSource", {
+          amount: sourceAmounts[index]!,
+          source,
+        });
+      });
+      for (const [field, key] of [
+        ["breakerHiddenHostedCreditsPaid", "event.breakerPaymentHidden"],
+        ["breakerPoolCreditsPaid", "event.breakerPaymentPool"],
+        ["breakerTemporaryCreditsPaid", "event.breakerPaymentTemporary"],
+        ["breakerBadPublicityCreditsPaid", "event.breakerPaymentBadPublicity"],
+      ] as const) {
+        const amount = numberValue(payload[field]);
+        if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+          throw new Error("chronicle_breaker_payment_amount_missing");
+        total += amount;
+        if (amount > 0) sources.push(translate(key, { amount }));
+      }
+      if (total !== paid)
+        throw new Error("chronicle_breaker_payment_total_invalid");
+      explicitTitle +=
+        " " +
+        translate(
+          paid === 0
+            ? "event.breakerPaymentFree"
+            : numberValue(payload.breakerPoolCreditsPaid) === paid
+              ? "event.breakerPaymentPoolOnly"
+              : "event.breakerPayment",
+          {
+            amount: paid,
+            sources: sources.join(", "),
+          },
+        );
+    }
+    if (payload.breakerTrashedAsCost === true) {
+      if (!explicitTitle || !cardTitle)
+        throw new Error("chronicle_breaker_trash_result_missing");
+      explicitTitle +=
+        " " + translate("details.sourceTrashed", { source: cardTitle });
+    }
+    if (payload.breakerEnteredMaintenance === true) {
+      if (!explicitTitle)
+        throw new Error("chronicle_breaker_maintenance_result_missing");
+      explicitTitle +=
+        " " +
+        translate("event.breakerOverloadConsequence", {
+          breaker: cardTitle,
+        });
+    }
+  } else if (
+    actionType === "continue_run" &&
+    payload.encounterContinue === true
+  ) {
+    const unbrokenSubroutineCount = numberValue(
+      payload.unbrokenSubroutineCount,
+    );
+    if (stringValue(payload.result) === "ended") {
+      const resolvedEffects = resolvedEffectsFromPayload(
+        payload.resolvedEffects,
+      );
+      const endRunEffectIndex = resolvedEffects.findIndex((effect) => {
+        if (
+          stringValue(effect.kind) !== "resolve_subroutine" ||
+          effect.endedRun !== true
+        )
+          return false;
+        const subroutineType = stringValue(effect.subroutineType);
+        return (
+          subroutineType === "end_the_run" ||
+          subroutineType === "end_the_run_and_trash_source_at_end_of_turn" ||
+          subroutineType === "end_the_run_unless_runner_pays"
+        );
+      });
+      const endRunEffect = resolvedEffects[endRunEffectIndex];
+      if (endRunEffect) {
+        const endRunItem = formatSemanticChronicleEffect(
+          event,
+          endRunEffect,
+          side,
+          translate,
+          context.cardPresentationsById,
+        );
+        explicitTitle = endRunItem.title;
+        detailChips = endRunItem.chips.filter(
+          (chip) => !actor || chip !== translate(`side.${actor}`),
+        );
+      } else {
+        titleKey = "event.runEnded";
+      }
+    } else if (unbrokenSubroutineCount === 0) {
+      titleKey = "event.icePassed";
+    } else {
+      titleKey = "event.runContinued";
+    }
+  } else if (actionType === "access_card") {
+    if (numberedAccess && accessNumber !== undefined) {
+      explicitTitle = translate(
+        actor === side
+          ? "event.numberedCardAccessedInServerYou"
+          : "event.numberedCardAccessedInServerOther",
+        {
+          subject,
+          number: accessNumber,
+          total: accessTotal,
+          card: cardTitle,
+          server,
+        },
+      );
+    } else {
+      titleKey = "event.cardAccessedInServer";
+    }
+  }
+  if (titleKey === "event.runContinued" && !explicitTitle) {
+    const destinationIcePosition = positiveIntegerValue(
+      payload.runDestinationIcePosition,
+    );
+    if (
+      payload.runDestination === "ice" &&
+      destinationIcePosition !== undefined
+    ) {
+      explicitTitle = translate("event.runContinuedToIce", {
+        subject: titleSubject,
+        server,
+        number: destinationIcePosition,
+      });
+    } else if (payload.runDestination === "root") {
+      explicitTitle = translate("event.runContinuedToRoot", {
+        subject: titleSubject,
+        server,
+      });
+    }
+  }
+  const targetIceTitle =
+    publicCardTitle(
+      cardDefinitionIdValue(payload.targetIceDefinitionId),
+      context.cardPresentationsById,
+    ) ??
+    stringValue(payload.targetIceTitle) ??
+    cardTitle;
+  const rawSubroutineIndex = numberValue(payload.subroutineIndex);
+  const presentedPumpStrength =
+    payload.aiPumpPresentation === true
+      ? numberValue(payload.pumpStrengthTotal)
+      : undefined;
+  const publiclyIdentifiedCardResult =
+    [
+      "access_card",
+      "steal_agenda",
+      "trash_accessed_card",
+      "score_agenda",
+      "play_event",
+      "play_operation",
+      "rez_card",
+      "rez_ice",
+    ].includes(actionType) &&
+    cardDefinitionIdValue(payload.cardDefinitionId) !== undefined;
+  const publiclyRevealedTraceResult =
+    actionType === "resolve_choice" &&
+    payload.traceBidsRevealed === true &&
+    typeof payload.traceSuccessful === "boolean";
+  const visibility: ChronicleVisibility =
+    actionType === "resolve_choice" && payload.setupStep === "mulligan"
+      ? "system"
+      : publiclyIdentifiedCardResult ||
+          socialEngineeringPresentation?.visibility === "public" ||
+          publiclyRevealedTraceResult ||
+          publicStackToGripReveal ||
+          publicAccessRevealDefinitionId !== undefined ||
+          temporaryEncounterChosen ||
+          temporaryEncounterDeclined
+        ? "public"
+        : stringValue(payload.redactedKind) ||
+            payload.hiddenZoneBarrier === true
+          ? "redacted"
+          : "public";
+  const title =
+    explicitTitle ??
+    translate(titleKey, {
+      subject: titleSubject,
+      amount,
+      count: titleCount,
+      card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
+      server,
+      strength: Math.abs(
+        presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
+      ),
+      ice:
+        visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
+      number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
+    });
+  const actionUse =
+    context.actionUse ?? actionUseFromPayload(payload, translate);
+  const turnNumber = positiveIntegerValue(context.turnNumber);
+  const groupLabel =
+    category === "system"
+      ? translate("group.system")
+      : category === "run"
+        ? translate("group.run", { server })
+        : context.turnSide || actor
+          ? translate("group.turn", {
+              side: translate(`side.${context.turnSide ?? actor}`),
+              number: turnNumber ?? "",
+            })
+          : translate(`group.${category}`);
+  const item: ChronicleItem = {
+    id: String(event.eventId),
+    category,
+    importance:
+      category === "danger" ||
+      category === "agenda" ||
+      publicStackToGripReveal ||
+      temporaryEncounterChosen
+        ? "important"
+        : "normal",
+    visibility,
+    ...(actor ? { actor } : {}),
+    ...(actionUse ? { actionUse } : {}),
+    ...(icon ? { icon } : {}),
+    title,
+    ...(description ? { description } : {}),
+    chips: [
+      ...(actor ? [translate(`side.${actor}`)] : []),
+      translate(`category.${category}`),
+      ...detailChips,
+    ],
+    ...visibleCardFields(visibility, {
+      cardDefinitionId: optionalBonusRunDeclined ? undefined : cardDefinitionId,
+      cardTitle: optionalBonusRunDeclined ? undefined : cardTitle,
+      cardText: context.cardText,
+      cardDetailLines: context.cardDetailLines,
+    }),
+    groupLabel,
+  };
+  const detail = chronicleEventDetail(event, side, context, subject, server);
+  const result = {
+    ...item,
+    ...detail,
+  };
+  if (
+    actionType === "repair_card" &&
+    payload.normalMaintenancePayment &&
+    description
+  )
+    result.title = `${result.title} ${description}`;
+  if (result.visibility === "redacted") {
+    delete result.cardDefinitionId;
+    delete result.cardTitle;
+    delete result.cardText;
+    result.cardDetailLines = [];
+  }
+  const tracePayment = traceLinkPaymentChronicle(
+    payload,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
+  const supplemented = chronicleEventSupplement(
+    event,
+    result,
+    context,
+    mergedEffects,
+    {
+      viewerSide: side,
+      actorSubject: subject,
+      replaceGenericTitle:
+        (titleKey === "event.abilityUsed" ||
+          (titleKey === "event.choiceResolved" &&
+            mergedEffects.length > 0 &&
+            mergedEffects.every((e) => e.kind === "draw_cards"))) &&
+        !explicitTitle &&
+        !detail?.title,
+    },
+  );
+  return chronicleTurnNarration(supplemented, side, context, translate);
+}

@@ -14,7 +14,7 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -23,6 +23,8 @@ import {
   CardTooltipSettingsContext,
 } from "../../features/cards/card-display-settings";
 import { usePersistentCardScaleSettings } from "../../features/cards/usePersistentCardScaleSettings";
+import { PreferenceStorageNotice } from "../../features/settings/PreferenceStorageNotice";
+import type { PreferenceStorageFailure } from "../../features/settings/preference-storage";
 import { ActiveMatchResourceStrip } from "../../features/game-board/ResourceStrip";
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
@@ -108,9 +110,10 @@ export default function ReplayPage() {
   const [loading, setLoading] = useState(false);
   const presentationIndex = useCatalogPresentationIndex();
   const cardPresentationsById = useMemo(
-    () => presentationIndex?.status === "ready"
-      ? catalogCardPresentationsFor(presentationIndex.data.cards)
-      : {},
+    () =>
+      presentationIndex?.status === "ready"
+        ? catalogCardPresentationsFor(presentationIndex.data.cards)
+        : {},
     [presentationIndex],
   );
   const publicEvents = replay?.publicEvents;
@@ -128,10 +131,34 @@ export default function ReplayPage() {
     DEFAULT_REPLAY_BOARD_SETTINGS,
   );
   const cardScaleSettings = usePersistentCardScaleSettings();
+  const [boardSettingsLoaded, setBoardSettingsLoaded] = useState(false);
+  const [boardSettingsIssue, setBoardSettingsIssue] =
+    useState<PreferenceStorageFailure | null>(null);
+  const reloadBoardSettings = useCallback(() => {
+    let failedKey = "";
+    try {
+      const settings = loadReplayBoardSettings((key) => {
+        failedKey = key;
+        return readLocalStorage(key);
+      });
+      setBoardSettings(settings);
+      setBoardSettingsLoaded(true);
+      setBoardSettingsIssue(null);
+      return true;
+    } catch (error) {
+      setBoardSettingsLoaded(false);
+      setBoardSettingsIssue({
+        key: failedKey,
+        operation: "read",
+        name: error instanceof Error ? error.name : "StorageError",
+      });
+      return false;
+    }
+  }, []);
 
   useEffect(() => {
-    setBoardSettings(loadReplayBoardSettings(readLocalStorage));
-  }, []);
+    reloadBoardSettings();
+  }, [reloadBoardSettings]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = boardSettings.colorScheme;
@@ -397,14 +424,29 @@ export default function ReplayPage() {
       ) : null}
       {presentationIndex?.status === "error" ? (
         <div className="matchNotice replayError" role="alert">
-          {catalogT("loadFailed")}
+          <p>{catalogT("loadFailed")}</p>
+          <button
+            type="button"
+            className="button"
+            onClick={presentationIndex.retry}
+          >
+            {catalogT("retry")}
+          </button>
         </div>
       ) : null}
+      <PreferenceStorageNotice
+        issues={[
+          ...cardScaleSettings.storageIssues,
+          ...(boardSettingsIssue
+            ? [{ ...boardSettingsIssue, retry: reloadBoardSettings }]
+            : []),
+        ]}
+      />
       {loading && !currentFrame ? (
         <div className="activeMatchWorkspace">{t("loading")}</div>
       ) : null}
 
-      {currentFrame && replayActionCapacities ? (
+      {boardSettingsLoaded && currentFrame && replayActionCapacities ? (
         <CardScaleSettingsContext.Provider
           value={{
             tooltipPercent: cardScaleSettings.cardTooltipScalePercent,

@@ -234,6 +234,7 @@ function renderCatalog(
             onTypeFilter={vi.fn()}
             onSelectAllTypes={vi.fn()}
             onClearTypeFilters={vi.fn()}
+            onRetry={vi.fn()}
           />
         </CatalogCardPresentationsProvider>
       </CardImagePreferenceContext.Provider>

@@ -86,6 +86,13 @@ privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
 alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
 die native und nummerierte Aktionsdarstellung.
 
+Bei aktivierter freiwilliger Tagentfernung zeigen Kartenmenü und Aktionsliste
+die gewählte Anzahl und gegebenenfalls das Trashen der Quelle. Die Chronik
+fasst die öffentliche `remove_tags`-Wirkung einschließlich der Nullwahl mit
+der Aktivierung zusammen und nennt den Restbestand sowie den tatsächlichen
+Verlust der Quelle. `activated-tag-removal-presentation.test.tsx` prüft
+native und nummerierte Angebote und beide Chroniksichten in DE/EN/FR.
+
 Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
 für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
 `tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.
@@ -189,7 +196,7 @@ Installation, Steuern, Rez und Ziehersatz erhalten bleiben. Die gerenderte
 Regression `runner-installation-reward-presentation.test.tsx` prüft DE/EN/FR,
 beide Sichten, beide Detailmodi und unabhängige Ziehmengen.
 
-Die gemeinsame Projektion `apps/web/app/chronicle-choice-progress.ts` fasst
+Die gemeinsame Projektion `apps/web/features/chronicle/model/chronicle-choice-progress.ts` fasst
 auch kumulative Upgrade-Installationen, den abgeschlossenen Programmaustausch
 und reine Subroutinen-Modusauswahlen zusammen. Überholte Auswahlhinweise für
 Wertungsfolgen, Wartungsnachzug, Rücknahmen nach HQ, Begegnungsboni,
@@ -203,6 +210,31 @@ Die gerenderte Regression `apps/web/app/chronicle-choice-progress.test.tsx`
 prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
+
+Für Stack- und Heap-Suchen, Sichtungen, Ziehen mit Abwurf oder Tagentfernung,
+Entnahmen, Run-Entscheidungen, Rückholungen, Austausch und Markerplatzierung
+prüft `apps/web/features/chronicle/model/resolved-choices.ts` die passenden öffentlichen
+Angaben jedes Schritts. Bis zur Entscheidung bleibt die Auswahl erkennbar.
+Danach übernimmt das Ergebnis die Aktionsnummer und bei Bedarf Angaben aus
+den vorherigen Schritten. Diese Zusammenfassung existiert nur in der Anzeige.
+`resolved-choice-detail.ts` unterscheidet beispielsweise Ausspielkosten und
+Installationskosten sowie vorgezeigte und verdeckt aufgenommene Karten.
+Eine zusätzliche Reaktion wie Ziehersatz, Schaden oder Kreditverteilung
+bleibt erkennbar. Bei einem Ereignis mit eigener Folge entfällt nur der
+erledigte Auswahlhinweis. Bereits im Ergebnis enthaltene Zahlungen und
+Effekte werden nur bei übereinstimmenden öffentlichen Angaben ausgeblendet.
+`apps/web/app/chronicle-resolved-choices.test.tsx` prüft auch Ausschnitte mit
+Zugkontext und unterbrochene oder unpassende Ereignisfolgen.
+
+Bei einer Installation mit [Stack-Sichtung](../card-rules/top-stack-inspection.md)
+führt die Chronik die Installation, die Handaufnahme oder den Verzicht und
+die Restablage in einem Eintrag mit der ursprünglichen Aktionsnummer fort.
+Nur unmittelbar folgende Entscheidungen derselben Quelle mit passenden
+Kartenzahlen ersetzen den bisherigen Stand. Bis zur Bestätigung bleibt die
+Sortierung als offen erkennbar. Sichtbar sind nur vorgezeigte Karten, positive
+Aufnahmekosten und die Zahl der Restkarten. Die gerenderte Regression
+`apps/web/app/stack-inspection-presentation.test.tsx` prüft beide Sichten
+und Detailmodi in DE/EN/FR.
 
 Bei der normalen Programminstallation mit vorgeschaltetem Programmtrash
 ersetzt das gebundene Ergebnis den unmittelbar vorangehenden MU-Auswahlhinweis.
@@ -276,8 +308,10 @@ Die Zugriffsrücknahme nach HQ übernimmt den aktuellen Preis aus strukturierter
 Choice-Metadatenbindung. Der gemeinsame Optionstyp `recover` erhält die gleiche
 Präsentation im nativen und nummerierten Matchangebot. Beginn, bezahlte
 Rückholung und Verzicht nennen öffentliche Quelle, getrashtes Ziel, Preis und
-tatsächlichen Überlastungszustand. Normale Wartung und die Auswahl-/Ergebnisfolge
-der offenen Archiv-Rückführung bleiben ebenfalls sichtbar. Nur die bereits
+tatsächlichen Überlastungszustand. Die abgeschlossene Rückholung fasst
+Trash und Entscheidung mit den jeweiligen Kosten zusammen. Bei der offenen
+Archiv-Rückführung ersetzt das Ergebnis die Auswahl. Die normale Wartung
+bleibt separat sichtbar. Nur die bereits
 offene gewählte Archivkarte wird dabei benannt; andere HQ- oder F&E-Identitäten
 werden nicht veröffentlicht. `apps/web/app/cold-storage-chronicle.test.tsx`
 prüft DE/EN/FR aus beiden Sichten bis zur gerenderten Chronik.
@@ -378,7 +412,9 @@ freien Credits und getrennten Quellenbeiträgen, Restbeständen und Selbsttrash.
 Die gemeinsame Aktionsdarstellung unterscheidet jede freiwillige Aufteilung,
 auch gleichnamige Kopien, in nativen und nummerierten Angeboten. Die normale
 Chronik nennt Ziel, Quellenzahlung und Trashfolge bereits im einfachen Modus
-in DE/EN/FR. Die gerenderte Regression liegt in
+in DE/EN/FR. Auch wenn eine anschließende Ziehwahl den Eintrag konkretisiert,
+bleiben Zahlung, Restbestand und Selbsttrash im sichtbaren Titel erhalten.
+Die gerenderte Regression liegt in
 `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 
 Optionale bezahlte Zugriffseffekte veröffentlichen im gemeinsamen Accesspfad
@@ -552,14 +588,16 @@ erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
 ## Semantische Chronikdetails und Regressionen
 
-Der öffentliche Einstieg bleibt `apps/web/app/chronicle.ts`. Die Module in
-`apps/web/app/chronicle/` teilen die Darstellung nach Aufgaben auf.
+Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.
+Die Module in `apps/web/features/chronicle/model/` teilen die Darstellung nach
+Aufgaben und Ereignisfamilien auf. `apps/web/app/chronicle.ts` reicht App-Aufrufe
+an diesen Owner weiter.
 
 - `projection.ts` ordnet zusammengehörige Ereignisse zu und entscheidet, welche
   Einträge entfallen. `grouping.ts` liefert die Zug- und Rungruppen.
 - `event.ts` wählt bei vorhandenem Übersetzer `localized-event.ts`. Dieser Weg
-  nutzt weiterhin die übersetzten Detailtexte aus `chronicle-detail-presentation.ts`
-  im übergeordneten Verzeichnis. Ohne Übersetzer bereitet `event-facts.ts`
+  nutzt die übersetzten Detailtexte aus `event-detail.ts`; dessen Ereignisfamilien
+  stehen in `event-details/`. Ohne Übersetzer bereitet `event-facts.ts`
   die Angaben für einen Eintrag vor. `actions.ts` wählt die Darstellung nach
   Aktion und prüft bei `resolve_choice` die Auswahlarten in fester Reihenfolge.
   Nur die erste passende Beschreibung wird angewandt.
@@ -775,7 +813,9 @@ Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
 Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
 meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.
 Private Suchergebnisse bleiben verdeckt; ein öffentlich vorgezeigtes Programm
-wird erst im Auflösungseintrag benannt. `chronicle-stack-search.test.ts`
+wird erst im Auflösungseintrag benannt. Dieser ersetzt bei passender Folge
+den Suchbeginn und wird um die anschließende Installationsentscheidung
+ergänzt. `chronicle-stack-search.test.ts`
 prüft diesen Ablauf für Mantis und Temple Microcode Outlet in DE/EN/FR.
 Werten und Stehlen nennen die tatsächlich erhaltenen Agendapunkte bereits
 im einfachen Modus: `agendaPoints` plus `agendaPointBonus`, ohne den gesamten

@@ -1649,6 +1649,19 @@ Folgerisiken gelten weiterhin. Eine gequotete Zahlung-oder-ETR-Subroutine wird
 mit genau dieser Subroutine an die Engine-Breakerquote gebunden, damit eine
 billigere oder kostenlose Brechung in derselben Pfadberechnung erhalten bleibt.
 
+Nach der verbindlichen Moduswahl einer gedruckten Subroutine bleibt die
+Runner-Zahlung beim tatsächlichen Run-Root und Executor. In diesem Fenster
+existiert nur die gebundene `resolve_choice`-Aktion. Die Engine liefert deshalb
+die noch offenen Subroutinen des aktuellen Encounters zusätzlich in
+`subroutineModeQuote.encounterRemainingSubroutineIds`: nach bereits gebrochenen,
+aufgelösten und ignorierten Subroutinen sowie den aktuellen Trode-/Wartungsregeln.
+Ein leeres Array belegt ein leeres Restpaket; ein fehlendes Array belegt nichts.
+Der positive DTO-Vertrag bindet diese Fakten an Quelle, Run, Choice, Option und
+StateVersion. Der vorhandene Run-Risikodienst nutzt sie nach der Zahlung für
+seine Restpfadprüfung. Er erzeugt keine Ersatz-Fortsetzungsaktion. Native
+Owner-, Zahlungs-, Abbruch-, Replay- und Bindungsgegenfälle liegen im regulären
+AI-Paketpfad `runtime/printed-subroutine-payment.native.test.ts`.
+
 Die Quote zertifiziert `blockedOnlyByDamage` erst nach Prüfung aller bekannten
 Folge-Encounters. Der allgemeine Grund `harmful_unbroken_run_effect` genügt
 nicht: Eine Break-/Jack-out-Sperre ist kein bloßer Handpufferverstoß, und eine
@@ -4314,8 +4327,10 @@ weiteren Draw. P862 G7/D20 prüft die Wahl bei drei Handkarten und einem Tag.
 Eine sofort mögliche vollständige Tag-Entfernung
 hat Vorrang, wenn sie den bekannten Gegenschlag abwendet.
 
-Die aktuelle LegalAction bindet bei optionaler Tag-Entfernung die tatsächlich
-gewählte Menge in `cardImplementationTagAmount`, nicht das gedruckte Maximum.
+Bei sofortiger optionaler Tag-Entfernung bindet die Spiel- oder
+Aktivierungsaktion dieselbe gewählte Menge in `payload.removeTagAmount`,
+`executionParameters.removeTagAmount` und `cardImplementationTagAmount`.
+Bei einer Abweichung scheitert die Verarbeitung der Engine-Quote.
 Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
 Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
 `amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
@@ -4327,9 +4342,8 @@ Reduktion an `choose_tag_removal`, Action, Choice, Quelle und StateVersion.
 Die Hand wird erst nach der tatsächlichen Ziehauflösung beobachtet; die
 Spielaktion behauptet vorher keine gewählte Tagentfernung. Der
 Payloadresolver übernimmt ausschließlich die Bindung des gewählten Steps.
-Der akteursseitige DTO benötigt für
-diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
-unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
+Der akteursseitige DTO erhält die Mengenbindung und die unveränderte
+Action-ID. Die Engine revalidiert das vollständige Angebot.
 
 Bereits vor dem Ausspielen darf derselbe Defense-Owner eine spätere kostenlose
 Tagwahl vorbereiten. Die vorhandene `RunnerDrawTaxQuote` quotiert dafür den
@@ -6727,6 +6741,14 @@ solches Angebot nicht. Reine CardSpec-Vorschau, aktuelles Angebot und bereits
 installierte Quelle sind explizite Projektionskontexte. Eine installierte Bank
 verbraucht in ihrer Aufbauprojektion keine zweite Installation.
 
+Eine mit dem höchsten aktuellen Auszahlungsbetrag bewertete Finanzierung
+darf bei freier Mengenwahl nur Angebote verwenden, die diesen Betrag liefern.
+Ein gebundener Run behält die konkrete erste Aktion seiner geprüften Route.
+Die übrigen Mengen bleiben für den Spieler legal. Der native Entwicklungstest
+in `workers-fund.native.test.ts` prüft die tatsächliche Auszahlung, die
+anschließende Installation und den verbleibenden Aktionsvorrat in beiden
+Angebotsreihenfolgen.
+
 Gewöhnliche nützliche Handentwicklung erhält für ihre Bankfinanzierung P4.
 P2 bleibt einer akut gebundenen Defense-/Breakerantwort vorbehalten.
 Auch der Ersatz mehrerer Basiscreditaktionen durch eine reife Bank prüft
@@ -7596,6 +7618,37 @@ Eventkopf und erreicht die echte Engine-Choice über denselben Root/Executor.
 Vertauschte Ziel-IDs prüfen die fachliche Auswahl unabhängig von Optionsreihenfolge,
 anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
 
+## Materialprobe, Fremdwartung und Hardwarebedarf
+
+Beim Vergleich mit dem normalen Run prüft der Runner für Materialprobe
+dieselbe Bedingung wie bei der Zielbewertung. Verschleiß muss auf ICE des
+gewählten Forts liegen und im Heap muss offene Hardware bekannt sein.
+Die Rücknahme bleibt bis zum erfolgreichen Run bedingt.
+`runtime/spare-part-return.native.test.ts` lässt beide Varianten antreten.
+
+Bei Fremdwartung verwenden Vorbereitung und Ausführung dieselbe Prüfung
+für die normale Wartung im eigenen Zug und den Verbrauch über alle Kopien.
+Das Installationsziel der Ressource ist bereits an die Handkarte gebunden.
+Die KI verlangt einen jetzt erreichbaren und nach Installation finanzierbaren
+Run. Die spätere Stärkeänderung bezahlt den aktuellen Durchbruch nicht.
+Die Engine prüft vollständiges Brechen und Passieren am tatsächlichen ICE.
+
+Für Aster B-3 zählt nur der auf einem bekannten Weg nach HQ oder F&E
+verbrauchbare Teil des einmaligen Brecherguthabens. Bestehende Vorräte
+haben Vorrang. Zusätzlich braucht es Speicherbedarf oder eine bekannte
+Verkaufsoption. Beim Verkauf einer leeren Aster schützt die KI die belegten
+MU, zurückgelegte Programme und noch fehlende Programmtypen auf der Hand.
+Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
+
+Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
+eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommen der
+fehlende Chip für einen finanzierbaren Werkstatttausch und eine
+Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
+Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
+bleibt optional, der einzige benötigte Werkstattchip bleibt auf der Hand.
+`runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
+an einzelnen aktuellen Engine-Angeboten.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
@@ -8009,9 +8062,20 @@ regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
 `runnerProgramPreservationQuote`. Die Engine führt den angebotenen Kopf und
 jede zulässige gegnerische Programmwahl auf isolierten Zuständen aus. Jede
 Folge enthält das neu abgeleitete gesamte Brett einschließlich Rig, Kapazität,
-relativen ICE und Zugriffspreisen. Der Run-Owner verwendet darauf den
-bestehenden bekannten Remote-Payoff-Dienst samt verbleibendem Pfad. Eine
-Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
+relativen ICE und Zugriffspreisen. `runAfter` erhält zusätzlich die tatsächliche
+Movement-Phase und Position nach dem abgeschlossenen Quell-ICE-Pass, den
+Zeitpunkt `run.jack_out_window` und die verbleibenden Run-Guthaben. Der Run-Owner verwendet diese
+nativen Fortsetzungsfakten ohne die veralteten Continue-Angebote des
+Ausgangszustands. Der bestehende Remote-Payoff-Dienst berücksichtigt dadurch
+auch die noch mögliche Rez-Gelegenheit für Access-Effekte bekannter Root-Karten
+und bewertet nur den verbleibenden Pfad; bereits bezahlte Subroutinen und verbrauchte Run-Guthaben
+werden nicht erneut angesetzt. Öffnet die Passage des gerade abgearbeiteten
+ICE einen verpflichtenden Fort-Pass-Preis für den Weiterlauf, quotiert die Engine
+auch dessen tatsächliche Zahlung. Nach gegnerischem Programmtrash führt sie
+den real angebotenen kostenlosen Pass mit leerem Restpacket auf dem isolierten
+Zustand aus. Neue Antwort- oder Privatgrenzen, ausstehende Post-Pass-Trash-Wahlen
+und fehlende bezahlbare Passangebote bleiben unvollständig; zukünftige
+Action-IDs werden nicht veröffentlicht. Eine Zahlung, die einen anders erreichbar bleibenden bekannten Zielerfolg verliert,
 ist unzulässig; bleibt derselbe Erfolg erhalten, darf der Programmschutz
 Vorrang vor einem verlustreichen Verzicht erhalten. Die normale vollständige
 Begegnungskostenbewertung und die gebundene Runreserve bleiben maßgeblich;

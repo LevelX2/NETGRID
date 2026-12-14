@@ -1,6 +1,15 @@
+import type { RunnerStrategicProgramSearchTarget } from "./search-target-types";
+import {
+  finiteBreakerDemand,
+  needsWorkshopMaterial,
+  hasHardwareSale,
+} from "./hardware-demand";
 import type { AiDecisionInput } from "@netgrid/shared";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
+import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { rolesHaveBreakerRole } from "../../runtime/breaker-role-match";
@@ -50,21 +59,11 @@ function runnerUnrepresentedProgramDevelopmentTargets(
   });
 }
 
-export type RunnerStrategicProgramSearchTarget = {
-  definitionId: number;
-  purpose:
-    | "recurring_breaker_economy"
-    | "memory_support"
-    | "rd_pressure_support"
-    | "hq_pressure_support";
-  rank: number;
-  evidenceCodes: string[];
-};
-
 export function runnerStrategicProgramSearchTargets(
   input: AiDecisionInput,
   strategicIntent: RunnerStrategicIntentProfile,
   cardType: "program" | "hardware" = "program",
+  searchCost = 0,
 ): RunnerStrategicProgramSearchTarget[] | undefined {
   const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(
     input,
@@ -163,6 +162,63 @@ export function runnerStrategicProgramSearchTargets(
             ],
           },
         ];
+      }
+      if (cardType === "hardware") {
+        const hardware = planningCardByDefinitionId(definitionId)?.engine;
+        if (subtypes.has("chip") && needsWorkshopMaterial(input, searchCost)) {
+          return [
+            {
+              definitionId,
+              purpose: "workshop_material",
+              rank: 280,
+              evidenceCodes: ["runner_search_missing_workshop_chip"],
+            },
+          ];
+        }
+        const price = definition.installCost;
+        if (
+          price != null &&
+          price + searchCost <= input.playerView.own.credits
+        ) {
+          const demand = finiteBreakerDemand(
+            input,
+            definitionId,
+            price,
+            searchCost,
+          );
+          if (demand)
+            return [
+              {
+                definitionId,
+                purpose: "finite_breaker_pool",
+                rank: 260,
+                evidenceCodes: [
+                  "runner_search_finite_breaker_pool:" + demand.server,
+                ],
+              },
+            ];
+          if (
+            hardware?.lifecycle?.on_install?.some(
+              (e) =>
+                e.kind === "look_top_stack_take_matching" &&
+                (e.maxTaken ?? 0) > 0 &&
+                e.allowedTypes.includes("hardware") &&
+                e.costPerTaken === 0,
+            ) &&
+            input.playerView.own.stackOrRdCount > 1 &&
+            unrepresented.some((other) => other !== definitionId) &&
+            hasHardwareSale(input)
+          ) {
+            return [
+              {
+                definitionId,
+                purpose: "install_search",
+                rank: 130,
+                evidenceCodes: ["runner_search_consumable_installation"],
+              },
+            ];
+          }
+        }
       }
       if (
         preferredCentral === "rd" &&

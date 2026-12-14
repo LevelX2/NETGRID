@@ -1,10 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { describe, expect, it } from "vitest";
 
-const globalsCss = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-);
+const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("mobile runner zone content width", () => {
   const mobileCss = globalsCss.slice(

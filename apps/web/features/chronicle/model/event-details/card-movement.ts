@@ -1,0 +1,603 @@
+import type { EventDetailContext } from "../event-detail-context";
+import { type ChronicleDetail } from "../detail-types";
+import {
+  cardDefinitionIdValue,
+  cardDefinitionIdsFromCsv,
+} from "../../../cards/card-definition-id";
+import { chronicleServerLabel } from "../chronicle-public-location";
+import {
+  isDataFortReclamationInstallPayload,
+  isDataFortReclamationRezPayload,
+} from "../../../actions/action-payload";
+
+export function installedIcePositionDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { event, subject, server, t, p } = facts;
+  if (event.type === "install_card" && typeof p.iceInstallIndex === "number")
+    return {
+      title: t("details.corpIcePositionInstalled", {
+        subject,
+        server,
+        position: p.iceInstallIndex + 1,
+      }),
+      category: "card",
+      visibility: "public",
+    };
+}
+
+export function revealedStackInstallationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, s, d, b, name, known, say, detail, titles } = facts;
+  const revealedInstallStatus = s("revealedStackInstallStatus");
+  if (
+    revealedInstallStatus === "installed" ||
+    revealedInstallStatus === "memory" ||
+    (revealedInstallStatus === "trash_prevention" &&
+      b("eventModificationWindowOpened"))
+  ) {
+    const boxId = d("revealedStackInstallSourceDefinitionId");
+    const programId = d("revealedStackInstallProgramDefinitionId");
+    const boxName = name(boxId);
+    const programName = name(programId);
+    if (!boxId || !programId || !boxName || !programName)
+      throw Error("chronicle_revealed_stack_install_unbound");
+    const parts: string[] = [];
+    const protectorId = d("revealedStackInstallPreventionSourceDefinitionId");
+    if (protectorId !== undefined) {
+      const protector = name(protectorId);
+      const count = n("revealedStackInstallPreventedCount");
+      const disposition = s("revealedStackInstallPreventionDisposition");
+      if (
+        !protector ||
+        !count ||
+        !["trashed", "returned", "retained"].includes(disposition ?? "")
+      )
+        throw Error("chronicle_revealed_stack_install_prevention_unbound");
+      parts.push(
+        detail("trashPreventionWithTargets", {
+          source: protector,
+          count,
+          targets: boxName,
+        }),
+      );
+      if (disposition === "trashed")
+        parts.push(detail("sourceTrashed", { source: protector }));
+      if (disposition === "returned")
+        parts.push(detail("preventionSourceReturned", { source: protector }));
+      const credits = n("revealedStackInstallPreventionPaidCredits");
+      if (credits !== undefined && credits > 0)
+        parts.push(detail("preventionCreditsPaid", { amount: credits }));
+    }
+    const backupId = d("revealedStackInstallBackupSourceDefinitionId");
+    if (
+      revealedInstallStatus === "installed" &&
+      b("installDeferredForMemory") &&
+      n("trashedCount")
+    ) {
+      const cards = titles("trashedCardDefinitionIds");
+      if (cards.length !== n("trashedCount"))
+        throw Error("chronicle_box_memory_result_missing");
+      parts.push(
+        detail("muTrashed", { cards: cards.join(", "), count: cards.length }),
+      );
+    }
+    if (backupId !== undefined) {
+      const backup = name(backupId);
+      if (!backup)
+        throw Error("chronicle_revealed_stack_install_backup_unbound");
+      parts.push(detail("mysteryBackup", { source: boxName, backup }));
+    }
+    if (revealedInstallStatus === "installed" && backupId === undefined)
+      parts.push(
+        detail(b("selfTrashed") === true ? "sourceTrashed" : "sourceRemains", {
+          source: boxName,
+        }),
+      );
+    const result = say(
+      revealedInstallStatus === "installed"
+        ? "mysteryInstalled"
+        : revealedInstallStatus === "memory"
+          ? "mysteryInstallMemory"
+          : "mysteryTrashPrevention",
+      { source: boxName, program: programName, count: known(n("revealCount")) },
+      undefined,
+      "run",
+    );
+    return {
+      ...result,
+      title: [result.title, ...parts].join(" "),
+      cardDefinitionId: boxId,
+      cardTitle: boxName,
+      chips: [boxName],
+    };
+  }
+}
+
+export function heapInstallationAndProgramSwapDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, s, d, b, sourceId, name, say } = facts;
+  if (b("heapProgramInstalled")) {
+    const program = name(d("installedProgramDefinitionId")),
+      cost = n("installCostPaid");
+    if (!sourceId || !program || cost === undefined)
+      throw Error("heap_install_chronicle_incomplete");
+    return say("heapProgramInstalled", { program, cost });
+  }
+  if (s("programSwapStatus")) {
+    const status = s("programSwapStatus");
+    const returned = name(d("returnedProgramDefinitionId"));
+    const installed = name(d("installedProgramDefinitionId"));
+    if (
+      !sourceId ||
+      !returned ||
+      !["exchanged", "installed", "installation_pending"].includes(status!) ||
+      (status !== "installation_pending" &&
+        (!installed || n("programSwapInstallCredits") === undefined))
+    )
+      throw Error("chronicle_program_swap_binding_missing");
+    return status === "installation_pending"
+      ? say("programSwapPending", { returned })
+      : say(
+          status === "exchanged"
+            ? "programSwapCompleted"
+            : "programSwapInstalled",
+          {
+            returned,
+            program: installed!,
+            cost: n("programSwapInstallCredits")!,
+          },
+        );
+  }
+}
+
+export function rootToHqReturnDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { t, n, s, d, b, name, detail } = facts;
+  if (
+    d("corpRootToHqOpenedDefinitionId") ||
+    b("corpRootToHqReturned") !== undefined
+  ) {
+    const opened = d("corpRootToHqOpenedDefinitionId");
+    const result = d("corpRootToHqSourceDefinitionId");
+    const parts: string[] = [];
+    if (b("corpRootToHqReturned") !== undefined) {
+      if (!name(result) || n("corpRootToHqCreditsPaid") === undefined)
+        throw Error("chronicle_root_to_hq_result_missing");
+      const returned = b("corpRootToHqReturned") === true;
+      if (returned && n("corpRootToHqTargetPosition") === undefined)
+        throw Error("chronicle_root_to_hq_target_position_missing");
+      parts.push(
+        detail(returned ? "corpRootToHqReturned" : "corpRootToHqDeclined", {
+          source: name(result)!,
+          target:
+            name(d("corpRootToHqTargetDefinitionId")) ?? t("card.unknown"),
+          position: n("corpRootToHqTargetPosition") ?? "",
+          server: chronicleServerLabel(s("corpRootToHqServerId"), t),
+          credits: n("corpRootToHqCreditsPaid")!,
+        }),
+      );
+    }
+    if (opened) {
+      if (!name(opened)) throw Error("chronicle_root_to_hq_source_missing");
+      parts.push(detail("corpRootToHqOpened", { source: name(opened)! }));
+    }
+    const cardDefinitionId = result ?? opened!;
+    return {
+      title: parts.join(" "),
+      category: "run",
+      visibility: "public",
+      cardDefinitionId,
+      cardTitle: name(cardDefinitionId)!,
+      chips: [name(cardDefinitionId)!],
+    };
+  }
+}
+
+export function upgradeAndScoreBuildDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { t, p, hidden, n, s, d, sourceId, name, known, say } = facts;
+  if (hidden === "upgrade_exchange") {
+    const status = s("upgradeExchangeStatus"),
+      target = name(d("upgradeExchangePredecessorDefinitionId"));
+    const serverId = s("upgradeExchangeServerId"),
+      credits = n("upgradeExchangeCreditsPaid");
+    if (sourceId === undefined || !target || !serverId || credits === undefined)
+      throw Error("chronicle_upgrade_exchange_binding_missing");
+    const values = {
+      target,
+      server: chronicleServerLabel(serverId, t),
+      credits,
+    };
+    if (status === "search") return say("upgradeExchangeSearch", values);
+    if (status === "declined") return say("upgradeExchangeDeclined", values);
+    const replacement = name(d("upgradeExchangeReplacementDefinitionId"));
+    if (
+      !replacement ||
+      !["installed", "complete"].includes(status ?? "") ||
+      typeof p.upgradeExchangeRezzed !== "boolean"
+    )
+      throw Error("chronicle_upgrade_exchange_result_missing");
+    return say(
+      status === "installed"
+        ? "upgradeExchangeInstalled"
+        : "upgradeExchangeComplete",
+      {
+        ...values,
+        replacement,
+        rez: p.upgradeExchangeRezzed ? t("details.upgradeExchangeRez") : "",
+      },
+    );
+  }
+  if (hidden === "hq_upgrade_install") {
+    const status = s("upgradeBuildStatus"),
+      count = n("upgradeBuildInstalledCount");
+    if (
+      sourceId === undefined ||
+      count === undefined ||
+      n("upgradeBuildCreditsPaid") === undefined ||
+      n("upgradeBuildDrawCount") === undefined
+    )
+      throw Error("chronicle_upgrade_build_binding_missing");
+    if (status === "choice" && count === 0) return say("upgradeBuildChoice");
+    if (
+      !s("upgradeBuildServerId") ||
+      !["choice", "installed", "drawing", "complete"].includes(status ?? "")
+    )
+      throw Error("chronicle_upgrade_build_result_missing");
+    return say(
+      status === "choice"
+        ? "upgradeBuildNext"
+        : status === "drawing"
+          ? "upgradeBuildDrawing"
+          : status === "installed"
+            ? "upgradeBuildInstalled"
+            : "upgradeBuildComplete",
+      {
+        count,
+        credits: n("upgradeBuildCreditsPaid")!,
+        amount: n("upgradeBuildDrawCount")!,
+        server: chronicleServerLabel(s("upgradeBuildServerId"), t),
+      },
+    );
+  }
+  if (hidden === "scored_ice_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice") return say("scoreIceInstallChoice");
+    if (status === "declined") return say("scoreIceInstallDeclined");
+    if (status === "unavailable") return say("scoreIceInstallUnavailable");
+    if (status === "installed")
+      return say("scoreIceInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        position: known(n("scoreBuildIcePosition")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
+  if (hidden === "score_draw_or_install") {
+    const status = s("scoreBuildStatus");
+    if (status === "choice")
+      return say("scoreBuildChoice", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawn")
+      return say("scoreBuildDrawn", {
+        amount: known(n("scoreBuildDrawCount")),
+      });
+    if (status === "drawing") return say("scoreBuildDrawing");
+    if (status === "installed")
+      return say("scoreBuildInstalled", {
+        amount: known(n("scoreBuildCreditsPaid")),
+        server: chronicleServerLabel(s("scoreBuildServerId"), t),
+      });
+  }
+}
+
+export function archivesRootInstallationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, b, known, say } = facts;
+  if (b("archivesRootInstalled") === true)
+    return say("archivesRootInstalled", {
+      amount: known(n("installCreditsPaid")),
+    });
+}
+
+export function archivesAccessReturnDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { hidden, n, s, known, say } = facts;
+  if (
+    hidden === "archives_faceup_to_rd" ||
+    s("accessReplacement") === "archives_faceup_to_rd"
+  ) {
+    return say(
+      "archivesToRd",
+      {
+        amount: known(n("movedCount")),
+        shuffled: known(n("shuffledFaceUpArchivesCount")),
+      },
+      undefined,
+      "run",
+    );
+  }
+}
+
+export function corpHiddenZoneMovementDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { hidden, n, s, known, titles, say, detail } = facts;
+  if (hidden === "classic_corporate_shuffle_hq_to_rd")
+    return say(
+      "corporateShuffle",
+      { count: known(n("movedCount")) },
+      detail("privateHq"),
+    );
+  if (
+    hidden === "v1922_corp_archives_to_hq" &&
+    n("archivesRevealCount") !== undefined
+  )
+    return say(
+      "reclamation",
+      { count: n("archivesRevealCount")! },
+      detail("revealed", {
+        cards:
+          titles("archivesRevealDefinitionIds").join(", ") ||
+          s("archivesRevealTitles") ||
+          "",
+      }),
+    );
+}
+
+export function hqRetentionDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { ability, n, known, say } = facts;
+  if (ability === "successful_hq_run_corp_pay_to_retain_hq")
+    return say("retainHq", {
+      retained: known(n("retainedCount")),
+      discarded: known(n("discardedCount")),
+      amount:
+        n("retainedCount") === undefined
+          ? known(undefined)
+          : n("retainedCount")! * 2,
+    });
+}
+
+export function fortReclamationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, n, known, say } = facts;
+  if (isDataFortReclamationInstallPayload(p))
+    return {
+      ...say("fortInstall", {
+        count: known(n("installedCount")),
+        ice: known(n("installedIceCount")),
+        roots: known(n("installedRootCount")),
+        credits: known(n("temporaryCreditsProvided")),
+        candidates: known(n("dataFortReclamationRezCandidateCount")),
+      }),
+      category: "hidden",
+      visibility: "redacted",
+      cardDetailLines: [],
+    };
+  if (isDataFortReclamationRezPayload(p))
+    return say("fortRez", {
+      count: known(n("rezzedCount")),
+      ice: known(n("rezzedIceCount")),
+      roots: known(n("rezzedRootCount")),
+      temporary: known(n("temporaryCreditsSpent")),
+      normal: known(n("corpCreditsSpent")),
+    });
+}
+
+export function gripShuffleDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { n, s, b, say } = facts;
+  if (b("classicIndiscriminateResponseTeam") === true) {
+    if (s("interventionDecision") === "decline")
+      return { ...say("gripShuffleDeclined"), importance: "important" };
+    const count = n("runnerGripShuffledIntoStackCount");
+    const drawn = n("runnerCardsDrawnAfterGripShuffle");
+    return {
+      ...(count === undefined || drawn === undefined
+        ? say("gripShuffleResultMissing")
+        : say("gripShuffled", { count, drawn })),
+      importance: "important",
+    };
+  }
+}
+
+export function programInstallationMemoryDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    context,
+    p,
+    ability,
+    hidden,
+    n,
+    s,
+    d,
+    b,
+    name,
+    target,
+    known,
+    titles,
+    say,
+    detail,
+  } = facts;
+  const stackInstall =
+    hidden === "search_stack" && s("searchDestination") === "install_program";
+  if (
+    hidden === "self_modifying_code_install_program" ||
+    (hidden === "hidden_stack_program_install" &&
+      s("publicRevealKind") === "reveal" &&
+      d("publicRevealDefinitionId") !== undefined) ||
+    stackInstall ||
+    hidden === "sneak_preview_install_program"
+  ) {
+    const deferred =
+      b("installDeferredForMemory") === true ||
+      b("installPendingMemoryTrash") === true;
+    const installed =
+      b("installed") === true ||
+      b("installSucceeded") === true ||
+      s("searchDestination") === "runner_rig";
+    const publicStackSearch = stackInstall && s("searchReveal") === "public";
+    const searchSourceTitle = name(d("sourceDefinitionId")) ?? s("sourceTitle");
+    const showSearchSource =
+      !publicStackSearch || searchSourceTitle !== undefined;
+    return say(
+      deferred
+        ? "programPendingMu"
+        : installed
+          ? showSearchSource
+            ? "programInstalled"
+            : "programInstalledFromStack"
+          : showSearchSource
+            ? "programNotInstalled"
+            : "programNotInstalledFromStack",
+      {
+        ...(searchSourceTitle ? { source: searchSourceTitle } : {}),
+        program:
+          name(
+            d(
+              "publicRevealDefinitionId",
+              "installedProgramDefinitionId",
+              "cardDefinitionId",
+            ),
+          ) ??
+          (publicStackSearch ? s("publicRevealTitle", "title") : undefined) ??
+          context.cardTitle ??
+          target,
+      },
+      b("temporaryInstall") === true ||
+        hidden === "sneak_preview_install_program"
+        ? detail("returnsAtTurnEnd")
+        : undefined,
+    );
+  }
+  if (
+    hidden === "temporary_program_install" ||
+    hidden === "p3_38_stack_or_trash_program_install"
+  )
+    return say(
+      "temporaryProgramInstall",
+      { program: name(d("installedProgramDefinitionId")) ?? target },
+      detail("returnsAtTurnEnd"),
+    );
+  if (hidden === "temporary_program_install_end_turn_return")
+    return say("temporaryProgramReturn", {
+      count: known(n("returnedCount")),
+      cards: titles("returnedCardDefinitionIds").join(", "),
+    });
+  if (ability === "runner_program_trash_before_install") {
+    const programId = cardDefinitionIdValue(
+      p.installedProgramDefinitionId ?? p.targets?.installedProgramDefinitionId,
+    );
+    const program = name(programId);
+    if (!programId || !program)
+      throw Error("chronicle_runner_program_install_target_unbound");
+    const hostId = d("hostDefinitionId");
+    const host = name(hostId);
+    if (hostId && !host) throw Error("chronicle_program_install_host_missing");
+    if (b("installDeferredForMemory") === true)
+      return host
+        ? say("programPendingHost", { program, host })
+        : say("programPendingMu", { program });
+    if (b("installed") === false)
+      return say("programInstallCancelled", { program });
+    const count = n("trashedCount");
+    const trashedIds = cardDefinitionIdsFromCsv(s("trashedCardDefinitionIds"));
+    const cards = trashedIds.map(name);
+    if (
+      b("installed") !== true ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      count !== trashedIds.length ||
+      cards.some((title) => title === undefined)
+    )
+      throw Error("chronicle_runner_program_install_result_unbound");
+    const used = n("memoryUsedAfter"),
+      limit = n("memoryLimitAfter");
+    if (host) {
+      if (!count) throw Error("chronicle_program_install_host_trash_missing");
+      return say("programHostedAfterTrash", {
+        program,
+        host,
+        cards: cards.join(", "),
+      });
+    }
+    return say(
+      count > 0 ? "programInstalledAfterTrash" : "programInstalledDirect",
+      { program, cards: cards.join(", ") },
+      used !== undefined && limit !== undefined
+        ? detail("programInstallMemoryUsage", { used, limit })
+        : undefined,
+    );
+  }
+  if (hidden === "self_modifying_code_free_mu") {
+    const deferred = b("installDeferredForMemory") === true;
+    return say(
+      deferred ? "programPendingMu" : "programInstalled",
+      {
+        program:
+          name(d("installedProgramDefinitionId", "publicRevealDefinitionId")) ??
+          target,
+      },
+      deferred
+        ? undefined
+        : detail("muTrashed", {
+            cards: titles("trashedCardDefinitionIds").join(", "),
+            count: known(
+              n("trashedCount", "programTrashCount", "trashedProgramCount"),
+            ),
+          }),
+    );
+  }
+  if (b("uniqueCleanupResolved") === true)
+    return say("uniqueCleanup", {
+      card: name(d("uniqueDefinitionId")) ?? target,
+      count: known(n("uniqueCleanupCount")),
+    });
+  if (b("runnerMemoryCheckpointResolved") === true)
+    return say("memoryCheckpoint", {
+      cards: titles("trashedCardDefinitionIds").join(", "),
+      count: known(n("trashedCount", "trashedProgramCount")),
+    });
+}
+
+export function automaticStoredInstallationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { context, s, target, say, detail } = facts;
+  if (s("shellTradersAbility") === "auto_install_after_memory_choice")
+    return say(
+      "shellAutoInstalled",
+      { card: context.cardTitle ?? target },
+      detail("freeInstalled"),
+    );
+}
+
+export function publicZoneTransitionDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { action, s, b, say } = facts;
+  const genericKey = (
+    {
+      decline_trash: "accessAcknowledged",
+      move_to_set_aside: "setAside",
+      move_to_removed_from_game: "removedFromGame",
+      return_from_set_aside: "returnedFromSetAside",
+      change_card_control: "controlChanged",
+    } as Record<string, string>
+  )[action];
+  if (genericKey && b("hiddenZoneBarrier") !== true && !s("redactedKind"))
+    return say(genericKey);
+}

@@ -20,6 +20,7 @@ import {
   mustAction,
   sourceDefinition,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   CURRENT_RULES_BASELINE,
@@ -757,10 +758,7 @@ describe("Proteus PRO015 Bad-Publicity Run/Replacement Suite", () => {
   });
 
   it("opens Identity Donor only for Corp-turn Meat Damage, prevents it, moves the card to Heap, and uses the central BP loss gate", () => {
-    let state = baseState("pro015-identity-donor");
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    let state = toCorpTurnFromRunnerMain(baseState("pro015-identity-donor"));
     state.runner.tags = 1;
     state.corp.badPublicity = 5;
     const identityId = addRunnerGripCard(

@@ -11,11 +11,99 @@ import {
 } from "./card-image-lookup";
 import { fullCardImageAsset } from "../../card-image-manifest";
 
+const imageFixtures = vi.hoisted(() => {
+  const assetDirectory = "generated-lookup-fixtures";
+  function edition(printingId: string, language: "en" | "fr") {
+    const sha256 = (language === "en" ? "e" : "f").repeat(64);
+    return {
+      file: `${assetDirectory}/${printingId}-${language}-${sha256.slice(0, 16)}.webp`,
+      sha256,
+    };
+  }
+  return {
+    assetDirectory,
+    englishOnly: {
+      cardId: 9001,
+      printingId: "lookup_english_only",
+      title: { en: "English lookup fixture" },
+      en: edition("lookup_english_only", "en"),
+    },
+    french: {
+      cardId: 9002,
+      printingId: "lookup_french",
+      title: { en: "French lookup fixture", fr: "Image de test" },
+      en: edition("lookup_french", "en"),
+      fr: edition("lookup_french", "fr"),
+    },
+    withoutImages: { cardId: 9003, printingId: "lookup_without_images" },
+  };
+});
+
+vi.mock(
+  "@netgrid/runtime-data/browser-display-assets",
+  async (importOriginal) => {
+    const assets =
+      await importOriginal<
+        typeof import("@netgrid/runtime-data/browser-display-assets")
+      >();
+    const fixtureIds = new Set([
+      imageFixtures.englishOnly.cardId,
+      imageFixtures.french.cardId,
+      imageFixtures.withoutImages.cardId,
+    ]);
+    // Only these fixtures control absence; production manifests remain available.
+    return {
+      ...assets,
+      localizedDeCardSkinData: {
+        ...assets.localizedDeCardSkinData,
+        cards: assets.localizedDeCardSkinData.cards.filter(
+          (card) => !fixtureIds.has(card.cardId),
+        ),
+      },
+      fullCardImageCollections: [
+        ...assets.fullCardImageCollections.map((collection) => ({
+          ...collection,
+          data: {
+            ...collection.data,
+            cards: collection.data.cards.filter(
+              (card) => !fixtureIds.has(card.cardId),
+            ),
+          },
+        })),
+        {
+          assetDirectory: imageFixtures.assetDirectory,
+          data: {
+            schemaVersion: "generated-card-images-v1",
+            imageFormat: "full_card",
+            assetDirectory: imageFixtures.assetDirectory,
+            cards: [imageFixtures.englishOnly, imageFixtures.french],
+          },
+        },
+      ],
+    };
+  },
+);
+
 vi.mock("@netgrid/catalog", async (importOriginal) => {
   const catalog = await importOriginal<typeof import("@netgrid/catalog")>();
   return {
     ...catalog,
-    createRuntimeCardsById: vi.fn(catalog.createRuntimeCardsById),
+    createRuntimeCardsById: vi.fn(() => {
+      const cards = catalog.createRuntimeCardsById();
+      return {
+        ...cards,
+        ...Object.fromEntries(
+          [
+            imageFixtures.englishOnly,
+            imageFixtures.french,
+            imageFixtures.withoutImages,
+          ].map(({ cardId, printingId }) => [
+            cardId,
+            { ...cards[622]!, catalogCardId: cardId, printingId },
+          ]),
+        ),
+      };
+    }),
   };
 });
 
@@ -50,11 +138,12 @@ describe("card image lookup", () => {
   it.each(["netgrid", "personal"] as const)(
     "uses the other source only when the preferred %s face is absent",
     async (source) => {
-      const store = await personalFace("chrysalid_matrix_cm-c023");
+      const cardId = String(imageFixtures.withoutImages.cardId);
+      const store = await personalFace(imageFixtures.withoutImages.printingId);
       await expect(
         lookupCardImage(
-          "1023",
-          `http://netgrid.local/api/card-images/1023?source=${source}`,
+          cardId,
+          `http://netgrid.local/api/card-images/${cardId}?source=${source}`,
           { personalStore: store },
         ),
       ).resolves.toMatchObject({ kind: "personal" });
@@ -90,16 +179,35 @@ describe("card image lookup", () => {
   it.each(["netgrid", "personal"] as const)(
     "uses source priority for English when the requested French face is absent (%s)",
     async (source) => {
-      const asset = fullCardImageAsset(650, "en")!,
-        store = await personalFace(asset.printingId);
+      const cardId = String(imageFixtures.englishOnly.cardId);
+      const store = await personalFace(imageFixtures.englishOnly.printingId);
       await expect(
         lookupCardImage(
-          "650",
-          `http://netgrid.local/api/card-images/650?skin=fr&source=${source}`,
+          cardId,
+          `http://netgrid.local/api/card-images/${cardId}?skin=fr&source=${source}`,
           { personalStore: store },
         ),
       ).resolves.toMatchObject({
         kind: source === "personal" ? "personal" : "generated",
+      });
+    },
+  );
+
+  it.each(["netgrid", "personal"] as const)(
+    "keeps a registered French face ahead of an English import (%s)",
+    async (source) => {
+      const cardId = String(imageFixtures.french.cardId);
+      const store = await personalFace(imageFixtures.french.printingId);
+      await expect(
+        lookupCardImage(
+          cardId,
+          `http://netgrid.local/api/card-images/${cardId}?skin=fr&source=${source}`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({
+        kind: "generated",
+        relativePath: imageFixtures.french.fr.file,
+        contentHash: imageFixtures.french.fr.sha256,
       });
     },
   );
@@ -270,10 +378,11 @@ describe("card image lookup", () => {
 
   it("does not invent German skin assets for cards outside the localized registry", async () => {
     const root = await temporaryRoot();
+    const cardId = String(imageFixtures.withoutImages.cardId);
     await expect(
       lookupCardImage(
-        "2",
-        "http://netgrid.local/api/card-images/2?skin=de&v=test",
+        cardId,
+        `http://netgrid.local/api/card-images/${cardId}?skin=de&v=test`,
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toBeNull();
@@ -293,6 +402,10 @@ describe("card image lookup", () => {
     await writer.applyBindings("personal", [
       {
         printingId: "onr_v1_188_ai-chief-financial-officer",
+        assetHash: asset.assetHash,
+      },
+      {
+        printingId: imageFixtures.englishOnly.printingId,
         assetHash: asset.assetHash,
       },
     ]);
@@ -321,8 +434,8 @@ describe("card image lookup", () => {
     ).resolves.toMatchObject({ kind: "localized_de" });
     await expect(
       lookupCardImage(
-        "400",
-        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1&source=personal",
+        String(imageFixtures.englishOnly.cardId),
+        `http://netgrid.local/api/card-images/${imageFixtures.englishOnly.cardId}?skin=fr&variant=preview&collectionRevision=1&source=personal`,
         { personalStore: new CardImageStore({ root }) },
       ),
     ).resolves.toMatchObject({ kind: "personal", collectionRevision: 1 });
@@ -330,11 +443,12 @@ describe("card image lookup", () => {
 
   it("uses the English full face when a French image is unavailable", async () => {
     const personalStore = new CardImageStore({ root: await temporaryRoot() });
-    const asset = fullCardImageAsset(650, "en")!;
+    const cardId = String(imageFixtures.englishOnly.cardId);
+    const asset = imageFixtures.englishOnly.en;
     await expect(
       lookupCardImage(
-        "650",
-        `http://netgrid.local/api/card-images/650?skin=fr&v=${asset.sha256}`,
+        cardId,
+        `http://netgrid.local/api/card-images/${cardId}?skin=fr&v=${asset.sha256}`,
         { personalStore },
       ),
     ).resolves.toMatchObject({
@@ -400,9 +514,11 @@ describe("card image lookup", () => {
       printingId: "onr_v1_281_accounts-receivable",
     });
     await expect(
-      lookupCardImage("1023", "http://netgrid.local/api/card-images/1023", {
-        personalStore: new CardImageStore({ root }),
-      }),
+      lookupCardImage(
+        String(imageFixtures.withoutImages.cardId),
+        `http://netgrid.local/api/card-images/${imageFixtures.withoutImages.cardId}`,
+        { personalStore: new CardImageStore({ root }) },
+      ),
     ).resolves.toBeNull();
   });
 });

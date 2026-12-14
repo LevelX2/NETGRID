@@ -8,7 +8,7 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";

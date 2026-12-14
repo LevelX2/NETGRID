@@ -1,4 +1,9 @@
-import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import type {
+  CardDefinitionId,
+  CardInstanceId,
+  GameState,
+  LegalAction,
+} from "@netgrid/shared";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -14,6 +19,19 @@ import {
 } from "./run-duration-payment";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { visibleRunnerRunContinuationBoard } from "../view/runner-run-continuation-board";
+
+export function maintenanceAllowsPostPassCounter(
+  state: GameState,
+  definitionId: CardDefinitionId,
+) {
+  const receipt = state.normalMaintenanceThisTurn;
+  return (
+    !!receipt &&
+    receipt.turnSerial === state.turnSerial &&
+    receipt.controllers.includes("runner") &&
+    !receipt.postPassUsedDefinitionIds?.includes(definitionId)
+  );
+}
 
 const KIND = "add_counters_to_fully_broken_passed_ice";
 type CounterRule = Extract<
@@ -123,14 +141,10 @@ export function fullyBrokenPassedIceCounterActions(
       const requiresMaintenance =
         mechanic.limit ===
         "once_per_turn_per_definition_after_normal_maintenance";
-      const current = state.normalMaintenanceThisTurn;
       if (
         requiresMaintenance &&
         (!target.rezzed ||
-          !current ||
-          current.turnSerial !== state.turnSerial ||
-          !current.controllers.includes("runner") ||
-          current.postPassUsedDefinitionIds?.includes(source.definitionId))
+          !maintenanceAllowsPostPassCounter(state, source.definitionId))
       )
         return [];
       if (

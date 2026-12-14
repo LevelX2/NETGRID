@@ -1,0 +1,395 @@
+import {
+  isCardDefinitionId,
+  type MatchEventId,
+  type PublicEventPayload,
+  type PublicGameEvent,
+} from "@netgrid/shared";
+import { payloadAbilityId } from "../../actions/action-payload";
+import {
+  hasIndependentDecision,
+  projectResolvedChoice,
+  type ChoiceEvent,
+} from "./resolved-choices";
+
+export type ChronicleChoiceProgressProjection = {
+  eventOverridesById: Record<MatchEventId, ChoiceEvent>;
+  supersededByEventId: Record<MatchEventId, MatchEventId>;
+};
+
+/** Projects completed public choices; the engine journal stays unchanged. */
+export function chronicleChoiceProgressProjection(
+  events: readonly PublicGameEvent[],
+): ChronicleChoiceProgressProjection {
+  const eventOverridesById: Record<MatchEventId, ChoiceEvent> = {};
+  const supersededByEventId: Record<MatchEventId, MatchEventId> = {};
+  const openedTurnStartOrders = new Map<string, PublicGameEvent>();
+  for (const event of events) {
+    const resolved = event.publicPayload.turnStartOrderResolved;
+    if (resolved) {
+      const previous = openedTurnStartOrders.get(
+        `${resolved.side}:${resolved.stateVersion}`,
+      );
+      if (previous) {
+        const publicPayload = { ...previous.publicPayload };
+        delete publicPayload.turnStartOrderOpened;
+        delete publicPayload.corpStartOrderSourceDefinitionIds;
+        delete publicPayload.corpStartOrderSourceLocations;
+        delete publicPayload.runnerStartOrderOpened;
+        delete publicPayload.runnerStartOrderSourceDefinitionIds;
+        delete publicPayload.runnerStartOrderHiddenSourceCount;
+        eventOverridesById[previous.eventId] = { ...previous, publicPayload };
+      }
+    }
+    const opened = event.publicPayload.turnStartOrderOpened;
+    if (opened)
+      openedTurnStartOrders.set(`${opened.side}:${opened.stateVersion}`, event);
+  }
+  for (let index = 1; index < events.length; index += 1) {
+    const previous = events[index - 1]!;
+    const result = events[index]!;
+    if (
+      result.eventId !== previous.eventId + 1 ||
+      result.stateVersionBefore !== previous.stateVersionAfter ||
+      result.turnSerial !== previous.turnSerial
+    )
+      continue;
+    const progress = previous.publicPayload;
+    const outcome = result.publicPayload;
+    const sameSource = (key: string, resultKey = key) =>
+      isCardDefinitionId(progress[key]) && progress[key] === outcome[resultKey];
+    const sameActor =
+      progress.actor !== undefined && progress.actor === outcome.actor;
+    const removePrompt = (...keys: string[]) => {
+      const current = eventOverridesById[previous.eventId] ?? previous;
+      const publicPayload = { ...current.publicPayload };
+      for (const key of keys) delete publicPayload[key];
+      eventOverridesById[previous.eventId] = { ...current, publicPayload };
+    };
+
+    // A successful run can open the replacement window on the paid run
+    // action itself. Carry its ordinal through the hidden steps to the result.
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      typeof progress.serverLabel === "string" &&
+      progress.serverLabel === outcome.serverLabel
+    ) {
+      const sources = progress.accessReplacementSourceDefinitionIds;
+      const declined =
+        outcome.accessReplacementDecision === "declined" &&
+        sources === outcome.accessReplacementSourceDefinitionIds;
+      const used =
+        outcome.accessReplacement === "private_look" &&
+        isCardDefinitionId(outcome.sourceDefinitionId) &&
+        typeof sources === "string" &&
+        sources.split(",").includes(String(outcome.sourceDefinitionId));
+      const confirmed =
+        progress.accessReplacement === "private_look" &&
+        outcome.accessReplacement === "private_look" &&
+        (progress.actionType ?? previous.type) === "activated_card_ability" &&
+        (outcome.actionType ?? result.type) === "resolve_choice" &&
+        sameSource("sourceDefinitionId") &&
+        progress.privateLookZone === outcome.privateLookZone &&
+        progress.privateLookCount === outcome.privateLookCount;
+      if (
+        (progress.accessReplacementDecision === "offered" &&
+          (declined || used)) ||
+        confirmed
+      )
+        supersededByEventId[previous.eventId] = result.eventId;
+    }
+
+    const pendingProgramId =
+      progress.installedProgramDefinitionId ??
+      progress.targets?.installedProgramDefinitionId;
+    const installedProgramId =
+      outcome.installedProgramDefinitionId ??
+      outcome.targets?.installedProgramDefinitionId;
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      (progress.actionType ?? previous.type) === "install_card" &&
+      (outcome.actionType ?? result.type) === "resolve_choice" &&
+      payloadAbilityId(progress) === "runner_program_trash_before_install" &&
+      payloadAbilityId(outcome) === "runner_program_trash_before_install" &&
+      (progress.installDeferredForMemory ??
+        progress.targets?.installDeferredForMemory) === true &&
+      isCardDefinitionId(pendingProgramId) &&
+      pendingProgramId === installedProgramId &&
+      typeof (outcome.installed ?? outcome.targets?.installed) === "boolean" &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    if (
+      sameActor &&
+      progress.actor === "corp" &&
+      progress.hiddenZoneAction === "hq_upgrade_install" &&
+      outcome.hiddenZoneAction === "hq_upgrade_install" &&
+      sameSource("upgradeBuildSourceDefinitionId") &&
+      ["choice", "installed", "drawing"].includes(
+        String(progress.upgradeBuildStatus),
+      ) &&
+      ["choice", "installed", "drawing", "complete"].includes(
+        String(outcome.upgradeBuildStatus),
+      ) &&
+      cumulativeAmount(progress, outcome, "upgradeBuildInstalledCount") &&
+      cumulativeAmount(progress, outcome, "upgradeBuildCreditsPaid") &&
+      cumulativeAmount(progress, outcome, "upgradeBuildDrawCount") &&
+      (progress.upgradeBuildInstalledCount === 0 ||
+        (typeof progress.upgradeBuildServerId === "string" &&
+          progress.upgradeBuildServerId === outcome.upgradeBuildServerId)) &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    if (
+      sameActor &&
+      progress.programSwapStatus === "installation_pending" &&
+      ["installed", "exchanged"].includes(String(outcome.programSwapStatus)) &&
+      sameSource("programSwapSourceDefinitionId") &&
+      sameSource("returnedProgramDefinitionId") &&
+      !hasSeparateOutcome(progress) &&
+      (progress.normalCreditsSpent === undefined ||
+        progress.normalCreditsSpent === 0)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    if ((outcome.actionType ?? result.type) !== "resolve_choice") continue;
+
+    projectResolvedChoice(previous, result, {
+      eventOverridesById,
+      supersededByEventId,
+    });
+
+    if (
+      sameActor &&
+      progress.actor === "runner" &&
+      progress.hiddenZoneAction === "p3_37_look_top_stack_take_matching" &&
+      sameSource("sourceDefinitionId") &&
+      !hasSeparateOutcome(progress) &&
+      !hasSeparateOutcome(outcome)
+    ) {
+      const taken = outcome.takenCardCount;
+      const remaining = outcome.stackRemainderCount;
+      if (
+        (progress.actionType ?? previous.type) === "install_card" &&
+        progress.takenCardCount === undefined &&
+        outcome.hiddenZoneAction === progress.hiddenZoneAction &&
+        progress.privateLookCount === outcome.privateLookCount &&
+        typeof taken === "number" &&
+        typeof remaining === "number" &&
+        taken + remaining === progress.privateLookCount &&
+        typeof outcome.stackRemainderPending === "boolean"
+      ) {
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...progress,
+            ...outcome,
+            actionType: "install_card",
+            creditChanges: [
+              ...(progress.creditChanges ?? []),
+              ...(outcome.creditChanges ?? []),
+            ],
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      } else if (
+        (progress.actionType ?? previous.type) === "resolve_choice" &&
+        progress.stackRemainderPending === true &&
+        outcome.hiddenZoneAction === "stack_inspection_remainder" &&
+        outcome.stackRemainderPending === false &&
+        !outcome.creditChanges?.length &&
+        typeof remaining === "number" &&
+        remaining === progress.stackRemainderCount
+      ) {
+        // Carry the installation and the public reveal through the private ordering.
+        const selection = eventOverridesById[previous.eventId] ?? previous;
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...selection.publicPayload,
+            stackRemainderPending: false,
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
+
+    if (
+      progress.scoreBuildStatus === "choice" &&
+      sameSource("scoreBuildSourceDefinitionId") &&
+      ["drawing", "drawn", "installed"].includes(
+        String(outcome.scoreBuildStatus),
+      )
+    )
+      removePrompt("scoreBuildStatus");
+
+    if (
+      sameSource(
+        "normalMaintenanceDrawOpenedSourceDefinitionId",
+        "normalMaintenanceDrawSourceDefinitionId",
+      ) &&
+      sameSource("normalMaintenanceTargetDefinitionId") &&
+      ["pending", "completed", "declined"].includes(
+        String(outcome.normalMaintenanceDrawStatus),
+      )
+    )
+      removePrompt(
+        "normalMaintenanceDrawOpenedSourceDefinitionId",
+        "normalMaintenanceDrawOfferedAmount",
+      );
+
+    if (
+      sameSource(
+        "runnerInstallationDrawOpenedSourceDefinitionId",
+        "runnerInstallationDrawSourceDefinitionId",
+      ) &&
+      sameSource("runnerInstallationTargetDefinitionId") &&
+      ["pending", "completed", "declined"].includes(
+        String(outcome.runnerInstallationDrawStatus),
+      )
+    )
+      removePrompt(
+        "runnerInstallationDrawOpenedSourceDefinitionId",
+        "runnerInstallationDrawOfferedAmount",
+      );
+
+    if (
+      sameSource(
+        "corpRootToHqOpenedDefinitionId",
+        "corpRootToHqSourceDefinitionId",
+      ) &&
+      typeof outcome.corpRootToHqReturned === "boolean"
+    )
+      removePrompt("corpRootToHqOpenedDefinitionId");
+
+    if (
+      progress.encounterAugmentationOpened === true &&
+      sameSource("encounterAugmentationSourceDefinitionId") &&
+      typeof outcome.encounterAugmentationAccepted === "boolean"
+    )
+      removePrompt("encounterAugmentationOpened");
+
+    if (
+      sameActor &&
+      progress.actor === "corp" &&
+      progress.rezSubtypeChoiceOpened === true &&
+      outcome.rezSubtypeChosen === true &&
+      typeof progress.rezSubtypeChoiceCardInstanceId === "string" &&
+      progress.rezSubtypeChoiceCardInstanceId ===
+        outcome.selectedSubtypeCardInstanceId &&
+      sameSource(
+        "rezSubtypeChoiceCardDefinitionId",
+        "selectedSubtypeCardDefinitionId",
+      )
+    ) {
+      removePrompt(
+        "rezSubtypeChoiceOpened",
+        "rezSubtypeChoiceCardDefinitionId",
+      );
+      if (
+        (progress.actionType ?? previous.type) === "rez_card" &&
+        ["wall", "sentry", "code_gate"].includes(
+          String(outcome.selectedSubtype),
+        ) &&
+        (progress.resolvedEffects?.length ?? 0) === 0 &&
+        outcome.rezSubtypeChoiceOpened !== true &&
+        !hasSeparateOutcome(outcome)
+      ) {
+        // Keep the completed entry at the choice, with the original rez's
+        // action, payment and run context. The engine events stay untouched.
+        eventOverridesById[result.eventId] = {
+          ...result,
+          publicPayload: {
+            ...eventOverridesById[previous.eventId]!.publicPayload,
+            ...outcome,
+            actionType: "rez_card",
+          },
+        };
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
+
+    if (
+      (progress.actionType ?? previous.type) === "continue_run" &&
+      progress.encounterContinue === true &&
+      progress.subroutineModeChoiceOpened === true &&
+      typeof outcome.subroutineModeSelected === "string" &&
+      sameSource("sourceDefinitionId") &&
+      progress.subroutineIndex === outcome.subroutineIndex &&
+      !hasSeparateOutcome(progress)
+    )
+      supersededByEventId[previous.eventId] = result.eventId;
+
+    for (const [prefix, ability, serverKey, resultServerKey] of [
+      [
+        "runStartStrength",
+        "boost_other_fort_ice_at_run_start",
+        "runStartStrengthServerLabel",
+        "runStartStrengthServerLabel",
+      ],
+      [
+        "runStartIceMove",
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
+        "runStartIceMoveTargetServerLabel",
+        "targetServerLabel",
+      ],
+      [
+        "runStartIceSwap",
+        "swap_rezzed_ice_between_forts_at_run_start",
+        "runStartIceSwapTargetServerLabel",
+        "targetServerLabel",
+      ],
+    ] as const) {
+      const ids = progress[`${prefix}SourceDefinitionIds`];
+      const declined =
+        outcome[`${prefix}Decision`] === "declined" &&
+        ids === outcome[`${prefix}SourceDefinitionIds`] &&
+        progress[serverKey] === outcome[serverKey];
+      const used =
+        outcome.fortRunWindowAbility === ability &&
+        isCardDefinitionId(outcome.sourceDefinitionId) &&
+        typeof ids === "string" &&
+        ids.split(",").includes(String(outcome.sourceDefinitionId)) &&
+        progress[serverKey] === outcome[resultServerKey];
+      if (progress[`${prefix}Decision`] === "offered" && (declined || used))
+        removePrompt(`${prefix}Decision`);
+    }
+    if (
+      progress.runStartExposeChoice === true &&
+      sameSource(
+        "runStartExposeChoiceSourceDefinitionId",
+        "runStartExposeSourceDefinitionId",
+      ) &&
+      typeof outcome.runStartExposePaid === "boolean"
+    )
+      removePrompt("runStartExposeChoice");
+  }
+  return { eventOverridesById, supersededByEventId };
+}
+
+function cumulativeAmount(
+  progress: PublicEventPayload,
+  outcome: PublicEventPayload,
+  key: string,
+): boolean {
+  const before = progress[key],
+    after = outcome[key];
+  return (
+    typeof before === "number" &&
+    Number.isSafeInteger(before) &&
+    before >= 0 &&
+    typeof after === "number" &&
+    Number.isSafeInteger(after) &&
+    after >= before
+  );
+}
+
+function hasSeparateOutcome(payload: PublicEventPayload): boolean {
+  return (
+    hasIndependentDecision(payload) ||
+    (payload.resolvedEffects?.length ?? 0) > 0
+  );
+}

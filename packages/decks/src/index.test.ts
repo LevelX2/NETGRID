@@ -115,10 +115,131 @@ type StandardDeckCatalogEntry = {
     kind: "curated_local_deck";
     sourceDeckId: string;
     sourceDeckVersion: string;
+    periodical?: {
+      title: string;
+      issue: number;
+      pages: number[];
+      pdfSha256: string;
+    };
   };
 };
 
+// Approved TRQ import of 2026-12-07, documented in
+// docs/runbooks/netrunner-periodical-sources.md. These source-backed decks
+// remain required; later periodical imports may extend the catalog.
+const REVIEWED_TRQ_STANDARD_DECK_IDS = [
+  "standard_corp_trq04_a5_1",
+  "standard_runner_trq05_a4_1",
+  "standard_corp_trq06_a4_1",
+  "standard_runner_trq07_a5_1",
+  "standard_corp_trq08_a5_1",
+  "standard_runner_trq09_a3_1",
+  "standard_corp_trq10_a3_1",
+  "standard_corp_trq10_a3_2",
+  "standard_runner_trq11_a3_1",
+  "standard_runner_trq11_a3_2",
+  "standard_corp_trq12_a4_1",
+  "standard_runner_trq13_a4_1",
+  "standard_runner_trq13_a4_2",
+  "standard_corp_trq14_a4_1",
+  "standard_runner_trq14_a5_1",
+  "standard_runner_trq14_a5_2",
+  "standard_runner_trq14_a5_3",
+  "standard_runner_trq14_a5_4",
+  "standard_runner_trq15_a3_1",
+  "standard_runner_trq15_a3_2",
+  "standard_runner_trq15_a3_3",
+  "standard_runner_trq15_a3_4",
+  "standard_corp_trq16_a2_1",
+  "standard_corp_trq16_a2_2",
+  "standard_corp_trq16_a2_3",
+  "standard_corp_trq16_a6_1",
+  "standard_runner_trq16_a6_2",
+  "standard_runner_trq17_a2_1",
+  "standard_runner_trq17_a2_2",
+  "standard_corp_trq18_a3_1",
+  "standard_corp_trq18_a3_2",
+  "standard_corp_trq18_a3_3",
+  "standard_runner_trq19_a2_1",
+  "standard_runner_trq19_a2_2",
+  "standard_corp_trq20_a2_1",
+  "standard_corp_trq20_a2_2",
+  "standard_corp_trq20_a2_3",
+  "standard_corp_trq20_a2_4",
+  "standard_corp_trq20_a2_5",
+  "standard_runner_trq21_a2_1",
+  "standard_runner_trq21_a2_2",
+  "standard_runner_trq21_a2_3",
+  "standard_corp_trq22_a3_2",
+  "standard_corp_trq22_a3_3",
+  "standard_corp_trq22_a3_4",
+  "standard_corp_trq22_a3_5",
+  "standard_corp_trq22_a3_6",
+  "standard_runner_trq23_a2_1",
+  "standard_runner_trq23_a2_2",
+  "standard_runner_trq23_a2_3",
+  "standard_runner_trq23_a2_4",
+  "standard_runner_trq23_a2_5",
+  "standard_corp_trq23_a3_1",
+  "standard_corp_trq24_p3l_1",
+  "standard_corp_trq24_p4r_1",
+  "standard_corp_trq24_p5l_1",
+  "standard_corp_trq24_p6l_1",
+  "standard_corp_trq24_p6r_1",
+  "standard_runner_trq25_p2r_1",
+  "standard_runner_trq25_p3l_1",
+  "standard_corp_trq25_p3r_1",
+  "standard_corp_trq25_p4l_1",
+] as const;
+
+const periodicalDecks = (
+  standardDeckCatalogData.decks as StandardDeckCatalogEntry[]
+).filter((entry) => entry.source.periodical !== undefined);
+
 describe("deck validation and snapshots", () => {
+  it("preserves every reviewed TRQ deck and its source when the periodical catalog grows", () => {
+    expect(periodicalDecks.map((entry) => entry.standardDeckId)).toEqual(
+      expect.arrayContaining([...REVIEWED_TRQ_STANDARD_DECK_IDS]),
+    );
+    for (const id of REVIEWED_TRQ_STANDARD_DECK_IDS) {
+      const entry = periodicalDecks.find(
+        (candidate) => candidate.standardDeckId === id,
+      )!;
+      expect(entry.source).toMatchObject({
+        kind: "curated_local_deck",
+        sourceDeckVersion: "trq-reviewed-2026-12-07",
+        periodical: { title: "Top Runners’ Quarterly" },
+      });
+      expect(entry.standardDeckId).toBe(
+        `standard_${entry.side}_${entry.source.sourceDeckId.toLowerCase().replaceAll("-", "_")}`,
+      );
+      expect(entry.source.sourceDeckId).toMatch(/^TRQ\d{2}-/);
+      expect(entry.source.periodical!.issue).toBe(
+        Number(entry.source.sourceDeckId.slice(3, 5)),
+      );
+    }
+  });
+
+  it.each(periodicalDecks)(
+    "keeps current periodical deck $standardDeckId bound to a valid source",
+    (entry) => {
+      const periodical = entry.source.periodical!;
+      expect(entry.source.kind).toBe("curated_local_deck");
+      expect(entry.source.sourceDeckId.trim().length).toBeGreaterThan(0);
+      expect(entry.source.sourceDeckVersion.trim().length).toBeGreaterThan(0);
+      expect(periodical.title.trim().length).toBeGreaterThan(0);
+      expect(Number.isInteger(periodical.issue)).toBe(true);
+      expect(periodical.issue).toBeGreaterThan(0);
+      expect(periodical.pages.length).toBeGreaterThan(0);
+      expect(new Set(periodical.pages).size).toBe(periodical.pages.length);
+      for (const page of periodical.pages) {
+        expect(Number.isInteger(page)).toBe(true);
+        expect(page).toBeGreaterThan(0);
+      }
+      expect(periodical.pdfSha256).toMatch(/^[a-f0-9]{64}$/);
+    },
+  );
+
   it("keeps the curated standard-deck catalog unique, complete, and match-valid", () => {
     const runtimeCardsById = createRuntimeCardsById();
     const profiles = [
@@ -132,23 +253,36 @@ describe("deck validation and snapshots", () => {
     const localCuration = standardDeckCurationData.localDeckLibrary;
     const projectCuration = standardDeckCurationData.projectSnapshots;
 
-    expect(
-      entries.filter((entry) => "periodical" in entry.source),
-    ).toHaveLength(62);
     expect(new Set(entries.map((entry) => entry.standardDeckId)).size).toBe(
       entries.length,
     );
-    expect(localCuration.counts).toEqual({
-      standard: entries.filter((entry) => !("periodical" in entry.source))
-        .length,
-      internal_ai: 2,
-      retire: 1,
-      test_fixture: 10,
-    });
-    expect(projectCuration.counts).toEqual({
-      test_fixture: 10,
-      internal_ai: 11,
-    });
+    const classifications = [
+      ...standardDeckCurationData.policy.normalUiClassifications,
+      ...standardDeckCurationData.policy.hiddenClassifications,
+    ];
+    for (const curation of [localCuration, projectCuration]) {
+      const counts: Record<string, number> = curation.counts;
+      for (const entry of curation.entries) {
+        expect(classifications).toContain(entry.classification);
+        expect(counts).toHaveProperty(entry.classification);
+      }
+      for (const [classification, count] of Object.entries(counts)) {
+        expect(classifications).toContain(classification);
+        expect(count).toBe(
+          curation.entries.filter(
+            (entry) => entry.classification === classification,
+          ).length,
+        );
+      }
+    }
+    const localSourceIds = localCuration.entries.map(
+      (entry) => entry.sourceDeckId,
+    );
+    const projectSnapshotIds = projectCuration.entries.map(
+      (entry) => entry.deckSnapshotId,
+    );
+    expect(new Set(localSourceIds).size).toBe(localSourceIds.length);
+    expect(new Set(projectSnapshotIds).size).toBe(projectSnapshotIds.length);
     const localIds = localCuration.entries
       .filter((entry) => entry.classification === "standard")
       .map((entry) => entry.standardDeckId);

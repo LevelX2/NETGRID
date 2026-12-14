@@ -1,4 +1,8 @@
 import { bindActivatedDrawQuote } from "./activated-draw-quote";
+import {
+  activatedTagRemovalMaximum,
+  tagRemovalSelections,
+} from "./card-implementation-tag-selection";
 import { preparedIceEncounterEffect } from "./prepared-ice-encounters";
 import {
   selectedHostedCreditEffect,
@@ -195,6 +199,28 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    const tagLimit = activatedTagRemovalMaximum(ability);
+    if (tagLimit !== undefined) {
+      const payload = activatedAbilityPayload(
+        sourceCardId,
+        ability,
+        binding,
+        state,
+      );
+      for (const { amount } of tagRemovalSelections(state, tagLimit)) {
+        actions.push(
+          createBoundAction(
+            `${amount} ${amount === 1 ? "Tag" : "Tags"} entfernen`,
+            {
+              ...payload,
+              removeTagAmount: amount,
+              cardImplementationTagAmount: amount,
+            },
+          ),
+        );
+      }
+      continue;
+    }
     const heap = ability.effects.find(
       (x) => x.kind === "install_faceup_heap_program",
     );

@@ -706,7 +706,7 @@ describe("Originalset Spotcheck 2026-05-16 Breaker/Ice Subtype Mix hardening", (
         action.type === "activated_card_ability" &&
         sourceDefinition(seeya, action) === 270,
     );
-    expect(expose.label).toBe("SeeYa: installierte Korp-Karte exposen");
+    expect(expose.label).toBe("Expose an installed Corp card");
     expect(expose.payload).not.toHaveProperty("targetDefinitionId");
     expect(expose.payload).not.toHaveProperty(
       "cardImplementationExposeTargetId",

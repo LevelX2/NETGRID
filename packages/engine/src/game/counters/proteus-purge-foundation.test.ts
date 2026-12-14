@@ -1,3 +1,4 @@
+import { toRunnerTurn } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { RandomPurposeCode } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -296,13 +297,12 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
   );
 
   it("applies Tax and Pipe counters at Corp start of turn", () => {
-    let state = createGame({
-      seed: "proteus-8d-tax-pipe-start",
-      setupMode: "completed",
-    });
-    state.activeSide = "runner";
-    state.phase = "runner_action_phase";
-    state.timingPoint = "runner_action.main";
+    let state = toRunnerTurn(
+      createGame({
+        seed: "proteus-8d-tax-pipe-start",
+        setupMode: "completed",
+      }),
+    );
     state.runner.clicks = 0;
     state.corp.credits = 5;
     state.purgeableRunnerVirusCounters = {
@@ -450,13 +450,12 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
   );
 
   it("resolves Scaldan start-of-turn dice through RandomDrawRecords and the Bad-Publicity gate", () => {
-    let state = createGame({
-      seed: "proteus-8f-scaldan-start",
-      setupMode: "completed",
-    });
-    state.activeSide = "runner";
-    state.phase = "runner_action_phase";
-    state.timingPoint = "runner_action.main";
+    let state = toRunnerTurn(
+      createGame({
+        seed: "proteus-8f-scaldan-start",
+        setupMode: "completed",
+      }),
+    );
     state.runner.clicks = 0;
     state.corp.badPublicity = 6;
     state.purgeableRunnerVirusCounters = {

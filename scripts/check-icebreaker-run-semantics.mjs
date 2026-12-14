@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { cardSpecSetIdsForDefinitionId } from "../packages/cards/src/engine/index.ts";
 import { CARD_DEFINITIONS_BY_ID } from "../packages/engine/src/index.ts";
+import {
+  checkIcebreakerSet,
+  ICEBREAKER_SET_REGRESSIONS,
+} from "./lib/icebreaker-set-regressions.mjs";
 
 const root = process.cwd();
 const cards = Object.values(CARD_DEFINITIONS_BY_ID).filter(
@@ -17,16 +22,18 @@ const forbiddenActiveRunFallbacks = [
 const failures = forbiddenActiveRunFallbacks
   .filter((symbol) => activeRunPath.includes(symbol))
   .map((symbol) => `aktiver Icebreaker-Run nutzt weiterhin ${symbol}`);
-if (cards.length !== 60)
-  failures.push(
-    `effektiver Icebreaker-Pool hat ${cards.length} statt 60 Karten`,
+for (const regression of ICEBREAKER_SET_REGRESSIONS) {
+  const setFailures = checkIcebreakerSet(
+    regression,
+    CARD_DEFINITIONS_BY_ID,
+    cardSpecSetIdsForDefinitionId,
   );
-for (const cardId of [
-  138,
-  150,
-])
-  if (!cards.some((card) => card.id === cardId))
-    failures.push(`effektiver Icebreaker-Pool vermisst ${cardId}`);
+  failures.push(...setFailures);
+  if (setFailures.length === 0)
+    console.log(
+      `Icebreaker-Set ${regression.setId}: ${regression.cardDefinitionIds.length} erwartete Breaker vorhanden.`,
+    );
+}
 if (failures.length > 0) {
   console.error(
     `Icebreaker-Run-Semantik fehlgeschlagen:\n${failures.map((item) => `- ${item}`).join("\n")}`,

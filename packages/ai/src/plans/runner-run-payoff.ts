@@ -2,7 +2,10 @@ import type { ActionSemanticCandidate } from "../action-semantic-candidate-types
 import type { PlanSchedulerContext } from "./plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../run-analysis/runner-run-target-types";
 import { visibleRunnerTraceThreatOnServer } from "../runner/visible-runner-threat";
-import { runnerRunProjectionPreservesNormalAccess } from "../actions/run-action-projection";
+import {
+  hasVisibleHardwareReturn,
+  runnerRunProjectionPreservesNormalAccess,
+} from "../actions/run-action-projection";
 export function runnerCardRunHasVisibleDifferentialPayoff(
   input: PlanSchedulerContext["input"],
   candidate: ActionSemanticCandidate,
@@ -32,13 +35,34 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
   ) {
     return false;
   }
+  const route = runTargetEvaluations?.find(
+    (evaluation) =>
+      evaluation.actionId === candidate.actionId &&
+      evaluation.targetServerId === serverId,
+  );
+  if (route && hasVisibleHardwareReturn(input, route.runActionProjection))
+    return true;
   return (candidate.effectTargets ?? []).some((target) => {
-    if (target === "optional_runner_gain_credits" || target === "run.successful_run_credit_gain") {
-      const quoted = runTargetEvaluations?.find(e =>
-        e.actionId === candidate.actionId && e.targetServerId === serverId);
-      if (target === "optional_runner_gain_credits" ||
-          quoted?.runActionProjection.accessReplacement === "optional_runner_gain_credits")
-        return quoted !== undefined && !runnerRunProjectionPreservesNormalAccess(input, quoted.runActionProjection);
+    if (
+      target === "optional_runner_gain_credits" ||
+      target === "run.successful_run_credit_gain"
+    ) {
+      const quoted = runTargetEvaluations?.find(
+        (e) =>
+          e.actionId === candidate.actionId && e.targetServerId === serverId,
+      );
+      if (
+        target === "optional_runner_gain_credits" ||
+        quoted?.runActionProjection.accessReplacement ===
+          "optional_runner_gain_credits"
+      )
+        return (
+          quoted !== undefined &&
+          !runnerRunProjectionPreservesNormalAccess(
+            input,
+            quoted.runActionProjection,
+          )
+        );
     }
     if (
       target === "make_run" ||

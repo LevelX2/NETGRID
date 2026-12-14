@@ -3393,6 +3393,9 @@
             "rezCostPaid": 4,
             "abilityFamily": "run-access",
             "cardId": "cl1"
+          },
+          "executionParameters": {
+            "variableRezValue": 0
           }
         },
         {
@@ -3419,6 +3422,9 @@
             "rezCostPaid": 6,
             "abilityFamily": "run-access",
             "cardId": "cl1"
+          },
+          "executionParameters": {
+            "variableRezValue": 1
           }
         },
         {
@@ -5581,6 +5587,9 @@
           "rezCostPaid": 4,
           "abilityFamily": "run-access",
           "cardId": "cl1"
+        },
+        "executionParameters": {
+          "variableRezValue": 0
         }
       },
       {
@@ -5607,6 +5616,9 @@
           "rezCostPaid": 6,
           "abilityFamily": "run-access",
           "cardId": "cl1"
+        },
+        "executionParameters": {
+          "variableRezValue": 1
         }
       },
       {

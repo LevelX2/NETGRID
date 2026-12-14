@@ -44,16 +44,23 @@ const EXPECTED_PROTEUS_VISIBLE_BASELINE_CARD_IDS = [
 ] as const;
 
 describe("card set support catalog source", () => {
-  it("loads exactly the active card/support files", () => {
+  it("loads every public card set while retaining the required set baseline", () => {
     const sets = loadCardSets();
-    expect(sets.map((entry) => entry.set.setId)).toEqual([
-      "testset",
-      "system",
-      "originalset-v1",
-      "proteus",
-      "classic",
-      "maintenance-window",
-    ]);
+    const setIds = sets.map((entry) => entry.set.setId);
+    expect(setIds).toEqual(
+      expect.arrayContaining([
+        "testset",
+        "system",
+        "originalset-v1",
+        "proteus",
+        "classic",
+        "maintenance-window",
+      ]),
+    );
+    const publicSetIds = new Set(
+      listPublicCardViews().map((card) => card.printings[0]?.setId),
+    );
+    expect([...setIds].sort()).toEqual([...publicSetIds].sort());
     expect(TESTSET_CARD_IDS).toHaveLength(36);
     expect(ORIGINALSET_V1_CARD_IDS).toHaveLength(374);
     expect(PROTEUS_CARD_IDS).toHaveLength(154);
@@ -243,7 +250,6 @@ describe("card set support catalog source", () => {
     const publicCardViewsById = new Map(
       listPublicCardViews().map((view) => [view.cardDefinitionId, view]),
     );
-    const variableCostIds: number[] = [];
     let playablePlayCardCount = 0;
 
     for (const cardId of activeRuntimeCardIds) {
@@ -283,7 +289,6 @@ describe("card set support catalog source", () => {
         expect(card.numeric.cost, String(cardId)).toBe(card.playCost.credits);
         expect(definition.cost, String(cardId)).toBe(card.playCost.credits);
       } else {
-        variableCostIds.push(cardId);
         expect(Object.keys(card.playCost).sort(), String(cardId)).toEqual([
           "creditsPerX",
           "kind",
@@ -292,18 +297,43 @@ describe("card set support catalog source", () => {
         ]);
         expect(card.numeric.cost, String(cardId)).toBeNull();
         expect(definition.cost, String(cardId)).toBeUndefined();
-        expect(card.playCost).toEqual({
-          kind: "variable_x",
-          minimumX: cardId === 511 ? 0 : 1,
-          creditsPerX: 1,
-          maximumX: { kind: "context" },
+        expect(card.playCost.kind, String(cardId)).toBe("variable_x");
+        expect(Number.isInteger(card.playCost.minimumX), String(cardId)).toBe(
+          true,
+        );
+        expect(card.playCost.minimumX, String(cardId)).toBeGreaterThanOrEqual(
+          0,
+        );
+        expect(
+          Number.isInteger(card.playCost.creditsPerX),
+          String(cardId),
+        ).toBe(true);
+        expect(card.playCost.creditsPerX, String(cardId)).toBeGreaterThan(0);
+        expect(card.playCost.maximumX, String(cardId)).toEqual({
+          kind: "context",
         });
       }
     }
 
     expect(playablePlayCardCount).toBeGreaterThanOrEqual(136);
-    expect(variableCostIds.sort()).toEqual([107, 511]);
   });
+
+  it.each([
+    { cardId: 107, minimumX: 1 }, // Emergency Rig (Proteus)
+    { cardId: 511, minimumX: 0 }, // Power Grid Overload (Originalset)
+  ])(
+    "retains the reviewed X-cost contract for card $cardId",
+    ({ cardId, minimumX }) => {
+      const card = createRuntimeCardsById()[cardId];
+      expect(activeRuntimeCardIds).toContain(cardId);
+      expect(card?.playCost).toEqual({
+        kind: "variable_x",
+        minimumX,
+        creditsPerX: 1,
+        maximumX: { kind: "context" },
+      });
+    },
+  );
 
   it("uses the current public rules text for every active runtime card", () => {
     const cards = createRuntimeCardsById();
@@ -516,14 +546,9 @@ describe("card set support catalog source", () => {
     const hash = computeSnapshotHash(snapshot);
     const index = createCatalogIndex(snapshot, hash);
     expect(validateSnapshot(snapshot)).toEqual({ ok: true, errors: [] });
-    expect(index.filters.sets.sort()).toEqual([
-      "classic",
-      "maintenance-window",
-      "originalset-v1",
-      "proteus",
-      "system",
-      "testset",
-    ]);
+    expect([...index.filters.sets].sort()).toEqual(
+      [...new Set(snapshot.cards.map((card) => card.setId))].sort(),
+    );
     expect(searchCatalog(index, { status: "ai_supported" })).toHaveLength(
       activeAiApprovedCardIds.length,
     );

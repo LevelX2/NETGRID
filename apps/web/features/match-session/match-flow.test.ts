@@ -11,6 +11,7 @@ import {
   type ApiCreateMatchResponse,
   type ApiJoinMatchResponse,
   type ApiSidePayload,
+  type ApiLobbyPayload,
 } from "@netgrid/shared";
 import de from "../../messages/de.json";
 import { deriveMatchStart } from "../../app/match-start";
@@ -19,6 +20,9 @@ import { matchEntry } from "./match-entry";
 import { matchTransitions } from "./match-transitions";
 import { matchRecovery } from "./match-recovery";
 import { matchLifecycle } from "./match-lifecycle";
+import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
+import { createMatchEntryRequests } from "./match-entry-request";
 import type { ConfirmationDialogRequest } from "../app-shell/ConfirmationDialog";
 
 const io = vi.hoisted(() => ({
@@ -29,19 +33,21 @@ const io = vi.hoisted(() => ({
   removeRecentSession: vi.fn(),
   clearStoredSession: vi.fn(),
   updateSessionRecovery: vi.fn(),
+  readLocalStorage: vi.fn(),
+  loadRecentSession: vi.fn(),
 }));
 vi.mock("../../lib/client-api", async (original) => ({
   ...(await original<typeof import("../../lib/client-api")>()),
   postJson: io.postJson,
   bootstrap: io.bootstrap,
 }));
-vi.mock("../../app/session-recovery", () => ({
+vi.mock("../../app/session-recovery", async (original) => ({
+  ...(await original<typeof import("../../app/session-recovery")>()),
   ...io,
-  loadRecentSession: () => null,
+  loadRecentSession: io.loadRecentSession,
 }));
 vi.mock("../../lib/local-storage", () => ({
-  rememberDisplayName: vi.fn(),
-  readLocalStorage: () => null,
+  readLocalStorage: io.readLocalStorage,
 }));
 const session: SessionInfo = {
   matchId: "example",
@@ -89,13 +95,23 @@ const gameT = createTranslator({
   messages: de,
   namespace: "Board.page",
 });
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  io.readLocalStorage.mockReturnValue(null);
+  io.loadStoredSession.mockReturnValue(null);
+  io.loadRecentSession.mockReturnValue(null);
+  io.persistSession.mockReturnValue({ ok: true });
+  io.updateSessionRecovery.mockReturnValue({ ok: true });
+  io.clearStoredSession.mockReturnValue({ ok: true });
+  io.removeRecentSession.mockReturnValue({ ok: true });
+});
 
 function setup(initial: SessionInfo | null = session) {
-  const sessionRef = { current: initial };
-  const setPayload = vi.fn(),
-    setLobby = vi.fn(),
-    presentMatchStartLogo = vi.fn(),
+  const sessionState = createMatchSessionState();
+  const binding = sessionState.setSession(initial);
+  if (initial) sessionState.acceptView(active, binding);
+  const { sessionRef } = sessionState;
+  const presentMatchStartLogo = vi.fn(),
     setNotice = vi.fn(),
     reconnectSocket = vi.fn(),
     selectStartTab = vi.fn(),
@@ -104,16 +120,12 @@ function setup(initial: SessionInfo | null = session) {
     setConfirmationDialog =
       vi.fn<(dialog: ConfirmationDialogRequest) => void>();
   const transitions = matchTransitions({
-    setPayload,
-    setLobby,
+    sessionState,
+    storage: createMatchSessionStorage(sessionState),
     presentMatchStartLogo,
-    setSession: (next) => {
-      sessionRef.current = next;
-    },
   });
   const common = {
     session: initial,
-    sessionRef,
     transitions,
     setConnection: vi.fn(),
     setRecentSession: vi.fn(),
@@ -151,8 +163,7 @@ function setup(initial: SessionInfo | null = session) {
   return {
     common,
     transitions,
-    setPayload,
-    setLobby,
+    sessionState,
     sessionRef,
     setNotice,
     reconnectSocket,
@@ -191,12 +202,20 @@ describe("entering a match", () => {
       runnerDeckSnapshotId: "runner-deck",
       corpDeckSnapshotId: "corp-deck",
     }));
+    const accountBinding = { accountId: null, csrfToken: "" };
     const options: Parameters<typeof matchEntry>[0] = {
       feedback: ui.common.feedback,
       transitions: ui.transitions,
+      requests: createMatchEntryRequests({
+        sessionState: ui.sessionState,
+        account: () => accountBinding,
+        setPending: vi.fn(),
+      }),
       accountSession: { account: null, csrfToken: "" },
       gameT,
       displayName: "Alex",
+      rememberDisplayName: vi.fn(() => true),
+      setupPreferencesStatus: "ready",
       seed: "example",
       setSeed: vi.fn(),
       deckPairPayload,
@@ -219,8 +238,6 @@ describe("entering a match", () => {
         useSecondaryDeckSlots: false,
       },
       join: {
-        accountRejoinInFlightRef: { current: false },
-        setAccountRejoiningMatchId: vi.fn(),
         closeSocket: ui.closeSocket,
         setEntryTab: vi.fn(),
         setActiveMatchWorkspace: vi.fn(),
@@ -253,12 +270,12 @@ describe("entering a match", () => {
       }),
     );
     expect(ui.sessionRef.current?.side).toBe("corp");
-    expect(ui.setLobby).toHaveBeenCalledWith(
+    expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({
         pendingDeckHandshake: expect.objectContaining({ required: true }),
       }),
     );
-    expect(ui.setPayload).toHaveBeenCalledWith(null);
+    expect(ui.sessionState.getSnapshot().view).not.toHaveProperty("playerView");
     expect(ui.presentMatchStartLogo).not.toHaveBeenCalled();
   });
   it("refuses to create a match with an unavailable deck", async () => {
@@ -276,23 +293,56 @@ describe("entering a match", () => {
       "participant_b",
       expect.any(String),
     );
-    expect(ui.setPayload).toHaveBeenCalledWith(
+    expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({ playerView, side: "runner" }),
     );
-    expect(ui.setLobby).toHaveBeenCalledWith(null);
+    expect(ui.sessionState.getSnapshot().view).toHaveProperty("playerView");
   });
   it("does not replace the view or store a session after a rejected join", async () => {
     const ui = entry();
     io.postJson.mockResolvedValue({ error: { code: "rejected" } });
     await matchEntry(ui.options).joinMatch();
     expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
-    expect(ui.setPayload).not.toHaveBeenCalled();
-    expect(ui.setLobby).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
     expect(io.persistSession).not.toHaveBeenCalled();
   });
 });
 
 describe("recovering a match", () => {
+  it.each([
+    ["display-name", "readLocalStorage"],
+    ["session", "loadStoredSession"],
+    ["recent-sessions", "loadRecentSession"],
+  ] as const)(
+    "reports a %s storage failure before changing the selected match and can retry",
+    async (stage, reader) => {
+      const ui = setup(null);
+      io[reader].mockImplementationOnce(() => {
+        throw new DOMException("denied", "SecurityError");
+      });
+      const url = new URL(
+        "https://example.invalid/?matchId=next&joinToken=invite",
+      );
+      const result = await ui.recovery.restoreOnStart(url);
+      expect(result).toMatchObject({
+        kind: "storage-error",
+        operation: "load",
+        stage,
+        name: "SecurityError",
+      });
+      expect(ui.sessionRef.current).toBeNull();
+      expect(ui.selectStartTab).not.toHaveBeenCalled();
+      expect(ui.setJoinToken).not.toHaveBeenCalled();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(
+        de.Notices.sessionStorageReadFailed,
+      );
+      expect(io.bootstrap).not.toHaveBeenCalled();
+      expect(io.postJson).not.toHaveBeenCalled();
+      await ui.recovery.restoreOnStart(url);
+      expect(ui.selectStartTab).toHaveBeenLastCalledWith("join");
+      expect(ui.setJoinToken).toHaveBeenLastCalledWith("invite");
+    },
+  );
   it("prefills a different invitation without opening the stored match", async () => {
     const ui = setup(null);
     io.loadStoredSession.mockReturnValue(session);
@@ -312,8 +362,7 @@ describe("recovering a match", () => {
       await ui.recovery.restoreOnStart(
         new URL("https://example.invalid/" + query),
       );
-      expect(ui.setPayload).toHaveBeenCalledWith(active);
-      expect(ui.setLobby).toHaveBeenCalledWith(null);
+      expect(ui.sessionState.getSnapshot().view).toEqual(active);
       expect(io.postJson).not.toHaveBeenCalled();
     },
   );
@@ -324,7 +373,7 @@ describe("recovering a match", () => {
     io.postJson.mockResolvedValue(joined);
     await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
     expect(ui.sessionRef.current?.sessionToken).toBe(joined.sessionToken);
-    expect(ui.setLobby).toHaveBeenCalledWith(
+    expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({
         matchId: joined.matchId,
         side: "runner",
@@ -361,7 +410,7 @@ describe("recovering a match", () => {
     ui.transitions.setSession(null);
     respond(active);
     await request;
-    expect(ui.setPayload).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
     expect(io.persistSession).not.toHaveBeenCalled();
   });
   it("does not let a delayed reconnect replace another match", async () => {
@@ -391,7 +440,7 @@ describe("ending and continuing a match", () => {
       "/api/matches/example/forfeit",
       expect.objectContaining({ side: "runner" }),
     );
-    expect(ui.setPayload).toHaveBeenCalledWith(finished);
+    expect(ui.sessionState.getSnapshot().view).toEqual(finished);
   });
   it("does not forfeit a match after leaving it", async () => {
     const ui = setup();
@@ -412,10 +461,10 @@ describe("ending and continuing a match", () => {
     const ui = setup();
     io.postJson.mockResolvedValue({ ...created, pendingDeckHandshake: true });
     await ui.lifecycle.startNextSeriesGame();
-    expect(ui.setLobby).toHaveBeenCalledWith(
+    expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({ matchId: created.matchId }),
     );
-    expect(ui.setPayload).toHaveBeenCalledWith(null);
+    expect(ui.sessionState.getSnapshot().view).not.toHaveProperty("playerView");
     expect(ui.presentMatchStartLogo).not.toHaveBeenCalled();
     expect(io.removeRecentSession).toHaveBeenCalledWith(session);
   });
@@ -427,8 +476,7 @@ describe("recovery and lobby outcomes", () => {
     io.postJson.mockResolvedValue({ error: { code: "rejected" } });
     await ui.recovery.reconnect();
     expect(ui.common.setConnection).toHaveBeenCalledWith("offline");
-    expect(ui.setPayload).toHaveBeenCalledWith(null);
-    expect(ui.setLobby).toHaveBeenCalledWith(null);
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
     expect(ui.reconnectSocket).not.toHaveBeenCalled();
     expect(io.persistSession).not.toHaveBeenCalled();
   });
@@ -449,7 +497,7 @@ describe("recovery and lobby outcomes", () => {
     await ui.lifecycle.leaveMatchLifecycle();
     expect(ui.sessionRef.current).toBeNull();
     expect(io.clearStoredSession).toHaveBeenCalledWith(session);
-    expect(ui.setLobby).toHaveBeenLastCalledWith(null);
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
   });
@@ -460,7 +508,7 @@ describe("recovery and lobby outcomes", () => {
     expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
     expect(ui.sessionRef.current).toBe(session);
     expect(ui.closeSocket).not.toHaveBeenCalled();
-    expect(ui.setPayload).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().view).toBe(active);
   });
   it("opens a recreated game directly when the server already supplies the board", async () => {
     const ui = setup();
@@ -472,61 +520,69 @@ describe("recovery and lobby outcomes", () => {
     });
     await ui.lifecycle.recreateMatch();
     expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
-    expect(ui.setPayload).toHaveBeenCalledWith(
+    expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({ playerView }),
     );
-    expect(ui.setLobby).toHaveBeenCalledWith(null);
     expect(ui.presentMatchStartLogo).toHaveBeenCalledWith(created.matchId);
   });
 });
 
+function messageContext(ui: ReturnType<typeof setup>) {
+  const { sessionState } = ui;
+  return {
+    sessionState,
+    storage: ui.transitions.storage,
+    source: sessionState.captureSession(),
+    setMatchNotice: vi.fn(),
+    presentMatchStartLogo: vi.fn(),
+    setRecentSession: vi.fn(),
+    setUndoNotice: vi.fn(),
+    setUndoPanelOpen: vi.fn(),
+    localizedUserError: vi.fn(() => "Fehler"),
+    clearPayments: vi.fn(),
+    clearContinuation: vi.fn(),
+    clearAiAdvance: vi.fn(),
+  };
+}
+function lobbyView(matchVersion = 1): ApiLobbyPayload {
+  return {
+    matchId: session.matchId,
+    side: session.side,
+    matchStatus: "ready_check",
+    isPublic: false,
+    matchVersion,
+    eventTail: [],
+    opponentStatus: active.opponentStatus,
+  };
+}
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
 describe("incoming match updates", () => {
-  function context() {
-    return {
-      activeSession: session,
-      activeLobby: null,
-      payload: active,
-      setLobby: vi.fn(),
-      setPayload: vi.fn(),
-      setMatchNotice: vi.fn(),
-      presentMatchStartLogo: vi.fn(),
-      setRecentSession: vi.fn(),
-      setUndoNotice: vi.fn(),
-      setUndoPanelOpen: vi.fn(),
-      localizedUserError: vi.fn(() => "Fehler"),
-      clearPayments: vi.fn(),
-      clearContinuation: vi.fn(),
-      clearAiAdvance: vi.fn(),
-    };
-  }
   it("keeps the active board and recovery data on delayed lobby and foreign state messages", () => {
-    const ui = context();
+    const ui = setup();
+    const messages = messageContext(ui);
     applyMatchMessage(
-      {
-        type: "lobby_update",
-        payload: {
-          matchId: session.matchId,
-          side: session.side,
-          matchStatus: "ready_check",
-          isPublic: false,
-          matchVersion: active.matchVersion - 1,
-          eventTail: [],
-          opponentStatus: active.opponentStatus,
-        },
-      },
-      ui,
+      { type: "lobby_update", payload: lobbyView(active.matchVersion - 1) },
+      messages,
     );
     applyMatchMessage(
       { type: "state_update", payload: { ...active, matchId: "unrelated" } },
-      ui,
+      messages,
     );
-    expect(ui.setPayload).not.toHaveBeenCalled();
-    expect(ui.setLobby).not.toHaveBeenCalled();
-    expect(ui.clearAiAdvance).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().view).toBe(active);
+    expect(messages.clearAiAdvance).not.toHaveBeenCalled();
     expect(io.updateSessionRecovery).not.toHaveBeenCalled();
   });
   it("moves from the matching lobby to the board and clears queued payments on undo", () => {
-    const ui = context();
+    const ui = setup();
+    ui.sessionState.acceptView(lobbyView(), ui.sessionState.captureSession());
+    const messages = messageContext(ui);
     const next = {
       ...active,
       matchVersion: 2,
@@ -537,26 +593,164 @@ describe("incoming match updates", () => {
         needsResponse: true,
       },
     };
-    applyMatchMessage(
-      { type: "state_update", payload: next },
-      {
-        ...ui,
-        payload: null,
-        activeLobby: {
-          matchId: session.matchId,
-          side: session.side,
-          matchStatus: "ready_check",
-          isPublic: false,
-          matchVersion: 1,
-          eventTail: [],
-          opponentStatus: active.opponentStatus,
-        },
-      },
+    applyMatchMessage({ type: "state_update", payload: next }, messages);
+    expect(messages.presentMatchStartLogo).toHaveBeenCalledWith(
+      session.matchId,
     );
-    expect(ui.presentMatchStartLogo).toHaveBeenCalledWith(session.matchId);
-    expect(ui.setLobby).toHaveBeenCalledWith(null);
-    expect(ui.setPayload.mock.calls[0]![0](null)).toBe(next);
-    expect(ui.clearPayments).toHaveBeenCalledOnce();
-    expect(ui.clearAiAdvance).toHaveBeenCalledOnce();
+    expect(ui.sessionState.getSnapshot().view).toBe(next);
+    expect(messages.clearPayments).toHaveBeenCalledOnce();
+    expect(messages.clearAiAdvance).toHaveBeenCalledOnce();
+  });
+  it("rejects all callbacks from an old connection after returning to the same session object", () => {
+    const ui = setup();
+    const previousConnection = messageContext(ui);
+    ui.transitions.setSession(null);
+    ui.transitions.setSession(session);
+    const current = { ...active, matchVersion: 3 };
+    ui.sessionState.acceptView(current, ui.sessionState.captureSession());
+    applyMatchMessage(
+      { type: "state_update", payload: { ...active, matchVersion: 9 } },
+      previousConnection,
+    );
+    applyMatchMessage(
+      { type: "error", payload: { code: "undo_not_available" } },
+      previousConnection,
+    );
+    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(previousConnection.setMatchNotice).not.toHaveBeenCalled();
+    expect(previousConnection.setUndoPanelOpen).not.toHaveBeenCalled();
+  });
+});
+
+describe("shared HTTP and WebSocket view ordering", () => {
+  it.each(["board", "lobby"] as const)(
+    "keeps a newer live board when the delayed bootstrap returns an old %s",
+    async (kind) => {
+      const ui = setup(null);
+      io.loadStoredSession.mockReturnValue(session);
+      const response = deferred<ApiSidePayload | ApiLobbyPayload>();
+      io.bootstrap.mockReturnValue(response.promise);
+      const request = ui.recovery.restoreOnStart(
+        new URL("https://example.invalid"),
+      );
+      const current = { ...active, matchVersion: 11 };
+      applyMatchMessage(
+        { type: "state_update", payload: current },
+        messageContext(ui),
+      );
+      response.resolve(
+        kind === "board" ? { ...active, matchVersion: 10 } : lobbyView(10),
+      );
+      await request;
+      expect(ui.sessionState.getSnapshot().view).toBe(current);
+      expect(io.persistSession).not.toHaveBeenCalled();
+      expect(io.updateSessionRecovery).not.toHaveBeenCalled();
+    },
+  );
+  it("keeps the live board when retention HTTP returns an older snapshot", async () => {
+    const ui = setup();
+    const response = deferred<{ ok: true; payload: ApiSidePayload }>();
+    io.postJson.mockReturnValue(response.promise);
+    const request = ui.lifecycle.setRetentionProtection(true);
+    const current = { ...active, matchVersion: 11 };
+    applyMatchMessage(
+      { type: "state_update", payload: current },
+      messageContext(ui),
+    );
+    response.resolve({ ok: true, payload: { ...active, matchVersion: 10 } });
+    await request;
+    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(io.updateSessionRecovery).toHaveBeenLastCalledWith(session, current);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(
+      de.Notices.retentionProtected,
+    );
+    expect(ui.closeSocket).not.toHaveBeenCalled();
+  });
+  it("completes leaving a pending lobby even when its HTTP snapshot was overtaken", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(lobbyView(2), ui.sessionState.captureSession());
+    const response = deferred<{ ok: true; actorPayload: ApiLobbyPayload }>();
+    io.postJson.mockReturnValue(response.promise);
+    const request = ui.lifecycle.leaveMatchLifecycle();
+    const seen: number[] = [];
+    ui.sessionState.subscribe(() => {
+      const view = ui.sessionState.getSnapshot().view;
+      if (view) seen.push(view.matchVersion);
+    });
+    applyMatchMessage(
+      { type: "lobby_update", payload: lobbyView(4) },
+      messageContext(ui),
+    );
+    response.resolve({
+      ok: true,
+      actorPayload: { ...lobbyView(3), matchStatus: "pending" },
+    });
+    await request;
+    expect(seen).not.toContain(3);
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
+    expect(ui.sessionRef.current).toBeNull();
+    expect(ui.closeSocket).toHaveBeenCalledOnce();
+    expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
+  });
+  it("completes cancellation using the newer terminal view and its recovery data", async () => {
+    const ui = setup();
+    const response = deferred<{ ok: true; actorPayload: ApiSidePayload }>();
+    io.postJson.mockReturnValue(response.promise);
+    const request = ui.lifecycle.cancelMatchLifecycle();
+    const current = {
+      ...active,
+      matchVersion: 4,
+      matchStatus: "cancelled" as const,
+    };
+    applyMatchMessage(
+      { type: "state_update", payload: current },
+      messageContext(ui),
+    );
+    response.resolve({
+      ok: true,
+      actorPayload: { ...current, matchVersion: 3 },
+    });
+    await request;
+    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(io.updateSessionRecovery).toHaveBeenLastCalledWith(session, current);
+    expect(ui.closeSocket).toHaveBeenCalledOnce();
+    expect(ui.common.setConnection).toHaveBeenLastCalledWith("offline");
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchCancelled);
+  });
+  it("does not apply retention from a previous opening of the same session", async () => {
+    const ui = setup();
+    const response = deferred<{ ok: true; payload: ApiSidePayload }>();
+    io.postJson.mockReturnValue(response.promise);
+    const request = ui.lifecycle.setRetentionProtection(true);
+    ui.transitions.setSession(null);
+    ui.transitions.setSession(session);
+    const current = { ...active, matchVersion: 4 };
+    ui.sessionState.acceptView(current, ui.sessionState.captureSession());
+    response.resolve({ ok: true, payload: { ...active, matchVersion: 10 } });
+    await request;
+    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(ui.setNotice).not.toHaveBeenCalled();
+    expect(io.updateSessionRecovery).not.toHaveBeenCalled();
+  });
+  it("renews credentials without replacing a live view with the older reconnect response", async () => {
+    const ui = setup();
+    const response = deferred<ApiJoinMatchResponse>();
+    io.postJson.mockReturnValue(response.promise);
+    const request = ui.recovery.reconnect();
+    const current = { ...active, matchVersion: 11 };
+    applyMatchMessage(
+      { type: "state_update", payload: current },
+      messageContext(ui),
+    );
+    response.resolve({ ...joined, matchVersion: 10, playerView });
+    await request;
+    expect(ui.sessionRef.current?.sessionToken).toBe(joined.sessionToken);
+    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(io.persistSession).toHaveBeenCalledWith(
+      ui.sessionRef.current,
+      current,
+    );
+    expect(ui.reconnectSocket).toHaveBeenCalledOnce();
   });
 });

@@ -142,7 +142,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Erhalte 4 Credits und beginne einen Run",
   765: "Installiertes Programm gegen Handprogramm austauschen",
   771: "Programm ohne ICE-Brecher suchen",
-  772: "Offenes Programm aus der Ablage zurückholen",
+  772: "Offenes Programm aus der Ablage installieren",
   778: "Bruchlinie: −3 ICE-Stärke für diese Begegnung",
   781: "Ungerezztes ICE exposen",
   782: "Bis zu zwei ICE beim Runstart exposen",
@@ -151,7 +151,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Run auf HQ oder F&E mit einem Zusatzzugriff",
   786: "Ziehe 2, dann wirf 1 ab",
   788: "Lege eine offene Nichtagenda aus dem Archiv unter F&E",
-  792: "Wartung von ein oder zwei anderen Karten durchführen",
+  792: "Überlastung von zwei anderen Karten entfernen",
   798: "Helix R-4: Erhalte 2 Credits",
   801: "Oberste F&E-Karten ordnen, dann 1 ziehen",
   803: "Run auf F&E und vor Zugriffen die obersten 3 Karten ordnen",
@@ -184,6 +184,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   933: "ICE vermessen",
   941: "2 Karten ziehen, 1 Karte abwerfen und 1 Credit erhalten",
   942: "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
+  960: "Basislink 2 nutzen",
+  961: "+1 Link",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -244,7 +246,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Gain 4 credits and initiate a run",
   765: "Swap an installed program for a program from hand",
   771: "Find a non-icebreaker program",
-  772: "Recover a face-up program from the heap",
+  772: "Install a face-up program from the heap",
   811: "Trash an installed Runner resource",
   778: "Faultline: −3 ice strength for this encounter",
   781: "Expose an unrezzed piece of ice",
@@ -254,7 +256,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Run on HQ or R&D for one extra access",
   786: "Draw 2, then discard 1",
   788: "Put a face-up non-agenda from Archives under R&D",
-  792: "Perform maintenance on one or two other cards",
+  792: "Remove overload from two other cards",
   798: "Helix R-4: Gain 2 credits",
   801: "Arrange the top R&D cards, then draw 1",
   803: "Run on R&D and arrange its top 3 cards before accessing",
@@ -278,6 +280,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   933: "Measure ice",
   941: "Draw 2 cards, discard 1 card and gain 1 credit",
   942: "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
+  960: "Use base link 2",
+  961: "+1 link",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -338,7 +342,7 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Gagner 4 crédits et lancer un piratage",
   765: "Échanger un programme installé contre un programme en main",
   771: "Chercher un programme qui n’est pas un brise-glace",
-  772: "Récupérer un programme face visible dans le Tas",
+  772: "Installer un programme face visible depuis le Tas",
   811: "Effacer une ressource installée du Runner",
   778: "Faultline : −3 de force pour la glace pendant cette rencontre",
   781: "Exposer une glace non activée",
@@ -348,7 +352,7 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Pirater HQ ou la R&D pour accéder à une carte supplémentaire",
   786: "Piocher 2 cartes, puis en défausser 1",
   788: "Placer une carte face visible hors agenda des Archives sous la R&D",
-  792: "Effectuer la maintenance d’une ou deux autres cartes",
+  792: "Retirer la surcharge de deux autres cartes",
   798: "Helix R-4 : Gagner 2 crédits",
   801: "Réordonner les premières cartes de la R&D, puis en piocher 1",
   803: "Pirater la R&D et réordonner ses 3 premières cartes avant d’y accéder",
@@ -372,6 +376,8 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   933: "Mesurer la glace",
   941: "Piocher 2 cartes, défausser 1 carte et gagner 1 crédit",
   942: "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
+  960: "Utiliser le Link de base 2",
+  961: "+1 Link",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
@@ -653,6 +659,26 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", count),
     });
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationTagMode === "up_to_amount"
+  ) {
+    const count = action.payload.removeTagAmount;
+    if (
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      count !== action.payload.cardImplementationTagAmount
+    )
+      throw Error("card_action_invalid_selected_tag_amount");
+    const removal = actionPresentationText(locale, "actionRemoveSelectedTags", {
+      count,
+      tags: actionPresentationNoun(locale, "tag", count),
+    });
+    return action.payload.cardImplementationTrashSourceCost === true
+      ? `${actionPresentationText(locale, "actionTrashSource")} · ${removal}`
+      : removal;
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
@@ -699,15 +725,17 @@ function sourcePrefixedCapabilityLabel(
   locale: AppLocale,
   context: "action" | "card",
 ): string | null {
+  if (!label || context === "action") return label;
+  const prefixed = /^([^:]+):\s*(.+)$/.exec(label.trim());
+  const prefix = prefixed?.[1]?.trim();
+  // Authored overload modes are costs, including the German noun and French
+  // spacing before the colon; only source-name prefixes are removed.
   if (
-    !label ||
-    context === "action" ||
-    label.startsWith(
-      actionPresentationText(locale, "actionEnterMaintenance") + ":",
-    )
+    prefix === actionPresentationText(locale, "actionEnterMaintenance") ||
+    (locale === "de" && prefix === "Überlastung")
   )
     return label;
-  return /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
+  return prefixed?.[2] ?? label;
 }
 
 export function localizedCardCapabilityLabel(

@@ -44,6 +44,11 @@ Für T-AI-006 gilt der [Fail-closed-Vertrag](controller-contract.md#fail-closed-
 
 ## Scenario/Integration
 
+Die folgenden drei `scenario-v0.3`-Dateien sind historische, deklarative
+Szenariobeschreibungen. Sie besitzen keinen ausführenden Testconsumer und
+sind kein aktueller Integrationsnachweis. Die ausführbaren Nachweise stehen
+im Abschnitt [Aktuelles Live-Engine-Gate](#aktuelles-live-engine-gate).
+
 | ID         | Szenario                  | Erwartung                                                        | Datei                                              |
 | ---------- | ------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
 | SCN-AI-001 | Runner stiehlt R&D-Agenda | Runner-KI wählt Access und Steal legal.                          | `data/scenarios/ai-runner-steals-rd-agenda.json`   |

@@ -6,80 +6,21 @@ import {
 } from "./capability-identity";
 import type { CardSpec } from "./contracts";
 import type { CardMechanicalSpec } from "./engine/card-mechanical-contracts";
+import { GENERATED_CARD_SPECS } from "./generated/card-spec-import-index";
 import {
   PROSPECTIVE_CLASS_BY_FAMILY,
   compileProspectiveCapabilities as compileCapabilities,
   type ProspectiveCapability,
-  type ProspectiveCapabilityFamily,
+  type ProspectiveUncertaintyClass,
 } from "./prospective-capabilities";
 import { canonicalSerialize } from "./serializable";
 import { minimalCardSpec } from "./test-fixtures";
 
-const EXPECTED_FAMILIES = [
-  "abilities",
-  "accessEffects",
-  "accessHooks",
-  "advanceable",
-  "agendaAccessReplacement",
-  "corpIceReserve",
-  "corpRootRezCreditOutcome",
-  "corpTrashInstalledRunnerSource",
-  "corpUtility",
-  "creditLossRecovery",
-  "damagePreventionSources",
-  "flatlineReplacementSources",
-  "fortCapacityModifiers",
-  "fortRunWindows",
-  "hardwareDeck",
-  "hiddenReplacementLongtail",
-  "hostedProgramCapacity",
-  "hostedProgramModifiers",
-  "iceEncounter",
-  "icebreakerAbilities",
-  "icebreakerCreditSourceRestriction",
-  "icebreakerEncounterStrengthBonus",
-  "icebreakerSubtypeChange",
-  "installAdditionalCosts",
-  "installCapabilities",
-  "installTargetBinding",
-  "rezTargetBinding",
-  "leavePlayCleanup",
-  "lifecycle",
-  "maintenance",
-  "maintenanceEntryCreditReward",
-  "normalMaintenanceReward",
-  "firstDamageReward",
-  "normalAdvanceReward",
-  "modifiers",
-  "printedSubroutines",
-  "regionBaseline",
-  "relativeIce",
-  "remainingReplacementLongtail",
-  "restrictedHostedCreditSource",
-  "runEncounterInterventions",
-  "runnerCounterEffects",
-  "runnerEventLongtail",
-  "runnerEventTargetedEffect",
-  "runnerInstallationReward",
-  "runnerProgramReserve",
-  "runnerSparePartMemory",
-  "runnerReserveTrade",
-  "runnerProgramSwap",
-  "runnerRunStrengthBoost",
-  "runnerUtilityLongtail",
-  "scoredAgenda",
-  "selfRezAdditionalCosts",
-  "selfRezCostModifiers",
-  "selfRezWindows",
-  "selfStealCosts",
-  "successfulRunFollowups",
-  "tagPreventionSources",
-  "trashPreventionSources",
-  "unique",
-  "uniqueDirectLongtail",
-  "variableRez",
-  "virusCounter",
-] as const satisfies readonly ProspectiveCapabilityFamily[];
+const UNCERTAINTY_CLASSES = [
+  "statically_compilable",
+  "requires_engine_quote",
+  "unknown",
+] as const satisfies readonly ProspectiveUncertaintyClass[];
 
 function spec(
   id: CardDefinitionId,
@@ -139,6 +80,8 @@ const fixtureCapabilityId = createCapabilityIdentityRegistry([
   [938, "score_install_sequence"],
   [939, "run_start_gate"],
   [946, "gain"],
+  [948, "spend_advancement_for_normal_maintenance"],
+  [949, "first_normal_maintenance_repair_fort"],
 ]).idFor;
 
 function compileProspectiveCapabilities(specification: CardSpec) {
@@ -168,20 +111,45 @@ function descriptorValue(entry: ProspectiveCapability, pathSuffix: string) {
 }
 
 describe("compileProspectiveCapabilities", () => {
-  it("locks the exhaustive mechanical-family CS01 classification", () => {
-    expect(Object.keys(PROSPECTIVE_CLASS_BY_FAMILY).sort()).toEqual(
-      [...EXPECTED_FAMILIES].sort(),
-    );
-    expect(
-      Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
-        (value) => value === "statically_compilable",
-      ),
-    ).toHaveLength(17);
-    expect(
-      Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
-        (value) => value === "requires_engine_quote",
-      ),
-    ).toHaveLength(45);
+  it("classifies every populated mechanical family in the current CardSpecs", () => {
+    // The production Record is exhaustive over CardMechanicalSpec. Runtime
+    // coverage comes independently from source declarations, not from its keys.
+    const specifications: readonly CardSpec[] = GENERATED_CARD_SPECS;
+    expect(specifications.length).toBeGreaterThan(0);
+    for (const specification of specifications) {
+      const declaredFamilies = Object.entries(specification.engine)
+        .filter(([family, value]) => {
+          if (
+            family === "schemaVersion" ||
+            family === "characteristics" ||
+            value === undefined
+          )
+            return false;
+          if (family === "lifecycle")
+            return Object.values(value).some(
+              (effects) => Array.isArray(effects) && effects.length > 0,
+            );
+          return !Array.isArray(value) || value.length > 0;
+        })
+        .map(([family]) => family);
+      const compiled = compileCapabilities(specification);
+      expect(
+        [...new Set(compiled.capabilities.map((entry) => entry.family))].sort(),
+        `CardSpec ${specification.identity.cardDefinitionId} family coverage`,
+      ).toEqual(declaredFamilies.sort());
+      for (const entry of compiled.capabilities)
+        expect(
+          UNCERTAINTY_CLASSES,
+          `CardSpec ${specification.identity.cardDefinitionId} ${entry.sourcePath}`,
+        ).toContain(entry.uncertaintyClass);
+    }
+    for (const [family, classification] of Object.entries(
+      PROSPECTIVE_CLASS_BY_FAMILY,
+    ))
+      expect(UNCERTAINTY_CLASSES, family).toContain(classification);
+  });
+
+  it("keeps state-dependent and unowned families conservative", () => {
     expect(PROSPECTIVE_CLASS_BY_FAMILY.corpIceReserve).toBe(
       "requires_engine_quote",
     );
@@ -192,6 +160,50 @@ describe("compileProspectiveCapabilities", () => {
       "requires_engine_quote",
     );
     expect(PROSPECTIVE_CLASS_BY_FAMILY.regionBaseline).toBe("unknown");
+  });
+
+  it("keeps both Corp maintenance forms dependent on an Engine quote", () => {
+    const reserve = spec(948, "Maintenance Reserve", "corp");
+    reserve.engine.advanceable = { while: "installed_before_and_after_rez" };
+    reserve.engine.corpMaintenance = {
+      ...keyed("spend_advancement_for_normal_maintenance"),
+      kind: "spend_advancement_for_normal_maintenance",
+      discount: 2,
+      draw: 1,
+      visibility: "public",
+    };
+    const discount = byKey(reserve, "spend_advancement_for_normal_maintenance");
+    expect(descriptorValue(discount, ".kind")).toBe(
+      "spend_advancement_for_normal_maintenance",
+    );
+    expect(descriptorValue(discount, ".discount")).toBe(2);
+    expect(descriptorValue(discount, ".draw")).toBe(1);
+
+    const emergency = spec(949, "Emergency Mode", "corp");
+    emergency.identity.cardType = "ice";
+    emergency.engine.characteristics.numeric.trashCost = null;
+    emergency.engine.characteristics.strength = { kind: "fixed", value: 6 };
+    emergency.engine.corpMaintenance = {
+      ...keyed("first_normal_maintenance_repair_fort"),
+      kind: "first_normal_maintenance_repair_fort",
+      amount: 1,
+      visibility: "public",
+    };
+    const repair = byKey(emergency, "first_normal_maintenance_repair_fort");
+    expect(descriptorValue(repair, ".kind")).toBe(
+      "first_normal_maintenance_repair_fort",
+    );
+    expect(descriptorValue(repair, ".amount")).toBe(1);
+
+    // Both require the current maintenance action, source counters or eligible
+    // fort targets; neither declares an unconditional draw or repair outcome.
+    for (const entry of [discount, repair])
+      expect(entry).toMatchObject({
+        family: "corpMaintenance",
+        sourcePath: "engine.corpMaintenance",
+        uncertaintyClass: "requires_engine_quote",
+        directOutcomes: [],
+      });
   });
 
   it("compiles Broker abilities, shared source limit, and its static initial condition", () => {
