@@ -3,7 +3,11 @@ import {
   runnerSparePartMemoryProfile,
 } from "./runner-canonical-hint-semantics";
 import type { CardDefinitionId } from "@netgrid/shared";
-import { ORIGINALSET_V1_CARD_IDS } from "@netgrid/catalog";
+import {
+  CLASSIC_CARD_IDS,
+  ORIGINALSET_V1_CARD_IDS,
+  PROTEUS_CARD_IDS,
+} from "@netgrid/catalog";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
 import { describe, expect, it } from "vitest";
 
@@ -610,56 +614,79 @@ describe("generic typed CardSpec AI translators", () => {
     );
   });
 
-  it("sees all 30 canonical trace source cards without legacy trace fields", () => {
+  it("retains reviewed trace sources and checks every current typed trace source", () => {
     const cards = listPlanningCardsWithFacts();
-    const directTraceCards = cards.filter((entry) => {
+    const directTraceCount = (entry: (typeof cards)[number]) => {
       const engine = entry.planning.engine;
-      return (
-        engine.printedSubroutines?.some(
-          (subroutine) => subroutine.kind === "trace",
-        ) === true ||
-        engine.abilities?.some((ability) =>
-          ability.effects.some((effect) => effect.kind === "trace"),
-        ) === true ||
-        engine.accessEffects?.some((access) =>
-          access.effects.some((effect) => effect.kind === "trace"),
-        ) === true
-      );
-    });
-    const directTraceNodes = directTraceCards.reduce((count, entry) => {
-      const engine = entry.planning.engine;
-      return (
-        count +
-        (engine.printedSubroutines ?? []).filter(
-          (subroutine) => subroutine.kind === "trace",
-        ).length +
-        (engine.abilities ?? [])
-          .flatMap((ability) => ability.effects)
-          .filter((effect) => effect.kind === "trace").length +
-        (engine.accessEffects ?? [])
-          .flatMap((access) => access.effects)
-          .filter((effect) => effect.kind === "trace").length
-      );
-    }, 0);
+      return [
+        ...(engine.printedSubroutines ?? []),
+        ...(engine.abilities ?? []).flatMap((ability) => ability.effects),
+        ...(engine.accessEffects ?? []).flatMap((access) => access.effects),
+      ].filter((effect) => effect.kind === "trace").length;
+    };
+    const directTraceCards = cards.filter(
+      (entry) => directTraceCount(entry) > 0,
+    );
+    const directCountsById = new Map(
+      directTraceCards.map((entry) => [
+        entry.facts.id,
+        directTraceCount(entry),
+      ]),
+    );
     const dynamicTraceCards = cards.filter(
       (entry) =>
         entry.planning.engine.relativeIce?.dynamicTraceSubroutines !==
         undefined,
     );
 
-    expect(directTraceCards).toHaveLength(29);
-    expect(directTraceCards.map((entry) => entry.facts.id)).toEqual(
-      expect.arrayContaining([728, 729, 1126]),
-    );
-    expect(directTraceNodes).toBe(32);
-    expect(dynamicTraceCards).toHaveLength(1);
-    expect(dynamicTraceCards[0]?.facts.id).toBe(84);
-    expect(
-      new Set([
-        ...directTraceCards.map((entry) => entry.facts.id),
-        ...dynamicTraceCards.map((entry) => entry.facts.id),
-      ]).size,
-    ).toBe(30);
+    // Reviewed sources in completed sets remain required. Additions in any set
+    // are allowed and still pass through the semantic checks below.
+    for (const { setId, setCardIds, requiredIds } of [
+      { setId: "classic", setCardIds: CLASSIC_CARD_IDS, requiredIds: [9] },
+      {
+        setId: "proteus",
+        setCardIds: PROTEUS_CARD_IDS,
+        requiredIds: [72, 83, 108, 110, 111],
+      },
+      {
+        setId: "originalset-v1",
+        setCardIds: ORIGINALSET_V1_CARD_IDS,
+        requiredIds: [
+          419, 425, 433, 439, 440, 448, 452, 453, 455, 458, 460, 461, 463, 467,
+          472, 476, 495, 496, 522, 584,
+        ],
+      },
+    ]) {
+      for (const id of requiredIds) {
+        expect(setCardIds, `${setId}:${id}`).toContain(id);
+        expect(
+          directCountsById.get(id) ?? 0,
+          `${setId}:${id}`,
+        ).toBeGreaterThanOrEqual(1);
+      }
+    }
+    // Retain the existing expansion witnesses without closing their growing sets.
+    for (const id of [728, 729, 1126])
+      expect(directCountsById.get(id) ?? 0, String(id)).toBeGreaterThanOrEqual(
+        1,
+      );
+    expect(directCountsById.get(472)).toBeGreaterThanOrEqual(2);
+    expect(directCountsById.get(1126)).toBeGreaterThanOrEqual(3);
+    expect(PROTEUS_CARD_IDS).toContain(84);
+    expect(dynamicTraceCards.map((entry) => entry.facts.id)).toContain(84);
+
+    for (const entry of [...directTraceCards, ...dynamicTraceCards]) {
+      const planning = { ...entry.planning };
+      delete planning.planningAnnotations;
+      const hint = deriveCardSpecAiHint({ ...entry, planning });
+      expect(hint.effects, String(entry.facts.id)).toContainEqual(
+        expect.objectContaining({ kind: "trace" }),
+      );
+      if (entry.planning.engine.relativeIce?.dynamicTraceSubroutines)
+        expect(hint.effects, String(entry.facts.id)).toContainEqual(
+          expect.objectContaining({ kind: "trace", amountKind: "dynamic" }),
+        );
+    }
   });
 
   it("projects typed installed tag-punish setup from access, utility, and random payoff mechanics", () => {
