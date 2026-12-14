@@ -415,7 +415,9 @@ Exemplare innerhalb derselben Zone.
 `choice-prompt.ts` formuliert die Frage. `choice-option.ts` ordnet die
 Antworten anhand des Auswahltyps den Fachmodulen `option-*.ts` zu.
 Installationen aus dem Reservehandel und nach dem Ziehen verwenden
-dieselbe Darstellung für Ziel und Kosten.
+dieselbe Darstellung für Ziel und Kosten. Dafür übergeben sowohl
+`LegalActionsPanel` bei der Optionswahl als auch `CardChoicePanel` bei der
+Kartenwahl die aktuelle `PlayerView` an `choiceOptionPresentationLabel`.
 
 Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
 auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot

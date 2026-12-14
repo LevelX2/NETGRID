@@ -444,6 +444,7 @@ export function LegalActionsPanel({
                 option,
                 locale,
                 cardPresentationsById,
+                view,
               );
               return (
                 <OverflowAwareActionButton
