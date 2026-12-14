@@ -1519,6 +1519,7 @@
         "dataFortRez": "{card} : activer la carte",
         "searchHeap": "Rechercher dans le tas",
         "searchStack": "Rechercher dans la pile",
+        "install": "Installer une carte ?",
         "chooseStackTop": "Choisissez la carte de la pile supérieure et organisez le reste",
         "herman": "{card} : réorganiser les glaces protégeant le serveur",
         "newBlood": "{card} : réorganiser les glaces",
@@ -1559,6 +1560,9 @@
         "acceptCards": "Accepter les cartes {count} ?"
       },
       "submit": {
+        "installNow": "Installer maintenant",
+        "keepInHand": "Garder en main",
+        "skipInstall": "Ne rien installer",
         "bottomRd": "Placer sous R&D",
         "rez": "Rez",
         "doNotRez": "Ne pas rez",

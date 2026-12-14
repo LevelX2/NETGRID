@@ -604,6 +604,44 @@
   min-height: 168px;
 }
 
+.cardChoiceInstallActions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.cardChoiceInstallActions .button {
+  height: auto;
+  min-height: 40px;
+  padding-block: 8px;
+}
+
+.cardChoiceDialog.singleInstall {
+  width: min(580px, calc(100vw - 28px));
+}
+
+.cardChoiceDialog.singleInstall .cardChoiceOverlapRow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cardChoiceDialog.singleInstall .cardChoiceOptionSlot {
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+@media (max-width: 480px) {
+  .cardChoiceDialog.singleInstall .cardChoiceOptionSlot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .singleInstall .cardChoiceInstallActions {
+    grid-row: 1;
+  }
+}
+
 .card.choiceSelected {
   border-color: color-mix(in srgb, var(--ok), white 10%);
   box-shadow:

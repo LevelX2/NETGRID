@@ -324,6 +324,13 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html).toContain("card-choice-install-route");
+      expect(html.match(/data-testid="card-choice-install"/g)).toHaveLength(
+        choice.options.length,
+      );
+      expect(html).toContain('data-testid="card-choice-keep"');
+      expect(html).not.toContain('data-testid="card-choice-submit"');
+      for (const label of labels)
+        expect(html).toContain(renderToStaticMarkup(label));
       expect(html).toContain(choicePromptPresentationLabel(choice, locale));
       expect(html).toContain(
         titles[drawn.cardInstances.host!.definitionId]!.title,
