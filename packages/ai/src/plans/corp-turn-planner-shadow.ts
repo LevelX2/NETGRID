@@ -1,3 +1,4 @@
+import { compareCorpScoreSupport } from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
 import {
   compareScoreSites,
@@ -298,9 +299,7 @@ export function prepareCorpTurnPlanner(params: {
     strategyProbe.band = {
       kind: band.kind,
       priority: band.priorityClass,
-      ...(band.kind === "score" && band.displaced
-        ? { displaced: structuredClone(band.displaced) }
-        : {}),
+      ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
       actions: [...actions],
       project: band.kind === "score" ? band.route.signal.parentProjectId : null,
       need: band.kind === "score" ? band.route.signal.parentNeedId : null,
@@ -630,9 +629,21 @@ export function prepareCorpTurnPlanner(params: {
     actionSet,
     currentStepSearch,
     finish(currentStep) {
-      const search =
+      const ranked =
         currentStep ??
         searchDeterministicRemainderTurnPlans({ entryFrame, offers });
+      const scoreSupport =
+        !currentStep && domain
+          ? compareCorpScoreSupport(
+              ranked,
+              heads,
+              fundingOrders,
+              domain.defenseNeeds,
+            )
+          : undefined;
+      const search = scoreSupport
+        ? { ...ranked, selectedLineId: scoreSupport.lineId }
+        : ranked;
       const boundedSingleStepSearch =
         !currentStep && params.authorityMode !== "cutover"
           ? searchDeterministicRemainderTurnPlans({
@@ -688,6 +699,7 @@ export function prepareCorpTurnPlanner(params: {
         : undefined;
       const canRetainLiveHead =
         !currentStep &&
+        !scoreSupport &&
         liveHeadOffer !== undefined &&
         liveHead !== undefined &&
         selectedSearchHead !== undefined &&
@@ -707,6 +719,9 @@ export function prepareCorpTurnPlanner(params: {
         ) &&
         (samePlanStepOwner(liveHead, selectedSearchHead) ||
           (liveHeadOffer.continuationScope === "same_root" &&
+            liveHead.rootPlanInstanceId ===
+              selectedSearchHead.rootPlanInstanceId &&
+            liveHead.rootPlanModuleId === selectedSearchHead.rootPlanModuleId &&
             !["P1", "P2", "P3"].includes(selectedSearchHead.priorityClass)));
       const liveHeadSearch = canRetainLiveHead
         ? currentStepSearch(liveHead.candidateId)
@@ -730,6 +745,7 @@ export function prepareCorpTurnPlanner(params: {
                 ? "same_step"
                 : "support_scope"
               : undefined,
+            scoreSupport?.comparison,
           );
         observeCorpAgendaSearch({
           probe: params.agendaProbe,

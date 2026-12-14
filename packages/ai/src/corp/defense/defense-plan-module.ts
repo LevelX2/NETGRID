@@ -1,7 +1,4 @@
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
-import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
-import { actionClickCost } from "../../runtime/action-cost";
-import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
@@ -98,11 +95,16 @@ import {
   corpEconomyCandidateHasExecutablePayload,
   economyCandidates,
 } from "../economy/economy-routes";
-import { ordinaryProtectionReference } from "../../plans/corp-allocation-evaluation";
+import {
+  planCorpProtection,
+  planCorpCentralPlacement,
+  isDefensePlacementPhase,
+  type CorpProtectionDecision,
+  type SelectedScoreProtectionRoute,
+} from "../../plans/corp-protection-allocation";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import {
-  readCorpCentralAgendaExposure,
   readCorpPublicOffServerAccessThreat,
   readKnownCorpCentralAgendaThreat,
 } from "./corp-central-defense-facts-adapter";
@@ -1039,17 +1041,13 @@ type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
       route: SelectedScoreProtectionRoute;
-      displaced?: {
-        priority: "P2" | "P3" | "P5" | "P6";
-        actions: string[];
-        centralRoutes: string[];
-        fundedOpening: boolean;
-      };
+      decision?: CorpProtectionDecision;
       priorityClass: CorpScorePriorityClass;
       candidates: PlanMaterialization["candidates"];
     }>
   | Readonly<{
       kind: "generic";
+      decision?: CorpProtectionDecision;
       eligibleSignals: readonly CorpGenericDefenseSignal[];
       centralOptions?: readonly CentralInstallOption[];
       priorityClass: "P2" | "P3" | "P5" | "P6";
@@ -1251,17 +1249,6 @@ function defenseResourceGaps(
   });
 }
 
-function scorePriorityPrecedes(
-  score: CorpScorePriorityClass,
-  defense: PriorityClass,
-) {
-  if (score === "P4" && (defense === "P5" || defense === "P6")) {
-    const reference = ordinaryProtectionReference();
-    return reference.score > reference.central;
-  }
-  return defensePriorityRank(score) < defensePriorityRank(defense);
-}
-
 function selectedDefensePortfolioBand(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
@@ -1343,269 +1330,50 @@ function selectedDefensePortfolioBand(
   const genericCandidates = selectedGenericBand.candidates;
   const genericBandAvailable =
     genericCandidates.length > 0 || selectedGenericBand.supportable;
-  const scoreCandidates = scoreProtectionRoute
-    ? [
-        {
-          candidate: scoreProtectionRoute.candidate,
-          stepValue:
-            scoreProtectionRoute.signal.kind === "score_protection_install" &&
-            scoreProtectionRoute.signal.effect === "satisfied"
-              ? 2
-              : 1,
-        },
-      ]
-    : [];
-  // The unfinished remote is an option for a future turn. In the same
-  // priority band, protect a repeatedly accessed central with real Agenda
-  // exposure when an immediately funded installation changes the route.
-  const repeatedCentralAccessPrecedesRemoteStaging =
-    scoreProtectionRoute?.signal.kind === "score_protection_install" &&
-    scoreProtectionRoute.signal.effect === "progress" &&
-    scoreProtectionRoute.signal.delegatedPriorityClass === "P3" &&
-    genericPriority === "P3" &&
-    (scoreProtectionRoute.signal.serverId === "new_remote" ||
-      context.input.playerView.servers.some(
-        (server) =>
-          server.id === scoreProtectionRoute.signal.serverId &&
-          server.root.length === 0,
-      )) &&
-    hasFundedDefenseAgainstRepeatedCentralAccess(
-      centralAllocation,
-      selectedGenericBand.eligibleSignals,
-      genericCandidates,
-    );
-  const canPreferScore =
-    scoreProtectionRoute &&
-    !repeatedCentralAccessPrecedesRemoteStaging &&
-    !betterFundedHqProtection(
-      context,
-      scoreProtectionRoute,
-      selectedGenericBand,
-      centralAllocation,
-    );
-  // Keep the first exclusion visible. A protected opening already wins
-  // here even if the displaced installation would have been P3.
-  const fundedOpening = !!(
-    canPreferScore &&
-    genericBandAvailable &&
-    genericPriority !== "P2" &&
-    fundedOpeningScoreProtection(
-      context,
-      scoreProtectionRoute,
-      centralAllocation,
-    )
-  );
+  // Bind the sole portfolio instance only after the plan comparison.
+  const decision =
+    scoreProtectionRoute && genericBandAvailable
+      ? planCorpProtection(
+          context,
+          scoreProtectionRoute,
+          selectedGenericBand,
+          centralAllocation,
+        )
+      : undefined;
   if (
-    canPreferScore &&
-    (!genericBandAvailable ||
-      fundedOpening ||
-      scorePriorityPrecedes(
-        scoreProtectionRoute.signal.delegatedPriorityClass,
-        genericPriority,
-      ) ||
-      ((scoreProtectionRoute.signal.kind ===
-        "score_protection_terminal_install" ||
-        scoreProtectionRoute.signal.kind === "score_protection_install" ||
-        // A qualitative staging backstop may inherit its parent's tie only
-        // when its own risk model supports the route. An unmodelled access
-        // path cannot displace a same-band, exact central-defense route.
-        (scoreProtectionRoute.signal.kind ===
-          "score_protection_staging_install" &&
-          scoreProtectionRoute.signal.developmentRisk !==
-            "unmodeled_access_path")) &&
-        defensePriorityRank(
-          scoreProtectionRoute.signal.delegatedPriorityClass,
-        ) === defensePriorityRank(genericPriority)))
+    scoreProtectionRoute &&
+    (!genericBandAvailable || decision?.kind === "score")
   ) {
+    const { signal, candidate } = scoreProtectionRoute;
     return {
       kind: "score",
       route: scoreProtectionRoute,
-      ...(genericBandAvailable
-        ? {
-            displaced: {
-              priority: genericPriority,
-              actions: genericCandidates.map((c) => c.candidate.actionId),
-              centralRoutes: selectedGenericBand.centralRoutes.map(
-                (r) => r.candidate.actionId,
-              ),
-              fundedOpening,
-            },
-          }
-        : {}),
-      priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
-      candidates: scoreCandidates,
+      ...(decision ? { decision } : {}),
+      priorityClass: signal.delegatedPriorityClass,
+      candidates: [
+        {
+          candidate,
+          stepValue:
+            signal.kind === "score_protection_install" &&
+            signal.effect === "satisfied"
+              ? 2
+              : 1,
+        },
+      ],
     };
   }
-  if (genericBandAvailable || !scoreProtectionRoute) {
-    const alternatives =
-      genericPriority === "P3"
-        ? centralInstallAlternatives(selectedGenericBand, centralAllocation)
-        : undefined;
-    return {
-      kind: "generic",
-      eligibleSignals: selectedGenericBand.eligibleSignals,
-      priorityClass: genericPriority,
-      candidates: genericCandidates,
-      ...alternatives,
-    };
-  }
-  return {
-    kind: "score",
-    route: scoreProtectionRoute,
-    priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
-    candidates: scoreCandidates,
-  };
-}
-
-function boundDefenseScoreProject(
-  context: PlanSchedulerContext,
-  signal: CorpScoreProtectionInstallSignal,
-): CorpScoreProjectSignal | undefined {
-  // Early action disposition already carries the reconciled projects but
-  // runs before the complete Corp domain (with hand and economy) exists.
-  const projected = context.domain as
-    | Pick<CorpCorePlanDomain, "scoreProjects">
-    | undefined;
-  if (!Array.isArray(projected?.scoreProjects)) return undefined;
-  return projected.scoreProjects.find(
-    (project) =>
-      project.projectId === signal.parentProjectId &&
-      project.protectionNeed?.needId === signal.parentNeedId &&
-      project.protectionNeed.observedAtStateVersion ===
-        context.input.playerView.stateVersion,
-  );
-}
-/** Commit the first layer only for an exact, payable Agenda line that
- * can install this turn and finish by the next one under the quoted defense. */
-function fundedOpeningScoreProtection(
-  context: PlanSchedulerContext,
-  route: SelectedScoreProtectionRoute,
-  allocation: CorpCentralDefenseAllocation | undefined,
-): boolean {
-  const { signal } = route;
-  const { input } = context;
-  if (
-    signal.kind !== "score_protection_install" ||
-    signal.effect !== "satisfied" ||
-    !signal.projection.funded ||
-    !signal.projection.preservesReserves ||
-    signal.projection.after.protection.runnerAccessSuccessProbability
-      .numerator !== 0 ||
-    !isCorpOpeningTurnSerial(input.playerView.turnSerial) ||
-    allocation?.status !== "known" ||
-    Object.values(allocation.evidence).some(
-      ({ threat }) => threat === "acute" || threat === "terminal",
-    )
-  )
-    return false;
-
-  const server = input.playerView.servers.find(
-    (entry) => entry.id === signal.serverId,
-  );
-  if (
-    signal.serverId !== "new_remote" &&
-    (!server || server.ice.length || server.root.length)
-  )
-    return false;
-  const project = boundDefenseScoreProject(context, signal);
-  const install =
-    project?.phase === "install_agenda"
-      ? input.legalActions.find(
-          (action) =>
-            project.actionIds?.includes(action.actionId) &&
-            action.source === project.agendaInstanceId &&
-            action.payload?.serverId === signal.serverId,
-        )
+  const alternatives =
+    genericPriority === "P3"
+      ? centralInstallAlternatives(selectedGenericBand, centralAllocation)
       : undefined;
-  if (!install) return false;
-  const horizon = readCorpAgendaInstallScoreHorizon(input, install);
-  if (!horizon) return false;
-  const clicksAfterAgendaInstall =
-    signal.projection.clicksAfterDefense - actionClickCost(install);
-  return (
-    clicksAfterAgendaInstall >= 0 &&
-    horizon.advancementRequirement <=
-      Math.min(clicksAfterAgendaInstall, horizon.maximumCurrentTurnAdvances) +
-        horizon.nextCorpTurnFlexibleClicks
-  );
-}
-
-/** When both placements consume the last click and the same piece of ICE,
- * compare the Agenda risk the first HQ layer can actually remove. */
-function betterFundedHqProtection(
-  context: PlanSchedulerContext,
-  route: SelectedScoreProtectionRoute,
-  genericBand: ReturnType<typeof selectedGenericDefensePortfolioBand>,
-  allocation: CorpCentralDefenseAllocation | undefined,
-): boolean {
-  const { signal } = route;
-  if (
-    signal.kind !== "score_protection_install" ||
-    signal.delegatedPriorityClass === "P2" ||
-    allocation?.status !== "known" ||
-    allocation.selectedServerId !== "hq" ||
-    !allocation.evidence.hq.isMultiaccess ||
-    allocation.evidence.hq.installedIceCount !== 0 ||
-    signal.projection.clicksAfterDefense !== 0
-  )
-    return false;
-  const project = boundDefenseScoreProject(context, signal);
-  if (!project || project.terminalScore) return false;
-
-  const hqRisk = readCorpCentralAgendaExposure(
-    context.input,
-    "hq",
-    signal.sourceCardInstanceId,
-  );
-  if (!hqRisk || hqRisk.expectedPoints <= project.agendaPoints) return false;
-  return genericBand.eligibleSignals.some((candidate) => {
-    const install = candidate.installRoute;
-    return (
-      candidate.serverId === "hq" &&
-      install?.disposition === "productive" &&
-      install.projection.sourceCardInstanceId === signal.sourceCardInstanceId &&
-      install.projection.funded &&
-      install.projection.preservesReserves &&
-      install.projection.after.protection.runnerAccessSuccessProbability
-        .numerator === 0 &&
-      genericBand.candidates.some(
-        ({ candidate }) => candidate.actionId === install.projection.actionId,
-      )
-    );
-  });
-}
-function hasFundedDefenseAgainstRepeatedCentralAccess(
-  allocation: CorpCentralDefenseAllocation | undefined,
-  signals: readonly CorpGenericDefenseSignal[],
-  candidates: PlanMaterialization["candidates"],
-): boolean {
-  if (allocation?.status !== "known") return false;
-  const target = allocation.selectedServerId;
-  const pressure = allocation.evidence[target];
-  if (
-    pressure.threat !== "acute" ||
-    pressure.recentSuccessfulAccessRunnerTurns < 2 ||
-    pressure.expectedAgendaLoss.numerator <= 0
-  )
-    return false;
-  return signals.some((signal) => {
-    const route = signal.installRoute;
-    if (
-      signal.serverId !== target ||
-      signal.phase !== "install_ice" ||
-      route?.disposition !== "productive" ||
-      route.progressKind !== "engine_certified_access" ||
-      route.rezFundingGap !== 0 ||
-      !route.projection.preservesReserves ||
-      !route.projection.selectedRezCosts.some(
-        (cost) => cost.iceInstanceId === route.projection.sourceCardInstanceId,
-      )
-    )
-      return false;
-    return candidates.some(
-      ({ candidate }) => candidate.actionId === route.projection.actionId,
-    );
-  });
+  return {
+    kind: "generic",
+    ...(decision ? { decision } : {}),
+    eligibleSignals: selectedGenericBand.eligibleSignals,
+    priorityClass: genericPriority,
+    candidates: genericCandidates,
+    ...alternatives,
+  };
 }
 
 function selectedGenericDefensePortfolioBand(
@@ -1626,16 +1394,18 @@ function selectedGenericDefensePortfolioBand(
     ),
   );
   // Capture funded alternatives before the ordinary single-target policy.
-  // The original band still arbitrates against delegated score protection.
+  // The common planner receives these alongside the executable primary route.
   const centralRoutes = fundedCentralInstallRoutes(
     context,
     windowSignals,
     centralAllocation,
   );
-  const windowEligibleSignals = allocatedCentralPlacementSignals(
-    context,
+  const windowEligibleSignals = planCorpCentralPlacement(
     windowSignals,
     centralAllocation,
+    (signal) =>
+      defenseCandidates(context, signal).length > 0 ||
+      genericDefenseFundingAlternativeExists(context, signal),
   );
   const priorityClasses = ["P2", "P3", "P5", "P6"] as const;
   for (const priorityClass of priorityClasses) {
@@ -1731,37 +1501,6 @@ export function corpDefensePlanningPortfolio(
     band: selectedBand,
     actions: materializedActionIds,
   };
-}
-
-function allocatedCentralPlacementSignals(
-  context: PlanSchedulerContext,
-  signals: readonly CorpGenericDefenseSignal[],
-  allocation: CorpCentralDefenseAllocation | undefined,
-): readonly CorpGenericDefenseSignal[] {
-  if (
-    allocation?.status !== "known" ||
-    allocation.canonicalNearTieCandidateServerIds.length === 2
-  ) {
-    return signals;
-  }
-  const selectedPlacementSignals = signals.filter(
-    (signal) =>
-      isDefensePlacementPhase(signal.phase) &&
-      signal.serverId === allocation.selectedServerId,
-  );
-  const selectedPlacementActionable = selectedPlacementSignals.some(
-    (signal) =>
-      defenseCandidates(context, signal).length > 0 ||
-      genericDefenseFundingAlternativeExists(context, signal),
-  );
-  if (!selectedPlacementActionable) return signals;
-  return signals.filter(
-    (signal) =>
-      !isDefensePlacementPhase(signal.phase) ||
-      (signal.serverId !== "hq" && signal.serverId !== "rd") ||
-      signal.serverId === allocation.selectedServerId ||
-      isFundedTerminalClosure(signal),
-  );
 }
 
 function genericDefenseBandHasExactFundingSupport(
@@ -2485,15 +2224,6 @@ export function corpDefensePortfolioHasExecutableRoute(
   );
 }
 
-type SelectedScoreProtectionRoute = {
-  signal:
-    | CorpScoreProtectionInstallSignal
-    | CorpScoreProtectionStagingInstallSignal
-    | CorpTerminalProtectionInstallSignal
-    | CorpScoreProtectionDrawSignal;
-  candidate: ActionSemanticCandidate;
-};
-
 function selectedScoreProtectionRoute(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
@@ -3094,17 +2824,6 @@ function defensePortfolioAssessmentValue(
       : 1;
   }
   return Math.max(1, selectedCandidate.stepValue);
-}
-
-function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
-  return (
-    phase === "install_ice" ||
-    phase === "install_defense_support" ||
-    phase === "prepare_access_protection" ||
-    phase === "repair_ice_counters" ||
-    phase === "repair_ice_maintenance" ||
-    phase === "resolve_install_targets"
-  );
 }
 
 function dedupeRouteCandidates(

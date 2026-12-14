@@ -18,12 +18,7 @@ export type CorpStrategyProbe = {
   band?: {
     kind: "score" | "generic";
     priority: string;
-    displaced?: {
-      priority: string;
-      actions: string[];
-      centralRoutes: string[];
-      fundedOpening: boolean;
-    };
+    decision?: import("./corp-protection-allocation").CorpProtectionDecision;
     actions: string[];
     project: string | null;
     need: string | null;
@@ -242,6 +237,11 @@ export function observeStrategySearch(
     import("./corp-funding-orders").CorpFundingOrder
   >,
   retainedBy?: "same_step" | "support_scope",
+  scoreSupport?: NonNullable<
+    ReturnType<
+      typeof import("./corp-score-support-comparison").compareCorpScoreSupport
+    >
+  >["comparison"],
 ) {
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
@@ -346,6 +346,7 @@ export function observeStrategySearch(
     heads,
     scoreSites,
     ...(retainedBy ? { retainedBy } : {}),
+    ...(scoreSupport ? { scoreSupport } : {}),
     selected: selected?.steps[0]?.candidateId ?? null,
     exclusions,
   };
