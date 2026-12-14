@@ -519,14 +519,24 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
-      if (
-        projectTrial &&
-        (decision.selectionKind !== "direct" ||
-          !(followUp
-            ? measurement?.probe.strategy?.search?.sequence
-            : measurement?.probe.strategy?.search?.projectTrial))
-      )
-        throw Error("corp_project:protected_execution");
+      if (projectTrial) {
+        const search = measurement?.probe.strategy?.search;
+        const next = search?.sequence;
+        // A released priority decision still belongs to the Engine. Never
+        // apply a changed line via randomized selection.
+        const released =
+          followUp &&
+          next &&
+          next.reason === "protected_priority" &&
+          next.reference === next.selected &&
+          ["P0", "P1", "P2", "P3"].includes(next.priority) &&
+          decision.selectionKind === "engine_randomized_ice_install_selection";
+        if (
+          !(followUp ? next : search?.projectTrial) ||
+          (decision.selectionKind !== "direct" && !released)
+        )
+          throw Error("corp_project:protected_execution");
+      }
       const randomizedResult = applySimulationEngineSelection(
         state,
         decision,
