@@ -74,8 +74,14 @@ jobs:
       matrix:
         include:
           - suite: ai
-            name: AI tests
-            command: pnpm --filter @netgrid/ai test
+            name: AI tests (shard 1/3)
+            command: pnpm test:ai:shards --shard=1/3
+          - suite: ai
+            name: AI tests (shard 2/3)
+            command: pnpm test:ai:shards --shard=2/3
+          - suite: ai
+            name: AI tests (shard 3/3)
+            command: pnpm test:ai:shards --shard=3/3
           - suite: workspace
             name: Workspace tests (without AI)
             command: pnpm -r --filter '!@netgrid/ai' --filter '!netgrid-app' --no-bail --if-present test
@@ -107,8 +113,8 @@ jobs:
         if: ${{ !cancelled() && matrix.suite == 'workspace' && steps.install.outcome == 'success' }}
         run: pnpm check:test-discovery && pnpm test:root
 
-  # Preserve the existing overall check name: it may only pass when both
-  # independent test groups succeeded, even if one failed or was cancelled.
+  # Preserve the existing overall check name: it may only pass when all
+  # matrix jobs succeeded, even if one failed or was cancelled.
   tests:
     name: Test suite
     if: ${{ always() }}

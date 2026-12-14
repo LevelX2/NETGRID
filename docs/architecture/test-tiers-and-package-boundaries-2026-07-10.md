@@ -29,8 +29,18 @@ benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
 interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
 Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
 Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
-einem eigenen Prozess. Einzelne Shards und serielle Diagnoseläufe verwenden
-die Originalquellen.
+einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
+der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
+
+Der gebündelte Runner akzeptiert optional genau eines der Argumente
+`--shard=1/3`, `--shard=2/3` oder `--shard=3/3`. Beispielsweise startet
+`corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
+mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
+Ohne Argument laufen weiterhin alle drei Shards parallel; andere oder mehrere
+Argumente werden vor Bündelung und Prozessstart abgelehnt. Start- und
+Endmeldung nennen die ausgewählte Gruppe. Ein vollständiger Nachweis verlangt
+die erfolgreichen Abschlüsse aller drei Shards auf demselben Quellstand,
+auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
@@ -140,12 +150,20 @@ Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf 
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
-Die GitHub-CI führt die serielle AI-Paketsuite und die übrigen Workspace-Pakete
-in unabhängigen Jobs aus. `fail-fast: false` und `pnpm -r --no-bail` lassen
+Die GitHub-CI führt jeden der drei AI-Shards in einem eigenen Matrix-Job aus;
+die übrigen Workspace-Pakete behalten ihren unabhängigen Job. Jeder AI-Job
+ruft `pnpm test:ai:shards --shard=1/3`, `--shard=2/3` beziehungsweise
+`--shard=3/3` auf. Auch der Nightly-AI-Job verteilt diese Aufrufe auf drei
+Matrix-Jobs. So teilen sich nicht mehr drei Shardprozesse den Speicher eines
+Hosts. Bündelung, Dateiaufteilung und ein Vitest-Worker je Shard entsprechen
+weiterhin dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
+Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
+`fail-fast: false` und `pnpm -r --no-bail` lassen
 andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
 kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
-Gesamtcheck `Test suite` wird nur grün, wenn beide Gruppen erfolgreich sind.
+Gesamtcheck `Test suite` wird nur grün, wenn alle drei AI-Shards und die
+Workspace-Gruppe erfolgreich sind.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
 Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
@@ -236,6 +254,29 @@ nicht stillschweigend zum Vertrag erklären.
   Prüfung ohne eine unbeauftragte Performance-SLA. Datenbankhandles und das
   eigene temporäre Verzeichnis werden auch bei Assertionsfehlern geschlossen
   beziehungsweise entfernt.
+  Die nativen Serverfälle für zwölf KI-Schritte mit hydratisierten Snapshots,
+  den SQLite-Historienüberhang mit Reopen/Undo/Reapply und zwei KI-Batches
+  behalten ebenfalls ihre vollständigen Aktionsfenster und Replay-Prüfungen.
+  Unter parallelen Prüfungen auf Linux benötigten sie am 14.12.2026 rund
+  4,49, 6,89 und 25,91 Sekunden; die Snapshot-Prüfung benötigte in GitHub-CI
+  6,34 Sekunden und im unveränderten lokalen Kontrolllauf 8,03 Sekunden.
+  Ihre einzelnen Zeitfenster sind deshalb 30, 30 und 60
+  Sekunden. Der allgemeine Vitest-Default und die CI-Joblimits bleiben bestehen.
+  Der beobachtbare Server-Vollspieltest bindet seine Grenze von mehr als 120
+  und weniger als 400 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
+  Seed `proteus-pilot-qualifier-02`. Die vorhandenen nativen Deckfixtures werden
+  vor dem Start für das aktuelle Unlimited-Format validiert.
+  `aiDeckPolicy: "fixed"` würde die jeweils aktuellen Produktdefaults auswählen und
+  den Test an deren Änderungen koppeln. Die Partie nutzt den regulären
+  SQLite-Speicher mit begrenzten Aktionsladungen; der InMemory-Testadapter
+  kopiert bei jedem Laden und Speichern die gesamte bisherige Partie samt
+  detaillierten KI-Protokollen. Mit SQLite bestand das vollständige Spiel
+  einschließlich Reconnect bei Aktion 121, vollständiger Ereignis- und
+  Trace-Anzahl, regulärem Ende und Replay am 14.12.2026 in 267,68 Sekunden.
+  Dieser einzelne Vollspielfall erhält ein 600-Sekunden-Fenster. Ein
+  Eventloop-Yield mit dem Vitest-Abbruchsignal zwischen den Entscheidungen
+  setzt die Frist tatsächlich durch; Datenbank und eigenes temporäres
+  Verzeichnis werden im `finally` geschlossen beziehungsweise entfernt.
 
 Eine rote Erwartung wird erst geändert, nachdem Legalität, Runtime-/Replay-
 Fehlerfreiheit und der aktuelle Fachvertrag das beobachtete Verhalten gemeinsam
