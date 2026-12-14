@@ -655,23 +655,28 @@ export function chronicleEffectDetail(
         "danger",
       );
     if (subtype === "do_damage")
-      return say(
-        ep.eventModificationWindowOpened === true &&
-          ep.imminentEventType === "damage" &&
-          ep.damageResolved !== true
-          ? "subroutineDamageWindow"
-          : "subroutineDamage",
-        {
-          number,
-          damage:
-            damageType === "net" ||
-            damageType === "core" ||
-            damageType === "meat"
-              ? t(`damageType.${damageType}`)
-              : t("damageType.unknown"),
-        },
-        "danger",
-      );
+      return {
+        ...say(
+          ep.eventModificationWindowOpened === true &&
+            ep.imminentEventType === "damage" &&
+            ep.damageResolved !== true
+            ? "subroutineDamageWindow"
+            : "subroutineDamage",
+          {
+            number,
+            damage:
+              damageType === "net" ||
+              damageType === "core" ||
+              damageType === "meat"
+                ? t(`damageType.${damageType}`)
+                : t("damageType.unknown"),
+          },
+          "danger",
+        ),
+        ...(p.preventable === false
+          ? { description: t("details.damageUnpreventable", { source }) }
+          : {}),
+      };
     if (subtype && SUBROUTINE_OUTCOMES.has(subtype))
       return say(
         "subroutineOutcome",

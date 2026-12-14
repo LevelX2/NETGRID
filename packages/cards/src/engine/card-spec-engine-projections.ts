@@ -68,6 +68,7 @@ export type CardSpecCardImplementation = {
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
+  | "scoreRestriction"
   | "selfRezAdditionalCosts"
   | "selfRezCostModifiers"
   | "selfRezWindows"
@@ -245,6 +246,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
@@ -347,6 +349,7 @@ export function projectPrintedSubroutines(
           type: "do_damage",
           damageType:
             subroutine.damageType === "brain" ? "core" : subroutine.damageType,
+          preventable: subroutine.preventable,
           ...amount,
         } satisfies SubroutineDefinition;
       }

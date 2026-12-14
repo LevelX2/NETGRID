@@ -5143,6 +5143,38 @@
             }
           },
           {
+            "cardId": 1110,
+            "printingId": "repeat_intrusion_patterns_rip-c010",
+            "title": {
+              "de": "Synthetische Intelligenz",
+              "en": "Synthetic Intelligence"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-en-fb07250d699e0255.webp",
+              "sha256": "fb07250d699e0255a14e97eabf12a8920fe1184204c1abf55b37069f248e401b"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-de-7986228210385f9d.webp",
+              "sha256": "7986228210385f9df5254d788df8c25a539aed75fa5bd28a47a152bcb29eda13"
+            }
+          },
+          {
+            "cardId": 1113,
+            "printingId": "repeat_intrusion_patterns_rip-c013",
+            "title": {
+              "de": "Arenameister",
+              "en": "Arena Champion"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-096f88cd1565a4f2.webp",
+              "sha256": "096f88cd1565a4f2565a2202970a14c8ab6cc8323abd022d1e06094569585e65"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-de-138bfc2f5f01586f.webp",
+              "sha256": "138bfc2f5f01586f8cf940f9a25ceeebd3559c312197c9fa2ebaac9f323b2ccb"
+            }
+          },
+          {
             "cardId": 1119,
             "printingId": "repeat_intrusion_patterns_rip-c019",
             "title": {
@@ -5172,6 +5204,22 @@
             "de": {
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-de-5addacc53877bd6e.webp",
               "sha256": "5addacc53877bd6e9f9da795c82d724439c04c7b0fd5c7df36bc5d31b021890c"
+            }
+          },
+          {
+            "cardId": 1127,
+            "printingId": "repeat_intrusion_patterns_rip-c027",
+            "title": {
+              "de": "Magnetgreifer",
+              "en": "Magnetic Grapple"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-d04f9129c31e12f3.webp",
+              "sha256": "d04f9129c31e12f385d678efb6b1e02b6fde3874cfc98ec0bf5eaefead5e9e49"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-de-5a2667056bc7840b.webp",
+              "sha256": "5a2667056bc7840b0e55ff44588b180e9e16ab2695a80bef1114b2010982594f"
             }
           },
           {

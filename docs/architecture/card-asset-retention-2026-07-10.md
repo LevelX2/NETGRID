@@ -202,7 +202,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die zwölf spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 15 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,7 +211,7 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die zwölf PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+bindet die 15 PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
@@ -220,8 +220,16 @@ mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
 CardSpec-Regeln.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 24 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 30 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+
+Die sechs neuen Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
+Grapple wurden einmalig über die unveränderten Layout-/SVG-Rahmen mit nativer
+Canvas-Textmessung und SVG-Rasterung erstellt, weil der Browser des regulären
+Renderers in der Arbeitsumgebung nicht verfügbar war. Das Manifest nennt diese
+abweichende Erzeugung einschließlich Versionen und Fontauflösung ausdrücklich.
+Die Bilder wurden visuell geprüft; der reguläre Quellen-/Hashcheck validiert alle
+30 Fassungen. Die bisherigen 24 Bilder wurden unverändert übernommen.
 
 ## Vollkarten und Renderprozess
 

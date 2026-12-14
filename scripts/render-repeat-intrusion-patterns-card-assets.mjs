@@ -49,8 +49,11 @@ const families = {
 const subtypeLabels = {
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
+  ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
   ap: ["AP", "AP"],
+  black_ice: ["Black ICE", "Black ICE"],
+  brainwipe: ["Brainwipe", "Brainwipe"],
   sword: ["Sword", "Sword"],
   hellbolt: ["Hellbolt", "Hellbolt"],
   code_gate: ["Code Gate", "Code Gate"],

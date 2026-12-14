@@ -3,7 +3,9 @@ export function projectVisibleDamagePrevention(
   amount: number,
   damageType: string | undefined,
   pools: { netOrCore: number; run: number },
+  preventable = true,
 ): { damage: number; netOrCore: number; run: number } {
+  if (!preventable) return { damage: amount, ...pools };
   const typed =
     damageType === "net" || damageType === "core"
       ? Math.min(amount, pools.netOrCore)
