@@ -295,6 +295,7 @@ export function createAiGameSimulator(
           "budget",
           "risk",
           "progress",
+          "sequence",
         ].includes(corpProjectTrial.mode))
     )
       throw Error("corp_project:config");
@@ -386,6 +387,9 @@ export function createAiGameSimulator(
     const runtimeFailures: AiSimulationRuntimeFailure[] = [];
     const maxActions = config.maxActions ?? 120;
     let completedTurns = 0;
+    let followUp:
+      | import("../plans/corp-project-sequence").CorpScoreHandoff
+      | undefined;
 
     for (let index = 0; index < maxActions && !state.winner; index += 1) {
       const sideSelection = selectAiDecisionSideForState(state);
@@ -439,14 +443,25 @@ export function createAiGameSimulator(
       if (strategy && ranking)
         strategy.beforeChoice(input, ranking, measurement);
       const projectTrial =
-        corpProjectTrial?.actionIndex === index
+        followUp &&
+        measurement &&
+        side === "corp" &&
+        followUp.turn === input.playerView.turnSerial
           ? {
               index,
               version: input.playerView.stateVersion,
               decisionId: input.decisionId,
-              mode: corpProjectTrial.mode,
+              mode: "sequence" as const,
+              followUp,
             }
-          : undefined;
+          : corpProjectTrial?.actionIndex === index
+            ? {
+                index,
+                version: input.playerView.stateVersion,
+                decisionId: input.decisionId,
+                mode: corpProjectTrial.mode,
+              }
+            : undefined;
       if (
         projectTrial &&
         (!measurement || side !== "corp" || !measurement.probe.strategy)
@@ -507,7 +522,9 @@ export function createAiGameSimulator(
       if (
         projectTrial &&
         (decision.selectionKind !== "direct" ||
-          !measurement?.probe.strategy?.search?.projectTrial)
+          !(followUp
+            ? measurement?.probe.strategy?.search?.sequence
+            : measurement?.probe.strategy?.search?.projectTrial))
       )
         throw Error("corp_project:protected_execution");
       const randomizedResult = applySimulationEngineSelection(
@@ -571,6 +588,8 @@ export function createAiGameSimulator(
         result.event.stateVersionBefore,
         result.stateHash,
       );
+      // Only a confirmed delegation can open the immediately following comparison.
+      followUp = measurement?.probe.strategy?.search?.projectTrial?.handoff;
       if (config.diagnosticAppliedActionCapture) {
         let application: AiSimulationAppliedActionCapture["application"] = {
           kind: "direct",
