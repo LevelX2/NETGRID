@@ -24,6 +24,13 @@ export function placeCorpRoot(
     throw Error("corp_root_placement_invalid");
   if (violatesFortLimit(state, server, instance.definitionId))
     throw Error("corp_root_one_per_fort_violation");
+  if (
+    cardImplementationForDefinitionId(instance.definitionId)?.scoreRestriction
+  ) {
+    if (!Number.isSafeInteger(state.turnSerial) || state.turnSerial! < 0)
+      throw Error("agenda_installation_turn_receipt_invalid");
+    instance.installedAtTurnSerial = state.turnSerial!;
+  }
   delete instance.maintenance;
   server.root.push(cardId);
   payInstallTimeRez?.();

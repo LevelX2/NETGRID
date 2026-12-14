@@ -979,6 +979,9 @@ export function appendResolvedSubroutineEffect(
     sourceTitle: definition.title,
     subroutineIndex,
     subroutineType: subroutine.type,
+    ...(subroutine.preventable !== undefined
+      ? { preventable: subroutine.preventable }
+      : {}),
     ...(subroutine.traceLimit !== undefined
       ? { traceLimit: subroutine.traceLimit }
       : {}),

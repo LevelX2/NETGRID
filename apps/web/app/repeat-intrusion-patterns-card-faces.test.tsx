@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
+import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
+import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
+import { localCardImageUrl } from "../features/cards/card-image-service";
+
+const cards = [
+  { cardId: 1110, kind: "agenda", number: "c010" },
+  { cardId: 1113, kind: "ice", number: "c013" },
+  { cardId: 1127, kind: "ice", number: "c027" },
+] as const;
+
+describe("Repeat Intrusion Patterns added card faces", () => {
+  it.each(cards)(
+    "publishes both full-card faces for $cardId in the deck and game views",
+    ({ cardId, kind, number }) => {
+      const entry = repeatIntrusionPatternsCardImageData.cards.find(
+        (card) => card.cardId === cardId,
+      );
+      expect(entry).toBeDefined();
+      expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
+      for (const locale of ["de", "en"] as const) {
+        expect(cardImageLanguage(cardId, locale)).toBe(locale);
+        expect(fullCardImageAsset(cardId, locale)).toEqual({
+          printingId: entry!.printingId,
+          ...entry![locale],
+        });
+        expectPrintedCardFaces(
+          { ...entry!, sourceSetId: "repeat-intrusion-patterns" },
+          locale,
+          kind,
+        );
+      }
+      expect(cardImageLanguage(cardId, "fr")).toBe("en");
+      expect(fullCardImageAsset(cardId, "fr")).toBeUndefined();
+      expect(localCardImageUrl(cardId, { language: "fr" })).toBe(
+        `/api/card-images/${cardId}?v=${entry!.en.sha256}&source=netgrid`,
+      );
+    },
+  );
+});

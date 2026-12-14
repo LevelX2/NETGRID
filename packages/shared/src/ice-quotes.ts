@@ -22,6 +22,8 @@ export type VisibleEffectiveSubroutine = {
   amount?: number;
   /** Public damage type for an effective visible damage subroutine. */
   damageType?: DamageType;
+  /** Public prevention rule for effective visible damage; absent means true. */
+  preventable?: boolean;
   traceLimit?: number;
   runFutureStrengthCancelPaymentAmount?: number;
   traceSuccessEffect?: TraceSuccessEffect;

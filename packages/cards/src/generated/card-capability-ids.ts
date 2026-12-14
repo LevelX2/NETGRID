@@ -1048,4 +1048,9 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1255, "abilities_activated_trace_post_bid_link_window_increase_trace_link"],
   [1256, "successful_run_return_heap_hardware"],
   [1257, "strain_fully_broken_passed_ice"],
+  [1113, "subroutine_brain_damage"],
+  [1113, "subroutine_net_damage"],
+  [1113, "subroutine_trash_program"],
+  [1127, "subroutine_end_run"],
+  [1127, "subroutine_net_damage"],
 ];
