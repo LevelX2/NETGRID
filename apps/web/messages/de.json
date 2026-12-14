@@ -782,9 +782,11 @@
       "runnerDeck": "Dein Runner-Deck",
       "corpDeck": "Dein Korp-Deck",
       "manual": "Manuell eingeben",
-      "joinWithDecks": "Mit Decks beitreten"
+      "joinWithDecks": "Mit Decks beitreten",
+      "joining": "Beitritt läuft …"
     },
     "host": {
+      "creating": "Partie wird vorbereitet …",
       "observerProfile": "Beobachterprofil",
       "playerProfile": "Spielerprofil",
       "observerName": "Beobachtername",

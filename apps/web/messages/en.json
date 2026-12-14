@@ -782,9 +782,11 @@
       "runnerDeck": "Your Runner deck",
       "corpDeck": "Your Corp deck",
       "manual": "Enter manually",
-      "joinWithDecks": "Join with decks"
+      "joinWithDecks": "Join with decks",
+      "joining": "Joining match …"
     },
     "host": {
+      "creating": "Preparing match …",
       "observerProfile": "Observer profile",
       "playerProfile": "Player profile",
       "observerName": "Observer name",

@@ -1,18 +1,19 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   subscribeToRecoverableSessionChanges,
   shouldRefreshPlayerSession,
-  type SessionInfo,
 } from "../../app/session-recovery";
+import { createMatchSessionState } from "./match-session-state";
 
 export function usePlayerSession() {
-  const [session, setCurrent] = useState<SessionInfo | null>(null);
-  const sessionRef = useRef<SessionInfo | null>(null);
-  const setSession = useCallback((next: SessionInfo | null) => {
-    sessionRef.current = next;
-    setCurrent(next);
-  }, []);
+  const [sessionState] = useState(createMatchSessionState);
+  const { sessionRef, setSession } = sessionState;
+  const { session, view } = useSyncExternalStore(
+    sessionState.subscribe,
+    sessionState.getSnapshot,
+    sessionState.getSnapshot,
+  );
   useEffect(
     () =>
       subscribeToRecoverableSessionChanges((storedSession) => {
@@ -20,7 +21,14 @@ export function usePlayerSession() {
           return;
         setSession(storedSession);
       }),
-    [setSession],
+    [sessionRef, setSession],
   );
-  return { session, setSession, sessionRef };
+  return {
+    session,
+    setSession,
+    sessionRef,
+    sessionState,
+    payload: view && "playerView" in view ? view : null,
+    lobby: view && !("playerView" in view) ? view : null,
+  };
 }

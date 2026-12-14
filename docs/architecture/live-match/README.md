@@ -44,6 +44,16 @@ Eingaben gesperrt. Verspätete Updates können einen neueren Stand nicht
 überschreiben. Der [Lastvergleich mit zehn Partien](../maintenance/action-persistence-contract.md#inkrementelle-chronik-im-lastvergleich)
 führt die gemessene Datenmenge und Antwortzeit.
 
+Im Browser führt `features/match-session/match-session-state.ts` die aktuelle
+Sitzung und ihre sichtbare Lobby- oder Spielersicht gemeinsam. Bootstrap,
+Wiederherstellung, Lifecycle-Antworten und WebSocket-Updates verwenden
+dieselbe Annahme für Sitzung, Spielseite und fortlaufende MatchVersion.
+Eine alte HTTP-Antwort kann daher keinen neueren Live-Stand zurücksetzen.
+Umgekehrt aktualisiert eine akzeptierte HTTP-Sicht auch die Versions- und
+Chronikbasis des aktiven Transports. Sitzungsrevisionen binden Anfragen und
+Verbindungscallbacks an den Kontext ihres Starts, auch wenn zwischenzeitlich
+dieselbe Partie mit erneuerten Zugangsdaten geöffnet wurde.
+
 Aktionsanfragen tragen StateVersion und MatchVersion aus demselben
 Update. Undo-Anfragen binden die Ziel-Ereignis-ID an die MatchVersion.
 Der Server prüft diese Versionen unter dem Match-Lock. Nach einer
@@ -56,6 +66,16 @@ neueren Spielupdate sind die Eingaben gesperrt. Eine passende Ablehnung
 oder ein Verbindungswechsel gibt die Sperre frei. Ein eigenständiger
 WebSocket-Fehler zur Aktion trägt den Idempotenzschlüssel der Anfrage und
 geht an deren Verbindung.
+
+Die UI erzeugt je Auftrag einen frischen Idempotenzschlüssel. Dessen erste
+Annahme setzt unter dem Match-Lock die Übereinstimmung der eingereichten
+MatchVersion voraus und erhöht diese anschließend. Nach einer passenden
+positiven Quittung genügt deshalb eine angenommene Spielersicht mit höherer
+MatchVersion als im Auftrag für die Freigabe. Eine zusätzliche Untergrenze
+für die Engine-StateVersion wäre falsch: Ein zwischenzeitliches Undo kann
+sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
+diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
+und deren Sitzungsrevision gebunden.
 
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 

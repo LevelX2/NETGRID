@@ -761,9 +761,11 @@
       "runnerDeck": "Votre platine Runner",
       "corpDeck": "Votre platine Corp",
       "manual": "Entrez manuellement",
-      "joinWithDecks": "Rejoignez les decks"
+      "joinWithDecks": "Rejoignez les decks",
+      "joining": "Connexion à la partie…"
     },
     "host": {
+      "creating": "Préparation de la partie…",
       "observerProfile": "Profil d'observateur",
       "playerProfile": "Profil du joueur",
       "observerName": "Nom de l'observateur",
