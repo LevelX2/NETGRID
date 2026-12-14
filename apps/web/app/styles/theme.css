@@ -1,0 +1,273 @@
+/* V0.7 Clean High Contrast overrides */
+:root[data-theme="white"] {
+  color-scheme: light;
+  --bg: #e8edf0;
+  --bg-gradient: linear-gradient(180deg, #e8edf0 0%, #eef1f3 54%, #e7ecef 100%);
+  --panel: #f8fafb;
+  --panel-soft: #edf1f4;
+  --line: #c9d5e2;
+  --text: #17202a;
+  --muted: #637083;
+  --runner: #1565d8;
+  --corp: #b9571b;
+  --agenda: #156fd8;
+  --corp-status-accent: #176eb8;
+  --runner-zone-accent: #6f43cf;
+  --corp-zone-accent: #176eb8;
+  --ice: #4867c7;
+  --danger: #b42335;
+  --ok: #1d7a45;
+  --focus: #245cff;
+  --topbar-bg: #fbfdfc;
+  --mark-text: #ffffff;
+  --mark-mid: #2f8a6c;
+  --button-bg: #f7fafc;
+  --button-hover-bg: #eef5ff;
+  --primary-bg: #e7f0ff;
+  --primary-border: #8bb5f5;
+  --primary-text: #0f3f8c;
+  --corp-button-bg: #fff0e7;
+  --corp-button-border: #dda174;
+  --corp-button-text: #8a3c10;
+  --field-bg: #ffffff;
+  --panel-shadow: 0 10px 24px rgba(42, 63, 88, 0.08);
+  --entry-tabs-bg: #f6f8fb;
+  --active-control-text: #0f3f8c;
+  --active-control-border: #bfd2e8;
+  --settings-bg: #f8fbff;
+  --system-chip-border: #bfd2e8;
+  --system-chip-text: #31516f;
+  --system-chip-bg: #ffffff;
+  --segmented-bg: #ffffff;
+  --segmented-active-text: #ffffff;
+  --match-strip-bg: #eaf1f8;
+  --match-strip-text: #4b5d72;
+  --board-bg: #ffffff;
+  --zone-chip-bg: #f7fafc;
+  --run-active-bg: #f3f8ff;
+  --run-active-border: #9bbff4;
+  --run-step-bg: #ffffff;
+  --section-bg: #f8fbff;
+  --catalog-active-bg: #eaf3ff;
+  --catalog-active-text: #0f3f8c;
+  --status-bg: #eef4fa;
+  --status-text: #4c5b6b;
+  --status-ok-bg: #e9f8ee;
+  --status-danger-bg: #fff0f2;
+  --status-implemented-bg: #ecf2ff;
+  --lane-bg: #ffffff;
+  --lane-border: #b9c8d8;
+  --card-bg: #ffffff;
+  --card-hidden-bg: #eef2f6;
+  --card-image-border: #7991a6;
+  --card-image-bg: #061a35;
+  --card-shadow: 0 3px 8px rgba(9, 37, 78, 0.1);
+  --card-art-bg: linear-gradient(135deg, #dcecff, #fff7ea);
+  --card-art-text-bg: #d9e4ee;
+  --card-hidden-art-bg: repeating-linear-gradient(
+    135deg,
+    #d8dee6 0,
+    #d8dee6 8px,
+    #eef2f6 8px,
+    #eef2f6 16px
+  );
+  --tooltip-bg: #ffffff;
+  --tooltip-shadow: 0 12px 28px rgb(34 47 62 / 0.22);
+  --accent-mix-bg: #ffffff;
+  --accent-mix-text: #000000;
+  --access-modal-bg: #ffffff;
+  --access-modal-border: #b8c8d8;
+  --access-modal-shadow: 0 24px 70px rgb(15 33 50 / 0.34);
+  --danger-button-bg: #fff0f2;
+  --danger-button-border: #e6a1aa;
+  --chronicle-turn: #3c6fc4;
+  --chronicle-economy: #1d7a45;
+  --chronicle-card: #b85a14;
+  --chronicle-run: #5a55b8;
+  --chronicle-agenda: #9b7a16;
+  --chronicle-danger: #b42335;
+  --chronicle-system: #697789;
+  --chronicle-hidden: #7a8491;
+  --cue: #a87918;
+  --cue-soft: #fff8dd;
+  --board-corp-zone-bg: color-mix(
+    in srgb,
+    var(--corp-status-accent) 7%,
+    var(--panel)
+  );
+  --board-corp-lane-bg: color-mix(
+    in srgb,
+    var(--corp-status-accent) 4%,
+    var(--panel)
+  );
+  --board-runner-zone-bg: color-mix(
+    in srgb,
+    var(--runner-zone-accent) 7%,
+    var(--panel)
+  );
+  --board-runner-lane-bg: color-mix(
+    in srgb,
+    var(--runner-zone-accent) 4%,
+    var(--panel)
+  );
+}
+
+html,
+body {
+  background: var(--bg-gradient, var(--bg));
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus), white 35%);
+  outline-offset: 2px;
+}
+
+.topbar {
+  background: color-mix(in srgb, var(--bg), transparent 58%);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--line), transparent 42%),
+    0 10px 26px rgb(14 31 52 / 0.14);
+}
+
+.mark {
+  color: var(--mark-text);
+  background: transparent;
+  border-color: transparent;
+}
+
+.button {
+  background: var(--button-bg);
+}
+
+.button:hover {
+  border-color: var(--runner);
+  background: var(--button-hover-bg);
+}
+
+.button.primary {
+  background: var(--primary-bg);
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+}
+
+.button.corp {
+  background: var(--corp-button-bg);
+  border-color: var(--corp-button-border);
+  color: var(--corp-button-text);
+}
+
+input,
+select,
+.seed,
+.deckTextArea {
+  background: var(--field-bg);
+}
+
+.setup.v07Entry {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: 16px;
+  padding: 4px 14px 40px;
+  position: relative;
+  isolation: isolate;
+}
+
+.setup.v07Entry::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: url("/backgrounds/netgrid-startscreen-cyberworld.png") center
+    center / cover no-repeat;
+}
+
+.setup.v07Entry::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: none;
+}
+
+.setup.v07Entry > * {
+  position: relative;
+  z-index: 1;
+}
+
+.setup.v07Entry > .entryTabs {
+  position: sticky;
+  z-index: 20;
+  background: var(--entry-tabs-bg);
+}
+
+.setup.v07Entry .setupPanel,
+.setup.v07Entry .resumeSessionPanel,
+.setup.v07Entry .catalogPanel,
+.setup.v07Entry .deckPanel,
+.setup.v07Entry .publicGamesPanel,
+.setup.v07Entry .recentGamesPanel,
+.setup.v07Entry .accountPanel,
+.setup.v07Entry .optionsPanel {
+  background: color-mix(in srgb, var(--panel), transparent 40%);
+}
+
+.boardHeader h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--runner);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.setupPanel,
+.catalogPanel,
+.deckPanel,
+.panel {
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+}
+
+.entryTabs {
+  background: var(--entry-tabs-bg);
+  box-shadow: var(--panel-shadow);
+}
+
+.entryTab.active {
+  color: var(--active-control-text);
+  border-color: var(--active-control-border);
+  background: var(--panel);
+}
+
+.tabs,
+.tab {
+  background: var(--entry-tabs-bg);
+}
+
+.tab.active {
+  background: var(--panel);
+  color: var(--runner);
+  font-weight: 700;
+}

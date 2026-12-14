@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +7,7 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("decorated match-start selects", () => {
   it.each(APP_LOCALES)("shows only the deck name in %s", (locale) => {

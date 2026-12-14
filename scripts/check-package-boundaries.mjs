@@ -193,6 +193,7 @@ function allowedWorkspaceSubpath(file, specifier) {
   if (specifier.startsWith("@netgrid/runtime-data/"))
     return [
       "@netgrid/runtime-data/ai-deck-pool",
+      "@netgrid/runtime-data/browser-display-assets",
       "@netgrid/runtime-data/card-set-ai-readiness",
       "@netgrid/runtime-data/card-spec-ai-hints",
       "@netgrid/runtime-data/card-support",
@@ -215,6 +216,7 @@ function allowedWorkspaceSubpath(file, specifier) {
 }
 
 function forbiddenNormalBrowserImport(file, specifier) {
+  if (specifier === "@netgrid/runtime-data/display-assets") return true;
   const legacyTutorialEngine =
     (file === "apps/web/app/tutorial.ts" ||
       file === "apps/web/app/tutorial/page.tsx") &&
@@ -241,6 +243,16 @@ function forbiddenNormalBrowserImport(file, specifier) {
 
 function runSelfTest() {
   const cases = [
+    [
+      "apps/web/features/cards/browser-images.ts",
+      'import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";',
+      0,
+    ],
+    [
+      "apps/web/features/cards/production-images.ts",
+      'import { fullCardImageCollections } from "@netgrid/runtime-data/display-assets";',
+      1,
+    ],
     ["packages/shared/src/invalid.ts", 'import "@netgrid/engine";', 1],
     [
       "packages/cards/src/valid.ts",
