@@ -1,17 +1,5 @@
 import type { ApiSidePayload } from "@netgrid/shared";
 
-export function latestSideUpdate(
-  current: ApiSidePayload | null,
-  next: ApiSidePayload,
-): ApiSidePayload {
-  return current &&
-    current.matchId === next.matchId &&
-    current.side === next.side &&
-    current.matchVersion > next.matchVersion
-    ? current
-    : next;
-}
-
 export function effectiveAiTurnPresentation(
   payload: ApiSidePayload | null,
 ): ApiSidePayload["aiTurnPresentation"] | undefined {

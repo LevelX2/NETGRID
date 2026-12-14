@@ -11,7 +11,7 @@ import {
   putCorpIceOnServer,
   toRunnerTurn,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
+import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";

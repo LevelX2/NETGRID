@@ -72,6 +72,8 @@ export function DeckTableBoard({
   overlapPercent,
   tableWidth,
   dirty,
+  saveBusy = false,
+  libraryReady = true,
   selectedCardIndexes,
   selectedCardKeys,
   selectedCards,
@@ -111,6 +113,8 @@ export function DeckTableBoard({
   overlapPercent: number;
   tableWidth: number;
   dirty: boolean;
+  saveBusy?: boolean;
+  libraryReady?: boolean;
   selectedCardIndexes: Map<string, number>;
   selectedCardKeys: Set<string>;
   selectedCards: DeckTableSelectionEntry[];
@@ -209,7 +213,8 @@ export function DeckTableBoard({
             className="button primary deckTableSaveButton"
             type="button"
             onClick={onSave}
-            disabled={!dirty}
+            disabled={!libraryReady || !dirty || saveBusy}
+            aria-busy={saveBusy}
           >
             <Save size={15} />
             {t("save")}

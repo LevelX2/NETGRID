@@ -1,10 +1,8 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const globalsCss = readFileSync(
-  new URL("./globals.css", import.meta.url),
-  "utf8",
-);
+const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 const runnerBoardSource = readFileSync(
   new URL("../features/game-board/RunnerBoardStrips.tsx", import.meta.url),
   "utf8",

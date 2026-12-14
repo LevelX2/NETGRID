@@ -15,7 +15,7 @@ import {
   chronicleItemBelongsToSystemSetup,
   formatChronicleEffectItems,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 
 const messages = { de, en, fr };
 const definitionId = 459;

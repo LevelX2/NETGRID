@@ -21,6 +21,7 @@
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
       "paths": [
+        "data/card-assets/browser-display-assets.json",
         "data/card-assets/maintenance-window/cards.images.json",
         "data/card-assets/repeat-intrusion-patterns/cards.images.json",
         "data/card-assets/chrysalid-matrix/cards.images.json",

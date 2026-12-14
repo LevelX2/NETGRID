@@ -1,0 +1,113 @@
+.undoPanel {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--match-strip-bg), var(--panel) 34%);
+}
+
+.undoPanelHeader {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.undoPanelHeader h2 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.undoPanel .meta {
+  font-size: 12px;
+}
+
+.undoNotice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.undoBox {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.undoBox .splitButtons {
+  width: min(240px, 100%);
+  margin-top: 0;
+}
+
+.undoPanel .button.wide {
+  width: auto;
+  min-width: 190px;
+}
+
+.statusLine {
+  margin-top: 10px;
+}
+
+@media (max-width: 1080px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .serverGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .serverRow {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogControls,
+  .catalogLayout,
+  .deckWorkspace,
+  .deckBuilderGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogList {
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 720px) {
+  .catalogHeader {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .catalogQuickTools {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .catalogFilterToggle > span {
+    display: none;
+  }
+
+  .catalogAdvancedHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .catalogAdvancedHeader .button {
+    align-self: flex-start;
+  }
+
+  .catalogTypeFilters .typeFilterGroups {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogTypeFilters .typeFilterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

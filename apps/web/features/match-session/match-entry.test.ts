@@ -1,0 +1,500 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createTranslator } from "use-intl/core";
+import {
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getPlayerView,
+} from "@netgrid/engine";
+import {
+  DEFAULT_RULES_FORMAT,
+  type ApiCreateMatchResponse,
+  type ApiJoinMatchResponse,
+} from "@netgrid/shared";
+import { deriveMatchStart } from "../../app/match-start";
+import type { SessionInfo } from "../../app/session-recovery";
+import type { PublicMatchEntry } from "../../lib/client-api";
+import de from "../../messages/de.json";
+import type { AccountSelf } from "../account/account-client";
+import type { AccountMatchStartPreferencesResponse } from "../account/account-match-start-preferences-client";
+import { matchEntry } from "./match-entry";
+import {
+  createMatchEntryRequests,
+  type MatchEntryAccountBinding,
+  type MatchEntryOperation,
+} from "./match-entry-request";
+import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
+import { matchTransitions } from "./match-transitions";
+
+const io = vi.hoisted(() => ({
+  postJson: vi.fn(),
+  persistSession: vi.fn(),
+  loadStoredSession: vi.fn(),
+  loadRecentSession: vi.fn(),
+  rememberDisplayName: vi.fn(),
+  savePreferences: vi.fn(),
+  rejoin: vi.fn(),
+}));
+vi.mock("../../lib/client-api", async (original) => ({
+  ...(await original<typeof import("../../lib/client-api")>()),
+  postJson: io.postJson,
+}));
+vi.mock("../../app/session-recovery", async (original) => ({
+  ...(await original<typeof import("../../app/session-recovery")>()),
+  persistSession: io.persistSession,
+  loadStoredSession: io.loadStoredSession,
+  loadRecentSession: io.loadRecentSession,
+}));
+vi.mock("../account/account-match-start-preferences-client", () => ({
+  saveAccountMatchStartPreferences: io.savePreferences,
+}));
+vi.mock("../account/account-client", () => ({
+  rejoinAccountPublicMatch: io.rejoin,
+}));
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+const noticeT = createTranslator({
+  locale: "de",
+  messages: de,
+  namespace: "Notices",
+});
+const gameT = createTranslator({
+  locale: "de",
+  messages: de,
+  namespace: "Board.page",
+});
+const otherSession: SessionInfo = {
+  matchId: "chosen-later",
+  side: "runner",
+  sessionToken: "runner-session",
+  reconnectToken: "runner-reconnect",
+  webSocketUrl: "ws://example.invalid",
+  displayName: "Alex",
+};
+const created: ApiCreateMatchResponse = {
+  matchId: "created-match",
+  matchVersion: 1,
+  hostSide: "corp",
+  mode: "human_vs_human",
+  isPublic: false,
+  hostSessionToken: "host-session",
+  hostReconnectToken: "host-reconnect",
+  webSocketUrl: "ws://example.invalid",
+};
+const joined: ApiJoinMatchResponse = {
+  matchId: "joined-match",
+  matchVersion: 1,
+  side: "runner",
+  isPublic: false,
+  sessionToken: "joined-session",
+  reconnectToken: "joined-reconnect",
+  webSocketUrl: "ws://example.invalid",
+};
+const account: AccountSelf = {
+  accountId: "account-a",
+  loginName: "alex",
+  displayName: "Alex",
+  status: "active",
+  role: "user",
+  createdAt: "2026-12-14T10:00:00Z",
+  updatedAt: "2026-12-14T10:00:00Z",
+};
+const activePublicMatch: PublicMatchEntry = {
+  matchId: joined.matchId,
+  status: "active",
+  matchMode: "human_vs_human",
+  matchFormat: "rules_match",
+  cardPool: "originalset",
+  createdAt: "2026-12-14T10:00:00Z",
+  updatedAt: "2026-12-14T10:00:00Z",
+  participantNames: { runner: "Alex", corp: "Robin" },
+};
+const deckPair = {
+  runnerDeckSnapshotId: "runner-deck",
+  corpDeckSnapshotId: "corp-deck",
+};
+
+function setup(useAccount = false) {
+  const sessionState = createMatchSessionState();
+  const accountBindingRef: { current: MatchEntryAccountBinding } = {
+    current: {
+      accountId: useAccount ? account.accountId : null,
+      csrfToken: useAccount ? "csrf-a" : "",
+    },
+  };
+  let pending: MatchEntryOperation | null = null;
+  const setPending = vi.fn((next: MatchEntryOperation | null) => {
+    pending = next;
+  });
+  const requests = createMatchEntryRequests({
+    sessionState,
+    account: () => accountBindingRef.current,
+    setPending,
+  });
+  const setNotice = vi.fn();
+  const transitions = matchTransitions({
+    sessionState,
+    storage: createMatchSessionStorage(sessionState),
+    presentMatchStartLogo: vi.fn(),
+  });
+  const preferences = {
+    schemaVersion: "netgrid-account-match-start-preferences-v1",
+    playMode: "human_vs_human",
+    humanSideSelection: "corp",
+    humanAiSideSelection: "runner",
+    matchFormat: "rules_match",
+    seriesGamesPlanned: 2,
+    matchCardPool: "originalset",
+    rulesFormatId: DEFAULT_RULES_FORMAT,
+    traceRulesProfile: "modern_open",
+    runnerDifficulty: "normal",
+    corpDifficulty: "normal",
+    aiDeckPolicy: "selected",
+    countdownSeconds: 3,
+    playerClockMode: "none",
+    playerClockMinutes: 10,
+    playerClockGraceSeconds: 5,
+  } as const;
+  const deckPairPayload = vi.fn(async () => deckPair);
+  const options: Parameters<typeof matchEntry>[0] = {
+    requests,
+    feedback: { noticeT, setNotice, localizedUserError: () => "rejected" },
+    transitions,
+    accountSession: {
+      account: useAccount ? account : null,
+      csrfToken: accountBindingRef.current.csrfToken,
+    },
+    gameT,
+    displayName: "Alex",
+    rememberDisplayName: io.rememberDisplayName,
+    setupPreferencesStatus: "ready",
+    seed: "entry-concurrency",
+    setSeed: vi.fn(),
+    deckPairPayload,
+    host: {
+      ...preferences,
+      deckSelectionInvalid: false,
+      standardDeckCatalogBlocksStart: false,
+      accountMatchStartPreferencesLoadedFor: useAccount
+        ? account.accountId
+        : null,
+      currentAccountMatchStartPreferences: preferences,
+      accountMatchStartPreferencesBaselineRef: { current: null },
+      matchStart: deriveMatchStart(preferences),
+      aiTraceStartMode: "off",
+      isPublic: false,
+      effectiveStartMatchFormat: "rules_match",
+      effectiveAgendaTarget: 7,
+      gameMode: "human_vs_human",
+      updateLocalAiPacingMode: vi.fn(),
+      aiDeckPolicyUsesPrimaryDeckSlots: true,
+      testSetupMode: false,
+      useSecondaryDeckSlots: false,
+    },
+    join: {
+      closeSocket: vi.fn(),
+      setEntryTab: vi.fn(),
+      setActiveMatchWorkspace: vi.fn(),
+      refreshOpenLanMatches: vi.fn(async () => {}),
+      joinMatchIdTrimmed: joined.matchId,
+      joinTokenTrimmed: "invite",
+      canJoinViaOpenLan: false,
+    },
+  };
+  return {
+    options,
+    sessionState,
+    accountBindingRef,
+    requests,
+    setNotice,
+    setPending,
+    pending: () => pending,
+    deckPairPayload,
+  };
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  io.persistSession.mockReturnValue({ ok: true });
+  io.loadStoredSession.mockReturnValue(null);
+  io.loadRecentSession.mockReturnValue(null);
+});
+
+describe("match entry request ownership", () => {
+  it.each([
+    ["create", "loading"],
+    ["create", "failed"],
+    ["join", "loading"],
+    ["join", "failed"],
+  ] as const)(
+    "%s waits while setup preferences are %s",
+    async (kind, status) => {
+      const ui = setup();
+      ui.options.setupPreferencesStatus = status;
+      const entry = matchEntry(ui.options);
+      await (kind === "create" ? entry.createMatch() : entry.joinMatch());
+      expect(ui.deckPairPayload).not.toHaveBeenCalled();
+      expect(io.postJson).not.toHaveBeenCalled();
+      expect(io.savePreferences).not.toHaveBeenCalled();
+      expect(ui.sessionState.getSnapshot().session).toBeNull();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(
+        status === "failed"
+          ? de.Notices.preferencesLoadFailed
+          : de.Notices.preferencesStillLoading,
+      );
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
+  it.each(["create", "join"] as const)(
+    "%s accepts its server response when the preference owner cannot save the display name",
+    async (kind) => {
+      const ui = setup();
+      io.rememberDisplayName.mockReturnValue(false);
+      io.postJson.mockResolvedValue(kind === "create" ? created : joined);
+      const entry = matchEntry(ui.options);
+      await (kind === "create" ? entry.createMatch() : entry.joinMatch());
+      expect(io.rememberDisplayName).toHaveBeenCalledWith("Alex");
+      expect(ui.sessionState.getSnapshot().session?.matchId).toBe(
+        kind === "create" ? created.matchId : joined.matchId,
+      );
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
+  it.each(["create", "join"] as const)(
+    "%s holds one entry slot across deck preparation, rerender and HTTP",
+    async (kind) => {
+      const ui = setup();
+      const decks = deferred<typeof deckPair>();
+      const response = deferred<
+        ApiCreateMatchResponse | ApiJoinMatchResponse
+      >();
+      const posted = deferred<void>();
+      ui.deckPairPayload.mockReturnValue(decks.promise);
+      io.postJson.mockImplementation(() => {
+        posted.resolve();
+        return response.promise;
+      });
+      const enter = (entry: ReturnType<typeof matchEntry>) =>
+        kind === "create" ? entry.createMatch() : entry.joinMatch();
+
+      const first = enter(matchEntry(ui.options));
+      await enter(matchEntry(ui.options));
+      expect(ui.pending()).toEqual({ kind });
+      expect(ui.deckPairPayload).toHaveBeenCalledOnce();
+      expect(io.postJson).not.toHaveBeenCalled();
+      decks.resolve(deckPair);
+      await posted.promise;
+      await enter(matchEntry(ui.options));
+      expect(io.postJson).toHaveBeenCalledOnce();
+      response.resolve(kind === "create" ? created : joined);
+      await first;
+
+      expect(ui.sessionState.getSnapshot().session?.matchId).toBe(
+        kind === "create" ? created.matchId : joined.matchId,
+      );
+      expect(io.persistSession).toHaveBeenCalledOnce();
+      expect(ui.pending()).toBeNull();
+      expect(ui.setPending.mock.calls).toEqual([[{ kind }], [null]]);
+    },
+  );
+
+  it("blocks joining while creation is still preparing its deck payload", async () => {
+    const ui = setup();
+    const decks = deferred<typeof deckPair>();
+    ui.deckPairPayload.mockReturnValue(decks.promise);
+    io.postJson.mockResolvedValue(created);
+    const first = matchEntry(ui.options).createMatch();
+    await matchEntry(ui.options).joinMatch();
+    expect(ui.pending()).toEqual({ kind: "create" });
+    expect(ui.deckPairPayload).toHaveBeenCalledOnce();
+    decks.resolve(deckPair);
+    await first;
+    expect(io.postJson).toHaveBeenCalledOnce();
+    expect(io.postJson.mock.calls[0]?.[0]).toBe("/api/matches");
+  });
+
+  it.each(["create", "join"] as const)(
+    "%s releases the entry slot after failure and allows a deliberate retry",
+    async (kind) => {
+      const ui = setup();
+      const enter = () => {
+        const entry = matchEntry(ui.options);
+        return kind === "create" ? entry.createMatch() : entry.joinMatch();
+      };
+      io.postJson.mockRejectedValueOnce(new Error("network unavailable"));
+      await enter();
+      expect(ui.pending()).toBeNull();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(
+        kind === "create"
+          ? de.Notices.matchCreateFailed
+          : de.Notices.joinStartFailed,
+      );
+      io.postJson.mockResolvedValue(kind === "create" ? created : joined);
+      await enter();
+      expect(io.postJson).toHaveBeenCalledTimes(2);
+      expect(io.persistSession).toHaveBeenCalledOnce();
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
+  it.each(["success", "error"] as const)(
+    "a delayed %s cannot reopen an entry or release a newer request after a session change",
+    async (outcome) => {
+      const ui = setup();
+      const oldResponse = deferred<ApiCreateMatchResponse>();
+      const newResponse = deferred<ApiJoinMatchResponse>();
+      const firstPosted = deferred<void>();
+      const secondPosted = deferred<void>();
+      io.postJson
+        .mockImplementationOnce(() => {
+          firstPosted.resolve();
+          return oldResponse.promise;
+        })
+        .mockImplementationOnce(() => {
+          secondPosted.resolve();
+          return newResponse.promise;
+        });
+      const oldRequest = matchEntry(ui.options).createMatch();
+      await firstPosted.promise;
+      ui.sessionState.setSession(otherSession);
+      ui.sessionState.setSession(null);
+      const newRequest = matchEntry(ui.options).joinMatch();
+      await secondPosted.promise;
+      ui.setNotice("Current entry");
+
+      if (outcome === "success") oldResponse.resolve(created);
+      else oldResponse.reject(new Error("late failure"));
+      await oldRequest;
+      expect(ui.sessionState.getSnapshot().session).toBeNull();
+      expect(io.persistSession).not.toHaveBeenCalled();
+      expect(ui.setNotice).toHaveBeenLastCalledWith("Current entry");
+      expect(ui.pending()).toEqual({ kind: "join" });
+
+      newResponse.resolve(joined);
+      await newRequest;
+      expect(ui.sessionState.getSnapshot().session?.matchId).toBe(
+        joined.matchId,
+      );
+      expect(io.persistSession).toHaveBeenCalledOnce();
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
+  it("does not prepare decks or overwrite a preference baseline after switching accounts", async () => {
+    const ui = setup(true);
+    const response = deferred<AccountMatchStartPreferencesResponse>();
+    io.savePreferences.mockReturnValue(response.promise);
+    const request = matchEntry(ui.options).createMatch();
+    expect(io.savePreferences).toHaveBeenCalledOnce();
+    ui.accountBindingRef.current = {
+      accountId: "account-b",
+      csrfToken: "csrf-b",
+    };
+    ui.requests.discardStale();
+    ui.options.host.accountMatchStartPreferencesBaselineRef.current =
+      "new account baseline";
+    ui.setNotice("Account changed");
+    response.resolve({
+      preferences: ui.options.host.currentAccountMatchStartPreferences,
+      invalidDeckSlots: [],
+    });
+    await request;
+    expect(ui.pending()).toBeNull();
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(
+      ui.options.host.accountMatchStartPreferencesBaselineRef.current,
+    ).toBe("new account baseline");
+    expect(ui.setNotice).toHaveBeenLastCalledWith("Account changed");
+  });
+
+  it("rejects an old entry handler after leaving and returning to the same account", async () => {
+    const ui = setup(true);
+    const stale = matchEntry(ui.options);
+    ui.accountBindingRef.current = { accountId: null, csrfToken: "" };
+    ui.accountBindingRef.current = {
+      accountId: account.accountId,
+      csrfToken: "csrf-a",
+    };
+    await stale.createMatch();
+    expect(io.savePreferences).not.toHaveBeenCalled();
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+    expect(ui.setPending).not.toHaveBeenCalled();
+  });
+
+  it("stops a prepared join before sending when another session is chosen", async () => {
+    const ui = setup();
+    const decks = deferred<typeof deckPair>();
+    ui.deckPairPayload.mockReturnValue(decks.promise);
+    const request = matchEntry(ui.options).joinMatch();
+    ui.sessionState.setSession(otherSession);
+    decks.resolve(deckPair);
+    await request;
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session).toBe(otherSession);
+    expect(ui.pending()).toBeNull();
+  });
+
+  it("account rejoin shares the entry slot and opens the returned active view once", async () => {
+    const ui = setup(true);
+    ui.options.setupPreferencesStatus = "failed";
+    const response = deferred<ApiJoinMatchResponse>();
+    io.rejoin.mockReturnValue(response.promise);
+    const request = matchEntry(ui.options).rejoinAccountPublicGame(
+      activePublicMatch,
+    );
+    await matchEntry(ui.options).rejoinAccountPublicGame(activePublicMatch);
+    await matchEntry(ui.options).createMatch();
+    await matchEntry(ui.options).joinMatch();
+    expect(io.rejoin).toHaveBeenCalledOnce();
+    expect(ui.pending()).toEqual({ kind: "rejoin", matchId: joined.matchId });
+    expect(io.savePreferences).not.toHaveBeenCalled();
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+    const playerView = buildMatchPlayerOffer(
+      getPlayerView(
+        createGameAfterSetup({ seed: "account-rejoin-entry" }),
+        "runner",
+      ),
+    );
+    response.resolve({ ...joined, playerView });
+    await request;
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({
+      matchId: joined.matchId,
+      playerView,
+    });
+    expect(ui.options.join.closeSocket).toHaveBeenCalledOnce();
+    expect(ui.options.join.setActiveMatchWorkspace).toHaveBeenCalledWith(
+      "game",
+    );
+    expect(ui.pending()).toBeNull();
+  });
+
+  it("does not close the current socket for an obsolete account-rejoin response", async () => {
+    const ui = setup(true);
+    const response = deferred<ApiJoinMatchResponse>();
+    io.rejoin.mockReturnValue(response.promise);
+    const request = matchEntry(ui.options).rejoinAccountPublicGame(
+      activePublicMatch,
+    );
+    ui.sessionState.setSession(otherSession);
+    ui.setNotice("Chosen session");
+    response.resolve(joined);
+    await request;
+    expect(ui.sessionState.getSnapshot().session).toBe(otherSession);
+    expect(ui.options.join.closeSocket).not.toHaveBeenCalled();
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(ui.setNotice).toHaveBeenLastCalledWith("Chosen session");
+    expect(ui.pending()).toBeNull();
+  });
+});

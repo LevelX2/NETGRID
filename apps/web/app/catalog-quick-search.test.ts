@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
@@ -22,7 +23,7 @@ const matchStartSource = readFileSync(
   ),
   "utf8",
 );
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("catalog quick search", () => {
   it("renders exactly one search control outside the collapsible advanced filters", () => {

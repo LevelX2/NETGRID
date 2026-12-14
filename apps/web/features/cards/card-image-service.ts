@@ -20,7 +20,7 @@ import {
   LOCALIZED_DE_CARD_IMAGE_VERSION,
   fullCardImageAsset,
   hasFullCardImageEdition,
-} from "../../app/card-image-manifest";
+} from "./card-image-manifest";
 import type {
   CardImageSourcePreference,
   CardLanguage,
@@ -102,7 +102,10 @@ export function withCardImageVariant(
   const url = new URL(src, "http://netgrid.local");
   url.searchParams.set("variant", variant);
   if (variant === "preview" || variant === "thumb")
-    url.searchParams.set("previewVersion", GENERATED_CARD_IMAGE_PREVIEW_VERSION);
+    url.searchParams.set(
+      "previewVersion",
+      GENERATED_CARD_IMAGE_PREVIEW_VERSION,
+    );
   return `${url.pathname}${url.search}${url.hash}`;
 }
 

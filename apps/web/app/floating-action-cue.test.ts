@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -10,7 +11,7 @@ import {
   normalizeCueDisplayMode,
 } from "../features/settings/settings-model";
 
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readStylesheet(new URL("./globals.css", import.meta.url));
 const optionsSource = readFileSync(
   new URL("../features/settings/OptionsPanel.tsx", import.meta.url),
   "utf8",
