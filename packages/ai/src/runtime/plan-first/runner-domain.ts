@@ -259,8 +259,8 @@ export function prepareRunnerDomain(
       currentTurnKey: turnKey(input),
       reserve: economyReserve,
       minimumHandBuffer,
-      findFundingRoute: (request) =>
-        runnerExactFundingRouteContract(input, candidates, request),
+      findFundingRoute: (request, fundingCandidates) =>
+        runnerExactFundingRouteContract(input, fundingCandidates, request),
     });
     const terminalContestThreat = runnerTerminalContestThreat(input);
     const exactCoverageRecoveryActionIds = new Set(

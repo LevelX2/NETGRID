@@ -4,11 +4,13 @@ import type {
   RunnerDrawTaxQuote,
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import {
   activatedAbilityBindingForLegalAction,
   onPlayAbilityBindingForDefinition,
 } from "./card-capability-binding";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
+import { onPlayDamageCost } from "./on-play-damage-cost";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import type { ActivatedCardAbilityImplementation } from "./definition-types";
@@ -43,9 +45,9 @@ export function runnerDrawTaxQuote(
     (activation
       ? activatedAbilityBindingForLegalAction(definition, action)
       : onPlayAbilityBindingForDefinition(definition));
-  const effects =
-    activation?.ability.effects ??
-    (definition && printedCostOnPlayImplementation(definition)?.effects);
+  const onPlay = definition && printedCostOnPlayImplementation(definition);
+  const effects = activation?.ability.effects ?? onPlay?.effects;
+  if (!effects) return;
   const deferredIndex =
     effects?.findIndex(
       (e, index) =>
@@ -53,18 +55,24 @@ export function runnerDrawTaxQuote(
     ) ?? -1;
   const deferred = deferredIndex > 0 ? effects?.[deferredIndex] : undefined;
   const resources = deferred ? effects!.slice(0, deferredIndex) : effects;
+  const hasDraw = effects.some((effect) => effect.kind === "draw_cards");
+  const hasCreditFormula =
+    effects?.some(
+      (effect) => stateDependentCreditEffect(effect) !== undefined,
+    ) === true;
   if (
-    !effects?.some((e) => e.kind === "draw_cards") ||
-    !(
-      deferred ||
-      effects.some((e) =>
-        [
-          "gain_credits",
-          "lose_credits",
-          "gain_credits_for_runner_trash_history",
-        ].includes(e.kind),
-      )
-    )
+    !hasCreditFormula &&
+    (!hasDraw ||
+      !(
+        deferred ||
+        effects.some((e) =>
+          [
+            "gain_credits",
+            "lose_credits",
+            "gain_credits_for_runner_trash_history",
+          ].includes(e.kind),
+        )
+      ))
   )
     return;
   if (
@@ -94,6 +102,10 @@ export function runnerDrawTaxQuote(
     state.run ||
     state.pendingChoice ||
     state.runnerCostPenaltySupportWindow ||
+    (hasCreditFormula &&
+      !activation &&
+      onPlay &&
+      onPlayDamageCost(onPlay) !== undefined) ||
     (!activation &&
       action.costs.some((c) =>
         Object.keys(c).some(
@@ -136,7 +148,8 @@ export function runnerDrawTaxQuote(
     drawCount = 0,
     paid = 0,
     tags = 0,
-    ordinal = 0;
+    ordinal = 0,
+    creditsGained = 0;
   let sourceCount: number | undefined;
   for (const [index, effect] of resources!.entries()) {
     if (effect.kind === "draw_cards") {
@@ -185,8 +198,8 @@ export function runnerDrawTaxQuote(
         creditGainOrdinalOffset: ordinal,
         isEffectSuspended: () =>
           Boolean(projected.pendingCorpCreditGainReplacement),
-        gainCredits: (side, amount, gainOrdinal, kind) =>
-          deps.gainCredits(projected, {
+        gainCredits: (side, amount, gainOrdinal, kind) => {
+          const gain = deps.gainCredits(projected, {
             side,
             amount,
             kind,
@@ -194,7 +207,10 @@ export function runnerDrawTaxQuote(
             sourceDefinitionId: source.definitionId,
             gainOrdinal,
             reason: "card_resolver",
-          }),
+          });
+          if (side === "runner") creditsGained += gain.creditedAmount;
+          return gain;
+        },
       },
       [effect],
     );
@@ -202,8 +218,11 @@ export function runnerDrawTaxQuote(
     if (result.suspendedAtEffectIndex !== undefined)
       return { ...base, complete: false, reason: "credit_gain_replacement" };
   }
-  if (sourceCount === undefined)
-    throw Error("runner_draw_tax_quote_draw_missing");
+  if (sourceCount === undefined) {
+    if (hasDraw) throw Error("runner_draw_tax_quote_draw_missing");
+    // A recognized resource-only sequence has exactly zero draw obligations.
+    sourceCount = 0;
+  }
   return {
     ...base,
     complete: true,
@@ -212,6 +231,7 @@ export function runnerDrawTaxQuote(
     projectedCreditsPaid: paid,
     projectedTagsAdded: tags,
     creditsAfterResourceEffectsAndTaxes: projected.runner.credits,
+    ...(hasCreditFormula ? { projectedCreditsGained: creditsGained } : {}),
     ...(deferred?.kind === "remove_tags" && deferred.mode === "up_to_amount"
       ? {
           deferredTagRemoval: {

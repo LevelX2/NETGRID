@@ -202,7 +202,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die 15 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 18 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,25 +211,34 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die 15 PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+bindet die 18 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
 verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
 mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
-CardSpec-Regeln.
+CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
+mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 30 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 36 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
-Die sechs neuen Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
-Grapple wurden einmalig über die unveränderten Layout-/SVG-Rahmen mit nativer
-Canvas-Textmessung und SVG-Rasterung erstellt, weil der Browser des regulären
-Renderers in der Arbeitsumgebung nicht verfügbar war. Das Manifest nennt diese
-abweichende Erzeugung einschließlich Versionen und Fontauflösung ausdrücklich.
-Die Bilder wurden visuell geprüft; der reguläre Quellen-/Hashcheck validiert alle
-30 Fassungen. Die bisherigen 24 Bilder wurden unverändert übernommen.
+Die je sechs Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
+Grapple sowie Charity Work, Data Fort Technical Readouts und Derek wurden über
+die unveränderten Layout-/SVG-Rahmen mit nativer Canvas-Textmessung und
+SVG-Rasterung erstellt, weil der Browser des regulären Renderers in der
+Arbeitsumgebung nicht verfügbar war. Zwei getrennte Manifesteinträge halten
+diese Erzeugung einschließlich Versionen, Fontauflösung und Adapterhash fest.
+Beim langen deutschen Titel von Data Fort Technical Readouts bildet der
+Rasteradapter die kanonisch berechnete SVG-Textbreite durch eine gleichwertige
+horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
+Layoutberechnung wird nicht geändert.
+
+Alle neuen Bilder wurden visuell geprüft. Der reguläre Quellen-/Hashcheck
+validiert 36 Fassungen; die gemeinsame Aktivierung prüft alle registrierten
+Familien einschließlich vollständiger Bilddekodierung. Bei der Runner-Ergänzung
+blieben die bisherigen 30 Bilder und der erste Erzeugungsnachweis unverändert.
 
 ## Vollkarten und Renderprozess
 

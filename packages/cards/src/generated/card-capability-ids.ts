@@ -1053,4 +1053,8 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1113, "subroutine_trash_program"],
   [1127, "subroutine_end_run"],
   [1127, "subroutine_net_damage"],
+  [1198, "on_play_gain_credits_by_current_pool"],
+  [1199, "on_play_run_with_rez_surcharge"],
+  null,
+  [1258, "corp_trash_installed_runner_resource"],
 ];

@@ -31,6 +31,7 @@ export function chronicleEventSupplement(
     viewerSide: Side;
     actorSubject: string;
     replaceGenericTitle: boolean;
+    rezPaymentPresentedInTitle?: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -316,7 +317,8 @@ export function chronicleEventSupplement(
   }
   if (
     s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
-    n("rezCostPaid") !== undefined
+    n("rezCostPaid") !== undefined &&
+    !presentation.rezPaymentPresentedInTitle
   )
     add("rezPaid", { amount: n("rezCostPaid")! });
   if (
@@ -346,7 +348,8 @@ export function chronicleEventSupplement(
   }
   if (
     (action === "rez_card" || action === "rez_ice") &&
-    n("rezCostPaid") !== undefined
+    n("rezCostPaid") !== undefined &&
+    !presentation.rezPaymentPresentedInTitle
   )
     add("rezPaid", { amount: n("rezCostPaid")! });
   if (action === "score_agenda" || action === "steal_agenda") {

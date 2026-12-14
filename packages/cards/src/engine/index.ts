@@ -1,4 +1,6 @@
 export { nextApproachRezReduction } from "./next-approach-rez-discount";
+export { stateDependentCreditEffect } from "./state-dependent-credit";
+export { isCorpRunRezSurchargeDefinition } from "./run-rez-surcharge";
 export { printedDieRewardParameters } from "./printed-die-reward";
 export { assertStrengthCounterTransferRule } from "./strength-counter-transfer";
 export { corpStartCreditProfile } from "./corp-start-credit-profile";
@@ -195,3 +197,4 @@ export function createEngineRegistryRulesContext(
 ): ReturnType<typeof createRulesContextForRegistry> {
   return createRulesContextForRegistry(CARD_REGISTRY, versions);
 }
+export { runnerTrashCostReduction } from "./runner-trash-cost-reduction";

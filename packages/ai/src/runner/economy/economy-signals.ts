@@ -10,6 +10,7 @@ import { type CreateSideCreditDemandParams } from "../../plans/credit-demand";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { runnerStrategicExchangeRequiresBoundParent } from "../../runtime/runner-strategic-exchange";
 import { runnerGenericDevelopmentMayOwnAction } from "../run-window/runner-targeted-bypass-plan";
+import type { EconomyState } from "./economy-types";
 import type {
   RunnerFundingNeedSignal,
   RunnerFundingRouteContract,
@@ -31,6 +32,7 @@ export type RunnerEconomyFundingSearch = (
     requiredEndTurnHandBuffer: number;
     reserveDevelopment?: { minimumHandBuffer: number };
   },
+  candidates: readonly ActionSemanticCandidate[],
 ) => RunnerFundingRouteContract;
 export function runnerEconomyReserveFacts(
   input: AiDecisionInput,
@@ -72,13 +74,19 @@ export function buildRunnerEconomySignals(params: {
     input.playerView.own.gripOrHq.length,
     params.minimumHandBuffer,
   );
+  const preparedReserveIncome = retainedReserveHandIncome(input, previous);
   const handDevelopmentOwnedImmediateEconomyActionIds = new Set(
     handDevelopment.flatMap((evaluation) =>
       evaluation.legalActionId !== undefined &&
       candidates.some(
         (candidate) =>
           candidate.actionId === evaluation.legalActionId &&
-          runnerGenericDevelopmentMayOwnAction(candidate),
+          candidate.sourceCardInstanceId !== preparedReserveIncome &&
+          runnerGenericDevelopmentMayOwnAction(candidate) &&
+          candidate.economyProjection?.netHandDelta !== undefined &&
+          input.playerView.own.gripOrHq.length +
+            candidate.economyProjection.netHandDelta >=
+            preservedHandBuffer,
       ) &&
       evaluation.availability === "legal_now" &&
       evaluation.deferReason === "none" &&
@@ -192,27 +200,37 @@ export function buildRunnerEconomySignals(params: {
               stateVersion: input.playerView.stateVersion,
               status: "portfolio_reserve_open",
             },
-            ...findFundingRoute({
-              demandId: "runner-portfolio-credit-reserve",
-              sourcePlanId: "runner.economy:runner-portfolio-credit-reserve",
-              purpose: "phase_reserve",
-              priority: "phase_reserve",
-              hardness: "soft",
-              deadline: "end_of_current_turn",
-              targetCredits: portfolioReserveTargetCredits,
-              remainingClicks: input.playerView.own.clicks,
-              allowIncrementalProgress: true,
-              requiredEndTurnHandBuffer: preservedHandBuffer,
-              reserveDevelopment: {
-                minimumHandBuffer: params.minimumHandBuffer,
+            // A soft reserve must not take the best current income away from
+            // its already admitted hand-development plan.
+            ...findFundingRoute(
+              {
+                demandId: "runner-portfolio-credit-reserve",
+                sourcePlanId: "runner.economy:runner-portfolio-credit-reserve",
+                purpose: "phase_reserve",
+                priority: "phase_reserve",
+                hardness: "soft",
+                deadline: "end_of_current_turn",
+                targetCredits: portfolioReserveTargetCredits,
+                remainingClicks: input.playerView.own.clicks,
+                allowIncrementalProgress: true,
+                requiredEndTurnHandBuffer: preservedHandBuffer,
+                reserveDevelopment: {
+                  minimumHandBuffer: params.minimumHandBuffer,
+                },
+                evidence: [
+                  "runner_finite_portfolio_credit_reserve",
+                  `runner_economy_preserved_hand_buffer:${preservedHandBuffer}`,
+                  `runner_debt_next_turn_credit_loss:${debtLiability.nextTurnCreditLoss}`,
+                  `runner_debt_total_leave_play_cost:${debtLiability.totalLeavePlayPayCost}`,
+                ],
               },
-              evidence: [
-                "runner_finite_portfolio_credit_reserve",
-                `runner_economy_preserved_hand_buffer:${preservedHandBuffer}`,
-                `runner_debt_next_turn_credit_loss:${debtLiability.nextTurnCreditLoss}`,
-                `runner_debt_total_leave_play_cost:${debtLiability.totalLeavePlayPayCost}`,
-              ],
-            }),
+              candidates.filter(
+                (candidate) =>
+                  !handDevelopmentOwnedImmediateEconomyActionIds.has(
+                    candidate.actionId,
+                  ),
+              ),
+            ),
             evidenceCode: "runner_finite_portfolio_credit_reserve",
           },
         ]
@@ -223,6 +241,57 @@ export function buildRunnerEconomySignals(params: {
     forgoTerminalDeckPressureCapacity,
   };
 }
+
+/** A source already prepared by the selected reserve draw keeps that owner;
+ * its payout and affordability are still requoted from the current Engine action. */
+function retainedReserveHandIncome(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): string | undefined {
+  const executor = previous?.instances.find(
+    (instance) =>
+      instance.instanceId === previous.executorInstanceId &&
+      instance.instanceId === previous.rootForegroundInstanceId &&
+      instance.moduleId === "runner.economy",
+  );
+  const state = executor?.moduleState as EconomyState | undefined;
+  if (state?.kind !== "economy" || state.need.kind !== "portfolio_reserve")
+    return;
+  const preparation = state.need.routeAssessment.handPreparation;
+  const lease = previous?.turnPlanExecutionLease;
+  const commitment = previous?.turnPlanCommitment;
+  if (
+    !preparation ||
+    !lease ||
+    !commitment ||
+    commitment.side !== "runner" ||
+    lease.commitmentId !== commitment.commitmentId ||
+    lease.sourcePlanId !== commitment.sourcePlanId ||
+    commitment.phases.find((phase) => phase.phaseId === lease.phaseId)?.root
+      .planInstanceId !== executor!.instanceId ||
+    lease.actionType !== "draw_card" ||
+    lease.currentBinding.actionId !== preparation.drawActionId ||
+    lease.currentBinding.stateVersion !== preparation.stateVersion ||
+    preparation.stateVersion >= input.playerView.stateVersion ||
+    input.playerView.turnSerial === undefined ||
+    !input.playerView.publicEvents.some(
+      (event) =>
+        event.stateVersionBefore === preparation.stateVersion &&
+        event.stateVersionAfter <= input.playerView.stateVersion &&
+        event.turnSerial === input.playerView.turnSerial &&
+        event.publicPayload.actor === "runner" &&
+        event.publicPayload.actionType === "draw_card",
+    ) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.instanceId === preparation.sourceCardInstanceId &&
+        card.controller === "runner",
+    )
+  )
+    return;
+  return preparation.sourceCardInstanceId;
+}
+
 function runnerResidentTurnLiquidityTarget(
   previous: ResidentPlanPortfolio | undefined,
   currentTurnKey: string,
