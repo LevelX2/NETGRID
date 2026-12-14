@@ -3431,5 +3431,19 @@
     "selectedCount": "{selected} of {total}",
     "baseAndAddons": "{base} + {count, plural, one {# expansion} other {# expansions}}",
     "atLeastOneSet": "Select at least one set. The Original Set can also be deselected."
+  },
+  "SessionStorage": {
+    "title": "Browser session data",
+    "readFailed": "{area} could not be read.",
+    "parseFailed": "{area} are damaged or invalid.",
+    "writeFailed": "{area} could not be saved.",
+    "removeFailed": "{area} could not be removed.",
+    "activeSessionHint": "The open match remains usable. Resuming it after closing is not yet secured.",
+    "retry": "Try again",
+    "areas": {
+      "tab-session": "The session data for this tab",
+      "recovery-session": "The recovery data",
+      "recent-sessions": "The recent matches"
+    }
   }
 }

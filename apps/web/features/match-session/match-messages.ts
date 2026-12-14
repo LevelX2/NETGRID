@@ -1,10 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { ApiServerMessage } from "@netgrid/shared";
-import {
-  updateSessionRecovery,
-  loadRecentSession,
-  type RecentSessionInfo,
-} from "../../app/session-recovery";
+import { type RecentSessionInfo } from "../../app/session-recovery";
 import {
   noticeAfterActionReceipt,
   noticeAfterServerError,
@@ -16,9 +12,11 @@ import type {
   MatchSessionBinding,
   MatchSessionState,
 } from "./match-session-state";
+import type { MatchSessionStorage } from "./match-session-storage";
 
 type MessageContext = Pick<MatchFeedback, "localizedUserError"> & {
   sessionState: MatchSessionState;
+  storage: MatchSessionStorage;
   source: MatchSessionBinding;
   setMatchNotice: Dispatch<SetStateAction<MatchNotice>>;
   presentMatchStartLogo: (matchId: string) => void;
@@ -33,6 +31,7 @@ export function applyMatchMessage(
   message: ApiServerMessage,
   {
     sessionState,
+    storage,
     source,
     setMatchNotice,
     presentMatchStartLogo,
@@ -54,7 +53,7 @@ export function applyMatchMessage(
   if (message.type === "lobby_update") {
     const next = message.payload;
 
-    updateSessionRecovery(activeSession, next);
+    storage.update(activeSession, next);
     return;
   }
   if (message.type === "state_update") {
@@ -77,9 +76,13 @@ export function applyMatchMessage(
     )
       presentMatchStartLogo(previousView.matchId);
     if (next.pendingUndo) clearPayments();
-    if (next.matchStatus !== "active") {
-      updateSessionRecovery(activeSession, next);
-      setRecentSession(loadRecentSession());
+    if (
+      next.matchStatus !== "active" ||
+      storage.getSnapshot().issues.length > 0
+    ) {
+      storage.update(activeSession, next);
+      const recent = storage.readRecent();
+      if (recent.ok) setRecentSession(recent.value);
     }
     return;
   }

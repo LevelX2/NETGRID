@@ -5,9 +5,18 @@ import {
   shouldRefreshPlayerSession,
 } from "../../app/session-recovery";
 import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
 
 export function usePlayerSession() {
   const [sessionState] = useState(createMatchSessionState);
+  const [sessionStorage] = useState(() =>
+    createMatchSessionStorage(sessionState),
+  );
+  const storageSnapshot = useSyncExternalStore(
+    sessionStorage.subscribe,
+    sessionStorage.getSnapshot,
+    sessionStorage.getSnapshot,
+  );
   const { sessionRef, setSession } = sessionState;
   const { session, view } = useSyncExternalStore(
     sessionState.subscribe,
@@ -17,17 +26,23 @@ export function usePlayerSession() {
   useEffect(
     () =>
       subscribeToRecoverableSessionChanges((storedSession) => {
+        sessionStorage.readStored();
         if (!shouldRefreshPlayerSession(sessionRef.current, storedSession))
           return;
         setSession(storedSession);
-      }),
-    [sessionRef, setSession],
+      }, sessionStorage.reportReadFailure),
+    [sessionRef, setSession, sessionStorage],
   );
+  useEffect(() => {
+    sessionStorage.readStored();
+  }, [sessionStorage]);
   return {
     session,
     setSession,
     sessionRef,
     sessionState,
+    sessionStorage,
+    storageSnapshot,
     payload: view && "playerView" in view ? view : null,
     lobby: view && !("playerView" in view) ? view : null,
   };

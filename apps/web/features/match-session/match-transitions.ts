@@ -3,7 +3,7 @@ import type {
   ApiJoinMatchResponse,
 } from "@netgrid/shared";
 import type { useTranslations } from "use-intl/react";
-import { persistSession, type SessionInfo } from "../../app/session-recovery";
+import type { SessionInfo } from "../../app/session-recovery";
 import {
   fromInitialResponse,
   fromJoinedResponse,
@@ -11,6 +11,7 @@ import {
   lobbyFromJoinedResponse,
 } from "../../lib/client-api";
 import type { MatchSessionState, MatchView } from "./match-session-state";
+import type { MatchSessionStorage } from "./match-session-storage";
 export type { MatchView } from "./match-session-state";
 export type MatchFeedback = {
   noticeT: ReturnType<typeof useTranslations<"Notices">>;
@@ -24,9 +25,11 @@ export function joinedView(response: ApiJoinMatchResponse): MatchView {
 }
 export function matchTransitions({
   sessionState,
+  storage,
   presentMatchStartLogo,
 }: {
   sessionState: MatchSessionState;
+  storage: MatchSessionStorage;
   presentMatchStartLogo: (id: string) => void;
 }) {
   const { setSession, acceptView: showView } = sessionState;
@@ -46,10 +49,10 @@ export function matchTransitions({
       ...(created.pendingDeckHandshake ? { pendingDeckHandshake: true } : {}),
       ...(created.joinUrl ? { joinUrl: created.joinUrl } : {}),
     };
-    persistSession(nextSession);
     const binding = setSession(nextSession);
     if (showView(view, binding) && "playerView" in view)
       presentMatchStartLogo(created.matchId);
+    storage.persist(nextSession, sessionState.getSnapshot().view ?? undefined);
     return view;
   }
   function openJoined(joined: ApiJoinMatchResponse, displayName: string) {
@@ -62,10 +65,10 @@ export function matchTransitions({
       webSocketUrl: joined.webSocketUrl,
       displayName,
     };
-    persistSession(nextSession);
     const binding = setSession(nextSession);
     showView(view, binding);
+    storage.persist(nextSession, sessionState.getSnapshot().view ?? undefined);
   }
-  return { showView, openHost, openJoined, setSession, sessionState };
+  return { showView, openHost, openJoined, setSession, sessionState, storage };
 }
 export type MatchTransitions = ReturnType<typeof matchTransitions>;

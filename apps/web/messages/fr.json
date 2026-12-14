@@ -3431,5 +3431,19 @@
     "selectedCount": "{selected} sur {total}",
     "baseAndAddons": "{base} + {count, plural, one {# extension} other {# extensions}}",
     "atLeastOneSet": "Sélectionnez au moins un set. Le set original peut aussi être désélectionné."
+  },
+  "SessionStorage": {
+    "title": "Données de session du navigateur",
+    "readFailed": "Impossible de lire {area}.",
+    "parseFailed": "{area} sont endommagées ou invalides.",
+    "writeFailed": "Impossible d’enregistrer {area}.",
+    "removeFailed": "Impossible de supprimer {area}.",
+    "activeSessionHint": "La partie ouverte reste utilisable. Sa reprise après fermeture n’est pas encore garantie.",
+    "retry": "Réessayer",
+    "areas": {
+      "tab-session": "les données de session de cet onglet",
+      "recovery-session": "les données de reprise",
+      "recent-sessions": "les parties récentes"
+    }
   }
 }

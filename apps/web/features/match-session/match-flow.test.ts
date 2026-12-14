@@ -20,10 +20,8 @@ import { matchEntry } from "./match-entry";
 import { matchTransitions } from "./match-transitions";
 import { matchRecovery } from "./match-recovery";
 import { matchLifecycle } from "./match-lifecycle";
-import {
-  createMatchSessionState,
-  type MatchSessionState,
-} from "./match-session-state";
+import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
 import { createMatchEntryRequests } from "./match-entry-request";
 import type { ConfirmationDialogRequest } from "../app-shell/ConfirmationDialog";
 
@@ -43,7 +41,8 @@ vi.mock("../../lib/client-api", async (original) => ({
   postJson: io.postJson,
   bootstrap: io.bootstrap,
 }));
-vi.mock("../../app/session-recovery", () => ({
+vi.mock("../../app/session-recovery", async (original) => ({
+  ...(await original<typeof import("../../app/session-recovery")>()),
   ...io,
   loadRecentSession: io.loadRecentSession,
 }));
@@ -99,7 +98,12 @@ const gameT = createTranslator({
 beforeEach(() => {
   vi.resetAllMocks();
   io.readLocalStorage.mockReturnValue(null);
+  io.loadStoredSession.mockReturnValue(null);
   io.loadRecentSession.mockReturnValue(null);
+  io.persistSession.mockReturnValue({ ok: true });
+  io.updateSessionRecovery.mockReturnValue({ ok: true });
+  io.clearStoredSession.mockReturnValue({ ok: true });
+  io.removeRecentSession.mockReturnValue({ ok: true });
 });
 
 function setup(initial: SessionInfo | null = session) {
@@ -117,6 +121,7 @@ function setup(initial: SessionInfo | null = session) {
       vi.fn<(dialog: ConfirmationDialogRequest) => void>();
   const transitions = matchTransitions({
     sessionState,
+    storage: createMatchSessionStorage(sessionState),
     presentMatchStartLogo,
   });
   const common = {
@@ -522,9 +527,11 @@ describe("recovery and lobby outcomes", () => {
   });
 });
 
-function messageContext(sessionState: MatchSessionState) {
+function messageContext(ui: ReturnType<typeof setup>) {
+  const { sessionState } = ui;
   return {
     sessionState,
+    storage: ui.transitions.storage,
     source: sessionState.captureSession(),
     setMatchNotice: vi.fn(),
     presentMatchStartLogo: vi.fn(),
@@ -559,7 +566,7 @@ function deferred<T>() {
 describe("incoming match updates", () => {
   it("keeps the active board and recovery data on delayed lobby and foreign state messages", () => {
     const ui = setup();
-    const messages = messageContext(ui.sessionState);
+    const messages = messageContext(ui);
     applyMatchMessage(
       { type: "lobby_update", payload: lobbyView(active.matchVersion - 1) },
       messages,
@@ -575,7 +582,7 @@ describe("incoming match updates", () => {
   it("moves from the matching lobby to the board and clears queued payments on undo", () => {
     const ui = setup();
     ui.sessionState.acceptView(lobbyView(), ui.sessionState.captureSession());
-    const messages = messageContext(ui.sessionState);
+    const messages = messageContext(ui);
     const next = {
       ...active,
       matchVersion: 2,
@@ -596,7 +603,7 @@ describe("incoming match updates", () => {
   });
   it("rejects all callbacks from an old connection after returning to the same session object", () => {
     const ui = setup();
-    const previousConnection = messageContext(ui.sessionState);
+    const previousConnection = messageContext(ui);
     ui.transitions.setSession(null);
     ui.transitions.setSession(session);
     const current = { ...active, matchVersion: 3 };
@@ -629,7 +636,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
       const current = { ...active, matchVersion: 11 };
       applyMatchMessage(
         { type: "state_update", payload: current },
-        messageContext(ui.sessionState),
+        messageContext(ui),
       );
       response.resolve(
         kind === "board" ? { ...active, matchVersion: 10 } : lobbyView(10),
@@ -648,7 +655,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     const current = { ...active, matchVersion: 11 };
     applyMatchMessage(
       { type: "state_update", payload: current },
-      messageContext(ui.sessionState),
+      messageContext(ui),
     );
     response.resolve({ ok: true, payload: { ...active, matchVersion: 10 } });
     await request;
@@ -672,7 +679,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     });
     applyMatchMessage(
       { type: "lobby_update", payload: lobbyView(4) },
-      messageContext(ui.sessionState),
+      messageContext(ui),
     );
     response.resolve({
       ok: true,
@@ -698,7 +705,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     };
     applyMatchMessage(
       { type: "state_update", payload: current },
-      messageContext(ui.sessionState),
+      messageContext(ui),
     );
     response.resolve({
       ok: true,
@@ -734,7 +741,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     const current = { ...active, matchVersion: 11 };
     applyMatchMessage(
       { type: "state_update", payload: current },
-      messageContext(ui.sessionState),
+      messageContext(ui),
     );
     response.resolve({ ...joined, matchVersion: 10, playerView });
     await request;

@@ -23,11 +23,14 @@ import {
   type MatchEntryOperation,
 } from "./match-entry-request";
 import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
 import { matchTransitions } from "./match-transitions";
 
 const io = vi.hoisted(() => ({
   postJson: vi.fn(),
   persistSession: vi.fn(),
+  loadStoredSession: vi.fn(),
+  loadRecentSession: vi.fn(),
   rememberDisplayName: vi.fn(),
   savePreferences: vi.fn(),
   rejoin: vi.fn(),
@@ -36,8 +39,11 @@ vi.mock("../../lib/client-api", async (original) => ({
   ...(await original<typeof import("../../lib/client-api")>()),
   postJson: io.postJson,
 }));
-vi.mock("../../app/session-recovery", () => ({
+vi.mock("../../app/session-recovery", async (original) => ({
+  ...(await original<typeof import("../../app/session-recovery")>()),
   persistSession: io.persistSession,
+  loadStoredSession: io.loadStoredSession,
+  loadRecentSession: io.loadRecentSession,
 }));
 vi.mock("../account/account-match-start-preferences-client", () => ({
   saveAccountMatchStartPreferences: io.savePreferences,
@@ -137,6 +143,7 @@ function setup(useAccount = false) {
   const setNotice = vi.fn();
   const transitions = matchTransitions({
     sessionState,
+    storage: createMatchSessionStorage(sessionState),
     presentMatchStartLogo: vi.fn(),
   });
   const preferences = {
@@ -215,7 +222,12 @@ function setup(useAccount = false) {
   };
 }
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  io.persistSession.mockReturnValue({ ok: true });
+  io.loadStoredSession.mockReturnValue(null);
+  io.loadRecentSession.mockReturnValue(null);
+});
 
 describe("match entry request ownership", () => {
   it.each([

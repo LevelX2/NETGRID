@@ -88,12 +88,19 @@ bereits bestehenden Accountspiels benötigt diese Vorbelegungen nicht.
 Der Anzeigename wird über denselben Preference-Owner gespeichert; ein dort
 gemeldeter Schreibfehler verwirft keine erfolgreiche Serverantwort.
 
-Die separate Sitzungs- und Wiederaufnahme-Persistenz in
-`app/session-recovery.ts` ist noch nicht auf dieses Fehlermodell umgestellt.
-Insbesondere kann `persistSession` bei verweigerten Schreibzugriffen vor der
-lokalen Sitzungsübernahme fehlschlagen. Das bleibt ein eigener Folgebefund;
-die Absicherung der Einstellungen garantiert keine allgemeine Verfügbarkeit
-bei vollständig blockiertem Browserspeicher.
+Die Sitzungs- und Wiederaufnahme-Persistenz in `app/session-recovery.ts`
+liefert für Schreiben und Löschen explizite Ergebnisse je Speicherziel.
+Lesen verändert keine gespeicherten Werte. `match-session-storage.ts` besitzt
+die Fehleranzeige und die noch offenen Speicherabsichten; der Live-Zustand
+bleibt beim vorhandenen Sitzungs-Owner. Eine angenommene Serverantwort,
+der Socket-Neuaufbau und das Verlassen einer Partie hängen daher nicht von
+einem erfolgreichen Browser-Schreibzugriff ab.
+`SessionStorageNotice` meldet Fehler und Wiederholen im aktiven Fokusbereich.
+Wiederholen sendet keinen neuen Erstellen-/Beitreten-Auftrag. Neue Sitzungen,
+erneuerte Zugangsdaten, terminale Zustände und das Verlassen ersetzen
+überholte Speicherabsichten. Die Wiederaufnahme-Schaltfläche verwendet eine
+geprüfte, im Speicher gehaltene Sitzungsidentität statt Browserzugriffen
+während des Renderns; bei offenen Speicherfehlern bleibt sie gesperrt.
 
 Options-, Bestätigungs- und Deckleitfadendialog verwenden `useModalFocus` für
 Anfangsfokus, Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Neue Callback-

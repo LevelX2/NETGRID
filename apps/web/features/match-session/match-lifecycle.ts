@@ -13,10 +13,6 @@ import {
   playerSlotForSide,
 } from "../match-start/lobby-format";
 import {
-  clearStoredSession,
-  loadRecentSession,
-  removeRecentSession,
-  updateSessionRecovery,
   type SessionInfo,
   type RecentSessionInfo,
 } from "../../app/session-recovery";
@@ -81,7 +77,11 @@ export function matchLifecycle({
   isAiVsAiMatch: boolean;
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
-  const { showView, setSession, openHost, sessionState } = transitions;
+  const { showView, setSession, openHost, sessionState, storage } = transitions;
+  const refreshRecentSession = () => {
+    const recent = storage.readRecent();
+    if (recent.ok) setRecentSession(recent.value);
+  };
   const binding = sessionState.captureSession();
   const isCurrentSession = () =>
     session !== null &&
@@ -110,8 +110,8 @@ export function matchLifecycle({
     )
       presentMatchStartLogo(remotePayload.matchId);
     if (currentView) {
-      updateSessionRecovery(session, currentView);
-      setRecentSession(loadRecentSession());
+      storage.update(session, currentView);
+      refreshRecentSession();
     }
     if (currentView && isInvalidatingTerminalStatus(currentView.matchStatus)) {
       closeSocket();
@@ -144,7 +144,7 @@ export function matchLifecycle({
         return;
       }
       openHost(next, session.displayName);
-      removeRecentSession(session);
+      storage.removeRecent(session);
       setDismissedResultKey(null);
       setNotice(
         noticeT(next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated"),
@@ -326,9 +326,9 @@ export function matchLifecycle({
   };
 
   const leaveMatch = () => {
-    clearStoredSession(session ?? undefined);
-    if (session) removeRecentSession(session);
-    setRecentSession(loadRecentSession());
+    storage.clear(session ?? undefined);
+    if (session) storage.removeRecent(session);
+    refreshRecentSession();
     clearMatchView();
   };
 
@@ -343,8 +343,8 @@ export function matchLifecycle({
       returnToMatchCreation();
       return;
     }
-    updateSessionRecovery(session, payload);
-    setRecentSession(loadRecentSession());
+    storage.update(session, payload);
+    refreshRecentSession();
     clearMatchView();
     setEntryTab("play");
     selectStartTab("resume");

@@ -3431,5 +3431,19 @@
     "selectedCount": "{selected} von {total}",
     "baseAndAddons": "{base} + {count, plural, one {# Erweiterung} other {# Erweiterungen}}",
     "atLeastOneSet": "Wähle mindestens ein Set. Auch das Originalset lässt sich abwählen."
+  },
+  "SessionStorage": {
+    "title": "Sitzungsdaten im Browser",
+    "readFailed": "{area} konnten nicht gelesen werden.",
+    "parseFailed": "{area} sind beschädigt oder ungültig.",
+    "writeFailed": "{area} konnten nicht gespeichert werden.",
+    "removeFailed": "{area} konnten nicht entfernt werden.",
+    "activeSessionHint": "Die geöffnete Partie bleibt nutzbar. Ihre Wiederaufnahme nach dem Schließen ist noch nicht gesichert.",
+    "retry": "Erneut versuchen",
+    "areas": {
+      "tab-session": "Die Sitzungsdaten dieses Tabs",
+      "recovery-session": "Die Wiederaufnahmedaten",
+      "recent-sessions": "Die zuletzt gespielten Partien"
+    }
   }
 }
