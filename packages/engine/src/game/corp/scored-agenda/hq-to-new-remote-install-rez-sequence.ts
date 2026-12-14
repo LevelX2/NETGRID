@@ -730,23 +730,20 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
     )
   )
     throw new Error("Die aktuelle Data-Fort-Karte kann nicht gerezzed werden.");
-  if (
-    expectedCardId &&
-    selectedIds.length === 1 &&
-    (!quote.complete ||
-      !quote.affordable ||
-      !quote.mandatoryContinuationComplete ||
-      !quote.rezAndMandatoryContinuationExecutable)
-  )
-    throw new Error(
-      "Die Data-Fort-Reclamation-Rez-Option laesst die verpflichtende Restsequenz nicht ausfuehrbar.",
-    );
-
   const primitivePayload = hqInstallRezPrimitivePayload(host);
   let corpCreditsSpent = 0;
   const rezzedCardIds: CardInstanceId[] = [];
-  delete host.state.pendingChoice;
   if (expectedCardId && selectedIds.length === 1) {
+    if (
+      !quote.complete ||
+      !quote.affordable ||
+      !quote.mandatoryContinuationComplete ||
+      !quote.rezAndMandatoryContinuationExecutable
+    )
+      throw new Error(
+        "Die Data-Fort-Reclamation-Rez-Option laesst die verpflichtende Restsequenz nicht ausfuehrbar.",
+      );
+    delete host.state.pendingChoice;
     const payment = host.callbacks.payAndFinalizeHqInstallRezOption(
       expectedCardId,
       quote,
@@ -754,6 +751,8 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
     sequenceState.temporaryCreditsRemaining = payment.temporaryCreditsRemaining;
     corpCreditsSpent += payment.corpCreditsSpent;
     rezzedCardIds.push(expectedCardId);
+  } else {
+    delete host.state.pendingChoice;
   }
   delete sequenceState.optionalRezContinuationProjection;
   const subtypeChoice = host.state.pendingChoice as ChoiceRequest | undefined;
