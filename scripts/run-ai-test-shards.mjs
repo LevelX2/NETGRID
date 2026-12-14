@@ -8,15 +8,27 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const aiPackageRoot = path.join(root, "packages", "ai");
 const vitestCli = path.join(root, "node_modules", "vitest", "vitest.mjs");
-const shards = [
+const allShards = [
   { label: "test:shard:1", value: "1/3" },
   { label: "test:shard:2", value: "2/3" },
   { label: "test:shard:3", value: "3/3" },
 ];
+const args = process.argv.slice(2);
+const selectedShard =
+  args.length === 1
+    ? allShards.find(({ value }) => args[0] === `--shard=${value}`)
+    : undefined;
+if (args.length > 0 && !selectedShard) {
+  throw new Error(
+    "Expected no arguments or exactly one of --shard=1/3, --shard=2/3, --shard=3/3.",
+  );
+}
+const shards = selectedShard ? [selectedShard] : allShards;
+const shardValues = shards.map(({ value }) => value).join(", ");
 const startedAt = performance.now();
 
 process.stdout.write(
-  `Starting ${shards.length} AI test shards in parallel (one Vitest worker per shard).\n`,
+  `Starting AI test shards [${shardValues}] (one Vitest worker per shard${shards.length > 1 ? ", running in parallel" : ""}).\n`,
 );
 
 // One fresh dependency graph per invocation. Keep AI sources, test doubles
@@ -40,11 +52,11 @@ const failed = results.filter(({ code }) => code !== 0);
 
 if (failed.length === 0) {
   process.stdout.write(
-    `All ${shards.length} AI test shards passed in ${durationSeconds}s.\n`,
+    `All ${shards.length} AI test shards passed in ${durationSeconds}s (selected: ${shardValues}).\n`,
   );
 } else {
   process.stderr.write(
-    `${failed.length} of ${shards.length} AI test shards failed after ${durationSeconds}s: ${failed
+    `${failed.length} of ${shards.length} AI test shards failed after ${durationSeconds}s (selected: ${shardValues}): ${failed
       .map(({ label, code }) => `${label} (exit ${code})`)
       .join(", ")}.\n`,
   );
