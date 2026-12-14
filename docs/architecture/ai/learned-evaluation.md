@@ -1058,25 +1058,53 @@ vollständigen Partien. Die neun vollständigen Versuchsverläufe und
 ihre Replays beziehen sich auf die vier vorhandenen Ursprünge.
 Die 160 reservierten Prüfstarts bleiben unbenutzt.
 
-**Entscheidung.** 2f bleibt offen. Eine Bindung allein verschafft der
-Corp noch keinen belegten Vorteil. Der nächste Vergleich soll die
-Haltbarkeit des Schutzes bis zum Wertungszeitpunkt einbeziehen.
-Die bisherige Corp bleibt Referenz. Weder 2g noch Training sind aus
-diesen Fällen begründet.
+#### Dritte Untersuchung in 2f
 
-1. Das in 25/3 beobachtete Restbudget nach einem abgewehrten Run
-   in Vergleichsstellungen variieren. Prüfen, wann ein zweiter
-   Angriff mit einer vorherigen Installation noch möglich ist.
-   Für die Vorausschau nur öffentlich bekannte Werkzeuge und
-   nachvollziehbare Unsicherheit über weitere Karten verwenden.
-2. Einmaligen Stopp und Schutz über den ganzen gegnerischen Zug
-   trennen. Bei unklarer Folgegefahr keinen sicheren Stopp annehmen.
-   Den vorhandenen Schutz- und Risikovertrag dafür gemeinsam nutzen.
-3. Bei der Finanzierung den Zeitwert einer früher erreichten Schwelle
-   gegen den verdrängten Kartentausch und den Wegfall der letzten
-   Einbaumöglichkeit prüfen. Das Beispiel 5/604 zeigt den möglichen
-   Wert einer Teilzahlung. Eine noch unbekannte künftige Einnahme darf
-   dabei nicht als garantiert gelten.
+Auf `ee481da55` prüft der Simulator im Modus `horizon` vor dem
+ersten Eingriff und erneut vor dem Agendaeinbau, wie lange der
+belegte Schutz reichen kann. Zusätzlich vergleicht er das aktuelle
+Finanzierungsziel mit der Zeit für Einbau und Entwicklung.
+Die [Analyse von Folgeangriff und Finanzierung](corp-strategy-analysis.md#folgeangriff-und-finanzierungsfrist)
+führt die Gegenproben und die Grenzen der Rechnung.
+
+- In 25/3 verhindert die offene Möglichkeit eines zweiten Runs den
+  Vorzug für den Schutzeinbau. Bei künstlich verringerter Kapazität
+  auf einen Grundklick bleiben Einbau, Übergabe und erste Entwicklung
+  erhalten. Zwölf getrennte Stellungen nach dem ersten Run prüfen den
+  später sichtbar gewordenen Weg gegen die Engine.
+- In 5/604 reicht das sichtbare Einkommen für eine Teilzahlung. Bei
+  drei Geldklicks fehlen für den nächsten Einbau mit einer Entwicklung
+  noch fünf Credits, bei zwei noch sechs. Die später gezogene Operation
+  darf bei 604 in keiner Rechnung als Einnahme stehen. Für einen
+  Kartentausch ist auch die bisherige Agenda neu zu identifizieren.
+- Alle vier vollständigen Wiederholungen mit `horizon` entsprechen
+  der regulären Corp bis zum letzten Zustand. Gegenüber `sequence`
+  ändert sich der Verlauf in 24/3 und 25/3. In 18/3 und 5/604
+  bleibt er gleich. Die 1.362 Aktionen sind Wiederholungen bekannter
+  Starts. Kontrollierte Varianten sind keine weiteren Partien.
+
+**Entscheidung.** 2f bleibt offen. Der Versuch erkennt einen Grund,
+eine frühere Empfehlung zurückzunehmen. Eine bessere Wahl gegenüber
+der regulären Corp ist damit noch nicht belegt. Die bisherige Corp
+bleibt Referenz. Die 160 reservierten Prüfstarts bleiben unangetastet.
+
+1. Bei zwei Grundklicks den bloßen zweiten Versuch vom Angriff mit
+   veränderter Ausrüstung trennen. Prüfen, ob ein belegter Stopp mit
+   unverändertem Rig auch nach Verbrauch von Schutzmitteln noch hält.
+   Ungeklärte Änderungen bleiben offen.
+2. Für gleichrangige Angebote desselben Wertungsziels Fälle suchen,
+   in denen die letzte rechtzeitige Teilzahlung erreicht wird. Geld,
+   Einbau und Kartentausch mit erneut ermittelten Angeboten bis zur
+   Wertung oder zum Abbruch verfolgen. Bei anderer Agenda oder anderem
+   Fort die alte Bindung auflösen.
+3. Die Unterschiede zur regulären Wahl an weiteren freien
+   Entwicklungsstarts prüfen. Vor 2g die Regel und die Kriterien
+   für den unabhängigen Vergleich festlegen. Das Training bleibt offen.
+
+Versuchsplan, Eingabebindungen, Replays und Auswertung stehen lokal in
+`data/local/learned-evaluation/phase-2f-corp-reaktion-20261214/`.
+Der Bericht liegt in
+`docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Folgeangriff.html`.
 
 ### 2g. Klassischer Vergleich
 
