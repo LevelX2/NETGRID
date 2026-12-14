@@ -598,13 +598,7 @@ export function runnerHardwareSearchDevelopmentSignals(
   strategicIntent: RunnerStrategicIntentProfile,
   minimumHandBuffer: number,
 ): RunnerDevelopmentSignal[] {
-  const targets = runnerStrategicProgramSearchTargets(
-    input,
-    strategicIntent,
-    "hardware",
-  );
   if (
-    !targets?.length ||
     input.playerView.pendingChoice ||
     input.playerView.own.gripOrHq.length < minimumHandBuffer
   )
@@ -629,6 +623,17 @@ export function runnerHardwareSearchDevelopmentSignals(
       return [];
     const price = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
     if (price > input.playerView.own.credits) return [];
+    const targets = runnerStrategicProgramSearchTargets(
+      input,
+      strategicIntent,
+      "hardware",
+      price,
+    );
+    if (!targets?.length) return [];
+    const funded =
+      targets[0]!.purpose === "finite_breaker_pool" ||
+      targets[0]!.purpose === "workshop_material" ||
+      targets[0]!.purpose === "memory_support";
     return [
       {
         developmentId: "hardware-search:" + candidate.sourceCardInstanceId,
@@ -641,8 +646,8 @@ export function runnerHardwareSearchDevelopmentSignals(
         affordableOrSupportable: true,
         semanticActionTypes: [candidate.semanticActionType],
         actionIds: [candidate.actionId],
-        priorityClass: "P5" as const,
-        value: 20,
+        priorityClass: funded ? ("P4" as const) : ("P5" as const),
+        value: funded ? targets[0]!.rank - price * 20 : 20,
         evidenceCode:
           "runner_hardware_search_strategy_target:" + targets[0]!.definitionId,
         evidenceCodes: targets[0]!.evidenceCodes,

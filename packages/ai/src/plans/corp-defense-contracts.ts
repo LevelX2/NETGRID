@@ -55,6 +55,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "rez_response"
     | "activate_run_defense"
     | "repair_ice_counters"
+    | "prepare_maintenance"
     | "repair_ice_maintenance"
     | "recover_exposed_agenda"
     | "pass_encounter"

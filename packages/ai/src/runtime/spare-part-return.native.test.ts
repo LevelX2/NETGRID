@@ -217,8 +217,32 @@ it("keeps the initiating run plan through a hardware recovery at the chosen remo
   )!;
   expect(event).toBeDefined();
 
-  // Isolate the legal event route from competing basic runs. The real plan owns all continuations.
-  start.legalActions = [event];
+  expect(
+    start.legalActions.some(
+      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+    ),
+  ).toBe(true);
+  for (const absent of ["wear", "hardware"]) {
+    const control = structuredClone(state);
+    if (absent === "wear") control.cardInstances.gate!.counters = {};
+    else {
+      removeFromAllZones(control, "chip");
+      control.runner.stack.push("chip");
+      Object.assign(control.cardInstances.chip!, {
+        faceup: false,
+        zone: { side: "runner", zone: "stack" },
+      });
+    }
+    const before = input(control);
+    expect(before.legalActions.some((a) => a.actionId === event.actionId)).toBe(
+      true,
+    );
+    const basic = chooseAiAction(before);
+    expect(
+      before.legalActions.find((a) => a.actionId === basic.actionId),
+    ).toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
+    resetResidentPlanPortfolioMemory();
+  }
   const head = chooseAiAction(start);
   expect(head.actionId).toBe(event.actionId);
   let next = execute(state, head);

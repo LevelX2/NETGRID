@@ -34,6 +34,24 @@ export function runnerBasicCentralAccessCoversStoredCards(
   return Number.isSafeInteger(count) && count >= 0 && count <= depth;
 }
 
+/** Only a visible opportunity. The Engine checks the actual fort again at success. */
+export function hasVisibleHardwareReturn(
+  input: AiDecisionInput,
+  projection: RunActionProjection,
+) {
+  return (
+    projection.successfulRunReturnHeapHardwareIfStrained === true &&
+    input.playerView.servers.some(
+      (server) =>
+        server.id === projection.targetServerId &&
+        server.ice.some((ice) => (ice.counters?.strain ?? 0) > 0),
+    ) &&
+    input.playerView.own.heapOrArchives.some(
+      (card) => card.known && card.faceup && card.type === "hardware",
+    )
+  );
+}
+
 export function runnerRunProjectionPreservesNormalAccess(
   input: AiDecisionInput,
   projection: RunActionProjection,

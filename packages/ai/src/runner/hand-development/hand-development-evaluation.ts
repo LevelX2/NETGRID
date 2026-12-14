@@ -1,3 +1,4 @@
+import { finiteHardwareEvaluation } from "./hardware-demand";
 import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
@@ -265,7 +266,12 @@ export function evaluateRunnerHandDevelopment(
           evaluateHandCard(params, context),
         ),
       );
-      if (!investment) return evaluation;
+      if (!investment)
+        return finiteHardwareEvaluation(
+          params.input,
+          context.legalAction,
+          evaluation,
+        );
       if (!investment.admitted)
         return {
           ...evaluation,

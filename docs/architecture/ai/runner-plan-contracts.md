@@ -7609,6 +7609,37 @@ Eventkopf und erreicht die echte Engine-Choice über denselben Root/Executor.
 Vertauschte Ziel-IDs prüfen die fachliche Auswahl unabhängig von Optionsreihenfolge,
 anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
 
+## Materialprobe, Fremdwartung und Hardwarebedarf
+
+Beim Vergleich mit dem normalen Run prüft der Runner für Materialprobe
+dieselbe Bedingung wie bei der Zielbewertung. Verschleiß muss auf ICE des
+gewählten Forts liegen und im Heap muss offene Hardware bekannt sein.
+Die Rücknahme bleibt bis zum erfolgreichen Run bedingt.
+`runtime/spare-part-return.native.test.ts` lässt beide Varianten antreten.
+
+Bei Fremdwartung verwenden Vorbereitung und Ausführung dieselbe Prüfung
+für die normale Wartung im eigenen Zug und den Verbrauch über alle Kopien.
+Das Installationsziel der Ressource ist bereits an die Handkarte gebunden.
+Die KI verlangt einen jetzt erreichbaren und nach Installation finanzierbaren
+Run. Die spätere Stärkeänderung bezahlt den aktuellen Durchbruch nicht.
+Die Engine prüft vollständiges Brechen und Passieren am tatsächlichen ICE.
+
+Für Aster B-3 zählt nur der auf einem bekannten Weg nach HQ oder F&E
+verbrauchbare Teil des einmaligen Brecherguthabens. Bestehende Vorräte
+haben Vorrang. Zusätzlich braucht es Speicherbedarf oder eine bekannte
+Verkaufsoption. Beim Verkauf einer leeren Aster schützt die KI die belegten
+MU, zurückgelegte Programme und noch fehlende Programmtypen auf der Hand.
+Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
+
+Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
+eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommen der
+fehlende Chip für einen finanzierbaren Werkstatttausch und eine
+Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
+Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
+bleibt optional, der einzige benötigte Werkstattchip bleibt auf der Hand.
+`runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
+an einzelnen aktuellen Engine-Angeboten.
+
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und

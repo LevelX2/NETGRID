@@ -27,9 +27,8 @@ export function depletedFiniteCreditHardware(card: VisibleCard): boolean {
     !engine.restrictedHostedCreditSource.refresh &&
     Object.values(card.counters ?? {}).every((n) => n === 0) &&
     Object.keys(engine.lifecycle ?? {}).every((k) => k === "on_install") &&
-    engine.lifecycle?.on_install?.every(
-      (e) => e.kind === "add_hosted_credits",
-    ) &&
+    engine.lifecycle?.on_install?.length &&
+    engine.lifecycle.on_install.every((e) => e.kind === "add_hosted_credits") &&
     !engine.characteristics.recurringCredits &&
     !engine.characteristics.maxHandSizeBonus &&
     !engine.characteristics.baseLink,
@@ -149,10 +148,36 @@ export function installedMemorySurplusQuote(
   const memoryLimitAfterRemoval = after
     ? after.own.memoryLimit!
     : own.memoryLimit! - card.memoryLimitBonus!;
+  // Only for a native, fully projected sale of a depleted one-shot pool.
+  // Reserve actual occupied MU plus distinct upcoming programs, including
+  // set-aside reinstalls. Deck copies are alternatives, not simultaneous needs.
+  let required = wholeOwnDeckProgramMemory;
+  if (after && depletedFiniteCreditHardware(card)) {
+    if (
+      card.hostedOn ||
+      card.maintenance ||
+      after.own.memoryUsed !== own.memoryUsed ||
+      !Number.isSafeInteger(memoryLimitAfterRemoval)
+    )
+      return undefined;
+    required = own.memoryUsed!;
+    const reserved = new Set(installedCounts.keys());
+    for (const pending of [
+      ...(input.playerView.specialZones?.setAside ?? []),
+      ...own.gripOrHq,
+    ]) {
+      if (pending.owner !== "runner" || pending.type !== "program") continue;
+      const id = pending.definitionId;
+      if (!pending.known || !id || !programs.has(id)) return undefined;
+      if (pending.programReserve || !reserved.has(id))
+        required += programs.get(id)!.memory;
+      reserved.add(id);
+    }
+  }
   if (
     own.memoryUsed! < 0 ||
     own.memoryUsed! > wholeOwnDeckProgramMemory ||
-    memoryLimitAfterRemoval < wholeOwnDeckProgramMemory
+    memoryLimitAfterRemoval < required
   )
     return undefined;
   return {
