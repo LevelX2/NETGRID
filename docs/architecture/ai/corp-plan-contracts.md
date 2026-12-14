@@ -35,6 +35,27 @@ Verantwortung:
 Der Plan darf nicht pauschal jedes Central mit einem ICE versehen. Er folgt
 Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
+## Wertungsorte für dieselbe Agenda
+
+Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
+Plätze pro Agenda und Projekt vor der Wahl seines eigenen Ausbauorts.
+Die Meldung enthält Fort, Version und Stand der Unterstützung. Sie
+verleiht keine Installationsaktion. Der Ausbauort kann aus der
+vorigen Wertung fortbestehen. Eine Bindung der aktuellen Agenda an
+ein bestimmtes Fort hat eine andere Wirkung und bleibt geschützt.
+
+Bei Installation aus HQ bezieht die Wertung den Entwicklungsbedarf
+aus der an die Aktion gebundenen Engine-Projektion, sofern sie eine
+bedingte Wertung im nächsten Corp-Zug mit exakt bepreisten gewöhnlichen
+Entwicklungen nachweist. Die bisherige Kreditreserve für den Einbau
+bleibt separat. Ein möglicher Erlös der Wertung finanziert keine frühere
+Entwicklung. Die [gemeinsame Suche](turn-campaign-planner.md#22-planungs-heads-vor-der-executor-auswahl)
+vergleicht die Restwege. Im nächsten Zug gelten die neuen Angebote und
+die inzwischen beobachteten Kosten. Die
+[Gegenproben](corp-strategy-analysis.md#vergleich-zweier-wertungsforts)
+prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
+Pflichtwertung und eine reine Ablage.
+
 ## Deckstrategie für finanzierte Wertungsforts und Markentransfer
 
 `buildCorpDeckPlaybook` verbindet die primären und sekundären Strategien des

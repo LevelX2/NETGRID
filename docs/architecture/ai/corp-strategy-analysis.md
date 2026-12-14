@@ -240,7 +240,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v4` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v6` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -352,6 +352,75 @@ Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
 die Planbindung und identische Ausführung mit und ohne Erfassung.
 
+#### Erneute Prüfung der acht Starts
+
+Der [private Abgleich](../../../packages/ai/src/simulation/corp-allocation-audit.ts)
+verknüpft die vorab erhobenen Schutzwege mit dem ersten Ausschluss,
+der Zugrestsuche, dem tatsächlich angewandten Auftrag und den in den
+folgenden Corp-Fenstern bestätigten Aktionen. `end` kennzeichnet das Ende
+der betrachteten Bindung. `scoredAt` und `horizonComplete` dokumentieren
+getrennt, ob die Agenda bis zum Ende des nächsten eigenen Zugs gewertet
+und der ganze Zeitraum beobachtet wurde. Eine Neuplanung kann dasselbe
+Ziel weiterverfolgen. Die späteren Informationen stehen der Bewertung
+nicht zur Verfügung.
+
+Bei **474 Hauptfenstern** in acht Partien fanden sich neun Fenster mit
+einer einzeln bezahlbaren, wirksamen Antwort vor einer bedrohten Zentrale.
+Sieben enthielten mindestens einen bezahlbaren vollständigen Schutzweg
+für ein Wertungsvorhaben. Nur einmal überschnitten sich die Ansprüche
+an dieselbe ICE-Kopie. Unter 283 überprüften Einbauwegen für
+Wertungsschutz erreichten acht das Schutzziel, 13 kamen ihm näher,
+107 blieben ohne Fortschritt und 155 hatten keine vollständige Prognose.
+Die letzte Gruppe enthält unter anderem 55 Fälle, in denen der
+[belegte Geldstand nach dem Rez](../../../packages/ai/src/runtime/corp-funded-score-protection.ts)
+keine zusätzliche Wertungsreserve abdeckt. Die bloße Differenz zu einem
+höheren Guthaben beweist keine gleichbleibende Schutzwirkung.
+
+**Start 8, Universal Fast Advance gegen Ice Destruction Runner.**
+Bei Aktionsindex 3 sind mit fünf Credits und drei Klicks der Datenwall
+vor HQ, vor F&E oder vor einem neuen Wertungsfort für Superserum einzeln
+tragfähig. Alle drei Einbauten kosten einen Klick. Der Rez kostet einen
+Credit, die drei Entwicklungen je einen weiteren. Es gibt eine zweite
+ICE-Karte in HQ. Der Schneewall hat zu diesem Zeitpunkt keinen belegten
+gleichwertigen Schutzeffekt.
+
+1. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+   ermittelt für die Zentrale F&E. Der erwartete Verlust beträgt dort
+   6/13 Agendapunkte gegenüber 1/3 im HQ. Die HQ-Variante scheidet in
+   der Zentralenauswahl aus (`central_preselection`).
+2. In `selectedDefensePortfolioBand` ist F&E ein ausführbarer P3-Vorschlag.
+   `fundedOpeningScoreProtection` lässt in der Eröffnung den geschützten
+   Wertungsweg P4 vorgehen. Die Agenda kann jetzt installiert und im
+   nächsten eigenen Zug fertiggestellt werden. Es droht weder akute noch
+   terminale Zentralengefahr. Diese vorhandene Sonderregel wirkt vor
+   der gemeinsamen Suche (`funded_opening`). Der letzte P4-Gewinner allein
+   würde die vorherige Entscheidung über P3 verschleiern.
+3. Der Datenwall geht ans neue Fort. Nach der Neubewertung installiert
+   die Corp den Schneewall vor F&E und dann Superserum. Der Runner wird
+   am Wertungsfort gestoppt und greift später auf F&E und HQ zu.
+   Die Corp entwickelt nach der Pflichtziehung dreimal und wertet an
+   Index 23. Ein zusätzlicher Einbau hätte bei keinem dieser drei
+   Entwicklungsschritte die sofortige Wertung zugelassen.
+
+Das sind zwei paarweise Vergleiche in einer Stellung und **keine freie
+Wahl**. Die [Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
+bewertet beide Zentralen im jeweiligen Paar höher. Der tatsächliche
+Verlauf belegt nur den gespielten Wertungsweg. Die Vorteile einer
+alternativen Zuteilung sind unbekannt.
+
+**Vier Abweichungen zwischen Suche und Ausführung.** In Start 2 an
+Index 51 und 52 sowie in Start 5 an Index 103 und 104 schlägt die Suche
+einen vorbereitenden ICE-Einbau vor. Der vorläufige Geldklick für eine
+andere Agenda bleibt bei P4 ausführbar. Der Aufrufer berücksichtigt
+`continuationScope === "same_root"` des Helfers, obwohl die beiden
+Hauptprojekte verschieden sind. `search.retainedBy` meldet
+`support_scope`. Alle vier Entscheidungen sind Neuplanungen nach
+Zugwechsel oder Informationsgrenze. Es bestand keine fortgesetzte
+Verpflichtung zum Geldklick. Der Einbau hatte in Start 2 offene
+Schutzkosten und in Start 5 eine Finanzierungslücke. Vor einer Änderung
+der Ausführung zuerst prüfen, welche Wirkung ein solcher Einbau zusagt
+und ob die Bindung eines Helfers auch fremde Projekte verdrängen darf.
+
 #### Vergleich zweier Wertungsforts
 
 Für dieselbe Agenda können mehrere legale Installationen vorliegen.
@@ -389,14 +458,17 @@ Stadtnetzes Washington, D.C. Beide Installationen bleiben sichtbar.
    Pflicht. Das Fehlen einer fertigen Linie allein genügt dafür nicht.
 3. Bei der Netwatch-Einsatzzentrale erreichen beide P4-Wege die Suche.
    Bis zum Runner-Fenster kosten beide drei Klicks und zwei Credits.
-   Die Bewertungswerte sind gleich. Daher entscheidet in
+   Vor 2d.5 entschied bei gleichen Werten in
    [`compareLines`](../../../packages/ai/src/plans/turn-remainder-search.ts)
-   die [Präferenz des Moduls](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
-   für `r1`. Ist das Stadtnetz in `r2`, bleiben dort zwei statt drei
+   die lokale Präferenz für `r1`. Heute nutzt der
+   [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   die gemeldeten Plätze und die verbleibenden Gesamtklicks.
+   Ist das Stadtnetz in `r2`, bleiben dort zwei statt drei
    Entwicklungen. Nach einem Pass des Runners und der Pflichtziehung
    behält die Corp bei Wertung in `r2` einen Klick und 21 Credits, in
-   `r1` keinen Klick und 20 Credits. Diese Differenz geht in der
-   heutigen Bewertung bis zur Zuggrenze verloren.
+   `r1` keinen Klick und 20 Credits. In beiden Anordnungen gewinnt
+   das Stadtnetz, auch wenn der Ausbauort der letzten Agenda abweicht.
+   Die sofortige P3-Wertung folgt weiterhin der Pflicht.
 
 #### Folgekosten bis zur Wertung
 
@@ -422,8 +494,8 @@ Annahme über eine bestimmte verdeckte Runner-Karte.
 
 **Kontrollierte Fortsetzungen.** Der [Engine-Test](../../../packages/ai/src/simulation/corp-two-scoring-sites.native.test.ts)
 vertauscht das Stadtnetz zwischen `r1` und `r2`. Bei sieben Credits
-wählt die KI weiterhin `r1`. Für die Gegenprobe wird nur die Installation
-in `r2` vorgegeben. Die Corp wählt danach selbst, einschließlich der
+wählt die KI das Fort mit Stadtnetz. Für die Gegenprobe wird nur die
+Installation im anderen Fort vorgegeben. Die Corp wählt danach selbst, einschließlich der
 Zugwechsel und Pflichtziehungen. Die erste Runde kostet in beiden
 Forts drei Klicks und zwei Credits für Installation und zwei Entwicklungen.
 Der Runner passt oder spielt *Wetterdaten im Finanzkanal* auf das
@@ -445,19 +517,25 @@ wäre alternativ ein Geldklick auf vier Credits möglich. Das Ausspielen
 der zweiten Agenda hat eine eigene Wirkung und ein eigenes Zugriffsrisiko.
 Der spätere Weg lässt dem Runner eine weitere Gelegenheit zum Zugriff.
 
-**Frühere Vorauswahl bei vier Credits.** [Das Wertungsprojekt](../../../packages/ai/src/corp/score/score-project-signals.ts)
-übernimmt vor der Installation den sichtbaren Bedarf der Handkarte.
+**Vier Credits.** Seit 2d.5 übernimmt die
+[Reservierung](../../../packages/ai/src/corp/score/score-protection-needs.ts)
+die vier für diesen Ort belegten Entwicklungen. Die Agenda erreicht
+direkt die gemeinsame Suche. Die Corp installiert sie im Fort mit
+Stadtnetz und behält bei ungestörter Wertung einen Klick übrig.
+
+**Gegenprobe zum früheren Verhalten.** [Das Wertungsprojekt](../../../packages/ai/src/corp/score/score-project-signals.ts)
+verwendete damals den sichtbaren Bedarf der Handkarte.
 Die [Finanzierung](../../../packages/ai/src/corp/score/corp-score-funding.ts)
-meldet für das Fort mit Stadtnetz ein Ziel von fünf Credits. Die
+meldete für das Fort mit Stadtnetz ein Ziel von fünf Credits. Die
 [Zugplanung für die Agenda](../../../packages/ai/src/corp/score/corp-agenda-turn-planning.ts)
-stellt die Installation bis zur Finanzierung zurück
+stellte die Installation bis zur Finanzierung zurück
 (`awaits_published_funding`). Die Engine belegt am konkreten Ort
 eine Folge mit vier Entwicklungen. Nach einem Pass ergibt sich in
 beiden Anordnungen folgender Unterschied.
 
-- Die KI nimmt einen Credit, installiert und entwickelt einmal. Nach
+- Nach vorgegebenem Geldklick installiert die KI und entwickelt einmal. Nach
   der Pflichtziehung entwickelt sie dreimal und wertet. Ein Credit bleibt.
-- Nach vorgegebener direkter Installation entwickelt die KI zweimal
+- Bei der nun frei gewählten direkten Installation entwickelt die KI zweimal
   pro Zug. Bei der Wertung bleiben null Credits und ein Klick. Ein
   nachgeholter Geldklick erreicht denselben Geldstand wie der frühe.
   Vor der Runner-Reaktion sind bei direkter Installation zwei Credits
