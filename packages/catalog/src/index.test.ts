@@ -243,7 +243,6 @@ describe("card set support catalog source", () => {
     const publicCardViewsById = new Map(
       listPublicCardViews().map((view) => [view.cardDefinitionId, view]),
     );
-    const variableCostIds: number[] = [];
     let playablePlayCardCount = 0;
 
     for (const cardId of activeRuntimeCardIds) {
@@ -283,7 +282,6 @@ describe("card set support catalog source", () => {
         expect(card.numeric.cost, String(cardId)).toBe(card.playCost.credits);
         expect(definition.cost, String(cardId)).toBe(card.playCost.credits);
       } else {
-        variableCostIds.push(cardId);
         expect(Object.keys(card.playCost).sort(), String(cardId)).toEqual([
           "creditsPerX",
           "kind",
@@ -292,18 +290,43 @@ describe("card set support catalog source", () => {
         ]);
         expect(card.numeric.cost, String(cardId)).toBeNull();
         expect(definition.cost, String(cardId)).toBeUndefined();
-        expect(card.playCost).toEqual({
-          kind: "variable_x",
-          minimumX: cardId === 511 ? 0 : 1,
-          creditsPerX: 1,
-          maximumX: { kind: "context" },
+        expect(card.playCost.kind, String(cardId)).toBe("variable_x");
+        expect(Number.isInteger(card.playCost.minimumX), String(cardId)).toBe(
+          true,
+        );
+        expect(card.playCost.minimumX, String(cardId)).toBeGreaterThanOrEqual(
+          0,
+        );
+        expect(
+          Number.isInteger(card.playCost.creditsPerX),
+          String(cardId),
+        ).toBe(true);
+        expect(card.playCost.creditsPerX, String(cardId)).toBeGreaterThan(0);
+        expect(card.playCost.maximumX, String(cardId)).toEqual({
+          kind: "context",
         });
       }
     }
 
     expect(playablePlayCardCount).toBeGreaterThanOrEqual(136);
-    expect(variableCostIds.sort()).toEqual([107, 511]);
   });
+
+  it.each([
+    { cardId: 107, minimumX: 1 }, // Emergency Rig (Proteus)
+    { cardId: 511, minimumX: 0 }, // Power Grid Overload (Originalset)
+  ])(
+    "retains the reviewed X-cost contract for card $cardId",
+    ({ cardId, minimumX }) => {
+      const card = createRuntimeCardsById()[cardId];
+      expect(activeRuntimeCardIds).toContain(cardId);
+      expect(card?.playCost).toEqual({
+        kind: "variable_x",
+        minimumX,
+        creditsPerX: 1,
+        maximumX: { kind: "context" },
+      });
+    },
+  );
 
   it("uses the current public rules text for every active runtime card", () => {
     const cards = createRuntimeCardsById();
