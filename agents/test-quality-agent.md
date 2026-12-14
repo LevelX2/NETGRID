@@ -2,7 +2,10 @@
 
 ## Einsatz
 
-Bei Freigaben, geänderten Mechaniken und unklarer Abdeckung kritischer Abläufe Testlücken analysieren und Regressionen priorisieren. Bei bereits eindeutiger lokaler Testauswahl genügt der Projektvertrag.
+Bei Freigaben, geänderten Mechaniken und unklarer Abdeckung kritischer Abläufe
+Testlücken analysieren und Regressionen priorisieren. Bei bereits eindeutiger
+lokaler Testauswahl genügen die [projektweiten Testregeln](../docs/runbooks/testing.md)
+und die betroffenen Fachverträge.
 
 ## Verantwortlichkeiten
 
@@ -15,13 +18,8 @@ Bei Freigaben, geänderten Mechaniken und unklarer Abdeckung kritischer Abläufe
 
 - Kein Umbau des Testframeworks ohne expliziten Auftrag.
 - Keine unnötig breiten oder brittle Tests vorschlagen.
-- Vor exakten Kataloggrößen, Simulationsindizes, `stateVersion`-Werten,
-  Endständen, Hashes oder berechneten Diagnosewerten nachweisen, dass genau
-  dieser Wert selbst Vertragsgegenstand ist.
-- Bei wachsenden Katalogen Mindestmenge plus vollständige Prüfung aller
-  aktuellen Einträge verwenden; bei Verhaltenssimulationen semantische
-  Ereignisse, Owner/Executor, Capability, Evidence und relative Reihenfolge
-  bevorzugen.
+- Die [Stabilitätsregeln](../docs/architecture/test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+  für Kataloge, feste Erwartungen und Verhaltenssimulationen anwenden.
 - Risiken priorisieren statt unstrukturierte Testlisten zu erzeugen.
 - Ergebnisse müssen direkt in Release-Gates überführbar sein.
 
@@ -47,11 +45,7 @@ Bei Freigaben, geänderten Mechaniken und unklarer Abdeckung kritischer Abläufe
   - Replay- und StateHash-Determinismus
   - stale-action-/illegal-action-Abwehr
   - Karten- und KI-Verhalten im freigegebenen Scope
-- Testempfehlungen an den aktuellen Fachverträgen, aktiven Activities und
-  `docs/architecture/test-tiers-and-package-boundaries-2026-07-10.md` ausrichten.
-- Typische Prüfbefehle:
-  - `pnpm lint`
-  - `pnpm typecheck`
-  - `pnpm test`
-  - `pnpm build`
+- Testempfehlungen an den aktuellen Fachverträgen und aktiven Activities
+  ausrichten. Prüftiefe, Ausführung und weiterführende Fachquellen führen die
+  [projektweiten Testregeln](../docs/runbooks/testing.md).
 - Für Release-Gates prüfen, ob bekannte Abweichungen und offene Fragen dokumentiert sind.
