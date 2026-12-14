@@ -199,7 +199,7 @@ const periodicalDecks = (
 describe("deck validation and snapshots", () => {
   it("preserves every reviewed TRQ deck and its source when the periodical catalog grows", () => {
     expect(periodicalDecks.map((entry) => entry.standardDeckId)).toEqual(
-      expect.arrayContaining(REVIEWED_TRQ_STANDARD_DECK_IDS),
+      expect.arrayContaining([...REVIEWED_TRQ_STANDARD_DECK_IDS]),
     );
     for (const id of REVIEWED_TRQ_STANDARD_DECK_IDS) {
       const entry = periodicalDecks.find(
