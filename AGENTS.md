@@ -184,6 +184,17 @@ Windows-Löschverfahren, Worktrees, pnpm-Reste und die zentrale Übergabeliste.
 Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
 bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 
+- Kartenbestandsprüfungen dürfen durch zusätzliche Karten oder neue Sets
+  allein nicht scheitern. Feste Regressionserwartungen binden sich an
+  ausdrücklich abgeschlossene Setbestände und deren konkrete Karten-IDs,
+  nicht an eine historische Gesamtzahl des wachsenden Kartenpools.
+- Beim Abschluss eines weiteren Sets die betroffenen Bestandsprüfungen
+  ausdrücklich um dessen eigene Teilprüfung ergänzen. Neue Karten dürfen
+  fehlende Bestandskarten nicht verdecken; allgemeine Regel-, Semantik- und
+  Legalitätsprüfungen gelten weiterhin für alle aktiven Karten. Den Vertrag
+  und den Icebreaker-Prüfumfang führt
+  [Teststufen und Paketgrenzen](docs/architecture/test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets).
+
 - Ist unter Windows der lokale Starter
   `%LOCALAPPDATA%\NETGRID\tools\run-tests.ps1` vorhanden, neue pnpm-Testläufe
   darüber starten: `-Repository` erhält den absoluten Pfad des eigenen

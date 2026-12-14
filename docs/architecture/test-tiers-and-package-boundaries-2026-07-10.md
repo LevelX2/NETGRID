@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-12
+Stand: 2026-12-14
 
 ## Verbindliche Teststufen
 
@@ -511,6 +511,41 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Snapshots benötigen. Funktionale Vollspieltests erhalten ein explizites
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,
   Side-Safety und Replay werden dadurch weder entfernt noch gelockert.
+
+### Kartenbestand abgeschlossener Sets
+
+Neue Karten und Sets dürfen eine bestehende Bestandsprüfung nicht allein
+durch Wachstum brechen. Feste Erwartungen sichern benannte Karten-IDs eines
+ausdrücklich abgeschlossenen Setbestands. Sie prüfen deren aktive Existenz,
+fachlichen Typ und kanonische Set-Zuordnung. Zusätzliche Karten bleiben auch
+bei einem späteren Ausbau desselben Sets zulässig; sie ersetzen keine
+fehlende Pflichtkarte. Globale Sollzahlen oder Gesamt-Hashes über einen
+wachsenden Kartenpool sind dafür ungeeignet.
+
+`scripts/lib/icebreaker-set-regressions.mjs` führt die abgeschlossenen
+Icebreaker-Bestände als unabhängige Teilprüfungen: Originalset V1 mit 31,
+Proteus mit 11 und Classic mit 5 konkreten Karten-IDs. Maßgeblich sind diese
+IDs und ihr Setbezug über `cardSpecSetIdsForDefinitionId`, abgeleitet aus
+`printings[].setId`. Die 47 Pflichtkarten sind keine globale Sollzahl.
+`SetSpec.publication.status = active` bezeichnet Laufzeitfreigabe und wird
+nicht als Setabschluss interpretiert.
+
+Bei einem weiteren Setabschluss dessen vollständige, fachlich geprüfte
+Icebreaker-ID-Liste als eigenen Eintrag ergänzen. Ein vorhandener Eintrag
+wird nur bei einer ausdrücklich geänderten fachlichen Erwartung angepasst;
+er wird nicht aus dem aktuellen Inventar automatisch neu erzeugt. Der
+[Setablauf](../runbooks/set-introduction-and-expansion.md#setbestand-für-regressionen-abschließen)
+nennt die dazugehörigen Prüfungen.
+
+`corepack pnpm check:icebreaker-run-semantics` führt die Selbsttests, die
+Setbestands- und Runpfadprüfung sowie den Engine-Semantiktest aus. Die
+Selbsttests belegen Wachstum, unverdeckte Kartenverluste, Typ- und
+Setzuordnung sowie das Ergänzen einer weiteren Teilprüfung. Der bestehende
+Engine-Test prüft weiterhin strukturierte Breakfähigkeiten, Kosten und
+Ability-Quellen für jeden aktiven Icebreaker, einschließlich neuer Sets.
+Die Sperre für Text- und Hint-Fallbacks im aktiven Runpfad bleibt bestehen.
+Fehler in diesen gemeinsamen Verträgen bleiben auch während der
+Kartenentwicklung echte Fehler.
 
 ### Metadaten und Ownergrenzen
 

@@ -151,6 +151,26 @@ korrekt registriertes Set weiterhin unsichtbar machen. Solche Listen am
 zuständigen normalen Produzenten korrigieren. Ein zweiter Sonderladepfad
 würde diese Lücke lediglich verdecken.
 
+## Setbestand für Regressionen abschließen
+
+Beim ausdrücklichen Abschluss eines Sets die betroffenen Bestandsprüfungen
+um eine eigene Teilprüfung für dessen geprüfte Karten-IDs ergänzen.
+Neue Karten während der Entwicklung ändern keine globale Sollzahl und
+keinen Gesamt-Hash. Die aktive Veröffentlichung eines Sets ist noch kein
+Abschluss seines Bestands. Der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets)
+führt diese Unterscheidung.
+
+Für Icebreaker die vollständige Liste der geprüften Karten-IDs mit der
+kanonischen Set-ID in `scripts/lib/icebreaker-set-regressions.mjs` aufnehmen.
+Danach `corepack pnpm check:icebreaker-run-semantics` ausführen und die
+setbezogenen Mechaniktests für neue Fähigkeiten ergänzen beziehungsweise
+prüfen. Der gemeinsame Befehl sichert den Bestand jedes eingetragenen Sets
+und die strukturierten Breakfähigkeiten aller aktiven Icebreaker. Zusätzliche
+Karten bleiben zulässig; verlorene Bestandskarten oder falsche Setzuordnungen
+bleiben Fehler. Bestehende geprüfte Einträge werden bei einem neuen Set nicht
+neu aus dem Gesamtinventar abgeleitet.
+
 ## Bilder, zehn Typframes und vollständige Karten
 
 Eine grob feststehende Mechanik und Bildidee genügt, um parallel originale
