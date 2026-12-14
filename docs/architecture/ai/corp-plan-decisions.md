@@ -100,8 +100,11 @@ Die gewöhnliche Auswahl endet beim ersten passenden Auftrag für Einbau,
 Vorbereitung oder Ziehen. Terminale Aufträge werden gesondert behandelt.
 
 **Übergabe.** Das [Verteidigungsmodul](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
-führt ein gemeinsames Verteidigungsportfolio. `selectedDefensePortfolioBand`
-entscheidet zwischen allgemeiner Verteidigung und Wertungsschutz.
+führt ein gemeinsames Verteidigungsportfolio. Der [Planer](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+erhält die ausführbaren Zentralenwege und den angebotenen Schutzauftrag
+vor der Bindung. Er prüft die Zentralenzuteilung und entscheidet zwischen
+allgemeiner Verteidigung und Wertungsschutz. `selectedDefensePortfolioBand`
+setzt das Ergebnis für den einen ausführenden Plan um.
 `corpDefensePlanningSignals` gibt bei Wertungsschutz die ausgewählte
 Route weiter. In der allgemeinen Gruppe können mehrere Kandidaten erhalten
 bleiben. Ein Plan entspricht also nicht zwingend einer Aktion.
@@ -380,10 +383,11 @@ Für dieselbe Agenda gelangen die [verfügbaren Wertungsorte](corp-strategy-anal
 jetzt vor der lokalen Auswahl des Ausbauorts in die Planung. Bei der
 Netwatch-Einsatzzentrale entscheidet der geringere Aufwand im Folgezug.
 Die [Wiederholung der acht Starts](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
-zeigt eine andere Grenze. Eine Eröffnungsregel entscheidet schon im
-Verteidigungsmodul über den Schutz von Superserum. Außerdem kann ein
-Geldauftrag die von der Suche bevorzugte Vorbereitung einer anderen
-Agenda verdrängen. Beide Entscheidungen haben verschiedene Ursachen.
+belegt die Auswirkung der finanzierten Eröffnung für Superserum.
+Für die vier konkurrierenden Agendaaufträge entscheidet jetzt der
+[Vergleich der Unterstützungen](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+zwischen sicherer Finanzierung und bloßer Vorbereitung. Ein Helfer
+kann sich nur im eigenen Elternplan auf dessen Fortsetzung berufen.
 
 ## Priorität für den Umbau
 
