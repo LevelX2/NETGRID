@@ -279,6 +279,7 @@ function add(target, kind, owner, initialReason, forcedBlock = null) {
     kind,
     target,
     owner,
+    ownerThreadId: null,
     status: kind === "temporary" ? "review" : "ready",
     reason: initialReason,
     bytes: null,
@@ -406,6 +407,29 @@ if (!selected && exists(previousWorktreeRoot)) {
   }
 }
 
+function worktreeThread(owner) {
+  const marker = path.resolve(
+    git(owner, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      "netgrid-owner-thread",
+    ]).trim(),
+  );
+  if (
+    path.dirname(path.dirname(marker)) !==
+    path.join(commonGitDirectory, "worktrees")
+  )
+    throw new Error("NETGRID_WORKTREE_OWNER_PATH_INVALID");
+  if (!exists(marker)) return null;
+  assertPlainParents(marker);
+  const thread = fs.readFileSync(marker, "utf8").trim();
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(thread))
+    throw new Error("NETGRID_WORKTREE_OWNER_INVALID");
+  return thread;
+}
+
+const ownerThreads = new Map();
 const worktreeEntries = [];
 for (const tree of worktrees) {
   const owner = path.resolve(tree.worktree);
@@ -443,6 +467,7 @@ for (const tree of worktrees) {
       throw new Error(
         "Arbeitsbereich gehört nicht zum erwarteten Git-Repository",
       );
+    if (!isPrimary) ownerThreads.set(owner, worktreeThread(owner));
     const ignored = git(owner, [
       "ls-files",
       "--others",
@@ -557,6 +582,7 @@ for (const tree of worktrees) {
       JSON.stringify([
         tree.HEAD,
         tree.branch ?? null,
+        ownerThreads.get(owner),
         bindings.map(([relative, value]) => [relative, value.fingerprint]),
         ignored.filter(modules).sort(),
       ]),
@@ -683,6 +709,10 @@ for (const owner of new Set(
       (entry) => entry.kind === "temporary" && entry.owner === owner,
     ),
   );
+}
+
+for (const entry of entries) {
+  entry.ownerThreadId = ownerThreads.get(entry.owner) ?? null;
 }
 
 const result = {

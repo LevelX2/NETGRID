@@ -115,6 +115,35 @@ export function groupRunnerRigCards(
   );
 }
 
+/** Placement is derived only from known sources on the viewer's board. */
+export function attachedSpareParts(view: PlayerView): VisibleCard[] {
+  return (
+    view.specialZones?.setAside.filter((part) => {
+      if (!part.known) return false;
+      const sourceId =
+        part.programReserve?.sourceCardId ?? part.iceReserve?.sourceCardId;
+      if (!sourceId) return false;
+      const matches = (card: VisibleCard) =>
+        card.known && card.instanceId === sourceId;
+      if (part.programReserve)
+        return (view.side === "runner" ? view.own : view.opponent).rig?.some(
+          matches,
+        );
+      return (
+        (view.side === "corp" ? view.own : view.opponent).scoreArea.some(
+          matches,
+        ) ||
+        view.servers.some((server) =>
+          (server.id === "archives"
+            ? server.archivesInstalledRoot
+            : server.root
+          )?.some(matches),
+        )
+      );
+    }) ?? []
+  );
+}
+
 export function runnerHostedCardsForHost(
   cards: VisibleCard[],
   hostCardId: string,

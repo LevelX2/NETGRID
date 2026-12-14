@@ -155,7 +155,9 @@ nicht ausgeführt. In `%TEMP%\netgrid\server.log` steht die Buildzeit
 ## Bereitschaft beim lokalen Entwicklungsstart
 
 Ein eigenes Startfenster zeigt die aktuelle Phase und die gesamte Laufzeit,
-auch wenn die Desktop-Verknüpfung PowerShell minimiert startet. Die Meldungen
+bei Start, Neustart, Watch und Maintenance. Die Desktop-Verknüpfungen starten
+PowerShell im normalen Fenster. Der gemeinsame Starter wartet vor dem ersten
+Bereitschaftstest auf das sichtbare Statusfenster. Die Meldungen
 stehen zusätzlich in der Konsole und mit Zeitstempel in `%TEMP%\netgrid\launcher.log`.
 Der Starter wartet für Spielserver und Webclient jeweils bis zu 180 Sekunden.
 Etwa alle 30 Sekunden zeigt er die Wartezeit für den aktuellen Dienst an.

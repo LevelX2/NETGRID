@@ -778,7 +778,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   private initializeCleanupPolicy(
     initial: SqliteMatchStorageOptions["initialCleanupPolicy"],
   ): void {
-    if (!initial || this.meta("maintenance_cleanup_policy_json")) return;
+    if (!initial || this.meta("maintenance_cleanup_policy_json") !== undefined)
+      return;
     const now = new Date().toISOString();
     const policy = normalizeCleanupPolicy(initial, now);
     this.setMeta(
@@ -3736,14 +3737,37 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const lastRun = cleanupPolicyLastRunFromMeta(
       this.meta("maintenance_cleanup_last_run_json"),
     );
-    if (!raw) return defaultCleanupPolicy(lastRun);
+    if (raw === undefined) return defaultCleanupPolicy(lastRun);
     try {
       const parsed = JSON.parse(raw) as Partial<
         StorageMaintenanceCleanupPolicyInput & { updatedAt?: string }
       >;
+      if (
+        typeof parsed?.enabled !== "boolean" ||
+        !Array.isArray(parsed.statuses) ||
+        !parsed.statuses.length ||
+        !parsed.statuses.every((status) =>
+          AUTOMATIC_CLEANUP_STATUSES.includes(status),
+        ) ||
+        typeof parsed.olderThanDays !== "number" ||
+        !Number.isInteger(parsed.olderThanDays) ||
+        parsed.olderThanDays < 1 ||
+        parsed.olderThanDays > 3650 ||
+        (parsed.limit !== undefined &&
+          (!Number.isInteger(parsed.limit) ||
+            parsed.limit < 1 ||
+            parsed.limit > 500)) ||
+        [parsed.includeProtected, parsed.createBackup, parsed.vacuumAfter].some(
+          (flag) => flag !== undefined && typeof flag !== "boolean",
+        )
+      )
+        throw new Error("cleanup_policy_invalid");
       return normalizeCleanupPolicy(parsed, parsed.updatedAt, lastRun);
     } catch {
-      return defaultCleanupPolicy(lastRun);
+      throw new StorageError(
+        "storage_config_invalid",
+        "Die gespeicherte Cleanup-Policy ist ungültig.",
+      );
     }
   }
 
