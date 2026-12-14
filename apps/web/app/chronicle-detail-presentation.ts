@@ -1,6 +1,11 @@
 import { nextApproachRezDiscountDetail } from "./chronicle-next-approach-rez-discount";
 import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
+import {
+  choiceReportsTags,
+  type ChoiceEvent,
+} from "./chronicle/resolved-choices";
+import { resolvedChoiceDetail } from "./chronicle/resolved-choice-detail";
 import { iceMeasurementDetail } from "./chronicle-ice-measurements";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import {
@@ -50,7 +55,7 @@ import type {
 export type ChronicleDetail = Partial<ChronicleItem>;
 
 export function chronicleEventDetail(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   side: Side,
   context: Omit<ChronicleContext, "side">,
   subject: string,
@@ -58,6 +63,11 @@ export function chronicleEventDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
+  const summary = event.choiceSummary;
+  if (summary) {
+    const joined = resolvedChoiceDetail(summary, p, context, subject);
+    if (joined) return joined;
+  }
   if (p.maintenanceCompletionChanges?.length) {
     const parts = p.maintenanceCompletionChanges.map((change) => {
       const source = publicCardTitle(
@@ -195,7 +205,7 @@ export function chronicleEventDetail(
           stored: opened.storedCredits,
         }),
       );
-    return { title: parts.join(" · "), category: "card", visibility: "public" };
+    return { title: parts.join(" "), category: "card", visibility: "public" };
   }
   const action = string(p.actionType) ?? event.type;
   if (p.firstDamageDrawDecision === true) {
@@ -331,6 +341,18 @@ export function chronicleEventDetail(
         parts.push(detail("preventionCreditsPaid", { amount: credits }));
     }
     const backupId = d("revealedStackInstallBackupSourceDefinitionId");
+    if (
+      revealedInstallStatus === "installed" &&
+      b("installDeferredForMemory") &&
+      n("trashedCount")
+    ) {
+      const cards = titles("trashedCardDefinitionIds");
+      if (cards.length !== n("trashedCount"))
+        throw Error("chronicle_box_memory_result_missing");
+      parts.push(
+        detail("muTrashed", { cards: cards.join(", "), count: cards.length }),
+      );
+    }
     if (backupId !== undefined) {
       const backup = name(backupId);
       if (!backup)
@@ -1209,12 +1231,20 @@ export function chronicleEventDetail(
     const count = n("discardCount");
     if (count === undefined || !Number.isSafeInteger(count) || count < 0)
       throw Error("chronicle_hand_discard_result_missing");
-    return say(
+    const discard = say(
       s("handDiscardStatus") === "pending"
         ? "handDiscardPending"
         : "handDiscardResolved",
       { count },
     );
+    if (
+      s("handDiscardStatus") === "resolved" &&
+      action === "resolve_choice" &&
+      n("gainedCredits")
+    )
+      discard.title +=
+        " " + detail("compactGain", { amount: n("gainedCredits")! }) + ".";
+    return discard;
   }
   if (s("tagRemovalStatus") === "resolved") {
     const sourceId = d("tagRemovalSourceDefinitionId");
@@ -2836,15 +2866,20 @@ export function chronicleEventDetail(
     const paid = n("paidCredits");
     if (cards.length !== count || (count > 0 && paid === undefined))
       throw Error("chronicle_stack_inspection_result_unbound");
-    const result =
-      action === "install_card"
-        ? say("stackInspectionInstalled", { count: known(looked) })
-        : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
-            cards: cards.join(", "),
-            count,
-            paid: known(paid),
-          });
-    if (action === "install_card") {
+    const joined = action === "install_card" || summary?.kind === "inspection";
+    const result = joined
+      ? say(
+          action === "install_card"
+            ? "stackInspectionInstalled"
+            : "stackInspectionOpened",
+          { count: known(looked) },
+        )
+      : say(count ? "stackInspectionTaken" : "stackInspectionDeclined", {
+          cards: cards.join(", "),
+          count,
+          paid: known(paid),
+        });
+    if (joined) {
       result.title +=
         " " +
         detail(count ? "stackInspectionAdded" : "stackInspectionSkipped", {
@@ -2865,8 +2900,8 @@ export function chronicleEventDetail(
             : "stackInspectionBottomDone",
           { count: remainder },
         );
-    else if (b("shufflePerformed"))
-      result.description = detail("stackShuffled");
+    else if (b("shufflePerformed") && joined)
+      result.title += " " + detail("stackShuffled");
     return result;
   }
   if (hidden === "sneak_preview_choose_source")
@@ -2895,7 +2930,7 @@ export function chronicleEventDetail(
     );
   if (
     hidden === "p3_37_search_trash_to_grip" &&
-    action === "activated_card_ability"
+    (action === "activated_card_ability" || action === "play_event")
   )
     return say("heapSearchOpened");
   if (
@@ -3160,7 +3195,9 @@ export function chronicleEventDetail(
         ? "mysteryInstalled"
         : b("programFound") === false
           ? "mysteryNoProgram"
-          : "mysteryProgramChoice",
+          : action === "activated_card_ability"
+            ? "mysteryAwaitingReview"
+            : "mysteryProgramChoice",
       {
         program:
           name(d("installedProgramDefinitionId", "publicRevealDefinitionId")) ??
@@ -3356,7 +3393,9 @@ export function chronicleEventDetail(
       return say("advancementDistributionDeclined", {}, undefined, "agenda");
     }
     return say(
-      "advancementDistributionCompleted",
+      summary?.kind === "overload"
+        ? "advancementOverloadCompleted"
+        : "advancementDistributionCompleted",
       { placements: placements.join("; ") },
       undefined,
       "agenda",
@@ -3556,7 +3595,8 @@ export function chronicleEventDetail(
     );
   if (action === "resolve_choice" && s("crashEverettDisposition")) {
     const replacement =
-      name(d("sourceDefinitionId")) ?? s("drawReplacementSourceTitle");
+      name(d("drawReplacementSourceDefinitionId", "sourceDefinitionId")) ??
+      s("drawReplacementSourceTitle");
     if (
       !replacement ||
       !["trash", "top"].includes(s("crashEverettDisposition")!)
@@ -3743,7 +3783,7 @@ export function chronicleEventDetail(
 }
 
 export function chronicleEventSupplement(
-  event: PublicGameEvent,
+  event: ChoiceEvent,
   item: ChronicleItem,
   context: Omit<ChronicleContext, "side">,
   mergedEffects: PublicResolvedGameEffect[],
@@ -3760,6 +3800,15 @@ export function chronicleEventSupplement(
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const lines: string[] = [];
+  if (typeof p.runnerTagsAfter === "number" && choiceReportsTags(p))
+    lines.push(
+      t(
+        presentation.viewerSide === "runner"
+          ? "effect.tagGainCurrentYou"
+          : "effect.tagGainCurrentRunner",
+        { amount: p.runnerTagsAfter },
+      ),
+    );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   if (!p.hostedCreditWithdrawal) {
     for (const effect of p.resolvedEffects ?? []) {
@@ -3938,6 +3987,17 @@ export function chronicleEventSupplement(
   }
   for (const effect of mergedEffects) {
     if (
+      (p.corpDiscardSelectionStarted === true ||
+        p.strategicPlanningGroupChoiceResolved === true) &&
+      effect.kind === "draw_cards" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.amount ===
+        (p.strategicPlanningGroupChoiceResolved
+          ? p.strategicPlanningGroupDrawnCardCount
+          : p.corpDiscardDrawnCount)
+    )
+      continue;
+    if (
       p.printedSubroutineDrawDeclined === true &&
       effect.kind === "draw_cards" &&
       effect.amount === 0
@@ -4020,7 +4080,11 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (n("hostedCreditsAfter") !== undefined)
+  if (
+    n("hostedCreditsAfter") !== undefined &&
+    n("hostedCreditsAfter") !==
+      p.hostedCreditWithdrawal?.resolved?.storedCredits
+  )
     add("hostedRemaining", { amount: n("hostedCreditsAfter")! });
   if (n("recurringCreditsLoaded") !== undefined)
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
@@ -4030,7 +4094,14 @@ export function chronicleEventSupplement(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
     )
   ) {
-    if (action === "activated_card_ability")
+    if (
+      p.imminentEventType === "add_tag" &&
+      (p.tagCreditStatus || p.tagTollStatus)
+    ) {
+      const reaction = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+      if (!reaction) throw Error("chronicle_tag_reaction_source_missing");
+      outcomes.push(t("details.sourceTrashed", { source: reaction }));
+    } else if (action === "activated_card_ability")
       outcomes.push(t("details.sourceTrashed", { source }));
     else add("sourceTrashed", { source });
   }
@@ -4045,10 +4116,14 @@ export function chronicleEventSupplement(
   )
     add("revealedCount", { count: n("revealedCount")! });
   if (action === "install_card" || s("drawInstallStatus") === "installed") {
-    if (n("installCostPaid", "iceInstallTotalCost") !== undefined)
-      add("installCost", {
-        total: n("installCostPaid", "iceInstallTotalCost")!,
-      });
+    const total = n("installCostPaid", "iceInstallTotalCost");
+    if (
+      total !== undefined &&
+      !(
+        event.choiceSummary?.kind === "search" && total === p.drawInstallCredits
+      )
+    )
+      add("installCost", { total });
     const payments = [
       ["runnerInstallNormalCreditsPaid", "paymentPool"],
       ["runnerInstallHostedCreditsPaid", "paymentHosted"],
@@ -4136,9 +4211,11 @@ export function chronicleEventSupplement(
   if (n("memoryFreed") !== undefined)
     add("memoryFreed", { amount: n("memoryFreed")! });
   if (
-    boolean(p, "shuffled") === true ||
-    boolean(p, "searchShuffleAfter") === true ||
-    boolean(p, "shufflePerformed") === true
+    event.choiceSummary?.kind !== "search" &&
+    event.choiceSummary?.kind !== "inspection" &&
+    (boolean(p, "shuffled") === true ||
+      boolean(p, "searchShuffleAfter") === true ||
+      boolean(p, "shufflePerformed") === true)
   )
     add("stackShuffled", {});
   if (

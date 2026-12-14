@@ -106,6 +106,10 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toContain(f.target);
           const final = observed === state;
           if (final) {
+            expect(text).not.toMatch(
+              /wählt der Runner ein Programm|Runner chooses a program|Runner choisit un programme|Selbsttrash|self-trash|auto-effacement/,
+            );
+            expect(html.match(/class="chronicleEntry /g)).toHaveLength(3);
             expect(text).toContain(presentations[223]!.title);
             if (mode === "backup")
               expect(text).toContain(presentations[343]!.title);

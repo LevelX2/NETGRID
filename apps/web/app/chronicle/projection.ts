@@ -173,6 +173,9 @@ export function shouldSuppressChronicleEventItem(
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
     payload.firstDamageDrawStatus !== undefined ||
     payload.handDiscardStatus !== undefined ||
+    (payload.crashEverettDisposition !== undefined &&
+      payload.discardZone === "heap" &&
+      payload.drawReplacementSourceDefinitionId !== undefined) ||
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||

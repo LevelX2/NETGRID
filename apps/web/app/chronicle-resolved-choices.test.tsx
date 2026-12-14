@@ -1,0 +1,345 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView } from "@netgrid/engine";
+import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  apply,
+  applyChoice,
+  applyChoices,
+  moveRunnerCardCopyToGrip,
+  putRunnerCardOnTopOfStack,
+  removeEverywhere,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { stackInspectionFixture } from "../../../packages/engine/src/test-fixtures/stack-inspection";
+import * as catalogue from "../../../tests/maintenance-window/spare-parts-catalogue/fixture";
+import * as works from "../../../tests/maintenance-window/prototype-works/fixture";
+import * as lease from "../../../packages/engine/src/test-fixtures/north-quay-leasing-fixture";
+import * as toll from "../../../tests/maintenance-window/identification-please/fixture";
+import * as tab from "../../../tests/maintenance-window/an-open-tab/fixture";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { chronicleEventProjectionPlan } from "./chronicle";
+import { accessibleCreditMarkup } from "../test-utils/credit-markup";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+const languages = (["de", "en", "fr"] as const).map((locale) => ({
+  locale,
+  messages: { de, en, fr }[locale],
+  cards: Object.fromEntries(
+    listPublicCardViews().map((c) => [
+      c.cardDefinitionId,
+      { title: c.localizations?.[locale]?.title ?? c.title },
+    ]),
+  ),
+}));
+
+function panel(
+  events: PublicGameEvent[],
+  side: Side,
+  language: (typeof languages)[number],
+  detailMode: "simple" | "full",
+  tail = false,
+) {
+  const { locale, messages, cards } = language;
+  const html = renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={messages}
+      timeZone="UTC"
+      onError={(e) => {
+        throw e;
+      }}
+    >
+      <ChroniclePanel
+        events={tail ? events.slice(-1) : events}
+        turnContextEvents={events}
+        side={side}
+        cardDetailsById={{}}
+        cardPresentationsById={cards}
+        displayMode="text-card"
+        detailMode={detailMode}
+        cardLanguage={locale}
+        onFocusCard={() => {}}
+      />
+    </IntlProvider>,
+  );
+  const titles = [...html.matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map((m) =>
+    accessibleCreditMarkup(m[1]!)
+      .replace(/<[^>]*>/g, "")
+      .replaceAll("&amp;", "&")
+      .replaceAll("&#x27;", "'"),
+  );
+  return { html, titles };
+}
+
+function singleResult(
+  state: GameState,
+  length: number,
+  source: number,
+  check: (title: string, language: (typeof languages)[number]) => void,
+) {
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(state, side).publicEvents.slice(-length);
+    const original = structuredClone(events);
+    const action = chronicleEventProjectionPlan([events[0]!])
+      .actionUseByEventId[events[0]!.eventId];
+    const final = chronicleEventProjectionPlan(events);
+    expect(final.actionUseByEventId[events.at(-1)!.eventId]).toEqual(action);
+    for (const lang of languages)
+      for (const mode of ["simple", "full"] as const) {
+        const { html, titles } = panel(events, side, lang, mode);
+        expect(titles).toHaveLength(1);
+        expect(titles[0]!.split(lang.cards[source]!.title)).toHaveLength(2);
+        expect(titles[0]).not.toMatch(
+          /unbekannt|unknown|inconnu|undefined|Auswahl aufgelöst|Choice resolved|Choix résolu/i,
+        );
+        if (action)
+          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+        check(titles[0]!, lang);
+        expect(panel(events, side, lang, mode, true).titles).toEqual(titles);
+      }
+    expect(events).toEqual(original);
+  }
+}
+
+function search(source: number, target: number) {
+  const extras = [...new Set([source, target])].filter(
+    (id) => ![227, 381].includes(id),
+  );
+  let { state } = stackInspectionFixture("chronicle-" + source, extras);
+  const card = moveRunnerCardCopyToGrip(state, source);
+  const wanted = putRunnerCardOnTopOfStack(state, target);
+  if (source === 299 || source === 301) {
+    removeEverywhere(state, wanted);
+    state.runner.heap.push(wanted);
+    state.cardInstances[wanted]!.zone = { side: "runner", zone: "heap" };
+  }
+  if ([299, 301, 311, 326].includes(source))
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "play_event" && a.source === card,
+    );
+  else {
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === card,
+    );
+    state = apply(
+      state,
+      "runner",
+      (a) =>
+        a.type === "activated_card_ability" &&
+        a.source === card &&
+        (source !== 387 ||
+          a.payload?.cardImplementationAbilityKey ===
+            "abilities_activated_runner_main_look_top_stack_take_matching"),
+    );
+  }
+  const selected = state.pendingChoice!.options.find(
+    (o) => o.value === wanted,
+  )!;
+  return { open: state, done: applyChoice(state, "runner", selected.id) };
+}
+
+it.each([
+  [363, 227],
+  [381, 311],
+  [387, 668],
+  [661, 223],
+  [311, 227],
+  [299, 227],
+  [301, 227],
+  [326, 227],
+  [389, 227],
+] as const)(
+  "summarizes the native search by %i with public target rules for %i",
+  (source, target) => {
+    const { open, done } = search(source, target);
+    for (const lang of languages) {
+      const { titles } = panel(
+        getPlayerView(open, "corp").publicEvents.slice(-1),
+        "corp",
+        lang,
+        "simple",
+      );
+      expect(titles).toHaveLength(1);
+      expect(titles[0]).not.toMatch(/unbekannt|unknown|inconnu/i);
+      expect(titles[0]).not.toContain(lang.cards[target]!.title);
+    }
+    singleResult(done, 2, source, (title, lang) => {
+      if (source === 311)
+        expect(title).not.toContain(lang.cards[target]!.title);
+      else expect(title).toContain(lang.cards[target]!.title);
+      if (![299, 301].includes(source))
+        expect(title).toMatch(/gemischt|shuffled|mélangée/i);
+      if ([363, 381, 387].includes(source))
+        expect(title).toMatch(/1 (Credit|credit|crédit)\b/);
+      if (source === 661) expect(title).toMatch(/getrasht|trashed|effacé/);
+    });
+    if (open.pendingChoice!.minSelections === 0)
+      singleResult(
+        applyChoices(open, "runner", []),
+        2,
+        source,
+        (title, lang) => {
+          expect(title).not.toContain(lang.cards[target]!.title);
+          expect(title).toMatch(/keine Karte|no cards|aucune carte/i);
+        },
+      );
+  },
+);
+
+it("retains the public reveal, shuffle and the exact installation decision", () => {
+  const start = catalogue.play(catalogue.fixture(5)),
+    offered = catalogue.choose(start, ["card_found"]);
+  const installed = catalogue.choose(offered, [
+    catalogue.installOption(offered, "found"),
+  ]);
+  for (const [state, length, pattern] of [
+    [offered, 2, /möglich|may install|possible/],
+    [installed, 3, /4 (Credits|credits|crédits)/],
+    [catalogue.choose(offered, []), 3, /behalten|kept|gardée/],
+    [
+      catalogue.choose(catalogue.play(catalogue.fixture(1)), ["card_found"]),
+      2,
+      /nicht möglich|cannot install|impossible/,
+    ],
+  ] as const)
+    singleResult(state, length, 1247, (title, lang) => {
+      expect(title).toContain(lang.cards[351]!.title);
+      expect(title).toMatch(/1 (Credit|credit|crédit)\b/);
+      expect(title).toMatch(pattern);
+      expect(title).toMatch(/gemischt|shuffled|mélangée/);
+    });
+  const events = getPlayerView(installed, "runner").publicEvents.slice(-3);
+  const [first, second, last] = [events[0]!, events[1]!, events[2]!];
+  for (const invalid of [
+    { ...second, turnSerial: first.turnSerial! + 1 },
+    { ...second, stateVersionBefore: first.stateVersionBefore },
+    {
+      ...second,
+      publicPayload: { ...second.publicPayload, sourceDefinitionId: 311 },
+    },
+    {
+      ...second,
+      publicPayload: { ...second.publicPayload, actor: "corp" as const },
+    },
+  ])
+    expect(
+      chronicleEventProjectionPlan([first, invalid]).suppressedEventIds.size,
+    ).toBe(0);
+  const mismatch = {
+    ...last,
+    publicPayload: {
+      ...last.publicPayload,
+      drawInstallTargetDefinitionId: 668,
+    },
+  };
+  expect(
+    chronicleEventProjectionPlan([
+      first,
+      second,
+      mismatch,
+    ]).suppressedEventIds.has(second.eventId),
+  ).toBe(false);
+});
+
+it("keeps overload, actual placement and the hidden target position together", () => {
+  const f = works.fixture();
+  const result = works.place(
+    works.apply(f.state, works.overload(f.state, f.source)),
+    f.agenda,
+  );
+  singleResult(result, 2, 721, (title, lang) => {
+    expect(title).toMatch(/überlastet|overloaded|surchargée/i);
+    expect(title).toContain("2");
+    expect(title).not.toContain(
+      lang.cards[f.state.cardInstances[f.agenda]!.definitionId]!.title,
+    );
+  });
+});
+
+it.each([0, 2])(
+  "reports the withdrawal of %i only once across the turn boundary",
+  (amount) => {
+    const f = lease.fixture();
+    singleResult(
+      lease.withdraw(lease.nextCorpTurn(f.state), amount),
+      2,
+      1227,
+      (title) => {
+        expect(title).toContain(String(9 - amount));
+        expect(title).toContain(String(9 + amount));
+        if (!amount)
+          expect(title).toMatch(/keine Entnahme|no withdrawal|aucun retrait/);
+      },
+    );
+  },
+);
+
+it("preserves separate tag decisions without duplicate gains", () => {
+  const start = toll.run(toll.fixture(5, 1, "new_remote", false));
+  singleResult(
+    toll.choose(start, "take_tag"),
+    2,
+    toll.IDENTIFICATION,
+    (title) => expect(title).toMatch(/1 tag/i),
+  );
+  singleResult(toll.choose(start, "pay"), 2, toll.IDENTIFICATION, (title) =>
+    expect(title).toMatch(/2 (Credits|credits|crédits)/),
+  );
+  const offer = tab.advance(tab.start(tab.fixture()));
+  singleResult(tab.choose(offer, "take_tags"), 2, 734, (title) =>
+    expect(title).toMatch(/4 (Credits|credits|crédits)/),
+  );
+  singleResult(tab.choose(offer, "decline"), 2, 734, (title) =>
+    expect(title).toMatch(/verzichtet|declines|renonce/),
+  );
+});
+
+it("attributes tag avoidance to the trashed reaction and preserves the next copy", () => {
+  const pendingToll = toll.choose(
+    toll.run(toll.fixture(5, 1, "new_remote", true)),
+    "take_tag",
+  );
+  const tollGuard = pendingToll.pendingChoice!.options.find((o) =>
+    o.id.startsWith("card_implementation_avoid_tag_"),
+  )!;
+  const pendingTab = tab.choose(
+    tab.advance(tab.start(tab.fixture(2, true))),
+    "take_tags",
+  );
+  const tabGuard = pendingTab.pendingChoice!.options.find(
+    (o) => o.metadata?.optionKind === "prevent_tag",
+  )!;
+  for (const [state, length, source, guard] of [
+    [toll.choose(pendingToll, tollGuard.id), 3, toll.IDENTIFICATION, 678],
+    [tab.choose(tab.choose(pendingTab, tabGuard.id), "take_tags"), 4, 734, 373],
+  ] as const) {
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(state, side).publicEvents.slice(-length);
+      for (const lang of languages)
+        for (const mode of ["simple", "full"] as const) {
+          const { html, titles } = panel(events, side, lang, mode);
+          expect(titles).toHaveLength(length - 2);
+          const trash = (id: number) =>
+            lang.messages.Chronicle.details.sourceTrashed.replace(
+              "{source}",
+              lang.cards[id]!.title,
+            );
+          expect(titles.join(" ")).toContain(trash(guard));
+          expect(
+            html.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'"),
+          ).not.toContain(trash(source));
+          expect(html).not.toContain('data-credit-amount="0"');
+          if (source === 734)
+            expect(titles.join(" ")).toMatch(/4 (Credits|credits|crédits)/);
+        }
+    }
+  }
+});

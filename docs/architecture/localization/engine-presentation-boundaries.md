@@ -204,6 +204,21 @@ prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
 
+Für Stack- und Heap-Suchen, Sichtungen, Ziehen mit Abwurf oder Tagentfernung,
+Entnahmen, Run-Entscheidungen, Rückholungen, Austausch und Markerplatzierung
+prüft `apps/web/app/chronicle/resolved-choices.ts` die passenden öffentlichen
+Angaben jedes Schritts. Bis zur Entscheidung bleibt die Auswahl erkennbar.
+Danach übernimmt das Ergebnis die Aktionsnummer und bei Bedarf Angaben aus
+den vorherigen Schritten. Diese Zusammenfassung existiert nur in der Anzeige.
+`resolved-choice-detail.ts` unterscheidet beispielsweise Ausspielkosten und
+Installationskosten sowie vorgezeigte und verdeckt aufgenommene Karten.
+Eine zusätzliche Reaktion wie Ziehersatz, Schaden oder Kreditverteilung
+bleibt erkennbar. Bei einem Ereignis mit eigener Folge entfällt nur der
+erledigte Auswahlhinweis. Bereits im Ergebnis enthaltene Zahlungen und
+Effekte werden nur bei übereinstimmenden öffentlichen Angaben ausgeblendet.
+`apps/web/app/chronicle-resolved-choices.test.tsx` prüft auch Ausschnitte mit
+Zugkontext und unterbrochene oder unpassende Ereignisfolgen.
+
 Bei einer Installation mit [Stack-Sichtung](../card-rules/top-stack-inspection.md)
 führt die Chronik die Installation, die Handaufnahme oder den Verzicht und
 die Restablage in einem Eintrag mit der ursprünglichen Aktionsnummer fort.
@@ -286,8 +301,10 @@ Die Zugriffsrücknahme nach HQ übernimmt den aktuellen Preis aus strukturierter
 Choice-Metadatenbindung. Der gemeinsame Optionstyp `recover` erhält die gleiche
 Präsentation im nativen und nummerierten Matchangebot. Beginn, bezahlte
 Rückholung und Verzicht nennen öffentliche Quelle, getrashtes Ziel, Preis und
-tatsächlichen Überlastungszustand. Normale Wartung und die Auswahl-/Ergebnisfolge
-der offenen Archiv-Rückführung bleiben ebenfalls sichtbar. Nur die bereits
+tatsächlichen Überlastungszustand. Die abgeschlossene Rückholung fasst
+Trash und Entscheidung mit den jeweiligen Kosten zusammen. Bei der offenen
+Archiv-Rückführung ersetzt das Ergebnis die Auswahl. Die normale Wartung
+bleibt separat sichtbar. Nur die bereits
 offene gewählte Archivkarte wird dabei benannt; andere HQ- oder F&E-Identitäten
 werden nicht veröffentlicht. `apps/web/app/cold-storage-chronicle.test.tsx`
 prüft DE/EN/FR aus beiden Sichten bis zur gerenderten Chronik.
@@ -787,7 +804,9 @@ Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
 Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
 meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.
 Private Suchergebnisse bleiben verdeckt; ein öffentlich vorgezeigtes Programm
-wird erst im Auflösungseintrag benannt. `chronicle-stack-search.test.ts`
+wird erst im Auflösungseintrag benannt. Dieser ersetzt bei passender Folge
+den Suchbeginn und wird um die anschließende Installationsentscheidung
+ergänzt. `chronicle-stack-search.test.ts`
 prüft diesen Ablauf für Mantis und Temple Microcode Outlet in DE/EN/FR.
 Werten und Stehlen nennen die tatsächlich erhaltenen Agendapunkte bereits
 im einfachen Modus: `agendaPoints` plus `agendaPointBonus`, ohne den gesamten
