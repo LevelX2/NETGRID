@@ -738,7 +738,8 @@ export function prepareCorpTurnPlanner(params: {
       const handoff = params.projectTrial?.followUp;
       if (
         handoff &&
-        (params.projectTrial?.mode !== "sequence" ||
+        ((params.projectTrial?.mode !== "sequence" &&
+          params.projectTrial?.mode !== "horizon") ||
           params.projectTrial.decisionId !== input.decisionId ||
           params.projectTrial.index !== input.actionNumber ||
           params.projectTrial.version !== input.playerView.stateVersion)
@@ -760,6 +761,7 @@ export function prepareCorpTurnPlanner(params: {
             fundingOrders,
             domain?.scoreProjects ?? [],
             !!currentStep || !!liveHeadLine,
+            params.projectTrial?.mode === "horizon",
           )
         : undefined;
       const project =

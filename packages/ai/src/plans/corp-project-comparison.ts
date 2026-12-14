@@ -1,6 +1,14 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import {
+  readScoreFundingHorizon,
+  compareScoreFundingHorizon,
+} from "./corp-funding-horizon";
+import {
+  readCorpProtectionHorizon,
+  protectionSupportsWindow,
+} from "./corp-protection-horizon";
 import type { CorpScoreHandoff } from "./corp-project-sequence";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
 import {
@@ -29,7 +37,8 @@ export type CorpProjectMode =
   | "budget"
   | "risk"
   | "progress"
-  | "sequence";
+  | "sequence"
+  | "horizon";
 export type CorpProjectTrial = {
   index: number;
   version: number;
@@ -138,7 +147,8 @@ export function compareCorpProjects(
   defenses: readonly CorpDefenseSignal[],
 ) {
   const v = input.playerView;
-  const withProgress = trial.mode === "progress" || trial.mode === "sequence";
+  const withSequence = trial.mode === "sequence" || trial.mode === "horizon";
+  const withProgress = trial.mode === "progress" || withSequence;
   if (
     trial.index !== input.actionNumber ||
     trial.decisionId !== input.decisionId ||
@@ -153,6 +163,7 @@ export function compareCorpProjects(
       "risk",
       "progress",
       "sequence",
+      "horizon",
       "reference",
     ].includes(trial.mode)
   )
@@ -268,10 +279,60 @@ export function compareCorpProjects(
         defenses,
       )
     : undefined;
-  const values =
+  let values =
     trial.mode === "budget" || trial.mode === "risk" || progress
       ? evaluateCorpProjects(facts, risk, progress)
       : null;
+  let horizon:
+    | {
+        funding: ReturnType<typeof readScoreFundingHorizon>;
+        protection: ReturnType<typeof readCorpProtectionHorizon> | null;
+      }
+    | undefined;
+  if (trial.mode === "horizon" && progress) {
+    let protection: ReturnType<typeof readCorpProtectionHorizon> | null = null;
+    if (progress.protectedWindow || risk?.protection === "protected") {
+      const project = projects.find(
+        (p) => p.projectId === install.head.rootPlanDedupeKey,
+      );
+      if (
+        !project ||
+        (install.agenda &&
+          (project.agendaInstanceId !== install.a.source ||
+            project.serverId !== install.a.payload?.serverId ||
+            !project.actionIds?.includes(install.a.actionId)))
+      )
+        throw Error("corp_project:horizon_parent");
+      protection = readCorpProtectionHorizon(input, project, !install.agenda);
+    }
+    horizon = {
+      protection,
+      funding: readScoreFundingHorizon(input, order, facts, projects),
+    };
+  }
+  if (horizon && values) {
+    if (
+      values.reason === "last_protected_window" ||
+      values.reason === "protected_deadline"
+    ) {
+      if (!horizon.protection || !protectionSupportsWindow(horizon.protection))
+        values = {
+          finance: 0,
+          install: 0,
+          reason: "unconfirmed_protection_duration",
+        };
+    } else if (
+      horizon.funding &&
+      !install.agenda &&
+      order.kind === "score" &&
+      order.basis === "score_protection_gap"
+    ) {
+      values = compareScoreFundingHorizon(
+        horizon.funding,
+        progress?.sameScoreProject === true,
+      );
+    }
+  }
   let purpose = first.kind;
   if (trial.mode === "finance" || trial.mode === "install")
     purpose = trial.mode;
@@ -280,7 +341,7 @@ export function compareCorpProjects(
   const selected = purpose === "finance" ? finance.link : install.link;
   let handoff: CorpScoreHandoff | undefined;
   if (
-    trial.mode === "sequence" &&
+    withSequence &&
     purpose === "install" &&
     values?.reason === "last_protected_window"
   ) {
@@ -317,6 +378,7 @@ export function compareCorpProjects(
       facts,
       ...(risk ? { risk } : {}),
       ...(progress ? { progress } : {}),
+      ...(horizon ? { horizon } : {}),
       ...(handoff ? { handoff } : {}),
       values,
       finance: finance.link,
