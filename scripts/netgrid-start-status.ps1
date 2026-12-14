@@ -1,9 +1,10 @@
-﻿# The desktop shortcut starts PowerShell minimized. Keep the window responsive
+﻿# Keep the shared status window responsive for normal and minimized shortcuts
 # on its own STA thread even during synchronous HTTP requests and process stops.
 function Start-NetgridStatusWindow {
   $state = [hashtable]::Synchronized(@{
     Message = 'NETGRID wird vorbereitet …'
     Clock = [Diagnostics.Stopwatch]::StartNew()
+    Shown = $false
     Done = $false
   })
   $runspace = [runspacefactory]::CreateRunspace()
@@ -47,7 +48,12 @@ function Start-NetgridStatusWindow {
       }
       $timer.Interval = 200
       $timer.Add_Tick($refresh)
-      $form.Add_Shown($refresh)
+      $form.Add_Shown({
+        $form.WindowState = 'Normal'
+        $form.Activate()
+        & $refresh
+        $state.Shown = $true
+      })
       $timer.Start()
       [void]$form.ShowDialog()
     } finally {
@@ -55,7 +61,24 @@ function Start-NetgridStatusWindow {
       $form.Dispose()
     }
   }).AddArgument($state)
-  return [pscustomobject]@{ State = $state; View = $view; Task = $view.BeginInvoke() }
+  $window = [pscustomobject]@{ State = $state; View = $view; Task = $view.BeginInvoke() }
+  try {
+    Wait-NetgridStatusWindow -Window $window
+    return $window
+  } catch {
+    Stop-NetgridStatusWindow -Window $window
+    throw
+  }
+}
+
+function Wait-NetgridStatusWindow {
+  param($Window)
+  # A warm restart can otherwise finish before the STA thread shows its form.
+  while (-not $Window.State.Shown) {
+    if ($Window.Task.IsCompleted) { throw 'NETGRID_START_STATUS_CLOSED' }
+    if ($Window.State.Clock.Elapsed.TotalSeconds -ge 15) { throw 'NETGRID_START_STATUS_TIMEOUT' }
+    Start-Sleep -Milliseconds 20
+  }
 }
 
 function Stop-NetgridStatusWindow {
