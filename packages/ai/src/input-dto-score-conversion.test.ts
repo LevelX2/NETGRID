@@ -1048,6 +1048,7 @@ describe("AI input DTO score-conversion contract", () => {
 
   it("preserves actor-visible self-damage costs and prevention status", () => {
     const action = runnerSemanticAction();
+    action.executionParameters = { xValue: 2 };
     action.payload = {
       ...action.payload,
       xValue: 2,

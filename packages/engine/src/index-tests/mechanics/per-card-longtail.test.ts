@@ -2215,6 +2215,14 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       ),
     ).toBe(false);
 
+    const boosts = getLegalActions(state, "runner").filter(
+      (a) => a.type === "pump_breaker" && a.source === tortureId,
+    );
+    expect(boosts.length).toBeGreaterThan(1);
+    for (const boost of boosts)
+      expect(boost.executionParameters).toEqual({
+        pumpAmount: boost.payload?.pumpAmount,
+      });
     for (let pump = 0; pump < 3; pump += 1) {
       state = apply(
         state,

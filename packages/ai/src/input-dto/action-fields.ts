@@ -85,6 +85,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "approachIceExposeViewDecision",
   "approachIceExposeJackOut",
   "pumpStrengthAmount",
+  "pumpAmount",
   "subroutineIndex",
   "placement",
   "iceInstallIndex",

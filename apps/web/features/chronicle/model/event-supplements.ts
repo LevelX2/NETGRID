@@ -236,6 +236,29 @@ export function chronicleEventSupplement(
       continue;
     }
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
+    if (action === "activated_card_ability" && effect.kind === "remove_tags") {
+      const remaining = n("runnerTagsAfter");
+      if (
+        amount === undefined ||
+        amount !== n("removedTags") ||
+        remaining === undefined
+      )
+        throw Error("chronicle_activated_tag_result_invalid");
+      outcomes.push(
+        t(
+          amount === 0
+            ? "details.onPlayTagsDeclined"
+            : "details.onPlayTagsRemoved",
+          {
+            subject: presentation.actorSubject,
+            source,
+            amount,
+            remaining,
+          },
+        ),
+      );
+      continue;
+    }
     const key =
       (presentation.replaceGenericTitle && effect.side === item.actor
         ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]

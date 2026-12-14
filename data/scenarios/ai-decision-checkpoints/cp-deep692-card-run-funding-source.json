@@ -4234,6 +4234,9 @@
               "damageAmount": 1,
               "cardId": "c8y",
               "gainCreditsAmount": 4
+            },
+            "executionParameters": {
+              "xValue": 1
             }
           },
           {
@@ -4261,6 +4264,9 @@
               "damageAmount": 2,
               "cardId": "c8y",
               "gainCreditsAmount": 8
+            },
+            "executionParameters": {
+              "xValue": 2
             }
           },
           {
@@ -4288,6 +4294,9 @@
               "damageAmount": 3,
               "cardId": "c8y",
               "gainCreditsAmount": 12
+            },
+            "executionParameters": {
+              "xValue": 3
             }
           },
           {
@@ -6884,6 +6893,9 @@
             "damageAmount": 1,
             "cardId": "c8y",
             "gainCreditsAmount": 4
+          },
+          "executionParameters": {
+            "xValue": 1
           }
         },
         {
@@ -6911,6 +6923,9 @@
             "damageAmount": 2,
             "cardId": "c8y",
             "gainCreditsAmount": 8
+          },
+          "executionParameters": {
+            "xValue": 2
           }
         },
         {
@@ -6938,6 +6953,9 @@
             "damageAmount": 3,
             "cardId": "c8y",
             "gainCreditsAmount": 12
+          },
+          "executionParameters": {
+            "xValue": 3
           }
         },
         {
