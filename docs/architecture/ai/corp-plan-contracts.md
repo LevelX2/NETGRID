@@ -6070,6 +6070,19 @@ Installations-, Fortschritts- und Scorefolgen bleiben beim Score-Owner.
 
 Die Retentionsfinanzierung zieht fest garantierte Counter einer reinen, unbedingten On-Play-Operation von den noch regulär zu bezahlenden Advances ab. Die Menge stammt aus der kanonischen CardSpec; eine Verteilung auf unterschiedliche Ziele liefert derselben Agenda höchstens einen Counter. Generierte Aktionen und bloße Counterverschiebung erzeugen dadurch keine freien Counter. Paarung 590, Diagnose-Runde 6, G26 D256 belegt Layoffs plus einen regulären Advance bei genau sechs Credits; fünf Credits reichen weiterhin nicht.
 
+Die native Retentionsregression bindet diese Finanzierungsgrenze an eine
+sichtbare HQ-Bedrohung: Codecracker und HQ Interface werden nativ installiert,
+sodass Quandary zwei HQ-Zugriffe zulässt. Data Wall am Scorefort und Fire Wall
+an R&D bleiben durch aktuelle Defense-Prognosen geschützt. Der Abwurf einer
+doppelten Agenda erzeugt in dieser Position keinen höheren ersten
+Zugriffswert als das Behalten aller Agenden. Der Test erhält die tatsächliche
+Archives-/HQ-Prognose einschließlich des möglichen Folgeangriffs, die
+5-/6-Credit-Grenze, Wiederherstellung und die native Scorefolge samt Replay.
+Ein Gegenfall mit blockiertem HQ und offenem Archives behält den höheren
+Schutzwert der Agenden: Auch sechs Credits erzwingen dort nicht das Halten
+von Layoffs. Der begrenzte Retentionsbonus überstimmt die gemeinsame
+Expositionsbewertung nicht.
+
 Der bestehende Haltewert für kanonische Scorebeschleuniger erhält einen begrenzten Zusatzwert, wenn eine bekannte eigene Agenda den Matchpoint erreicht und liquide Credits sowohl die Operation als auch ihre verbleibenden regulären Advances decken. Das schützt die finanzierte Kombination gegenüber einer redundanten, nur nichtterminal in Archives exponierten Agenda. Es ist eine Retentionabwägung, kein Nachweis zukünftiger Klicks, einer garantierten Scorefolge oder eines sicheren Gegnerzuges. Sofort terminale Archives-Exposition bleibt im gebundenen Discard-Batch strikt vorrangig. Defense kann den direkten Zugriff auch hinter einer einzelnen festen, aktuell finanzierbaren ICE-Schicht ohne Run-Verbot bestätigen. Dafür müssen aktuelle Engine-Quotes und der sichtbare bezahlbare Runner-Pfad übereinstimmen. Die Handentscheidung verwendet diesen Nachweis für terminale Punktesummen. Der Choice-Resolver übernimmt ausschließlich die aktuelle Handplanbindung.
 
 Der Hand-Owner nutzt den gewählten Draw-/HQ-Unterlegemodus für dünnes HQ
