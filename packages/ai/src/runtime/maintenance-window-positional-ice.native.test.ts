@@ -7,6 +7,7 @@ import {
   getPlayerView,
   hashState,
 } from "../../../engine/src/index";
+import { CARD_DEFINITIONS_BY_ID } from "../../../engine/src/card-definitions";
 import { scoreRunnerAgendaForTest } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
@@ -46,11 +47,14 @@ function input(state: ReturnType<typeof main>) {
 }
 
 it.each([
-  [654, 4, 4],
-  [655, 6, 2],
+  [654, 4],
+  [655, 2],
 ] as const)(
   "rezzes normal %i through the actual Defense plan, current step, route and executor",
-  (definitionId, cost, strength) => {
+  (definitionId, strength) => {
+    // Normal rez has no modifier in this fixture. Bind its exact affordability
+    // boundary to the canonical card price; positional strength stays explicit.
+    const cost = CARD_DEFINITIONS_BY_ID[definitionId]!.rezCost!;
     const f = approach(definitionId);
     expect(getPlayerView(f.state, "runner").own.agendaPoints).toBe(5);
     f.state.corp.credits = cost;
@@ -86,12 +90,11 @@ it.each([
   },
 );
 
-it.each([
-  [654, 4],
-  [655, 6],
-] as const)(
+it.each([654, 655] as const)(
   "does not invent an affordable %i rez when short one credit",
-  (definitionId, cost) => {
+  (definitionId) => {
+    const cost = CARD_DEFINITIONS_BY_ID[definitionId]!.rezCost!;
+    expect(cost).toBeGreaterThan(0);
     const f = approach(definitionId);
     f.state.corp.credits = cost - 1;
     const current = input(f.state);
