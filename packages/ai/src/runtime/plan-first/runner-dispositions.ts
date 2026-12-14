@@ -22,6 +22,7 @@ import {
 } from "../../runner/rig-coverage/coverage-actions";
 import { turnKey } from "../runtime-identifiers";
 import { runnerInstalledCardCostExclusion } from "../../runner/economy/installed-card-cost-assessment";
+import { runnerReserveIncomeAlternativeDispositions } from "../../runner/economy/funding-income-alternatives";
 import {
   runnerStrategicExchangeHardExclusion,
   runnerStrategicExchangeRequiresBoundParent,
@@ -291,6 +292,18 @@ export function runnerActionDispositions(
   const terminalWinOwnedActionIds = new Set(
     (domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
   );
+  for (const disposition of runnerReserveIncomeAlternativeDispositions({
+    input,
+    candidates,
+    fundingNeeds: domain.fundingNeeds,
+    independentlyOwnedActionIds: new Set([
+      ...delegatedFundingActionIds,
+      ...coverageOwnedActionIds,
+      ...specializedEconomyActionIds,
+      ...terminalWinOwnedActionIds,
+    ]),
+  }))
+    addDisposition(disposition);
   const coverageInstallDeferrals = runnerCoverageInstallDeferrals(
     input,
     candidates,

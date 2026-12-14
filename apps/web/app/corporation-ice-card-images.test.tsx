@@ -49,7 +49,7 @@ const sha256 = (bytes: string | Buffer) =>
 const repoFile = (file: string) => new URL(`../../../${file}`, import.meta.url);
 
 describe("English old-set ICE reuse existing artwork and frames", () => {
-  it("binds exactly 106 native ICE to canonical English text, unchanged German faces and original values", async () => {
+  it("contains exactly the 106 native old-set ICE and their variable-strength models", () => {
     const expected = Object.values(cards).filter(
       (card) =>
         card.type === "ice" &&
@@ -62,12 +62,16 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
     expect(
       entries.filter((c) => c.header.strength === "X").map((c) => c.cardId),
     ).toEqual([78, 83]);
-    const personalRoot = await mkdtemp(
-      path.join(tmpdir(), "netgrid-ice-images-"),
-    );
-    const personalStore = new CardImageStore({ root: personalRoot });
-    try {
-      for (const entry of entries) {
+  });
+
+  it.each(entries)(
+    "binds $printingId ($cardId) to canonical English text, unchanged German faces and original values",
+    async (entry) => {
+      const personalRoot = await mkdtemp(
+        path.join(tmpdir(), "netgrid-ice-images-"),
+      );
+      const personalStore = new CardImageStore({ root: personalRoot });
+      try {
         const card = cards[entry.cardId]!;
         const german = localizedDeCardSkinData.cards.find(
           (c) => c.cardId === entry.cardId,
@@ -143,11 +147,11 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
             );
             await validateFullCardImage(bytes);
           }
+      } finally {
+        await rm(personalRoot, { recursive: true, force: true });
       }
-    } finally {
-      await rm(personalRoot, { recursive: true, force: true });
-    }
-  }, 30_000);
+    },
+  );
 
   it("renders deck and game faces in both languages without duplicate printed overlays, while unknown ICE stays hidden", () => {
     for (const entry of entries)

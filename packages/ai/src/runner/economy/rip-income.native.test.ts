@@ -7,7 +7,12 @@ import {
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
-import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  DeckDefinition,
+  GameState,
+  LegalAction,
+} from "@netgrid/shared";
 import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -17,6 +22,11 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
+import { runnerExactFundingRouteContract } from "../../runtime/runner-exact-funding-routes";
+import { runnerReserveIncomeAlternativeDispositions } from "./funding-income-alternatives";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -44,7 +54,7 @@ function execute(state: GameState, action: LegalAction): GameState {
   return result.state;
 }
 
-function fixture(credits: number) {
+function fixture(credits: number, additionalDefinitionId?: number) {
   const definitionId = 1198;
   const runnerDeck: DeckDefinition = {
     id: `rip-income-native-${definitionId}`,
@@ -53,11 +63,14 @@ function fixture(credits: number) {
     identity: 587,
     cards: [
       { id: definitionId, quantity: 1 },
-      { id: 309, quantity: 1 },
+      { id: 309, quantity: additionalDefinitionId === 309 ? 2 : 1 },
       { id: 320, quantity: 10 },
+      ...(additionalDefinitionId !== undefined && additionalDefinitionId !== 309
+        ? [{ id: additionalDefinitionId, quantity: 1 }]
+        : []),
     ],
   };
-  const seed = `rip-income-native-${definitionId}-${credits}`;
+  const seed = `rip-income-native-${definitionId}-${credits}${additionalDefinitionId === undefined ? "" : `-${additionalDefinitionId}`}`;
   let state = createGameAfterSetup({
     matchId: seed,
     seed,
@@ -108,10 +121,23 @@ function fixture(credits: number) {
   const competitor = all.find(
     (id) => state.cardInstances[id]!.definitionId === 309,
   )!;
+  const additional =
+    additionalDefinitionId === undefined
+      ? undefined
+      : all.find(
+          (id) =>
+            id !== competitor &&
+            state.cardInstances[id]!.definitionId === additionalDefinitionId,
+        )!;
   const filler = all
     .filter((id) => state.cardInstances[id]!.definitionId === 320)
-    .slice(0, 3);
-  state.runner.grip = [source, competitor, ...filler];
+    .slice(0, additional ? 2 : 3);
+  state.runner.grip = [
+    source,
+    competitor,
+    ...(additional ? [additional] : []),
+    ...filler,
+  ];
   state.runner.stack = all.filter((id) => !state.runner.grip.includes(id));
   for (const id of all)
     state.cardInstances[id]!.zone = {
@@ -133,7 +159,7 @@ function fixture(credits: number) {
         })),
       },
     });
-  return { state, source, competitor, input };
+  return { state, source, competitor, additional, input };
 }
 
 function inspect(f: ReturnType<typeof fixture>, state = f.state) {
@@ -149,6 +175,39 @@ function inspect(f: ReturnType<typeof fixture>, state = f.state) {
       buildActionCardSemanticProfilesByDefinitionId(),
   });
   return { input, candidates };
+}
+
+function reserveNeed(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  targetCredits: number,
+): Extract<RunnerFundingNeedSignal, { kind: "portfolio_reserve" }> {
+  return {
+    kind: "portfolio_reserve",
+    needId: "runner-portfolio-credit-reserve",
+    currentCreditsAtRevalidation: input.playerView.own.credits,
+    targetCredits,
+    gap: targetCredits - input.playerView.own.credits,
+    priorityClass: "P6",
+    revalidation: {
+      stateVersion: input.playerView.stateVersion,
+      status: "portfolio_reserve_open",
+    },
+    evidenceCode: "runner_finite_portfolio_credit_reserve",
+    ...runnerExactFundingRouteContract(input, candidates, {
+      demandId: "runner-portfolio-credit-reserve",
+      sourcePlanId: "runner.economy:runner-portfolio-credit-reserve",
+      purpose: "phase_reserve",
+      priority: "phase_reserve",
+      hardness: "soft",
+      deadline: "end_of_current_turn",
+      targetCredits,
+      remainingClicks: input.playerView.own.clicks,
+      allowIncrementalProgress: false,
+      requiredEndTurnHandBuffer: 3,
+      reserveDevelopment: { minimumHandBuffer: 3 },
+    }),
+  };
 }
 
 it.each([
@@ -187,8 +246,31 @@ it.each([
     expect(action.type).toBe("play_event");
     expect(f.state.cardInstances[action.source]!.definitionId).toBe(chosen);
     const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
-    expect(plan.selectedPlan?.dedupeKey).toBe(`card:${action.source}`);
+    expect(plan.selectedPlan?.moduleId).toBe("runner.economy");
+    expect(plan.selectedPlan?.dedupeKey).toBe(
+      "runner-portfolio-credit-reserve",
+    );
+    expect(
+      residentPlanPortfolioSnapshot(input)?.instances.find(
+        (instance) => instance.instanceId === plan.rootPlanInstanceId,
+      )?.moduleState,
+    ).toMatchObject({
+      kind: "economy",
+      need: {
+        kind: "portfolio_reserve",
+        routeActionIds: [action.actionId],
+        routeAssessment: {
+          stateVersion: f.state.stateVersion,
+          firstStepActionId: action.actionId,
+        },
+      },
+    });
+    expect(plan.dispositions).toContainEqual({
+      actionId: chosen === 1198 ? competitor.actionId : charity.actionId,
+      ownerModuleId: "runner.economy",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
+    });
     expect(plan.route).toMatchObject({
       actionId: action.actionId,
       stateVersion: f.state.stateVersion,
@@ -200,6 +282,145 @@ it.each([
     expect(after.runner.heap).toContain(action.source);
   },
 );
+
+it("keeps equally productive income copies under the same finite reserve instead of reopening acute development", () => {
+  const f = fixture(3, 309);
+  const { input } = inspect(f);
+  const alternatives = input.legalActions.filter(
+    (action) =>
+      action.type === "play_event" &&
+      [f.competitor, f.additional].includes(action.source),
+  );
+  expect(alternatives).toHaveLength(2);
+  const decision = chooseAiAction(input);
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const action = alternatives.find(
+    (entry) => entry.actionId === decision.actionId,
+  )!;
+  expect(action).toBeDefined();
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("runner.economy");
+  expect(plan.priority?.effectiveClass).toBe("P6");
+  expect(plan.rootPlanInstanceId).toBe(plan.leafExecutorInstanceId);
+  expect(plan.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: f.state.stateVersion,
+    planInstanceId: plan.rootPlanInstanceId,
+  });
+  const other = alternatives.find(
+    (entry) => entry.actionId !== action.actionId,
+  )!;
+  expect(plan.dispositions).toContainEqual({
+    actionId: other.actionId,
+    ownerModuleId: "runner.economy",
+    disposition: "explicitly_nonproductive",
+    evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
+  });
+  const after = execute(f.state, action);
+  expect(after.runner).toMatchObject({ credits: 6, clicks: 1 });
+  expect(after.runner.grip).toContain(other.source);
+});
+
+it("does not equate an independent draw benefit with a weaker pure-income alternative", () => {
+  const f = fixture(3, 182);
+  const { input, candidates } = inspect(f);
+  const need = reserveNeed(input, candidates, 6);
+  const selected = input.legalActions.find(
+    (action) => action.actionId === need.routeActionIds[0],
+  )!;
+  expect(selected.source).toBe(f.competitor);
+  const drawIncome = input.legalActions.find(
+    (action) => action.type === "play_event" && action.source === f.additional,
+  )!;
+  const dispositions = runnerReserveIncomeAlternativeDispositions({
+    input,
+    candidates,
+    fundingNeeds: [need],
+    independentlyOwnedActionIds: new Set(need.routeActionIds),
+  });
+  expect(
+    dispositions.some((entry) => entry.actionId === drawIncome.actionId),
+  ).toBe(false);
+  expect(
+    dispositions.some(
+      (entry) =>
+        entry.actionId ===
+        input.legalActions.find((action) => action.source === f.source)
+          ?.actionId,
+    ),
+  ).toBe(true);
+  // Controlled native continuation verifies the collateral that prevents equivalence.
+  const after = execute(f.state, drawIncome);
+  expect(after.runner).toMatchObject({ credits: 5, clicks: 1 });
+  expect(after.runner.grip).toHaveLength(f.state.runner.grip.length);
+});
+
+it("keeps a cheaper current income distinct from a larger payout with a five-credit upfront cost", () => {
+  const f = fixture(5);
+  const { input, candidates } = inspect(f);
+  const need = reserveNeed(input, candidates, 9);
+  const selected = input.legalActions.find(
+    (action) => action.actionId === need.routeActionIds[0],
+  )!;
+  expect(f.state.cardInstances[selected.source]!.definitionId).toBe(320);
+  expect(selected.costs).toEqual([{ clicks: 1, credits: 5 }]);
+  const cheaper = input.legalActions.find(
+    (action) => action.type === "play_event" && action.source === f.competitor,
+  )!;
+  const dispositions = runnerReserveIncomeAlternativeDispositions({
+    input,
+    candidates,
+    fundingNeeds: [need],
+    independentlyOwnedActionIds: new Set(need.routeActionIds),
+  });
+  expect(
+    dispositions.some((entry) => entry.actionId === cheaper.actionId),
+  ).toBe(false);
+  const after = execute(f.state, selected);
+  expect(after.runner).toMatchObject({ credits: 9, clicks: 1 });
+});
+
+it("requires a current bound reserve head and preserves an independently owned alternative", () => {
+  const f = fixture(3);
+  const { input, candidates } = inspect(f);
+  const need = reserveNeed(input, candidates, 6);
+  const weaker = input.legalActions.find(
+    (action) => action.type === "play_event" && action.source === f.source,
+  )!;
+  const params = {
+    input,
+    candidates,
+    fundingNeeds: [need],
+    independentlyOwnedActionIds: new Set<string>(),
+  };
+  expect(runnerReserveIncomeAlternativeDispositions(params)).toContainEqual(
+    expect.objectContaining({ actionId: weaker.actionId }),
+  );
+  expect(
+    runnerReserveIncomeAlternativeDispositions({ ...params, fundingNeeds: [] }),
+  ).toEqual([]);
+  const stale = structuredClone(need);
+  stale.revalidation.stateVersion -= 1;
+  expect(
+    runnerReserveIncomeAlternativeDispositions({
+      ...params,
+      fundingNeeds: [stale],
+    }),
+  ).toEqual([]);
+  const unoffered = structuredClone(input);
+  unoffered.legalActions = unoffered.legalActions.filter(
+    (action) => action.actionId !== need.routeActionIds[0],
+  );
+  expect(
+    runnerReserveIncomeAlternativeDispositions({ ...params, input: unoffered }),
+  ).toEqual([]);
+  expect(
+    runnerReserveIncomeAlternativeDispositions({
+      ...params,
+      independentlyOwnedActionIds: new Set([weaker.actionId]),
+    }),
+  ).toEqual([]);
+});
 
 it("rejects missing, stale or mismatched formula quotes rather than reusing a fixed payout", () => {
   const f = fixture(2);
@@ -265,7 +486,7 @@ it("replans a retained income choice after a native predecessor changes the curr
   expect(chosen).toMatchObject({ type: "play_event", source: f.competitor });
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("runner.develop_board_and_hand");
+  ).toBe("runner.economy");
   const after = execute(changed, chosen);
   expect(after.runner).toMatchObject({ credits: 6, clicks: 0 });
 });

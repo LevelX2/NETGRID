@@ -2810,16 +2810,20 @@ fest. Match 1364 D10
 sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
 
 Bei [zustandsabhängigem Einkommen](../card-rules/current-credit-income.md)
-vergleicht dieser Owner den aktuellen garantierten Nettoertrag der geordneten
-Engine-Ressourcenquote. Der Hint beschreibt eine dynamische Funktion, keinen
-festen Gewinn. Ein bereits zugelassener Einkommenskopf mit erhaltenem Handpuffer
-bleibt aus der konkurrierenden weichen Reservensuche ausgeschlossen. Hat die
-ausgewählte Economy-Reserve dagegen einen echten Draw für genau diese bekannte
-Quelle vorbereitet, erhält sie deren Ownership nur mit passender Ausführungs-
-und Ereignisbindung desselben Zugs; Ertrag und Bezahlbarkeit werden nach dem
-Draw frisch geprüft. `runner/economy/rip-income.native.test.ts` und
-`runner/economy/meta-569-reserve-hand-prefix.native.test.ts` sichern den
-Ertragsvergleich, die Revalidierung und den gebundenen Zieh-Vorgänger ab.
+verwenden Handentwicklung und Economy den aktuellen garantierten Nettoertrag
+der geordneten Engine-Ressourcenquote. Der Hint beschreibt eine dynamische
+Funktion, keinen festen Gewinn. Die Finanzierung einer offenen endlichen
+Portfolioreserve bleibt bei Economy. `funding-income-alternatives.ts` bindet
+deren genau gequoteten aktuellen Einkommenskopf an StateVersion und Creditstand.
+Ein gleich teures reines Einkommensereignis mit höchstens gleichem Nettoertrag
+erhält eine ausdrückliche Zurückstellung desselben Owners; es darf nicht über
+eine zweite akute Handentwicklung höher priorisiert werden. Abweichende Kosten,
+zusätzliche Wirkungen und eigenständige Bindungen anderer Fachowner bleiben
+erhalten. Ertrag, Bezahlbarkeit und Handpuffer werden nach jeder Aktion frisch
+geprüft, auch nach einem vorbereitenden Draw. Die nativen Tests in
+`runner/economy/rip-income.native.test.ts` und
+`runner/economy/meta-569-reserve-hand-prefix.native.test.ts` sichern
+Ertragsvergleich, gleichwertige Alternativen, Revalidierung und Zieh-Vorgänger.
 
 Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
 `postPassCounterProfile`. Die funktionale Abdeckung lautet

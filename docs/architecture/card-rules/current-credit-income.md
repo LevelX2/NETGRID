@@ -25,9 +25,12 @@ Aktivierungsangebote veröffentlichen den Creditbetrag deshalb erst aus der
 vollständigen geordneten Quote. Bei einer unquotierten Effektfolge bleibt auch
 der nominelle Alternativertrag aus dem Angebot entfernt.
 
-Der bestehende Runner-Development-Owner vergleicht den Engine-belegten Ertrag.
-Ein aktuell ausführbarer Einkommenskopf kann nicht zugleich durch den
-Reserve-Owner blockiert werden; nötige Zieh-Vorgänger und der geschützte
+Die bestehenden Runner-Owner vergleichen den Engine-belegten Ertrag. Bei
+offener endlicher Portfolioreserve führt Economy die Finanzierungswahl. Ein
+gleich teures reines Einkommensereignis mit höchstens dem Ertrag des gebundenen
+aktuellen Kopfs erhält keine zweite, höher priorisierte Entwicklungsroute.
+Andere Kosten, zusätzliche Wirkungen und eigenständige Ownerbindungen behalten
+ihre Bewertung. Nötige Zieh-Vorgänger, frische Zustandsquotes und der geschützte
 Handpuffer bleiben erhalten. Hints markieren die Zustandsabhängigkeit, während
 Chronik und öffentliche Ergebnisse nur die tatsächlich erfolgte Auszahlung
 zeigen. Die Regel benötigt keine namensabhängige Kartenheuristik.
