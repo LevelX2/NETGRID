@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEMO_DECKS } from "@netgrid/shared";
 import {
   createGameAfterSetup,
   eventVisibilityForAction,
@@ -34,8 +35,8 @@ describe("PublicEvent projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v093-event-classification",
-        runnerDeckId: "demo_runner_008",
-        corpDeckId: "demo_corp_008",
+        runnerDeck: DEMO_DECKS.demo_runner_008,
+        corpDeck: DEMO_DECKS.demo_corp_008,
       }),
     );
     putCorpCardOnTopOfRd(state, 617);

@@ -1053,10 +1053,14 @@ Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
 | Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                           |
 | Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt. |
 | Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab.          |
-| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                              |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Entwicklungscheckout als normale CardSpec ihres Sets umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis. |
 | Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                                        |
 | Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                                  |
 | Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                                     |
+
+Für die Umsetzung gilt [Set-Einführung und Erweiterung](set-introduction-and-expansion.md):
+Neue Produktkarten benötigen weder ein zusätzliches Testset noch einen
+Sonderkatalog oder eigene Registry- und Hint-Adapter.
 
 Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
 belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.

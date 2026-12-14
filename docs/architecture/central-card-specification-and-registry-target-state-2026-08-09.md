@@ -691,6 +691,46 @@ technisch erforderliche Identitäten und bleibt davon unabhängig. UI-Filter
 bilden den serverseitig verfügbaren Bestand ab und sind keine eigene
 Freigabeautorität.
 
+### Interne Sets und Mechanikfixtures
+
+Die beiden internen Sets haben unterschiedliche Aufgaben:
+
+- `system` führt die neutralen Identitäten `3` (Korp) und `587` (Runner).
+  Sie gehören zum produktiven Spielaufbau und werden auch von den echten
+  Standarddecks und der Deckvalidierung benötigt. Das Systemset bleibt daher
+  im produktiven CardSpec-Index enthalten.
+- `testset` führt kontrollierte Mechanikfixtures sowie die experimentellen
+  Katalogkarten `1` und `2`. Die aktiven Testkarten werden in Engine- und
+  KI-Tests verwendet; die beiden Vorschaukarten prüfen die Trennung von
+  Kataloganzeige, redaktionellem Blockstatus und Spielbarkeit. Die Zahl der
+  echten Karten ersetzt diese jeweils gezielt isolierten Nachweise nicht.
+
+Der Release-Importindex lässt die Testset-CardSpecs und ihre SetSpec weg.
+Das Release-Profil erlaubt auch keine Freigabe über
+`NETGRID_ENABLE_TEST_CARDS=true`. Im Entwicklungscheckout bleibt die
+ausdrückliche Freigabe für Diagnose und den internen Tutorial-Prototyp
+verfügbar. Dieser Prototyp begründet keine allgemeine Produktfreigabe.
+
+`createGame` erhält konkrete `DeckDefinition`-Listen oder verwendet seine
+echten Originalset-Standarddecks. Die Engine löst keine internen
+Demo-Deck-IDs auf. Tests und Simulatoren wählen ihre Mechanikfixtures am
+Aufrufort und übergeben die dort gebundenen Listen. Die sechs `DEMO_DECKS`
+bleiben dafür interne Fixtures; sie sind kein auswählbares Produktangebot.
+Ältere Deck-Snapshots dürfen nicht pauschal als Testdaten entfernt werden:
+Der Bestand enthält auch echte Listen, die im Entwicklungsbetrieb und in
+Simulationen weiterverwendet werden.
+
+Der interne KI-Hint-Golden ist eine abgeschlossene, fachlich geprüfte
+Referenz aus 34 aktiven Testkarten und zwei Systemidentitäten. Er vergleicht
+nur die expliziten `reviewedIds`; neue Karten erweitern diesen Referenzumfang
+nicht automatisch. Experimentelle Vorschaukarten bleiben außerhalb der
+aktiven Engine- und KI-Hint-Projektion.
+
+Neue Produktkarten werden direkt im zugehörigen Set als normale CardSpecs
+entwickelt. Ein isolierter Entwicklungscheckout ist kein zusätzliches
+Testset und benötigt keinen Sonderkatalog. Den Ablauf führt
+[Set-Einführung und Erweiterung](../runbooks/set-introduction-and-expansion.md).
+
 ## Optionale SQLite-Projektion
 
 ### Entscheidung

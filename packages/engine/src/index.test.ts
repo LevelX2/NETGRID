@@ -2526,8 +2526,8 @@ describe("MVP 0.1 runs, access and scoring", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "rd-upgrade-trash-redaction",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     state.runner.credits = 10;
@@ -2651,8 +2651,8 @@ describe("MVP 0.1 runs, access and scoring", () => {
       let state = toRunnerTurn(
         createGameAfterSetup({
           seed: `hq-random-audit-${index}`,
-          runnerDeckId: "demo_runner_008",
-          corpDeckId: "demo_corp_008",
+          runnerDeck: DEMO_DECKS.demo_runner_008,
+          corpDeck: DEMO_DECKS.demo_corp_008,
           agendaPointsToWin: 7,
         }),
       );
@@ -2815,8 +2815,8 @@ describe("MVP 0.1 runs, access and scoring", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "break-barrier",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     state.runner.credits = 10;
@@ -2867,8 +2867,8 @@ describe("MVP 0.1 runs, access and scoring", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "multi-ice-outer-to-inner-run",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     state.runner.credits = 20;
@@ -3922,8 +3922,8 @@ describe("MVP 0.93 M1 effect, ability and choice foundation", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v093-breaker-ability",
-        runnerDeckId: "demo_runner_008",
-        corpDeckId: "demo_corp_008",
+        runnerDeck: DEMO_DECKS.demo_runner_008,
+        corpDeck: DEMO_DECKS.demo_corp_008,
       }),
     );
     state.runner.credits = 10;
@@ -3990,8 +3990,8 @@ describe("MVP 0.4 controlled card pool and tags", () => {
     const legacy = createGameAfterSetup({ seed: "legacy-default" });
     const expanded = createGameAfterSetup({
       seed: "v04-expanded",
-      runnerDeckId: "demo_runner_004",
-      corpDeckId: "demo_corp_004",
+      runnerDeck: DEMO_DECKS.demo_runner_004,
+      corpDeck: DEMO_DECKS.demo_corp_004,
       agendaPointsToWin: 7,
     });
 
@@ -4039,8 +4039,8 @@ describe("MVP 0.4 controlled card pool and tags", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v04-runner-safe",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     state.runner.credits = 10;
@@ -4077,8 +4077,8 @@ describe("MVP 0.4 controlled card pool and tags", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v04-upgrade",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     state.runner.credits = 10;
@@ -4121,8 +4121,8 @@ describe("MVP 0.4 controlled card pool and tags", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v04-tags",
-        runnerDeckId: "demo_runner_004",
-        corpDeckId: "demo_corp_004",
+        runnerDeck: DEMO_DECKS.demo_runner_004,
+        corpDeck: DEMO_DECKS.demo_corp_004,
       }),
     );
     putCorpIceOnServer(state, "rd", 603);
@@ -4150,8 +4150,8 @@ describe("MVP 0.4 controlled card pool and tags", () => {
   it("gates tag punishment operation on runner tags", () => {
     let state = createGameAfterSetup({
       seed: "v04-punishment",
-      runnerDeckId: "demo_runner_004",
-      corpDeckId: "demo_corp_004",
+      runnerDeck: DEMO_DECKS.demo_runner_004,
+      corpDeck: DEMO_DECKS.demo_corp_004,
     });
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     state.corp.credits = 5;
@@ -4180,8 +4180,8 @@ describe("MVP 0.8 playable starter slice", () => {
   it("creates V0.8 starter decks with current rules baseline and legacy metadata", () => {
     const state = createGameAfterSetup({
       seed: "v08-starter",
-      runnerDeckId: "demo_runner_008",
-      corpDeckId: "demo_corp_008",
+      runnerDeck: DEMO_DECKS.demo_runner_008,
+      corpDeck: DEMO_DECKS.demo_corp_008,
     });
 
     expect(state.baseline.engineSchemaVersion).toBe("0.99.0");
@@ -4220,8 +4220,8 @@ describe("MVP 0.8 playable starter slice", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v08-runner-events",
-        runnerDeckId: "demo_runner_008",
-        corpDeckId: "demo_corp_008",
+        runnerDeck: DEMO_DECKS.demo_runner_008,
+        corpDeck: DEMO_DECKS.demo_corp_008,
       }),
     );
     state.runner.credits = 10;
@@ -4264,8 +4264,8 @@ describe("MVP 0.8 playable starter slice", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v08-run-pressure",
-        runnerDeckId: "demo_runner_008",
-        corpDeckId: "demo_corp_008",
+        runnerDeck: DEMO_DECKS.demo_runner_008,
+        corpDeck: DEMO_DECKS.demo_corp_008,
       }),
     );
     state.runner.credits = 10;
@@ -4316,8 +4316,8 @@ describe("MVP 0.8 playable starter slice", () => {
   it("resolves V0.8 corp operations, asset rez and agenda scoring", () => {
     let state = createGameAfterSetup({
       seed: "v08-corp-economy",
-      runnerDeckId: "demo_runner_008",
-      corpDeckId: "demo_corp_008",
+      runnerDeck: DEMO_DECKS.demo_runner_008,
+      corpDeck: DEMO_DECKS.demo_corp_008,
     });
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     state.corp.credits = 10;
@@ -4407,8 +4407,8 @@ describe("MVP 0.8 playable starter slice", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "v08-watchdog",
-        runnerDeckId: "demo_runner_008",
-        corpDeckId: "demo_corp_008",
+        runnerDeck: DEMO_DECKS.demo_runner_008,
+        corpDeck: DEMO_DECKS.demo_corp_008,
       }),
     );
     putCorpIceOnServer(state, "rd", 620);
