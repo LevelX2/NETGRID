@@ -7,7 +7,10 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl/react";
 import type { CSSProperties } from "react";
 
-import { groupRunnerRigCards } from "../../app/action-board-ui";
+import {
+  attachedSpareParts,
+  groupRunnerRigCards,
+} from "../../app/action-board-ui";
 import { ReadOnlyTurnActionPanel } from "../actions/LegalActionsPanel";
 import { CardPreviewPanel } from "../cards/CardPreviewPanel";
 import {
@@ -171,6 +174,7 @@ export function ReplayBoard({
           key={side}
           side={side}
           cards={scoreAreaCardsBySide(side)}
+          spareParts={attachedSpareParts(view)}
           agendaPoints={agendaPointsBySide(side)}
           agendaPointsToWin={view.agendaPointsToWin}
           open={scoreAreaOpen[side]}

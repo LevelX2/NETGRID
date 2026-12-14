@@ -97,6 +97,7 @@ import {
   aiPacingFallbackDelayMs,
   baseActionSlotCapacity,
   groupRunnerRigCards,
+  attachedSpareParts,
   humanCorpRunServerActionBlocksAutomaticRunnerAiAdvance,
   isHqBottomCardChoice,
   isSingleInstalledCorpExposeChoice,
@@ -3004,6 +3005,7 @@ export default function Page() {
                   playerClockMinutes={playerClockMinutes}
                   playerClockGraceSeconds={playerClockGraceSeconds}
                   seed={seed}
+                  canStartAiTrace={accountSession.account?.role === "admin"}
                   aiTraceStartMode={aiTraceStartMode}
                   aiDeckPolicy={aiDeckPolicy}
                   aiSlotDisabled={aiSlotDisabled}
@@ -3624,6 +3626,7 @@ export default function Page() {
             <ScoredAgendaOverlay
               side="corp"
               cards={scoreAreaCardsBySide("corp")}
+              spareParts={attachedSpareParts(activeView)}
               agendaPoints={agendaPointsBySide("corp")}
               agendaPointsToWin={effectiveAgendaTarget}
               open={Boolean(scoreAreaOverlays.corp)}

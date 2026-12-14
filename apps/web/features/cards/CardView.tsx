@@ -34,7 +34,7 @@ import {
   selectedTargetDisplayLabel,
   variableIceSubtypeBadgeForCard,
   type IceModifierBadgeView,
-  type InstallMenuLabel,
+  type CardMenuLabel,
   type InactiveCardZone,
 } from "../../app/action-board-ui";
 import { CardImage } from "./card-image-service";
@@ -169,10 +169,7 @@ export function CardView({
   actionDisabled?: boolean;
   highlightPlayableHandCard?: boolean;
   actionMenuAboveMarker?: boolean;
-  actionLabelForAction?: (
-    action: LegalAction,
-    part?: InstallMenuLabel,
-  ) => string;
+  actionLabelForAction?: (action: LegalAction, part?: CardMenuLabel) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
   positionBadge?: string;

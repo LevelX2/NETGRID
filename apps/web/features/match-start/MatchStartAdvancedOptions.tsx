@@ -54,6 +54,7 @@ export function MatchStartAdvancedOptions({
   playerClockMinutes,
   playerClockGraceSeconds,
   seed,
+  canStartAiTrace,
   aiTraceStartMode,
   testSetupMode,
   runnerDifficulty,
@@ -107,6 +108,7 @@ export function MatchStartAdvancedOptions({
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   seed: string;
+  canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   testSetupMode: boolean;
   runnerDifficulty: AiDifficulty;
@@ -163,7 +165,7 @@ export function MatchStartAdvancedOptions({
           />
           {t("publicGame")}
         </label>
-        {isHumanVsAi ? (
+        {hasAiOpponent && canStartAiTrace ? (
           <label className="matchStartSwitch">
             <input
               data-testid="match-start-ai-trace-toggle"

@@ -96,7 +96,15 @@ export function useMatchSetup({
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
   const [aiTraceStartMode, setAiTraceStartMode] =
-    useState<AiTraceStartMode>("detailed");
+    useState<AiTraceStartMode>("off");
+  useEffect(() => {
+    setAiTraceStartMode("off");
+  }, [
+    accountSession.account?.accountId,
+    accountSession.account?.role,
+    playMode,
+    hasActiveSession,
+  ]);
   const [testSetupMode, setTestSetupMode] = useState(false);
   const [displayName, setDisplayName] = useState(() => noticeT("participantA"));
   const defaultDisplayNameRef = useRef(displayName);

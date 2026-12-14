@@ -1,4 +1,5 @@
 import { type CardDefinitionId } from "@netgrid/shared";
+import { attachedSpareParts } from "../../app/action-board-ui";
 import { Layers3 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -72,11 +73,12 @@ export function SpecialZonesStrip({
   const zones = view.specialZones;
   if (!zones || (zones.setAsideCount === 0 && zones.removedFromGameCount === 0))
     return null;
+  const attached = new Set(attachedSpareParts(view));
   const groups = [
     {
       key: "setAside" as const,
-      count: zones.setAsideCount,
-      cards: zones.setAside,
+      count: zones.setAsideCount - attached.size,
+      cards: zones.setAside.filter((card) => !attached.has(card)),
     },
     {
       key: "removed" as const,
@@ -84,6 +86,7 @@ export function SpecialZonesStrip({
       cards: zones.removedFromGame,
     },
   ].filter((group) => group.count > 0);
+  if (!groups.length) return null;
 
   return (
     <section

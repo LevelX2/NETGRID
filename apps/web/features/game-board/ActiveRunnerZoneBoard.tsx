@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl/react";
 
 import type { BoardHighlight } from "../../app/action-cues";
 import {
+  attachedSpareParts,
   runnerRigCardInstanceMarker,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -98,6 +99,7 @@ export function ActiveRunnerZoneBoard({
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
+  const spareParts = attachedSpareParts(view);
 
   return (
     <div className="runnerGripHeapLayout" ref={fitZones}>
@@ -270,6 +272,7 @@ export function ActiveRunnerZoneBoard({
                             key={card.instanceId}
                             hostCard={card}
                             rig={runnerRig}
+                            spareParts={spareParts}
                             renderCard={(rigCard) => {
                               const displayCard = enrichCard(rigCard);
                               return (
