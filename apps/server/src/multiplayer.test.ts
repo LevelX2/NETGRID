@@ -18,6 +18,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { DatabaseSync, StatementSync } from "node:sqlite";
 import {
   aiAttemptStateSnapshotId,
@@ -4176,7 +4177,8 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     } finally {
       storage.close();
     }
-  });
+    // This native SQLite history window includes reopen, undo, reapply and replay.
+  }, 30_000);
 
   it("appends action deltas without updating or deleting persisted history prefixes", async () => {
     const dir = await tempStorageDir();
@@ -11960,7 +11962,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(
       afterObligationWindow.requesterPayload.playerView.stateVersion,
     ).toBeGreaterThan(52);
-  }, 15_000);
+    // Two batches can execute eighty real AI decisions with detailed traces.
+  }, 60_000);
 
   it("creates the second observable AI-vs-AI series game with side-swapped AI identities", async () => {
     const storage = new InMemoryMatchStorage();
@@ -12109,102 +12112,128 @@ describe("MVP 0.2 multiplayer service", () => {
     ).toBe(6);
   });
 
-  it("runs an observable AI-vs-AI match beyond 120 actions to a regular replayable ending", async () => {
-    const storage = new InMemoryMatchStorage();
-    const service = new MultiplayerService(storage, {
-      tokenSalt: "observable-ai-vs-ai-long-run-service",
+  it("runs an observable AI-vs-AI match beyond 120 actions to a regular replayable ending", async ({
+    signal,
+  }) => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-observable-long-game-"));
+    const storage = new SqliteMatchStorage({
+      dbPath: join(dir, "netgrid.sqlite"),
+      backupDir: join(dir, "backups"),
     });
-    const created = await service.createMatch({
-      mode: "ai_vs_ai",
-      hostSide: "runner",
-      seed: "seed08",
-      runnerDifficulty: "normal",
-      corpDifficulty: "normal",
-      aiDeckPolicy: "fixed",
-      aiTraceMode: "detailed",
-      settings: {
-        agendaPointsToWin: 7,
-        matchFormat: "rules_match",
-        playerClock: { mode: "none" },
-      },
-    });
-
-    let sessionToken = created.hostSessionToken;
-    let reconnectToken = created.hostReconnectToken;
-    let stateVersion = created.playerView.stateVersion;
-    let matchVersion = created.matchVersion;
-    let actions = 0;
-    let lastPayload: { winner?: Side | "draw"; matchStatus?: string } = created;
-    const initial = await service.loadForTest(created.matchId);
-    if (!initial?.gameState)
-      throw new Error("Missing initial observable AI-vs-AI state");
-    const initialEventCount = initial.eventLog.length;
-
-    while (!lastPayload.winner && actions < 400) {
-      const advanced = await service.advanceAi({
-        matchId: created.matchId,
-        side: "runner",
-        sessionToken,
-        knownStateVersion: stateVersion,
-        knownMatchVersion: matchVersion,
-        mode: "until_human",
+    try {
+      const service = new MultiplayerService(storage, {
+        tokenSalt: "observable-ai-vs-ai-long-run-service",
       });
-      expect(advanced.ok).toBe(true);
-      if (!advanced.ok) throw new Error(advanced.error.message);
-      actions += 1;
-      expect(advanced.requesterPayload.playerView.stateVersion).toBe(
-        stateVersion + 1,
-      );
-      expect(advanced.requesterPayload.playerView.legalActions).toEqual([]);
-      stateVersion = advanced.requesterPayload.playerView.stateVersion;
-      matchVersion = advanced.requesterPayload.matchVersion;
-      lastPayload = advanced.requesterPayload;
+      const created = await service.createMatch({
+        mode: "ai_vs_ai",
+        hostSide: "runner",
+        // Reuse a native pilot pairing, validated for the current format, instead of product defaults.
+        // Source: data/ai/proteus-ai-selected-pilot-v1.json, RD/Region qualifier 02.
+        seed: "proteus-pilot-qualifier-02",
+        runnerDifficulty: "normal",
+        corpDifficulty: "normal",
+        aiDeckPolicy: "selected",
+        aiTraceMode: "detailed",
+        participantADecks: {
+          runnerDeckSnapshot: matchSnapshotFixture(
+            "proteus_runner_rd_bad_publicity_snapshot_v2026_05_25",
+          ),
+          corpDeckSnapshot: matchSnapshotFixture(
+            "proteus_corp_region_fast_score_snapshot_v2026_05_25",
+          ),
+        },
+        settings: {
+          agendaPointsToWin: 7,
+          cardPool: "originalset_proteus",
+          matchFormat: "rules_match",
+          playerClock: { mode: "none" },
+        },
+      });
 
-      if (actions === 121) {
-        expect(lastPayload.matchStatus).toBe("active");
-        expect(lastPayload.winner).toBeUndefined();
-        const reconnected = await service.reconnectMatch(created.matchId, {
+      let sessionToken = created.hostSessionToken;
+      let reconnectToken = created.hostReconnectToken;
+      let stateVersion = created.playerView.stateVersion;
+      let matchVersion = created.matchVersion;
+      let actions = 0;
+      let lastPayload: { winner?: Side | "draw"; matchStatus?: string } =
+        created;
+      const initial = await service.loadForTest(created.matchId);
+      if (!initial?.gameState)
+        throw new Error("Missing initial observable AI-vs-AI state");
+      const initialEventCount = initial.eventLog.length;
+
+      while (!lastPayload.winner && actions < 400) {
+        const advanced = await service.advanceAi({
+          matchId: created.matchId,
           side: "runner",
           sessionToken,
-          reconnectToken,
+          knownStateVersion: stateVersion,
+          knownMatchVersion: matchVersion,
+          mode: "until_human",
         });
-        expect("error" in reconnected).toBe(false);
-        if ("error" in reconnected) throw new Error(reconnected.error.message);
-        expect(reconnected.playerView?.stateVersion).toBe(stateVersion);
-        expect(reconnected.playerView.legalActions).toEqual([]);
-        expect(reconnected.aiTurnPresentation).toMatchObject({
-          canAdvanceAi: true,
-        });
-        sessionToken = reconnected.sessionToken;
-        reconnectToken = reconnected.reconnectToken;
-        matchVersion = reconnected.matchVersion;
+        expect(advanced.ok).toBe(true);
+        if (!advanced.ok) throw new Error(advanced.error.message);
+        actions += 1;
+        expect(advanced.requesterPayload.playerView.stateVersion).toBe(
+          stateVersion + 1,
+        );
+        expect(advanced.requesterPayload.playerView.legalActions).toEqual([]);
+        stateVersion = advanced.requesterPayload.playerView.stateVersion;
+        matchVersion = advanced.requesterPayload.matchVersion;
+        lastPayload = advanced.requesterPayload;
+
+        if (actions === 121) {
+          expect(lastPayload.matchStatus).toBe("active");
+          expect(lastPayload.winner).toBeUndefined();
+          const reconnected = await service.reconnectMatch(created.matchId, {
+            side: "runner",
+            sessionToken,
+            reconnectToken,
+          });
+          expect("error" in reconnected).toBe(false);
+          if ("error" in reconnected)
+            throw new Error(reconnected.error.message);
+          expect(reconnected.playerView?.stateVersion).toBe(stateVersion);
+          expect(reconnected.playerView.legalActions).toEqual([]);
+          expect(reconnected.aiTurnPresentation).toMatchObject({
+            canAdvanceAi: true,
+          });
+          sessionToken = reconnected.sessionToken;
+          reconnectToken = reconnected.reconnectToken;
+          matchVersion = reconnected.matchVersion;
+        }
+        // Let the test deadline cancel this bounded native loop between decisions.
+        await yieldToEventLoop(undefined, { signal });
       }
+
+      expect(actions).toBeGreaterThan(120);
+      expect(actions).toBeLessThan(400);
+      expect(lastPayload.matchStatus).toBe("finished");
+      expect(["runner", "corp"]).toContain(lastPayload.winner);
+      const finished = await service.loadForTest(created.matchId);
+      if (!finished?.gameState)
+        throw new Error("Missing completed observable AI-vs-AI state");
+      expect(finished.gameState.stateVersion).toBe(
+        created.playerView.stateVersion + actions,
+      );
+      expect(finished.eventLog).toHaveLength(initialEventCount + actions);
+      expect(finished.aiDecisionTraces).toHaveLength(actions);
+      expect(finished.lifecycleResult).toBeUndefined();
+      expect(["agenda_points", "corp_deck_empty"]).toContain(
+        finished.gameState.gameEndReason,
+      );
+
+      const replay = await service.replayMatch(created.matchId);
+      expect(replay).toEqual({
+        ok: true,
+        finalStateHash: hashState(finished.gameState),
+        errors: [],
+      });
+    } finally {
+      storage.close();
+      await rm(dir, { recursive: true, force: true });
     }
-
-    expect(actions).toBeGreaterThan(120);
-    expect(actions).toBeLessThan(400);
-    expect(lastPayload.matchStatus).toBe("finished");
-    expect(["runner", "corp"]).toContain(lastPayload.winner);
-    const finished = await service.loadForTest(created.matchId);
-    if (!finished?.gameState)
-      throw new Error("Missing completed observable AI-vs-AI state");
-    expect(finished.gameState.stateVersion).toBe(
-      created.playerView.stateVersion + actions,
-    );
-    expect(finished.eventLog).toHaveLength(initialEventCount + actions);
-    expect(finished.aiDecisionTraces).toHaveLength(actions);
-    expect(finished.lifecycleResult).toBeUndefined();
-    expect(["agenda_points", "corp_deck_empty"]).toContain(
-      finished.gameState.gameEndReason,
-    );
-
-    const replay = await service.replayMatch(created.matchId);
-    expect(replay).toEqual({
-      ok: true,
-      finalStateHash: hashState(finished.gameState),
-      errors: [],
-    });
-  }, 180_000);
+  }, 600_000);
 
   it("rejects AI match start when the selected AI snapshot is internally invalid", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {

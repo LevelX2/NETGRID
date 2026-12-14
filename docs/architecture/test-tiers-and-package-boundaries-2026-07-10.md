@@ -139,8 +139,12 @@ Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf 
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
-Die GitHub-CI führt die serielle AI-Paketsuite und die übrigen Workspace-Pakete
-in unabhängigen Jobs aus. `fail-fast: false` und `pnpm -r --no-bail` lassen
+Die GitHub-CI führt `pnpm test:ai:shards` und die übrigen Workspace-Pakete
+in unabhängigen Jobs aus. Die AI-Suite nutzt damit denselben begrenzten Lauf
+wie das lokale Gesamtgate: drei feste parallele Shards mit je einem
+Vitest-Worker. Jeder Shard muss erfolgreich einschließlich Cleanup enden;
+das Zeitlimit des CI-Jobs bleibt unverändert. `fail-fast: false` und
+`pnpm -r --no-bail` lassen
 andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
 kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
 einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
@@ -235,6 +239,29 @@ nicht stillschweigend zum Vertrag erklären.
   Prüfung ohne eine unbeauftragte Performance-SLA. Datenbankhandles und das
   eigene temporäre Verzeichnis werden auch bei Assertionsfehlern geschlossen
   beziehungsweise entfernt.
+  Die nativen Serverfälle für zwölf KI-Schritte mit hydratisierten Snapshots,
+  den SQLite-Historienüberhang mit Reopen/Undo/Reapply und zwei KI-Batches
+  behalten ebenfalls ihre vollständigen Aktionsfenster und Replay-Prüfungen.
+  Unter parallelen Prüfungen auf Linux benötigten sie am 14.12.2026 rund
+  4,49, 6,89 und 25,91 Sekunden; die Snapshot-Prüfung benötigte in GitHub-CI
+  6,34 Sekunden und im unveränderten lokalen Kontrolllauf 8,03 Sekunden.
+  Ihre einzelnen Zeitfenster sind deshalb 30, 30 und 60
+  Sekunden. Der allgemeine Vitest-Default und die CI-Joblimits bleiben bestehen.
+  Der beobachtbare Server-Vollspieltest bindet seine Grenze von mehr als 120
+  und weniger als 400 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
+  Seed `proteus-pilot-qualifier-02`. Die vorhandenen nativen Deckfixtures werden
+  vor dem Start für das aktuelle Unlimited-Format validiert.
+  `aiDeckPolicy: "fixed"` würde die jeweils aktuellen Produktdefaults auswählen und
+  den Test an deren Änderungen koppeln. Die Partie nutzt den regulären
+  SQLite-Speicher mit begrenzten Aktionsladungen; der InMemory-Testadapter
+  kopiert bei jedem Laden und Speichern die gesamte bisherige Partie samt
+  detaillierten KI-Protokollen. Mit SQLite bestand das vollständige Spiel
+  einschließlich Reconnect bei Aktion 121, vollständiger Ereignis- und
+  Trace-Anzahl, regulärem Ende und Replay am 14.12.2026 in 267,68 Sekunden.
+  Dieser einzelne Vollspielfall erhält ein 600-Sekunden-Fenster. Ein
+  Eventloop-Yield mit dem Vitest-Abbruchsignal zwischen den Entscheidungen
+  setzt die Frist tatsächlich durch; Datenbank und eigenes temporäres
+  Verzeichnis werden im `finally` geschlossen beziehungsweise entfernt.
 
 Eine rote Erwartung wird erst geändert, nachdem Legalität, Runtime-/Replay-
 Fehlerfreiheit und der aktuelle Fachvertrag das beobachtete Verhalten gemeinsam

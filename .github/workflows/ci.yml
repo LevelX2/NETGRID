@@ -75,7 +75,7 @@ jobs:
         include:
           - suite: ai
             name: AI tests
-            command: pnpm --filter @netgrid/ai test
+            command: pnpm test:ai:shards
           - suite: workspace
             name: Workspace tests (without AI)
             command: pnpm -r --filter '!@netgrid/ai' --filter '!netgrid-app' --no-bail --if-present test

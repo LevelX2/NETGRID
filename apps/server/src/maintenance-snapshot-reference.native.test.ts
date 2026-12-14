@@ -113,7 +113,8 @@ it("keeps opening action and run snapshots replay-bound after storage hydration"
     });
   }
   expect(checked.size).toBeGreaterThan(5);
-});
+  // Twelve native decisions each hydrate and replay their persisted snapshots.
+}, 30_000);
 
 it.each([
   [undefined, "snapshot_reference_missing"],
