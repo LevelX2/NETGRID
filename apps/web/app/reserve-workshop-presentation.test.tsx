@@ -46,7 +46,8 @@ it.each(["de", "en", "fr"] as const)(
     );
     for (const [targetId, price] of [
       [346, 0],
-      [668, 1],
+      [668, 0],
+      [351, 2],
       [349, 3],
     ])
       for (const mode of ["keep", "install", "source_loss"]) {

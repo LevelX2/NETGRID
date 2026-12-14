@@ -7,6 +7,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   freshlyRiggedFixture,
+  freshlyRiggedFromHand,
   playFreshlyRigged,
   freshlyRiggedAccess,
 } from "../../../packages/engine/src/test-fixtures/freshly-rigged-fixture";
@@ -18,9 +19,16 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-it.each(["de", "en", "fr"] as const)(
-  "renders native/numbered central targets and the actual source, run and stored access count in %s",
-  (locale) => {
+it.each([
+  ["de", "grip"],
+  ["en", "grip"],
+  ["fr", "grip"],
+  ["de", "spare"],
+  ["en", "spare"],
+  ["fr", "spare"],
+] as const)(
+  "renders native/numbered central targets and the actual source, run and stored access count in %s after installation from %s",
+  (locale, origin) => {
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -42,7 +50,8 @@ it.each(["de", "en", "fr"] as const)(
         timeZone: "UTC",
         children: child,
       });
-    const f = freshlyRiggedFixture();
+    const f =
+      origin === "grip" ? freshlyRiggedFromHand() : freshlyRiggedFixture();
     const native = getPlayerView(f.state, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter((a) => a.source === f.id);
@@ -76,6 +85,10 @@ it.each(["de", "en", "fr"] as const)(
           const state = freshlyRiggedAccess(
             playFreshlyRigged(f.state, f.id, server),
           );
+          const stored = origin === "grip" && server === "rd" ? 4 : 3;
+          expect(
+            state.run!.breach!.queue.filter((entry) => entry.zone === server),
+          ).toHaveLength(stored);
           const events = getPlayerView(state, side).publicEvents.slice(
             f.state.eventLog.length,
           );
@@ -100,7 +113,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           if (detailMode === "full")
             expect(text).toContain(
-              translate("details.storedAccessCount", { amount: 3 }),
+              translate("details.storedAccessCount", { amount: stored }),
             );
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

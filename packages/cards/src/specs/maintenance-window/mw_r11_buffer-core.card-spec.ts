@@ -40,7 +40,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 2,
         memoryCost: null,
         rezCost: null,
         trashCost: null,

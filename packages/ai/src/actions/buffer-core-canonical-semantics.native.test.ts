@@ -63,7 +63,7 @@ describe("finite memory-bank semantic metadata", () => {
     );
     expect(install!.costProfile).toMatchObject({
       clickCost: 1,
-      creditCost: 3,
+      creditCost: 2,
       costKnownStatus: "known",
     });
     const hint = AI_HINTS_BY_CARD.get(668)!;

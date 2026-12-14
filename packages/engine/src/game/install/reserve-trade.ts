@@ -111,15 +111,22 @@ export function openReserveTrade(
           creditCost: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
         },
       })),
-      {
-        id: b.rule.retainOnDecline ? "keep" : "return",
-        value: targetId,
-        label: b.rule.retainOnDecline ? "Liegen lassen" : "Auf die Hand nehmen",
-        metadata: {
-          optionKind: b.rule.retainOnDecline ? "keep" : "return",
-          targetDefinitionId,
-        },
-      },
+      ...(b.rule.decline === "none"
+        ? []
+        : [
+            {
+              id: b.rule.decline,
+              value: targetId,
+              label:
+                b.rule.decline === "keep"
+                  ? "Liegen lassen"
+                  : "Auf die Hand nehmen",
+              metadata: {
+                optionKind: b.rule.decline,
+                targetDefinitionId,
+              },
+            },
+          ]),
     ],
   };
   return true;
@@ -153,8 +160,7 @@ export function resolveReserveTrade(
   if (option.id === "sell" || option.id === "return" || option.id === "keep") {
     if (
       (option.id === "sell" && rule.saleCredits === null) ||
-      (option.id === "keep" && !rule.retainOnDecline) ||
-      (option.id === "return" && rule.retainOnDecline)
+      (option.id !== "sell" && option.id !== rule.decline)
     )
       throw Error("reserve_trade_result_changed");
     delete state.pendingChoice;

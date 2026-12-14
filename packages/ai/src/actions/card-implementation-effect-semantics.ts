@@ -38,7 +38,7 @@ export function applyCardImplementationEffectSemantics(
       action.payload.reserveTradeSaleCredits !==
         (rule.saleCredits === null ? undefined : rule.saleCredits) ||
       action.payload.reserveTradeFromZone !== rule.fromZone ||
-      action.payload.reserveTradeRetainOnDecline !== rule.retainOnDecline ||
+      action.payload.reserveTradeDecline !== rule.decline ||
       action.payload.reserveTradeTrashGripSubtype !== rule.trashGripSubtype ||
       action.payload.reserveTradeInstallDiscount !== rule.installDiscount
     )

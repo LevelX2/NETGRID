@@ -114,7 +114,7 @@ it("binds the generated material profile and natively builds, prepares and insta
     fromZone: "heap",
     trashGripSubtype: "chip",
     saleCredits: null,
-    retainOnDecline: true,
+    decline: "keep",
     installDiscount: 2,
   });
   const f = reserveWorkshopFixture(351, [{ id: 357, quantity: 2 }]);
@@ -290,7 +290,7 @@ it.each([true, false])(
     expect(current.decision.selectedChoices?.selectedOptionIds).toEqual([
       q.optionId,
     ]);
-    expect(current.state.runner.credits).toBe(16);
+    expect(current.state.runner.credits).toBe(state.runner.credits);
     expect(current.state.runner.rig.hardware).toContain(f.target);
     const next = inputFor(current.state),
       run = chooseAiAction(next);

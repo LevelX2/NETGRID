@@ -119,7 +119,7 @@ it.each(["de", "en", "fr"] as const)(
             }
           : impl;
       });
-      for (const mode of ["sell", "return", "install"]) {
+      for (const mode of ["sell", "install"]) {
         const f = reserveTradeFixture();
         let state = installMarket(f.state, f.source);
         for (const view of [
@@ -181,13 +181,17 @@ it.each(["de", "en", "fr"] as const)(
               credits: saleCredits,
             }),
           );
-          expect(labels).toContain(
+          expect(choice.options.map((o) => o.metadata?.optionKind)).toEqual([
+            "sell",
+            "install",
+          ]);
+          expect(labels).not.toContain(
             actionPresentationText(locale, "choiceReturnReserveTrade", {
               card: titles[351]!.title,
             }),
           );
           expect(
-            labels.find((l) => l !== labels[0] && l !== labels.at(-1)),
+            labels[choice.options.findIndex((o) => o.runnerInstallAction)],
           ).toContain(String(4 - installDiscount));
         }
         const option = state.pendingChoice!.options.find((o) =>

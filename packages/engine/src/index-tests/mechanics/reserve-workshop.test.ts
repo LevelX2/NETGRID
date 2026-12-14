@@ -70,13 +70,13 @@ it("pays a hand chip, keeps the spare inactive, declines then installs Aster at 
     (o) => o.runnerInstallAction,
   )!;
   expect(option.runnerInstallAction!.costs).toEqual([
-    { clicks: 0, credits: 1 },
+    { clicks: 0, credits: 0 },
   ]);
   const credits = state.runner.credits,
     actions = state.runner.clicks;
   state = applyChoice(state, "runner", option.id);
   expect(state.runner.rig.hardware).toContain(f.target);
-  expect(state.runner.credits).toBe(credits - 1);
+  expect(state.runner.credits).toBe(credits);
   expect(state.runner.clicks).toBe(actions);
   expect(runnerMemoryLimit(state)).toBe(memory + 1);
   expect(state.cardInstances[f.target]!.counters?.bit).toBe(3);
@@ -137,13 +137,13 @@ it("requires both targets before any payment, distinguishes same-title instances
   ).toBe(false);
 });
 
-it.each([346, 668])(
+it.each([346, 668, 351])(
   "retains an unpaid target and applies the zero floor on actual installation (%i)",
   (id) => {
     let f = preparedWorkshop(id);
     f.state.runner.credits = 0;
     let state = nextTradeTurn(f.state);
-    if (id === 668) {
+    if (id === 351) {
       expect(state.pendingChoice!.options.map((o) => o.id)).toEqual(["keep"]);
       state = applyChoice(state, "runner", "keep");
       expect(state.specialZones?.setAside).toContain(f.target);
@@ -392,7 +392,7 @@ it("keeps origin, material cost and settlement independent through the common na
             if (id !== 1242) return impl;
             const {
               trashGripSubtype: _material,
-              retainOnDecline: _retain,
+              decline: _decline,
               ...rule
             } = impl!.runnerReserveTrade!;
             return {
@@ -402,7 +402,7 @@ it("keeps origin, material cost and settlement independent through the common na
                 fromZone,
                 saleCredits,
                 ...(materialCost ? { trashGripSubtype: "chip" } : {}),
-                ...(retain ? { retainOnDecline: true as const } : {}),
+                decline: retain ? "keep" : "return",
               },
             };
           });

@@ -294,9 +294,7 @@ export function deriveCardSpecAiHint(
             ...(reserveTrade.trashGripSubtype === undefined
               ? {}
               : { trashGripSubtype: reserveTrade.trashGripSubtype }),
-            ...(reserveTrade.retainOnDecline
-              ? { retainOnDecline: true as const }
-              : {}),
+            decline: reserveTrade.decline,
             installDiscount: reserveTrade.installDiscount,
           },
         }

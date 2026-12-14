@@ -1087,7 +1087,7 @@ When Recovery Thread leaves play, put its remaining spare part into your heap.
 
 #### MW-R11 · Aster B-3
 
-**Hardware** · Installation 3 · MU-Bonus +1 · Common · [ID 668](../../packages/cards/src/specs/maintenance-window/mw_r11_buffer-core.card-spec.ts)
+**Hardware** · Installation 2 · MU-Bonus +1 · Common · [ID 668](../../packages/cards/src/specs/maintenance-window/mw_r11_buffer-core.card-spec.ts)
 
 **DE** Du hast +1 MU.<br><br>
 Wenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.<br><br>
@@ -1411,15 +1411,13 @@ When you would receive at least 1 tag, you may trash this resource as a cost: Av
 
 **Ressource** · Installation 1 · Rare · [ID 1238](../../packages/cards/src/specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec.ts)
 
-**DE** 1 Aktion: Lege 1 Programm oder Hardware aus deiner Hand offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
-Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
-Zu Beginn deines nächsten Zuges wähle für dieses Ersatzteil: Entferne es aus dem Spiel und erhalte 4 Credits; installiere es ohne zusätzliche Aktion mit 2 Credits Rabatt (Minimum 0 Credits); oder nimm es auf die Hand.<br>
-Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil in deine Ablage.
+**DE** 1 Aktion: Lege 1 Programm oder 1 Hardware aus deiner Hand offen als Ersatzteil hier ab (max. 1).<br>
+Zu Beginn deines nächsten Zuges installiere es ohne Aktion mit 2 Credits Rabatt oder entferne es aus dem Spiel und erhalte 4 Credits.<br>
+Verlässt diese Karte die Installation, kommt ihr Ersatzteil in deine Ablage.
 
-**EN** 1 action: Place 1 program or hardware from your hand face up on this card as a spare part, if there is no spare part here.<br>
-The spare part is not installed; its abilities are inactive.<br>
-At the start of your next turn, choose for that spare part: Remove it from the game and gain 4 credits; install it without spending an additional action, paying 2 credits less (minimum 0 credits); or return it to your hand.<br>
-When this card ceases to be installed, put its remaining spare part into your heap.
+**EN** 1 action: Place 1 program or hardware from your hand face up here as a spare part (limit 1).<br>
+At the start of your next turn, install it for 2 credits less without spending an action, or remove it from the game and gain 4 credits.<br>
+If this card leaves play, put its spare part into your heap.
 
 #### MW-R71 · Werkstatt unter Gleis vier / Workshop Under Track Four
 
@@ -1613,11 +1611,11 @@ Draw 1 card.
 
 **Vorbereitung** · Spielkosten 1 · Rare · [ID 1240](../../packages/cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec.ts)
 
-**DE** Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installiert hast.<br>
+**DE** Spiele diese Karte nur, wenn du in diesem Zug ein Programm oder eine Hardwarekarte installiert hast.<br>
 Wähle HQ oder F&E und beginne einen Run auf dieses Fort.<br>
 Ist dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.
 
-**EN** Play this card only if you have installed at least 1 program or hardware card from your heap or one of your face-up spare-parts areas this turn.<br>
+**EN** Play this card only if you have installed a program or hardware this turn.<br>
 Choose HQ or R&D and make a run on that data fort.<br>
 If that run is successful on the chosen data fort, access 2 additional cards stored there.
 
