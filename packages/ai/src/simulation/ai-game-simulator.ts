@@ -288,9 +288,14 @@ export function createAiGameSimulator(
         !Number.isSafeInteger(corpProjectTrial.actionIndex) ||
         corpProjectTrial.actionIndex < 0 ||
         corpProjectTrial.actionIndex >= (config.maxActions ?? 120) ||
-        !["reference", "finance", "install", "budget", "risk"].includes(
-          corpProjectTrial.mode,
-        ))
+        ![
+          "reference",
+          "finance",
+          "install",
+          "budget",
+          "risk",
+          "progress",
+        ].includes(corpProjectTrial.mode))
     )
       throw Error("corp_project:config");
     if (corpStrategyAdvice !== undefined && !corpStrategyCapture)

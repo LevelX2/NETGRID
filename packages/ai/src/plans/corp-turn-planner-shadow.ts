@@ -750,6 +750,7 @@ export function prepareCorpTurnPlanner(params: {
             heads,
             fundingOrders,
             domain?.scoreProjects ?? [],
+            domain?.defenseNeeds ?? [],
           )
         : undefined;
       const search = project
