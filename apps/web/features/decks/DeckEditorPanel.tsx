@@ -190,6 +190,7 @@ export function DeckEditorPanel({
   playableCards,
   cardDetailsById,
   catalogStatus,
+  onRetryCatalog,
   importText,
   exportText,
   onCreateEmpty,
@@ -230,6 +231,7 @@ export function DeckEditorPanel({
   playableCards: CatalogDeckCard[];
   cardDetailsById: Record<string, CatalogDeckCard>;
   catalogStatus: CatalogLoadStatus;
+  onRetryCatalog(): void;
   importText: string;
   exportText: string;
   onCreateEmpty(side: Side): void;
@@ -2007,9 +2009,16 @@ export function DeckEditorPanel({
                         {catalogT("loadingResults")}
                       </p>
                     ) : catalogStatus === "error" ? (
-                      <p className="meta deckEmpty" role="alert">
-                        {catalogT("loadFailed")}
-                      </p>
+                      <div className="meta deckEmpty" role="alert">
+                        <p>{catalogT("loadFailed")}</p>
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={onRetryCatalog}
+                        >
+                          {catalogT("retry")}
+                        </button>
+                      </div>
                     ) : libraryCards.length === 0 ? (
                       <p className="meta deckEmpty">{t("noMatchingCard")}</p>
                     ) : null}

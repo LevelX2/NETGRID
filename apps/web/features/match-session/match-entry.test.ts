@@ -39,9 +39,6 @@ vi.mock("../../lib/client-api", async (original) => ({
 vi.mock("../../app/session-recovery", () => ({
   persistSession: io.persistSession,
 }));
-vi.mock("../../lib/local-storage", () => ({
-  rememberDisplayName: io.rememberDisplayName,
-}));
 vi.mock("../account/account-match-start-preferences-client", () => ({
   saveAccountMatchStartPreferences: io.savePreferences,
 }));
@@ -171,6 +168,8 @@ function setup(useAccount = false) {
     },
     gameT,
     displayName: "Alex",
+    rememberDisplayName: io.rememberDisplayName,
+    setupPreferencesStatus: "ready",
     seed: "entry-concurrency",
     setSeed: vi.fn(),
     deckPairPayload,
@@ -219,6 +218,47 @@ function setup(useAccount = false) {
 beforeEach(() => vi.resetAllMocks());
 
 describe("match entry request ownership", () => {
+  it.each([
+    ["create", "loading"],
+    ["create", "failed"],
+    ["join", "loading"],
+    ["join", "failed"],
+  ] as const)(
+    "%s waits while setup preferences are %s",
+    async (kind, status) => {
+      const ui = setup();
+      ui.options.setupPreferencesStatus = status;
+      const entry = matchEntry(ui.options);
+      await (kind === "create" ? entry.createMatch() : entry.joinMatch());
+      expect(ui.deckPairPayload).not.toHaveBeenCalled();
+      expect(io.postJson).not.toHaveBeenCalled();
+      expect(io.savePreferences).not.toHaveBeenCalled();
+      expect(ui.sessionState.getSnapshot().session).toBeNull();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(
+        status === "failed"
+          ? de.Notices.preferencesLoadFailed
+          : de.Notices.preferencesStillLoading,
+      );
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
+  it.each(["create", "join"] as const)(
+    "%s accepts its server response when the preference owner cannot save the display name",
+    async (kind) => {
+      const ui = setup();
+      io.rememberDisplayName.mockReturnValue(false);
+      io.postJson.mockResolvedValue(kind === "create" ? created : joined);
+      const entry = matchEntry(ui.options);
+      await (kind === "create" ? entry.createMatch() : entry.joinMatch());
+      expect(io.rememberDisplayName).toHaveBeenCalledWith("Alex");
+      expect(ui.sessionState.getSnapshot().session?.matchId).toBe(
+        kind === "create" ? created.matchId : joined.matchId,
+      );
+      expect(ui.pending()).toBeNull();
+    },
+  );
+
   it.each(["create", "join"] as const)(
     "%s holds one entry slot across deck preparation, rerender and HTTP",
     async (kind) => {
@@ -396,6 +436,7 @@ describe("match entry request ownership", () => {
 
   it("account rejoin shares the entry slot and opens the returned active view once", async () => {
     const ui = setup(true);
+    ui.options.setupPreferencesStatus = "failed";
     const response = deferred<ApiJoinMatchResponse>();
     io.rejoin.mockReturnValue(response.promise);
     const request = matchEntry(ui.options).rejoinAccountPublicGame(

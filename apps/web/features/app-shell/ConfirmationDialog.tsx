@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, Shield, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useId, useRef } from "react";
 import { useTranslations } from "use-intl/react";
+import { useModalFocus } from "./useModalFocus";
 
 export type ConfirmationDialogRequest = {
   title: string;
@@ -22,31 +23,34 @@ export function ConfirmationDialog({
 }) {
   const t = useTranslations("AppShell.confirmationDialog");
   const tone = request.tone ?? "neutral";
+  const titleId = useId();
+  const messageId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    cancelButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onCancel]);
+  useModalFocus({
+    dialogRef,
+    initialFocusRef: cancelButtonRef,
+    onDismiss: onCancel,
+  });
 
   return (
     <div
       className={`confirmationDialogOverlay ${tone}`}
       role="alertdialog"
       aria-modal="true"
-      aria-labelledby="confirmation-dialog-title"
-      aria-describedby="confirmation-dialog-message"
+      aria-labelledby={titleId}
+      aria-describedby={messageId}
     >
       <div
         className="confirmationDialogBackdrop"
         aria-hidden="true"
         onClick={onCancel}
       />
-      <section className="confirmationDialogPanel">
+      <section
+        ref={dialogRef}
+        className="confirmationDialogPanel"
+        tabIndex={-1}
+      >
         <div className="confirmationDialogHeader">
           <span className="confirmationDialogIcon" aria-hidden="true">
             {tone === "danger" ? (
@@ -57,10 +61,10 @@ export function ConfirmationDialog({
           </span>
           <div>
             <p className="eyebrow">{t("eyebrow")}</p>
-            <h2 id="confirmation-dialog-title">{request.title}</h2>
+            <h2 id={titleId}>{request.title}</h2>
           </div>
         </div>
-        <p id="confirmation-dialog-message">{request.message}</p>
+        <p id={messageId}>{request.message}</p>
         <div className="confirmationDialogActions">
           <button
             ref={cancelButtonRef}

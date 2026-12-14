@@ -162,10 +162,27 @@ export function matchRecovery({
     const reconnectSessionToken = params.get("sessionToken");
     const reconnectSide = params.get("side");
     const recovery = params.get("recovery") === "1";
-    const storedDisplayName = readLocalStorage(
-      DISPLAY_NAME_STORAGE_KEY,
-    )?.trim();
-    const storedSession = loadStoredSession();
+    let storedDisplayName: string | undefined;
+    let storedSession: SessionInfo | null;
+    let storedRecentSession: RecentSessionInfo | null;
+    let stage: "display-name" | "session" | "recent-sessions" = "display-name";
+    try {
+      storedDisplayName = readLocalStorage(DISPLAY_NAME_STORAGE_KEY)?.trim();
+      stage = "session";
+      storedSession = loadStoredSession();
+      stage = "recent-sessions";
+      storedRecentSession = loadRecentSession();
+    } catch (error) {
+      // No selection or session transition may use partially loaded recovery data.
+      setNotice(noticeT("sessionStorageReadFailed"));
+      return {
+        kind: "storage-error" as const,
+        owner: "match-session-startup" as const,
+        operation: "load" as const,
+        stage,
+        name: error instanceof Error ? error.name : "StorageError",
+      };
+    }
     if (
       matchId &&
       reconnectToken &&
@@ -210,7 +227,7 @@ export function matchRecovery({
     }
     if (storedDisplayName) setDisplayName(storedDisplayName);
     if (!storedSession) {
-      setRecentSession(loadRecentSession());
+      setRecentSession(storedRecentSession);
       return;
     }
     setRecoveryTabSelected(true);

@@ -38,7 +38,11 @@ describe("standard deck table navigation contract", () => {
 
   it("keeps standard deck composition read-only while preserving table arrangement", () => {
     expect(editorSource).toContain("standardPreviewDraft");
-    expect(pageSource).toContain("tableLayout: draft.tableLayout");
+    const librarySource = readFileSync(
+      new URL("./usePersonalDeckLibrary.ts", import.meta.url),
+      "utf8",
+    );
+    expect(librarySource).toContain("tableLayout: draft.tableLayout");
     expect(editorSource).toContain("readOnly={standardPreviewActive}");
     expect(editorSource).not.toContain("deckStandardPreviewHidden");
     expect(globalStyles).not.toContain(
