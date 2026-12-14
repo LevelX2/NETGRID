@@ -358,6 +358,9 @@ export function choosePlanFirstLiveAction(
     } else {
       const prepared = prepareCorpTurnPlanner({
         input,
+        ...(options.corpStrategyRequest
+          ? { strategyRequest: options.corpStrategyRequest }
+          : {}),
         ...(options.corpProjectTrial
           ? { projectTrial: options.corpProjectTrial }
           : {}),

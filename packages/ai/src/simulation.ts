@@ -13,6 +13,12 @@ export {
 } from "./simulation/corp-deck-preparation";
 export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
 export { compareCorpProjectTurns } from "./simulation/corp-project-turns";
+export type {
+  CorpStrategicInput,
+  CorpStrategicEvaluator,
+  CorpStrategyExperiment,
+} from "./plans/corp-strategy-choice";
+export type { CorpStrategicOffer } from "./plans/corp-strategic-offers";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
 export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";

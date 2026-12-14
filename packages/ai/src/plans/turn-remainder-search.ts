@@ -116,6 +116,8 @@ export type TurnRemainderSearchResult = {
   schemaVersion: typeof TURN_REMAINDER_SEARCH_SCHEMA_VERSION;
   budget: TurnRemainderSearchBudget;
   expandedNodeCount: number;
+  /** Private Corp experiment. Best validated line per start before the Pareto cut. */
+  strategicStarts?: TurnRemainderSearchLine[];
   protectedPartitionKeys: string[];
   conservativeBaselineLineIds: string[];
   lines: TurnRemainderSearchLine[];
@@ -137,6 +139,8 @@ export type PreparedTurnPlanner<Result extends { coverage: unknown }> = {
   coverage: Result["coverage"];
   currentStepSearch: (candidateId: string) => TurnRemainderSearchResult;
   finish: (currentStep?: TurnRemainderSearchResult) => Result;
+  /** Internal observation boundaries can only release a plan after search. */
+  afterContinuation?: (continued: boolean) => Result | undefined;
 };
 
 type SearchState = {
@@ -177,6 +181,7 @@ export function searchDeterministicRemainderTurnPlans(params: {
   entryFrame: ProjectedDecisionFrame;
   offers: readonly TurnRemainderSearchOffer[];
   budget?: Partial<TurnRemainderSearchBudget>;
+  preserveStrategicStarts?: boolean;
   evaluationRegistry?: TurnPlanEvaluationRegistry;
 }): TurnRemainderSearchResult {
   const registry = params.evaluationRegistry ?? TURN_PLAN_EVALUATION_REGISTRY;
@@ -403,9 +408,20 @@ export function searchDeterministicRemainderTurnPlans(params: {
     frontierByPartition = nextFrontierByPartition;
   }
 
+  const starts = params.preserveStrategicStarts
+    ? new Map<string, TurnRemainderSearchLine>()
+    : undefined;
   const selectedLines: TurnRemainderSearchLine[] = [];
   for (const partition of partitions) {
     const states = allStatesByPartition.get(partition.partitionKey) ?? [];
+    if (starts) {
+      for (const { line } of states) {
+        const id = line.steps[0]!.candidateId;
+        const best = starts.get(id);
+        if (!best || compareLines(line, best, registry) < 0)
+          starts.set(id, line);
+      }
+    }
     const front = paretoFront(
       states.map((state) => state.line),
       registry,
@@ -435,6 +451,13 @@ export function searchDeterministicRemainderTurnPlans(params: {
     protectedPartitionKeys,
     conservativeBaselineLineIds,
     lines: selectedLines,
+    ...(starts
+      ? {
+          strategicStarts: [...starts.values()].sort((a, b) =>
+            compareLines(a, b, registry),
+          ),
+        }
+      : {}),
     ...(selected ? { selectedLineId: selected.lineId } : {}),
     pruneEvents: pruneEvents.sort(comparePruneEvents),
     rejectedCurrentSteps: rejectedCurrentSteps.sort(comparePruneEvents),
