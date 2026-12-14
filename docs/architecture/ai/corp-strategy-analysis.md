@@ -1,7 +1,7 @@
 # Wie die Corporation heute ihre Strategie wählt
 
-Stand 14.12.2026 · Phasen 2b bis 2d der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
-Quellstand `80461bccc835ebea5db96f9c7d5b5564bb936716`
+Stand 14.12.2026 · Phasen 2b bis 2e der [Umsetzungsstrategie](learned-evaluation.md#2-pilotserie) ·
+Erstanalyse `80461bccc835ebea5db96f9c7d5b5564bb936716` · Versuch 2e `a0c54347c`
 
 **Empfehlung.** Zuerst untersuchen, wofür die Corp ihre nächsten knappen
 Klicks, Credits und ICE einsetzt. Sie kann ein Fort zur Wertung vorbereiten
@@ -242,7 +242,7 @@ Starts mit und ohne Erfassung. Sie messen keine Spielstärke.
 Der private Aufruf mit `corpStrategyCapture` umfasst die eigene
 Deckvorbereitung und die bisherige Stellungs- und Agendamessung. Der
 [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-liefert `corp-strategy-v7` nach Prüfung der Aktionen und des Replays.
+liefert `corp-strategy-v8` nach Prüfung der Aktionen und des Replays.
 Deck- und Zustandskennungen dienen der Zuordnung. Diagnose und Verlauf
 gehören weder in die Modellmerkmale noch in die normale Spielausgabe.
 
@@ -347,8 +347,9 @@ entstandene Finanzierung hat einen eigenen Eintrag. Den Gesamtbestand
 als gleichzeitige Auswahlliste zu verwenden würde diese frühere Wahl
 verraten. Für einen konkreten Vergleich sind beide Angebote vor derselben
 Festlegung zu belegen. Private Schlüssel, Diagnose, Gewinner und späterer
-Verlauf bleiben außerhalb des Bewertungseingangs. Die bisherigen
-Wertepaare aus `corp-allocation-v1` gelten weiter für ihren engen Fall.
+Verlauf bleiben außerhalb des Bewertungseingangs. Die
+Wertepaare aus `corp-allocation-v2` beziehen die Frist der konkreten
+Agendainstallation ein.
 
 Die [Tests](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
 prüfen unter anderem verborgene und sichtbare Änderungen beim Runner,
@@ -434,14 +435,13 @@ bisherigen Regeln. Die Ergebniszahlen nennen die Corp zuerst.
 Die Eröffnung schützt das konkrete Zwei-Punkte-Ziel. Der Endstand allein
 verrät diesen Unterschied nicht. Das sind zwei Diagnosevarianten derselben
 Stellung. Für beide Empfehlungen der [Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
-bleibt der Eingriff gesperrt. Die Regel zieht der Wertungsrichtung einen
-Punkt für drei Entwicklungen bei zwei verbleibenden Klicks ab. Die
-Installation der Agenda und der belegte Folgezug stehen in diesem
-Zeitterm noch nicht zur Verfügung. Rechnet man allein die fehlenden
-Entwicklungen bis zur belegten Frist, sinkt der Fehlbetrag auf null.
-Der Wert steigt von −1,89 auf −0,89 und überholt HQ (−1,67) und
-F&E (−1,54). Das ist eine Nachrechnung an einem Beispiel. Sie ändert
-weder die laufende Formel noch die Prioritätsklasse.
+bleibt der Eingriff gesperrt. Die erste Fassung berechnete einen
+fehlenden Entwicklungsklick. Die [neue Zeitbewertung](learned-evaluation.md#2e-deterministische-bewertung)
+berücksichtigt den Einbau der Agenda und die drei belegten Klicks des
+Folgezugs. Der Fehlbetrag sinkt auf null. Von den sechs Beiträgen ändert
+sich allein der Zeitabzug für die Wertungsrichtung von zwei auf einen
+Punkt. Damit steigt der Wert von −1,89 auf −0,89 und überholt HQ (−1,67)
+und F&E (−1,54). Die Eröffnung bleibt bindend.
 
 **Geld für eine andere Agenda.** Die vier früheren Abweichungen zwischen
 Suche und Ausführung waren Neuplanungen. `continuationScope` beschränkt
@@ -477,6 +477,66 @@ Partien gewinnt die Corp. Die offene Agenda ist ein konkreter Nachteil,
 die Stichprobe erlaubt keine allgemeine Aussage über die Siegquote.
 Die vier Abzweigungen auf dem bisherigen Code und ihre Reproduktionen
 auf dem neuen Code stimmen im jeweiligen Verlauf vollständig überein.
+
+#### Reihenfolge bei zwei fälligen Aufträgen
+
+**Wann entscheidet die Bewertung?** Nur einmalig im privaten Simulator
+auf `a0c54347c`. Der [Versuch](../../../packages/ai/src/simulation/corp-protection-order.native.test.ts)
+verändert eine spätere Stellung aus dem Aufbau von Start 8. Er ist
+getrennt von der ursprünglichen Eröffnung. Die Verteidigung liefert
+legale Einbauten und die bezahlte Wirkung. Die Wertungsplanung liefert
+Projekt, Fort und konkrete Agenda. Die [gemeinsame Planung](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+prüft vor der Bindung, was zuerst beginnen kann. Die [Regel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
+bewertet beide Verwendungen ohne Aktionskennungen oder Ergebnisdaten.
+Bei einer strikten Präferenz für die Zentrale darf die Versuchsvariante
+den Verteidigungsauftrag vorziehen. Die Referenz behält die normale
+Reihenfolge. `band.decision.order` enthält den Vergleich. Erst der
+gewählte Plan und die angewandte Aktion belegen die Ausführung.
+
+**Gemeinsame Rechnung.** Beide Aufträge haben Priorität P3. Drei Klicks
+reichen für zwei Datenwälle und Superserum. Von fünf Credits kosten die
+beiden Rez je einen. Drei verbleiben für die Entwicklungen im nächsten
+eigenen Zug. Der [Vergleich](../../../packages/ai/src/plans/corp-protection-order.ts)
+verlangt zwei verschiedene, gleichartige und jeweils allein wirksame
+Kopien mit gleichen Kosten am jeweiligen Ort. Beide Einbauten und Rez
+müssen die fällige Reserve und die Wertungsfrist gemeinsam wahren.
+Die Rechnung bescheinigt die finanzielle Möglichkeit. Die spätere
+Ausführung bleibt an die jeweils aktuellen legalen Angebote gebunden.
+
+| Zeitpunkt | Referenz | Versuchsregel |
+| --- | --- | --- |
+| 1. Klick | Superserum in ein neues Fort | Datenwall vor F&E |
+| 2. Klick | Datenwall vor das Wertungsfort | Zweiter Datenwall vor ein neues Fort |
+| 3. Klick | Zweiter Datenwall vor F&E | Superserum in das geschützte Fort |
+| Runner-Zug | Beide Rez bezahlt, drei Credits übrig | Beide Rez bezahlt, drei Credits übrig |
+| Nächster eigener Zug | Drei Entwicklungen und Wertung an Index 26 | Drei Entwicklungen und Wertung an Index 26 |
+
+Der erste Plan wechselt von `corp.score_agenda` zu `corp.defend_servers`.
+Der Runner scheitert jeweils am Wertungsfort. Danach installiert er
+Krash, überwindet den Datenwall vor F&E und stiehlt dort und in HQ
+je eine Agenda. Die anfängliche Schutzprognose bezieht sich auf die
+zu diesem Zeitpunkt sichtbaren Werkzeuge. Die Reihenfolge ändert hier
+nur, welche Kopie am jeweiligen Fort steht. Ein Vorteil ist nicht belegt.
+
+**Gegenproben.** Bei nur vier Credits, zwei Klicks, dem letzten Klick,
+einer einzigen Kopie, einer geschützten Eröffnung oder dem dringenderen
+Schutz der Archive bleibt die Wahl unverändert. Eine verdeckte Karte
+in der Runner-Hand auszutauschen ändert die Erstentscheidung nicht.
+Für eine ergänzende Prüfung bleiben sechs Karten in F&E. Bei zwei oder
+fünf enthaltenen Agendapunkten behält der Versuch die Wertungsrichtung
+bei. Ab acht Punkten in den geprüften Varianten beginnt die Corp mit
+F&E. Die Umkehr der verdeckten Reihenfolge lässt die drei Klicks in
+allen sechs Fällen unverändert. Die Regel verwendet den erwarteten
+Punkteverlust. Die Zahlen sind keine allgemeine Schwelle für andere Decks.
+
+**Reichweite.** In den acht unveränderten Partien auf diesem Stand
+stimmen alle 1.659 Aktionen und Zustandsverläufe mit `0261c7b27` überein.
+Das einzige gemeinsame Fenster enthält nur eine passend belegte Kopie.
+Die finanzierte Eröffnung legt dort den Wertungsschutz fest. Weder
+die freie Verwendung einer knappen Kopie noch die freie Reihenfolge
+zweier vollständiger Vorhaben wurde in diesen Partien beobachtet.
+Für die nächste Untersuchung ist entscheidend, welche unterschiedlichen
+Möglichkeiten der Runner nach der Corp-Entscheidung tatsächlich vorfindet.
 
 #### Vergleich zweier Wertungsforts
 

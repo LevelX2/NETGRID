@@ -4,6 +4,10 @@ import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-dev
 import type { GameState } from "@netgrid/shared";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
+import {
+  readCorpAgendaInstallScoreHorizon,
+  readCorpAgendaInstallTiming,
+} from "../actions/corp-agenda-install-score-horizon";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   buildAiDecisionInput,
@@ -76,6 +80,8 @@ type Case =
   | "last"
   | "one"
   | "low"
+  | "medium"
+  | "mediumReversed"
   | "urgent"
   | "swap"
   | "two"
@@ -110,9 +116,11 @@ function fixture(variant: Case) {
       rezzed: true,
     });
   }
+  const selected = (id: string) =>
+    [406, 408].includes(s.cardInstances[id]!.definitionId!);
   const agenda = (id: string) =>
-    [406, 408, 413, 6].includes(s.cardInstances[id]!.definitionId!);
-  c.rd.sort((a, b) => Number(agenda(b)) - Number(agenda(a)));
+    RUNTIME_CARDS[s.cardInstances[id]!.definitionId!]!.type === "agenda";
+  c.rd.sort((a, b) => Number(selected(b)) - Number(selected(a)));
   while (c.rd.length > 6) {
     const card = c.rd.pop()!;
     c.archives.push(card);
@@ -126,8 +134,13 @@ function fixture(variant: Case) {
       c.archives,
       c.archives.findIndex((x) => !agenda(x)),
     );
-  if (variant === "low")
-    for (let i = 1; i < 6; i++)
+  if (
+    variant === "low" ||
+    variant === "medium" ||
+    variant === "mediumReversed"
+  ) {
+    const count = variant === "low" ? 2 : 3;
+    for (let i = count; i < 6; i++)
       swap(
         s,
         c.rd,
@@ -135,6 +148,9 @@ function fixture(variant: Case) {
         c.archives,
         c.archives.findIndex((x) => !agenda(x)),
       );
+    expect(c.rd.filter(agenda)).toHaveLength(count);
+    if (variant === "mediumReversed") c.rd.reverse();
+  }
   if (variant === "swap") swap(s, s.runner.grip, 0, s.runner.stack, 0);
   beginCorpDevelopmentTurn(s);
   expect(validateGameState(s).ok).toBe(true);
@@ -303,10 +319,22 @@ describe("controlled order of equally urgent Corp projects", () => {
       centralFirst: false,
     });
     expect(low.id).toBe(run("low", "reference").first.id);
+    expect(low.decision!.order!.values.central).toBeCloseTo(5 / 6 - 2);
     const other = run("swap", "deadline").first,
       base = run("both", "deadline").first;
     expect(other.decision?.order).toEqual(base.decision?.order);
     expect(other.id).toBe(base.id);
+  });
+  it("uses the exposed agenda points without reading the hidden order of R&D", () => {
+    const normal = run("medium", "deadline", 5);
+    const reversed = run("mediumReversed", "deadline", 5);
+    const order = normal.first.decision!.order!;
+    expect(order.values.central).toBeCloseTo(8 / 6 - 2);
+    expect(order.centralFirst).toBe(true);
+    expect(reversed.first.decision?.order).toEqual(order);
+    expect(reversed.rows.map((x) => x.id)).toEqual(
+      normal.rows.map((x) => x.id),
+    );
   });
   it.each(["short", "one", "last", "two", "urgent", "opening"] as const)(
     "does not change %s",
@@ -339,6 +367,55 @@ describe("controlled order of equally urgent Corp projects", () => {
       }),
     ).toThrow("missing_evaluation");
   });
+});
+
+it("distinguishes an Engine-certified missed deadline from stale or missing timing facts", () => {
+  const state = fixture("last");
+  const { hq, archives } = state.corp;
+  swap(
+    state,
+    hq,
+    1,
+    archives,
+    archives.findIndex((id) => state.cardInstances[id]!.definitionId === 65),
+  );
+  beginCorpDevelopmentTurn(state);
+  expect(validateGameState(state).ok).toBe(true);
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    decisionId: "order-missed:3:corp",
+    actionNumber: 3,
+    ownDeckSnapshot: setup.deckSnapshots.corp,
+  });
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === hq[1] &&
+      a.payload?.serverId === "new_remote",
+  )!;
+  expect(action.payload?.agendaInstallScoreHorizonQuoteComplete).toBe(false);
+  expect(readCorpAgendaInstallTiming(input, action)).toEqual({
+    advancementRequirement: 4,
+    maximumCurrentTurnAdvances: 0,
+    nextCorpTurnFlexibleClicks: 3,
+  });
+  expect(readCorpAgendaInstallScoreHorizon(input, action)).toBeUndefined();
+  expect(
+    readCorpAgendaInstallTiming(input, {
+      ...action,
+      expiresAtStateVersion: state.stateVersion - 1,
+    }),
+  ).toBeUndefined();
+  expect(
+    readCorpAgendaInstallTiming(input, {
+      ...action,
+      payload: {
+        ...action.payload,
+        agendaInstallScoreHorizonQuoteReason: "unavailable",
+      },
+    }),
+  ).toBeUndefined();
+  releaseAiMatchRuntime("order-missed");
 });
 
 it("charges agenda placement once, respects the certified horizon and does not invent a missing quote", () => {

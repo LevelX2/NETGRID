@@ -389,6 +389,15 @@ Für die vier konkurrierenden Agendaaufträge entscheidet jetzt der
 zwischen sicherer Finanzierung und bloßer Vorbereitung. Ein Helfer
 kann sich nur im eigenen Elternplan auf dessen Fortsetzung berufen.
 
+In [Phase 2e](corp-strategy-analysis.md#reihenfolge-bei-zwei-fälligen-aufträgen)
+erprobt die gemeinsame Planung vor der Bindung erstmals eine andere
+Reihenfolge zweier P3-Aufträge. Die Verteidigung liefert die möglichen
+Einbauten und ihre Wirkung. Die Wertungsplanung liefert die Agenda und
+ihren Restaufwand. Der Vergleich prüft beide Aufträge zusammen. Die
+Versuchsregel erhält nur die vorab bekannten Merkmale und liefert zwei
+Werte. Alle konkreten Aktionen durchlaufen den regulären Planer und die
+Engine. Der Versuch gilt für einen Index im privaten Simulator.
+
 ## Priorität für den Umbau
 
 1. **Zuerst den gemeinsamen Konflikt sichtbar machen.** Bei Wertung,

@@ -64,11 +64,12 @@ trennen Wertung, Zentralenschutz und eigenen Geldaufbau.
 Der Zugplaner vergleicht auch die Restkosten mehrerer Wertungsorte.
 Die [Wiederholung von 1–8](corp-strategy-analysis.md#erneute-prüfung-der-acht-starts)
 ergibt eine Stellung mit zwei technischen Paaren und keine frei
-beeinflussbare Zuteilung. Die Versuchsregel aus 2e läuft ausschließlich
-zur Beobachtung. Die gemeinsame Planung entscheidet jetzt über die
-geschützte Eröffnung und konkurrierende Hilfsaufträge. Vor 9–40 ist
-eine tatsächlich offene Wahl erforderlich. Die 160 reservierten Starts
-bleiben unbenutzt.
+beeinflussbare Zuteilung. In 2e durfte die deterministische Regel erstmals
+[in einer konstruierten Stellung die Reihenfolge ändern](corp-strategy-analysis.md#reihenfolge-bei-zwei-fälligen-aufträgen).
+Beide Schutzaufträge blieben finanzierbar. Der reguläre Spielbetrieb
+verwendet weiterhin die bisherige Planwahl. Vor 9–40 ist eine natürliche
+Gelegenheit mit strategisch verschiedenen Folgen erforderlich.
+Die 160 reservierten Starts bleiben unbenutzt.
 
 Geplante Stichprobengrößen und Erfolgsschwellen sind Vorschläge für diesen
 Versuch. Gemessene Werte sind dem jeweiligen Quellstand zugeordnet.
@@ -431,10 +432,11 @@ Die [Zuordnung im Simulator](../../../packages/ai/src/simulation/corp-allocation
 verbindet je Z/W-Paar den Zeitpunkt, dieselbe physische Karte, beide
 legalen Aktionen, das Projekt und dessen Bedarf. Diese privaten Schlüssel
 bleiben außerhalb der [Bewertung](../../../packages/ai/src/plans/corp-allocation-evaluation.ts).
-`corp-allocation-v1` enthält nur die vorab bekannte Lage, die eigene
+`corp-allocation-v2` enthält nur die vorab bekannte Lage, die eigene
 strategische Linie, Werkzeuge aus Liste und Hand sowie beide Verwendungen
-mit Aufwand und Wirkung. Die Antwort sind zwei endliche, innerhalb des
-Paars vergleichbare Werte. Höher bedeutet bevorzugt, Gleichstand bleibt
+mit Aufwand, Wirkung und Frist der konkreten Agendainstallation.
+Die Antwort besteht aus zwei endlichen, innerhalb des Paars
+vergleichbaren Werten. Höher bedeutet bevorzugt, Gleichstand bleibt
 offen. Weder der Bewertende noch die Beobachtung erteilen eine Aktion.
 Es gibt keinen Ersatzwert für unklare Projektionen. Ein unbekannter
 Restaufwand bleibt ausdrücklich unbekannt.
@@ -476,7 +478,7 @@ gelten auch für gleich aussehende erste Aktionen.
 
 **Umgesetzter Umfang.** Der [Vertrag für Planangebote](../../../packages/ai/src/simulation/corp-plan-offer-contract.ts)
 und die [Zusammenführung im Simulator](../../../packages/ai/src/simulation/corp-plan-offers.ts)
-liefern in `corp-strategy-v7` pro beobachtetem Planungsfenster
+liefern in `corp-strategy-v8` pro beobachtetem Planungsfenster
 `corp-plan-offers-v2`. Der Beobachter steuert keine Aktionen.
 Die Module melden ihre Alternativen zu unterschiedlichen Zeitpunkten.
 Die Erfassung unterscheidet frühe Vorschläge, später ergänzte Aufträge,
@@ -713,7 +715,7 @@ Planung für P4 gegenüber P5/P6 ist als
 ausgedrückt. Sie bevorzugt die Wertung. Sonderfälle der Eröffnung und
 Pflichten liegen außerhalb dieses Vergleichs. Der private Simulator
 prüft zusätzlich eine [erklärbare Versuchsregel](../../../packages/ai/src/simulation/corp-allocation-shadow.ts)
-mit demselben Eingang `corp-allocation-v1`. Die sechs Beiträge sind
+mit demselben Eingang `corp-allocation-v2`. Die sechs Beiträge sind
 erwarteter Punkteverlust an der Zentrale, Finanzierbarkeit und Nähe der
 Wertung, Anteil eigener Agenden in HQ an der Liste, bisheriger Druck
 des Runners, Einbauzeit und fehlende Entwicklungsklicks sowie der
@@ -721,12 +723,37 @@ aufgegebene Schutz am anderen Ort. Die Skala ist eine Arbeitshypothese.
 Gleichstand bleibt sichtbar. Fehlen die Wertungskosten, bleibt die
 Empfehlung offen.
 
-In beiden Paaren aus Start 8 bevorzugt die Rechnung den Zentralenschutz.
-Die finanzierte Eröffnung legt die Wahl fest. Eine isolierte Prüfung
-der anderen beiden Wege zeigt, dass Superserum in beiden Fällen
-gestohlen wird. Ein Nachrechnen des Zeitbedarfs bis zum belegten
-Folgezug dreht beide Empfehlungen um. Dies ist ein konkreter
-Prüfauftrag für die Formel. Der Versuch hat keine Gewichte verändert.
+**Zeit bis zur Wertung.** Die [Prognose der Engine](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts)
+gilt für genau eine Agenda, ihren Installationsort und den aktuellen
+Zustand. `corp-allocation-shadow-v2` zieht nach dem ICE die Kosten der
+Agenda ab. Der größere Betrag aus vorgeschriebener Reserve und belegten
+Restkosten muss gedeckt sein. Die Rechnung berücksichtigt die heute
+möglichen Entwicklungen und die im nächsten eigenen Zug garantiert
+verfügbaren Klicks. Eine Wertung heute erhält zwei Punkte, im Folgezug
+einen. Bei Fristüberschreitung oder fehlender Deckung entfällt dieser
+Beitrag. Zusätzlich zur Einbauzeit werden nur die Klicks abgezogen,
+die bis zum Ende des nächsten eigenen Zugs fehlen. Bei unbekannter
+Prognose bleibt die Empfehlung offen.
+
+Für Superserum aus Start 8 steigt der Wert von −1,89 auf −0,89.
+Nur der Zeitbeitrag ändert sich. Der Schutz des Wertungsforts liegt damit
+vor F&E (−1,54) und HQ (−1,67). Die finanzierte Eröffnung hat Vorrang.
+Die tatsächliche Entscheidung bleibt gleich.
+
+**Kontrollierte Planwahl.** Im privaten Simulator kann `corpOrderTrial`
+mit `corpStrategyCapture` für genau einen vorab gewählten Aktionsindex
+die Referenz (`reference`) oder die Fristregel (`deadline`) verwenden.
+Der [gemeinsame Vergleich](../../../packages/ai/src/plans/corp-protection-order.ts)
+prüft zwei gleichrangige P3-Aufträge und zwei unabhängig einsetzbare
+ICE-Kopien. Nur bei gemeinsamer Deckung und strikter Präferenz für die
+Zentrale erhält die Verteidigung dort den ersten Schritt. Ab dem nächsten
+Klick gelten alle regulären Prüfungen. Die [Gegenprobe](corp-strategy-analysis.md#reihenfolge-bei-zwei-fälligen-aufträgen)
+belegt den geänderten ersten Plan und die Ausführung beider Aufträge.
+Die Reihenfolge verändert in diesem Beispiel weder Wertung noch Zugriffe.
+Da beide Wege rechtzeitig möglich sind, zählt diese technische Prüfung
+nicht als Konkurrenz um eine knappe Ressource nach [4a](#4a-die-entscheidung-eingrenzen).
+Die Gegenprobe endet nach dem nächsten eigenen Zug. Eine Bewertung
+der Spielstärke erfordert eigene vollständige Partien.
 
 **Grenze vor 9–40.** Für eine freie Wahl nach [4a](#4a-die-entscheidung-eingrenzen)
 müssen beide Zwecke gleichrangig wählbar sein. Der
@@ -739,20 +766,21 @@ das Problem nicht. Die 32 weiteren Pilotstarts und 2f bleiben offen.
 
 **Nächste Schritte.**
 
-1. Den Zeitbedarf mit der belegten Agendainstallation, garantierten
-   Folgezugklicks und fälligen Reserven in einer neuen Fassung der
-   Bewertungsdaten prüfen. Sofortige, spätere und verpasste Wertung
-   sowie fehlende Prognose unterscheiden. Die sechs Beiträge getrennt
-   gegen die bisherige Formel prüfen.
-2. In einem getrennten Versuch die Reihenfolge zweier Vorhaben prüfen,
-   wenn beide die bestehende Pflicht rechtzeitig erfüllen können.
-   Als Gegenfall den letzten sicheren Abwehrklick verwenden. Wo ein
-   Vorhaben schon durch die Pflicht ausscheidet, bleibt es gesperrt.
-3. Nur bei nachgewiesener Wahlfreiheit die Empfehlung im Simulator an
-   diese Stelle binden und den Verlauf gegen die Referenz vergleichen.
-   Den Messstand vor 9–40 festlegen. Erst zehn unabhängige freie
-   Gelegenheiten aus mindestens zwei Familien tragen die gezielte
-   Verbesserung. Bei zu geringer Reichweite die Fragestellung neu wählen.
+1. In den bereits erfassten Hauptfenstern die Alternativen zwischen
+   Finanzierung, Einbau und Entwicklung **vor** der ersten Festlegung
+   zählen. Einen identischen Endzustand bis zur nächsten Reaktion des
+   Runners als bloße Umordnung kennzeichnen. Fälle mit höherer Pflicht,
+   unklaren Kosten oder bestehender Bindung getrennt ausweisen.
+2. Für den häufigsten offenen Konflikt beide vollständigen Folgen mit
+   dem verbleibenden Budget und dem nächsten erreichbaren Ziel prüfen.
+   Ein früherer Punkt, ein anderer angreifbarer Ort oder eine zusätzliche
+   Runner-Reaktion sind entscheidungsrelevant. Zwei vertauschte Exemplare
+   derselben Karte allein genügen nicht.
+3. Nur bei belegtem Unterschied die Bewertung im Simulator auf diese
+   Wahl anwenden und die Ausführung gegen die Referenz verfolgen.
+   Vor 9–40 die Messung festlegen. Zehn unabhängige freie Gelegenheiten
+   aus mindestens zwei Familien bleiben die Voraussetzung für 2f.
+   Bei zu geringer Reichweite die Fragestellung neu wählen.
 
 **Vor einem Eingriff.** Jede Größe nur einmal berücksichtigen. Wenn
 Informationen fehlen, die Projektion am Ursprung ergänzen und für alle
@@ -1052,6 +1080,10 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+- **Zeit und Reihenfolge in 2e** im Hauptcheckout unter
+  `data/local/learned-evaluation/phase-2e-corp-reihenfolge-20261214/Stand.md`
+  mit `Versuchsplan.md`, `paar.json`, `ergebnis.json` und dem lokalen Bericht
+  `docs/Berichte/2026-12-14_NETGRID-Lernende-Corporation-Reihenfolge.html`.
 - **Planwahl und Gegenproben** im Hauptcheckout unter
   `data/local/learned-evaluation/phase-2d7-corp-planwahl-20261214/Stand.md`
   und `Versuchsplan.md` daneben. Der lokale Bericht liegt unter
