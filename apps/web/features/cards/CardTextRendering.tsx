@@ -2,7 +2,7 @@ import { type CardDefinitionId } from "@netgrid/shared";
 import {
   isGeneratedCardImageId,
   isFullCardImageId,
-} from "../../app/card-image-manifest";
+} from "./card-image-manifest";
 
 export function rulesTextLines(text: string): string[] {
   return text

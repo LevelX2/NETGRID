@@ -9,7 +9,7 @@
 - `apps/web/features/cards/`: Karten-Textdarstellung, generierte Kartenbild-Overlays und Card-Rendering-Helfer.
 - `apps/web/features/recent/`: Letzte-Spiele-Anzeige.
 - `apps/web/lib/`: Browser-nahe Utilities wie Storage-Keys, Legacy-LocalStorage und Overlay-Positionierung.
-- `apps/web/app/styles/`: globale CSS-Tokens und Basisregeln; `globals.css` bleibt Einstieg und enthält noch die übrigen Feature-Regeln.
+- `apps/web/app/styles/`: globale CSS-Tokens, Basisregeln und geordnete fachliche Abschnitte; `globals.css` ist die führende Importliste.
 
 ## Hauptseite und gemeinsame Bedienung
 
@@ -22,18 +22,104 @@ Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
 - `features/match-start/LobbyScreen.tsx` bindet die Aktionen des `StartLobbyPanel` an den bestehenden Transport. Der Chatentwurf bleibt beim Tabwechsel erhalten. Ein Partiewechsel oder das Schließen der Lobby beendet den Entwurf. Beim Senden wird er erst geleert, wenn der Transport die Nachricht angenommen hat.
 - `features/game-board/GameScreen.tsx` ordnet Spielbrett, Seitenleisten und mobile Bedienelemente an. `BoardField.tsx` zeigt Forts, Rig und Zonen anhand der aktuellen Spielersicht. Die Bedienung der Karten bleibt an die angebotenen Aktionen gebunden.
 
-
 `page.tsx` stellt die gemeinsamen Eigenschaften für Deckeditor, Optionen,
 öffentliche Spiele und letzte Ergebnisse jeweils einmal zusammen. Startseite
 und laufende Partie unterscheiden sich bei der Übernahme eines Decks und
 beim Beitritt zu offenen Spielen. Die Sitzungsaktionen der Optionen stehen
 nur im laufenden Spiel zur Verfügung.
 
-- `features/match-session/usePlayerSession.ts` übernimmt geänderte Verbindungsdaten aus einem anderen Tab nur für dieselbe Partie und Spielseite. Den Transport führt `useMatchTransport`.
+- `features/match-session/usePlayerSession.ts` bindet Sitzung und sichtbare Partie an den gemeinsamen Zustandsowner `match-session-state.ts`. Geänderte Verbindungsdaten aus einem anderen Tab werden nur für dieselbe Partie und Spielseite übernommen. Den Transport führt `useMatchTransport`.
 - `features/games/useMatchLists.ts` verwaltet die sichtbaren Spiellisten und die regelmäßige Aktualisierung öffentlicher Spiele.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
+
+## Fachliche Zuständigkeiten und Ladegrenzen
+
+`page.tsx` verbindet die Feature-Owner mit den Ansichten. Zustand, der beim
+Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
+
+- `features/decks/usePersonalDeckLibrary.ts` besitzt geladene Decks, lokale
+  Entwürfe, Auswahl, gespeicherte Fingerprints und Schreibaufträge. Die
+  Account-Schreibwarteschlange bleibt in `account-deck-writes.ts` an Konto und
+  Sitzung gebunden. Speichern aktualisiert nur das betroffene Deck und seinen
+  gespeicherten Stand. Laden und ausdrückliche Deckauswahl melden getrennte
+  Ereignisse an die Spieleinrichtung.
+- `features/match-start/useMatchSetup.ts` besitzt Formularwerte und Deckslots.
+  Gastwerte werden aus definierten Ausgangswerten und dem gespeicherten
+  Datensatz aufgebaut; sie erben keine Felder des zuvor angemeldeten Kontos.
+  `useMatchSetupPreferences.ts` führt Laden und Speichern der Gast- und
+  Account-Einstellungen. Unbekannte oder ungültige notwendige Einstellungen
+  halten die Einrichtung gesperrt und erhalten einen sichtbaren Wiederholenweg.
+- `features/match-session/useMatchPresentation.ts` besitzt Zugriffs- und
+  Schadensanzeigen, Ergebnisbestätigungen und deren Reihenfolge. Derselbe
+  Zustand liefert die Sperren für automatische Spielaktionen. Er arbeitet
+  ausschließlich mit der aktuellen Spielersicht und öffentlichen Ereignissen.
+- `features/chronicle/chronicle.ts` ist der Chronikmodelleinstieg. Die fachlichen
+  Ereignisfamilien und die Reihenfolge ihrer Ergänzungen stehen in
+  `features/chronicle/model/`; den Änderungspfad erklärt `features/chronicle/README.md`.
+
+Katalog, Deckeditor, Optionen, Audio-Labor und KI-Diagnose werden über
+`features/app-shell/deferred-workspaces.tsx` erst beim Anzeigen geladen.
+`DeferredWorkspace.tsx` begrenzt Lade- und Darstellungsfehler auf diesen
+Bereich. Ein erneuter Aufbau ersetzt nur die Ansicht. Entwürfe, Bibliothek
+und Sitzung bleiben beim übergeordneten Owner. Die Produktionslaufzeit
+speichert fehlgeschlagene Chunk-Ladevorgänge; ein solcher Fehler verlangt
+explizites Neuladen der Seite. Das ist bei ungespeicherten Deckentwürfen
+gesperrt, bis diese gespeichert wurden. Ein fehlgeschlagenes Laden löst
+niemals selbst ein Neuladen aus.
+
+## Einstellungen, Dialoge und erneutes Laden
+
+`features/settings/usePersistentPreference.ts` bindet eine Einstellung an
+ihren Speicherschlüssel. Ein Schreibfehler ändert den wirksamen Wert nicht;
+Fehler bei Lesen oder Parsing bleiben sichtbar und sperren diesen Pfad.
+Automatische Aktionen warten auf erfolgreich geladene Gameplay- und
+KI-Tempo-Einstellungen. Ungültige gespeicherte Werte können ausschließlich
+über den ausdrücklichen Rücksetzknopf durch Standardwerte ersetzt werden.
+Eine gescheiterte Speicherung zeigt weiterhin einen Wiederholenknopf.
+Die Spieleinrichtung bleibt ein sichtbarer Formularentwurf; ein fehlgeschlagenes
+Speichern dieser Vorauswahl wird ausdrücklich als Speicherfehler gemeldet.
+`PreferenceStorageNotice` zeigt Fehler im geöffneten Optionsdialog innerhalb
+dessen Fokusbereichs, sonst in der gemeinsamen Oberfläche.
+Erstellen und Beitreten prüfen zusätzlich im Entry-Owner, ob die
+Spielvorbelegungen geladen und fehlerfrei sind. Die Wiederaufnahme eines
+bereits bestehenden Accountspiels benötigt diese Vorbelegungen nicht.
+Der Anzeigename wird über denselben Preference-Owner gespeichert; ein dort
+gemeldeter Schreibfehler verwirft keine erfolgreiche Serverantwort.
+
+Die Sitzungs- und Wiederaufnahme-Persistenz in `app/session-recovery.ts`
+liefert für Schreiben und Löschen explizite Ergebnisse je Speicherziel.
+Lesen verändert keine gespeicherten Werte. `match-session-storage.ts` besitzt
+die Fehleranzeige und die noch offenen Speicherabsichten; der Live-Zustand
+bleibt beim vorhandenen Sitzungs-Owner. Eine angenommene Serverantwort,
+der Socket-Neuaufbau und das Verlassen einer Partie hängen daher nicht von
+einem erfolgreichen Browser-Schreibzugriff ab.
+`SessionStorageNotice` meldet Fehler und Wiederholen im aktiven Fokusbereich.
+Wiederholen sendet keinen neuen Erstellen-/Beitreten-Auftrag. Neue Sitzungen,
+erneuerte Zugangsdaten, terminale Zustände und das Verlassen ersetzen
+überholte Speicherabsichten. Die Wiederaufnahme-Schaltfläche verwendet eine
+geprüfte, im Speicher gehaltene Sitzungsidentität statt Browserzugriffen
+während des Renderns; bei offenen Speicherfehlern bleibt sie gesperrt.
+
+Options-, Bestätigungs- und Deckleitfadendialog verwenden `useModalFocus` für
+Anfangsfokus, Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Neue Callback-
+Identitäten bewegen den Fokus nicht. Escape betrifft nur den obersten Dialog.
+Regelgebundene Pflichtauswahlen behalten ihre eigene Abschlussbedingung.
+
+`features/catalog/catalog-list-resource.ts` besitzt Anfrageidentität und
+Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
+neu; alte oder abgebrochene Antworten können die aktuelle Anfrage nicht
+ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
+
+## CSS-Kaskade
+
+`app/globals.css` importiert 36 benannte Abschnitte unter `app/styles/` in
+bewusst festgelegter Reihenfolge. Tokens und Basisregeln stehen weiterhin
+vorn; spätere Anpassungen und Media-Regeln behalten ihre Position. Ein
+Bereich darf mehrere zeitlich geordnete Abschnitte besitzen. Imports nicht
+alphabetisch sortieren und nicht nur anhand gleicher Selektoren zusammenziehen.
+Die Quellprüfungen lesen über `test-utils/read-stylesheet.ts` die gesamte Importfolge.
 
 ## Änderungsleitplanken
 
@@ -1225,13 +1311,55 @@ Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
 Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
 Meldungen an die folgenden Module.
 
-- `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor.
-- `match-transitions.ts` übernimmt die Serverantwort in die Sitzung. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
+- `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor. `match-entry-request.ts` bindet genau einen laufenden Einstieg an Sitzung und Accountkontext; `useMatchEntryRequests.ts` verbindet diese Sperre mit der sichtbaren Ladeanzeige.
+- `match-transitions.ts` eröffnet neue Sitzungen und führt eingehende Sichten durch `match-session-state.ts`. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
 - `match-recovery.ts` verarbeitet Wiederverbindungslinks vor Einladungen. Eine Einladung zur bereits gespeicherten Partie öffnet deren Sitzung. Eine andere Einladung befüllt das Beitrittsformular. Nach einem Sitzungswechsel dürfen verspätete Antworten der vorherigen Wiederherstellung keine Ansicht mehr öffnen. Dafür aktualisiert `usePlayerSession` die Sitzungsreferenz bereits beim Setzen der Sitzung.
 - `match-lifecycle.ts` steuert Abbruch, Verlassen, Aufgabe, Aufbewahrung, Neuerstellung und Serienfortsetzung. Die lokale Anzeige verarbeitet beim Abschluss nur die Antwort für die handelnde Seite. Bei der Rückkehr zur Einrichtung bleibt eine fortsetzbare Serie verfügbar.
 
 `match-flow.test.ts` prüft die Übergänge mit simulierten Serverantworten und einer von der Engine erzeugten Spielersicht.
 
+### Gemeinsame Zustandsübernahme
+
+HTTP-Antworten und WebSocket-Updates verwenden denselben synchronen Owner.
+Sein Snapshot enthält die aktuelle Sitzung und genau eine sichtbare Sicht:
+Lobby, Spielersicht oder keine Sicht während der Wiederherstellung. Dadurch
+können Lobby und Brett nicht aus verschiedenen Übernahmen stammen.
+
+Jede Anfrage und jede Verbindung ist an die Sitzungsrevision gebunden.
+Die Annahme prüft zusätzlich Partie, Spielseite und die zuletzt akzeptierte
+`matchVersion`. Abgewiesene Sichten ersetzen den aktuellen Stand nicht und
+lösen keine auf diesen alten Daten beruhenden Folgeeffekte aus. Ein Wechsel
+zu einer anderen Partie oder Spielseite beginnt
+einen neuen Versionsbereich. Erneuerte Zugangsdaten derselben Partie und Seite
+erhalten den bereits bestätigten Spielstand, beenden aber die Bindung alter
+Anfragen. Undo darf bei höherer `matchVersion` eine niedrigere Engine-
+`stateVersion` liefern.
+
+Eine akzeptierte HTTP-Sicht aktualisiert auch die Aktions- und Chronikbasis
+des Transports. Der bestehende Schutz gegen Aktionen mit veralteten Versionen
+bleibt wirksam. Die Regressionen in `match-session-state.test.ts`,
+`match-flow.test.ts` und `match-transport-connection.test.ts` prüfen beide
+HTTP-/WebSocket-Reihenfolgen, alte Lobbyantworten, Sitzungswechsel und die
+weitere Aktionsübermittlung.
+
+Die erfolgreiche Bestätigung eines Lifecycle-Auftrags bleibt von der
+Übernahme seines mitgelieferten Snapshots getrennt. Ein aktueller Auftrag
+darf seinen Bedienablauf abschließen, auch wenn bereits eine neuere Sicht
+vorliegt. Recovery- und Abschlussfolgen verwenden dabei den tatsächlich
+angenommenen aktuellen Zustand.
+
+### Ein laufender Einstieg
+
+Erstellen, Beitreten und Account-Wiederaufnahme teilen eine Auftragssperre,
+die vor dem ersten asynchronen Vorbereitungsschritt gesetzt wird. Beide
+Einstiegsschaltflächen sind währenddessen gesperrt; der laufende Vorgang
+zeigt seinen lokalisierten Ladestatus. Nach jedem Vorbereitungsschritt und
+jeder Antwort wird geprüft, ob der Auftrag noch zur aktuellen Sitzung und
+zum Accountkontext gehört. Überholte Antworten öffnen keine Sitzung und
+überschreiben keine neuen Meldungen. Ein Fehler gibt die Sperre für einen
+ausdrücklichen neuen Versuch frei. Das Ende eines alten Auftrags darf die
+Sperre eines neueren Auftrags nicht lösen. `match-entry.test.ts` prüft diese
+Abläufe mit kontrollierter Antwortreihenfolge.
 
 Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
 
@@ -1387,8 +1515,8 @@ Suchfeldbedienung im Firefox.
 
 ## Bewusst Noch Groß
 
-- Die Hauptseite hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
+- `features/match-start/useMatchSetup.ts` hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
 - `apps/web/app/page.tsx` verbindet die Sitzungssteuerung mit Spielbrett, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten.
-- `features/match-session/match-transport-connection.ts` behält die zuletzt empfangene Partieversion auch beim Wechsel in die Lobby. Nur eine vollständige Spielansicht kann als Grundlage für Chronik-Deltas dienen. `match-messages.ts` prüft eingehende Ansichten gegen Sitzung und angezeigte Partieversion, bevor es Brett, Lobby, Hinweise oder Wiederherstellungsdaten ändert.
+- `features/match-session/match-transport-connection.ts` behält die zuletzt bestätigte Partieversion auch beim Wechsel in die Lobby. Nur eine vollständige Spielansicht kann als Grundlage für Chronik-Deltas dienen. `match-messages.ts` und HTTP-Transitions verwenden die gemeinsame Annahme in `match-session-state.ts`, bevor sie Brett, Lobby, Hinweise oder Wiederherstellungsdaten ändern.
 - `features/actions/useAutomaticActions.ts` bündelt automatisches Passen im gewählten Run, Pflichtziehen, Zugende und Abwerfen. Es verwendet ausschließlich angebotene Aktionen der verbundenen Seite, wartet bei offenen Undo-Anfragen und merkt sich nur erfolgreich übermittelte Aktionen. Die Hauptseite liefert die sichtbaren Dialoge und Effekte, die ein automatisches Zugende blockieren. Eine Zahlungsvorauswahl wird vor dem Absenden gegen Partie, Zug, Run und verfügbare Fähigkeit geprüft.
-- `apps/web/app/globals.css` enthält weiterhin die meisten Feature-Regeln. Der erste Schnitt trennt nur Tokens und Basisregeln, damit die Kaskade stabil bleibt.
+- `apps/web/app/globals.css` führt die geordnete Importfolge der fachlichen Stylesheets; die Kaskade bleibt über diese Reihenfolge verbindlich.

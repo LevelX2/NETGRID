@@ -1,0 +1,714 @@
+@media (max-width: 1180px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .main.rightRailCollapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .boardHeader {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .deckWorkspace,
+  .deckBuilderGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .zoneCounts {
+    justify-content: flex-start;
+  }
+
+  .sidePanel,
+  .rightRail {
+    position: static;
+  }
+
+  .deckPreviewColumn,
+  .deckControlsPanel {
+    position: static;
+    max-height: none;
+  }
+
+  .deckSourceFilter {
+    min-width: 0;
+  }
+
+  .deckLibraryList,
+  .deckCardList {
+    max-height: 520px;
+  }
+
+  .deckBuilderPreview {
+    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 821px) {
+  .sidePanel {
+    display: grid;
+    grid-template-columns: minmax(172px, 0.82fr) minmax(260px, 1.32fr) minmax(
+        176px,
+        0.86fr
+      );
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  :is(.sidePanel, .sidePanelInfo, .actionDock) > .section,
+  :is(.sidePanel, .sidePanelInfo) > .specialZoneStrip {
+    min-width: 0;
+  }
+
+  .sidePanelInfo > .sideStatusPanel:has(.playerWindowControls) {
+    order: 1;
+  }
+
+  .sidePanelInfo > .sideStatusPanel h2:has(.playerWindowControls) {
+    white-space: normal;
+  }
+
+  :is(.sidePanel, .sidePanelInfo) > .specialZoneStrip {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+
+  .sideStatusPanel {
+    align-content: start;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .sideStatusPanel h2 {
+    min-width: 0;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sideStatusPanel .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .sideStatusPanel .stat {
+    min-height: 40px;
+    gap: 3px;
+    padding: 4px 5px;
+  }
+
+  .sideStatusPanel .stat strong {
+    min-height: 18px;
+    gap: 5px;
+    font-size: 16px;
+  }
+
+  .sideStatusPanel .statLabel,
+  .sideStatusPanel .meta {
+    font-size: 11px;
+  }
+
+  .sideStatusPanel .actionSlots {
+    min-height: 24px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 720px) {
+  .matchResourceStrip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5px;
+    padding: 5px 7px;
+  }
+
+  .resourceStripTurn {
+    grid-column: 1 / -1;
+    order: 3;
+    justify-content: center;
+  }
+
+  .resourceStripSide {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+
+  .resourceStripSideLabel {
+    max-width: 9ch;
+  }
+
+  .resourceStripMetric {
+    font-size: 11px;
+  }
+
+  .runnerGripHeapLayout > .sideZoneFrame {
+    flex: 0 1 auto;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .fixedZoneCards {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 3px;
+  }
+
+  .fixedZoneCards.handCardsRow {
+    overflow: visible;
+  }
+
+  .runnerGripHeapLayout .fixedZoneCards {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .pairedServerLanes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corpHqComposite {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .corpHqHandPanel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .corpHqHandCards {
+    max-width: 100%;
+  }
+
+  .runnerHeapOverlapRow .cardSlot {
+    width: var(
+      --zone-stack-card-width,
+      calc(108px * var(--zone-card-scale, 1))
+    );
+    max-width: var(
+      --zone-stack-card-width,
+      calc(108px * var(--zone-card-scale, 1))
+    );
+  }
+
+  .runnerHeapOverlapRow .cardSlot + .cardSlot {
+    margin-left: 0;
+  }
+
+  .specialZoneOverlapRow .cardSlot {
+    flex-basis: var(--special-zone-card-width, 140px);
+    width: var(--special-zone-card-width, 140px);
+    max-width: var(--special-zone-card-width, 140px);
+  }
+
+  .specialZoneOverlapRow .cardSlot + .cardSlot {
+    margin-left: 0;
+  }
+
+  .topbar,
+  .undoPanel,
+  .deckDisplayRow,
+  .colorSchemeSettings,
+  .cardDisplaySettings,
+  .cardImageSkinSettings,
+  .gameOverFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topbarStatusGroup {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .topbarMeta {
+    justify-content: center;
+  }
+
+  .toolbar {
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .activeWorkspaceNav {
+    margin-left: 0;
+    align-self: stretch;
+    overflow-x: auto;
+  }
+
+  .activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
+    flex: 1 0 auto;
+  }
+
+  .toolbar .button,
+  .toolbar .connection,
+  .toolbar .topbarVersion {
+    flex: 0 0 auto;
+  }
+
+  .toolbar .topbarVersion,
+  .toolbar .connection {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+
+  .toolbar .dangerButton {
+    width: auto;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+
+  .buildInfoDetails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .matchStrip {
+    flex-wrap: wrap;
+    align-items: center;
+    overflow: visible;
+  }
+
+  .matchStrip span {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .matchClockStrip small {
+    margin-left: 0;
+  }
+
+  .matchClockStrip,
+  .playerClockSide {
+    flex-basis: 100%;
+  }
+
+  .undoBox,
+  .undoPanel .button.wide {
+    width: 100%;
+  }
+
+  .audioSettings {
+    grid-template-columns: 1fr;
+  }
+
+  .cardTooltipSettings,
+  .cardImageSkinSettings {
+    grid-template-columns: 1fr;
+  }
+
+  .cardTooltipModeSelector {
+    grid-template-columns: 1fr;
+  }
+
+  .cardTooltipSecondaryControls,
+  .cardImageSkinControls {
+    grid-template-columns: 1fr;
+  }
+
+  .cardSizeSliderRow {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .cardSizeSliderRow strong {
+    text-align: left;
+  }
+
+  .aiPacingSettings {
+    grid-template-columns: 1fr;
+  }
+
+  .settingsControlGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .deckSelectGrid,
+  .deckSlotGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .deckTableGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .deckSourceFilter,
+  .deckActions {
+    grid-template-columns: 1fr;
+  }
+
+  .matchStartSection,
+  .matchStartDecks > .deckSlotSelect {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .matchStartSeriesHelp {
+    grid-column: 1;
+  }
+
+  .matchStartCardPool {
+    flex-basis: 100%;
+  }
+
+  .matchStartChoice > svg {
+    display: none;
+  }
+
+  .resumeSessionInline {
+    grid-template-columns: 1fr;
+  }
+
+  .resumeSessionInline .resumeSessionActions {
+    justify-content: flex-start;
+  }
+
+  .resumeActionTooltip::before,
+  .resumeActionTooltip::after {
+    right: auto;
+    left: 0;
+  }
+
+  .resumeActionTooltip::before {
+    left: 18px;
+  }
+
+  .deckLibraryCard,
+  .deckListCard {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .deckBuilderPreview {
+    grid-template-columns: minmax(94px, 112px) minmax(0, 1fr);
+  }
+
+  .deckBuilderPreview .deckQuantityControls {
+    grid-column: 1 / -1;
+    justify-content: start;
+  }
+
+  .deckQuantityControls,
+  .deckListCard .deckQuantityControls {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 30px);
+    justify-content: start;
+  }
+
+  .deckCardThumb {
+    width: 44px;
+  }
+
+  .deckCardThumb.large {
+    width: 58px;
+  }
+
+  .deckCardThumb.preview {
+    min-width: 94px;
+    max-width: 112px;
+  }
+
+  .setup.v07Entry > *,
+  .entryContent,
+  .accountPanel,
+  .accountPanelHeader,
+  .accountHeaderActions {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .accountPanelHeader,
+  .accountHeaderActions {
+    width: 100%;
+  }
+
+  .publicGamesHeader,
+  .publicGameMain,
+  .publicGameFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .publicGameFooter .button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .publicGameCard.compact .publicGameMain,
+  .publicGameCard.compact .publicGameFooter {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .publicGameCard.compact .publicGameFooter .button {
+    width: 28px;
+  }
+
+  .setup.v07Entry::before {
+    background-position: 64% center;
+  }
+
+  .setup.v07Entry::after {
+    background: none;
+  }
+
+  .setup.v07Entry .setupPanel,
+  .setup.v07Entry .resumeSessionPanel,
+  .setup.v07Entry .catalogPanel,
+  .setup.v07Entry .deckPanel,
+  .setup.v07Entry .publicGamesPanel,
+  .setup.v07Entry .recentGamesPanel,
+  .setup.v07Entry .optionsPanel {
+    background: color-mix(in srgb, var(--panel), transparent 40%);
+  }
+
+  .gameOverOverlay {
+    padding: max(14px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+  }
+
+  .gameOverPanel {
+    max-height: min(
+      calc(
+        100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      ),
+      100%
+    );
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .gameOverFooter {
+    position: sticky;
+    bottom: -14px;
+    z-index: 2;
+    margin: 0 -14px -14px;
+    padding: 10px 14px 14px;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(18 25 30 / 0.98);
+    box-shadow: 0 -12px 24px rgb(0 0 0 / 0.2);
+  }
+
+  .accessRevealOverlay {
+    padding: 12px;
+  }
+
+  .opponentCueOverlay {
+    width: min(360px, calc(100vw - 24px));
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .cuePosition-top-right {
+    top: 12px;
+    right: 12px;
+  }
+
+  .cuePosition-top-left {
+    top: 12px;
+    left: 12px;
+  }
+
+  .cuePosition-bottom-right {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .cuePosition-bottom-left {
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .opponentCueOverlay small {
+    display: none;
+  }
+
+  .opponentCueBody.hasVisual {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .opponentCueBody.hasVisual .opponentCueText {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .opponentCueCard,
+  .opponentCueCardBack {
+    width: 112px;
+  }
+
+  .opponentCueCard .card {
+    min-height: 154px;
+  }
+
+  .cardTooltip {
+    width: min(220px, calc(100vw - 32px));
+  }
+
+  .cardTooltip.above {
+    transform: translateY(calc(-100% + 3px));
+  }
+
+  .cardTooltip.visible {
+    transform: translateY(0);
+  }
+
+  .cardTooltip.above.visible {
+    transform: translateY(-100%);
+  }
+
+  .opponentCueIcon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .accessRevealPanel {
+    max-height: calc(100vh - 24px);
+    padding: 14px;
+  }
+
+  .accessRevealHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .accessRevealBody {
+    grid-template-columns: 1fr;
+  }
+
+  .accessRevealCard {
+    width: min(230px, 100%);
+    justify-self: center;
+  }
+
+  .accessRevealActions .button {
+    flex: 1 1 150px;
+  }
+
+  .gameOverHero h2 {
+    font-size: 24px;
+  }
+
+  .gameOverHero {
+    grid-template-areas:
+      "copy"
+      "scoreboard"
+      "motif";
+    grid-template-columns: 1fr;
+  }
+
+  .gameOverHero.withVisualMotif {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .resultWinnerMotif {
+    justify-self: stretch;
+  }
+
+  .gameOverHero.withVisualMotif .resultWinnerMotif {
+    min-height: clamp(150px, 38vw, 220px);
+  }
+
+  .resultMotifFrame {
+    width: min(220px, 100%);
+  }
+
+  .gameOverHero.withVisualMotif .resultMotifFrame {
+    min-height: clamp(150px, 38vw, 220px);
+  }
+
+  .gameOverActions {
+    justify-content: stretch;
+  }
+
+  .gameOverActions .seriesExitButton {
+    margin-left: 0;
+  }
+
+  .gameOverActions .button {
+    flex: 1 1 160px;
+  }
+
+  .runSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .runTimelineOverlay {
+    top: 58px;
+    max-width: calc(100vw - 12px);
+  }
+
+  .actionPanelFloatingOverlay {
+    top: 58px;
+    left: 8px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+
+  .actionPanelFloatingWindow {
+    max-height: calc(100dvh - 72px);
+  }
+
+  .aiDecisionDebugOverlay {
+    top: 58px;
+    left: 8px;
+    right: auto;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+
+  .aiDecisionDebugWindow {
+    max-height: calc(100dvh - 72px);
+  }
+
+  .scoredAgendaOverlay {
+    top: 58px;
+    left: 8px;
+    right: 8px;
+    width: calc(100vw - 16px);
+  }
+
+  .scoredAgendaOverlay.corp,
+  .scoredAgendaOverlay.runner {
+    left: 8px;
+    right: 8px;
+  }
+
+  .scoredAgendaPanel {
+    max-height: calc(100vh - 132px);
+  }
+
+  .chronicleEntry {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    padding-right: 8px;
+  }
+
+  .chronicleRail {
+    width: 26px;
+  }
+
+  .chronicleRailIcon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chronicleTopLine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chronicleCategory {
+    justify-self: start;
+  }
+}

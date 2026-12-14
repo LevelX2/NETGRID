@@ -1,0 +1,554 @@
+.boardSection {
+  margin-top: 14px;
+}
+
+.boardSectionTitle {
+  margin-bottom: 10px;
+}
+
+.boardSectionTitle h2 {
+  margin: 0;
+}
+
+.zoneBoardSection {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.section.panel.boardSection.zoneBoardSection {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sideZoneFrame {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sideZoneLead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  align-self: stretch;
+  min-width: 24px;
+  padding-right: 3px;
+  border-right: 1px solid color-mix(in srgb, var(--line), transparent 32%);
+}
+
+.sideZoneFrame .sideZoneTitle {
+  border-right: 0;
+}
+
+.sideZoneBody {
+  min-width: 0;
+}
+
+.sideZoneFrameCountOnly {
+  grid-template-columns: auto;
+  min-height: calc(151px * var(--zone-card-scale, 1) + 12px);
+}
+
+.sideZoneFrameCountOnly .sideZoneLead {
+  padding-right: 0;
+  border-right: 0;
+  align-items: center;
+}
+
+.sideZoneTitle {
+  margin: 0;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.zoneSectionLayout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.zoneSectionLead {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+}
+
+.zoneSectionBody {
+  min-width: 0;
+}
+
+.zoneSectionTitle {
+  margin: 0;
+  color: color-mix(in srgb, var(--runner), white 10%);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.zoneSectionTitle.rigGroupSideLabel {
+  font-size: clamp(12px, calc(var(--cards-min-width, 116px) * 0.13), 16px);
+  border-right-color: color-mix(in srgb, var(--runner), var(--line) 58%);
+  letter-spacing: 0.05em;
+}
+
+.zoneSectionLead .zoneLimitBadge {
+  min-height: 20px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.zoneSectionLead .zoneLimitBadge strong {
+  font-size: 10px;
+}
+
+.desktopHandSpace {
+  grid-column: 1 / -1;
+}
+
+.desktopHandPanel {
+  position: fixed;
+  inset-inline: 12px;
+  inset-block-end: 0;
+  z-index: 150;
+  display: grid;
+  width: max-content;
+  max-width: min(1120px, calc(100% - 24px));
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.desktopHandCards {
+  min-width: 0;
+  max-height: min(55dvh, 360px);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.desktopHandCount {
+  justify-self: center;
+  margin-block-end: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 76%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.desktopHandCount[data-highlighted] {
+  outline: 1px solid var(--cue);
+}
+
+.fixedZoneCards.desktopHandFan {
+  --hand-action-height: 20px;
+  --desktop-hand-edge-padding: calc(
+    12px + var(--cards-min-width, 108px) * 0.15
+  );
+  width: calc(
+    var(--desktop-hand-preferred-run) + 2 * var(--desktop-hand-edge-padding)
+  );
+  min-width: calc(
+    var(--cards-min-width, 108px) + var(--desktop-hand-minimum-run) + 2 *
+      var(--desktop-hand-edge-padding)
+  );
+  --desktop-hand-rotation-padding: calc(
+    8px + var(--cards-min-width, 108px) * 0.055
+  );
+  padding-inline: var(--desktop-hand-edge-padding);
+  padding-block: calc(
+      var(--hand-action-height) + 6px + var(--desktop-hand-rotation-padding)
+    )
+    calc(var(--desktop-hand-rotation-padding) - 5px);
+}
+
+@media (pointer: coarse) {
+  .fixedZoneCards.desktopHandFan {
+    --hand-action-height: 28px;
+  }
+}
+
+.desktopHandFanCard {
+  flex: 0 0 var(--cards-min-width, 108px);
+  min-width: 0;
+  margin-block-start: var(--desktop-hand-drop);
+  transform: rotate(var(--desktop-hand-angle));
+  transform-origin: center bottom;
+}
+
+.desktopHandFanCard + .desktopHandFanCard {
+  margin-inline-start: var(
+    --cards-overlap-offset,
+    calc(var(--cards-min-width, 108px) * -0.42)
+  );
+}
+
+.desktopHandFanCard > .cardSlot > .card:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: -2px;
+}
+
+/* Keep shortcuts on the card face in the exposed left strip. */
+.desktopHandFanCard .cardDiscardShortcut,
+.desktopHandFanCard .cardChoiceShortcut {
+  left: 18px;
+}
+
+.desktopHandFanCard .cardActionMarker {
+  bottom: calc(100% + 6px);
+  min-width: 26px;
+  height: var(--hand-action-height);
+  padding: 0;
+  background: var(--runner);
+  color: var(--mark-text);
+  border-color: color-mix(in srgb, var(--runner), white 50%);
+  box-shadow:
+    0 0 0 1px #061521c9,
+    0 2px 4px #06152155;
+}
+
+.desktopHandFanCard .cardActionMarker > svg {
+  width: 13px;
+  height: 13px;
+  opacity: 1;
+  filter: none;
+}
+
+.desktopHandFanCard .cardActionMarker:is(:hover, :focus-visible, .active) {
+  background: var(--mark-text);
+  color: var(--runner);
+  border-color: var(--runner);
+}
+
+.desktopHandFanCard .cardActionMarker::before {
+  inset: -5px -4px;
+}
+
+.runnerGripHeapLayout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: safe center;
+  width: 100%;
+  max-width: 100%;
+  gap: 10px;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.runnerGripHeapLayout .sideZoneFrame,
+.zoneBoardSection > .sideZoneFrame {
+  box-sizing: border-box;
+  min-width: 0;
+  width: fit-content;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid
+    color-mix(in srgb, var(--runner-zone-accent), var(--line) 68%);
+  border-radius: 8px;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--chronicle-run), transparent 91%),
+      color-mix(in srgb, var(--chronicle-run), transparent 91%)
+    ),
+    var(--board-runner-zone-bg);
+}
+
+.zoneBoardSection > .sideZoneFrame.corp {
+  border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 68%);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--corp-status-accent), transparent 90%),
+      color-mix(in srgb, var(--corp-status-accent), transparent 90%)
+    ),
+    var(--board-corp-zone-bg);
+}
+
+.runnerGripHeapLayout .sideZoneFrame.corp {
+  border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 68%);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--corp-status-accent), transparent 90%),
+      color-mix(in srgb, var(--corp-status-accent), transparent 90%)
+    ),
+    var(--board-corp-zone-bg);
+}
+
+.runnerGripZone {
+  order: 1;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Flex lines use the compact hand width; only then does Grip take free space. */
+.runnerGripHeapLayout
+  > .runnerGripZone.runnerGripZoneExpanding:not(.sideZoneFrameCountOnly) {
+  flex: 1 1 auto;
+}
+
+.runnerGripHeapLayout .fixedZoneCards.handCardsRowExpanding {
+  --cards-overlap-offset: clamp(
+    min(
+      calc(var(--cards-min-width, 108px) * -0.42),
+      calc(
+        var(--hand-card-minimum-step) - var(--cards-min-width, 108px) -
+          var(--hand-card-gap)
+      )
+    ),
+    calc(
+      (
+          100% - var(--cards-min-width, 108px) * var(--hand-card-count) -
+            var(--hand-card-gap) * var(--hand-card-steps)
+        ) /
+        var(--hand-card-steps)
+    ),
+    0px
+  );
+  column-gap: var(--hand-card-gap);
+  width: var(--hand-card-preferred-width);
+  min-width: 100%;
+  max-width: 100%;
+}
+
+.runnerStackZone {
+  order: 2;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.runnerHeapZone {
+  order: 4;
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.runnerGripHeapLayout .sideZoneFrame.runnerHeapZone {
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.runnerGripHeapLayout .sideZoneFrame.runnerHeapZone.sideZoneFrameCountOnly {
+  justify-self: start;
+  width: fit-content;
+}
+
+.runnerRigZone {
+  order: 3;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Compact zones gather first; expanded zones keep Grip / Stack / Rig / Heap. */
+.runnerGripHeapLayout > .sideZoneFrameCountOnly {
+  order: 0;
+}
+
+.runnerRigZone .sideZoneBody {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.fixedZoneCards {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  min-height: calc(var(--cards-min-width, 108px) * 1.4);
+  overflow: visible;
+}
+
+.fixedZoneCards.handCardsRow {
+  overflow: visible;
+}
+
+.fixedZoneCards .cardSlot {
+  flex: 0 0 var(--cards-min-width, 108px);
+  width: var(--cards-min-width, 108px);
+  max-width: var(--cards-min-width, 108px);
+  z-index: 1;
+}
+
+.fixedZoneCards .cardSlot + .cardSlot {
+  margin-left: var(
+    --cards-overlap-offset,
+    calc(var(--cards-min-width, 108px) * -0.42)
+  );
+}
+
+.fixedZoneCards .cardSlot:hover,
+.fixedZoneCards .cardSlot:focus-within {
+  z-index: 38;
+}
+
+.runnerHeapHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.runnerHeapHead strong {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.runnerHeapHead .zoneLimitBadge {
+  min-height: 20px;
+  padding: 2px 6px;
+}
+
+.runnerHeapOverlapRow {
+  --zone-stack-card-width: calc(108px * var(--zone-card-scale, 1));
+  --zone-stack-card-height: calc(151px * var(--zone-card-scale, 1));
+  --zone-stack-card-step: calc(38px * var(--zone-card-scale, 1));
+  --zone-stack-visible-steps: 5;
+  --zone-stack-width: calc(
+    var(--zone-stack-card-width) +
+      (var(--zone-stack-card-step) * var(--zone-stack-visible-steps))
+  );
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--zone-stack-card-step), var(--zone-stack-card-step))
+  );
+  grid-auto-rows: var(--zone-stack-card-height);
+  gap: calc(8px * var(--zone-card-scale, 1)) 0;
+  align-items: flex-start;
+  width: var(--zone-stack-width);
+  max-width: 100%;
+  min-height: var(--zone-stack-card-height);
+  padding-right: calc(
+    var(--zone-stack-card-width) - var(--zone-stack-card-step)
+  );
+  overflow-x: visible;
+  overflow-y: visible;
+}
+
+.runnerHeapOverlapRow .cardSlot {
+  width: var(--zone-stack-card-width);
+  max-width: var(--zone-stack-card-width);
+  z-index: 1;
+}
+
+.runnerHeapOverlapRow .cardSlot + .cardSlot {
+  margin-left: 0;
+}
+
+.runnerHeapOverlapRow .cardSlot:hover,
+.runnerHeapOverlapRow .cardSlot:focus-within {
+  z-index: 38;
+}
+
+.runnerStackZone .sideZoneBody {
+  display: grid;
+  align-content: start;
+}
+
+.runnerStackPreview {
+  display: grid;
+  place-items: start center;
+  min-height: calc(151px * var(--zone-card-scale, 1));
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--board-runner-lane-bg);
+}
+
+.runnerStackBack {
+  width: calc(108px * var(--zone-card-scale, 1));
+  aspect-ratio: 5 / 7;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--runner-zone-accent), var(--line) 44%);
+  border-radius: 6px;
+  background-color: #151d26;
+  background-image:
+    linear-gradient(135deg, rgb(255 255 255 / 0.08), transparent 34%),
+    url("/card-backs/netgrid-runner-back.png");
+  background-position: center, center;
+  background-size: cover, contain;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow: var(--card-shadow);
+}
+
+.runnerStackBack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.1), transparent 36%),
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--runner-zone-accent), transparent 70%),
+      transparent 54%
+    );
+  pointer-events: none;
+}
+
+.runnerStackBack::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid color-mix(in srgb, var(--runner-zone-accent), white 16%);
+  border-radius: 4px;
+  z-index: 1;
+}
+
+.runnerStackBack span {
+  display: none;
+}
+
+.zoneLimitBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--zone-chip-bg);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.zoneLimitBadge strong {
+  color: var(--text);
+  font-size: 11px;
+}
+
+.splitButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}

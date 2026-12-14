@@ -1,6 +1,6 @@
 # Lokale Datei-Deckbibliothek
 
-Stand: 2026-12-12
+Stand: 2026-12-14
 
 ## Entscheidung
 
@@ -77,3 +77,29 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
   Standarddeckauswahl trägt ein Würfelsymbol. Das Ein-/Ausklappen ändert
   die Deckwahl nicht. Die Auswahl ist auch per
   Tastatur bedienbar und schließt bei Escape oder Verlassen des Felds.
+
+## Bearbeitungsstände im Browser
+
+Die gespeicherte Basis eines persönlichen Decks und sein laufender Entwurf
+sind getrennte Zustände. Eine Speicherantwort verändert ausschließlich das
+betroffene Deck. Andere offene Entwürfe bleiben erhalten, auch beim Anlegen,
+Kopieren, Importieren oder Löschen eines Decks.
+
+`features/decks/account-deck-writes.ts` führt Account-Schreibaufträge in
+Reihenfolge aus und verwendet dabei die zuletzt bestätigte Deckversion.
+Der erste erfolgreiche Bibliotheksabruf muss abgeschlossen sein, bevor
+Schreibvorgänge zugelassen werden. Während des Ladens oder nach einem
+Ladefehler bleiben die entsprechenden Schaltflächen gesperrt. So kann eine
+verspätete initiale Liste kein inzwischen angelegtes Deck ersetzen.
+Der gespeicherte Fingerprint wird nach erfolgreicher Antwort aktualisiert.
+Der sichtbare Entwurf wird nur ersetzt, wenn sein Fingerprint noch dem
+eingereichten Stand entspricht. Während des Speicherns entstandene Änderungen
+bleiben damit sichtbar und ungespeichert. Normales Speichern ändert die
+aktuelle Deckauswahl nicht.
+
+Jeder Auftrag gehört zum Accountkontext, in dem er begonnen wurde. Nach einem
+Kontextwechsel dürfen ausstehende Antworten weder die neue Bibliothek noch
+deren Meldungen oder Ladezustand verändern; noch nicht begonnene Aufträge des
+alten Kontexts werden nicht mehr gesendet. Ein fehlgeschlagener aktueller
+Speicherauftrag zeigt eine Fehlermeldung und erhält den Entwurf. Nachfolgende
+ausdrückliche Aufträge bleiben ausführbar.

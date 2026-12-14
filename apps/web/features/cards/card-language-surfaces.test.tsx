@@ -179,6 +179,7 @@ describe.each(["de", "en", "fr"] as const)(
           onTypeFilter={ignore}
           onSelectAllTypes={ignore}
           onClearTypeFilters={ignore}
+          onRetry={ignore}
         />,
         language,
       );
@@ -208,6 +209,7 @@ describe.each(["de", "en", "fr"] as const)(
             playableCards={[card]}
             cardDetailsById={{ 650: card }}
             catalogStatus="ready"
+            onRetryCatalog={ignore}
             importText=""
             exportText=""
             onCreateEmpty={ignore}

@@ -44,6 +44,16 @@ Eingaben gesperrt. Verspätete Updates können einen neueren Stand nicht
 überschreiben. Der [Lastvergleich mit zehn Partien](../maintenance/action-persistence-contract.md#inkrementelle-chronik-im-lastvergleich)
 führt die gemessene Datenmenge und Antwortzeit.
 
+Im Browser führt `features/match-session/match-session-state.ts` die aktuelle
+Sitzung und ihre sichtbare Lobby- oder Spielersicht gemeinsam. Bootstrap,
+Wiederherstellung, Lifecycle-Antworten und WebSocket-Updates verwenden
+dieselbe Annahme für Sitzung, Spielseite und fortlaufende MatchVersion.
+Eine alte HTTP-Antwort kann daher keinen neueren Live-Stand zurücksetzen.
+Umgekehrt aktualisiert eine akzeptierte HTTP-Sicht auch die Versions- und
+Chronikbasis des aktiven Transports. Sitzungsrevisionen binden Anfragen und
+Verbindungscallbacks an den Kontext ihres Starts, auch wenn zwischenzeitlich
+dieselbe Partie mit erneuerten Zugangsdaten geöffnet wurde.
+
 Aktionsanfragen tragen StateVersion und MatchVersion aus demselben
 Update. Undo-Anfragen binden die Ziel-Ereignis-ID an die MatchVersion.
 Der Server prüft diese Versionen unter dem Match-Lock. Nach einer
@@ -56,6 +66,16 @@ neueren Spielupdate sind die Eingaben gesperrt. Eine passende Ablehnung
 oder ein Verbindungswechsel gibt die Sperre frei. Ein eigenständiger
 WebSocket-Fehler zur Aktion trägt den Idempotenzschlüssel der Anfrage und
 geht an deren Verbindung.
+
+Die UI erzeugt je Auftrag einen frischen Idempotenzschlüssel. Dessen erste
+Annahme setzt unter dem Match-Lock die Übereinstimmung der eingereichten
+MatchVersion voraus und erhöht diese anschließend. Nach einer passenden
+positiven Quittung genügt deshalb eine angenommene Spielersicht mit höherer
+MatchVersion als im Auftrag für die Freigabe. Eine zusätzliche Untergrenze
+für die Engine-StateVersion wäre falsch: Ein zwischenzeitliches Undo kann
+sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
+diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
+und deren Sitzungsrevision gebunden.
 
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
@@ -74,6 +94,36 @@ ausgewählten Reiter „Match erstellen“.
 Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
 Die kontogebundene Wiederaufnahme erfasst aktive öffentliche Spiele mit
 eigener Teilnehmerbindung.
+
+## Fehler beim lokalen Speichern der Wiederaufnahme
+
+Eine erfolgreiche Serverantwort wird zuerst als aktuelle Sitzung und Sicht
+angenommen. Die lokale Speicherung ist ein eigener Vorgang mit sichtbarem
+Ergebnis. Verweigerte Storage-Getter, Schreibzugriffe oder Löschungen dürfen
+weder den Zugang zur bereits erzeugten Partie noch den Socket-Neuaufbau,
+terminale Verbindungsübergänge oder das Verlassen unterbrechen.
+
+`app/session-recovery.ts` führt reine Lesezugriffe und explizite
+Mutationsergebnisse für Tab-Sitzung, Wiederaufnahmedaten und Recent-Liste.
+`features/match-session/match-session-storage.ts` hält die offenen Absichten
+und tokenfreie Diagnosen. Unabhängige Speicherziele liefern auch bei einem
+Teilfehler ihren eigenen Status. Eine Fehlermeldung bleibt neben normalen
+Spielmeldungen sichtbar und kann ausdrücklich erneut versucht werden.
+
+Die Wiederholung verwendet die aktuelle Sitzungsabsicht und führt keine
+Match-Erstellung oder keinen Beitritt erneut aus. Ein Seiten-/Partiewechsel,
+erneuerte Zugangsdaten sowie Beenden oder Verlassen verhindern, dass alte
+Zugangsdaten wieder gespeichert werden. Löschungen bleiben an Match und
+Spielseite gebunden; ihre Wiederholung prüft die je Speicherziel zuvor
+tatsächlich gelesenen oder erfolgreich gespeicherten Einträge und schützt
+auch deren Erneuerung in einem anderen Browser-Tab. Das gilt auch, wenn nach
+einer teilweise fehlgeschlagenen Speicherung noch unterschiedliche
+Zugangsdaten in den Speicherzielen liegen. Ohne eine solche vorherige
+Beobachtung bleibt eine noch passende Bereinigung sichtbar fehlgeschlagen;
+der Retry löscht keinen inzwischen aufgetauchten Eintrag auf Verdacht.
+Serien mit einem verfügbaren Folgespiel behalten ihren Wiederaufnahmevertrag.
+Während ein Speicherfehler offen ist, darf die UI eine Wiederaufnahme nach
+dem Schließen nicht als gesichert darstellen.
 
 ## Regel
 

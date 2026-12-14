@@ -229,8 +229,13 @@ Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
 `data/local-assets/card-images/generated-maintenance-window/` ausgeliefert.
 `data/card-assets/maintenance-window/cards.images.json` bindet ihre normale
 Printing-ID, Sprache und den SHA256 der jeweiligen WebP-Datei. Der Export läuft
-über `@netgrid/runtime-data/display-assets`; Manifest und diese präzise
-WebP-Pfadfamilie sind als `product_optional` klassifiziert. Karten- und
+für Werkzeuge und Prüfungen über `@netgrid/runtime-data/display-assets`.
+Die UI verwendet `@netgrid/runtime-data/browser-display-assets`: Der generierte
+Index enthält nur Karten-/Printing-Kennung, Sprachfassungen, Titel, Bildpfade,
+Inhaltshashes und die zur Bindungsprüfung nötigen Sammlungsfelder. Art-Prompts,
+Quellen, Regeltexte und Renderdiagnosen werden nicht in den Browser importiert.
+Manifeste, Browserindex und diese präzise WebP-Pfadfamilie sind als
+`product_optional` klassifiziert. Karten- und
 Tooltip-Sprache wählen ihre Fassung unabhängig voneinander und von der
 Oberflächensprache (`de`, `en`, `fr`; fehlende Fassungen verwenden Englisch).
 Die URL-Version und der ETag verwenden den
@@ -250,15 +255,20 @@ derselbe gemeinsame Aktivierungsschritt.
 Die Aktivierung prüft alle deklarierten Familien, Pflichtsprachen, eindeutigen
 Karten-/Printing-Bindungen, Produktklassifikationen sowie jede Bilddatei auf
 Inhaltshash, vollständige Decodierung, verlustfreien VP8L-Bitstream und Vollkartengröße. Erst nach vollständigem Erfolg
-ersetzt sie `packages/runtime-data/src/display-assets.ts` atomar. Bei Fehlern
-bleibt die bisherige Einbindung unverändert; die Diagnose nennt Code und Pfad.
-`corepack pnpm check:display-assets` prüft zusätzlich, dass die Laufzeitimporte
-exakt der geprüften Konfiguration entsprechen. CI prüft diesen Vertrag und
+bereitet sie `packages/runtime-data/src/display-assets.ts` und
+`data/card-assets/browser-display-assets.json` vollständig vor und ersetzt
+jede Datei atomar. Bei Validierungsfehlern bleibt die bisherige Einbindung
+unverändert; die Diagnose nennt Code und Pfad.
+`corepack pnpm check:display-assets` prüft zusätzlich, dass Laufzeitimporte und
+Browserindex exakt der geprüften Konfiguration und den Manifesten entsprechen.
+CI prüft diesen Vertrag und
 die Regressionen für fehlende Manifeste, Sprachen und Bilddateien sowie
 abgebrochene Renderausgaben.
 
-`display-assets.ts` wird nicht von Hand bearbeitet. Der Webclient bindet die
-geprüften Familien über `fullCardImageCollections` gemeinsam ein; neue
+Beide erzeugten Dateien werden nicht von Hand bearbeitet. Die reine Projektion
+liegt in `scripts/lib/browser-display-assets.mjs` und hat keinen eigenen
+Aktivierungspfad. Der Webclient bindet die geprüften Familien über
+`fullCardImageCollections` des Browserindex gemeinsam ein; neue
 Familien benötigen dort keine weiteren Importe. Auch bei laufendem Devserver
 erhält damit erst eine vollständig erzeugte Bildfamilie einen Laufzeitimport.
 

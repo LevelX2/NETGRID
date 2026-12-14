@@ -31,6 +31,7 @@ import { primaryDeckNeedsAi } from "./ai-deck-selection";
 import type { DeckSlotSelection } from "../decks/deck-slot-selection";
 import type { AccountMatchStartDeckSelection } from "../account/account-match-start-preferences-client";
 import type { TraceRulesProfile } from "@netgrid/shared";
+import type { MatchEntryKind } from "../match-session/match-entry-request";
 
 type AiDifficulty = "easy" | "normal" | "hard";
 type AiDeckPolicy =
@@ -53,6 +54,7 @@ type MatchStartLocalDeck = {
 };
 
 export function MatchHostConsole({
+  entryPending,
   deckSelectionInvalid,
   rulesFormatId,
   playMode,
@@ -133,6 +135,7 @@ export function MatchHostConsole({
   onSelectedParticipantBRunnerLocalDeckId,
   onSelectedParticipantBCorpLocalDeckId,
 }: {
+  entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
@@ -438,7 +441,9 @@ export function MatchHostConsole({
         onClick={onCreateMatch}
         data-testid="create-match"
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
+        aria-busy={entryPending === "create"}
         disabled={
+          entryPending !== null ||
           preferencesLoading ||
           preferencesLoadFailed ||
           standardDeckCatalogBlocksStart ||
@@ -457,11 +462,13 @@ export function MatchHostConsole({
         ) : (
           <Play size={17} fill="currentColor" aria-hidden="true" />
         )}
-        {gameMode === "ai_vs_ai"
-          ? t("watchSimulation")
-          : isHumanVsHuman
-            ? t("createLobby")
-            : t("createMatch")}
+        {entryPending === "create"
+          ? t("creating")
+          : gameMode === "ai_vs_ai"
+            ? t("watchSimulation")
+            : isHumanVsHuman
+              ? t("createLobby")
+              : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
         rulesFormatId={rulesFormatId}

@@ -251,6 +251,33 @@
       "music": "Début, tours et résultat",
       "disable": "Désactiver les effets audio",
       "enable": "Activer les effets audio · tester le son"
+    },
+    "storage": {
+      "title": "Impossible de charger ou d’enregistrer les paramètres",
+      "readFailed": "{setting} : impossible de lire les paramètres enregistrés.",
+      "parseFailed": "{setting} : les paramètres enregistrés ne sont pas valides.",
+      "writeFailed": "{setting} : la modification n’a pas pu être enregistrée. Les valeurs enregistrées restent inchangées.",
+      "retry": "Réessayer",
+      "areas": {
+        "gameplay": "Déroulement de la partie",
+        "actionPanelPosition": "Position du panneau d’actions",
+        "debugPosition": "Position du diagnostic IA",
+        "cardImages": "Affichage des cartes",
+        "cardTooltips": "Aperçu des cartes",
+        "chronicle": "Chronique",
+        "audio": "Audio",
+        "actionCues": "Indications d’action",
+        "cuePosition": "Position des indications",
+        "cardSize": "Taille des cartes",
+        "appearance": "Palette de couleurs",
+        "pacing": "Rythme de l’IA",
+        "cardPreview": "Zone des cartes",
+        "matchSetup": "Configuration de la partie",
+        "displayName": "Nom affiché",
+        "other": "Paramètres"
+      },
+      "reset": "Rétablir les valeurs par défaut",
+      "resetHint": "Les paramètres non valides peuvent être remplacés explicitement par les valeurs par défaut."
     }
   },
   "AppShell": {
@@ -292,7 +319,10 @@
       "closeOptions": "Fermer les options",
       "close": "Fermer"
     },
-    "confirmationDialog": { "eyebrow": "Confirmation", "cancel": "Annuler" },
+    "confirmationDialog": {
+      "eyebrow": "Confirmation",
+      "cancel": "Annuler"
+    },
     "topbar": {
       "answerUndo": "Répondre à la demande d'annulation",
       "requestUndo": "Demande d'annulation",
@@ -337,6 +367,14 @@
       "decline": "Refuser",
       "pending": "La dernière action reste en vigueur jusqu'à ce que l'autre joueur soit d'accord.",
       "request": "Demande d'annulation"
+    },
+    "workspaceLoading": {
+      "loading": "Chargement de l’espace …",
+      "failed": "Cet espace n’a pas pu être ouvert.",
+      "retry": "Réessayer",
+      "reloadRequired": "Les fichiers nécessaires de l’application n’ont pas pu être chargés. Rechargez la page pour ouvrir cet espace.",
+      "reload": "Recharger la page",
+      "saveBeforeReload": "Enregistrez d’abord vos brouillons de decks. Vous pourrez ensuite recharger la page pour ouvrir cet espace."
     }
   },
   "Account": {
@@ -458,7 +496,11 @@
         "draw": "Dessiner",
         "abandoned": "Abandonné"
       },
-      "opponentKind": { "account": "Compte", "guest": "Invité", "ai": "IA" },
+      "opponentKind": {
+        "account": "Compte",
+        "guest": "Invité",
+        "ai": "IA"
+      },
       "matchMode": {
         "human_vs_human": "Humain contre humain",
         "human_runner_vs_corp_ai": "Runner contre Corp IA",
@@ -486,7 +528,10 @@
         "active": "Actif",
         "finished": "Terminé"
       },
-      "view": { "detailed": "Détaillé", "compact": "Compacte" },
+      "view": {
+        "detailed": "Détaillé",
+        "compact": "Compacte"
+      },
       "loading": "Chargement des jeux publics…",
       "empty": {
         "all": "Aucun jeu public trouvé.",
@@ -496,8 +541,15 @@
       },
       "lastUpdated": "Dernière mise à jour : {date}",
       "updated": "{date} mis à jour",
-      "status": { "open": "Ouvert", "active": "Actif", "finished": "Terminé" },
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "status": {
+        "open": "Ouvert",
+        "active": "Actif",
+        "finished": "Terminé"
+      },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "winner": "Gagnant",
       "versus": "contre",
       "participantsPreparing": "Préparation des participants",
@@ -613,7 +665,11 @@
       "seriesCorpLine": "{name} comme Corp {agenda} AP / {match} MP",
       "matchId": "Identifiant de match",
       "missingMatchId": "manquant – données de résultat incomplètes",
-      "identity": { "account": "Compte", "ai": "IA", "guest": "Invité" },
+      "identity": {
+        "account": "Compte",
+        "ai": "IA",
+        "guest": "Invité"
+      },
       "identityAria": "Identité : {label}",
       "identityTitle": {
         "account": "Compte connecté",
@@ -650,7 +706,10 @@
       "restoreSession": "Session de restauration",
       "activeLocalSession": "Session locale active",
       "match": "Correspond à {id}",
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "notConnected": "non connecté",
       "reconnectActiveHelp": "Reconnecter la session locale active",
       "noReconnectToken": "Aucun jeton de reconnexion n'est disponible pour cette session.",
@@ -761,9 +820,11 @@
       "runnerDeck": "Votre platine Runner",
       "corpDeck": "Votre platine Corp",
       "manual": "Entrez manuellement",
-      "joinWithDecks": "Rejoignez les decks"
+      "joinWithDecks": "Rejoignez les decks",
+      "joining": "Connexion à la partie…"
     },
     "host": {
+      "creating": "Préparation de la partie…",
       "observerProfile": "Profil d'observateur",
       "playerProfile": "Profil du joueur",
       "observerName": "Nom de l'observateur",
@@ -802,7 +863,10 @@
           "human_vs_ai": "Humain contre IA",
           "ai_vs_ai": "IA contre IA"
         },
-        "side": { "runner": "Runner", "corp": "Corp" },
+        "side": {
+          "runner": "Runner",
+          "corp": "Corp"
+        },
         "sideRandom": "Le côté sera randomisé",
         "startsAs": "Vous commencez sous le nom de {side}",
         "yourSideRandom": "Votre côté sera randomisé",
@@ -873,7 +937,10 @@
       "waitingForOpponent": "En attendant l'adversaire",
       "terminalStatus": "Statut de match terminale",
       "readyLobby": "Hall d'entrée prêt à l'emploi",
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideRandomized": "Le côté sera randomisé au début",
       "startsAs": "Vous commencez sous le nom de {side}",
       "matchCreated": "Match créée",
@@ -967,7 +1034,10 @@
   },
   "Decks": {
     "selection": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideArea": "Zone {side}",
       "randomStandard": "Deck standard aléatoire",
       "standard": "{name}",
@@ -1136,7 +1206,10 @@
       "all": "Tout",
       "showDeck": "Afficher le deck",
       "noLocalDeck": "Pas de deck local",
-      "sideValue": { "runner": "Runner", "corp": "Corp" },
+      "sideValue": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "selectPreviewCard": "Sélectionnez une carte à prévisualiser.",
       "cardLibrary": "Bibliothèque de cartes",
       "librarySummary": "Cartes {visible} ou {total} visibles et valides {side}",
@@ -1265,11 +1338,16 @@
     "activeSpecialFilters": "{count, plural, one {# filtre spécial actif} other {# filtres spéciaux actifs}}",
     "noSpecialFilters": "Aucun filtre spécial actif",
     "resetSpecialFilters": "Réinitialiser les filtres spéciaux",
-    "setPicker": { "withoutSet": "Sans {set}" },
+    "setPicker": {
+      "withoutSet": "Sans {set}"
+    },
     "side": "Côté",
     "all": "Tout",
     "none": "Aucun",
-    "sideValue": { "runner": "Runner", "corp": "Corp" },
+    "sideValue": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "status": {
       "imported": "Importé",
       "validated": "Validé",
@@ -1322,7 +1400,8 @@
     "loadFailed": "Impossible de charger les cartes.",
     "yes": "oui",
     "no": "non",
-    "noCardSelected": "Aucune carte sélectionnée."
+    "noCardSelected": "Aucune carte sélectionnée.",
+    "retry": "Réessayer"
   },
   "Actions": {
     "controls": {
@@ -1338,12 +1417,21 @@
       "cost": "Coût : {cost}",
       "newRemote": "Nouvelle télécommande"
     },
-    "choices": { "discardTitle": "Jeter", "discard": "Jeter" },
+    "choices": {
+      "discardTitle": "Jeter",
+      "discard": "Jeter"
+    },
     "panel": {
       "setup": "Configuration",
       "choicePaused": "Le choix de la carte sera réouvert une fois la connexion rétablie.",
-      "side": { "runner": "Runner", "corp": "Corp" },
-      "sideAi": { "runner": "Runner IA", "corp": "Corp IA" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
+      "sideAi": {
+        "runner": "Runner IA",
+        "corp": "Corp IA"
+      },
       "sideDecision": "Décision {side}",
       "newRemote": "Nouvelle télécommande",
       "runnerMulligan": "Runner décide de la main d'ouverture.",
@@ -1618,7 +1706,11 @@
       "move": "Notification de déplacement",
       "hiddenCard": "Carte face cachée",
       "queued": "{count, plural, one {Encore # notification} other {Encore # notifications}}",
-      "actor": { "runner": "Runner", "corp": "Corp", "game": "Jeu" },
+      "actor": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "game": "Jeu"
+      },
       "singleAction": "{number}. Action {actor}",
       "actionRange": "Actions {actor} {start}–{end}"
     }
@@ -1724,7 +1816,10 @@
       "title": "Contenu · {fort}"
     },
     "clock": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "expired": "{side} expiré",
       "deciding": "{side} décide",
       "paused": "Chronomètre en pause",
@@ -1753,7 +1848,10 @@
       "removed": "Supprimé du jeu"
     },
     "status": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "tagHelp": "Les balises identifient le Runner. De nombreuses balises permettent des actions de suivi plus fortes de la part du Corp contre le Runner ou ses ressources.",
       "coreDamageHelp": "Les dommages au noyau sont des dommages permanents au Runner. Cela réduit la taille maximale de la main et est provoqué par des effets qui infligent explicitement des dégâts de base.",
       "deciding": "Décider",
@@ -1768,7 +1866,10 @@
       "collapse": "Réduire {label}"
     },
     "resources": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "ai": "{side} IA",
       "opponent": "Adversaire",
       "you": "Vous",
@@ -1785,7 +1886,10 @@
       "agendaHelp": "Les points de l'agenda décident du jeu : le Corp marque les agendas et le Runner vole les agendas."
     },
     "counters": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "sideCounters": "Compteurs {side}",
       "serverCounters": "Compteurs {server}",
       "serverStatus": "Statut {server}"
@@ -1833,7 +1937,10 @@
       "showBacks": "Afficher les cartes face cachée sous forme de dos de cartes"
     },
     "run": {
-      "side": { "runner": "Runner", "corp": "Corp" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
       "viewedIce": "Vu ICE",
       "visibleIce": "Visible ICE",
       "hiddenIce": "Face cachée ICE",
@@ -1890,8 +1997,15 @@
       "emptyHq": "Aucune carte dans HQ."
     },
     "page": {
-      "side": { "runner": "Runner", "corp": "Corp" },
-      "winnerSide": { "runner": "Runner", "corp": "Corp", "draw": "Dessiner" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp"
+      },
+      "winnerSide": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "draw": "Dessiner"
+      },
       "gameEnded": "Jeu terminé",
       "noMatch": "Aucune match",
       "connected": "Connecté",
@@ -1925,7 +2039,7 @@
       "reconnect": "Reconnecter",
       "resume": "CV",
       "retryPreferences": "Réessayer",
-      "preferencesLoading": "Chargement des préférences du compte…",
+      "preferencesLoading": "Chargement des préférences de partie…",
       "deckLabel": {
         "aiARunner": "IA A · Runner",
         "runnerAi": "Runner IA",
@@ -2107,14 +2221,14 @@
     "personalDecksLoadFailed": "Les decks personnels n'ont pas pu être chargés.",
     "fileDeckLibraryUnavailable": "La bibliothèque de decks basée sur des fichiers n'est pas disponible.",
     "savedDeckSelectionInvalid": "Un choix de deck enregistré est invalide. Veuillez choisir un deck disponible et valide.",
-    "preferencesLoadFailed": "Les préréglages du compte n'ont pas pu être chargés.",
+    "preferencesLoadFailed": "Les préréglages de partie n'ont pas pu être chargés.",
     "chronicleWidthLoadFailed": "La largeur enregistrée de l’aperçu de carte et de la chronique de partie n’a pas pu être chargée. Veuillez recharger la page.",
     "chronicleWidthSaveFailed": "La largeur de l’aperçu de carte et de la chronique de partie n’a pas pu être enregistrée. La dernière largeur confirmée est conservée. Veuillez réessayer.",
     "preferencesSaveFailed": "Les préréglages du compte n'ont pas pu être enregistrés.",
     "paymentUnmarked": "{ability} : réservation effacée.",
     "paymentMarked": "{ability} est réservé pour le prochain paiement éligible.",
     "standardDecksUnavailable": "Les decks standard n'ont pas pu être chargés. Choisissez deux decks personnels ou rechargez le catalogue de decks standard.",
-    "preferencesStillLoading": "Les préréglages de votre compte sont toujours en cours de chargement. Veuillez recommencer le match dans un instant.",
+    "preferencesStillLoading": "Les préréglages de votre partie sont toujours en cours de chargement. Veuillez relancer la partie dans un instant.",
     "preferencesSaveBeforeStartFailed": "Les préréglages de votre compte n'ont pas pu être enregistrés avant le démarrage. Le match commencera de toute façon.",
     "deckNotReady": "Le deck choisi est indisponible ou invalide. Vérifiez le pool de cartes et le choix du deck.",
     "matchCreateFailed": "Le match n’a pas pu être créé.",
@@ -2180,6 +2294,7 @@
     "deckCreateFailed": "Le deck n'a pas pu être créé.",
     "newDeckSaved": "Nouveau deck enregistré. Ajoutez des cartes et enregistrez explicitement vos modifications.",
     "personalDeckSaved": "Deck personnel enregistré.",
+    "personalDeckSaveFailed": "Le deck personnel n’a pas pu être enregistré. Vos modifications restent disponibles sans être enregistrées.",
     "deckSaved": "Deck enregistré.",
     "personalCopySaved": "Copie du deck personnel enregistrée.",
     "deckCopySaved": "Copie du deck enregistrée.",
@@ -2216,7 +2331,8 @@
     "forfeitConfirm": "Forfait",
     "cancelSimulationTitle": "Annuler la simulation ?",
     "cancelSimulationMessage": "La simulation IA contre IA se termine sans gagnant. Le dernier état réel du moteur reste visible sur le tableau.",
-    "cancelSimulationConfirm": "Annuler la simulation"
+    "cancelSimulationConfirm": "Annuler la simulation",
+    "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez."
   },
   "Replay": {
     "noReplaySelected": "Aucune rediffusion sélectionnée.",
@@ -2224,7 +2340,10 @@
     "backToGames": "Retour aux parties",
     "controls": "Commandes du replay",
     "perspective": "Point de vue",
-    "side": { "runner": "Runner", "corp": "Corp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "toStart": "Allez pour commencer",
     "previous": "Précédent",
     "pause": "Pause",
@@ -2236,7 +2355,11 @@
     "speed": "Vitesse",
     "loading": "Chargement de la rediffusion…",
     "board": {
-      "side": { "runner": "Runner", "corp": "Corp", "draw": "Dessiner" },
+      "side": {
+        "runner": "Runner",
+        "corp": "Corp",
+        "draw": "Dessiner"
+      },
       "runnerArea": "Zone Runner",
       "wins": "gagne.",
       "stateTitle": "État de replay",
@@ -2268,7 +2391,10 @@
       "expandGroup": "Développer {group}",
       "collapseGroup": "Réduire {group}"
     },
-    "side": { "runner": "Runner", "corp": "Corp" },
+    "side": {
+      "runner": "Runner",
+      "corp": "Corp"
+    },
     "actor": {
       "you": "Vous",
       "corp": "Le Corp",
@@ -2305,7 +2431,9 @@
       "newRemote": "une nouvelle télécommande",
       "remote": "À distance"
     },
-    "card": { "unknown": "une carte" },
+    "card": {
+      "unknown": "une carte"
+    },
     "actionUse": {
       "single": "Action {start} ce tour-ci",
       "range": "Actions {start} à {end} ce tour-ci"
@@ -2358,7 +2486,9 @@
         "agendaPoints": "Agenda {value}"
       }
     },
-    "access": { "cardPosition": "Carte {number} sur {total}" },
+    "access": {
+      "cardPosition": "Carte {number} sur {total}"
+    },
     "socialEngineering": {
       "result": "Social Engineering : le Runner a caché {hidden} crédits, la Corpo a annoncé {guess} crédits – {outcome}.",
       "correct": "bonne réponse",
@@ -3301,5 +3431,19 @@
     "selectedCount": "{selected} sur {total}",
     "baseAndAddons": "{base} + {count, plural, one {# extension} other {# extensions}}",
     "atLeastOneSet": "Sélectionnez au moins un set. Le set original peut aussi être désélectionné."
+  },
+  "SessionStorage": {
+    "title": "Données de session du navigateur",
+    "readFailed": "Impossible de lire {area}.",
+    "parseFailed": "{area} sont endommagées ou invalides.",
+    "writeFailed": "Impossible d’enregistrer {area}.",
+    "removeFailed": "Impossible de supprimer {area}.",
+    "activeSessionHint": "La partie ouverte reste utilisable. Sa reprise après fermeture n’est pas encore garantie.",
+    "retry": "Réessayer",
+    "areas": {
+      "tab-session": "les données de session de cet onglet",
+      "recovery-session": "les données de reprise",
+      "recent-sessions": "les parties récentes"
+    }
   }
 }
