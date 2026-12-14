@@ -25,6 +25,9 @@ import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/m
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import type { GameState } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
+
+const sourceRezCost = CARD_DEFINITIONS_BY_ID[CARD]!.rezCost!;
 
 afterEach(resetResidentPlanPortfolioMemory);
 function decide(state: GameState, context = input(state, "corp")) {
@@ -84,10 +87,11 @@ it("chooses native funded installation and rez at a defended fort, then earns on
   );
   const second = decide(first.after);
   expect(second.a).toMatchObject({ type: "rez_card", source });
-  expect(second.after.corp.credits).toBe(6);
+  expect(second.a.costs).toEqual([{ credits: sourceRezCost }]);
+  expect(second.after.corp.credits).toBe(8 - sourceRezCost);
   state = toRunnerTurnFromCorpMain(second.after);
   state = run(state, fort);
-  expect(state.corp.credits).toBe(8);
+  expect(state.corp.credits).toBe(8 - sourceRezCost + 2);
   assertReplay(initial, state);
 });
 it("declines an affordable setup on unprotected forts", () => {
@@ -191,7 +195,8 @@ it.each([2, 3, 6])(
       "corp",
       (a) => a.type === "rez_card" && a.source === source,
     );
-    expect(apply(installed, rez).corp.credits).toBe(credits - 2);
+    expect(rez.costs).toEqual([{ credits: sourceRezCost }]);
+    expect(apply(installed, rez).corp.credits).toBe(credits - sourceRezCost);
     const context = contextFor(state);
     const campaigns = corpEconomyDevelopmentCampaigns(
       context,
@@ -218,7 +223,7 @@ it.each([2, 3, 6])(
     ).toBe("corp.economy");
     const second = decide(first.after, contextFor(first.after));
     expect(second.a).toMatchObject({ type: "rez_card", source });
-    expect(second.after.corp.credits).toBe(4);
+    expect(second.after.corp.credits).toBe(credits - sourceRezCost);
     assertReplay(initial, second.after);
   },
 );

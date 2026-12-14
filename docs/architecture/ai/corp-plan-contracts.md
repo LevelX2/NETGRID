@@ -3418,6 +3418,10 @@ Ist die Wertung finanzierbar und durch einen aktuellen legalen Entwicklungsschri
 sowie die vollständige Engine-Quote belegt, darf die generische ICE-Suche
 keinen dafür nötigen Klick verbrauchen. Die Kosten umfassen auch den ersten
 Entwicklungsschritt. Mit einem freien Klick bleibt die Suche möglich.
+Dabei zählt jede aktuell vollständig gequotete Wertungsoption, nicht nur
+die ausgewählte Agenda. Der Meta455-Grenzfall erhält deshalb bei zwei und
+drei Klicks den Score-Vorrang; erst die kontrollierte Vier-Klick-Position
+lässt nach der HQ-Suche sowohl die Zwei- als auch die Drei-Klick-Wertung offen.
 Konkrete Installationen, Rezzen und deren Finanzierung bleiben unabhängig.
 
 Für denselben zugelassenen Draw-Bedarf vergleicht Defense die aktuellen
@@ -5942,12 +5946,16 @@ Installation wird nicht wegen des frei werdenden HQ-Platzes erneut zugelassen.
 Der bisherige Ausschluss fachlich gebundener Aktions-IDs bleibt zusätzlich
 wirksam; unabhängig nützliche zulässige Handkonversionen behalten ihren Weg.
 
-`conditional-placement.native.test.ts` rekonstruiert zwei gespeicherte
-Modellcup-Positionen aus nativen Kommandopräfixen mit jedem Zwischenhash und
-prüft danach einen ausdrücklich kalten Neuplan. Hinterausgang ohne
-Rettungsempfänger und Rechenzeit ohne freigegebenen Einkommensaufbau werden
-nicht als Handbereinigung installiert. Die tatsächlich gewählte Konkurrenzaktion
-läuft durch die Engine und Replay/StateHash. Die regulär entdeckte
+`conditional-placement.native.test.ts` erhält den nativen Modellcup-Präfix
+für Hinterausgang ohne Rettungsempfänger. Der Rechenzeit-Fall nutzt eine
+ausdrücklich kontrollierte aktuelle Position: sechs HQ-Karten, ein ungeschützter
+Remote und ein vollständig bezahlbares Installations-/Rezangebot ohne
+zugelassenen Einkommensaufbau. Sein archivierter Präfix scheitert bereits an
+einem historischen Crowbar-Installationspreis und bleibt als Quelle unverändert.
+Beide Positionen prüfen einen kalten Neuplan und verhindern, dass die abgelehnte
+Platzierung als Handbereinigung erneut zugelassen wird. Die tatsächlich gewählte
+Konkurrenzaktion läuft durch die Engine, Zustandsvalidierung und Replay/StateHash.
+Die regulär entdeckte
 `root-to-hq-preparation.native.test.ts` sichert auch den sinnvollen Aufbau,
 Rez/Reparatur und Rettung; `conditional-start-income.native.test.ts` erhält den
 bezahlten Einkommensaufbau bis zur tatsächlichen Zugbeginn-Gutschrift.
@@ -6061,6 +6069,19 @@ Spender begründen ihn nicht. Dies bewertet das Halten einer Karte; konkrete
 Installations-, Fortschritts- und Scorefolgen bleiben beim Score-Owner.
 
 Die Retentionsfinanzierung zieht fest garantierte Counter einer reinen, unbedingten On-Play-Operation von den noch regulär zu bezahlenden Advances ab. Die Menge stammt aus der kanonischen CardSpec; eine Verteilung auf unterschiedliche Ziele liefert derselben Agenda höchstens einen Counter. Generierte Aktionen und bloße Counterverschiebung erzeugen dadurch keine freien Counter. Paarung 590, Diagnose-Runde 6, G26 D256 belegt Layoffs plus einen regulären Advance bei genau sechs Credits; fünf Credits reichen weiterhin nicht.
+
+Die native Retentionsregression bindet diese Finanzierungsgrenze an eine
+sichtbare HQ-Bedrohung: Codecracker und HQ Interface werden nativ installiert,
+sodass Quandary zwei HQ-Zugriffe zulässt. Data Wall am Scorefort und Fire Wall
+an R&D bleiben durch aktuelle Defense-Prognosen geschützt. Der Abwurf einer
+doppelten Agenda erzeugt in dieser Position keinen höheren ersten
+Zugriffswert als das Behalten aller Agenden. Der Test erhält die tatsächliche
+Archives-/HQ-Prognose einschließlich des möglichen Folgeangriffs, die
+5-/6-Credit-Grenze, Wiederherstellung und die native Scorefolge samt Replay.
+Ein Gegenfall mit blockiertem HQ und offenem Archives behält den höheren
+Schutzwert der Agenden: Auch sechs Credits erzwingen dort nicht das Halten
+von Layoffs. Der begrenzte Retentionsbonus überstimmt die gemeinsame
+Expositionsbewertung nicht.
 
 Der bestehende Haltewert für kanonische Scorebeschleuniger erhält einen begrenzten Zusatzwert, wenn eine bekannte eigene Agenda den Matchpoint erreicht und liquide Credits sowohl die Operation als auch ihre verbleibenden regulären Advances decken. Das schützt die finanzierte Kombination gegenüber einer redundanten, nur nichtterminal in Archives exponierten Agenda. Es ist eine Retentionabwägung, kein Nachweis zukünftiger Klicks, einer garantierten Scorefolge oder eines sicheren Gegnerzuges. Sofort terminale Archives-Exposition bleibt im gebundenen Discard-Batch strikt vorrangig. Defense kann den direkten Zugriff auch hinter einer einzelnen festen, aktuell finanzierbaren ICE-Schicht ohne Run-Verbot bestätigen. Dafür müssen aktuelle Engine-Quotes und der sichtbare bezahlbare Runner-Pfad übereinstimmen. Die Handentscheidung verwendet diesen Nachweis für terminale Punktesummen. Der Choice-Resolver übernimmt ausschließlich die aktuelle Handplanbindung.
 

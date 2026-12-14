@@ -182,6 +182,9 @@ export type ChoiceOption = {
     costs: readonly MaintenanceEntryCostDefinition[];
     subroutine: VisibleEffectiveSubroutine;
     runnerCanPay?: boolean;
+    /** Exact still-open encounter packet after committing this payment mode.
+     * Required for a payment choice; an empty packet is an explicit fact. */
+    encounterRemainingSubroutineIds?: string[];
     fixedTagsOnAutomaticSuccess?: number;
     runnerHasTraceStartFailureResponse?: boolean;
     outcomeQuote?: import("./printed-subroutine-mode-quote").VisiblePrintedSubroutineModeOutcomeQuote;

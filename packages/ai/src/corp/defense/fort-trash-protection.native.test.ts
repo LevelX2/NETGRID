@@ -13,7 +13,9 @@ import {
   accessNext,
   toRunnerTurnFromCorpMain,
   SOURCE,
+  TARGET,
 } from "../../../../engine/src/test-fixtures/central-trash-tax";
+import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { moveRunnerCardToGrip } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -174,14 +176,14 @@ it.each([0, 30])(
     state = accessNext(state);
     state.runner.credits = credits;
     const selected = choose(state, "runner");
-    // This uninstalled Node has no currently worthwhile payoff at five credits.
-    // The Runner still sees the exact protected price when it can afford it.
+    // The uninstalled Node has no current worthwhile payoff. Its canonical
+    // printed price still receives the lingering +2 protection after source trash.
     if (credits > 0)
       expect(
         selected.input.legalActions.find(
           (a) => a.type === "trash_accessed_card",
         )?.costs,
-      ).toEqual([{ credits: 5 }]);
+      ).toEqual([{ credits: CARD_DEFINITIONS_BY_ID[TARGET]!.trashCost! + 2 }]);
     expect(selected.action.type).toBe("decline_trash");
     const after = execute(state, selected);
     expect(after.runner.credits).toBe(credits);
