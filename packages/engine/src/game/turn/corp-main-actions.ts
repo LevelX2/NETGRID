@@ -1,6 +1,7 @@
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 import { normalAdvanceMenuActions } from "./normal-advance-menu-actions";
 import type {
   CardDefinition,
@@ -403,7 +404,8 @@ export function buildCorpMainActions(
       if (
         definition.type === "agenda" &&
         effectiveAgendaDifficulty(state, id) <=
-          mustInstance(state.cardInstances, id).advancementCounters
+          mustInstance(state.cardInstances, id).advancementCounters &&
+        agendaScoreRestrictionMet(state, id)
       ) {
         if (
           scoredAgendaKindForDefinition(definition) ===

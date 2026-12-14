@@ -82,6 +82,8 @@ export function sanitizeInstalledCorpScoreContinuationQuote(
   }
   if (
     !isNonNegativeSafeInteger(quote.expiresAtStateVersion) ||
+    (quote.scoreTimingBlockedThisTurn !== undefined &&
+      quote.scoreTimingBlockedThisTurn !== true) ||
     !isNonNegativeSafeInteger(quote.remainingAdvancementCounters) ||
     quote.advancementCreditCostPerCounter !== 1 ||
     quote.advancementClickCostPerCounter !== 1 ||
@@ -109,6 +111,9 @@ export function sanitizeInstalledCorpScoreContinuationQuote(
   return {
     ...binding,
     complete: true,
+    ...(quote.scoreTimingBlockedThisTurn === true
+      ? { scoreTimingBlockedThisTurn: true as const }
+      : {}),
     remainingAdvancementCounters: quote.remainingAdvancementCounters,
     advancementCreditCostPerCounter: 1,
     advancementClickCostPerCounter: 1,

@@ -749,6 +749,11 @@ function scoreTargets(input: AiDecisionInput): ScoreTarget[] {
     .flatMap((server) =>
       server.root
         .filter(isVisibleAgenda)
+        .filter(
+          (card) =>
+            card.scoreContinuationQuote?.complete !== true ||
+            card.scoreContinuationQuote.scoreTimingBlockedThisTurn !== true,
+        )
         .map((card) => ({ card, serverId: server.id })),
     );
   const hqById = new Map(
@@ -761,6 +766,8 @@ function scoreTargets(input: AiDecisionInput): ScoreTarget[] {
       (action) =>
         action.side === "corp" &&
         action.type === "install_card" &&
+        action.payload?.agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn !==
+          true &&
         action.payload?.placement !== "ice",
     )
     .map<ScoreTarget | undefined>((installAction) => {

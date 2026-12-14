@@ -92,6 +92,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerRunStrengthBoost: "requires_engine_quote",
   runnerUtilityLongtail: "requires_engine_quote",
   scoredAgenda: "requires_engine_quote",
+  scoreRestriction: "requires_engine_quote",
   selfRezAdditionalCosts: "statically_compilable",
   selfRezCostModifiers: "statically_compilable",
   selfRezWindows: "requires_engine_quote",
@@ -455,6 +456,7 @@ function transitionFor(
     case "agendaAccessReplacement":
       return { kind: "access", sourceState: "accessed", cost: null };
     case "scoredAgenda":
+    case "scoreRestriction":
       return scoreTransition(spec);
     case "rezTargetBinding":
     case "selfRezAdditionalCosts":

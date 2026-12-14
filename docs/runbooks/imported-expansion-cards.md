@@ -1,10 +1,10 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-11
+Stand: 2026-12-14
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **27 Karten**:
-**15 aus Chrysalid Matrix und 12 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **30 Karten**:
+**15 aus Chrysalid Matrix und 15 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die zwölf RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 15 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **201 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **198 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -42,8 +42,11 @@ noch keine spielbaren Katalogeinträge.
 | CM-R016 | 1053 | [TENEBRUM™ Runabout](../../packages/cards/src/specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec.ts) | Hardware | Zusätzliche MU und zweckgebundener Credit je Run | DE/EN-NETGRID-Vollkarte und englisches Original |
 | RIP-C002 |   1102 | [Beneficial Merger](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts)             | Agenda    | Fester zusätzlicher Agendapunkt beim Werten ist als fixed_bonus_agenda_points_on_score vorhanden.                   | Eigene Vollkarte in DE und EN                |
 | RIP-C008 |   1108 | [Research Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts)         | Agenda    | Optionale Ziehwahl beim Werten ist mit maximum: 5 im bestehenden Scored-Agenda-Owner ausdrückbar.                   | Eigene Vollkarte in DE und EN                |
+| RIP-C010 | 1110 | [Synthetic Intelligence](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec.ts) | Agenda | Entwicklungsbedarf 2, Punkte 2; im Installationszug nicht wertbar. Jede echte Wiederinstallation setzt die Sperre neu. | Eigene Vollkarte in DE und EN |
+| RIP-C013 | 1113 | [Arena Champion](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c013_arena-champion.card-spec.ts) | ICE | Programmtrash, 1 unverhinderbarer Hirnschaden und 1 unverhinderbarer Netzschaden als getrennte, normal brechbare Subroutinen. | Eigene Vollkarte in DE und EN |
 | RIP-C019 |   1119 | [Electric Tripwire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts)             | ICE       | Zwei normale Net-Schaden-Subroutinen mit je 1 Schaden passen vollständig.                                           | Eigene Vollkarte in DE und EN                |
 | RIP-C026 |   1126 | [Legionnaire](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts)                         | ICE       | Drei Traces mit gedruckten Grenzen 3/4/5, je 1 Netzschaden und eine normale Runende-Subroutine.                     | Eigene Vollkarte in DE und EN                |
+| RIP-C027 | 1127 | [Magnetic Grapple](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec.ts) | ICE | 1 unverhinderbarer Netzschaden, anschließend Runende; beide Subroutinen normal brechbar. | Eigene Vollkarte in DE und EN |
 | RIP-C033 |   1133 | [Padlock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts)                                 | ICE       | Feste ICE-Werte und eine normale ETR-Subroutine; kein neuer Regelbaustein.                                          | Eigene Vollkarte in DE und EN                |
 | RIP-C039 |   1139 | [Pretty Boy](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts)                           | ICE       | Programmtrash, 1 Net-Schaden und Runende als drei vorhandene gedruckte Subroutinen.                                 | Eigene Vollkarte in DE und EN                |
 | RIP-C053 |   1153 | [Short Development Cycle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts) | Operation | Normale Operation mit gain_actions: 1, danach draw_cards: 1; vorhandene Effektsequenz.                              | Eigene Vollkarte in DE und EN                |
@@ -77,7 +80,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die zwölf übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 15 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -97,6 +100,27 @@ und vollständige Kartenbilder in Deutsch und Englisch.
 - Die persönlichen Originale sind über ihre Printing-IDs gebunden und
   durch ihre PNG-Hashes und normalisierten Bildassets geprüft. Die
   NETGRID-Vollkarten folgen der gewählten Bildquelle und Sprache.
+
+### Ergänzung vom 14. Dezember 2026
+
+Synthetic Intelligence, Arena Champion und Magnetic Grapple nutzen zwei generische
+[Regelverträge](../architecture/card-rules/score-timing-and-printed-damage.md).
+Die Engine prüft die Wertungssperre im Angebot und erneut bei der Ausführung.
+Installation, Rücknahme, erneute Installation, Fortwechsel, Trashing und Diebstahl
+halten denselben Lebenszyklus ein. Die KI erhält zeitgebundene Score-Prognosen,
+keinen internen Installationsmarker.
+
+Unverhinderbarer gedruckter Schaden bleibt über Regelprojektion, tatsächliche
+Begegnung, unterbrochene Fortsetzung, sichtbare ICE-Fakten und KI-Datenübergabe
+erhalten. Kraftschild und Schadensvorräte werden dafür nicht verbraucht; normale
+Schadenssubroutinen bleiben verhinderbar. Die Chronik zeigt den Unterschied in
+DE/EN/FR aus beiden Spielersichten. Native Entscheidungen und Replaytests begleiten
+die drei Karten.
+
+Die Regeln und Werte wurden mit den bereits kuratierten Einträgen der
+[Spoilerliste](../spoiler/repeat-intrusion-patterns.md) abgeglichen. Die privaten
+Original-PDFs waren bei dieser Ergänzung nicht verfügbar; eine erneute visuelle
+Prüfung der Originalkarten wird daher nicht behauptet.
 
 ## Nummerierung für spätere Übernahmen
 
@@ -182,7 +206,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 142 offen
+### Repeat Intrusion Patterns: 139 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -193,10 +217,8 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
 | RIP-C007 | Pattern Development          | E      | RIP-Marker auf alle installierten Breaker aus Agenda-Zugriff plus individuelle Runner-Entfernaktion.                          |
 | RIP-C009 | RIP Technology               | E      | RIP-Subtype kann beschrieben werden; Rez-Rabatt aus gewerteter Agenda statt gerezzter Root-Quelle ergänzen.                   |
-| RIP-C010 | Synthetic Intelligence       | E      | Werten im Installationszug verbieten; bestehende Installationshistorie als Score-Legalitätsbedingung anbinden.                |
 | RIP-C011 | Think Outside the Box        | E      | Rez-Rabatt aus Score-Zone nur ohne bereits gerezzte Namenskopie; neue dynamische Kostenbedingung.                             |
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
-| RIP-C013 | Arena Champion               | E      | Trash und Schaden vorhanden; gedruckte Net-/Kernschaden-Subroutinen sind derzeit nur preventable: true.                       |
 | RIP-C014 | Barbed Wire Fence            | E      | RIP-Gesamtzahl erhöht Stärke; jeder benutzte Breaker erhält nach Begegnung einen Marker.                                      |
 | RIP-C015 | Beagle                       | E      | Trace-Grenze aus allen RIP-Markern und Marker an benutzten Breakern ergänzen.                                                 |
 | RIP-C016 | Combination Lock             | E      | RIP-Stärke und quellenunabhängige individuelle Markerentfernung ergänzen.                                                     |
@@ -208,7 +230,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C023 | House of Wax                 | E      | Bezahlte Stärkeübernahme von gewähltem gerezztem ICE für genau eine Begegnung ergänzen.                                       |
 | RIP-C024 | Jack the Ripper              | E      | Net- und Kernschaden nach RIP-Gesamtzahl sowie Markervergabe nach Begegnung.                                                  |
 | RIP-C025 | Labyrinth                    | E      | Bedingte ETRs und Subroutinenbruchpreis aus allen RIP-Markern ergänzen.                                                       |
-| RIP-C027 | Magnetic Grapple             | E      | Nicht verhinderbaren Net-Schaden als gedruckte ICE-Subroutine zulassen; Schadenskern bereits vorhanden.                       |
 | RIP-C028 | Maze of Contortions          | E      | Runweiter Bruchaufschlag nur bei vorhandenem RIP-Marker plus Begegnungsmarker.                                                |
 | RIP-C029 | Maze of Deceptions           | E      | Bedingtes Runende und Stärke nach RIP-Gesamtzahl.                                                                             |
 | RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |

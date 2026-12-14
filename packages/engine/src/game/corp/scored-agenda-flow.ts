@@ -4,6 +4,7 @@ import type {
   CardInstanceId,
 } from "@netgrid/shared";
 import type { CardScoredAgendaImplementation } from "../../ability-engine/definition-types";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 import { startScoredAgendaStartDrawChoice } from "./scored-agenda/scored-agenda-start-draw-choice-sequence";
 import { applyScoredAgendaDirectEffects } from "./scored-agenda/scored-agenda-direct-effect-registry";
 import type {
@@ -34,6 +35,8 @@ export function scoreAgenda(
   const requiredDifficulty = host.cards.effectiveAgendaDifficulty(cardId);
   if (instanceBefore.advancementCounters < requiredDifficulty)
     throw new Error("Agenda hat nicht genug Advancements.");
+  if (!agendaScoreRestrictionMet(state, cardId))
+    throw new Error("agenda_score_restricted_this_turn");
   if (
     legalAction &&
     instanceBefore.zone.side === "corp" &&

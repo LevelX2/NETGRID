@@ -132,6 +132,7 @@ const ENGINE_KEY_LIST = [
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
@@ -407,6 +408,16 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.scoreRestriction !== undefined) {
+    const path = "$cardSpec.engine.scoreRestriction";
+    const rule = closedObject(engine.scoreRestriction, new Set(["kind"]), path);
+    if (
+      identity.side !== "corp" ||
+      identity.cardType !== "agenda" ||
+      rule.kind !== "not_installed_this_turn"
+    )
+      invalid(path, "requires a Corp agenda and a supported score restriction");
+  }
   if (engine.runnerReserveTrade !== undefined) {
     const path = "$cardSpec.engine.runnerReserveTrade";
     const rule = closedObject(
@@ -3045,6 +3056,8 @@ function assertCapabilityIdentities(
       return;
     }
     const record = current as Record<string, unknown>;
+    if (record.kind === "damage" && typeof record.preventable !== "boolean")
+      invalid(`${currentPath}.preventable`, "must be an explicit boolean");
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(
