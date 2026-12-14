@@ -1519,6 +1519,7 @@
         "dataFortRez": "{card}: Karte rezzen",
         "searchHeap": "Ablage durchsuchen",
         "searchStack": "Stack durchsuchen",
+        "install": "Karte installieren?",
         "chooseStackTop": "Stack-Spitze wählen und anordnen",
         "herman": "{card}: ICE vor dem Server neu ordnen",
         "newBlood": "{card}: ICE neu anordnen",
@@ -1559,6 +1560,9 @@
         "acceptCards": "{count} Karten übernehmen?"
       },
       "submit": {
+        "installNow": "Jetzt installieren",
+        "keepInHand": "Auf der Hand behalten",
+        "skipInstall": "Nichts installieren",
         "bottomRd": "Unter F&E legen",
         "rez": "Rezzen",
         "doNotRez": "Nicht rezzen",

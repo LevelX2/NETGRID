@@ -555,7 +555,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
   choicePromptRunnerDrawInstall:
-    "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
+    "Installing now costs no extra action. Pay the normal installation cost.",
   choicePromptNormalMaintenanceDraw:
     "Draw {amount} cards after the first normal maintenance of your turn?",
   choicePromptRunnerInstallationDraw:
@@ -1278,7 +1278,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
   choicePromptRunnerDrawInstall:
-    "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
+    "Die Installation kostet jetzt keine zusätzliche Aktion. Du zahlst die normalen Installationskosten.",
   choicePromptNormalMaintenanceDraw:
     "Nach der ersten normalen Wartung deines Zugs {amount} Karten ziehen?",
   choicePromptRunnerInstallationDraw:
@@ -2007,7 +2007,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
   choicePromptRunnerDrawInstall:
-    "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
+    "L’installation ne coûte aucune action supplémentaire. Vous payez le coût d’installation normal.",
   choicePromptNormalMaintenanceDraw:
     "Piocher {amount} cartes après la première maintenance normale de votre tour ?",
   choicePromptRunnerInstallationDraw:

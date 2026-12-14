@@ -1519,6 +1519,7 @@
         "dataFortRez": "{card}: rez card",
         "searchHeap": "Search the heap",
         "searchStack": "Search the stack",
+        "install": "Install a card?",
         "chooseStackTop": "Choose the top stack card and arrange the rest",
         "herman": "{card}: reorder ICE protecting the server",
         "newBlood": "{card}: reorder ICE",
@@ -1559,6 +1560,9 @@
         "acceptCards": "Accept {count} cards?"
       },
       "submit": {
+        "installNow": "Install now",
+        "keepInHand": "Keep in hand",
+        "skipInstall": "Install nothing",
         "bottomRd": "Put on the bottom of R&D",
         "rez": "Rez",
         "doNotRez": "Do not rez",

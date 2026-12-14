@@ -14,7 +14,7 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
@@ -134,7 +134,9 @@ export function CardChoicePanel({
   const readonlyConfirmationOptionId = readonlyPrivateLook
     ? cardChoiceReadonlyConfirmationOptionId(choice)
     : null;
+  const installChoice = choice.presentationKey === "runner_draw_install";
   const hasDisplayOnlyOptions =
+    !installChoice &&
     !readonlyPrivateLook &&
     choice.options.some((option) => option.selectable === false);
   const visibleOptions = readonlyPrivateLook
@@ -208,7 +210,8 @@ export function CardChoicePanel({
     });
   };
 
-  const dialog = (
+  if (typeof document === "undefined") return null;
+  const dialog = (content: ReactNode) => (
     <section
       className="cardChoiceOverlay"
       role="dialog"
@@ -218,7 +221,7 @@ export function CardChoicePanel({
       data-testid="card-choice-panel"
     >
       <div
-        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}`}
+        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}${installChoice && choice.options.length === 1 ? " singleInstall" : ""}`}
       >
         <header className="cardChoiceHeader">
           <div className="cardChoiceHeading">
@@ -229,7 +232,7 @@ export function CardChoicePanel({
               </strong>
             </p>
             <h2 id="card-choice-title">
-              <Search size={17} />
+              {installChoice ? <Plus size={17} /> : <Search size={17} />}
               {title}
             </h2>
             <div id="card-choice-context" className="cardChoiceInstruction">
@@ -276,7 +279,7 @@ export function CardChoicePanel({
                 </button>
               </div>
             ) : null}
-            {readonlyPrivateLook ? null : (
+            {readonlyPrivateLook || installChoice ? null : (
               <span className="cardChoiceCounter">
                 {cardChoiceCounterLabel(
                   choice,
@@ -288,6 +291,87 @@ export function CardChoicePanel({
             )}
           </div>
         </header>
+        {content}
+      </div>
+    </section>
+  );
+
+  if (installChoice) {
+    if (
+      choice.minSelections !== 0 ||
+      choice.maxSelections !== 1 ||
+      !choice.options.length
+    )
+      throw Error("runner_draw_install_choice_invalid");
+    const singleTarget = choice.options.every(
+      (option) =>
+        option.card?.instanceId === choice.options[0]!.card?.instanceId,
+    );
+    const keep = (
+      <button
+        className="button"
+        type="button"
+        disabled={disabled}
+        onClick={() => onChoiceOptions(action, choice.choiceId, [])}
+        data-testid="card-choice-keep"
+      >
+        {t(singleTarget ? "submit.keepInHand" : "submit.skipInstall")}
+      </button>
+    );
+    const routes = (
+      <>
+        <div className="cardChoiceRows" key={choice.choiceId}>
+          <div className="cardChoiceOverlapRow">
+            {choice.options.map((option, index) => {
+              if (!option.card?.known || !option.runnerInstallAction)
+                throw Error("runner_draw_install_presentation_binding_missing");
+              const card = enrichCard(option.card);
+              const routeId = `card-choice-install-${index}`;
+              return (
+                <div className="cardChoiceOptionSlot" key={option.id}>
+                  <CardView
+                    card={card}
+                    displayMode={card.imageUrl ? "placeholder" : "text-card"}
+                  />
+                  <div className="cardChoiceInstallActions">
+                    <p
+                      className="cardChoiceQuestion"
+                      id={routeId}
+                      data-testid="card-choice-install-route"
+                    >
+                      {optionTitle(option)}
+                    </p>
+                    <button
+                      className="button primary"
+                      type="button"
+                      aria-describedby={routeId}
+                      disabled={disabled || !cardChoiceOptionSelectable(option)}
+                      onClick={() =>
+                        onChoiceOptions(action, choice.choiceId, [option.id])
+                      }
+                      data-testid="card-choice-install"
+                    >
+                      <Check size={15} />
+                      {t("submit.installNow")}
+                    </button>
+                    {choice.options.length === 1 ? keep : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {choice.options.length > 1 ? (
+          <footer className="cardChoiceFooter">{keep}</footer>
+        ) : null}
+      </>
+    );
+    return createPortal(dialog(routes), document.body);
+  }
+
+  return createPortal(
+    dialog(
+      <>
         <div className="cardChoiceRows">
           {rows.map((row, rowIndex) => (
             <div
@@ -358,14 +442,6 @@ export function CardChoicePanel({
                         </span>
                       </button>
                     )}
-                    {option.runnerInstallAction ? (
-                      <p
-                        className="meta"
-                        data-testid="card-choice-install-route"
-                      >
-                        {optionTitle(option)}
-                      </p>
-                    ) : null}
                     {readonlyPrivateLook ? null : (
                       <button
                         className={`button cardChoiceSelectButton ${active ? "primary" : ""}`}
@@ -457,12 +533,10 @@ export function CardChoicePanel({
             </button>
           </div>
         </footer>
-      </div>
-    </section>
+      </>,
+    ),
+    document.body,
   );
-
-  if (typeof document === "undefined") return null;
-  return createPortal(dialog, document.body);
 }
 
 type CardChoiceTranslator = (key: any, values?: any) => string;
@@ -501,6 +575,8 @@ export function cardChoiceTitle(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string {
+  if (choice.presentationKey === "runner_draw_install")
+    return t("title.install");
   if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
     return t("title.bottomRd");
   if (choice.deckTopOrderPresentation?.deck === "rd")

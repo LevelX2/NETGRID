@@ -945,6 +945,17 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+Bei der freiwilligen Installation nach einer Suche oder einem Zieheffekt
+(`runner_draw_install`) zeigt `CardChoicePanel` für jedes Angebot Ziel,
+Variante, Kosten und „Jetzt installieren“. Ein Klick übermittelt genau die
+angebotene Options-ID. Die Karte selbst dient der Vorschau. „Auf der Hand
+behalten“ übermittelt die leere Auswahl. Bei mehreren Zielkarten heißt
+diese Taste „Nichts installieren“. Die vorherige Auswahl im Stack bleibt
+eine eigene Entscheidung. Die Tests `spare-parts-catalogue.test.tsx` und
+`look-what-turned-up.test.tsx` prüfen die Anzeige und die Übergabe an die
+Engine. Die [Regeln für den Suchtreffer](../card-rules/search-found-grip-install.md)
+bestimmen, wann die Installation angeboten wird.
+
 Zugbeginn-Reihenfolgen mit `presentationKey: turn_start_order` verwenden
 `TurnStartOrderChoicePanel`: Die Frage nennt das Timing und den nächsten
 Effekt; jede fällige Karte zeigt ihren lokalisierten Namen, ihren verfügbaren
