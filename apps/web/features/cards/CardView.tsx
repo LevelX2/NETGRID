@@ -151,6 +151,7 @@ export function CardView({
   allowTooltipPinOnSelect = false,
   choiceShortcut,
   discardShortcut,
+  playCostAction,
   paymentSupportShortcuts = [],
   onFocus,
   onSelect,
@@ -188,6 +189,7 @@ export function CardView({
   allowTooltipPinOnSelect?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   discardShortcut?: { selected: boolean; disabled: boolean; onToggle(): void };
+  playCostAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -1271,6 +1273,25 @@ export function CardView({
           />
         ) : null}
       </button>
+      {playCostAction && onAction ? (
+        <button
+          className="cardDiscardShortcut"
+          type="button"
+          data-card-action-surface="true"
+          data-testid="play-cost-trash-shortcut"
+          aria-label={resolvedActionLabelForAction(playCostAction)}
+          title={resolvedActionLabelForAction(playCostAction)}
+          disabled={actionDisabled}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setSuppressCardTooltip(true);
+            onAction(playCostAction);
+          }}
+        >
+          <Trash2 size={11} strokeWidth={2.35} />
+        </button>
+      ) : null}
       {discardShortcut ? (
         <button
           className={`cardDiscardShortcut${discardShortcut.selected ? " active" : ""}`}

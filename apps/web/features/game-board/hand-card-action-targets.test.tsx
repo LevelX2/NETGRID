@@ -28,6 +28,7 @@ import {
 import {
   actionButtonLabel,
   boardCardActionLabel,
+  groupRunnerRigCards,
   runAwareActionButtonLabel,
 } from "../../app/action-board-ui";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
@@ -115,7 +116,7 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
           ) : (
             <ActiveRunnerZoneBoard
               {...shared}
-              ownRigGroups={[]}
+              ownRigGroups={groupRunnerRigCards(view.own.rig ?? [])}
               ownRigCardsStyle={{}}
               paymentSupportPreselection={null}
               onTogglePaymentSupportAbility={noop}
@@ -152,12 +153,20 @@ describe("installed hardware play costs in hand-card menus", () => {
         );
         expect(actions).toHaveLength(2);
         const html = renderHand(view, locale, f.source);
+        const shortcuts =
+          html.match(/<button[^>]*data-testid="play-cost-trash-shortcut"[^>]*>/g) ?? [];
+        expect(shortcuts).toHaveLength(2);
+        expect(renderHand(view, locale, f.target)).not.toContain(
+          "play-cost-trash-shortcut",
+        );
         const labels = actions.map((a) =>
           boardCardActionLabel(view, a, presentations, locale),
         );
         expect(new Set(labels).size).toBe(2);
         actions.forEach((action, index) => {
           expect(labels[index]).toContain("Aster B-3");
+          expect(shortcuts[index]).toContain('data-card-action-surface="true"');
+          expect(shortcuts[index]).toContain(`aria-label="${labels[index]}"`);
           expect(labels[index]).toContain(String(index + 1));
           expect(labels[index]).not.toContain("Still Worth Something");
           expect(labels[index]).not.toContain("Hat noch Restwert");
@@ -191,6 +200,7 @@ describe("installed hardware play costs in hand-card menus", () => {
             : runNative;
         const runActions = runView.legalActions;
         const runHtml = renderHand(runView, locale, f.source);
+        expect(runHtml).not.toContain("play-cost-trash-shortcut");
         const runLabels = runActions.map((action) =>
           boardCardActionLabel(runView, action, presentations, locale),
         );

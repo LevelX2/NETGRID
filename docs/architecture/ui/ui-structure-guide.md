@@ -407,6 +407,12 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Bei geöffnetem Ereignismenü zeigt das Runner-Rig für „Hat noch Restwert“
+ein Papierkorbsymbol an jeder wählbaren Hardware. Der Klick sendet direkt
+die angebotene Spielaktion für Quelle und `onPlayTrashCardId`. Gibt es für
+dasselbe Exemplar mehrere Varianten, bleibt die Auswahl im Menü. Das Symbol
+gehört zur Aktionsfläche, damit das Menü bis zum Klick geöffnet bleibt.
+
 `apps/web/app/action-board-ui.ts` bündelt die öffentlichen Exporte. Die
 Implementierung liegt in `apps/web/app/action-board/`. Die Module dort
 importieren einander direkt. Für das Kartenmenü und die Aktionsliste
