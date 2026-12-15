@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "a6d823c79690ab8fc5dfd0411d73344120bbff00584b1ea702657b728fd55493",
+    "artworkManifest": "dde58a03449070088178cedc7a137ab4cb3b7245f09210867339032e75701cb1",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "066488fc859295ae6499cea10ad97edb3b81b202ffc1158019b2899cf85a6cc0",
+    "renderer": "45b492a9a08c9e72a810e388a7d30af65476dcd637eda4802c1074f40b86d74f",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -1141,6 +1141,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-en-57405f1c17de82d6.webp",
         "sha256": "57405f1c17de82d69ae57482a15f11ddeaed4fe35aee8a55a6a8af6ab6dce14e"
+      }
+    },
+    {
+      "cardId": 1264,
+      "printingId": "repeat_intrusion_patterns_rip-r056",
+      "printedSpecSHA256": "9728cf0e44eabd05d1e5e9d74caa59d8a543b952844fbbab55239671547b7351",
+      "title": {
+        "de": "Gwen Pyro, Medienstar",
+        "en": "Gwen Pyro, Media Personality"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-de-cd39243396a88788.webp",
+        "sha256": "cd39243396a8878854c26ddc989a4f58257f7c0c1f380ffbc9472fb0d05689c2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-en-a1662c80a033f53a.webp",
+        "sha256": "a1662c80a033f53ab6a8b3f6f718a38276b649eb3339f22fab57dad579ed48c4"
       }
     }
   ]

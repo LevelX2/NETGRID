@@ -152,6 +152,11 @@ export type CardMechanicalDefinition = {
     while: "installed_before_and_after_rez" | "installed_and_rezzed";
   };
   rezRestriction?: { kind: "runner_tagged" };
+  runnerCorpOperationSurcharge?: {
+    kind: "additional_credits_to_play_corp_operation";
+    credits: number;
+    visibility: "public";
+  };
   runnerDiscardPriceRootTrash?: {
     kind: "discard_grip_then_trash_cheaper_public_root";
     visibility: "public";
@@ -433,6 +438,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerCorpOperationSurcharge"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -495,6 +501,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerStartBoardIncome"
     | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
+    | "runnerCorpOperationSurcharge"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

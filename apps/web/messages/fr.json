@@ -2833,6 +2833,7 @@
       "runnerDiscardTrashedRoot": "{source} : défausse {discard} ({price}) et efface gratuitement {target} (coût {threshold}).",
       "runnerDiscardDidNotTrashRoot": "{source} : défausse {discard} ({price}) ; {target} reste installé, car {price} ne dépasse pas le coût {threshold}.",
       "runnerStartPrivateHqInspection": "{source} : le Runner consulte secrètement {count} cartes du QG.",
+      "corpOperationSurcharge": "La Corpo paie {amount} crédits supplémentaires pour l’opération à cause de {source}.",
       "corpPaidRunnerResourceReturn": "La Corpo paie {amount} crédits et renvoie {target} dans la main du Runner.",
       "operationPublicZoneRemoved": "{source} : {target} retirée de la partie depuis la défausse du Runner. La Corpo reçoit {publicity} mauvaise publicité.",
       "operationPublicZoneTrashed": "{source} : {target} effacée. La Corpo reçoit {publicity} mauvaise publicité.",
