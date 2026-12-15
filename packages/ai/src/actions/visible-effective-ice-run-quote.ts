@@ -417,6 +417,10 @@ export function sanitizeVisibleEffectiveSubroutine(
       (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
+    (value.additionalBreakCost !== undefined &&
+      (value.type !== "initiate_trace" ||
+        !isNonNegativeSafeInteger(value.additionalBreakCost) ||
+        value.additionalBreakCost === 0)) ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
     (value.runFutureStrengthCancelPaymentAmount !== undefined &&
@@ -466,6 +470,9 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.preventable !== undefined
       ? { preventable: value.preventable }
+      : {}),
+    ...(value.additionalBreakCost !== undefined
+      ? { additionalBreakCost: value.additionalBreakCost }
       : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
     ...(value.runFutureStrengthCancelPaymentAmount !== undefined

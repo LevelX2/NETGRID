@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 52 spielbar · 102 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 53 spielbar · 101 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 41 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 42 von 77 Karten spielbar
 
 ### Agenda
 
@@ -780,7 +780,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C070 · Bender Harlow
 
-**Upgrade – Sysop** · Rez 3 · Trashkosten 5 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 2
+**Upgrade – Sysop** · Rez 3 · Trashkosten 5 · Uncommon · [ID 1170](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c070_bender-harlow.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 2
 
 **DE** Bei Runs auf dieses Fort muss der Runner für jede Trace-Subroutine eines ICE, dem er begegnet, zusätzlich zu den normalen Kosten [2] zahlen, um sie zu brechen.
 

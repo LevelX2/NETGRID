@@ -830,7 +830,11 @@ export function structuredBreakerAssessment(params: {
       (pumpOption?.totalCost ?? 0) +
       breakCost +
       Math.max(1, params.subroutineCount) *
-        Math.max(0, params.additionalBreakCostPerSubroutine),
+        Math.max(0, params.additionalBreakCostPerSubroutine) +
+      (params.subroutines?.reduce(
+        (sum, routine) => sum + (routine.additionalBreakCost ?? 0),
+        0,
+      ) ?? 0),
     breakerInstanceId: params.breakerCard.instanceId,
     breakerDefinitionId: params.breakerCard.definitionId,
     breakerSubtypes: params.breakerCard.subtypes?.slice() ?? [],

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "bc6867520ab2d5fec21e8bb694c8e60f3cfdbec26207fc078180a0770be66807",
+    "artworkManifest": "8cd366a36a606569ad904a8a92304a58d12d6546b86ad4ad0e6b34689431d095",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -644,6 +644,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-1199a7277305d6bc.webp",
         "sha256": "1199a7277305d6bccea7cf33e5fdb777b1b3e7bf408729ab9ddb02b487498d47"
+      }
+    },
+    {
+      "cardId": 1170,
+      "printingId": "repeat_intrusion_patterns_rip-c070",
+      "printedSpecSHA256": "8a0d5a27e49b33b8b5738165cedd955107b340890f5e39eb9ceb580085106970",
+      "title": { "de": "Bender Harlow", "en": "Bender Harlow" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-de-bd4fb3b5ba2631b5.webp",
+        "sha256": "bd4fb3b5ba2631b54959d85a12dafa8571af1e179843e4139a073a2f55597809"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-en-d174849199ec0f1a.webp",
+        "sha256": "d174849199ec0f1a1495c234abf3224ef4d49cb1c982e7fc8f5413680da9107d"
       }
     },
     {

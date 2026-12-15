@@ -324,6 +324,7 @@ export type CardBreakSubroutineCostModifierImplementation = {
       };
       sameServerAsSource: true;
       repeat?: never;
+      onlySubroutineType?: "initiate_trace";
     }
   | {
       sourceZone: "corp_installed";

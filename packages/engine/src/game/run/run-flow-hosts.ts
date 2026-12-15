@@ -310,12 +310,18 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         abilityMetadata: host.effects.abilityMetadata,
       },
       costs: {
-        breakSubroutineCostBreakdown: (baseCost, subroutineCount, breakerId) =>
+        breakSubroutineCostBreakdown: (
+          baseCost,
+          subroutineCount,
+          breakerId,
+          subroutineTypes,
+        ) =>
           host.effects.breakSubroutineCostBreakdown(
             state,
             baseCost,
             subroutineCount,
             breakerId,
+            subroutineTypes,
           ),
       },
       callbacks: {

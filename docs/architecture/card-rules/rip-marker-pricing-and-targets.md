@@ -109,3 +109,10 @@ opens no choice. A changed advancement total or removed target cannot reuse the
 old choice. The ordinary rezzed-only, one-marker access choice stays compatible.
 The Corp plan binds the actual option and prioritizes marking another operating
 breaker before piling markers onto an already marked equivalent.
+
+Bender Harlow's public fort-root modifier is evaluated against the actual selected
+subroutine types, both when building and rechecking an action. Grouped breaks
+charge each selected trace, not each trace on the ICE or each selected routine.
+The temporary Dr. Dreff encounter uses the attacked fort. Effective public
+subroutines carry only their own surcharge; the native cost comparison sums those
+amounts instead of applying a flat rate to a mixed group.
