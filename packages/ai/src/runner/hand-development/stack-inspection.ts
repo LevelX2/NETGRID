@@ -1,5 +1,6 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { minimumCreditFloorForPersistentInstall } from "./runner-persistent-install-evaluation";
 import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -90,11 +91,26 @@ export function stackInspectionDevelopments(
     .ownRunnerStrategicIntent;
   const hardwareTargets =
     f.choice.cardSearchPresentation?.selectableFilter === "hardware" && strategy
-      ? runnerStrategicProgramSearchTargets(input, strategy, "hardware")
+      ? runnerStrategicProgramSearchTargets(
+          input,
+          strategy,
+          "hardware",
+          0,
+          f.choice.cardSearchPresentation.distinctTitleLimit === undefined
+            ? undefined
+            : {
+                distinctTitleLimit:
+                  f.choice.cardSearchPresentation.distinctTitleLimit,
+                reserve: minimumCreditFloorForPersistentInstall(input),
+              },
+        )
       : undefined;
   const strategicRank = (definitionId: number | undefined) =>
-    hardwareTargets?.find((target) => target.definitionId === definitionId)
-      ?.rank ?? 0;
+    definitionId !== undefined &&
+    hardwareTargets?.[0]?.secondDefinitionId === definitionId
+      ? hardwareTargets[0].rank - 1
+      : (hardwareTargets?.find((target) => target.definitionId === definitionId)
+          ?.rank ?? 0);
   const ranked = selectableChoiceOptions(f.choice.options)
     .map((option) => ({ option, score: keepScore(input, option.card!) }))
     .sort(
