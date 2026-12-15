@@ -153,6 +153,12 @@ export type CardImplementationRuntimeCoreDependencies = {
     successEffects: readonly CardTraceSuccessEffectImplementation[],
     initiation?: Pick<TraceEffectImplementation, "condition" | "optional">,
   ) => Record<string, string | number | boolean>;
+  queueRequiredInstallRun?: (
+    state: GameState,
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    installation?: LegalAction,
+  ) => void;
   startRun: (
     state: GameState,
     legalAction: LegalAction,

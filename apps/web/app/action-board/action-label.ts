@@ -83,6 +83,18 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.requiredInstallRun === "start") {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("required_install_run_target_missing");
+    return actionPresentationText(locale, "actionRequiredInstallRun", {
+      server: localizedServerDisplayLabel(server, locale),
+    });
+  }
+  if (action.payload?.requiredInstallRun === "unavailable")
+    return actionPresentationText(
+      locale,
+      "actionRequiredInstallRunUnavailable",
+    );
   if (
     action.payload?.runnerAbility === "boost_icebreaker_for_run" ||
     (action.type === "trigger_ability" &&

@@ -32,3 +32,19 @@ Runner-Controllers, nicht Karten auf der Hand, im Heap oder auf dem Stack.
 Null Treffer sind möglich. Kosten und vorangehende Effekte werden vor der
 Berechnung aufgelöst. Die KI erhält den aktuell gebundenen Creditgewinn
 aus der Engine, nicht einen fixen Hinweiswert.
+
+## Verpflichtender Run nach Installation / mandatory installation run
+
+Eine bezahlte, abgeschlossene Installation mit dem öffentlichen
+`on_install.make_run`-Profil `chosen_server` bindet die Quellinstanz. Der nächste
+freie Runner-Entscheidungspunkt gehört dieser Folge. Ein bereits laufender Run
+oder eine umschließende Engine-Auflösung wird nicht durch einen verschachtelten
+Run überschrieben. Nach der Installation stehen nur tatsächlich erlaubte und
+anschließend bezahlbare Forts zur Wahl; für den Start wird kein weiterer Klick
+verbraucht. Alle normalen Run-Startkosten, Verluste und Reaktionen gelten.
+Ist kein Versuch möglich, wird die Pflicht ohne Run oder Zahlung explizit
+abgeschlossen. Weder der Decoder noch seine Regeln ändern sich durch die
+Pflicht. Die Engine bietet und revalidiert jedes Fort einzeln;
+`runner.convert_run_window` ordnet die aktuellen Angebote anhand sichtbarer
+Run-Fakten. Die öffentliche Chronik nennt Quelle, gewähltes Fort oder
+Unmöglichkeit und verrät keine verdeckten Karten.

@@ -391,6 +391,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerEventRun",
   "followupRunOnEnd",
   "bonusRunNoClick",
+  "requiredInstallRun",
   "optionalBonusRun",
   "bonusRunSource",
   "scoreConversionCapability",

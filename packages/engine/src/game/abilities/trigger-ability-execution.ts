@@ -1,3 +1,4 @@
+import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import {
@@ -118,6 +119,10 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.requiredInstallRun === "unavailable") {
+    resolveRequiredInstallRunUnavailable(state, legalAction);
+    return handled(legalAction);
+  }
   if (legalAction.payload?.corpIceReserveAction === "prepare") {
     executeCorpIceReservePreparation(
       state,

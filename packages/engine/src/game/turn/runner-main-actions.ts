@@ -37,6 +37,7 @@ import {
 import { onPlayTagRemovalSelections } from "../../ability-engine/card-implementation-tag-selection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
+import { buildRequiredInstallRunActions } from "../run/required-install-run";
 import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { runnerCanStartRun } from "../run/run-start-lock";
 import {
@@ -418,6 +419,8 @@ export function buildRunnerMainActions(
   const uniqueDirectLongtailImplementationForCard =
     host.runner.uniqueDirectLongtailImplementationForCard;
 
+  const requiredInstallActions = buildRequiredInstallRunActions(state, action);
+  if (requiredInstallActions !== undefined) return requiredInstallActions;
   const actions: LegalAction[] = [...maintenanceRepairActions(state)];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
