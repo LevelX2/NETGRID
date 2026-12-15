@@ -393,6 +393,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
       return undefined;
+    case "encounter_strength_copy":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceEncounterCopyDecline");
+      return actionPresentationText(locale, "choiceEncounterCopy", {
+        card: option.label,
+        strength: Number(metadata?.strength),
+        cost: Number(metadata?.creditCost),
+      });
     case "encounter_strength_counter":
       if (optionPresentation(option) === "use")
         return actionPresentationText(locale, "choiceEncounterStrengthAdd", {

@@ -533,6 +533,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptExposeFort: "Choose a remote server to expose",
   choicePromptExposePrevention: "Prevent the expose effect?",
   choicePromptExtraDraw: "Draw an additional card?",
+  choicePromptEncounterCopy: "Choose rezzed ICE to copy for this encounter",
+  choiceEncounterCopy: "{card} · strength {strength} · {cost} credits",
+  choiceEncounterCopyDecline: "Keep current strength",
   badgeFranchise: "Franchise",
   tooltipFranchise: "Spend 1 franchise counter to skip the mandatory draw.",
   choicePromptFranchise:
@@ -1304,6 +1307,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Fort zum Aufdecken wählen",
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
+  choicePromptEncounterCopy: "Gerezztes ICE für diese Begegnung auswählen",
+  choiceEncounterCopy: "{card} · Stärke {strength} · {cost} Credits",
+  choiceEncounterCopyDecline: "Aktuelle Stärke beibehalten",
   badgeFranchise: "Franchise",
   tooltipFranchise:
     "Setze 1 Franchisemarker ein, um das Pflichtziehen auszulassen.",
@@ -2085,6 +2091,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Choisir un serveur distant à exposer",
   choicePromptExposePrevention: "Empêcher l'exposition ?",
   choicePromptExtraDraw: "Piocher une carte supplémentaire ?",
+  choicePromptEncounterCopy: "Choisir la glace à copier pour cette rencontre",
+  choiceEncounterCopy: "{card} · force {strength} · {cost} crédits",
+  choiceEncounterCopyDecline: "Conserver la force actuelle",
   badgeFranchise: "Franchise",
   tooltipFranchise:
     "Dépenser un marqueur de franchise pour ignorer la pioche obligatoire.",

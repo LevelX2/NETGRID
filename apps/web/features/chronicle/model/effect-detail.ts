@@ -368,6 +368,19 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_offered")
+    return say("encounterStrengthCopyOffered", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_declined")
+    return say("encounterStrengthCopyDeclined", {}, "run");
+  if (effect.kind === "ice_strength_copy")
+    return say(
+      "encounterStrengthCopied",
+      {
+        target: publicCardTitle(d("cardDefinitionId"), catalog) ?? "",
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (
     effect.kind === "lose_credits" &&
     effect.reason === "damage_prevention_surcharge_paid"

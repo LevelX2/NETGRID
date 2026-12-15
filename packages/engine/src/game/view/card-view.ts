@@ -1,3 +1,4 @@
+import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import { runnerEncounterStrength } from "./runner-encounter-strength";
@@ -1712,6 +1713,8 @@ function iceStrengthFor(
   additionalEncounterStrength = 0,
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
+  if (!assumeEncounter && !additionalEncounterStrength && !prospectiveRunEffect)
+    return currentEffectiveIceStrength(state, iceId);
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
   const runEncounterBonus =

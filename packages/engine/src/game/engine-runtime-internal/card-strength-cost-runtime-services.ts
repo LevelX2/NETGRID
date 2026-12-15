@@ -1,6 +1,5 @@
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
-import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
-import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
+import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
 import {
@@ -20,7 +19,7 @@ import type {
 
 export function createCardStrengthCostRuntimeServices(
   deps: RuntimeDeps,
-  runtime: Pick<
+  _runtime: Pick<
     import("./lookup-runtime-port").LookupRuntimePort,
     "relativeIceStrengthBonusFor"
   >,
@@ -50,31 +49,7 @@ export function createCardStrengthCostRuntimeServices(
   }
 
   function iceStrengthFor(state: GameState, iceId: CardInstanceId): number {
-    const definition = definitionFor(state, iceId);
-    const instance = mustInstance(state.cardInstances, iceId);
-    const runEncounterBonus =
-      state.run?.encounteredIceId === iceId
-        ? Math.max(
-            0,
-            Math.floor(state.run.futureEncounterIceStrengthBonus ?? 0),
-          )
-        : 0;
-    const pattelsReduction = runnerIceStrengthReductionsIgnored(state, iceId)
-      ? 0
-      : cardCounter(state, iceId, "pattel");
-    const baseStrength =
-      instance.variableIceState?.family === "x_strength" &&
-      typeof instance.variableIceState.strength === "number"
-        ? instance.variableIceState.strength
-        : (definition.strength ?? 0);
-    const total =
-      baseStrength +
-      instance.strengthModifier +
-      iceStrengthBonusFor(state, iceId) +
-      runtime.relativeIceStrengthBonusFor(state, iceId) +
-      runEncounterBonus -
-      pattelsReduction;
-    return applyIceCounterStrengthMinimum(state, iceId, total);
+    return currentEffectiveIceStrength(state, iceId);
   }
 
   function runBreakSubroutineAdditionalCost(run: GameState["run"]): number {

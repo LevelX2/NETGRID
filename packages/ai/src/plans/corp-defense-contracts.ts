@@ -166,7 +166,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         choiceId: string;
         choiceSource:
           | "ice_encounter.optional_counter_subroutine"
-          | "ice_encounter.optional_strength_counter";
+          | "ice_encounter.optional_strength_counter"
+          | "ice_encounter.copy_rezzed_strength";
         sourceStateVersion: number;
         sourceCardId: string;
         runId: RunId;

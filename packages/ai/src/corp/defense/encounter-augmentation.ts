@@ -13,16 +13,24 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 
 import { assessEncounterSubroutineAugmentation } from "./encounter-augmentation-subroutine";
+import {
+  assessEncounterStrengthExchange,
+  sameStructure,
+  validateCurrentEncounterStrengthQuote,
+} from "./current-encounter-strength-quote";
 import { assessEncounterAugmentationStrength } from "./encounter-augmentation-strength";
 
 const source = "ice_encounter.optional_counter_subroutine";
 const strengthSource = "ice_encounter.optional_strength_counter";
+const copySource = "ice_encounter.copy_rezzed_strength";
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    (choice?.source !== source && choice?.source !== strengthSource)
+    (choice?.source !== source &&
+      choice?.source !== strengthSource &&
+      choice?.source !== copySource)
   )
     return;
   const action = exactCurrentChoiceAction(input, choice);
@@ -41,7 +49,10 @@ function facts(input: AiDecisionInput) {
     !ice?.known ||
     ice.instanceId !== choice.sourceCardInstanceId ||
     ice.definitionId !== choice.sourceCardDefinitionId ||
-    (effect?.kind !== "optional_counter_for_subroutine" &&
+    (choice.source === copySource &&
+      effect?.kind !== "copy_current_rezzed_ice_strength") ||
+    (effect?.kind !== "copy_current_rezzed_ice_strength" &&
+      effect?.kind !== "optional_counter_for_subroutine" &&
       effect?.kind !== "optional_strength_with_encounter_end_counter") ||
     (choice.source === strengthSource) !==
       (effect.kind === "optional_strength_with_encounter_end_counter") ||
@@ -50,20 +61,32 @@ function facts(input: AiDecisionInput) {
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    choice.options.length !== 2 ||
-    choice.options.find((o) => o.id === "use")?.metadata?.amount !==
-      (effect.kind === "optional_counter_for_subroutine"
-        ? effect.amount
-        : effect.effect.encounterEndCounter.amount) ||
-    (effect.kind === "optional_strength_with_encounter_end_counter" &&
-      choice.options.find((o) => o.id === "use")?.metadata?.strength !==
-        effect.effect.amount) ||
-    ["use", "decline"].some(
-      (id) =>
-        !choice.options.some(
-          (o) => o.id === id && o.value === id && o.selectable !== false,
-        ),
-    )
+    (effect.kind === "copy_current_rezzed_ice_strength"
+      ? choice.source !== copySource ||
+        choice.options.length < 2 ||
+        !choice.options.every(
+          (o) =>
+            o.id === "decline" ||
+            (typeof o.value === "string" &&
+              o.id === `copy_ice_${o.value}` &&
+              o.metadata?.creditCost === effect.credits &&
+              typeof o.metadata.strength === "number" &&
+              o.metadata.strength >= 0),
+        )
+      : choice.options.length !== 2 ||
+        choice.options.find((o) => o.id === "use")?.metadata?.amount !==
+          (effect.kind === "optional_counter_for_subroutine"
+            ? effect.amount
+            : effect.effect.encounterEndCounter.amount) ||
+        (effect.kind === "optional_strength_with_encounter_end_counter" &&
+          choice.options.find((o) => o.id === "use")?.metadata?.strength !==
+            effect.effect.amount) ||
+        ["use", "decline"].some(
+          (id) =>
+            !choice.options.some(
+              (o) => o.id === id && o.value === id && o.selectable !== false,
+            ),
+        ))
   )
     throw Error("corp_encounter_augmentation_engine_binding_invalid");
   return { choice, action, run, runId, ice, effect };
@@ -89,9 +112,14 @@ export function corpEncounterAugmentationSignal(
     f.effect.kind === "optional_strength_with_encounter_end_counter"
       ? assessEncounterAugmentationStrength(input, f.action)
       : undefined;
+  const copy =
+    f.effect.kind === "copy_current_rezzed_ice_strength"
+      ? assessStrengthCopy(input, f)
+      : undefined;
   const assessment =
-    strength ?? assessEncounterSubroutineAugmentation(input, f.action);
-  const target = assessment.productive;
+    copy?.assessment ??
+    strength ??
+    assessEncounterSubroutineAugmentation(input, f.action);
   return {
     kind: "generic",
     defenseId: `encounter-augmentation:${f.choice.choiceId}`,
@@ -105,13 +133,81 @@ export function corpEncounterAugmentationSignal(
     choiceResolution: {
       kind: "encounter_augmentation",
       choiceId: f.choice.choiceId,
-      choiceSource: f.choice.source as typeof source | typeof strengthSource,
+      choiceSource: f.choice.source as
+        | typeof source
+        | typeof strengthSource
+        | typeof copySource,
       sourceStateVersion: input.playerView.stateVersion,
       sourceCardId: f.ice.instanceId,
       runId: f.runId,
-      selectedOptionId: target ? "use" : "decline",
+      selectedOptionId: copy?.id ?? (assessment.productive ? "use" : "decline"),
     },
   };
+}
+
+function assessStrengthCopy(
+  input: AiDecisionInput,
+  f: NonNullable<ReturnType<typeof facts>>,
+) {
+  if (f.effect.kind !== "copy_current_rezzed_ice_strength")
+    throw Error("corp_copy_strength_effect_invalid");
+  const expectedCost = f.effect.credits;
+  const capability = f.effect.capabilityKey;
+  const quotes = (f.ice.currentEncounterDefenseQuotes ?? []).filter(
+    (q) => q.actionId === f.action.actionId,
+  );
+  const offers = f.choice.options.filter(
+    (o) => o.id !== "decline" && o.selectable !== false,
+  );
+  if (quotes.length !== offers.length)
+    throw Error("corp_copy_strength_quote_options_missing");
+  const assessed = offers
+    .map((o) => {
+      const q = validateCurrentEncounterStrengthQuote(
+        quotes.find((q) => "choiceOptionId" in q && q.choiceOptionId === o.id),
+      );
+      if (
+        q.kind !== "ice_strength" ||
+        q.choiceOptionId !== o.id ||
+        q.runId !== f.runId ||
+        q.sourceCardInstanceId !== f.ice.instanceId ||
+        q.sourceDefinitionId !== f.ice.definitionId ||
+        q.targetIceInstanceId !== f.ice.instanceId ||
+        q.targetServerId !== f.run.attackedServerId ||
+        q.stateVersion !== input.playerView.stateVersion ||
+        q.capabilityKey !== capability ||
+        q.creditCost !== expectedCost ||
+        q.sourceTrashed
+      )
+        throw Error("corp_copy_strength_quote_offer_unbound");
+      if (!q.complete) return;
+      if (
+        q.corpCreditsAfter !== input.playerView.own.credits - expectedCost ||
+        q.encounterEndCounter !== null ||
+        !sameStructure(q.beforeChoice, f.ice.effectiveRunQuote)
+      )
+        throw Error("corp_copy_strength_payment_unbound");
+      const assessment = assessEncounterStrengthExchange(q);
+      return { id: o.id, strength: Number(o.metadata?.strength), assessment };
+    })
+    .filter((o) => o !== undefined)
+    .filter((o) => o.assessment.productive)
+    .sort(
+      (a, b) =>
+        b.assessment.value - a.assessment.value ||
+        b.strength - a.strength ||
+        a.id.localeCompare(b.id),
+    );
+  return (
+    assessed[0] ?? {
+      id: "decline",
+      assessment: {
+        productive: false,
+        reason: "no_new_visible_break_denial",
+        value: 0,
+      },
+    }
+  );
 }
 
 /** Only transfers the selected Defense step's bound option. */

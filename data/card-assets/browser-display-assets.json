@@ -5415,6 +5415,22 @@
             }
           },
           {
+            "cardId": 1123,
+            "printingId": "repeat_intrusion_patterns_rip-c023",
+            "title": {
+              "de": "Wachsfigurenkabinett",
+              "en": "House of Wax"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-en-e3c2d184fb61b4f0.webp",
+              "sha256": "e3c2d184fb61b4f0ff300d99eeef5b87e8bed30fdb52d2b5453f794af04d77a7"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-de-081cd91cd6f9cf41.webp",
+              "sha256": "081cd91cd6f9cf41764bafc6cbc4603337733f8ac9abb5f37a174310bc208e37"
+            }
+          },
+          {
             "cardId": 1124,
             "printingId": "repeat_intrusion_patterns_rip-c024",
             "title": {
