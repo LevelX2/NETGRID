@@ -1,4 +1,4 @@
-// node --import tsx scripts/corp-opening-study.mjs <study> train|compare
+// node --import tsx scripts/corp-opening-study.mjs <study> train|compare [--turns]
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
@@ -6,6 +6,15 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
+import {
+  confirmDeckTurn,
+  fitTurn,
+  predictTurn,
+  turnVector,
+  fitDoctrine,
+  turnDoctrine,
+  predictDoctrine,
+} from "./lib/corp-turn-model.mjs";
 import { save } from "./corp-strategy-learning.mjs";
 import {
   checkGroups,
@@ -24,10 +33,13 @@ const {
 const {
   discretionaryOpening,
 } = require("../packages/ai/src/plans/corp-opening-choice.ts");
+const {
+  evaluateCorpTurn,
+} = require("../packages/ai/src/plans/corp-turn-evaluation.ts");
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const digest = (x) => sha(JSON.stringify(x));
 const key = (g, k) => "G" + String(g.n).padStart(3, "0") + k;
-export function openingStudy(dir, mode) {
+export function openingStudy(dir, mode, turns = false) {
   const bytes = (f) => readFileSync(join(dir, f)),
     json = (f) => JSON.parse(bytes(f));
   const series = json("Serie.json"),
@@ -53,21 +65,63 @@ export function openingStudy(dir, mode) {
     const screen = json("Sichtung-" + g.corp + g.runner + ".json");
     assert.equal(screen.plan, series.sources["Versuchsplan.md"]);
     assert.equal(screen.screen, series.sources["sichtung.cjs"]);
-    assert(screen.log.length <= 250);
+    const limit = turns ? 450 : 250,
+      target = turns ? 18 : 6;
+    assert(screen.log.length <= limit);
     for (const [i, s] of screen.log.entries()) {
       assert.equal(s.j, i + 1);
       assert.equal(s.corp, g.corp);
       assert.equal(s.runner, g.runner);
       assert.equal(s.simulationRngSeed, s.seed + ":sim-rng");
       assert.equal(s.matchId, series.job + "-" + g.corp + g.runner + "-" + s.j);
-      assert.equal(s.seed, sha("öffnung|" + s.matchId).slice(0, 32));
+      assert.equal(
+        s.seed,
+        sha((turns ? "zugfolge|" : "öffnung|") + s.matchId).slice(0, 32),
+      );
       assert(!seen.has(s.seed));
       seen.add(s.seed);
     }
     const matches = screen.log.filter((s) => s.status === "qualified");
     assert(
-      matches.length === 6 || (matches.length < 6 && screen.log.length === 250),
+      matches.length === target ||
+        (matches.length < target && screen.log.length === limit),
     );
+    if (turns) {
+      const key = g.corp + g.runner;
+      const preview = json("Angebot-" + key + ".json");
+      assert.equal(preview.source, series.sources["Sichtung-" + key + ".json"]);
+      assert.equal(preview.filter, series.sources["angebot.cjs"]);
+      const approved = [];
+      for (const [i, t] of preview.log.entries()) {
+        const s = matches[i];
+        assert(
+          approved.length < 8 && s && s.j === t.j && s.round === i + 1,
+          "turn:selection",
+        );
+        if (t.status !== "complete") {
+          assert(/^corp_(turn|protection):/.test(t.status), "turn:exclusion");
+          continue;
+        }
+        assert.deepEqual(t.input.opening, s.request.input);
+        turnVector(t.input);
+        assert.deepEqual(t.values, evaluateCorpTurn(t.input));
+        assert.equal(
+          t.confirmed,
+          t.values.central > t.values.score ? "central" : "score",
+        );
+        approved.push({
+          ...s,
+          turn: t.input,
+          rule: t.values,
+          confirmed: t.confirmed,
+          preview: t.hash,
+          stage: s.corp.startsWith("C") ? "train" : "validation",
+          id,
+        });
+      }
+      assert(approved.length === 8 || preview.log.length === matches.length);
+      return approved;
+    }
     return matches.map((s, i) => {
       assert.equal(s.round, i + 1);
       return {
@@ -143,13 +197,48 @@ export function openingStudy(dir, mode) {
     );
     assert.equal(a.action, k === "R" ? b.scoreAction : b.centralAction);
     assert.equal(a.target, k === "R" ? b.fort : input.central.fort);
-    assert.equal(d.reason, k === "R" ? "funded_opening" : "opening_choice");
+    assert.equal(
+      d.reason,
+      !turns && k === "R" ? "funded_opening" : "opening_choice",
+    );
+    if (turns) {
+      const branch = k === "R" ? "score" : "central";
+      assert.equal(proof.turn, digest(g.turn));
+      assert.equal(proof.confirmed, branch);
+      assert.deepEqual(v.confirmation.input, g.turn);
+      assert.equal(v.confirmation.confirmed, branch);
+      assert.deepEqual(v.confirmation.values, d.taskValues);
+      if (g.confirmed === branch) {
+        assert.deepEqual(v.confirmation.values, g.rule);
+        assert.equal(v.hashes[6], g.preview);
+      }
+      for (const [i, step] of g.turn[branch].steps.entries()) {
+        const e = v.entries[3 + i];
+        assert.equal(
+          e.type,
+          {
+            advance: "advance_card",
+            ice: "install_card",
+            agenda: "install_card",
+            income: "gain_credit",
+          }[step.use],
+        );
+        assert.equal(e.cash, step.cashAfter);
+        assert.equal(e.clicks, step.clicksAfter);
+        if (step.use === "ice")
+          assert.equal(
+            ["hq", "rd"].includes(e.target) ? e.target : "remote",
+            step.site,
+          );
+      }
+      assert.equal(v.entries[6].type, "end_turn");
+    }
     assert.equal(v.choice.options[v.choice.selected].provider, "defense");
     assert.equal(v.choice.bindings[v.choice.selected].action, a.action);
     if (k === "R") assert.equal(v.hashes[3], g.hash);
     return v;
   }
-  function row(g) {
+  function row(g, confirmation) {
     const r = checked(g, "R"),
       a = checked(g, "A");
     assert.equal(r.proof.initial, a.proof.initial);
@@ -158,10 +247,17 @@ export function openingStudy(dir, mode) {
     assert.deepEqual(r.entries[3].before, a.entries[3].before);
     assert.deepEqual(r.decision.tasks, a.decision.tasks);
     assert.notEqual(r.hashes[3], a.hashes[3]);
+    if (turns && g.stage === "validation")
+      confirmDeckTurn(
+        confirmation.forecast,
+        confirmation.receipt,
+        r.hashes,
+        a.hashes,
+      );
     const reference = Number(r.proof.winner === "corp"),
       central = Number(a.proof.winner === "corp");
     return {
-      input: g.request.input,
+      input: turns ? g.turn : g.request.input,
       reference,
       central,
       delta: central - reference,
@@ -172,18 +268,59 @@ export function openingStudy(dir, mode) {
   for (const g of starts)
     assert(discretionaryOpening(g.request.input), "opening:ineligible");
   for (const g of starts) validateCorpAllocationInput(g.request.input);
-  const training = train.map(row);
-  const model = fitOpening(training);
+  const training = train.map((g) => row(g));
+  const opening = fitOpening(
+    turns ? training.map((r) => ({ ...r, input: r.input.opening })) : training,
+  );
+  const doctrines = new Map();
+  if (turns) {
+    const {
+      prepareCorpDeck,
+    } = require("../packages/ai/src/simulation/corp-deck-preparation.ts");
+    const p = json("../phase-1-corp-abnahme-20261213/pilot.json");
+    for (const g of starts) {
+      if (!doctrines.has(g.corp)) {
+        const deck = p.snapshots[g.corp];
+        assert.equal(deck.deckHash, p.summary[g.corp].hash);
+        doctrines.set(
+          g.corp,
+          turnDoctrine(
+            prepareCorpDeck(deck, p.defaults.rulesFormatId).automatic,
+          ),
+        );
+      }
+    }
+  }
+  const deckInput = (input, g) => ({ input, doctrine: doctrines.get(g.corp) });
+  const model = turns
+    ? {
+        opening,
+        turn: fitTurn(training),
+        deck: fitDoctrine(
+          training.map((r, i) => ({
+            input: deckInput(r.input, train[i]),
+            delta: r.delta,
+          })),
+        ),
+      }
+    : opening;
   const forecasts = valid.map((g) => {
     const input = g.request.input;
     const rule = observeAllocationValues(input).proposed;
     assert(rule, "opening:unknown_rule");
     return {
       n: g.n,
-      input: digest(input),
+      input: digest(turns ? g.turn : input),
       predictions: {
         rule: rule.central - rule.score,
-        linear: predictOpening(model, input),
+        linear: predictOpening(opening, input),
+        ...(turns
+          ? {
+              turnRule: g.rule.central - g.rule.score,
+              turnLinear: predictTurn(model.turn, g.turn),
+              deckLinear: predictDoctrine(model.deck, deckInput(g.turn, g)),
+            }
+          : {}),
       },
     };
   });
@@ -205,6 +342,12 @@ export function openingStudy(dir, mode) {
     model: sha(JSON.stringify(model) + "\n"),
     predictions: sha(JSON.stringify(forecasts) + "\n"),
     data: digest(training),
+    ...(turns
+      ? {
+          doctrinePlan: sha(bytes("Deckstrategie.md")),
+          profiles: digest(starts.map((g) => doctrines.get(g.corp))),
+        }
+      : {}),
   };
   if (!existsSync(join(dir, "Festlegung.json"))) {
     assert.equal(mode, "train");
@@ -218,17 +361,38 @@ export function openingStudy(dir, mode) {
   }
   if (mode === "compare") {
     assert.deepEqual(json("Festlegung.json"), seal);
+    if (turns) assert.equal(digest(json("Deckprofile.json")), seal.profiles);
     assert.equal(sha(bytes("Prognosen.json")), seal.predictions);
     assert.equal(sha(bytes("Modell.json")), seal.model);
   } else {
     assert.equal(mode, "train");
     split("Training", training);
+    if (turns)
+      save(
+        dir,
+        "Deckprofile.json",
+        starts.map((g) => doctrines.get(g.corp)),
+      );
     save(dir, "Modell.json", model);
     save(dir, "Prognosen.json", forecasts);
     save(dir, "Festlegung.json", seal);
     return seal;
   }
-  const validation = valid.map(row);
+  const trials = turns ? json("Modellwahl.json") : null;
+  if (turns) {
+    assert.equal(trials.head, head);
+    assert.equal(trials.model, seal.model);
+    assert.equal(trials.predictions, seal.predictions);
+    assert.equal(trials.outcomes.length, valid.length);
+  }
+  const validation = valid.map((g, i) =>
+    row(
+      g,
+      turns
+        ? { forecast: forecasts[i], receipt: trials.outcomes[i] }
+        : undefined,
+    ),
+  );
   split("Pruefung", validation);
   const checkedRows = validation.map(({ input, ...r }, i) => ({
     ...forecasts[i],
@@ -243,6 +407,13 @@ export function openingStudy(dir, mode) {
       changed: rows.filter((r) => r.delta !== 0).length,
       rule: summarizeOpening(rows, "rule"),
       linear: summarizeOpening(rows, "linear"),
+      ...(turns
+        ? {
+            turnRule: summarizeOpening(rows, "turnRule"),
+            turnLinear: summarizeOpening(rows, "turnLinear"),
+            deckLinear: summarizeOpening(rows, "deckLinear"),
+          }
+        : {}),
     };
   }
   const result = {
@@ -265,6 +436,12 @@ if (
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const [root, mode, ...extra] = process.argv.slice(2);
-  assert(root && ["train", "compare"].includes(mode) && !extra.length);
-  console.log(JSON.stringify(openingStudy(resolve(root), mode)));
+  assert(
+    root &&
+      ["train", "compare"].includes(mode) &&
+      (!extra.length || (extra.length === 1 && extra[0] === "--turns")),
+  );
+  console.log(
+    JSON.stringify(openingStudy(resolve(root), mode, extra[0] === "--turns")),
+  );
 }
