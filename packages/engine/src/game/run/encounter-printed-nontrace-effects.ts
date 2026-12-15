@@ -1128,6 +1128,14 @@ export function resolveTrashProgramChoice(
   );
   const eligible = trashProgramTargets(host.state, subroutine);
   if (
+    subroutine.amount === undefined &&
+    choice.minSelections === 1 &&
+    typeof targets[0] === "string" &&
+    !eligible.includes(targets[0])
+  )
+    throw Error("Das gewählte Programm ist nicht mehr installiert.");
+
+  if (
     !required ||
     choice.minSelections !== required ||
     choice.maxSelections !== required ||
