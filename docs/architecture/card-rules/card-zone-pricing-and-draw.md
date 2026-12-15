@@ -1,0 +1,34 @@
+# Ziehrichtung, lokale Rezkosten und Einkommen aus installierten Ressourcen
+
+## Korp-Ziehungen von unten / Corp bottom draw
+
+`draw_cards.deckEnd: "bottom"` ändert nur die Entnahmeseite der Basiskarten von
+F&E. Die normale Korp-Ziehtransaktion, Niederlage bei leerem F&E und
+die gemeinsame Ziehersatzlogik bleiben zuständig. Normale Zusatzziehungen
+aus einem Ziehersatz kommen weiterhin von oben. Auch die nächste Pflichtziehung
+verwendet unverändert ihren eigenen Vertrag. Der Handmanagement-Owner
+konsumiert die gebundene Ziehmenge und Reservequote, nie die Identität einer
+verdeckten Karte aus F&E. Die Spielchronik zeigt Position und Menge, nicht die
+gezogene Identität.
+
+## Rezkosten im gleichen Fort / same-fort rez discounts
+
+Ein rezzter, aktiver Root-Modifikator kann ICE, Nodes oder Upgrades durch
+separat deklarierte Zieltypen rabattieren. Ein Rabatt mit gleicher
+Fortbindung gilt für tatsächlich in oder an diesem Fort installierte Ziele
+oder für das explizit gequotete Installationsfort. Der Quellentext erteilt
+keine zusätzliche Rezerlaubnis. Bei automatischem Regionsrez wird der aktuelle
+Preis vor dem Entfernen der älteren Region bezahlt; die neue Region
+rabattiert ihren eigenen Eintritt nicht. Die untere Preisgrenze bleibt null.
+Normaler Rez, Installationsangebot und Verteidigungsentscheidung verwenden
+die Enginepreise; die Chronik zeigt den angewendeten Rabatt und seine
+öffentlichen Quellen.
+
+## Einkommen je installierter Ressource / income per installed resource
+
+Der Credit-Effekt behält Creditmenge pro Karte und Ressourcensubtyp als
+unabhängige Parameter. Er zählt aktuelle installierte Ressourcen des
+Runner-Controllers, nicht Karten auf der Hand, im Heap oder auf dem Stack.
+Null Treffer sind möglich. Kosten und vorangehende Effekte werden vor der
+Berechnung aufgelöst. Die KI erhält den aktuell gebundenen Creditgewinn
+aus der Engine, nicht einen fixen Hinweiswert.

@@ -5287,6 +5287,38 @@
             }
           },
           {
+            "cardId": 1167,
+            "printingId": "repeat_intrusion_patterns_rip-c067",
+            "title": {
+              "de": "Externes Forschungszentrum",
+              "en": "Remote Research Center"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-9c283ba601bd6736.webp",
+              "sha256": "9c283ba601bd673612f66ece8a65c836fe9697a419b36efce391889e12f0e039"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-de-c55ff856f21b79d3.webp",
+              "sha256": "c55ff856f21b79d3b6f636a4348d6c538c2a80f1ca169ee099abf04366243352"
+            }
+          },
+          {
+            "cardId": 1173,
+            "printingId": "repeat_intrusion_patterns_rip-c073",
+            "title": {
+              "de": "Stadtnetz von Long Island",
+              "en": "Long Island City Grid"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-en-c0b0e0abc7efff38.webp",
+              "sha256": "c0b0e0abc7efff3843cbb51b81e83a149a675c6fb7d4f8c565487866c5a14342"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-de-a11438622c30a68b.webp",
+              "sha256": "a11438622c30a68b331136f8e480efa91a33b1f5ea45b2e833dc3518b83228fc"
+            }
+          },
+          {
             "cardId": 1182,
             "printingId": "repeat_intrusion_patterns_rip-r005",
             "title": {
@@ -5364,6 +5396,22 @@
             "de": {
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-de-183da56a2ddb51cd.webp",
               "sha256": "183da56a2ddb51cd9f49503f80440eb72a74b019352466f067239590ead810f6"
+            }
+          },
+          {
+            "cardId": 1211,
+            "printingId": "repeat_intrusion_patterns_rip-r034",
+            "title": {
+              "de": "Teamarbeit",
+              "en": "Teamwork"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-ece471d3c6094f72.webp",
+              "sha256": "ece471d3c6094f72e96c938864a6b7831cb86e91eae044beb1e0ba5ca899e5a3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-de-42a7c6e5ed4572a5.webp",
+              "sha256": "42a7c6e5ed4572a501b607c83e83e8913566e4ce2bdd2cb6da63320545ddbeb5"
             }
           },
           {

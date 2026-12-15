@@ -127,6 +127,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     state: GameState,
     side: Side,
     amount: number,
+    deckEnd?: "bottom",
   ) => CardEffectDrawCardsResult;
   damageRunner: (
     state: GameState,

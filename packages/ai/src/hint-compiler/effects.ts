@@ -75,7 +75,7 @@ export function deriveHintEffects(
       target: "resource.connection",
     });
   for (const modifier of engine.modifiers ?? []) {
-    if (modifier.kind === "rez_cost")
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
       effects.push({
         kind: "rez_discount",
         scope: "ice",

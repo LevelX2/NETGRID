@@ -68,6 +68,18 @@
       "sha256": "c0ea5590084e8242f9f407b8a2e810735736a49e286233ddecc2308f98334a70"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c067",
+      "file": "repeat_intrusion_patterns_rip-c067.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: Isolated brutalist corporate research station above remote winter cliffs, courier drone approaching a quietly lit receiving aperture; cool slate cyan and small amber accents. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "e0c033b8e0e55d50c4e3af7cb09c72d7026fbd7714c3c901de31f16ac8b07002"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c073",
+      "file": "repeat_intrusion_patterns_rip-c073.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: View across a stylized East River at industrial Long Island City in a fictional far-future, transformer spires connected by flowing golden power arcs, violet dusk and indigo water, no real brands. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "8170c1224d1567bacd68be445385495466909bd2242f4e637802740af86f20ed"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-r005",
       "file": "repeat_intrusion_patterns_rip-r005.png",
       "prompt": "Widescreen 16:9 standalone painted art for a small Canadian 1990s-style science-fiction tabletop card. Original imagery in rough gouache and airbrush with strong ink silhouettes, local vivid colors and subtle offset print grain. Vast sparse illustrative environment with continuous depth cues and color fields. Use a wide establishing shot from farther away: the whole compact primary grouping spans only the middle HALF of the width, with empty environmental space on both sides. The top THIRD consists entirely of uninterrupted environment with unobtrusive painted details. The principal grouping starts well below that, ends before the bottom 13%, is brightly lit to read at thumbnail scale, and does not touch any edge. No text, numbers, signature, title band, frame, brand assets, or photograph. Subject: a small neon turquoise wireframe rescue scoop like a shallow geometric fishing net lifting a bright orange rectangular data capsule, fully outlined against a deep purple plane. It is an isolated compact three-quarter view: absolutely all of the basket rim, every corner, and its short folding handle visible, between 25% and 75% across the page, with the rim below 33% down. Restrained perspective marks behind it and an otherwise sparse backdrop. Muted violet environment, high contrast orange and cyan foreground, simple toy-bright shapes.",
@@ -96,6 +108,12 @@
       "file": "repeat_intrusion_patterns_rip-r022.png",
       "prompt": "Original standalone raster artwork for a retro 1990s cyberpunk tabletop card, landscape 16:9. Hand-painted gouache and airbrush with dry brush edges and very subtle offset print grain, like a small mass-market 1996 science-fiction illustration. Bold saturated spot-color contrasts, chunky painted shapes, deep ink shadows, readable in a tiny card window. One foreground read, sparse abstract backdrop with a few perspectival marks; broadly colored, with restrained detail. Keep the ENTIRE focal silhouette and all important storytelling inside the central horizontal 54 percent and about 25–86% down from the top. The top quarter shows continuous environmental shapes, grid or airbrush texture continuing naturally into the scene, with no foreground subject there. The far left and right can crop. Edge-to-edge art. No text, lettering, numerals, game symbols, logos, border, card frame, barcode, watermark, photorealism, glossy 3D, current-era HUDs, or crowded neon city. Subject: a single chunky handheld diagnostic terminal, an upright squat magenta-and-copper CRT unit in three-quarter view, fully visible in the lower center. Its luminous mint screen shows a simple angular cobalt data fortress as an abstract schematic of three connected geometric towers, without any text, numbers or interface icons. A short thick ochre probe rests diagonally against one lower corner of the terminal. The screen, terminal silhouette and probe fit inside the central half of the canvas. This is a battered practical 1990s hacker tool for understanding an expensive security system. A dark royal-blue field with a few spare lime perspective marks and one warm airbrushed reflection; no other devices.",
       "sha256": "fc68ba7cf0752610bb8ed475eb550beba6280df49842f500986f09ec51a60fc8"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-r034",
+      "file": "repeat_intrusion_patterns_rip-r034.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: Three distinct underground cyberpunk community members combining their improvised signal relay equipment at a crowded workbench, warm communal tungsten and contrasting teal shadows. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "3caee8c2da038110d9a103be42a153aa1f2a343c4b2666b7fbc2687f56ba28ae"
     },
     {
       "printingId": "repeat_intrusion_patterns_rip-r038",

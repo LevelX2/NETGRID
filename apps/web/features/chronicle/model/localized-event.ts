@@ -841,5 +841,20 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  if (payload.corpDrawFromBottom === true)
+    supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
+  if (actionType === "rez_card" || actionType === "rez_ice") {
+    const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
+    const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);
+    const sources = [...new Set(rawSources?.split(",") ?? [])].flatMap(
+      (raw) => {
+        const id = cardDefinitionIdValue(Number(raw));
+        const title = publicCardTitle(id, context.cardPresentationsById);
+        return title ? [title] : [];
+      },
+    );
+    if (reduction && sources.length)
+      supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+  }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

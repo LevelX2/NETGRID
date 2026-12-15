@@ -19,6 +19,9 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
   it.each([
     { cardId: 1198, number: "r021", type: "event" as const },
     { cardId: 1199, number: "r022", type: "event" as const },
+    { cardId: 1167, number: "c067", type: "asset" as const },
+    { cardId: 1173, number: "c073", type: "upgrade" as const },
+    { cardId: 1211, number: "r034", type: "event" as const },
     { cardId: 1258, number: "r054", type: "resource" as const },
   ])(
     "binds $cardId to deck and game images in DE/EN with the normal FR fallback",

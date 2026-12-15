@@ -1057,4 +1057,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1199, "on_play_run_with_rez_surcharge"],
   null,
   [1258, "corp_trash_installed_runner_resource"],
+  [1167, "activated_draw_from_rd_bottom"],
+  [1211, "on_play_gain_credits_per_installed_resource_subtype"],
 ];
