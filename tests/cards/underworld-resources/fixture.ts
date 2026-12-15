@@ -3,7 +3,7 @@ import {
   restructuringFixture,
   restructuringCorpDeck,
 } from "../fortress-restructuring/fixture";
-import type { GameState } from "@netgrid/shared";
+type GameState = ReturnType<typeof restructuringFixture>["state"];
 export const underworldResources = 1156;
 export const underworldDeck = [
   ...restructuringCorpDeck,
