@@ -5255,6 +5255,22 @@
             }
           },
           {
+            "cardId": 1129,
+            "printingId": "repeat_intrusion_patterns_rip-c029",
+            "title": {
+              "de": "Irrgarten der Täuschungen",
+              "en": "Maze of Deceptions"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-en-37bc6c50f69f423e.webp",
+              "sha256": "37bc6c50f69f423ef5aa2b92be3038e557a0557018b52883fe2ce1bdf51f640b"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-de-ffdf33d77e0c7d99.webp",
+              "sha256": "ffdf33d77e0c7d99c5291f419cb0b00734581a992dd999d25af2526437b95554"
+            }
+          },
+          {
             "cardId": 1131,
             "printingId": "repeat_intrusion_patterns_rip-c031",
             "title": {

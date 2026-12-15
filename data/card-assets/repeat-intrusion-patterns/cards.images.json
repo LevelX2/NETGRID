@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "ee311ca0b13c9c61df769190f05f73f12e6832ab4cbd30cb5a6bdf984a2ff531",
+    "artworkManifest": "b009d163357a692cc7d0755069838f34c4b66474adcc42c69c09cf06d0d17647",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "65bf056b642b60b5d502b45cc1c82cf1e3ea57870660fbc1eb9d16cb6a4fa0aa",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -229,6 +229,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-d04f9129c31e12f3.webp",
         "sha256": "d04f9129c31e12f385d678efb6b1e02b6fde3874cfc98ec0bf5eaefead5e9e49"
+      }
+    },
+    {
+      "cardId": 1129,
+      "printingId": "repeat_intrusion_patterns_rip-c029",
+      "printedSpecSHA256": "844d74f378411073c65c46dd87fd9d6ca1e67bbe43f132b2fcd7b8806c01a047",
+      "title": {
+        "de": "Irrgarten der Täuschungen",
+        "en": "Maze of Deceptions"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-de-ffdf33d77e0c7d99.webp",
+        "sha256": "ffdf33d77e0c7d99c5291f419cb0b00734581a992dd999d25af2526437b95554"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-en-37bc6c50f69f423e.webp",
+        "sha256": "37bc6c50f69f423ef5aa2b92be3038e557a0557018b52883fe2ce1bdf51f640b"
       }
     },
     {

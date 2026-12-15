@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **46 Karten**:
-**15 aus Chrysalid Matrix und 31 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **47 Karten**:
+**15 aus Chrysalid Matrix und 32 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 31 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 32 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **182 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **181 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -63,6 +63,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C016 |   1116 | [Combination Lock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec.ts) | ICE | Runende; laufender Stärkebonus pro öffentlichen RIP-Marker auf installierten Icebreakern. | Eigene Vollkarte in DE und EN |
 | RIP-C034 |   1134 | [Palisade](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec.ts) | ICE | Skalierende Wall mit unbedingtem Runende und Begegnungsmarkierung. | Eigene Vollkarte in DE und EN |
 | RIP-C018 |   1118 | [Disassembler](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec.ts) | ICE | Skalierende Sentry mit unbedingtem Runende und Begegnungsmarkierung; nur passende Icebreaker. | Eigene Vollkarte in DE und EN |
+| RIP-C029 |   1129 | [Maze of Deceptions](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec.ts) | ICE | Stärkebonus nach Gesamtsumme und bedingtes Runende nach vorhandenem RIP-Marker; markiert verwendete Breaker. | Eigene Vollkarte in DE und EN |
 | RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)                    | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)                 | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                                                                              | Eigene Vollkarte in DE und EN                   |
 | RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                                 | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren.                                                        | Eigene Vollkarte in DE und EN                   |
@@ -96,7 +97,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 31 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 32 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -280,7 +281,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C024 | Jack the Ripper              | E      | Net- und Kernschaden nach RIP-Gesamtzahl sowie Markervergabe nach Begegnung.                                                  |
 | RIP-C025 | Labyrinth                    | E      | Bedingte ETRs und Subroutinenbruchpreis aus allen RIP-Markern ergänzen.                                                       |
 | RIP-C028 | Maze of Contortions          | E      | Runweiter Bruchaufschlag nur bei vorhandenem RIP-Marker plus Begegnungsmarker.                                                |
-| RIP-C029 | Maze of Deceptions           | E      | Bedingtes Runende und Stärke nach RIP-Gesamtzahl.                                                                             |
 | RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |
 | RIP-C036 | Poodle                       | E      | RIP-Stärke; Stealth-Vorratsverlust aus ICE-Subroutine statt vorhandenem Breaker-Nutzungseffekt.                               |
 | RIP-C038 | Possibility Vortex           | E      | RIP-Marker aus Subroutine nur bei bestehendem RIP im Rig, zusätzlich normale Begegnungsmarkierung.                            |

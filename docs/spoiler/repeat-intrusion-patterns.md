@@ -334,7 +334,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C029 · Irrgarten der Täuschungen / Maze of Deceptions
 
-**ICE – Code Gate / RIP** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**ICE – Code Gate / RIP** · Rez 3 · Stärke 0 · Common · [ID 1129](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>

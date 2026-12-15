@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  applyAction,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -102,3 +103,65 @@ it.each([226, 248])(
     ).toBe(false);
   },
 );
+
+it.each([0, 1, 3])(
+  "Maze scales and stops a run only on a prior RIP mark (%i)",
+  (first) => {
+    const f = observedDoorwayFixture(false, 1129, 226, { first });
+    const quote = getPlayerView(f.encounter, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 3);
+    expect(quote?.encounterStrength).toBe(first);
+    expect(quote?.subroutines[0]?.runnerIcebreakerCounterConditionMet).toBe(
+      first > 0,
+    );
+    const next = apply(
+      f.encounter,
+      "runner",
+      (action) => action.type === "continue_run",
+    );
+    expect(next.run === undefined).toBe(first > 0);
+    expect(
+      replayEvents(f.before, next.eventLog.slice(f.before.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(next));
+  },
+);
+
+it("removing a RIP marker costs one click and one credit and rejects stale or unaffordable offers", () => {
+  const f = observedDoorwayFixture(false, 1129, 226, {
+    first: 2,
+    second: { definitionId: 248, counters: 1 },
+  });
+  const state = f.before;
+  const isRemoval = (a: ReturnType<typeof getLegalActions>[number]) =>
+    a.payload?.runnerAbility === "remove_icebreaker_rip_counter";
+  const offer = getLegalActions(state, "runner").find(
+    (a) => isRemoval(a) && a.source === f.breaker,
+  )!;
+  expect(offer.costs).toEqual([{ clicks: 1, credits: 1 }]);
+  for (const resource of ["clicks", "credits"] as const) {
+    const insufficient = structuredClone(state);
+    insufficient.runner[resource] = 0;
+    expect(getLegalActions(insufficient, "runner").some(isRemoval)).toBe(false);
+  }
+  expect(
+    applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: offer.actionId,
+      clientKnownStateVersion: state.stateVersion - 1,
+      idempotencyKey: "rip-stale-removal",
+    }).ok,
+  ).toBe(false);
+  const paid = apply(state, "runner", (a) => a.actionId === offer.actionId);
+  expect(cardCounterAmount(paid, f.breaker, "rip")).toBe(1);
+  expect(cardCounterAmount(paid, f.second!, "rip")).toBe(1);
+  expect(paid.runner.credits).toBe(state.runner.credits - 1);
+  expect(paid.runner.clicks).toBe(state.runner.clicks - 1);
+  expect(
+    replayEvents(state, paid.eventLog.slice(state.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(paid));
+});
