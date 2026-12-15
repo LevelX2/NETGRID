@@ -7,6 +7,7 @@ import {
   type SelectionId,
 } from "../../lib/presented-player-view";
 import { FortColumns, FortContents } from "./FortColumns";
+import { iceOverlapRatio } from "./ice-overlap";
 import { useBoardLayout } from "./BoardLayout";
 import { Route } from "lucide-react";
 import {
@@ -196,7 +197,7 @@ export function ActiveServerGrid({
   }) =>
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
-  const { columns, runFortRef } = useBoardLayout();
+  const { columns, runFortRef, iceOverlap = "auto" } = useBoardLayout();
   const liveRunner =
     showRunActions &&
     view.side === "runner" &&
@@ -212,6 +213,10 @@ export function ActiveServerGrid({
     : [];
   const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
   const servers = rows.flatMap((row) => row.servers);
+  const longestIceStack = Math.max(
+    0,
+    ...servers.map((server) => server.ice.length),
+  );
   const choice = view.pendingChoice;
   const isCandidate = (card: VisibleCard) => {
     const props = fieldChoiceCardProps(card);
@@ -288,8 +293,18 @@ export function ActiveServerGrid({
                   label: zoneLabel,
                 });
               const lanes = serverLanesForSide(view.side, server);
-              const serverLaneStyle =
-                server.id === "archives" ? archiveLaneStyle : fortLaneStyle;
+              const overlap = iceOverlapRatio(
+                iceOverlap,
+                server.ice.length,
+                columns ? longestIceStack : server.ice.length,
+              );
+              const serverLaneStyle = {
+                ...(server.id === "archives"
+                  ? archiveLaneStyle
+                  : fortLaneStyle),
+                "--ice-overlap": overlap,
+                "--ice-gap": overlap === 0 ? "9px" : "0px",
+              } as CSSProperties;
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";

@@ -96,7 +96,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
   };
   queueFoundGripInstall?: (
     sourceCardId: CardInstanceId,
-    targetCardId: CardInstanceId,
+    targetCardIds: CardInstanceId[],
     filter: import("@netgrid/shared").CardToGripSearchFilter,
   ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
@@ -753,6 +753,19 @@ function handleCardImplementationSearchToGripChoice(
         ? searchTrashToGripTargets(host, filter)
         : searchStackToGripTargets(host, filter),
   });
+  const limit = choice.cardSearchPresentation?.distinctTitleLimit;
+  if (limit !== undefined) {
+    const titles = selection.selectedCardIds.map(
+      (id) => host.cards.definitionFor(id).title,
+    );
+    if (
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      titles.length > limit ||
+      new Set(titles).size !== titles.length
+    )
+      throw Error("search_requires_distinct_titles");
+  }
   if (
     selection.sourceZone === "stack" &&
     selection.filter === "cyberpunk_resource"
@@ -806,11 +819,11 @@ function handleCardImplementationSearchToGripChoice(
     choice.cardSearchPresentation?.installFoundCard &&
     selection.selectedCardIds.length
   ) {
-    if (!host.queueFoundGripInstall || selection.selectedCardIds.length !== 1)
+    if (!host.queueFoundGripInstall)
       throw Error("search_found_install_continuation_missing");
     host.queueFoundGripInstall(
       selection.sourceCardId,
-      selection.selectedCardIds[0]!,
+      [...selection.selectedCardIds],
       selection.filter,
     );
   }

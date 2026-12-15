@@ -570,6 +570,7 @@ export type SearchStackToGripEffectImplementation = {
   optional?: true;
   /** Offer only the found program/hardware for a normal, optional clickless install. */
   installFoundCard?: true;
+  distinctTitleLimit?: number;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

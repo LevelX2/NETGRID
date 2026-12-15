@@ -424,6 +424,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   turnStartOrderStorageError:
     "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
   turnStartOrderReset: "Reset saved order",
+  choicePromptDistinctHardware:
+    "Choose up to {amount} pieces of hardware with different names.",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
@@ -1186,6 +1188,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
+  choicePromptDistinctHardware:
+    "Wähle bis zu {amount} Hardwarekarten mit unterschiedlichen Namen.",
   choicePromptOrderedCards:
     "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
@@ -1958,6 +1962,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",
+  choicePromptDistinctHardware:
+    "Choisissez jusqu’à {amount} cartes de matériel de noms différents.",
   choicePromptOrderedCards:
     "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:

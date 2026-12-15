@@ -879,6 +879,9 @@ export function appendGenericAbilityEffect(
         revealToCorp: effect.revealToCorp,
         shuffleAfterwards: effect.shuffleAfterwards,
         installFoundCard: effect.installFoundCard === true,
+        ...(effect.distinctTitleLimit === undefined
+          ? {}
+          : { distinctTitleLimit: effect.distinctTitleLimit }),
       },
       finite: true,
     });
