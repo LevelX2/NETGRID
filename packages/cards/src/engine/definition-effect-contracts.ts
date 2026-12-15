@@ -560,7 +560,13 @@ export type SearchTrashToGripEffectImplementation = {
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "non_icebreaker_program" | "hardware" | "any_card";
+  filter:
+    | "program"
+    | "non_icebreaker_program"
+    | "hardware"
+    | "cyberpunk_resource"
+    | "any_card";
+  selectionCount?: number;
   optional?: true;
   /** Offer only the found program/hardware for a normal, optional clickless install. */
   installFoundCard?: true;

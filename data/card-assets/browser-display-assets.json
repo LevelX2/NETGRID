@@ -6039,6 +6039,22 @@
             }
           },
           {
+            "cardId": 1213,
+            "printingId": "repeat_intrusion_patterns_rip-r036",
+            "title": {
+              "de": "Gerüchte von der Straße",
+              "en": "Word on the Street"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-en-dba11932be9a43ab.webp",
+              "sha256": "dba11932be9a43abf81d7209959be7076de4875d4099d9edde032f3e78a565dd"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-de-a41d5dbe67073935.webp",
+              "sha256": "a41d5dbe670739358120a032e8e54bdd6a252240a6dfa1726ac452b7f8c28ca2"
+            }
+          },
+          {
             "cardId": 1215,
             "printingId": "repeat_intrusion_patterns_rip-r038",
             "title": {

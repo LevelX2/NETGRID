@@ -754,6 +754,8 @@ function cardChoiceEffectHint(
           : "",
     });
   }
+  if (presentation?.selectableFilter === "cyberpunk_resource")
+    return t("effect.cyberpunkSearch", { count: choice.maxSelections });
   if (resolution?.destination === "grip") {
     const movement = t("effect.toGrip", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",

@@ -1569,6 +1569,7 @@
         "acceptCards": "{count} Karten übernehmen"
       },
       "effect": {
+        "cyberpunkSearch": "Wähle bis zu {count} Cyberpunk-Ressourcen. Zeige sie der Korp und nimm sie auf die Hand. Danach wird der Stack gemischt.",
         "acquisitionPrice": "Du bezahlst {cost} Credits pro übernommener Karte.",
         "deckBottomOrder": "Lege diese Karten unter den übrigen {deck}. Position 1 wird innerhalb dieser Gruppe zuerst gezogen; Position {count} liegt ganz unten.",
         "deckTopOrder": "1 ist danach die oberste Karte von {deck}; {count} ist die unterste der angesehenen Karten.",
@@ -3255,6 +3256,9 @@
       "mysteryAwaitingReview": "{subject}: mit {source} der Korp {count, plural, one {# Stackkarte} other {# Stackkarten}} gezeigt. Bestätigung der Korp steht aus.",
       "discardAllocation": "{amount, plural, one {# Credit} other {# Credits}} zwischen Creditpool und Investment Firm verteilen",
       "stackSearchOpened": "{subject}: mit {source} eine Stack-Suche geöffnet.",
+      "cyberpunkSearchOpened": "{source} gespielt: Suche nach bis zu drei Cyberpunk-Ressourcen im Stack.",
+      "cyberpunkSearchTaken": "{source}: {count} Cyberpunk-Ressourcen gezeigt und auf die Hand genommen: {cards}. Der Stack wurde gemischt.",
+      "cyberpunkSearchZero": "{source}: Keine Karte auf die Hand genommen. Der Stack wurde gemischt.",
       "stackSearchPlayed": "{subject}: {source} gespielt; Stack-Suche begonnen.",
       "gripShuffled": "{subject}: mit {source} {count} {count, select, 1 {Runner-Handkarte} other {Runner-Handkarten}} in den Stack gemischt und {drawn} {drawn, select, 1 {Karte} other {Karten}} nachziehen lassen.",
       "gripShuffleDeclined": "{subject}: auf {source} verzichtet.",

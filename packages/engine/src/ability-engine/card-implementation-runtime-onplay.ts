@@ -279,6 +279,7 @@ export function executeOnPlayCardImplementationAbility(
         shuffleAfterwards,
         optional,
         installFoundCard,
+        ...count
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -290,6 +291,7 @@ export function executeOnPlayCardImplementationAbility(
           shuffleAfterwards,
           optional,
           installFoundCard,
+          ...count,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(state, legalAction, cardId, definition.id),

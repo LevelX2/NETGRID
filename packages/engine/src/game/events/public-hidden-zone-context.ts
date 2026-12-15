@@ -96,6 +96,25 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (
+      legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
+      legalAction.payload.searchFilter === "cyberpunk_resource"
+    ) {
+      context.searchFilter = "cyberpunk_resource";
+      for (const key of [
+        "selectedCount",
+        "revealedCount",
+        "movedCardCount",
+      ] as const) {
+        const value = legalAction.payload[key];
+        if (typeof value === "number") context[key] = value;
+      }
+      if (typeof legalAction.payload.revealedCardDefinitionIds === "string")
+        context.revealedCardDefinitionIds =
+          legalAction.payload.revealedCardDefinitionIds;
+      if (legalAction.payload.shufflePerformed === true)
+        context.shufflePerformed = true;
+    }
     if (legalAction.payload.hiddenZoneAction === "draw_discard") {
       if (
         !Number.isSafeInteger(legalAction.payload.sourceDefinitionId) ||

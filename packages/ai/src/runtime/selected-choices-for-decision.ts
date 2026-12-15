@@ -1,3 +1,4 @@
+import { cyberpunkSearchSelection } from "../runner/hand-development/cyberpunk-search-development";
 import { selectCorpMaintenance } from "../corp/defense/corp-maintenance-choice";
 import {
   selectedUpgradeExchange,
@@ -559,6 +560,16 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (
+    input.side === "runner" &&
+    choice.kind === "select_cards" &&
+    choice.cardSearchPresentation?.sourceZone === "stack" &&
+    choice.cardSearchPresentation.selectableFilter === "cyberpunk_resource"
+  )
+    return resolved(
+      cyberpunkSearchSelection(input, selectableOptions, choice.maxSelections),
+      "bounded_public_cyberpunk_search",
     );
   if (
     input.side === "runner" &&
