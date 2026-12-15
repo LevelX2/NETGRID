@@ -208,8 +208,14 @@ export const fitDoctrine = (rows) =>
   fitPaired(rows, doctrineNames, doctrineVector, doctrineSchema);
 export const predictDoctrine = (model, x) =>
   predictPaired(model, x, doctrineNames, doctrineVector, doctrineSchema);
-export function confirmDeckTurn(forecast, receipt, fort, central) {
-  const score = forecast.predictions.deckLinear;
+export function confirmDeckTurn(
+  forecast,
+  receipt,
+  fort,
+  central,
+  method = "deckLinear",
+) {
+  const score = forecast.predictions[method];
   assert(Number.isFinite(score));
   assert.equal(receipt.n, forecast.n);
   assert.deepEqual(receipt.values, { central: score, score: 0 });

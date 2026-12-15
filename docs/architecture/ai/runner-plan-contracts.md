@@ -4836,6 +4836,16 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
+bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,
+wenn die sichtbare Agenda das Spiel beendet, ihr gebundener Stehlpreis
+gedeckt ist und die verbleibenden gedruckten Schadenspakete zusammen
+überlebbar sind. Der Owner verzichtet nur in diesem belegten Fall auf die
+Handreserve; er übernimmt weder unbekannte Zugriffe noch weitere ICE oder
+ungerichtete Risiken. Bei einem bereits ausgelösten temporären Encounter
+ist ausschließlich dessen alleinige Zusatzquelle als weiterer Root zulässig.
+
+
 Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
 zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
 dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,
@@ -8244,3 +8254,17 @@ Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
 aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
 `meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
 neue und bereits gebundene Quellen sowie den bekannten Restpfad.
+
+Kehrt ein Breaker nach dem Bruch auf die Hand zurück, prüft die Engine
+markerabhängige Runende-Bedingungen am tatsächlichen Folgezustand erneut.
+Die private `runnerRunActionQuote` bindet Zahlung, verbleibende Subroutinen
+und die sichtbare Ausrüstung an das aktuelle Angebot. Für temporäres ICE
+enthält `encounterAfter.temporaryIceRunQuote` die sichtbare Begegnung.
+Das ICE bleibt ungerezzt und außerhalb des Forts. Bei temporärem ICE belegt
+diese Projektion die Passage nur bei leerem oder nachweislich wirkungslosem
+Rest. Offene Reaktionen und private Zonenänderungen außer der bekannten
+Rückgabe lassen die Projektion unvollständig. Der Runplan behält den Breaker,
+wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
+Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
+Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
+oder zum Runende.

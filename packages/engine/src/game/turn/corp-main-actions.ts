@@ -1,3 +1,4 @@
+import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
@@ -594,7 +595,6 @@ export function buildCorpMainActions(
     )?.corpTrashInstalledRunnerSource;
     if (
       !corpTrashAbility ||
-      corpTrashAbility.kind !== "corp_trash_installed_runner_resource" ||
       corpTrashAbility.timing !== "corp_main" ||
       corpTrashAbility.target !== "source" ||
       corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits
@@ -614,7 +614,9 @@ export function buildCorpMainActions(
         state,
         "corp",
         "trigger_ability",
-        `${definition.title} trashen`,
+        corpTrashAbility.kind === "corp_return_installed_runner_resource"
+          ? `${definition.title} auf die Hand zurückgeben`
+          : `${definition.title} trashen`,
         id,
         [
           {
@@ -625,7 +627,7 @@ export function buildCorpMainActions(
         {
           cardId: id,
           corpAbility: "trash_installed_runner_resource_source",
-          abilityKind: "corp_trash_installed_runner_resource",
+          abilityKind: corpTrashAbility.kind,
           sourceDefinitionId: definition.id,
           trashCostPaid: corpTrashAbility.cost.credits,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
@@ -658,7 +660,7 @@ export function buildCorpMainActions(
     if (
       definition.type === "operation" &&
       operationMinimumPlayCost !== undefined &&
-      corpGeneralCreditAvailability(state) >= operationMinimumPlayCost &&
+      corpOperationCreditAvailability(state) >= operationMinimumPlayCost &&
       canPlayCorpOperation(state, definition)
     ) {
       const corpUtility = corpUtilityImplementationForDefinition(definition.id);

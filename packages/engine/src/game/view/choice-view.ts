@@ -603,6 +603,29 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === "runner_start.private_inspection_stack_view") {
+    if (option.value === "done") return undefined;
+    const ordered = choice.options.filter((o) => o.selectable === false);
+    if (
+      choice.side !== "runner" ||
+      option.selectable !== false ||
+      option.id !== `card_${cardId}` ||
+      state.runner.stack[ordered.indexOf(option)] !== cardId
+    )
+      throw Error("runner_start_inspection_stack_view_unbound");
+    return visibleOwnCard(state, cardId);
+  }
+  if (choice.source === "runner_start.private_inspection_view") {
+    if (option.value === "done") return undefined;
+    if (
+      choice.side !== "runner" ||
+      option.selectable !== false ||
+      option.id !== `card_${cardId}` ||
+      !state.corp.hq.includes(cardId)
+    )
+      throw Error("runner_start_inspection_private_view_unbound");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
     if (
       choice.side !== "corp" ||

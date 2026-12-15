@@ -1,3 +1,4 @@
+import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import {
@@ -401,7 +402,29 @@ export function createCardLifecycleRuntimeHosts(
     const targetDefinition = definitionFor(state, targetCardId);
     if (!deps.cardHasSubtype(targetDefinition, "icebreaker"))
       throw new Error("Das Ziel ist kein Icebreaker.");
-    addCardCounter(state, targetCardId, effect.counterType, effect.amount);
+    if (effect.counterType === "hack") {
+      if (
+        !state.cardInstances[targetCardId]?.faceup ||
+        cardCounter(state, targetCardId, "hack") > 0 ||
+        legalAction.payload?.runnerHackStrengthCounterPlacement !==
+          effect.amount
+      )
+        throw Error("hack_counter_placement_requires_empty_target");
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        mutatePublicIcebreakerCounter(
+          state,
+          targetCardId,
+          "hack",
+          effect.amount,
+          definition.id,
+          `${legalAction.source}:install-hack-counters`,
+          "runner_hack_counter_placement",
+        ),
+      ];
+    } else {
+      addCardCounter(state, targetCardId, effect.counterType, effect.amount);
+    }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       targetDefinitionId: targetDefinition.id,

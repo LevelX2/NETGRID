@@ -28,7 +28,10 @@ export function validateRunnerInstallDiscountQuote(action: LegalAction) {
     !count(q.stateVersion) ||
     q.stateVersion !== action.expiresAtStateVersion ||
     q.sourceCardInstanceId !== action.source ||
-    q.assumption !== "native_source_install_then_known_grip_programs" ||
+    ![
+      "native_source_install_then_known_grip_programs",
+      "native_source_install_then_known_grip_hardware",
+    ].includes(q.assumption) ||
     (q.complete !== true &&
       (q.complete !== false ||
         ![
@@ -143,7 +146,11 @@ export function currentRunnerInstallDiscountQuote(
         if (
           !card?.known ||
           card.controller !== "runner" ||
-          card.type !== "program"
+          (q.assumption === "native_source_install_then_known_grip_programs"
+            ? card.type !== "program"
+            : card.type !== "hardware" ||
+              !card.subtypes?.includes("chip") ||
+              card.subtypes.includes("cybernetics"))
         )
           return fail(action);
       }

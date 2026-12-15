@@ -121,9 +121,12 @@ export function createCardRuntimeDepsHosts(
     state: GameState,
     breakerId: CardInstanceId,
   ): number {
+    const strength =
+      cardCounter(state, breakerId, "breaker_strength_bonus") +
+      cardCounter(state, breakerId, "hack");
     if (icebreakerHasRunEndCounterAward(definitionFor(state, breakerId)))
-      return 0;
-    return cardCounter(state, breakerId, "power");
+      return strength;
+    return strength + cardCounter(state, breakerId, "power");
   }
 
   function pumpAmountForLegalAction(
@@ -388,6 +391,7 @@ export function createCardRuntimeDepsHosts(
           ability.cost.credits,
           subroutineIndexes.length,
           breakerId,
+          subroutineIndexes.map((index) => subroutines[index]!.type),
         ).totalCost;
     if (
       !options.costAlreadyPaid &&
@@ -549,6 +553,7 @@ export function createCardRuntimeDepsHosts(
       ability.cost.credits,
       1,
       breakerId,
+      [subroutine.type],
     ).totalCost;
     if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
       throw new Error("Break-Subroutine-Kosten sind nicht mehr gueltig.");

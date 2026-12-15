@@ -46,6 +46,16 @@ export function selectedCorpProgramTrashChoiceOptionIds(
         resolution.origin.runId === context.origin.runId
       : context.origin.kind === "trace_success" &&
         resolution.origin.traceId === context.origin.traceId);
+  const selected =
+    resolution?.kind === "program_trash"
+      ? [
+          {
+            optionId: resolution.selectedOptionId,
+            cardInstanceId: resolution.targetCardInstanceId,
+          },
+          ...(resolution.additionalTargets ?? []),
+        ]
+      : [];
   if (
     input.side !== "corp" ||
     portfolio?.side !== "corp" ||
@@ -54,8 +64,11 @@ export function selectedCorpProgramTrashChoiceOptionIds(
     choice.side !== "corp" ||
     choice.kind !== "select_cards" ||
     choice.visibility !== "public" ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1 ||
+    choice.minSelections !== context?.requiredSelections ||
+    choice.maxSelections !== context?.requiredSelections ||
+    selected.length !== context?.requiredSelections ||
+    new Set(selected.map((target) => target.cardInstanceId)).size !==
+      selected.length ||
     resolution?.kind !== "program_trash" ||
     resolution.sourceStateVersion !== input.playerView.stateVersion ||
     choice.stateVersion !== input.playerView.stateVersion ||
@@ -64,17 +77,15 @@ export function selectedCorpProgramTrashChoiceOptionIds(
     !sameOrigin ||
     resolution.sourceIceInstanceId !== context?.sourceIceId ||
     exactCurrentChoiceAction(input, choice) !== action ||
-    !options.some(
-      (o) =>
-        o.id === resolution.selectedOptionId &&
-        o.value === resolution.targetCardInstanceId &&
-        o.selectable !== false,
-    ) ||
-    !choice.options.some(
-      (option) =>
-        option.id === resolution.selectedOptionId &&
-        option.value === resolution.targetCardInstanceId &&
-        option.selectable !== false,
+    !selected.every((target) =>
+      [options, choice.options].every((source) =>
+        source.some(
+          (option) =>
+            option.id === target.optionId &&
+            option.value === target.cardInstanceId &&
+            option.selectable !== false,
+        ),
+      ),
     )
   ) {
     throw unresolvedChoiceFailure(
@@ -83,5 +94,5 @@ export function selectedCorpProgramTrashChoiceOptionIds(
       "Bind program trash to the current corp.defend_servers executor, exact encounter or Trace continuation, choice, target and state version.",
     );
   }
-  return [resolution.selectedOptionId];
+  return selected.map((target) => target.optionId);
 }

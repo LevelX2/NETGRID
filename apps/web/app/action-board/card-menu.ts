@@ -1,6 +1,9 @@
 import { installedActionLabel } from "./installed-actions";
 import type { PlayerView, LegalAction } from "../../lib/presented-player-view";
-import { type PublicCardPresentationsById } from "../public-card-presentation";
+import {
+  publicCardTitle,
+  type PublicCardPresentationsById,
+} from "../public-card-presentation";
 import type { AppLocale } from "../../i18n/locale";
 import {
   type InstallMenuLabel,
@@ -62,6 +65,93 @@ export function boardCardActionLabel(
   locale: AppLocale = "de",
   menuLabel: CardMenuLabel = "full",
 ): string {
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerDiscardForRootTrash === true
+  ) {
+    const discardId = action.payload.runnerRootTrashDiscardDefinitionId;
+    const targetId = action.payload.runnerRootTrashTargetDefinitionId;
+    const discard =
+      typeof discardId === "number" &&
+      publicCardTitle(discardId, cardPresentationsById, locale);
+    const target =
+      typeof targetId === "number" &&
+      publicCardTitle(targetId, cardPresentationsById, locale);
+    if (!discard || !target)
+      throw Error("runner_discard_public_root_label_unbound");
+    return actionPresentationText(locale, "actionRunnerDiscardForRoot", {
+      discard,
+      target,
+      price: Number(action.payload.runnerRootTrashDiscardPrice),
+      threshold: Number(action.payload.runnerRootTrashThreshold),
+    });
+  }
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.abilityKind === "corp_return_installed_runner_resource"
+  ) {
+    const id = action.payload.sourceDefinitionId;
+    const target =
+      typeof id === "number" &&
+      publicCardTitle(id, cardPresentationsById, locale);
+    if (!target) throw Error("corp_runner_resource_return_label_unbound");
+    return actionPresentationText(locale, "actionPaidReturnRunnerResource", {
+      target,
+      amount: Number(action.payload.trashCostPaid),
+    });
+  }
+  if (
+    action.type === "play_operation" &&
+    action.payload?.runnerPublicZoneMode !== undefined
+  ) {
+    const targetId = action.payload.runnerPublicZoneTargetDefinitionId;
+    const target =
+      typeof targetId === "number" &&
+      publicCardTitle(targetId, cardPresentationsById, locale);
+    if (!target) throw Error("operation_public_zone_target_label_unbound");
+    return actionPresentationText(
+      locale,
+      action.payload.runnerPublicZoneMode === "trash_resource"
+        ? "actionTrashPublicUniqueResource"
+        : "actionRemoveRunnerHeapCard",
+      { target },
+    );
+  }
+  if (
+    action.type === "play_operation" &&
+    typeof action.payload?.operationRdTrashAmount === "number"
+  )
+    return actionPresentationText(locale, "actionTrashRdForIncome", {
+      count: action.payload.operationRdTrashAmount,
+      credits: Number(action.payload.operationRdTrashCredits),
+    });
+  if (
+    action.type === "play_operation" &&
+    action.payload?.operationInnermostIcePrivateId !== undefined
+  ) {
+    const card = view.own.gripOrHq.find(
+      (c) =>
+        c.known &&
+        c.instanceId === action.payload?.operationInnermostIcePrivateId,
+    );
+    const serverId = serverTargetIdForAction(action);
+    if (!card || !serverId)
+      throw Error("corp_innermost_install_menu_target_unbound");
+    const name =
+      publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+      card.title;
+    if (!name) throw Error("corp_innermost_install_menu_title_unbound");
+    const position = view.own.gripOrHq.indexOf(card) + 1;
+    return actionPresentationText(
+      locale,
+      "actionInstallIceInnermostWithOperation",
+      {
+        card: name,
+        position,
+        server: localizedServerDisplayLabel(serverId, locale),
+      },
+    );
+  }
   if (menuLabel === "sparePart") {
     const target = sparePartTargetDetail(
       view,

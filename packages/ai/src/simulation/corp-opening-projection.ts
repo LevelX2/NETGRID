@@ -1,6 +1,7 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { corpExactCurrentBasicLiquidCreditAction } from "../corp/economy/economy-domain-signals";
+import { assessOpeningDefense } from "../corp/defense/corp-opening-defense";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import { corpInstalledScoreResourceCost } from "../corp/score/score-reserve-restoration";
@@ -134,7 +135,7 @@ function describe(
   throw new CorpTurnUnavailable("installation_quote");
 }
 
-export function openingTrace() {
+export function openingTrace(compareDefense = false) {
   const steps: CorpTurnStep[] = [];
   const binding: { action: string; version: number }[] = [];
   let before:
@@ -242,7 +243,14 @@ export function openingTrace() {
         afterRez,
         agenda,
       };
-      return { route, binding };
+      if (!compareDefense) return { route, binding, defense: null };
+      const risk = assessOpeningDefense(
+        end,
+        agenda?.requiredBeforeNextTurn ?? 0,
+      );
+      if (!risk.known)
+        throw new CorpTurnUnavailable("runner_window_" + risk.reason);
+      return { route, binding, defense: risk.profile };
     },
   };
 }

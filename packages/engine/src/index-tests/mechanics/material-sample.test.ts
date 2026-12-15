@@ -12,7 +12,10 @@ import {
   applyChoice,
   applyChoices,
 } from "../../test-fixtures/material-sample-fixture";
-import { moveRunnerCardToGrip } from "../../test-fixtures/mechanic-smoke-fixtures";
+import {
+  installRunnerHardwareForTest,
+  moveRunnerCardToGrip,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
 import { finishFreshlyRiggedRun } from "../../test-fixtures/freshly-rigged-fixture";
 
 it("offers the same optional search on each fort without looking at the stack", () => {
@@ -42,9 +45,17 @@ it("limits the private choice by printed cost, installs for free before access a
   const offer = reachSampleOffer(f);
   const select = applyChoice(offer, "runner", "search");
   expect(select.pendingChoice?.visibility).toBe("hidden_info_barrier");
-  expect(select.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
-    [f.aster, f.pico, "decline"].sort(),
-  );
+  expect(
+    select.pendingChoice?.options
+      .filter((o) => o.id !== "decline")
+      .map((o) => o.id),
+  ).toEqual([...select.runner.stack].sort());
+  expect(
+    select.pendingChoice?.options
+      .filter((o) => o.selectable !== false)
+      .map((o) => o.id)
+      .sort(),
+  ).toEqual([f.aster, f.pico, "decline"].sort());
   expect(
     getPlayerView(select, "corp").pendingChoice?.options ?? [],
   ).toHaveLength(0);
@@ -73,6 +84,33 @@ it("limits the private choice by printed cost, installs for free before access a
   ).toBe(true);
 });
 
+it("installs Pico via Material Sample without attributing the free install to Adaptekt", () => {
+  const adaptekt = 1214;
+  const f = materialSampleFixture([adaptekt]);
+  const deck = installRunnerHardwareForTest(f.state, adaptekt);
+  const select = applyChoice(reachSampleOffer(f), "runner", "search");
+  const done = applyChoice(select, "runner", f.pico);
+  expect(done.runner.credits).toBe(0);
+  expect(done.runner.rig.hardware).toEqual(
+    expect.arrayContaining([deck, f.pico]),
+  );
+  for (const side of ["corp", "runner"] as const) {
+    const events = getPlayerView(done, side).publicEvents;
+    expect(
+      events.some(
+        (e) => e.publicPayload?.hardwareInstallDiscountAmount !== undefined,
+      ),
+    ).toBe(false);
+  }
+  expect(validateGameState(done).ok).toBe(true);
+  const replay = replayEvents(
+    f.state,
+    done.eventLog.slice(f.state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(done));
+});
+
 it.each([true, false])(
   "shuffles on a committed search without installing, with eligible cards %s",
   (available) => {
@@ -80,7 +118,9 @@ it.each([true, false])(
     if (!available)
       for (const id of [668, 1236]) moveRunnerCardToGrip(f.state, id);
     const select = applyChoice(reachSampleOffer(f), "runner", "search");
-    expect(select.pendingChoice?.options).toHaveLength(available ? 3 : 1);
+    expect(
+      select.pendingChoice?.options.filter((o) => o.selectable !== false),
+    ).toHaveLength(available ? 3 : 1);
     const done = applyChoice(select, "runner", "decline");
     expect(done.randomCounter).toBeGreaterThan(select.randomCounter);
     expect(done.runner.stack.slice().sort()).toEqual(

@@ -41,6 +41,14 @@ export function choicePromptPresentationLabel(
     return actionPresentationText(locale, "choicePromptDistinctHardware", {
       amount: search.distinctTitleLimit,
     });
+  if (choice.source === "runner_start.private_inspection_hq_select")
+    return actionPresentationText(locale, "choiceRunnerInspectionSelectHq");
+  if (choice.source === "runner_start.private_inspection_stack_view")
+    return actionPresentationText(locale, "choiceRunnerInspectionViewStack");
+  if (choice.source === "runner_start.private_inspection_view")
+    return actionPresentationText(locale, "choiceRunnerInspectionViewHq");
+  if (choice.source === "run_end.hack_counter_decay")
+    return actionPresentationText(locale, "choicePromptRemoveHackCounter");
   const titleOf = (definitionId: CardDefinitionId | undefined) =>
     requirePublicCardTitle(
       definitionId,
@@ -246,6 +254,18 @@ export function choicePromptPresentationLabel(
         { rate: presentation.creditPerAgendaPoint },
       );
     }
+    case "installed_breaker_rip_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (context?.counterType !== "rip")
+        throw Error(
+          "installed_breaker_rip_counter_presentation_binding_missing",
+        );
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerRipCounter",
+        { amount: context.amount },
+      );
+    }
     case "installed_breaker_strength_counter": {
       const context = readInstalledBreakerCounterSource(choice.source);
       if (!context)
@@ -257,6 +277,15 @@ export function choicePromptPresentationLabel(
       );
     }
     case "trash_installed_program":
+      if (
+        choice.minSelections === choice.maxSelections &&
+        choice.minSelections > 1
+      )
+        return actionPresentationText(
+          locale,
+          "choicePromptTrashInstalledPrograms",
+          { count: choice.minSelections },
+        );
       return actionPresentationText(
         locale,
         "choicePromptTrashInstalledProgram",
@@ -272,6 +301,11 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "on_play_remove_tags":
       return actionPresentationText(locale, "choicePromptOnPlayTags");
+    case "runner_hardware_install_bundle":
+      return actionPresentationText(
+        locale,
+        "choicePromptHardwareInstallBundle",
+      );
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
     case "hosted_credit_withdrawal":

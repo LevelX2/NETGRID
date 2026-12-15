@@ -1,3 +1,4 @@
+import { runnerStartInspectionRepresentative } from "../turn/runner-start-private-inspection";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { reserveTradeDueTarget } from "../install/reserve-trade-state";
 import { definitionFor } from "../state/card-server-lookup";
@@ -57,6 +58,11 @@ export function hasAdditionalRunnerStartOfTurnPath(
   const implementation = cardImplementationForDefinitionId(
     definitionFor(state, sourceId).id,
   );
+  if (
+    implementation?.runnerStartBoardIncome ||
+    runnerStartInspectionRepresentative(state, sourceId)
+  )
+    return true;
   if (
     implementation?.uniqueDirectLongtail?.kind ===
       "runner_start_turn_drip_counter_action_or_core_damage" ||

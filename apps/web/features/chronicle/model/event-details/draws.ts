@@ -149,6 +149,171 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const rootTrash = s("runnerRootTrashResult");
+  if (rootTrash) {
+    const discard = name(d("runnerRootTrashDiscardDefinitionId"));
+    const target = name(d("runnerRootTrashTargetDefinitionId"));
+    const price = n("runnerRootTrashDiscardPrice");
+    const threshold = n("runnerRootTrashThreshold");
+    if (!discard || !target || price === undefined || threshold === undefined)
+      throw Error("chronicle_discard_for_root_trash_unbound");
+    return facts.say(
+      rootTrash === "trashed"
+        ? "runnerDiscardTrashedRoot"
+        : "runnerDiscardDidNotTrashRoot",
+      { discard, target, price, threshold },
+    );
+  }
+  if (s("hiddenZoneAction") === "runner_start_private_inspection") {
+    const count = n("runnerInspectionCount");
+    if (count === undefined)
+      throw Error("chronicle_runner_private_inspection_count_unbound");
+    return facts.say(
+      s("runnerInspectionZone") === "stack"
+        ? "runnerStartPrivateStackInspection"
+        : "runnerStartPrivateHqInspection",
+      { count },
+    );
+  }
+  const returned = d("corpReturnedRunnerResourceDefinitionId");
+  if (returned !== undefined) {
+    const target = name(returned);
+    const amount = n("corpResourceReturnCost");
+    if (!target || amount === undefined)
+      throw Error("chronicle_runner_resource_return_unbound");
+    return facts.say("corpPaidRunnerResourceReturn", { target, amount });
+  }
+  const disruption = s("runnerPublicZoneResult");
+  if (disruption) {
+    const target = name(d("runnerPublicZoneTargetDefinitionId"));
+    const publicity = n("runnerPublicZoneBadPublicity");
+    if (!target || (disruption !== "attempted" && publicity === undefined))
+      throw Error("chronicle_runner_zone_disruption_unbound");
+    const key =
+      disruption === "removed"
+        ? "operationPublicZoneRemoved"
+        : disruption === "trashed"
+          ? "operationPublicZoneTrashed"
+          : disruption === "prevented"
+            ? "operationPublicZonePrevented"
+            : "operationPublicZoneAttempted";
+    return facts.say(key, { target, publicity: publicity ?? 0 });
+  }
+  if (s("hiddenZoneAction") === "trash_rd_for_income") {
+    const { say } = facts;
+    const count = n("trashedCardsCount");
+    const credits = n("operationRdTrashCredits");
+    if (count === undefined || credits === undefined)
+      throw Error("chronicle_rd_trash_income_unbound");
+    return say("operationRdTrashIncome", { count, credits });
+  }
+  if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
+    const { say } = facts;
+    const status = s("orderedHqOnRdStatus");
+    const count = n("orderedHqOnRdCount");
+    const drawn = n("orderedHqOnRdDrawnCount");
+    if (count === undefined || (status !== "placed" && drawn === undefined))
+      throw Error("chronicle_ordered_hq_on_rd_unbound");
+    if (status === "placed") return say("orderedHqOnRdPlaced", { count });
+    if (status === "drawing")
+      return say("orderedHqOnRdDrawing", { drawn: drawn! });
+    if (status === "game_over")
+      return say("orderedHqOnRdExhausted", { drawn: drawn! });
+    return say("orderedHqOnRdOffered", { count, drawn: drawn! });
+  }
+  const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
+    (effect) =>
+      effect.kind === "trash_card" &&
+      effect.reason === "another_runner_installation_left_play" &&
+      effect.visibility === "public",
+  );
+  if (departures.length) {
+    const lines = departures.map((effect) => {
+      const source = name(effect.sourceDefinitionId);
+      const target = name(effect.cardDefinitionId);
+      if (!source || !target)
+        throw Error("chronicle_runner_departure_trash_unbound");
+      return {
+        source,
+        target,
+        line: t("details.runnerDepartureTrashedHardware", { source, target }),
+      };
+    });
+    return {
+      title: lines.map((row) => row.line).join(" "),
+      category: "card",
+      visibility: "public",
+      chips: [...new Set(lines.flatMap((row) => [row.source, row.target]))],
+      ...(departures[0]!.cardDefinitionId !== undefined
+        ? { cardDefinitionId: departures[0]!.cardDefinitionId }
+        : {}),
+      cardTitle: lines[0]!.target,
+    };
+  }
+  if (s("hardwareInstallBundleStatus")) {
+    const status = s("hardwareInstallBundleStatus");
+    const sourceId = d("hardwareInstallBundleSourceDefinitionId");
+    const source = name(sourceId);
+    const target = name(d("hardwareInstallBundleTargetDefinitionId"));
+    const credits = n("hardwareInstallBundleCredits");
+    const remaining = n("hardwareInstallBundleRemaining");
+    if (
+      sourceId === undefined ||
+      !source ||
+      remaining === undefined ||
+      (status === "installed" && (!target || credits === undefined))
+    )
+      throw Error("chronicle_hardware_install_bundle_binding_invalid");
+    const line =
+      status === "installed"
+        ? t(
+            b("hardwareInstallBundleDiscountUsed")
+              ? "details.hardwareInstallBundleDiscounted"
+              : "details.hardwareInstallBundleInstalled",
+            { source, target: target!, remaining, credits: credits! },
+          )
+        : t(
+            status === "declined" || status === "unavailable"
+              ? "details.hardwareInstallBundleStopped"
+              : "details.hardwareInstallBundleOffered",
+            { source, remaining },
+          );
+    return {
+      title: line,
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source, ...(target ? [target] : [])],
+    };
+  }
+  const hardwareDiscount = n("hardwareInstallDiscountAmount");
+  if (hardwareDiscount !== undefined) {
+    const targetId = d("hardwareInstallDiscountTargetDefinitionId");
+    const target = name(targetId);
+    const sources = titles("hardwareInstallDiscountSourceDefinitionIds");
+    const paid = n("hardwareInstallDiscountPaidCredits");
+    if (
+      targetId === undefined ||
+      !target ||
+      sources.length === 0 ||
+      paid === undefined
+    )
+      throw Error("chronicle_hardware_install_discount_unbound");
+    return {
+      title: t("details.hardwareInstallCostDiscount", {
+        sources: sources.join(", "),
+        target,
+        amount: hardwareDiscount,
+        credits: paid,
+      }),
+      category: "card",
+      visibility: "public",
+      chips: [...sources, target],
+      cardTitle: target,
+      cardDefinitionId: targetId,
+    };
+  }
   if (s("drawInstallStatus")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");

@@ -85,6 +85,11 @@ export function chronicleEventSupplement(
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");
+  const decayTargets = n("hackCounterDecayTargetCount");
+  if (decayTargets && decayTargets > 1)
+    outcomes.push(
+      t("details.hackCounterDecayChoiceOpened", { count: decayTargets }),
+    );
   const action = s("actionType") ?? event.type;
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
@@ -466,8 +471,23 @@ export function chronicleEventSupplement(
     add("breakCost", {
       amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
     });
-    if ((n("breakSubroutineAdditionalCost") ?? 0) > 0)
-      add("breakSurcharge", { amount: n("breakSubroutineAdditionalCost")! });
+    const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
+    const remainder = (n("breakSubroutineAdditionalCost") ?? 0) - selective;
+    if (remainder > 0) add("breakSurcharge", { amount: remainder });
+    if (selective > 0) {
+      const ids = cardDefinitionIdsFromCsv(
+        s("breakSubroutineSelectedCostSourceDefinitionIds"),
+      );
+      const titles = ids.map(name);
+      if (!titles.length || titles.some((title) => title === undefined))
+        throw Error("chronicle_break_selective_surcharge_sources_unbound");
+      outcomes.push(
+        t("details.breakSelectiveSurcharge", {
+          amount: selective,
+          source: titles.join(", "),
+        }),
+      );
+    }
   }
   if (n("runnerMemoryUsedAfter", "memoryUsedAfter") !== undefined)
     add("memoryAfter", {

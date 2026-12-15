@@ -83,6 +83,7 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "installed_breaker_strength_counter"
+  | "installed_breaker_rip_counter"
   | "generic_select_option"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
@@ -90,6 +91,7 @@ export type ChoicePresentationKey =
   | "runner_installation_draw"
   | "first_damage_draw"
   | "normal_advance_reward"
+  | "runner_hardware_install_bundle"
   | "runner_draw_install"
   | "on_play_remove_tags"
   | "printed_subroutine_mode"
@@ -297,7 +299,11 @@ export type StackSearchResolution = {
   publicRevealKind?: string;
 };
 
-export type CardSearchPresentation = StackSearchResolution & {
+export type CardSearchPresentation = Omit<
+  StackSearchResolution,
+  "destination"
+> & {
+  destination: StackSearchResolution["destination"] | "install_hardware";
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
   distinctTitleLimit?: number;
@@ -305,6 +311,7 @@ export type CardSearchPresentation = StackSearchResolution & {
   selectableFilter:
     | "program"
     | "non_icebreaker_program"
+    | "cyberpunk_resource"
     | "faceup_program"
     | "any_card"
     | "event"

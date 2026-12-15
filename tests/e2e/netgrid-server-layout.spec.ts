@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
+import { iceOverlapRatio } from "../../apps/web/features/game-board/ice-overlap";
+
 const stylesheetUrl = new URL(
   "../../apps/web/app/globals.css",
   import.meta.url,
@@ -40,7 +42,7 @@ async function showServer(
     </div>
     <div class="serverLaneGroup pairedServerLane" style="--lane-card-scale: ${scale}">
       <div class="lane iceLane ${iceCount >= 7 ? "scrollableIceLane" : ""}" data-overflow>
-        <div class="iceStack">${cards(iceCount, true)}</div>
+        <div class="iceStack" style="--ice-overlap: ${iceOverlapRatio("auto", iceCount, iceCount)}">${cards(iceCount, true)}</div>
       </div>
     </div>`;
   await page.setContent(`
@@ -60,6 +62,32 @@ async function showServer(
     </div>`);
   await page.addStyleTag({ content: stylesheet });
 }
+
+test("floating messages paint above the hand while clicks reach the hand", async ({
+  page,
+}) => {
+  await page.setContent(
+    '<aside class="opponentCueOverlay floatingCue" style="bottom:0;left:45%"><div class="floatingCueMessage">Nachricht</div></aside><div class="desktopHandPanel"><button style="pointer-events:auto;width:500px;height:120px">Hand</button></div>',
+  );
+  await page.addStyleTag({ content: stylesheet });
+  const message = page.locator(".floatingCueMessage");
+  const box = (await message.boundingBox())!;
+  const point = { x: box.x + 10, y: box.y + 10 };
+  const hit = () =>
+    page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.className,
+      point,
+    );
+  await expect(page.getByRole("button")).toBeVisible();
+  expect(
+    await page.evaluate(
+      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+      point,
+    ),
+  ).toBe("BUTTON");
+  await message.evaluate((el) => (el.style.pointerEvents = "auto"));
+  expect(await hit()).toContain("floatingCueMessage");
+});
 
 async function serverGeometry(page: Page) {
   return page.locator(".server").evaluate((server) => {

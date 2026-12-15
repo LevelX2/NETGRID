@@ -511,6 +511,11 @@ export function formatSemanticChronicleEvent(
         cardDefinitionIdValue(payload.targetIceDefinitionId),
         context.cardPresentationsById,
       ) ?? stringValue(payload.targetIceTitle);
+    const boundBreakerTitle =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.breakerDefinitionId),
+        context.cardPresentationsById,
+      ) ?? cardTitle;
     const indexes = payload.subroutineIndexes;
     if (indexes !== undefined) {
       if (
@@ -519,7 +524,7 @@ export function formatSemanticChronicleEvent(
         !indexes.every((index) => Number.isSafeInteger(index) && index >= 0) ||
         new Set(indexes).size !== indexes.length ||
         !targetIceTitle ||
-        cardTitle === translate("card.unknown")
+        boundBreakerTitle === translate("card.unknown")
       )
         throw new Error("chronicle_multi_break_result_binding_invalid");
       explicitTitle = translate(
@@ -531,19 +536,19 @@ export function formatSemanticChronicleEvent(
           number: indexes[0] + 1,
           numbers: indexes.map((index) => index + 1).join(", "),
           ice: targetIceTitle,
-          breaker: cardTitle,
+          breaker: boundBreakerTitle,
         },
       );
     } else if (
       targetIceTitle &&
       rawSubroutineIndex !== undefined &&
-      cardTitle !== translate("card.unknown")
+      boundBreakerTitle !== translate("card.unknown")
     ) {
       explicitTitle = translate("event.numberedSubroutineBrokenWithBreaker", {
         subject,
         number: rawSubroutineIndex + 1,
         ice: targetIceTitle,
-        breaker: cardTitle,
+        breaker: boundBreakerTitle,
       });
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
@@ -609,10 +614,28 @@ export function formatSemanticChronicleEvent(
         );
     }
     if (payload.breakerTrashedAsCost === true) {
-      if (!explicitTitle || !cardTitle)
+      if (!explicitTitle || !boundBreakerTitle)
         throw new Error("chronicle_breaker_trash_result_missing");
       explicitTitle +=
-        " " + translate("details.sourceTrashed", { source: cardTitle });
+        " " + translate("details.sourceTrashed", { source: boundBreakerTitle });
+    }
+    if (payload.breakerReturnedToGrip === true) {
+      if (!explicitTitle || !boundBreakerTitle)
+        throw Error("chronicle_breaker_return_to_grip_result_missing");
+      explicitTitle +=
+        " " +
+        translate("details.breakerReturnedToGrip", {
+          source: boundBreakerTitle,
+        });
+    }
+    if (payload.breakerRemovedOnLeavingPlay === true) {
+      if (!explicitTitle || !boundBreakerTitle)
+        throw Error("chronicle_breaker_removed_on_leaving_play_result_missing");
+      explicitTitle +=
+        " " +
+        translate("details.breakerRemovedOnLeavingPlay", {
+          source: boundBreakerTitle,
+        });
     }
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
@@ -620,7 +643,7 @@ export function formatSemanticChronicleEvent(
       explicitTitle +=
         " " +
         translate("event.breakerOverloadConsequence", {
-          breaker: cardTitle,
+          breaker: boundBreakerTitle,
         });
     }
   } else if (

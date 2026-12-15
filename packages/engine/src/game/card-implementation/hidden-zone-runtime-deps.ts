@@ -191,6 +191,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       shuffleAfterwards,
       optional,
       installFoundCard,
+      selectionCount,
       distinctTitleLimit,
     ) =>
       startSearchStackToGripActivation(
@@ -203,6 +204,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           shuffleAfterwards,
           ...(optional ? { optional: true } : {}),
           ...(installFoundCard ? { installFoundCard: true } : {}),
+          ...(selectionCount === undefined ? {} : { selectionCount }),
           ...(distinctTitleLimit === undefined ? {} : { distinctTitleLimit }),
         },
       ),

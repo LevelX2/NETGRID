@@ -1,0 +1,109 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { vectors, evaluate, train } from "./lib/corp-midgame-model.mjs";
+import { sample } from "./corp-midgame-study.mjs";
+
+function example() {
+  const opportunities = [
+    "protected_score",
+    "fund_setup",
+    "central_protection",
+  ].map((goal) => ({ goal, missing: [] }));
+  const position = {
+    turnSerial: 4,
+    clicks: 1,
+    corpCredits: 3,
+    runnerCredits: 5,
+    hqPressure: 0.7,
+    hqAgendas: 1,
+    visibleBreakers: 1,
+    remotePressure: 0.3,
+  };
+  const context = {
+    position,
+    intent: {
+      active: "corp.remote_scoring",
+      reserve: { kind: "credits", required: 4, satisfied: false },
+    },
+    tools: opportunities.map((o) => ({ ...o, groups: [{ inHand: 1 }] })),
+    deck: { automatic: { opportunities } },
+  };
+  const alternatives = ["defense", "economy", "score"].map((role) => ({
+    role,
+    site: role === "defense" ? "hq" : null,
+    forecast: {
+      steps: [],
+      remainingCredits: { minimum: 3 },
+      remainingClicks: { minimum: 0 },
+    },
+    runnerWindow: { known: false, reason: "unresolved_window" },
+  }));
+  return { schema: "corp-strategy-options-v2", context, alternatives };
+}
+test("a single utility ranks all three tasks independently of order and identity", () => {
+  const input = example();
+  const model = train([
+    { input, left: 0, right: 1, delta: 1 },
+    { input, left: 1, right: 2, delta: 0 },
+  ]);
+  const y = evaluate(model, input);
+  assert(y[0] > y[1]);
+  input.context.deck.hash = "fresh";
+  input.alternatives.reverse();
+  assert.deepEqual(evaluate(model, input), y.reverse());
+  const reversed = train([
+    { input, left: 1, right: 2, delta: -1 },
+    { input, left: 0, right: 1, delta: 0 },
+  ]);
+  assert.deepEqual(model.weights, reversed.weights);
+});
+test("visible pressure and priced windows change features, missing and protected cases do not become training data", () => {
+  const input = example();
+  const x = vectors(input);
+  input.context.position.visibleBreakers = 0;
+  assert.notDeepEqual(vectors(input)[0], x[0]);
+  input.alternatives[1].runnerWindow = {
+    known: true,
+    profile: {
+      defenseFirst: { exposure: 2, terminal: false, rez: 3, agendaAccess: 1 },
+      keepingScore: null,
+    },
+  };
+  assert.notDeepEqual(vectors(input)[1], x[1]);
+  input.context.position.turnSerial = 0;
+  assert.throws(() => vectors(input));
+  input.context.position.turnSerial = 4;
+  delete input.alternatives[0].runnerWindow;
+  assert.throws(() => vectors(input));
+});
+test("sampling ignores blocked lines, winner and later expenses and prefers a three-way contest", () => {
+  const x = example();
+  const w = {
+    block: null,
+    i: 2,
+    x,
+    choice: {
+      reference: 0,
+      selected: 0,
+      options: x.alternatives,
+      bindings: ["a", "b", "c"].map((action) => ({ action })),
+    },
+  };
+  const other = {
+    ...w,
+    i: 3,
+    choice: { ...w.choice, options: x.alternatives.slice(0, 2) },
+  };
+  const a = sample("fixed", [w, other]);
+  assert.equal(a.chosen.i, 2);
+  assert.equal(a.chosen.j, 2);
+  assert.deepEqual(
+    a,
+    sample("fixed", [
+      { ...w, winner: "corp", paid: 15 },
+      other,
+      { block: "retained" },
+    ]),
+  );
+  assert.equal(sample("fixed", [{ block: "priority" }]).chosen, null);
+});

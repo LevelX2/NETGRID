@@ -1,4 +1,9 @@
 import {
+  activatedRunnerIcebreakerCounterEffect,
+  runnerIcebreakerCounterTargets,
+} from "./activated-runner-icebreaker-counter";
+import { singleVirusCounterTargets } from "../mechanics/single-virus-counter-removal";
+import {
   advancementSourceContext,
   quoteAdvancementDistribution,
 } from "../mechanics/advancement-distribution";
@@ -40,6 +45,8 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "remove_one_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
@@ -146,6 +153,9 @@ export function canResolveActivatedCardImplementationAbility(
     ability,
     sourceCardId,
   );
+  const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
+  if (breakerCounter)
+    return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
     if (effect.kind === "distribute_advancement_counters")
       return (

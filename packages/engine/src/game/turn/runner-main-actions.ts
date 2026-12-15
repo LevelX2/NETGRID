@@ -1,10 +1,15 @@
-import { ripCounterRemovalActions } from "../run/encounter-icebreaker-counter";
+import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
+import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
+import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
 import { buildRunnerReserveTradeActions } from "./runner-reserve-trade-actions";
 import { isGrantedReserveTradeInstall } from "../install/reserve-trade-state";
-import { isGrantedGripInstall } from "../install/runner-draw-install-state";
+import {
+  isGrantedGripInstall,
+  grantedGripInstallDiscount,
+} from "../install/runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import {
   buildRunnerProgramSwapActions,
@@ -327,6 +332,7 @@ export function buildRunnerMainActions(
         install.payload.cardId,
         false,
         trade ? "reserve_trade" : "grip",
+        grantedGripInstallDiscount(state, install),
       ),
     ].filter(
       (a) =>
@@ -422,7 +428,10 @@ export function buildRunnerMainActions(
 
   const requiredInstallActions = buildRequiredInstallRunActions(state, action);
   if (requiredInstallActions !== undefined) return requiredInstallActions;
-  const actions: LegalAction[] = [...maintenanceRepairActions(state)];
+  const actions: LegalAction[] = [
+    ...maintenanceRepairActions(state),
+    ...runnerDiscardForRootTrashActions(state, action),
+  ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
     actions.push(
@@ -746,7 +755,58 @@ export function buildRunnerMainActions(
         state,
         definition,
       );
+      const refreshStealth =
+        canPlayCardImplementation &&
+        printedCostOnPlayImplementation(definition)?.effects.some(
+          (effect) =>
+            effect.kind === "refresh_runner_stealth_credits_as_turn_start",
+        );
+      const hardwareBundle = canPlayCardImplementation
+        ? printedCostOnPlayImplementation(definition)?.effects.find(
+            (effect) => effect.kind === "start_runner_hardware_install_bundle",
+          )
+        : undefined;
       const deterministicResourcePayload = {
+        ...(hardwareBundle
+          ? {
+              runnerHardwareBundleQuoteJson: JSON.stringify({
+                limit: hardwareBundle.limit,
+                rows: state.runner.grip.flatMap((cardId) =>
+                  [0, hardwareBundle.singleInstallDiscount].flatMap(
+                    (discount) =>
+                      buildRunnerGripHardwareInstallActions(
+                        host,
+                        cardId,
+                        false,
+                        "grip",
+                        discount,
+                      ).map((a) => ({
+                        cardId,
+                        discount: discount > 0,
+                        cost: a.costs.reduce(
+                          (sum, c) => sum + (c.credits ?? 0),
+                          0,
+                        ),
+                      })),
+                  ),
+                ),
+              }),
+            }
+          : {}),
+        ...(refreshStealth
+          ? {
+              runnerStealthRefreshQuoteJson: JSON.stringify(
+                quoteRunnerStartCreditRefresh(state, true)
+                  .filter((entry) => entry.before !== entry.after)
+                  .map(({ cardId, counterType, before, after }) => ({
+                    cardId,
+                    counterType,
+                    before,
+                    after,
+                  })),
+              ),
+            }
+          : {}),
         ...deterministicOnPlayResourcePayload(definition, "runner", state),
         ...(canPlayCardImplementation
           ? runnerFortIceTrashActionPayload(state, definition)
@@ -781,6 +841,13 @@ export function buildRunnerMainActions(
         targetedEvent?.kind === "add_strength_counter_to_installed_icebreaker"
       ) {
         for (const targetCardId of installedRunnerIcebreakerIds(state)) {
+          if (
+            targetedEvent.requireEmpty &&
+            (!state.cardInstances[targetCardId]?.faceup ||
+              cardCounter(state, targetCardId, targetedEvent.counterType) > 0)
+          )
+            continue;
+
           const targetDefinition = definitionFor(state, targetCardId);
           actions.push(
             action(
@@ -793,6 +860,14 @@ export function buildRunnerMainActions(
               {
                 cardId: id,
                 targetCardId,
+                ...(targetedEvent.counterType === "hack"
+                  ? {
+                      runnerHackStrengthCounterPlacement: targetedEvent.amount,
+                      targetCardDefinitionId: targetDefinition.id,
+                      targetRunnerIcebreakerPosition:
+                        state.runner.rig.programs.indexOf(targetCardId) + 1,
+                    }
+                  : {}),
                 ...deterministicResourcePayload,
                 ...eventCapabilityBinding?.payload,
               },

@@ -42,7 +42,6 @@ export function corpSourceResourceTrashProfile(action: LegalAction) {
     action.side !== "corp" ||
     action.type !== "trigger_ability" ||
     action.timingPoint !== "corp_action.main" ||
-    rule.kind !== "corp_trash_installed_runner_resource" ||
     rule.timing !== "corp_main" ||
     rule.target !== "source" ||
     rule.visibility !== "public" ||

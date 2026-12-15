@@ -16,10 +16,15 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
-  if (corpSourceResourceTrashProfile(action)) {
+  const paidSourceDisposition = corpSourceResourceTrashProfile(action);
+  if (paidSourceDisposition) {
     return {
       ...candidate,
-      semanticActionType: "tag.trash_runner_resource",
+      semanticActionType:
+        paidSourceDisposition.rule.kind ===
+        "corp_return_installed_runner_resource"
+          ? "tag.return_runner_resource"
+          : "tag.trash_runner_resource",
       primaryProjectionStatus: "projected",
       confidence: "high",
       projectionIssues: candidate.projectionIssues.filter(

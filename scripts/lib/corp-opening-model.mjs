@@ -121,6 +121,22 @@ export function summarizeOpening(rows, method) {
     signP: signTest(gains, losses),
   };
 }
+export function verifyAbortedPair(g, k, evidence, manifest, head) {
+  assert.equal(evidence.manifest, manifest);
+  assert.equal(evidence.head, head);
+  assert.equal(evidence.n, g.n);
+  assert.equal(evidence.k, k);
+  assert.equal(evidence.termination, "runtime_failure");
+  assert.equal(evidence.replay, true);
+  assert.equal(evidence.failures.length, 1);
+  const failure = evidence.failures[0];
+  assert.equal(failure.side, "runner");
+  assert.equal(failure.code, "missing_plan_module_coverage");
+  assert.equal(failure.timingPoint, "run.encounter_ice");
+  assert(Number.isSafeInteger(evidence.actions) && evidence.actions >= 7);
+  assert.equal(failure.stateVersion, evidence.actions);
+  return { n: g.n, k, reason: failure.code, actions: evidence.actions };
+}
 export function checkGroups(starts) {
   assert(starts.length > 0);
   for (const key of ["seed", "simulationRngSeed", "matchId"]) {

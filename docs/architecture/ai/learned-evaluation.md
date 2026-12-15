@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Vollständige Eröffnungszüge und Deckstrategie in 34 Paaren · Bisherige Corp bleibt Referenz
+Stand 15.12.2026 · Aufgabenwahl im laufenden Spiel · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -30,7 +30,11 @@ trennt die Aufgabe von ihrer Ausführung. Die [Schutzwahl in der
 Eröffnung](#schutzwahl-in-der-eröffnung) ist vor der Bindung am selben
 ICE erprobt. Der [Vergleich vollständiger Eröffnungszüge](#vollständige-eröffnungszüge)
 berücksichtigt die Folgekosten und prüft den zusätzlichen Nutzen der
-automatischen Deckanalyse. Die bisherigen
+automatischen Deckanalyse. Der [Schutzbedarf im Runner-Zug](#schutzbedarf-im-runner-zug)
+ergänzt diesen Vergleich um das gemeinsame Verteidigungsbudget gegen
+erreichbare Angriffe. Die [Aufgabenwahl im laufenden Spiel](#aufgabenwahl-im-laufenden-spiel)
+prüft erstmals die wiederholte Modellentscheidung zwischen Verteidigung,
+Wertung und Wirtschaft über ganze Partien. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -2230,7 +2234,7 @@ Die bisherige Corp bleibt aktiv. Für eine belastbare Aussage zur
 Spielweise, darunter freie Zusammenstellungen, und vollständig
 zurückgehaltene Deckfamilien.
 
-**Wichtigster Befund für den nächsten Versuch.** Von 15 Prüfstarts
+**Anlass für den Schutzvergleich.** Von 15 Prüfstarts
 führten vier Fortlinien und zwei Zentralenlinien zu einer ausgelegten
 Agenda. Bei fünf Credits Kasse und zehn bis 19 Credits vollem
 Rez-Bedarf erreichte keine der sechs die Frist unter dieser Bedingung.
@@ -2238,10 +2242,9 @@ Im ersten Runner-Zug wurden für das ICE aber nur null bis zwei Credits
 bezahlt. Die vier Agenden hinter ICE wurden im nächsten Corp-Zug
 gewertet. Die beiden offen ausgelegten Agenden wurden im ersten
 Runner-Zug gestohlen. In Fall 34 gewann trotzdem nur die
-Zentralenlinie. Als Nächstes deshalb für die Wertungsfrist auch den
-konkreten Schutzbedarf gegen die aus Corp-Sicht erreichbaren Angriffe
-ermitteln. Volle Reserve und diesen Bedarf getrennt ausweisen. Keine
-später beobachtete Rez-Entscheidung zur Prognose verwenden.
+Zentralenlinie. Deshalb trennt der folgende Versuch die volle
+Reserve vom Bedarf gegen die aus Corp-Sicht erreichbaren Angriffe.
+Die später beobachteten Rez-Entscheidungen dienen nur zur Kontrolle.
 
 ### Nachweise und Reproduktion
 
@@ -2275,6 +2278,463 @@ Prognoseprüfsummen vor den Prüfspielen ein. Am vorhandenen Bestand
 verlangt er identische Daten. Der Vergleich prüft zusätzlich
 `Modellwahl.json` aus dem lokalen Lauf von `modellwahl.cjs` gegen die
 ersten sieben Zustände der gewählten Partie.
+
+## Schutzbedarf im Runner-Zug
+
+### Fragestellung und Verfahren
+
+Welche ICE muss die Corporation sich gemeinsam leisten können, damit
+der Runner mit seinen erkennbaren Mitteln möglichst wenige Punkte
+erreicht? Wie verändert sich die Antwort, wenn die Corp Geld für
+die Wertung zurücklegt? Der [Vertrag für den Simulator](corp-plan-contracts.md#gemeinsamer-schutzbedarf-im-simulator)
+nutzt den vorhandenen Angriffsausblick für beide vollständigen
+Eröffnungszüge. Die Sicht endet vor der ersten echten Runner-Aktion.
+Öffentlich bekannte Programme, Klicks, finanzierbare Vorbereitung,
+Run-Guthaben und mögliche wiederholte Zugriffe zählen. Die gegnerische
+Hand, die Deckliste des Runners, spätere Zahlungen und der Spielausgang
+bleiben aus der Prognose heraus. Ein rechnerisch möglicher Zugriff auf
+sieben Punkte ist eine Obergrenze. Er sagt nichts darüber aus, ob der
+Runner diese Punkte voraussichtlich findet.
+
+Die deterministische Regel verrechnet bedingte Punktexposition,
+möglichen Spielverlust und bis zu drei freie Credits. Sie vergleicht
+den Vorrang der Verteidigung mit einer finanzierten Wertung, sofern
+der Runner das Agendafort nach der Rechnung nicht erreicht und die
+Klicks reichen. Bei gleichem Wert hat das Fort Vorrang.
+Das [lineare Modell](../../../scripts/lib/corp-defense-model.mjs)
+lernt auf denselben Aufgaben die Differenz Zentrale minus Fort.
+Es kombiniert die sieben Merkmale des ersten Einbaus mit 16
+Unterschieden der Zugfolgen. Dazu gehören die verfügbare Kasse, die
+gemeinsame Reserve, die verbleibende Gefahr und die Wechselwirkung mit
+den automatisch ermittelten Deckstärken für ICE, Fort und schnelle
+Wertung. Das Deckprofil beschreibt Werkzeuge. Kennungen, Namen und
+Hashes fehlen in den Lernmerkmalen. Dieselbe Aufbereitung
+funktioniert für eigene Decks. Die neuen Versuche verwenden Katalogdecks.
+
+### Durchführung und Gegenproben
+
+- Unter 2.230 neuen Anfängen aus zwölf Paarungen höchstens 300 je
+  Paarung sichten. Von bis zu 16 geeigneten Anfangsangeboten je
+  Paarung die ersten fünf mit vollständig prüfbaren Zugfolgen verwenden.
+  Beide Wege benötigen dieselbe ICE-Kopie und dieselbe Ausgangsstellung.
+  Auf beiden Seiten spielen die regulären schweren Controller im
+  Unlimited-Format bis sieben Punkte. Maintenance Window und der
+  reservierte Abschlusstest bleiben außen vor.
+- 109 Vorschauen lieferten 47 vollständige Paare. Die Ausschlüsse
+  betreffen Nachzug (24), Installationspreis (16), Zufall (10),
+  Operation (7), Rez-Preis (4) und Frist (1). Salazar Toll Road
+  lieferte in 300 Anfängen kein geeignetes Paar. Die 27
+  Trainingsstarts verteilen sich vor technischen Ausschlüssen auf
+  sieben Corp-Decks. Vier weitere Corp-Decks liefern je fünf Prüfstarts.
+  Ebenso getrennt sind vier Trainings- und zwei Prüfdecks des Runners.
+- In Paarung 1323 gegen Ice Destruction Runner fehlte der Runner-KI
+  in der ICE-Begegnung ein ausführbarer Plan. Start 20 auf dem
+  Fortweg nach 194 Befehlen und Start 22 auf dem Zentralenweg nach
+  270 Befehlen sind reproduzierbar abgebrochen. Die Diagnose
+  `missing_plan_module_coverage` und der bestätigte Replay-Stand
+  sind mit dem Manifest gebunden. Beide Paare bleiben ohne Zielwert
+  und ohne Ersatz. Der Runner ist während der Serie unverändert.
+- 25 Trainingspaare aus sieben Corp-Decks statt zuvor 19 aus zwei.
+  Fünf Siege nur mit Fort, einer nur mit Zentrale, 19 gleiche Sieger.
+  Alle Modelle wurden auf denselben 25 Beispielen neu angepasst,
+  einschließlich der Skalierung und mit L2-Gewicht eins. Modell,
+  Ausschlüsse und sämtliche Prognosen wurden vor den 40 Prüfpartien
+  festgeschrieben. Alle 20 gewählten Eröffnungen stimmen im Simulator
+  mit den ersten sieben Zuständen der entsprechenden Partie überein.
+
+### Ergebnis der getrennten Prüfung
+
+| Auswahl der ersten Aufgabe | Zentrale gewählt | Corp-Siege aus 20 |
+| --- | ---: | ---: |
+| Immer Wertungsfort | 0 | 17 |
+| Immer Zentrale | 20 | 16 |
+| Regel für den ersten Einbau | 0 | 17 |
+| Modell für den ersten Einbau | 1 | 18 |
+| Zugregel mit voller Reserve | 13 | 15 |
+| Zugmodell mit voller Reserve | 3 | 17 |
+| Zugmodell mit Deckstrategie und voller Reserve | 8 | 17 |
+| Zugregel mit Schutzbedarf | 14 | 15 |
+| Zugmodell mit Deckstrategie und Schutzbedarf | 8 | 17 |
+
+Mit dem neuen Modell gewannen Dr. Dreffs letzte Visite drei, Neon
+Escrow vier und Original Speed v1.0 sowie TRQ 10 – ASD / Corp War
+je fünf ihrer fünf Prüfstarts. Der Austausch der Bedarfsrechnung im
+Deckmodell ändert in den Starts 31, 32, 39 und 40 die Aufgabe. Alle
+vier haben auf beiden Wegen denselben Sieger. Nur drei Prüfstarts
+unterscheiden sich überhaupt beim Sieger.
+
+- **28.** Bei der Zentralenwahl durchbricht der erst im Runner-Zug
+  installierte Krash die Data Wall vor HQ. Bei Fortwahl stoppt dort
+  Data Wall 2.0 denselben Angriff. Vorher ist der Breaker der Corp
+  unbekannt. Die Null beim erkennbaren Zugriff garantiert keinen Schutz.
+- **36.** Data Wall 2.0 und Quandary tauschen die Orte. In beiden
+  Varianten bezahlt die Corp zwei Credits am Fort, verzichtet auf den
+  Rez vor HQ, verliert dort eine Agenda und wertet die eigene für
+  drei Credits. Nur die Zentralenwahl gewinnt am Ende. Dieser einzelne
+  Fall erklärt den Vorsprung des einfachen Modells. Die beiden
+  Schutzprofile sind gleich.
+- **42.** Bei fünf Credits und sechs Credits voller Reserve bleiben
+  nach zwei Credits für Schutz drei für die Wertung. Die Fortwahl
+  schützt die Agenda, die Zentralenwahl lässt sie offen. Sie wird
+  dort gestohlen. Die deterministische Regel zieht die geringere
+  theoretische Obergrenze des Punktverlusts vor. Das Modell wählt
+  das Fort.
+
+### Kosten und Wertungsfrist
+
+| Betrachtung | Züge | Alle ICE | Gemeinsamer Bedarf | Rez bezahlt | Mittlere absolute Abweichung voll / Bedarf |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eröffnung im Training | 50 | 342 | 129 | 93 | 4,98 / 0,88 |
+| Eröffnung in der Prüfung | 40 | 176 | 106 | 83 | 2,33 / 0,68 |
+| Spätere Züge mit inaktivem ICE | 309 | 1.853 | 469 | 239 | 5,22 / 1,00 |
+| Davon mit sichtbarem Icebreaker | 213 | 1.058 | 298 | 146 | 4,28 / 1,04 |
+
+Die Geldbeträge sind Credits. Die Summe bei Vorrang der Verteidigung
+misst eine gemeinsam finanzierbare Reserve. Die nächste tatsächliche
+Zahlung hängt vom Angriff und der Reaktion der Corp ab. In drei der
+90 ersten Runner-Züge zahlte sie mehr als die neue Reserve.
+Eine höhere Übereinstimmung belegt keine optimale Wahl.
+
+In 42 Verläufen lag die geplante Agenda am Zugende aus. 30-mal
+reichte die geschützte Finanzierung rechnerisch, 29-mal wertete die
+Corp im nächsten Zug. Neun dieser Fenster aus acht Starts wären unter
+voller Reserve entfallen, darunter drei Verläufe der Prüfung. Alle
+neun führten zur rechtzeitigen Wertung. In neun Eröffnungsverläufen
+sank die Corp-Kasse auch außerhalb des Rez. In Start 11 verschob ein
+Gebot von drei Credits für Fetch 4.0.1 die Wertung um einen Zug.
+
+Beim ersten Einbau hat der Runner immer fünf Credits, vier Klicks und
+kein sichtbares Programm. Daher zusätzlich bis zu zwölf spätere
+Zugenden je Verlauf nach der Partie aus der jeweiligen Corp-Sicht
+untersucht. Von 929 Beobachtungen waren 368 auswertbar, 309 mit
+mindestens einem inaktiven ICE. 313 hatten keine bekannte Agenda in
+HQ oder Fort, 146 keine vollständige Projektion auf den Runner-Zug,
+56 überschritten den Umfang, 29 hatten keinen passenden Rez-Preis und
+17 keine vollständige Schutzbewertung. Diese abhängigen Beobachtungen
+dienen nur zur Kontrolle. Die native Gegenprobe mit demselben ICE
+und einem sichtbaren Breaker belegt zusätzlich, dass der Runner
+vor dem Run auch mit leerer Kasse Credits verdienen kann.
+
+**Entscheidung.** Die reguläre Corp bleibt aktiv. Das neue Budget
+erkennt mehr bezahlbare Wertungen. Die Prüfung belegt keinen
+Spielstärkegewinn. Der anschließende Vergleich im laufenden Spiel
+trennt Gebote und andere Abflüsse vom Rez. Die Planlücke der
+Runner-Begegnung aus Paarung 1323 bleibt offen. Diese konkrete
+Paarung wird in der folgenden Serie ausgespart.
+
+### Nachweise und Reproduktion
+
+Der Spielstand `b0458705a` liegt den 90 gewerteten Partien zugrunde.
+Die unabhängige Engine-Wiederholung bestätigte 21.033 Befehle mit
+Legalität, Zuständen, Ereignisprotokoll und Zufallsziehungen.
+Paarungen 1318 bis 1328 bewahren pro Ursprung die Fortpartie und
+die zugehörige Zentralengegenprobe. Lokaler Bericht unter
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Schutzbedarf.html`.
+Im Ordner `data/local/learned-evaluation/corp-schutzbedarf-20261215`
+enthält `Corporation-Schutzbedarf.zip` die getrennten Eingaben,
+Ziele, Profile, die Zuordnung einschließlich Ausschlüssen, das Modell,
+die Prognosen und Prüfsummen. Die vollständigen privaten Nachweise
+bleiben im Studienordner.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-schutzbedarf-20261215'
+node --import tsx scripts/corp-opening-study.mjs $studie train --defense
+node --import tsx scripts/corp-opening-study.mjs $studie compare --defense
+```
+
+Der erste Aufruf bindet das Modell vor Vorliegen der Prüfpartien.
+Bei einer vorhandenen Festlegung müssen die Inhalte übereinstimmen.
+Der zweite Aufruf verlangt auch die tatsächliche Modellwahl und die
+unabhängigen Engine-Nachweise. Die zusätzliche Diagnose im Recorder
+meldet bei einem Fehllauf nur die Art und Position des Fehlers sowie
+den Replay-Status. Der Lauf bleibt gesperrt.
+
+## Aufgabenwahl im laufenden Spiel
+
+### Bisherige Grenze und Versuchsaufbau
+
+Im früheren Aufgabenversuch gab es im untersuchten Hauptbestand nach
+der Eröffnung 422 freie Zweiervergleiche Wirtschaft gegen Wertung
+und 285 Verteidigung gegen Wirtschaft. Kein Vergleich enthielt
+gleichzeitig Verteidigung und Wertung. Der [neue Versuch](corp-plan-contracts.md#freie-aufgaben-im-laufenden-spiel)
+öffnet im Simulator die Konkurrenz innerhalb P4 bis P6 bei identischen
+Verpflichtungen. Nur ausführbare Aufgaben aus der bestehenden
+Zugplanung mit anderen ersten Befehlen dürfen die bisherige Wahl
+ablösen. Sind nur zwei verfügbar, bleibt es ein Zweiervergleich.
+P1 bis P3, geschützte Wertungen und laufende Bindungen bleiben zu.
+
+In einer nativen Gegenprobe für Rent to Own War Engine bieten sich
+nach dem ersten Runner-Zug beim zweiten Klick drei Wege an. Die
+Verteidigung will nach Material ziehen, die Wirtschaft einen Credit
+nehmen und das Wertungsmodul eine Agenda installieren. Jede der
+drei Wahlen führt über den dazugehörigen Plan zu einem anderen
+Befehl. Die neutrale Bewertung erhält die ursprüngliche Folge. Der
+nächste Klick auf dem Referenzweg hat wieder zwei Angebote mit
+auswertbarem Ausblick auf den Runner-Zug.
+
+Die Engine liefert den Ausblick über zwei verschiedene Verträge
+für den Einbau einer Agenda und für andere aktuelle Aktionen. Bei
+offenen Folgeklicks wird die bereits belegte Zugplanung genutzt.
+Die gesonderte Schutzrechnung greift erst bei einer belegten letzten
+Aktion und bekannter Agenda. Sie erfasst die gemeinsame Reserve
+für erkennbare Zugriffe. Ein fehlender Ausblick bleibt ausdrücklich
+unbekannt. Auch das tatsächliche Gebot der Corp im nächsten Run
+steht vorab nicht fest.
+
+**Korrektur am Gegnerbild.** In einer Kontrollpartie war vor
+Aktion 40 ein Programm mit dem Untertyp `icebreaker` öffentlich
+sichtbar. Die bisherige Schätzung zählte nur Fracter, Decoder und
+Killer. Das [Gegnermodell](../../../packages/ai/src/belief-state.ts)
+zählt jetzt bekannte Programme mit dem allgemeinen oder einem
+spezifischen Untertyp genau einmal. Das korrigiert auch den daraus
+abgeleiteten Druck auf Außenforts. Beide technischen Vorläufe mit
+unvollständiger Projektion beziehungsweise Zählung blieben ohne
+Lernwerte. Alle Seeds wurden für die endgültige Serie neu gestartet.
+
+### Training und durchgehende Prüfung
+
+- 96 neue Entwicklungsstarts mit acht Corp-Decks gegen vier Runner-Decks.
+  Ein neutraler Durchlauf pro Start. Bei freier Konkurrenz eine einzige
+  andere Aufgabe ab derselben Stellung spielen. Danach planen beide
+  Seiten wieder frei. Vorrang bei der Stichprobe haben drei verfügbare
+  Aufgaben, der direkte Konflikt Wertung gegen Verteidigung, sichtbare
+  Icebreaker und der letzte Klick. Gleichstände entscheidet die vorab
+  festgelegte Reihenfolge aus Seed, Stelle und Alternative.
+- Das [lineare Modell](../../../scripts/lib/corp-midgame-model.mjs)
+  bewertet jedes Angebot mit derselben Funktion. Es lernt die
+  Differenz der Corp-Siege aus den Unterschieden der Merkmale. Die
+  symmetrische Darstellung erhält jeden Spielursprung mit gleichem
+  Gewicht. Sie verdoppelt die Zahl der Beobachtungen nicht. Die
+  Skalierung erfolgt allein im Training, das L2-Gewicht beträgt eins.
+  Der Modellwert ist keine Gewinnwahrscheinlichkeit.
+- Erfasst werden verfügbare Mittel, Klicks, geschützte Beträge,
+  Wertungsfortschritt, zugesichertes Einkommen, die Eignung des
+  eigenen Decks, vorhandenes Material, die aktive Strategie sowie
+  sichtbare Programme, Mittel und Angriffsdruck des Runners. Bei
+  belegtem Ausblick kommen erreichbare Punkte, Spielgefahr, Reserve
+  und Zugriff auf das Fort hinzu. Kennungen, Rangfolge und spätere
+  Ereignisse gehören nicht zu den Merkmalen.
+- 40 weitere Starts mit vier getrennten Corp- und zwei getrennten
+  Runner-Decks. Auf jedem Start spielen die neutrale Referenz und das
+  vorher festgelegte Modell bis zum Ende. Das Modell entscheidet bei
+  jeder zugelassenen Konkurrenz erneut. Der erste Wechsel muss bis
+  unmittelbar vor der Aktion dieselben Befehle und dieselbe
+  Entscheidungssituation haben. Jede spätere Modellwahl wird an den
+  tatsächlich erreichten Angeboten nachgerechnet. Bleibt die Auswahl
+  unverändert, muss der gesamte Verlauf übereinstimmen. Auch solche Starts zählen.
+- Unlimited bis sieben Punkte, Hard gegen Hard. Keine Karten aus
+  Maintenance Window. Unveränderte Runner-Strategie. Die bekannte
+  Problemkombination aus Paarung 1323 ist ausgespart. Die für den
+  abschließenden Test reservierten Deckfamilien bleiben unangetastet.
+
+### Was die 88 Trainingspaare zeigen
+
+Die 96 Referenzpartien liefern 669 freie Entscheidungen. Davon betreffen
+430 Wirtschaft und Wertung, 193 Verteidigung und Wirtschaft, zwölf nur
+Verteidigung und Wertung. An 34 Stellen stehen alle drei Aufgaben zur
+Wahl. 458 Stellen haben mindestens einen sichtbaren Icebreaker, 114
+mindestens einen vollständig belegten Ausblick. Acht Starts liefern
+keine Konkurrenz. Auf 13 der 88 übrigen Starts wird ein Paar aus drei
+Angeboten gespielt. Der dritte Weg erhält keinen Zielwert.
+
+| Aufgaben der gespielten Wege | Paare | Nur bisherige Wahl gewinnt | Nur Alternative gewinnt | Gleicher Sieger |
+| --- | ---: | ---: | ---: | ---: |
+| Wertung und Wirtschaft | 50 | 3 | 3 | 44 |
+| Verteidigung und Wirtschaft | 20 | 2 | 0 | 18 |
+| Verteidigung und Wertung | 18 | 5 | 1 | 12 |
+| Gesamt | 88 | 10 | 4 | 74 |
+
+Der Sieger allein unterscheidet nur 14 Wegpaare. Eine zusätzliche
+Auswertung zählt die gewerteten und gestohlenen Agenden ab der
+Abzweigung bis zum Ende des nächsten Corp-Zugs oder bis zum früheren
+Spielende. Diese beiden Anzahlen unterscheiden sich bei 16 der 74 Paare
+mit gleichem Sieger und bei vier der 14 mit anderem Sieger. In Start 5
+der Paarung 1335 wertet die Corp dieselbe Agenda nach sofortigem Einbau
+im dritten eigenen Zug, nach dem Ziehen für die Verteidigung erst im
+fünften. Sie gewinnt beide Spiele mit 7 zu 4 beziehungsweise 7 zu 1.
+Die spätere Wertung allein lässt also noch keinen Schluss auf die
+Qualität des Plans zu. Die Zwischenstände dienen hier nur der Diagnose.
+
+### Kartenwissen und Zusatzversuch
+
+Die [KI-Hinweise](../../../packages/ai/src/ai-hints.ts) fließen bereits
+in die automatische Deckanalyse, die verfügbaren Werkzeuge und die
+Angebote der Planmodule ein. Alle 130 verschiedenen Corp-Karten der
+zwölf Decks mit zusammen 578 Exemplaren haben geprüfte Einträge. 119
+haben Funktionshinweise, 110 Planrollen und 51 Strategieanker. Diese
+Mengen überlappen sich. Die Engine liefert die legalen Aktionen und
+deren Kosten. Ein ICE mit der Funktion Run-Ende garantiert noch keinen
+Stopp gegen die sichtbaren Programme des Runners.
+
+Der vor der Prüfung geplante [Zusatzversuch](../../../scripts/lib/corp-midgame-hints.mjs)
+ergänzt die 25 Merkmale um zwei Anteile pro Aufgabe aus der eigenen
+Deckliste. Pro Funktion zählt jedes Exemplar genau einmal, auch wenn
+mehrere Hinweise passen.
+
+| Aufgabe | Merkmale |
+| --- | --- |
+| Verteidigung | ICE mit Run-Ende, ICE mit Zusatzkosten für den Runner |
+| Wertung | Beschleunigung der Wertung, Planrolle für sofortige oder nächste Wertung |
+| Wirtschaft | kurzfristiger Creditgewinn, installierte Einkommensquellen |
+
+Beide Modelle lernen aus denselben 88 Paaren. Die Zusatzvariante wurde
+vor ihren eigenen Spielen festgeschrieben. Sie misst den Mehrwert der
+sechs Deckanteile gegenüber dem bestehenden Kartenwissen. Sie isoliert
+weder einzelne Schlüsselwörter noch die Wirkung konkreter Karten auf
+der Hand. Bei den vier Prüfdecks ist beispielsweise der Anteil für
+Zusatzkosten nach den beiden ausgewählten Funktionshinweisen durchweg
+null. Aus diesem Versuch lässt sich ihr Nutzen für solche ICE kaum
+abschätzen.
+
+### Von der Kartenfähigkeit zur Deckstrategie
+
+Die Wirksamkeit einer Kartenrolle ist an drei Stellen getrennt zu
+prüfen. Zuerst wird die Fähigkeit der Karte mit ihren Voraussetzungen,
+Kosten und möglichen Zielen den [wirksamen KI-Hinweisen](../../../packages/ai/src/catalog-ai-hint-authority.ts)
+gegenübergestellt. Dann ist nachzuvollziehen, wie die
+[Deckanalyse](../../../packages/ai/src/deck-doctrine-strategy.ts)
+und das [Inventar](../../../packages/ai/src/simulation/corp-deck-tools.ts)
+daraus eine Strategie und passende Werkzeuge ableiten. Schließlich muss
+am konkreten Planangebot sichtbar sein, ob das Werkzeug jetzt verfügbar
+und bezahlbar ist und welche andere Verwendung dafür entfällt.
+
+Stichproben aus den zwölf Decks zeigen unterschiedliche Grenzen des
+Zusatzversuchs.
+
+- **Overtime Incentives** gewährt zwei Aktionen. Die Planrolle
+  `corp_action_burst`, die Zuordnung `extra_action_burst` zur schnellen
+  Wertung und das Werkzeug `extraActions` sind vorhanden. Der zusätzliche
+  Deckanteil für schnelle Wertung fragt nur das Funktionssignal
+  `score.fast_advance_support` ab und erfasst diese Hilfe nicht.
+- **Vapor Ops** bietet Geld gegen einen Fortschrittsmarker oder
+  die Übertragung von Markern auf eine andere Karte. Die Hinweise
+  nennen beide Funktionen. Das Inventar erkennt `counterIncome` und
+  `transfer`. Der Deckanteil kann beide Möglichkeiten beschreiben,
+  der Plan muss jeden ausgegebenen Marker von der übertragbaren Menge
+  abziehen.
+- **BBS Whispering Campaign** hat einen endlichen Vorrat, dessen
+  Entnahme Aktionen kostet. Der Bezug zur installierten Wirtschaft
+  ist vorhanden. Der Anteil solcher Karten am Deck sagt weder die
+  verbleibende Auszahlung noch die dafür nötigen Klicks voraus.
+
+Für die nächste Serie zuerst die Corp-Karten nach tatsächlichen
+Fähigkeiten mit den Rollen abgleichen. Jeweils die erste Stelle einer
+Abweichung korrigieren. Fehlende Funktionssignale allein sind kein
+Nachweis für eine fehlende Rolle. Bei korrekten Hinweisen und fehlender
+strategischer Wirkung ist die Verarbeitung zu prüfen. Die Gegenprobe
+soll bei gleicher Deckliste die verfügbare Karte, ihre fehlende
+Voraussetzung und konkurrierende Verwendungen unterscheiden. Die
+Strategiebewertung erhält daraus Kosten, Fristen und verfügbare
+Wirkungen. Kartennamen dienen hier nur als Beispiele.
+
+### Ergebnisse auf vier getrennten Corp-Decks
+
+| Corp-Deck | Bisherige Wahl | Grundmodell | Mit zusätzlichen Kartenrollen |
+| --- | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 7 | 7 | 5 |
+| Neon Escrow | 7 | 7 | 7 |
+| Original Speed v1.0 | 1 | 2 | 2 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 9 | 9 | 9 |
+| **Siege aus 40 Starts** | **24** | **25** | **23** |
+
+Jede Zeile umfasst zehn Starts. Das Grundmodell wechselt in 26 von
+40 Partien mindestens einmal die Aufgabe. Es gewinnt neu in den Starts
+93 und 95 und verliert dafür Start 57. Bei 37 Starts bleibt der Sieger
+gleich. Die drei unterschiedlichen Sieger reichen für eine Aussage
+über einen allgemeinen Spielstärkegewinn nicht aus.
+
+Die Referenz trifft 339 freie Entscheidungen, das Grundmodell auf
+seinem eigenen Weg 389. Von dessen 135 Abweichungen gegenüber der
+bisherigen Wahl an derselben Stelle führen 108 zur Wirtschaft, 16 zur
+Wertung und elf zur Verteidigung. In 106 Fällen nimmt die Corp für
+die Wirtschaft einen Credit. Bei 104 davon wäre die bereits gedeckte
+Creditreserve auch mit der vom Planer vorgeschlagenen Folge gewahrt
+geblieben. 23 dieser Geldaktionen verdrängen eine Weiterentwicklung.
+Die Rechnung berücksichtigt die dokumentierten Reserven der Strategie
+und des Angebots. Späterer Geldbedarf kann darüber hinausgehen.
+
+**Start 57.** Im siebten und achten eigenen Zug nimmt die Corp sechs
+Credits, obwohl sie die Agenda hätte weiterentwickeln können. Vor dem
+ersten der sechs Klicks hat sie elf Credits. Die angebotene Folge
+kostet drei und lässt acht übrig. Fünf sind reserviert. Die Referenz
+gewinnt 7 zu 0. Das Grundmodell verliert 0 zu 9. Die Partie enthält
+19 abweichende Entscheidungen. Der Einfluss einer einzelnen davon
+ist damit offen.
+
+**Kartenrollen.** Das zweite Modell entscheidet in 30 der 389
+nachgerechneten Stellungen des Grundmodells anders. 18-mal bevorzugt
+es dort die Wertung gegenüber der Wirtschaft. Beim tatsächlichen
+Spielen trennen sich die Wege in 16 der 40 Starts. Zwei Siege gehen
+verloren, keiner kommt hinzu. Beide Verluste betreffen dasselbe Deck.
+In Start 81 hat die Corp im fünften eigenen Zug neun Credits und zwei
+Klicks. Zur Wahl stehen eine Installation für die Verteidigung, die
+Weiterentwicklung einer Agenda und eine Wirtschaftsoperation.
+Das Grundmodell entwickelt weiter und gewinnt 7 zu 2. Das Modell mit
+Kartenrollen wählt die Operation und verliert 5 zu 9.
+
+Auf seinen eigenen Wegen erreicht das Zusatzmodell 516 freie Stellen.
+Es nimmt 205-mal statt des bisherigen Plans einen Credit für die
+Wirtschaft, davon 195-mal bei gedeckter Reserve. 124-mal verdrängt
+es dabei eine Weiterentwicklung. Davon entfallen 108 allein auf die
+Starts 81, 93 und 117 mit Dr. Dreffs letzte Visite. Deshalb sind
+einzelne Klicks auf einem abweichenden Spielweg keine unabhängigen
+Beobachtungen über den Nutzen der Kartenhinweise.
+
+**Folgekosten.** Bei 62 Entscheidungen des Grundmodells mit belegtem
+Ausblick für die gewählte Aktion und anschließendem Runner-Zug
+stehen 110 Credits Schutzreserve 54 beobachteten Credits für ICE-Rez
+gegenüber. Über sämtliche Runner-Züge der 40 Prüfpartien sind es 496
+Credits für ICE-Rez, keine beobachteten Abflüsse durch Gebote und
+19 weitere Credits. Die Messung erfasst sinkende Kassenstände je
+Befehl. Die Reserve deckt mögliche Angriffe ab, die der Runner nicht
+alle spielen muss.
+
+**Entscheidung und nächster Versuch.** Der reguläre Betrieb behält
+den bisherigen Planer. Die Korrektur der sichtbaren Icebreaker gilt
+für das gemeinsame Gegnerbild. Die Modelle bleiben auf den Simulator
+beschränkt. Als Nächstes sollen die Kartenfunktionen für die konkret
+verfügbaren Werkzeuge ausgewertet werden. Welche Aktion finanziert der
+nächste Credit, welchen Zugriff verhindert dieses ICE gegen das sichtbare
+Rig und wie verändert sich die früheste Wertung durch den Aufschub?
+Gepaarte Fortsetzungen sollen neben dem Sieger auch die tatsächliche
+Frist, den Schutz und verlorene Wertungsgelegenheiten erfassen. Eine
+neue Prüfung muss wieder ganze Partien auf getrennten Starts spielen.
+Die Häufung von Geldaktionen trotz gedeckter Reserve ist dabei eine
+eigene Prüfgröße.
+
+### Nachweise und Reproduktion
+
+Die unabhängige Engine-Wiederholung bestätigte am Stand `d45e5d9b1`
+76.560 Befehle in 304 regulär beendeten Verläufen aus 136 Starts.
+184 Verläufe gehören zum Training, 120 zur Prüfung. Es gab in der
+endgültigen Serie keine technischen Ausschlüsse.
+Paarungen 1331 bis 1342 sind unter `corp-spielverlauf-20261215`
+registriert. Der lokale Bericht
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Spielverlauf.html`
+zeigt auch die zwölf Paarungen und die einzelnen Starts. Im Ordner
+`data/local/learned-evaluation/corp-spielverlauf-20261215-c` liegen
+`Corporation-Spielverlauf.zip` mit getrennten Eingaben, Zielen, Gruppen,
+beiden Modellen, Auswertungen und Prüfsummen sowie die vollständigen
+privaten Nachweise. Die beiden älteren Versuchsordner ohne Suffix und
+mit Suffix `-b` gehören nicht zum Datensatz.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-spielverlauf-20261215-c'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+```
+
+Der [Studienlauf](../../../scripts/corp-midgame-study.mjs) prüft
+vorhandene Dateien auf Übereinstimmung. Die erste Festlegung setzt
+einen Stand ohne Prüfspiele voraus. Der Vergleich verlangt die
+Wiederholungen der Engine und prüft die tatsächliche Wahl einschließlich
+Plan und erstem Befehl für jeden freien Vergleich. Der lokale Zusatzlauf
+verwendet `rollen.cjs prepare` für die Deckanteile und `rollen.cjs train`
+für das zweite Modell. Nach den Spielen mit `hinweise.cjs` folgen die
+unabhängige Wiederholung mit `rollenengine.cjs`, `rollen.cjs compare` und
+der Stellungsvergleich mit `vergleich-stellungen.mjs`. Diese Hilfen sind
+an den Simulationsstand und die ursprünglichen Dateien gebunden. Ihre
+Ausgaben werden einmalig im jeweiligen Studienverzeichnis erzeugt.
 
 ## 5. Beobachtung im Selbstspiel
 

@@ -875,6 +875,13 @@ Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.
 ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
+Die lokal gespeicherte ICE-Überdeckung gilt für Partien und Replays.
+„Fest“ erlaubt 0 bis 60 % der Kartenbreite bzw. auf der Spielmatte der
+Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
+getrennt. Ab drei ICE verteilt die Ansicht die Karten auf 2,6 Kartenlängen.
+Dabei bleiben mindestens 40 % jeder Karte sichtbar. Auf der Spielmatte
+bestimmt der längste Stapel den gemeinsamen Platz, in der klassischen
+Ansicht zählt jedes Fort für sich.
 
 Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
 überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
@@ -1041,6 +1048,13 @@ getrennter Oberflächen- und Kartensprache.
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
+
+Bei einer vollständigen Stack-Suche liefert die Engine dem Runner eine private
+`select_cards`-Auswahl mit `cardSearchPresentation`. Das Fenster zeigt alle
+Karten ohne Ziehreihenfolge. „Auswählbar“ blendet Karten mit `selectable: false`
+aus. Bei Materialprobe bleibt die Entscheidung für die Suche öffentlich und
+getrennt. Erst danach zeigt das Fenster die Karten. Für `install_hardware`
+steht „Ohne Einbau mischen“ in der Fußzeile, auch wenn keine Karte passt.
 
 `selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
 geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.

@@ -78,6 +78,7 @@ export type SubroutineType =
   | "random_damage"
   | "initiate_trace"
   | "end_the_run_and_trash_source_at_end_of_turn"
+  | "add_icebreaker_counter_if_runner_icebreaker_counter"
   | "add_icebreaker_strength_penalty"
   | "trash_installed_program"
   | "trash_installed_program_unless_runner_pays"
@@ -85,6 +86,7 @@ export type SubroutineType =
   | "set_run_break_subroutine_cost_modifier"
   | "set_run_future_end_the_run_subroutine"
   | "set_run_active_ice_program_trash"
+  | "runner_lose_stealth_credits_from_each_source"
   | "set_run_future_strength_bonus"
   | "set_next_encounter_unless_fully_break_damage"
   | "set_next_encounter_lock"
@@ -104,6 +106,10 @@ export type SubroutineType =
 export type SubroutineDefinition = {
   runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
   programTarget?: "faceup_runner_controlled_programs";
+  trashCountByRunnerIcebreakerCounter?: {
+    counterType: "rip";
+    multiplier: number;
+  };
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */
   provenance?: SubroutineProvenance;
@@ -114,6 +120,8 @@ export type SubroutineDefinition = {
     ownerCapabilityKey: string;
   };
   damageType?: DamageType;
+  damagePerRunnerIcebreakerCounter?: "rip";
+  jackOutCostPerRunnerIcebreakerCounter?: "rip";
   /** Whether damage from this subroutine permits prevention; absent means true. */
   preventable?: boolean;
   /** One damage subroutine also ends the run when it resolves. */

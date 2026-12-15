@@ -21,6 +21,24 @@ export function applyRunnerHazardCounterSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.side === "runner" &&
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind ===
+      "mutate_chosen_runner_icebreaker_counter" &&
+    action.payload.counterType === "breaker_strength_bonus" &&
+    action.payload.counterDelta === 1
+  )
+    return {
+      ...candidate,
+      semanticActionType: "card_state.repair",
+      confidence: "high",
+      primaryProjectionStatus: "projected",
+      evidence: [
+        ...candidate.evidence,
+        "targeted_permanent_breaker_strength_counter",
+      ],
+    };
   if (!removesPersistentRunnerHazardCounter(action)) return candidate;
   const traceTagCounter = removesPersistentTraceTagCounter(action);
   return {
@@ -51,10 +69,18 @@ export function removesPersistentRunnerHazardCounter(
   const payload = action.payload;
   return (
     action.side === "runner" &&
-    action.type === "trigger_ability" &&
+    (action.type === "trigger_ability" ||
+      (action.type === "activated_card_ability" &&
+        payload?.cardImplementationEffectKind ===
+          "mutate_chosen_runner_icebreaker_counter" &&
+        payload.counterType === "rip" &&
+        payload.counterDelta === -1 &&
+        typeof payload.targetCardId === "string")) &&
     (payload?.runnerAbility === "remove_runner_trace_counter" ||
       (payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
-        payload.counterType === "rip")) &&
+        payload.counterType === "rip") ||
+      payload?.cardImplementationEffectKind ===
+        "mutate_chosen_runner_icebreaker_counter") &&
     typeof payload.counterType === "string" &&
     isRemovableRunnerHazardCounterType(payload.counterType) &&
     typeof payload.removeCounterAmount === "number" &&
