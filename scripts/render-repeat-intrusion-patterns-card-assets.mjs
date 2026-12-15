@@ -33,10 +33,12 @@ const manifestPath = path.join(assetRoot, "cards.images.json");
 const languages = ["de", "en"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const checkOnly = process.argv.includes("--check");
+const newOnly = process.argv.includes("--only-new");
 const families = {
   agenda: { de: "Agenda", en: "Agenda", cost: "advancementRequirement" },
   ice: { de: "Ice", en: "Ice", cost: "rezCost" },
   node: { de: "Node", en: "Node", cost: "rezCost" },
+  upgrade: { de: "Upgrade", en: "Upgrade", cost: "rezCost" },
   operation: { de: "Operation", en: "Operation" },
   prep: { de: "Prep", en: "Prep" },
   program: { de: "Programm", en: "Program", cost: "installCost" },
@@ -65,6 +67,7 @@ const subtypeLabels = {
   cybernetics: ["Kybernetik", "Cybernetics"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
   solo: ["Solo", "Solo"],
+  region: ["Region", "Region"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));
@@ -225,7 +228,7 @@ for (const source of catalog) {
       typeLabel,
       cost,
       costLabel:
-        { agenda: "ADV", ice: "REZ", node: "REZ" }[family] ??
+        { agenda: "ADV", ice: "REZ", node: "REZ", upgrade: "REZ" }[family] ??
         (locale === "de" ? "KOSTEN" : "COST"),
       strength,
       points: numeric.agendaPoints,
@@ -266,16 +269,52 @@ if (checkOnly) {
   }
   console.log(`RIP_CARD_FACES_VERIFIED ${cards.length * languages.length}`);
 } else {
-  const browser = await chromium.launch({ headless: true });
+  const previous = newOnly
+    ? JSON.parse(await readFile(manifestPath, "utf8"))
+    : undefined;
+  const previousById = new Map(
+    (previous?.cards ?? []).map((card) => [card.cardId, card]),
+  );
+  const renderBatch = cards.filter(
+    ({ record }) => !previousById.has(record.cardId),
+  );
+  for (const { record } of cards) {
+    const prior = previousById.get(record.cardId);
+    if (!prior) continue;
+    const { de, en, ...printed } = prior;
+    assert.deepEqual(
+      printed,
+      record,
+      `Retained printed specification changed: ${record.printingId}`,
+    );
+    for (const [locale, face] of Object.entries({ de, en })) {
+      assert.match(face.sha256, /^[a-f0-9]{64}$/u);
+      assert.equal(
+        face.file,
+        `${imageDirectory}/${record.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
+      );
+      assert.equal(
+        hash(await readFile(path.join(imageRoot, face.file))),
+        face.sha256,
+      );
+      record[locale] = face;
+    }
+  }
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.NETGRID_CARD_CHROMIUM_PATH
+      ? { executablePath: process.env.NETGRID_CARD_CHROMIUM_PATH }
+      : {}),
+  });
   try {
     const page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
     });
     const layouts = await layoutCardFaces(
       page,
-      cards.flatMap(({ faces }) => faces),
+      renderBatch.flatMap(({ faces }) => faces),
     );
-    for (const { faces } of cards) {
+    for (const { faces } of renderBatch) {
       for (const face of faces) {
         const layout = layouts[face.id];
         assert.ok(
@@ -285,7 +324,7 @@ if (checkOnly) {
       }
     }
     await mkdir(path.join(imageRoot, imageDirectory), { recursive: true });
-    for (const { art, faces, record } of cards) {
+    for (const { art, faces, record } of renderBatch) {
       const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
@@ -308,6 +347,20 @@ if (checkOnly) {
       setId,
       imageFormat: "full_card",
       sourceHashes,
+      ...(previous
+        ? Object.fromEntries(
+            Object.entries(previous).filter(
+              ([key]) =>
+                ![
+                  "schemaVersion",
+                  "setId",
+                  "imageFormat",
+                  "sourceHashes",
+                  "cards",
+                ].includes(key),
+            ),
+          )
+        : {}),
       cards: cards.map(({ record }) => record),
     };
     await writeCardImageAtomically(

@@ -2844,6 +2844,8 @@
       "overloadedRunPaymentPending": "{subject}: overloaded {source}; payment for the run on {server} is still pending.",
       "prepaidRunStarted": "{subject}: started the prepaid run with {source} on {server} after payment.",
       "runRezSurchargeStarted": "{source}: during this run, rezzing any ICE costs {amount} additional {amount, plural, one {credit} other {credits}}.",
+      "corpDrawFromBottom": "Draw position: bottom of R&D.",
+      "rezDiscountApplied": "Rez discount from {sources}: {amount} {amount, plural, one {credit} other {credits}}.",
       "runRezSurchargePaid": "{source}: rez surcharge of {amount} {amount, plural, one {credit} other {credits}}; total paid: {total} {total, plural, one {credit} other {credits}}.",
       "corpResourceTrashPending": "{subject}: paid {amount} {amount, plural, one {credit} other {credits}} to trash {card}; trash prevention is pending.",
       "corpResourceTrashed": "{subject}: trashed {card} for {amount} {amount, plural, one {credit} other {credits}}.",

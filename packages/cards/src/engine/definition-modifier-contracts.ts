@@ -40,7 +40,7 @@ export type CardRezCostModifierImplementation = {
   sourceZone: "corp_root";
   visibility: EventVisibilityClass;
   appliesTo: {
-    cardType: "ice";
+    cardType: "ice" | "asset" | "upgrade";
     subtype?: string;
     selectedSubtypeAsSource?: true;
     sameServerAsSource?: boolean;

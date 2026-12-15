@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6e44d0b2b72fff2d785e9af78714f3a0f5a0f814aea35143a357bae904ef5ca5",
+    "artworkManifest": "a7ab6bd33e88cb9bd371df9cdfeceda83ef8a4d5a0029f9192d610517c4ab3ea",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "0262b9231920dc04d24ed89cb38088fcbd2a937859f093e3386ec73111b9392e",
+    "renderer": "344bdf45c837750c6fd4e886a2294905619e4ac8bc7e1ecfee919841330d419c",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -263,6 +263,40 @@
       }
     },
     {
+      "cardId": 1167,
+      "printingId": "repeat_intrusion_patterns_rip-c067",
+      "printedSpecSHA256": "12167bdbfdd5d151c50511a0b51d0f71928fd69578711e3d63abb61cb9b8e071",
+      "title": {
+        "de": "Externes Forschungszentrum",
+        "en": "Remote Research Center"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-de-c55ff856f21b79d3.webp",
+        "sha256": "c55ff856f21b79d3b6f636a4348d6c538c2a80f1ca169ee099abf04366243352"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-9c283ba601bd6736.webp",
+        "sha256": "9c283ba601bd673612f66ece8a65c836fe9697a419b36efce391889e12f0e039"
+      }
+    },
+    {
+      "cardId": 1173,
+      "printingId": "repeat_intrusion_patterns_rip-c073",
+      "printedSpecSHA256": "e895b22f0c3dffa3e13c1ac3fd645bff7716e51eab02a361a62de98fd41380d2",
+      "title": {
+        "de": "Stadtnetz von Long Island",
+        "en": "Long Island City Grid"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-de-a11438622c30a68b.webp",
+        "sha256": "a11438622c30a68b331136f8e480efa91a33b1f5ea45b2e833dc3518b83228fc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-en-c0b0e0abc7efff38.webp",
+        "sha256": "c0b0e0abc7efff3843cbb51b81e83a149a675c6fb7d4f8c565487866c5a14342"
+      }
+    },
+    {
       "cardId": 1182,
       "printingId": "repeat_intrusion_patterns_rip-r005",
       "printedSpecSHA256": "2f83dba10edcd254eaddff860a046f514f3197dc733334bdb3789095cb1f7230",
@@ -333,6 +367,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-73eb09302244086c.webp",
         "sha256": "73eb09302244086c7bab9f519298644480b3f61c48e1ca16eaf6e66f1954778a"
+      }
+    },
+    {
+      "cardId": 1211,
+      "printingId": "repeat_intrusion_patterns_rip-r034",
+      "printedSpecSHA256": "301b81ca86c9d4209300d8207103a75fd66fa3283446221b4fb90bdaf0246162",
+      "title": { "de": "Teamarbeit", "en": "Teamwork" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-de-42a7c6e5ed4572a5.webp",
+        "sha256": "42a7c6e5ed4572a501b607c83e83e8913566e4ce2bdd2cb6da63320545ddbeb5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-ece471d3c6094f72.webp",
+        "sha256": "ece471d3c6094f72e96c938864a6b7831cb86e91eae044beb1e0ba5ca899e5a3"
       }
     },
     {

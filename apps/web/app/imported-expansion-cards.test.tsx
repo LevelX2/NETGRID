@@ -9,6 +9,12 @@ import {
 } from "@netgrid/runtime-data/display-assets";
 import type { GameState } from "@netgrid/shared";
 import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
+import {
+  moveRunnerCardCopyToGrip,
+  toRunnerTurnFromCorpMain,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { createGameAfterSetup } from "../../../packages/engine/src/index";
+import { DEMO_DECKS } from "@netgrid/shared";
 import { getLegalActions } from "../../../packages/engine/src/index";
 import {
   ALL_IDS,
@@ -249,6 +255,97 @@ describe("imported expansion presentation", () => {
         expect(html).toContain("Encryption Algorithm");
         expect(html).toContain("Legionnaire");
       }
+  });
+
+  it("shows all three third-wave outcomes from real actions in DE, EN and FR for both sides", () => {
+    let state = createGameAfterSetup({
+      seed: "rip-third-wave-chronicle",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [
+          ...DEMO_DECKS.demo_corp_001.cards,
+          { id: 1167, quantity: 1 },
+          { id: 1173, quantity: 1 },
+        ],
+      },
+      runnerDeck: {
+        ...DEMO_DECKS.demo_runner_001,
+        cards: [
+          ...DEMO_DECKS.demo_runner_001.cards,
+          { id: 1211, quantity: 1 },
+          { id: 1258, quantity: 1 },
+        ],
+      },
+    });
+    state = apply(state, offer(state, "corp", "mandatory_draw"));
+    state.corp.credits = 20;
+    const node = moveCorpCardToHq(state, 1167);
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.source === node &&
+          a.type === "install_card" &&
+          a.payload?.serverId === "new_remote",
+      )!,
+    );
+    const fort = state.corp.servers.find((s) => s.root.includes(node))!.id;
+    const before = structuredClone(state);
+    const grid = moveCorpCardToHq(state, 1173);
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.source === grid &&
+          a.type === "install_card" &&
+          a.payload?.serverId === fort,
+      )!,
+    );
+    state = apply(state, offer(state, "corp", "rez_card", 1167));
+    const drawn = state.corp.rd.at(-1)!;
+    state = apply(state, offer(state, "corp", "activated_card_ability", 1167));
+    expect(state.corp.hq).toContain(drawn);
+    state = toRunnerTurnFromCorpMain(state);
+    state.runner.credits = 10;
+    moveRunnerCardCopyToGrip(state, 1258);
+    state = apply(state, offer(state, "runner", "install_card", 1258));
+    moveRunnerCardCopyToGrip(state, 1211);
+    state = apply(state, offer(state, "runner", "play_event", 1211));
+    expect(state.runner.credits).toBe(10);
+    for (const side of ["corp", "runner"] as const) {
+      for (const locale of ["de", "en", "fr"] as const) {
+        const html = renderChronicle(
+          { id: 1167, before, after: state },
+          side,
+          locale,
+        );
+        const titles =
+          locale === "de"
+            ? [
+                "Externes Forschungszentrum",
+                "Stadtnetz von Long Island",
+                "Teamarbeit",
+              ]
+            : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
+        for (const title of titles) expect(html).toContain(title);
+        expect(html).toContain('data-credit-amount="1"');
+        expect(html).toContain('data-credit-amount="2"');
+        expect(html).toContain(
+          {
+            de: "Ziehposition: unten in F&amp;E.",
+            en: "Draw position: bottom of R&amp;D.",
+            fr: "Pioche effectuée sous la R&amp;D.",
+          }[locale],
+        );
+        expect(html).toContain(
+          {
+            de: "Rezrabatt durch",
+            en: "Rez discount from",
+            fr: "Réduction du coût de rezz par",
+          }[locale],
+        );
+      }
+    }
   });
 
   // Keep the published faces as a minimum, independently of growing manifests.

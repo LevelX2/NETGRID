@@ -55,8 +55,15 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
       "draw_cards effect requires a drawCards execution context.",
     );
   const side = runtime.recipientSide(context, effect.recipient);
-  const drawResult = context.drawCards(side, effect.amount);
+  if (
+    effect.deckEnd !== undefined &&
+    (effect.deckEnd !== "bottom" || side !== "corp")
+  )
+    throw Error("unsupported_draw_deck_end");
+  const drawResult = context.drawCards(side, effect.amount, effect.deckEnd);
   runtime.mergePublicPayload(publicPayload, drawResult.publicPayload);
+  if (effect.deckEnd === "bottom" && drawResult.drawnCount > 0)
+    publicPayload.corpDrawFromBottom = true;
   resolvedEffects.push(
     resolvedDrawCardsEffect({
       effectId: runtime.publicEffectId(context, index, "draw_cards"),

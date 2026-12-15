@@ -78,16 +78,40 @@ const ripCards = [
     type: "resource",
     side: "runner",
   },
+  {
+    cardId: 1167,
+    printingId: "repeat_intrusion_patterns_rip-c067",
+    collectorNumber: "RIP-C067",
+    type: "asset",
+    side: "corp",
+  },
+  {
+    cardId: 1173,
+    printingId: "repeat_intrusion_patterns_rip-c073",
+    collectorNumber: "RIP-C073",
+    type: "upgrade",
+    side: "corp",
+  },
+  {
+    cardId: 1211,
+    printingId: "repeat_intrusion_patterns_rip-r034",
+    collectorNumber: "RIP-R034",
+    type: "event",
+    side: "runner",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
   { cardId: 1113, quantity: 18 },
-  { cardId: 1127, quantity: 18 },
+  { cardId: 1127, quantity: 16 },
+  { cardId: 1167, quantity: 1 },
+  { cardId: 1173, quantity: 1 },
 ];
 const runnerCards = [
   { cardId: 1198, quantity: 15 },
   { cardId: 1199, quantity: 15 },
-  { cardId: 1258, quantity: 15 },
+  { cardId: 1211, quantity: 1 },
+  { cardId: 1258, quantity: 14 },
 ];
 const sides = ["corp", "runner"] as const;
 
@@ -305,7 +329,7 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
     ({ cardId, side }) => {
       const wrongSide = side === "corp" ? "runner" : "corp";
       const wrongDeck = draft(wrongSide);
-      wrongDeck.cards[wrongDeck.cards.length - 1]!.quantity -= 1;
+      wrongDeck.cards.find((entry) => entry.quantity > 1)!.quantity -= 1;
       wrongDeck.cards.push({ cardId, quantity: 1 });
       const invalid = createDeckSnapshot(wrongDeck, {
         cardsById,
