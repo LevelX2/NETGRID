@@ -450,6 +450,13 @@ const ripCards = [
     side: "corp",
   },
   {
+    cardId: 1111,
+    printingId: "repeat_intrusion_patterns_rip-c011",
+    collectorNumber: "RIP-C011",
+    type: "agenda",
+    side: "corp",
+  },
+  {
     cardId: 1177,
     printingId: "repeat_intrusion_patterns_rip-c077",
     collectorNumber: "RIP-C077",
@@ -505,8 +512,10 @@ const corpCards = [
   { cardId: 1104, quantity: 1 },
   { cardId: 1105, quantity: 1 },
   { cardId: 1107, quantity: 2 },
+  { cardId: 1108, quantity: 1 },
   { cardId: 1109, quantity: 1 },
   { cardId: 1110, quantity: 1 },
+  { cardId: 1111, quantity: 1 },
   { cardId: 1113, quantity: 1 },
   { cardId: 1114, quantity: 1 },
   { cardId: 1115, quantity: 1 },
@@ -529,7 +538,7 @@ const corpCards = [
   { cardId: 1140, quantity: 1 },
   { cardId: 1141, quantity: 1 },
   { cardId: 1142, quantity: 1 },
-  { cardId: 1143, quantity: 1 },
+
   { cardId: 1144, quantity: 1 },
   { cardId: 1149, quantity: 1 },
   { cardId: 1154, quantity: 1 },
@@ -571,7 +580,7 @@ const runnerCards = [
 ];
 const sides = ["corp", "runner"] as const;
 
-/** Deliberate Unlimited fixtures: 45 cards per side; Corp has 18 agenda points. */
+/** Deliberate Unlimited fixtures: 46 Corp cards with 22 agenda points, 45 Runner cards. */
 function draft(side: "corp" | "runner"): EditableDeck {
   return {
     deckId: `rip-integration-${side}`,
@@ -660,9 +669,9 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
       const entries = side === "corp" ? corpCards : runnerCards;
       expect(snapshot.validation).toMatchObject({
         ok: true,
-        totalCards: 45,
+        totalCards: side === "corp" ? 46 : 45,
       });
-      expect(pair.corpDeckSnapshot.validation.agendaPoints).toBe(18);
+      expect(pair.corpDeckSnapshot.validation.agendaPoints).toBe(22);
       expect(snapshot.immutable).toBe(true);
       expect(
         validateDeckSnapshot(snapshot, {

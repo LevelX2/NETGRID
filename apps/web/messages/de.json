@@ -2889,6 +2889,7 @@
       "prepaidRunStarted": "{subject}: Bezahlten Run mit {source} auf {server} nach der Zahlung begonnen.",
       "runRezSurchargeStarted": "{source}: Während dieses Runs erhöht sich der Rezpreis jedes ICE um {amount} {amount, plural, one {Credit} other {Credits}}.",
       "corpDrawFromBottom": "Ziehposition: unten in F&E.",
+      "rezSameNameDiscountBlocked": "Kein Rabatt durch {sources}: Ein gleichnamiges ICE ist bereits gerezzt.",
       "rezDiscountApplied": "Rezrabatt durch {sources}: {amount} {amount, plural, one {Credit} other {Credits}}.",
       "runRezSurchargePaid": "{source}: Rezaufschlag {amount} {amount, plural, one {Credit} other {Credits}}; insgesamt {total} {total, plural, one {Credit} other {Credits}} bezahlt.",
       "corpResourceTrashPending": "{subject}: {amount} {amount, plural, one {Credit} other {Credits}} bezahlt, um {card} zu trashen; die Schutzentscheidung steht noch aus.",
