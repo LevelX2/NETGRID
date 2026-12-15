@@ -1,3 +1,5 @@
+import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
+import { visibleAccessTrashTargetCards } from "./corp-access-installed-trash-choice";
 import {
   accessTargetExpiryMatchesCurrentInput,
   currentPaidAccessEffect,
@@ -157,6 +159,22 @@ export function selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan(
     const option = selectableOptions.find((entry) => entry.id === optionId);
     return typeof option?.value === "string" ? [option.value] : [];
   });
+  const sourceCard = input.playerView.servers
+    .flatMap((server) => server.root)
+    .find((card) => card.instanceId === choice.sourceCardInstanceId);
+  const projection =
+    sourceCard?.definitionId !== undefined &&
+    sourceCard.definitionId === choice.sourceCardDefinitionId
+      ? projectKnownCorpCardAccessEffect({
+          input,
+          sourceCard,
+          sourceDefinitionId: sourceCard.definitionId,
+        })
+      : undefined;
+  const targets =
+    binding && projection?.status === "complete"
+      ? visibleAccessTrashTargetCards(input, binding.targetCardType, projection)
+      : [];
   const exactBinding =
     input.side === "corp" &&
     portfolio?.side === "corp" &&
@@ -171,22 +189,10 @@ export function selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan(
     binding.observedAtStateVersion === input.playerView.stateVersion &&
     (binding.targetCardType === "program" ||
       binding.targetCardType === "hardware") &&
-    (input.playerView.opponent.rig ?? []).filter(
-      (c) =>
-        c.known &&
-        c.owner === "runner" &&
-        c.controller === "runner" &&
-        c.type === binding.targetCardType,
-    ).length === selectableOptions.length &&
+    targets.length === selectableOptions.length &&
     selectableOptions.every((o) =>
-      (input.playerView.opponent.rig ?? []).some(
-        (c) =>
-          c.known &&
-          c.owner === "runner" &&
-          c.controller === "runner" &&
-          c.type === binding.targetCardType &&
-          c.instanceId === o.value &&
-          o.id === `target_${c.instanceId}`,
+      targets.some(
+        (c) => c.instanceId === o.value && o.id === `target_${c.instanceId}`,
       ),
     ) &&
     selectedCardIds?.length === binding.targetCardInstanceIds.length &&
