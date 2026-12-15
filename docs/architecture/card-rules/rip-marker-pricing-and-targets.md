@@ -17,3 +17,17 @@ Begegnungsabschluss; Auswahl und Zahlung arbeiten vorher mit der alten Summe.
 Bereits angebotene Aktionen sind an ihre Zustandsversion gebunden. Der
 Runner kann genau einen solchen Marker für eine Aktion und einen Credit
 entfernen.
+
+## Programmtrash beim Zugriff
+
+Hat ein installiertes, offen sichtbares Runner-Programm mindestens den
+vorgegebenen RIP-Bestand, darf es als Ziel des entsprechenden Zugriffstrashs
+angeboten werden. Es muss kein Icebreaker sein. Die Korp trifft bei Geist
+(Ghost) die Pflichtwahl als Controller selbst dann, wenn nur ein Ziel
+zulässig ist. Ohne Ziel findet kein Trash statt. Der Effekt ist nur beim
+Zugriff auf die aktuell gerezzte installierte Instanz aktiv. Kopien mit
+gleichem Titel bleiben getrennte Instanzen. Auswahlbindung, Quellen-Rez und
+der aktuelle Markerbestand werden vor der Ausführung erneut geprüft.
+Programmverluste und etwaige Prävention gehören dem bestehenden Trash-Owner.
+Der Ambush-Owner bewertet nur aus der Engine-Wahl und der bekannten
+sichtbaren Zielmenge bindbare Programme, ohne verdeckte Karten zu lesen.

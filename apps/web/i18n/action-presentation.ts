@@ -383,6 +383,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   actionTrashSourceAndGain: "Trash this card: gain {amount} {credits}",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptTrashRipMarkedPrograms:
+    "Choose installed programs with RIP counters to trash ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choose {count} of your installed cards to trash",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
@@ -1105,6 +1107,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   actionTrashSourceAndGain: "Diese Karte trashen: {amount} {credits} erhalten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptTrashRipMarkedPrograms:
+    "Wähle installierte Programme mit RIP-Markern zum Trashen (Anzahl: {count})",
   choicePromptTrashOwnInstalledCards:
     "Wähle {count} eigene installierte Karte(n) zum Trashen",
   choicePromptUniqueCleanup:
@@ -1835,6 +1839,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptTrashRipMarkedPrograms:
+    "Choisissez les programmes installés avec des marqueurs RIP à effacer ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:

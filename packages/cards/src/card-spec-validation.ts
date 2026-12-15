@@ -1076,6 +1076,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     });
   }
   assertVirusCounterScope(engine.virusCounter);
+  assertAccessTrashCounterBindings(engine.accessEffects);
   assertBreakSubroutineCostBindings(
     engine.modifiers,
     identity.side,
@@ -3033,6 +3034,41 @@ function assertIcebreakerStrengthModifiers(
         "requires active installed Runner icebreakers and a supported installation or encountered ICE condition",
       );
   });
+}
+
+function assertAccessTrashCounterBindings(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  for (const [effectIndex, effect] of value.entries()) {
+    if (!Array.isArray(effect?.effects)) continue;
+    for (const [index, step] of effect.effects.entries()) {
+      if (
+        step?.kind !== "trash_installed_runner_cards" ||
+        step.requiredTargetCounter === undefined
+      )
+        continue;
+      const path = `$cardSpec.engine.accessEffects[${effectIndex}].effects[${index}].requiredTargetCounter`;
+      const counter = closedObject(
+        step.requiredTargetCounter,
+        new Set(["counterType", "minimum"]),
+        path,
+      );
+      if (
+        effect.kind !== "on_access" ||
+        effect.installedSourceActivation !== "requires_rezzed" ||
+        !Array.isArray(effect.sourceZones) ||
+        effect.sourceZones.length !== 1 ||
+        effect.sourceZones[0] !== "installed" ||
+        step.target !== "program" ||
+        counter.counterType !== "rip" ||
+        !Number.isSafeInteger(counter.minimum) ||
+        Number(counter.minimum) < 1
+      )
+        invalid(
+          path,
+          "requires installed rezzed access and a positive RIP counter threshold on programs",
+        );
+    }
+  }
 }
 
 function assertBreakSubroutineCostBindings(

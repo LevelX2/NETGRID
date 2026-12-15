@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "fb641af46b85f1c71b1c635d7b1a6809d0cc6e6d7b7bc3f0109e91fafdb62822",
+    "artworkManifest": "d2369e21cb489f38c05e90070bd162aecccf8cee20dcaf8dcb0bc89a860df0dd",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "3af502ee929fc5f12cb1aaddd16f0feaa8517f7517d6d2f12dae1c3ec4e08688",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -532,6 +532,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-1199a7277305d6bc.webp",
         "sha256": "1199a7277305d6bccea7cf33e5fdb777b1b3e7bf408729ab9ddb02b487498d47"
+      }
+    },
+    {
+      "cardId": 1171,
+      "printingId": "repeat_intrusion_patterns_rip-c071",
+      "printedSpecSHA256": "2250f5d0cf9c490adcac38aeeadaf0c798f10b5605464db3eb366c57df99a820",
+      "title": { "de": "Geist", "en": "Ghost" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-de-a4600074130b7ae1.webp",
+        "sha256": "a4600074130b7ae1c1170c1d415aec9948bbd54f2a22f388a10a5a6cc6003ba6"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-en-d7761f644828ef56.webp",
+        "sha256": "d7761f644828ef56d41ee276e9278a7467d360c3d25cfb51ca0fb40a7ff12f2d"
       }
     },
     {

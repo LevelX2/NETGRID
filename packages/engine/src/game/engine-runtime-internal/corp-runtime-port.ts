@@ -67,6 +67,11 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
       targetCardType: "resource" | "hardware" | "program" | "daemon";
       chooser?: "corp" | "runner";
       usesAdvancement?: boolean;
+      accessTargetCounter?: NonNullable<
+        NonNullable<
+          GameState["pendingRunnerInstalledMultiTrash"]
+        >["accessTargetCounter"]
+      >;
       minimumTargets: number;
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";

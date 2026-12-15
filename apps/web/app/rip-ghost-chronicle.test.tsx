@@ -1,0 +1,168 @@
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  ghost,
+  ghostSetup,
+  reachGhost,
+} from "../../../tests/cards/ghost/fixture";
+import {
+  decoder,
+  otherBreaker,
+} from "../../../tests/cards/variable-access-code/fixture";
+import { CardChoicePanel } from "../features/actions/CardChoicePanel";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
+import { formatCardTypeLine } from "../features/cards/card-text-lines";
+import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+vi.mock("react-dom", async (original) => ({
+  ...(await original<typeof import("react-dom")>()),
+  createPortal: (children: unknown) => children,
+}));
+beforeEach(() => vi.stubGlobal("document", { body: {} }));
+afterEach(() => vi.unstubAllGlobals());
+
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]*>/gu, " ")
+    .replace(/\s+/gu, " ")
+    .replace(/\s+([:.;])/gu, "$1");
+it.each([
+  ["de", de, "Upgrade – Sysop / Hinterhalt", "mit RIP-Markern zum Trashen"],
+  ["en", en, "Upgrade – Sysop / Ambush", "with RIP counters to trash"],
+  [
+    "fr",
+    fr,
+    "Mise à niveau – Sysop / Embuscade",
+    "avec des marqueurs RIP à effacer",
+  ],
+] as const)(
+  "shows Ghost's mandatory marked choice and actual public result in %s",
+  (locale, messages, typeLine, promptFragment) => {
+    const f = ghostSetup({ marks: [2, 0, 1] });
+    const opened = reachGhost(f.before);
+    const resolved = applyChoice(opened, "corp", `target_${f.primary}`);
+    const none = reachGhost(ghostSetup({ marks: [0, 0, 0] }).before);
+    const cards = listPublicCardViews();
+    const presentations = Object.fromEntries(
+      cards.map((c) => [
+        c.cardDefinitionId,
+        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const title = presentations[ghost]!.title;
+    const classify = createTranslator({
+      locale,
+      messages,
+      namespace: "Cards.classification",
+      onError(e) {
+        throw e;
+      },
+    });
+    const publicCard = presentations[ghost]!;
+    expect(
+      formatCardTypeLine(
+        { type: publicCard.cardType, subtypes: publicCard.subtypes },
+        classify,
+        locale,
+      ),
+    ).toBe(typeLine);
+    expect(publicCard.subtypes).not.toContain("rip");
+
+    const native = getPlayerView(opened, "corp");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const choice = view.pendingChoice!;
+      const action = view.legalActions.find(
+        (a) => a.type === "resolve_choice",
+      )!;
+      expect(choice.options).toHaveLength(2);
+      expect(choice).toMatchObject({
+        minSelections: 1,
+        maxSelections: 1,
+        presentationKey: "trash_rip_marked_programs",
+      });
+      const markup = plain(
+        renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <CatalogCardPresentationsProvider value={presentations}>
+              <CardImagePreferenceContext.Provider
+                value={{
+                  cardImageSourcePreference: "netgrid",
+                  cardLanguage: locale === "de" ? "de" : "en",
+                  showSetBadges: true,
+                }}
+              >
+                <CardChoicePanel
+                  choice={choice}
+                  action={action}
+                  view={view}
+                  disabled={false}
+                  highlighted={false}
+                  enrichCard={(card) => card}
+                  onChoiceOptions={() => {}}
+                />
+              </CardImagePreferenceContext.Provider>
+            </CatalogCardPresentationsProvider>
+          </IntlProvider>,
+        ),
+      );
+      expect(markup).toContain(promptFragment);
+      expect(markup).toContain(presentations[decoder]!.title);
+      expect(markup).not.toContain(presentations[otherBreaker]!.title);
+    }
+
+    const details = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+      onError(e) {
+        throw e;
+      },
+    });
+    for (const side of ["corp", "runner"] as const) {
+      const renderHistory = (s: typeof opened, n: number) =>
+        plain(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={getPlayerView(s, side).publicEvents.slice(-n)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale === "de" ? "de" : "en"}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
+      const open = renderHistory(opened, 1);
+      expect(open).toContain(
+        details("accessRipProgramTrashOpened", {
+          source: title,
+          count: 1,
+        }).replace(/\s+([:.;])/gu, "$1"),
+      );
+      const result = renderHistory(resolved, 1);
+      expect(result).toContain(title);
+      expect(result).toContain(presentations[decoder]!.title);
+      expect(result).toContain(
+        details("accessRipProgramTrashTargets", { count: 1 }),
+      );
+      expect(result).not.toContain(presentations[otherBreaker]!.title);
+      expect(renderHistory(none, 1)).toContain(
+        plain(details("accessRipProgramTrashNone", { source: title })),
+      );
+    }
+    expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
+  },
+);
