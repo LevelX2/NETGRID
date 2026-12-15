@@ -406,7 +406,6 @@
       "inviteTitle": "Inviter un joueur",
       "inviteSelfHelp": "Chaque lien permet une seule inscription, sans limite de temps. Copiez-le avant de quitter le profil. Seuls les administrateurs voient la note.",
       "inviteNote": "Note (facultative)",
-      "inviteExample": "Pour Janosch",
       "inviteCopied": "Copié",
       "copyInvitation": "Copier le lien",
       "inviteCopyError": "Échec de la copie. Sélectionnez et copiez le lien manuellement.",
