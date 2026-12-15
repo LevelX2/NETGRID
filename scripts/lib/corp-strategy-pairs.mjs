@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { displacesScore } from "./corp-task-timing.mjs";
 import { createHash } from "node:crypto";
 import { checkCorpTrainingInput } from "./corp-training-input.mjs";
 const hash = (s) => createHash("sha256").update(s).digest("hex");
@@ -13,7 +14,7 @@ const equal = (a, b, message) =>
 // resources, executable offers and predetermined seed enter the draw.
 export function candidates(g, windows, sampling = "scarcity-v1") {
   assert(
-    ["scarcity-v1", "role-first-v1"].includes(sampling),
+    ["scarcity-v1", "role-first-v1", "tasks-v1"].includes(sampling),
     "corp_training:unknown_sampling",
   );
   const all = [];
@@ -46,6 +47,13 @@ export function candidates(g, windows, sampling = "scarcity-v1") {
     }
     const { reference: r, bindings: b, options: o } = w.choice,
       p = w.x.context.position;
+    const tasks = sampling === "tasks-v1";
+    if (tasks)
+      assert.equal(
+        new Set(o.map((v) => v.role)).size,
+        o.length,
+        "corp_training:duplicate_task",
+      );
     const byKind = [[], []];
     for (let j = 0; j < o.length; j++) {
       if (j === r) continue;
@@ -85,6 +93,16 @@ export function candidates(g, windows, sampling = "scarcity-v1") {
         b[r].need !== b[j].need &&
         ((a.funding.target != null && a.funding.target > p.corpCredits) ||
           (u.funding.target != null && u.funding.target > p.corpCredits));
+      if (tasks) {
+        if (same) continue;
+        if (
+          displacesScore({ context: w.x.context, alternatives: [a, u] }, a) ||
+          displacesScore({ context: w.x.context, alternatives: [a, u] }, u)
+        ) {
+          byKind[0].push({ i: w.i, r, j, key: "deadline" });
+          continue;
+        }
+      }
       const key = same
         ? claim
           ? "claim"
@@ -99,8 +117,9 @@ export function candidates(g, windows, sampling = "scarcity-v1") {
       if (key) {
         // Choose the stratum before drawing either the opponent or the window.
         if (sampling === "role-first-v1" && same) continue;
-        const tier =
-          sampling === "role-first-v1"
+        const tier = tasks
+          ? 1
+          : sampling === "role-first-v1"
             ? Number(a.role === u.role)
             : Number(same);
         byKind[tier].push({ i: w.i, r, j, key });

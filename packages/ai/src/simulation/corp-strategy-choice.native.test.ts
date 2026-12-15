@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { compareProtectionTasks } from "../plans/corp-protection-allocation";
 import { runnerRetryBudget } from "../plans/corp-protection-horizon";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
@@ -306,6 +307,81 @@ describe("Corp strategic offer comparison before commitment", () => {
         context: { ...input.context, pointsToWin: 0 },
       }),
     ).toThrow("corp_strategy:invalid_input");
+  }, 120000);
+  it("keeps the planner's central target when comparing tasks", () => {
+    const start = "361c206a7c4ce8774ff41d4e58cffe92";
+    const decks = {
+      corp: deck("standard_corp_trq25_p3r_1"),
+      runner: deck("standard_runner_ice_destruction_runner"),
+    };
+    const base = run({ mode: "observe" }, start, decks, 24);
+    const tasks = run(
+      {
+        mode: "evaluate",
+        scope: "tasks",
+        evaluate(x) {
+          const roles = x.alternatives.map((o) => o.role);
+          expect(new Set(roles).size).toBe(roles.length);
+          return roles.map(() => 0);
+        },
+      },
+      start,
+      decks,
+      24,
+    );
+    const one = tasks.choices.find((c) => c.index === 19)!;
+    expect(one.rejected.some((r) => r.reason === "same_task")).toBe(true);
+    expect(one.options[one.reference]!.site).toBe("hq");
+    expect(one.bindings[one.reference]).toEqual(
+      base.choices.find((c) => c.index === 19)!.bindings[
+        base.choices.find((c) => c.index === 19)!.reference
+      ],
+    );
+    expect(tasks.game.actionSequence).toEqual(base.game.actionSequence);
+  }, 120000);
+  it("retains both funded placements but never opens the protected central priority", () => {
+    const { batch, choices } = run(
+      { mode: "observe", scope: "tasks" },
+      "1a6a5e78c6da77bdaedcf1d309986d83",
+      {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      },
+      5,
+    );
+    const conflict = batch.windows.find((w) => w.index === 3)!.domain!.band
+      .decision!;
+    const { tasks, offers } = conflict;
+    expect(tasks.score.placement!.ice).toBe(tasks.defense.placements[0]!.ice);
+    expect(tasks.defense.placements[0]!.fort).toBe("hq");
+    expect(tasks.score.deadline).toMatchObject({
+      advancesNeeded: 4,
+      advancesNow: 1,
+      advancesNext: 3,
+    });
+    expect(offers.score.layer).toMatchObject({
+      rezCredits: 1,
+      reserveCredits: 4,
+    });
+    expect(
+      compareProtectionTasks(conflict, offers, () => {
+        throw Error("priority");
+      }),
+    ).toEqual({ kind: "score", reason: "funded_opening" });
+    const ordinary = { ...conflict, defense: "P5" as const, opening: false };
+    expect(
+      compareProtectionTasks(ordinary, offers, (x) => {
+        expect(x.defense).toHaveLength(1);
+        expect(JSON.stringify(x)).not.toContain(tasks.score.placement!.ice);
+        return { central: 1, score: 0 };
+      }).kind,
+    ).toBe("generic");
+    expect(
+      choices
+        .find((c) => c.index === 3)!
+        .options.map((o) => o.role)
+        .sort(),
+    ).toEqual(["economy", "score"]);
   }, 120000);
   it("switches the actual installation with public central pressure and keeps the reference prefix", () => {
     const start = "361c206a7c4ce8774ff41d4e58cffe92";

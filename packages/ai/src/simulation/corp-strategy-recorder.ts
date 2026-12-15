@@ -412,6 +412,7 @@ export function createCorpStrategyRecorder(
           index,
           version: before.stateVersion,
           decisionId: input.decisionId,
+          ...(experiment.scope ? { scope: experiment.scope } : {}),
           ...(experiment.mode === "evaluate" &&
           (experiment.actionIndex === undefined ||
             experiment.actionIndex === index)
