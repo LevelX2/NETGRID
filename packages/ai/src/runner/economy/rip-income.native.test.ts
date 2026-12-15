@@ -522,9 +522,10 @@ it.each([1, 4])(
     const alternative = input.legalActions.find(
       (a) => a.type === "play_event" && a.source === f.competitor,
     )!;
-    expect(
-      currentRunnerDrawTaxQuote(input, teamwork)?.projectedCreditsGained,
-    ).toBe(count);
+    expect(currentRunnerDrawTaxQuote(input, teamwork)).toMatchObject({
+      complete: true,
+      projectedCreditsGained: count,
+    });
     expect(
       candidates.find((c) => c.actionId === teamwork.actionId)
         ?.economyProjection,
