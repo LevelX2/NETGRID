@@ -49,6 +49,7 @@ type AccessAttack = {
 export function assessCorpAgendaWindowRisk(
   input: AiDecisionInput,
   reservedScoreCredits = 0,
+  eligibleRezSources?: ReadonlySet<string>,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -74,6 +75,7 @@ export function assessCorpAgendaWindowRisk(
         legalActions: [],
       },
       reservedScoreCredits,
+      eligibleRezSources,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -137,6 +139,7 @@ export function assessCorpAgendaWindowRisk(
     for (const { server, exposure, inventoryTotal } of targets) {
       const quote = assessBestFundedCorpScoreProtection({
         serverIce: server.ice,
+        ...(eligibleRezSources ? { eligibleRezSources } : {}),
         serverRoot: server.root,
         runnerRig: rig,
         runnerDeckCount: view.opponent.deckCount,
