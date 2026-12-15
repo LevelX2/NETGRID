@@ -512,11 +512,35 @@ export function buildRunnerEncounterActions(
       (subroutine) => subroutine.id,
     ),
   };
-  const encounterFullBreakDamage =
+  const fatalEncounterDamage =
     run.fatalDamageActiveForEncounter &&
     !encounterWasFullyBrokenByRunner(run, encounterSubroutines)
       ? Math.max(0, Math.floor(run.fatalDamageAmountForEncounter ?? 0))
       : 0;
+  const bonusSources = run.runUnbrokenSubroutineDamageSources ?? [];
+  const bonusProgress = run.encounterUnbrokenSubroutineDamageProgress ?? {};
+  let nextBonusDamage = 0;
+  for (const index of nextSubroutineIndexes) {
+    const subroutine = encounterSubroutines[index]!;
+    const traceSource = subroutine.requiresSuccessfulTraceSubroutineIndex;
+    if (
+      traceSource !== undefined &&
+      run.traceSuccessBySubroutineIndex?.[traceSource] !== true
+    )
+      continue;
+    for (const source of bonusSources.slice(bonusProgress[index] ?? 0))
+      nextBonusDamage += source.amount;
+    if (
+      subroutine.type === "end_the_run" ||
+      subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
+      subroutine.type === "end_the_run_and_runner_forgoes_next_action"
+    )
+      break;
+  }
+  const encounterFullBreakDamage = fatalEncounterDamage + nextBonusDamage;
+  const startedUnresolved = nextSubroutineIndexes.some(
+    (index) => (bonusProgress[index] ?? 0) > 0,
+  );
   const continueLabel = endingDamageAlreadyStarted
     ? "Run beenden"
     : nextSubroutines.length === 0
@@ -580,7 +604,9 @@ export function buildRunnerEncounterActions(
   );
   return {
     handled: true,
-    legalActions: actions,
+    legalActions: startedUnresolved
+      ? actions.filter((action) => action.type === "continue_run")
+      : actions,
     encounterId: String(run.runId),
     iceId: encounteredIceId,
   };
@@ -649,7 +675,11 @@ function breakHasNoSecondaryPurpose(
   )
     return false;
   const run = host.run.currentRun();
-  if (run.fatalDamageActiveForEncounter) return false;
+  if (
+    run.fatalDamageActiveForEncounter ||
+    run.runUnbrokenSubroutineDamageSources?.length
+  )
+    return false;
   const sources = [
     ...host.state.runner.rig.programs,
     ...(run.successfulRunSourceCardId ? [run.successfulRunSourceCardId] : []),

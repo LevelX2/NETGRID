@@ -534,6 +534,17 @@ export function projectPrintedSubroutines(
           ),
           ...projectBreakTags(subroutine.breakTags),
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_unbroken_subroutine_damage",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          damageType: subroutine.damageType,
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_cannot_jack_out")
         return {
           id: subroutine.capabilityKey,

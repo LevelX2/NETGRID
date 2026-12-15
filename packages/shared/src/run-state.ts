@@ -385,6 +385,13 @@ export type RunState = {
     sourceDefinitionId: CardDefinitionId;
     amount: number;
   }>;
+  runUnbrokenSubroutineDamageSources?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    sourceCardInstanceId: CardInstanceId;
+    amount: number;
+  }>;
+  /** Number of the already-started damage packets per subroutine in this encounter. */
+  encounterUnbrokenSubroutineDamageProgress?: Record<number, number>;
   runDurationAdditionalSubroutineModifiers?: Array<{
     modifierId: string;
     sourceCardInstanceId: CardInstanceId;

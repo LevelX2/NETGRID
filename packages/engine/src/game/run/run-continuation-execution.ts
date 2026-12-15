@@ -1,3 +1,4 @@
+import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -16,7 +17,9 @@ import type {
 } from "@netgrid/shared";
 import type { DamageSummary as CoreDamageSummary } from "../damage/damage-core";
 import {
+  aggregateDamageSummaries,
   appendResolvedSubroutineEffect,
+  encounterSubroutineIndexesForNextContinue,
   appendUnpaidPayOrEndRunEffects,
   cleanupEncounterDurationMarkers,
   preparePayOrEndRunSubroutinePayment,
@@ -155,6 +158,32 @@ export function continueRun(
     host.callbacks.finishRun(false, legalAction);
     return;
   }
+  const applyBeforeUnbroken = (index: number) =>
+    applyRunUnbrokenSubroutineDamage(host, {
+      definition,
+      subroutine: subroutines[index]!,
+      index,
+      legalAction,
+      onDamage(summary) {
+        damageSummaries.push(summary);
+        if (legalAction)
+          host.damage.setDamagePayload(
+            legalAction,
+            aggregateDamageSummaries(damageSummaries),
+          );
+      },
+    });
+  // An explicit pay-or-consequence offer is always first. Its damage has to
+  // happen before spending, so a prevention suspension cannot charge twice.
+  if (run.runUnbrokenSubroutineDamageSources?.length) {
+    const [first] = encounterSubroutineIndexesForNextContinue(
+      state,
+      definition,
+      run,
+      subroutines,
+    );
+    if (first !== undefined && applyBeforeUnbroken(first)) return;
+  }
   const payOrEndRunPayment = preparePayOrEndRunSubroutinePayment(
     host.encounter.resolutionHost(),
     subroutines,
@@ -207,6 +236,7 @@ export function continueRun(
         continue;
       }
     }
+    if (applyBeforeUnbroken(index)) return;
     run.executedSubroutineCountThisEncounter =
       (run.executedSubroutineCountThisEncounter ?? 0) + 1;
     if (subroutine.type === "choose_mode") {

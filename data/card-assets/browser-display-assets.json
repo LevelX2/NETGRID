@@ -5527,6 +5527,22 @@
             }
           },
           {
+            "cardId": 1130,
+            "printingId": "repeat_intrusion_patterns_rip-c030",
+            "title": {
+              "de": "Dornenlabyrinth",
+              "en": "Maze of Thorns"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-en-ae59a1a33e73c27f.webp",
+              "sha256": "ae59a1a33e73c27f5c9dc79cb00d065ce1fa2ae5f8576bd5e758b29beceb89df"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-de-21c03dc9709dfa18.webp",
+              "sha256": "21c03dc9709dfa1821921ed058d12cd597adbf0ba5d074ffba606de023f5ee6e"
+            }
+          },
+          {
             "cardId": 1131,
             "printingId": "repeat_intrusion_patterns_rip-c031",
             "title": {
