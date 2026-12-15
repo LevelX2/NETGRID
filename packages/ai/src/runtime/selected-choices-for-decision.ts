@@ -1,3 +1,4 @@
+import { orderedHqOnRdChoices } from "../corp/hand-management/ordered-hq-on-rd";
 import { cyberpunkSearchSelection } from "../runner/hand-development/cyberpunk-search-development";
 import { selectCorpMaintenance } from "../corp/defense/corp-maintenance-choice";
 import {
@@ -560,6 +561,11 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (input.side === "corp" && choice.source === "corp.ordered_hq_on_rd")
+    return resolved(
+      orderedHqOnRdChoices(input, selectableOptions),
+      "corp_order_hq_on_rd_exact",
     );
   if (
     input.side === "runner" &&

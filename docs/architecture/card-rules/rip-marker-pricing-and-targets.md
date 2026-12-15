@@ -180,3 +180,7 @@ Der ZZ37 Speed Chip Prototype (RIP-R046) verwendet den gleichen Abgangstrigger u
 ## Innerste ICE-Installation durch eine Operation
 
 RIP-C049 (Fortress Restructuring) kostet vier Credits und eine Aktion. Der separate Einbau ist frei, setzt kein Rez voraus und behält die normalen statischen ICE-Einschränkungen. Wählbar sind zusammen die konkrete ICE-Instanz aus dem HQ und ein vorhandenes Datenfort. Bestehende äußere ICE behalten ihre Reihenfolge. Die Korp sieht konkrete Instanzen im Menü; öffentlich sind nur Herkunft, gewähltes Datenfort, innerste Position und null Installationskosten, nicht die Identität des verdeckten ICE.
+
+## Private Reihenfolge von HQ-Karten oben auf F&E
+
+RIP-C054 (Statistical Analysis) schließt erst den regulären Ziehvorgang samt Ersetzungen ab. Danach wählt die Korp in einer privaten, geordneten Auswahl zwei beliebige aktuelle HQ-Instanzen. Auswahlposition 1 wird die nächste oberste Karte; Position 2 liegt unmittelbar darunter. Beide Karten werden verdeckt auf den Stapel gelegt, nicht gemischt. Öffentliche Chronik enthält nur Quelle, Ziehzahl und Platzierzahl. Eine Niederlage durch erschöpftes F&E lässt keine weitere Auswahl offen.

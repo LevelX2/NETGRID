@@ -97,6 +97,27 @@ export function applyPublicHiddenZoneContext(
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
     if (
+      legalAction.payload.hiddenZoneAction === "corp_draw_then_order_hq_on_rd"
+    ) {
+      const p = legalAction.payload;
+      if (
+        !["drawing", "game_over", "offered", "placed"].includes(
+          String(p.orderedHqOnRdStatus),
+        ) ||
+        !Number.isSafeInteger(p.orderedHqOnRdCount) ||
+        Number(p.orderedHqOnRdCount) < 1 ||
+        (p.orderedHqOnRdDrawnCount !== undefined &&
+          !Number.isSafeInteger(p.orderedHqOnRdDrawnCount))
+      )
+        throw Error("public_ordered_hq_on_rd_unbound");
+      for (const key of [
+        "orderedHqOnRdStatus",
+        "orderedHqOnRdCount",
+        "orderedHqOnRdDrawnCount",
+      ] as const)
+        if (p[key] !== undefined) context[key] = p[key];
+    }
+    if (
       legalAction.payload.hiddenZoneAction ===
       "operation_install_hq_ice_innermost"
     ) {

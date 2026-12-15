@@ -84,6 +84,12 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "draw_corp_cards_then_order_hq_on_rd";
+      drawCount: number;
+      putBackCount: number;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "install_hq_ice_innermost_without_install_costs";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
