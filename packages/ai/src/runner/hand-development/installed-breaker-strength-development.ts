@@ -9,11 +9,13 @@ export function isInstalledBreakerStrengthCounterAction(
   action: AiDecisionInput["legalActions"][number],
 ): boolean {
   return (
-    action.type === "activated_card_ability" &&
-    action.payload?.cardImplementationEffectKind ===
-      "mutate_chosen_runner_icebreaker_counter" &&
-    action.payload.counterType === "breaker_strength_bonus" &&
-    action.payload.counterDelta === 1
+    (action.type === "play_event" &&
+      action.payload?.runnerHackStrengthCounterPlacement === 3) ||
+    (action.type === "activated_card_ability" &&
+      action.payload?.cardImplementationEffectKind ===
+        "mutate_chosen_runner_icebreaker_counter" &&
+      action.payload.counterType === "breaker_strength_bonus" &&
+      action.payload.counterDelta === 1)
   );
 }
 
@@ -67,7 +69,9 @@ export function installedBreakerStrengthDevelopments(
   });
   return actions.flatMap((action) => {
     if (!actionMatchesCurrentDecision(input, action)) return [];
-    const source = rig.find(
+    const source = (
+      action.type === "play_event" ? view.own.gripOrHq : rig
+    ).find(
       (card) =>
         card.instanceId === action.source && card.known && !card.maintenance,
     );
@@ -92,7 +96,10 @@ export function installedBreakerStrengthDevelopments(
       return [];
     const projected = rig.map((card) =>
       card.instanceId === target.instanceId
-        ? { ...card, strength: target.strength! + 1 }
+        ? {
+            ...card,
+            strength: target.strength! + (action.type === "play_event" ? 3 : 1),
+          }
         : { ...card },
     );
     const winningFort = targets.find(
@@ -108,7 +115,7 @@ export function installedBreakerStrengthDevelopments(
     if (!winningFort) return [];
     return [
       {
-        developmentId: `installed-breaker-strength:${target.instanceId}:${winningFort.id}`,
+        developmentId: `installed-breaker-strength:${source.instanceId}:${target.instanceId}:${winningFort.id}`,
         definitionId: source.definitionId,
         targetKind: "capability",
         phase: "execute",
@@ -116,7 +123,11 @@ export function installedBreakerStrengthDevelopments(
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: true,
-        semanticActionTypes: ["card_state.repair"],
+        semanticActionTypes: [
+          action.type === "play_event"
+            ? "play.runner_event"
+            : "card_state.repair",
+        ],
         actionIds: [action.actionId],
         priorityClass: "P2",
         value: 1800,

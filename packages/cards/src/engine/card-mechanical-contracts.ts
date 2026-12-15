@@ -278,12 +278,23 @@ export type CardMechanicalDefinition = {
     visibility: "hidden_info_barrier";
   };
   runnerEventTargetedEffect?:
-    | {
+    | ({
         kind: "add_strength_counter_to_installed_icebreaker";
-        counterType: "power";
-        amount: number;
         visibility: "public";
-      }
+      } & (
+        | {
+            counterType: "power";
+            amount: number;
+            requireEmpty?: never;
+            decayAfterRun?: never;
+          }
+        | {
+            counterType: "hack";
+            amount: 3;
+            requireEmpty: true;
+            decayAfterRun: 1;
+          }
+      ))
     | {
         kind: "return_installed_program_then_install_grip_program";
         timing: "owner_main_outside_run";

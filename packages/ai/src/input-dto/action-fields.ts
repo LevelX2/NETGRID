@@ -32,6 +32,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "eventApproachIceExposeBeforeRez",
   "breakSubroutinePurpose",
   "runnerRunHistoryEndTurnGainQuote",
+  "runnerHackStrengthCounterPlacement",
   "breakerReturnsToGripOnBreak",
   "runnerFortIceTrashQuoteSchemaVersion",
   "runnerFortIceTrashQuoteStateVersion",

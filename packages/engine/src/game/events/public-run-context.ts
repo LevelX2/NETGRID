@@ -296,6 +296,10 @@ export function applyPublicRunContinuationContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (typeof legalAction.payload?.hackCounterDecayTargetCount === "number")
+    context.hackCounterDecayTargetCount =
+      legalAction.payload.hackCounterDecayTargetCount;
+
   const payload = legalAction.payload;
   if (
     payload?.tagCreditOpenedSourceDefinitionId !== undefined ||

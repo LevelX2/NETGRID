@@ -33,6 +33,18 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (action.payload?.runnerHackStrengthCounterPlacement === 3) {
+    const target = localizedActionDefinitionTitle(
+      action.payload.targetCardDefinitionId,
+      cardPresentationsById,
+    );
+    const position = action.payload.targetRunnerIcebreakerPosition;
+    if (!target || typeof position !== "number")
+      throw Error("hack_counter_placement_presentation_unbound");
+    return actionPresentationText(locale, "placeHackCountersOnBreaker", {
+      target: `${target} #${position}`,
+    });
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "mutate_chosen_runner_icebreaker_counter"

@@ -144,3 +144,10 @@ Surveillance uses the Runner's actual run-start count for the turn, not the
 distinct-fort or successful-run histories. The payout sums all still-active
 copies, with separate sources, once during normal Runner end-turn settlement
 before the count resets. Invalid starts and the Corp's end turn do not pay.
+
+Amateur Hack's Prep target must be an unmarked, face-up installed Icebreaker.
+Hack markers give their own +1 contribution and do not touch permanent Toolkit
+markers. Each run completion queues one mandatory decay; the single possible
+target resolves immediately, otherwise the Runner chooses one current
+program. The choice waits behind any existing continuation instead of
+overwriting it.

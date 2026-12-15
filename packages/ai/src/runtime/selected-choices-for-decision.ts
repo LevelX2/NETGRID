@@ -560,6 +560,44 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (
+    input.side === "runner" &&
+    choice.source === "run_end.hack_counter_decay"
+  ) {
+    const rig = input.playerView.own.rig ?? [];
+    const candidates = selectableOptions.flatMap((option) => {
+      const card = rig.find(
+        (c) => c.instanceId === option.value && c.known && c.type === "program",
+      );
+      const amount = card?.counters?.hack;
+      return card &&
+        amount &&
+        option.id === `card_${card.instanceId}` &&
+        option.metadata?.amount === amount
+        ? [{ option, card, amount }]
+        : [];
+    });
+    if (candidates.length !== selectableOptions.length || !candidates.length)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Hack-counter decay needs the current installed copy and count.",
+      );
+    candidates.sort(
+      (a, b) =>
+        Number(Boolean(b.card.maintenance)) -
+          Number(Boolean(a.card.maintenance)) ||
+        Number(a.card.subtypes?.includes("icebreaker")) -
+          Number(b.card.subtypes?.includes("icebreaker")) ||
+        (a.card.strength ?? 0) - (b.card.strength ?? 0) ||
+        b.amount - a.amount ||
+        a.option.id.localeCompare(b.option.id),
+    );
+    return resolved(
+      [candidates[0]!.option.id],
+      "runner_run_end_hack_counter_decay",
+    );
+  }
   if (input.side === "runner" && choice.source === handDiscardChoiceSource)
     return resolved(
       selectedHandDiscard(input, action, currentPortfolio),

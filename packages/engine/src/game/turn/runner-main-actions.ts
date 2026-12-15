@@ -781,6 +781,13 @@ export function buildRunnerMainActions(
         targetedEvent?.kind === "add_strength_counter_to_installed_icebreaker"
       ) {
         for (const targetCardId of installedRunnerIcebreakerIds(state)) {
+          if (
+            targetedEvent.requireEmpty &&
+            (!state.cardInstances[targetCardId]?.faceup ||
+              cardCounter(state, targetCardId, targetedEvent.counterType) > 0)
+          )
+            continue;
+
           const targetDefinition = definitionFor(state, targetCardId);
           actions.push(
             action(
@@ -793,6 +800,14 @@ export function buildRunnerMainActions(
               {
                 cardId: id,
                 targetCardId,
+                ...(targetedEvent.counterType === "hack"
+                  ? {
+                      runnerHackStrengthCounterPlacement: targetedEvent.amount,
+                      targetCardDefinitionId: targetDefinition.id,
+                      targetRunnerIcebreakerPosition:
+                        state.runner.rig.programs.indexOf(targetCardId) + 1,
+                    }
+                  : {}),
                 ...deterministicResourcePayload,
                 ...eventCapabilityBinding?.payload,
               },

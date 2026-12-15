@@ -1,3 +1,4 @@
+import { resumeHackCounterDecayAfterRun } from "./run/hack-counter-run-end";
 import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
 import {
   configureActionQuoteProjector,
@@ -236,6 +237,7 @@ function performLegalActionTransition(
     resolveRunEndCreditRewards(next, legalAction);
   });
   checkWinConditions(next);
+  resumeHackCounterDecayAfterRun(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;
