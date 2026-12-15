@@ -44,6 +44,12 @@
       "sha256": "fff0b81cdfaad138dd5a8c14b57eb6e3d124921ce59a50a731d6c8b8449dd2ed"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c015",
+      "file": "repeat_intrusion_patterns_rip-c015.png",
+      "prompt": "Original retro cyberpunk drawing: a teal tracking hound constructed from beveled circuits emits two amber tracking rays.",
+      "sha256": "b861b55e63f70bd115ad70cf545b27e54af7b7efbb8d7ca3ffef3c1bef5139b8"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-c016",
       "file": "repeat_intrusion_patterns_rip-c016.png",
       "prompt": "Original retro cyberpunk drawing of a copper combination lock with nested copper and teal tumblers on a plum circuit grid.",

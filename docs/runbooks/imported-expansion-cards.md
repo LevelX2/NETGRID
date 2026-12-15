@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **54 Karten**:
-**15 aus Chrysalid Matrix und 39 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **55 Karten**:
+**15 aus Chrysalid Matrix und 40 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 39 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 40 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **174 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **173 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -71,6 +71,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
 | RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
 | RIP-C069 |   1169 | [RIP Database](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) | Node | Globaler RIP-ICE-Stärkebonus und beim Zugriff auf die gerezzte Node eine gebundene Markerauswahl. | Eigene Vollkarte in DE und EN |
+| RIP-C015 |   1115 | [Beagle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec.ts) | ICE | Trace-Limit skaliert öffentlich mit RIP-Markern; nur ein erfolgreicher Trace gibt einen Tag. | Eigene Vollkarte in DE und EN |
 | RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)                    | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)                 | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                                                                              | Eigene Vollkarte in DE und EN                   |
 | RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                                 | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren.                                                        | Eigene Vollkarte in DE und EN                   |
@@ -104,7 +105,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 39 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 40 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -276,7 +277,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
 | RIP-C011 | Think Outside the Box        | E      | Rez-Rabatt aus Score-Zone nur ohne bereits gerezzte Namenskopie; neue dynamische Kostenbedingung.                             |
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
-| RIP-C015 | Beagle                       | E      | Trace-Grenze aus allen RIP-Markern und Marker an benutzten Breakern ergänzen.                                                 |
 | RIP-C017 | Concentric Walls             | E      | Zusätzliche ETR-Subroutine je RIP-Marker im Rig, mit stabilen Subroutinenherkünften.                                          |
 | RIP-C021 | Gladiator 2.0                | E      | Net-Schaden aus RIP-Summe; Selbstreferenz nennt im Original fälschlich Gladiator.                                             |
 | RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |

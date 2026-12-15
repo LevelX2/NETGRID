@@ -618,6 +618,9 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "initiate_trace",
           traceLimit: subroutine.traceLimit,
+          ...(subroutine.traceLimitPerRunnerIcebreakerCounter === "rip"
+            ? { traceLimitPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
           traceSuccessEffect: projectTraceSuccessEffect(subroutine.onSuccess),
           ...(subroutine.breakTags === undefined
             ? {}

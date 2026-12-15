@@ -1,3 +1,4 @@
+import { totalPublicRunnerIcebreakerCounters } from "./encounter-icebreaker-counter";
 import type {
   CardInstanceId,
   GameState,
@@ -36,6 +37,25 @@ export function publicIceRunSubroutineDerivation(
 
   const adjustedPrintedSubroutines = printedSubroutines.map((subroutine) => {
     if (subroutine.type === "initiate_trace") {
+      if (subroutine.traceLimitPerRunnerIcebreakerCounter !== undefined) {
+        const { traceLimitPerRunnerIcebreakerCounter: counter, ...bound } =
+          subroutine;
+        if (
+          typeof bound.traceLimit !== "number" ||
+          !Number.isSafeInteger(bound.traceLimit) ||
+          bound.traceLimit < 0 ||
+          counter !== "rip" ||
+          variableRez?.kind === "x_strength"
+        )
+          throw Error("counter_scaled_trace_binding_invalid");
+        return {
+          ...bound,
+          traceLimit:
+            bound.traceLimit +
+            totalPublicRunnerIcebreakerCounters(state, counter),
+        };
+      }
+
       if (
         variableRez?.kind === "x_strength" &&
         variableIceState?.family === "x_strength"

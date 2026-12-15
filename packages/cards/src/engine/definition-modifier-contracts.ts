@@ -832,6 +832,7 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "trace";
       traceLimit: number;
+      traceLimitPerRunnerIcebreakerCounter?: "rip";
       onSuccess: readonly CardTraceSuccessEffectImplementation[];
       text: string;
       breakTags?: readonly string[];

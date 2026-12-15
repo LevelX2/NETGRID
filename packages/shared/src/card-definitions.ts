@@ -123,6 +123,7 @@ export type SubroutineDefinition = {
   creditAmount?: number;
   drawAmount?: number;
   traceLimit?: number;
+  traceLimitPerRunnerIcebreakerCounter?: "rip";
   traceSuccessEffect?: TraceSuccessEffect;
   runFutureStrengthCancelPaymentAmount?: number;
   requiresSuccessfulTraceSubroutineIndex?: number;

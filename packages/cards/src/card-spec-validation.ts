@@ -3149,6 +3149,16 @@ function assertCapabilityIdentities(
         `${currentPath}.endRunAfterDamage`,
         "must be true on a direct printed damage subroutine",
       );
+    if (
+      record.traceLimitPerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "trace" ||
+        record.traceLimitPerRunnerIcebreakerCounter !== "rip" ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.traceLimitPerRunnerIcebreakerCounter`,
+        "requires a direct RIP-counter-scaled printed trace",
+      );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(

@@ -1,3 +1,4 @@
+import { beagleTrace } from "../../../tests/cards/rip-trace/fixture";
 import { ripRezFixture } from "../../../tests/cards/rip-rez/fixture";
 import {
   patternDevelopmentSetup,
@@ -412,6 +413,67 @@ it.each(["de", "en", "fr"] as const)(
             .split(": ")
             .at(-1),
         );
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "shows Beagle trace and only its actual tag result to both sides (%s)",
+  (locale) => {
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const bid of [0, 2]) {
+      const f = beagleTrace(2, 1, bid);
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(f.result, side).publicEvents.slice(
+          f.encounter.eventLog.length,
+        );
+        expect(events.at(-1)?.publicPayload.tagsAdded ?? 0).toBe(
+          bid > 0 ? 1 : 0,
+        );
+        const t = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+        });
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toContain(titles[1115]!.title);
+          expect(html.toLowerCase()).toContain(
+            messages[locale].Chronicle.trace.label.toLowerCase(),
+          );
+          expect(html).toContain(
+            t(bid > 0 ? "trace.successful" : "trace.unsuccessful"),
+          );
+          if (bid > 0)
+            expect(html).toContain(
+              t(side === "runner" ? "trace.tagsYou" : "trace.tagsRunner", {
+                amount: 1,
+              }),
+            );
+        }
       }
     }
   },

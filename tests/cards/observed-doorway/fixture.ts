@@ -21,6 +21,9 @@ export function observedDoorwayFixture(
 ) {
   let s = createGameAfterSetup({
     seed: "rip-counter-gate-" + iceDefinitionId,
+    ...(iceDefinitionId === 1115
+      ? { traceRulesProfile: "classic_blind" as const }
+      : {}),
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
       cards: [

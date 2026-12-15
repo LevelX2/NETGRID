@@ -57,6 +57,7 @@ const subtypeLabels = {
   ambush: ["Hinterhalt", "Ambush"],
   ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
+  bloodhound: ["Bloodhound", "Bloodhound"],
   deckrash: ["DecKrash", "DecKrash"],
   ap: ["AP", "AP"],
   black_ice: ["Black ICE", "Black ICE"],

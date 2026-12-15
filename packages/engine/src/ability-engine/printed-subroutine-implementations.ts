@@ -406,6 +406,9 @@ export function printedSubroutineDefinitionForImplementation(
       ...identity,
       type: "initiate_trace",
       traceLimit,
+      ...(subroutine.traceLimitPerRunnerIcebreakerCounter === "rip"
+        ? { traceLimitPerRunnerIcebreakerCounter: "rip" as const }
+        : {}),
       traceSuccessEffect: traceSuccessEffectForCardImplementation(
         subroutine.onSuccess,
       ),
