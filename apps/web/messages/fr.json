@@ -2701,6 +2701,7 @@
       }
     },
     "details": {
+      "ripAccessChooseTarget": "{source} : la Corpo choisit un brise-glace installé pour 1 marqueur RIP.",
       "ripAccessNoTargets": "{source} : aucun brise-glace installé, aucun marqueur RIP placé.",
       "iceReserve_preparation_opened": "{source} : des glaces des Archives peuvent être stockées face visible comme pièces de rechange inactives.",
       "iceReserve_preparation_declined": "{source} : aucune pièce de rechange stockée.",

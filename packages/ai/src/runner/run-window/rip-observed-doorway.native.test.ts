@@ -1,3 +1,7 @@
+import {
+  simonGravesSetup,
+  startRdAccess,
+} from "../../../../../tests/cards/rip-access/fixture";
 import { ripRezFixture } from "../../../../../tests/cards/rip-rez/fixture";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
@@ -7,7 +11,7 @@ import {
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { expect, it } from "vitest";
-import { getPlayerView } from "@netgrid/engine";
+import { applyAction, getPlayerView } from "@netgrid/engine";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 import { isVisibleHardEndRunSubroutine } from "../../run-analysis/visible-subroutine-semantics";
 import { sanitizeVisibleEffectiveIceRunQuote } from "../../actions/visible-effective-ice-run-quote";
@@ -151,4 +155,47 @@ it("offers the corp planner the actual zero-credit rez after scored and local di
     (a) => a.type === "rez_ice" && a.source === ice,
   );
   expect(offered?.costs).toEqual([{ credits: 0 }]);
+});
+
+it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choice", () => {
+  const { state, breaker, second } = simonGravesSetup(true, 1169);
+  const access = startRdAccess(state, "r1");
+  const input = buildAiDecisionInput(access, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: "rip-database-corp",
+      side: "corp",
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        ...[1169, 1116, 1133].map((id) => ({ id, quantity: 1 })),
+      ].map(({ id, quantity }) => ({ cardId: id, quantity })),
+    },
+  });
+  const result = chooseAiAction(input);
+  expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "corp.ambush_and_bluff",
+  );
+  const option = access.pendingChoice?.options.find((o) =>
+    JSON.stringify(result.selectedChoices).includes(o.id),
+  );
+  expect([breaker, second]).toContain(option?.value);
+  expect(option).toBeDefined();
+  if (
+    !result.actionId ||
+    !result.selectedChoices ||
+    typeof option?.value !== "string"
+  )
+    throw Error("missing RIP Database choice binding");
+  const applied = applyAction(access, {
+    matchId: access.matchId,
+    side: "corp",
+    actionId: result.actionId,
+    clientKnownStateVersion: access.stateVersion,
+    idempotencyKey: "rip-database-native-choice",
+    selectedChoices: result.selectedChoices,
+  });
+  expect(applied.ok).toBe(true);
+  if (!applied.ok) throw Error(applied.error.message);
+  expect(cardCounterAmount(applied.state, option.value, "rip")).toBe(1);
 });

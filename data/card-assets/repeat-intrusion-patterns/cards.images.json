@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "af7d853aaddb204af653363458cc7bf89ed982d5c730c197930e53f1a27fb1f2",
+    "artworkManifest": "f78ba340f88350856fb681d1bdd615ab09592e71c05d86efd2c2d105ba78f4b5",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "cbaba6a50649889d7f96a749921a52a0b1a9a0fb843f75348267d452696c788e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -462,6 +462,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-9c283ba601bd6736.webp",
         "sha256": "9c283ba601bd673612f66ece8a65c836fe9697a419b36efce391889e12f0e039"
+      }
+    },
+    {
+      "cardId": 1169,
+      "printingId": "repeat_intrusion_patterns_rip-c069",
+      "printedSpecSHA256": "9e9292b6cd1267d07977dd05ae399ff6ea581226a35eaf286e3aa6ae24f5bb0a",
+      "title": { "de": "RIP-Datenbank", "en": "RIP Database" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-de-0ba54b5fa1a0819e.webp",
+        "sha256": "0ba54b5fa1a0819e549217d15b6be298c404d68450bed4c447e0a443e1bb56c0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-1199a7277305d6bc.webp",
+        "sha256": "1199a7277305d6bccea7cf33e5fdb777b1b3e7bf408729ab9ddb02b487498d47"
       }
     },
     {

@@ -5511,6 +5511,22 @@
             }
           },
           {
+            "cardId": 1169,
+            "printingId": "repeat_intrusion_patterns_rip-c069",
+            "title": {
+              "de": "RIP-Datenbank",
+              "en": "RIP Database"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-1199a7277305d6bc.webp",
+              "sha256": "1199a7277305d6bccea7cf33e5fdb777b1b3e7bf408729ab9ddb02b487498d47"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-de-0ba54b5fa1a0819e.webp",
+              "sha256": "0ba54b5fa1a0819e549217d15b6be298c404d68450bed4c447e0a443e1bb56c0"
+            }
+          },
+          {
             "cardId": 1173,
             "printingId": "repeat_intrusion_patterns_rip-c073",
             "title": {

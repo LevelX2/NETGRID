@@ -28,14 +28,20 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   if (
     effect.kind === "counter_change" &&
-    effect.reason === "rip_access_no_targets"
+    (effect.reason === "rip_access_no_targets" ||
+      effect.reason === "rip_access_choice_opened")
   ) {
     const source =
       publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
     return {
-      title: t("details.ripAccessNoTargets", {
-        source: source ?? t("card.unknown"),
-      }),
+      title: t(
+        effect.reason === "rip_access_choice_opened"
+          ? "details.ripAccessChooseTarget"
+          : "details.ripAccessNoTargets",
+        {
+          source: source ?? t("card.unknown"),
+        },
+      ),
     };
   }
   // Scored agenda reactions are public even when the triggering tag source is private.

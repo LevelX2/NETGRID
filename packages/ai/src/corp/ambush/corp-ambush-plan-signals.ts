@@ -58,7 +58,7 @@ export function buildCorpAmbushPlanSignals(params: {
     params.input,
     params.candidates,
   );
-  const accessProgramBounce = accessProgramBounceChoiceSignal(
+  const accessProgramBounce = accessProgramTargetChoiceSignal(
     params.input,
     params.candidates,
   );
@@ -153,19 +153,22 @@ export function buildCorpAmbushPlanSignals(params: {
   ];
 }
 
-function accessProgramBounceChoiceSignal(
+function accessProgramTargetChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpAmbushSignal | undefined {
   const choice = input.playerView.pendingChoice;
+  const marking = choice?.source.startsWith("rip.access_mark:") === true;
   if (
     input.side !== "corp" ||
     choice?.kind !== "select_cards" ||
-    !choice.source.startsWith("proteus.return_runner_programs:") ||
+    (!marking &&
+      !choice.source.startsWith("proteus.return_runner_programs:")) ||
     choice.side !== "corp" ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    choice.visibility !== "hidden_info_barrier" ||
-    choice.minSelections !== 0 ||
+    choice.visibility !== (marking ? "public" : "hidden_info_barrier") ||
+    choice.minSelections !== (marking ? 1 : 0) ||
+    (marking && choice.maxSelections !== 1) ||
     choice.maxSelections <= 0
   ) {
     return undefined;
@@ -180,7 +183,7 @@ function accessProgramBounceChoiceSignal(
     !sourceInstanceId ||
     !Number.isSafeInteger(effectIndex) ||
     effectIndex < 0 ||
-    !accessZone ||
+    (!marking && !accessZone) ||
     sourceStateVersion !== input.playerView.stateVersion
   ) {
     return undefined;
@@ -191,7 +194,14 @@ function accessProgramBounceChoiceSignal(
     !sourceDefinitionId ||
     location.card.known !== true ||
     location.card.owner !== "corp" ||
-    !definitionSupportsProgramBounceAmbush(sourceDefinitionId)
+    !(marking
+      ? location.card.rezzed === true &&
+        planningCardByDefinitionId(sourceDefinitionId)?.engine.accessEffects?.[
+          effectIndex
+        ]?.effects.some(
+          (step) => step.kind === "choose_installed_icebreaker_counter",
+        )
+      : definitionSupportsProgramBounceAmbush(sourceDefinitionId))
   ) {
     return undefined;
   }
@@ -212,7 +222,8 @@ function accessProgramBounceChoiceSignal(
           card.known === true &&
           card.owner === "runner" &&
           card.controller === "runner" &&
-          card.type === "program",
+          card.type === "program" &&
+          (!marking || card.subtypes?.includes("icebreaker") === true),
       )
       .map((card) => [card.instanceId, card] as const),
   );
@@ -238,20 +249,21 @@ function accessProgramBounceChoiceSignal(
     }))
     .sort(
       (left, right) =>
-        programBounceTargetScore(right.card) -
-          programBounceTargetScore(left.card) ||
+        visibleProgramTargetScore(right.card) -
+          visibleProgramTargetScore(left.card) ||
         left.optionId.localeCompare(right.optionId),
     )
     .slice(0, choice.maxSelections);
+  const purpose = marking ? "access_icebreaker_mark" : "access_program_bounce";
   return {
     commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
-    ambushId: `access-program-bounce:${choice.choiceId}`,
+    ambushId: `${purpose}:${choice.choiceId}`,
     sourceDefinitionId,
     sourceInstanceId,
     actionIds: [resolveAction.actionId],
     serverId: location.serverId,
     phase: "trigger",
-    purposeCode: `resolve_access_program_bounce:${sourceInstanceId}`,
+    purposeCode: `resolve_${purpose}:${sourceInstanceId}`,
     assignedDomainPlanIds: ["corp.ambush_bluff"],
     duplicateAlreadyInstalled: false,
     affordableOrSupportable: true,
@@ -261,8 +273,8 @@ function accessProgramBounceChoiceSignal(
       location.card.advancementCounters ?? 0,
     ),
     value: 1_000,
-    evidenceCode: `corp_ambush_access_program_bounce_owned:${sourceInstanceId}`,
-    accessProgramBounceChoiceBinding: {
+    evidenceCode: `corp_ambush_${purpose}_owned:${sourceInstanceId}`,
+    accessProgramTargetChoiceBinding: {
       actionId: resolveAction.actionId,
       choiceId: choice.choiceId,
       choiceSource: choice.source,
@@ -270,9 +282,9 @@ function accessProgramBounceChoiceSignal(
       selectedOptionIds: selected.map((entry) => entry.optionId),
       targetProgramInstanceIds: selected.map((entry) => entry.cardId!),
       evidenceCodes: [
-        "corp_ambush_program_bounce_choice_owned_by_ambush_plan",
-        "corp_ambush_program_bounce_bound_to_current_engine_choice",
-        "corp_ambush_program_bounce_targets_ranked_by_visible_board_value",
+        `corp_ambush_${purpose}_owned`,
+        "current_engine_choice",
+        "visible_target_value",
       ],
     },
   };
@@ -291,7 +303,7 @@ function definitionSupportsProgramBounceAmbush(definitionId: number): boolean {
   );
 }
 
-function programBounceTargetScore(card: VisibleCard): number {
+function visibleProgramTargetScore(card: VisibleCard): number {
   const counters = Object.values(card.counters ?? {}).reduce(
     (sum, value) => sum + (typeof value === "number" ? value : 0),
     0,

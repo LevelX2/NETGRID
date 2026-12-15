@@ -215,7 +215,8 @@ export function formatSemanticChronicleEffect(
       stringValue(effect.cardTitle);
     const removed = positiveIntegerValue(effect.removedCounterAmount);
     const noRipTargets = effect.reason === "rip_access_no_targets";
-    if (!runnerCounterStop && !noRipTargets && !target)
+    const ripChoiceOpened = effect.reason === "rip_access_choice_opened";
+    if (!runnerCounterStop && !noRipTargets && !ripChoiceOpened && !target)
       throw Error("chronicle_rip_target_unbound");
     return {
       id: `${event.eventId}:effect:${effect.effectId}`,
@@ -227,9 +228,11 @@ export function formatSemanticChronicleEffect(
           ? "effect.ripConditionalNoStop"
           : noRipTargets
             ? "details.ripAccessNoTargets"
-            : removed
-              ? "effect.ripMarkerRemoved"
-              : "effect.ripMarkerAdded",
+            : ripChoiceOpened
+              ? "details.ripAccessChooseTarget"
+              : removed
+                ? "effect.ripMarkerRemoved"
+                : "effect.ripMarkerAdded",
         {
           source: sourceTitle,
           card: target ?? sourceTitle,

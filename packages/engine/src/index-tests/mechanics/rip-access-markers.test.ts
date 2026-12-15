@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { getPlayerView, hashState, replayEvents } from "../../index";
 import {
   apply,
+  applyChoice,
   cardCounterAmount,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -98,6 +99,61 @@ it.each([false, true])(
           : [],
       );
     }
+    expect(
+      replayEvents(state, next.eventLog.slice(state.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(next));
+  },
+);
+
+it.each([false, true])(
+  "RIP Database applies a global strength bonus and opens one public target only when rezzed (%s)",
+  (rezzed) => {
+    const { state, breaker, second, ripIce, regularIce } = simonGravesSetup(
+      rezzed,
+      1169,
+    );
+    const currentStrength = (id: string) => {
+      const started = apply(
+        state,
+        "runner",
+        (a) =>
+          a.type === "start_run" &&
+          a.payload?.serverId === (id === ripIce ? "rd" : "hq"),
+      );
+      const next = apply(
+        started,
+        "corp",
+        (a) => a.type === "rez_ice" && a.source === id,
+      );
+      return getPlayerView(next, "runner")
+        .servers.flatMap((server) => server.ice)
+        .find((card) => card.instanceId === id)?.effectiveRunQuote
+        ?.encounterStrength;
+    };
+    expect(currentStrength(ripIce)).toBe(rezzed ? 1 : 0);
+    expect(currentStrength(regularIce)).toBe(6);
+    let next = startRdAccess(state, "r1");
+    if (rezzed) {
+      const choice = next.pendingChoice!;
+      expect(choice).toMatchObject({
+        side: "corp",
+        visibility: "public",
+        minSelections: 1,
+        maxSelections: 1,
+      });
+      expect(choice.options.map((o) => o.value).sort()).toEqual(
+        [breaker, second].sort(),
+      );
+      expect(cardCounterAmount(next, second!, "rip")).toBe(0);
+      next = applyChoice(next, "corp", `card_${second}`);
+      expect(cardCounterAmount(next, second!, "rip")).toBe(1);
+      expect(next.pendingChoice).toBeUndefined();
+    } else {
+      expect(next.pendingChoice).toBeUndefined();
+      expect(cardCounterAmount(next, second!, "rip")).toBe(0);
+    }
+    expect(cardCounterAmount(next, breaker, "rip")).toBe(0);
     expect(
       replayEvents(state, next.eventLog.slice(state.eventLog.length))
         .actualFinalStateHash,

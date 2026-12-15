@@ -554,6 +554,7 @@ export function executeCardImplementationAccessEffectSteps(
     );
     if (
       host.state.winner ||
+      host.state.pendingChoice?.source.startsWith("rip.access_mark:") ||
       host.state.pendingAddTagContinuation ||
       host.state.pendingAccessEffectDamageContinuation
     ) {
@@ -831,6 +832,56 @@ export function executeCardImplementationAccessEffectStep(
         addedCounterAmount: step.amount,
         remainingCounters,
         reason: "access_effect",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
+    case "choose_installed_icebreaker_counter": {
+      if (
+        step.chooser !== "corp" ||
+        step.counterType !== "rip" ||
+        step.amount !== 1
+      )
+        throw Error("access_icebreaker_counter_parameters_invalid");
+      const targets = host.state.runner.rig.programs
+        .filter((id) => visibleRunnerIcebreaker(host.state, id))
+        .sort();
+      const effectId = accessEffectId(definition, cardId, index, "rip_choice");
+      if (targets.length > 0) {
+        if (host.state.pendingChoice)
+          throw Error("access_icebreaker_counter_choice_already_open");
+        const version = host.state.stateVersion + 1;
+        host.state.pendingChoice = {
+          choiceId: `rip_access_mark_${version}`,
+          side: "corp",
+          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+          sourceCardInstanceId: cardId,
+          sourceCardDefinitionId: definition.id,
+          prompt: `${definition.title}: Icebreaker für einen RIP-Marker wählen`,
+          kind: "select_cards",
+          minSelections: 1,
+          maxSelections: 1,
+          stateVersion: version,
+          visibility: "public",
+          options: targets.map((id) => ({
+            id: `card_${id}`,
+            value: id,
+            label: host.cards.definitionFor(id).title,
+          })),
+        };
+      }
+      resolvedEffects.push({
+        effectId,
+        kind: "counter_change",
+        visibility: "public",
+        side: "runner",
+        counterType: "rip",
+        amount: 0,
+        addedCounterAmount: 0,
+        reason: targets.length
+          ? "rip_access_choice_opened"
+          : "rip_access_no_targets",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
       });
