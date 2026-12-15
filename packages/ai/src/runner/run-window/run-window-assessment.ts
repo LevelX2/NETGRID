@@ -1,3 +1,4 @@
+import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
   hasVisibleTerminalEncounterPass,
   oneShotBreakWastesTerminalAccess,
@@ -774,6 +775,8 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const strengthBypass = assessStrengthBoundBypass(input, action);
+  if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
     input,
     action,
@@ -1813,6 +1816,25 @@ export function runnerExactRunWindowPhaseActionIds(
     );
   if (exactPayOrEndRunRouteActionIds.length > 0) {
     return exactPayOrEndRunRouteActionIds;
+  }
+  if (run.phase === "encounter_ice") {
+    const paidPassHeads = admissibleRunWindowCandidates.filter((candidate) => {
+      const action = actionsById.get(candidate.actionId);
+      return action && assessStrengthBoundBypass(input, action)?.admissible;
+    });
+    if (paidPassHeads.length > 0) {
+      // Admit the funded no-break route next to the already valid alternatives.
+      // This is an encounter head even when no true breaker can finish it.
+      return admissibleRunWindowCandidates
+        .filter(
+          (candidate) =>
+            paidPassHeads.includes(candidate) ||
+            candidate.actionType === "pump_breaker" ||
+            candidate.actionType === "break_subroutine" ||
+            candidate.actionType === "continue_run",
+        )
+        .map((candidate) => candidate.actionId);
+    }
   }
   if (encounterRequiresTargetPreservingBreak) {
     // Keep paid preparation already assessed for this mandatory break.

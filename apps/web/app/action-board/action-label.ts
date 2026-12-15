@@ -83,6 +83,18 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (
+    action.payload?.runnerAbility === "paid_strength_bound_stealth_pass" ||
+    action.payload?.runnerAbility === "paid_strength_bound_stealth_boost"
+  ) {
+    return actionPresentationText(
+      locale,
+      action.payload.runnerAbility === "paid_strength_bound_stealth_pass"
+        ? "actionStealthStrengthPass"
+        : "actionStealthStrengthBoost",
+      {},
+    );
+  }
   if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
     const id = action.payload.sourceDefinitionId;
     const target =

@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 84 spielbar · 70 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 85 spielbar · 69 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 26 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 27 von 77 Karten spielbar
 
 ### Programm
 
@@ -900,7 +900,7 @@ Make a run when you install AutoPing™ Prototype.
 
 #### RIP-R004 · Tarnanstrich / Camouflage
 
-**Programm – Stealth** · Installation 0 · MU 1 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 4
+**Programm – Stealth** · Installation 0 · MU 1 · Stärke 0 · Uncommon · [ID 1181](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r004_camouflage.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 4
 
 **DE** [1]: Passiere das ICE, dem du gerade begegnest, wenn die Stärke dieses Programms mindestens so hoch ist wie die des ICE.<br>
 [2]: +1 Stärke.<br>

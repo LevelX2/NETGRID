@@ -1162,4 +1162,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1128, "subroutine_run_rip_break_cost"],
   [1130, "subroutine_run_unbroken_damage"],
   [1163, "access_pay_four_per_core_damage"],
+  [1181, "stealth_paid_strength_bound_pass"],
 ];

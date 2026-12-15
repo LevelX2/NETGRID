@@ -48,6 +48,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
+  actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
+  actionStealthStrengthBoost: "Spend stealth credits to boost strength",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -817,6 +819,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
+  actionStealthStrengthPass: "Mit Tarncredits am ICE vorbeigehen",
+  actionStealthStrengthBoost: "Stärke mit Tarncredits erhöhen",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -1600,6 +1604,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisir un programme qui perd un marqueur Hack",
   actionAddBreakerStrengthCounter:
     "Placer un marqueur de force +1 sur {target}",
+  actionStealthStrengthPass:
+    "Dépenser des crédits furtifs pour passer la glace",
+  actionStealthStrengthBoost: "Augmenter la force avec des crédits furtifs",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:

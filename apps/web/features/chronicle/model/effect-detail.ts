@@ -368,6 +368,19 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "runner_strength_bound_bypass")
+    return say(
+      effect.reason === "stealth_ice_pass"
+        ? "runnerStealthPassedIce"
+        : "runnerStealthBoostedForPass",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (effect.kind === "corp_root_departure")
     return say(
       effect.reason === "overwrite"

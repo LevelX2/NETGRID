@@ -938,7 +938,15 @@ function restrictedHostedCreditSourceMatchesUse(
     )
       return false;
     const breakerDefinition = definitionFor(state, breakerId);
-    if (!cardHasSubtype(breakerDefinition, "icebreaker")) return false;
+    if (
+      !cardHasSubtype(breakerDefinition, "icebreaker") &&
+      !(
+        cardHasSubtype(definition, "stealth") &&
+        cardImplementationForDefinitionId(breakerDefinition.id)
+          ?.runnerUtilityLongtail?.kind === "strength_bound_stealth_bypass"
+      )
+    )
+      return false;
     if (
       source.requireHostedBreakerForIcebreakerUse &&
       state.cardInstances[breakerId]?.hostedOn !== cardId

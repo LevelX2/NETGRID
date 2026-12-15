@@ -1233,7 +1233,40 @@ export function assertCardSpecContract(spec: CardSpec): void {
     identity.side,
     identity.cardType,
   );
-  assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
+  const bypass = engine.runnerUtilityLongtail as
+    | Record<string, unknown>
+    | undefined;
+  const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
+  if (strengthBoundProgram) {
+    const subtype = characteristics.subtypes as readonly unknown[];
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      !subtype.includes("stealth") ||
+      subtype.includes("icebreaker") ||
+      engine.icebreakerCreditSourceRestriction !== "stealth"
+    )
+      invalid(
+        "$cardSpec.engine.runnerUtilityLongtail",
+        "strength-bound bypass requires a non-icebreaker stealth program",
+      );
+    for (const key of ["passCost", "strengthCost", "strengthGain"])
+      if (
+        typeof bypass[key] !== "number" ||
+        !Number.isSafeInteger(bypass[key]) ||
+        Number(bypass[key]) <= 0
+      )
+        invalid(
+          `$cardSpec.engine.runnerUtilityLongtail.${key}`,
+          "must be a positive integer",
+        );
+  }
+  assertCharacteristicOwnership(
+    identity.cardType,
+    characteristics,
+    numeric,
+    strengthBoundProgram,
+  );
   assertCreditPoolConditions(engine, "$cardSpec.engine");
   assertPostPassIceMoveWindows(engine);
   if (engine.variableRez !== undefined) {
@@ -2078,6 +2111,7 @@ function assertCharacteristicOwnership(
   cardType: unknown,
   characteristics: Record<string, unknown>,
   numeric: Record<string, unknown>,
+  strengthBoundProgram = false,
 ): void {
   const type = requiredString(cardType, "$cardSpec.identity.cardType");
   const numericPath = "$cardSpec.engine.characteristics.numeric";
@@ -2125,7 +2159,10 @@ function assertCharacteristicOwnership(
   const strengthRequired =
     type === "ice" ||
     (type === "program" &&
-      (characteristics.subtypes as readonly unknown[]).includes("icebreaker"));
+      ((characteristics.subtypes as readonly unknown[]).includes(
+        "icebreaker",
+      ) ||
+        strengthBoundProgram));
   if (strengthRequired && strength.kind === "not_applicable")
     invalid(
       "$cardSpec.engine.characteristics.strength",
