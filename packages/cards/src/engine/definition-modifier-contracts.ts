@@ -256,22 +256,35 @@ export type CardAgendaDifficultyModifierImplementation = {
 
 export type CardTrashCostModifierImplementation = {
   kind: "trash_cost";
-  operation: "increase";
   amount: number;
-  activeWhile: "rezzed";
-  sourceZone: "corp_root";
-  side: "corp";
   visibility: EventVisibilityClass;
   appliesTo: {
     cardType: Extract<CardType, "asset" | "upgrade">;
   };
-  sameServerAsSource: true;
   /** Omitted: other installed cards only. Stored cards retain their physical
    * HQ/R&D/Archives origin; the attacked fort is not a substitute. */
   targetScope?: "installed" | "stored_and_installed";
   includeSource?: boolean;
   persistsUntilRunEndIfSourceTrashed?: boolean;
-};
+} & (
+  | {
+      operation: "increase";
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      side: "corp";
+      sameServerAsSource: true;
+    }
+  | {
+      operation: "decrease";
+      activeWhile: "installed";
+      sourceZone: "runner_installed";
+      side: "runner";
+      sameServerAsSource: false;
+      targetScope: "stored_and_installed";
+      includeSource?: never;
+      persistsUntilRunEndIfSourceTrashed?: never;
+    }
+);
 
 export type CardBreakSubroutineCostModifierImplementation = {
   kind: "break_subroutine_cost";

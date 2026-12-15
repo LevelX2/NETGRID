@@ -178,7 +178,12 @@ export type GainCreditsEffectImplementation = {
   amount: number;
   condition?:
     | { kind: "controller_has_installed_unrezzed_ice" }
-    | { kind: "controller_completed_normal_maintenance"; amountIfMet: number };
+    | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
+    | {
+        kind: "controller_credits_at_most";
+        maximumCredits: number;
+        amountIfMet: number;
+      };
   visibility: EventVisibilityClass;
 };
 

@@ -38,6 +38,7 @@ const families = {
   ice: { de: "Ice", en: "Ice", cost: "rezCost" },
   node: { de: "Node", en: "Node", cost: "rezCost" },
   operation: { de: "Operation", en: "Operation" },
+  prep: { de: "Prep", en: "Prep" },
   program: { de: "Programm", en: "Program", cost: "installCost" },
   icebreaker: {
     de: "Programm – Icebreaker",
@@ -45,6 +46,7 @@ const families = {
     cost: "installCost",
   },
   hardware: { de: "Hardware", en: "Hardware", cost: "installCost" },
+  resource: { de: "Ressource", en: "Resource", cost: "installCost" },
 };
 const subtypeLabels = {
   asset: ["Anlage", "Asset"],
@@ -61,6 +63,8 @@ const subtypeLabels = {
   "base link": ["Basisverbindung", "Base Link"],
   stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
   cybernetics: ["Kybernetik", "Cybernetics"],
+  cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  solo: ["Solo", "Solo"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));
@@ -143,7 +147,9 @@ for (const source of catalog) {
       ? "node"
       : source.type === "program" && subtypes.includes("icebreaker")
         ? "icebreaker"
-        : source.type;
+        : source.type === "event"
+          ? "prep"
+          : source.type;
   const profile = families[family];
   assert.ok(profile, `Unsupported frame type: ${printingId}`);
   const iceKind = subtypes.find((subtype) =>
@@ -151,7 +157,8 @@ for (const source of catalog) {
   );
   const strength = strengthModel.kind === "fixed" ? strengthModel.value : null;
   const cost =
-    family === "operation" && source.playCost?.kind === "fixed"
+    (family === "operation" || family === "prep") &&
+    source.playCost?.kind === "fixed"
       ? source.playCost.credits
       : numeric[profile.cost];
   assert.ok(

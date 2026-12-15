@@ -45,6 +45,7 @@ import {
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
 import { corpStartTagRollSignals } from "./start-tag-roll";
+import { currentCorpSourceResourceTrash } from "../../actions/corp-source-resource-trash-facts";
 
 export function punishSignals(
   input: AiDecisionInput,
@@ -805,11 +806,13 @@ function preparationAndResourceTrashSignals(
         },
       ];
     }
+    const sourceTrash = currentCorpSourceResourceTrash(input, legalAction);
     if (
       candidate.semanticActionType === "tag.trash_runner_resource" &&
-      runnerTagged
+      (runnerTagged || sourceTrash)
     ) {
       const targetId =
+        sourceTrash?.target.instanceId ??
         candidateTargetIds(candidate)[0] ??
         (typeof legalAction.payload?.targetCardId === "string"
           ? legalAction.payload.targetCardId
@@ -823,26 +826,33 @@ function preparationAndResourceTrashSignals(
         (sum, amount) => sum + Math.max(0, amount),
         0,
       );
+      const objectiveKey = sourceTrash
+        ? `resource-source-trash:${targetId}`
+        : `resource-trash:${targetId}`;
       return [
         {
           campaignId: compactCampaignId({
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `resource-trash:${targetId}`,
+            objectiveKey,
           }),
           identity: {
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `resource-trash:${targetId}`,
+            objectiveKey,
           },
           phase: "damage",
-          sourceDefinitionIds: [],
+          sourceDefinitionIds: sourceTrash ? [sourceTrash.definitionId] : [],
           actionIds: [candidate.actionId],
           initiatingSemanticActionType: candidate.semanticActionType,
           feasible: true,
-          guarantee: "visible_state_forced",
+          guarantee:
+            sourceTrash && !sourceTrash.rule.trashCannotBePrevented
+              ? "robust_but_reactive"
+              : "visible_state_forced",
           visibleTerminalProjection: false,
           value: 400 + storedValue * 20,
-          evidenceCode:
-            storedValue > 0
+          evidenceCode: sourceTrash
+            ? "corp_engine_legal_paid_source_resource_trash"
+            : storedValue > 0
               ? "corp_tagged_runner_visible_credit_bank_trash"
               : "corp_tagged_runner_visible_resource_trash",
         },

@@ -72,6 +72,8 @@ import {
 import { assessHostedBreakerDevelopment } from "./hosted-breaker-development";
 import { applyMaintenanceFundingEvaluations } from "./maintenance-funding-development";
 import { applyInstallDiscountEvaluations } from "./install-discount-development";
+import { applyTrashCostReductionEvaluations } from "./trash-cost-reduction-development";
+import { hasRunnerTrashCostReduction } from "../../actions/runner-trash-cost-reduction-facts";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
 import { cheaperIncomeRepairInsteadOfReplacement } from "./repairable-income-replacement";
@@ -331,7 +333,10 @@ export function evaluateRunnerHandDevelopment(
       params.input,
       applyMaintenanceDiscountEvaluations(
         params.input,
-        applyMaintenanceFundingEvaluations(params.input, evaluations),
+        applyMaintenanceFundingEvaluations(
+          params.input,
+          applyTrashCostReductionEvaluations(params.input, evaluations),
+        ),
       ),
     ),
   ).sort(
@@ -1007,6 +1012,8 @@ function roleForCard(
   params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   const text = context.signals.text;
+  if (hasRunnerTrashCostReduction(context.card.definitionId))
+    return "access_payoff";
   if (isPureMaintenanceSupport(context.card.definitionId))
     return "maintenance_support";
   // The opponent's mandatory draw is pressure, not our own draw/search.
