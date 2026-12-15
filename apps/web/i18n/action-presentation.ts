@@ -575,6 +575,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionRunnerDiscardForRoot:
+    "Discard {discard} ({price}) against {target} (trash cost {threshold})",
   actionPaidReturnRunnerResource: "Pay {amount} credits to return {target}",
   actionTrashPublicUniqueResource: "Trash the installed resource {target}",
   actionRemoveRunnerHeapCard:
@@ -1331,6 +1333,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionRunnerDiscardForRoot:
+    "{discard} ({price}) gegen {target} (Trashkosten {threshold}) abwerfen",
   actionPaidReturnRunnerResource:
     "{amount} Credits zahlen, um {target} auf die Hand zurückzugeben",
   actionTrashPublicUniqueResource: "Installierte Ressource {target} trashen",
@@ -2097,6 +2101,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionRunnerDiscardForRoot:
+    "Défausser {discard} ({price}) contre {target} (coût d’effacement {threshold})",
   actionPaidReturnRunnerResource:
     "Payer {amount} crédits pour renvoyer {target}",
   actionTrashPublicUniqueResource: "Effacer la ressource installée {target}",

@@ -90,6 +90,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
@@ -258,6 +259,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -773,6 +775,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.kind !== "runner_tagged"
     )
       invalid(path, "invalid Corp root rez restriction");
+  }
+  if (engine.runnerDiscardPriceRootTrash !== undefined) {
+    const path = "$cardSpec.engine.runnerDiscardPriceRootTrash";
+    const rule = closedObject(
+      engine.runnerDiscardPriceRootTrash,
+      new Set(["capabilityKey", "addressability", "kind", "visibility"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "discard_grip_then_trash_cheaper_public_root" ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid public root trash price test");
   }
   if (engine.runnerStartPrivateInspection !== undefined) {
     const path = "$cardSpec.engine.runnerStartPrivateInspection";

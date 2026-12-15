@@ -16,6 +16,17 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  const costTrash = legalAction.payload;
+  if (costTrash?.runnerRootTrashResult !== undefined) {
+    for (const key of [
+      "runnerRootTrashResult",
+      "runnerRootTrashDiscardDefinitionId",
+      "runnerRootTrashTargetDefinitionId",
+      "runnerRootTrashDiscardPrice",
+      "runnerRootTrashThreshold",
+    ] as const)
+      if (costTrash[key] !== undefined) context[key] = costTrash[key];
+  }
   if (legalAction.payload?.singleVirusCounterRemoved === 1) {
     const { sourceDefinitionId, singleVirusCounterCreditsPaid } =
       legalAction.payload;
