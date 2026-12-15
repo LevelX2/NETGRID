@@ -149,6 +149,12 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (s("hiddenZoneAction") === "runner_start_private_inspection") {
+    const count = n("runnerInspectionCount");
+    if (count === undefined)
+      throw Error("chronicle_runner_private_inspection_count_unbound");
+    return facts.say("runnerStartPrivateHqInspection", { count });
+  }
   const returned = d("corpReturnedRunnerResourceDefinitionId");
   if (returned !== undefined) {
     const target = name(returned);

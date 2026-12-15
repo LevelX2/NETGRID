@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 70 spielbar · 84 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 71 spielbar · 83 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 22 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 23 von 77 Karten spielbar
 
 ### Programm
 
@@ -1332,7 +1332,7 @@ The Corp may take an action and pay [6] to return Bootstrap, Rogue Sysop to the 
 
 #### RIP-R051 · Chuck Lie, Kriminalbeamter / Chuck Lie, Police Detective
 
-**Ressource – Cyberpunk / Cop** · Installation 1 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 3
+**Ressource – Cyberpunk / Cop** · Installation 1 · Uncommon · [ID 1262](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 3
 
 **DE** Zu Beginn deines Zuges muss die Korp dir für jede Kopie von „Chuck Lie, Kriminalbeamter“ im Spiel eine im HQ gespeicherte Karte zeigen.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Chuck Lie, Kriminalbeamter“ zu trashen.

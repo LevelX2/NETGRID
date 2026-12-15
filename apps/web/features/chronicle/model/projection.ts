@@ -239,6 +239,8 @@ export function shouldSuppressChronicleEventItem(
   )
     return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
+    if (payload.hiddenZoneAction === "runner_start_private_inspection")
+      return payload.runnerInspectionStatus !== "shown";
     if (corpDrawPublicProgress(payload)) return false;
     if (
       payload.orderedHqOnRdStatus === "placed" ||

@@ -80,6 +80,7 @@ const FAMILIES = {
   creditLossRecovery: "local",
   advanceable: "static",
   rezRestriction: "local",
+  runnerStartPrivateInspection: "local",
   runnerStartBoardIncome: "local",
   runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
