@@ -5159,6 +5159,22 @@
             }
           },
           {
+            "cardId": 1109,
+            "printingId": "repeat_intrusion_patterns_rip-c009",
+            "title": {
+              "de": "RIP-Technologie",
+              "en": "RIP Technology"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-en-cf6661860a4e07ab.webp",
+              "sha256": "cf6661860a4e07ab844b52e976eceeb5712492664d447367574393e3af096b32"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-de-73a060affac4bb3e.webp",
+              "sha256": "73a060affac4bb3e98ce91020ec1b9cb0bf70fc8d91460a082011eabde70ea69"
+            }
+          },
+          {
             "cardId": 1110,
             "printingId": "repeat_intrusion_patterns_rip-c010",
             "title": {

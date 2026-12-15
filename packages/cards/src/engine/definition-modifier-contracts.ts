@@ -36,16 +36,29 @@ export type CardRezCostModifierImplementation = {
   kind: "rez_cost";
   operation: "reduce";
   amount: number;
-  activeWhile: "rezzed";
-  sourceZone: "corp_root";
   visibility: EventVisibilityClass;
-  appliesTo: {
-    cardType: "ice" | "asset" | "upgrade";
-    subtype?: string;
-    selectedSubtypeAsSource?: true;
-    sameServerAsSource?: boolean;
-  };
-};
+} & (
+  | {
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      appliesTo: {
+        cardType: "ice" | "asset" | "upgrade";
+        subtype?: string;
+        selectedSubtypeAsSource?: true;
+        sameServerAsSource?: boolean;
+      };
+    }
+  | {
+      activeWhile: "scored";
+      sourceZone: "corp_scored_agenda";
+      appliesTo: {
+        cardType: "ice";
+        subtype: string;
+        selectedSubtypeAsSource?: never;
+        sameServerAsSource?: never;
+      };
+    }
+);
 
 export type CardRunnerInstallCostModifierImplementation = {
   kind: "runner_install_cost";

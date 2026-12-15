@@ -1,3 +1,4 @@
+import { ripRezFixture } from "../../../tests/cards/rip-rez/fixture";
 import {
   patternDevelopmentSetup,
   simonGravesSetup,
@@ -320,6 +321,49 @@ it.each(["de", "en", "fr"] as const)(
             messages[locale].Chronicle.details.counterUnknown,
           );
         }
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "names both RIP rez discount sources in the rendered timeline (%s)",
+  (locale) => {
+    const { approach, ice } = ripRezFixture({ scored: true, region: true });
+    const next = apply(
+      approach,
+      "corp",
+      (a) => a.type === "rez_ice" && a.source === ice,
+    );
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(next, side).publicEvents.slice(-1);
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={titles}
+              displayMode="text-card"
+              detailMode={detailMode}
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        for (const id of [1109, 1173, 1116])
+          expect(html).toContain(titles[id]!.title);
       }
     }
   },
