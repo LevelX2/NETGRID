@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Vollständige Eröffnungszüge und Deckstrategie in 34 Paaren · Bisherige Corp bleibt Referenz
+Stand 15.12.2026 · Schutzbedarf im Runner-Zug · Sieben Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -30,7 +30,9 @@ trennt die Aufgabe von ihrer Ausführung. Die [Schutzwahl in der
 Eröffnung](#schutzwahl-in-der-eröffnung) ist vor der Bindung am selben
 ICE erprobt. Der [Vergleich vollständiger Eröffnungszüge](#vollständige-eröffnungszüge)
 berücksichtigt die Folgekosten und prüft den zusätzlichen Nutzen der
-automatischen Deckanalyse. Die bisherigen
+automatischen Deckanalyse. Der [Schutzbedarf im Runner-Zug](#schutzbedarf-im-runner-zug)
+ergänzt diesen Vergleich um das gemeinsame Verteidigungsbudget gegen
+erreichbare Angriffe. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -2230,7 +2232,7 @@ Die bisherige Corp bleibt aktiv. Für eine belastbare Aussage zur
 Spielweise, darunter freie Zusammenstellungen, und vollständig
 zurückgehaltene Deckfamilien.
 
-**Wichtigster Befund für den nächsten Versuch.** Von 15 Prüfstarts
+**Anlass für den Schutzvergleich.** Von 15 Prüfstarts
 führten vier Fortlinien und zwei Zentralenlinien zu einer ausgelegten
 Agenda. Bei fünf Credits Kasse und zehn bis 19 Credits vollem
 Rez-Bedarf erreichte keine der sechs die Frist unter dieser Bedingung.
@@ -2238,10 +2240,9 @@ Im ersten Runner-Zug wurden für das ICE aber nur null bis zwei Credits
 bezahlt. Die vier Agenden hinter ICE wurden im nächsten Corp-Zug
 gewertet. Die beiden offen ausgelegten Agenden wurden im ersten
 Runner-Zug gestohlen. In Fall 34 gewann trotzdem nur die
-Zentralenlinie. Als Nächstes deshalb für die Wertungsfrist auch den
-konkreten Schutzbedarf gegen die aus Corp-Sicht erreichbaren Angriffe
-ermitteln. Volle Reserve und diesen Bedarf getrennt ausweisen. Keine
-später beobachtete Rez-Entscheidung zur Prognose verwenden.
+Zentralenlinie. Deshalb trennt der folgende Versuch die volle
+Reserve vom Bedarf gegen die aus Corp-Sicht erreichbaren Angriffe.
+Die später beobachteten Rez-Entscheidungen dienen nur zur Kontrolle.
 
 ### Nachweise und Reproduktion
 
@@ -2275,6 +2276,178 @@ Prognoseprüfsummen vor den Prüfspielen ein. Am vorhandenen Bestand
 verlangt er identische Daten. Der Vergleich prüft zusätzlich
 `Modellwahl.json` aus dem lokalen Lauf von `modellwahl.cjs` gegen die
 ersten sieben Zustände der gewählten Partie.
+
+## Schutzbedarf im Runner-Zug
+
+### Fragestellung und Verfahren
+
+Welche ICE muss die Corporation sich gemeinsam leisten können, damit
+der Runner mit seinen erkennbaren Mitteln möglichst wenige Punkte
+erreicht? Wie verändert sich die Antwort, wenn die Corp Geld für
+die Wertung zurücklegt? Der [Vertrag für den Simulator](corp-plan-contracts.md#gemeinsamer-schutzbedarf-im-simulator)
+nutzt den vorhandenen Angriffsausblick für beide vollständigen
+Eröffnungszüge. Die Sicht endet vor der ersten echten Runner-Aktion.
+Öffentlich bekannte Programme, Klicks, finanzierbare Vorbereitung,
+Run-Guthaben und mögliche wiederholte Zugriffe zählen. Die gegnerische
+Hand, die Deckliste des Runners, spätere Zahlungen und der Spielausgang
+bleiben aus der Prognose heraus. Ein rechnerisch möglicher Zugriff auf
+sieben Punkte ist eine Obergrenze. Er sagt nichts darüber aus, ob der
+Runner diese Punkte voraussichtlich findet.
+
+Die deterministische Regel verrechnet bedingte Punktexposition,
+möglichen Spielverlust und bis zu drei freie Credits. Sie vergleicht
+den Vorrang der Verteidigung mit einer finanzierten Wertung, sofern
+der Runner das Agendafort nach der Rechnung nicht erreicht und die
+Klicks reichen. Bei gleichem Wert hat das Fort Vorrang.
+Das [lineare Modell](../../../scripts/lib/corp-defense-model.mjs)
+lernt auf denselben Aufgaben die Differenz Zentrale minus Fort.
+Es kombiniert die sieben Merkmale des ersten Einbaus mit 16
+Unterschieden der Zugfolgen. Dazu gehören die verfügbare Kasse, die
+gemeinsame Reserve, die verbleibende Gefahr und die Wechselwirkung mit
+den automatisch ermittelten Deckstärken für ICE, Fort und schnelle
+Wertung. Das Deckprofil beschreibt Werkzeuge. Kennungen, Namen und
+Hashes fehlen in den Lernmerkmalen. Dieselbe Aufbereitung
+funktioniert für eigene Decks. Die neuen Versuche verwenden Katalogdecks.
+
+### Durchführung und Gegenproben
+
+- Unter 2.230 neuen Anfängen aus zwölf Paarungen höchstens 300 je
+  Paarung sichten. Von bis zu 16 geeigneten Anfangsangeboten je
+  Paarung die ersten fünf mit vollständig prüfbaren Zugfolgen verwenden.
+  Beide Wege benötigen dieselbe ICE-Kopie und dieselbe Ausgangsstellung.
+  Auf beiden Seiten spielen die regulären schweren Controller im
+  Unlimited-Format bis sieben Punkte. Maintenance Window und der
+  reservierte Abschlusstest bleiben außen vor.
+- 109 Vorschauen lieferten 47 vollständige Paare. Die Ausschlüsse
+  betreffen Nachzug (24), Installationspreis (16), Zufall (10),
+  Operation (7), Rez-Preis (4) und Frist (1). Salazar Toll Road
+  lieferte in 300 Anfängen kein geeignetes Paar. Die 27
+  Trainingsstarts verteilen sich vor technischen Ausschlüssen auf
+  sieben Corp-Decks. Vier weitere Corp-Decks liefern je fünf Prüfstarts.
+  Ebenso getrennt sind vier Trainings- und zwei Prüfdecks des Runners.
+- In Paarung 1323 gegen Ice Destruction Runner fehlte der Runner-KI
+  in der ICE-Begegnung ein ausführbarer Plan. Start 20 auf dem
+  Fortweg nach 194 Befehlen und Start 22 auf dem Zentralenweg nach
+  270 Befehlen sind reproduzierbar abgebrochen. Die Diagnose
+  `missing_plan_module_coverage` und der bestätigte Replay-Stand
+  sind mit dem Manifest gebunden. Beide Paare bleiben ohne Zielwert
+  und ohne Ersatz. Der Runner ist während der Serie unverändert.
+- 25 Trainingspaare aus sieben Corp-Decks statt zuvor 19 aus zwei.
+  Fünf Siege nur mit Fort, einer nur mit Zentrale, 19 gleiche Sieger.
+  Alle Modelle wurden auf denselben 25 Beispielen neu angepasst,
+  einschließlich der Skalierung und mit L2-Gewicht eins. Modell,
+  Ausschlüsse und sämtliche Prognosen wurden vor den 40 Prüfpartien
+  festgeschrieben. Alle 20 gewählten Eröffnungen stimmen im Simulator
+  mit den ersten sieben Zuständen der entsprechenden Partie überein.
+
+### Ergebnis der getrennten Prüfung
+
+| Auswahl der ersten Aufgabe | Zentrale gewählt | Corp-Siege aus 20 |
+| --- | ---: | ---: |
+| Immer Wertungsfort | 0 | 17 |
+| Immer Zentrale | 20 | 16 |
+| Regel für den ersten Einbau | 0 | 17 |
+| Modell für den ersten Einbau | 1 | 18 |
+| Zugregel mit voller Reserve | 13 | 15 |
+| Zugmodell mit voller Reserve | 3 | 17 |
+| Zugmodell mit Deckstrategie und voller Reserve | 8 | 17 |
+| Zugregel mit Schutzbedarf | 14 | 15 |
+| Zugmodell mit Deckstrategie und Schutzbedarf | 8 | 17 |
+
+Mit dem neuen Modell gewannen Dr. Dreffs letzte Visite drei, Neon
+Escrow vier und Original Speed v1.0 sowie TRQ 10 – ASD / Corp War
+je fünf ihrer fünf Prüfstarts. Der Austausch der Bedarfsrechnung im
+Deckmodell ändert in den Starts 31, 32, 39 und 40 die Aufgabe. Alle
+vier haben auf beiden Wegen denselben Sieger. Nur drei Prüfstarts
+unterscheiden sich überhaupt beim Sieger.
+
+- **28.** Bei der Zentralenwahl durchbricht der erst im Runner-Zug
+  installierte Krash die Data Wall vor HQ. Bei Fortwahl stoppt dort
+  Data Wall 2.0 denselben Angriff. Vorher ist der Breaker der Corp
+  unbekannt. Die Null beim erkennbaren Zugriff garantiert keinen Schutz.
+- **36.** Data Wall 2.0 und Quandary tauschen die Orte. In beiden
+  Varianten bezahlt die Corp zwei Credits am Fort, verzichtet auf den
+  Rez vor HQ, verliert dort eine Agenda und wertet die eigene für
+  drei Credits. Nur die Zentralenwahl gewinnt am Ende. Dieser einzelne
+  Fall erklärt den Vorsprung des einfachen Modells. Die beiden
+  Schutzprofile sind gleich.
+- **42.** Bei fünf Credits und sechs Credits voller Reserve bleiben
+  nach zwei Credits für Schutz drei für die Wertung. Die Fortwahl
+  schützt die Agenda, die Zentralenwahl lässt sie offen. Sie wird
+  dort gestohlen. Die deterministische Regel zieht die geringere
+  theoretische Obergrenze des Punktverlusts vor. Das Modell wählt
+  das Fort.
+
+### Kosten und Wertungsfrist
+
+| Betrachtung | Züge | Alle ICE | Gemeinsamer Bedarf | Rez bezahlt | Mittlere absolute Abweichung voll / Bedarf |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eröffnung im Training | 50 | 342 | 129 | 93 | 4,98 / 0,88 |
+| Eröffnung in der Prüfung | 40 | 176 | 106 | 83 | 2,33 / 0,68 |
+| Spätere Züge mit inaktivem ICE | 309 | 1.853 | 469 | 239 | 5,22 / 1,00 |
+| Davon mit sichtbarem Icebreaker | 213 | 1.058 | 298 | 146 | 4,28 / 1,04 |
+
+Die Geldbeträge sind Credits. Die Summe bei Vorrang der Verteidigung
+misst eine gemeinsam finanzierbare Reserve. Die nächste tatsächliche
+Zahlung hängt vom Angriff und der Reaktion der Corp ab. In drei der
+90 ersten Runner-Züge zahlte sie mehr als die neue Reserve.
+Eine höhere Übereinstimmung belegt keine optimale Wahl.
+
+In 42 Verläufen lag die geplante Agenda am Zugende aus. 30-mal
+reichte die geschützte Finanzierung rechnerisch, 29-mal wertete die
+Corp im nächsten Zug. Neun dieser Fenster aus acht Starts wären unter
+voller Reserve entfallen, darunter drei Verläufe der Prüfung. Alle
+neun führten zur rechtzeitigen Wertung. In neun Eröffnungsverläufen
+sank die Corp-Kasse auch außerhalb des Rez. In Start 11 verschob ein
+Gebot von drei Credits für Fetch 4.0.1 die Wertung um einen Zug.
+
+Beim ersten Einbau hat der Runner immer fünf Credits, vier Klicks und
+kein sichtbares Programm. Daher zusätzlich bis zu zwölf spätere
+Zugenden je Verlauf nach der Partie aus der jeweiligen Corp-Sicht
+untersucht. Von 929 Beobachtungen waren 368 auswertbar, 309 mit
+mindestens einem inaktiven ICE. 313 hatten keine bekannte Agenda in
+HQ oder Fort, 146 keine vollständige Projektion auf den Runner-Zug,
+56 überschritten den Umfang, 29 hatten keinen passenden Rez-Preis und
+17 keine vollständige Schutzbewertung. Diese abhängigen Beobachtungen
+dienen nur zur Kontrolle. Die native Gegenprobe mit demselben ICE
+und einem sichtbaren Breaker belegt zusätzlich, dass der Runner
+vor dem Run auch mit leerer Kasse Credits verdienen kann.
+
+**Entscheidung.** Die reguläre Corp bleibt aktiv. Das neue Budget
+erkennt mehr bezahlbare Wertungen. Die Prüfung belegt keinen
+Spielstärkegewinn. Der nächste Vergleich sollte im laufenden Spiel
+ansetzen, sobald der Runner Werkzeuge gezeigt hat. Geeignet sind
+Stellungen, in denen eine zusätzliche Verteidigung das Geld für eine
+konkrete Wertung verbraucht. Kosten für Gebote und andere Effekte
+getrennt ausweisen. Vor weiteren Serien mit Paarung 1323 die
+Planlücke der Runner-Begegnung klären.
+
+### Nachweise und Reproduktion
+
+Der Spielstand `b0458705a` liegt den 90 gewerteten Partien zugrunde.
+Die unabhängige Engine-Wiederholung bestätigte 21.033 Befehle mit
+Legalität, Zuständen, Ereignisprotokoll und Zufallsziehungen.
+Paarungen 1318 bis 1328 bewahren pro Ursprung die Fortpartie und
+die zugehörige Zentralengegenprobe. Lokaler Bericht unter
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Schutzbedarf.html`.
+Im Ordner `data/local/learned-evaluation/corp-schutzbedarf-20261215`
+enthält `Corporation-Schutzbedarf.zip` die getrennten Eingaben,
+Ziele, Profile, die Zuordnung einschließlich Ausschlüssen, das Modell,
+die Prognosen und Prüfsummen. Die vollständigen privaten Nachweise
+bleiben im Studienordner.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-schutzbedarf-20261215'
+node --import tsx scripts/corp-opening-study.mjs $studie train --defense
+node --import tsx scripts/corp-opening-study.mjs $studie compare --defense
+```
+
+Der erste Aufruf bindet das Modell vor Vorliegen der Prüfpartien.
+Bei einer vorhandenen Festlegung müssen die Inhalte übereinstimmen.
+Der zweite Aufruf verlangt auch die tatsächliche Modellwahl und die
+unabhängigen Engine-Nachweise. Die zusätzliche Diagnose im Recorder
+meldet bei einem Fehllauf nur die Art und Position des Fehlers sowie
+den Replay-Status. Der Lauf bleibt gesperrt.
 
 ## 5. Beobachtung im Selbstspiel
 

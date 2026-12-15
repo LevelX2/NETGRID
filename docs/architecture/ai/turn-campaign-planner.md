@@ -1029,6 +1029,13 @@ sofern alle Folgeklicks aus der aktuellen eigenen Sicht belegbar sind.
 Die Steuerung des ersten Einbaus erteilt keine späteren Aktionen im
 Voraus. Die normale Suche darf an einer Beobachtungsgrenze enden.
 
+Für den [Schutzbedarf im Simulator](corp-plan-contracts.md#gemeinsamer-schutzbedarf-im-simulator)
+endet jede Vorschau an derselben Grenze. Der nächste Runner-Zug
+liefert eine Risikoabschätzung aus der zu diesem Zeitpunkt bekannten
+Stellung. Nur der Zugabschluss wird vorab ausgeführt. Die freien
+Runner-Entscheidungen und die tatsächlichen Ausgaben gehören zur
+nachträglichen Prüfung. Die Zugrestsuche bleibt unverändert.
+
 **Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
 zugelassenen P4-Einbauten aus HQ verbindet
 [`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)

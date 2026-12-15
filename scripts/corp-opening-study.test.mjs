@@ -3,11 +3,52 @@ import test from "node:test";
 import {
   fitOpening,
   predictOpening,
+  verifyAbortedPair,
   checkGroups,
   summarizeOpening,
   vector,
 } from "./lib/corp-opening-model.mjs";
 
+test("only a replay-confirmed interruption at this runner encounter can remove a pair", () => {
+  const failure = {
+    side: "runner",
+    code: "missing_plan_module_coverage",
+    timingPoint: "run.encounter_ice",
+    stateVersion: 194,
+  };
+  const evidence = {
+    manifest: "series",
+    head: "engine",
+    n: 20,
+    k: "R",
+    termination: "runtime_failure",
+    actions: 194,
+    replay: true,
+    failures: [failure],
+  };
+  const verify = (patch) =>
+    verifyAbortedPair(
+      { n: 20 },
+      "R",
+      { ...evidence, ...patch },
+      "series",
+      "engine",
+    );
+  assert.equal(verify({}).reason, failure.code);
+  for (const patch of [
+    { manifest: "other" },
+    { head: "other" },
+    { n: 21 },
+    { k: "A" },
+    { termination: "game_result" },
+    { actions: 193 },
+    { replay: false },
+    { failures: [] },
+    { failures: [{ ...failure, side: "corp" }] },
+    { failures: [{ ...failure, code: "invalid_action" }] },
+  ])
+    assert.throws(() => verify(patch));
+});
 function input(inHand) {
   return {
     central: {
@@ -168,6 +209,80 @@ test("incomplete or mispriced continuations and evidence fields are refused", ()
   }
 });
 
+import {
+  fitDefense,
+  defenseVector,
+  predictDefense,
+} from "./lib/corp-defense-model.mjs";
+
+function defenseCase() {
+  const turn = turns(4);
+  turn.opening.situation.strategy = "corp.remote_scoring";
+  const empty = {
+    rez: 0,
+    maximumPoints: 2,
+    exposure: 2,
+    terminal: false,
+    agendaAccess: 1,
+  };
+  const stop = {
+    rez: 1,
+    maximumPoints: 0,
+    exposure: 0,
+    terminal: false,
+    agendaAccess: 0,
+  };
+  const site = (choice) => ({
+    runnerClicks: 4,
+    runnerCredits: 5,
+    withoutRez: empty,
+    defenseFirst: choice,
+    keepingScore: choice,
+  });
+  return {
+    doctrine: { ice: 60, remote: 60, fast: 0, shortShare: 0 },
+    input: {
+      schema: "corp-opening-defense-v1",
+      turn,
+      score: site(stop),
+      central: site(empty),
+    },
+  };
+}
+test("a cheaper joint stop can protect a score despite the full bill; a reachable agenda cannot", () => {
+  const a = defenseCase(),
+    b = defenseCase();
+  b.input.score.defenseFirst = b.input.score.keepingScore =
+    b.input.score.withoutRez;
+  assert.deepEqual(turnVector(a.input.turn), turnVector(b.input.turn));
+  assert.notDeepEqual(defenseVector(a), defenseVector(b));
+  const m = fitDefense([
+    { input: a, delta: -1 },
+    { input: b, delta: 1 },
+  ]);
+  assert(predictDefense(m, a) < 0 && predictDefense(m, b) > 0);
+  const clone = structuredClone(a);
+  clone.input.turn.score.rez = 5;
+  clone.input.turn.score.steps[2].rezAfter = 5;
+  clone.input.turn.score.afterRez = 0;
+  clone.input.turn.score.agenda.gapAfterRez = 3;
+  assert.deepEqual(defenseVector(a), defenseVector(clone));
+});
+test("rejects duplicated cash, unbound observations, partial quotes and hidden labels", () => {
+  for (const change of [
+    (x) => (x.keepingScore.rez = 3),
+    (x) => (x.keepingScore = null),
+    (x) => (x.withoutRez.rez = 1),
+    (x) => (x.defenseFirst.agendaAccess = null),
+    (x) => (x.defenseFirst.exposure = NaN),
+    (x) => (x.winner = "runner"),
+    (x) => (x.runnerHand = []),
+  ]) {
+    const a = defenseCase();
+    change(a.input.score);
+    assert.throws(() => defenseVector(a));
+  }
+});
 import {
   confirmDeckTurn,
   doctrineVector,
