@@ -3,6 +3,37 @@ import assert from "node:assert/strict";
 import { vectors, evaluate, train } from "./lib/corp-midgame-model.mjs";
 import { sample } from "./corp-midgame-study.mjs";
 
+import * as skill from "./lib/corp-ability-model.mjs";
+test("ability evidence is required, order independent and excludes identity", () => {
+  const input = example();
+  assert.throws(() => skill.vectors(input), /missing_evidence/);
+  for (const x of input.alternatives)
+    x.abilities = {
+      held: [],
+      prepared: [],
+      live: [],
+      reviewed: false,
+      sharedCounter: false,
+      expiresIncome: false,
+      clickPayout: false,
+      surplusClicks: false,
+      requiresPriorInstall: false,
+      laterPayout: false,
+      scoreIncome: false,
+      conditionalStop: false,
+      rezIncome: false,
+    };
+  const bare = skill.vectors(input);
+  input.alternatives[0].abilities.prepared = ["ice_chain"];
+  const v = skill.vectors(input);
+  assert.notDeepEqual(v[0], bare[0]);
+  assert.deepEqual(v.slice(1), bare.slice(1));
+  const m = skill.train([{ input, left: 0, right: 1, delta: 1 }]);
+  const original = skill.evaluate(m, input);
+  input.context.deckId = "unused";
+  input.alternatives.reverse();
+  assert.deepEqual(skill.evaluate(m, input), original.reverse());
+});
 function example() {
   const opportunities = [
     "protected_score",

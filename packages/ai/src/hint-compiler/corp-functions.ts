@@ -67,6 +67,28 @@ export function corpFunctions(
           break;
       }
     }
+  // A payoff at scoring has a specific partner and timing. It is not
+  // general liquidity or a promise to execute the optional effect.
+  switch (e.scoredAgenda?.kind) {
+    case "shuffle_selected_hq_agendas_into_rd_gain_credits":
+      add("score.hq_agenda_conversion");
+      break;
+    case "score_rez_installed_ice_at_no_cost":
+      add("score.rez_unrezzed_ice");
+      break;
+    case "select_rezzed_ice_mark_modifier":
+      add("score.strengthen_rezzed_ice");
+      break;
+    case "choose_fort_ice_strength_bonus":
+      add("score.strengthen_fort");
+      break;
+    case "reveal_installed_ice_subtype_for_credits":
+      add("score.income_from_installed_subtype");
+      break;
+    case "scored_agenda_credit_until_install_or_rez":
+      add("economy.lost_on_install_or_rez");
+      break;
+  }
   if (e.scoreRestriction?.kind === "not_installed_this_turn")
     add("score.requires_prior_install");
   if (
