@@ -216,7 +216,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C020 · Gladiator
 
-**ICE – Sentry / AP / Sword / RIP** · Rez 5 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 4
+**ICE – Sentry / AP / Sword / RIP** · Rez 5 · Stärke 0 · Common · [ID 1120](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 4
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>

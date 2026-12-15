@@ -5239,6 +5239,22 @@
             }
           },
           {
+            "cardId": 1120,
+            "printingId": "repeat_intrusion_patterns_rip-c020",
+            "title": {
+              "de": "Gladiator",
+              "en": "Gladiator"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-en-6644cecb40b4330e.webp",
+              "sha256": "6644cecb40b4330e618b8f1d61bc898ca2c1d7c9575769f6edb7fa2c5b079681"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-de-51819257bae5e9fc.webp",
+              "sha256": "51819257bae5e9fc1f9fe349786bf5c1f75add5f2a28fb905c74b7930b622866"
+            }
+          },
+          {
             "cardId": 1126,
             "printingId": "repeat_intrusion_patterns_rip-c026",
             "title": {

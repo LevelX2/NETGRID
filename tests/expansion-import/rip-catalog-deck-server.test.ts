@@ -183,6 +183,13 @@ const ripCards = [
     type: "ice",
     side: "corp",
   },
+  {
+    cardId: 1120,
+    printingId: "repeat_intrusion_patterns_rip-c020",
+    collectorNumber: "RIP-C020",
+    type: "ice",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
@@ -190,7 +197,8 @@ const corpCards = [
   { cardId: 1114, quantity: 1 },
   { cardId: 1116, quantity: 1 },
   { cardId: 1118, quantity: 1 },
-  { cardId: 1127, quantity: 7 },
+  { cardId: 1120, quantity: 1 },
+  { cardId: 1127, quantity: 6 },
   { cardId: 1129, quantity: 1 },
   { cardId: 1131, quantity: 1 },
   { cardId: 1132, quantity: 1 },
@@ -243,6 +251,15 @@ function snapshots() {
 }
 
 describe("RIP expansion import: catalog, deck and server integration", () => {
+  it("keeps RIP-C020 Gladiator distinct from unimplemented RIP-C021 Gladiator 2.0", () => {
+    expect(cardsById[1120]?.title).toBe("Gladiator");
+    expect(
+      Object.values(cardsById).some(
+        (c) => c.printingId === "repeat_intrusion_patterns_rip-c021",
+      ),
+    ).toBe(false);
+  });
+
   it("includes RIP through the normal selectable match pool", () => {
     expect(
       SELECTABLE_CARD_SETS.some(

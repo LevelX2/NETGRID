@@ -166,14 +166,19 @@ it("removing a RIP marker costs one click and one credit and rejects stale or un
   ).toBe(hashState(paid));
 });
 
-it.each([0, 1])(
-  "Barbed Wire Fence breaks each subroutine independently (break %i)",
-  (index) => {
-    const f = observedDoorwayFixture(false, 1114, 248, { first: 2 });
+it.each(
+  [
+    { id: 1114, cost: 4, breaker: 248 },
+    { id: 1120, cost: 5, breaker: 1180 },
+  ].flatMap((card) => [0, 1].map((index) => ({ ...card, index }))),
+)(
+  "ICE $id breaks each subroutine independently (break $index)",
+  ({ id, cost, breaker, index }) => {
+    const f = observedDoorwayFixture(false, id, breaker, { first: 2 });
     const quote = getPlayerView(f.encounter, "runner")
       .servers.find((server) => server.id === "rd")
       ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
-    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 4);
+    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - cost);
     expect(quote?.encounterStrength).toBe(2);
     expect(quote?.subroutines).toMatchObject([
       { type: "do_damage", damageType: "net", amount: 1, preventable: true },
