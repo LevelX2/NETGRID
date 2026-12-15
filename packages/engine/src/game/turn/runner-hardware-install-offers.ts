@@ -62,11 +62,11 @@ export function buildRunnerGripHardwareInstallActions(
   )
     return [];
   const definition = host.cards.definitionFor(state, id);
-  const printedAndOngoingPrice = runnerInstallCreditCost(state, id);
+  if (definition.type !== "hardware") return [];
+  const printedAndOngoingPrice = runnerInstallCreditCost(state, id, definition);
   const price = Math.max(0, printedAndOngoingPrice - hardwareBundleDiscount);
   if (hardwareBundleDiscount > 0 && price === printedAndOngoingPrice) return [];
   if (
-    definition.type !== "hardware" ||
     (spendAction && state.runner.clicks < 1) ||
     !runnerInstallCapabilitiesMet(state, definition) ||
     state.runner.credits +
