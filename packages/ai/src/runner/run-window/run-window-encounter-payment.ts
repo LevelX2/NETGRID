@@ -1,4 +1,7 @@
-import { inputAfterRunnerRunAction } from "../../actions/runner-run-action-quote";
+import {
+  inputAfterRunnerRunAction,
+  requiresBreakerSourceQuote,
+} from "../../actions/runner-run-action-quote";
 import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
 import {
   runnerRunPathCreditBudgetAfterEncounter,
@@ -257,10 +260,7 @@ export function completeEncounterBreakerPayment(
   action: LegalAction,
 ): CompleteEncounterPayment | undefined {
   if (!currentRunnerEncounterOffer(input, action)) return undefined;
-  if (
-    action.type === "break_subroutine" &&
-    action.costs.some((c) => c.trashInstalledCardId !== undefined)
-  )
+  if (requiresBreakerSourceQuote(input, action))
     return completeSourceConsumingBreakPayment(input, action);
   const reduction = currentRunnerEncounterIceStrengthFacts(input, action);
   if (reduction) {
@@ -676,7 +676,14 @@ function completeSourceConsumingBreakPayment(
   action: LegalAction,
 ): CompleteEncounterPayment | undefined {
   const binding = currentRunnerBreakAbility(input, action);
-  if (binding?.ability.additionalCost?.kind !== "trash_source") return;
+  if (
+    action.payload?.breakerReturnsToGripOnBreak === true
+      ? !binding?.ability.onSuccessfulBreak?.some(
+          (e) => e.kind === "return_source_to_grip",
+        )
+      : binding?.ability.additionalCost?.kind !== "trash_source"
+  )
+    return;
   const projected = inputAfterRunnerRunAction(input, action);
   if (!projected?.quote.complete || !projected.after) return;
   const { quote, after } = projected;
@@ -690,15 +697,28 @@ function completeSourceConsumingBreakPayment(
   )
     return;
   const ids = new Set(quote.encounterAfter.remainingSubroutineIds);
+  const remaining = ice.effectiveRunQuote.subroutines.filter((s) =>
+    ids.has(s.id),
+  );
+  // A temporary ICE isn't installed. The installed path evaluator would
+  // skip it, so only certify an empty or explicitly inert remainder here.
+  if (
+    quote.encounterAfter.temporaryIceRunQuote &&
+    remaining.some(
+      (s) =>
+        s.type !== "end_the_run_if_runner_icebreaker_counter" ||
+        s.runnerIcebreakerCounterConditionMet !== false,
+    )
+  )
+    return;
+  if (remaining.length && currentEncounterRequiresFullBreak(input)) return;
   const path = assessKnownRezzedIcePath(
     [
       {
         ...ice,
         effectiveRunQuote: {
           ...ice.effectiveRunQuote,
-          subroutines: ice.effectiveRunQuote.subroutines.filter((s) =>
-            ids.has(s.id),
-          ),
+          subroutines: remaining,
         },
       },
     ],

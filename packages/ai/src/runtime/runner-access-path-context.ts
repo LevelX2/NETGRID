@@ -4,6 +4,7 @@ import {
 } from "../run-analysis/visible-run-credit-budget";
 
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
+import { requiresBreakerSourceQuote } from "../actions/runner-run-action-quote";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { completeEncounterBreakerPayment } from "../runner/run-window/run-window-encounter-payment";
 import type {
@@ -298,7 +299,7 @@ export function createRunnerAccessPathContext(
         evidence: ["break_preserves_immediate_safety:true"],
       };
 
-    if (action.costs.some((cost) => cost.trashInstalledCardId !== undefined)) {
+    if (requiresBreakerSourceQuote(input, action)) {
       const payment = completeEncounterBreakerPayment(input, action);
       const after = payment?.continuationInput;
       if (!payment || !after)
@@ -357,7 +358,11 @@ export function createRunnerAccessPathContext(
         evidence: ["break_current_source_state_fact_unavailable"],
       };
     const consumedSourceIds = new Set(
-      maintenance ? [maintenance.sourceCardInstanceId] : [],
+      maintenance
+        ? [maintenance.sourceCardInstanceId]
+        : action.payload?.breakerReturnsToGripOnBreak === true
+          ? [action.source]
+          : [],
     );
     const unbrokenIndexes = currentEncounterUnbrokenSubroutineIndexes(input);
     const remainingSubroutinesAfterBreak =
@@ -583,9 +588,7 @@ export function createRunnerAccessPathContext(
             candidate.choiceRequirements?.length ||
             // A current source-removal quote does not certify a later payment
             // after this search has already changed costs or subroutines.
-            candidate.costs.some(
-              (cost) => cost.trashInstalledCardId !== undefined,
-            ) ||
+            requiresBreakerSourceQuote(input, candidate) ||
             state.consumedSourceIds.has(candidate.source)
           )
             continue;
@@ -627,6 +630,9 @@ export function createRunnerAccessPathContext(
             consumedSourceIds: new Set([
               ...state.consumedSourceIds,
               ...(sourceState ? [sourceState.sourceCardInstanceId] : []),
+              ...(candidate.payload?.breakerReturnsToGripOnBreak === true
+                ? [candidate.source]
+                : []),
             ]),
           });
         }

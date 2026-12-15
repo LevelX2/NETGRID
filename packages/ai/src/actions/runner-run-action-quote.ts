@@ -9,6 +9,23 @@ import {
   inputWithRunContinuationBoard,
 } from "./runner-run-continuation-board";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
+import { sanitizeVisibleEffectiveIceRunQuote } from "./visible-effective-ice-run-quote";
+
+/** A return can change counter-based conditions on the remaining packet. */
+export function requiresBreakerSourceQuote(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  return (
+    action.type === "break_subroutine" &&
+    (action.costs.some((c) => c.trashInstalledCardId !== undefined) ||
+      action.runnerRunActionQuote !== undefined ||
+      (action.payload?.breakerReturnsToGripOnBreak === true &&
+        input.playerView.run?.encounteredIce?.effectiveRunQuote?.subroutines.some(
+          (s) => s.runnerIcebreakerCounterConditionMet !== undefined,
+        ) === true))
+  );
+}
 
 const count = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
@@ -94,7 +111,8 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
     ) ||
     (action.type === "break_subroutine" &&
       action.costs.filter((c) => c.trashInstalledCardId === action.source)
-        .length !== 1) ||
+        .length !==
+        (action.payload?.breakerReturnsToGripOnBreak === true ? 0 : 1)) ||
     action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !== q.price
   )
     return fail();
@@ -119,7 +137,12 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
     (action.type === "break_subroutine"
       ? !q.encounterAfter ||
         Object.keys(q.encounterAfter).some(
-          (k) => !["iceInstanceId", "remainingSubroutineIds"].includes(k),
+          (k) =>
+            ![
+              "iceInstanceId",
+              "remainingSubroutineIds",
+              "temporaryIceRunQuote",
+            ].includes(k),
         ) ||
         q.encounterAfter.iceInstanceId !== action.payload?.iceId ||
         !Array.isArray(q.encounterAfter.remainingSubroutineIds) ||
@@ -155,7 +178,24 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
         q.runAfter.runnerRunTemporaryCredits.returnUnusedAtRunEnd !== true))
   )
     return fail();
-  return structuredClone(q);
+  const clean = structuredClone(q);
+  if (clean.encounterAfter?.temporaryIceRunQuote !== undefined) {
+    const packet = sanitizeVisibleEffectiveIceRunQuote(
+      clean.encounterAfter.temporaryIceRunQuote,
+    );
+    if (
+      !packet ||
+      packet.iceGeometry?.kind !== "temporary" ||
+      packet.iceInstanceId !== clean.encounterAfter.iceInstanceId ||
+      packet.iceDefinitionId !== action.payload?.targetIceDefinitionId ||
+      clean.after.servers.some((s) =>
+        s.ice.some((c) => c.instanceId === packet.iceInstanceId),
+      )
+    )
+      return fail();
+    clean.encounterAfter.temporaryIceRunQuote = packet;
+  }
+  return clean;
 }
 
 /** Applies facts only for assessment; no projected action or pass receipt is created. */
@@ -164,6 +204,17 @@ export function inputAfterRunnerRunAction(
   action: LegalAction,
 ) {
   const q = validateRunnerRunActionQuote(action);
+  if (
+    !q &&
+    requiresBreakerSourceQuote(input, action) &&
+    input.legalActions.includes(action)
+  )
+    throw Object.assign(new Error("runner_breaker_source_quote_missing"), {
+      code: "runner_breaker_source_quote_missing",
+      owner: "action_semantics",
+      actionId: action.actionId,
+      stateVersion: action.expiresAtStateVersion,
+    });
   if (
     !q ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -196,9 +247,23 @@ export function inputAfterRunnerRunAction(
   const after = inputWithRunContinuationBoard(input, q.after);
   after.playerView.run = { ...before, ...q.runAfter };
   if (q.encounterAfter) {
-    const ice = q.after.servers
-      .flatMap((s) => s.ice)
-      .find((c) => c.instanceId === q.encounterAfter!.iceInstanceId);
+    const temporary = q.encounterAfter.temporaryIceRunQuote;
+    const current = before.encounteredIce;
+    if (
+      temporary &&
+      (!current?.known ||
+        current.rezzed ||
+        current.instanceId !== temporary.iceInstanceId ||
+        current.definitionId !== temporary.iceDefinitionId ||
+        current.effectiveRunQuote?.iceGeometry?.kind !== "temporary")
+    )
+      throw Error("runner_breaker_source_quote_packet_invalid");
+    const ice =
+      temporary && current
+        ? { ...current, effectiveRunQuote: temporary }
+        : q.after.servers
+            .flatMap((s) => s.ice)
+            .find((c) => c.instanceId === q.encounterAfter!.iceInstanceId);
     if (
       !ice?.effectiveRunQuote ||
       q.encounterAfter.remainingSubroutineIds.some(

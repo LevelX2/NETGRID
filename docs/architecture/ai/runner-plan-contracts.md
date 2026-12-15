@@ -8227,3 +8227,17 @@ Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
 aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
 `meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
 neue und bereits gebundene Quellen sowie den bekannten Restpfad.
+
+Kehrt ein Breaker nach dem Bruch auf die Hand zurück, prüft die Engine
+markerabhängige Runende-Bedingungen am tatsächlichen Folgezustand erneut.
+Die private `runnerRunActionQuote` bindet Zahlung, verbleibende Subroutinen
+und die sichtbare Ausrüstung an das aktuelle Angebot. Für temporäres ICE
+enthält `encounterAfter.temporaryIceRunQuote` die sichtbare Begegnung.
+Das ICE bleibt ungerezzt und außerhalb des Forts. Bei temporärem ICE belegt
+diese Projektion die Passage nur bei leerem oder nachweislich wirkungslosem
+Rest. Offene Reaktionen und private Zonenänderungen außer der bekannten
+Rückgabe lassen die Projektion unvollständig. Der Runplan behält den Breaker,
+wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
+Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
+Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
+oder zum Runende.
