@@ -11,18 +11,29 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
-it.each([
-  [0, 0],
-  [1, 0],
-  [2, 1],
-] as const)(
-  "Combination Lock uses every counter on both public breakers (%i + %i)",
-  (first, second) => {
-    const f = observedDoorwayFixture(false, 1116, 226, {
+const scalingIce = [
+  { id: 1116, cost: 2, breaker: 226, secondBreaker: 248 },
+  { id: 1134, cost: 3, breaker: 248, secondBreaker: 226 },
+] as const;
+
+it.each(
+  scalingIce.flatMap((ice) =>
+    (
+      [
+        [0, 0],
+        [1, 0],
+        [2, 1],
+      ] as const
+    ).map(([first, second]) => ({ ...ice, first, second })),
+  ),
+)(
+  "ICE $id uses each counter on both public breakers ($first + $second)",
+  ({ id, cost, breaker, secondBreaker, first, second }) => {
+    const f = observedDoorwayFixture(false, id, breaker, {
       first,
-      second: { definitionId: 248, counters: second },
+      second: { definitionId: secondBreaker, counters: second },
     });
-    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 2);
+    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - cost);
     for (const side of ["runner", "corp"] as const) {
       const quote = getPlayerView(f.encounter, side)
         .servers.find((server) => server.id === "rd")
@@ -59,9 +70,22 @@ it.each([
   },
 );
 
-it("Combination Lock ends the run unconditionally even with no marks", () => {
-  const f = observedDoorwayFixture(false, 1116);
+it.each(scalingIce)(
+  "ICE $id ends the run unconditionally even with no marks",
+  ({ id, breaker }) => {
+    const f = observedDoorwayFixture(false, id, breaker);
+    expect(
+      apply(f.encounter, "runner", (a) => a.type === "continue_run").run,
+    ).toBeUndefined();
+  },
+);
+
+it("Palisade cannot be broken by a decoder even when its effective strength is 0", () => {
+  const f = observedDoorwayFixture(false, 1134, 226);
   expect(
-    apply(f.encounter, "runner", (a) => a.type === "continue_run").run,
-  ).toBeUndefined();
+    getLegalActions(f.encounter, "runner").some(
+      (action) =>
+        action.type === "break_subroutine" && action.source === f.breaker,
+    ),
+  ).toBe(false);
 });

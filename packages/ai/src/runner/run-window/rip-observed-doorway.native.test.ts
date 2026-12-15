@@ -68,10 +68,15 @@ it("offers the public paid mark removal to the existing recovery owner", () => {
   expect(cardCounterAmount(next, f.breaker, "rip")).toBe(0);
 });
 
-it.each([0, 1, 3])(
-  "reads Combination Lock's strength directly from the public Engine quote (%i)",
-  (first) => {
-    const f = observedDoorwayFixture(false, 1116, 226, { first });
+it.each(
+  [
+    { id: 1116, breaker: 226 },
+    { id: 1134, breaker: 248 },
+  ].flatMap((card) => [0, 1, 3].map((first) => ({ ...card, first }))),
+)(
+  "reads ICE $id strength directly from the public Engine quote ($first)",
+  ({ id, breaker, first }) => {
+    const f = observedDoorwayFixture(false, id, breaker, { first });
     const before = getPlayerView(f.before, "runner")
       .servers.find((server) => server.id === "rd")
       ?.ice.find((ice) => ice.instanceId === f.ice);

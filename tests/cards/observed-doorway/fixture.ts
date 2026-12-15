@@ -11,7 +11,9 @@ import {
 export function observedDoorwayFixture(
   marked: boolean,
   iceDefinitionId = 1131,
-  breakerDefinitionId = iceDefinitionId === 1135 ? 248 : 226,
+  breakerDefinitionId = iceDefinitionId === 1135 || iceDefinitionId === 1134
+    ? 248
+    : 226,
   rigCounters: {
     first: number;
     second?: { definitionId: number; counters: number };

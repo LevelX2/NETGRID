@@ -99,7 +99,7 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137, 1116].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1116, 1134].flatMap((id) =>
     mutationWording.map(
       ([locale, ...words]) => [locale, id, ...words] as const,
     ),
@@ -156,7 +156,9 @@ it.each(
           const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
           expect(text).toContain(operation);
           expect(text).toContain(total);
-          expect(text).toContain(titles[id === 1135 ? 248 : 226]!.title);
+          expect(text).toContain(
+            titles[id === 1135 || id === 1134 ? 248 : 226]!.title,
+          );
           if (state === marked) expect(text).toContain(titles[id]!.title);
           expect(text).not.toContain(
             messages[locale].Chronicle.details.counterUnknown,
