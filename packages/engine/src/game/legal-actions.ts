@@ -1,3 +1,4 @@
+import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
 import {
   projectPreparedIceReserve,
   resolveIceReserveLifecycle,
@@ -577,7 +578,9 @@ export function buildLegalActions(
   host: LegalActionGenerationHost,
   side: Side,
 ): LegalAction[] {
-  const actions = buildLegalActionsUnchecked(host, side);
+  const raw = buildLegalActionsUnchecked(host, side);
+  const actions =
+    side === "corp" ? bindCorpOperationSurchargeOffers(host.state, raw) : raw;
   if (side === "runner") {
     bindRunnerIncomeRunPreparation(
       host.state,

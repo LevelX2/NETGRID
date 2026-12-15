@@ -1,3 +1,4 @@
+import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
@@ -659,7 +660,7 @@ export function buildCorpMainActions(
     if (
       definition.type === "operation" &&
       operationMinimumPlayCost !== undefined &&
-      corpGeneralCreditAvailability(state) >= operationMinimumPlayCost &&
+      corpOperationCreditAvailability(state) >= operationMinimumPlayCost &&
       canPlayCorpOperation(state, definition)
     ) {
       const corpUtility = corpUtilityImplementationForDefinition(definition.id);

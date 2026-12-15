@@ -27,6 +27,19 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
   if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "corp_operation_surcharge"
+  ) {
+    return {
+      title: t("details.corpOperationSurcharge", {
+        source:
+          publicCardTitle(effect.sourceDefinitionId, catalog) ??
+          t("card.unknown"),
+        amount: effect.amount ?? 0,
+      }),
+    };
+  }
+  if (
     effect.kind === "counter_change" &&
     (effect.reason === "rip_access_no_targets" ||
       effect.reason === "rip_access_choice_opened")

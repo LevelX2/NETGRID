@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **87 Karten**:
-**15 aus Chrysalid Matrix und 72 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **88 Karten**:
+**15 aus Chrysalid Matrix und 73 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 72 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 73 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **141 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **140 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -109,6 +109,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R049 | 1261 | [Blackball, Major Rocker](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec.ts) | Ressource | Zugbeginneinkommen je gerezzter Node oder Upgrade; bezahlte Korp-Rückgabe | Eigene Vollkarte in DE und EN |
 | RIP-R051 | 1262 | [Chuck Lie, Police Detective](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec.ts) | Ressource | Private HQ-Einsicht je Kopie und bezahlter Korp-Trash | Eigene Vollkarte in DE und EN |
 | RIP-R052 | 1263 | [Clyton, Elite Solo](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec.ts) | Ressource | Gedruckte Abwurfkosten strikt größer als Trashpreis; öffentliches Ziel und bezahlte Rückgabe | Eigene Vollkarte in DE und EN |
+| RIP-R056 | 1264 | [Gwen Pyro, Media Personality](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec.ts) | Ressource | Zwei zusätzliche Credits auf Operationen; bezahlte Korp-Rückgabe | Eigene Vollkarte in DE und EN |
 | RIP-R034 |   1211 | [Teamwork](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts)                                         | Prep      | Installierte Cyberpunk-Ressourcen bestimmen die tatsächliche Creditmenge und den gebundenen Finanzierungswert.                                                             | Eigene Vollkarte in DE und EN                   |
 | RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)                   | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.                                                                    | Eigene Vollkarte in DE und EN                   |
 | RIP-R054 |   1258 | [Derek, Street Ronin](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts)                    | Ressource | Trashkosten von Nodes/Upgrades um 1 senken, mindestens 0; mehrere Kopien addieren sich. Korp darf 1 Aktion und 1 Credit für einen verhinderbaren Quellentrash zahlen.      | Eigene Vollkarte in DE und EN                   |
@@ -137,7 +138,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 72 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 73 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -362,7 +363,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R050 | Bootstrap, Rogue Sysop       | E      | Discardkostenwert gegen Black-ICE-Rezpreis vergleichen; Korp darf Quelle auf Hand zurückgeben.                                |
 | RIP-R053 | Danshi License               | E      | Lizenzexklusivität, alle Tags gegen Aktion plus 4 Credits und Draw nur bei Trash durch Korp; Einzel-Tagabbau vorhanden.       |
 | RIP-R055 | EBM License                  | G      | Hardware-Trash durch Handrückgabe ersetzen; nach gegnerischem Lizenztrash sofort kostenlose Hardwareinstallation.             |
-| RIP-R056 | Gwen Pyro, Media Personality | E      | Korp-Operationsspielkosten aus Runner-Ressource erhöhen und gegnerischen Bounce als eigene Aktion anbieten.                   |
 | RIP-R057 | Hardwired, Ripperdoc         | E      | Kernschaden rückgängig machen und Cybernetics-Hardware billiger installieren; neue Heil-/Filterparameter.                     |
 | RIP-R058 | Hollow Victory               | G      | Korp-Bonus einer gerade gewerteten Agenda unterbrechen/unterdrücken; Umfang des Begriffs Bonus vorab klären.                  |
 | RIP-R059 | Infocomp License             | E      | Lizenzgruppe und wählbarer Agenda-Subtype mit dauerhaftem Steal-Punktebonus.                                                  |

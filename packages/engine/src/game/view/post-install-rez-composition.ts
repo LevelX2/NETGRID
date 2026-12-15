@@ -80,6 +80,7 @@ const FAMILIES = {
   creditLossRecovery: "local",
   advanceable: "static",
   rezRestriction: "local",
+  runnerCorpOperationSurcharge: "local",
   runnerDiscardPriceRootTrash: "local",
   runnerStartPrivateInspection: "local",
   runnerStartBoardIncome: "local",

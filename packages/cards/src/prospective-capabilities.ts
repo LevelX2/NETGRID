@@ -44,6 +44,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   accessHooks: "requires_engine_quote",
   advanceable: "statically_compilable",
   rezRestriction: "requires_engine_quote",
+  runnerCorpOperationSurcharge: "requires_engine_quote",
   runnerDiscardPriceRootTrash: "requires_engine_quote",
   runnerStartPrivateInspection: "requires_engine_quote",
   runnerStartBoardIncome: "requires_engine_quote",

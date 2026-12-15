@@ -1,3 +1,4 @@
+import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
 import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
@@ -172,7 +173,10 @@ export function createCorpRuntimeResolvers(
       hardwareTrashByCounterEligibleHardwareIds(state);
     const maxTrashCount = Math.min(
       eligibleHardwareIds.length,
-      Math.floor(state.corp.credits / playCost.creditsPerX),
+      Math.floor(
+        Math.max(0, state.corp.credits - corpOperationSurcharge(state).amount) /
+          playCost.creditsPerX,
+      ),
     );
     const actions: LegalAction[] = [];
     for (
@@ -232,7 +236,9 @@ export function createCorpRuntimeResolvers(
       throw new Error(
         "Hardware-Trash-by-Counter braucht variable X-Play-Kosten.",
       );
-    const paidCredits = Number(legalAction.costs[0]?.credits);
+    const paidCredits =
+      Number(legalAction.costs[0]?.credits) -
+      corpOperationSurcharge(state).amount;
     const creditsBeforePlay = state.corp.credits + paidCredits;
     const currentMaximum = Math.min(
       eligibleHardwareIds.length,

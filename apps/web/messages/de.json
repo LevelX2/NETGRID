@@ -2833,6 +2833,7 @@
       "runnerDiscardTrashedRoot": "{source}: {discard} ({price}) abgeworfen, {target} (Trashkosten {threshold}) kostenlos getrasht.",
       "runnerDiscardDidNotTrashRoot": "{source}: {discard} ({price}) abgeworfen. {target} bleibt, weil {price} die Trashkosten {threshold} nicht übersteigt.",
       "runnerStartPrivateHqInspection": "{source}: Der Runner sieht {count} Karten aus dem HQ privat.",
+      "corpOperationSurcharge": "Die Korp zahlt wegen {source} {amount} Credits zusätzlich für die Operation.",
       "corpPaidRunnerResourceReturn": "Der Korp zahlt {amount} Credits und gibt {target} auf die Hand des Runners zurück.",
       "operationPublicZoneRemoved": "{source}: {target} aus der Runner-Ablage aus dem Spiel entfernt. Der Korp erhält {publicity} schlechte Publicity.",
       "operationPublicZoneTrashed": "{source}: {target} getrasht. Der Korp erhält {publicity} schlechte Publicity.",

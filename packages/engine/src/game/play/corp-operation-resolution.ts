@@ -43,7 +43,10 @@ import type {
   CardCorpUtilityImplementation,
   CardEffectImplementation,
 } from "../../ability-engine/definition-types";
-import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import {
+  corpOperationCreditAvailability,
+  corpOperationSurcharge,
+} from "../payment/corp-operation-surcharge";
 import {
   isPrintedCostOnPlayAbility,
   onPlayCardImplementationClickCost,
@@ -232,7 +235,7 @@ export function canPlayCorpOperation(
     return (
       host.state.corp.clicks >=
         onPlayCardImplementationClickCostForDefinition(definition) &&
-      corpGeneralCreditAvailability(host.state) >=
+      corpOperationCreditAvailability(host.state) >=
         minimumPlayCostCredits(definition) +
           onPlayCardImplementationAdditionalOperationCost(definition) &&
       host.cardImplementation.canPlayPrintedCostOnPlay(definition) &&
@@ -329,7 +332,7 @@ export function canPlayCorpUtilityOperation(
       );
     case "x_future_actions_and_credit_forfeit":
       return (
-        corpGeneralCreditAvailability(host.state) >= utility.costMultiplier
+        corpOperationCreditAvailability(host.state) >= utility.costMultiplier
       );
     case "corp_archives_to_hq":
       return host.state.corp.archives.some((cardId) => {
@@ -377,7 +380,8 @@ export function canPlayCorpUtilityOperation(
       return (
         host.state.runner.tags > 0 &&
         (playCost.minimumX === 0 ||
-          (corpGeneralCreditAvailability(host.state) >= playCost.creditsPerX &&
+          (corpOperationCreditAvailability(host.state) >=
+            playCost.creditsPerX &&
             host.operations.hardwareTrashByCounterEligibleHardwareIds().length >
               0))
       );
@@ -519,7 +523,10 @@ export function resolveCorpUtilityOperation(
       if (!Number.isInteger(x) || x <= 0)
         throw new Error("Future-action X muss positiv sein.");
       const expectedCost = x * utility.costMultiplier;
-      if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
+      if (
+        (legalAction.costs[0]?.credits ?? 0) !==
+        expectedCost + corpOperationSurcharge(host.state).amount
+      )
         throw new Error("Future-action X-Kosten passen nicht.");
       const sourceCardId = sourceCardIdFromAction(legalAction);
       if (
@@ -870,7 +877,7 @@ export function cardImplementationOperationLegalActions(
     );
   if (utility?.kind === "x_future_actions_and_credit_forfeit") {
     const maxX = Math.floor(
-      corpGeneralCreditAvailability(host.state) / utility.costMultiplier,
+      corpOperationCreditAvailability(host.state) / utility.costMultiplier,
     );
     const actions: LegalAction[] = [];
     for (let x = 1; x <= maxX; x += 1) {
@@ -903,7 +910,7 @@ export function cardImplementationOperationLegalActions(
     const totalCost = fixedPlayCostCredits(definition);
     if (
       host.state.corp.clicks < utilityClickCost ||
-      corpGeneralCreditAvailability(host.state) < totalCost ||
+      corpOperationCreditAvailability(host.state) < totalCost ||
       !canPlayCorpUtilityOperation(host, definition, utility)
     )
       return [];
@@ -944,7 +951,7 @@ export function cardImplementationOperationLegalActions(
     if (!binding) throw Error("operation_repair_capability_missing");
     const normalCredits = fixedPlayCostCredits(definition) + additionalCost;
     const alternatives =
-      normalCredits <= corpGeneralCreditAvailability(host.state)
+      normalCredits <= corpOperationCreditAvailability(host.state)
         ? operationIceRepairs(host.state, repair).map((q) => {
             const action = host.actions.buildLegalAction(
               host.state,
@@ -966,7 +973,7 @@ export function cardImplementationOperationLegalActions(
       .filter(
         (q) =>
           normalCredits + q.creditCost <=
-          corpGeneralCreditAvailability(host.state),
+          corpOperationCreditAvailability(host.state),
       )
       .map((q) => {
         const action = host.actions.buildLegalAction(
@@ -1004,13 +1011,14 @@ export function cardImplementationOperationLegalActions(
     if (!host.cards.operationIceRezActions)
       throw new Error("Operation-Rez-Owner fehlt.");
     const playCredits = fixedPlayCostCredits(definition) + additionalCost;
-    if (corpGeneralCreditAvailability(host.state) < playCredits) return [];
+    if (corpOperationCreditAvailability(host.state) < playCredits) return [];
     return host.cards
       .operationIceRezActions(cardId)
       .filter(
         (rez) =>
           host.state.corp.credits + corpIceRezCreditsAvailable(host.state) >=
           playCredits +
+            corpOperationSurcharge(host.state).amount +
             rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
       )
       .map((rez) =>
@@ -1057,7 +1065,7 @@ export function cardImplementationOperationLegalActions(
   if (
     !isVariableKludgeRez &&
     totalCost !== undefined &&
-    corpGeneralCreditAvailability(host.state) < totalCost
+    corpOperationCreditAvailability(host.state) < totalCost
   ) {
     return [];
   }
@@ -1071,9 +1079,9 @@ export function cardImplementationOperationLegalActions(
           freeRezEffect.amount.kind === "bounded_x_by_rez_cost_min_one"
             ? Math.min(
                 Math.max(1, targetRezCost),
-                corpGeneralCreditAvailability(host.state),
+                corpOperationCreditAvailability(host.state),
               )
-            : corpGeneralCreditAvailability(host.state);
+            : corpOperationCreditAvailability(host.state);
         for (let x = 1; x <= xUpperBound; x += 1) {
           actions.push(
             host.actions.buildLegalAction(
@@ -1255,7 +1263,7 @@ function onPlayCardImplementationChoicesAreAvailable(
             q.creditCost +
               fixedPlayCostCredits(definition) +
               onPlayCardImplementationAdditionalOperationCost(definition) <=
-            corpGeneralCreditAvailability(host.state),
+            corpOperationCreditAvailability(host.state),
         )
       )
         return false;

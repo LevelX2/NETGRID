@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
@@ -260,6 +261,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -775,6 +777,29 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.kind !== "runner_tagged"
     )
       invalid(path, "invalid Corp root rez restriction");
+  }
+  if (engine.runnerCorpOperationSurcharge !== undefined) {
+    const path = "$cardSpec.engine.runnerCorpOperationSurcharge";
+    const rule = closedObject(
+      engine.runnerCorpOperationSurcharge,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "credits",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "additional_credits_to_play_corp_operation" ||
+      !Number.isSafeInteger(rule.credits) ||
+      Number(rule.credits) <= 0 ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid public operation play fee");
   }
   if (engine.runnerDiscardPriceRootTrash !== undefined) {
     const path = "$cardSpec.engine.runnerDiscardPriceRootTrash";

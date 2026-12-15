@@ -16,6 +16,15 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (
+    legalAction.type === "play_operation" &&
+    typeof legalAction.payload?.corpOperationSurchargePaid === "number"
+  ) {
+    context.corpOperationSurchargePaid =
+      legalAction.payload.corpOperationSurchargePaid;
+    context.corpOperationSurchargeDefinitionIds =
+      legalAction.payload.corpOperationSurchargeDefinitionIds;
+  }
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [

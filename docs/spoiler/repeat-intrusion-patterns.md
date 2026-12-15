@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 72 spielbar · 82 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 73 spielbar · 81 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 24 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 25 von 77 Karten spielbar
 
 ### Programm
 
@@ -1388,7 +1388,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R056 · Gwen Pyro, Medienstar / Gwen Pyro, Media Personality
 
-**Ressource – Cyberpunk / Media / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 4
+**Ressource – Cyberpunk / Media / Unique** · Installation 6 · Rare · [ID 1264](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 4
 
 **DE** Solange Gwen Pyro im Spiel ist, muss die Korp zum Spielen einer Operation zusätzlich zu den normalen Kosten [2] zahlen.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Gwen Pyro, Medienstar“ auf die Hand des Runners zurückzugeben.
