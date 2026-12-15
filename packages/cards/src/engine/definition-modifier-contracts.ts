@@ -679,6 +679,7 @@ export type CardResolvedPrintedSubroutineImplementation =
     }
   | {
       kind: "end_the_run";
+      additionalCopiesPerRunnerIcebreakerCounter?: "rip";
       text: "*End the run.";
     }
   | {

@@ -9,6 +9,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 export type PublicIceRunSubroutineDerivation = {
   printedSubroutines: SubroutineDefinition[];
   appendedSubroutines: SubroutineDefinition[];
+  counterRepeatedSubroutines: SubroutineDefinition[];
 };
 
 /**
@@ -35,50 +36,76 @@ export function publicIceRunSubroutineDerivation(
     printedSubroutines,
   );
 
-  const adjustedPrintedSubroutines = printedSubroutines.map((subroutine) => {
-    if (subroutine.type === "initiate_trace") {
-      if (subroutine.traceLimitPerRunnerIcebreakerCounter !== undefined) {
-        const { traceLimitPerRunnerIcebreakerCounter: counter, ...bound } =
-          subroutine;
-        if (
-          typeof bound.traceLimit !== "number" ||
-          !Number.isSafeInteger(bound.traceLimit) ||
-          bound.traceLimit < 0 ||
-          counter !== "rip" ||
-          variableRez?.kind === "x_strength"
-        )
-          throw Error("counter_scaled_trace_binding_invalid");
-        return {
-          ...bound,
-          traceLimit:
-            bound.traceLimit +
-            totalPublicRunnerIcebreakerCounters(state, counter),
-        };
+  const counterRepeatedSubroutines: SubroutineDefinition[] = [];
+  const adjustedPrintedSubroutines = printedSubroutines.map(
+    (subroutine, printedIndex) => {
+      if (subroutine.additionalCopiesPerRunnerIcebreakerCounter !== undefined) {
+        const {
+          additionalCopiesPerRunnerIcebreakerCounter: counter,
+          ...bound
+        } = subroutine;
+        if (!instance || subroutine.type !== "end_the_run" || counter !== "rip")
+          throw Error("counter_repeated_subroutine_binding_invalid");
+        const count = totalPublicRunnerIcebreakerCounters(state, counter);
+        for (let index = 0; index < count; index++) {
+          counterRepeatedSubroutines.push({
+            id: `rip:${printedIndex}:${index}`,
+            type: "end_the_run",
+            provenance: [
+              "a",
+              instance.definitionId,
+              iceId,
+              printedIndex,
+              index,
+            ],
+          });
+        }
+        return bound;
       }
+      if (subroutine.type === "initiate_trace") {
+        if (subroutine.traceLimitPerRunnerIcebreakerCounter !== undefined) {
+          const { traceLimitPerRunnerIcebreakerCounter: counter, ...bound } =
+            subroutine;
+          if (
+            typeof bound.traceLimit !== "number" ||
+            !Number.isSafeInteger(bound.traceLimit) ||
+            bound.traceLimit < 0 ||
+            counter !== "rip" ||
+            variableRez?.kind === "x_strength"
+          )
+            throw Error("counter_scaled_trace_binding_invalid");
+          return {
+            ...bound,
+            traceLimit:
+              bound.traceLimit +
+              totalPublicRunnerIcebreakerCounters(state, counter),
+          };
+        }
 
+        if (
+          variableRez?.kind === "x_strength" &&
+          variableIceState?.family === "x_strength"
+        ) {
+          const value = Math.max(0, Math.floor(variableIceState.value));
+          return {
+            ...subroutine,
+            ...(variableRez.traceLimitFromValue ? { traceLimit: value } : {}),
+          };
+        }
+      }
       if (
-        variableRez?.kind === "x_strength" &&
-        variableIceState?.family === "x_strength"
+        subroutine.type === "do_damage" &&
+        dynamicDamageBinding !== undefined &&
+        dynamicDamageBinding.subroutineCapabilityKey === subroutine.id
       ) {
-        const value = Math.max(0, Math.floor(variableIceState.value));
         return {
           ...subroutine,
-          ...(variableRez.traceLimitFromValue ? { traceLimit: value } : {}),
+          amount: rezzedIceOutsideThisIce * dynamicDamageBinding.amountPerCount,
         };
       }
-    }
-    if (
-      subroutine.type === "do_damage" &&
-      dynamicDamageBinding !== undefined &&
-      dynamicDamageBinding.subroutineCapabilityKey === subroutine.id
-    ) {
-      return {
-        ...subroutine,
-        amount: rezzedIceOutsideThisIce * dynamicDamageBinding.amountPerCount,
-      };
-    }
-    return subroutine;
-  });
+      return subroutine;
+    },
+  );
 
   const appendedSubroutines: SubroutineDefinition[] = [];
   if (variableIceState?.family === "paid_end_the_run_subroutines") {
@@ -110,6 +137,7 @@ export function publicIceRunSubroutineDerivation(
   return {
     printedSubroutines: adjustedPrintedSubroutines,
     appendedSubroutines,
+    counterRepeatedSubroutines,
   };
 }
 

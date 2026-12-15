@@ -215,3 +215,22 @@ it("Beagle exposes the Engine's numeric trace limit and tag receipt to native AI
     traceSuccessEffect: { type: "add_tag", amount: 1 },
   });
 });
+
+it("Concentric Walls quotes independently identified hard stops to the native AI", () => {
+  const f = observedDoorwayFixture(false, 1117, 248, {
+    first: 2,
+    second: { definitionId: 226, counters: 1 },
+  });
+  const quote = getPlayerView(f.encounter, "runner")
+    .servers.find((s) => s.id === "rd")
+    ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+  const routines =
+    sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines ?? [];
+  expect(routines.map((r) => r.id)).toEqual(["0", "1", "2", "3"]);
+  expect(routines.map(isVisibleHardEndRunSubroutine)).toEqual([
+    true,
+    true,
+    true,
+    true,
+  ]);
+});

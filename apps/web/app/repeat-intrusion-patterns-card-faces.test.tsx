@@ -21,6 +21,7 @@ const cards = [
   { cardId: 1109, kind: "agenda", number: "c009" },
   { cardId: 1169, kind: "node", number: "c069" },
   { cardId: 1115, kind: "ice", number: "c015" },
+  { cardId: 1117, kind: "ice", number: "c017" },
 ] as const;
 
 describe("Repeat Intrusion Patterns added card faces", () => {

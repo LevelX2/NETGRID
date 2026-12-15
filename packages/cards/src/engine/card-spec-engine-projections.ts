@@ -363,6 +363,10 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: subroutine.kind,
+          ...(subroutine.kind === "end_the_run" &&
+          subroutine.additionalCopiesPerRunnerIcebreakerCounter === "rip"
+            ? { additionalCopiesPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter")
         return {
