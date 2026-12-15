@@ -1,3 +1,4 @@
+import { quoteRunnerRunHistoryEndTurnIncome } from "./run-history-end-turn-income";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
 import { basicTagActionCosts } from "./basic-tag-action-costs";
@@ -15,12 +16,22 @@ export function buildRunnerGainCreditAction(state: GameState): LegalAction {
 }
 
 export function buildRunnerEndTurnAction(state: GameState): LegalAction {
+  const payouts = quoteRunnerRunHistoryEndTurnIncome(state);
   return buildLegalAction(
     state,
     "runner",
     "end_turn",
     "Zug beenden",
     "game_rule",
+    [],
+    payouts.length
+      ? {
+          runnerRunHistoryEndTurnGainQuote: payouts.reduce(
+            (sum, entry) => sum + entry.amount,
+            0,
+          ),
+        }
+      : undefined,
   );
 }
 

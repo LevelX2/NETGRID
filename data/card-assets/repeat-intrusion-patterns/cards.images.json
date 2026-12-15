@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "133a759483bd42742eab5137e34546fadfad5b94b66f6d00e86d1e97613c9b0e",
+    "artworkManifest": "cf64d4e66d4083731d7dd39e7150c602c0b03b8db668462257f77fbbb13c8cc7",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -829,6 +829,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-43878b16b3f3c293.webp",
         "sha256": "43878b16b3f3c29356486c6cac3bff081227216d142d84c387eb330ac08b729b"
+      }
+    },
+    {
+      "cardId": 1194,
+      "printingId": "repeat_intrusion_patterns_rip-r017",
+      "printedSpecSHA256": "7b6ffba110a87db471d144bc352727b115d68cb21352f8c4af69dcc6ed82764c",
+      "title": { "de": "Überwachung", "en": "Surveillance" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-de-c8a4f45878d92f5b.webp",
+        "sha256": "c8a4f45878d92f5b32cf377a020be9c1a5aa27e4efe3b994cbb5700ecbf23629"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-en-3321bcd76ab6d793.webp",
+        "sha256": "3321bcd76ab6d793a02b6b8b173804c1565fe62d1c4e1b47ff076c84ce29295c"
       }
     },
     {

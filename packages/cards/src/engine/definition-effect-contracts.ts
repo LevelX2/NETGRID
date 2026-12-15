@@ -40,6 +40,11 @@ export type CardEffectImplementation =
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | GainCreditsForRunnerTrashHistoryEffectImplementation
+  | {
+      kind: "gain_credits_per_runner_run_this_turn";
+      amountPerRun: number;
+      visibility: "public";
+    }
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
   | IncreaseTraceBaseStrengthEffectImplementation

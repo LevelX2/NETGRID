@@ -323,8 +323,14 @@ export function localizedActionButtonLabel(
       return actionPresentationText(locale, "actionPurgeVirusCounters");
     case "forgo_action":
       return actionPresentationText(locale, "actionForgoAction");
-    case "end_turn":
-      return actionPresentationText(locale, "actionEndTurn");
+    case "end_turn": {
+      const expected = action.payload?.runnerRunHistoryEndTurnGainQuote;
+      return typeof expected === "number" && expected > 0
+        ? actionPresentationText(locale, "actionEndTurnWithRunIncome", {
+            amount: expected,
+          })
+        : actionPresentationText(locale, "actionEndTurn");
+    }
     case "move_to_set_aside":
       return actionPresentationText(locale, "actionMoveToSetAside");
     case "move_to_removed_from_game":

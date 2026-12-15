@@ -139,3 +139,8 @@ positive marker has a separate counter kind and affects offers and public
 strength without being confused with the card's own power-counter mechanics.
 The native development owner invests only when the exact marked copy opens
 an otherwise unreachable visible terminal access.
+
+Surveillance uses the Runner's actual run-start count for the turn, not the
+distinct-fort or successful-run histories. The payout sums all still-active
+copies, with separate sources, once during normal Runner end-turn settlement
+before the count resets. Invalid starts and the Corp's end turn do not pay.

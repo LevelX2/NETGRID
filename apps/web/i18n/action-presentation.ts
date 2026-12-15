@@ -80,6 +80,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAdvanceCard: "Advance installation",
   actionPlaceAdvancementOnOneCard:
     "Place {amount} advancement counters on 1 card",
+  actionEndTurnWithRunIncome: "End turn (run income: {amount})",
   actionEndTurn: "End turn",
   actionStopInstallSequence: "End installation sequence",
   actionConfirmDecision: "Confirm decision",
@@ -813,6 +814,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceCard: "Installation ausbauen",
   actionPlaceAdvancementOnOneCard:
     "{amount} Entwicklungsmarker auf 1 Karte legen",
+  actionEndTurnWithRunIncome: "Zug beenden (Einkommen aus Runs: {amount})",
   actionEndTurn: "Zug beenden",
   actionStopInstallSequence: "Installationssequenz beenden",
   actionConfirmDecision: "Entscheidung bestätigen",
@@ -1553,6 +1555,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceCard: "Avancer l'installation",
   actionPlaceAdvancementOnOneCard:
     "Placer {amount} pions avancement sur 1 carte",
+  actionEndTurnWithRunIncome: "Fin du tour (revenu des piratages : {amount})",
   actionEndTurn: "Terminer le tour",
   actionStopInstallSequence: "Terminer la séquence d'installation",
   actionConfirmDecision: "Confirmer la décision",

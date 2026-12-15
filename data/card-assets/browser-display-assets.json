@@ -5927,6 +5927,22 @@
             }
           },
           {
+            "cardId": 1194,
+            "printingId": "repeat_intrusion_patterns_rip-r017",
+            "title": {
+              "de": "Überwachung",
+              "en": "Surveillance"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-en-3321bcd76ab6d793.webp",
+              "sha256": "3321bcd76ab6d793a02b6b8b173804c1565fe62d1c4e1b47ff076c84ce29295c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-de-c8a4f45878d92f5b.webp",
+              "sha256": "c8a4f45878d92f5b32cf377a020be9c1a5aa27e4efe3b994cbb5700ecbf23629"
+            }
+          },
+          {
             "cardId": 1198,
             "printingId": "repeat_intrusion_patterns_rip-r021",
             "title": {
