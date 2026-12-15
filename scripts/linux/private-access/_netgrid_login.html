@@ -15,14 +15,21 @@
         <p class="label">Privater Spielserver</p>
         <h1 id="title">Anmelden</h1>
         <form method="post">
-          <label id="loginField"
-            >Anmeldename<input
+          <label id="loginField">
+            <span id="loginLabel">Anmeldename</span
+            ><input
               id="login"
               name="username"
+              autocapitalize="off"
+              spellcheck="false"
               autocomplete="username"
               maxlength="32"
               required
           /></label>
+          <small id="nameHint" hidden
+            >Dieser Name wird im Spiel angezeigt. Verwende 3 bis 32 Buchstaben,
+            Ziffern, Punkte, Bindestriche oder Unterstriche.</small
+          >
           <label id="codeField" hidden
             ><span>Einladungscode</span
             ><input

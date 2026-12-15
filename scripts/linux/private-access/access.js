@@ -21,7 +21,10 @@ function select(next, token = "") {
   const loggingIn = mode === "login";
   byId("title").textContent = modes[mode];
   submit.textContent = mode === "invite" ? "Konto aktivieren" : modes[mode];
-  byId("loginField").hidden = login.disabled = !loggingIn;
+  byId("loginField").hidden = login.disabled = mode === "reset";
+  byId("loginLabel").textContent =
+    mode === "invite" ? "Spielername wählen" : "Anmeldename";
+  byId("nameHint").hidden = mode !== "invite";
   byId("codeField").hidden = code.disabled = loggingIn;
   byId("repeatField").hidden = repeat.disabled = loggingIn;
   byId("hint").hidden = loggingIn;
@@ -35,7 +38,7 @@ function select(next, token = "") {
 }
 for (const button of buttons)
   button.onclick = () => select(button.dataset.mode);
-const query = new URLSearchParams(location.search);
+const query = new URLSearchParams(location.hash.slice(1) || location.search);
 const initial = query.has("invite")
   ? "invite"
   : query.has("reset")
@@ -67,7 +70,7 @@ form.onsubmit = async (event) => {
     mode === "login"
       ? { loginName: login.value.trim(), password: password.value }
       : mode === "invite"
-        ? { password: password.value }
+        ? { loginName: login.value.trim(), password: password.value }
         : { newPassword: password.value };
   for (const button of [submit, ...buttons]) button.disabled = true;
   try {
@@ -91,6 +94,16 @@ form.onsubmit = async (event) => {
       location.replace(location.href);
       return;
     }
+    if (response.status === 400 && mode === "invite") {
+      const { error } = await response.json();
+      statusLine.textContent =
+        error?.code === "login_name_unavailable"
+          ? "Der Name ist schon vergeben. Wähle einen anderen Namen. Dein Code bleibt gültig."
+          : error?.code === "login_name_invalid"
+            ? "Bitte prüfe deinen Spielernamen."
+            : "Bitte prüfe die Passwortregeln.";
+      return;
+    }
     statusLine.textContent =
       response.status === 429
         ? "Zu viele Versuche. Bitte warte kurz."
@@ -103,7 +116,7 @@ form.onsubmit = async (event) => {
               : "Der Zugang ist gerade nicht verfügbar.";
   } catch {
     statusLine.textContent =
-      "Verbindung fehlgeschlagen. Prüfe den privaten Zugang.";
+      "Verbindung fehlgeschlagen. Bitte versuche es erneut.";
   } finally {
     for (const button of [submit, ...buttons]) button.disabled = false;
   }

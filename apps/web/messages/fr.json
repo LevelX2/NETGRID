@@ -400,6 +400,8 @@
       "newPassword": "Nouveau mot de passe",
       "passwordHelp": "Au moins 15 caractères ; toutes les sessions se termineront après le changement.",
       "administration": "Administration",
+      "createInviteCode": "Créer un code d’invitation",
+      "inviteSelfHelp": "Chaque code est valable une seule fois pendant 72 heures. Partagez le code ou le lien. Chaque joueur choisit son nom et son mot de passe. Copiez les invitations avant de quitter cette vue.",
       "inviteAccount": "Inviter un compte",
       "displayName": "Nom d'affichage",
       "createInviteLink": "Créer un lien d'invitation",

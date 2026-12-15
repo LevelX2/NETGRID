@@ -204,18 +204,27 @@ export function rejoinAccountPublicMatch(
 }
 
 export function createAccountInvite(
-  input: { loginName: string; displayName: string; csrfToken: string },
+  input: {
+    loginName: string;
+    displayName: string;
+    csrfToken: string;
+    chooseName?: boolean;
+  },
   fetcher: AccountFetch = fetch,
 ): Promise<{
   inviteToken: string;
-  invite: { loginName: string; displayName: string; expiresAt: string };
+  invite: { loginName?: string; displayName?: string; expiresAt: string };
 }> {
   return accountRequest(fetcher, "/api/account/admin/invites", {
     ...mutation(input.csrfToken),
-    body: JSON.stringify({
-      loginName: input.loginName,
-      displayName: input.displayName,
-    }),
+    body: JSON.stringify(
+      input.chooseName
+        ? {}
+        : {
+            loginName: input.loginName,
+            displayName: input.displayName,
+          },
+    ),
   });
 }
 

@@ -31,6 +31,7 @@ export function AccountPanel({
   const [adminLoginName, setAdminLoginName] = useState("");
   const [adminDisplayName, setAdminDisplayName] = useState("");
   const [issuedLink, setIssuedLink] = useState("");
+  const [issuedCodes, setIssuedCodes] = useState<string[]>([]);
   const [profileName, setProfileName] = useState("");
   const [registrationName, setRegistrationName] = useState("");
   const [registrationLogin, setRegistrationLogin] = useState("");
@@ -196,7 +197,12 @@ export function AccountPanel({
                   void accountSession
                     .createInvite(adminLoginName, adminDisplayName)
                     .then((created) => {
-                      if (created)
+                      if (created && accountSession.required) {
+                        setIssuedCodes((current) => [
+                          created.inviteToken,
+                          ...current,
+                        ]);
+                      } else if (created)
                         setIssuedLink(
                           `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
                         );
@@ -204,31 +210,65 @@ export function AccountPanel({
                 }}
               >
                 <h3>{t("inviteAccount")}</h3>
-                <label>
-                  {t("loginName")}
-                  <input
-                    onChange={(event) => setAdminLoginName(event.target.value)}
-                    required
-                    value={adminLoginName}
-                  />
-                </label>
-                <label>
-                  {t("displayName")}
-                  <input
-                    onChange={(event) =>
-                      setAdminDisplayName(event.target.value)
-                    }
-                    required
-                    value={adminDisplayName}
-                  />
-                </label>
+                {accountSession.required ? (
+                  <small>{t("inviteSelfHelp")}</small>
+                ) : (
+                  <>
+                    <label>
+                      {t("loginName")}
+                      <input
+                        onChange={(event) =>
+                          setAdminLoginName(event.target.value)
+                        }
+                        required
+                        value={adminLoginName}
+                      />
+                    </label>
+                    <label>
+                      {t("displayName")}
+                      <input
+                        onChange={(event) =>
+                          setAdminDisplayName(event.target.value)
+                        }
+                        required
+                        value={adminDisplayName}
+                      />
+                    </label>
+                  </>
+                )}
                 <button
                   className="button primary"
                   disabled={accountSession.busy}
                   type="submit"
                 >
-                  {t("createInviteLink")}
+                  {accountSession.required
+                    ? t("createInviteCode")
+                    : t("createInviteLink")}
                 </button>
+                {issuedCodes.map((code, index) => (
+                  <div key={code} className="accountIssuedLink">
+                    <label>
+                      {t("inviteCode")} {issuedCodes.length - index}
+                      <input
+                        readOnly
+                        value={code}
+                        onFocus={(e) => e.currentTarget.select()}
+                      />
+                    </label>
+                    <label>
+                      {t("oneTimeLink")}
+                      <input
+                        readOnly
+                        value={
+                          window.location.origin +
+                          "/#invite=" +
+                          encodeURIComponent(code)
+                        }
+                        onFocus={(e) => e.currentTarget.select()}
+                      />
+                    </label>
+                  </div>
+                ))}
               </form>
               <form
                 className="accountForm"
@@ -239,7 +279,7 @@ export function AccountPanel({
                     .then((created) => {
                       if (created)
                         setIssuedLink(
-                          `${window.location.origin}/?reset=${encodeURIComponent(created.resetToken)}`,
+                          `${window.location.origin}/${accountSession.required ? "#" : "?"}reset=${encodeURIComponent(created.resetToken)}`,
                         );
                     });
                 }}

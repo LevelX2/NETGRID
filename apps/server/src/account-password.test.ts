@@ -14,6 +14,77 @@ import {
 } from "./account-session";
 
 describe("AccountAuthService", () => {
+  it("issues independent unnamed codes and claims each once with the player's chosen name", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-invite-test-"));
+    const sqlite = new SqliteAccountStorage({
+      dbPath: join(dir, "test.sqlite"),
+    });
+    try {
+      for (const storage of [sqlite, new InMemoryAccountStorage()]) {
+        let now = "2026-12-01T10:00:00.000Z";
+        const service = new AccountAuthService(storage, {
+          tokenSalt: "synthetic-invite-test",
+          passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+          now: () => now,
+        });
+        const password = "Only for the synthetic accounts";
+        const admin = await service.bootstrapAdmin({
+          loginName: "control",
+          displayName: "Control",
+          password,
+        });
+        const codes = await Promise.all(
+          Array.from({ length: 12 }, () =>
+            service.createInvite({
+              chooseName: true,
+              createdByAccountId: admin.account.accountId,
+            }),
+          ),
+        );
+        expect(new Set(codes.map((x) => x.inviteToken)).size).toBe(12);
+        expect(await storage.countAccounts()).toBe(1);
+        const accept = (i: number, loginName: string, pass = password) =>
+          service.acceptInvite({
+            inviteToken: codes[i]!.inviteToken,
+            loginName,
+            password: pass,
+          });
+        await expect(accept(0, "CONTROL")).rejects.toThrow(
+          "login_name_unavailable",
+        );
+        await expect(accept(0, "x")).rejects.toThrow("login_name_invalid");
+        await expect(accept(0, "Sonne", "short")).rejects.toThrow(
+          "account_password_too_short",
+        );
+        const result = await accept(0, "Sonne");
+        expect(result?.account).toMatchObject({
+          role: "user",
+          displayName: "Sonne",
+          loginName: "Sonne",
+        });
+        expect((await service.login({ loginName: "sonne", password })).ok).toBe(
+          true,
+        );
+        expect(await accept(0, "Mond")).toBeUndefined();
+        const races = await Promise.all([accept(1, "Blau"), accept(1, "Grün")]);
+        expect(races.filter(Boolean)).toHaveLength(1);
+        expect(await storage.countAccounts()).toBe(3);
+        const names = await Promise.allSettled([
+          accept(2, "Mars"),
+          accept(3, "mars"),
+        ]);
+        expect(names.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+        expect(
+          await accept(names[0]?.status === "rejected" ? 2 : 3, "Venus"),
+        ).toBeDefined();
+        now = "2026-12-04T10:00:00.000Z";
+        expect(await accept(4, "Erde")).toBeUndefined();
+      }
+    } finally {
+      sqlite.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
   it("bootstraps one admin, persists only password hashes, and logs in with a revocable session", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-account-password-"));
     const dbPath = join(dir, "netgrid.sqlite");

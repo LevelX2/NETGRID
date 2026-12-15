@@ -82,6 +82,7 @@ export function configuration(role, env) {
     NEXT_TELEMETRY_DISABLED: "1",
     NETGRID_RUNTIME_PROFILE: "release",
     NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+    NETGRID_TRUST_PROXY_HEADERS: "true",
     NETGRID_ACCOUNT_ACCESS_MODE: "invite_only",
     NETGRID_PUBLIC_HOST: origin.hostname,
     NETGRID_WEB_BASE_URL: origin.origin,

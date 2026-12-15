@@ -314,6 +314,7 @@ export function useAccountSession() {
       setState((current) => ({ ...current, busy: true, error: "" }));
       try {
         const created = await createAccountInvite({
+          chooseName: required,
           loginName,
           displayName,
           csrfToken,
@@ -329,7 +330,7 @@ export function useAccountSession() {
         return null;
       }
     },
-    [csrfToken, t],
+    [csrfToken, t, required],
   );
 
   const createReset = useCallback(
