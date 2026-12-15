@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **81 Karten**:
-**15 aus Chrysalid Matrix und 66 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **82 Karten**:
+**15 aus Chrysalid Matrix und 67 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 66 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 67 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **147 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **146 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -76,6 +76,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C043 | 1143 | [Virtual Firestorm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c043_virtual-firestorm.card-spec.ts) | ICE | Gemeinsame Programmwahl bis zur aktuell öffentlichen RIP-Summe; Auswahlmenge und jede Zielinstanz werden erneut geprüft. | Eigene Vollkarte in DE und EN |
 | RIP-C049 | 1149 | [Fortress Restructuring](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec.ts) | Operation | Kostenfreie Installation eines HQ-ICE als innerstes ICE an einem bestehenden Fort | Eigene Vollkarte in DE und EN |
 | RIP-C054 | 1154 | [Statistical Analysis](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c054_statistical-analysis.card-spec.ts) | Operation–Research | Ziehe drei, ordne danach zwei beliebige HQ-Karten privat an der Spitze von F&E | Eigene Vollkarte in DE und EN |
+| RIP-C055 | 1155 | [Technology Sell-Off](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c055_technology-sell-off.card-spec.ts) | Operation | Verdeckter Abwurf bis fünf; zwei Credits pro tatsächlich abgelegter Karte | Eigene Vollkarte in DE und EN |
 | RIP-C041 |   1141 | [Sparticus](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec.ts) | ICE | Skalierende Sentry mit drei Hirnschaden-Subroutinen; das Runende gehört ausschließlich zur dritten. | Eigene Vollkarte in DE und EN |
 | RIP-C007 |   1107 | [Pattern Development](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) | Agenda | Beim Zugriff erhält jeder öffentliche installierte Icebreaker genau einen RIP-Marker. | Eigene Vollkarte in DE und EN |
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
@@ -131,7 +132,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 66 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 67 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -314,7 +315,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C050 | Net-Psychosis                | E      | Endzugschaden aus Verhältnis Runs/Statusmarker; Marker mit Programmtrash entfernen.                                           |
 | RIP-C051 | Public Knowledge             | G      | Spezifische Aufdeckziele anbieten; erst nach Runner-Zustimmung aufdecken und pro Ziel auszahlen.                              |
 | RIP-C052 | Selective Recall             | G      | Korp durchsucht gegnerischen Stack und entfernt alle gewählten Namenskopien aus Stack und Installation.                       |
-| RIP-C055 | Technology Sell-Off          | E      | Bis fünf obere R&D-Karten trashen und Credits nach tatsächlich gewählter Menge zahlen.                                        |
 | RIP-C056 | Underworld Resources         | E      | Moduswahl: Unique-Nichthidden-Ressource trashen oder Heap-Karte entfernen; Filter und RFG-Zielwahl ergänzen.                  |
 | RIP-C057 | Damage Control Center        | G      | Korp-ICE-Trashschutz, gegnerische Viruswahl, Installationsbündel und Bad-Publicity-Abbau beim Runnertrash.                    |
 | RIP-C058 | ESA Quality Organization     | E      | Frei auszahlbaren Korp-Vorrat mit verbrauchsabhängiger Auffüllung ergänzen; vorhandener Korp-Recurringpool ist tracegebunden. |

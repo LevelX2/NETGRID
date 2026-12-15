@@ -1,3 +1,7 @@
+import {
+  resolveTrashUpToFromRd,
+  trashUpToFromRdActions,
+} from "./corp-operation-trash-from-rd";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import {
   innermostHqIcePlacementTargets,
@@ -300,6 +304,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "trash_up_to_from_rd_gain_credits":
+      return true;
     case "draw_corp_cards_then_order_hq_on_rd":
       return host.state.corp.rd.length > 0;
     case "install_hq_ice_innermost_without_install_costs":
@@ -383,6 +389,9 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "trash_up_to_from_rd_gain_credits":
+      resolveTrashUpToFromRd(host.state, legalAction, definition, utility);
+      return;
     case "draw_corp_cards_then_order_hq_on_rd": {
       const sourceCardId = sourceCardIdFromAction(legalAction);
       if (
@@ -809,6 +818,14 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "trash_up_to_from_rd_gain_credits")
+    return trashUpToFromRdActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
   if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
     return innermostHqIceOperationActions(
       host.state,

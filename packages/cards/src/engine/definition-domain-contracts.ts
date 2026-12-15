@@ -84,6 +84,11 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "trash_up_to_from_rd_gain_credits";
+      maximum: number;
+      creditsPerCard: number;
+    }
+  | {
       kind: "draw_corp_cards_then_order_hq_on_rd";
       drawCount: number;
       putBackCount: number;

@@ -149,6 +149,14 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (s("hiddenZoneAction") === "trash_rd_for_income") {
+    const { say } = facts;
+    const count = n("trashedCardsCount");
+    const credits = n("operationRdTrashCredits");
+    if (count === undefined || credits === undefined)
+      throw Error("chronicle_rd_trash_income_unbound");
+    return say("operationRdTrashIncome", { count, credits });
+  }
   if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
     const { say } = facts;
     const status = s("orderedHqOnRdStatus");
