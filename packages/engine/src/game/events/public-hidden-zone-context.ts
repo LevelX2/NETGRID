@@ -93,10 +93,11 @@ export function applyPublicHiddenZoneContext(
       if (typeof p[key] === "number" || typeof p[key] === "boolean")
         context[key] = p[key];
   }
-  if (p?.hiddenZoneBarrier === true) {
+  if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
-    if (p.hiddenZoneAction === "trash_rd_for_income") {
+    if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
+      const p = legalAction.payload;
       if (
         !Number.isSafeInteger(p.trashedCardsCount) ||
         Number(p.trashedCardsCount) < 0 ||
