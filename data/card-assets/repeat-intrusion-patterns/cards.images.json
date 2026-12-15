@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "c1bc9e8b6eb72ead8f13a27cc3bb145908bfbe01eb84f0f6339c9642e5713c35",
+    "artworkManifest": "d4afbef51fe31655838718e93e423a459b11738d5201b7eb59fddc83d77a5319",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -442,6 +442,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-d04f9129c31e12f3.webp",
         "sha256": "d04f9129c31e12f385d678efb6b1e02b6fde3874cfc98ec0bf5eaefead5e9e49"
+      }
+    },
+    {
+      "cardId": 1128,
+      "printingId": "repeat_intrusion_patterns_rip-c028",
+      "printedSpecSHA256": "666765eda42607d79c595d92a0259c687dabbe03e0fb76c5922a7e9554e0a56b",
+      "title": {
+        "de": "Irrgarten der Verrenkungen",
+        "en": "Maze of Contortions"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-de-ac2e7469e647e35c.webp",
+        "sha256": "ac2e7469e647e35cb95c238e23b0a8b10b1e22b2a8b7505fb3dcc88c8b627e5e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-en-9f7f8ed2ce257852.webp",
+        "sha256": "9f7f8ed2ce257852b8623f296f3831e2e588cf972735cd27e4430b720a1fdf0a"
       }
     },
     {

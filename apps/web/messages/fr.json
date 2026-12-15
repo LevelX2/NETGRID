@@ -3417,6 +3417,7 @@
       "subroutine_give_runner_tag": "le Runner reçoit {amount} {amount, select, 1 {tag} other {tags}}",
       "subroutine_initiate_trace": "traque lancée avec une force de {trace}",
       "subroutine_set_run_encounter_tax": "les prochaines rencontres de glaces coûtent {amount} {amount, select, 1 {crédit} other {crédits}} supplémentaires",
+      "subroutine_set_run_rip_break_subroutine_cost_modifier": "neutraliser chaque routine coûte {amount} {amount, select, 1 {crédit supplémentaire} other {crédits supplémentaires}} jusqu’à la fin du run tant qu’un brise-glace a un marqueur RIP",
       "subroutine_set_run_break_subroutine_cost_modifier": "neutraliser des routines coûte {amount} {amount, select, 1 {crédit} other {crédits}} supplémentaires pendant ce piratage",
       "subroutine_set_run_future_end_the_run_subroutine": "les prochaines glaces gagnent une routine supplémentaire terminant le piratage",
       "subroutine_set_run_active_ice_program_trash": "effacement de programme prévu pour la glace active",

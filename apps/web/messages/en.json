@@ -3417,6 +3417,7 @@
       "subroutine_give_runner_tag": "Runner receives {amount} {amount, select, 1 {tag} other {tags}}",
       "subroutine_initiate_trace": "started a trace with strength {trace}",
       "subroutine_set_run_encounter_tax": "later ICE encounters cost {amount} {amount, select, 1 {additional credit} other {additional credits}}",
+      "subroutine_set_run_rip_break_subroutine_cost_modifier": "each break costs {amount} {amount, select, 1 {additional credit} other {additional credits}} for the rest of the run while any icebreaker has a RIP counter",
       "subroutine_set_run_break_subroutine_cost_modifier": "breaking subroutines costs {amount} {amount, select, 1 {additional credit} other {additional credits}} during this run",
       "subroutine_set_run_future_end_the_run_subroutine": "later ICE gain an additional end-the-run subroutine",
       "subroutine_set_run_active_ice_program_trash": "scheduled program trash for active ICE",
