@@ -115,7 +115,9 @@ unverändert und werden in der Maintenance nebeneinander angezeigt. Im
 einfachen Modus angelegte Profile erhalten derzeit einen automatisch
 erzeugten `local_…`-Anmeldenamen; beim späteren Wechsel zu `protected` ist
 genau dieser in der Maintenance sichtbare Name zu verwenden.
-Das Maintenance-Passwort ist unabhängig von allen Spielerpasswörtern.
+Ein eigenständiges lokales Maintenance-Passwort bleibt vom Spielerpasswort
+getrennt. Bei Wartung mit einer passwortgeschützten Admin-Sitzung gilt
+das Kontopasswort für die Bestätigung sensibler Vorgänge.
 
 Die Maintenance bietet aus `invite_only` beide lokalen Zielmodi an. Für
 `protected` werden ausschließlich aktive Profile mit Passwörtern übermittelt;
