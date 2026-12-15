@@ -1061,4 +1061,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1211, "on_play_gain_credits_per_installed_resource_subtype"],
   [1178, "icebreaker_abilities_break_subroutine"],
   [1178, "icebreaker_abilities_increase_strength"],
+  [1180, "icebreaker_abilities_break_subroutine"],
+  [1180, "icebreaker_abilities_increase_strength"],
 ];

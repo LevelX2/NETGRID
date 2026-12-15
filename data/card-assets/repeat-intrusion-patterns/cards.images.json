@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "a21ac0f47de1522d881212af2bf3477aa56bf54270b43f37b29e4606a55219e8",
+    "artworkManifest": "fa93a5f65990a65caeefc57cbf4352eb4952ea1667bbec5ea2726be26e7c4fe5",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "344bdf45c837750c6fd4e886a2294905619e4ac8bc7e1ecfee919841330d419c",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -308,6 +308,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-fbc1ea84ae1cb707.webp",
         "sha256": "fbc1ea84ae1cb7073db15160ec0893bf39250e1ec0b22fd222fd8725e733dfd3"
+      }
+    },
+    {
+      "cardId": 1180,
+      "printingId": "repeat_intrusion_patterns_rip-r003",
+      "printedSpecSHA256": "f4214d0410ad042f88f4fbeed2e556743397efb03097b6db833246b342af8abe",
+      "title": { "de": "AutoPing™-Prototyp", "en": "AutoPing™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-de-c8413f9a8de1d8c0.webp",
+        "sha256": "c8413f9a8de1d8c02a4a3f73cc14e1bfe34acf94b35113cfcc11739cf3263f87"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-00784c4685cd9ce5.webp",
+        "sha256": "00784c4685cd9ce5480fe513a0a1cc393bc2361e213d33c2a5b72afb038a1e1e"
       }
     },
     {
