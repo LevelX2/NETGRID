@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 51 spielbar · 103 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 52 spielbar · 102 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 40 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 41 von 77 Karten spielbar
 
 ### Agenda
 
@@ -682,7 +682,7 @@ Quality counter: Gain [1].
 
 #### RIP-C060 · Grabwächter / Gravekeeper
 
-**Node – AI / Ambush** · Rez 4 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 4
+**Node – AI / Ambush** · Rez 4 · Trashkosten 0 · Rare · [ID 1160](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 4
 
 **DE** Du darfst diese Node vor und nach dem Rezzen entwickeln. Greift der Runner auf sie zu, lege für jeden Entwicklungsmarker auf dieser Node 1 RIP-Marker auf einen beliebigen Icebreaker.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.

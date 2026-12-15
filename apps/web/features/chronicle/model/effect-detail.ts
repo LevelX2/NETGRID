@@ -40,6 +40,7 @@ export function chronicleEffectDetail(
           : "details.ripAccessNoTargets",
         {
           source: source ?? t("card.unknown"),
+          amount: effect.amount || 1,
         },
       ),
     };

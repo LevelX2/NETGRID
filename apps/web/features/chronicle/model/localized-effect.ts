@@ -240,7 +240,7 @@ export function formatSemanticChronicleEffect(
           source: sourceTitle,
           card: target ?? sourceTitle,
           counter: counterTitle("rip", translate, amount),
-          amount,
+          amount: ripChoiceOpened ? amount || 1 : amount,
           remaining: numberValue(effect.remainingCounters) ?? 0,
         },
       ),

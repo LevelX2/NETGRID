@@ -2704,7 +2704,7 @@
     "details": {
       "ripDieRunEnds": "{source} : la routine {number} obtient {roll} pour {threshold} marqueurs RIP et met fin au piratage.",
       "ripDieRunContinues": "{source} : la routine {number} obtient {roll} pour {threshold} marqueurs RIP. Le piratage continue.",
-      "ripAccessChooseTarget": "{source} : la Corpo choisit un brise-glace installé pour 1 marqueur RIP.",
+      "ripAccessChooseTarget": "{source} : la Corpo choisit un brise-glace installé pour {amount, plural, one {# marqueur RIP} other {# marqueurs RIP}}.",
       "ripAccessNoTargets": "{source} : aucun brise-glace installé, aucun marqueur RIP placé.",
       "iceReserve_preparation_opened": "{source} : des glaces des Archives peuvent être stockées face visible comme pièces de rechange inactives.",
       "iceReserve_preparation_declined": "{source} : aucune pièce de rechange stockée.",
