@@ -44,16 +44,9 @@ function runnerInstallCreditCostWithSourceFilter(
   if (!instance) throw new Error("RUNNER_INSTALL_COST_TARGET_MISSING");
   if (definition.id !== instance.definitionId)
     throw new Error("RUNNER_INSTALL_COST_DEFINITION_MISMATCH");
-  const base = definition.installCost ?? 0;
   const reserve = programReserveBinding(state, cardId);
-  if (reserve)
-    return Math.max(
-      0,
-      base -
-        (reserve.sourceCardId === excludedSourceId
-          ? 0
-          : reserve.installDiscount),
-    );
+  const base = creditPriceAfterReserve(definition, reserve, excludedSourceId);
+  if (reserve && definition.type !== "hardware") return base;
   if (
     instance.controller !== "runner" ||
     instance.zone.side !== "runner" ||
@@ -109,6 +102,18 @@ function runnerInstallCreditCostWithSourceFilter(
   return Math.max(0, base - reduction);
 }
 
+function creditPriceAfterReserve(
+  definition: CardDefinition,
+  reserve: ReturnType<typeof programReserveBinding>,
+  excludedSourceId?: CardInstanceId,
+): number {
+  const grantedReduction =
+    reserve && reserve.sourceCardId !== excludedSourceId
+      ? reserve.installDiscount
+      : 0;
+  return Math.max(0, (definition.installCost ?? 0) - grantedReduction);
+}
+
 /** Effective continuous hardware savings, separately from any one-shot grants. */
 export function runnerHardwareInstallCreditQuote(
   state: GameState,
@@ -127,7 +132,11 @@ export function runnerHardwareInstallCreditQuote(
   );
   return {
     price,
-    reduction: (definition.installCost ?? 0) - price,
+    reduction:
+      creditPriceAfterReserve(
+        definition,
+        programReserveBinding(state, cardId),
+      ) - price,
     sourceDefinitionIds: [...new Set(sourceCardIds)].map(
       (id) => state.cardInstances[id]!.definitionId,
     ),
