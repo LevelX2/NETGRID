@@ -16,6 +16,7 @@ import {
   validateCorpPositionFeatures,
 } from "./corp-position-features";
 import {
+  assertCorpStudyReplay,
   checkCorpStudyDecks,
   createCorpPositionRecorder,
 } from "./corp-position-recorder";
@@ -61,6 +62,41 @@ describe("private Corp position study", () => {
       },
     });
   }, 60000);
+
+  it("keeps a failed study closed and reports only the location and failure type", () => {
+    const failure = {
+      code: "missing_plan_module_coverage",
+      side: "runner",
+      stateVersion: reference.actions,
+      timingPoint: "run.encounter_ice",
+    } as const;
+    expect.assertions(2);
+    try {
+      assertCorpStudyReplay(
+        {
+          ...reference,
+          terminationKind: "runtime_failure",
+          runtimeFailures: [
+            {
+              ...failure,
+              classified: true,
+              removalCondition: "private detail",
+              unresolvedActionIds: ["private"],
+            },
+          ],
+        },
+        reference.finalStateHash,
+      );
+    } catch (e) {
+      expect((e as Error).message).toBe("corp_position:invalid_run");
+      expect((e as Error).cause).toEqual({
+        replay: true,
+        actions: reference.actions,
+        termination: "runtime_failure",
+        failures: [failure],
+      });
+    }
+  });
 
   it("samples one pre-choice Corp view despite setup, draw, follow-ups and rez in a run", () => {
     expect(reference.replayOk).toBe(true);

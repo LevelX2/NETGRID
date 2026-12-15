@@ -4,6 +4,7 @@ import { resolveIceReserveLifecycle } from "../install/corp-ice-reserve-lifecycl
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
 import { completeCorpDrawPublicResult } from "../hidden-zone/corp-draw-public-result";
 import { resolveProgramReserve } from "../run/open-program-reserve";
+import { resolveRunHardwareSearch } from "../run/successful-run-hardware";
 import { resolveSuccessfulRunSparePart } from "../run/successful-run-spare-part";
 import {
   resolveSuccessfulRunTagCredits,
@@ -1286,6 +1287,13 @@ export function createPendingChoiceRuntimeHosts(
             playerAction,
           );
         },
+        resolveRunHardwareSearch: (state, action, player) =>
+          resolveRunHardwareSearch(
+            deps.installCardHost(state),
+            action,
+            player,
+            links.shuffleRunnerStack,
+          ),
         resolveSuccessfulRunSparePart: (state, legalAction, playerAction) =>
           resolveSuccessfulRunSparePart(
             state,

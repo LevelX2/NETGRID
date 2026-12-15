@@ -112,7 +112,6 @@ export function assessReserveTradeSource(
       profile.actions + action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0);
   const workshop =
     admitted &&
-    !!material &&
     profile.fromZone === "heap" &&
     workshopFollowUp(
       input,
@@ -150,7 +149,6 @@ export function runnerReserveTradePreparations(
       (!f.material || materialValue > 0);
     if (!admitted) return [];
     const workshop =
-      !!f.material &&
       f.profile.fromZone === "heap" &&
       workshopFollowUp(
         input,

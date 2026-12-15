@@ -1,5 +1,6 @@
 import { runnerInstalledTrashSelection } from "./run-window-installed-trash";
 import { runnerProgramReserveSelection } from "./run-window-program-reserve";
+import { runnerHardwareSearchSelection } from "./run-window-hardware-search";
 import { runnerSparePartReturnSelection } from "./run-window-spare-part-return";
 import { boundOwner } from "./run-window-choice-origin";
 import { boundRunnerRdReorderChoice } from "./run-window-rd-reorder-choice";
@@ -25,16 +26,28 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful-run-credit-payoff";
 
-function family(choice: PendingChoice | undefined) {
+import {
+  isStackInspectionChoice,
+  stackInspectionDevelopments,
+} from "../hand-development/stack-inspection";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
+
+function family(input: AiDecisionInput) {
+  const { pendingChoice: choice, run } = input.playerView;
+  if (run?.successful && choice && isStackInspectionChoice(choice.source))
+    return "installed_inspection" as const;
   if (
     choice?.side === "runner" &&
     choice.source === "card_implementation.runner_installed_multi_trash"
   )
     return "installed_trash" as const;
   if (
-    choice?.source === "successful_run.return_spare_part" ||
-    choice?.source === "successful_run.return_heap_hardware"
+    choice?.source === "successful_run.search_stack_hardware" ||
+    choice?.source === "successful_run.install_stack_hardware"
   )
+    return "hardware_search" as const;
+  if (choice?.source === "successful_run.return_spare_part")
     return "spare_part_return" as const;
   if (choice?.source === "successful_run.program_reserve")
     return "program_reserve" as const;
@@ -112,7 +125,7 @@ export function resolvePlanBoundRunnerOptionalRunChoice(
 ): EngineWindowResolution | undefined {
   const input = context.input,
     choice = input.playerView.pendingChoice;
-  if (!family(choice) || family(choice) === "rd_reorder") return undefined;
+  if (!family(input) || family(input) === "rd_reorder") return undefined;
   // The original choice remains visible while its payment is suspended. The
   // actual current actions belong to the existing funding continuation owner.
   if (
@@ -154,8 +167,10 @@ export function bindRunnerOptionalRunChoice(
   input: AiDecisionInput,
   result: PlanSchedulerResult,
   previous: ResidentPlanPortfolio | undefined,
+  candidates: readonly ActionSemanticCandidate[],
+  keepScore: DiscardKeepScorer | undefined,
 ): void {
-  if (family(input.playerView.pendingChoice) === "rd_reorder") {
+  if (family(input) === "rd_reorder") {
     const choice = input.playerView.pendingChoice!,
       portfolio = result.portfolio;
     const action = exactCurrentChoiceAction(input, choice);
@@ -193,7 +208,7 @@ export function bindRunnerOptionalRunChoice(
   }
   if (
     result.lane === "engine_window" &&
-    family(input.playerView.pendingChoice) &&
+    family(input) &&
     result.diagnostics.some(
       (d) => d.code === "plan_bound_runner_cost_penalty_support_continuation",
     )
@@ -243,19 +258,57 @@ export function bindRunnerOptionalRunChoice(
   )
     throw Error("runner_optional_run_choice_binding_missing");
   let selectedOptionIds: string[];
-  if (family(choice) === "rd_cut") {
+  let installedHardwareId: string | undefined;
+  if (family(input) === "installed_inspection") {
+    // The successful run remains the owner. Use Development's existing
+    // assessment only for the private cards actually offered by this install.
+    const prior = previous?.runnerOptionalRunChoice;
+    const assessment = stackInspectionDevelopments(
+      input,
+      candidates,
+      keepScore,
+    )[0]?.stackInspectionChoice;
+    if (
+      !prior?.installedHardwareId ||
+      prior.runId !== run.runId ||
+      prior.installedHardwareId !== choice.sourceCardInstanceId ||
+      !input.playerView.own.rig?.some(
+        (c) =>
+          c.instanceId === prior.installedHardwareId &&
+          c.type === "hardware" &&
+          c.definitionId === choice.sourceCardDefinitionId,
+      ) ||
+      !assessment ||
+      assessment.actionId !== action.actionId ||
+      assessment.choiceId !== choice.choiceId
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Bind the private inspection to the hardware just installed by this run.",
+      );
+    selectedOptionIds = [...assessment.selectedOptionIds];
+    installedHardwareId = prior.installedHardwareId;
+  } else if (family(input) === "rd_cut") {
     selectedOptionIds = runnerBlindRdCut(input, action, choice);
-  } else if (family(choice) === "installed_trash") {
+  } else if (family(input) === "installed_trash") {
     selectedOptionIds = runnerInstalledTrashSelection(input, action);
-  } else if (family(choice) === "spare_part_return") {
+  } else if (family(input) === "hardware_search") {
+    selectedOptionIds = runnerHardwareSearchSelection(input, action);
+    if (
+      choice.source === "successful_run.install_stack_hardware" &&
+      selectedOptionIds[0] !== "decline"
+    )
+      installedHardwareId = selectedOptionIds[0];
+  } else if (family(input) === "spare_part_return") {
     selectedOptionIds = runnerSparePartReturnSelection(input, action);
-  } else if (family(choice) === "program_reserve") {
+  } else if (family(input) === "program_reserve") {
     selectedOptionIds = runnerProgramReserveSelection(input, action);
-  } else if (family(choice) === "tag_toll") {
+  } else if (family(input) === "tag_toll") {
     selectedOptionIds = successfulRunTagTollSelection(input, action);
-  } else if (family(choice) === "tag_credit") {
+  } else if (family(input) === "tag_credit") {
     selectedOptionIds = runnerTagCreditSelection(input, action);
-  } else if (family(choice) === "credit_gain") {
+  } else if (family(input) === "credit_gain") {
     const gain = choice.options.find((o) => o.id === "gain_credits"),
       amount = gain?.value;
     const card =
@@ -304,6 +357,7 @@ export function bindRunnerOptionalRunChoice(
   } else throw Error("runner_optional_run_choice_family_invalid");
   result.portfolio.stateVersion = input.playerView.stateVersion;
   result.portfolio.runnerOptionalRunChoice = {
+    ...(installedHardwareId ? { installedHardwareId } : {}),
     choiceId: choice.choiceId,
     actionId: action.actionId,
     stateVersion: input.playerView.stateVersion,
@@ -340,8 +394,8 @@ export function selectedRunnerOptionalRunChoice(
   choice: PendingChoice,
   portfolio: ResidentPlanPortfolio | undefined,
 ): string[] | undefined {
-  if (!family(choice)) return undefined;
-  if (family(choice) === "rd_reorder") {
+  if (!family(input)) return undefined;
+  if (family(input) === "rd_reorder") {
     const executor = portfolio?.instances.find(
       (p) => p.instanceId === portfolio.executorInstanceId,
     );

@@ -835,8 +835,8 @@ export type MakeRunEffectImplementation = {
   successfulRunRunnerCreditGain?: number;
   /** Independent, once-only reward before constructing the breach. */
   successfulRunBeforeAccessCreditGain?: number;
-  /** Optionally return one public spare part from an installed Corp host at this fort. */
-  successfulRunReturnHeapHardwareIfStrained?: true;
+  /** Optional free install from the stack before access, capped at the printed hardware price. */
+  successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;

@@ -88,9 +88,7 @@ export function buildRunnerReserveTradeActions(
             ...(rule.saleCredits === null
               ? {}
               : { reserveTradeSaleCredits: rule.saleCredits }),
-            ...(rule.retainOnDecline
-              ? { reserveTradeRetainOnDecline: true }
-              : {}),
+            reserveTradeDecline: rule.decline,
             reserveTradeInstallDiscount: rule.installDiscount,
           },
           {

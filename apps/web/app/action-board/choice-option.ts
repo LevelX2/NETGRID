@@ -132,11 +132,16 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         ),
       });
     }
-    case "heap_hardware_return":
+    case "stack_hardware_search":
+      return actionPresentationText(
+        locale,
+        option.value === "search" ? "choiceSearchHardware" : "choicePass",
+      );
+    case "stack_hardware_install":
       if (option.value === "decline")
-        return actionPresentationText(locale, "choicePass");
-      if (!cardTitle) throw Error("hardware_return_target_missing");
-      return actionPresentationText(locale, "choiceHardwareReturn", {
+        return actionPresentationText(locale, "choiceShuffleWithoutInstall");
+      if (!cardTitle) throw Error("stack_hardware_title_missing");
+      return actionPresentationText(locale, "choiceInstallFreeHardware", {
         card: cardTitle,
       });
     case "spare_part_lock":

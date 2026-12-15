@@ -324,6 +324,40 @@ export function installCard(
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);
 }
 
+/** A successful-run grant pays no click or credit cost. Installation and
+ * its on-install effects still use exactly the normal rig lifecycle. */
+export function installFreeStackHardware(
+  host: InstallCardHost,
+  action: LegalAction,
+  cardId: CardInstanceId,
+  shuffleRemainder: () => void,
+) {
+  const { state } = host;
+  const definition = host.cards.definitionFor(cardId);
+  const limit = state.run?.successfulRunHardwareInstallMaxCost;
+  if (
+    action.side !== "runner" ||
+    state.run?.hardwareSearchStage !== "select" ||
+    !state.run.successful ||
+    limit === undefined ||
+    !Number.isSafeInteger(limit) ||
+    !state.runner.stack.includes(cardId) ||
+    definition.type !== "hardware" ||
+    definition.installCost == null ||
+    definition.installCost > limit
+  )
+    throw Error("free_stack_hardware_install_unbound");
+  installRunnerCard(
+    host,
+    action,
+    cardId,
+    definition,
+    undefined,
+    0,
+    shuffleRemainder,
+  );
+}
+
 function installRunnerCard(
   host: InstallCardHost,
   legalAction: LegalAction,
@@ -331,6 +365,7 @@ function installRunnerCard(
   definition: CardDefinition,
   paidOrigin?: RunnerInstallationOrigin,
   heapDiscount = 0,
+  freeStackInstall?: () => void,
 ): void {
   const { state } = host;
   const hostOnCardId =
@@ -448,14 +483,16 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const hardware =
-      definition.type === "hardware"
+      !freeStackInstall && definition.type === "hardware"
         ? runnerHardwareInstallCreditQuote(state, cardId, definition)
         : undefined;
-    const cost = Math.max(
-      0,
-      (hardware?.price ?? runnerInstallCreditCost(state, cardId, definition)) -
-        heapDiscount,
-    );
+    const cost = freeStackInstall
+      ? 0
+      : Math.max(
+          0,
+          (hardware?.price ??
+            runnerInstallCreditCost(state, cardId, definition)) - heapDiscount,
+        );
     const paymentResult = host.payment.spendRunnerInstallCredits(
       cost,
       definition.type,
@@ -542,6 +579,7 @@ function installRunnerCard(
       programReserveTargetDefinitionId: definition.id,
     };
   recordRunnerReinstallation(state, cardId, definition, installationOrigin);
+  freeStackInstall?.();
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
 }
 

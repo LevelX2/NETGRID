@@ -10,12 +10,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose a subsidiary data fort and make a run on it. If the run is successful on the chosen fort and at least 1 piece of ice protecting it has a wear counter at that time, you may add 1 face-up hardware card from your heap to your hand before accessing cards.",
+      "Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 or less and install it for free. If you search, shuffle your stack afterwards.",
     localizations: {
       de: {
         title: "Materialprobe",
         rulesText:
-          "Wähle ein Neben-Datenfort und beginne einen Run auf dieses Fort. Ist der Run auf dem gewählten Fort erfolgreich, darfst du vor den Zugriffen 1 offene Hardwarekarte aus deiner Ablage auf die Hand nehmen, falls zu diesem Zeitpunkt mindestens 1 ICE mit einem Verschleißmarker das gewählte Fort schützt.",
+          "Wähle ein Fort und beginne einen Run auf dieses Fort. Ist der Run dort erfolgreich, darfst du vor den Zugriffen deinen Stack nach 1 Hardwarekarte mit Installationskosten von höchstens 2 Credits durchsuchen und sie kostenlos installieren. Mische deinen Stack nach der Suche.",
       },
     },
   },
@@ -41,16 +41,16 @@ export const cardSpec = {
     },
     abilities: [
       {
-        capabilityKey: capabilityKey("successful_run_return_heap_hardware"),
+        capabilityKey: capabilityKey("successful_run_search_install_hardware"),
         addressability: ["plan", "action", "choice", "quote", "debug"],
         kind: "on_play",
         costs: "printed",
         effects: [
           {
             kind: "make_run",
-            target: { kind: "chosen_server", remoteOnly: true },
+            target: { kind: "chosen_server" },
             successfulRunMustMatchChosenTarget: true,
-            successfulRunReturnHeapHardwareIfStrained: true,
+            successfulRunHardwareInstallMaxCost: 2,
             visibility: "public",
           },
         ],
@@ -59,7 +59,10 @@ export const cardSpec = {
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
-    card: [{ kind: "plan_role", role: "contest_remote" }],
+    card: [
+      { kind: "plan_role", role: "safe_probe_run" },
+      { kind: "plan_role", role: "contest_remote" },
+    ],
     capabilities: [],
   },
   printings: [

@@ -34,7 +34,7 @@ Argus-Fassung ergeben 309 Kartenbilder.
 | MW-C76 Austauschlager | 1253 | Ein offenes ICE aus HQ wartet mindestens bis zum nächsten eigenen Zugbeginn. Der optionale Einbau erfolgt außen an einem bestehenden Fort für 2 Credits weniger. |
 | MW-C77 Notbetrieb | 1254 | Beim ersten normalen Wartungsabschluss im eigenen Zug darf jede aktive Kopie 1 Verschleißmarker an ihrem Fort entfernen. |
 | MW-R75 Diagnosechip | 1255 | Der Chip nutzt das reguläre Basislinkfenster mit Link 2 und die Erhöhung um 1 für 2 Credits. |
-| MW-R76 Materialprobe | 1256 | Bei Erfolg am gewählten Nebenfort prüft die Engine vor dem Zugriff den aktuellen Verschleiß. Auch derezztes ICE zählt. Die optionale Rücknahme offener Hardware aus der Ablage ist keine Installation. |
+| MW-R76 Materialprobe | 1256 | Bei Erfolg am gewählten Fort darf der Runner vor dem Zugriff den Stack nach Hardware mit gedruckten Installationskosten bis 2 durchsuchen und eine davon kostenlos installieren. Die Suche ist optional. Die Engine mischt nach jeder Suche, auch ohne Einbau. |
 | MW-R77 Fremdwartung | 1257 | Nach eigener normaler Wartung und tatsächlichem Vollbruch eines gerezzten ICE darf der Runner beim Passieren 1 Verschleißmarker legen. Die Nutzung gilt über alle Exemplare und Runs desselben Zuges. |
 
 Atlas hat Stärke 3, Spundwand kostet 4 Credits zum Rezzen. Ariadnes Faden
@@ -663,8 +663,9 @@ Agendaexposition und bindet die tatsächliche private Option samt Zahlung an
 Plan, Step, Route und aktuellen Zustand. Die spätere Rezentscheidung bleibt
 eine neue Beobachtungsgrenze.
 
-Aster B-3 lädt bei der normalen Installation drei endliche Breakercredits
-und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
+Aster B-3 kostet zwei Credits und lädt bei der Installation drei endliche
+Breakercredits. Sie liefert eine MU. Der Rabatt des Graumarkts oder der
+Werkstatt deckt ihren gesamten gedruckten Preis. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
 leere Hardware und ihr MU bleiben installiert. Die kostenlose Zahlungsanweisung
 „Vorrat aufbewahren“ schließt eine endliche installierte Runner-Breakerquelle
 bis zur ausdrücklichen Freigabe aus Zahlungen und verfügbaren Budgets aus.

@@ -43,7 +43,7 @@ export type StartRunOptions = Pick<
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
   | "successfulRunBeforeAccessCreditGain"
-  | "successfulRunReturnHeapHardwareIfStrained"
+  | "successfulRunHardwareInstallMaxCost"
   | "lockSparePartOnRun"
   | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
@@ -225,8 +225,11 @@ export function startRun(
             options.successfulRunBeforeAccessCreditGain,
         }
       : {}),
-    ...(options?.successfulRunReturnHeapHardwareIfStrained
-      ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+    ...(options?.successfulRunHardwareInstallMaxCost !== undefined
+      ? {
+          successfulRunHardwareInstallMaxCost:
+            options.successfulRunHardwareInstallMaxCost,
+        }
       : {}),
     ...(options?.lockSparePartOnRun
       ? { lockSparePartOnRun: true as const }

@@ -662,7 +662,11 @@ export function selectedChoicesForDecision(
       selectedHandDiscard(input, action, currentPortfolio),
       "bound_runner_hand_discard",
     );
-  if (input.side === "runner" && isStackInspectionChoice(choice.source))
+  if (
+    input.side === "runner" &&
+    !input.playerView.run?.successful &&
+    isStackInspectionChoice(choice.source)
+  )
     return resolved(
       selectedStackInspection(input, action, currentPortfolio),
       "resident_stack_inspection",

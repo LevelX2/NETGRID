@@ -363,7 +363,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunBeforeAccessCreditGain?: number;
-  successfulRunReturnHeapHardwareIfStrained?: true;
+  successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;

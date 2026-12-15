@@ -84,6 +84,8 @@ import {
   applySimulationEngineSelection,
 } from "./engine-selection";
 import { metricsFor } from "./simulation-quality-adapters";
+import { simulateOpeningTurn, type OpeningTrace } from "./corp-opening-turn";
+import { CorpTurnUnavailable } from "./corp-opening-projection";
 import { SOAK_SEEDS } from "./soak-seed-data";
 
 type ActionSequenceEntryDiagnostics = Partial<
@@ -172,6 +174,15 @@ export function createAiGameSimulator(
   function simulateAiGame(
     config: AiSimulationConfig = {},
   ): AiSimulationSummary {
+    const trial = config.corpDefenseTrial ?? config.corpTurnTrial;
+    if (trial) return simulateOpeningTurn(config, trial, runIsolated);
+    return runIsolated(config);
+  }
+
+  function runIsolated(
+    config: AiSimulationConfig,
+    trace?: OpeningTrace,
+  ): AiSimulationSummary {
     config = bindSimulationDecks(config);
     const deckSupportErrors = validateSimulationDeckSupport(config);
     if (deckSupportErrors.length > 0) {
@@ -234,13 +245,17 @@ export function createAiGameSimulator(
     // The decision scope owns simulation memory, even with a supplied replay matchId.
     releaseAiMatchRuntime(simulationScopeId);
     try {
-      return runSimulation(config, {
-        seed,
-        simulationRng,
-        simulationScopeId,
-        runnerDeckDefinition,
-        corpDeckDefinition,
-      });
+      return runSimulation(
+        config,
+        {
+          seed,
+          simulationRng,
+          simulationScopeId,
+          runnerDeckDefinition,
+          corpDeckDefinition,
+        },
+        trace,
+      );
     } finally {
       releaseAiMatchRuntime(simulationScopeId);
     }
@@ -261,6 +276,7 @@ export function createAiGameSimulator(
       runnerDeckDefinition: DeckDefinition;
       corpDeckDefinition: DeckDefinition;
     },
+    trace?: OpeningTrace,
   ): AiSimulationSummary {
     const {
       corpPositionCapture,
@@ -581,6 +597,14 @@ export function createAiGameSimulator(
         )
           throw Error("corp_project:protected_execution");
       }
+      if (
+        trace &&
+        index >= 3 &&
+        index <= 6 &&
+        decision.selectionKind !== undefined &&
+        decision.selectionKind !== "direct"
+      )
+        throw new CorpTurnUnavailable("random");
       const randomizedResult = applySimulationEngineSelection(
         state,
         decision,
@@ -611,6 +635,7 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (trace && index >= 3 && index <= 6) trace.step(input, action);
       const stateBeforeAction = state;
       const directCommand: PlayerAction = {
         matchId: state.matchId,
