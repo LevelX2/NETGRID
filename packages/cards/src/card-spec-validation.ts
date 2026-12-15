@@ -3297,6 +3297,16 @@ function assertCapabilityIdentities(
         currentPath,
         "requires a direct positive printed RIP counter binding",
       );
+    if (
+      record.kind === "runner_lose_stealth_credits_from_each_source" &&
+      (!Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a positive direct printed stealth loss per source",
+      );
     if (record.countPerRunnerIcebreakerCounter !== undefined) {
       const count = closedObject(
         record.countPerRunnerIcebreakerCounter,

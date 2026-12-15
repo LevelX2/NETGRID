@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 49 spielbar · 105 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 50 spielbar · 104 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 38 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 39 von 77 Karten spielbar
 
 ### Agenda
 
@@ -414,7 +414,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C036 · Pudel / Poodle
 
-**ICE – Sentry / Watchdog / RIP** · Rez 0 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 4
+**ICE – Sentry / Watchdog / RIP** · Rez 0 · Stärke 0 · Uncommon · [ID 1136](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c036_poodle.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 4
 
 **DE** → Für den Rest des Runs haben alle ICE bei der Begegnung +1 Stärke.<br>
 → Der Runner entfernt [1] von jeder Quelle mit Tarnung.<br>

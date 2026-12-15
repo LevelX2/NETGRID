@@ -462,6 +462,15 @@ export function projectPrintedSubroutines(
           type: "end_the_run_unless_runner_pays",
           amount: subroutine.amount,
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_lose_stealth_credits_from_each_source")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_ice_strength") {
         const cancelPayment = subroutine.runnerMayCancelOnPassingSource?.amount;
         if (

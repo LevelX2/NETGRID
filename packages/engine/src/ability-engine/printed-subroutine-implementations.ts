@@ -177,6 +177,11 @@ export function printedSubroutineDefinitionForImplementation(
       ...(breakTags.length ? { breakTags } : {}),
     };
   }
+  if (subroutine.kind === "runner_lose_stealth_credits_from_each_source") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("invalid_stealth_loss_per_source");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
+  }
   if (subroutine.kind === "run_duration_ice_strength") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
     const amount = Math.max(0, Math.floor(subroutine.amount));
