@@ -40,6 +40,7 @@ export type ResolvedGameEffectKind =
   | "corp_root_departure"
   | "runner_strength_bound_bypass"
   | "runner_breaker_stealth_drain"
+  | "runner_strength_bound_ice_trash"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -106,6 +107,7 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   flatline?: boolean;
   endedRun?: boolean;
   paidCredits?: number;
+  paidCardDefinitionId?: CardDefinitionId;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;

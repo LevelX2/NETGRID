@@ -46,7 +46,11 @@ import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
-import { movePastCurrentIce, type RunMovementHost } from "./run-movement";
+import {
+  movePastCurrentIce,
+  movePastRemovedEncounterIce,
+  type RunMovementHost,
+} from "./run-movement";
 import {
   finalizeDelayedSuccessfulRunAfterPassedIce,
   type SuccessfulRunInterventionHost,
@@ -131,6 +135,34 @@ export function continueRun(
       return;
     }
     throw new Error("Run kann in diesem Schritt nicht fortgesetzt werden.");
+  }
+  if (legalAction?.payload?.removedEncounteredIceId !== undefined) {
+    const target = run.encounteredIceId;
+    if (
+      legalAction.type !== "trigger_ability" ||
+      legalAction.payload.removedEncounteredIceId !== target ||
+      !state.corp.archives.includes(target)
+    )
+      throw Error("removed_encounter_continuation_unbound");
+    cleanupEncounterDurationMarkers(
+      host.encounter.resolutionHost(),
+      legalAction,
+    );
+    host.cleanup.resetBreakerStrength();
+    applyBartmossPostEncounterTrigger(host, run, legalAction);
+    // Actual earlier breaker uses still happened; removal itself isn't a use.
+    markUsedIcebreakersAfterEncounter(state, legalAction);
+    const movement = movePastRemovedEncounterIce(
+      host.movement.host(),
+      legalAction,
+    );
+    if (!movement.runEnded && state.run?.delayedSuccessfulRun)
+      finalizeDelayedSuccessfulRunAfterPassedIce(
+        host.encounter.successfulRunInterventionHost(),
+        target,
+        legalAction,
+      );
+    return;
   }
   const definition = host.cards.definitionFor(run.encounteredIceId);
   let ended = false;

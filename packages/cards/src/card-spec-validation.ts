@@ -1261,6 +1261,32 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "must be a positive integer",
         );
   }
+  if (bypass?.kind === "strength_bound_stealth_trash") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      !(characteristics.subtypes as readonly unknown[]).includes(
+        "icebreaker",
+      ) ||
+      engine.icebreakerCreditSourceRestriction !== "stealth"
+    )
+      invalid(
+        path,
+        "strength-bound ICE trash requires a Stealth-funded icebreaker",
+      );
+    if (
+      !(
+        engine.icebreakerAbilities as
+          | readonly Record<string, unknown>[]
+          | undefined
+      )?.some((ability) => ability.kind === "increase_strength")
+    )
+      invalid(
+        path,
+        "strength-bound ICE trash requires a native strength increase",
+      );
+  }
   assertCharacteristicOwnership(
     identity.cardType,
     characteristics,

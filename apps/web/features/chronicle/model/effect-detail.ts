@@ -369,6 +369,20 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "runner_strength_bound_ice_trash")
+    return say(
+      "runnerStrengthBoundIceTrash",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        cost:
+          publicCardTitle(d("paidCardDefinitionId"), catalog) ??
+          t("card.unknown"),
+        strength: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (effect.kind === "runner_breaker_stealth_drain")
     return say(
       "runnerBreakerStealthDrain",

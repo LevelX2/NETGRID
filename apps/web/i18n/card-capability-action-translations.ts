@@ -192,6 +192,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1078: "Mit Tarnung passieren oder verstärken",
   1079: "+1 Stärke",
   1080: "Programm trashen und alle Subroutinen brechen",
+  1081: "+1 Stärke",
+  1082: "Tarnkarte opfern und aktuelles ICE trashen",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -294,6 +296,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1078: "Use stealth to pass or boost",
   1079: "+1 strength",
   1080: "Trash this program and break all subroutines",
+  1081: "+1 strength",
+  1082: "Trash a stealth card to trash the encountered ICE",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -396,6 +400,8 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1078: "Passer ou augmenter la force avec des crédits furtifs",
   1079: "+1 force",
   1080: "Effacer ce programme et briser toutes les routines",
+  1081: "+1 force",
+  1082: "Effacer une carte furtive pour effacer la glace rencontrée",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<

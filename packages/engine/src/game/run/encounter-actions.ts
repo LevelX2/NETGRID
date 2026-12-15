@@ -1,3 +1,4 @@
+import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
@@ -125,6 +126,40 @@ export type RunnerEncounterActionHost = {
   };
 };
 
+export function runnerCurrentEncounterBreakerStrength(
+  host: RunnerEncounterActionHost,
+  breakerId: CardInstanceId,
+  encounteredIceId: CardInstanceId,
+): number {
+  const run = host.run.currentRun();
+  const breaker = host.cards.definitionFor(breakerId);
+  const storedRunStartStrength =
+    run.runStartRandomStrengthByBreaker?.[breakerId] ??
+    (run.runStartRandomStrengthSourceCardId === breakerId
+      ? run.runStartRandomStrength
+      : undefined);
+  const breakerBaseStrength =
+    typeof storedRunStartStrength === "number"
+      ? storedRunStartStrength
+      : (breaker.strength ?? 0);
+  return (
+    breakerBaseStrength +
+    host.cards.cardInstanceFor(breakerId).strengthModifier +
+    host.cards.hostedProgramStrengthModifier(breakerId) +
+    (host.cards.icebreakerEncounterStrengthBonus?.(
+      breakerId,
+      encounteredIceId,
+    ) ?? 0) +
+    icebreakerStrengthModifier(host.state, breakerId) +
+    icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
+    (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
+    host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
+    host.breaker.selectedServerIcebreakerStrengthCounterBonus(breakerId) +
+    temporaryBreakerStrengthBonusUntilEndOfTurn(host.state, breakerId) +
+    host.run.runRemainderStrengthBonusForBreaker(breakerId)
+  );
+}
+
 export type RunnerEncounterActionBuildResult = {
   legalActions: LegalAction[];
   handled: boolean;
@@ -193,30 +228,19 @@ export function buildRunnerEncounterActions(
         );
       }
     }
-    const storedRunStartStrength =
-      run.runStartRandomStrengthByBreaker?.[breakerId] ??
-      (run.runStartRandomStrengthSourceCardId === breakerId
-        ? run.runStartRandomStrength
-        : undefined);
-    const breakerBaseStrength =
-      typeof storedRunStartStrength === "number"
-        ? storedRunStartStrength
-        : (breaker.strength ?? 0);
-    const breakerStrength =
-      breakerBaseStrength +
-      host.cards.cardInstanceFor(breakerId).strengthModifier +
-      host.cards.hostedProgramStrengthModifier(breakerId) +
-      (host.cards.icebreakerEncounterStrengthBonus?.(
+    const breakerStrength = runnerCurrentEncounterBreakerStrength(
+      host,
+      breakerId,
+      encounteredIceId,
+    );
+    actions.push(
+      ...strengthBoundStealthTrashActions(
+        host.state,
         breakerId,
-        encounteredIceId,
-      ) ?? 0) +
-      icebreakerStrengthModifier(host.state, breakerId) +
-      icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
-      (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
-      host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
-      host.breaker.selectedServerIcebreakerStrengthCounterBonus(breakerId) +
-      temporaryBreakerStrengthBonusUntilEndOfTurn(host.state, breakerId) +
-      host.run.runRemainderStrengthBonusForBreaker(breakerId);
+        breakerStrength,
+        encounteredIceStrength,
+      ),
+    );
     const breakerAbilities = icebreakerAbilitiesForDefinition(breaker);
     const breakAbilities = breakerAbilities.filter(
       (ability) =>

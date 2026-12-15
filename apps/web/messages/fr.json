@@ -3324,6 +3324,7 @@
       "franchiseFunded": "{source} : {amount} marqueurs de franchise placés. Total : {balance}.",
       "franchiseSkipped": "{source} : {amount} marqueur dépensé ; pioche obligatoire ignorée. {balance} restants.",
       "franchiseKept": "{source} : pioche obligatoire maintenue et {balance} marqueurs conservés.",
+      "runnerStrengthBoundIceTrash": "{source} sacrifie {cost} pour effacer {target} avec une force de {strength} pour {paid} crédits.",
       "runnerBreakerStealthDrain": "{source} utilise sa rupture complète contre {target}. Crédits furtifs perdus : {amount}.",
       "runnerStealthPassedIce": "{source} passe {target} avec une force de {amount} pour {paid} crédits furtifs.",
       "runnerStealthBoostedForPass": "{source} atteint une force de {amount} contre {target} pour {paid} crédits furtifs.",

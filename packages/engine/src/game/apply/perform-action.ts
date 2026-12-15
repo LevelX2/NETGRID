@@ -1,3 +1,8 @@
+import { resolveStrengthBoundStealthTrash } from "../run/strength-bound-stealth-trash";
+import {
+  runnerCurrentEncounterBreakerStrength,
+  type RunnerEncounterActionHost,
+} from "../run/encounter-actions";
 import { resolveStrengthBoundBypass } from "../run/strength-bound-bypass";
 import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
@@ -101,6 +106,7 @@ export type PerformActionExecutionHost = {
     handleRunMovementAction: (legalAction: LegalAction) => HandledResult;
     handleRunnerBreakerActionExecution: (legalAction: LegalAction) => void;
     continueRun: (legalAction: LegalAction) => void;
+    resolveStrengthBoundStealthTrash?: (legalAction: LegalAction) => boolean;
     resolveStrengthBoundBypass?: (legalAction: LegalAction) => boolean;
   };
   rez: {
@@ -163,6 +169,15 @@ export type PerformActionExecutionDependencies = {
       state: GameState,
     ) => RunnerBreakerActionExecutionHost;
     continueRun: (state: GameState, legalAction: LegalAction) => void;
+    runnerEncounterActionHostForState?: (
+      state: GameState,
+    ) => RunnerEncounterActionHost;
+    trashRunner?: (
+      state: GameState,
+      id: CardInstanceId,
+      a: LegalAction,
+    ) => void;
+    trashCorp?: (state: GameState, id: CardInstanceId, a: LegalAction) => void;
   };
   rez: {
     rezActionExecutionHost: (state: GameState) => RezActionExecutionHost;
@@ -285,6 +300,23 @@ export function createPerformActionExecutorFromDependencies(
         ),
       continueRun: (legalAction) =>
         dependencies.run.continueRun(state, legalAction),
+      resolveStrengthBoundStealthTrash: (action) => {
+        if (
+          !dependencies.run.runnerEncounterActionHostForState ||
+          !dependencies.run.trashRunner ||
+          !dependencies.run.trashCorp
+        )
+          return false;
+        const host = dependencies.run.runnerEncounterActionHostForState(state);
+        return resolveStrengthBoundStealthTrash(state, action, {
+          strength: (source, ice) =>
+            runnerCurrentEncounterBreakerStrength(host, source, ice),
+          iceStrength: (id) => host.ice.strengthForIce(id),
+          trashRunner: (id, a) => dependencies.run.trashRunner!(state, id, a),
+          trashCorp: (id, a) => dependencies.run.trashCorp!(state, id, a),
+          continueRun: (a) => dependencies.run.continueRun(state, a),
+        });
+      },
       resolveStrengthBoundBypass: (action) =>
         resolveStrengthBoundBypass(state, action, (next) =>
           dependencies.run.continueRun(state, next),
@@ -391,6 +423,7 @@ export function performAction(
       return;
     case "trigger_ability":
       if (host.run.resolveStrengthBoundBypass?.(legalAction)) return;
+      if (host.run.resolveStrengthBoundStealthTrash?.(legalAction)) return;
       host.abilities.handleTriggerAbilityExecution(legalAction);
       return;
   }

@@ -606,6 +606,10 @@ export function configureActionRuntimeBootstrap({
       corp: { scoredAgendaFlowHost: runtimePorts.scoredAgendaFlowHost },
       run: {
         startRunActionExecutionHost: runtimePorts.startRunActionExecutionHost,
+        runnerEncounterActionHostForState:
+          runtimePorts.runnerEncounterActionHostForState,
+        trashRunner: runtimePorts.trashRunnerInstalledCardToHeap,
+        trashCorp: runtimePorts.trashCorpInstalledCardToArchives,
         runMovementHostForState: runtimePorts.runMovementHostForState,
         runnerBreakerActionExecutionHost:
           runtimePorts.runnerBreakerActionExecutionHost,

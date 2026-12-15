@@ -83,6 +83,26 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
+    const language = locale === "de" ? "de" : "en";
+    const cost = publicCardTitle(
+      Number(action.payload.stealthTrashCostDefinitionId),
+      cardPresentationsById,
+      language,
+    );
+    const target = publicCardTitle(
+      Number(action.payload.targetIceDefinitionId),
+      cardPresentationsById,
+      language,
+    );
+    if (!cost || !target) return normalizeVisibleTerms(action.label);
+    return actionPresentationText(locale, "actionTrashStealthToTrashIce", {
+      cost,
+      target,
+      n: String(action.payload.stealthTrashCostOption),
+      total: String(action.payload.stealthTrashCostOptions),
+    });
+  }
   if (
     action.type === "break_subroutine" &&
     action.payload?.breakerDrainsAllStealthOnUse === true
