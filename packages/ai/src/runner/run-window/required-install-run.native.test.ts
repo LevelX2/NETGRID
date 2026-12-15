@@ -16,6 +16,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 it.each([
   [1178, 1],
   [1180, 3],
+  [1179, 0],
 ] as const)(
   "uses the current restricted-run owner and an engine-offered fort for %i",
   (cardId, installCost) => {

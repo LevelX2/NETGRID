@@ -749,6 +749,36 @@ export function formatSemanticChronicleEvent(
             payload.hiddenZoneBarrier === true
           ? "redacted"
           : "public";
+  const stealthLost = numberValue(payload.postBreakStealthLoss);
+  const stealthPending = numberValue(payload.postBreakStealthLossPending);
+  if (actionType === "break_subroutine") {
+    const stealthDetail =
+      stealthPending && stealthPending > 0
+        ? translate("event.postBreakStealthPending", { amount: stealthPending })
+        : stealthLost && stealthLost > 0
+          ? translate("event.postBreakStealthLost", { amount: stealthLost })
+          : undefined;
+    if (stealthDetail)
+      description = [description, stealthDetail].filter(Boolean).join(" ");
+  } else if (
+    actionType === "resolve_choice" &&
+    stealthLost &&
+    stealthLost > 0
+  ) {
+    const id = cardDefinitionIdValue(
+      payload.postBreakStealthBreakerDefinitionId,
+    );
+    if (id !== undefined) {
+      const breaker = publicCardTitle(id, context.cardPresentationsById);
+      if (!breaker) throw Error("chronicle_stealth_loss_breaker_missing");
+      explicitTitle = translate("event.postBreakStealthChoice", {
+        subject,
+        breaker,
+        amount: stealthLost,
+      });
+      category = "run";
+    }
+  }
   const title =
     explicitTitle ??
     translate(titleKey, {

@@ -586,6 +586,7 @@ export function publicContextForAction(
     "corpBadPublicityBefore",
     "corpBadPublicityAfter",
     "requiredInstallRun",
+    "postBreakStealthBreakerDefinitionId",
     "sourceVisibility",
     "sourceDefinitionId",
     "sourceZone",

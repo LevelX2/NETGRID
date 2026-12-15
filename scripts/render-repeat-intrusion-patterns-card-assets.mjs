@@ -68,6 +68,7 @@ const subtypeLabels = {
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
+  noisy: ["Auffällig", "Noisy"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));
