@@ -38,35 +38,7 @@ export function installedBreakerStrengthDevelopments(
     isInstalledBreakerStrengthCounterAction,
   );
   if (!actions.length) return [];
-  const targets = view.servers.filter((fort) => {
-    const agenda = fort.root[0];
-    const ice = fort.ice[0];
-    return (
-      isRemoteServerId(fort.id) &&
-      !fort.statuses?.length &&
-      fort.root.length === 1 &&
-      fort.ice.length === 1 &&
-      agenda?.known &&
-      agenda.type === "agenda" &&
-      !!agenda.definitionId &&
-      (agenda.agendaPoints ?? 0) >=
-        view.agendaPointsToWin - view.own.agendaPoints &&
-      agenda.effectiveStealCostQuote?.complete === true &&
-      agenda.effectiveStealCostQuote.stateVersion === view.stateVersion &&
-      agenda.effectiveStealCostQuote.agendaInstanceId === agenda.instanceId &&
-      agenda.effectiveStealCostQuote.serverId === fort.id &&
-      agenda.effectiveStealCostQuote.creditCost === 0 &&
-      projectKnownCorpCardAccessEffect({
-        input,
-        sourceCard: agenda,
-        sourceDefinitionId: agenda.definitionId,
-      }).status === "not_applicable" &&
-      ice?.known &&
-      ice.rezzed &&
-      ice.effectiveRunQuote?.subroutines.length === 1 &&
-      isVisibleHardEndRunSubroutine(ice.effectiveRunQuote.subroutines[0]!)
-    );
-  });
+  const targets = visibleWinningSingleIceForts(input);
   return actions.flatMap((action) => {
     if (!actionMatchesCurrentDecision(input, action)) return [];
     const source = (
@@ -134,5 +106,38 @@ export function installedBreakerStrengthDevelopments(
         evidenceCode: `runner_permanent_breaker_strength_unlocks_terminal_access:${winningFort.id}`,
       } satisfies RunnerDevelopmentSignal,
     ];
+  });
+}
+
+export function visibleWinningSingleIceForts(input: AiDecisionInput) {
+  const view = input.playerView;
+  return view.servers.filter((fort) => {
+    const agenda = fort.root[0];
+    const ice = fort.ice[0];
+    return (
+      isRemoteServerId(fort.id) &&
+      !fort.statuses?.length &&
+      fort.root.length === 1 &&
+      fort.ice.length === 1 &&
+      agenda?.known &&
+      agenda.type === "agenda" &&
+      !!agenda.definitionId &&
+      (agenda.agendaPoints ?? 0) >=
+        view.agendaPointsToWin - view.own.agendaPoints &&
+      agenda.effectiveStealCostQuote?.complete === true &&
+      agenda.effectiveStealCostQuote.stateVersion === view.stateVersion &&
+      agenda.effectiveStealCostQuote.agendaInstanceId === agenda.instanceId &&
+      agenda.effectiveStealCostQuote.serverId === fort.id &&
+      agenda.effectiveStealCostQuote.creditCost === 0 &&
+      projectKnownCorpCardAccessEffect({
+        input,
+        sourceCard: agenda,
+        sourceDefinitionId: agenda.definitionId,
+      }).status === "not_applicable" &&
+      ice?.known &&
+      ice.rezzed &&
+      ice.effectiveRunQuote?.subroutines.length === 1 &&
+      isVisibleHardEndRunSubroutine(ice.effectiveRunQuote.subroutines[0]!)
+    );
   });
 }

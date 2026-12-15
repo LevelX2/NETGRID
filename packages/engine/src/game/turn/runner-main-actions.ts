@@ -1,3 +1,4 @@
+import { quoteRunnerStartCreditRefresh } from "../payment/runner-start-credit-refresh";
 import { ripCounterRemovalActions } from "../run/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
@@ -746,7 +747,27 @@ export function buildRunnerMainActions(
         state,
         definition,
       );
+      const refreshStealth =
+        canPlayCardImplementation &&
+        printedCostOnPlayImplementation(definition)?.effects.some(
+          (effect) =>
+            effect.kind === "refresh_runner_stealth_credits_as_turn_start",
+        );
       const deterministicResourcePayload = {
+        ...(refreshStealth
+          ? {
+              runnerStealthRefreshQuoteJson: JSON.stringify(
+                quoteRunnerStartCreditRefresh(state, true)
+                  .filter((entry) => entry.before !== entry.after)
+                  .map(({ cardId, counterType, before, after }) => ({
+                    cardId,
+                    counterType,
+                    before,
+                    after,
+                  })),
+              ),
+            }
+          : {}),
         ...deterministicOnPlayResourcePayload(definition, "runner", state),
         ...(canPlayCardImplementation
           ? runnerFortIceTrashActionPayload(state, definition)

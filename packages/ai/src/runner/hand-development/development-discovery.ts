@@ -1,3 +1,4 @@
+import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
 import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
@@ -855,6 +856,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
+    ...runnerStealthRefreshDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
     ...reserveTrades,
