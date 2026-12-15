@@ -91,6 +91,49 @@ Ein unerreichbares Angebot oder eine andere ausführende Instanz beendet
 die Probe mit einer Diagnose. Die Probe ändert weder die Prioritäten im
 normalen Spiel noch die gespeicherten Trainingspaare.
 
+### Dasselbe ICE in der finanzierten Eröffnung
+
+Die Einstufung P3 für einen produktiven Einbau bei materiellem
+Zentralenrisiko kommt aus `corpGenericDefensePriorityClass`. Sie regelt
+die Dringlichkeit des Verteidigungsauftrags. Ob die Zentrale damit auch
+das erste ICE erhalten muss, entscheidet der Vergleich der Schutzaufträge
+in `planCorpProtection`. Schon die reguläre Eröffnungsregel erlaubt hier
+eine finanzierte Wertungsroute mit P4 vor P3. Diese eng begrenzte
+Präferenz lässt sich im Simulator mit `mode: "opening"`, `scope: "tasks"`
+und `actionIndex` der gemeinsamen Bewertung übergeben. Im normalen Spiel
+bleibt das Wertungsfort bei dieser Ausnahme vorn.
+
+- Die Verteidigung bestätigt beide unterschiedlichen aktuellen
+  Installationsaktionen derselben ICE-Kopie. Die Zentrale muss die
+  ausgewählte unbeschützte Zentrale mit materiellem Risiko sein.
+  Akute und terminale Gefahr, Mehrfachzugriff, jüngster Druck, eine
+  gebundene HQ-Zurückhaltung und eine Engine-Zufallsauswahl sperren
+  den Vergleich. Für ein bereits belegtes Fort oder eine abschließende
+  Wertung gilt die Ausnahme ebenfalls nicht.
+- Beide Projektionen müssen mit eigenständigem Rez aus freien Credits
+  den ersten Zugriff stoppen. Bewertung und Einbau referenzieren
+  dasselbe Projekt und denselben Bedarf. Installation der Agenda,
+  Fortschritte bis einschließlich des nächsten eigenen Zugs und
+  Reserven müssen gedeckt sein. Eine fällige Zahlung am Zugende,
+  unvollständige Preise oder eine laufende Zugbindung eröffnen keine Wahl.
+- `bindProtectionPairs` bindet die vor der Auswahl beobachteten Angebote.
+  `compareOpening` übergibt der strategischen Funktion `evaluateOpening`
+  einmalig die beiden Kosten- und Wirkungsprofile, die sichtbare Stellung
+  und die eigenen Deckwerkzeuge gemäß `CorpAllocationInput`. Der Bewerter
+  sieht keine Aktions-, Karten-, Deck- oder Plankennungen. Die Antwort
+  enthält je einen endlichen Wert für Zentrale und Wertung. Gleichstand
+  behält den bisherigen Plan. Bei der zweiten Prüfung desselben Angebots
+  muss die Bindung unverändert sein.
+- `corp.defend_servers` bleibt für den konkreten Einbau zuständig.
+  Die Zugplanung kann einen anderen Auftrag vorziehen. Der Versuch
+  verlangt daher die Bestätigung durch die tatsächlich gewählte Linie.
+  Bei einer dritten Aufgabe, geänderter Bindung oder fehlender Alternative
+  gibt es kein Lernpaar. Eine spätere Rez-Aktion gehört weiterhin zu
+  ihrem eigenen Entscheidungsfenster.
+
+Die [Auswertung der Eröffnungen](learned-evaluation.md#schutzwahl-in-der-eröffnung)
+trennt die technischen Gegenproben von den neuen Partien.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
