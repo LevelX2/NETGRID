@@ -1134,4 +1134,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1195, "add_three_hack_counters_to_unmarked_breaker"],
   [1209, "refresh_stealth_credits_as_turn_start"],
   [1212, "on_play_start_runner_hardware_install_bundle"],
+  [1213, "on_play_search_stack_for_cyberpunk_resources"],
 ];

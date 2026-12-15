@@ -1,3 +1,4 @@
+import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
 import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
 import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
 import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
@@ -859,6 +860,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
     ...runnerHardwareBundleDevelopments(input),
+    ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
     ...reserveTrades,

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "000807364251e141311a8dd0a629bd648da4d03f42ee16962a7303070977a07e",
+    "artworkManifest": "3581c442476ae9b4a16a864529af7d914e591ceb5cd5b3f8429e746c7266cc08",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -933,6 +933,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-en-b4188f442a8f3e63.webp",
         "sha256": "b4188f442a8f3e63430e3654d081d750a3d0b9eeefd64db18fdd87a51fd504ba"
+      }
+    },
+    {
+      "cardId": 1213,
+      "printingId": "repeat_intrusion_patterns_rip-r036",
+      "printedSpecSHA256": "4f676ffbea42950062e9457959a0c589d3a6549a97386dac7ed6637ee98ac3fa",
+      "title": { "de": "Gerüchte von der Straße", "en": "Word on the Street" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-de-a41d5dbe67073935.webp",
+        "sha256": "a41d5dbe670739358120a032e8e54bdd6a252240a6dfa1726ac452b7f8c28ca2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-en-dba11932be9a43ab.webp",
+        "sha256": "dba11932be9a43abf81d7209959be7076de4875d4099d9edde032f3e78a565dd"
       }
     },
     {

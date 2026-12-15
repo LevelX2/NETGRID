@@ -1569,6 +1569,7 @@
         "acceptCards": "Accepte les cartes {count}"
       },
       "effect": {
+        "cyberpunkSearch": "Choisissez jusqu’à {count} ressources cyberpunk. Révélez-les à la Corpo et prenez-les en main. Mélangez ensuite la pile.",
         "acquisitionPrice": "Payez {cost} crédits par carte prise.",
         "deckBottomOrder": "Placez ces cartes sous le reste de {deck}. La position 1 sera piochée en premier dans ce groupe ; la position {count} sera tout en dessous.",
         "deckTopOrder": "1 devient la carte du dessus de {deck} ; {count} est la dernière des cartes consultées.",
@@ -3255,6 +3256,9 @@
       "mysteryAwaitingReview": "{subject} : {count, plural, one {# carte de la pile montrée} other {# cartes de la pile montrées}} à la Corpo avec {source}. Confirmation de la Corpo en attente.",
       "discardAllocation": "répartir {amount, plural, one {# crédit} other {# crédits}} entre la réserve et Investment Firm",
       "stackSearchOpened": "{subject} : recherche dans la pile ouverte avec {source}.",
+      "cyberpunkSearchOpened": "{source} joué : recherche de trois ressources cyberpunk au maximum dans la pile.",
+      "cyberpunkSearchTaken": "{source} : {count} ressources cyberpunk révélées et prises en main : {cards}. La pile a été mélangée.",
+      "cyberpunkSearchZero": "{source} : aucune carte prise en main. La pile a été mélangée.",
       "stackSearchPlayed": "{subject} : {source} joué ; recherche dans la pile commencée.",
       "gripShuffled": "{subject} : {source} utilisé pour mélanger {count} {count, select, 1 {carte} other {cartes}} de la main du Runner dans la pile et lui faire piocher {drawn} {drawn, select, 1 {carte} other {cartes}}.",
       "gripShuffleDeclined": "{subject} : utilisation de {source} refusée.",

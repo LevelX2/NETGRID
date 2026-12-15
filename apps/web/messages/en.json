@@ -1569,6 +1569,7 @@
         "acceptCards": "Accept {count} cards"
       },
       "effect": {
+        "cyberpunkSearch": "Choose up to {count} cyberpunk resources. Reveal them to the Corp and take them into your hand. Then shuffle the stack.",
         "acquisitionPrice": "Pay {cost} credits for each card taken.",
         "deckBottomOrder": "Put these cards below the rest of {deck}. Position 1 is drawn first within this group; position {count} is the bottom card.",
         "deckTopOrder": "1 becomes the top card of {deck}; {count} is the bottom of the cards inspected.",
@@ -3255,6 +3256,9 @@
       "mysteryAwaitingReview": "{subject}: showed the Corp {count, plural, one {# stack card} other {# stack cards}} with {source}. Awaiting confirmation from the Corp.",
       "discardAllocation": "allocate {amount, plural, one {# credit} other {# credits}} between the credit pool and Investment Firm",
       "stackSearchOpened": "{subject}: opened a stack search with {source}.",
+      "cyberpunkSearchOpened": "Played {source}: Search the stack for up to three cyberpunk resources.",
+      "cyberpunkSearchTaken": "{source}: revealed {count} cyberpunk resources and took them into hand: {cards}. Shuffled the stack.",
+      "cyberpunkSearchZero": "{source}: no cards taken into hand. Shuffled the stack.",
       "stackSearchPlayed": "{subject}: played {source}; opened a stack search.",
       "gripShuffled": "{subject}: used {source} to shuffle {count} {count, select, 1 {card} other {cards}} from the Runner's grip into the stack and have the Runner draw {drawn} {drawn, select, 1 {card} other {cards}}.",
       "gripShuffleDeclined": "{subject}: declined to use {source}.",

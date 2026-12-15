@@ -305,6 +305,7 @@ export type CardSearchPresentation = StackSearchResolution & {
   selectableFilter:
     | "program"
     | "non_icebreaker_program"
+    | "cyberpunk_resource"
     | "faceup_program"
     | "any_card"
     | "event"
