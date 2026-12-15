@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Deterministische Bewertung geprüft · Bisherige Corp bleibt Referenz
+Stand 15.12.2026 · 144 Lernpaare aus 200 Entwicklungspartien · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -21,10 +21,11 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
 ## Fünf große Entwicklungsschritte
 
-[Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts) und
+[Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts),
 [deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts)
-sind abgeschlossen. Als Nächstes folgen [Trainingsbeispiele](#3-trainingsdaten)
-aus unterschiedlichen Fortsetzungen derselben Lage. Die bisherigen
+und die [erste Serie mit Trainingsbeispielen](#ergebnis-des-dritten-großen-schritts)
+sind abgeschlossen. Für den nächsten Schritt brauchen wir mehr Vergleiche
+zwischen unterschiedlichen strategischen Aufgaben. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -1372,29 +1373,156 @@ beschreibt die Unsicherheit innerhalb dieser begrenzten Auswahl.
 
 ## 3. Trainingsdaten
 
-**Nächster großer Schritt.** Für eine erste Serie empfehlen sich 200 neue
-Entwicklungsstarts mit der regulären Corp als gemeinsamer Fortsetzung.
-Vorab festlegen, welche freien Entscheidungen verzweigen
-und welche Deckfamilien der späteren Prüfung vorbehalten bleiben.
-Die beiden Richtungen an einer Stelle binden und anschließend beide
-Seiten wieder frei spielen lassen. Die in 2g beobachteten 269 freien
-Vergleiche der Referenz sind keine 269 Trainingspaare. Für gleiche
-erste Befehle muss die geänderte Bindung eine eigenständige Folge
-ermöglichen. Identische Verläufe getrennt ausweisen. Besonders prüfen,
-ob eine zugesagte Folge noch ausführbar ist und welche Reserven bis
-zur Wertung übrig bleiben. Die Prüfstarts aus 2g bleiben ausgeschlossen.
+Die 200 Entwicklungspartien vom 15.12.2026 bilden die erste Serie für
+die [Bewertung strategischer Prioritäten](#4-vergleich-strategischer-prioritäten).
+Die reguläre Corp gewinnt 70 davon (35 %). In 171 Partien gibt es
+insgesamt 1.250 freie Planentscheidungen. Die übrigen 29 bieten keine.
+In 19 weiteren Partien ist die Konkurrenz um ein knappes Mittel nicht
+hinreichend belegt. Es bleiben 152 Ursprünge für eine Gegenprobe.
 
-Mit der in 2g festgelegten Referenz die geprüften Ausgangslagen um
-unabhängige Entwicklungsstarts erweitern. Pro freier Wahl alle
-angebotenen Vorhaben, die gemeinsame Lage und den Vergleichsstand
-festhalten. Für jedes tatsächlich gespielte Paar beide Fortsetzungen
-aus [4b](#4b-alternative-verläufe-erzeugen) sichern. Die Zielgröße ist
-die Differenz der Corp-Siege für die verglichenen Angebote. Niemals
-die bevorzugte Aktion der klassischen KI als richtige Antwort vorgeben.
-Abbrüche bleiben in der Bilanz und erhalten kein Label. Spielursprünge
-und Deckfamilien vor der Anpassung nach Training, Validierung und Prüfung
-trennen. An Phase 4 nur bei ausreichender Reichweite und unterschiedlichen
-Ausgängen übergeben.
+Die Auswahl ergibt 87 Klickkonflikte. Davon betreffen 81 den letzten
+Klick. Sechsmal konkurriert ein Vorhaben für zwei Klicks mit einem
+für einen Klick. 57 Vergleiche betreffen die Verwendung derselben
+Handkarte, davon 42 HQ gegen F&E. Bei acht Geldaktionen ändert sich
+zunächst nur der gebundene Anspruch. In keinem gezogenen Paar sind
+allein die sofortigen Creditkosten das ausschlaggebende Kriterium.
+
+### Ergebnis des dritten großen Schritts
+
+Aus 152 Gegenproben entstehen **144 Lernpaare** mit 142 verschiedenen
+Eingaben. In den acht Geldfällen bleiben sämtliche Befehle und Endzustände
+identisch. Sie erhalten keinen Zielwert. Bei 47 verwendeten Entscheidungen
+gab es mehr als zwei Angebote. 88 weitere Angebote bleiben unbewertet.
+
+| Art der Entscheidung | Paare | Nur bisherige Wahl gewinnt | Nur Gegenangebot gewinnt | Gleicher Sieger |
+| --- | ---: | ---: | ---: | ---: |
+| Verschiedene strategische Aufgaben | 48 | 4 | 4 | 40 |
+| Varianten derselben Aufgabe | 96 | 6 | 8 | 82 |
+| Gesamt | 144 | 10 | 12 | 122 |
+
+Bei 44 Paaren gewinnt die Corp auf beiden Wegen, bei 78 jeweils der
+Runner. Der Export enthält wegen der vorab bestimmten Reihenfolge
+13 positive, neun negative und 122 neutrale Zielwerte. Die 56 Siege
+mit der gezogenen Alternative gegenüber 54 mit der regulären Wahl
+beschreiben diese Auswahl. Sie messen keine neue KI.
+
+**Reichweite der Metaentscheidung.** 560 der 1.250 freien Fenster bieten
+verschiedene Aufgaben. Nach Prüfung des Ressourcenkonflikts und Ziehung
+je eines direkten Gegenangebots pro geeignetem Fenster betreffen noch
+103 Fenster in 73 Partien unterschiedliche Aufgaben. Die Ziehung eines
+Fensters pro Partie führt zu den 48 Paaren in der ersten Zeile.
+Sämtliche acht Siegerwechsel darin betreffen die Wirtschaft, je zwei
+im Vergleich mit Wertungsfort und Verteidigung, vier mit Wertung.
+Sie verteilen sich auf nur drei Paarungen. Die Kombination aus
+Zentralenverteidigung und Wertung oder Ausbau im Außenfort fehlt
+bereits vor der Stichprobe in allen 1.250 freien Vergleichen.
+Die 57 Zielkonflikte um eine Handkarte betreffen 54 Upgrades und
+drei Assets. Keiner liefert einen Beleg für die Verteilung von ICE.
+
+**Beispiel G128.** C3 (Panzer Division) verliert alle 50 freien Partien.
+Von 195 gestohlenen Agenden stammen 122 aus F&E und 64 aus HQ. Unter
+39 Gegenproben gewinnt die Corp einmal. Beim Stand von 2∶6 schützt
+Stadtnetz Rio de Janeiro nach drei Diebstählen aus F&E diese Zentrale
+statt HQ. Die gewürfelte Eins beendet den folgenden Angriff auf F&E.
+Die Partie endet 8∶6 gegenüber 2∶8 im ursprünglichen Verlauf.
+Eine pauschale Regel zum Einbau lässt sich daraus nicht ableiten.
+
+**Prüfung.** 200 Ausgangspartien, 152 Gegenproben und zehn
+Kontrollwiederholungen endeten regulär. Die Engine hat alle 105.283
+Befehle mit 57 atomaren Zufallsauswahlen erneut ausgeführt und die
+angebotenen Einstiege an 2.643 freien Fenstern bestätigt. Die
+Kontrollen reproduzieren die Referenz exakt. Alle Eingaben enthalten
+die automatische Deckvorbereitung, 181 von 1.250 zusätzlich geprüfte
+Hinweise. Externe Hypothesen kommen in dieser Serie nicht vor.
+Keine identische Eingabe liegt in derselben Aufteilung sowohl im
+Training als auch in der Validierung.
+
+**Entscheidung für Schritt 4.** Die Daten reichen für einen technischen
+Lernversuch. Für einen belastbaren Modellvergleich ist die Abdeckung
+zu gering. Elf der 22 Siegerwechsel stammen allein aus C2–R2, drei
+der acht Validierungsgruppen haben keinen. Je Aufteilung bleiben im
+Training nur sieben bis 21 Paare mit unterschiedlichem Sieger.
+Vor dem Vergleich nach [4c](#4c-lernen-und-prüfen) prüfen, wann der
+Planer konkurrierende Aufgaben überhaupt gemeinsam anbietet. Bei
+neuen Entwicklungsstarts unterschiedliche Aufgaben bevorzugt ziehen,
+die Auswahl und Gewichte vorab festlegen und die erste Serie getrennt
+ausweisen. Keine weiteren Zweige nach gesehenen Ergebnissen auswählen.
+Die Modell- und Spielstärkeprüfung bleibt reserviert.
+
+Privater Bestand im Hauptcheckout unter
+`data/local/learned-evaluation/corp-trainingspaare-20261215/`.
+`Corporation-Lernpaare.zip` enthält den Modellbestand (35,8 KiB).
+Die komprimierten Spielnachweise beanspruchen getrennt davon rund 418 MiB. Der Bericht
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Trainingspaare.html`
+führt alle 200 Ursprünge, die Paarungen 1266 bis 1273 und die Zuordnung
+zu den Trainingszeilen.
+
+### Versuchsplan und Datenvertrag
+
+Die Serie vom 15.12.2026 bindet `f904e9ae6`, den stabilen Kartenpool,
+beide Decklisten, Regelstand, Auswahlskript und alle 200 Starts vor dem
+ersten Spiel. Je 25 neue Seeds für C1–R1, C2–R2, C3–R3, C4–R4, C1–R2,
+C2–R3, C3–R4 und C4–R1. Hard gegen Hard, Unlimited bis sieben Punkte.
+Die reguläre Corp trifft jede Ausgangsentscheidung. Der Beobachter gibt
+bei jedem freien Vergleich dieselben Werte für alle Angebote zurück.
+Die 40 Pilotstarts, die 40 Prüfstarts aus 2g und die 160 reservierten
+Starts bleiben ausgeschlossen. Kein Deck enthält Maintenance Window.
+
+Je Ausgangspartie höchstens ein Paar bilden. Für jedes freie Fenster
+alle Angebote und den Eingang des Bewerters vor der Bindung sichern.
+Die Regeln aus [4a](#4a-die-entscheidung-eingrenzen) bei der Auswahl beachten.
+
+1. Ein für beide Richtungen legaler Einstieg muss die Wahl offenlassen.
+   Gegen die reguläre Verwendung kommt bevorzugt ein anderer erster
+   Befehl infrage. Ausreichende Belege für Konkurrenz sind dieselbe
+   Handkarte an verschiedenen Zielen, zusammen zu hohe Klickkosten
+   oder zusammen zu hohe sofortige Creditkosten ohne Finanzierungsaktion.
+   Bloße Reichweiten der Pläne belegen keine Knappheit.
+2. Ohne solchen direkten Konflikt darf dieselbe Geldaktion mit einem
+   anderen gebundenen Anspruch geprüft werden. Der Finanzbedarf muss
+   die verfügbare Reserve übersteigen. Erst wenn ein begünstigter Plan
+   spätestens bis Ende des nächsten eigenen Zugs nachweislich anders
+   handelt, entsteht ein Beispiel. Identische Befehlsfolgen bleiben
+   Kontrollen ohne Zielwert.
+3. Innerhalb der vorrangigen Gruppe entscheiden getrennte Hashes aus
+   Startseed und Index über Fenster und Gegenangebot. Ein weiterer Hash
+   bestimmt die Reihenfolge im Zielpaar. Resultate gehen in keine dieser
+   Entscheidungen ein. Ein unbrauchbarer Zweig wird nicht nachbesetzt.
+4. Bei den ersten zehn geeigneten Ursprüngen die Referenz zusätzlich
+   ohne Bewerter reproduzieren und alle 30 Partien mit der Engine
+   nachspielen. Dann die übrigen Gegenproben nach [4b](#4b-alternative-verläufe-erzeugen)
+   ausspielen. Genau einmal das Gegenangebot im gemeinsamen Planer
+   priorisieren. Die gebundene Ausführung und beide freien Fortsetzungen
+   anhand der privaten Spielnachweise prüfen.
+
+**Export.** `node scripts/export-corp-strategy-training.mjs <Studienordner> verify-ten`
+prüft die ersten zehn Vergleiche. Mit `export` werden alle Ursprünge
+gegen die gebundene Serie, die Eingaben, die Planquittungen, die
+Zufallsauswahlen und die Replaynachweise geprüft. Die Auswahl wird
+nachgerechnet. Ein erneuter Export vergleicht vorhandene Dateien
+bytegenau. Der Test läuft mit `node --test scripts/corp-strategy-training.test.mjs`.
+
+- `inputs.jsonl` enthält pro Beispiel den vollständigen Eingang
+  `corp-strategy-options-v2` vor der Entscheidung. Die Eingabe umfasst
+  auch die eigene Deckvorbereitung und bisherige erlaubte Beobachtungen
+  des Runners. `forecast.values.terminal_outcome` ist die Prognose
+  eines Planmoduls für Fallen oder Bestrafung. Der tatsächliche Ausgang
+  steht ausschließlich auf der Nachweisseite und im abgeleiteten Zielwert.
+- Die entsprechende Zeile in `targets.jsonl` nennt die beiden nullbasierten
+  Angebotsindizes, die Differenz der Corp-Siege in dieser Reihenfolge und
+  Gewicht eins. Gleicher Sieger ergibt null. Weitere Angebote erhalten
+  keine Zielwerte. Die Modellfunktion soll jedes Angebot mit denselben
+  Parametern bewerten. Der Listenplatz ist kein Merkmal.
+- `folds.json` teilt die Beispiele achtmal nach beiden Deckfamilien.
+  Je eine Paarung validiert. Die beiden anderen Paarungen mit einer
+  gemeinsamen Familie bleiben draußen. Die übrigen fünf dienen dem
+  Training einschließlich aller Anpassungen an der Merkmalsdarstellung.
+  Jeder Ursprung validiert genau einmal. Diese Aufteilungen ersetzen
+  keine unabhängige Abschlussprüfung.
+- `observations.jsonl` bewahrt alle freien Vergleiche der Ausgangspartien
+  ohne Zielwerte. `mapping.jsonl`, `audit.jsonl`, `summary.json` und die
+  privaten Replays dienen nur dem Nachweis. Das lokale Trainingspaket
+  enthält die ersten drei Dateien, Lesehinweise und Prüfsummen.
 
 ### 3a. Optionale Stellungsbewertung
 
