@@ -1,3 +1,4 @@
+import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
 import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
 import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
@@ -857,6 +858,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerHandRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
+    ...runnerHardwareBundleDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
     ...reserveTrades,

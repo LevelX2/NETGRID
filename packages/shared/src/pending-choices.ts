@@ -90,6 +90,7 @@ export type ChoicePresentationKey =
   | "runner_installation_draw"
   | "first_damage_draw"
   | "normal_advance_reward"
+  | "runner_hardware_install_bundle"
   | "runner_draw_install"
   | "on_play_remove_tags"
   | "printed_subroutine_mode"

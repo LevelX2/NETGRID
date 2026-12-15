@@ -17,6 +17,7 @@ import { placeCorpRoot } from "./corp-root-placement";
 import {
   isGrantedGripInstall,
   finishGrantedGripInstall,
+  grantedGripInstallDiscount,
 } from "./runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
@@ -220,6 +221,10 @@ export function installCard(
     legalAction,
   );
   const grantedGripInstall = isGrantedGripInstall(host.state, legalAction);
+  const hardwareBundleDiscount = grantedGripInstallDiscount(
+    host.state,
+    legalAction,
+  );
   if (
     heapDiscount !== undefined &&
     (!host.state.runner.heap.includes(cardId) ||
@@ -276,7 +281,8 @@ export function installCard(
     const installCost = Math.max(
       0,
       runnerInstallCreditCost(host.state, cardId, definition) -
-        (heapDiscount ?? 0),
+        (heapDiscount ?? 0) -
+        hardwareBundleDiscount,
     );
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
@@ -304,7 +310,7 @@ export function installCard(
       cardId,
       definition,
       paidOrigin,
-      heapDiscount,
+      (heapDiscount ?? 0) + hardwareBundleDiscount,
     );
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;

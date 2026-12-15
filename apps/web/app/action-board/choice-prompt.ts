@@ -278,6 +278,11 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "on_play_remove_tags":
       return actionPresentationText(locale, "choicePromptOnPlayTags");
+    case "runner_hardware_install_bundle":
+      return actionPresentationText(
+        locale,
+        "choicePromptHardwareInstallBundle",
+      );
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
     case "hosted_credit_withdrawal":

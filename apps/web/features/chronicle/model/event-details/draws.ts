@@ -149,6 +149,41 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (s("hardwareInstallBundleStatus")) {
+    const status = s("hardwareInstallBundleStatus");
+    const source = name(d("hardwareInstallBundleSourceDefinitionId"));
+    const target = name(d("hardwareInstallBundleTargetDefinitionId"));
+    const credits = n("hardwareInstallBundleCredits");
+    const remaining = n("hardwareInstallBundleRemaining");
+    if (
+      !source ||
+      remaining === undefined ||
+      (status === "installed" && (!target || credits === undefined))
+    )
+      throw Error("chronicle_hardware_install_bundle_binding_invalid");
+    const line =
+      status === "installed"
+        ? t(
+            b("hardwareInstallBundleDiscountUsed")
+              ? "details.hardwareInstallBundleDiscounted"
+              : "details.hardwareInstallBundleInstalled",
+            { source, target: target!, remaining, credits: credits! },
+          )
+        : t(
+            status === "declined" || status === "unavailable"
+              ? "details.hardwareInstallBundleStopped"
+              : "details.hardwareInstallBundleOffered",
+            { source, remaining },
+          );
+    return {
+      title: line,
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: d("hardwareInstallBundleSourceDefinitionId"),
+      cardTitle: source,
+      chips: [source, ...(target ? [target] : [])],
+    };
+  }
   if (s("drawInstallStatus")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");

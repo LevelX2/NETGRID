@@ -33,6 +33,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "breakSubroutinePurpose",
   "runnerRunHistoryEndTurnGainQuote",
   "runnerHackStrengthCounterPlacement",
+  "hardwareBundleUseDiscount",
+  "runnerHardwareBundleQuoteJson",
   "runnerStealthRefreshQuoteJson",
   "breakerReturnsToGripOnBreak",
   "runnerFortIceTrashQuoteSchemaVersion",

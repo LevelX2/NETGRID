@@ -6023,6 +6023,22 @@
             }
           },
           {
+            "cardId": 1212,
+            "printingId": "repeat_intrusion_patterns_rip-r035",
+            "title": {
+              "de": "Hardware zum Paketpreis",
+              "en": "True-Value Hardware Bundle"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-en-b4188f442a8f3e63.webp",
+              "sha256": "b4188f442a8f3e63430e3654d081d750a3d0b9eeefd64db18fdd87a51fd504ba"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-de-8be410f68ed6c119.webp",
+              "sha256": "8be410f68ed6c1193325f50bdd54665d6d0b303cbf29f5ac3175937372904818"
+            }
+          },
+          {
             "cardId": 1215,
             "printingId": "repeat_intrusion_patterns_rip-r038",
             "title": {

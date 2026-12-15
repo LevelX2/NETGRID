@@ -1,3 +1,4 @@
+import { isRunnerHardwareBundleAction } from "../../runner/hand-development/hardware-install-bundle-development";
 import { isRunnerStealthRefreshAction } from "../../runner/hand-development/stealth-refresh-development";
 import { isInstalledBreakerStrengthCounterAction } from "../../runner/hand-development/installed-breaker-strength-development";
 import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
@@ -1183,6 +1184,20 @@ export function runnerActionDispositions(
       disposition: "explicitly_nonproductive",
       evidenceCode:
         "runner_stealth_refresh_has_no_exact_profitable_current_run",
+    });
+  }
+  for (const action of input.legalActions) {
+    if (
+      !isRunnerHardwareBundleAction(action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_hardware_bundle_has_no_productive_install",
     });
   }
   for (const disposition of runnerReserveTradeDispositions(
