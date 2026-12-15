@@ -13,11 +13,15 @@ import {
   RUNNER_DRAW_INSTALL_SOURCE,
   runnerDrawInstallBinding,
   reportRunnerDrawInstall,
+  hardwareBundleDiscountOffer,
 } from "./runner-draw-install-state";
 
 function offers(state: GameState) {
   const { pending, rule } = runnerDrawInstallBinding(state);
-  return runnerGripInstallActionsForEffect(state).filter((action) => {
+  return runnerGripInstallActionsForEffect(
+    state,
+    hardwareBundleDiscountOffer(state),
+  ).filter((action) => {
     const target = state.cardInstances[String(action.payload?.cardId)];
     const type =
       target && engineCardByDefinitionId(target.definitionId)?.cardType;
@@ -89,7 +93,8 @@ export function resumeRunnerDrawInstall(
   state.activeSide = "runner";
   const actions = offers(state);
   if (!actions.length) {
-    reportRunnerDrawInstall(state, action, "unavailable");
+    if (action.payload?.hardwareInstallBundleStatus !== "installed")
+      reportRunnerDrawInstall(state, action, "unavailable");
     delete state.pendingRunnerDrawInstall;
     return;
   }
@@ -101,10 +106,14 @@ export function resumeRunnerDrawInstall(
     source: RUNNER_DRAW_INSTALL_SOURCE,
     sourceCardInstanceId: pending.sourceCardId,
     sourceCardDefinitionId: pending.sourceDefinitionId,
-    presentationKey: "runner_draw_install",
+    presentationKey: pending.hardwareBundle
+      ? "runner_hardware_install_bundle"
+      : "runner_draw_install",
     side: "runner",
     kind: "select_cards",
-    prompt: "Optional ein Programm oder Hardware installieren",
+    prompt: pending.hardwareBundle
+      ? "Optional Hardware aus dem Paket installieren"
+      : "Optional ein Programm oder Hardware installieren",
     minSelections: 0,
     maxSelections: 1,
     visibility: "hidden_info_barrier",
@@ -132,7 +141,8 @@ export function resumeRunnerDrawInstall(
       },
     })),
   };
-  reportRunnerDrawInstall(state, action, "offered");
+  if (action.payload?.hardwareInstallBundleStatus !== "installed")
+    reportRunnerDrawInstall(state, action, "offered");
 }
 
 export function resolveRunnerDrawInstall(
@@ -193,6 +203,6 @@ export function resolveRunnerDrawInstall(
     ...(action.resolvedEffects ?? []),
     ...(install.resolvedEffects ?? []),
   ];
-  if (state.pendingRunnerDrawInstall)
+  if (state.pendingRunnerDrawInstall?.stage === "installing")
     reportRunnerDrawInstall(state, action, "installing");
 }

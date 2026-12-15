@@ -170,6 +170,13 @@ const ripCards = [
     side: "runner",
   },
   {
+    cardId: 1212,
+    printingId: "repeat_intrusion_patterns_rip-r035",
+    collectorNumber: "RIP-R035",
+    type: "event",
+    side: "runner",
+  },
+  {
     cardId: 1179,
     printingId: "repeat_intrusion_patterns_rip-r002",
     collectorNumber: "RIP-R002",
@@ -415,7 +422,8 @@ const runnerCards = [
   { cardId: 1199, quantity: 15 },
   { cardId: 1209, quantity: 1 },
   { cardId: 1211, quantity: 1 },
-  { cardId: 1258, quantity: 14 },
+  { cardId: 1212, quantity: 1 },
+  { cardId: 1258, quantity: 13 },
 ];
 const sides = ["corp", "runner"] as const;
 

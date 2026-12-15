@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "8d04ca437be28bc643cfb2f065aeba9c81071a86d2e60d9e12dd50c4d0b92238",
+    "artworkManifest": "000807364251e141311a8dd0a629bd648da4d03f42ee16962a7303070977a07e",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -916,6 +916,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-ece471d3c6094f72.webp",
         "sha256": "ece471d3c6094f72e96c938864a6b7831cb86e91eae044beb1e0ba5ca899e5a3"
+      }
+    },
+    {
+      "cardId": 1212,
+      "printingId": "repeat_intrusion_patterns_rip-r035",
+      "printedSpecSHA256": "ab68e24f470d8d481ed97856a13dea2c442620e9247af39bf24b50f12670c3a0",
+      "title": {
+        "de": "Hardware zum Paketpreis",
+        "en": "True-Value Hardware Bundle"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-de-8be410f68ed6c119.webp",
+        "sha256": "8be410f68ed6c1193325f50bdd54665d6d0b303cbf29f5ac3175937372904818"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-en-b4188f442a8f3e63.webp",
+        "sha256": "b4188f442a8f3e63430e3654d081d750a3d0b9eeefd64db18fdd87a51fd504ba"
       }
     },
     {

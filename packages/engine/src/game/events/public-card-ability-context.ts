@@ -171,6 +171,46 @@ export function applyPublicCardAbilityContext(
     context.tagRemovalSourceDefinitionId = tags.tagRemovalSourceDefinitionId;
     context.tagRemovalMaximum = tags.tagRemovalMaximum;
   }
+  const bundle = legalAction.payload;
+  if (bundle?.hardwareInstallBundleStatus !== undefined) {
+    if (
+      !isCardDefinitionId(bundle.hardwareInstallBundleSourceDefinitionId) ||
+      ![
+        "drawing",
+        "offered",
+        "unavailable",
+        "declined",
+        "installing",
+        "installed",
+      ].includes(String(bundle.hardwareInstallBundleStatus)) ||
+      !Number.isSafeInteger(bundle.hardwareInstallBundleRemaining) ||
+      Number(bundle.hardwareInstallBundleRemaining) < 0 ||
+      typeof bundle.hardwareInstallBundleDiscountAvailable !== "boolean"
+    )
+      throw Error("public_hardware_install_bundle_binding_invalid");
+    for (const key of [
+      "hardwareInstallBundleSourceDefinitionId",
+      "hardwareInstallBundleStatus",
+      "hardwareInstallBundleRemaining",
+      "hardwareInstallBundleDiscountAvailable",
+    ] as const)
+      context[key] = bundle[key];
+    if (bundle.hardwareInstallBundleStatus === "installed") {
+      if (
+        !isCardDefinitionId(bundle.hardwareInstallBundleTargetDefinitionId) ||
+        !Number.isSafeInteger(bundle.hardwareInstallBundleCredits) ||
+        Number(bundle.hardwareInstallBundleCredits) < 0 ||
+        typeof bundle.hardwareInstallBundleDiscountUsed !== "boolean"
+      )
+        throw Error("public_hardware_install_bundle_result_invalid");
+      for (const key of [
+        "hardwareInstallBundleTargetDefinitionId",
+        "hardwareInstallBundleCredits",
+        "hardwareInstallBundleDiscountUsed",
+      ] as const)
+        context[key] = bundle[key];
+    }
+  }
   const drawInstall = legalAction.payload;
   if (drawInstall?.drawInstallStatus !== undefined) {
     if (

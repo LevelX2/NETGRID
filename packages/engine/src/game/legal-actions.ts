@@ -171,12 +171,22 @@ import { buildRunnerGripHardwareInstallActions } from "./turn/runner-hardware-in
 /** Effect-granted installations use the same host, MU, payment and target owners. */
 export function runnerGripInstallActionsForEffect(
   state: GameState,
+  hardwareBundleDiscount = 0,
 ): LegalAction[] {
   if (!defaultHostFactory) throw Error("runner_grip_install_host_missing");
   const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
   return state.runner.grip.flatMap((id) => [
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
+    ...(hardwareBundleDiscount > 0
+      ? buildRunnerGripHardwareInstallActions(
+          host,
+          id,
+          false,
+          "grip",
+          hardwareBundleDiscount,
+        )
+      : []),
   ]);
 }
 

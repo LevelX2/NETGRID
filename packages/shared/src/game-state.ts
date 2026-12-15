@@ -249,7 +249,7 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
-  /** Ordered acquisition, then one optional ordinary hand installation without another action. */
+  /** Optional hand installations without another action, following acquisition or a printed bundle grant. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -257,6 +257,10 @@ export type GameState = {
     turnSerial: number;
     stage: "drawing" | "choosing" | "installing";
     drawnCount: number;
+    hardwareBundle?: {
+      remaining: number;
+      discountAvailable: boolean;
+    };
     searchResult?: {
       targetCardId: CardInstanceId;
       filter: CardToGripSearchFilter;

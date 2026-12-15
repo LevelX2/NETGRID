@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 59 spielbar · 95 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 60 spielbar · 94 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 16 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 17 von 77 Karten spielbar
 
 ### Programm
 
@@ -1182,7 +1182,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R035 · Hardware zum Paketpreis / True-Value Hardware Bundle
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 0 · Common · [ID 1212](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 3
 
 **DE** Installiere bis zu fünf Hardwarekarten. Senke die Installationskosten einer einzelnen Hardwarekarte deiner Wahl um [2] auf mindestens [0].
 

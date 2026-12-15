@@ -573,6 +573,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  choicePromptHardwareInstallBundle:
+    "Install hardware from your hand without another action, or stop.",
+  choiceHardwareInstallBundleDiscount: "use the one-time discount",
   choicePromptRunnerDrawInstall:
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
@@ -1316,6 +1319,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  choicePromptHardwareInstallBundle:
+    "Hardware aus deiner Hand ohne weitere Aktion installieren oder aufhören.",
+  choiceHardwareInstallBundleDiscount: "Einmalrabatt verwenden",
   choicePromptRunnerDrawInstall:
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
@@ -2067,6 +2073,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  choicePromptHardwareInstallBundle:
+    "Installer du matériel de votre main sans action supplémentaire ou terminer.",
+  choiceHardwareInstallBundleDiscount: "utiliser la remise unique",
   choicePromptRunnerDrawInstall:
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:

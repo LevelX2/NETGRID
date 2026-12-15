@@ -131,6 +131,7 @@ export type CardEffectImplementation =
   | AddCurrentEncounterAdditionalSubroutineEffectImplementation
   | AddCurrentRunAccessCountEffectImplementation
   | PassCurrentEncounteredIceEffectImplementation
+  | StartRunnerHardwareInstallBundleEffectImplementation
   | StartRunnerProgramInstallActionBundleEffectImplementation
   | DistributeAdvancementCountersEffectImplementation
   | MoveAdvancementCountersEffectImplementation
@@ -350,6 +351,13 @@ export type AddCurrentRunAccessCountEffectImplementation = {
 export type PassCurrentEncounteredIceEffectImplementation = {
   kind: "pass_current_encountered_ice";
   subtypeRequired?: "ap";
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type StartRunnerHardwareInstallBundleEffectImplementation = {
+  kind: "start_runner_hardware_install_bundle";
+  limit: number;
+  singleInstallDiscount: number;
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

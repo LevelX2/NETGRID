@@ -179,6 +179,7 @@ export function shouldSuppressChronicleEventItem(
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
+    payload.hardwareInstallBundleStatus !== undefined ||
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||

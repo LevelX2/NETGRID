@@ -158,3 +158,7 @@ It honors each source's refill mode, clears its recorded spent-credit
 balance, and does not execute unrelated start-of-turn abilities or
 run-start-only refreshes. The native proof evaluates paid, renewed pools
 separately from ordinary spendable cash.
+
+## Optionale Hardwareinstallation und Einzelrabatt
+
+RIP-R035 (True-Value Hardware Bundle) öffnet bis zu fünf unmittelbar aufeinanderfolgende optionale Installationen ohne zusätzliche Aktion. Die Angebote verwenden gewöhnliche Hardware-Voraussetzungen sowie dieselbe Engine-Zahlung und dieselben Installationsfolgen wie gewöhnliche Hardware. Für eine konkrete Kopie kann der Runner ausdrücklich das einmalig rabattierte Angebot wählen: Der individuell festgelegte Installationspreis sinkt um zwei bis mindestens null. Ein reguläres Angebot lässt den Rabatt verfügbar. Ein erfolgreicher rabattierter Einbau verbraucht den Rabatt; Nichtauswahl beendet das Paket. Gleiche Titel, veraltete Angebote, Nullzahlung, ausgeführte Installationen und Restmenge werden getrennt gebunden. Die Korp sieht die Handoptionen nicht; nach der Installation sind Ziel, tatsächlicher Preis und Rabatt öffentlich.
