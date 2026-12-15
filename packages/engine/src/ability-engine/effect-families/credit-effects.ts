@@ -1,6 +1,7 @@
 import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { projectedCreditGain } from "../installed-unrezzed-ice-condition";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 
 export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   const {
@@ -21,7 +22,8 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         effect.condition?.kind === "controller_has_installed_unrezzed_ice"
       )
         return true;
-      runtime.assertPositiveIntegerAmount("gain_credits", amount);
+      if (!stateDependentCreditEffect(effect))
+        runtime.assertPositiveIntegerAmount("gain_credits", amount);
       const side = runtime.recipientSide(context, effect.recipient);
       const gain = runtime.gainCredits(state, side, amount);
       runtime.mergePublicPayload(publicPayload, gain.publicPayload);

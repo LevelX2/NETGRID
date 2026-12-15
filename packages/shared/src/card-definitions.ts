@@ -111,6 +111,8 @@ export type SubroutineDefinition = {
     ownerCapabilityKey: string;
   };
   damageType?: DamageType;
+  /** Whether damage from this subroutine permits prevention; absent means true. */
+  preventable?: boolean;
   dieFaces?: 6;
   damageOnResults?: number[];
   creditOnResults?: readonly number[];

@@ -117,6 +117,8 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  // Scoring timing is certified by current Engine offers and score quotes.
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",

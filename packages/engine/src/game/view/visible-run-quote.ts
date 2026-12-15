@@ -276,6 +276,9 @@ function visibleEffectiveSubroutine(
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
       : {}),
+    ...(subroutine.preventable !== undefined
+      ? { preventable: subroutine.preventable }
+      : {}),
     ...(subroutine.traceLimit !== undefined
       ? { traceLimit: subroutine.traceLimit }
       : {}),
