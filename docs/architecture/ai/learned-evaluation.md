@@ -1,12 +1,12 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · 144 Lernpaare aus 200 Entwicklungspartien · Bisherige Corp bleibt Referenz
+Stand 15.12.2026 · Modellvergleich auf 80 neuen Entwicklungsstarts · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
 klassische KI mögliche Spielweisen aus dem eigenen Deck ableiten.
-Der erste freie Vergleich prüft die deterministische Bewertung
-konkurrierender Vorhaben. Später messen wir an derselben Stelle den
+Ein freier Vergleich prüft die deterministische Bewertung
+konkurrierender Vorhaben. An derselben Stelle messen wir den
 Zusatznutzen einer gelernten oder kombinierten Bewertung. Die klassische
 Planung führt die Entscheidung aus. Die [Analyse der heutigen
 Corp-KI](corp-strategy-analysis.md) trennt vorhandene Fähigkeiten und
@@ -23,9 +23,10 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
 [Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts),
 [deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts)
-und die [erste Serie mit Trainingsbeispielen](#ergebnis-des-dritten-großen-schritts)
-sind abgeschlossen. Für den nächsten Schritt brauchen wir mehr Vergleiche
-zwischen unterschiedlichen strategischen Aufgaben. Die bisherigen
+[Trainingsbeispiele](#ergebnis-des-dritten-großen-schritts) und der
+[erste Modellvergleich](#ergebnis-des-vierten-großen-schritts)
+sind abgeschlossen. Vor einem Einsatzversuch die Aufgabenwahl getrennt
+von Varianten derselben Aufgabe weiter prüfen. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -1666,6 +1667,190 @@ von frei gespielten Partien.
 unabhängigen Paaren weiterverfolgen. Bei zu wenigen unterschiedlichen
 Ausgängen die Unsicherheit beziffern und über weitere Gegenproben entscheiden.
 Bei Gleichstand mit der bisherigen Wahl bleibt die klassische Bewertung.
+
+### Versuch mit eingefrorenen Modellen
+
+Der Versuch vom 15.12.2026 auf `d74b29739` nutzt die 144 Paare aus
+Schritt 3 als einzigen Trainingsbestand. Acht getrennte Durchläufe
+schließen jeweils beide Deckfamilien der zu prüfenden Paarung aus.
+Damit bleiben je Modell 78 bis 102 Trainingspaare, darunter sieben
+bis 21 mit unterschiedlichen Siegern. Das sind kleine Stichproben
+für ein Netz mit 496 Parametern. Die interne Validierung umfasst jedes
+alte Paar einmal. Für die neue Serie werden exakt dieselben eingefrorenen
+Modelle verwendet. Die 80 neuen Ursprünge bleiben vollständig außerhalb
+der Anpassung. Die Nutzer des Spiels erhalten keine neue KI-Einstellung.
+
+**Versuchsplan.** Pro Entwicklungspaarung zehn neue freie Starts unter
+denselben Bedingungen wie in Schritt 3. Die spätere Prüfreserve bleibt
+unberührt. Keine Erweiterung des Kartenpools. Die
+[Auswahl](../../../scripts/lib/corp-strategy-pairs.mjs) `role-first-v1`
+prüft Knappheit wie in Schritt 3 und verlangt unterschiedliche erste
+Befehle. Bei der Ziehung des Gegenangebots und des Fensters haben
+verschiedene strategische Aufgaben Vorrang. Vergleiche innerhalb einer
+Aufgabe bleiben eine getrennte zweite Gruppe. Die Reihenfolge im Paar
+ist unabhängig vom Ausgang, alle vollständigen Paare haben Gewicht eins.
+Je Ursprung höchstens ein Eingriff, danach freie Fortsetzung. Die ersten
+zehn geeigneten Ursprünge mit zusätzlichen neutralen Wiederholungen
+prüfen, die übrigen Gegenproben erst danach ausspielen.
+
+**Bewertung.** Der [Bewerter](../../../scripts/lib/corp-strategy-model.mjs)
+verarbeitet nur den eingefrorenen Eingang `corp-strategy-options-v2`.
+Pro Angebot 60 Merkmale unter anderem für Aufgabe, Ziel, Klicks,
+Creditreserve, Wertungsmöglichkeit, Schutz, vorher beobachteten Druck,
+Deckwerkzeuge und Absicht. Gemeinsame Lagemerkmale heben sich beim linearen
+Vergleich auf, sofern sie nicht mit Angebotsmerkmalen verknüpft sind.
+Die festen Wechselwirkungen berücksichtigen zum Beispiel den Druck
+an der vorgesehenen Zentrale und eine Finanzierungslücke bei einer
+Wirtschaftsaktion. Das Netz kann weitere Zusammenhänge lernen.
+
+- Eine gemeinsame lineare Funktion und ein Netz mit acht tanh-Einheiten
+  und linearem Ausgang lernen die Differenz der Corp-Siege. Die Funktion
+  eines Angebots kennt weder dessen Rang noch die Wahl der Referenz.
+- Minimiert wird der halbe mittlere quadratische Fehler der Differenzen
+  mit L2-Regularisierung (0,045). 300 Schritte über alle Trainingspaare,
+  Schrittweite 0,04 und feste Initialisierung ohne Spielzufall.
+- Die feste Regel aus 2g wird mit einem positiven Faktor auf die
+  quadratische mittlere Größe der Netzdifferenzen des Teiltrainings
+  skaliert. Das erhält ihre Reihenfolge. Die Kombination ist der
+  Mittelwert aus skalierter Regel und Netz. Die Werte sind keine
+  kalibrierten Gewinnwahrscheinlichkeiten.
+- Der [Vergleich](../../../scripts/corp-strategy-learning.mjs) zählt nur
+  die zwei tatsächlich gespielten Angebote. Gleichstand belässt die
+  Referenz. Auch Paare mit gleichem Sieger zählen im Nenner. Für
+  Gewinne und Verluste gegenüber der Referenz wird ein exakter
+  zweiseitiger Vorzeichentest berichtet. Er berücksichtigt weder
+  mehrfache Modellvergleiche noch mögliche Abhängigkeiten über dieselben
+  Decks. Ergebnisse des paarweisen Versuchs sind keine freien Siegquoten.
+
+### Wo die Alternativen entfallen
+
+Die [Auswertung der Angebote](../../../scripts/lib/corp-strategy-inspection.mjs)
+erfasst die 5.800 Corp-Hauptfenster der 80 neuen Ausgangspartien.
+415 Fenster erreichen die freie Bewertung, 176 davon mit mehreren
+strategischen Aufgaben. 1.375 sind durch Vorrang, 875 durch fortgesetzte
+Pläne und 1.388 durch Zugabschluss gebunden. Bei 1.747 bleibt nur eine
+Verwendung übrig. Diese Zählung misst Fenster. Mehrere können dieselbe
+Gelegenheit beschreiben.
+
+1. In 1.950 Fenstern sind mindestens ein legaler ICE-Einbau an einer
+   Zentrale und ein Wertungsprojekt vorhanden. Das belegt allein keine
+   strategische Wahl. In 319 dieser Fenster liegt eine zentrale
+   Installationsprojektion vor. In 229 gelangt eine solche Installation
+   als Verteidigungsangebot in die Suche.
+2. [Zentralenwahl und Schutzvergleich](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+   entscheiden bereits innerhalb des
+   [Verteidigungsmoduls](../../../packages/ai/src/corp/defense/defense-plan-module.ts).
+   Von 226 internen Schutzvergleichen betreffen zehn dasselbe ICE für
+   eine Zentrale und für ein Wertungsvorhaben.
+   Neunmal erfüllen beide Projektionen ihr Ziel inklusive Finanzierung und
+   Reserven. Siebenmal zieht der interne Vergleich den Zentralenschutz
+   vor, dreimal den finanzierten Eröffnungsweg zur Wertung. Nie erreichen
+   beide konkreten Installationen zusammen die Suche.
+3. Der breitere Vergleich ermittelt unabhängig davon 72 Fenster, in denen
+   ein zentraler ICE-Einstieg und ein Einstieg in Wertung oder Fortaufbau
+   gleichzeitig in der Suche vorliegen. 66 sperrt die Prioritätsklasse,
+   vier eine Bindung, einmal verbleibt nur eine Verwendung. Im einzigen
+   freien Fenster scheidet der zentrale Plan wegen anderer Priorität aus.
+   Der [gemeinsame Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   lässt nur die gleiche Klasse P4 bis P6 und gleiche Pflichten zu.
+   Keines der 415 freien Fenster enthält beide gesuchten Aufgaben.
+
+**Verpasste Frist.** G045, G057 und G063 bieten am Index 3 die Wahl
+zwischen Geld und der Installation von Datenwall für eine Wertung.
+Beide Aktionen kosten je einen von drei Klicks. Die geplante Folge
+benötigt aber Schutz, Agendaeinbau und eine Entwicklung noch in diesem
+Zug. Mit drei weiteren Entwicklungen im nächsten Zug wären vier
+Entwicklungen möglich. Nach der Geldaktion fehlen dafür ein Klick
+und damit eine Entwicklung. Bei G045 steigt das Guthaben von fünf auf
+acht Credits. Danach geht der Datenwall an HQ. Die Wahl ist real, fällt
+aber durch das Kriterium der sofortigen Knappheit. Diese drei Stellen
+wurden nicht verzweigt. Keiner Empfehlung ist ein Ausgang zuzurechnen.
+
+### Ergebnis des vierten großen Schritts
+
+Aus 80 neuen Ausgangspartien mit der regulären Corp (24 Siege) entstehen
+61 vollständige Paare. Auf denselben Referenzverläufen hätte die bisherige
+Ziehung 15 Vergleiche verschiedener Aufgaben geliefert. Die neue Regel
+behält alle 15 und gewinnt zehn hinzu. 36 Paare betreffen verschiedene
+Varianten derselben Aufgabe, 19 Partien liefern kein Paar. In der alten
+Serie lag das Verhältnis bei 48 Vergleichen verschiedener Aufgaben aus
+200 Starts. Die beiden Serien werden getrennt ausgewertet.
+
+| Wahl im gespielten Paar | Verschiedene Aufgaben (25) | Gleiche Aufgabe (36) | Zusammen (61) | Zusätzliche / verlorene Siege bei Aufgabenwahl |
+| --- | ---: | ---: | ---: | ---: |
+| Bisherige Corp | 10 | 9 | 19 | – |
+| Feste Regel 2g | 10 | 8 | 18 | 0 / 0 |
+| Linear | 13 | 6 | 19 | 3 / 0 |
+| Kleines Netz | 12 | 6 | 18 | 2 / 0 |
+| Regel und Netz | 11 | 6 | 17 | 1 / 0 |
+
+**Aufgabenwahl.** Sechs der 25 Paare haben unterschiedliche Sieger.
+Das lineare Modell entscheidet achtmal anders und dreht drei Partien
+(G033, G052 und G062, exakter Vorzeichentest p = 0,25). Das Netz
+entscheidet fünfmal anders und gewinnt zwei der drei hinzu (p = 0,50).
+Die Kombination ändert vier Entscheidungen mit einem zusätzlichen Sieg.
+Sämtliche Zugewinne entstehen gegen R2 (Bit-Denial Lock). Der mittlere
+quadratische Fehler des linearen Modells beträgt 0,229, der einer
+konstanten Prognose von null 0,240. Beim Netz beträgt er 0,242 und bei
+der Kombination 0,256. In der internen Prüfung der ersten Serie lag
+das Netz bei 28 gegenüber 26 bisherigen Siegen in 48 solchen Paaren,
+das lineare Modell bei 25. Die Rangfolge ist instabil.
+
+**Varianten derselben Aufgabe.** Alle drei lernenden Verfahren ändern
+31 der 36 Entscheidungen. Die drei Paare mit unterschiedlichem Sieger
+gehen dabei jeweils verloren. G002 und G013 betreffen die Platzierung
+vor HQ oder F&E. Bei G028 verdrängt die Finanzierung die Entwicklung.
+Gerade diese drei Fälle nehmen dem linearen Modell seinen Vorsprung
+über alle 61 Paare. Eine andere Empfehlung ohne gespielten Gegenzweig
+wird grundsätzlich nicht als Erfolg oder Misserfolg gewertet.
+
+**Beobachtung.** Acht Wiederholungen mit allen vier Bewertungen über den
+[Simulator](../../../scripts/observe-corp-strategy.mjs) reproduzieren
+die 2.029 Befehle, Planentscheidungen und Zwischenhashes der Referenz.
+In den 32 freien Fenstern hätten Regel, lineares Modell, Netz und
+Kombination acht, 19, 14 und 13 Mal anders gewählt. Alle Empfehlungen
+stimmen mit der Offline-Auswertung überein. Die gemeinsame Berechnung
+dauerte bei paralleler Last im Median 0,55 ms und am 95. Perzentil
+2,72 ms. Ein vollständiger Laufzeitvergleich steht aus. Die Engine
+bestätigte zusätzlich alle 43.259 Befehle der 80 Ausgangspartien, 61
+Gegenproben und zehn Kontrollwiederholungen.
+
+**Einsatzentscheidung.** Keine Variante hat einen belastbaren Vorteil.
+Die reguläre Corp bleibt aktiv. Für den nächsten Versuch ausschließlich
+die Wahl zwischen unterschiedlichen Aufgaben untersuchen. Für jede
+Aufgabe die ausführbare Variante nach der bisherigen Planung festlegen.
+Den linearen Vergleich und das Netz auf frischen Starts verschiedener
+Runner-Familien wiederholen. Vorab die Knappheitsprüfung um den Verlust
+einer konkret belegten Frist erweitern. Dafür müssen die rechtzeitige
+Wertungsfolge und die Folgen eines vorgezogenen Schritts aus dem Plan
+belegbar sein. G045, G057 und G063 sind technische Gegenfälle. Ihre
+nachträgliche Auswahl darf den Prüfbestand nicht verändern.
+Zentralen- und Wertungsangebote zuerst im zuständigen Schutzvergleich
+gemeinsam sichtbar machen. P1 bis P3 und Verpflichtungen bleiben
+geschützt. Erst nach unabhängiger Bestätigung zum freien
+Spielstärkevergleich übergehen.
+
+**Reproduktion.** Die Studienordner im Hauptcheckout liegen unter
+`data/local/learned-evaluation/`. `<alt>` bezeichnet den vollständigen
+Pfad zu `corp-trainingspaare-20261215`, `<neu>` den zu
+`corp-lernvergleich-20261215`. Beide benötigen die gebundenen
+Originalnachweise. Die folgenden Aufrufe prüfen bestehende Ausgaben
+auf identischen Inhalt.
+
+```text
+node --test scripts/corp-strategy-training.test.mjs
+node scripts/export-corp-strategy-training.mjs <neu> verify-ten
+node scripts/export-corp-strategy-training.mjs <neu> export
+node --import tsx scripts/corp-strategy-learning.mjs <alt> <neu> train
+node --import tsx scripts/corp-strategy-learning.mjs <alt> <neu> compare
+```
+
+Der lokale Bericht
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Modellvergleich.html`
+führt alle 80 Ursprünge und die Paarungen 1274 bis 1281.
+`Corporation-Modellvergleich.zip` im neuen Studienordner enthält Gewichte,
+getrennte Eingaben, Zielwerte, Gruppenindizes, Lesehinweise und Prüfsummen.
+Die privaten Replays bleiben außerhalb des Pakets.
 
 ## 5. Beobachtung im Selbstspiel
 

@@ -11,7 +11,11 @@ const equal = (a, b, message) =>
 
 // There is exactly one sampling unit per original game. Only its present
 // resources, executable offers and predetermined seed enter the draw.
-export function candidates(g, windows) {
+export function candidates(g, windows, sampling = "scarcity-v1") {
+  assert(
+    ["scarcity-v1", "role-first-v1"].includes(sampling),
+    "corp_training:unknown_sampling",
+  );
   const all = [];
   for (const w of windows) {
     if (w.block !== null) continue;
@@ -92,7 +96,15 @@ export function candidates(g, windows) {
             : cash
               ? "credit"
               : null;
-      if (key) byKind[+same].push({ i: w.i, r, j, key });
+      if (key) {
+        // Choose the stratum before drawing either the opponent or the window.
+        if (sampling === "role-first-v1" && same) continue;
+        const tier =
+          sampling === "role-first-v1"
+            ? Number(a.role === u.role)
+            : Number(same);
+        byKind[tier].push({ i: w.i, r, j, key });
+      }
     }
     for (const [tier, rows] of byKind.entries())
       if (rows.length) {
@@ -277,10 +289,10 @@ function claimResult(r, a, t, diff) {
     ? "continued_claim"
     : "unproven_claim";
 }
-export function compareCorpBranches(r, a) {
+export function compareCorpBranches(r, a, sampling) {
   checkResult(r.proof);
   checkResult(a.proof);
-  const sample = candidates(r.proof, r.main),
+  const sample = candidates(r.proof, r.main, sampling),
     t = sample.chosen;
   assert(
     t && r.proof.mode === "R" && a.proof.mode === "A",

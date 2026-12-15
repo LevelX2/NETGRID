@@ -32,10 +32,16 @@ function openSeries(root) {
   const series = json("Serie.json"),
     manifest = sha(bytes("Serie.json"));
   const { starts, sources, head, ids } = series;
-  assert.equal(starts.length, 200);
+  const sampling = series.sampling;
+  assert(
+    sampling === undefined || sampling === "role-first-v1",
+    "corp_training:series_sampling",
+  );
+  const count = sampling === "role-first-v1" ? 80 : 200;
+  assert.equal(starts.length, count);
   assert.equal(new Set(ids).size, 8);
-  assert.equal(new Set(starts.map((g) => g.matchId)).size, 200);
-  assert.equal(new Set(starts.map((g) => g.seed)).size, 200);
+  assert.equal(new Set(starts.map((g) => g.matchId)).size, count);
+  assert.equal(new Set(starts.map((g) => g.seed)).size, count);
   assert(/^[a-f0-9]{40}$/.test(head));
   for (const [name, hash] of Object.entries(sources))
     assert.equal(sha(bytes(name)), hash, "corp_training:source:" + name);
@@ -56,6 +62,12 @@ function openSeries(root) {
     requiredSource(f);
   const blocked = [...pilot.games, ...pilot.reserve, ...comparison.starts];
   assert.equal(blocked.length, 240);
+  if (sampling === "role-first-v1") {
+    const previous = json(requiredSource("/Serie.json"));
+    requiredSource("/Corporation-Lernpaare.zip");
+    assert.equal(previous.starts.length, 200);
+    blocked.push(...previous.starts);
+  }
   const snapshots = new Set(),
     families = new Map();
   for (const [index, g] of starts.entries()) {
@@ -95,7 +107,7 @@ function openSeries(root) {
   assert.equal(snapshots.size, 8);
   assert.equal(families.size, 8);
   for (const id of ids)
-    assert.equal(starts.filter((g) => g.id === id).length, 25);
+    assert.equal(starts.filter((g) => g.id === id).length, count / 8);
   const names = json("Kennungen.json");
   assert.deepEqual(names.ids, ids);
   assert.equal(names.job, series.job);
@@ -143,7 +155,7 @@ function openSeries(root) {
     }
     return v;
   }
-  return { starts, manifest, load, head };
+  return { starts, manifest, load, head, sampling };
 }
 
 function eventSummary(v, start) {
@@ -250,7 +262,7 @@ function category(w, t) {
   return "other";
 }
 export function exportStudy(root, technicalOnly = false) {
-  const { starts, manifest, load, head } = openSeries(root);
+  const { starts, manifest, load, head, sampling } = openSeries(root);
   const groups = [],
     examples = [],
     features = [],
@@ -264,7 +276,7 @@ export function exportStudy(root, technicalOnly = false) {
     const { n, corp, runner, id: pairing } = g,
       origin = g.matchId;
     const r = load(g, "R", !technicalOnly);
-    const draw = candidates(g, r.main);
+    const draw = candidates(g, r.main, sampling);
     assert.deepEqual(draw, r.proof.pick, "corp_training:changed_draw");
     const t = draw.chosen;
     const row = { n, origin, corp, runner, pairing, draw, R: outcome(r) };
@@ -298,7 +310,7 @@ export function exportStudy(root, technicalOnly = false) {
       controls.push(n);
     }
     const a = load(g, "A", true, t);
-    const result = compareCorpBranches(r, a);
+    const result = compareCorpBranches(r, a, sampling);
     const w = r.main.find((w) => w.i === t.i);
     const ref = route(r, t),
       other = route(a, t);
@@ -328,6 +340,7 @@ export function exportStudy(root, technicalOnly = false) {
       .map((row) => labels[row.example]);
     return {
       schema: "corp-training-pairs-v1",
+      ...(sampling ? { sampling } : {}),
       head,
       manifest,
       controls,

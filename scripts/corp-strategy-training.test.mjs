@@ -1,4 +1,15 @@
 import test from "node:test";
+import { inspectCorpWindows } from "./lib/corp-strategy-inspection.mjs";
+import {
+  fitCorpModel,
+  corpEvaluator,
+  METHODS,
+} from "./lib/corp-strategy-model.mjs";
+import {
+  pairedResult,
+  summarize,
+  signTest,
+} from "./lib/corp-strategy-comparison.mjs";
 import assert from "node:assert/strict";
 import {
   candidates,
@@ -316,6 +327,7 @@ test("earmarking the same credit without a distinct follow-up stays outside supe
   }
   a.proof.winner = r.proof.winner;
   assert.equal(candidates(r.proof, r.main).chosen.key, "claim");
+  assert.equal(candidates(r.proof, r.main, "role-first-v1").chosen, null);
   assert.deepEqual(compareCorpBranches(r, a), {
     status: "identical",
     firstDifferentCommand: null,
@@ -344,6 +356,181 @@ test("earmarking the same credit without a distinct follow-up stays outside supe
     label: null,
   });
 });
+
+function learningInput() {
+  const x = request();
+  for (const goal of ["find_material", "fund_setup"]) {
+    x.context.deck.automatic.opportunities.push({
+      goal,
+      budget: [],
+      minCopies: 1,
+      missing: [],
+      reconsider: [],
+      scarce: [],
+      sharesToolsWith: [],
+    });
+    x.context.tools.push({
+      goal,
+      groups: [{ inDeck: 2, inHand: 1, name: "economy" }],
+    });
+  }
+  return x;
+}
+
+test("the prospective draw prefers another strategic role across windows and inside a window", () => {
+  const r = branch(),
+    w = r.main[0],
+    other = structuredClone(w);
+  w.x.alternatives[1].role = w.x.alternatives[1].forecast.steps[0].role =
+    "economy";
+  other.i = other.choice.index = 8;
+  const add = structuredClone(other.x.alternatives[0]);
+  add.investment = "income";
+  other.x.alternatives.push(add);
+  other.choice.bindings.push({
+    ...other.choice.bindings[0],
+    action: "act2",
+    candidate: "candidate2",
+    projected: ["candidate2"],
+  });
+  other.legal.push({ id: "act2", source: "basic_action", fromHand: false });
+  for (let n = 0; n < 15; n++) {
+    const g = { seed: String(n) };
+    const pick = candidates(g, [w, other], "role-first-v1");
+    assert.equal(pick.chosen.i, 8);
+    assert.equal(pick.chosen.j, 1);
+    assert.equal(candidates(g, [w], "role-first-v1").chosen.tier, 1);
+  }
+  assert.throws(
+    () => candidates(r.proof, r.main, "unknown"),
+    /unknown_sampling/,
+  );
+});
+test("shared scorers learn a difference, respect swaps and reject malformed artifacts", () => {
+  const input = learningInput();
+  const rule = (x) => x.alternatives.map((o) => (o.role === "hand" ? 1 : 0));
+  const train = (pair, value) =>
+    fitCorpModel([{ input, target: { pair, value, weight: 1 } }], rule);
+  const model = train([0, 1], 1);
+  assert.deepEqual(model, train([0, 1], 1));
+  const predict = corpEvaluator(JSON.parse(JSON.stringify(model)), rule);
+  const result = predict(input);
+  const reversed = structuredClone(input);
+  reversed.alternatives.reverse();
+  const p = predict(reversed);
+  const flipped = corpEvaluator(train([1, 0], -1), rule)(input);
+  for (const k of METHODS) {
+    assert(result[k].every(Number.isFinite));
+    assert.deepEqual([...result[k]].reverse(), p[k]);
+    assert(Math.abs(result[k][0] - flipped[k][0]) < 1e-10);
+  }
+  for (const k of ["linear", "network"]) assert(result[k][0] > result[k][1]);
+  assert.equal(result.hybrid[1], (result.rule[1] + result.network[1]) / 2);
+  model.net.w[0][0] = NaN;
+  assert.throws(() => corpEvaluator(model, rule), /invalid_model/);
+  assert.deepEqual(predict(input), result);
+  assert.throws(() => train([0, 0], 1), /invalid_pair/);
+  assert.throws(() => train([0, 1], 2), /invalid_pair/);
+  assert.throws(() => fitCorpModel([], rule), /no_examples/);
+  const leak = structuredClone(input);
+  leak.context.runnerDeck = "forbidden";
+  assert.throws(() => predict(leak), /corp_training:/);
+});
+test("score only the observed pair, preserve reference ties and count neutral outcomes", () => {
+  const result = pairedResult([1, 1, 99], 0, 1, 0, 1);
+  assert.deepEqual(result, { change: false, win: 0, delta: 0, error2: 1 });
+  const rows = [
+    [0, 1],
+    [1, 1],
+    [1, 0],
+  ].map(([ref, alt]) => ({
+    ref,
+    alt,
+    results: Object.fromEntries(
+      METHODS.map((m) => [m, pairedResult([0, 1], 0, 1, ref, alt)]),
+    ),
+  }));
+  const agg = summarize(rows);
+  assert.equal(agg.n, 3);
+  assert.equal(agg.signals, 2);
+  assert.equal(agg.byMethod.network.gains, 1);
+  assert.equal(agg.byMethod.network.losses, 1);
+  assert.equal(agg.byMethod.network.effect, 0);
+  assert.equal(agg.byMethod.network.changes, 3);
+  assert.equal(signTest(4, 0), 0.125);
+  assert.equal(signTest(0, 0), 1);
+  assert.equal(summarize([]).byMethod.hybrid.effect, null);
+  assert.throws(() => pairedResult([0], 0, 1, 0, 1), /pair_scores/);
+});
+
+test("an internal ICE comparison differs from two independent strategic entries", () => {
+  const g = branch();
+  const route = { ice: "ice", fort: "hq", action: "A", rezCredits: 3 };
+  const install = { ...route, action: "B", fort: "remote", reserveCredits: 2 };
+  const projection = {
+    ice: "ice",
+    funded: true,
+    preserves: true,
+    effect: "satisfied",
+  };
+  const central = { ...projection, actionId: "A", purpose: "central" };
+  const protection = { ...projection, actionId: "B", project: "work" };
+  g.main[0].block = "priority";
+  g.proof.pick = candidates(g.proof, g.main, "role-first-v1");
+  const domain = {
+    legalIce: [{ actionId: "A", fort: "hq" }],
+    defense: [central],
+    protection: [protection],
+    central: { hq: { threat: "material" } },
+    final: [{ project: "work" }],
+    band: {
+      decision: {
+        project: "work",
+        kind: "generic",
+        reason: "priority",
+        scoreInstall: install,
+        centrals: [route],
+      },
+    },
+    search: {
+      heads: [
+        {
+          root: "corp.defend_servers",
+          candidate: "c",
+          actionId: "A",
+          priority: "P3",
+        },
+      ],
+      strategicChoice: {
+        block: "priority",
+        options: [],
+        bindings: [],
+        rejected: [],
+      },
+    },
+  };
+  g.probes = [{ i: 1, domain }];
+  const first = inspectCorpWindows([g]);
+  assert.equal(first.clashes.length, 1);
+  assert.equal(first.clashes[0].funded, true);
+  assert.equal(first.clashes[0].joined, false);
+  assert.equal(first.counts.centralVsFort, 0);
+  domain.search.heads.push({
+    root: "corp.score_agenda",
+    rootKey: "work",
+    actionId: "B",
+    candidate: "w",
+    priority: "P4",
+  });
+  domain.search.strategicChoice.bindings.push({ candidate: "c" });
+  const pair = inspectCorpWindows([g]);
+  assert.equal(pair.clashes[0].joined, true);
+  assert.equal(pair.pairedBlocks.priority, 1);
+  assert.equal(pair.counts.centralVsFort, 0);
+  domain.protection = [];
+  assert.throws(() => inspectCorpWindows([g]), /missing_projection/);
+});
+
 test("each fold isolates both deck families and the complete original game", () => {
   const groups = [
     ["c1", "r1"],
