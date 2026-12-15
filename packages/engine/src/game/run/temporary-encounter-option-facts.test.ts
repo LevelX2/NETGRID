@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createGameAfterSetup, getPlayerView, hashState } from "../../index";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 
@@ -20,10 +21,7 @@ it.each([
   [434, ["set_run_encounter_tax"]],
   [74, ["set_run_future_strength_bonus"]],
   [93, ["end_the_run"]],
-  [
-    446,
-    ["do_damage", "set_next_encounter_no_break_subroutines"],
-  ],
+  [446, ["do_damage", "set_next_encounter_no_break_subroutines"]],
   [435, ["trash_installed_program", "end_the_run"]],
   [84, []],
   [79, ["do_damage", "end_the_run"]],
@@ -41,13 +39,13 @@ it.each([
       rezzed: false,
     };
     state.corp.hq.push(iceId);
+    const source = addRezzedCorpRootForTest(state, 570, "hq", "dreff");
     const before = hashState(state);
     expect(
-      temporaryEncounterOptionFacts(state, iceId, definition),
+      temporaryEncounterOptionFacts(state, iceId, definition, source),
     ).toMatchObject({
       temporaryEncounterSubroutineTypes: types,
-      temporaryEncounterHasAdditionalMechanics:
-        id === 93,
+      temporaryEncounterHasAdditionalMechanics: id === 93,
     });
     expect(hashState(state)).toBe(before);
   },
@@ -89,8 +87,9 @@ it("keeps unprojected entry payments explicitly outside the temporary break comp
   };
   state.corp.hq.push(iceId);
   state.run!.encounterTaxForFutureIce = 2;
+  const source = addRezzedCorpRootForTest(state, 570, "hq", "dreff");
   const before = hashState(state);
-  const facts = temporaryEncounterOptionFacts(state, iceId, definition);
+  const facts = temporaryEncounterOptionFacts(state, iceId, definition, source);
   expect(JSON.parse(facts.temporaryEncounterBreakQuoteJson)).toMatchObject({
     status: "unmodeled",
     reason: "non_equivalent_or_conditional_encounter",

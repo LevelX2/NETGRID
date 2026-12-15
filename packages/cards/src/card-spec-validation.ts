@@ -1076,6 +1076,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
     });
   }
   assertVirusCounterScope(engine.virusCounter);
+  assertAccessTrashCounterBindings(engine.accessEffects);
+  assertBreakSubroutineCostBindings(
+    engine.modifiers,
+    identity.side,
+    identity.cardType,
+  );
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertConditionalSubroutineModifiers(
@@ -3026,6 +3032,98 @@ function assertIcebreakerStrengthModifiers(
       invalid(
         path,
         "requires active installed Runner icebreakers and a supported installation or encountered ICE condition",
+      );
+  });
+}
+
+function assertAccessTrashCounterBindings(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  for (const [effectIndex, effect] of value.entries()) {
+    if (!Array.isArray(effect?.effects)) continue;
+    for (const [index, step] of effect.effects.entries()) {
+      if (
+        step?.kind !== "trash_installed_runner_cards" ||
+        step.requiredTargetCounter === undefined
+      )
+        continue;
+      const path = `$cardSpec.engine.accessEffects[${effectIndex}].effects[${index}].requiredTargetCounter`;
+      const counter = closedObject(
+        step.requiredTargetCounter,
+        new Set(["counterType", "minimum"]),
+        path,
+      );
+      if (
+        effect.kind !== "on_access" ||
+        effect.installedSourceActivation !== "requires_rezzed" ||
+        !Array.isArray(effect.sourceZones) ||
+        effect.sourceZones.length !== 1 ||
+        effect.sourceZones[0] !== "installed" ||
+        step.target !== "program" ||
+        counter.counterType !== "rip" ||
+        !Number.isSafeInteger(counter.minimum) ||
+        Number(counter.minimum) < 1
+      )
+        invalid(
+          path,
+          "requires installed rezzed access and a positive RIP counter threshold on programs",
+        );
+    }
+  }
+}
+
+function assertBreakSubroutineCostBindings(
+  value: unknown,
+  side: unknown,
+  cardType: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    const raw = entry as Record<string, unknown> | null;
+    if (raw?.kind !== "break_subroutine_cost") return;
+    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const modifier = closedObject(
+      raw,
+      new Set([
+        "kind",
+        "operation",
+        "amount",
+        "activeWhile",
+        "sourceZone",
+        "side",
+        "visibility",
+        "appliesTo",
+        "repeat",
+      ]),
+      path,
+    );
+    const appliesTo = closedObject(
+      modifier.appliesTo,
+      new Set(["cardType"]),
+      `${path}.appliesTo`,
+    );
+    const repeat = closedObject(
+      modifier.repeat,
+      new Set(["kind", "counterType"]),
+      `${path}.repeat`,
+    );
+    if (
+      side !== "corp" ||
+      cardType !== "ice" ||
+      modifier.side !== "corp" ||
+      modifier.sourceZone !== "corp_installed" ||
+      modifier.activeWhile !== "rezzed" ||
+      modifier.visibility !== "public" ||
+      modifier.operation !== "increase" ||
+      appliesTo.cardType !== "ice" ||
+      repeat.kind !== "for_each_runner_icebreaker_counter" ||
+      repeat.counterType !== "rip" ||
+      !Number.isSafeInteger(modifier.amount) ||
+      Number(modifier.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires a positive public break price per Runner icebreaker counter on this rezzed ICE",
       );
   });
 }

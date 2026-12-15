@@ -23,6 +23,7 @@ import {
   type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
@@ -41,7 +42,12 @@ export function visibleEffectiveIceRunQuote(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
-  if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
+  if (
+    !visibleIce.known ||
+    !definitionId ||
+    (visibleIce.rezzed !== true &&
+      !isCurrentTemporaryIceEncounter(state, iceId))
+  )
     return undefined;
   const definition = CARD_DEFINITIONS_BY_ID[definitionId];
   if (!definition || definition.type !== "ice") return undefined;
@@ -172,10 +178,7 @@ export function visibleEffectiveEncounteredIceRunQuote(
   if (state.run?.encounteredIceId !== iceId || !visibleIce.known) {
     return undefined;
   }
-  return visibleEffectiveIceRunQuote(state, iceId, {
-    ...visibleIce,
-    rezzed: true,
-  });
+  return visibleEffectiveIceRunQuote(state, iceId, visibleIce);
 }
 
 function visibleConditionalEncounterEffects(

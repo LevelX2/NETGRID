@@ -125,15 +125,19 @@ function requote(input: AiDecisionInputWithDeckCapabilities) {
   for (const card of view.own.gripOrHq) add(card, "corp");
   for (const card of view.opponent.rig) add(card, "runner");
   const before = hashState(state);
-  for (const option of view.pendingChoice!.options.filter((o) =>
-    o.id.startsWith("ice_"),
-  )) {
+  const choice = view.pendingChoice;
+  const source = choice?.sourceCardInstanceId;
+  if (!choice || !source)
+    throw Error(
+      "Native temporary encounter needs the bound intervention source",
+    );
+  for (const option of choice.options.filter((o) => o.id.startsWith("ice_"))) {
     const id = option.value as CardInstanceId;
     const definition =
       CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]!;
     option.metadata = {
       ...option.metadata,
-      ...temporaryEncounterOptionFacts(state, id, definition),
+      ...temporaryEncounterOptionFacts(state, id, definition, source),
     };
   }
   expect(hashState(state)).toBe(before);
@@ -155,8 +159,14 @@ function decide(native: ReturnType<typeof fixture>) {
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.selectedChoices?.choiceId).toBe(choiceBefore!.choiceId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
-    leafExecutorInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    rootPlanInstanceId: expectedPlanId(
+      "corp.defend_servers",
+      "server-defense-portfolio",
+    ),
+    leafExecutorInstanceId: expectedPlanId(
+      "corp.defend_servers",
+      "server-defense-portfolio",
+    ),
   });
   expect(input.playerView.pendingChoice).toEqual(choiceBefore);
   return decision.selectedChoices!.selectedOptionIds as string[];

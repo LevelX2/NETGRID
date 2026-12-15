@@ -532,6 +532,11 @@ export type GameState = {
     targetCardType: "resource" | "hardware" | "program" | "daemon";
     chooser?: "corp" | "runner";
     usesAdvancement?: boolean;
+    accessTargetCounter?: {
+      effectIndex: number;
+      counterType: "rip";
+      minimum: number;
+    };
     minimumTargets: number;
     maximumTargets: number;
     selectionOrdering: "ordered" | "unordered";

@@ -309,18 +309,33 @@ export type CardBreakSubroutineCostModifierImplementation = {
   operation: "increase";
   amount: number;
   activeWhile: "rezzed";
-  sourceZone: "corp_root";
   side: "corp";
   visibility: EventVisibilityClass;
   appliesTo: {
     cardType: Extract<CardType, "ice">;
   };
-  appliesToRunner?: {
-    cardType: Extract<CardType, "program">;
-    subtype: string;
-  };
-  sameServerAsSource: true;
-};
+} & (
+  | {
+      sourceZone: "corp_root";
+      appliesToRunner?: {
+        cardType: Extract<CardType, "program">;
+        subtype: string;
+      };
+      sameServerAsSource: true;
+      repeat?: never;
+    }
+  | {
+      sourceZone: "corp_installed";
+      appliesToRunner?: never;
+      sameServerAsSource?: never;
+      /** This ICE only, including its bound public temporary encounter.
+       * Amount is a credit rate, not a quoted cost. */
+      repeat: {
+        kind: "for_each_runner_icebreaker_counter";
+        counterType: "rip";
+      };
+    }
+);
 
 /** A tax on one icebreaker ability activation, regardless of its break count. */
 export type CardBreakAbilityUseCostModifierImplementation = {

@@ -146,6 +146,12 @@
       "sha256": "77956ace49776aa031ccded33f55a8ba186c76da8808088c40e95b9f539a917b"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c042",
+      "file": "repeat_intrusion_patterns_rip-c042.png",
+      "prompt": "Paint an original portrait-format 2:3 science-fiction still life in the tradition of mid-1990s book cover gouache. Subject: a vintage telecommunications laboratory, extremely close view into a copper socket where a small ivory ceramic data plug glows, centered vertically in a narrow field. Looking diagonally into the machine, three overlapping crescent-shaped copper reader plates frame the plug at different depths. The plates show fine scratches, turquoise oxidation and warm amber light from a recessed lamp; lumpy ribbon cables, rough painted dark navy shadows, worn varnish, opaque expressive gouache brush edges and quiet color grain. The top quarter shows continuous machinery in shadow. Place the main plug and plates in the center of the image, clearly readable even if left and right edges are cropped. A small scene of ordinary electrical hardware, no people. Edge-to-edge standalone illustration, no letters, typography, logos or borders.",
+      "sha256": "cd5ac05634c352213c527ce4e4c6238c5945bbbbc364095fb480990b6c8a5d72"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-c044",
       "file": "repeat_intrusion_patterns_rip-c044.png",
       "prompt": "Original retro cyberpunk drawing: an amber nucleus between three bright electron trajectories in a dark violet wall.",
@@ -174,6 +180,12 @@
       "file": "repeat_intrusion_patterns_rip-c069.png",
       "prompt": "Original retro cyberpunk drawing: three floating database wafers, linked by a single apricot record path.",
       "sha256": "501a8575a8ee5594691d7b53da31d815b86acb9fd0c47b6bc9b1e8f782cd1555"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c071",
+      "file": "repeat_intrusion_patterns_rip-c071.png",
+      "prompt": "Original standalone 1990s retrofuturist science-fiction paperback illustration in horizontal landscape 16:9. A cold teal telephone relay room in three-quarter perspective, lit by high turquoise utility strips. A single tall, androgynous, vapor-pale maintenance figure in a translucent hooded raincoat stands to the left of the central aisle. Seen from behind at shoulder height, the figure calmly draws one chunky amber-edged ceramic program module partly out of a row of installed blue-green modules; only the chosen module has an amber status strip. A second hand gently steadies the shelf. Clear single gesture, curious rather than threatening, keep hand and emphasized module together in the central band below the top quarter, readable in small scale. Receding shelves, fog by the floor, translucent reflection on aged concrete, bundles of physical cables, extensive painted depth. Flat brushed acrylic and thin gouache glazes, gritty 1996 offset-print texture, restrained slate, turquoise and steel blue, tiny amber counterpoint. Asymmetrical wide human scene, not a diagram, not a close-up. No lettering, numbers, logos, overlays, frame or watermark.",
+      "sha256": "d9d07844f292fccf1a69f5b88ef4653f5d72ec07d7599efaf1d95a85efb822eb"
     },
     {
       "printingId": "repeat_intrusion_patterns_rip-c073",
