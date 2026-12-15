@@ -70,6 +70,39 @@ export function currentEncounterNextOnlySubroutineHasNoTarget(
   input: AiDecisionInput,
   type: string | undefined,
 ): boolean {
+  if (type === "runner_lose_stealth_credits_from_each_source") {
+    const matches = currentEncounteredIceCard(
+      input,
+    )?.effectiveRunQuote?.subroutines.filter((s) => s.type === type);
+    return (
+      !currentEncounterRequiresFullBreak(input) &&
+      !!matches?.length &&
+      matches.every((s) => s.amount === 0)
+    );
+  }
+  if (type === "set_run_future_strength_bonus") {
+    const run = input.playerView.run;
+    const source = currentEncounteredIceCard(input);
+    const server = input.playerView.servers.find(
+      (entry) => entry.id === run?.attackedServerId,
+    );
+    const subroutines = source?.effectiveRunQuote?.subroutines;
+    // No target for a strength increase on a final continuation whose whole
+    // packet resolves without a redirect, a choice, or another encounter.
+    return (
+      run?.phase === "encounter_ice" &&
+      run.position?.kind === "ice" &&
+      run.position.iceIndex === 0 &&
+      server?.root.length === 0 &&
+      !currentEncounterRequiresFullBreak(input) &&
+      !!subroutines?.length &&
+      subroutines.every(
+        (s) =>
+          s.type === type ||
+          s.type === "runner_lose_stealth_credits_from_each_source",
+      )
+    );
+  }
   if (type === "trash_installed_program") {
     const targets = currentEncounteredIceCard(
       input,

@@ -5495,6 +5495,22 @@
             }
           },
           {
+            "cardId": 1136,
+            "printingId": "repeat_intrusion_patterns_rip-c036",
+            "title": {
+              "de": "Pudel",
+              "en": "Poodle"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-en-d35c12ff3eb488a1.webp",
+              "sha256": "d35c12ff3eb488a16fc9b4cb4e9a19e5a51dfae9727405895f57752283e171db"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-de-a0ff985b2a6fcf6c.webp",
+              "sha256": "a0ff985b2a6fcf6c3d58c7d6f867fca76ff9003d5695af9efc85defe484c9b71"
+            }
+          },
+          {
             "cardId": 1137,
             "printingId": "repeat_intrusion_patterns_rip-c037",
             "title": {

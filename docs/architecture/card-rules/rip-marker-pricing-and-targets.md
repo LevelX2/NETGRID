@@ -81,3 +81,14 @@ Eindeutigkeit, Aktualität und fortbestehende Zielbindung vor der gemeinsamen
 Trash-Prävention. Geschützte Ziele bleiben bestehen; die anderen werden
 regulär getrasht. Null Marker bedeuten keine Wahl und keinen Programmtrash;
 das getrennte Runende bleibt wirksam.
+
+## Tarnungsvorräte und Runstärke
+
+Pudel verliert keine Credits aus dem allgemeinen Runnerpool. Die zweite
+Subroutine entzieht jeder aktiven aufgedeckten Tarnungsquelle unabhängig bis
+zu einen gehosteten Credit. Leere Quellen bleiben unverändert. Der Verlust
+verwendet den bestehenden Gegenbesitz-/Vorratsbesitzer und gilt nicht als
+Zahlung der betreffenden Quelle; er erzeugt keinen Ersatzbeleg für verbrauchte
+Zahlungscredits. Die erste Subroutine und die eigene RIP-Stärke bleiben
+getrennte Wirkungen. Die KI vermeidet einen bezahlten Bruch einer wirkungslosen
+letzten Folge oder eines Verlusts von null Credits.

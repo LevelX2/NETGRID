@@ -1,3 +1,4 @@
+import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
@@ -258,6 +259,26 @@ export function resolveEncounterPrintedNonTraceEffect(
     if (subroutine.amount === undefined)
       throw new Error("runner_action_loss_amount_missing");
     const amount = loseRunnerActions(host.state, subroutine.amount);
+    appendResolvedSubroutineEffect(
+      legalAction,
+      definition,
+      subroutineIndex,
+      subroutine,
+      undefined,
+      { amount },
+    );
+    return { handled: true, ...source, stateChanged: amount > 0 };
+  }
+  if (subroutine.type === "runner_lose_stealth_credits_from_each_source") {
+    if (!legalAction || !run.encounteredIceId)
+      throw Error("stealth_loss_subroutine_requires_source");
+    const amount = resolveStealthLossPerSource(
+      host.state,
+      run.encounteredIceId,
+      definition,
+      subroutine.amount,
+      legalAction,
+    );
     appendResolvedSubroutineEffect(
       legalAction,
       definition,

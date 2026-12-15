@@ -32,6 +32,7 @@ type EncounterFixtureOptions = {
   breakerDefinitionId?: number;
   secondBreakerDefinitionId?: number;
   utilityDefinitionId?: number;
+  stealth?: readonly number[];
   rezCost?: number;
   outer?: { definitionId: number; rezCost: number };
 };
@@ -45,10 +46,11 @@ export function gladiatorEncounter({
   breakerDefinitionId = raptor,
   secondBreakerDefinitionId = 248,
   utilityDefinitionId = 276,
+  stealth = [],
   rezCost = definitionId === gladiator ? 8 : 5,
   outer,
 }: EncounterFixtureOptions = {}) {
-  const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}`;
+  const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}-${stealth.join(".")}`;
   const before = toRunnerTurn(
     createGameAfterSetup({
       seed: matchId,
@@ -85,6 +87,16 @@ export function gladiatorEncounter({
     setCardCounterForTest(before, secondBreaker, "rip", 1);
   }
   setCardCounterForTest(before, nonBreaker, "rip", 2);
+  const stealthSources = stealth.map((count, i) => {
+    const options = [223, 247, 283];
+    const id = addInstalledRunnerProgramForTest(
+      before,
+      options[i]!,
+      `stealth-${i}`,
+    );
+    if (count) setCardCounterForTest(before, id, "bit", count);
+    return id;
+  });
   let agenda: ReturnType<typeof putCorpRootInRemote> | undefined;
   if (contest) {
     for (const id of [599, 617])
@@ -132,5 +144,6 @@ export function gladiatorEncounter({
     server,
     outerIce,
     nonBreaker,
+    stealthSources,
   };
 }

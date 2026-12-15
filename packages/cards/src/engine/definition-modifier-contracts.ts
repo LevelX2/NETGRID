@@ -786,6 +786,10 @@ export type CardResolvedPrintedSubroutineImplementation =
       breakTags?: readonly string[];
     }
   | {
+      kind: "runner_lose_stealth_credits_from_each_source";
+      amount: number;
+    }
+  | {
       kind: "run_duration_ice_strength";
       amount: number;
       runnerMayCancelOnPassingSource?: { amount: number };

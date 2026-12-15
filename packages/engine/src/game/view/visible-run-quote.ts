@@ -1,4 +1,5 @@
 import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
+import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
@@ -287,7 +288,16 @@ function visibleEffectiveSubroutine(
           })),
         }
       : {}),
-    ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
+    ...(subroutine.type === "runner_lose_stealth_credits_from_each_source"
+      ? {
+          amount: quoteStealthLossPerSource(
+            source.state,
+            subroutine.amount,
+          ).reduce((sum, loss) => sum + loss.amount, 0),
+        }
+      : subroutine.amount !== undefined
+        ? { amount: subroutine.amount }
+        : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
       : {}),

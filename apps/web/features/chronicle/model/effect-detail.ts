@@ -164,6 +164,38 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "ice_stealth_source_loss"
+  ) {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    if (!sourceId || !target || !mutation || mutation.operation !== "remove")
+      throw Error("chronicle_stealth_source_loss_unbound");
+    return say(
+      "stealthSourceCreditLoss",
+      { target, amount: mutation.amount, remaining: mutation.after },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType === "runner_lose_stealth_credits_from_each_source"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_stealth_loss_total_unbound");
+    return say(
+      amount === 0 ? "stealthSourceLossNone" : "stealthSourceLossTotal",
+      { amount },
+      "run",
+    );
+  }
   if (effect.kind === "look_top_stack_take_matching") {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
       throw Error("chronicle_automatic_stack_inspection_binding_missing");

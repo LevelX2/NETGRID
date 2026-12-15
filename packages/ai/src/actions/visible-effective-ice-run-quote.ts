@@ -33,6 +33,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   add_icebreaker_strength_penalty: true,
   add_icebreaker_counter_if_runner_icebreaker_counter: true,
   trash_installed_program: true,
+  runner_lose_stealth_credits_from_each_source: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
   set_run_break_subroutine_cost_modifier: true,

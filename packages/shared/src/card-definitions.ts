@@ -86,6 +86,7 @@ export type SubroutineType =
   | "set_run_break_subroutine_cost_modifier"
   | "set_run_future_end_the_run_subroutine"
   | "set_run_active_ice_program_trash"
+  | "runner_lose_stealth_credits_from_each_source"
   | "set_run_future_strength_bonus"
   | "set_next_encounter_unless_fully_break_damage"
   | "set_next_encounter_lock"
