@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 63 spielbar · 91 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 64 spielbar · 90 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 20 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 21 von 77 Karten spielbar
 
 ### Programm
 
@@ -1276,7 +1276,7 @@ Gain [1] when you install WuTech Memory Prototype. If any of your programs or ha
 
 #### RIP-R046 · ZZ37-Speedchip-Prototyp / ZZ37 Speed Chip Prototype
 
-**Hardware – Chip** · Installation 0 · Common · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 2
+**Hardware – Chip** · Installation 0 · Common · [ID 1260](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 2
 
 **DE** Erhalte [1], wenn du diese Hardware installierst. Lege bei der Installation [1] aus der Bank darauf. Nutze diesen Credit nur für den Einsatz von Killern während eines Runs. Verwendest du ihn, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.
 
