@@ -65,7 +65,6 @@ export function startRunnerPrivateInspection(
     options: state.corp.hq.map((id) => ({
       id: `card_${id}`,
       value: id,
-      cardId: id,
       label: definitionFor(state, id).title,
     })),
     minSelections: count,
@@ -102,7 +101,7 @@ export function resolveRunnerStartInspection(
   if (c.source === SELECT) {
     const ids = keys.flatMap((key) => {
       const opt = c.options.find((o) => o.id === key);
-      return opt?.cardId ? [opt.cardId] : [];
+      return typeof opt?.value === "string" ? [opt.value] : [];
     });
     count = Math.min(
       state.corp.hq.length,
@@ -129,7 +128,6 @@ export function resolveRunnerStartInspection(
         ...ids.map((id) => ({
           id: `card_${id}`,
           value: id,
-          cardId: id,
           label: definitionFor(state, id).title,
           selectable: false,
           publicLabel: "Verdeckte HQ-Karte",

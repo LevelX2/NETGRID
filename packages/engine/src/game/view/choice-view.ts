@@ -594,7 +594,7 @@ export function visibleChoiceCardForOption(
     if (
       choice.side !== "runner" ||
       option.selectable !== false ||
-      option.cardId !== cardId ||
+      option.id !== `card_${cardId}` ||
       !state.corp.hq.includes(cardId)
     )
       throw Error("runner_start_inspection_private_view_unbound");
