@@ -43,6 +43,8 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   accessEffects: "requires_engine_quote",
   accessHooks: "requires_engine_quote",
   advanceable: "statically_compilable",
+  rezRestriction: "requires_engine_quote",
+  runnerStartAdvancementDebit: "requires_engine_quote",
   agendaAccessReplacement: "requires_engine_quote",
   corpRootRezCreditOutcome: "statically_compilable",
   creditLossRecovery: "requires_engine_quote",

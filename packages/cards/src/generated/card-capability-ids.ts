@@ -1139,4 +1139,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1154, "corp_utility_draw_order_hq_on_rd"],
   [1155, "corp_utility_trash_rd_for_income"],
   [1156, "corp_utility_runner_public_zone_disruption"],
+  [1159, "runner_start_advancement_debit"],
 ];

@@ -1,3 +1,4 @@
+import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
 import { openReserveTrade } from "../install/reserve-trade";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -167,6 +168,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     delete flags.incubatorPendingTransforms;
     consumeRunnerFutureActionDebt(state, effects);
     deps.refreshRecurringCredits(state, "runner", effects);
+    resolveCorpAdvancementDebitsAtRunnerStart(state, effects);
     untapRunnerCardsAtTurnStart(state);
     applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction);
   }

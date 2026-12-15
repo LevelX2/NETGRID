@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "003d8dcd75629013df6fd08d479cefefac27cc95ce3ed770bc2181623fefadcb",
+    "artworkManifest": "22ea9cc09eacdb2fbfc073b9871885e352e46982c750afde5684beb9c4d1f11c",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "70e32d9a29a8474220d43f86ffff54683f8e2ffb52a93e311e8101ff8baf3787",
+    "renderer": "895ea93b3a116c2e264656fd2958c11b50b25dab3bccaa1e0fd214e505015059",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -644,6 +644,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-en-d3bd128f6f75bd70.webp",
         "sha256": "d3bd128f6f75bd70e0f48a30733d5ef2dfcccb334cce2d10ec3c0e2f6effffee"
+      }
+    },
+    {
+      "cardId": 1159,
+      "printingId": "repeat_intrusion_patterns_rip-c059",
+      "printedSpecSHA256": "1729034835285f25d78483c86d3c3a756a15026625e5e1a8ab2966fe0ce10174",
+      "title": { "de": "Gefälschte Abbuchung", "en": "Falsified Debit" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-de-6ec430ae9bfbf1e3.webp",
+        "sha256": "6ec430ae9bfbf1e38b779f8256bd922bf9495f669bd9f31ae33b94211c31483b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-en-f8e532f0ae00fa10.webp",
+        "sha256": "f8e532f0ae00fa10d85286ad4fa75a8477c2b04c63dfd59cb8e41d14a4abbac7"
       }
     },
     {
