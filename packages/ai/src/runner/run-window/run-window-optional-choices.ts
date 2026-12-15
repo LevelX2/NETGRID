@@ -41,11 +41,69 @@ function family(choice: PendingChoice | undefined) {
   if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
   if (choice?.source === "successful_run.tags_for_credits")
     return "tag_credit" as const;
+  if (choice?.source.startsWith("pre_access.top_rd_reorder:"))
+    return "rd_cut" as const;
   if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
     return "rd_reorder" as const;
   return choice?.source.startsWith("successful_run.credit_gain_replacement:")
     ? ("credit_gain" as const)
     : undefined;
+}
+
+// Unlike a private permutation the blind cut exposes no card identities.
+// Preserve the current top: rotating an unknown stack provides no observed
+// advantage. The engine's complete cut range includes this exact operation.
+export function runnerBlindRdCut(
+  input: AiDecisionInput,
+  action: LegalAction,
+  choice: PendingChoice,
+) {
+  const v = input.playerView,
+    run = v.run;
+  const source = v.own.rig?.find(
+    (c) =>
+      choice.source ===
+      `pre_access.top_rd_reorder:${run?.runId}:${c.instanceId}:${v.stateVersion}`,
+  );
+  const hooks =
+    source?.definitionId === undefined
+      ? undefined
+      : planningCardByDefinitionId(source.definitionId)?.engine.accessHooks;
+  const count = v.opponent.deckCount;
+  const amounts = new Set(choice.options.map((o) => o.value));
+  if (
+    input.side !== "runner" ||
+    choice.side !== "runner" ||
+    choice !== v.pendingChoice ||
+    exactCurrentChoiceAction(input, choice) !== action ||
+    !run ||
+    run.attackedServerId !== "rd" ||
+    !source?.known ||
+    source.owner !== "runner" ||
+    !hooks?.some((h) => h.kind === "pre_access_rd_cut") ||
+    choice.kind !== "select_option" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    !Number.isSafeInteger(count) ||
+    count < 0 ||
+    choice.options.length !== count + 1 ||
+    amounts.size !== count + 1 ||
+    !choice.options.every(
+      (o) =>
+        typeof o.value === "number" &&
+        Number.isSafeInteger(o.value) &&
+        o.value >= 0 &&
+        o.value <= count &&
+        o.metadata?.amount === o.value &&
+        o.id === `cut_${o.value}`,
+    )
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind the blind cut to the installed source, current R&D run and complete public cut range.",
+    );
+  return [choice.options.find((o) => o.value === 0)!.id];
 }
 
 export function resolvePlanBoundRunnerOptionalRunChoice(
@@ -185,7 +243,9 @@ export function bindRunnerOptionalRunChoice(
   )
     throw Error("runner_optional_run_choice_binding_missing");
   let selectedOptionIds: string[];
-  if (family(choice) === "installed_trash") {
+  if (family(choice) === "rd_cut") {
+    selectedOptionIds = runnerBlindRdCut(input, action, choice);
+  } else if (family(choice) === "installed_trash") {
     selectedOptionIds = runnerInstalledTrashSelection(input, action);
   } else if (family(choice) === "spare_part_return") {
     selectedOptionIds = runnerSparePartReturnSelection(input, action);

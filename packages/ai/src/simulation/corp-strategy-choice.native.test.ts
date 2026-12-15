@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
+import { runnerBlindRdCut } from "../runner/run-window/run-window-optional-choices";
 import { runnerRetryBudget } from "../plans/corp-protection-horizon";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
@@ -76,6 +77,47 @@ function run(
 }
 
 describe("Corp strategic offer comparison before commitment", () => {
+  it("binds the blind R&D cut to its current run, independently of option order", () => {
+    const initial = "75a91aa80508e1b9e7eedd78c9d06949";
+    let cuts = 0;
+    const game = simulateAiGame({
+      ...setup,
+      seed: initial,
+      simulationRngSeed: initial + ":sim-rng",
+      maxActions: 42,
+      deckSnapshots: {
+        corp: deck("standard_corp_dr_dreffs_letzte_visite"),
+        runner: deck("standard_runner_trq19_a2_1"),
+      },
+      diagnosticAppliedActionCapture({
+        input,
+        decision,
+        legalAction,
+        stateBefore,
+        stateAfter,
+      }) {
+        const choice = input.playerView.pendingChoice;
+        if (!choice?.source.startsWith("pre_access.top_rd_reorder:")) return;
+        cuts++;
+        expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+        expect(decision.selectedChoices?.selectedOptionIds).toEqual(["cut_0"]);
+        expect(stateAfter.corp.rd).toEqual(stateBefore.corp.rd);
+        expect(stateAfter.pendingChoice?.choiceId).not.toBe(choice.choiceId);
+        const copy = structuredClone(input);
+        const ch = copy.playerView.pendingChoice!;
+        ch.options.reverse();
+        const action = copy.legalActions.find(
+          (a) => a.actionId === legalAction.actionId,
+        )!;
+        expect(runnerBlindRdCut(copy, action, ch)).toEqual(["cut_0"]);
+        ch.source += ":stale";
+        expect(() => runnerBlindRdCut(copy, action, ch)).toThrow();
+      },
+    });
+    expect(game.replayOk).toBe(true);
+    expect(game.errors).toEqual([]);
+    expect(cuts).toBe(1);
+  }, 120000);
   it("accounts for every registered Corp owner, including execution and turn completion", () => {
     expect(Object.keys(corpStrategicRoles).sort()).toEqual(
       CORP_TURN_PLANNING_MODULE_COVERAGE.map((x) => x.moduleId).sort(),

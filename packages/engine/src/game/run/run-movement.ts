@@ -1,3 +1,4 @@
+import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
 import { recordCompletedIcePassage } from "./ice-passage-history";
@@ -934,7 +935,8 @@ function returnPassedIceToHq(
     const server = host.servers.mustServer(instance.zone.serverId);
     const index = server.ice.indexOf(iceId);
     if (index < 0) throw new Error("Das ICE liegt nicht mehr auf diesem Fort.");
-    server.ice.splice(index, 1);
+    uninstallCorpInstalledCardToHq(host.state, iceId);
+    return;
   } else {
     throw new Error("Das ICE ist nicht mehr installiert.");
   }

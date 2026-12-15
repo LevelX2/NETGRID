@@ -27,12 +27,28 @@ const stableSets = [
   "repeat-intrusion-patterns",
 ];
 
-function openSeries(root) {
+export function validationSource(root) {
+  const bytes = (f) => readFileSync(join(root, f));
+  const v = JSON.parse(bytes("Pruefstand.json"));
+  assert.match(v.head, /^[a-f0-9]{40}$/);
+  assert.equal(v.manifest, sha(bytes("Serie.json")));
+  assert.equal(v.model, sha(bytes("Modell.json")));
+  assert.equal(v.freeze, sha(bytes("Festlegung.json")));
+  for (const file of ["pruefen.cjs", "wiederholen.cjs"])
+    assert.equal(v.sources[file], sha(bytes(file)));
+  return { dir: join(root, "pruefspiele"), head: v.head };
+}
+
+function openSeries(root, validation) {
   const bytes = (f) => readFileSync(join(root, f));
   const json = (f) => JSON.parse(bytes(f));
   const series = json("Serie.json"),
     manifest = sha(bytes("Serie.json"));
-  const { starts, sources, head, ids } = series;
+  const { starts, sources, ids } = series;
+  const { head, dir } = validation
+    ? validationSource(root)
+    : { head: series.head, dir: root };
+  const replay = (f) => readFileSync(join(dir, f));
   const sampling = series.sampling;
   assert(
     sampling === undefined ||
@@ -157,8 +173,13 @@ function openSeries(root) {
   assert.equal(names.job, series.job);
   function load(g, k, technical, expectedTarget) {
     const name = tag(g.n, k),
-      buffer = bytes(name + ".json.gz");
-    const { sha: signature, checked, target, ...meta } = json(name + ".json");
+      buffer = replay(name + ".json.gz");
+    const {
+      sha: signature,
+      checked,
+      target,
+      ...meta
+    } = JSON.parse(replay(name + ".json"));
     assert.equal(sha(buffer), signature, "corp_training:file:" + name);
     const v = JSON.parse(gunzipSync(buffer));
     assert.deepEqual(v.proof, meta);
@@ -184,7 +205,7 @@ function openSeries(root) {
     }
     checkHistory(v);
     if (technical) {
-      const receipt = json("Engine-" + name + ".json");
+      const receipt = JSON.parse(replay("Engine-" + name + ".json"));
       assert.equal(receipt.head, head);
       assert.equal(receipt.signature, signature);
       assert.equal(receipt.hash, meta.hash);
@@ -199,7 +220,7 @@ function openSeries(root) {
     }
     return v;
   }
-  return { starts, manifest, load, head, sampling };
+  return { starts, manifest, load, head, sampling, dir };
 }
 
 function eventSummary(v, start) {
@@ -306,7 +327,10 @@ function category(w, t) {
   return "other";
 }
 export function exportStudy(root, technicalOnly = false, validation = false) {
-  const { starts, manifest, load, head, sampling } = openSeries(root);
+  const { starts, manifest, load, head, sampling, dir } = openSeries(
+    root,
+    validation,
+  );
   const groups = [],
     examples = [],
     features = [],
@@ -348,7 +372,7 @@ export function exportStudy(root, technicalOnly = false, validation = false) {
     }
     if (!t) {
       assert(
-        !existsSync(join(root, tag(n, "A") + ".json")),
+        !existsSync(join(dir, tag(n, "A") + ".json")),
         "corp_training:unassigned",
       );
       row.status = "no_pair";
