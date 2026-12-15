@@ -257,6 +257,11 @@ function expectedLoss(
   });
 }
 
+/** A bound free rez may concern just one of the two central servers. */
+export function centralDefenseAgendaLoss(facts: CorpCentralDefenseFacts) {
+  return isValidFacts(facts) ? evidenceFor(facts)?.expectedAgendaLoss : undefined;
+}
+
 function evidenceFor(
   facts: CorpCentralDefenseFacts,
 ): CorpCentralDefenseAllocationEvidence | undefined {
