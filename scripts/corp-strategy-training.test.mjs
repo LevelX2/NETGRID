@@ -1,4 +1,9 @@
 import test from "node:test";
+import {
+  scoreSlack,
+  displacesScore,
+  taskRule,
+} from "./lib/corp-task-timing.mjs";
 import { inspectCorpWindows } from "./lib/corp-strategy-inspection.mjs";
 import {
   fitCorpModel,
@@ -90,6 +95,54 @@ function request() {
     ],
   };
 }
+test("task sampling detects a funded deadline before immediate clicks run out", () => {
+  const x = request();
+  x.context.position.clicks = 3;
+  const money = x.alternatives[0],
+    score = option("score", "install_card", "new");
+  x.alternatives[1] = score;
+  score.protection = {
+    funded: true,
+    protectsScore: true,
+    access: { numerator: 0, denominator: 1 },
+    requiredClicks: 0,
+    requiredCredits: 4,
+    rez: 1,
+  };
+  score.score = {
+    afterDefense: { clicks: 2, credits: 4 },
+    fundingGap: 0,
+    credits: 4,
+    advances: 4,
+    timing: {
+      agendaCredits: 0,
+      agendaClicks: 1,
+      advancesRequired: 4,
+      maximumNow: 2,
+      guaranteedNext: 3,
+    },
+  };
+  assert.equal(scoreSlack(score), 0);
+  assert(displacesScore(x, money));
+  const rule = taskRule(() =>
+    [0, -12].map((opportunity) => ({
+      value: opportunity,
+      components: { opportunity },
+    })),
+  );
+  assert.deepEqual(rule(x), [-12, -12]);
+  score.score.afterDefense.credits = 3;
+  assert.equal(scoreSlack(score), null);
+  score.score.afterDefense.credits = 4;
+  score.score.timing.guaranteedNext = 2;
+  assert.equal(scoreSlack(score), null);
+  score.score.timing.guaranteedNext = 4;
+  assert.equal(scoreSlack(score), 1);
+  assert(!displacesScore(x, money));
+  score.score.timing.guaranteedNext = 3;
+  score.score.afterDefense = null;
+  assert(!displacesScore(x, money));
+});
 function branch(mode = "R") {
   const x = request(),
     sel = mode === "R" ? 0 : 1;

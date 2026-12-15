@@ -49,14 +49,16 @@ export type CorpStrategicEvaluator = (
   input: CorpStrategicInput,
 ) => readonly number[];
 export type CorpStrategyExperiment =
-  | { mode: "observe" }
+  | { mode: "observe"; scope?: "tasks" }
   | {
       mode: "evaluate";
+      scope?: "tasks";
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
 export type CorpStrategyRequest = {
   context: CorpStrategicContext;
+  scope?: "tasks";
   decisionId: string;
   index: number;
   version: number;
@@ -106,6 +108,12 @@ function obligationsEqual(
         left[k].every((id) => right[k].includes(id)),
     )
   );
+}
+
+function sameDeferrals(a: TurnRemainderSearchLine, b: TurnRemainderSearchLine) {
+  const x = a.priorityCoverage.deferredObligationIds;
+  const y = b.priorityCoverage.deferredObligationIds;
+  return x.length === y.length && x.every((id) => y.includes(id));
 }
 
 function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
@@ -185,7 +193,8 @@ export function compareCorpStrategies(
       (line.priorityClass !== first.priorityClass ||
       h.priorityClass !== first.priorityClass
         ? "other_priority"
-        : !obligationsEqual(first, line)
+        : !obligationsEqual(first, line) ||
+            (request.scope === "tasks" && !sameDeferrals(first, line))
           ? "obligations"
           : item.option.role === "completion" ||
               item.option.role === "execution" ||
@@ -199,9 +208,16 @@ export function compareCorpStrategies(
       rejected.push({ candidate: id, reason: why });
       continue;
     }
-    const goal = strategicPurpose(item);
+    // The incumbent comes first, then the planner's ordered front and
+    // finally its ordered per-start witnesses. A task evaluator cannot
+    // substitute a different ICE, server or payment within that task.
+    const goal =
+      request.scope === "tasks" ? item.option.role : strategicPurpose(item);
     if (alternatives.has(goal)) {
-      rejected.push({ candidate: id, reason: "same_purpose" });
+      rejected.push({
+        candidate: id,
+        reason: request.scope === "tasks" ? "same_task" : "same_purpose",
+      });
       continue;
     }
     alternatives.set(goal, item);

@@ -278,6 +278,8 @@ export function createAiGameSimulator(
       (!corpStrategyCapture ||
         corpOrderTrial ||
         corpProjectTrial ||
+        (corpStrategyExperiment.scope !== undefined &&
+          corpStrategyExperiment.scope !== "tasks") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate") ||
         (corpStrategyExperiment.mode === "evaluate" &&
