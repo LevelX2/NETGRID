@@ -91,19 +91,25 @@ it.each(
   },
 );
 
-it("reads separate native damage and hard-stop facts from Barbed Wire Fence", () => {
-  const f = observedDoorwayFixture(false, 1114, 248, { first: 2 });
-  const ice = getPlayerView(f.encounter, "runner")
-    .servers.find((server) => server.id === "rd")
-    ?.ice.find((card) => card.instanceId === f.ice);
-  const quote = sanitizeVisibleEffectiveIceRunQuote(ice?.effectiveRunQuote)!;
-  expect(quote.encounterStrength).toBe(2);
-  expect(quote.subroutines[0]).toMatchObject({
-    type: "do_damage",
-    damageType: "net",
-    amount: 1,
-    preventable: true,
-  });
-  expect(isVisibleHardEndRunSubroutine(quote.subroutines[0]!)).toBe(false);
-  expect(isVisibleHardEndRunSubroutine(quote.subroutines[1]!)).toBe(true);
-});
+it.each([
+  { id: 1114, breaker: 248 },
+  { id: 1120, breaker: 1180 },
+])(
+  "reads separate native damage and hard-stop facts from ICE $id",
+  ({ id, breaker }) => {
+    const f = observedDoorwayFixture(false, id, breaker, { first: 2 });
+    const ice = getPlayerView(f.encounter, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((card) => card.instanceId === f.ice);
+    const quote = sanitizeVisibleEffectiveIceRunQuote(ice?.effectiveRunQuote)!;
+    expect(quote.encounterStrength).toBe(2);
+    expect(quote.subroutines[0]).toMatchObject({
+      type: "do_damage",
+      damageType: "net",
+      amount: 1,
+      preventable: true,
+    });
+    expect(isVisibleHardEndRunSubroutine(quote.subroutines[0]!)).toBe(false);
+    expect(isVisibleHardEndRunSubroutine(quote.subroutines[1]!)).toBe(true);
+  },
+);

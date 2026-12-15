@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "078306ae4a85aeeab8bc604a063414d1d407f8fbb67b452e9621818ae47048ec",
+    "artworkManifest": "c299569feddcb710c80eb260e7c6ce05f5d8206255ec636c05795e18ccbe2eb4",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "65bf056b642b60b5d502b45cc1c82cf1e3ea57870660fbc1eb9d16cb6a4fa0aa",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -215,6 +215,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-en-efa6de7ae7387acb.webp",
         "sha256": "efa6de7ae7387acb1d05045b554cfb45c4d417d5f01bc03e636bc6d100caf214"
+      }
+    },
+    {
+      "cardId": 1120,
+      "printingId": "repeat_intrusion_patterns_rip-c020",
+      "printedSpecSHA256": "a9f75e717610868e5068839d56e0c0b870f1bbdfe96a6631da00fe8bbb313184",
+      "title": { "de": "Gladiator", "en": "Gladiator" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-de-51819257bae5e9fc.webp",
+        "sha256": "51819257bae5e9fc1f9fe349786bf5c1f75add5f2a28fb905c74b7930b622866"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-en-6644cecb40b4330e.webp",
+        "sha256": "6644cecb40b4330e618b8f1d61bc898ca2c1d7c9575769f6edb7fa2c5b079681"
       }
     },
     {
