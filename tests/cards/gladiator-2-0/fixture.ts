@@ -28,10 +28,13 @@ export function gladiatorEncounter({
   contest = false,
   credits = 5,
   definitionId = gladiator,
+  rezCost = definitionId === gladiator ? 8 : 5,
+  outer = undefined as { definitionId: number; rezCost: number } | undefined,
 } = {}) {
   const before = toRunnerTurn(onrV1Game("gladiator-counter-damage"));
   before.runner.credits = credits;
-  before.corp.credits = temporary ? 4 : definitionId === gladiator ? 8 : 5;
+  before.corp.credits =
+    (temporary ? Math.ceil(rezCost / 2) : rezCost) + (outer?.rezCost ?? 0);
   const iceInHq = addCorpCardToHqForTest(before, definitionId, "source");
   const secondCopy = addCorpCardToHqForTest(before, definitionId, "other_copy");
   const server = temporary || contest ? "r1" : "rd";
@@ -66,6 +69,11 @@ export function gladiatorEncounter({
   const ice = temporary
     ? iceInHq
     : putCorpIceOnServer(before, server, definitionId);
+  let outerIce: typeof ice | undefined;
+  if (outer) {
+    addCorpCardToHqForTest(before, outer.definitionId, "outer");
+    outerIce = putCorpIceOnServer(before, server, outer.definitionId);
+  }
   const approach = apply(
     before,
     "runner",
@@ -77,7 +85,11 @@ export function gladiatorEncounter({
         "corp",
         approach.pendingChoice!.options.find((o) => o.value === ice)!.id,
       )
-    : apply(approach, "corp", (a) => a.type === "rez_ice" && a.source === ice);
+    : apply(
+        approach,
+        "corp",
+        (a) => a.type === "rez_ice" && a.source === (outerIce ?? ice),
+      );
   return {
     before,
     approach,
@@ -88,5 +100,6 @@ export function gladiatorEncounter({
     secondCopy,
     agenda,
     server,
+    outerIce,
   };
 }

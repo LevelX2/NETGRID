@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "54c475088ef692b07ca614ddaabb0892f71bd31fdf394e61ecbb7e9096ed79d0",
+    "artworkManifest": "6df7829c7cf1f8f5f2db7ca4d42694a6aab2f35f847a88f9ab2687e33b187ba9",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "3af502ee929fc5f12cb1aaddd16f0feaa8517f7517d6d2f12dae1c3ec4e08688",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -299,6 +299,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-en-abc7a02bb57a906b.webp",
         "sha256": "abc7a02bb57a906b386196b3e99e99f79aaa77ccbbbf601be866855193a102df"
+      }
+    },
+    {
+      "cardId": 1124,
+      "printingId": "repeat_intrusion_patterns_rip-c024",
+      "printedSpecSHA256": "d938b664cc58855e734a8489aee23b268aaa48ca00287bebf07e892ab31c3228",
+      "title": { "de": "Jack the Ripper", "en": "Jack the Ripper" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-de-7e1e9cb757a5b979.webp",
+        "sha256": "7e1e9cb757a5b979e0a8e103c58ca60af3a7a6a8abe93191b14fd46f5758e4ae"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-en-cad90e1e929de012.webp",
+        "sha256": "cad90e1e929de0121887251e7571d3d6b9e8a5a04c5f6b2fb16f775d3041c640"
       }
     },
     {

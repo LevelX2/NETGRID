@@ -157,7 +157,8 @@ export function deriveHintEffects(
         scope: "runner",
         timing: "encounter_resolution",
         resource: hintDamageResource(subroutine.damageType),
-        ...(typeof subroutine.amount === "number"
+        ...(typeof subroutine.amount === "number" &&
+        subroutine.damagePerRunnerIcebreakerCounter === undefined
           ? { amount: subroutine.amount }
           : { amountKind: "dynamic" as const }),
         finite: true,
