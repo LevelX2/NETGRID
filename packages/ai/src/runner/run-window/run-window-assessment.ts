@@ -871,8 +871,13 @@ function runnerRunWindowActionAssessment(
         value: 0,
         binding: "current_window",
         evidenceCodes: [
-          "runner_optional_bonus_run_decline",
-          "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+          ...(optionalBonusRunDeclineAction.payload?.requiredInstallRun ===
+          "unavailable"
+            ? ["runner_required_install_run_impossible"]
+            : [
+                "runner_optional_bonus_run_decline",
+                "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+              ]),
         ],
       };
     }

@@ -3065,17 +3065,15 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     if (modifier.repeat !== undefined) {
       const repeat = closedObject(
         modifier.repeat,
-        new Set(["kind", "scope", "excludeSource"]),
+        new Set(["kind", "scope", "excludeSource", "counterType"]),
         `${path}.repeat`,
       );
-      enumValue(repeat.kind, ["for_each_installed_ice"], `${path}.repeat.kind`);
       enumValue(
-        repeat.scope,
-        ["outside_source_same_server"],
-        `${path}.repeat.scope`,
+        repeat.kind,
+        ["for_each_installed_ice", "for_each_runner_icebreaker_counter"],
+        `${path}.repeat.kind`,
       );
       if (
-        repeat.excludeSource !== true ||
         !Number.isSafeInteger(modifier.amount) ||
         Number(modifier.amount) < 0 ||
         modifier.sourceZone !== "corp_installed" ||
@@ -3086,8 +3084,27 @@ function assertIceStrengthModifierBindings(value: unknown): void {
       )
         invalid(
           path,
-          "ICE-count strength repeats require a nonnegative amount, a self-only installed Corp ICE source and exclude that source",
+          "strength repeats require a nonnegative amount and a self-only installed Corp ICE source",
         );
+      if (repeat.kind === "for_each_installed_ice") {
+        enumValue(
+          repeat.scope,
+          ["outside_source_same_server"],
+          `${path}.repeat.scope`,
+        );
+        if (repeat.excludeSource !== true || repeat.counterType !== undefined)
+          invalid(
+            `${path}.repeat`,
+            "ICE-count strength repeats exclude their source",
+          );
+      } else {
+        enumValue(repeat.counterType, ["rip"], `${path}.repeat.counterType`);
+        if (repeat.scope !== undefined || repeat.excludeSource !== undefined)
+          invalid(
+            `${path}.repeat`,
+            "icebreaker-counter strength repeats take only a counter type",
+          );
+      }
     }
     if (
       modifier.sourceZone === "corp_installed" &&
@@ -3122,6 +3139,36 @@ function assertCapabilityIdentities(
     const record = current as Record<string, unknown>;
     if (record.kind === "damage" && typeof record.preventable !== "boolean")
       invalid(`${currentPath}.preventable`, "must be an explicit boolean");
+    if (
+      record.endRunAfterDamage !== undefined &&
+      (record.kind !== "damage" ||
+        record.endRunAfterDamage !== true ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.endRunAfterDamage`,
+        "must be true on a direct printed damage subroutine",
+      );
+    if (
+      record.traceLimitPerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "trace" ||
+        record.traceLimitPerRunnerIcebreakerCounter !== "rip" ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.traceLimitPerRunnerIcebreakerCounter`,
+        "requires a direct RIP-counter-scaled printed trace",
+      );
+    if (
+      record.additionalCopiesPerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "end_the_run" ||
+        record.additionalCopiesPerRunnerIcebreakerCounter !== "rip" ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.additionalCopiesPerRunnerIcebreakerCounter`,
+        "requires a direct RIP-counter-repeated printed run end",
+      );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(

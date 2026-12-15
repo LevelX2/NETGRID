@@ -265,7 +265,8 @@ export function executeCardImplementationStartOfCorpTurnEffects(
               sourceDefinitionId: definition.id,
               amount,
             }),
-          drawCards: (side, amount) => deps.drawCards(state, side, amount),
+          drawCards: (side, amount, deckEnd) =>
+            deps.drawCards(state, side, amount, deckEnd),
           addHostedCredits: (sourceCardId, amount) =>
             deps.addHostedCredits(state, sourceCardId, amount),
           takeHostedCredits: (sourceCardId, side, amount) =>

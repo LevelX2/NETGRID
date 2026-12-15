@@ -1,3 +1,5 @@
+import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
+import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {
@@ -252,6 +254,15 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
+      : {}),
+    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter"
+      ? {
+          runnerIcebreakerCounterConditionMet:
+            runnerIcebreakerCounterConditionMet(source.state, subroutine),
+        }
+      : {}),
     ...(subroutine.type === "end_the_run_if_last_passage_resolved"
       ? {
           lastPassageCondition: lastIcePassageConditionQuote(
@@ -275,6 +286,9 @@ function visibleEffectiveSubroutine(
     ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
+      : {}),
+    ...(subroutine.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
       : {}),
     ...(subroutine.preventable !== undefined
       ? { preventable: subroutine.preventable }

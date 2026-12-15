@@ -517,6 +517,13 @@ export type CardAccessEffectImplementation = {
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | {
+      kind: "choose_installed_icebreaker_counter";
+      chooser: "corp";
+      counterType: "rip";
+      amount: 1;
+      visibility: "public";
+    }
+  | {
       kind: "prohibit_accessed_fort_runs_until_turn_end";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
@@ -684,6 +691,12 @@ export type CardSuccessfulRunFollowupImplementation =
     };
 
 export type CardFortRunWindowImplementation =
+  | (AddressableCapabilityContract & {
+      kind: "mark_used_icebreakers_after_encounter";
+      counterType: CounterType;
+      amount: number;
+      visibility: "public";
+    })
   | (AddressableCapabilityContract & {
       kind: "boost_other_fort_ice_at_run_start";
       timing: "run_start_before_first_approach";

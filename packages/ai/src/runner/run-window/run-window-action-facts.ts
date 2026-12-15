@@ -190,7 +190,8 @@ export function runnerOptionalBonusRunDeclineAction(
   const ability = action?.payload?.runnerAbility ?? action?.payload?.abilityId;
   return action?.type === "trigger_ability" &&
     (ability === "decline_optional_bonus_run" ||
-      ability === "decline_successful_run_extra_run")
+      ability === "decline_successful_run_extra_run" ||
+      action.payload?.requiredInstallRun === "unavailable")
     ? action
     : undefined;
 }

@@ -31,6 +31,8 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Ziehrichtung, lokale Rezkosten und Ressourcen-Einkommen](card-zone-pricing-and-draw.md): gemeinsame Transaktionen und zustandsgebundene Preise und Erträge.
+
 - [Einkommen nach aktuellem Creditstand](current-credit-income.md): geordnete
   Kosten, unabhängige Schwellen und Erträge sowie aktuelle Engine-Ressourcenquoten.
 - [Fester Rezaufschlag während eines Runs](run-rez-surcharges.md): alle ICE,

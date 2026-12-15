@@ -41,11 +41,13 @@ import {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForScoredCorpAgendas,
   activeCardImplementationModifiersForRunnerInstalled,
   cardDefinitionForInstance,
   cardDefinitionMatchesModifierAppliesTo,
   corpServerIdForInstalledCard,
   isPublicRezzedCorpRootModifier,
+  isPublicScoredCorpAgendaModifier,
   isPublicRunnerInstalledModifier,
   sameServerAsSourceApplies,
 } from "../../ability-engine/card-implementation-modifiers";
@@ -1124,25 +1126,27 @@ function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
   return cardDefinitionForInstance(state, id);
 }
 
-function corpRezCostModifierAppliesToIce(
+function corpRezCostModifierAppliesToCard(
   state: GameState,
   modifier: CardRezCostModifierImplementation,
   sourceCardInstanceId: CardInstanceId,
-  iceId: CardInstanceId,
-  iceDefinition: CardDefinition,
+  cardId: CardInstanceId,
+  definition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
   selectedIceSubtypes?: readonly string[],
 ): boolean {
   if (
+    sourceCardInstanceId === cardId ||
     modifier.operation !== "reduce" ||
-    !isPublicRezzedCorpRootModifier(modifier)
+    (!isPublicRezzedCorpRootModifier(modifier) &&
+      !isPublicScoredCorpAgendaModifier(modifier))
   )
     return false;
   if (
     !cardDefinitionMatchesModifierAppliesTo(
       selectedIceSubtypes
-        ? { ...iceDefinition, subtypes: [...selectedIceSubtypes] }
-        : iceDefinition,
+        ? { ...definition, subtypes: [...selectedIceSubtypes] }
+        : definition,
       modifier.appliesTo,
     )
   )
@@ -1159,7 +1163,7 @@ function corpRezCostModifierAppliesToIce(
     if (
       !(
         selectedIceSubtypes ??
-        effectiveSubtypesForCard(state, iceId, iceDefinition)
+        effectiveSubtypesForCard(state, cardId, definition)
       ).includes(selectedSubtype)
     )
       return false;
@@ -1172,37 +1176,37 @@ function corpRezCostModifierAppliesToIce(
   return sameServerAsSourceApplies(
     state,
     sourceCardInstanceId,
-    iceId,
+    cardId,
     modifier.appliesTo.sameServerAsSource,
   );
 }
 
 /**
- * Collects currently active rez-cost modifiers for one ICE.
+ * Collects currently active rez-cost modifiers for one card.
  *
  * Same-server filtering uses either the current installed position or an
  * explicit projected post-install server. Stale action protection relies on
  * callers rebuilding and comparing the quote before pay.
  */
-function activeCorpRezCostModifiersForIce(
+function activeCorpRezCostModifiersForCard(
   state: GameState,
-  iceId: CardInstanceId,
-  iceDefinition: CardDefinition,
+  cardId: CardInstanceId,
+  definition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
   selectedIceSubtypes?: readonly string[],
 ): ActiveCorpRezCostModifier[] {
   const matches: ActiveCorpRezCostModifier[] = [];
-  for (const match of activeCardImplementationModifiersForCorpRoot(
-    state,
-    "rez_cost",
-  )) {
+  for (const match of [
+    ...activeCardImplementationModifiersForCorpRoot(state, "rez_cost"),
+    ...activeCardImplementationModifiersForScoredCorpAgendas(state, "rez_cost"),
+  ]) {
     if (
-      !corpRezCostModifierAppliesToIce(
+      !corpRezCostModifierAppliesToCard(
         state,
         match.modifier,
         match.sourceCardInstanceId,
-        iceId,
-        iceDefinition,
+        cardId,
+        definition,
         projectedServerId,
         selectedIceSubtypes,
       )
@@ -1384,7 +1388,7 @@ function iceRezCostReductionFor(
   iceId: CardInstanceId,
   iceDefinition: CardDefinition,
 ): number {
-  const activeRootReduction = activeCorpRezCostModifiersForIce(
+  const activeRootReduction = activeCorpRezCostModifiersForCard(
     state,
     iceId,
     iceDefinition,
@@ -1403,7 +1407,7 @@ export function rezCostReductionSourceDefinitionIdsFor(
   iceDefinition: CardDefinition,
 ): CardDefinitionId[] {
   return [
-    ...activeCorpRezCostModifiersForIce(state, iceId, iceDefinition),
+    ...activeCorpRezCostModifiersForCard(state, iceId, iceDefinition),
     ...activeCorpSelfRezCostModifiersForIce(state, iceId, iceDefinition),
   ].map((match) => match.sourceDefinitionId);
 }
@@ -1433,9 +1437,14 @@ export function printedIceRezCost(
 export function rezCostForCard(
   state: GameState,
   cardId: CardInstanceId,
+  destination?: ServerId,
 ): number {
   const definition = definitionFor(state, cardId);
   const baseCost = definition.rezCost ?? 0;
+  if (definition.type === "asset" || definition.type === "upgrade")
+    return destination === undefined
+      ? quoteCorpRezCost(state, cardId).finalCredits
+      : quoteCorpRootInstallRezCredits(state, cardId, destination);
   if (definition.type !== "ice") return baseCost;
   const reduction = iceRezCostReductionFor(state, cardId, definition);
   return (
@@ -1563,16 +1572,13 @@ export function quoteCorpRezCost(
 ): CostQuote {
   const definition = definitionFor(state, iceId);
   const baseCredits = definition.rezCost ?? 0;
-  const existingModifierMatches =
-    definition.type === "ice"
-      ? activeCorpRezCostModifiersForIce(
-          state,
-          iceId,
-          definition,
-          options.projectedServerId,
-          options.selectedIceSubtypes,
-        )
-      : [];
+  const existingModifierMatches = activeCorpRezCostModifiersForCard(
+    state,
+    iceId,
+    definition,
+    options.projectedServerId,
+    options.selectedIceSubtypes,
+  );
   const selfModifierMatches =
     definition.type === "ice"
       ? activeCorpSelfRezCostModifiersForIce(state, iceId, definition)
@@ -1777,6 +1783,17 @@ export function quoteCorpRezCost(
       corpAgendaPointTotalForRezCost(state) >= agendaPointCost,
     publicPayload,
   };
+}
+
+/** A mandatory rez during installation sees currently rezzed sources in the destination. */
+export function quoteCorpRootInstallRezCredits(
+  state: GameState,
+  cardId: CardInstanceId,
+  destination: ServerId,
+): number {
+  return quoteCorpRezCost(state, cardId, {
+    ...(destination === "new_remote" ? {} : { projectedServerId: destination }),
+  }).finalCredits;
 }
 
 /**

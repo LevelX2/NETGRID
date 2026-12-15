@@ -8,6 +8,21 @@ const cards = [
   { cardId: 1110, kind: "agenda", number: "c010" },
   { cardId: 1113, kind: "ice", number: "c013" },
   { cardId: 1127, kind: "ice", number: "c027" },
+  { cardId: 1137, kind: "ice", number: "c037" },
+  { cardId: 1116, kind: "ice", number: "c016" },
+  { cardId: 1134, kind: "ice", number: "c034" },
+  { cardId: 1118, kind: "ice", number: "c018" },
+  { cardId: 1129, kind: "ice", number: "c029" },
+  { cardId: 1114, kind: "ice", number: "c014" },
+  { cardId: 1120, kind: "ice", number: "c020" },
+  { cardId: 1141, kind: "ice", number: "c041" },
+  { cardId: 1107, kind: "agenda", number: "c007" },
+  { cardId: 1177, kind: "upgrade", number: "c077" },
+  { cardId: 1109, kind: "agenda", number: "c009" },
+  { cardId: 1169, kind: "asset", number: "c069" },
+  { cardId: 1115, kind: "ice", number: "c015" },
+  { cardId: 1117, kind: "ice", number: "c017" },
+  { cardId: 1144, kind: "ice", number: "c044" },
 ] as const;
 
 describe("Repeat Intrusion Patterns added card faces", () => {

@@ -178,6 +178,7 @@ export type GainCreditsEffectImplementation = {
   amount: number;
   condition?:
     | { kind: "controller_has_installed_unrezzed_ice" }
+    | { kind: "per_installed_runner_resource_subtype"; subtype: string }
     | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
     | {
         kind: "controller_credits_at_most";
@@ -249,17 +250,21 @@ export type GainCreditsPerAdvancementCounterOnSourceEffectImplementation = {
 
 export type AddCounterToAllInstalledRunnerIcebreakersEffectImplementation = {
   kind: "add_counter_to_all_installed_runner_icebreakers";
-  counterType: Extract<
-    CounterType,
-    "militech" | "pattel" | "breaker_strength_penalty"
-  >;
   amount: number;
-  counterEffect: {
-    kind: "icebreaker_strength_modifier_per_counter";
-    amountPerCounter: number;
-  };
   visibility: Extract<EventVisibilityClass, "public">;
-};
+} & (
+  | {
+      counterType: Extract<
+        CounterType,
+        "militech" | "pattel" | "breaker_strength_penalty"
+      >;
+      counterEffect: {
+        kind: "icebreaker_strength_modifier_per_counter";
+        amountPerCounter: number;
+      };
+    }
+  | { counterType: Extract<CounterType, "rip">; counterEffect?: never }
+);
 
 export type AddCorpPurgeableRunnerVirusCounterEffectImplementation = {
   kind: "add_corp_purgeable_runner_virus_counter";
@@ -489,6 +494,7 @@ export type IgnoreRunnerIceStrengthReductionsEffectImplementation = {
 
 export type DrawCardsEffectImplementation = {
   kind: "draw_cards";
+  deckEnd?: "bottom";
   recipient: "controller" | "runner" | "corp";
   amount: number;
   visibility: EventVisibilityClass;

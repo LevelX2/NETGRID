@@ -1,3 +1,4 @@
+import { queueRequiredInstallRun } from "../run/required-install-run";
 import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
@@ -101,6 +102,7 @@ export function createGameCardImplementationRuntimeDeps(
     ...createTraceCardImplementationRuntimeDeps(host.trace),
     ...createDamageCardImplementationRuntimeDeps(host.damage),
     ...createCounterLifecycleCardImplementationRuntimeDeps(host.counters),
+    queueRequiredInstallRun,
     startRun: (state, legalAction, serverId, options) =>
       startRunForCardImplementation(
         host,

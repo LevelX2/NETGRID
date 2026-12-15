@@ -1559,7 +1559,8 @@ export function derivedStrategyEvidence(
           ? "setup.install_discount"
           : "tax.corp_ice_install",
       );
-    if (modifier.kind === "rez_cost") evidence.add("ice.corp_rez_discount");
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
+      evidence.add("ice.corp_rez_discount");
     if (modifier.kind === "ice_strength") {
       if (!isSelfOnlyIceStrengthModifier(modifier))
         evidence.add("ice.corp_strength_support");

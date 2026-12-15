@@ -299,7 +299,7 @@ describe("plan-first Corp card variant contracts", () => {
       signal: {
         phase: "trigger",
         actionIds: [resolve.actionId],
-        accessProgramBounceChoiceBinding: {
+        accessProgramTargetChoiceBinding: {
           actionId: resolve.actionId,
           choiceId,
           selectedOptionIds: ["card_breaker", "card_expensive-utility"],

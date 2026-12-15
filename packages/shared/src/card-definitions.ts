@@ -64,6 +64,8 @@ export type SubroutineType =
   | "gain_credits_and_bypass_inner_ice"
   | "corp_optional_draw"
   | "end_the_run_if_last_passage_resolved"
+  | "end_the_run_if_runner_icebreaker_counter"
+  | "roll_below_runner_icebreaker_counter_to_end_run"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -100,6 +102,7 @@ export type SubroutineType =
   | "rewind_run_to_rezzed_ice_by_die";
 
 export type SubroutineDefinition = {
+  runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
   programTarget?: "faceup_runner_controlled_programs";
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */
@@ -113,12 +116,17 @@ export type SubroutineDefinition = {
   damageType?: DamageType;
   /** Whether damage from this subroutine permits prevention; absent means true. */
   preventable?: boolean;
+  /** One damage subroutine also ends the run when it resolves. */
+  endRunAfterDamage?: true;
   dieFaces?: 6;
   damageOnResults?: number[];
   creditOnResults?: readonly number[];
   creditAmount?: number;
   drawAmount?: number;
   traceLimit?: number;
+  additionalCopiesPerRunnerIcebreakerCounter?: "rip";
+  traceLimitPerRunnerIcebreakerCounter?: "rip";
+  dieEndRunCounterType?: "rip";
   traceSuccessEffect?: TraceSuccessEffect;
   runFutureStrengthCancelPaymentAmount?: number;
   requiresSuccessfulTraceSubroutineIndex?: number;
