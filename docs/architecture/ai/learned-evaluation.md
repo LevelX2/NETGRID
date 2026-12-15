@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Modellvergleich auf 80 neuen Entwicklungsstarts · Bisherige Corp bleibt Referenz
+Stand 15.12.2026 · Aufgabenwahl auf 240 Entwicklungsstarts und 80 Prüfstarts · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -25,8 +25,9 @@ Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 [deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts)
 [Trainingsbeispiele](#ergebnis-des-dritten-großen-schritts) und der
 [erste Modellvergleich](#ergebnis-des-vierten-großen-schritts)
-sind abgeschlossen. Vor einem Einsatzversuch die Aufgabenwahl getrennt
-von Varianten derselben Aufgabe weiter prüfen. Die bisherigen
+sind abgeschlossen. Der [Folgeversuch auf neuen Deckfamilien](#aufgabenwahl-auf-neuen-deckfamilien)
+trennt die Aufgabe von ihrer Ausführung. Vor einem Einsatzversuch
+bleibt die Schutzwahl vor der Planbindung zu prüfen. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -1851,6 +1852,145 @@ führt alle 80 Ursprünge und die Paarungen 1274 bis 1281.
 `Corporation-Modellvergleich.zip` im neuen Studienordner enthält Gewichte,
 getrennte Eingaben, Zielwerte, Gruppenindizes, Lesehinweise und Prüfsummen.
 Die privaten Replays bleiben außerhalb des Pakets.
+
+## Aufgabenwahl auf neuen Deckfamilien
+
+**Ergebnis vom 15.12.2026.** Die bisherige Corporation bleibt aktiv.
+Das lineare Modell holt auf 31 Prüfentscheidungen einen zusätzlichen
+Sieg gegen eine der beiden Runner-Familien. Beim Netz und der Mischung
+heben sich Verbesserungen und Verschlechterungen auf. Die Zahl der
+aussagekräftigen Partien bleibt klein. Kein Kandidat erfüllt die vorab
+festgelegten Bedingungen für den freien Spielstärkevergleich.
+
+**Was der Versuch ändert.** Im Simulator liefert der Zugplaner je
+strategischer Aufgabe eine ausführbare Linie. Die bisherige Linie hat
+innerhalb ihrer Aufgabe Vorrang. Die Bewertung kann die Aufgabe wechseln.
+Karte, Ziel und Ausführung bleiben bei den Planmodulen. So blieben 3.936
+weitere Ausführungen derselben Aufgabe beim Planer. Gleicher Vorrang,
+gleiche Verpflichtungen und die übrigen Grenzen stehen im
+[Vertrag zur Aufgabenwahl](corp-plan-contracts.md#aufgabenwahl-der-corporation).
+
+Die Fristprüfung berechnet nach Installation und Rezzen des ICE den
+Spielraum für Agenda, Fortschritt und Reserven bis einschließlich des
+nächsten Corp-Zugs. Nur ein bezahlbarer Weg mit belegtem Stopp des
+ersten Zugriffs und ausreichenden Klicks zählt. Verbraucht ein anderer
+Schritt mehr als diesen Spielraum, erfasst die Regel einmalig zwölf
+Punkte Verlust. Ein weiterer Run bleibt möglich. Die Modelle erhalten
+zwei zusätzliche Merkmale für eine ausgeschöpfte Frist und ihre
+Verdrängung. G045, G057 und G063 aus der Vorstudie dienten allein der
+technischen Prüfung.
+
+**Versuchsplan und Nachweis.** 320 neue Seeds mit den eingefrorenen
+Pilotdecks ohne Maintenance Window. Unlimited, sieben Punkte, Hard gegen
+Hard. Acht Entwicklungspaarungen C1 bis C4 gegen R1 bis R4 zu je 30
+Starts. Danach alle vier Kombinationen V1 und V2 gegen W1 und W2 zu je
+20 Starts. Keine der vier Prüffamilien war im Training. Die abschließenden
+Familien F und G bleiben reserviert.
+
+| Bestand | Reguläre Starts | Corp-Siege | Freie Aufgabenwahl | Paare | Gleicher Sieger | Nur bisherige Wahl gewinnt | Nur Alternative gewinnt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Entwicklung | 240 | 89 | 730 | 101 | 86 | 8 | 7 |
+| Prüfung | 80 | 62 | 465 | 31 | 25 | 4 | 2 |
+
+Je Partie höchstens eine geänderte Wahl, dann freies Weiterspielen.
+Belegte Fristverluste haben bei der Stichprobe Vorrang. Danach folgen
+Konflikte um Installation, letzten Klick oder Budget. Die übrige Auswahl
+und die Anordnung der beiden Aufgaben hängen nur vom Seed und den schon
+vorliegenden Angeboten ab. Gleiche Sieger liefern den Zielwert null mit
+vollem Gewicht. Die zehn neutralen Wiederholungen und 132 Gegenverläufe
+sind keine weiteren unabhängigen Starts. Für alle 138.355 Befehle
+wurden Wiederholung, Zustandsverlauf, Ereignisse und Zufall geprüft.
+
+Beide Modelle wurden auf den 101 Aufgabenpaaren neu trainiert.
+62 Merkmale pro Aufgabe, Skalierung allein im Training, feste
+Initialisierung, 300 Durchgänge, Lernrate 0,04 und L2-Gewicht 0,045.
+Das Netz hat acht tanh-Einheiten. Die Mischung gewichtet Regel und
+Netz gleich. Gewichte und Verfahren standen vor dem ersten Prüfstart
+fest, sämtliche Prognosen vor den alternativen Prüfverläufen.
+
+| Bewertung im gespielten Prüfpaar | Wechsel | Corp-Siege aus 31 | Hinzugewonnen | Verloren | Siege gegen W1 / W2 | Mittlerer quadratischer Fehler |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bisherige Wahl | 0 | 26 | 0 | 0 | 15 / 11 | 0,1935 bei Prognose null |
+| Regel | 13 | 24 | 0 | 2 | 14 / 10 | 0,1941 |
+| Linear | 12 | 27 | 1 | 0 | 16 / 11 | 0,1821 |
+| Netz | 22 | 26 | 2 | 2 | 15 / 11 | 0,1918 |
+| Mischung | 21 | 26 | 2 | 2 | 15 / 11 | 0,1927 |
+
+Die Zeilen werten dieselben zwei ausgespielten Verläufe pro Paar aus.
+Die Werte messen eine einzelne Änderung und erlauben keine Aussage
+über einen Modellbetrieb während ganzer Partien. Erforderlich waren
+ein positiver Saldo gegen beide Runner-Familien und ein zweiseitiger
+exakter Vorzeichentest mit p ≤ 0,0125 für vier Vergleiche. Für das
+lineare Modell liegt p bei 1. In G320 blieb die bisherige Corp bei der
+Wirtschaft und wertete später in Zug 64. Nach dem Wechsel zum Schutz
+für ein neues Wertungsfort gelang keine weitere Wertung. Bei den vier
+anderen Fristfällen der Prüfung blieb der Sieger gleich.
+
+**Wo der Schutzvergleich endet.** Von 878 internen Vergleichen hatten
+510 zwei verschiedene ausführbare Anfangsbefehle, davon 235 mit
+regulärem Vorrang P4 gegen P5 oder P6. In 38 Situationen gab es
+Projektionen desselben ICE für zwei Ziele, davon 36 beidseitig finanziert.
+37 Situationen enthielten tatsächlich beide Einbauangebote. In allen
+37 stand Wertung mit P4 gegen Zentralenschutz mit P3. In 24 Fällen
+griff die bestehende Ausnahme für die finanzierte Eröffnung zugunsten
+der Wertung, in 13 der Vorrang der Zentrale. In keinem Fall gelangten beide
+Einbauten gemeinsam in die Zugplanung. Auch über alle ICE hinweg gab
+es keine freie Wahl zwischen Zentrale und Wertungsfort. Die 101
+Trainingspaare lehren diese spezielle Entscheidung daher nicht.
+
+**Getrennte technische Gegenprobe nach dem Modellvergleich.** Auf
+`000a04d61` erlaubt der Simulator vor der Verteidigungsbindung eine
+isolierte Wahl bei regulärem Vorrang. In G134 waren die ersten 13
+Befehle identisch. Bei Aktionsindex 13 zog die Referenz eine Karte für
+die Wertung. Im anderen Verlauf installierte die Verteidigung das
+Upgrade Red Herrings in HQ. Beide Verläufe endeten mit einem Sieg des
+Runners nach 133 beziehungsweise 137 Befehlen. Beide Replays stimmten,
+die Referenz erreichte den gespeicherten Endzustand. Die Probe belegt
+das Umschalten zwischen den Aufgaben. Sie ist kein weiteres Lernpaar
+und prüft keine Platzierung desselben ICE.
+
+**Nächster Versuch.** Die 37 P3-Fälle fachlich prüfen. Welche konkrete
+Gefahr begründet jeweils den Vorrang der Zentrale und wann deckt die
+finanzierte Eröffnung diese Gefahr mit ab? Den Vorrang nur bei einem
+belegten Fehler an der Quelle ändern. Parallel bei regulärem Vorrang
+gezielt konkurrierende Schutzaufgaben vor der Bindung prüfen. Nur
+bestätigte verschiedene Plananfänge mit unverändertem Vorlauf als
+Paar zählen. Geschützte Ziele getrennt ausweisen. Danach neue, unabhängige Starts für die
+aussagekräftigen Konflikte ziehen und vor der Auswertung versiegeln.
+Ein pauschaler Vorrang für die knappste Frist ist bisher unbegründet.
+
+**Technische Abgrenzung.** Der Trainingsstand `823a9a31f` bewertet
+Gratis-Rez nur anhand der tatsächlich angebotenen Zielserver.
+Die Wiederholung aller 240 Starts bestätigte 67.371 Referenzbefehle.
+Im Prüfstand `2a82412ee` sind der verdeckte F&E-Schnitt einschließlich
+Zugriffsumleitung und die Rückkehr von Datacomb ins HQ korrigiert.
+Die Engine beendet bei diesem Zonenwechsel den fortlaufenden
+Installationsstatus. Alle 80 Prüfpartien wurden auf diesem Stand neu
+gespielt. Abgebrochene und frühere Vorläufe sind ausgeschlossen.
+Der Runner erhält kein Lernmodell.
+
+**Reproduktion.** `<studie>` ist der absolute Pfad zu
+`data/local/learned-evaluation/corp-aufgabenwahl-20261215-b` im
+Hauptcheckout. Die Prüfung verwendet ausschließlich die gebundenen
+Partien unter `pruefung/`. Die Aufrufe prüfen bestehende Ausgaben
+auf identischen Inhalt.
+
+```text
+node --test scripts/corp-strategy-training.test.mjs
+node scripts/export-corp-strategy-training.mjs <studie> verify-ten
+node scripts/export-corp-strategy-training.mjs <studie> export
+node --import tsx scripts/corp-task-study.mjs <studie> train
+node --import tsx scripts/corp-task-study.mjs <studie> predict
+node scripts/export-corp-strategy-training.mjs <studie> export-validation
+node --import tsx scripts/corp-task-study.mjs <studie> compare
+```
+
+Der lokale Bericht
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Aufgabenwahl.html`
+dokumentiert die Paarungen 1294 bis 1305. Im Studienordner enthält
+`Aufgabenwahl-Corporation.zip` den Plan, die getrennten Datensätze,
+Modelle, Prognosen, Auswertung und Prüfsummen. Die vollständigen privaten
+Replays bleiben außerhalb des Lernpakets.
 
 ## 5. Beobachtung im Selbstspiel
 
