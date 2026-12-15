@@ -1832,6 +1832,78 @@ async function routeHttp(
     }
 
     if (
+      deploymentConfig.profile === "private_internet" &&
+      url.pathname === "/api/account/admin/invites" &&
+      request.method === "GET"
+    ) {
+      response.setHeader("cache-control", "no-store");
+      if (!accountAuth)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const auth = await ensureAccountAuthenticated(
+        response,
+        request,
+        accountAuth,
+      );
+      if (!auth) return;
+      if (auth.account.role !== "admin")
+        return sendJson(response, 403, accountRequestRejectedPayload());
+      const invitations = await accountAuth.listRegistrationInvites(
+        auth.account.accountId,
+      );
+      return sendJson(response, 200, { invitations });
+    }
+    const manageInvite =
+      /^\/api\/account\/admin\/invites\/(acct_inv_[a-f0-9]+)\/(block|unblock|delete)$/.exec(
+        url.pathname,
+      );
+    if (
+      deploymentConfig.profile === "private_internet" &&
+      manageInvite &&
+      request.method === "POST"
+    ) {
+      if (!accountAuth)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const body = await readJson(request);
+      const auth = await ensureAccountMutationAccess(
+        response,
+        request,
+        deploymentConfig,
+        accountAuth,
+        "admin",
+      );
+      if (!auth) return;
+      const [, inviteId, action] = manageInvite;
+      if (
+        !inviteId ||
+        (action !== "block" && action !== "unblock" && action !== "delete") ||
+        typeof body.expectedStatus !== "string" ||
+        (action === "delete" && body.confirmDelete !== true)
+      )
+        return sendJson(response, 400, accountRequestRejectedPayload());
+      const result = await accountAuth.manageRegistrationInvite({
+        adminId: auth.account.accountId,
+        inviteId,
+        action,
+        expectedStatus: body.expectedStatus,
+      });
+      if (!result)
+        return sendJson(response, 409, {
+          error: {
+            code: "invitation_changed",
+            message: "Einladung nicht mehr im erwarteten Zustand.",
+          },
+        });
+      await realtime.closeInvalidAccountSockets();
+      if (result.deletedAccountId) {
+        await accountDecks?.deleteAll(result.deletedAccountId);
+        await accountMatchStartPreferences?.delete(result.deletedAccountId);
+        await accountUiPreferences?.delete(result.deletedAccountId);
+        await accountStatistics?.deleteAccountData(result.deletedAccountId);
+      }
+      return sendJson(response, 200, { ok: true });
+    }
+
+    if (
       url.pathname === "/api/account/admin/invites" &&
       request.method === "POST"
     ) {
@@ -1847,9 +1919,15 @@ async function routeHttp(
       if (!auth) return;
       const body = await readJson(request);
       try {
+        if (body.note !== undefined && typeof body.note !== "string")
+          return sendJson(response, 400, accountRequestRejectedPayload());
+        response.setHeader("cache-control", "no-store");
         const created = await accountAuth.createInvite({
           ...(deploymentConfig.profile === "private_internet"
-            ? { chooseName: true as const }
+            ? {
+                chooseName: true as const,
+                note: typeof body.note === "string" ? body.note : "",
+              }
             : {
                 loginName:
                   typeof body.loginName === "string" ? body.loginName : "",
@@ -5346,6 +5424,10 @@ function accountInputErrorPayload(
   error: unknown,
 ): { error: { code: string; message: string } } | undefined {
   const code = error instanceof Error ? error.message : "";
+  if (code === "invite_note_invalid")
+    return {
+      error: { code, message: "Die Notiz darf bis zu 160 Zeichen enthalten." },
+    };
   if (code.startsWith("account_password_"))
     return {
       error: {

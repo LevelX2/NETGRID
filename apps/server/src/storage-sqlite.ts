@@ -625,11 +625,31 @@ const ACCOUNT_REGISTRATION_INVITE_SCHEMA = `
     invite_token_hash TEXT NOT NULL UNIQUE,
     created_by_account_id TEXT NOT NULL REFERENCES accounts(account_id) ON DELETE CASCADE,
     created_at TEXT NOT NULL,
-    expires_at TEXT NOT NULL,
+    expires_at TEXT,
     used_at TEXT,
-    revoked_at TEXT
+    revoked_at TEXT,
+    admin_note TEXT NOT NULL DEFAULT '',
+    redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL
   );
 `;
+
+function ensureRegistrationInvites(db: DatabaseSync): void {
+  // Upgrade the original 72-hour invitations in place, preserving their hashes.
+  // Expired, revoked and consumed links must never be reactivated.
+  runSqliteTransaction(db, () => {
+    db.exec(ACCOUNT_REGISTRATION_INVITE_SCHEMA);
+    const columns = db.prepare("PRAGMA table_info(account_registration_invites)").all();
+    if (columns.some(col => col.name === "expires_at" && col.notnull === 1)) {
+      db.exec(`ALTER TABLE account_registration_invites ALTER COLUMN expires_at DROP NOT NULL;
+        UPDATE account_registration_invites SET expires_at=NULL
+        WHERE used_at IS NULL AND revoked_at IS NULL AND julianday(expires_at)>julianday('now');`);
+    }
+    if (!columns.some(col => col.name === "admin_note"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''");
+    if (!columns.some(col => col.name === "redeemed_by_account_id"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL");
+  });
+}
 
 const ACCOUNT_UI_PREFERENCES_SCHEMA = `
   CREATE TABLE IF NOT EXISTS account_ui_preferences (
@@ -678,7 +698,8 @@ export function openSqliteAccountDatabase(options: {
         "schema_missing",
         "Die Kontodatenbank nutzt kein unterstütztes Kontoschema.",
       );
-    runSqliteStorageOperation(() => db.exec(ACCOUNT_UI_PREFERENCES_SCHEMA + ACCOUNT_REGISTRATION_INVITE_SCHEMA));
+    runSqliteStorageOperation(() => db.exec(ACCOUNT_UI_PREFERENCES_SCHEMA));
+    ensureRegistrationInvites(db);
     return db;
   } catch (error) {
     db.close();

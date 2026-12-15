@@ -1,3 +1,4 @@
+import type { ApiAdminInvitation, ApiInvitationAction } from "@netgrid/shared";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { envValue, LOCAL_DEFAULT_TOKEN_SALT } from "./internet-hardening";
@@ -64,8 +65,10 @@ export type AccountInviteRecord = {
   inviteTokenHash: string;
   targetAccountId?: string;
   createdByAccountId?: string;
+  note?: string;
+  redeemedByAccountId?: string;
   createdAt: string;
-  expiresAt: string;
+  expiresAt: string | null;
   usedAt?: string;
   revokedAt?: string;
 };
@@ -121,7 +124,92 @@ export type AccountSessionAuthResult =
   | { ok: true; account: AccountSelfView; session: AccountSessionSelfView }
   | { ok: false; errorCode: AccountSessionAuthErrorCode };
 
+export type ManageInvitation = {
+  adminId: string;
+  inviteId: string;
+  expectedStatus: string;
+  action: ApiInvitationAction;
+  now: string;
+};
+type ManagementResult = { deletedAccountId?: string } | undefined;
+
+type RegistrationRow = {
+  invite_id: string;
+  created_at: string;
+  used_at: string | null;
+  revoked_at: string | null;
+  expires_at: string | null;
+  admin_note: string;
+  redeemed_by_account_id: string | null;
+  login_name: string | null;
+  status: AccountStatus | null;
+  role: AccountRole | null;
+};
+
+const REGISTRATIONS = `SELECT i.invite_id,i.created_at,i.used_at,i.revoked_at,i.expires_at,i.admin_note,
+  i.redeemed_by_account_id,a.login_name,a.status,a.role
+  FROM account_registration_invites i LEFT JOIN accounts a ON i.redeemed_by_account_id=a.account_id
+  WHERE i.created_by_account_id=?`;
+
+function projectInvite(row: RegistrationRow, now: string): ApiAdminInvitation {
+  let status: ApiAdminInvitation["status"];
+  if (row.used_at) {
+    if (row.role !== "user" || !row.status || row.status === "deleted")
+      status = "historical";
+    else status = row.status === "disabled" ? "suspended" : "registered";
+  } else if (
+    row.expires_at !== null &&
+    (row.revoked_at || !(Date.parse(row.expires_at) > Date.parse(now)))
+  )
+    status = "expired";
+  else status = row.revoked_at ? "blocked" : "open";
+  return {
+    inviteId: row.invite_id,
+    createdAt: row.created_at,
+    note: row.admin_note,
+    status,
+    usedAt: row.used_at,
+    loginName:
+      status === "registered" || status === "suspended" ? row.login_name : null,
+  };
+}
+
+function canManage(row: RegistrationRow, input: ManageInvitation): boolean {
+  const { status } = projectInvite(row, input.now);
+  if (
+    status !== input.expectedStatus ||
+    row.redeemed_by_account_id === input.adminId ||
+    row.role === "admin"
+  )
+    return false;
+  if (input.action === "delete") return true;
+  return input.action === "block"
+    ? status === "open" || status === "registered"
+    : status === "blocked" || status === "suspended";
+}
+
+export function anonymizedAccount(
+  account: AccountRecord,
+  now: string,
+): AccountRecord {
+  return {
+    ...account,
+    loginName: `deleted_${account.accountId}`,
+    loginNameNormalized: `deleted_${account.accountId}`,
+    displayName: "Gelöschter Account",
+    status: "deleted",
+    credentialVersion: account.credentialVersion + 1,
+    updatedAt: now,
+    deletedAt: now,
+  };
+}
+
 export type AccountStorage = {
+  listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]>;
+  manageRegistrationInvite(input: ManageInvitation): Promise<ManagementResult>;
   saveAccount(account: AccountRecord): Promise<void>;
   loadAccount(accountId: string): Promise<AccountRecord | undefined>;
   loadAccountByLoginNameNormalized(
@@ -351,6 +439,73 @@ export class InMemoryAccountStorage implements AccountStorage {
       .map((session) => clone(session));
   }
 
+  private registrationRow(invite: AccountInviteRecord): RegistrationRow {
+    const account = invite.redeemedByAccountId
+      ? this.accounts.get(invite.redeemedByAccountId)
+      : undefined;
+    return {
+      invite_id: invite.inviteId,
+      created_at: invite.createdAt,
+      used_at: invite.usedAt ?? null,
+      revoked_at: invite.revokedAt ?? null,
+      expires_at: invite.expiresAt,
+      admin_note: invite.note ?? "",
+      redeemed_by_account_id: invite.redeemedByAccountId ?? null,
+      login_name: account?.loginName ?? null,
+      status: account?.status ?? null,
+      role: account?.role ?? null,
+    };
+  }
+
+  async listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]> {
+    return [...this.invites.values()]
+      .filter((i) => !i.targetAccountId && i.createdByAccountId === adminId)
+      .reverse()
+      .map((i) => projectInvite(this.registrationRow(i), now));
+  }
+
+  async manageRegistrationInvite(
+    input: ManageInvitation,
+  ): Promise<ManagementResult> {
+    const invite = this.invites.get(input.inviteId);
+    if (
+      !invite ||
+      invite.targetAccountId ||
+      invite.createdByAccountId !== input.adminId ||
+      !canManage(this.registrationRow(invite), input)
+    )
+      return;
+    if (invite.redeemedByAccountId) {
+      const account = this.accounts.get(invite.redeemedByAccountId);
+      if (!account || account.role !== "user" || account.status === "deleted")
+        return;
+      if (input.action === "delete") {
+        await this.deleteAccountPrivateData(
+          anonymizedAccount(account, input.now),
+        );
+        return { deletedAccountId: account.accountId };
+      }
+      this.accounts.set(account.accountId, {
+        ...account,
+        status: input.action === "block" ? "disabled" : "active",
+        credentialVersion: account.credentialVersion + 1,
+        updatedAt: input.now,
+      });
+      for (const session of this.sessions.values())
+        if (session.accountId === account.accountId && !session.revokedAt)
+          session.revokedAt = input.now;
+      for (const token of this.resetTokens.values())
+        if (token.targetAccountId === account.accountId && !token.revokedAt)
+          token.revokedAt = input.now;
+    } else if (input.action === "delete") this.invites.delete(input.inviteId);
+    else if (input.action === "block") invite.revokedAt = input.now;
+    else delete invite.revokedAt;
+    return {};
+  }
+
   async saveInvite(invite: AccountInviteRecord): Promise<void> {
     this.invites.set(invite.inviteId, clone(invite));
   }
@@ -376,7 +531,8 @@ export class InMemoryAccountStorage implements AccountStorage {
       invite.targetAccountId ||
       invite.usedAt ||
       invite.revokedAt ||
-      Date.parse(invite.expiresAt) <= Date.parse(usedAt)
+      (invite.expiresAt !== null &&
+        !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
     )
       return "unavailable" as const;
     if (
@@ -389,7 +545,11 @@ export class InMemoryAccountStorage implements AccountStorage {
       return "taken" as const;
     this.accounts.set(account.accountId, clone(account));
     this.passwordCredentials.set(account.accountId, clone(credential));
-    this.invites.set(inviteId, { ...invite, usedAt });
+    this.invites.set(inviteId, {
+      ...invite,
+      usedAt,
+      redeemedByAccountId: account.accountId,
+    });
     return "registered" as const;
   }
 
@@ -399,7 +559,8 @@ export class InMemoryAccountStorage implements AccountStorage {
       !invite ||
       invite.usedAt ||
       invite.revokedAt ||
-      Date.parse(invite.expiresAt) <= Date.parse(usedAt)
+      (invite.expiresAt !== null &&
+        !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
     )
       return false;
     this.invites.set(inviteId, { ...invite, usedAt });
@@ -442,6 +603,7 @@ export class InMemoryAccountStorage implements AccountStorage {
         this.sessions.delete(sessionId);
     for (const [inviteId, invite] of this.invites)
       if (
+        invite.redeemedByAccountId === account.accountId ||
         invite.targetAccountId === account.accountId ||
         invite.createdByAccountId === account.accountId
       )
@@ -809,6 +971,67 @@ export class SqliteAccountStorage implements AccountStorage {
     ).map(sessionFromRow);
   }
 
+  async listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]> {
+    const rows = this.db
+      .prepare(REGISTRATIONS + " ORDER BY i.created_at DESC,i.rowid DESC")
+      .all(adminId) as RegistrationRow[];
+    return rows.map((row) => projectInvite(row, now));
+  }
+
+  async manageRegistrationInvite(
+    input: ManageInvitation,
+  ): Promise<ManagementResult> {
+    return runSqliteTransaction(this.db, () => {
+      const row = this.db
+        .prepare(REGISTRATIONS + " AND i.invite_id=?")
+        .get(input.adminId, input.inviteId) as RegistrationRow | undefined;
+      if (!row || !canManage(row, input)) return;
+      const id = row.redeemed_by_account_id;
+      if (!id) {
+        if (input.action === "delete")
+          this.db
+            .prepare(
+              "DELETE FROM account_registration_invites WHERE invite_id=?",
+            )
+            .run(input.inviteId);
+        else
+          this.db
+            .prepare(
+              "UPDATE account_registration_invites SET revoked_at=? WHERE invite_id=?",
+            )
+            .run(input.action === "block" ? input.now : null, input.inviteId);
+        return {};
+      }
+      if (row.role !== "user" || row.status === "deleted") return;
+      if (input.action === "delete") {
+        const record = this.db
+          .prepare("SELECT * FROM accounts WHERE account_id=?")
+          .get(id) as AccountRow;
+        this.eraseAccount(anonymizedAccount(accountFromRow(record), input.now));
+        return { deletedAccountId: id };
+      }
+      this.db
+        .prepare(
+          "UPDATE accounts SET status=?,credential_version=credential_version+1,updated_at=? WHERE account_id=?",
+        )
+        .run(input.action === "block" ? "disabled" : "active", input.now, id);
+      this.db
+        .prepare(
+          "UPDATE account_sessions SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL",
+        )
+        .run(input.now, id);
+      this.db
+        .prepare(
+          "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
+        )
+        .run(input.now, id);
+      return {};
+    });
+  }
+
   async saveInvite(invite: AccountInviteRecord): Promise<void> {
     if (!invite.targetAccountId) {
       if (!invite.createdByAccountId) throw Error("invite_admin_required");
@@ -816,7 +1039,7 @@ export class SqliteAccountStorage implements AccountStorage {
       runSqliteStorageOperation(() =>
         this.db
           .prepare(
-            "INSERT INTO account_registration_invites (invite_id,invite_token_hash,created_by_account_id,created_at,expires_at) VALUES (?,?,?,?,?)",
+            "INSERT INTO account_registration_invites (invite_id,invite_token_hash,created_by_account_id,created_at,expires_at,admin_note) VALUES (?,?,?,?,?,?)",
           )
           .run(
             invite.inviteId,
@@ -824,6 +1047,7 @@ export class SqliteAccountStorage implements AccountStorage {
             creator,
             invite.createdAt,
             invite.expiresAt,
+            invite.note ?? "",
           ),
       );
       return;
@@ -886,12 +1110,17 @@ export class SqliteAccountStorage implements AccountStorage {
         return "taken" as const;
       const used = this.db
         .prepare(
-          "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?",
+          "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?)",
         )
         .run(usedAt, inviteId, usedAt);
       if (!used.changes) return "unavailable" as const;
       this.writeAccount(account);
       this.writePasswordCredential(credential);
+      this.db
+        .prepare(
+          "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",
+        )
+        .run(account.accountId, inviteId);
       return "registered" as const;
     });
   }
@@ -955,69 +1184,68 @@ export class SqliteAccountStorage implements AccountStorage {
   }
 
   async deleteAccountPrivateData(account: AccountRecord): Promise<void> {
-    runSqliteTransaction(this.db, () => {
-      this.db
-        .prepare("DELETE FROM account_series_results WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_game_results WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_match_participants WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_decks WHERE owner_account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_match_start_preferences WHERE account_id = ?",
-        )
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_ui_preferences WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_registration_invites WHERE created_by_account_id = ?",
-        )
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_invites WHERE target_account_id = ? OR created_by_account_id = ?",
-        )
-        .run(account.accountId, account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_reset_tokens WHERE target_account_id = ? OR created_by_account_id = ?",
-        )
-        .run(account.accountId, account.accountId);
-      this.db
-        .prepare("DELETE FROM account_sessions WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_credentials WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_password_credentials WHERE account_id = ?",
-        )
-        .run(account.accountId);
-      this.db
-        .prepare(
-          `UPDATE accounts SET login_name = ?, login_name_normalized = ?, display_name = ?, status = ?,
+    runSqliteTransaction(this.db, () => this.eraseAccount(account));
+  }
+  private eraseAccount(account: AccountRecord) {
+    this.db
+      .prepare("DELETE FROM account_series_results WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_game_results WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_match_participants WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_decks WHERE owner_account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_match_start_preferences WHERE account_id = ?",
+      )
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_ui_preferences WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_registration_invites WHERE created_by_account_id = ? OR redeemed_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_invites WHERE target_account_id = ? OR created_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_reset_tokens WHERE target_account_id = ? OR created_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare("DELETE FROM account_sessions WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_credentials WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_password_credentials WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        `UPDATE accounts SET login_name = ?, login_name_normalized = ?, display_name = ?, status = ?,
           credential_version = ?, updated_at = ?, deleted_at = ? WHERE account_id = ?`,
-        )
-        .run(
-          account.loginName,
-          account.loginNameNormalized,
-          account.displayName,
-          account.status,
-          account.credentialVersion,
-          account.updatedAt,
-          account.deletedAt ?? account.updatedAt,
-          account.accountId,
-        );
-    });
+      )
+      .run(
+        account.loginName,
+        account.loginNameNormalized,
+        account.displayName,
+        account.status,
+        account.credentialVersion,
+        account.updatedAt,
+        account.deletedAt ?? account.updatedAt,
+        account.accountId,
+      );
   }
 
   close(): void {
@@ -1345,7 +1573,7 @@ type AccountInviteRow = {
   target_account_id: string | null;
   created_by_account_id: string | null;
   created_at: string;
-  expires_at: string;
+  expires_at: string | null;
   used_at: string | null;
   revoked_at: string | null;
 };
