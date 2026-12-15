@@ -61,6 +61,7 @@ const subtypeLabels = {
   sword: ["Sword", "Sword"],
   hellbolt: ["Hellbolt", "Hellbolt"],
   code_gate: ["Code Gate", "Code Gate"],
+  wall: ["Wall", "Wall"],
   killer: ["Killer", "Killer"],
   "base link": ["Basisverbindung", "Base Link"],
   stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
@@ -158,7 +159,7 @@ for (const source of catalog) {
   const profile = families[family];
   assert.ok(profile, `Unsupported frame type: ${printingId}`);
   const iceKind = subtypes.find((subtype) =>
-    ["sentry", "code_gate"].includes(subtype),
+    ["sentry", "code_gate", "wall"].includes(subtype),
   );
   const strength = strengthModel.kind === "fixed" ? strengthModel.value : null;
   const cost =

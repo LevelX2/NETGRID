@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6bdc44cec152f1d8bae73e6a28f14a4dfe81f8ae251b2c05e59818c6783fd449",
+    "artworkManifest": "5605fd6478b3a056e833386c09086d259142145db91b421512d410a97052b865",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "f9a595b5bff3f9ca3b203c486597393f77cb8d0e2ff7b5de4588002a997f5e2b",
+    "renderer": "cdb31ca52bc4c5220044d1b6d8396495d7784388c2959b6526bf6b64d88d2d6e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -243,6 +243,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
         "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
+      }
+    },
+    {
+      "cardId": 1135,
+      "printingId": "repeat_intrusion_patterns_rip-c035",
+      "printedSpecSHA256": "8cec56bd3db27782e0304ce42c217beb83b03a9821291f65290be322467ecc90",
+      "title": { "de": "Lattenzaun", "en": "Picket Fence" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-de-2f89b91fda32dd34.webp",
+        "sha256": "2f89b91fda32dd34895015598eb8516c813c769f57470bf6d6b2add442d13009"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-0ff2dd6392009a51.webp",
+        "sha256": "0ff2dd6392009a5198d8419f3f391448e86a120ffc7915064241937ebcf32edc"
       }
     },
     {

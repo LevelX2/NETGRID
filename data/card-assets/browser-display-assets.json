@@ -5271,6 +5271,22 @@
             }
           },
           {
+            "cardId": 1135,
+            "printingId": "repeat_intrusion_patterns_rip-c035",
+            "title": {
+              "de": "Lattenzaun",
+              "en": "Picket Fence"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-0ff2dd6392009a51.webp",
+              "sha256": "0ff2dd6392009a5198d8419f3f391448e86a120ffc7915064241937ebcf32edc"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-de-2f89b91fda32dd34.webp",
+              "sha256": "2f89b91fda32dd34895015598eb8516c813c769f57470bf6d6b2add442d13009"
+            }
+          },
+          {
             "cardId": 1139,
             "printingId": "repeat_intrusion_patterns_rip-c039",
             "title": {

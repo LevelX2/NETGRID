@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 26 spielbar · 128 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 27 spielbar · 127 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 15 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 16 von 77 Karten spielbar
 
 ### Agenda
 
@@ -402,7 +402,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C035 · Lattenzaun / Picket Fence
 
-**ICE – Wall / RIP** · Rez 2 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 3
+**ICE – Wall / RIP** · Rez 2 · Stärke 0 · Common · [ID 1135](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 3
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>

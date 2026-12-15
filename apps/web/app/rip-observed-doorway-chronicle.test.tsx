@@ -17,7 +17,9 @@ const wording = [
   ["fr", "aucun brise-glace", "marqueurs RIP"],
 ] as const;
 it.each(
-  [1131, 1132].flatMap((id) => wording.map((entry) => [...entry, id] as const)),
+  [1131, 1132, 1135].flatMap((id) =>
+    wording.map((entry) => [...entry, id] as const),
+  ),
 )(
   "shows missed conditional stop and awarded RIP marker in %s to both sides",
   (locale, continued, marker, id) => {
@@ -70,7 +72,7 @@ it.each(
         titles,
       );
       expect(second.title).toContain(marker);
-      expect(second.title).toContain(titles[226]!.title);
+      expect(second.title).toContain(titles[id === 1135 ? 248 : 226]!.title);
     }
   },
 );
