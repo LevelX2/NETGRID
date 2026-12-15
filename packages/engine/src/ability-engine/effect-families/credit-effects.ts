@@ -1,3 +1,8 @@
+import {
+  quoteRunnerStartCreditRefresh,
+  applyRunnerStartCreditRefresh,
+} from "../../game/payment/runner-start-credit-refresh";
+import { publicCounterMutation } from "../../game/counters/public-counter-mutations";
 import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { projectedCreditGain } from "../installed-unrezzed-ice-condition";
@@ -15,6 +20,46 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   } = input;
 
   switch (effect.kind) {
+    case "refresh_runner_stealth_credits_as_turn_start": {
+      if (context.controller !== "runner" || effect.visibility !== "public")
+        throw Error("stealth_refresh_actor_invalid");
+      for (const entry of quoteRunnerStartCreditRefresh(state, true)) {
+        applyRunnerStartCreditRefresh(state, entry);
+        if (entry.after === entry.before) continue;
+        resolvedEffects.push({
+          effectId: runtime.publicEffectId(
+            context,
+            index,
+            `stealth-refresh:${entry.cardId}`,
+          ),
+          kind: "counter_change",
+          visibility: "public",
+          side: "runner",
+          reason: "refresh_runner_stealth_credits_as_turn_start",
+          ...(context.sourceDefinitionId
+            ? { sourceDefinitionId: context.sourceDefinitionId }
+            : {}),
+          ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
+          cardDefinitionId: entry.definitionId,
+          cardTitle: entry.title,
+          counterType: entry.counterType,
+          amount: Math.abs(entry.after - entry.before),
+          remainingCounters: entry.after,
+          counterMutation: publicCounterMutation({
+            operation: "refresh",
+            counterType: entry.counterType,
+            before: entry.before,
+            after: entry.after,
+            scope: {
+              kind: "public_card",
+              side: "runner",
+              cardInstanceId: entry.cardId,
+            },
+          }),
+        });
+      }
+      return true;
+    }
     case "gain_credits": {
       const amount = projectedCreditGain(state, context.controller, effect);
       if (

@@ -1,6 +1,6 @@
 # NETGRID-Spoilerlisten
 
-Stand 15.12.2026 · 964 Karten in sechs Sets · 807 spielbar · 157 nur in den Quellen
+Stand 15.12.2026 · 964 Karten in sechs Sets · 808 spielbar · 156 nur in den Quellen
 
 Der Setname öffnet die vollständige Liste. Die Zahlen in den Spalten **Korp**
 und **Runner** springen direkt zur jeweiligen Seite. Innerhalb der Listen
@@ -13,8 +13,8 @@ sind die Karten nach Typ und dann nach Sammlernummer geordnet.
 | [Classic](classic.md)                                     |                   [27](classic.md#korp) |                   [27](classic.md#runner) |  **54** |       54 |          0 |
 | [Wartungsfenster](maintenance-window.md)                  |        [77](maintenance-window.md#korp) |        [77](maintenance-window.md#runner) | **154** |      154 |          0 |
 | [Chrysalid Matrix](chrysalid-matrix.md)                   |          [37](chrysalid-matrix.md#korp) |          [37](chrysalid-matrix.md#runner) |  **74** |       15 |         59 |
-| [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** |       58 |        96 |
-| **Gesamt**                                                |                                 **482** |                                   **482** | **964** |  **807** |    **157** |
+| [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** |       59 |        95 |
+| **Gesamt**                                                |                                 **482** |                                   **482** | **964** |  **808** |    **156** |
 
 ## Legende
 

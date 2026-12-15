@@ -1132,4 +1132,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1190, "remove_rip_from_chosen_breaker"],
   [1194, "end_turn_credits_per_run"],
   [1195, "add_three_hack_counters_to_unmarked_breaker"],
+  [1209, "refresh_stealth_credits_as_turn_start"],
 ];

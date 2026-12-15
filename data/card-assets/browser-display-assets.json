@@ -5991,6 +5991,22 @@
             }
           },
           {
+            "cardId": 1209,
+            "printingId": "repeat_intrusion_patterns_rip-r032",
+            "title": {
+              "de": "Sanfter Neustart",
+              "en": "Soft Reset"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-b53d7d2b85401fea.webp",
+              "sha256": "b53d7d2b85401feaa45ae06b4e76b2cfef482abe1fe3a5494c857f4cd9332dff"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-774e7389228635fa.webp",
+              "sha256": "774e7389228635fa28be922b2f7e4d5fb0043ae4ca430d880cb6558f3c54b6f2"
+            }
+          },
+          {
             "cardId": 1211,
             "printingId": "repeat_intrusion_patterns_rip-r034",
             "title": {

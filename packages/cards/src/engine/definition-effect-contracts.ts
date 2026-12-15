@@ -39,6 +39,10 @@ export type CardEffectImplementation =
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
+  | {
+      kind: "refresh_runner_stealth_credits_as_turn_start";
+      visibility: "public";
+    }
   | GainCreditsForRunnerTrashHistoryEffectImplementation
   | {
       kind: "gain_credits_per_runner_run_this_turn";

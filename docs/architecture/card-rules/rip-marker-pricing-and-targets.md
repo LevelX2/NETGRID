@@ -151,3 +151,10 @@ markers. Each run completion queues one mandatory decay; the single possible
 target resolves immediately, otherwise the Runner chooses one current
 program. The choice waits behind any existing continuation instead of
 overwriting it.
+
+Soft Reset selects only active public Stealth sources from the same
+turn-start hosted-credit refresh rules used on a normal Runner turn.
+It honors each source's refill mode, clears its recorded spent-credit
+balance, and does not execute unrelated start-of-turn abilities or
+run-start-only refreshes. The native proof evaluates paid, renewed pools
+separately from ordinary spendable cash.
