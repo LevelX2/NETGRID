@@ -166,3 +166,7 @@ RIP-R035 (True-Value Hardware Bundle) öffnet bis zu fünf unmittelbar aufeinand
 ## Mehrfachsuche nach Cyberpunk-Ressourcen
 
 RIP-R036 (Word on the Street) verwendet die vorhandene private Stack-Suche. Wählbar bleiben ausschließlich Ressourcen mit Untertyp Cyberpunk, bis zur gedruckten Obergrenze von drei. Die Instanzen werden bei Bestätigung erneut am aktuellen Stack und an der gespielten Quelle validiert. Nur gewählte Karten erscheinen öffentlich mit Menge und Titel, auch bei mehrfach gleichem Titel. Der Stack wird danach deterministisch neu gemischt, selbst ohne Treffer oder wenn der Runner keine Karte nimmt.
+
+## Kontinuierlicher Preisnachlass für Chip-Hardware
+
+RIP-R037 (Adaptekt 2100) gewährt als installiertes Deck +1 effektive MU. Die gewöhnliche Engine-Preisbildung vergünstigt Hardware mit Untertyp Chip, solange sie nicht auch Kybernetik ist. Bei normaler oder gewährter Installation wird zuerst der kontinuierliche Rabatt von bis zu drei angewandt, dann gegebenenfalls der Einzelrabatt einer ausdrücklich gewählten Installation; der tatsächliche Preis kann nicht negativ werden. Für jedes Angebot wird der Rabatt erneut am installierten Zustand der Quelle geprüft. Die öffentliche Chronik nennt den tatsächlich beobachteten Preis, den Chip, die aktiven Quellen und die Einsparung.

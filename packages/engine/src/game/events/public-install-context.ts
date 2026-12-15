@@ -15,6 +15,26 @@ export function applyPublicInstallContext(
   cardId: CardInstanceId | undefined,
   deps: Pick<PublicContextForActionDependencies, "definitionFor">,
 ): void {
+  const discount = legalAction.payload;
+  if (discount?.hardwareInstallDiscountAmount !== undefined) {
+    if (
+      typeof discount.hardwareInstallDiscountSourceDefinitionIds !== "string" ||
+      !discount.hardwareInstallDiscountSourceDefinitionIds.length ||
+      !Number.isSafeInteger(discount.hardwareInstallDiscountAmount) ||
+      Number(discount.hardwareInstallDiscountAmount) <= 0 ||
+      !Number.isSafeInteger(discount.hardwareInstallDiscountPaidCredits) ||
+      Number(discount.hardwareInstallDiscountPaidCredits) < 0 ||
+      !isCardDefinitionId(discount.hardwareInstallDiscountTargetDefinitionId)
+    )
+      throw Error("public_hardware_install_discount_unbound");
+    for (const key of [
+      "hardwareInstallDiscountSourceDefinitionIds",
+      "hardwareInstallDiscountAmount",
+      "hardwareInstallDiscountPaidCredits",
+      "hardwareInstallDiscountTargetDefinitionId",
+    ] as const)
+      context[key] = discount[key];
+  }
   if (legalAction.payload?.archivesRootInstalled === true) {
     const p = legalAction.payload;
     if (

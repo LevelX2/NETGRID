@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "3581c442476ae9b4a16a864529af7d914e591ceb5cd5b3f8429e746c7266cc08",
+    "artworkManifest": "dabd7f76429c26dfef0346b7700ee9b1923437a372f9460dd7c4224071af4454",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
+    "renderer": "5159fed967439b246917969742e3ced8fa8de09ec2e1cfbfcae3813663825192",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -947,6 +947,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-en-dba11932be9a43ab.webp",
         "sha256": "dba11932be9a43abf81d7209959be7076de4875d4099d9edde032f3e78a565dd"
+      }
+    },
+    {
+      "cardId": 1214,
+      "printingId": "repeat_intrusion_patterns_rip-r037",
+      "printedSpecSHA256": "3dfd49ebb68d31da0f0fa8e03b2dc663bff0e0c5904fab46b5dadf3aaf0ab80d",
+      "title": { "de": "Adaptek™ 2100", "en": "Adaptekt™ 2100" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-de-355f09100ef1e8f4.webp",
+        "sha256": "355f09100ef1e8f4642062ff6c030f701493e0278f7415c05d5b19326ba25743"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-en-c2dadee3efc3930a.webp",
+        "sha256": "c2dadee3efc3930a688134a0636405b58685fef277b0e739a2899c3d92aedf1b"
       }
     },
     {

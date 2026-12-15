@@ -66,7 +66,13 @@ export type CardRunnerInstallCostModifierImplementation = {
   amount: number;
   activeWhile: "installed";
   sourceZone: "runner_installed";
-  appliesTo: { cardType: "program"; fromZone: "grip" };
+  appliesTo:
+    | { cardType: "program"; fromZone: "grip" }
+    | {
+        cardType: "hardware";
+        requiredSubtype: string;
+        excludedSubtype: string;
+      };
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

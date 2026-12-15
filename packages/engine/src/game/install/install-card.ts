@@ -23,7 +23,10 @@ import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
-import { runnerInstallCreditCost } from "../payment/runner-install-cost";
+import {
+  runnerInstallCreditCost,
+  runnerHardwareInstallCreditQuote,
+} from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinition,
@@ -444,17 +447,32 @@ function installRunnerCard(
   if (
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
+    const hardware =
+      definition.type === "hardware"
+        ? runnerHardwareInstallCreditQuote(state, cardId, definition)
+        : undefined;
+    const cost = Math.max(
+      0,
+      (hardware?.price ?? runnerInstallCreditCost(state, cardId, definition)) -
+        heapDiscount,
+    );
     const paymentResult = host.payment.spendRunnerInstallCredits(
-      Math.max(
-        0,
-        runnerInstallCreditCost(state, cardId, definition) - heapDiscount,
-      ),
+      cost,
       definition.type,
       legalAction.payload,
     );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
+      ...(hardware && hardware.reduction > 0
+        ? {
+            hardwareInstallDiscountSourceDefinitionIds:
+              hardware.sourceDefinitionIds.join(","),
+            hardwareInstallDiscountAmount: hardware.reduction,
+            hardwareInstallDiscountTargetDefinitionId: definition.id,
+            hardwareInstallDiscountPaidCredits: cost,
+          }
+        : {}),
     };
   }
   if (

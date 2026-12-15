@@ -180,6 +180,7 @@ export function shouldSuppressChronicleEventItem(
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
     payload.hardwareInstallBundleStatus !== undefined ||
+    payload.hardwareInstallDiscountAmount !== undefined ||
     payload.drawInstallStatus !== undefined ||
     payload.tagTollOpenedDefinitionId !== undefined ||
     payload.tagTollStatus !== undefined ||

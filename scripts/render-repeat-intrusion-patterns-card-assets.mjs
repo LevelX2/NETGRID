@@ -73,6 +73,8 @@ const subtypeLabels = {
   "base link": ["Basisverbindung", "Base Link"],
   stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
   cybernetics: ["Kybernetik", "Cybernetics"],
+  deck: ["Deck", "Deck"],
+  chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
