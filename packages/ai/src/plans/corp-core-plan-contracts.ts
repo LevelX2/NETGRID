@@ -8,6 +8,7 @@ import type { CorpRemoteProjectSignal } from "../corp/scoring-remote/scoring-rem
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 
 export type CorpCorePlanDomain = {
+  protectionTrial?: import("./corp-protection-allocation").ProtectionTaskTrial;
   protectionOrders?: import("./corp-protection-order").CorpProtectionOrders;
   scoreProjects: CorpScoreProjectSignal[];
   remoteProjects: CorpRemoteProjectSignal[];

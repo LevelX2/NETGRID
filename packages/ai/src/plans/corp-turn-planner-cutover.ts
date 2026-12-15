@@ -249,7 +249,7 @@ function resolveSearchedTurnPlannerCutover(
   };
 }
 
-function currentTurnKey(input: AiDecisionInput): string {
+export function currentTurnKey(input: AiDecisionInput): string {
   return `${input.side}:turn:${input.playerView.turnSerial ?? "unknown"}`;
 }
 

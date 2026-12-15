@@ -413,6 +413,17 @@ export function createCorpStrategyRecorder(
           version: before.stateVersion,
           decisionId: input.decisionId,
           ...(experiment.scope ? { scope: experiment.scope } : {}),
+          ...(experiment.mode === "protection" &&
+          experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateProtection,
+                },
+              }
+            : {}),
           ...(experiment.mode === "evaluate" &&
           (experiment.actionIndex === undefined ||
             experiment.actionIndex === index)
@@ -460,6 +471,31 @@ export function createCorpStrategyRecorder(
         completeFrame(frame, frames[i - 1], study, i),
       );
       if (experiment) {
+        if (experiment.mode === "protection") {
+          const idx = windows.findIndex(
+            (w) => w.index === experiment.actionIndex,
+          );
+          const frame = windows[idx]?.domain,
+            decision = frame?.band.decision;
+          const values = decision?.taskValues;
+          if (!decision || !values || decision.reason !== "ordinary_reference")
+            throw Error("corp_protection:unavailable_task");
+          const executed = study.agendaWindows[idx]?.actionId;
+          const choice = frame.search.strategicChoice;
+          if (
+            !executed ||
+            windows[idx]?.kind !== "plan" ||
+            !choice ||
+            choice.options[choice.selected]?.provider !== "defense" ||
+            choice.bindings[choice.selected]?.action !== executed ||
+            (values.central > values.score
+              ? decision.kind !== "generic" ||
+                !decision.actions.includes(executed) ||
+                executed === decision.scoreAction
+              : decision.kind !== "score" || executed !== decision.scoreAction)
+          )
+            throw Error("corp_protection:unconfirmed_task");
+        }
         for (const w of windows)
           if (w.domain && !w.domain.search.strategicChoice)
             throw Error("corp_strategy:missing_comparison");

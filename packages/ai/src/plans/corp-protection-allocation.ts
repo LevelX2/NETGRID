@@ -187,13 +187,25 @@ function protectionQuote(
 }
 
 type ProtectionQuote = ReturnType<typeof protectionQuote>;
+type TaskQuotes = { score: ProtectionQuote; defense: ProtectionQuote[] };
+export type ProtectionEvaluator = (
+  input: TaskQuotes,
+) => ReturnType<typeof ordinaryProtectionReference>;
+export type ProtectionTaskTrial = {
+  index: number;
+  version: number;
+  decisionId: string;
+  evaluate: ProtectionEvaluator;
+  result?: {
+    binding: string;
+    values: ReturnType<typeof ordinaryProtectionReference>;
+  };
+};
+
 export function compareProtectionTasks(
   conflict: ProtectionConflict,
-  offers: { score: ProtectionQuote; defense: ProtectionQuote[] },
-  evaluate: (input: {
-    score: ProtectionQuote;
-    defense: ProtectionQuote[];
-  }) => ReturnType<typeof ordinaryProtectionReference>,
+  offers: TaskQuotes,
+  evaluate: ProtectionEvaluator,
 ) {
   // Support-only funding is not an executable rival. No scorer is called
   // on either a priority decision or two descriptions of the same step.
@@ -285,11 +297,48 @@ export function planCorpProtection(
         ),
       ),
   };
-  const reference = compareProtectionTasks(
-    conflict,
-    offers,
-    ordinaryProtectionReference,
-  );
+  const request = (
+    context.domain as Pick<CorpCorePlanDomain, "protectionTrial"> | undefined
+  )?.protectionTrial;
+  // Early action disposition and the actual portfolio visit the same
+  // comparison. A second visit must certify precisely the original pair.
+  const reference = compareProtectionTasks(conflict, offers, (quotes) => {
+    if (!request || !conflict.safeCentrals)
+      return ordinaryProtectionReference();
+    const { input } = context;
+    if (
+      input.decisionId !== request.decisionId ||
+      input.actionNumber !== request.index ||
+      input.playerView.stateVersion !== request.version ||
+      input.side !== "corp" ||
+      input.playerView.pendingChoice ||
+      input.playerView.timingPoint !== "corp_action.main"
+    )
+      throw Error("corp_protection:trial_binding");
+    const binding = JSON.stringify([
+      tasks,
+      quotes,
+      signal.parentProjectId,
+      signal.parentNeedId,
+    ]);
+    if (!request.result) {
+      const values = request.evaluate(quotes);
+      if (
+        !values ||
+        Object.keys(values).length !== 2 ||
+        !Object.hasOwn(values, "central") ||
+        !Object.hasOwn(values, "score")
+      )
+        throw Error("corp_protection:invalid_values");
+      request.result = {
+        binding,
+        values: { central: values.central, score: values.score },
+      };
+    }
+    if (request.result.binding !== binding)
+      throw Error("corp_protection:changed_offers");
+    return request.result.values;
+  });
   const trial = (
     context.domain as Pick<CorpCorePlanDomain, "protectionOrders"> | undefined
   )?.protectionOrders;
@@ -336,6 +385,7 @@ export function planCorpProtection(
     scoreAction: route.candidate.actionId,
     tasks,
     offers,
+    ...(request?.result ? { taskValues: request.result.values } : {}),
     scoreInstall,
     actions,
     centralTarget:
