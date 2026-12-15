@@ -1102,4 +1102,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1144, "subroutine_die_below_rip_total_end_run"],
   [1142, "mark_used_icebreakers_after_encounter"],
   [1142, "subroutine_end_run"],
+  [1171, "access_trash_counter_marked_program"],
 ];

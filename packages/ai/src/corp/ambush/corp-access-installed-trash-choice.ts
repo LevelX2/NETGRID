@@ -99,15 +99,9 @@ export function accessInstalledTrashChoiceSignal(
   const selectableOptions = selectableChoiceOptions(choice.options);
   if (selectableOptions.length < choice.minSelections) return undefined;
   const visibleTargets = new Map(
-    (input.playerView.opponent.rig ?? [])
-      .filter(
-        (card) =>
-          card.known === true &&
-          card.owner === "runner" &&
-          card.controller === "runner" &&
-          card.type === targetCardType,
-      )
-      .map((card) => [card.instanceId, card] as const),
+    visibleAccessTrashTargetCards(input, targetCardType, projection).map(
+      (card) => [card.instanceId, card] as const,
+    ),
   );
   const optionBindings = selectableOptions.map((option) => ({
     optionId: option.id,
@@ -198,6 +192,23 @@ export function accessInstalledTrashChoiceSignal(
       ],
     },
   };
+}
+
+/** Bound choices and the owner verify the same side-safe eligible set. */
+export function visibleAccessTrashTargetCards(
+  input: AiDecisionInput,
+  targetCardType: "program" | "hardware",
+  projection: ReturnType<typeof projectKnownCorpCardAccessEffect>,
+): VisibleCard[] {
+  return (input.playerView.opponent.rig ?? []).filter(
+    (card) =>
+      card.known === true &&
+      card.owner === "runner" &&
+      card.controller === "runner" &&
+      card.type === targetCardType &&
+      (projection.counterQualifiedProgramTargetIds === undefined ||
+        projection.counterQualifiedProgramTargetIds.includes(card.instanceId)),
+  );
 }
 
 function installedTrashTargetScore(card: VisibleCard): number {

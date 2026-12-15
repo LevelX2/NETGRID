@@ -5591,6 +5591,22 @@
             }
           },
           {
+            "cardId": 1171,
+            "printingId": "repeat_intrusion_patterns_rip-c071",
+            "title": {
+              "de": "Geist",
+              "en": "Ghost"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-en-d7761f644828ef56.webp",
+              "sha256": "d7761f644828ef56d41ee276e9278a7467d360c3d25cfb51ca0fb40a7ff12f2d"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-de-a4600074130b7ae1.webp",
+              "sha256": "a4600074130b7ae1c1170c1d415aec9948bbd54f2a22f388a10a5a6cc6003ba6"
+            }
+          },
+          {
             "cardId": 1173,
             "printingId": "repeat_intrusion_patterns_rip-c073",
             "title": {

@@ -569,6 +569,7 @@ export function publicContextForAction(
     "eligibleHardwareCount",
     "eligibleResourceCount",
     "runnerInstalledMultiTrashChoiceOpened",
+    "accessTrashRequiresRipCounter",
     "runnerInstalledMultiTrashChooser",
     "runnerInstalledMultiTrashMinimumTargets",
     "runnerInstalledMultiTrashMaximumTargets",
