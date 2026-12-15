@@ -12,7 +12,15 @@ import {
 } from "../economy/credit-gain";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { fixedPlayCostCredits } from "../payment/play-cost";
-import type { buildLegalAction } from "../turn/action-builders";
+type BuildOperationAction = (
+  state: GameState,
+  side: "corp",
+  type: "play_operation",
+  label: string,
+  source: LegalAction["source"],
+  costs: LegalAction["costs"],
+  payload?: LegalAction["payload"],
+) => LegalAction;
 
 type Rule = Extract<
   CardCorpUtilityImplementation,
@@ -30,7 +38,7 @@ function maximum(state: GameState, rule: Rule) {
 }
 export function trashUpToFromRdActions(
   state: GameState,
-  build: typeof buildLegalAction,
+  build: BuildOperationAction,
   cardId: CardInstanceId,
   definition: CardDefinition,
   rule: Rule,
