@@ -15,6 +15,26 @@ export function applyPublicInstallContext(
   cardId: CardInstanceId | undefined,
   deps: Pick<PublicContextForActionDependencies, "definitionFor">,
 ): void {
+  const discount = legalAction.payload;
+  if (discount?.hardwareInstallDiscountAmount !== undefined) {
+    if (
+      typeof discount.hardwareInstallDiscountSourceDefinitionIds !== "string" ||
+      !discount.hardwareInstallDiscountSourceDefinitionIds.length ||
+      !Number.isSafeInteger(discount.hardwareInstallDiscountAmount) ||
+      Number(discount.hardwareInstallDiscountAmount) <= 0 ||
+      !Number.isSafeInteger(discount.hardwareInstallDiscountPaidCredits) ||
+      Number(discount.hardwareInstallDiscountPaidCredits) < 0 ||
+      !isCardDefinitionId(discount.hardwareInstallDiscountTargetDefinitionId)
+    )
+      throw Error("public_hardware_install_discount_unbound");
+    for (const key of [
+      "hardwareInstallDiscountSourceDefinitionIds",
+      "hardwareInstallDiscountAmount",
+      "hardwareInstallDiscountPaidCredits",
+      "hardwareInstallDiscountTargetDefinitionId",
+    ] as const)
+      context[key] = discount[key];
+  }
   if (legalAction.payload?.archivesRootInstalled === true) {
     const p = legalAction.payload;
     if (
@@ -43,6 +63,7 @@ export function applyPublicInstallContext(
   if (
     legalAction.type === "install_card" ||
     legalAction.payload?.drawInstallStatus === "installed" ||
+    legalAction.payload?.hardwareInstallBundleStatus === "installed" ||
     legalAction.payload?.reserveTradeOriginActionId !== undefined
   ) {
     const definition =
@@ -115,7 +136,8 @@ export function applyPublicInstallContext(
     }
     if (definition?.type === "program" && cardId) {
       const hostId = state.cardInstances[cardId]?.hostedOn;
-      if (hostId) context.hostDefinitionId = deps.definitionFor(state, hostId).id;
+      if (hostId)
+        context.hostDefinitionId = deps.definitionFor(state, hostId).id;
     }
     const selectedCardId = legalAction.payload?.selectedCardId;
     const selectedTargetIsPublic = (legalAction.targetRequirements ?? []).some(

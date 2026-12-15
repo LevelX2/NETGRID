@@ -203,6 +203,7 @@ export function buildCorpDeckPlaybook(
     if (installmentOperation(cardId)) counts.installments += quantity;
     if (
       card.cardType === "agenda" &&
+      card.engine.scoreRestriction?.kind !== "not_installed_this_turn" &&
       shortScoreRequirement(
         card.engine.characteristics.numeric.advancementRequirement,
       )

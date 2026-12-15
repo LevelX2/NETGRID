@@ -79,6 +79,12 @@ const FAMILIES = {
   // Loss recovery never changes the run path at installation or rez.
   creditLossRecovery: "local",
   advanceable: "static",
+  rezRestriction: "local",
+  runnerCorpOperationSurcharge: "local",
+  runnerDiscardPriceRootTrash: "local",
+  runnerStartPrivateInspection: "local",
+  runnerStartBoardIncome: "local",
+  runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
   scoreRestriction: "static",
   printedSubroutines: "local",
@@ -153,6 +159,7 @@ const LIFECYCLE = {
   on_install: true,
   on_score: true,
   on_leave_play: true,
+  on_other_runner_installation_leaves: true,
   start_of_corp_turn: true,
   start_of_runner_turn: true,
   end_of_runner_turn: true,
@@ -169,6 +176,7 @@ const SELF_STRENGTH_FIELDS = {
   visibility: true,
   appliesTo: true,
   repeat: true,
+  duringBoundTemporaryEncounter: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
 type SelfStrengthRepeat = NonNullable<
   CardIceStrengthModifierImplementation["repeat"]
@@ -253,12 +261,15 @@ const NUMERIC_FIELDS = {
 const FIXED_ROUTINE_FIELDS = {
   runnerIcebreakerCounter: false,
   programTarget: true,
+  trashCountByRunnerIcebreakerCounter: false,
   id: true,
   provenance: true,
   type: true,
   amount: true,
   derivedAmount: false,
   damageType: true,
+  damagePerRunnerIcebreakerCounter: false,
+  jackOutCostPerRunnerIcebreakerCounter: false,
   preventable: true,
   endRunAfterDamage: true,
   dieFaces: false,
@@ -311,6 +322,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   preventable: false,
   endRunAfterDamage: false,
   traceLimit: false,
+  additionalBreakCost: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
   deflectorTarget: false,
@@ -786,8 +798,10 @@ function implementationRefusal(
         if (
           (key === "advanceable" &&
             (!onlyKnownFields(implementation.advanceable!, { while: true }) ||
-              implementation.advanceable!.while !==
-                "installed_before_and_after_rez")) ||
+              ![
+                "installed_before_and_after_rez",
+                "installed_and_rezzed",
+              ].includes(implementation.advanceable!.while))) ||
           (key === "scoreRestriction" &&
             (!onlyKnownFields(implementation.scoreRestriction!, {
               kind: true,

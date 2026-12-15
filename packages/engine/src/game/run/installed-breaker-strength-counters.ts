@@ -1,3 +1,5 @@
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
+import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import {
   installedBreakerCounterSource,
   readInstalledBreakerCounterSource,
@@ -13,7 +15,7 @@ import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { appendResolvedSubroutineEffect } from "./encounter-resolution";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 
 /** The installed ledger includes hosted programs. Maintenance does not uninstall a breaker. */
 export function installedBreakerCounterTargets(
@@ -48,6 +50,27 @@ export function addInstalledBreakerStrengthCounters(
   };
 }
 
+function subroutineCounterType(subroutine: SubroutineDefinition) {
+  if (subroutine.type === "add_icebreaker_strength_penalty")
+    return "breaker_strength_penalty";
+  if (
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter" &&
+    subroutine.runnerIcebreakerCounter?.counterType === "rip"
+  )
+    return "rip";
+  return undefined;
+}
+
+function breakerCounterTargets(
+  state: GameState,
+  counter: "rip" | "breaker_strength_penalty",
+) {
+  return counter === "rip"
+    ? state.runner.rig.programs
+        .filter((id) => visibleRunnerIcebreaker(state, id))
+        .sort()
+    : installedBreakerCounterTargets(state);
+}
 export function openInstalledBreakerCounterChoice(
   state: GameState,
   definition: CardDefinition,
@@ -56,16 +79,21 @@ export function openInstalledBreakerCounterChoice(
   action: LegalAction | undefined,
 ): boolean {
   const run = state.run;
+  const counterType = subroutineCounterType(subroutine);
   if (
     !run?.encounteredIceId ||
     !action ||
-    subroutine.type !== "add_icebreaker_strength_penalty" ||
+    !counterType ||
     !Number.isSafeInteger(subroutine.amount) ||
     subroutine.amount! <= 0
   )
     throw Error("installed_breaker_counter_subroutine_context_invalid");
-  const targets = installedBreakerCounterTargets(state);
-  if (!targets.length) {
+  const targets = breakerCounterTargets(state, counterType);
+  if (
+    !targets.length ||
+    (counterType === "rip" &&
+      !runnerIcebreakerCounterConditionMet(state, subroutine))
+  ) {
     appendResolvedSubroutineEffect(
       action,
       definition,
@@ -87,11 +115,24 @@ export function openInstalledBreakerCounterChoice(
       subroutineIndex,
       subroutineId: subroutine.id,
       amount: subroutine.amount!,
+      ...(counterType === "rip" ? { counterType } : {}),
     }),
     side: "corp",
+    ...(counterType === "rip"
+      ? {
+          sourceCardDefinitionId: definition.id,
+          sourceCardInstanceId: run.encounteredIceId,
+        }
+      : {}),
     kind: "select_cards",
-    prompt: "Installierten Icebreaker für −1-Stärkemarker wählen.",
-    presentationKey: "installed_breaker_strength_counter",
+    prompt:
+      counterType === "rip"
+        ? "Installierten Icebreaker für RIP-Marker wählen."
+        : "Installierten Icebreaker für −1-Stärkemarker wählen.",
+    presentationKey:
+      counterType === "rip"
+        ? "installed_breaker_rip_counter"
+        : "installed_breaker_strength_counter",
     options: targets.map((id) => ({
       id: `card_${id}`,
       value: id,
@@ -132,7 +173,7 @@ export function openInstalledBreakerCounterChoice(
       side: "runner",
       sourceDefinitionId: definition.id,
       sourceTitle: definition.title,
-      counterType: "breaker_strength_penalty",
+      counterType,
       amount: subroutine.amount!,
     },
   ];
@@ -168,11 +209,14 @@ export function resolveInstalledBreakerCounterChoice(
     effectiveIceRunSubroutines(state, context.sourceIceId, definition)[
       context.subroutineIndex
     ];
+  const counterType = context.counterType ?? "breaker_strength_penalty";
   if (
     !definition ||
     definition.id !== context.sourceDefinitionId ||
     subroutine?.id !== context.subroutineId ||
-    subroutine.type !== "add_icebreaker_strength_penalty" ||
+    subroutineCounterType(subroutine) !== counterType ||
+    (counterType === "rip" &&
+      !runnerIcebreakerCounterConditionMet(state, subroutine)) ||
     subroutine.amount !== context.amount
   )
     throw Error("installed_breaker_counter_source_changed");
@@ -189,19 +233,25 @@ export function resolveInstalledBreakerCounterChoice(
   const targetId = choice.options.find((o) => o.id === selectedOptionId)?.value;
   if (
     typeof targetId !== "string" ||
-    !installedBreakerCounterTargets(state).includes(targetId)
+    !breakerCounterTargets(state, counterType).includes(targetId)
   )
     throw Error("installed_breaker_counter_target_changed");
   const targetDefinition =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[targetId]!.definitionId]!;
-  const mutation = addInstalledBreakerStrengthCounters(
-    state,
-    targetId,
-    context.amount,
-  );
+  const mutation = (() => {
+    if (counterType === "breaker_strength_penalty")
+      return addInstalledBreakerStrengthCounters(
+        state,
+        targetId,
+        context.amount,
+      );
+    const before = cardCounter(state, targetId, counterType);
+    addCardCounter(state, targetId, counterType, context.amount);
+    return { before, after: cardCounter(state, targetId, counterType) };
+  })();
   const counterMutation = publicCounterMutation({
     operation: "add",
-    counterType: "breaker_strength_penalty",
+    counterType,
     scope: { kind: "public_card", side: "runner", cardInstanceId: targetId },
     ...mutation,
   });
@@ -227,7 +277,7 @@ export function resolveInstalledBreakerCounterChoice(
       targetCardDefinitionId: targetDefinition.id,
       cardDefinitionId: targetDefinition.id,
       cardTitle: targetDefinition.title,
-      counterType: "breaker_strength_penalty",
+      counterType,
       amount: context.amount,
       addedCounterAmount: context.amount,
       remainingCounters: mutation.after,

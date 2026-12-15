@@ -12,6 +12,19 @@ export function applyCorpVirusHandModeFacts(
   action: LegalAction,
 ): ActionSemanticCandidate {
   if (
+    action.payload?.cardImplementationEffectKind ===
+    "remove_one_public_virus_counter"
+  ) {
+    if (!isBoundSingleVirusRemoval(action, candidate.sourceDefinitionId))
+      return candidate;
+    return {
+      ...candidate,
+      semanticActionType: "counter.purge_virus",
+      confidence: "high",
+      evidence: [...candidate.evidence, "one_public_virus_counter_removal"],
+    };
+  }
+  if (
     action.type !== "play_operation" ||
     action.payload?.virusHandMode === undefined
   )
@@ -81,5 +94,30 @@ export function isCorpLocationVirusPurgeAction(
     action.side === "corp" &&
     action.payload?.virusHandMode === "purge_location" &&
     utility?.kind === "purge_virus_location_or_draw_then_bottom_hq"
+  );
+}
+
+export function isBoundSingleVirusRemoval(
+  action: LegalAction,
+  definitionId: CardDefinitionId | undefined,
+) {
+  const bindingId = action.abilityRef?.sourceAbilityId;
+  return (
+    !!definitionId &&
+    action.type === "activated_card_ability" &&
+    action.side === "corp" &&
+    action.payload?.cardImplementationEffectKind ===
+      "remove_one_public_virus_counter" &&
+    action.abilityRef?.sourceCardInstanceId === action.source &&
+    !!bindingId &&
+    planningCardByDefinitionId(definitionId)?.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "activated" &&
+        ability.effects.some(
+          (effect) => effect.kind === "remove_one_public_virus_counter",
+        ) &&
+        canonicalCapabilityId(definitionId, ability.capabilityKey) ===
+          bindingId,
+    ) === true
   );
 }

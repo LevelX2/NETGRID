@@ -38,6 +38,32 @@ wirkt bei der Vorbereitung einer neuen Installation.
 | Validieren und konsumieren       | [catalog-ai-hint-authority.ts](../../../packages/ai/src/catalog-ai-hint-authority.ts), [generated-ai-hint-artifact-validation.ts](../../../packages/ai/src/generated-ai-hint-artifact-validation.ts) |
 | AI-Fassade                       | [ai-hints.ts](../../../packages/ai/src/ai-hints.ts): `AI_HINTS_BY_CARD`, `createAiHintsByCard`                                                                                                       |
 
+## Corp-Kartenrollen und Deckanalyse
+
+[Die Rollen](../../../packages/ai/src/hint-compiler/roles.ts) beschreiben
+Kartentyp und Eigenschaften. Eine Agenda behält ihre Agenda- und Punkterolle
+auch mit einem eigenen Score- oder Zugriffseffekt. Ein Upgrade mit einer
+Zugriffssperre wird dadurch keine Agenda.
+[Die Funktionssignale](../../../packages/ai/src/hint-compiler/corp-functions.ts)
+unterscheiden Fähigkeiten nach Quelle, Kosten, Bedingung und Zeitpunkt.
+Beispielsweise unterscheidet der Compiler den Nettozuwachs an Aktionen
+von einer Rückerstattung. Aufgedruckte Subroutinen, bei Bedarf bezahlte
+Run-Enden und vom Runner oder einem Würfel abhängige Effekte behalten
+ihre Einzelnachweise. Eine eigene Planrolle setzt einen passenden Verbraucher
+voraus. Eine Grundrolle allein begründet weder einen Spielplan noch eine
+zusätzliche Aktion.
+
+Erst [die Deckanalyse](../../../packages/ai/src/deck-doctrine-strategy.ts)
+prüft Beziehungen zwischen Karten der eigenen Liste.
+[Gemeinsame Kriterien](../../../packages/ai/src/corp-deck-functions.ts)
+binden die passenden Agenden an die Ermäßigung und gleichen unterschiedliche
+Schreibweisen der gedruckten Untertypen ab. Die Prüfung verwendet weder
+Kartennamen noch Kartentext, Standarddeck-ID oder eine gegnerische Liste.
+Das gilt auch für selbst gebaute Decks. Die
+[Regression](../../../packages/ai/src/corp-deck-functions.test.ts) läuft
+über alle Corp-Karten der fünf stabilen Sets und prüft zusätzlich
+Kombinationen mit und ohne ihre Voraussetzung.
+
 ## Pflege und Grenzen
 
 Mechanische oder annotierte Fakten werden an ihrer Autorenquelle geändert,

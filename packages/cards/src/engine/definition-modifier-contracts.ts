@@ -66,7 +66,13 @@ export type CardRunnerInstallCostModifierImplementation = {
   amount: number;
   activeWhile: "installed";
   sourceZone: "runner_installed";
-  appliesTo: { cardType: "program"; fromZone: "grip" };
+  appliesTo:
+    | { cardType: "program"; fromZone: "grip" }
+    | {
+        cardType: "hardware";
+        requiredSubtype: string;
+        excludedSubtype: string;
+      };
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
@@ -155,6 +161,7 @@ export type CardIceStrengthModifierImplementation = {
     | "corp_installed"
     | "corp_scored_agenda";
   visibility: EventVisibilityClass;
+  duringBoundTemporaryEncounter?: true;
   appliesTo: {
     side: Extract<Side, "corp">;
     cardType: Extract<CardType, "ice">;
@@ -323,6 +330,7 @@ export type CardBreakSubroutineCostModifierImplementation = {
       };
       sameServerAsSource: true;
       repeat?: never;
+      onlySubroutineType?: "initiate_trace";
     }
   | {
       sourceZone: "corp_installed";
@@ -424,6 +432,7 @@ export type CardIcebreakerBreakMatcherImplementation =
   | { kind: "subroutine_traces" };
 
 export type CardIcebreakerBreakSideEffectImplementation =
+  | { kind: "return_source_to_grip" }
   | { kind: "add_source_credits_at_run_end"; amount: number }
   | {
       kind: "lose_bits_from_stealth_sources";
@@ -732,6 +741,12 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: `*End the run unless Runner pays [${number}].`;
     }
   | {
+      kind: "add_icebreaker_counter_if_runner_icebreaker_counter";
+      counterType: "rip";
+      minimum: number;
+      amount: number;
+    }
+  | {
       kind: "add_icebreaker_strength_penalty";
       amount: number;
       text: string;
@@ -739,6 +754,10 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "trash_program";
       programTarget?: "faceup_runner_controlled_programs";
+      countPerRunnerIcebreakerCounter?: {
+        counterType: "rip";
+        multiplier: number;
+      };
       text: "*Trash a program.";
     }
   | {
@@ -750,6 +769,7 @@ export type CardResolvedPrintedSubroutineImplementation =
       kind: "damage";
       damageType: "net" | "brain";
       amount: CardPrintedDamageAmount;
+      damagePerRunnerIcebreakerCounter?: "rip";
       preventable: boolean;
       endRunAfterDamage?: true;
       text: string;
@@ -772,6 +792,10 @@ export type CardResolvedPrintedSubroutineImplementation =
       kind: "prohibit_break_and_jack_out_next_ice";
       text: "*Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.";
       breakTags?: readonly string[];
+    }
+  | {
+      kind: "runner_lose_stealth_credits_from_each_source";
+      amount: number;
     }
   | {
       kind: "run_duration_ice_strength";
@@ -807,6 +831,7 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "run_duration_jack_out_cost";
       amount: number;
+      perRunnerIcebreakerCounter?: "rip";
       text: string;
       breakTags?: readonly string[];
     }

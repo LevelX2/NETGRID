@@ -174,8 +174,8 @@ export function createAiGameSimulator(
   function simulateAiGame(
     config: AiSimulationConfig = {},
   ): AiSimulationSummary {
-    if (config.corpTurnTrial)
-      return simulateOpeningTurn(config, config.corpTurnTrial, runIsolated);
+    const trial = config.corpDefenseTrial ?? config.corpTurnTrial;
+    if (trial) return simulateOpeningTurn(config, trial, runIsolated);
     return runIsolated(config);
   }
 
@@ -295,7 +295,8 @@ export function createAiGameSimulator(
         corpOrderTrial ||
         corpProjectTrial ||
         (corpStrategyExperiment.scope !== undefined &&
-          corpStrategyExperiment.scope !== "tasks") ||
+          corpStrategyExperiment.scope !== "tasks" &&
+          corpStrategyExperiment.scope !== "midgame") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
           corpStrategyExperiment.mode !== "protection" &&

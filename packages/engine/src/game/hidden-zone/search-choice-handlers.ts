@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import {
   finishStackInspectionRemainder,
@@ -95,7 +96,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
   };
   queueFoundGripInstall?: (
     sourceCardId: CardInstanceId,
-    targetCardId: CardInstanceId,
+    targetCardIds: CardInstanceId[],
     filter: import("@netgrid/shared").CardToGripSearchFilter,
   ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
@@ -752,6 +753,45 @@ function handleCardImplementationSearchToGripChoice(
         ? searchTrashToGripTargets(host, filter)
         : searchStackToGripTargets(host, filter),
   });
+  const limit = choice.cardSearchPresentation?.distinctTitleLimit;
+  if (limit !== undefined) {
+    const titles = selection.selectedCardIds.map(
+      (id) => host.cards.definitionFor(id).title,
+    );
+    if (
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      titles.length > limit ||
+      new Set(titles).size !== titles.length
+    )
+      throw Error("search_requires_distinct_titles");
+  }
+  if (
+    selection.sourceZone === "stack" &&
+    selection.filter === "cyberpunk_resource"
+  ) {
+    const source = state.cardInstances[selection.sourceCardId];
+    const definition =
+      source && cardImplementationForDefinitionId(source.definitionId);
+    const effect = definition?.abilities
+      ?.flatMap((a) => a.effects ?? [])
+      .filter((e) => e.kind === "search_stack_to_grip")
+      .find((e) => e.filter === selection.filter);
+    const targetCount = searchStackToGripTargets(host, selection.filter).length;
+    if (
+      !source ||
+      !state.runner.heap.includes(source.instanceId) ||
+      !effect?.selectionCount ||
+      effect.optional !== true ||
+      effect.revealToCorp !== selection.revealToCorp ||
+      !selection.shuffleNeeded ||
+      choice.minSelections !== 0 ||
+      choice.maxSelections !== Math.min(effect.selectionCount, targetCount) ||
+      choice.sourceCardInstanceId !== source.instanceId ||
+      choice.sourceCardDefinitionId !== source.definitionId
+    )
+      throw Error("bounded_stack_search_source_changed");
+  }
   const move = applyResolvedSearchToGripMoves({
     selection,
     sourceCardIds:
@@ -771,16 +811,19 @@ function handleCardImplementationSearchToGripChoice(
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
+    ...(selection.filter === "cyberpunk_resource"
+      ? { searchFilter: selection.filter }
+      : {}),
   };
   if (
     choice.cardSearchPresentation?.installFoundCard &&
     selection.selectedCardIds.length
   ) {
-    if (!host.queueFoundGripInstall || selection.selectedCardIds.length !== 1)
+    if (!host.queueFoundGripInstall)
       throw Error("search_found_install_continuation_missing");
     host.queueFoundGripInstall(
       selection.sourceCardId,
-      selection.selectedCardIds[0]!,
+      [...selection.selectedCardIds],
       selection.filter,
     );
   }

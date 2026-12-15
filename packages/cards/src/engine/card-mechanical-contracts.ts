@@ -149,7 +149,32 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   advanceable?: {
-    while: "installed_before_and_after_rez";
+    while: "installed_before_and_after_rez" | "installed_and_rezzed";
+  };
+  rezRestriction?: { kind: "runner_tagged" };
+  runnerCorpOperationSurcharge?: {
+    kind: "additional_credits_to_play_corp_operation";
+    credits: number;
+    visibility: "public";
+  };
+  runnerDiscardPriceRootTrash?: {
+    kind: "discard_grip_then_trash_cheaper_public_root";
+    visibility: "public";
+  };
+  runnerStartPrivateInspection?: {
+    kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
+    cardsPerSource: number;
+    visibility: "hidden_info_barrier";
+  };
+  runnerStartBoardIncome?: {
+    kind: "gain_credits_per_rezzed_corp_root";
+    creditsPerCard: number;
+    visibility: "public";
+  };
+  runnerStartAdvancementDebit?: {
+    kind: "lose_runner_credits_per_advancement";
+    creditsPerAdvancement: number;
+    visibility: "public";
   };
   /** Restricts Corp scoring only; accessing and stealing remain independent. */
   scoreRestriction?: {
@@ -278,12 +303,23 @@ export type CardMechanicalDefinition = {
     visibility: "hidden_info_barrier";
   };
   runnerEventTargetedEffect?:
-    | {
+    | ({
         kind: "add_strength_counter_to_installed_icebreaker";
-        counterType: "power";
-        amount: number;
         visibility: "public";
-      }
+      } & (
+        | {
+            counterType: "power";
+            amount: number;
+            requireEmpty?: never;
+            decayAfterRun?: never;
+          }
+        | {
+            counterType: "hack";
+            amount: 3;
+            requireEmpty: true;
+            decayAfterRun: 1;
+          }
+      ))
     | {
         kind: "return_installed_program_then_install_grip_program";
         timing: "owner_main_outside_run";
@@ -398,6 +434,11 @@ type AddressableMechanicalFamilyKey =
   | "firstDamageReward"
   | "corpMaintenance"
   | "normalAdvanceReward"
+  | "runnerStartAdvancementDebit"
+  | "runnerStartBoardIncome"
+  | "runnerStartPrivateInspection"
+  | "runnerDiscardPriceRootTrash"
+  | "runnerCorpOperationSurcharge"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -440,6 +481,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpRootRezCreditOutcome"
     | "creditLossRecovery"
     | "advanceable"
+    | "rezRestriction"
     | "scoreRestriction"
     | "printedSubroutines"
     | "selfRezCostModifiers"
@@ -455,6 +497,11 @@ type CanonicalMechanicalFamilies = Omit<
     | "firstDamageReward"
     | "corpMaintenance"
     | "normalAdvanceReward"
+    | "runnerStartAdvancementDebit"
+    | "runnerStartBoardIncome"
+    | "runnerStartPrivateInspection"
+    | "runnerDiscardPriceRootTrash"
+    | "runnerCorpOperationSurcharge"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

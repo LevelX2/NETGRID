@@ -236,6 +236,12 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "unsuccessfulRunnerTurnRuns must bind a turn and distinct existing forts.",
     );
+  if (
+    state.pendingRunnerHackCounterDecay !== undefined &&
+    (!Number.isSafeInteger(state.pendingRunnerHackCounterDecay) ||
+      state.pendingRunnerHackCounterDecay <= 0)
+  )
+    errors.push("pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.");
   const runRewards = state.pendingRunEndCreditRewards;
   if (
     runRewards &&

@@ -2110,6 +2110,20 @@ describe("Corp memory of Runner-known installed cards", () => {
     ]);
   });
 
+  it("counts visible generic and specialized icebreakers once per program", () => {
+    const input = corpInput([]);
+    input.playerView.opponent.rig = [
+      { ...visibleCard("generic", "runner", "program"), subtypes: ["icebreaker"] },
+      { ...visibleCard("both", "runner", "program"), subtypes: ["icebreaker", "killer"] },
+      { ...visibleCard("decoder", "runner", "program"), subtypes: ["decoder"] },
+      { ...visibleCard("unknown", "runner", "program"), known: false, subtypes: ["icebreaker"] },
+      { ...visibleCard("hardware", "runner", "hardware"), subtypes: ["icebreaker"] },
+    ];
+    const model = reconstructBeliefState(input).corpOpponentModel!;
+    expect(model.breakerAvailabilityEstimate.installedBreakers).toBe(3);
+    expect(model.runnerThreatModel.remotePressure).toBeCloseTo(0.21);
+  });
+
   it("keeps publicly known ICE through derez at the same position", () => {
     const rez = publicEvent("evt_rez_ice", "rez_ice", 1, {
       actor: "corp",

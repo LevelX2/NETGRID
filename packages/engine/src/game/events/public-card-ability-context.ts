@@ -16,6 +16,39 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (
+    legalAction.type === "play_operation" &&
+    typeof legalAction.payload?.corpOperationSurchargePaid === "number"
+  ) {
+    context.corpOperationSurchargePaid =
+      legalAction.payload.corpOperationSurchargePaid;
+    context.corpOperationSurchargeDefinitionIds =
+      legalAction.payload.corpOperationSurchargeDefinitionIds;
+  }
+  const costTrash = legalAction.payload;
+  if (costTrash?.runnerRootTrashResult !== undefined) {
+    for (const key of [
+      "runnerRootTrashResult",
+      "runnerRootTrashDiscardDefinitionId",
+      "runnerRootTrashTargetDefinitionId",
+      "runnerRootTrashDiscardPrice",
+      "runnerRootTrashThreshold",
+    ] as const)
+      if (costTrash[key] !== undefined) context[key] = costTrash[key];
+  }
+  if (legalAction.payload?.singleVirusCounterRemoved === 1) {
+    const { sourceDefinitionId, singleVirusCounterCreditsPaid } =
+      legalAction.payload;
+    if (
+      !isCardDefinitionId(sourceDefinitionId) ||
+      typeof singleVirusCounterCreditsPaid !== "number"
+    )
+      throw Error("public_single_virus_counter_removal_unbound");
+    Object.assign(context, {
+      sourceDefinitionId,
+      singleVirusCounterCreditsPaid,
+    });
+  }
   const revealedInstall = legalAction.payload;
   if (
     revealedInstall?.cardImplementationEffectKind ===
@@ -157,6 +190,46 @@ export function applyPublicCardAbilityContext(
     context.tagRemovalStatus = tags.tagRemovalStatus;
     context.tagRemovalSourceDefinitionId = tags.tagRemovalSourceDefinitionId;
     context.tagRemovalMaximum = tags.tagRemovalMaximum;
+  }
+  const bundle = legalAction.payload;
+  if (bundle?.hardwareInstallBundleStatus !== undefined) {
+    if (
+      !isCardDefinitionId(bundle.hardwareInstallBundleSourceDefinitionId) ||
+      ![
+        "drawing",
+        "offered",
+        "unavailable",
+        "declined",
+        "installing",
+        "installed",
+      ].includes(String(bundle.hardwareInstallBundleStatus)) ||
+      !Number.isSafeInteger(bundle.hardwareInstallBundleRemaining) ||
+      Number(bundle.hardwareInstallBundleRemaining) < 0 ||
+      typeof bundle.hardwareInstallBundleDiscountAvailable !== "boolean"
+    )
+      throw Error("public_hardware_install_bundle_binding_invalid");
+    for (const key of [
+      "hardwareInstallBundleSourceDefinitionId",
+      "hardwareInstallBundleStatus",
+      "hardwareInstallBundleRemaining",
+      "hardwareInstallBundleDiscountAvailable",
+    ] as const)
+      context[key] = bundle[key];
+    if (bundle.hardwareInstallBundleStatus === "installed") {
+      if (
+        !isCardDefinitionId(bundle.hardwareInstallBundleTargetDefinitionId) ||
+        !Number.isSafeInteger(bundle.hardwareInstallBundleCredits) ||
+        Number(bundle.hardwareInstallBundleCredits) < 0 ||
+        typeof bundle.hardwareInstallBundleDiscountUsed !== "boolean"
+      )
+        throw Error("public_hardware_install_bundle_result_invalid");
+      for (const key of [
+        "hardwareInstallBundleTargetDefinitionId",
+        "hardwareInstallBundleCredits",
+        "hardwareInstallBundleDiscountUsed",
+      ] as const)
+        context[key] = bundle[key];
+    }
   }
   const drawInstall = legalAction.payload;
   if (drawInstall?.drawInstallStatus !== undefined) {

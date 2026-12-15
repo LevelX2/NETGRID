@@ -339,6 +339,7 @@ export type RunFlowHost = {
       baseCost: number,
       subroutineCount?: number,
       breakerId?: CardInstanceId,
+      subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
     ) => ReturnType<
       RunnerEncounterActionHost["costs"]["breakSubroutineCostBreakdown"]
     >;

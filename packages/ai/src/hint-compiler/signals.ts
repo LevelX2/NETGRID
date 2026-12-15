@@ -769,9 +769,10 @@ export function derivedTacticSignals(
         modifier.operation === "reduce" ? "discount" : "increase";
       signals.add(`remote.agenda_difficulty_${operation}`);
       signals.add(`score.agenda_difficulty_${operation}`);
-      signals.add(
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
-      );
+      if (modifier.appliesTo.subtype !== undefined)
+        signals.add(
+          `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        );
     }
   }
   for (const access of engine.accessEffects ?? []) {

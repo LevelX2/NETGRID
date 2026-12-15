@@ -55,6 +55,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   visibility: EventVisibilityClass;
   side?: Side;
   amount?: number;
+  /** Number of runs that funded this public turn-end credit receipt. */
+  runCount?: number;
   reason?: string;
   counterType?: CounterType;
   removedCounterAmount?: number;

@@ -55,6 +55,35 @@ bleiben geschützt. Im privaten Nachweis bezeichnet `same_task` die
 zusätzlichen Ausführungen. Die Rohbindung bleibt außerhalb der
 Modelleingabe.
 
+### Freie Aufgaben im laufenden Spiel
+
+Im Simulator erweitert `corpStrategyExperiment` mit `scope: "midgame"`
+die Aufgabenwahl nach der Eröffnung. Der [bestehende Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+öffnet nur dann, wenn die bisherige Aufgabe selbst Verteidigung,
+Wertung oder Wirtschaft ist. Der Auftrag des Stammplans entscheidet.
+Eine Geldaktion für eine konkrete Wertung bleibt ein Wertungsauftrag.
+Die vorbereitende Errichtung eines Forts hat einen eigenen Owner und
+wird nicht als Wertung umgedeutet.
+
+Die drei Aufgaben dürfen im Versuch innerhalb P4 bis P6 auch über
+Klassen hinweg konkurrieren. Die Regeln für Verpflichtungen, laufende
+Pläne, gebundene Wertung und P1 bis P3 gelten weiter. Ein anderer
+Auftrag mit identischem erstem Befehl wie die Referenz ist kein
+Gegenversuch. Pro Aufgabe bleibt die führende zulässige Ausführung
+beim Zugplaner. Nach der Wahl gilt dieselbe Bindung an Plan, Step,
+Angebot, Ziel und Befehl wie bisher. Die Suche kann sich im nächsten
+freien Fenster erneut entscheiden. Der Bewerter wird weder in einem
+Run noch beim Bezahlen oder in einer Choice aufgerufen.
+
+Der [Ausblick nach dem letzten Klick](../../../packages/ai/src/plans/corp-midgame-window.ts)
+verwendet für Agendaeinbauten die eigene Projektion der Engine. Bei
+anderen Aktionen mit bekannter Agenda in HQ oder im Fort gilt die
+Aktionsprojektion. Fehlende Pflichtprojektionen brechen den Vergleich
+ab. Ohne auswertbaren Übergang, bei offenen Klicks oder ohne aktuelle
+Agenda kennzeichnet ein Grund die Grenze der Bewertung. Bei bekanntem
+Ausblick gilt die gemeinsame Schutzrechnung. Eine unbekannte
+Zugriffslage erhält keine Zusicherung über den Schutz.
+
 Bei konkurrierendem Schutz bindet `planCorpProtection` die Wertungsroute
 und die tatsächlich angebotenen anderen Schutzschritte gemeinsam vor
 der Festlegung der verteidigenden Instanz. `tasks` hält die konkreten
@@ -176,6 +205,36 @@ systematisch aufgezählt.
 Die [Trainingsserie](learned-evaluation.md#vollständige-eröffnungszüge)
 vergleicht auch die Passung zum eigenen Deckprofil. Für das normale
 Spiel ändert sich keine Präferenz.
+
+### Gemeinsamer Schutzbedarf im Simulator
+
+`corpDefenseTrial` verwendet dieselben zwei Vorschauen und denselben
+Entscheidungspunkt. Die [Bedarfsrechnung](../../../packages/ai/src/corp/defense/corp-opening-defense.ts)
+liest vor dem Zugabschluss aus der Corp-Sicht die von der Engine
+belegte Stellung zu Beginn des nächsten Runner-Zugs. Ein fehlender
+Ausblick, unbekannte Kosten oder eine nicht auswertbare Angriffslinie
+schließen den Vergleich mit benanntem Grund aus. Die Grenze liegt bei
+einem Fort mit Agenda und drei noch inaktiven ICE mit aktuellen festen
+Preisen ohne zusätzliche Agendakosten.
+
+Die Berechnung prüft jede bezahlbare Kombination konkreter ICE-Kopien.
+Die Einschränkung trifft nur den Rez, installierte Schichten und
+bereits aktives ICE bleiben erhalten. Die bestehende Bewertung des
+Runner-Zugs berücksichtigt die sichtbaren Mittel und erreichbaren
+Zugriffe. Der Vergleich minimiert zuerst die Möglichkeit eines
+entscheidenden Zugriffs, danach die bedingte Punktexposition, den
+Zugriff auf das Agendafort, die maximal erreichbaren Punkte und
+zuletzt die gemeinsame Rez-Reserve. Es gibt getrennte Ergebnisse ohne
+weiteren Rez, bei Vorrang der Verteidigung und bei zurückgelegtem
+Wertungsgeld. Reicht das Geld schon für die Wertung allein nicht,
+fehlt die letzte Variante ausdrücklich.
+
+Der [Bewertungsvertrag](../../../packages/ai/src/plans/corp-defense-turn-evaluation.ts)
+lässt die Regel oder das trainierte Modell dieselben zwei Angebote
+bewerten. Der Preis für alle ICE bleibt als Belastungsgrenze im
+Zugprofil erhalten. Keine Auswahl erzwingt später einen Rez, ein Gebot
+oder eine Wertung. [Versuch und Grenzen](learned-evaluation.md#schutzbedarf-im-runner-zug)
+halten die spätere Gegenprobe getrennt von den Entscheidungsdaten.
 
 ## Wertungsorte für dieselbe Agenda
 
@@ -454,13 +513,32 @@ bleibt beim bestehenden Defense-Dienst und der gebundenen Score-Choice.
 Ein solcher Einzel-ICE-Effekt verlangt keinen erfundenen Fortparameter.
 Fehlende tatsächliche Fortbindungen scheitern weiterhin sichtbar.
 
-Das Deckstrategieprofil übernimmt `score.fast_advance_support` aus den
-aktuellen kanonischen Kartenhints in den Scorebeschleunigungswert sowie die
-Supportnachweise für Fast Advance, Scoreplan und Advancement-Fenster. Ein
-vorhandener Countertransfer oder eine Counterplatzierung darf nicht allein
-wegen älterer Signalnamen als fehlende Unterstützung erscheinen. Diese
-statische Kapazität ist keine aktuelle Aktionszulassung: Verbraucher,
-Counterquelle, Kosten und Frist prüft weiterhin der konkrete Score-Owner.
+Das Deckstrategieprofil `deck-strategy-profile-v4` zählt bei der Corp
+die Kopien pro Unterstützungsmerkmal. Mehrere passende Signale einer Karte
+erklären den Beitrag, erhöhen aber die Kopienzahl innerhalb desselben
+Merkmals nicht. Verschiedene Verwendungen derselben Karte bleiben sichtbar.
+
+- Die Wertungsbeschleunigung, der Wertungsplan und das Fortschrittsfenster
+  verwenden gemeinsame Kriterien für Marker, zusätzliche Aktionen und
+  passende Ermäßigungen. Eine aktivierbare Agenda allein belegt keine
+  Beschleunigung. Ein Rabatt ohne Ziel trägt weder die schnelle Wertung
+  noch das Wertungsfort als Strategie. Das Inventar hält Zielkarten,
+  erforderliche Wertung oder Rezzen und Fortbindung fest.
+- Die Vorbereitung unterscheidet sofortige Aktionen, spätere Aktionen aus
+  einem Vorrat, Erstattungen und Wertungen mit Installationsfrist. Wer
+  einen Marker als Einkommen nutzt, kann ihn nicht mehr übertragen.
+- Die Wirtschaftsmerkmale unterscheiden Betriebseinnahmen, Erträge beim
+  Rezzen und Auszahlungen mit oder ohne Klick. Ein Speicher eigener Credits
+  oder ein reines Trace-Budget deckt keine allgemeine Finanzierung.
+- Die ICE-Dichte verwendet nur ICE. Das Profil erfasst auch bedingte
+  Run-Enden und spätere Programmverluste als Potenzial. Eine Sperre oder
+  Verzögerung durch ein Upgrade kann das Fort schützen. Ein Effekt auf
+  der gestohlenen Agenda selbst schützt keine zweite Agenda. Ein Effekt,
+  der einen Tag voraussetzt, liefert keinen ersten Tag.
+
+Die statische Kapazität ist keine aktuelle Aktionszulassung. Die konkrete
+Planung prüft verfügbare Quelle, Kosten, konkurrierende Verwendungen,
+Gegenspiel und Frist anhand der zulässigen Sicht und der Engine-Angebote.
 
 Die Schutzbewertung für den nächsten Runnerzug berücksichtigt neben liquiden
 Credits die öffentlich gespeicherten, dann auszahlbaren Credits. Die Engine

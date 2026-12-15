@@ -44,10 +44,12 @@ export function isInstalledCorpCardAdvanceable(
   )
     return false;
   const definition = cardDefinitionForInstance(state, cardId);
+  const window = cardImplementationForDefinitionId(definition.id)?.advanceable
+    ?.while;
   return (
     definition.type === "agenda" ||
-    cardImplementationForDefinitionId(definition.id)?.advanceable?.while ===
-      "installed_before_and_after_rez"
+    window === "installed_before_and_after_rez" ||
+    (window === "installed_and_rezzed" && instance.rezzed)
   );
 }
 
@@ -89,7 +91,8 @@ export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {
     ({ sourceCardInstanceId, modifier }) =>
       state.activeSide === "corp" &&
       state.cardInstances[sourceCardInstanceId]?.controller === "corp" &&
-      record.basicAdvanceCount + futureActionOffset < modifier.firstActionsPerTurn,
+      record.basicAdvanceCount + futureActionOffset <
+        modifier.firstActionsPerTurn,
   );
   const credits = Math.max(
     0,

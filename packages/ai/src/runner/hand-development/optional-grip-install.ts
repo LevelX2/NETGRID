@@ -1,4 +1,4 @@
-import { needsWorkshopMaterial } from "./hardware-demand";
+import { finiteBreakerDemand, needsWorkshopMaterial } from "./hardware-demand";
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import {
@@ -83,9 +83,26 @@ function facts(input: AiDecisionInput) {
       : planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
           .runnerEventLongtail;
   const afterDraw = rule?.kind === "draw_then_optional_grip_install";
+  const bundle =
+    choice.sourceCardDefinitionId !== undefined &&
+    planningCardByDefinitionId(
+      choice.sourceCardDefinitionId,
+    )?.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "on_play" &&
+        ability.effects.some(
+          (effect) => effect.kind === "start_runner_hardware_install_bundle",
+        ),
+    ) === true;
+  if (
+    bundle &&
+    choice.options.some((option) => option.card?.type !== "hardware")
+  )
+    throw Error("runner_hardware_install_bundle_choice_invalid");
   if (
     !action ||
     (!afterDraw &&
+      !bundle &&
       !runnerSearchToGripProfiles(
         AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
       ).some((p) => p.installFoundCard)) ||
@@ -105,7 +122,12 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_optional_grip_install_engine_binding_invalid");
-  return { choice, action, trade: false, respectDeferral: !afterDraw };
+  return {
+    choice,
+    action,
+    trade: false,
+    respectDeferral: !afterDraw && !bundle,
+  };
 }
 
 /** Development re-evaluates the now visible hand, using only actual Engine routes.
@@ -176,6 +198,19 @@ export function optionalGripInstallDevelopments(
         {
           option,
           enablesRun,
+          // One immediate install among several finds. Prioritize a funded
+          // breaker pool that can pay for a known path this turn.
+          usefulPool:
+            !f.trade &&
+            f.respectDeferral &&
+            option.card?.definitionId &&
+            typeof option.metadata?.installPoolCreditCost === "number"
+              ? (finiteBreakerDemand(
+                  input,
+                  option.card.definitionId,
+                  option.metadata.installPoolCreditCost,
+                )?.useful ?? 0)
+              : 0,
           followUp,
           fit,
           cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
@@ -186,6 +221,7 @@ export function optionalGripInstallDevelopments(
     .sort(
       (a, b) =>
         Number(b.enablesRun) - Number(a.enablesRun) ||
+        b.usefulPool - a.usefulPool ||
         b.fit - a.fit ||
         Number(a.memory) - Number(b.memory) ||
         a.cost - b.cost ||

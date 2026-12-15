@@ -1621,9 +1621,9 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung** · Spielkosten 1 · Uncommon · [ID 1247](../../packages/cards/src/specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec.ts)
 
-**DE** Durchsuche deinen Stack nach bis zu 1 Hardware, zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst anschließend die so gefundene Hardware ohne zusätzliche Aktion zu normalen Kosten installieren.
+**DE** Durchsuche deinen Stack nach bis zu 2 Hardwarekarten mit unterschiedlichen Namen. Zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst 1 davon ohne zusätzliche Aktion zu normalen Kosten installieren.
 
-**EN** Search your stack for up to 1 piece of hardware, reveal it, and add it to your hand. Shuffle your stack. Then you may install the hardware found this way, paying the normal installation costs. This installation costs no additional action.
+**EN** Search your stack for up to 2 pieces of hardware with different names. Reveal them and add them to your hand. Shuffle your stack. You may install 1 of them at normal cost without spending another action.
 
 #### MW-R74 · Wo ist die Lieferung? / Where’s the Shipment?
 

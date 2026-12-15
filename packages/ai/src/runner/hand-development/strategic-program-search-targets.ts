@@ -59,11 +59,14 @@ function runnerUnrepresentedProgramDevelopmentTargets(
   });
 }
 
+type HardwarePairBudget = { distinctTitleLimit: number; reserve: number };
+
 export function runnerStrategicProgramSearchTargets(
   input: AiDecisionInput,
   strategicIntent: RunnerStrategicIntentProfile,
   cardType: "program" | "hardware" = "program",
   searchCost = 0,
+  pairBudget?: HardwarePairBudget,
 ): RunnerStrategicProgramSearchTarget[] | undefined {
   const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(
     input,
@@ -95,7 +98,7 @@ export function runnerStrategicProgramSearchTargets(
       ? input.playerView.own.memoryLimit -
         (input.playerView.own.memoryUsed ?? 0)
       : undefined;
-  return unrepresented
+  const ranked = unrepresented
     .flatMap((definitionId): RunnerStrategicProgramSearchTarget[] => {
       const definition = planningCardFactsByDefinitionId(definitionId);
       if (!definition || definition.type !== cardType) return [];
@@ -164,7 +167,6 @@ export function runnerStrategicProgramSearchTargets(
         ];
       }
       if (cardType === "hardware") {
-        const hardware = planningCardByDefinitionId(definitionId)?.engine;
         if (subtypes.has("chip") && needsWorkshopMaterial(input, searchCost)) {
           return [
             {
@@ -198,13 +200,7 @@ export function runnerStrategicProgramSearchTargets(
               },
             ];
           if (
-            hardware?.lifecycle?.on_install?.some(
-              (e) =>
-                e.kind === "look_top_stack_take_matching" &&
-                (e.maxTaken ?? 0) > 0 &&
-                e.allowedTypes.includes("hardware") &&
-                e.costPerTaken === 0,
-            ) &&
+            findsHardwareOnInstall(definitionId) &&
             input.playerView.own.stackOrRdCount > 1 &&
             unrepresented.some((other) => other !== definitionId) &&
             hasHardwareSale(input)
@@ -252,6 +248,97 @@ export function runnerStrategicProgramSearchTargets(
       (left, right) =>
         right.rank - left.rank || left.definitionId - right.definitionId,
     );
+  return cardType === "hardware" && pairBudget
+    ? hardwarePair(input, unrepresented, ranked, searchCost, pairBudget)
+    : ranked;
+}
+
+// A second distinct result is a hand option, never a second free install.
+// Before the search, only the own deck and known zones can support this estimate.
+function hardwarePair(
+  input: AiDecisionInput,
+  unrepresented: number[],
+  ranked: RunnerStrategicProgramSearchTarget[],
+  searchCost: number,
+  budget: HardwarePairBudget,
+) {
+  const { own } = input.playerView;
+  if (
+    budget.distinctTitleLimit < 2 ||
+    own.stackOrRdCount < 2 ||
+    own.gripOrHq.length + (input.playerView.pendingChoice ? 2 : 1) >
+      own.maxHandSize
+  )
+    return ranked;
+  const available = own.credits - searchCost - budget.reserve;
+  const restock = !own.gripOrHq.some((c) => c.type === "hardware");
+  const options = unrepresented
+    .flatMap((id) => {
+      const card = planningCardFactsByDefinitionId(id);
+      if (card?.installCost === undefined) return [];
+      return [
+        {
+          id,
+          title: card.title,
+          cost: card.installCost,
+          target: ranked.find((t) => t.definitionId === id),
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        (b.target?.rank ?? 0) - (a.target?.rank ?? 0) ||
+        a.cost - b.cost ||
+        a.id - b.id,
+    );
+  // A cartridge still needs hardware left to inspect after taking the pair.
+  // Never count that possible third find as income.
+  const canInspect =
+    own.stackOrRdCount > 2 && new Set(options.map((o) => o.title)).size > 2;
+  const needsSaleMaterial =
+    hasHardwareSale(input) && !own.rig?.some((c) => c.type === "hardware");
+  const primary = ranked.length
+    ? options.find((o) => o.id === ranked[0]!.definitionId)
+    : restock
+      ? options.find(
+          (o) =>
+            needsSaleMaterial || (canInspect && findsHardwareOnInstall(o.id)),
+        )
+      : undefined;
+  if (!primary) return ranked;
+  const second = options.find(
+    (o) =>
+      o.title !== primary.title &&
+      primary.cost + o.cost <= available &&
+      (o.target ? o.target.purpose !== primary.target?.purpose : restock),
+  );
+  if (!second) return ranked;
+  const top: RunnerStrategicProgramSearchTarget = ranked[0] ?? {
+    definitionId: primary.id,
+    purpose: "hardware_restock",
+    rank: 100,
+    evidenceCodes: ["runner_search_missing_hardware"],
+  };
+  return [
+    {
+      ...top,
+      secondDefinitionId: second.id,
+      evidenceCodes: [
+        ...top.evidenceCodes,
+        "runner_search_second_hardware:" + second.id,
+      ],
+    },
+    ...ranked.slice(1),
+  ];
+}
+function findsHardwareOnInstall(id: number) {
+  return planningCardByDefinitionId(id)?.engine.lifecycle?.on_install?.some(
+    (e) =>
+      e.kind === "look_top_stack_take_matching" &&
+      (e.maxTaken ?? 0) > 0 &&
+      e.allowedTypes.includes("hardware") &&
+      e.costPerTaken === 0,
+  );
 }
 
 function runnerHasCompatibleNonNoisyBreakerDemand(

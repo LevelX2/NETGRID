@@ -641,8 +641,10 @@ export function deriveGenericTypedHintOverlay(
         modifier.activeWhile !== "installed" ||
         modifier.sourceZone !== "runner_installed" ||
         modifier.visibility !== "public" ||
-        modifier.appliesTo.cardType !== "program" ||
-        modifier.appliesTo.fromZone !== "grip" ||
+        (modifier.appliesTo.cardType === "program"
+          ? modifier.appliesTo.fromZone !== "grip"
+          : !modifier.appliesTo.requiredSubtype ||
+            !modifier.appliesTo.excludedSubtype) ||
         !Number.isSafeInteger(modifier.amount) ||
         modifier.amount < 0
       )
@@ -652,7 +654,10 @@ export function deriveGenericTypedHintOverlay(
         scope: "runner",
         timing: "persistent",
         resource: "credits",
-        target: "program.install_from_grip_discount",
+        target:
+          modifier.appliesTo.cardType === "program"
+            ? "program.install_from_grip_discount"
+            : "hardware.filtered_install_discount",
         amount: modifier.amount,
         repeatable: true,
       });
@@ -711,14 +716,16 @@ export function deriveGenericTypedHintOverlay(
         kind: "global_modifier",
         scope: "remote",
         timing: "persistent",
-        target: `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        target: `score.${modifier.appliesTo.subtype ?? "agenda"}_difficulty_${operation}`,
         amount: modifier.amount,
         repeatable: true,
       });
       overlay.functionSignals.push(
         `remote.agenda_difficulty_${operation}`,
         `score.agenda_difficulty_${operation}`,
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        ...(modifier.appliesTo.subtype === undefined
+          ? []
+          : [`score.${modifier.appliesTo.subtype}_difficulty_${operation}`]),
       );
     }
     if (modifier.kind === "steal_cost") {

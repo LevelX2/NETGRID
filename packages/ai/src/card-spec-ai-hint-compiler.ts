@@ -47,6 +47,7 @@ import {
 } from "./hint-compiler/conditions";
 import { deriveCostProfile } from "./hint-compiler/costs";
 import { deriveRiskTags } from "./hint-compiler/risk";
+import { corpFunctions } from "./hint-compiler/corp-functions";
 import { deriveRoles } from "./hint-compiler/roles";
 import { deriveAiSupportEvidence } from "./hint-compiler/support";
 import { deriveRequiredMechanics } from "./hint-compiler/mechanics";
@@ -67,6 +68,12 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "accessHooks",
   "agendaAccessReplacement",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",
@@ -232,7 +239,10 @@ export function deriveCardSpecAiHint(
       derivedFunctionSignals(entry),
       closedMechanicalHint.functionSignals,
     ),
-    genericTypedHint.functionSignals,
+    appendUniqueStrings(
+      genericTypedHint.functionSignals,
+      corpFunctions(entry, actionCapacityProfiles),
+    ),
   );
   const tacticSignals = appendUniqueStrings(
     derivedTacticSignals(entry),

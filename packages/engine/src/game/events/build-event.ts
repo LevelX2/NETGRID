@@ -31,7 +31,7 @@ import {
   abilityPayloadDiscriminatorEntries,
 } from "../../mechanics/public-payload-schema";
 import { publicIcebreakerStrengthChanges } from "./public-icebreaker-strength-changes";
-import { publicCounterMutationsForEvent } from "../counters/public-counter-mutations";
+import { publicCounterMutationsForEvent } from "../../mechanics/public-counter-mutations";
 import { publicResolvedTurnStartOrder } from "./public-choice-context";
 
 export type BuildEventHost = {

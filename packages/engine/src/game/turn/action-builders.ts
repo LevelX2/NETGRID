@@ -296,6 +296,17 @@ export function makeActionId(
     parts.push(String(payload.variableRezAdditionalCost));
   if (payload?.variableRezValue !== undefined)
     parts.push(String(payload.variableRezValue));
+  if (typeof payload?.runnerIcebreakerCounterAmountBefore === "number")
+    parts.push(
+      "breaker_counter",
+      String(payload.runnerIcebreakerCounterAmountBefore),
+    );
+  if (typeof payload?.singleVirusCounterTargetKey === "string")
+    parts.push(
+      "single_virus_counter",
+      encodeURIComponent(payload.singleVirusCounterTargetKey),
+      String(payload.singleVirusCounterTargetCount),
+    );
   if (payload?.removeTagAmount !== undefined)
     parts.push(String(payload.removeTagAmount));
   if (payload?.cardImplementationAbility)

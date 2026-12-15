@@ -30,6 +30,18 @@ export function revealedStackInstallationDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { n, s, d, b, name, known, say, detail, titles } = facts;
+  if (s("hiddenZoneAction") === "operation_install_hq_ice_innermost") {
+    const server = s("operationInnermostIceServerId");
+    const credits = n("operationInnermostIceInstallCostPaid");
+    const position = n("operationInnermostIcePosition");
+    if (!server || credits !== 0 || position !== 1)
+      throw Error("chronicle_innermost_ice_install_unbound");
+    return say("operationInnermostIceInstalled", {
+      server: chronicleServerLabel(server, facts.t),
+      credits,
+      position,
+    });
+  }
   const revealedInstallStatus = s("revealedStackInstallStatus");
   if (
     revealedInstallStatus === "installed" ||
