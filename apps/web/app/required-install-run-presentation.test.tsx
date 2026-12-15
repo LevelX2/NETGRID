@@ -41,7 +41,7 @@ const wording = [
   ],
 ] as const;
 it.each(
-  [1178, 1180].flatMap((cardId) =>
+  [1178, 1180, 1179].flatMap((cardId) =>
     wording.map((entry) => [...entry, cardId] as const),
   ),
 )(

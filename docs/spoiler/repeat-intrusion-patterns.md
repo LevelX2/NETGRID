@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 23 spielbar · 131 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 24 spielbar · 130 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 10 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 11 von 77 Karten spielbar
 
 ### Programm
 
@@ -874,7 +874,7 @@ Make a run when you install AutoCyph™ Prototype.
 
 #### RIP-R002 · AutoGrynd™-Prototyp / AutoGrynd™ Prototype
 
-**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 2
+**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · [ID 1179](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 2
 
 **DE** [1]: Brich eine Wall-Subroutine.<br>
 [1]: +1 Stärke.<br>

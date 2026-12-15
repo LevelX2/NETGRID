@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "fa93a5f65990a65caeefc57cbf4352eb4952ea1667bbec5ea2726be26e7c4fe5",
+    "artworkManifest": "675e40f6f55b7f882ea05a69944f1508d2fd65ae69f51c05f7f96afe65683c92",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "344bdf45c837750c6fd4e886a2294905619e4ac8bc7e1ecfee919841330d419c",
+    "renderer": "8cd4b9ca37cd4431289388ff7c145af60017f217debedaceebe680857a1a6bda",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -308,6 +308,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-fbc1ea84ae1cb707.webp",
         "sha256": "fbc1ea84ae1cb7073db15160ec0893bf39250e1ec0b22fd222fd8725e733dfd3"
+      }
+    },
+    {
+      "cardId": 1179,
+      "printingId": "repeat_intrusion_patterns_rip-r002",
+      "printedSpecSHA256": "33c8888656ba52d5d2dd6fb22501cff41bd007c0bc24b2203719730cc1a58ae1",
+      "title": { "de": "AutoGrynd™-Prototyp", "en": "AutoGrynd™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-de-62da5b01dd638808.webp",
+        "sha256": "62da5b01dd63880861180897b10cff6dcc0f356dac0f3e1a5f09a8670590424b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-en-ccfcfd8e9967acc7.webp",
+        "sha256": "ccfcfd8e9967acc77d75c478c9f012d16179d8d9d389fbdc856a7dcd33a1c5ab"
       }
     },
     {
