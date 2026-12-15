@@ -3000,6 +3000,8 @@
       "accessTrashTargets_daemon": "{count, plural, one {# daemon} other {# daemons}}",
       "ambushPaymentUnavailable": "{subject} : accès à {source} ; la Corpo ne peut pas payer les {amount} crédits requis. Aucun effet d’accès.",
       "ambushPaymentOffered": "{subject} : accès à {source} ; {corp} décide de payer ou non {amount} crédits pour son effet d’accès.",
+      "ambushDamagePackagesOffered": "{subject} : accès à {source} ; chaque dégât coûte {amount} crédits.",
+      "ambushDamagePackagesPaid": "{subject} : dépense {amount} crédits pour {damage} dégâts cérébraux de {source}.",
       "ambushPaid": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} payés pour l'effet d'accès de {source}.",
       "ambushDeclined": "{subject} : effet d'accès payant de {source} refusé.",
       "findersKeepers": "{subject} : résultats {rolls} avec {source} et {amount} {amount, select, 1 {crédit} other {crédits}} reçus.",

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "de05fc60dee080ad0241ac218698bb97369aa76b5498d051da97bee3b6834931",
+    "artworkManifest": "32c92be515e3d7d4231cf36e482402cbf5f7dc309d7062c56e01748edb4eddaf",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -790,6 +790,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-7aa3f9e1f8f937bf.webp",
         "sha256": "7aa3f9e1f8f937bfbb5a19d1394cee1afd9085f01e12bda824fe60f5f4ba69d4"
+      }
+    },
+    {
+      "cardId": 1163,
+      "printingId": "repeat_intrusion_patterns_rip-c063",
+      "printedSpecSHA256": "eeacc9839a76bd4c6849e5d84459297f65204b0f3250f12d2dc953ca5edd12bb",
+      "title": { "de": "Schleichender Hirntod", "en": "Lingering Brain-Death" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-de-936a78c2aee4ec8d.webp",
+        "sha256": "936a78c2aee4ec8de629f1ca377cb5c5bdf2dc14d54a532902c38d968efa3aa8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-en-d44f76d207669aaf.webp",
+        "sha256": "d44f76d207669aaf18c31bd4d3a1fbf40ccab40ee1b3c5074753c11544d7ab0c"
       }
     },
     {

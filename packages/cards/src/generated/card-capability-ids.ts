@@ -1161,4 +1161,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1128, "mark_used_icebreakers_after_encounter"],
   [1128, "subroutine_run_rip_break_cost"],
   [1130, "subroutine_run_unbroken_damage"],
+  [1163, "access_pay_four_per_core_damage"],
 ];

@@ -359,6 +359,8 @@ export function applyPublicHiddenZoneContext(
     if (typeof legalAction.payload.ambushPaymentChoiceOpened === "boolean")
       context.ambushPaymentChoiceOpened =
         legalAction.payload.ambushPaymentChoiceOpened;
+    if (legalAction.payload.ambushPaymentScaled === true)
+      context.ambushPaymentScaled = true;
     if (typeof legalAction.payload.ambushPaymentAmount === "number")
       context.ambushPaymentAmount = legalAction.payload.ambushPaymentAmount;
     if (typeof legalAction.payload.installedConnectionTrashCount === "number")

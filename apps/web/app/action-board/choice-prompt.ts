@@ -349,7 +349,12 @@ export function choicePromptPresentationLabel(
     case "generic_confirm":
       return actionPresentationText(locale, "choicePromptGenericConfirm");
     case "access_ability":
-      return actionPresentationText(locale, "choicePromptAccessAbility");
+      return actionPresentationText(
+        locale,
+        choice.options.some((option) => /^pay_[1-9]\d*$/.test(option.id))
+          ? "choicePromptAccessDamageQuantity"
+          : "choicePromptAccessAbility",
+      );
     case "aardvark_rez":
       return actionPresentationText(locale, "choicePromptAardvarkRez", {
         card: titleOf(LEGACY_CHOICE_CARD_IDS.aardvark),

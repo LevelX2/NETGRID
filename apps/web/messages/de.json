@@ -3000,6 +3000,8 @@
       "accessTrashTargets_daemon": "{count, plural, one {# Daemon} other {# Daemons}}",
       "ambushPaymentUnavailable": "{subject}: Zugriff auf {source}; der Korp fehlen die nötigen {amount} Credits. Kein Zugriffseffekt.",
       "ambushPaymentOffered": "{subject}: Zugriff auf {source}; {corp} entscheidet über {amount} Credits für den Zugriffseffekt.",
+      "ambushDamagePackagesOffered": "{subject}: Zugriff auf {source}; jedes Paket kostet {amount} Credits.",
+      "ambushDamagePackagesPaid": "{subject}: {amount} Credits für {damage} Hirnschaden durch {source} bezahlt.",
       "ambushPaid": "{subject}: {amount} {amount, select, 1 {Credit} other {Credits}} für den Zugriffseffekt von {source} bezahlt.",
       "ambushDeclined": "{subject}: auf den bezahlten Zugriffseffekt von {source} verzichtet.",
       "findersKeepers": "{subject}: mit {source} {rolls} gewürfelt und {amount} {amount, select, 1 {Credit} other {Credits}} erhalten.",

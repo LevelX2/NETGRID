@@ -617,6 +617,26 @@ export function buildLegalActions(
     );
     if (accessDamagePayment)
       action.corpAccessDamagePaymentQuote = accessDamagePayment;
+    const choice = host.state.pendingChoice;
+    if (
+      action.side === "corp" &&
+      action.type === "resolve_choice" &&
+      choice?.source.startsWith("p3_35.access_payment:") &&
+      choice.options.some((entry) => /^pay_[1-9]\d*$/.test(entry.id))
+    ) {
+      action.corpAccessDamagePaymentOptionQuotes = choice.options.flatMap(
+        (entry) => {
+          if (!/^pay_[1-9]\d*$/.test(entry.id)) return [];
+          const quote = visibleCorpAccessDamagePaymentQuote(
+            host.state,
+            action,
+            entry.id,
+          );
+          if (!quote) throw Error("missing_access_damage_package_quote");
+          return [quote];
+        },
+      );
+    }
     const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(

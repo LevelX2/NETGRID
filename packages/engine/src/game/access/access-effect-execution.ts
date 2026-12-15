@@ -1,3 +1,4 @@
+import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
@@ -419,6 +420,7 @@ export function startCardImplementationAccessPaymentChoice(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentAvailable: false,
+      ...(cost.repeat ? { ambushPaymentScaled: true } : {}),
       ambushPaymentAmount: cost.amount,
       ambushPaidCost: 0,
       corpCreditsAfter: host.state.corp.credits,
@@ -444,37 +446,41 @@ export function startCardImplementationAccessPaymentChoice(
     presentationKey: "access_ability",
     kind: "select_option",
     options: [
-      {
-        id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        label:
-          cost.kind === "corp_may_pay_credits"
-            ? `${cost.amount} Credits zahlen`
-            : cost.kind === "trash_source"
-              ? "Fähigkeit nutzen und Quelle trashen"
-              : "Fähigkeit nutzen und Quelle tappen",
-        publicLabel: "Access-Ambush nutzen",
-        value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        metadata:
-          cost.kind === "corp_may_pay_credits"
-            ? {
-                creditCost: cost.amount,
-                optionKind: "pay_credits",
-                accessPaymentNoOpCertified:
-                  effect.effects.length > 0 &&
-                  effect.effects.every(
-                    (step) =>
-                      step.kind ===
-                      "add_counter_to_all_installed_runner_icebreakers",
-                  ) &&
-                  !host.state.runner.rig.programs.some((id) =>
-                    host.cards.cardHasSubtype(
-                      host.cards.definitionFor(id),
-                      "icebreaker",
-                    ),
-                  ),
-              }
-            : { optionKind: cost.kind },
-      },
+      ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+        ? accessDamagePackageOptions(effect, host.state.corp.credits)
+        : [
+            {
+              id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              label:
+                cost.kind === "corp_may_pay_credits"
+                  ? `${cost.amount} Credits zahlen`
+                  : cost.kind === "trash_source"
+                    ? "Fähigkeit nutzen und Quelle trashen"
+                    : "Fähigkeit nutzen und Quelle tappen",
+              publicLabel: "Access-Ambush nutzen",
+              value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              metadata:
+                cost.kind === "corp_may_pay_credits"
+                  ? {
+                      creditCost: cost.amount,
+                      optionKind: "pay_credits",
+                      accessPaymentNoOpCertified:
+                        effect.effects.length > 0 &&
+                        effect.effects.every(
+                          (step) =>
+                            step.kind ===
+                            "add_counter_to_all_installed_runner_icebreakers",
+                        ) &&
+                        !host.state.runner.rig.programs.some((id) =>
+                          host.cards.cardHasSubtype(
+                            host.cards.definitionFor(id),
+                            "icebreaker",
+                          ),
+                        ),
+                    }
+                  : { optionKind: cost.kind },
+            },
+          ]),
       {
         id: "decline",
         label: "Nicht zahlen",
@@ -491,6 +497,9 @@ export function startCardImplementationAccessPaymentChoice(
     ...(legalAction.payload ?? {}),
     ambushPaymentAvailable: true,
     ambushPaymentChoiceOpened: true,
+    ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+      ? { ambushPaymentScaled: true }
+      : {}),
     ...(cost.kind === "corp_may_pay_credits"
       ? { ambushPaymentAmount: cost.amount }
       : {

@@ -103,6 +103,13 @@ export function sanitizeAction(
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
+  const accessDamagePaymentOptionQuotes =
+    action.corpAccessDamagePaymentOptionQuotes?.map((quote) => {
+      const verified = validateCorpAccessDamagePaymentQuote(action, quote);
+      if (!verified?.paymentOptionId)
+        throw Error("corp_access_damage_package_quote_invalid");
+      return verified;
+    });
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRun = incomeRunPreparation(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
@@ -460,6 +467,9 @@ export function sanitizeAction(
       : {}),
     ...(accessDamagePaymentQuote
       ? { corpAccessDamagePaymentQuote: accessDamagePaymentQuote }
+      : {}),
+    ...(accessDamagePaymentOptionQuotes
+      ? { corpAccessDamagePaymentOptionQuotes: accessDamagePaymentOptionQuotes }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }

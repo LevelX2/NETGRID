@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 82 spielbar · 72 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 83 spielbar · 71 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 56 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 57 von 77 Karten spielbar
 
 ### Agenda
 
@@ -710,7 +710,7 @@ LDL counter: Gain [1].
 
 #### RIP-C063 · Schleichender Hirntod / Lingering Brain-Death
 
-**Node – Ambush** · Rez 0 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 3
+**Node – Ambush** · Rez 0 · Trashkosten 0 · Rare · [ID 1163](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c063_lingering-brain-death.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 3
 
 **DE** Greift der Runner auf diese Node zu, verursacht sie für je [4], die du zahlst, 1 Hirnschaden. Ignoriere diesen Effekt, wenn der Runner aus dem Archiv auf sie zugreift. Greift er aus F&E auf sie zu, muss er sie dir zeigen.
 
