@@ -1049,6 +1049,13 @@ Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
 
+Bei einer vollständigen Stack-Suche liefert die Engine dem Runner eine private
+`select_cards`-Auswahl mit `cardSearchPresentation`. Das Fenster zeigt alle
+Karten ohne Ziehreihenfolge. „Auswählbar“ blendet Karten mit `selectable: false`
+aus. Bei Materialprobe bleibt die Entscheidung für die Suche öffentlich und
+getrennt. Erst danach zeigt das Fenster die Karten. Für `install_hardware`
+steht „Ohne Einbau mischen“ in der Fußzeile, auch wenn keine Karte passt.
+
 `selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
 geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.
 Nummerierte Karten, der Bestätigungstext und das Zurücksetzen verwenden
