@@ -2586,6 +2586,47 @@ Zusatzkosten nach den beiden ausgewählten Funktionshinweisen durchweg
 null. Aus diesem Versuch lässt sich ihr Nutzen für solche ICE kaum
 abschätzen.
 
+### Von der Kartenfähigkeit zur Deckstrategie
+
+Die Wirksamkeit einer Kartenrolle ist an drei Stellen getrennt zu
+prüfen. Zuerst wird die Fähigkeit der Karte mit ihren Voraussetzungen,
+Kosten und möglichen Zielen den [wirksamen KI-Hinweisen](../../../packages/ai/src/catalog-ai-hint-authority.ts)
+gegenübergestellt. Dann ist nachzuvollziehen, wie die
+[Deckanalyse](../../../packages/ai/src/deck-doctrine-strategy.ts)
+und das [Inventar](../../../packages/ai/src/simulation/corp-deck-tools.ts)
+daraus eine Strategie und passende Werkzeuge ableiten. Schließlich muss
+am konkreten Planangebot sichtbar sein, ob das Werkzeug jetzt verfügbar
+und bezahlbar ist und welche andere Verwendung dafür entfällt.
+
+Stichproben aus den zwölf Decks zeigen unterschiedliche Grenzen des
+Zusatzversuchs.
+
+- **Overtime Incentives** gewährt zwei Aktionen. Die Planrolle
+  `corp_action_burst`, die Zuordnung `extra_action_burst` zur schnellen
+  Wertung und das Werkzeug `extraActions` sind vorhanden. Der zusätzliche
+  Deckanteil für schnelle Wertung fragt nur das Funktionssignal
+  `score.fast_advance_support` ab und erfasst diese Hilfe nicht.
+- **Vapor Ops** bietet Geld gegen einen Fortschrittsmarker oder
+  die Übertragung von Markern auf eine andere Karte. Die Hinweise
+  nennen beide Funktionen. Das Inventar erkennt `counterIncome` und
+  `transfer`. Der Deckanteil kann beide Möglichkeiten beschreiben,
+  der Plan muss jeden ausgegebenen Marker von der übertragbaren Menge
+  abziehen.
+- **BBS Whispering Campaign** hat einen endlichen Vorrat, dessen
+  Entnahme Aktionen kostet. Der Bezug zur installierten Wirtschaft
+  ist vorhanden. Der Anteil solcher Karten am Deck sagt weder die
+  verbleibende Auszahlung noch die dafür nötigen Klicks voraus.
+
+Für die nächste Serie zuerst die Corp-Karten nach tatsächlichen
+Fähigkeiten mit den Rollen abgleichen. Jeweils die erste Stelle einer
+Abweichung korrigieren. Fehlende Funktionssignale allein sind kein
+Nachweis für eine fehlende Rolle. Bei korrekten Hinweisen und fehlender
+strategischer Wirkung ist die Verarbeitung zu prüfen. Die Gegenprobe
+soll bei gleicher Deckliste die verfügbare Karte, ihre fehlende
+Voraussetzung und konkurrierende Verwendungen unterscheiden. Die
+Strategiebewertung erhält daraus Kosten, Fristen und verfügbare
+Wirkungen. Kartennamen dienen hier nur als Beispiele.
+
 ### Ergebnisse auf vier getrennten Corp-Decks
 
 | Corp-Deck | Bisherige Wahl | Grundmodell | Mit zusätzlichen Kartenrollen |
