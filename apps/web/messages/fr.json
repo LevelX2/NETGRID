@@ -2826,6 +2826,7 @@
       "searchInstall_installing": "{source} : l’installation de la carte trouvée est en cours de résolution.",
       "searchInstall_installed": "{source} : {target} installé pour {credits} crédits sans action supplémentaire.",
       "drawInstall_drawing": "{source} : {amount} cartes piochées jusqu’ici ; la pioche continue.",
+      "hardwareInstallCostDiscount": "{target} installé pour {credits} crédits. {sources} a réduit le coût de {amount}.",
       "hardwareInstallBundleOffered": "{source} : jusqu’à {remaining} installations de matériel sans action supplémentaire. Une installation peut bénéficier d’une remise.",
       "hardwareInstallBundleInstalled": "{source} : {target} installé pour {credits} crédits. Installations restantes : {remaining}.",
       "hardwareInstallBundleDiscounted": "{source} : {target} installé pour {credits} crédits avec la remise unique. Installations restantes : {remaining}.",

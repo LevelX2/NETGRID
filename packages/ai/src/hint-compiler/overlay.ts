@@ -641,8 +641,10 @@ export function deriveGenericTypedHintOverlay(
         modifier.activeWhile !== "installed" ||
         modifier.sourceZone !== "runner_installed" ||
         modifier.visibility !== "public" ||
-        modifier.appliesTo.cardType !== "program" ||
-        modifier.appliesTo.fromZone !== "grip" ||
+        (modifier.appliesTo.cardType === "program"
+          ? modifier.appliesTo.fromZone !== "grip"
+          : !modifier.appliesTo.requiredSubtype ||
+            !modifier.appliesTo.excludedSubtype) ||
         !Number.isSafeInteger(modifier.amount) ||
         modifier.amount < 0
       )
@@ -652,7 +654,10 @@ export function deriveGenericTypedHintOverlay(
         scope: "runner",
         timing: "persistent",
         resource: "credits",
-        target: "program.install_from_grip_discount",
+        target:
+          modifier.appliesTo.cardType === "program"
+            ? "program.install_from_grip_discount"
+            : "hardware.filtered_install_discount",
         amount: modifier.amount,
         repeatable: true,
       });

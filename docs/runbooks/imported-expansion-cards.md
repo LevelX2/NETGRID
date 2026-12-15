@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **76 Karten**:
-**15 aus Chrysalid Matrix und 61 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **77 Karten**:
+**15 aus Chrysalid Matrix und 62 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 61 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 62 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **152 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **151 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -98,6 +98,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R032 | 1209 | [Sanfter Neustart / Soft Reset](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec.ts) | Prep | Füllt nur erneuerbare Tarnungsvorräte nach ihrer gewöhnlichen Zugbeginnregel auf. | Eigene Vollkarte in DE und EN |
 | RIP-R035 | 1212 | [True-Value Hardware Bundle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec.ts) | Prep | Optionale Installationen und einmalig gebundener Preisnachlass; normale Zahlungs- und Installationsstrecke | Eigene Vollkarte in DE und EN |
 | RIP-R036 | 1213 | [Word on the Street](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec.ts) | Prep | Bis drei Cyberpunk-Ressourcen im Stack suchen, gemeinsam zeigen, auf die Hand nehmen und danach in jedem Fall mischen | Eigene Vollkarte in DE und EN |
+| RIP-R037 | 1214 | [Adaptekt 2100](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) | Hardware–Deck | Deck und +1 MU; dreifacher Preisnachlass ausschließlich für nichtkybernetische Chip-Hardware | Eigene Vollkarte in DE und EN |
 | RIP-R034 |   1211 | [Teamwork](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts)                                         | Prep      | Installierte Cyberpunk-Ressourcen bestimmen die tatsächliche Creditmenge und den gebundenen Finanzierungswert.                                                             | Eigene Vollkarte in DE und EN                   |
 | RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)                   | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.                                                                    | Eigene Vollkarte in DE und EN                   |
 | RIP-R054 |   1258 | [Derek, Street Ronin](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts)                    | Ressource | Trashkosten von Nodes/Upgrades um 1 senken, mindestens 0; mehrere Kopien addieren sich. Korp darf 1 Aktion und 1 Credit für einen verhinderbaren Quellentrash zahlen.      | Eigene Vollkarte in DE und EN                   |
@@ -126,7 +127,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 61 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 62 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -345,7 +346,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R030 | Raldo's Request              | E      | HQ-Zugriff ersetzen durch Offenlegung und einzeln bezahlte Operations-Trashwahl.                                              |
 | RIP-R031 | Retraction Offer             | G      | Bad-Publicity-Abbau nur gegen vereinbarte Korp-Zahlung und echte Annahme.                                                     |
 | RIP-R033 | Status Report Request        | E      | HQ-Erfolg ohne Zugriff, danach R&D-ICE für den Restzug schwächen; anderer Ziel-/Dauerumfang als Runbonus.                     |
-| RIP-R037 | Adaptekt 2100                | E      | Deck/+1 MU vorhanden; Hardware-Installrabatt mit Chip- und Nicht-Cybernetic-Filter ergänzen.                                  |
 | RIP-R039 | Celeritine Auto-Inject       | E      | Runstartkredit mit voller späterer Rückzahlung und Schaden ab dem zweiten Run des Zuges.                                      |
 | RIP-R040 | HQ Access Shunt              | G      | Persistente Umleitung zentraler Stapelzugriffe aus installierter Hardware; Mehrfach-Shunts brauchen klare Ersatzreihenfolge.  |
 | RIP-R041 | Interface Upgrade            | E      | Recurring Credits nur für Deckinstallation und selektiver Hardware-Trash beim Trash der Quelle.                               |

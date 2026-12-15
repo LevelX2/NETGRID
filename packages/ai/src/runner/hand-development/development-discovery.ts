@@ -1,3 +1,4 @@
+import { runnerHardwareDiscountDevelopments } from "./install-discount-development";
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
 import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
 import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
@@ -860,6 +861,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
     ...runnerHardwareBundleDevelopments(input),
+    ...runnerHardwareDiscountDevelopments(input),
     ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,

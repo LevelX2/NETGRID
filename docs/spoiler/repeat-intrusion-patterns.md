@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 61 spielbar · 93 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 62 spielbar · 92 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 18 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 19 von 77 Karten spielbar
 
 ### Programm
 
@@ -1200,7 +1200,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R037 · Adaptek™ 2100 / Adaptekt™ 2100
 
-**Hardware – Deck** · Installation 4 · Rare · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 1
+**Hardware – Deck** · Installation 4 · Rare · [ID 1214](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
 **DE** +1 MU.<br>
 Senke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] auf mindestens [0].

@@ -184,6 +184,27 @@ export function drawAndInstallDetail(
       chips: [source, ...(target ? [target] : [])],
     };
   }
+  const hardwareDiscount = n("hardwareInstallDiscountAmount");
+  if (hardwareDiscount !== undefined) {
+    const target = name(d("hardwareInstallDiscountTargetDefinitionId"));
+    const sources = titles("hardwareInstallDiscountSourceDefinitionIds");
+    const paid = n("hardwareInstallDiscountPaidCredits");
+    if (!target || sources.length === 0 || paid === undefined)
+      throw Error("chronicle_hardware_install_discount_unbound");
+    return {
+      title: t("details.hardwareInstallCostDiscount", {
+        sources: sources.join(", "),
+        target,
+        amount: hardwareDiscount,
+        credits: paid,
+      }),
+      category: "card",
+      visibility: "public",
+      chips: [...sources, target],
+      cardTitle: target,
+      cardDefinitionId: d("hardwareInstallDiscountTargetDefinitionId"),
+    };
+  }
   if (s("drawInstallStatus")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");
