@@ -3149,6 +3149,23 @@ function assertIceStrengthModifierBindings(value: unknown): void {
       ]),
       `${path}.appliesTo`,
     );
+
+    if (
+      modifier.duringBoundTemporaryEncounter !== undefined &&
+      (modifier.duringBoundTemporaryEncounter !== true ||
+        modifier.activeWhile !== "rezzed" ||
+        modifier.sourceZone !== "corp_installed" ||
+        modifier.visibility !== "public" ||
+        appliesTo.sourceCardOnly !== true ||
+        appliesTo.sameServerAsSource !== undefined ||
+        appliesTo.position !== undefined ||
+        (modifier.repeat as Record<string, unknown> | undefined)?.kind ===
+          "for_each_installed_ice")
+    )
+      invalid(
+        path,
+        "temporary strength requires a public own-ICE modifier without installed geometry",
+      );
     if (
       appliesTo.sourceCardOnly !== undefined &&
       typeof appliesTo.sourceCardOnly !== "boolean"
@@ -3266,6 +3283,19 @@ function assertCapabilityIdentities(
       invalid(
         `${currentPath}.additionalCopiesPerRunnerIcebreakerCounter`,
         "requires a direct RIP-counter-repeated printed run end",
+      );
+    if (
+      record.kind === "add_icebreaker_counter_if_runner_icebreaker_counter" &&
+      (record.counterType !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !Number.isSafeInteger(record.minimum) ||
+        (record.minimum as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a direct positive printed RIP counter binding",
       );
     if (
       record.damagePerRunnerIcebreakerCounter !== undefined &&

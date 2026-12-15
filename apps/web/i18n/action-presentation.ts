@@ -417,6 +417,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
+  choicePromptInstalledBreakerRipCounter:
+    "Choose an installed icebreaker for {amount} RIP counters.",
   choicePromptInstalledBreakerCounter:
     "Choose an installed icebreaker for {amount} −1 strength counters.",
   counterStrengthPenalty: "−1 strength counters",
@@ -1143,6 +1145,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in F&E gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
+  choicePromptInstalledBreakerRipCounter:
+    "Wähle einen installierten Icebreaker für {amount} RIP-Marker.",
   choicePromptInstalledBreakerCounter:
     "Wähle einen installierten Icebreaker für {amount} −1-Stärkemarker.",
   counterStrengthPenalty: "−1-Stärkemarker",
@@ -1875,6 +1879,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
+  choicePromptInstalledBreakerRipCounter:
+    "Choisissez un brise-glace installé pour {amount} pions RIP.",
   choicePromptInstalledBreakerCounter:
     "Choisissez un brise-glace installé pour {amount} pions de force −1.",
   counterStrengthPenalty: "pions de force −1",

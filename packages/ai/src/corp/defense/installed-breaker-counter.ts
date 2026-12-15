@@ -36,7 +36,12 @@ function currentCounterChoice(input: AiDecisionInput, choice: PendingChoice) {
     ice?.instanceId !== context.sourceIceId ||
     ice.definitionId !== context.sourceDefinitionId ||
     subroutine?.id !== context.subroutineId ||
-    subroutine.type !== "add_icebreaker_strength_penalty" ||
+    subroutine.type !==
+      (context.counterType === "rip"
+        ? "add_icebreaker_counter_if_runner_icebreaker_counter"
+        : "add_icebreaker_strength_penalty") ||
+    (context.counterType === "rip" &&
+      subroutine.runnerIcebreakerCounterConditionMet !== true) ||
     subroutine.amount !== context.amount ||
     subroutine.sourceDefinitionId === undefined
   )
@@ -51,8 +56,12 @@ function currentCounterChoice(input: AiDecisionInput, choice: PendingChoice) {
         effect.kind === "persistent_counter_effect" &&
         effect.scope === "installed_program" &&
         effect.timing === "encounter" &&
-        effect.resource === "strength" &&
-        effect.target === "corp_ice.icebreaker_strength_penalty" &&
+        effect.resource ===
+          (context.counterType === "rip" ? "counters" : "strength") &&
+        effect.target ===
+          (context.counterType === "rip"
+            ? "corp_ice.icebreaker_rip_counter"
+            : "corp_ice.icebreaker_strength_penalty") &&
         effect.amount === context.amount,
     )
   )
@@ -109,6 +118,10 @@ export function corpInstalledBreakerCounterSignals(
   targets.sort(
     (a, b) =>
       Number(!b.card.maintenance) - Number(!a.card.maintenance) ||
+      (context.counterType === "rip"
+        ? Number((a.card.counters?.rip ?? 0) > 0) -
+          Number((b.card.counters?.rip ?? 0) > 0)
+        : 0) ||
       Number(b.card.strength! > 0) - Number(a.card.strength! > 0) ||
       (b.card.installCost ?? 0) - (a.card.installCost ?? 0) ||
       a.option.id.localeCompare(b.option.id),

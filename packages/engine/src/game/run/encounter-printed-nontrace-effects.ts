@@ -286,7 +286,10 @@ export function resolveEncounterPrintedNonTraceEffect(
       stateChanged: true,
     };
   }
-  if (subroutine.type === "add_icebreaker_strength_penalty") {
+  if (
+    subroutine.type === "add_icebreaker_strength_penalty" ||
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
     const suspended = openInstalledBreakerCounterChoice(
       host.state,
       definition,

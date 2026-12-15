@@ -175,7 +175,13 @@ export function chronicleEffectDetail(
   ) {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! <= 0)
       throw Error("chronicle_breaker_counter_choice_binding_missing");
-    return say("breakerCounterChoice", {}, "run");
+    return say(
+      effect.counterType === "rip"
+        ? "breakerRipCounterChoice"
+        : "breakerCounterChoice",
+      {},
+      "run",
+    );
   }
   if (
     effect.kind === "counter_change" &&
@@ -187,15 +193,27 @@ export function chronicleEffectDetail(
       !sourceId ||
       !target ||
       !mutation ||
-      mutation.counterType !== "breaker_strength_penalty" ||
+      (mutation.counterType !== "breaker_strength_penalty" &&
+        mutation.counterType !== "rip") ||
       mutation.operation !== "add"
     )
       throw Error("chronicle_breaker_counter_result_binding_missing");
     return say(
-      "breakerCounterResult",
+      mutation.counterType === "rip"
+        ? "breakerRipCounterResult"
+        : "breakerCounterResult",
       { target, amount: mutation.amount, total: mutation.after },
       "run",
     );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType ===
+      "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (!sourceId || n("amount") !== 0)
+      throw Error("chronicle_breaker_rip_counter_empty_result_missing");
+    return say("breakerRipCounterNotPlaced", {}, "run");
   }
   if (
     effect.kind === "resolve_subroutine" &&

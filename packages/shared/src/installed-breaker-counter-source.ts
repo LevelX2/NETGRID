@@ -10,6 +10,7 @@ export type InstalledBreakerCounterSource = {
   subroutineIndex: number;
   subroutineId: string;
   amount: number;
+  counterType?: "rip";
 };
 
 export function installedBreakerCounterSource(
@@ -23,6 +24,7 @@ export function installedBreakerCounterSource(
     context.subroutineIndex,
     encodeURIComponent(context.subroutineId),
     context.amount,
+    ...(context.counterType ? [context.counterType] : []),
   ].join(":");
   if (!readInstalledBreakerCounterSource(source))
     throw Error("installed_breaker_counter_source_invalid");
@@ -33,7 +35,10 @@ export function readInstalledBreakerCounterSource(
   source: string,
 ): InstalledBreakerCounterSource | undefined {
   const parts = source.split(":");
-  if (parts.length !== 7 || parts[0] !== INSTALLED_BREAKER_COUNTER_SOURCE)
+  if (
+    (parts.length !== 7 && (parts.length !== 8 || parts[7] !== "rip")) ||
+    parts[0] !== INSTALLED_BREAKER_COUNTER_SOURCE
+  )
     return undefined;
   const [runId, sourceDefinitionId, subroutineIndex, amount] = [
     parts[1],
@@ -68,5 +73,6 @@ export function readInstalledBreakerCounterSource(
     subroutineIndex: subroutineIndex!,
     subroutineId,
     amount: amount!,
+    ...(parts[7] === "rip" ? { counterType: "rip" as const } : {}),
   };
 }

@@ -108,6 +108,27 @@ export function printedSubroutineDefinitionForImplementation(
       amount: subroutine.amount,
     };
   }
+  if (
+    subroutine.kind === "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (
+      subroutine.counterType !== "rip" ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      subroutine.amount <= 0 ||
+      !Number.isSafeInteger(subroutine.minimum) ||
+      subroutine.minimum <= 0
+    )
+      throw Error("invalid_printed_icebreaker_counter_parameters");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      amount: subroutine.amount,
+      runnerIcebreakerCounter: {
+        counterType: subroutine.counterType,
+        minimum: subroutine.minimum,
+      },
+    };
+  }
   if (subroutine.kind === "add_icebreaker_strength_penalty") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
       throw Error("Invalid installed icebreaker strength-counter amount.");

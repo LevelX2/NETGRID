@@ -82,6 +82,7 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "installed_breaker_strength_counter"
+  | "installed_breaker_rip_counter"
   | "generic_select_option"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
