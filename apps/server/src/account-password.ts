@@ -637,6 +637,42 @@ export class AccountAuthService {
     return this.sessions.verifyCsrfToken(sessionToken, csrfToken);
   }
 
+  private readonly maintenanceConfirmations = new Map<string, number>();
+
+  async confirmMaintenance(token: string, password: string): Promise<boolean> {
+    const auth = await this.authenticateSession(token);
+    if (
+      !auth.ok ||
+      auth.account.role !== "admin" ||
+      auth.session.authStrength !== "password"
+    )
+      return false;
+    const id = auth.session.sessionId;
+    this.maintenanceConfirmations.delete(id);
+    const credential = await this.storage.loadPasswordCredential(
+      auth.account.accountId,
+    );
+    if (
+      !credential ||
+      !password ||
+      password.length > 512 ||
+      !(await verifyPasswordCredential(password, credential)).ok
+    )
+      return false;
+    if (!(await this.sessions.isSessionActive(id))) return false;
+    const now = Date.parse(this.now());
+    for (const [key, until] of this.maintenanceConfirmations)
+      if (until <= now) this.maintenanceConfirmations.delete(key);
+    this.maintenanceConfirmations.set(id, now + 60_000);
+    return true;
+  }
+
+  consumeMaintenanceConfirmation(sessionId: string): boolean {
+    const until = this.maintenanceConfirmations.get(sessionId);
+    this.maintenanceConfirmations.delete(sessionId);
+    return until !== undefined && until > Date.parse(this.now());
+  }
+
   async exportAccount(accountId: string) {
     return this.sessions.exportAccount(accountId);
   }

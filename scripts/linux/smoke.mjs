@@ -62,6 +62,8 @@ function start(role, port) {
     env: {
       PATH: process.env.PATH,
       HOME: data,
+      NETGRID_INITIAL_CLEANUP_RETENTION_DAYS: "5",
+      NETGRID_INITIAL_CLEANUP_VACUUM: "true",
       NETGRID_WEB_BASE_URL: origin,
       NETGRID_DATA_ROOT: data,
       ...(role === "web"
@@ -248,6 +250,81 @@ async function verifyPrivateSessions(server, password) {
     assert.equal(await status(restored), 401);
     assert.equal((await playerLogin()).status, 401);
     assert.equal((await inventory()).length, 5);
+    const backend = (path, who, body) =>
+      fetch(server + "/api/storage/maintenance/" + path, {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          origin,
+          "x-forwarded-proto": "https",
+          "content-type": "application/json",
+          ...(who
+            ? { cookie: who.cookie, "x-netgrid-csrf": who.csrfToken }
+            : {}),
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const checkAdmin = (who) =>
+      fetch(server + "/api/account/admin/maintenance", {
+        headers: { origin, "x-forwarded-proto": "https", cookie: who.cookie },
+      });
+    assert.equal((await backend("summary")).status, 401);
+    assert.equal(
+      (await backend("auth/login", undefined, { password })).status,
+      401,
+    );
+    assert.equal((await checkAdmin(players[0].auth)).status, 403);
+    assert.equal((await backend("summary", players[0].auth)).status, 403);
+    assert.equal((await checkAdmin(admin)).status, 200);
+    const auth = await (await backend("auth/session", admin)).json();
+    assert.equal(auth.accountAdmin, true);
+    assert.equal(auth.csrfToken, admin.csrfToken);
+    for (const path of [
+      "summary",
+      "accounts/access-policy",
+      "matches",
+      "ai-decision-traces/matches",
+    ])
+      assert.equal((await backend(path, admin)).status, 200, path);
+    const policy = async () => (await backend("cleanup/policy", admin)).json();
+    const before = await policy();
+    assert.equal(before.olderThanDays, 5);
+    assert.equal(before.vacuumAfter, true);
+    assert.equal(before.lastRun.skippedReason, "no_matches");
+    const edit = { ...before, olderThanDays: 12 };
+    assert.equal((await backend("cleanup/policy", admin, edit)).status, 403);
+    assert.equal(
+      (
+        await backend(
+          "auth/reauthenticate",
+          { ...admin, csrfToken: "invalid" },
+          { password },
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await backend("auth/reauthenticate", admin, { password: "wrong" }))
+        .status,
+      403,
+    );
+    assert.equal(
+      (await backend("auth/reauthenticate", admin, { password })).status,
+      200,
+    );
+    assert.equal((await backend("cleanup/policy", admin, edit)).status, 200);
+    assert.equal((await policy()).olderThanDays, 12);
+    assert.equal((await backend("cleanup/policy", admin, before)).status, 403);
+    assert.equal(
+      (await backend("auth/reauthenticate", admin, { password })).status,
+      200,
+    );
+    assert.equal((await backend("cleanup/policy", admin, before)).status, 200);
+    assert.equal((await policy()).olderThanDays, 5);
+    assert.equal(
+      (await backend("auth/reauthenticate", admin, { password })).status,
+      200,
+    );
+    console.log("ACCOUNT_MAINTENANCE_OK");
     console.log("INVITE_ADMIN_OK");
     assert.equal(a.readyState, WebSocket.OPEN);
     assert.equal(b.readyState, WebSocket.OPEN);
@@ -258,6 +335,8 @@ async function verifyPrivateSessions(server, password) {
     ]);
     assert.equal(await status(admin), 401);
     assert.equal(await status(next), 200);
+    assert.equal((await backend("summary", admin)).status, 401);
+    assert.equal((await backend("cleanup/policy", next, edit)).status, 403);
     const current = await open(next);
     const [, logout] = await Promise.all([
       closed(current),
@@ -360,6 +439,10 @@ try {
   );
   assert.ok(html.includes('data-netgrid-account-required="true"'));
   assert.ok(!html.includes(salt));
+  for (const section of ["status", "accounts"]) {
+    const page = await (await ready(web + "/maintenance/" + section)).text();
+    assert.ok(page.includes('data-netgrid-server-origin="' + origin + '"'));
+  }
   const catalog = await (await ready(web + "/api/cards/catalog")).json();
   assert.ok(
     catalog.cards.length > 0 &&

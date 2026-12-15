@@ -25,6 +25,8 @@
       "aiTrace": "AI trace maintenance"
     },
     "auth": {
+      "backToGame": "Back to game",
+      "confirmAccountPassword": "Confirm admin account password",
       "separateAccess": "Administrative access is separate from match and player sessions.",
       "checking": "Checking session …",
       "setupRequired": "Local operator setup required",
@@ -400,6 +402,7 @@
       "newPassword": "New password",
       "passwordHelp": "At least 15 characters; all sessions will end after the change.",
       "administration": "Administration",
+      "backend": "Open backend",
       "inviteTitle": "Invite a player",
       "inviteSelfHelp": "Each link allows one registration without a time limit. Copy it before leaving your profile. Only administrators see the note.",
       "inviteNote": "Note (optional)",

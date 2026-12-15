@@ -187,12 +187,36 @@ export function AccountPanel({
           </details>
         ) : null}
         {accountSession.account.role === "admin" &&
+          accountSession.session?.authStrength === "password" &&
+          accountSession.accessPolicy?.mode === "protected" && (
+            <a
+              className="accountBackendLink"
+              href="/maintenance/status"
+              target="_blank"
+              rel="noopener"
+            >
+              {t("backend")}
+            </a>
+          )}
+        {accountSession.account.role === "admin" &&
         accountSession.accessPolicy?.mode === "invite_only" ? (
           <details
             className="accountSegment"
             onToggle={(event) => setAdminOpen(event.currentTarget.open)}
           >
             <summary>{t("administration")}</summary>
+            {accountSession.session?.authStrength === "password" && (
+              <div className="accountSegmentContent">
+                <a
+                  className="accountBackendLink"
+                  href="/maintenance/status"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {t("backend")}
+                </a>
+              </div>
+            )}
             {accountSession.required && (
               <RegistrationManager
                 key={accountSession.account.accountId}

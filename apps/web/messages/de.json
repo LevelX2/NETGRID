@@ -25,6 +25,8 @@
       "aiTrace": "KI-Trace-Wartung"
     },
     "auth": {
+      "backToGame": "Zum Spiel",
+      "confirmAccountPassword": "Admin-Kontopasswort bestätigen",
       "separateAccess": "Administrativer Zugriff ist von Match- und Spielersitzungen getrennt.",
       "checking": "Sitzung wird geprüft …",
       "setupRequired": "Lokales Betreiber-Setup erforderlich",
@@ -400,6 +402,7 @@
       "newPassword": "Neues Passwort",
       "passwordHelp": "Mindestens 15 Zeichen; nach der Änderung werden alle Sitzungen beendet.",
       "administration": "Administration",
+      "backend": "Backend öffnen",
       "inviteTitle": "Spieler einladen",
       "inviteSelfHelp": "Jeder Link gilt ohne Zeitlimit für eine Registrierung. Kopiere ihn vor dem Verlassen des Profils. Die Notiz sehen nur Administratoren.",
       "inviteNote": "Notiz (optional)",
