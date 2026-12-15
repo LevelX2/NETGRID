@@ -13,7 +13,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 import { setCardCounter } from "../state/turn-flags-counters";
 import { addRunnerFutureActionDebt } from "../damage/damage-runtime-context";
 import { runnerActionDebtPending } from "../turn/turn-basic-execution";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import {
   spendRunnerRunCredits,
   type RunnerRunCreditSpendResult,

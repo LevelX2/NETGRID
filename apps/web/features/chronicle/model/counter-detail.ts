@@ -10,11 +10,13 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 
 const COUNTER_TYPES = new Set([
   "strength_penalty",
+  "strength_bonus",
   "puzzle",
   "acid",
   "leech",
   "strain",
   "rip",
+  "hack",
   "data_raven",
   "doppelganger",
   "cerberus",
@@ -41,6 +43,14 @@ const COUNTER_TYPES = new Set([
   "socket",
   "highlighter",
   "scaldan",
+  "boardwalk",
+  "successful_hq_run_pair_credit",
+  "chaos",
+  "doom",
+  "crumble",
+  "thought",
+  "gremlin",
+  "incubate",
 ]);
 
 export function counterTitle(
@@ -59,6 +69,7 @@ const COUNTER_ALIASES: Record<string, string> = {
   link_reduction_counter: "doppelganger",
   doppelganger_antibody: "doppelganger",
   breaker_strength_penalty: "strength_penalty",
+  breaker_strength_bonus: "strength_bonus",
   pattel_antibody: "pattel",
   socket_archives: "socket",
   socket_hq: "socket",

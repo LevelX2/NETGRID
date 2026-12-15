@@ -9,7 +9,7 @@ import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter
 import {
   installedCorpPosition,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 
 /** Finish the shared rule effects, then report source, expired bonus and actual debt. */
 export function cleanupEncounterIceStrength(

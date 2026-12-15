@@ -1,3 +1,4 @@
+import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
 import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/engine";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
@@ -1827,6 +1828,7 @@ export function quoteCorpRootRezCost(
     ...baseQuote,
     canPay:
       baseQuote.canPay &&
+      corpMayRezWithPrintedRestriction(state, definition.id) &&
       corpAgendaPointTotalForRezCost(state) >= agendaPointCost,
     publicPayload: {
       ...baseQuote.publicPayload,

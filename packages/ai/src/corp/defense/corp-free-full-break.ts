@@ -33,7 +33,8 @@ export function corpInstalledIceHasFreeFullBreak(
     run.subroutines.length === 0 ||
     run.subroutines.some((subroutine) => subroutine.type !== "end_the_run") ||
     (run.conditionalEncounterEffects?.length ?? 0) > 0 ||
-    (run.breakSubroutineAdditionalCostPerSubroutine ?? 0) !== 0
+    (run.breakSubroutineAdditionalCostPerSubroutine ?? 0) !== 0 ||
+    run.subroutines.some((subroutine) => subroutine.additionalBreakCost)
   )
     return false;
   return (input.playerView.opponent.rig ?? []).some((breaker) => {

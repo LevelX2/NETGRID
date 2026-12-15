@@ -361,16 +361,18 @@ export function activeCardImplementationModifiersForRunnerInstalled<
     Extract<CardModifierImplementation, { kind: TKind }>
   >[] = [];
   for (const sourceCardInstanceId of runnerInstalledCardIds(state).sort()) {
-    if (state.cardInstances[sourceCardInstanceId]?.maintenance) continue;
-    const sourceDefinition = cardDefinitionForInstance(
-      state,
-      sourceCardInstanceId,
-    );
+    const source = state.cardInstances[sourceCardInstanceId];
+    if (source?.maintenance) continue;
+    if (!source) throw Error("runner_modifier_source_missing");
     const sourceImplementation = cardImplementationForDefinitionId(
-      sourceDefinition.id,
+      source.definitionId,
     );
     for (const modifier of sourceImplementation?.modifiers ?? []) {
       if (modifier.kind !== kind) continue;
+      const sourceDefinition = cardDefinitionForInstance(
+        state,
+        sourceCardInstanceId,
+      );
       matches.push({
         sourceCardInstanceId,
         sourceDefinitionId: sourceDefinition.id,

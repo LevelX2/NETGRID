@@ -290,7 +290,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       payment: {
         availableRunnerRunCredits: (breakerId) =>
           availableRunnerRunCredits(runDurationPaymentHost(state), breakerId),
-        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run),
+        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run, state),
       },
       actions: {
         buildLegalAction: (type, label, source, costs, payload, metadata) =>
@@ -310,12 +310,18 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         abilityMetadata: host.effects.abilityMetadata,
       },
       costs: {
-        breakSubroutineCostBreakdown: (baseCost, subroutineCount, breakerId) =>
+        breakSubroutineCostBreakdown: (
+          baseCost,
+          subroutineCount,
+          breakerId,
+          subroutineTypes,
+        ) =>
           host.effects.breakSubroutineCostBreakdown(
             state,
             baseCost,
             subroutineCount,
             breakerId,
+            subroutineTypes,
           ),
       },
       callbacks: {

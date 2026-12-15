@@ -83,9 +83,26 @@ function facts(input: AiDecisionInput) {
       : planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
           .runnerEventLongtail;
   const afterDraw = rule?.kind === "draw_then_optional_grip_install";
+  const bundle =
+    choice.sourceCardDefinitionId !== undefined &&
+    planningCardByDefinitionId(
+      choice.sourceCardDefinitionId,
+    )?.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "on_play" &&
+        ability.effects.some(
+          (effect) => effect.kind === "start_runner_hardware_install_bundle",
+        ),
+    ) === true;
+  if (
+    bundle &&
+    choice.options.some((option) => option.card?.type !== "hardware")
+  )
+    throw Error("runner_hardware_install_bundle_choice_invalid");
   if (
     !action ||
     (!afterDraw &&
+      !bundle &&
       !runnerSearchToGripProfiles(
         AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
       ).some((p) => p.installFoundCard)) ||
@@ -105,7 +122,12 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_optional_grip_install_engine_binding_invalid");
-  return { choice, action, trade: false, respectDeferral: !afterDraw };
+  return {
+    choice,
+    action,
+    trade: false,
+    respectDeferral: !afterDraw && !bundle,
+  };
 }
 
 /** Development re-evaluates the now visible hand, using only actual Engine routes.

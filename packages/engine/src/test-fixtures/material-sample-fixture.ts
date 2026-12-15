@@ -10,7 +10,7 @@ import { removeFromAllZones } from "../game/state/zone-mutation";
 import { playSparePartRun } from "./spare-part-return-fixture";
 export { applyChoice, applyChoices } from "./mechanic-smoke-fixtures";
 
-export function materialSampleFixture() {
+export function materialSampleFixture(extraHardware: number[] = []) {
   const state = toRunnerTurn(
     createMechanicFixtureGameAfterSetup({
       seed: "material-sample",
@@ -20,10 +20,12 @@ export function materialSampleFixture() {
         name: "Material Sample",
         side: "runner",
         identity: 587,
-        cards: [1256, 1240, 668, 1236, 640, 595].map((id) => ({
-          id,
-          quantity: id === 595 ? 16 : 1,
-        })),
+        cards: [1256, 1240, 668, 1236, 640, 595, ...extraHardware].map(
+          (id) => ({
+            id,
+            quantity: id === 595 ? 16 : 1,
+          }),
+        ),
       },
     }),
   );

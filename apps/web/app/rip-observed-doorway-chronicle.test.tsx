@@ -1,3 +1,7 @@
+import {
+  gravekeeper,
+  gravekeeperFixture,
+} from "../../../tests/cards/gravekeeper/fixture";
 import { electronsFixture } from "../../../tests/cards/rip-trace/electrons-fixture";
 import { beagleTrace } from "../../../tests/cards/rip-trace/fixture";
 import { ripRezFixture } from "../../../tests/cards/rip-rez/fixture";
@@ -356,12 +360,22 @@ it.each(["de", "en", "fr"] as const)(
   },
 );
 
-it.each(["de", "en", "fr"] as const)(
-  "shows RIP Database choice and resulting marker in the rendered timeline (%s)",
-  (locale) => {
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    [false, true].map((grave) => [locale, grave] as const),
+  ),
+)(
+  "shows exact RIP choice and mutation to both sides (%s, Gravekeeper %s)",
+  (locale, grave) => {
+    const source = grave ? gravekeeper : 1169;
+    const g = gravekeeperFixture();
     const f = simonGravesSetup(true, 1169);
-    const access = startRdAccess(f.state, "r1");
-    const next = applyChoice(access, "corp", `card_${f.breaker}`);
+    const access = grave ? g.access() : startRdAccess(f.state, "r1");
+    const next = applyChoice(
+      access,
+      "corp",
+      `card_${grave ? g.targets[1] : f.breaker}`,
+    );
     const titles = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -389,12 +403,26 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain(titles[1169]!.title);
+        expect(html).toContain(titles[source]!.title);
         expect(html).toContain(titles[226]!.title);
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+        });
         expect(html).toContain(
-          messages[locale].Chronicle.details.ripAccessChooseTarget
+          translate("details.ripAccessChooseTarget", {
+            source: titles[source]!.title,
+            amount: grave ? 3 : 1,
+          })
             .split(": ")
             .at(-1),
+        );
+        expect(events.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
+          expect.objectContaining({
+            sourceDefinitionId: source,
+            addedCounterAmount: grave ? 3 : 1,
+          }),
         );
       }
     }

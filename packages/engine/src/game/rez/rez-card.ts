@@ -1,3 +1,4 @@
+import { corpMayRezWithPrintedRestriction } from "./corp-printed-rez-restrictions";
 import {
   corpRezSubtypeChoices,
   startCorpRezSubtypeChoice,
@@ -131,6 +132,8 @@ export function rezCard(
   },
 ): boolean {
   const definition = host.cards.definitionFor(cardId);
+  if (!corpMayRezWithPrintedRestriction(host.state, definition.id))
+    throw Error("corp_printed_rez_restriction_unsatisfied");
   const derezDiscount =
     legalAction && iceRezDerezDiscountForAction(host.state, legalAction);
   const standardRezCost = host.payment.rezCostForCard(cardId);

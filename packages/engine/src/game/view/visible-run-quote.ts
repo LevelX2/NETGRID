@@ -1,5 +1,7 @@
+import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
-import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
+import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {
@@ -58,6 +60,7 @@ export function visibleEffectiveIceRunQuote(
     encounterState.run?.encounteredIceId === iceId
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
+  let selectiveTraceCost: number | undefined;
   const subroutines = effectiveIceRunSubroutines(
     encounterState,
     iceId,
@@ -69,6 +72,16 @@ export function visibleEffectiveIceRunQuote(
       state,
       iceId,
     }),
+    ...(subroutine.type === "initiate_trace" &&
+    (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
+      state,
+      iceId,
+      1,
+      undefined,
+      ["initiate_trace"],
+    ).selectedSubroutineAdditionalCost) > 0
+      ? { additionalBreakCost: selectiveTraceCost }
+      : {}),
     ...(subroutine.programTarget === "faceup_runner_controlled_programs"
       ? {
           programTarget: subroutine.programTarget,
@@ -260,7 +273,8 @@ function visibleEffectiveSubroutine(
     ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
       ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
       : {}),
-    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter"
+    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter" ||
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
       ? {
           runnerIcebreakerCounterConditionMet:
             runnerIcebreakerCounterConditionMet(source.state, subroutine),
@@ -286,7 +300,22 @@ function visibleEffectiveSubroutine(
           })),
         }
       : {}),
-    ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
+    ...(subroutine.type === "runner_lose_stealth_credits_from_each_source"
+      ? {
+          amount: quoteStealthLossPerSource(
+            source.state,
+            subroutine.amount,
+          ).reduce((sum, loss) => sum + loss.amount, 0),
+        }
+      : subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+        ? {
+            amount:
+              (subroutine.amount ?? 0) *
+              totalPublicRunnerIcebreakerCounters(source.state, "rip"),
+          }
+        : subroutine.amount !== undefined
+          ? { amount: subroutine.amount }
+          : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
       : {}),
@@ -365,11 +394,14 @@ function visibleUnbrokenRunEffectForSubroutine(
       return { preventsJackOut: true };
     case "set_next_encounter_lock":
       return { preventsFutureBreaking: true, preventsJackOut: true };
+    case "do_damage":
+    case "trash_installed_program":
+      return subroutine.amount === 0
+        ? undefined
+        : { causesDamageOrProgramTrash: true };
     case "set_next_encounter_unless_fully_break_damage":
     case "set_run_pass_rezzed_ice_program_trash":
     case "set_run_active_ice_program_trash":
-    case "do_damage":
-    case "trash_installed_program":
       return { causesDamageOrProgramTrash: true };
     case "set_runner_run_lock_actions":
       return { createsRunLockOrActionTax: Math.max(1, amount) };

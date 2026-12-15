@@ -31,7 +31,9 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   initiate_trace: true,
   end_the_run_and_trash_source_at_end_of_turn: true,
   add_icebreaker_strength_penalty: true,
+  add_icebreaker_counter_if_runner_icebreaker_counter: true,
   trash_installed_program: true,
+  runner_lose_stealth_credits_from_each_source: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
   set_run_break_subroutine_cost_modifier: true,
@@ -83,6 +85,8 @@ const TRACE_COUNTER_TYPES = {
   pattel: true,
   link_reduction_counter: true,
   breaker_strength_penalty: true,
+  breaker_strength_bonus: true,
+  hack: true,
   baskerville: true,
   cerberus: true,
   trace_tag_counter: true,
@@ -382,7 +386,8 @@ export function sanitizeVisibleEffectiveSubroutine(
     value.lastPassageCondition,
   );
   if (
-    (value.type === "end_the_run_if_runner_icebreaker_counter"
+    (value.type === "end_the_run_if_runner_icebreaker_counter" ||
+    value.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
       ? typeof value.runnerIcebreakerCounterConditionMet !== "boolean"
       : value.runnerIcebreakerCounterConditionMet !== undefined) ||
     (value.type === "end_the_run_if_last_passage_resolved"
@@ -414,6 +419,10 @@ export function sanitizeVisibleEffectiveSubroutine(
       (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
+    (value.additionalBreakCost !== undefined &&
+      (value.type !== "initiate_trace" ||
+        !isNonNegativeSafeInteger(value.additionalBreakCost) ||
+        value.additionalBreakCost === 0)) ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
     (value.runFutureStrengthCancelPaymentAmount !== undefined &&
@@ -463,6 +472,9 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.preventable !== undefined
       ? { preventable: value.preventable }
+      : {}),
+    ...(value.additionalBreakCost !== undefined
+      ? { additionalBreakCost: value.additionalBreakCost }
       : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
     ...(value.runFutureStrengthCancelPaymentAmount !== undefined

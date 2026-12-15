@@ -1,3 +1,4 @@
+import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -274,6 +275,7 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     if (side === "runner") {
       const flags = ensureRunnerTurnFlags(state);
+      resolveRunnerRunHistoryEndTurnIncome(state, legalAction);
       flags.stoleAgendaLastTurn = flags.stoleAgendaThisTurn;
       flags.stolenAgendaAdvancementCountersLastTurn =
         flags.stolenAgendaAdvancementCountersThisTurn ?? 0;

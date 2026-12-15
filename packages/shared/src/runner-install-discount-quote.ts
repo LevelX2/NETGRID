@@ -1,10 +1,12 @@
-/** Conditional, bounded sequences of known Grip programs after the actual source install. */
+/** Conditional, bounded sequences of eligible known Grip cards after the actual source install. */
 export type RunnerInstallDiscountQuote = {
   schemaVersion: 1;
   actionId: string;
   stateVersion: number;
   sourceCardInstanceId: string;
-  assumption: "native_source_install_then_known_grip_programs";
+  assumption:
+    | "native_source_install_then_known_grip_programs"
+    | "native_source_install_then_known_grip_hardware";
 } & (
   | {
       complete: false;

@@ -11,6 +11,7 @@ import { clearCardCounters } from "./turn-flags-counters";
 import { removeNextApproachRezDiscountTarget } from "../../mechanics/next-approach-rez-discount";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { noteRunnerInstallationDeparture } from "../install/runner-departure-journal";
 
 /** Hand-card trash has no installed-card leave effects or installed prevention. */
 export function trashRunnerGripCardToHeap(
@@ -94,6 +95,7 @@ export function moveCorpCardToArchivesFaceup(
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  noteRunnerInstallationDeparture(state, cardId);
   removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
   if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;

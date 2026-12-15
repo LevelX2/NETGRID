@@ -1,4 +1,7 @@
-import { resolveRipCounterRemoval } from "../run/encounter-icebreaker-counter";
+import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
+import { returnRunnerInstalledCardToGrip } from "../damage/damage-runtime-context";
+import { isConcealedRunnerResource } from "../view/card-view";
+import { resolveRipCounterRemoval } from "../../mechanics/encounter-icebreaker-counter";
 import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
@@ -65,6 +68,11 @@ export type TriggerAbilityExecutionHost = {
     ) => NonNullable<GameState["runnerTurnFlags"]>;
   };
   corp: {
+    trashInstalledCorpCard?: (
+      state: GameState,
+      id: CardInstanceId,
+      action: LegalAction,
+    ) => void;
     activeObligationCount: (state: GameState) => number;
     removeActiveObligation: (state: GameState) => void;
   };
@@ -120,6 +128,17 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.runnerDiscardForRootTrash === true) {
+    if (!host.corp.trashInstalledCorpCard)
+      throw Error("runner_root_trash_owner_missing");
+    resolveRunnerDiscardForRootTrash(
+      state,
+      legalAction,
+      host.actions.spendClick,
+      host.corp.trashInstalledCorpCard,
+    );
+    return handled(legalAction);
+  }
   if (legalAction.payload?.requiredInstallRun === "unavailable") {
     resolveRequiredInstallRunUnavailable(state, legalAction);
     return handled(legalAction);
@@ -230,15 +249,14 @@ export function handleTriggerAbilityExecution(
   ) {
     if (legalAction.side !== "corp")
       throw new Error("Nur die Korp darf diese Runner-Resource trashen.");
-    if (
-      legalAction.payload?.abilityKind !==
-      "corp_trash_installed_runner_resource"
-    )
-      throw new Error("Die Corp-Trash-Ability ist ungueltig.");
     const sourceCardId = String(
       legalAction.payload?.cardId ?? "",
     ) as CardInstanceId;
-    if (!state.runner.rig.resources.includes(sourceCardId))
+    if (
+      !state.runner.rig.resources.includes(sourceCardId) ||
+      state.cardInstances[sourceCardId]?.controller !== "runner" ||
+      isConcealedRunnerResource(state, sourceCardId)
+    )
       throw new Error("Die Runner-Resource ist nicht installiert.");
     const definition = host.cards.definitionFor(state, sourceCardId);
     if (definition.type !== "resource")
@@ -248,7 +266,7 @@ export function handleTriggerAbilityExecution(
     )?.corpTrashInstalledRunnerSource;
     if (
       !corpTrashAbility ||
-      corpTrashAbility.kind !== "corp_trash_installed_runner_resource" ||
+      corpTrashAbility.kind !== legalAction.payload?.abilityKind ||
       corpTrashAbility.timing !== "corp_main" ||
       corpTrashAbility.target !== "source"
     )
@@ -270,6 +288,12 @@ export function handleTriggerAbilityExecution(
       trashCannotBePrevented: corpTrashAbility.trashCannotBePrevented,
       corpCreditsAfter: state.corp.credits,
     };
+    if (corpTrashAbility.kind === "corp_return_installed_runner_resource") {
+      returnRunnerInstalledCardToGrip(state, sourceCardId);
+      legalAction.payload.corpReturnedRunnerResourceDefinitionId =
+        definition.id;
+      return handled(legalAction);
+    }
     if (
       !corpTrashAbility.trashCannotBePrevented &&
       host.runner.openInstalledTrashPreventionWindow(

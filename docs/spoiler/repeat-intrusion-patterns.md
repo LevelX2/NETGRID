@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 44 spielbar · 110 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 74 spielbar · 80 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 33 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 48 von 77 Karten spielbar
 
 ### Agenda
 
@@ -232,7 +232,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C021 · Gladiator 2.0
 
-**ICE – Sentry / AP / Sword / RIP** · Rez 8 · Stärke 4 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**ICE – Sentry / AP / Sword / RIP** · Rez 8 · Stärke 4 · Uncommon · [ID 1121](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** → Verursache 1 Netzwerkschaden für jeden RIP-Marker auf den Icebreakern des Runners.<br>
 → Beende den Run.<br>
@@ -244,7 +244,7 @@ Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entf
 If Runner uses an icebreaker on Gladiator, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-_Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“.
+_Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“. In NETGRID bezeichnet die Selbstreferenz dieses ICE, nicht die getrennte Karte RIP-C020.
 
 #### RIP-C022 · Spiegelkabinett / House of Mirrors
 
@@ -266,7 +266,7 @@ When Runner encounters House of Wax, you may select a piece of rezzed ice and pa
 
 #### RIP-C024 · Jack the Ripper
 
-**ICE – Sentry / AP / Black Ice / Brainwipe / Sword / RIP** · Rez 10 · Stärke 5 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 4
+**ICE – Sentry / AP / Black Ice / Brainwipe / Sword / RIP** · Rez 10 · Stärke 5 · Uncommon · [ID 1124](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c024_jack-the-ripper.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 4
 
 **DE** → Verursache 1 Netzwerkschaden für jeden RIP-Marker auf den Icebreakern des Runners.<br>
 → Verursache 1 Hirnschaden für jeden RIP-Marker auf den Icebreakern des Runners.<br>
@@ -282,7 +282,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C025 · Labyrinth
 
-**ICE – Code Gate / RIP** · Rez 8 · Stärke 4 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 1
+**ICE – Code Gate / RIP** · Rez 8 · Stärke 4 · Uncommon · [ID 1125](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c025_labyrinth.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 1
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
@@ -414,7 +414,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C036 · Pudel / Poodle
 
-**ICE – Sentry / Watchdog / RIP** · Rez 0 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 4
+**ICE – Sentry / Watchdog / RIP** · Rez 0 · Stärke 0 · Uncommon · [ID 1136](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c036_poodle.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 4
 
 **DE** → Für den Rest des Runs haben alle ICE bei der Begegnung +1 Stärke.<br>
 → Der Runner entfernt [1] von jeder Quelle mit Tarnung.<br>
@@ -442,7 +442,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C038 · Wirbel der Möglichkeiten / Possibility Vortex
 
-**ICE – Code Gate / RIP** · Rez 4 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 2
+**ICE – Code Gate / RIP** · Rez 4 · Stärke 0 · Rare · [ID 1138](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c038_possibility-vortex.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 2
 
 **DE** → Liegt auf einem Icebreaker ein RIP-Marker, gib einem Icebreaker einen RIP-Marker.<br>
 → Beende den Run.<br>
@@ -470,7 +470,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C040 · Signalsperre / Signal Lock
 
-**ICE – Sentry / RIP** · Rez 4 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 4
+**ICE – Sentry / RIP** · Rez 4 · Stärke 0 · Common · [ID 1140](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c040_signal-lock.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 4
 
 **DE** → Für den Rest des Runs muss der Runner zum Ausstöpseln [1] für jeden RIP-Marker auf seinen Icebreakern zahlen.<br>
 → Beende den Run.<br>
@@ -516,7 +516,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C043 · Virtueller Feuersturm / Virtual Firestorm
 
-**ICE – Sentry / Killer / RIP** · Rez 8 · Stärke 3 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 3
+**ICE – Sentry / Killer / RIP** · Rez 8 · Stärke 3 · Rare · [ID 1143](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c043_virtual-firestorm.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 3
 
 **DE** → Trashe für jeden RIP-Marker auf den Icebreakern des Runners ein Programm.<br>
 → Beende den Run.<br>
@@ -582,7 +582,7 @@ Runner may remove a Cyber-Psychosis counter by taking an action to trash a piece
 
 #### RIP-C049 · Umbau der Festung / Fortress Restructuring
 
-**Operation** · Spielkosten 4 · Common · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 1
+**Operation** · Spielkosten 4 · Common · [ID 1149](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 1
 
 **DE** Installiere ein ICE als innerstes ICE an einem Datenfort. Ignoriere alle Installationskosten.
 
@@ -624,7 +624,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C054 · Statistische Auswertung / Statistical Analysis
 
-**Operation – Research** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 2
+**Operation – Research** · Spielkosten 1 · Common · [ID 1154](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c054_statistical-analysis.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 2
 
 **DE** Ziehe drei Karten. Lege zwei im HQ gespeicherte Karten in beliebiger Reihenfolge oben auf F&E.
 
@@ -632,7 +632,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C055 · Technologieausverkauf / Technology Sell-Off
 
-**Operation** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 3
+**Operation** · Spielkosten 1 · Common · [ID 1155](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c055_technology-sell-off.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 3
 
 **DE** Trashe bis zu 5 Karten von oben aus F&E. Erhalte [2] für jede so getrashte Karte.
 
@@ -640,7 +640,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C056 · Kontakte zur Unterwelt / Underworld Resources
 
-**Operation – Gray Ops / Bad Publicity** · Spielkosten 4 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 4
+**Operation – Gray Ops / Bad Publicity** · Spielkosten 4 · Uncommon · [ID 1156](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c056_underworld-resources.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 4
 
 **DE** Trashe kostenlos eine einzigartige, nicht verborgene Ressource oder nimm eine Karte aus der Ablage des Runners und entferne sie aus dem Spiel. Erhalte 2 Punkte schlechte Publicity.
 
@@ -674,7 +674,7 @@ Quality counter: Gain [1].
 
 #### RIP-C059 · Gefälschte Abbuchung / Falsified Debit
 
-**Node – Transactions** · Rez 2 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 3
+**Node – Transactions** · Rez 2 · Trashkosten 0 · Rare · [ID 1159](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c059_falsified-debit.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 3
 
 **DE** Du darfst diese Node erst nach dem Rezzen entwickeln. Du darfst sie nur rezzen, wenn der Runner getaggt ist. Für jeden Entwicklungsmarker auf dieser Node muss der Runner zu Beginn seines Zuges [1] zahlen.
 
@@ -682,7 +682,7 @@ Quality counter: Gain [1].
 
 #### RIP-C060 · Grabwächter / Gravekeeper
 
-**Node – AI / Ambush** · Rez 4 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 4
+**Node – AI / Ambush** · Rez 4 · Trashkosten 0 · Rare · [ID 1160](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 4
 
 **DE** Du darfst diese Node vor und nach dem Rezzen entwickeln. Greift der Runner auf sie zu, lege für jeden Entwicklungsmarker auf dieser Node 1 RIP-Marker auf einen beliebigen Icebreaker.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
@@ -780,7 +780,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C070 · Bender Harlow
 
-**Upgrade – Sysop** · Rez 3 · Trashkosten 5 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 2
+**Upgrade – Sysop** · Rez 3 · Trashkosten 5 · Uncommon · [ID 1170](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c070_bender-harlow.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 2
 
 **DE** Bei Runs auf dieses Fort muss der Runner für jede Trace-Subroutine eines ICE, dem er begegnet, zusätzlich zu den normalen Kosten [2] zahlen, um sie zu brechen.
 
@@ -796,7 +796,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C072 · JI3
 
-**Upgrade – Sysop** · Rez 0 · Trashkosten 2 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 4
+**Upgrade – Sysop** · Rez 0 · Trashkosten 2 · Uncommon · [ID 1172](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c072_ji3.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 4
 
 **DE** Installiere JI3 nur in F&E oder im HQ.<br>
 [3]: Entferne einen Virus-Counter.
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 11 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 26 von 77 Karten spielbar
 
 ### Programm
 
@@ -936,7 +936,7 @@ Use only one base link card for each trace attempt made against you.
 
 #### RIP-R007 · Icepick™-Prototyp / Icepick™ Prototype
 
-**Programm – Icebreaker** · Installation 0 · MU 1 · Stärke 5 · Common · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Programm – Icebreaker** · Installation 0 · MU 1 · Stärke 5 · Common · [ID 1184](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r007_icepick-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** [1]: Brich eine Subroutine und nimm dieses Programm zurück auf die Hand.<br>
 Erhalte [1], wenn du dieses Programm installierst.
@@ -994,7 +994,7 @@ Ninja can only use stealth bits.
 
 #### RIP-R013 · Programmierwerkzeug / Programmer's Toolkit
 
-**Programm** · Installation 3 · MU 1 · Common · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**Programm** · Installation 3 · MU 1 · Common · [ID 1190](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r013_programmers-toolkit.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** A: Entferne einen RIP-Marker von einem Icebreaker.<br>
 A, [6]: Lege einen +1-Stärkemarker auf einen Icebreaker.
@@ -1036,7 +1036,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R017 · Überwachung / Surveillance
 
-**Programm** · Installation 0 · MU 1 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**Programm** · Installation 0 · MU 1 · Uncommon · [ID 1194](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r017_surveillance.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** Erhalte am Ende deines Zuges [1] für jeden Run, den du durchgeführt hast.
 
@@ -1046,7 +1046,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R018 · Amateurhack / Amateur Hack
 
-**Prep** · Spielkosten 4 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**Prep** · Spielkosten 4 · Common · [ID 1195](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r018_amateur-hack.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** Lege 3 Hackmarker auf einen Icebreaker. Jeder Hackmarker gibt einem Icebreaker +1 Stärke. Entferne am Ende jedes Runs einen Hackmarker von einem beliebigen Programm mit mindestens einem Hackmarker. Du darfst keine Hackmarker auf einen Icebreaker legen, der bereits Hackmarker hat.
 
@@ -1158,7 +1158,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R032 · Sanfter Neustart / Soft Reset
 
-**Prep** · Spielkosten 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 4
+**Prep** · Spielkosten 2 · Common · [ID 1209](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 4
 
 **DE** Fülle alle Credits aus Quellen mit Tarnung wieder auf, als wäre es der Beginn deines Zuges.
 
@@ -1182,7 +1182,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R035 · Hardware zum Paketpreis / True-Value Hardware Bundle
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 0 · Common · [ID 1212](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 3
 
 **DE** Installiere bis zu fünf Hardwarekarten. Senke die Installationskosten einer einzelnen Hardwarekarte deiner Wahl um [2] auf mindestens [0].
 
@@ -1190,7 +1190,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R036 · Gerüchte von der Straße / Word on the Street
 
-**Prep** · Spielkosten 1 · Uncommon · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 4
+**Prep** · Spielkosten 1 · Uncommon · [ID 1213](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 4
 
 **DE** Durchsuche deinen Stack nach bis zu 3 Cyberpunk-Ressourcen, zeige sie der Korp und nimm sie auf die Hand. Mische danach deinen Stack.
 
@@ -1200,7 +1200,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R037 · Adaptek™ 2100 / Adaptekt™ 2100
 
-**Hardware – Deck** · Installation 4 · Rare · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 1
+**Hardware – Deck** · Installation 4 · Rare · [ID 1214](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
 **DE** +1 MU.<br>
 Senke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] auf mindestens [0].
@@ -1266,7 +1266,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R045 · WuTech-Speicherprototyp / WuTech Memory Prototype
 
-**Hardware – Chip** · Installation 0 · Common · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 1
+**Hardware – Chip** · Installation 0 · Common · [ID 1259](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 1
 
 **DE** +2 MU.<br>
 Erhalte [1], wenn du diese Hardware installierst. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.
@@ -1276,7 +1276,7 @@ Gain [1] when you install WuTech Memory Prototype. If any of your programs or ha
 
 #### RIP-R046 · ZZ37-Speedchip-Prototyp / ZZ37 Speed Chip Prototype
 
-**Hardware – Chip** · Installation 0 · Common · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 2
+**Hardware – Chip** · Installation 0 · Common · [ID 1260](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 2
 
 **DE** Erhalte [1], wenn du diese Hardware installierst. Lege bei der Installation [1] aus der Bank darauf. Nutze diesen Credit nur für den Einsatz von Killern während eines Runs. Verwendest du ihn, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.
 
@@ -1312,7 +1312,7 @@ _Quellenhinweis_ Der Regeltext nennt diese Karte „Licensed by Arasaka“.
 
 #### RIP-R049 · Blackball, Rockstar / Blackball, Major Rocker
 
-**Ressource – Cyberpunk / Rockerboy / Unique** · Installation 5 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 1
+**Ressource – Cyberpunk / Rockerboy / Unique** · Installation 5 · Rare · [ID 1261](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 1
 
 **DE** Erhalte zu Beginn deines Zuges [1] für jede gerezzte Node und jedes gerezzte Upgrade.<br>
 Die Korp darf eine Aktion ausgeben und [5] zahlen, um „Blackball, Rockstar“ auf die Hand des Runners zurückzugeben.
@@ -1332,7 +1332,7 @@ The Corp may take an action and pay [6] to return Bootstrap, Rogue Sysop to the 
 
 #### RIP-R051 · Chuck Lie, Kriminalbeamter / Chuck Lie, Police Detective
 
-**Ressource – Cyberpunk / Cop** · Installation 1 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 3
+**Ressource – Cyberpunk / Cop** · Installation 1 · Uncommon · [ID 1262](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 3
 
 **DE** Zu Beginn deines Zuges muss die Korp dir für jede Kopie von „Chuck Lie, Kriminalbeamter“ im Spiel eine im HQ gespeicherte Karte zeigen.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Chuck Lie, Kriminalbeamter“ zu trashen.
@@ -1342,7 +1342,7 @@ The Corp may trash a Chuck Lie, Police Detective by taking an action to spend [1
 
 #### RIP-R052 · Clyton, Elite-Solo / Clyton, Elite Solo
 
-**Ressource – Cyberpunk / Solo / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 4
+**Ressource – Cyberpunk / Solo / Unique** · Installation 6 · Rare · [ID 1263](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 4
 
 **DE** A, wirf eine Karte ab: Wähle eine gerezzte oder exponierte Node oder ein gerezztes oder exponiertes Upgrade. Übersteigen die Spielkosten der abgeworfenen Karte die Trashkosten der gewählten Karte, trashe die gewählte Karte kostenlos.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Clyton, Elite-Solo“ auf die Hand des Runners zurückzugeben.
@@ -1388,7 +1388,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R056 · Gwen Pyro, Medienstar / Gwen Pyro, Media Personality
 
-**Ressource – Cyberpunk / Media / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 4
+**Ressource – Cyberpunk / Media / Unique** · Installation 6 · Rare · [ID 1264](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 4
 
 **DE** Solange Gwen Pyro im Spiel ist, muss die Korp zum Spielen einer Operation zusätzlich zu den normalen Kosten [2] zahlen.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Gwen Pyro, Medienstar“ auf die Hand des Runners zurückzugeben.
@@ -1578,7 +1578,7 @@ Only one Territory can be in play at a time. If you bring another into play, tra
 
 #### RIP-R074 · Weasel, Straßenpunk / Weasel, Street Punk
 
-**Ressource – Cyberpunk / Fixer** · Installation 1 · Common · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 2
+**Ressource – Cyberpunk / Fixer** · Installation 1 · Common · [ID 1265](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 2
 
 **DE** Sieh dir zu Beginn deines Zuges für jede Kopie von „Weasel, Straßenpunk“ im Spiel eine Karte von oben aus deinem Stack an. Lege die Karten in derselben Reihenfolge zurück auf den Stack.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Weasel, Straßenpunk“ zu trashen.

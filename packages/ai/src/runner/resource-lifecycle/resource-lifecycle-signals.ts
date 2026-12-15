@@ -1,3 +1,4 @@
+import { publicRootDiscardSignal } from "./public-root-discard";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -253,8 +254,20 @@ export function runnerResourceLifecycleSignals(
     .filter(
       (signal): signal is RunnerResourceLifecycleSignal => signal !== undefined,
     );
+  const publicRootDiscards = candidates.flatMap((candidate) => {
+    const signal = publicRootDiscardSignal(
+      input,
+      candidate,
+      actionsById.get(candidate.actionId),
+    );
+    return signal ? [signal] : [];
+  });
   return uniqueBy(
-    [...leavePlayPaymentSignals, ...voluntarySelfTrashSignals],
+    [
+      ...leavePlayPaymentSignals,
+      ...voluntarySelfTrashSignals,
+      ...publicRootDiscards,
+    ],
     (signal) => signal.lifecycleId,
   );
 }

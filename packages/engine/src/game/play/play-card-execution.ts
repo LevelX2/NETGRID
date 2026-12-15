@@ -1,3 +1,4 @@
+import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
 import { payOnPlayInstalledCardCost } from "./on-play-installed-card-cost";
@@ -256,6 +257,8 @@ function executePlayOperationAction(
     legalAction,
     "Die Operation hat keine gueltigen Credit-Kosten.",
   );
+  const surcharge = assertCorpOperationSurchargeOffer(host.state, legalAction);
+
   {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
     const definition = definitionFor(host.state, cardId);
@@ -279,7 +282,7 @@ function executePlayOperationAction(
         ) ??
         fixedPlayCostCredits(definition) +
           host.cardImplementation.additionalOperationCost(definition);
-      if (operationCreditCost !== expectedCost)
+      if (operationCreditCost !== expectedCost + surcharge.amount)
         throw new Error("Die Operation-Kosten sind nicht mehr gueltig.");
       const ability = printedCostOnPlayImplementation(definition);
       const expectedClicks = ability
@@ -314,6 +317,25 @@ function executePlayOperationAction(
       zone: { side: "corp", zone: "archives" },
     };
     host.operations.resolveCorpOperation(definition, legalAction);
+    if (surcharge.amount > 0) {
+      legalAction.payload = {
+        ...legalAction.payload,
+        corpOperationSurchargePaid: surcharge.amount,
+        corpOperationSurchargeDefinitionIds: surcharge.definitionIds.join(","),
+      };
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        ...surcharge.sources.map(({ definitionId, amount }) => ({
+          effectId: `corp.operation.surcharge.${definitionId}`,
+          kind: "lose_credits" as const,
+          visibility: "public" as const,
+          side: "corp" as const,
+          reason: "corp_operation_surcharge",
+          amount,
+          sourceDefinitionId: definitionId,
+        })),
+      ];
+    }
   }
 }
 

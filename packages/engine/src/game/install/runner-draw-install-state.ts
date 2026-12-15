@@ -22,14 +22,41 @@ export function runnerDrawInstallBinding(state: GameState) {
           e.installFoundCard === true &&
           e.filter === search.filter,
       );
-  const rule = search
-    ? effect && {
+  const bundle = pending?.hardwareBundle;
+  const bundleEffect =
+    bundle &&
+    source &&
+    cardImplementationForDefinitionId(source.definitionId)
+      ?.abilities?.flatMap((a) => a.effects ?? [])
+      .find((e) => e.kind === "start_runner_hardware_install_bundle");
+  if (
+    bundle &&
+    (!bundleEffect ||
+      search ||
+      !Number.isSafeInteger(bundle.remaining) ||
+      bundle.remaining <= 0 ||
+      bundle.remaining > bundleEffect.limit ||
+      !Number.isSafeInteger(bundleEffect.singleInstallDiscount) ||
+      bundleEffect.singleInstallDiscount <= 0 ||
+      typeof bundle.discountAvailable !== "boolean" ||
+      pending?.drawnCount !== 0)
+  )
+    throw Error("runner_hardware_install_bundle_binding_invalid");
+  const rule = bundle
+    ? {
         kind: "draw_then_optional_grip_install" as const,
         installPayment: "normal" as const,
         drawCount: 0,
-        allowedTypes: ["program", "hardware"] as const,
+        allowedTypes: ["hardware"] as const,
       }
-    : engine?.runnerEventLongtail;
+    : search
+      ? effect && {
+          kind: "draw_then_optional_grip_install" as const,
+          installPayment: "normal" as const,
+          drawCount: 0,
+          allowedTypes: ["program", "hardware"] as const,
+        }
+      : engine?.runnerEventLongtail;
   if (
     !pending ||
     !source ||
@@ -42,12 +69,37 @@ export function runnerDrawInstallBinding(state: GameState) {
     rule?.kind !== "draw_then_optional_grip_install" ||
     rule.installPayment !== "normal" ||
     !Number.isSafeInteger(rule.drawCount) ||
-    rule.drawCount < (search ? 0 : 1) ||
+    rule.drawCount < (bundle || search ? 0 : 1) ||
     !rule.allowedTypes.length ||
     rule.allowedTypes.some((t) => t !== "program" && t !== "hardware")
   )
     throw Error("runner_draw_install_source_binding_invalid");
-  return { pending, source, rule };
+  const allowedTypes: readonly string[] = rule.allowedTypes;
+  return { pending, source, rule: { ...rule, allowedTypes }, bundleEffect };
+}
+
+/** Revalidate the discount only on the exact selected paid route. */
+export function grantedGripInstallDiscount(
+  state: GameState,
+  action: LegalAction,
+): number {
+  if (action.payload?.hardwareBundleUseDiscount !== true) return 0;
+  if (!isGrantedGripInstall(state, action))
+    throw Error("runner_hardware_install_bundle_discount_unbound");
+  const { pending, bundleEffect } = runnerDrawInstallBinding(state);
+  if (
+    !pending.hardwareBundle?.discountAvailable ||
+    !bundleEffect ||
+    pending.installAction?.payload?.hardwareBundleUseDiscount !== true
+  )
+    throw Error("runner_hardware_install_bundle_discount_stale");
+  return bundleEffect.singleInstallDiscount;
+}
+
+export function hardwareBundleDiscountOffer(state: GameState): number {
+  if (!state.pendingRunnerDrawInstall?.hardwareBundle?.discountAvailable)
+    return 0;
+  return runnerDrawInstallBinding(state).bundleEffect!.singleInstallDiscount;
 }
 
 /** Search, reveal, hand movement and shuffle have already completed at this boundary. */
@@ -95,6 +147,8 @@ export function isGrantedGripInstall(
     state.activeSide !== "runner" ||
     action.payload.gripInstallOriginActionId !== pending.originActionId ||
     action.payload.cardId !== targetId ||
+    action.payload.hardwareBundleUseDiscount !==
+      pending.installAction.payload?.hardwareBundleUseDiscount ||
     !target ||
     !state.runner.grip.includes(target.instanceId) ||
     (type !== "program" && type !== "hardware") ||
@@ -113,6 +167,17 @@ export function reportRunnerDrawInstall(
   status: string,
 ): void {
   const { pending } = runnerDrawInstallBinding(state);
+  if (pending.hardwareBundle) {
+    action.payload = {
+      ...action.payload,
+      hardwareInstallBundleStatus: status,
+      hardwareInstallBundleSourceDefinitionId: pending.sourceDefinitionId,
+      hardwareInstallBundleRemaining: pending.hardwareBundle.remaining,
+      hardwareInstallBundleDiscountAvailable:
+        pending.hardwareBundle.discountAvailable,
+    };
+    return;
+  }
   action.payload = {
     ...action.payload,
     drawInstallSourceDefinitionId: pending.sourceDefinitionId,
@@ -136,6 +201,36 @@ export function finishGrantedGripInstall(
     credits < 0
   )
     throw Error("runner_draw_install_actual_payment_missing");
+  const bundle = pending.hardwareBundle;
+  const targetDefinitionId =
+    state.cardInstances[String(pending.installAction.payload?.cardId)]!
+      .definitionId;
+  if (bundle) {
+    const usedDiscount = action.payload?.hardwareBundleUseDiscount === true;
+    if (usedDiscount) bundle.discountAvailable = false;
+    bundle.remaining -= 1;
+    // A final result is still public once the grant itself has expired.
+    action.payload = {
+      ...action.payload,
+      hardwareInstallBundleStatus: "installed",
+      hardwareInstallBundleSourceDefinitionId: pending.sourceDefinitionId,
+      hardwareInstallBundleTargetDefinitionId: targetDefinitionId,
+      hardwareInstallBundleRemaining: bundle.remaining,
+      hardwareInstallBundleCredits: credits,
+      hardwareInstallBundleDiscountUsed: usedDiscount,
+      hardwareInstallBundleDiscountAvailable:
+        bundle.remaining > 0 && bundle.discountAvailable,
+    };
+    action.targetRequirements = structuredClone(
+      pending.installAction.targetRequirements,
+    );
+    if (bundle.remaining > 0) {
+      pending.stage = "drawing";
+      delete pending.installAction;
+      delete pending.normalInstallActionId;
+    } else delete state.pendingRunnerDrawInstall;
+    return;
+  }
   reportRunnerDrawInstall(state, action, "installed");
   action.targetRequirements = structuredClone(
     pending.installAction.targetRequirements,

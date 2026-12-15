@@ -854,9 +854,13 @@ export function appendGenericAbilityEffect(
   }
   if (effect.kind === "search_stack_to_grip") {
     if (
-      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
-        effect.filter,
-      ) ||
+      ![
+        "program",
+        "non_icebreaker_program",
+        "hardware",
+        "cyberpunk_resource",
+        "any_card",
+      ].includes(effect.filter) ||
       effect.shuffleAfterwards !== true ||
       effect.visibility !== "hidden_info_barrier"
     )
@@ -867,6 +871,9 @@ export function appendGenericAbilityEffect(
       timing,
       resource: "cards",
       target: effect.filter,
+      ...(effect.selectionCount === undefined
+        ? {}
+        : { amount: effect.selectionCount }),
       searchToGrip: {
         optional: effect.optional === true,
         revealToCorp: effect.revealToCorp,

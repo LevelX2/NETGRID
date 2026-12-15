@@ -14,6 +14,7 @@ import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebr
 
 export type VisibleBreakerConsequence =
   | { kind: "trash_source"; sourceLeavesPlay: true }
+  | { kind: "return_source_to_grip"; sourceLeavesPlay: true }
   | { kind: "enter_maintenance"; sourceBecomesInactive: true }
   | {
       kind: "lose_stealth_credits";
@@ -407,6 +408,8 @@ function consequencesFor(
       sourceMode: requiredStealthLossSourceMode(ability),
       optionalIfUnavailable: requiredStealthLossOptionality(ability),
     });
+  if (ability.returnsSourceToGripOnBreak)
+    result.push({ kind: "return_source_to_grip", sourceLeavesPlay: true });
   if (ability.onUseEndRun) result.push({ kind: "end_run_after_use" });
   for (const effect of ability.specialEffects ?? []) {
     if (effect.kind === "run_end_trash_source_if_used")
