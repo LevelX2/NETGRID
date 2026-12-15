@@ -4,6 +4,7 @@ import type {
   CounterType,
   GameState,
   LegalAction,
+  ResolvedGameEffect,
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -13,7 +14,7 @@ import { publicCounterMutation } from "../counters/public-counter-mutations";
 import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
 import type { buildLegalAction } from "../turn/action-builders";
 
-function visibleRunnerIcebreaker(state: GameState, id: CardInstanceId) {
+export function visibleRunnerIcebreaker(state: GameState, id: CardInstanceId) {
   const instance = state.cardInstances[id];
   return (
     instance?.faceup === true &&
@@ -97,40 +98,61 @@ function mutate(
   delta: number,
   sourceDefinitionId: number,
 ) {
+  action.resolvedEffects = [
+    ...(action.resolvedEffects ?? []),
+    mutatePublicIcebreakerCounter(
+      state,
+      target,
+      counterType,
+      delta,
+      sourceDefinitionId,
+      `encounter_icebreaker_counter:${target}:${action.resolvedEffects?.length ?? 0}`,
+      delta > 0
+        ? "used_icebreaker_after_encounter"
+        : "runner_icebreaker_counter_removal",
+    ),
+  ];
+}
+
+export function mutatePublicIcebreakerCounter(
+  state: GameState,
+  target: CardInstanceId,
+  counterType: CounterType,
+  delta: number,
+  sourceDefinitionId: number,
+  effectId: string,
+  reason: string,
+): ResolvedGameEffect {
+  if (!visibleRunnerIcebreaker(state, target))
+    throw Error("public_icebreaker_counter_target_invalid");
   const before = cardCounter(state, target, counterType);
   const after = before + delta;
   const definitionId = state.cardInstances[target]!.definitionId;
   setCardCounter(state, target, counterType, after);
-  action.resolvedEffects = [
-    ...(action.resolvedEffects ?? []),
-    {
-      effectId: `encounter_icebreaker_counter:${target}:${action.resolvedEffects?.length ?? 0}`,
-      kind: "counter_change",
-      visibility: "public",
-      side: "runner",
-      sourceDefinitionId,
-      sourceTitle: CARD_DEFINITIONS_BY_ID[sourceDefinitionId]!.title,
-      cardDefinitionId: definitionId,
-      cardTitle: CARD_DEFINITIONS_BY_ID[definitionId]!.title,
+  return {
+    effectId,
+    kind: "counter_change",
+    visibility: "public",
+    side: "runner",
+    sourceDefinitionId,
+    sourceTitle: CARD_DEFINITIONS_BY_ID[sourceDefinitionId]!.title,
+    cardDefinitionId: definitionId,
+    cardTitle: CARD_DEFINITIONS_BY_ID[definitionId]!.title,
+    counterType,
+    amount: Math.abs(delta),
+    ...(delta > 0
+      ? { addedCounterAmount: delta }
+      : { removedCounterAmount: -delta }),
+    remainingCounters: after,
+    counterMutation: publicCounterMutation({
+      operation: delta > 0 ? "add" : "remove",
       counterType,
-      amount: Math.abs(delta),
-      ...(delta > 0
-        ? { addedCounterAmount: delta }
-        : { removedCounterAmount: -delta }),
-      remainingCounters: after,
-      counterMutation: publicCounterMutation({
-        operation: delta > 0 ? "add" : "remove",
-        counterType,
-        scope: { kind: "public_card", side: "runner", cardInstanceId: target },
-        before,
-        after,
-      }),
-      reason:
-        delta > 0
-          ? "used_icebreaker_after_encounter"
-          : "runner_icebreaker_counter_removal",
-    },
-  ];
+      scope: { kind: "public_card", side: "runner", cardInstanceId: target },
+      before,
+      after,
+    }),
+    reason,
+  };
 }
 
 export function ripCounterRemovalActions(

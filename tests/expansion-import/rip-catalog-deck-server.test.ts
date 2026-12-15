@@ -197,6 +197,13 @@ const ripCards = [
     type: "ice",
     side: "corp",
   },
+  {
+    cardId: 1107,
+    printingId: "repeat_intrusion_patterns_rip-c007",
+    collectorNumber: "RIP-C007",
+    type: "agenda",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },

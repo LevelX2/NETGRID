@@ -2701,6 +2701,7 @@
       }
     },
     "details": {
+      "ripAccessNoTargets": "{source}: No installed icebreakers; no RIP counters placed.",
       "iceReserve_preparation_opened": "{source}: Ice from Archives may be stored as face-up, inactive spare parts.",
       "iceReserve_preparation_declined": "{source}: No spare parts stored.",
       "iceReserve_score_prepared": "{source}: {target} stored face up as an inactive spare part.",

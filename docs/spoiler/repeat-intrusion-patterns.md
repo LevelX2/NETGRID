@@ -70,7 +70,7 @@ Franchise counter: Do not take your mandatory draw this turn. You may only use t
 
 #### RIP-C007 · Musterentwicklung / Pattern Development
 
-**Agenda – Research / RIP** · Entwicklungsbedarf 4 · Agendapunkte 3 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Agenda – Research / RIP** · Entwicklungsbedarf 4 · Agendapunkte 3 · Uncommon · [ID 1107](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** Greift der Runner auf diese Agenda zu, gib jedem installierten Icebreaker einen RIP-Marker.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.

@@ -214,7 +214,8 @@ export function formatSemanticChronicleEffect(
       publicCardTitle(targetId, cardPresentationsById) ??
       stringValue(effect.cardTitle);
     const removed = positiveIntegerValue(effect.removedCounterAmount);
-    if (!runnerCounterStop && !target)
+    const noRipTargets = effect.reason === "rip_access_no_targets";
+    if (!runnerCounterStop && !noRipTargets && !target)
       throw Error("chronicle_rip_target_unbound");
     return {
       id: `${event.eventId}:effect:${effect.effectId}`,
@@ -224,9 +225,11 @@ export function formatSemanticChronicleEffect(
       title: translate(
         runnerCounterStop
           ? "effect.ripConditionalNoStop"
-          : removed
-            ? "effect.ripMarkerRemoved"
-            : "effect.ripMarkerAdded",
+          : noRipTargets
+            ? "details.ripAccessNoTargets"
+            : removed
+              ? "effect.ripMarkerRemoved"
+              : "effect.ripMarkerAdded",
         {
           source: sourceTitle,
           card: target ?? sourceTitle,

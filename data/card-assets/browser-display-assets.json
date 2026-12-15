@@ -5127,6 +5127,22 @@
             }
           },
           {
+            "cardId": 1107,
+            "printingId": "repeat_intrusion_patterns_rip-c007",
+            "title": {
+              "de": "Musterentwicklung",
+              "en": "Pattern Development"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-en-743cd38bfbff74b4.webp",
+              "sha256": "743cd38bfbff74b4983aee9e3e08a8471e7e73d86921e28f270d95afbe56cbff"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-de-8f7ba0d93548cc1b.webp",
+              "sha256": "8f7ba0d93548cc1b0da5f0553c1dde5bc191cb49227927fabcae3d3a7b37d59e"
+            }
+          },
+          {
             "cardId": 1108,
             "printingId": "repeat_intrusion_patterns_rip-c008",
             "title": {
