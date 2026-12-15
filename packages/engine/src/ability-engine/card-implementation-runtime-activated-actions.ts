@@ -1,4 +1,9 @@
 import {
+  activatedRunnerIcebreakerCounterEffect,
+  runnerIcebreakerCounterTargets,
+  runnerIcebreakerCounterPayload,
+} from "./activated-runner-icebreaker-counter";
+import {
   singleVirusCounterTargets,
   singleVirusCounterTargetPayload,
 } from "../game/counters/single-virus-counter-removal";
@@ -218,6 +223,25 @@ export function pushActivatedCardImplementationActionsForTiming(
               ...activatedAbilityPayload(sourceCardId, ability, binding, state),
               cardImplementationEffectKind: "remove_one_public_virus_counter",
               ...singleVirusCounterTargetPayload(target),
+            },
+          ),
+        );
+      continue;
+    }
+    const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
+    if (breakerCounter) {
+      if (side !== "runner")
+        throw Error("activated_runner_icebreaker_counter_actor_invalid");
+      for (const target of runnerIcebreakerCounterTargets(
+        state,
+        breakerCounter,
+      ))
+        actions.push(
+          createBoundAction(
+            `${definition.title}: ${target.definition.title} #${target.position}`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              ...runnerIcebreakerCounterPayload(target, breakerCounter),
             },
           ),
         );

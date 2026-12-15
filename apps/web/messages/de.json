@@ -3349,6 +3349,7 @@
       "counter_agenda": "Agenda-Counter",
       "counter_pox": "Pox-Counter",
       "counter_pattel": "Pattel-Counter",
+      "counter_strength_bonus": "+1-Stärkemarker",
       "counter_strength_penalty": "−1-Stärkemarker",
       "breakerRipCounterChoice": "{source}: Die Korp wählt einen installierten Icebreaker für {amount} RIP-Marker.",
       "breakerRipCounterResult": "{source}: {target} erhält {amount} RIP-Marker ({total} insgesamt).",

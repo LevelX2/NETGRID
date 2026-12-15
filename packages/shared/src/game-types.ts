@@ -121,6 +121,7 @@ export type CounterType =
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"
+  | "breaker_strength_bonus"
   | "baskerville"
   | "cerberus"
   | "trace_tag_counter"

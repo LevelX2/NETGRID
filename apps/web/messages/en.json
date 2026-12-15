@@ -3349,6 +3349,7 @@
       "counter_agenda": "agenda counters",
       "counter_pox": "Pox counters",
       "counter_pattel": "Pattel counters",
+      "counter_strength_bonus": "+1 strength counter",
       "counter_strength_penalty": "−1 strength counters",
       "breakerRipCounterChoice": "{source}: The Corp chooses an installed icebreaker for {amount} RIP counters.",
       "breakerRipCounterResult": "{source}: {target} receives {amount} RIP counters ({total} total).",

@@ -85,6 +85,7 @@ const TRACE_COUNTER_TYPES = {
   pattel: true,
   link_reduction_counter: true,
   breaker_strength_penalty: true,
+  breaker_strength_bonus: true,
   baskerville: true,
   cerberus: true,
   trace_tag_counter: true,

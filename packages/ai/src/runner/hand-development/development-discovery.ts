@@ -1,3 +1,4 @@
+import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
   assessReserveTradeSource,
@@ -853,6 +854,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...installedBreakerStrengthDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
     ...reserveTrades,

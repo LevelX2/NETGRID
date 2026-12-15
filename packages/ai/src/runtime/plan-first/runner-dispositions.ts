@@ -1,3 +1,4 @@
+import { isInstalledBreakerStrengthCounterAction } from "../../runner/hand-development/installed-breaker-strength-development";
 import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import type { RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -1153,6 +1154,21 @@ export function runnerActionDispositions(
     existingDispositions: dispositions,
   }))
     addDisposition(disposition);
+  for (const action of input.legalActions) {
+    if (
+      !isInstalledBreakerStrengthCounterAction(action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode:
+        "runner_permanent_breaker_strength_has_no_exact_profitable_target",
+    });
+  }
   for (const disposition of runnerReserveTradeDispositions(
     input,
     developmentOwnedActionIds,

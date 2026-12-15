@@ -35,6 +35,25 @@ export function localizedActionButtonLabel(
 ): string {
   if (
     action.payload?.cardImplementationEffectKind ===
+    "mutate_chosen_runner_icebreaker_counter"
+  ) {
+    const p = action.payload;
+    const target = localizedActionDefinitionTitle(
+      p.targetCardDefinitionId,
+      cardPresentationsById,
+    );
+    if (!target || typeof p.targetRunnerIcebreakerPosition !== "number")
+      throw Error("activated_breaker_counter_target_presentation_unbound");
+    return actionPresentationText(
+      locale,
+      p.counterType === "rip"
+        ? "actionRemoveRipCounter"
+        : "actionAddBreakerStrengthCounter",
+      { target: `${target} #${p.targetRunnerIcebreakerPosition}` },
+    );
+  }
+  if (
+    action.payload?.cardImplementationEffectKind ===
     "remove_one_public_virus_counter"
   ) {
     const p = action.payload;

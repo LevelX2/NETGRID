@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **70 Karten**:
-**15 aus Chrysalid Matrix und 55 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **71 Karten**:
+**15 aus Chrysalid Matrix und 56 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 55 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 56 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **158 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **157 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -90,6 +90,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R007 | 1184 | [Icepick™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r007_icepick-prototype.card-spec.ts) | Programm | Gibt beim Installieren einen Credit und kehrt nach dem bezahlten Bruch auf die Hand zurück. | Eigene Vollkarte in DE und EN |
 | RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)                 | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                                                                              | Eigene Vollkarte in DE und EN                   |
 | RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                                 | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren.                                                        | Eigene Vollkarte in DE und EN                   |
+| RIP-R013 | 1190 | [Programmer's Toolkit](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r013_programmers-toolkit.card-spec.ts) | Programm | Entfernt einen RIP-Marker gegen eine Aktion oder legt für eine Aktion und sechs Credits einen +1-Stärkemarker auf die gewählte Kopie. | Eigene Vollkarte in DE und EN |
 | RIP-R021 |   1198 | [Charity Work](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec.ts)                                 | Prep      | 6 Credits bei höchstens 2 Credits, sonst 2; Zustand nach tatsächlichen Spielkosten und vor der Auszahlung.                                                                 | Eigene Vollkarte in DE und EN                   |
 | RIP-R022 |   1199 | [Data Fort Technical Readouts](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec.ts) | Prep      | Run mit festem Rezaufschlag von 1 Credit auf jedes ICE während dieses Runs, unabhängig vom Fort.                                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R034 |   1211 | [Teamwork](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts)                                         | Prep      | Installierte Cyberpunk-Ressourcen bestimmen die tatsächliche Creditmenge und den gebundenen Finanzierungswert.                                                             | Eigene Vollkarte in DE und EN                   |
@@ -120,7 +121,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 55 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 56 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -324,7 +325,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R009 | Invalidator                  | E      | Bei nicht wertbarer Agenda eine optionale Trashroute anbieten statt normalem Steal-/Access-Abschluss.                         |
 | RIP-R010 | Kamikaze                     | E      | Quellentrash als Preis eines Gesamtbruchs plus Verlust aller Stealth-Bits; nicht vorhandene Überlastungskosten.               |
 | RIP-R012 | Ninja                        | E      | Gewählte Stealth-Karte als Trashpreis und stärkegebundener ICE-Trash während Begegnung; Stealth-only-Zahlung.                 |
-| RIP-R013 | Programmer's Toolkit         | E      | RIP-Entfernaktion und aktivierte gezielte positive Breaker-Stärkemarker ergänzen.                                             |
 | RIP-R014 | Perpetual Access             | G      | Alle RIP-Vergaben auf eine Nichtbreaker-Quelle umleiten, anschließend Schwellen-Selbsttrash am Runende.                       |
 | RIP-R015 | Redirector                   | E      | Mehrfach-Subtype-Bruch passt; ausschließliche Zahlung aus Stealth-Quellen fehlt.                                              |
 | RIP-R016 | Rifle                        | E      | Stärkegebundener Würfel-Bypass eines Nichtbreakers mit Kernschadenalternative und vollständigem Stealthverlust.               |

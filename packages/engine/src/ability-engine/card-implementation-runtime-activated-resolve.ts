@@ -1,4 +1,9 @@
 import {
+  activatedRunnerIcebreakerCounterEffect,
+  bindRunnerIcebreakerCounterTarget,
+  resolveRunnerIcebreakerCounterTarget,
+} from "./activated-runner-icebreaker-counter";
+import {
   bindSingleVirusCounterRemoval,
   executeSingleVirusCounterRemoval,
 } from "../game/counters/single-virus-counter-removal";
@@ -70,6 +75,43 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const breakerCounter = activatedRunnerIcebreakerCounterEffect(
+      initialMatch.ability,
+    );
+    if (breakerCounter) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = bindRunnerIcebreakerCounterTarget(
+        state,
+        legalAction,
+        breakerCounter,
+      );
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      resolveRunnerIcebreakerCounterTarget(
+        state,
+        legalAction,
+        breakerCounter,
+        target,
+        initialMatch.definition.id,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+      };
+      return true;
+    }
     if (
       initialMatch.ability.effects.some(
         (effect) => effect.kind === "remove_one_public_virus_counter",

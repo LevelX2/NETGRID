@@ -131,3 +131,11 @@ capacity after the recorded subroutine break and is absent as a source on any
 later action. Its native path quote allows exactly one use and removes it from
 later projected coverage; on verified immediate winning access, the encounter
 owner does not spend that use blocking an irrelevant jack-out-only fee.
+
+Programmer's Toolkit binds each activation to a face-up installed Icebreaker
+and the current marker count. Removing a RIP marker costs one action only;
+adding a permanent strength marker costs one action and six credits. The
+positive marker has a separate counter kind and affects offers and public
+strength without being confused with the card's own power-counter mechanics.
+The native development owner invests only when the exact marked copy opens
+an otherwise unreachable visible terminal access.

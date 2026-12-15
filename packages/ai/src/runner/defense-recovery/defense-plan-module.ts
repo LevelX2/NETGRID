@@ -1,4 +1,7 @@
-import { RUNNER_DEFENSE_IDENTITY, RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
+import {
+  RUNNER_DEFENSE_IDENTITY,
+  RUNNER_DEFENSE_PLAN_ID,
+} from "./defense-identity";
 import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import { runnerEffectsProvideDamagePrevention } from "../../runner-canonical-hint-semantics";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -577,7 +580,7 @@ function defenseCandidates(
                   phase === "fund_persistent_hazard_counter"
                 ? 85
                 : phase === "clear_persistent_hazard_counter"
-                  ? 90
+                  ? 90 - Math.min(20, candidate.costProfile.creditCost ?? 0)
                   : phase === "build_reaction_reserve"
                     ? 70
                     : 20 +

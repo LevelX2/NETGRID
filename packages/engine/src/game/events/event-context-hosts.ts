@@ -70,6 +70,7 @@ export function createEventContextHostComposition(
       mustInstance(state.cardInstances, cardId).strengthModifier +
       cards.hostedProgramStrengthModifier(state, cardId) -
       cards.cardCounter(state, cardId, "breaker_strength_penalty") +
+      cards.cardCounter(state, cardId, "breaker_strength_bonus") +
       icebreakerStrengthModifierFromDeclarativeCounters(state, cardId) +
       icebreakerStrengthModifier(state, cardId),
     creditCostForAction: context.creditCostForAction,
