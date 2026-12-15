@@ -32450,7 +32450,11 @@
             "rationale": "Agenda Semantic Review v1 maps Corporate Downsizing to corp.central_stabilize as defensive_tool/hq_agenda_flood_cleanup."
           }
         ],
-        "functionSignals": ["economy.burst_credit", "zone.shuffle"],
+        "functionSignals": [
+          "economy.burst_credit",
+          "zone.shuffle",
+          "score.hq_agenda_conversion"
+        ],
         "tacticSignals": ["economy.card"],
         "actionTacticSignals": ["economy.card"],
         "conditions": [
@@ -32505,7 +32509,8 @@
         ],
         "functionSignals": [
           "economy.action",
-          "economy.corp_install_rez_budget"
+          "economy.corp_install_rez_budget",
+          "economy.lost_on_install_or_rez"
         ],
         "tacticSignals": ["economy.card"],
         "actionTacticSignals": [
@@ -32996,7 +33001,8 @@
           "ice.strength_modifier",
           "ice.corp_strength_support",
           "economy.burst_credit",
-          "info.expose_installed_card"
+          "info.expose_installed_card",
+          "score.income_from_installed_subtype"
         ],
         "tacticSignals": [
           "corp.ice_tax",
@@ -33274,7 +33280,10 @@
             "amount": 1
           }
         ],
-        "functionSignals": ["ice.corp_strength_support"],
+        "functionSignals": [
+          "ice.corp_strength_support",
+          "score.strengthen_rezzed_ice"
+        ],
         "actionTacticSignals": [
           "effect:global_modifier",
           "effect_scope:ice",
@@ -34148,7 +34157,7 @@
             "finite": true
           }
         ],
-        "functionSignals": ["ice.corp_free_rez"],
+        "functionSignals": ["ice.corp_free_rez", "score.rez_unrezzed_ice"],
         "actionTacticSignals": [
           "effect:rez",
           "effect_scope:ice",
@@ -34474,7 +34483,10 @@
             "amount": 1
           }
         ],
-        "functionSignals": ["ice.corp_strength_support"],
+        "functionSignals": [
+          "ice.corp_strength_support",
+          "score.strengthen_fort"
+        ],
         "actionTacticSignals": [
           "effect:global_modifier",
           "effect_scope:ice",
@@ -34861,7 +34873,8 @@
           "ice.strength_modifier",
           "ice.corp_strength_support",
           "economy.burst_credit",
-          "info.expose_installed_card"
+          "info.expose_installed_card",
+          "score.income_from_installed_subtype"
         ],
         "tacticSignals": [
           "economy.card",

@@ -389,6 +389,21 @@ describe("Corp strategic offer comparison before commitment", () => {
         scope: "midgame",
         evaluate(x) {
           expect(x.context.position.turnSerial).toBeGreaterThan(0);
+          for (const offer of x.alternatives) {
+            expect(offer.abilities).toMatchObject({
+              prepared: expect.any(Array),
+              held: expect.any(Array),
+              live: expect.any(Array),
+              reviewed: expect.any(Boolean),
+            });
+            expect(JSON.stringify(offer.abilities)).not.toMatch(
+              /cardId|instanceId|definitionId|deckHash|actionId/,
+            );
+          }
+          const ratings = explainCorpStrategy(x);
+          expect(ratings.map((r) => r.value)).toEqual(
+            evaluateDeterministicCorpStrategy(x),
+          );
           return x.alternatives.map(() => 0);
         },
       },

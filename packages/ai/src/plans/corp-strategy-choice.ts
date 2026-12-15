@@ -1,3 +1,8 @@
+import {
+  corpAbilityEvidence,
+  type CorpAbilityEvidence,
+} from "./corp-ability-evidence";
+import type { CorpCombination } from "../simulation/corp-deck-combinations";
 import { midgameWindow } from "./corp-midgame-window";
 import type {
   corpOfferDeck,
@@ -43,6 +48,7 @@ export type CorpStrategicInput = Frozen<{
   context: CorpStrategicContext;
   alternatives: (CorpStrategicOffer & {
     runnerWindow?: ReturnType<typeof midgameWindow>;
+    abilities?: CorpAbilityEvidence;
   })[];
 }>;
 
@@ -72,6 +78,7 @@ export type CorpStrategyExperiment =
       actionIndex?: number;
     };
 export type CorpStrategyRequest = {
+  combinations: readonly CorpCombination[];
   context: CorpStrategicContext;
   scope?: "tasks" | "midgame";
   decisionId: string;
@@ -307,6 +314,13 @@ export function compareCorpStrategies(
         ? {
             ...x.option,
             runnerWindow: midgameWindow(input, x.binding.action, x.option),
+            abilities: corpAbilityEvidence(
+              input,
+              request.combinations,
+              x.binding,
+              x.option,
+              request.context.deck.reviewed?.preferredCombination ?? null,
+            ),
           }
         : x.option,
     ),
