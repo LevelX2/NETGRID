@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source} : pioche de {drawn} cartes commencée.",
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
+      "corpPaidRunnerResourceReturn": "La Corpo paie {amount} crédits et renvoie {target} dans la main du Runner.",
       "operationPublicZoneRemoved": "{source} : {target} retirée de la partie depuis la défausse du Runner. La Corpo reçoit {publicity} mauvaise publicité.",
       "operationPublicZoneTrashed": "{source} : {target} effacée. La Corpo reçoit {publicity} mauvaise publicité.",
       "operationPublicZonePrevented": "{source} : effacement de {target} empêché. La Corpo reçoit quand même {publicity} mauvaise publicité.",

@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source}: Ziehen von {drawn} Karten begonnen.",
       "orderedHqOnRdExhausted": "{source}: {drawn} Karten gezogen; F&E ist erschöpft.",
       "orderedHqOnRdOffered": "{source}: {drawn} Karten gezogen. Zwei HQ-Karten werden privat für die Spitze von F&E gewählt.",
+      "corpPaidRunnerResourceReturn": "Der Korp zahlt {amount} Credits und gibt {target} auf die Hand des Runners zurück.",
       "operationPublicZoneRemoved": "{source}: {target} aus der Runner-Ablage aus dem Spiel entfernt. Der Korp erhält {publicity} schlechte Publicity.",
       "operationPublicZoneTrashed": "{source}: {target} getrasht. Der Korp erhält {publicity} schlechte Publicity.",
       "operationPublicZonePrevented": "{source}: Trash von {target} verhindert. Der Korp erhält trotzdem {publicity} schlechte Publicity.",

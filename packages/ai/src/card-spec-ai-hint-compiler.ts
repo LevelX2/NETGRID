@@ -69,6 +69,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "advanceable",
   "rezRestriction",
   "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",

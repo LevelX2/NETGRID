@@ -66,6 +66,20 @@ export function boardCardActionLabel(
   menuLabel: CardMenuLabel = "full",
 ): string {
   if (
+    action.type === "trigger_ability" &&
+    action.payload?.abilityKind === "corp_return_installed_runner_resource"
+  ) {
+    const id = action.payload.sourceDefinitionId;
+    const target =
+      typeof id === "number" &&
+      publicCardTitle(id, cardPresentationsById, locale);
+    if (!target) throw Error("corp_runner_resource_return_label_unbound");
+    return actionPresentationText(locale, "actionPaidReturnRunnerResource", {
+      target,
+      amount: Number(action.payload.trashCostPaid),
+    });
+  }
+  if (
     action.type === "play_operation" &&
     action.payload?.runnerPublicZoneMode !== undefined
   ) {

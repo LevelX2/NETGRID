@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source}: began drawing {drawn} cards.",
       "orderedHqOnRdExhausted": "{source}: drew {drawn} cards; R&D ran out.",
       "orderedHqOnRdOffered": "{source}: drew {drawn} cards. Privately choose two cards from HQ to place on top of R&D.",
+      "corpPaidRunnerResourceReturn": "The Corp pays {amount} credits and returns {target} to the Runner’s hand.",
       "operationPublicZoneRemoved": "{source}: removed {target} from the game from the Runner’s trash. The Corp gained {publicity} bad publicity.",
       "operationPublicZoneTrashed": "{source}: trashed {target}. The Corp gained {publicity} bad publicity.",
       "operationPublicZonePrevented": "{source}: the trash of {target} was prevented. The Corp still gained {publicity} bad publicity.",

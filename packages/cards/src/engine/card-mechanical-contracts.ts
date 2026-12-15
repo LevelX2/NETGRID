@@ -152,6 +152,11 @@ export type CardMechanicalDefinition = {
     while: "installed_before_and_after_rez" | "installed_and_rezzed";
   };
   rezRestriction?: { kind: "runner_tagged" };
+  runnerStartBoardIncome?: {
+    kind: "gain_credits_per_rezzed_corp_root";
+    creditsPerCard: number;
+    visibility: "public";
+  };
   runnerStartAdvancementDebit?: {
     kind: "lose_runner_credits_per_advancement";
     creditsPerAdvancement: number;
@@ -416,6 +421,7 @@ type AddressableMechanicalFamilyKey =
   | "corpMaintenance"
   | "normalAdvanceReward"
   | "runnerStartAdvancementDebit"
+  | "runnerStartBoardIncome"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -475,6 +481,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpMaintenance"
     | "normalAdvanceReward"
     | "runnerStartAdvancementDebit"
+    | "runnerStartBoardIncome"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

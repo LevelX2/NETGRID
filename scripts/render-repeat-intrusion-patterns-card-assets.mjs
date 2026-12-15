@@ -79,6 +79,8 @@ const subtypeLabels = {
   deck: ["Deck", "Deck"],
   chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  rockerboy: ["Rockerboy", "Rockerboy"],
+  unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
   noisy: ["Auffällig", "Noisy"],
