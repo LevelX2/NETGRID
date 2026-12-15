@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 42 spielbar · 112 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 43 spielbar · 111 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 31 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 32 von 77 Karten spielbar
 
 ### Agenda
 
@@ -502,7 +502,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C042 · Variabler Zugangscode / Variable Access Code
 
-**ICE – Code Gate / RIP** · Rez 5 · Stärke 2 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 2
+**ICE – Code Gate / RIP** · Rez 5 · Stärke 2 · Rare · [ID 1142](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c042_variable-access-code.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
 Der Runner muss zum Brechen jeder einzelnen Subroutine dieses ICE zusätzlich zu den normalen Kosten [1] für jeden RIP-Marker auf seinen Icebreakern zahlen.<br>

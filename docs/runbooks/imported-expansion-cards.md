@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **57 Karten**:
-**15 aus Chrysalid Matrix und 42 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **58 Karten**:
+**15 aus Chrysalid Matrix und 43 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 42 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 43 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **171 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **170 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -74,6 +74,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C015 |   1115 | [Beagle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec.ts) | ICE | Trace-Limit skaliert öffentlich mit RIP-Markern; nur ein erfolgreicher Trace gibt einen Tag. | Eigene Vollkarte in DE und EN |
 | RIP-C017 |   1117 | [Concentric Walls](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec.ts) | ICE | Eine feste und pro öffentlichem RIP-Marker eine zusätzliche, getrennt brechbare Runende-Subroutine. | Eigene Vollkarte in DE und EN |
 | RIP-C044 |   1144 | [Wall of Electrons](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts) | ICE | Deterministischer W6; der Run endet ausschließlich bei einem Wurf strikt unter der RIP-Gesamtzahl. | Eigene Vollkarte in DE und EN |
+| RIP-C042 | 1142 | [Variable Access Code](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c042_variable-access-code.card-spec.ts) | ICE | Ein Credit pro öffentlichem RIP-Marker auf den installierten Icebreakern je Subroutinenbruch; Markierung erst nach der Begegnung. | Eigene Vollkarte in DE und EN |
 | RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)                    | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)                 | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                                                                              | Eigene Vollkarte in DE und EN                   |
 | RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                                 | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren.                                                        | Eigene Vollkarte in DE und EN                   |
@@ -107,7 +108,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 42 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 43 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -268,7 +269,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 133 offen
+### Repeat Intrusion Patterns: 111 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -289,7 +290,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C036 | Poodle                       | E      | RIP-Stärke; Stealth-Vorratsverlust aus ICE-Subroutine statt vorhandenem Breaker-Nutzungseffekt.                               |
 | RIP-C038 | Possibility Vortex           | E      | RIP-Marker aus Subroutine nur bei bestehendem RIP im Rig, zusätzlich normale Begegnungsmarkierung.                            |
 | RIP-C040 | Signal Lock                  | E      | Jack-out-Preis aus aktueller RIP-Gesamtzahl statt fester Runstrafe.                                                           |
-| RIP-C042 | Variable Access Code         | E      | Bruchpreis pro Subroutine aus RIP-Summe; neue Marker-Preisquote.                                                              |
 | RIP-C043 | Virtual Firestorm            | E      | Anzahl zu trashender Programme aus RIP-Summe, mit gemeinsamer Zielwahl und Revalidierung.                                     |
 | RIP-C045 | Bio-Feedback                 | E      | Bis zwei Cybernetics-Hardwareziele als Trash vor unverhinderbarem Meat-Schaden; Zielfilter/Sequenz ergänzen.                  |
 | RIP-C046 | Corporate Bribery            | G      | Agendapunkt anbieten, Runner-Annahme abwarten, danach vereinbarte Nichtagenden entfernen.                                     |

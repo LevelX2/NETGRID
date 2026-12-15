@@ -146,6 +146,12 @@
       "sha256": "77956ace49776aa031ccded33f55a8ba186c76da8808088c40e95b9f539a917b"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c042",
+      "file": "repeat_intrusion_patterns_rip-c042.png",
+      "prompt": "Paint an original portrait-format 2:3 science-fiction still life in the tradition of mid-1990s book cover gouache. Subject: a vintage telecommunications laboratory, extremely close view into a copper socket where a small ivory ceramic data plug glows, centered vertically in a narrow field. Looking diagonally into the machine, three overlapping crescent-shaped copper reader plates frame the plug at different depths. The plates show fine scratches, turquoise oxidation and warm amber light from a recessed lamp; lumpy ribbon cables, rough painted dark navy shadows, worn varnish, opaque expressive gouache brush edges and quiet color grain. The top quarter shows continuous machinery in shadow. Place the main plug and plates in the center of the image, clearly readable even if left and right edges are cropped. A small scene of ordinary electrical hardware, no people. Edge-to-edge standalone illustration, no letters, typography, logos or borders.",
+      "sha256": "cd5ac05634c352213c527ce4e4c6238c5945bbbbc364095fb480990b6c8a5d72"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-c044",
       "file": "repeat_intrusion_patterns_rip-c044.png",
       "prompt": "Original retro cyberpunk drawing: an amber nucleus between three bright electron trajectories in a dark violet wall.",
