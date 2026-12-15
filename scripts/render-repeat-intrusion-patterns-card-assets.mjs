@@ -60,6 +60,7 @@ const subtypeLabels = {
   black_ice: ["Black ICE", "Black ICE"],
   brainwipe: ["Brainwipe", "Brainwipe"],
   sword: ["Sword", "Sword"],
+  zombie: ["Zombie", "Zombie"],
   hellbolt: ["Hellbolt", "Hellbolt"],
   code_gate: ["Code Gate", "Code Gate"],
   wall: ["Wall", "Wall"],

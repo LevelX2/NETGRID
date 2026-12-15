@@ -332,6 +332,9 @@ export function printedSubroutineDefinitionForImplementation(
         type: "do_damage",
         damageType: subroutine.damageType === "brain" ? "core" : "net",
         preventable: subroutine.preventable,
+        ...(subroutine.endRunAfterDamage === true
+          ? { endRunAfterDamage: true as const }
+          : {}),
         derivedAmount: {
           kind: "relative_ice_dynamic_damage",
           ownerCapabilityKey: subroutine.amount.ownerCapabilityKey,
@@ -347,6 +350,9 @@ export function printedSubroutineDefinitionForImplementation(
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
       preventable: subroutine.preventable,
+      ...(subroutine.endRunAfterDamage === true
+        ? { endRunAfterDamage: true as const }
+        : {}),
     };
   }
   if (subroutine.kind === "reduce_next_inner_ice_rez_cost")

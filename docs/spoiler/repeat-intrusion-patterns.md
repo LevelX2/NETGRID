@@ -484,7 +484,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C041 · Sparticus
 
-**ICE – Sentry / AP / Black Ice / Zombie / RIP** · Rez 9 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 1
+**ICE – Sentry / AP / Black Ice / Zombie / RIP** · Rez 9 · Stärke 0 · Uncommon · [ID 1141](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 1
 
 **DE** → Verursache 1 Hirnschaden.<br>
 → Verursache 1 Hirnschaden.<br>

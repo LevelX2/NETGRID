@@ -3314,6 +3314,7 @@
       "corpIcePositionInstalled": "{subject}: ICE vor {server} an Position {position} installiert.",
       "subroutineRandomDamage": "{source}: Subroutine {number} würfelt {roll} und verursacht {amount} {damage}.",
       "subroutineRandomMiss": "{source}: Subroutine {number} würfelt {roll}; kein {damage}.",
+      "subroutineDamageEndsRun": "{source}: Subroutine {number} verursacht {amount} {damage} und beendet den Run.",
       "subroutineDamage": "{source}: Subroutine {number} verursacht {amount} {damage}.",
       "subroutineExternalSource": "{target} (durch {source})",
       "subroutineOutcome": "{source}: Subroutine {number} – {outcome}.",

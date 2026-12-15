@@ -661,7 +661,9 @@ export function chronicleEffectDetail(
             ep.imminentEventType === "damage" &&
             ep.damageResolved !== true
             ? "subroutineDamageWindow"
-            : "subroutineDamage",
+            : effect.endedRun === true
+              ? "subroutineDamageEndsRun"
+              : "subroutineDamage",
           {
             number,
             damage:

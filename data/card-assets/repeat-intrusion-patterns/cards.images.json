@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "c299569feddcb710c80eb260e7c6ce05f5d8206255ec636c05795e18ccbe2eb4",
+    "artworkManifest": "d671b659a6a92ca660b0d62af304142136b0a1b802fdcc283c9420ad4e6cb939",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "65bf056b642b60b5d502b45cc1c82cf1e3ea57870660fbc1eb9d16cb6a4fa0aa",
+    "renderer": "f041def24f7fbc5fdfb1de20b3179f4968884c0b25fb187dfa2fb149530a33c7",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -372,6 +372,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-en-96499e3b64577e64.webp",
         "sha256": "96499e3b64577e64ad39ac7a32e4d3e1ac38d9268bbd5afae20e3ab92b6b998f"
+      }
+    },
+    {
+      "cardId": 1141,
+      "printingId": "repeat_intrusion_patterns_rip-c041",
+      "printedSpecSHA256": "5f97ce109eeb8bc2a62075a49e8b046aabfcdf9841115a5835b331a3d3942714",
+      "title": { "de": "Sparticus", "en": "Sparticus" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-de-697e87158e20b788.webp",
+        "sha256": "697e87158e20b78830428099aadae0616bdd3b8a664ec8f9e34198eba4b69f70"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-en-4dd961e09c7b8a27.webp",
+        "sha256": "4dd961e09c7b8a276b124d1d7fb65fc4c9a1707920308ae896545536919ea0f2"
       }
     },
     {

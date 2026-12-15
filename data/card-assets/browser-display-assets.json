@@ -5415,6 +5415,22 @@
             }
           },
           {
+            "cardId": 1141,
+            "printingId": "repeat_intrusion_patterns_rip-c041",
+            "title": {
+              "de": "Sparticus",
+              "en": "Sparticus"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-en-4dd961e09c7b8a27.webp",
+              "sha256": "4dd961e09c7b8a276b124d1d7fb65fc4c9a1707920308ae896545536919ea0f2"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-de-697e87158e20b788.webp",
+              "sha256": "697e87158e20b78830428099aadae0616bdd3b8a664ec8f9e34198eba4b69f70"
+            }
+          },
+          {
             "cardId": 1153,
             "printingId": "repeat_intrusion_patterns_rip-c053",
             "title": {

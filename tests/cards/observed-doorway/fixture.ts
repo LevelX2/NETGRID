@@ -43,7 +43,7 @@ export function observedDoorwayFixture(
   s = toRunnerTurnFromCorpMain(s);
   s.runner.credits = 5;
   s.runner.clicks = 4;
-  s.corp.credits = 5;
+  s.corp.credits = iceDefinitionId === 1141 ? 12 : 5;
   const ice = putCorpIceOnServer(s, "rd", iceDefinitionId);
   const breaker = installRunnerProgramForTest(s, breakerDefinitionId);
   if (rigCounters.first > 0)

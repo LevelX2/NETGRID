@@ -3314,6 +3314,7 @@
       "corpIcePositionInstalled": "{subject}: installed ice protecting {server} in position {position}.",
       "subroutineRandomDamage": "{source}: subroutine {number} rolls {roll} and deals {amount} {damage}.",
       "subroutineRandomMiss": "{source}: subroutine {number} rolls {roll}; no {damage}.",
+      "subroutineDamageEndsRun": "{source}: subroutine {number} deals {amount} {damage} and ends the run.",
       "subroutineDamage": "{source}: subroutine {number} deals {amount} {damage}.",
       "subroutineExternalSource": "{target} (from {source})",
       "subroutineOutcome": "{source}: subroutine {number} – {outcome}.",

@@ -283,6 +283,9 @@ function visibleEffectiveSubroutine(
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
       : {}),
+    ...(subroutine.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
+      : {}),
     ...(subroutine.preventable !== undefined
       ? { preventable: subroutine.preventable }
       : {}),
