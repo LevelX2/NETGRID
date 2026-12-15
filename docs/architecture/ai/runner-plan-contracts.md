@@ -4827,6 +4827,17 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
+zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
+dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,
+anhand derer er eine andere Position bevorzugen könnte. Der Owner prüft
+die installierte Quelle mit `pre_access_rd_cut`, Run, Zustand, genaue
+Choice und den vollständigen Bereich von null bis zur sichtbaren
+Deckgröße. Maßgeblich ist das Zugriffsziel einschließlich einer
+Umleitung. Die aktuelle Planfortsetzung bindet die gewählte Option
+vor der Ausführung. Die getrennte private Umsortierung eines sichtbaren
+Präfixes behält ihre eigene Bewertung.
+
 Bei der verpflichtenden Ausgabenansage am Runbeginn bindet der Run-Window-Owner
 den bereits begonnenen Run an die sichtbare gerezzte Quelle, die aktuelle
 Engine-Action und deren vollständige Betragsoptionen. Der angesagte Betrag

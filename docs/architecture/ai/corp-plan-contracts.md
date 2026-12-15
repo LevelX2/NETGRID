@@ -35,6 +35,62 @@ Verantwortung:
 Der Plan darf nicht pauschal jedes Central mit einem ICE versehen. Er folgt
 Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
+## Aufgabenwahl der Corporation
+
+Der Simulator prüft in `corpStrategyExperiment` mit `scope: "tasks"` die
+Wahl zwischen Aufgaben. Im regulären Spiel gibt es keinen Modellaufruf.
+Die bisherige Linie bleibt der Vertreter ihrer Aufgabe. Für die übrigen
+Aufgaben nimmt der Zugplaner die jeweils erste zulässige Linie aus der
+geordneten Suchfront, danach aus den geordneten zusätzlichen Anfängen.
+Erst dann sortiert er die anonymen Angebote für die Bewertung. Ein
+Bewertungswechsel wählt eine ganze Linie mit ausführender Planinstanz,
+Step, Ziel, Kosten und aktueller LegalAction. Der Bewerter kann keine
+andere Ausführung derselben Aufgabe einsetzen. Gleiche Werte erhalten
+die bisherige Wahl.
+
+Der Vergleich verlangt gleichen Vorrang in P4 bis P6, gleiche geforderte,
+erfüllte und zurückgestellte Verpflichtungen und keine Verletzung.
+Gebundene Ausführung, Wertungsbudgets und die Prioritäten P1 bis P3
+bleiben geschützt. Im privaten Nachweis bezeichnet `same_task` die
+zusätzlichen Ausführungen. Die Rohbindung bleibt außerhalb der
+Modelleingabe.
+
+Bei konkurrierendem Schutz bindet `planCorpProtection` die Wertungsroute
+und die tatsächlich angebotenen anderen Schutzschritte gemeinsam vor
+der Festlegung der verteidigenden Instanz. `tasks` hält die konkreten
+Bindungen. `offers` enthält nur den Aktionstyp, aktuelle Klick- und
+Kreditkosten sowie die gegebenenfalls vorliegende Installations-,
+Rez- und Reserveprojektion. Fehlende Projektionen bleiben unbekannt.
+Der Vergleich berücksichtigt nur verschiedene Befehle. Eine
+Unterstützung ohne aktuell ausführbare Gegenaktion bleibt beim
+bestehenden Vorrang. Die feste Wertungspräferenz bei P4 gegen P5 oder
+P6 gilt ausschließlich im regulären Schutzvergleich. Wiederholter
+Zugriff, HQ-Gefährdung und die bewiesene Eröffnungsfrist gehen vor.
+Eine vorab durchgerechnete Platzierung zählt erst mit eigener
+zugelassener Linie als freies Angebot des Zugplaners. Die
+[Versuchsergebnisse](learned-evaluation.md#aufgabenwahl-auf-neuen-deckfamilien)
+weisen diese Stufen getrennt aus.
+
+Für eine isolierte Gegenprobe markiert der Simulator mit
+`mode: "protection"`, `scope: "tasks"` und `actionIndex` genau eine
+Entscheidung vor der Bindung. Nur der reguläre Vergleich P4 gegen P5
+oder P6 ohne akute oder abschließende Gefahr an den Zentralen kann
+`evaluateProtection` aufrufen. Der Aufruf liefert zwei endliche Werte
+für Wertung und allgemeine Verteidigung. Bei Gleichstand bleibt die
+Wertung vorn. Die Verteidigung bestimmt den konkreten Schritt.
+Die frühe Prüfung und die spätere Planbildung müssen dieselben
+Angebote, Projekt- und Bedarfsbindungen verwenden. Sie teilen sich ein
+einmalig berechnetes Ergebnis.
+
+Eine aktive Bindung im aktuellen Zug sperrt den Versuch. Bei Zugwechsel
+darf die abgelaufene Bindung mit zugehöriger Ausführungsberechtigung
+die neue Wahl freigeben. Maßgeblich ist derselbe Zugschlüssel wie bei
+der regulären Planfortsetzung. Der Simulator verlangt anschließend
+die gewählte Aktion in der tatsächlich ausgeführten Verteidigungslinie.
+Ein unerreichbares Angebot oder eine andere ausführende Instanz beendet
+die Probe mit einer Diagnose. Die Probe ändert weder die Prioritäten im
+normalen Spiel noch die gespeicherten Trainingspaare.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
@@ -2796,7 +2852,11 @@ Score-Ausblick das installierte Ziel vor dem Score. Einen exakt ausgewählten,
 spielentscheidenden Score führt der Score-Executor ohne Gratis-Rez-Zielbindung
 aus. Die Engine beendet das Spiel mit der Wertung. Bei mehreren Zielservern steht ihre aktuelle erwartete
 Agendapunkt-Exposition vor der ersparten normalen Rez-Zahlung. HQ/R&D
-konsumieren die bestehenden zentralen Defense-Fakten; eigene übrige
+nutzen für jeden tatsächlich angebotenen Zielserver die bestehende
+Verlustberechnung der zentralen Verteidigung. Ein unbekannter Runpfad
+auf einem anderen Server ohne aktivierbares ICE schließt die Zielfindung
+nicht aus. Für jeden Zielserver bleibt die vollständige Projektion Pflicht.
+Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
 Die gerade gescorete Agenda zählt nicht mehr als zu schützende Rootkarte.
 Ein vollständig abgeglichenes leeres HQ oder R&D hat null erreichbare Karten
