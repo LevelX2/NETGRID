@@ -6,7 +6,7 @@ import type {
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import {
   hostedPaymentCounterTypeForSource,
   hostedPaymentCredits,

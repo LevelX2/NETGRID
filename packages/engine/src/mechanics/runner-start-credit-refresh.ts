@@ -1,9 +1,9 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
-import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
-import { definitionFor } from "../state/card-server-lookup";
-import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
-import { restrictedHostedCreditSourceForDefinition } from "../run/run-duration-payment";
-import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
+import { runnerInstalledCardIds } from "./runner-installed-cards";
+import { definitionFor } from "../game/state/card-server-lookup";
+import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
+import { restrictedHostedCreditSourceForDefinition } from "../game/run/run-duration-payment";
+import { effectiveCardHasNormalizedSubtype } from "../ability-engine/card-implementation-modifiers";
 
 type RunnerStartCreditRefreshEntry = {
   cardId: CardInstanceId;

@@ -12,7 +12,7 @@ import {
   type PublicInstalledCorpCardIdentity,
   type ServerId,
 } from "@netgrid/shared";
-import { counterThresholdDeactivated } from "./counter-thresholds";
+import { counterThresholdDeactivated } from "../game/counters/counter-thresholds";
 
 export type PublicCounterMutationInput = {
   operation: PublicCounterMutation["operation"];

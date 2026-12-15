@@ -1,4 +1,4 @@
-import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
+import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
 import {

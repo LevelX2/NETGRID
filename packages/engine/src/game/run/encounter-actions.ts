@@ -1,5 +1,5 @@
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
-import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import type {
   EncounterActionTargets,
   CardDefinition,

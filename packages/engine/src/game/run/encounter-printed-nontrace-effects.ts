@@ -1,5 +1,5 @@
 import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
-import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
 import { resolveInnerIceCreditBypass } from "./next-approach-bypass";

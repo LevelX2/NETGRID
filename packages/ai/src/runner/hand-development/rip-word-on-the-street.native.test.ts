@@ -26,7 +26,7 @@ function play(
     actionId,
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: `native-word-${state.stateVersion}-${actionId}`,
-    selectedChoices,
+    ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!r.ok) throw Error(r.error.message);
   return r.state;
@@ -46,7 +46,9 @@ it("takes three actual useful hidden candidates rather than the strongest two-ca
   const chosen = play(offered, ai.actionId!, ai.selectedChoices);
   const alternative = play(offered, ai.actionId!, {
     choiceId: offered.pendingChoice!.choiceId,
-    selectedOptionIds: ai.selectedChoices!.selectedOptionIds.slice(0, 2),
+    selectedOptionIds: (
+      ai.selectedChoices?.selectedOptionIds as string[]
+    ).slice(0, 2),
   });
   const candidates = (s: typeof f.state) =>
     s.runner.grip.filter((id) => f.targets.includes(id));

@@ -1,4 +1,4 @@
-import { resolveRipCounterRemoval } from "../run/encounter-icebreaker-counter";
+import { resolveRipCounterRemoval } from "../../mechanics/encounter-icebreaker-counter";
 import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";

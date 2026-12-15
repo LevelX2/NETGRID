@@ -1,7 +1,7 @@
 import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
 import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
-import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {

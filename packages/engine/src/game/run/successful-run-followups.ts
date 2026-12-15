@@ -20,7 +20,7 @@ import { counterAmountMeetsThreshold } from "../counters/counter-thresholds";
 import {
   appendPublicCounterMutation,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 import type {
   ActiveRun,
   SuccessfulRunFollowupExecutionResult,

@@ -1,7 +1,7 @@
 import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,
-} from "../payment/runner-start-credit-refresh";
+} from "../../mechanics/runner-start-credit-refresh";
 import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import { addEncounterBreakerStrength } from "../state/temporary-breaker-strength";
 import {
