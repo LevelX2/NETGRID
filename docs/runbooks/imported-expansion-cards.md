@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **102 Karten**:
-**15 aus Chrysalid Matrix und 87 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **103 Karten**:
+**15 aus Chrysalid Matrix und 88 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 87 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 88 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **126 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **125 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -61,6 +61,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R004 | 1181 | [Camouflage](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r004_camouflage.card-spec.ts) | Programm – Stealth | Aktuelles ICE nur bei ausreichender Stärke passieren; beide Aktivierungen ausschließlich aus Tarncredits | Eigene Vollkarte in DE und EN |
 | RIP-R010 | 1187 | [Kamikaze](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r010_kamikaze.card-spec.ts) | Programm – Icebreaker / Noisy | Opfert sich für den Gesamtbruch und leert die Tarnquellen | Eigene Vollkarte in DE und EN |
 | RIP-R012 | 1189 | [Ninja](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r012_ninja.card-spec.ts) | Programm – Icebreaker / Killer | Gewählte Tarnkarte opfern und aktuelles ICE bei ausreichender Stärke trashen; nur Tarncredits | Eigene Vollkarte in DE und EN |
+| RIP-R015 | 1192 | [Redirector](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r015_redirector.card-spec.ts) | Programm – Icebreaker / Stealth | Brüche je ICE-Typ bepreist, Verstärkung und Bruch ausschließlich aus Tarncredits | Eigene Vollkarte in DE und EN |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
@@ -152,7 +153,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 87 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 88 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -313,7 +314,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 67 offen
+### Repeat Intrusion Patterns: 66 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -339,7 +340,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R008 | Insidious Bug                | E      | Passage ungerezzter ICE vergibt Virusmarker, die ab zwei Markern Rez blockieren; neue Viruswirkung.                           |
 | RIP-R009 | Invalidator                  | E      | Bei nicht wertbarer Agenda eine optionale Trashroute anbieten statt normalem Steal-/Access-Abschluss.                         |
 | RIP-R014 | Perpetual Access             | G      | Alle RIP-Vergaben auf eine Nichtbreaker-Quelle umleiten, anschließend Schwellen-Selbsttrash am Runende.                       |
-| RIP-R015 | Redirector                   | E      | Mehrfach-Subtype-Bruch passt; ausschließliche Zahlung aus Stealth-Quellen fehlt.                                              |
 | RIP-R016 | Rifle                        | E      | Stärkegebundener Würfel-Bypass eines Nichtbreakers mit Kernschadenalternative und vollständigem Stealthverlust.               |
 | RIP-R019 | Bypass Code                  | E      | Gezieltes ICE darf im gestarteten Run nicht gerezzt werden; Bypass einer Karte ist eine andere Wirkung.                       |
 | RIP-R020 | Celeritine Booster           | E      | 6 Credits geben und nach Run volle 6 zurückfordern plus Meat-Schaden; kein bloßer ungenutzter Temporärrest.                   |

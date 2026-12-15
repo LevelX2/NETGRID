@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "278a550da6bd166c247e02ad211a6f8fc0469e79cb2adaf8ef3df53a75ad8bbc",
+    "artworkManifest": "6782768c6647f7796bac257c56133466fca2bb6fede73e95950f41a6f711e4d8",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1093,6 +1093,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-43878b16b3f3c293.webp",
         "sha256": "43878b16b3f3c29356486c6cac3bff081227216d142d84c387eb330ac08b729b"
+      }
+    },
+    {
+      "cardId": 1192,
+      "printingId": "repeat_intrusion_patterns_rip-r015",
+      "printedSpecSHA256": "f8f83bda09f9b2ccca51a1340fb27d705e1564a4f00b78d4290f74d22ae92567",
+      "title": { "de": "Umleiter", "en": "Redirector" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-de-dd76d06ac8f10259.webp",
+        "sha256": "dd76d06ac8f102594db8f36d005ebaeae1c3dc6f24e26a750de03f3c0bc5bc85"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-en-8376ea7d584ac926.webp",
+        "sha256": "8376ea7d584ac926a5fd1c9e0159aa8dbd07a899f59537e3dbbb6fabfcfae7e7"
       }
     },
     {

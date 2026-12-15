@@ -52,6 +52,35 @@ export function deriveBreakerProfile(
     (ability) => ability.kind === "increase_strength",
   );
   if (breaker?.kind !== "break_subroutine") return undefined;
+  const tieredBreaks = abilities.filter((a) => a.kind === "break_subroutine");
+  if (
+    engine.icebreakerCreditSourceRestriction === "stealth" &&
+    tieredBreaks.length > 1 &&
+    new Set(tieredBreaks.map((a) => a.cost.amount)).size > 1 &&
+    tieredBreaks.every(
+      (a) =>
+        a.matches.kind === "ice_subtype" ||
+        a.matches.kind === "ice_subtype_any_of",
+    )
+  ) {
+    // Unequal subtype prices stay in the native quotes, not one scalar hint.
+    const { breakCost: _, ...profile } = breakerProfileWithoutPump(
+      engine,
+      breaker,
+    );
+    return {
+      ...profile,
+      coverage: [
+        ...new Set(
+          tieredBreaks.flatMap((a) => breakerCoverageForMatches(a.matches)),
+        ),
+      ],
+      ...(pump?.kind === "increase_strength"
+        ? { pumpCost: pump.cost.amount, pumpStrengthAmount: pump.amount }
+        : {}),
+    };
+  }
+
   if (
     pump?.kind !== "increase_strength" &&
     breaker.special?.kind === "run_start_random_strength_bonus" &&
