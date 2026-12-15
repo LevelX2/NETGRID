@@ -13,7 +13,7 @@ import { definitionFor } from "../state/card-server-lookup";
 import {
   appendPublicCounterMutation,
   publicCounterMutation,
-} from "./public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 
 type CorpVirusFort = {
   serverId: Exclude<ServerId, "new_remote">;

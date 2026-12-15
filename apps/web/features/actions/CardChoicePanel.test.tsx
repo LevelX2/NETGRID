@@ -15,11 +15,23 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
-import { CardChoicePanel, cardChoiceQuestion } from "./CardChoicePanel";
+import {
+  CardChoicePanel,
+  cardChoiceQuestion,
+  cardChoiceDisplayOptions,
+} from "./CardChoicePanel";
 import { DiscardChoicePanel } from "./ChoicePanels";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { resolveCardDisplayText } from "../cards/card-display-text";
-import { cardChoiceUsesOrderedSelection } from "../../app/action-board-ui";
+import {
+  materialSampleFixture,
+  reachSampleOffer,
+  applyChoice,
+} from "../../../../packages/engine/src/test-fixtures/material-sample-fixture";
+import {
+  shouldUseCardChoicePanel,
+  cardChoiceUsesOrderedSelection,
+} from "../../app/action-board-ui";
 import {
   activation,
   apply,
@@ -122,6 +134,34 @@ function renderChoice(
 describe("card choice context above the cards", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
+
+  it("shows the private stack and only enables legal hardware after committing to Material Sample", () => {
+    const f = materialSampleFixture();
+    const offer = reachSampleOffer(f);
+    expect(
+      shouldUseCardChoicePanel(getPlayerView(offer, "runner").pendingChoice!),
+    ).toBe(false);
+    const state = applyChoice(offer, "runner", "search");
+    const player = buildMatchPlayerOffer(getPlayerView(state, "runner"));
+    const pending = player.pendingChoice!;
+    expect(shouldUseCardChoicePanel(pending)).toBe(true);
+    const cards = cardChoiceDisplayOptions(pending, false).visibleOptions;
+    expect(cards.map((o) => o.card!.instanceId).sort()).toEqual(
+      [...state.runner.stack].sort(),
+    );
+    expect(
+      cardChoiceDisplayOptions(pending, true)
+        .visibleOptions.map((o) => o.card!.instanceId)
+        .sort(),
+    ).toEqual([f.aster, f.pico].sort());
+    const html = renderChoice(pending, "de", de, "de", player);
+    expect(html).toContain("Stack durchsuchen");
+    expect(html).toContain("Auswählbar");
+    expect(html).toContain("Ohne Einbau mischen");
+    expect(html.match(/data-testid="card-choice-option"/g)).toHaveLength(
+      state.runner.stack.length,
+    );
+  });
 
   it("uses the chosen card name in the reveal heading and confirmation prompt", () => {
     const review: VisibleChoiceRequest = {

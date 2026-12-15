@@ -725,6 +725,16 @@ export function runnerGenericDrawDevelopmentSignals(
       : throughputTendency?.strength === "medium"
         ? 10
         : 0;
+  const top = input.playerView.own.runnerStackPreview?.[0];
+  const newAffordablePreview =
+    top?.known &&
+    top.definitionId !== undefined &&
+    (top.cost ?? top.installCost ?? 0) <= input.playerView.own.credits &&
+    ![
+      ...input.playerView.own.gripOrHq,
+      ...(input.playerView.own.rig ?? []),
+    ].some((c) => c.known && c.definitionId === top.definitionId) &&
+    handRotation.handCapacityGap > 0;
   return [
     {
       developmentId: "generic:draw-options",
@@ -746,18 +756,25 @@ export function runnerGenericDrawDevelopmentSignals(
       ],
       actionIds: drawCandidates.map((candidate) => candidate.actionId),
       priorityClass:
-        liquiditySaturation.admissible || fundedDeadHandRotation ? "P5" : "P6",
+        liquiditySaturation.admissible ||
+        fundedDeadHandRotation ||
+        newAffordablePreview
+          ? "P5"
+          : "P6",
       value: liquiditySaturation.admissible
         ? 1
         : (fullHandHasKnownRotationTarget
             ? 18
             : 10 + Math.min(5, handRotation.handCapacityGap)) +
-          (doctrineThroughputActive ? doctrineValue : 0),
+          (doctrineThroughputActive ? doctrineValue : 0) +
+          (newAffordablePreview ? 25 : 0),
       evidenceCode: liquiditySaturation.admissible
         ? "runner_repeated_liquidity_saturation_opens_option_development"
-        : fullHandHasKnownRotationTarget
-          ? "runner_full_hand_has_functionally_dead_rotation_target"
-          : "runner_hand_capacity_accepts_immediate_option_development",
+        : newAffordablePreview
+          ? "runner_private_stack_preview_shows_affordable_new_option"
+          : fullHandHasKnownRotationTarget
+            ? "runner_full_hand_has_functionally_dead_rotation_target"
+            : "runner_hand_capacity_accepts_immediate_option_development",
       ...(liquiditySaturation.admissible
         ? {
             evidenceCodes: [

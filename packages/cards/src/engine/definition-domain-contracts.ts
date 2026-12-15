@@ -39,6 +39,12 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
+  /** A currently installed source reacts to another permanent leaving the Runner rig. */
+  on_other_runner_installation_leaves?: {
+    watchedTypes: readonly ("program" | "hardware")[];
+    effect: "trash_source";
+    visibility: "public";
+  };
   start_of_corp_turn?: readonly (CardLifecycleTriggeredAbilityImplementation & {
     /** A single bounded take_hosted_credits effect; choose any whole amount including zero. */
     chooseHostedCreditAmount?: true;
@@ -77,6 +83,25 @@ export type CardCorpUtilityPlayCostImplementation = {
 };
 
 export type CardCorpUtilityImplementation = (
+  | {
+      kind: "trash_unique_resource_or_remove_heap_then_bad_publicity";
+      badPublicity: number;
+    }
+  | {
+      kind: "trash_up_to_from_rd_gain_credits";
+      maximum: number;
+      creditsPerCard: number;
+    }
+  | {
+      kind: "draw_corp_cards_then_order_hq_on_rd";
+      drawCount: number;
+      putBackCount: number;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
+      kind: "install_hq_ice_innermost_without_install_costs";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
   | {
       /** Optional differently named, shared-subtype replacement; normal costs after the predecessor leaves. */
       kind: "exchange_rezzed_upgrade_from_rd";
@@ -303,8 +328,11 @@ export type CardHiddenReplacementLongtailImplementation =
     };
 
 export type CardCorpTrashInstalledRunnerSourceImplementation = {
+  kind:
+    | "corp_trash_installed_runner_resource"
+    | "corp_return_installed_runner_resource";
+  /** Only meaningful for a trash, never for returning to the Grip. */
   trashCannotBePrevented: boolean;
-  kind: "corp_trash_installed_runner_resource";
   timing: "corp_main";
   cost: { clicks: 1; credits: number };
   target: "source";
@@ -521,6 +549,7 @@ export type CardAccessEffectStepImplementation =
       chooser: "corp";
       counterType: "rip";
       amount: 1;
+      scaleBy?: "source_advancement_counters";
       visibility: "public";
     }
   | {

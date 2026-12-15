@@ -1,3 +1,4 @@
+import { finalizeCorpIceInstallAfterExternalPayment } from "../install/install-card";
 import { startUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { installCard } from "../install/install-card";
 import { payRunnerEventCredits } from "../payment/runner-event-payment";
@@ -280,6 +281,17 @@ export function createPlayBoardRuntimeHosts(
           deps.resolveAdvancementPlacementOperation(state, legalAction),
       },
       operations: {
+        installHqIceInnermostForOperation: (cardId, serverId, action) => {
+          const server = state.corp.servers.find((s) => s.id === serverId);
+          if (!server) throw Error("innermost_hq_ice_operation_missing_fort");
+          finalizeCorpIceInstallAfterExternalPayment(
+            deps.installCardHost(state),
+            cardId,
+            server,
+            action,
+            { placement: "innermost" },
+          );
+        },
         hardwareTrashByCounterEligibleHardwareIds: () =>
           deps.hardwareTrashByCounterEligibleHardwareIds(state),
         resolveHardwareTrashByCounterOperation: (legalAction) =>

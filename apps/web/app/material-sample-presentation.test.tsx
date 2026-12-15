@@ -71,9 +71,11 @@ it.each(["de", "en", "fr"] as const)(
       for (const view of [raw, buildMatchPlayerOffer(raw)]) {
         const choice = view.pendingChoice!;
         const prompt = choicePromptPresentationLabel(choice, locale);
-        const labels = choice.options.map((o) =>
-          choiceOptionPresentationLabel(choice, o, locale, titles, view),
-        );
+        const labels = choice.options
+          .filter((o) => o.selectable !== false)
+          .map((o) =>
+            choiceOptionPresentationLabel(choice, o, locale, titles, view),
+          );
         expect(new Set(labels).size).toBe(labels.length);
         if (state === offer) {
           expect(prompt).toBe(

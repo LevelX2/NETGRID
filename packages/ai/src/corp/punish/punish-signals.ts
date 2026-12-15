@@ -1,3 +1,5 @@
+import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -756,6 +758,18 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
+    const debit = runnerStartAdvancementDebitSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (debit) return [debit];
+    const publicZone = runnerPublicZoneDisruptionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (publicZone) return [publicZone];
     const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );
@@ -808,7 +822,8 @@ function preparationAndResourceTrashSignals(
     }
     const sourceTrash = currentCorpSourceResourceTrash(input, legalAction);
     if (
-      candidate.semanticActionType === "tag.trash_runner_resource" &&
+      (candidate.semanticActionType === "tag.trash_runner_resource" ||
+        candidate.semanticActionType === "tag.return_runner_resource") &&
       (runnerTagged || sourceTrash)
     ) {
       const targetId =
@@ -849,9 +864,14 @@ function preparationAndResourceTrashSignals(
               ? "robust_but_reactive"
               : "visible_state_forced",
           visibleTerminalProjection: false,
-          value: 400 + storedValue * 20,
+          value:
+            sourceTrash?.rule.kind === "corp_return_installed_runner_resource"
+              ? 230 + storedValue * 15 - sourceTrash.rule.cost.credits * 12
+              : 400 + storedValue * 20,
           evidenceCode: sourceTrash
-            ? "corp_engine_legal_paid_source_resource_trash"
+            ? sourceTrash.rule.kind === "corp_return_installed_runner_resource"
+              ? "corp_engine_legal_paid_source_resource_return"
+              : "corp_engine_legal_paid_source_resource_trash"
             : storedValue > 0
               ? "corp_tagged_runner_visible_credit_bank_trash"
               : "corp_tagged_runner_visible_resource_trash",

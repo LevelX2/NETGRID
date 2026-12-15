@@ -1346,9 +1346,13 @@ function validateEffects(
         !isRecord(p) ||
         effect.kind !== "search" ||
         effect.scope !== "stack" ||
-        !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
-          String(effect.target),
-        ) ||
+        ![
+          "program",
+          "non_icebreaker_program",
+          "hardware",
+          "cyberpunk_resource",
+          "any_card",
+        ].includes(String(effect.target)) ||
         Object.keys(p).length !==
           (p.distinctTitleLimit === undefined ? 4 : 5) ||
         (p.distinctTitleLimit !== undefined &&

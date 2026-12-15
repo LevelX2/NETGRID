@@ -141,6 +141,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceShuffleWithoutInstall");
       if (!cardTitle) throw Error("stack_hardware_title_missing");
+      if (option.selectable === false) return cardTitle;
       return actionPresentationText(locale, "choiceInstallFreeHardware", {
         card: cardTitle,
       });
@@ -367,6 +368,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return onPlayRemoveTagsOption(data);
     case "reserve_trade":
       return reserveTradeOption(data);
+    case "runner_hardware_install_bundle":
     case "runner_draw_install":
       return runnerDrawInstallOption(data);
     case "hosted_credit_withdrawal":

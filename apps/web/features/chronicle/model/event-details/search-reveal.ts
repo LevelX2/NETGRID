@@ -23,6 +23,20 @@ export function stackAndHeapSearchDetail(
     say,
     detail,
   } = facts;
+  if (
+    hidden === "p3_37_search_stack_to_grip" &&
+    s("searchFilter") === "cyberpunk_resource"
+  ) {
+    if (action === "play_event") return say("cyberpunkSearchOpened");
+    const count = n("selectedCount");
+    const cards = titles("revealedCardDefinitionIds");
+    if (count === undefined || cards.length !== count || !b("shufflePerformed"))
+      throw Error("bounded_public_cyberpunk_search_chronicle_unbound");
+    return say(count === 0 ? "cyberpunkSearchZero" : "cyberpunkSearchTaken", {
+      count,
+      cards: cards.join(", "),
+    });
+  }
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
   if (hidden === "stack_inspection_remainder")

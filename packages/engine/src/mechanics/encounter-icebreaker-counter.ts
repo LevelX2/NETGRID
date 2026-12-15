@@ -7,12 +7,12 @@ import type {
   ResolvedGameEffect,
   SubroutineDefinition,
 } from "@netgrid/shared";
-import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
-import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
-import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
-import type { buildLegalAction } from "../turn/action-builders";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import { visibleRunnerIcebreaker } from "../ability-engine/public-runner-icebreaker-counters";
+import { isCurrentTemporaryIceEncounter } from "./temporary-ice-encounter";
+import { publicCounterMutation } from "./public-counter-mutations";
+import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
+import type { buildLegalAction } from "../game/turn/action-builders";
 
 export function runnerIcebreakerCounterConditionMet(
   state: GameState,

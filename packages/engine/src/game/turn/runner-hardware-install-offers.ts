@@ -42,8 +42,15 @@ export function buildRunnerGripHardwareInstallActions(
   id: CardInstanceId,
   spendAction: boolean,
   from: "grip" | "reserve_trade" = "grip",
+  hardwareBundleDiscount = 0,
 ): LegalAction[] {
   const { state } = host;
+  if (
+    !Number.isSafeInteger(hardwareBundleDiscount) ||
+    hardwareBundleDiscount < 0 ||
+    (hardwareBundleDiscount > 0 && (spendAction || from !== "grip"))
+  )
+    throw Error("runner_hardware_install_bundle_offer_invalid");
   const card = state.cardInstances[id];
   if (
     !card ||
@@ -55,13 +62,16 @@ export function buildRunnerGripHardwareInstallActions(
   )
     return [];
   const definition = host.cards.definitionFor(state, id);
+  if (definition.type !== "hardware") return [];
+  const printedAndOngoingPrice = runnerInstallCreditCost(state, id, definition);
+  const price = Math.max(0, printedAndOngoingPrice - hardwareBundleDiscount);
+  if (hardwareBundleDiscount > 0 && price === printedAndOngoingPrice) return [];
   if (
-    definition.type !== "hardware" ||
     (spendAction && state.runner.clicks < 1) ||
     !runnerInstallCapabilitiesMet(state, definition) ||
     state.runner.credits +
       host.runner.runnerCostPenaltySupportCreditCapacity(state) <
-      runnerInstallCreditCost(state, id)
+      price
   )
     return [];
   const points =
@@ -83,14 +93,16 @@ export function buildRunnerGripHardwareInstallActions(
   action.costs = action.costs.map((c) => ({
     ...c,
     clicks: spendAction ? 1 : 0,
-    ...(c.credits === undefined
-      ? {}
-      : { credits: runnerInstallCreditCost(state, id) }),
+    ...(c.credits === undefined ? {} : { credits: price }),
   }));
   if (from === "reserve_trade")
     action.payload = {
       ...action.payload,
       ...reserveTradeInstallPayload(state, id),
     };
+  if (hardwareBundleDiscount > 0) {
+    action.actionId += ":hardware_bundle_discount";
+    action.payload = { ...action.payload, hardwareBundleUseDiscount: true };
+  }
   return [action];
 }

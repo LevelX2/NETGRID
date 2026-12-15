@@ -39,7 +39,16 @@ export type CardEffectImplementation =
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
+  | {
+      kind: "refresh_runner_stealth_credits_as_turn_start";
+      visibility: "public";
+    }
   | GainCreditsForRunnerTrashHistoryEffectImplementation
+  | {
+      kind: "gain_credits_per_runner_run_this_turn";
+      amountPerRun: number;
+      visibility: "public";
+    }
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
   | IncreaseTraceBaseStrengthEffectImplementation
@@ -58,7 +67,14 @@ export type CardEffectImplementation =
   | AvoidNextTagEffectImplementation
   | ReturnSourceToGripIfPaidEffectImplementation
   | AddCountersToSourceEffectImplementation
+  | {
+      kind: "mutate_chosen_runner_icebreaker_counter";
+      counterType: "rip" | "breaker_strength_bonus";
+      delta: -1 | 1;
+      visibility: "public";
+    }
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
+  | { kind: "remove_one_public_virus_counter"; visibility: "public" }
   | DamageEffectImplementation
   | TraceEffectImplementation
   | MakeRunEffectImplementation
@@ -115,6 +131,7 @@ export type CardEffectImplementation =
   | AddCurrentEncounterAdditionalSubroutineEffectImplementation
   | AddCurrentRunAccessCountEffectImplementation
   | PassCurrentEncounteredIceEffectImplementation
+  | StartRunnerHardwareInstallBundleEffectImplementation
   | StartRunnerProgramInstallActionBundleEffectImplementation
   | DistributeAdvancementCountersEffectImplementation
   | MoveAdvancementCountersEffectImplementation
@@ -337,6 +354,13 @@ export type PassCurrentEncounteredIceEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+export type StartRunnerHardwareInstallBundleEffectImplementation = {
+  kind: "start_runner_hardware_install_bundle";
+  limit: number;
+  singleInstallDiscount: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type StartRunnerProgramInstallActionBundleEffectImplementation = {
   kind: "start_runner_program_install_action_bundle";
   actionCount: 5;
@@ -536,7 +560,13 @@ export type SearchTrashToGripEffectImplementation = {
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "non_icebreaker_program" | "hardware" | "any_card";
+  filter:
+    | "program"
+    | "non_icebreaker_program"
+    | "hardware"
+    | "cyberpunk_resource"
+    | "any_card";
+  selectionCount?: number;
   optional?: true;
   /** Offer only the found program/hardware for a normal, optional clickless install. */
   installFoundCard?: true;

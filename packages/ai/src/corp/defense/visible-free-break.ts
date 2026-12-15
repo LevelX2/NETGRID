@@ -89,6 +89,7 @@ export function hasFreePublicBreak(
     quote.conditionalIcebreakerStrength ||
     quote.preparedIceEncounter ||
     quote.breakSubroutineAdditionalCostPerSubroutine ||
+    quote.subroutines.some((subroutine) => subroutine.additionalBreakCost) ||
     quote.installedCardEncounter
   )
     return false;

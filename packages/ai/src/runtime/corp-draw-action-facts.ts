@@ -122,6 +122,28 @@ export function corpCandidatePreservesVoluntaryDrawHorizon(
   candidate: ActionSemanticCandidate,
   terminalNeedBeforeMandatoryDraw = false,
 ): boolean {
+  const quotedAction = input.legalActions.find(
+    (action) => action.actionId === candidate.actionId,
+  );
+  if (quotedAction?.payload?.operationRdTrashAmount !== undefined) {
+    const consumption = quotedAction.payload.operationRdTrashAmount;
+    if (
+      typeof consumption !== "number" ||
+      !Number.isSafeInteger(consumption) ||
+      consumption < 0 ||
+      consumption > input.playerView.own.stackOrRdCount
+    )
+      return false;
+    const gross = requireCorpMandatoryGrossDrawCount(input);
+    return !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+      remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+      netDeckConsumption: consumption,
+      mandatoryBaseDrawCount:
+        input.playerView.corpMandatoryBaseDrawQuote!.baseCount,
+      mandatoryGrossDrawCount: gross,
+      terminalNeedBeforeMandatoryDraw,
+    });
+  }
   const horizon = candidate.corpDrawHorizonQuote;
   if (horizon)
     return (

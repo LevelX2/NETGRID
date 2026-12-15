@@ -107,6 +107,7 @@ export type CardImplementationRuntimeHiddenDependencies = {
     shuffleAfterwards: true,
     optional?: true,
     installFoundCard?: true,
+    selectionCount?: number,
     distinctTitleLimit?: number,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip: (

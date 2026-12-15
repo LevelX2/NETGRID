@@ -1,3 +1,6 @@
+import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
+import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
+import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
 import { openReserveTrade } from "../install/reserve-trade";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -156,6 +159,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.valuPakTemporaryProgramInstallCredits = 0;
     flags.delayedInstallStartTurnResolvedSourceIds = [];
     flags.runnerStartOfTurnResolvedSourceIds = [];
+    delete flags.privateStackPreview;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;
@@ -167,6 +171,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     delete flags.incubatorPendingTransforms;
     consumeRunnerFutureActionDebt(state, effects);
     deps.refreshRecurringCredits(state, "runner", effects);
+    resolveCorpAdvancementDebitsAtRunnerStart(state, effects);
     untapRunnerCardsAtTurnStart(state);
     applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction);
   }
@@ -528,6 +533,8 @@ export function createTurnRunnerStartRuntimeResolvers(
       return;
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (startRunnerPrivateInspection(state, sourceId)) return;
+    applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(
       deps.cardImplementationRuntimeDeps,
       state,

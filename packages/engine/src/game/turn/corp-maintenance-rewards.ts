@@ -13,7 +13,7 @@ import { definitionFor } from "../state/card-server-lookup";
 import {
   installedCorpPosition,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 type Reward = NonNullable<GameState["pendingCorpMaintenanceRewards"]>[number];
 function activeRule(state: GameState, id: CardInstanceId) {
   const card = state.cardInstances[id];

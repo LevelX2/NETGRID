@@ -31,6 +31,16 @@ export function executeRunSequenceEffect(
       mergePublicPayload(publicPayload, result.publicPayload);
       return true;
     }
+    case "start_runner_hardware_install_bundle": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (!context.startRunnerHardwareInstallBundle)
+        throw Error("RUNNER_HARDWARE_INSTALL_BUNDLE_CONTEXT_MISSING");
+      context.startRunnerHardwareInstallBundle(
+        effect.limit,
+        effect.singleInstallDiscount,
+      );
+      return true;
+    }
     case "start_runner_program_install_action_bundle": {
       assertPublicVisibility(
         "start_runner_program_install_action_bundle",

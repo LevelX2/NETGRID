@@ -376,6 +376,108 @@ describe("Corp strategic offer comparison before commitment", () => {
       }),
     ).toThrow("corp_strategy:invalid_input");
   }, 120000);
+  it("compares all three midgame tasks before committing and executes each through its own plan", () => {
+    const seed = "2e5cc3f3b27d56eadd01e3f9d191f83c";
+    const decks = {
+      corp: deck("standard_corp_rent_to_own_war_engine"),
+      runner: deck("standard_classic_runner_prep_economy_pressure_2026_07_01"),
+    };
+    const reference = run(undefined, seed, decks, 24);
+    const neutral = run(
+      {
+        mode: "evaluate",
+        scope: "midgame",
+        evaluate(x) {
+          expect(x.context.position.turnSerial).toBeGreaterThan(0);
+          return x.alternatives.map(() => 0);
+        },
+      },
+      seed,
+      decks,
+      24,
+    );
+    expect(neutral.game.actionSequence).toEqual(reference.game.actionSequence);
+    const closing = neutral.choices.find((c) => c.index === 23)!;
+    expect(closing.options.every((o) => o.runnerWindow?.known)).toBe(true);
+    const commands = new Set<string>();
+    for (const goal of ["defense", "economy", "score"]) {
+      const { game, choices } = run(
+        {
+          mode: "evaluate",
+          scope: "midgame",
+          actionIndex: 22,
+          evaluate(x) {
+            expect(x.context.position.turnSerial).toBe(2);
+            expect(x.alternatives.map((o) => o.role).sort()).toEqual([
+              "defense",
+              "economy",
+              "score",
+            ]);
+            expect(
+              x.alternatives.every((o) => o.runnerWindow?.known === false),
+            ).toBe(true);
+            return x.alternatives.map((o) => Number(o.role === goal));
+          },
+        },
+        seed,
+        decks,
+        23,
+      );
+      expect(game.actionSequence.slice(0, 22)).toEqual(
+        reference.game.actionSequence.slice(0, 22),
+      );
+      const c = choices.find((c) => c.index === 22)!;
+      expect(c.options[c.selected]!.role).toBe(goal);
+      commands.add(c.bindings[c.selected]!.action);
+    }
+    expect(commands.size).toBe(3);
+  }, 180000);
+  it.each([
+    {
+      seed: "389b443328681a498c6c4b8b871c2c08",
+      corp: "standard_corp_mr96xg94",
+      runner: "standard_runner_ice_destruction_runner",
+      index: 136,
+      reason: "opening_scope",
+    },
+    {
+      seed: "be449d63e44b05c55b3e44077ae9bb0e",
+      corp: "standard_corp_universal_fast_advance",
+      runner: "standard_classic_runner_prep_economy_pressure_2026_07_01",
+      index: 95,
+      reason: "no_current_agenda",
+    },
+  ])(
+    "labels the last click when the window is $reason",
+    ({ seed, corp, runner, index, reason }) => {
+      const { choices } = run(
+        {
+          mode: "evaluate",
+          scope: "midgame",
+          actionIndex: index,
+          evaluate(x) {
+            expect(x.context.position.clicks).toBe(1);
+            return x.alternatives.map(() => 0);
+          },
+        },
+        seed,
+        { corp: deck(corp), runner: deck(runner) },
+        index + 1,
+      );
+      const one = choices.find((c) => c.index === index)!;
+      expect(
+        one.options.some(
+          (o) =>
+            o.investment === "install_card" &&
+            o.runnerWindow &&
+            !o.runnerWindow.known &&
+            o.runnerWindow.reason === reason,
+        ),
+      ).toBe(true);
+      expect(one.selected).toBe(one.reference);
+    },
+    180000,
+  );
   it("keeps the planner's central target when comparing tasks", () => {
     const start = "361c206a7c4ce8774ff41d4e58cffe92";
     const decks = {

@@ -1,3 +1,7 @@
+import {
+  finishRunnerPublicZoneDisruption,
+  RUNNER_PUBLIC_ZONE_RESOURCE_TRASH,
+} from "../state/runner-public-zone-operation";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -672,6 +676,46 @@ export function resolveRunnerInstalledTrashImminentEvent(
       trashRunnerInstalledCardToHeap(state, targetId, legalAction);
   const trashedCount = resolvedTargetIds.length;
   const effectKind = stringPayload(event, "source");
+  if (effectKind === RUNNER_PUBLIC_ZONE_RESOURCE_TRASH) {
+    const target = targetIds[0];
+    if (!event.source.instanceId || targetIds.length !== 1 || !target)
+      throw Error("operation_runner_resource_trash_unbound");
+    finishRunnerPublicZoneDisruption(
+      state,
+      legalAction,
+      event.source.instanceId,
+      definitionFor(state, target).id,
+      trashedCount ? "trashed" : "prevented",
+    );
+  }
+  if (effectKind === "runner_hardware_departure" && event.source.definitionId) {
+    for (const id of resolvedTargetIds) {
+      const target = definitionFor(state, id);
+      const cause =
+        event.source.instanceId && state.cardInstances[event.source.instanceId];
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        {
+          effectId: `runner-departure:${event.eventId}:${id}`,
+          kind: "trash_card",
+          visibility: "public",
+          side: "runner",
+          reason: "another_runner_installation_left_play",
+          cardDefinitionId: target.id,
+          cardTitle: target.title,
+          sourceDefinitionId: event.source.definitionId,
+          ...(cause
+            ? { sourceTitle: definitionFor(state, cause.instanceId).title }
+            : {}),
+          ...(event.source.instanceId
+            ? { sourceCardInstanceId: event.source.instanceId }
+            : {}),
+          targetCardInstanceId: id,
+          targetCardDefinitionId: target.id,
+        },
+      ];
+    }
+  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     preventedTrashCount: preventedTargetIds.length,

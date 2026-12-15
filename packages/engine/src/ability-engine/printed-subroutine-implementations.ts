@@ -108,6 +108,27 @@ export function printedSubroutineDefinitionForImplementation(
       amount: subroutine.amount,
     };
   }
+  if (
+    subroutine.kind === "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (
+      subroutine.counterType !== "rip" ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      subroutine.amount <= 0 ||
+      !Number.isSafeInteger(subroutine.minimum) ||
+      subroutine.minimum <= 0
+    )
+      throw Error("invalid_printed_icebreaker_counter_parameters");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      amount: subroutine.amount,
+      runnerIcebreakerCounter: {
+        counterType: subroutine.counterType,
+        minimum: subroutine.minimum,
+      },
+    };
+  }
   if (subroutine.kind === "add_icebreaker_strength_penalty") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
       throw Error("Invalid installed icebreaker strength-counter amount.");
@@ -121,6 +142,13 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "trash_installed_program",
+      ...(subroutine.countPerRunnerIcebreakerCounter
+        ? {
+            trashCountByRunnerIcebreakerCounter: {
+              ...subroutine.countPerRunnerIcebreakerCounter,
+            },
+          }
+        : {}),
     };
   }
   if (subroutine.kind === "trash_program_unless_runner_pays") {
@@ -148,6 +176,11 @@ export function printedSubroutineDefinitionForImplementation(
           : "set_next_encounter_lock",
       ...(breakTags.length ? { breakTags } : {}),
     };
+  }
+  if (subroutine.kind === "runner_lose_stealth_credits_from_each_source") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("invalid_stealth_loss_per_source");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "run_duration_ice_strength") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
@@ -230,6 +263,12 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "set_run_jack_out_additional_cost",
+      ...(subroutine.perRunnerIcebreakerCounter !== undefined
+        ? {
+            jackOutCostPerRunnerIcebreakerCounter:
+              subroutine.perRunnerIcebreakerCounter,
+          }
+        : {}),
       amount,
       ...(breakTags.length ? { breakTags } : {}),
     };
@@ -366,6 +405,12 @@ export function printedSubroutineDefinitionForImplementation(
       type: "do_damage",
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
+      ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+        ? {
+            damagePerRunnerIcebreakerCounter:
+              subroutine.damagePerRunnerIcebreakerCounter,
+          }
+        : {}),
       preventable: subroutine.preventable,
       ...(subroutine.endRunAfterDamage === true
         ? { endRunAfterDamage: true as const }

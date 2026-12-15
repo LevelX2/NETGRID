@@ -17,7 +17,7 @@ import {
   appendCounterThresholdVisibilityEnded,
   appendPublicCounterMutation,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 import { counterThresholdDeactivated } from "../counters/counter-thresholds";
 
 export type CounterUtilityTriggerExecutionHost = {

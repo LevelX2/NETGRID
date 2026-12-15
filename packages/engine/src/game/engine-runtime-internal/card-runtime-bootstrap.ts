@@ -1,3 +1,4 @@
+import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { installCard } from "../install/install-card";
@@ -321,17 +322,7 @@ export function configureCardRuntimeBootstrap() {
   ): { publicPayload: Record<string, string | number | boolean> } {
     if (amount !== 2 || state.corp.rd.length < amount)
       throw new Error("R&D enthält nicht genug Karten für diese Kosten.");
-    const trashed = state.corp.rd.slice(0, amount);
-    for (const cardId of trashed) {
-      removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: false,
-        rezzed: false,
-        zone: { side: "corp", zone: "archives" },
-      };
-    }
+    const trashed = trashCorpRdTopFacedown(state, amount);
     const payload = {
       hiddenZoneBarrier: true,
       hiddenZoneAction: "trash_top_corp_rd",
