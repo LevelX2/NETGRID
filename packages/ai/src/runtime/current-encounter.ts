@@ -80,7 +80,7 @@ export function currentEncounterNextOnlySubroutineHasNoTarget(
       targets.every(
         (s) =>
           s.programTarget === "faceup_runner_controlled_programs" &&
-          s.eligibleProgramTargetCount === 0,
+          (s.eligibleProgramTargetCount === 0 || s.amount === 0),
       )
     );
   }

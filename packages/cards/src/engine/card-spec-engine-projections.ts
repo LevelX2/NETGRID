@@ -439,6 +439,13 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "trash_installed_program",
+          ...(subroutine.countPerRunnerIcebreakerCounter
+            ? {
+                trashCountByRunnerIcebreakerCounter: {
+                  ...subroutine.countPerRunnerIcebreakerCounter,
+                },
+              }
+            : {}),
           ...(subroutine.programTarget
             ? { programTarget: subroutine.programTarget }
             : {}),

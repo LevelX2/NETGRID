@@ -31,6 +31,7 @@ type EncounterFixtureOptions = {
   definitionId?: number;
   breakerDefinitionId?: number;
   secondBreakerDefinitionId?: number;
+  utilityDefinitionId?: number;
   rezCost?: number;
   outer?: { definitionId: number; rezCost: number };
 };
@@ -43,6 +44,7 @@ export function gladiatorEncounter({
   definitionId = gladiator,
   breakerDefinitionId = raptor,
   secondBreakerDefinitionId = 248,
+  utilityDefinitionId = 276,
   rezCost = definitionId === gladiator ? 8 : 5,
   outer,
 }: EncounterFixtureOptions = {}) {
@@ -75,7 +77,7 @@ export function gladiatorEncounter({
   );
   const nonBreaker = addInstalledRunnerProgramForTest(
     before,
-    276,
+    utilityDefinitionId,
     "nonbreaker",
   );
   if (amount) {
@@ -129,5 +131,6 @@ export function gladiatorEncounter({
     agenda,
     server,
     outerIce,
+    nonBreaker,
   };
 }

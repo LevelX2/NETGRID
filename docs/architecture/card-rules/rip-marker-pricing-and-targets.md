@@ -71,3 +71,13 @@ Die Auswahl bindet den aktuellen Run, das ICE, die Subroutine, den
 Markerbetrag und die konkrete Zielinstanz. Sie prüft ihre Bindung, die
 Zielgültigkeit und das Markerprädikat erneut. Danach setzt der Runner
 die Begegnung fort; erst an deren Ende folgt die reguläre Benutzungsmarkierung.
+
+## Gruppenbezogener Programmtrash
+
+Virtual Firestorm ermittelt bei Auflösung die gesamte öffentliche RIP-Summe,
+begrenzt die verbindliche Auswahl auf die Zahl der öffentlich installierten
+Programme und gibt sie als eine Wahl an die Korp. Die Engine prüft Zahl,
+Eindeutigkeit, Aktualität und fortbestehende Zielbindung vor der gemeinsamen
+Trash-Prävention. Geschützte Ziele bleiben bestehen; die anderen werden
+regulär getrasht. Null Marker bedeuten keine Wahl und keinen Programmtrash;
+das getrennte Runende bleibt wirksam.

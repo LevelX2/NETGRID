@@ -258,6 +258,10 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceIceInstanceId: string;
         selectedOptionId: string;
         targetCardInstanceId: string;
+        additionalTargets?: readonly {
+          optionId: string;
+          cardInstanceId: string;
+        }[];
       }
     | {
         kind: "agenda_purge_install_targets";

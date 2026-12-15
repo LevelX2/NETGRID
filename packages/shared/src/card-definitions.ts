@@ -105,6 +105,10 @@ export type SubroutineType =
 export type SubroutineDefinition = {
   runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
   programTarget?: "faceup_runner_controlled_programs";
+  trashCountByRunnerIcebreakerCounter?: {
+    counterType: "rip";
+    multiplier: number;
+  };
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */
   provenance?: SubroutineProvenance;

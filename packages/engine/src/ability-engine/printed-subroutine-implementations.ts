@@ -142,6 +142,13 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "trash_installed_program",
+      ...(subroutine.countPerRunnerIcebreakerCounter
+        ? {
+            trashCountByRunnerIcebreakerCounter: {
+              ...subroutine.countPerRunnerIcebreakerCounter,
+            },
+          }
+        : {}),
     };
   }
   if (subroutine.kind === "trash_program_unless_runner_pays") {

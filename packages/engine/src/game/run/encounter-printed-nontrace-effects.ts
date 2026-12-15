@@ -922,6 +922,21 @@ function trashProgramTargets(
     : state.runner.rig.programs;
 }
 
+function requiredProgramTrashSelectionCount(
+  state: GameState,
+  subroutine: SubroutineDefinition | undefined,
+): number {
+  if (subroutine?.trashCountByRunnerIcebreakerCounter !== undefined)
+    throw Error("unresolved_program_trash_count");
+  const count =
+    subroutine?.type === "trash_installed_program"
+      ? (subroutine.amount ?? 1)
+      : 1;
+  if (!Number.isSafeInteger(count) || count < 0)
+    throw Error("invalid_program_trash_count");
+  return Math.min(count, trashProgramTargets(state, subroutine).length);
+}
+
 export function resolveDirectTrashProgramSubroutine(
   host: EncounterPrintedNonTraceHost,
   options: {
@@ -938,7 +953,9 @@ export function resolveDirectTrashProgramSubroutine(
       : {}),
     ...(options.subroutine ? { subroutineId: options.subroutine.id } : {}),
   };
-  if (trashProgramTargets(host.state, options.subroutine).length === 0) {
+  if (
+    requiredProgramTrashSelectionCount(host.state, options.subroutine) === 0
+  ) {
     if (
       options.definition &&
       options.subroutine &&
@@ -1078,16 +1095,90 @@ export function resolveTrashProgramChoice(
         "end_run_trash_program_and_run_lock")
   )
     throw new Error("Die Trace-Programmtrash-Fortsetzung passt nicht mehr.");
-  const selectedOptionId =
-    host.choices.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
-  const targetProgramId = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  )?.value as CardInstanceId | undefined;
+  const selectedOptionIds = host.choices.selectedChoiceIds(
+    playerAction.selectedChoices,
+  );
+  const required = requiredProgramTrashSelectionCount(host.state, subroutine);
+  const targets = selectedOptionIds.map(
+    (id) =>
+      choice.options.find(
+        (option) => option.id === id && option.selectable !== false,
+      )?.value,
+  );
+  const eligible = trashProgramTargets(host.state, subroutine);
   if (
-    !targetProgramId ||
-    !trashProgramTargets(host.state, subroutine).includes(targetProgramId)
+    !required ||
+    choice.minSelections !== required ||
+    choice.maxSelections !== required ||
+    selectedOptionIds.length !== required ||
+    new Set(targets).size !== required ||
+    !targets.every(
+      (target): target is CardInstanceId =>
+        typeof target === "string" && eligible.includes(target),
+    )
   )
-    throw new Error("Das gewählte Programm ist nicht mehr installiert.");
+    throw Error("program_trash_target_group_changed");
+  if (
+    subroutine.type === "trash_installed_program" &&
+    subroutine.amount !== undefined
+  ) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      cardId: context.sourceIceId,
+      sourceDefinitionId: sourceDefinition.id,
+    };
+    const prevented = host.trash.openRunnerInstalledTrashPreventionWindow(
+      targets,
+      "trash_program_subroutine",
+      legalAction,
+    );
+    if (!prevented) {
+      for (const id of targets)
+        if (trashProgramTargets(host.state, subroutine).includes(id))
+          host.trash.trashRunnerInstalledProgram(id);
+      const trashed = targets.filter((id) =>
+        host.state.runner.heap.includes(id),
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        trashedCardType: "program",
+        trashedCount: trashed.length,
+      };
+      appendResolvedSubroutineEffect(
+        legalAction,
+        sourceDefinition,
+        context.subroutineIndex,
+        subroutine,
+        undefined,
+        { cardsTrashed: trashed.length },
+      );
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        ...trashed.map((id, i) => {
+          const definition = host.cards.definitionFor(id);
+          return {
+            effectId: `subroutine_program_trash_${context.subroutineIndex + 1}_${i + 1}`,
+            kind: "trash_card" as const,
+            visibility: "public" as const,
+            side: "runner" as const,
+            reason: "subroutine_program_trash_target",
+            amount: 1,
+            cardsTrashed: 1,
+            cardDefinitionId: definition.id,
+            cardTitle: definition.title,
+            sourceDefinitionId: sourceDefinition.id,
+            sourceTitle: sourceDefinition.title,
+            sourceCardInstanceId: context.sourceIceId,
+            targetCardInstanceId: id,
+          };
+        }),
+      ];
+    }
+    host.state.activeSide = "runner";
+    if (host.state.pendingChoice === choice) delete host.state.pendingChoice;
+    return { traceSuccessContinuation: false };
+  }
+  const targetProgramId = targets[0]!;
   const targetDefinition = host.cards.definitionFor(targetProgramId);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -1178,6 +1269,11 @@ function startTrashProgramChoice(
     input.continuation === "trace_success" ? trace?.traceId : run?.runId;
   if (!continuationId)
     throw new Error("Programmtrash-Choice benötigt eine Fortsetzungsbindung.");
+  const quantity = requiredProgramTrashSelectionCount(
+    host.state,
+    input.subroutine,
+  );
+  if (!quantity) throw Error("empty_program_trash_choice");
   const choiceId = `trash_installed_program_${host.state.stateVersion + 1}`;
   host.state.pendingChoice = {
     choiceId,
@@ -1202,8 +1298,8 @@ function startTrashProgramChoice(
         value: cardId,
       }),
     ),
-    minSelections: 1,
-    maxSelections: 1,
+    minSelections: quantity,
+    maxSelections: quantity,
     stateVersion: host.state.stateVersion + 1,
     visibility: "public",
   };

@@ -5575,6 +5575,22 @@
             }
           },
           {
+            "cardId": 1143,
+            "printingId": "repeat_intrusion_patterns_rip-c043",
+            "title": {
+              "de": "Virtueller Feuersturm",
+              "en": "Virtual Firestorm"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-en-f771a98f4a7269d0.webp",
+              "sha256": "f771a98f4a7269d007121ddb2cb05404afd3f3dcfcf824cbad441fd6aaf9de24"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-de-74c869ec3aed17c3.webp",
+              "sha256": "74c869ec3aed17c388cfb2cf50dc48eee52aa9fe123dd14b5e27edb12ee23336"
+            }
+          },
+          {
             "cardId": 1144,
             "printingId": "repeat_intrusion_patterns_rip-c044",
             "title": {

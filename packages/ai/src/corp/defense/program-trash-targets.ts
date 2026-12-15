@@ -61,6 +61,11 @@ export function corpProgramTrashChoiceContext(
       ...context,
       serverId: run.attackedServerId,
       programTarget: subroutine.programTarget,
+      requiredSelections:
+        subroutine.type === "trash_installed_program" &&
+        subroutine.amount !== undefined
+          ? Math.min(subroutine.amount, choice.options.length)
+          : 1,
       origin: { kind: "encounter" as const, runId },
     };
   }
@@ -100,6 +105,7 @@ export function corpProgramTrashChoiceContext(
     ...context,
     serverId,
     programTarget: subroutine.programTarget,
+    requiredSelections: 1,
     origin: { kind: "trace_success" as const, traceId: trace.traceId },
   };
 }
@@ -125,8 +131,9 @@ export function rankCorpProgramTrashChoiceOptionIds(
     choice.kind !== "select_cards" ||
     choice.visibility !== "public" ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1 ||
+    context.requiredSelections <= 0 ||
+    choice.minSelections !== context.requiredSelections ||
+    choice.maxSelections !== context.requiredSelections ||
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||
     action.source !== "game_rule" ||
@@ -134,8 +141,8 @@ export function rankCorpProgramTrashChoiceOptionIds(
     action.expiresAtStateVersion !== input.playerView.stateVersion ||
     action.choiceRequirements?.length !== 1 ||
     requirement?.choiceId !== choice.choiceId ||
-    requirement.minSelections !== 1 ||
-    requirement.maxSelections !== 1 ||
+    requirement.minSelections !== context.requiredSelections ||
+    requirement.maxSelections !== context.requiredSelections ||
     selectableOptions.length === 0 ||
     requirement.optionIds.length !== selectableOptions.length
   ) {
@@ -183,55 +190,55 @@ export function rankCorpProgramTrashChoiceOptionIds(
   );
   return {
     coverageStatus: complete ? "complete" : "unknown",
-    optionIds: [
-      optionBindings
-        .map((binding) => {
-          const card = visiblePrograms.get(binding.cardId!);
-          if (!card?.definitionId)
-            throw new Error(
-              "A bound public Runner program lacks a definition id.",
-            );
-          // Use the same validated post-trash board as the coverage comparison.
-          const projection = binding.projection;
-          const removed =
-            complete && projection?.status === "complete"
-              ? (input.playerView.opponent.rig ?? []).filter(
-                  (before) =>
-                    isKnownInstalledRunnerProgram(before) &&
-                    !projection.runnerRig.some(
-                      (after) => after.instanceId === before.instanceId,
-                    ),
-                )
-              : [card];
-          return {
-            optionId: binding.optionId,
-            loss: losses.get(card.instanceId)!,
-            score: removed.reduce(
-              (total, program) =>
-                total +
-                programTrashTargetScore(
-                  program,
-                  rolesForCardId(program.definitionId),
-                ),
-              0,
-            ),
-          };
-        })
-        .sort((left, right) => {
-          const coverage =
-            complete &&
-            left.loss.status === "complete" &&
-            right.loss.status === "complete"
-              ? right.loss.lostAffordableIce - left.loss.lostAffordableIce ||
-                right.loss.additionalCredits - left.loss.additionalCredits
-              : 0;
-          return (
-            coverage ||
-            right.score - left.score ||
-            left.optionId.localeCompare(right.optionId)
+    optionIds: optionBindings
+      .map((binding) => {
+        const card = visiblePrograms.get(binding.cardId!);
+        if (!card?.definitionId)
+          throw new Error(
+            "A bound public Runner program lacks a definition id.",
           );
-        })[0]!.optionId,
-    ],
+        // Use the same validated post-trash board as the coverage comparison.
+        const projection = binding.projection;
+        const removed =
+          complete && projection?.status === "complete"
+            ? (input.playerView.opponent.rig ?? []).filter(
+                (before) =>
+                  isKnownInstalledRunnerProgram(before) &&
+                  !projection.runnerRig.some(
+                    (after) => after.instanceId === before.instanceId,
+                  ),
+              )
+            : [card];
+        return {
+          optionId: binding.optionId,
+          loss: losses.get(card.instanceId)!,
+          score: removed.reduce(
+            (total, program) =>
+              total +
+              programTrashTargetScore(
+                program,
+                rolesForCardId(program.definitionId),
+              ),
+            0,
+          ),
+        };
+      })
+      .sort((left, right) => {
+        const coverage =
+          complete &&
+          left.loss.status === "complete" &&
+          right.loss.status === "complete"
+            ? right.loss.lostAffordableIce - left.loss.lostAffordableIce ||
+              right.loss.additionalCredits - left.loss.additionalCredits
+            : 0;
+        return (
+          coverage ||
+          right.score - left.score ||
+          left.optionId.localeCompare(right.optionId)
+        );
+      })
+      .slice(0, context.requiredSelections)
+      .map((binding) => binding.optionId),
   };
 }
 
