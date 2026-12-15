@@ -164,7 +164,11 @@ export type StorageHealth = {
 export type SqliteMatchStorageOptions = {
   dbPath: string;
   backupDir?: string;
-  initialCleanupPolicy?: { enabled: boolean; olderThanDays: number };
+  initialCleanupPolicy?: {
+    enabled: boolean;
+    olderThanDays: number;
+    vacuumAfter?: boolean;
+  };
 };
 
 export type BackupManifest = {
@@ -2088,6 +2092,27 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return policy;
   }
 
+  // Revisit deferred compaction on the next pass, even without new deletions.
+  private compactIdleDatabase(): void {
+    const free = this.pragmaNumber("freelist_count");
+    const bytes = free * this.pragmaNumber("page_size");
+    if (
+      bytes < 1024 * 1024 ||
+      (free * 10 < this.pragmaNumber("page_count") && bytes < 64 * 1024 * 1024)
+    )
+      return;
+    if (
+      this.db
+        .prepare(
+          "SELECT 1 FROM matches WHERE status NOT IN (?, ?, ?, ?) LIMIT 1",
+        )
+        .get(...AUTOMATIC_CLEANUP_STATUSES)
+    )
+      return;
+    this.db.exec("VACUUM");
+    this.integrityCheck();
+  }
+
   async runMaintenanceCleanupPolicy(
     now = new Date(),
   ): Promise<StorageMaintenanceCleanupPolicyRunResult> {
@@ -2121,6 +2146,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     };
     const preview = this.maintenanceCleanupPreviewInternal(filters, now);
     if (preview.matchCount === 0) {
+      if (policy.vacuumAfter) this.compactIdleDatabase();
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
@@ -2146,16 +2172,24 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           filters,
           previewId: preview.previewId,
           createBackup: policy.createBackup === true,
-          ...(policy.vacuumAfter === true ? { vacuumAfter: true } : {}),
         },
         now,
       );
+      let vacuumError = false;
+      if (policy.vacuumAfter) {
+        try {
+          this.compactIdleDatabase();
+        } catch {
+          vacuumError = true;
+        }
+      }
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
         finishedAt,
         matchedCount: preview.matchCount,
         deletedCount: applyResult.deletedCount,
+        ...(vacuumError ? { errorCode: "cleanup_compaction_failed" } : {}),
         approximateBytes: applyResult.approximateBytes,
         backupCreated: applyResult.backupCreated,
         ...(applyResult.backup
@@ -4255,16 +4289,14 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const normalized = normalizeCleanupFilters(filters);
     const statuses = new Set(normalized.statuses);
     const olderThanSeconds = normalized.olderThanMinutes * 60;
-    const matches = this.maintenanceMatchesInternal(
-      { limit: normalized.limit ?? 500 },
-      now,
-    )
+    const matches = this.maintenanceMatchesInternal({}, now)
       .filter((match) => statuses.has(match.status))
       .filter((match) => match.ageSeconds >= olderThanSeconds)
       .filter(
         (match) =>
           normalized.includeProtected === true || !match.retentionProtected,
       )
+      .reverse()
       .slice(0, normalized.limit ?? 500);
     const statusCounts: Partial<Record<MatchStatus, number>> = {};
     for (const match of matches)
@@ -4806,7 +4838,10 @@ function retentionProtectionFromRecordJson(recordJson: string): {
         : {}),
     };
   } catch {
-    return { protected: false };
+    throw new StorageError(
+      "storage_corrupt",
+      "Aufbewahrungsschutz des Spiels ist nicht lesbar.",
+    );
   }
 }
 

@@ -25,6 +25,8 @@
       "aiTrace": "Maintenance des traces IA"
     },
     "auth": {
+      "backToGame": "Retour au jeu",
+      "confirmAccountPassword": "Confirmer le mot de passe du compte administrateur",
       "separateAccess": "L’accès administratif est séparé des sessions de match et de joueur.",
       "checking": "Vérification de la session …",
       "setupRequired": "Configuration locale de l’opérateur requise",
@@ -400,6 +402,7 @@
       "newPassword": "Nouveau mot de passe",
       "passwordHelp": "Au moins 15 caractères ; toutes les sessions se termineront après le changement.",
       "administration": "Administration",
+      "backend": "Ouvrir la console",
       "inviteTitle": "Inviter un joueur",
       "inviteSelfHelp": "Chaque lien permet une seule inscription, sans limite de temps. Copiez-le avant de quitter le profil. Seuls les administrateurs voient la note.",
       "inviteNote": "Note (facultative)",

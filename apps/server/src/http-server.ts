@@ -1106,10 +1106,7 @@ export function createNetgridHttpServer(
   });
   const httpDrain = new HttpConnectionDrain(server);
   realtime.attach(server);
-  const cleanupTimer =
-    deploymentConfig.profile !== "private_internet"
-      ? startMaintenanceCleanupTimer(activeService, server)
-      : undefined;
+  const cleanupTimer = startMaintenanceCleanupTimer(activeService, server);
   return {
     server,
     service: activeService,
@@ -2548,6 +2545,103 @@ async function routeHttp(
       return;
     }
 
+    const maintenancePath = url.pathname.startsWith(
+      "/api/storage/maintenance/",
+    );
+    const accountOnly =
+      deploymentConfig.profile === "private_internet" &&
+      deploymentConfig.maintenanceBaseUrl === deploymentConfig.webBaseUrl;
+    const adminProbe = url.pathname === "/api/account/admin/maintenance";
+    let maintenanceViaAccount = false;
+    if (maintenancePath || adminProbe) {
+      response.setHeader("cache-control", "no-store");
+      const token = accountSessionToken(request);
+      const auth =
+        token && accountAuth
+          ? await accountAuth.authenticateSession(token)
+          : undefined;
+      if (
+        accountOnly ||
+        adminProbe ||
+        (isLocalProductProfile(deploymentConfig) &&
+          auth?.ok &&
+          auth.account.role === "admin" &&
+          auth.session.authStrength === "password" &&
+          !maintenanceSessionToken(request))
+      ) {
+        if (!ensureMaintenanceTransport(response, request, deploymentConfig))
+          return;
+        if (!accountAuth)
+          return sendJson(response, 503, accountUnavailablePayload());
+        if (!auth?.ok || !token)
+          return sendJson(response, 401, accountAuthRequiredPayload());
+        if (
+          auth.account.role !== "admin" ||
+          auth.session.authStrength !== "password"
+        )
+          return sendJson(response, 403, accountRequestRejectedPayload());
+        if (adminProbe && request.method === "GET")
+          return sendJson(response, 200, { ok: true });
+        if (request.method !== "GET") {
+          if (!ensureMaintenanceOrigin(response, request, deploymentConfig))
+            return;
+          const csrf = firstHeaderValue(request.headers["x-netgrid-csrf"]);
+          if (!csrf || !(await accountAuth.verifyCsrf(token, csrf)))
+            return sendJson(response, 403, maintenanceRequestRejectedPayload());
+        }
+        if (
+          url.pathname === "/api/storage/maintenance/auth/session" &&
+          request.method === "GET"
+        ) {
+          const csrfToken = await accountAuth.sessions.restoreCsrfToken(token);
+          if (!csrfToken)
+            return sendJson(response, 401, accountAuthRequiredPayload());
+          return sendJson(response, 200, {
+            session: auth.session,
+            csrfToken,
+            accountAdmin: true,
+            loginName: auth.account.loginName,
+            internet: accountOnly,
+          });
+        }
+        if (
+          url.pathname === "/api/storage/maintenance/auth/reauthenticate" &&
+          request.method === "POST"
+        ) {
+          if (
+            !checkRateLimit(
+              response,
+              rateLimiter,
+              "token_probe",
+              request,
+              deploymentConfig,
+              "storage-maintenance-reauthenticate",
+            )
+          )
+            return;
+          const body = await readJson(request);
+          if (
+            typeof body.password !== "string" ||
+            !(await accountAuth.confirmMaintenance(token, body.password))
+          )
+            return sendJson(response, 403, maintenanceAuthInvalidPayload());
+          return sendJson(response, 200, { ok: true });
+        }
+        if (url.pathname.startsWith("/api/storage/maintenance/auth/"))
+          return sendJson(response, 403, maintenanceRequestRejectedPayload());
+        if (
+          isSensitiveMaintenanceOperation(url.pathname, request.method) &&
+          !accountAuth.consumeMaintenanceConfirmation(auth.session.sessionId)
+        )
+          return sendJson(
+            response,
+            403,
+            maintenanceReauthenticationRequiredPayload(),
+          );
+        maintenanceViaAccount = true;
+      }
+    }
+
     if (
       url.pathname === "/api/storage/maintenance/auth/login" &&
       request.method === "POST"
@@ -2740,7 +2834,7 @@ async function routeHttp(
       return;
     }
 
-    if (url.pathname.startsWith("/api/storage/maintenance/")) {
+    if (maintenancePath && !maintenanceViaAccount) {
       const authenticated =
         mayAccessLocalReadOnlyAnalysisWithoutMaintenanceAuth(
           request,
@@ -2798,6 +2892,7 @@ async function routeHttp(
       if (!accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
       if (
+        !accountOnly &&
         !ensureLocalAccountPolicyMaintenanceAccess(
           response,
           request,
@@ -4705,18 +4800,24 @@ export function createConfiguredStorage(env: NodeJS.ProcessEnv = process.env) {
 
 function initialCleanupPolicyFromEnvironment(
   env: NodeJS.ProcessEnv,
-): { enabled: boolean; olderThanDays: number } | undefined {
+):
+  | { enabled: boolean; olderThanDays: number; vacuumAfter?: boolean }
+  | undefined {
   const raw = envValue(env, "NETGRID_INITIAL_CLEANUP_RETENTION_DAYS");
   if (!raw) return undefined;
   if (raw === "never") return { enabled: false, olderThanDays: 30 };
   const days = Number(raw);
-  if (![7, 30, 90, 180, 365].includes(days)) {
+  if (!Number.isInteger(days) || days < 1 || days > 3650) {
     throw new StorageError(
       "storage_config_invalid",
       "Die initiale Spielaufbewahrung ist ungültig.",
     );
   }
-  return { enabled: true, olderThanDays: days };
+  return {
+    enabled: true,
+    olderThanDays: days,
+    vacuumAfter: envValue(env, "NETGRID_INITIAL_CLEANUP_VACUUM") === "true",
+  };
 }
 
 function advertisedServerHost(bindHost: string): string {

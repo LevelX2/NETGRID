@@ -24,7 +24,13 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
   assert.equal(server.NETGRID_ALLOWED_ORIGINS, env.NETGRID_WEB_BASE_URL);
   assert.equal(server.NETGRID_SERVER_BASE_URL, env.NETGRID_WEB_BASE_URL);
   assert.equal(server.NETGRID_SERVER_HOST, "127.0.0.1");
-  assert.equal(server.NETGRID_MAINTENANCE_ENABLED, "false");
+  assert.equal(server.NETGRID_MAINTENANCE_ENABLED, "true");
+  assert.equal(
+    server.NETGRID_MAINTENANCE_ALLOWED_ORIGINS,
+    env.NETGRID_WEB_BASE_URL,
+  );
+  assert.equal(server.NETGRID_MAINTENANCE_TRUSTED_PROXY_ADDRESSES, "127.0.0.1");
+  assert.equal(server.NETGRID_INITIAL_CLEANUP_RETENTION_DAYS, undefined);
   assert.equal(
     server.NETGRID_SQLITE_STORAGE_PATH,
     path.join(
