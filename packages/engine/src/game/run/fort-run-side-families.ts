@@ -766,6 +766,10 @@ export function resolveHammerStealthLossChoice(
     requiredLoss <= 0
   )
     throw new Error("Post-Break-Stealth-Choice ist ungueltig gebunden.");
+  const binding = choice.continuation;
+  if (binding?.family !== "runner_post_break_stealth_loss")
+    throw Error("post_break_stealth_loss_source_unbound");
+  const breakerDefinition = host.cards.definitionFor(binding.breakerInstanceId);
   const selectedOptionIds = selectedChoiceIds(playerAction.selectedChoices);
   if (new Set(selectedOptionIds).size !== selectedOptionIds.length)
     throw new Error("Hammer-Stealth-Auswahl enthaelt doppelte Optionen.");
@@ -808,6 +812,7 @@ export function resolveHammerStealthLossChoice(
     hiddenZoneAction: "v1922_post_break_stealth_loss_distribution",
     selectedCount: selectedOptionIds.length,
     postBreakStealthLoss: requiredLoss,
+    postBreakStealthBreakerDefinitionId: breakerDefinition.id,
   };
   return {
     handled: true,

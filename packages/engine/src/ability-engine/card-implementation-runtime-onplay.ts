@@ -151,8 +151,8 @@ export function executeOnPlayCardImplementationAbility(
         Boolean(state.pendingCorpCreditGainReplacement),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
-      drawCards: (side, amount) => {
-        const drawn = deps.drawCards(state, side, amount);
+      drawCards: (side, amount, deckEnd) => {
+        const drawn = deps.drawCards(state, side, amount, deckEnd);
         if (
           side === "runner" &&
           (state.runnerDrawSequence ||

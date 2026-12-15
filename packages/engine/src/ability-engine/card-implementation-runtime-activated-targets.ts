@@ -1,4 +1,5 @@
 import { hostedCreditAdditionAmount } from "./hosted-credit-amount";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import {
   advancementSourceContext,
   quoteAdvancementDistribution,
@@ -113,6 +114,9 @@ export function activatedAbilityPayload(
     hostedCreditTakeEffect,
     configuredHostedCreditTakeAmount,
     availableHostedCredits,
+  );
+  const orderedCreditFormula = ability.effects.some(
+    (effect) => stateDependentCreditEffect(effect) !== undefined,
   );
   const directCreditGain = ability.effects.reduce(
     (sum, effect) =>
@@ -238,13 +242,14 @@ export function activatedAbilityPayload(
         }
       : {}),
     ...(ability.label ? { cardImplementationAbilityLabel: ability.label } : {}),
-    ...(totalImmediateCreditGain > 0 ||
-    advancementCounterCreditGain !== undefined
+    ...(!orderedCreditFormula &&
+    (totalImmediateCreditGain > 0 || advancementCounterCreditGain !== undefined)
       ? {
           gainCreditsAmount: totalImmediateCreditGain,
         }
       : {}),
-    ...(ability.effects.length === 1 &&
+    ...(!orderedCreditFormula &&
+    ability.effects.length === 1 &&
     ability.effects[0]?.kind === "gain_credits" &&
     ability.effects[0].visibility === "public" &&
     (ability.effects[0].recipient === "controller" ||

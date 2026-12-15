@@ -290,6 +290,7 @@ export function choosePlanFirstLiveAction(
           dependencies.discardKeepScore,
           options.corpAgendaProbe?.strategy,
           options.corpProtectionOrder,
+          options.corpStrategyRequest?.protectionTrial,
         );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
@@ -358,6 +359,9 @@ export function choosePlanFirstLiveAction(
     } else {
       const prepared = prepareCorpTurnPlanner({
         input,
+        ...(options.corpStrategyRequest
+          ? { strategyRequest: options.corpStrategyRequest }
+          : {}),
         ...(options.corpProjectTrial
           ? { projectTrial: options.corpProjectTrial }
           : {}),

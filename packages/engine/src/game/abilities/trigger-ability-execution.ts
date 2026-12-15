@@ -1,3 +1,5 @@
+import { resolveRipCounterRemoval } from "../run/encounter-icebreaker-counter";
+import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import {
@@ -118,6 +120,10 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.requiredInstallRun === "unavailable") {
+    resolveRequiredInstallRunUnavailable(state, legalAction);
+    return handled(legalAction);
+  }
   if (legalAction.payload?.corpIceReserveAction === "prepare") {
     executeCorpIceReservePreparation(
       state,
@@ -141,6 +147,15 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+    resolveRipCounterRemoval(
+      state,
+      legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
+    );
+    return handled(legalAction);
   }
   if (
     legalAction.payload?.actionEconomyAbility === "accept_extra_action_offer"
@@ -240,7 +255,7 @@ export function handleTriggerAbilityExecution(
       throw new Error(
         "Die Runner-Resource deklariert keine Corp-Trash-Ability.",
       );
-    if (corpTrashAbility.trashCannotBePrevented !== true)
+    if (typeof corpTrashAbility.trashCannotBePrevented !== "boolean")
       throw Error("corp_trash_source_prevention_contract_missing");
     if (corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits)
       throw new Error(
@@ -248,15 +263,25 @@ export function handleTriggerAbilityExecution(
       );
     host.actions.spendClick(state, "corp");
     host.credits.spend(state, "corp", corpTrashAbility.cost.credits);
-    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId: definition.id,
       trashCostPaid: corpTrashAbility.cost.credits,
-      trashCannotBePrevented: true,
-      trashedCardDefinitionId: definition.id,
+      trashCannotBePrevented: corpTrashAbility.trashCannotBePrevented,
       corpCreditsAfter: state.corp.credits,
     };
+    if (
+      !corpTrashAbility.trashCannotBePrevented &&
+      host.runner.openInstalledTrashPreventionWindow(
+        state,
+        legalAction,
+        [sourceCardId],
+        `corp_trash_runner_source:${definition.id}`,
+      )
+    )
+      return handled(legalAction);
+    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
+    legalAction.payload.trashedCardDefinitionId = definition.id;
     return handled(legalAction);
   }
   if (

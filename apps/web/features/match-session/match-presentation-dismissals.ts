@@ -4,15 +4,15 @@ import {
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
-import type { AccessPresentationId } from "../../app/access-reveal-ui";
+import type {
+  AccessPresentationId,
+  AccessPresentationIdentity,
+} from "../../app/access-reveal-ui";
 
-type EventDismissal = { eventId: MatchEventId; stateHashAfter: string };
-type AccessDismissal =
-  | EventDismissal
-  | { eventId: Exclude<AccessPresentationId, MatchEventId> };
+type EventDismissal = Pick<PublicGameEvent, "eventId" | "stateHashAfter">;
 
 type PresentationDismissals = {
-  access: AccessDismissal[];
+  access: AccessPresentationIdentity[];
   expose: EventDismissal | null;
   successfulRun: EventDismissal | null;
 };
@@ -68,18 +68,20 @@ export class MatchPresentationDismissals {
     return () => this.listeners.delete(listener);
   };
 
-  dismissAccess(
-    eventId: AccessPresentationId,
-    events: PublicGameEvent[],
-  ): void {
+  dismissAccess(identity: AccessPresentationIdentity): void {
+    if (!isAccessDismissal(identity))
+      throw new Error("match_presentation_dismissal_access_identity_invalid");
+    // Project explicitly: a public event can structurally satisfy the identity.
     const dismissal =
-      typeof eventId === "number"
-        ? eventDismissal(eventId, events)
-        : { eventId };
+      "stateHashAfter" in identity
+        ? { eventId: identity.eventId, stateHashAfter: identity.stateHashAfter }
+        : { eventId: identity.eventId };
     this.save({
       ...this.state,
       access: [
-        ...this.state.access.filter((item) => item.eventId !== eventId),
+        ...this.state.access.filter(
+          (item) => item.eventId !== identity.eventId,
+        ),
         dismissal,
       ].slice(-30),
     });
@@ -107,17 +109,23 @@ export class MatchPresentationDismissals {
   }
 }
 
+export function presentationIdentityIsCurrent(
+  identity: AccessPresentationIdentity,
+  events: PublicGameEvent[],
+): boolean {
+  if (!("stateHashAfter" in identity)) return true;
+  const event = events.find((item) => item.eventId === identity.eventId);
+  // An older access can leave the public history tail. A reused number after
+  // Undo belongs to its new state hash instead.
+  return !event || event.stateHashAfter === identity.stateHashAfter;
+}
+
 export function presentationDismissalsForEvents(
   state: PresentationDismissals,
   events: PublicGameEvent[],
 ) {
-  const isCurrent = (dismissal: AccessDismissal): boolean => {
-    if (!("stateHashAfter" in dismissal)) return true;
-    const event = events.find((item) => item.eventId === dismissal.eventId);
-    // Older acknowledgements can lie outside the current public history tail.
-    // A reused event number after Undo belongs to its new state hash instead.
-    return !event || event.stateHashAfter === dismissal.stateHashAfter;
-  };
+  const isCurrent = (identity: AccessPresentationIdentity) =>
+    presentationIdentityIsCurrent(identity, events);
   return {
     dismissedAccessEventIds: state.access
       .filter(isCurrent)
@@ -131,6 +139,16 @@ export function presentationDismissalsForEvents(
   };
 }
 
+/** Bind the displayed access before the next update can replace its history. */
+export function accessPresentationIdentity(
+  eventId: AccessPresentationId,
+  events: PublicGameEvent[],
+): AccessPresentationIdentity {
+  return typeof eventId === "number"
+    ? eventDismissal(eventId, events)
+    : { eventId };
+}
+
 function eventDismissal(
   eventId: MatchEventId,
   events: PublicGameEvent[],
@@ -138,6 +156,8 @@ function eventDismissal(
   const event = events.find((item) => item.eventId === eventId);
   if (!event)
     throw new Error("match_presentation_dismissal_public_event_missing");
+  if (!isEventDismissal(event))
+    throw new Error("match_presentation_dismissal_public_event_invalid");
   return { eventId, stateHashAfter: event.stateHashAfter };
 }
 
@@ -153,7 +173,9 @@ function isEventDismissal(value: unknown): value is EventDismissal {
   );
 }
 
-function isAccessDismissal(value: unknown): value is AccessDismissal {
+function isAccessDismissal(
+  value: unknown,
+): value is AccessPresentationIdentity {
   return (
     isEventDismissal(value) ||
     (typeof value === "object" &&

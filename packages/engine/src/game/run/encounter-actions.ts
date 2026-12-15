@@ -1,3 +1,5 @@
+import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
+import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
 import type {
   EncounterActionTargets,
   CardDefinition,
@@ -24,6 +26,7 @@ import {
   encounterWasFullyBrokenByRunner,
   encounterSubroutinesForNextContinue,
   encounterSubroutineIndexesForNextContinue,
+  resolvedEndingDamageSubroutineIndex,
 } from "./encounter-resolution";
 import { lastIcePassageResolved } from "./ice-passage-history";
 import {
@@ -432,24 +435,35 @@ export function buildRunnerEncounterActions(
     (subroutine) =>
       subroutine.type === "end_the_run_and_trash_source_at_end_of_turn",
   );
-  const conditionalEndRun =
-    nextSubroutines.some(
-      (subroutine) =>
-        subroutine.type === "end_the_run_if_last_passage_resolved",
-    ) && lastIcePassageResolved(host.state);
+  const conditionalEndRun = nextSubroutines.some(
+    (subroutine) =>
+      (subroutine.type === "end_the_run_if_last_passage_resolved" &&
+        lastIcePassageResolved(host.state)) ||
+      (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+        runnerIcebreakerCounterConditionMet(host.state, subroutine)) ||
+      (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run" &&
+        dieEndRunSuccessCount(subroutine) === 6),
+  );
+  const endingDamageAlreadyStarted =
+    resolvedEndingDamageSubroutineIndex(run, encounterSubroutines) !==
+    undefined;
   const willEndRun =
+    endingDamageAlreadyStarted ||
     conditionalEndRun ||
     nextSubroutines.some(
       (subroutine) =>
+        subroutine.endRunAfterDamage === true ||
         subroutine.type === "end_the_run" ||
         subroutine.type === "end_the_run_unless_runner_pays" ||
         subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
         subroutine.type === "end_the_run_and_runner_forgoes_next_action",
     );
   const hardEndRun =
+    endingDamageAlreadyStarted ||
     conditionalEndRun ||
     nextSubroutines.some(
       (subroutine) =>
+        subroutine.endRunAfterDamage === true ||
         subroutine.type === "end_the_run" ||
         subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
         subroutine.type === "end_the_run_and_runner_forgoes_next_action",
@@ -502,8 +516,9 @@ export function buildRunnerEncounterActions(
     !encounterWasFullyBrokenByRunner(run, encounterSubroutines)
       ? Math.max(0, Math.floor(run.fatalDamageAmountForEncounter ?? 0))
       : 0;
-  const continueLabel =
-    nextSubroutines.length === 0
+  const continueLabel = endingDamageAlreadyStarted
+    ? "Run beenden"
+    : nextSubroutines.length === 0
       ? "ICE passieren"
       : willEndRun
         ? "Subroutinen auslösen (Run endet)"

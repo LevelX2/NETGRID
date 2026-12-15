@@ -42,7 +42,10 @@ import {
   removeEverywhere,
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import { passRootRezWindowBeforeAccessIfOpen } from "../../test-fixtures/index-test-helpers";
+import {
+  addRezzedCorpRootForTest,
+  passRootRezWindowBeforeAccessIfOpen,
+} from "../../test-fixtures/index-test-helpers";
 import { type CardInstanceId } from "@netgrid/shared";
 import {
   CARD_IMPLEMENTATIONS_BY_DEFINITION_ID,
@@ -566,6 +569,8 @@ describe("PlayerView projection", () => {
     state.cardInstances[iceId]!.rezzed = false;
     state.specialZones ??= { setAside: [], removedFromGame: [] };
     state.specialZones.setAside.push(iceId);
+    const source = addRezzedCorpRootForTest(state, 570, "hq", "dreff");
+    state.timingPoint = "run.encounter_ice";
     state.run = {
       runId: 777965,
       attackedServerId: "hq",
@@ -578,6 +583,15 @@ describe("PlayerView projection", () => {
       badPublicityCredits: 0,
     };
 
+    expect(
+      getPlayerView(state, "corp").run?.encounteredIce?.effectiveRunQuote,
+    ).toBeUndefined();
+    state.run.delayedSuccessfulRun = {
+      originalServerId: "hq",
+      interventionSourceId: source,
+      pendingMode: "temporary_hq_ice_encounter",
+      temporaryIceId: iceId,
+    };
     expect(getPlayerView(state, "corp").run?.encounteredIce).toMatchObject({
       instanceId: iceId,
       definitionId: 73,
@@ -585,6 +599,7 @@ describe("PlayerView projection", () => {
       effectiveRunQuote: {
         iceInstanceId: iceId,
         iceDefinitionId: 73,
+        iceGeometry: { kind: "temporary" },
         subroutines: [
           expect.objectContaining({
             id: "0",

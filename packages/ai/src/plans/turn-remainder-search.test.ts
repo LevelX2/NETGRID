@@ -5,6 +5,11 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import {
+  describeStrategyLine,
+  type CorpStrategySources,
+} from "./corp-strategic-offers";
 import { agendaCompetition } from "./corp-agenda-probe";
 
 import type {
@@ -30,6 +35,160 @@ import {
 } from "./turn-projection";
 
 describe("deterministic remainder-turn search", () => {
+  it("carries tactical project facts independently of the executor and rejects a stale entry", () => {
+    const setup = searchSetup();
+    const id = syntheticCardDefinitionId("tactical-offer");
+    const domain: CorpPlanDomain = {
+      remoteProjects: [],
+      scoreProjects: [],
+      defenseNeeds: [],
+      economyNeeds: [],
+      handManagement: [],
+      virusPressure: [
+        {
+          pressureId: "virus",
+          actionId: "action:virus",
+          stateVersion: 10,
+          actionCost: 1,
+          virusCounters: 2,
+          impactValue: 500,
+          critical: false,
+          purgeUseful: true,
+          evidenceCode: "pressure",
+        },
+      ],
+      ambushes: [
+        {
+          ambushId: "trap",
+          commitmentVersion: "corp_ambush_commitment_v1",
+          sourceDefinitionId: id,
+          sourceInstanceId: "card:trap",
+          actionIds: ["action:trap"],
+          serverId: "r1",
+          phase: "install",
+          assignedDomainPlanIds: [],
+          duplicateAlreadyInstalled: false,
+          affordableOrSupportable: true,
+          plannedAtStateVersion: 10,
+          plannedAdvancementTarget: 2,
+          value: 2,
+          evidenceCode: "install",
+          runnerKnowledgeState: "unknown",
+        },
+      ],
+      punishCampaigns: [
+        {
+          campaignId: "campaign",
+          identity: {
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: "tactical-offer",
+          },
+          phase: "prepare",
+          sourceDefinitionIds: [id],
+          feasible: true,
+          guarantee: "belief_supported",
+          visibleTerminalProjection: false,
+          value: 4,
+          evidenceCode: "prepare",
+        },
+      ],
+    };
+    for (const [key, owner, provider, type, semantic, expected] of [
+      [
+        "virus",
+        "corp.respond_to_virus_pressure",
+        "corp.respond_to_virus_pressure",
+        "purge_virus_counters",
+        "counter.purge_runner_virus",
+        { role: "purge", virus: { counters: 2, critical: false } },
+      ],
+      [
+        "trap",
+        "corp.ambush_and_bluff",
+        "corp.ambush_and_bluff",
+        "install_card",
+        "install.card",
+        {
+          role: "ambush",
+          site: "remote",
+          ambush: { plannedAdvances: 2, known: "unknown" },
+        },
+      ],
+      [
+        "campaign",
+        "corp.punish_campaign",
+        "corp.punish_campaign",
+        "play_operation",
+        "play.corp_operation",
+        {
+          role: "punish",
+          provider: "punish",
+          punish: { guarantee: "belief_supported", route: null },
+        },
+      ],
+      [
+        "campaign",
+        "corp.punish_campaign",
+        "corp.execute_punish_sequence",
+        "play_operation",
+        "play.corp_operation",
+        { role: "punish", provider: "execution", punish: { terminal: false } },
+      ],
+    ] as const) {
+      if (provider === "corp.execute_punish_sequence")
+        domain.punishCampaigns[0]!.phase = "damage";
+      const o = offer(setup, key, {
+        root: "root:" + key,
+        milestone: "prepare",
+        actionType: type,
+        semanticActionType: semantic,
+        flexibility: 1,
+      });
+      o.head = {
+        ...o.head,
+        moduleId: provider,
+        rootPlanModuleId: owner,
+        rootPlanDedupeKey: key,
+        executorPlanInstanceId: "provider",
+      };
+      const source: CorpStrategySources = {
+        domain,
+        offers: [o],
+        funding: new Map(),
+        input: {
+          ...setup.input,
+          legalActions: [
+            {
+              actionId: o.candidate.actionId,
+              side: "corp",
+              type,
+              label: "test",
+              source: "card:" + key,
+              timingPoint: "corp_action.main",
+              costs: [{ clicks: 1 }],
+              targetRequirements: [],
+              visibility: "private_to_actor",
+              expiresAtStateVersion: 10,
+            },
+          ],
+        },
+      };
+      const search = searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [o],
+      });
+      expect(search.lines).toHaveLength(1);
+      const line = search.lines[0]!;
+      expect(describeStrategyLine(source, line).option).toMatchObject(expected);
+      expect(() =>
+        describeStrategyLine(
+          { ...source, input: { ...source.input, legalActions: [] } },
+          line,
+        ),
+      ).toThrow("corp_strategy:stale_entry");
+    }
+  });
+
   it("observes only competing final roots that reach the scalar comparison", () => {
     const setup = searchSetup();
     const install = offer(setup, "install", {
@@ -421,9 +580,13 @@ describe("deterministic remainder-turn search", () => {
     const result = searchDeterministicRemainderTurnPlans({
       entryFrame: setup.frame,
       offers: [followup, urgent],
+      preserveStrategicStarts: true,
     });
 
     expect(result.protectedPartitionKeys).toHaveLength(1);
+    expect(result.strategicStarts?.map((l) => l.steps[0]!.candidateId)).toEqual(
+      [urgent.head.candidateId],
+    );
     expect(result.protectedPartitionKeys[0]).toContain("root:defense");
     expect(
       result.lines.some(
@@ -807,6 +970,19 @@ describe("deterministic remainder-turn search", () => {
 
     expect(result.conservativeBaselineLineIds).toHaveLength(1);
     expect(result.lines.some((line) => line.scalarValue === 8)).toBe(true);
+    expect(result.strategicStarts).toBeUndefined();
+    const { strategicStarts, ...normal } =
+      searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [weak, strong],
+        budget: { maximumDepth: 1 },
+        preserveStrategicStarts: true,
+      });
+    expect(normal).toEqual(result);
+    expect(strategicStarts?.map((l) => l.steps[0]!.candidateId)).toEqual([
+      "head:strong",
+      "head:weak",
+    ]);
     expect(result.pruneEvents).toContainEqual(
       expect.objectContaining({
         candidateId: "head:weak",

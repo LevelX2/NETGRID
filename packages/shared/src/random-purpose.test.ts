@@ -23,6 +23,7 @@ describe("compact random purposes", () => {
     [62, 0, 0, 8, 9, 0],
     [62, 0, 1, 0, 9, 0],
     [65, 9, "c1", "c2"],
+    [66, 9, "c1", 0],
   ];
   it.each(validPurposes.map((purpose) => ({ purpose })))(
     "validates and serializes $purpose",
@@ -59,6 +60,8 @@ describe("compact random purposes", () => {
       [65, 9, "", "c2"],
       [65, 9, "c1"],
       [65, 9, "c1", "c2", 3],
+      [66, 9, "c1", -1],
+      [66, 9, "", 0],
     ].map((value) => ({ value })),
   )("rejects an invalid tuple $value", ({ value }) => {
     expect(isRandomPurpose(value)).toBe(false);

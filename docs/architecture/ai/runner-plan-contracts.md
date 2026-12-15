@@ -2818,6 +2818,22 @@ Er schreibt keine ungeprüfte KI-Vorfinanzierung oder freie zukünftige Action
 fest. Match 1364 D10
 sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
 
+Bei [zustandsabhängigem Einkommen](../card-rules/current-credit-income.md)
+verwenden Handentwicklung und Economy den aktuellen garantierten Nettoertrag
+der geordneten Engine-Ressourcenquote. Der Hint beschreibt eine dynamische
+Funktion, keinen festen Gewinn. Die Finanzierung einer offenen endlichen
+Portfolioreserve bleibt bei Economy. `funding-income-alternatives.ts` bindet
+deren genau gequoteten aktuellen Einkommenskopf an StateVersion und Creditstand.
+Ein gleich teures reines Einkommensereignis mit höchstens gleichem Nettoertrag
+erhält eine ausdrückliche Zurückstellung desselben Owners; es darf nicht über
+eine zweite akute Handentwicklung höher priorisiert werden. Abweichende Kosten,
+zusätzliche Wirkungen und eigenständige Bindungen anderer Fachowner bleiben
+erhalten. Ertrag, Bezahlbarkeit und Handpuffer werden nach jeder Aktion frisch
+geprüft, auch nach einem vorbereitenden Draw. Die nativen Tests in
+`runner/economy/rip-income.native.test.ts` und
+`runner/economy/meta-569-reserve-hand-prefix.native.test.ts` sichern
+Ertragsvergleich, gleichwertige Alternativen, Revalidierung und Zieh-Vorgänger.
+
 Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
 `postPassCounterProfile`. Die funktionale Abdeckung lautet
 `post_pass_counter_pressure`. `persistentEconomicFunctions` trennt strukturierte
@@ -3912,6 +3928,28 @@ bezahlt installiert werden; erst die gemeinsame Eindeutigkeitsauflösung
 entfernt die nicht behaltene Kopie. Die Engine-Regel benötigt kein früheres
 Installationsverbot.
 
+### Vorbereitung von Trashkostenrabatten
+
+`trash-cost-reduction-development.ts` bewertet eine installierbare
+[Rabattquelle](../card-rules/runner-trash-cost-reductions.md) innerhalb der
+bestehenden Handentwicklung. Die aktuelle Enginequote bindet bezahlte
+Quelleninstallation und Vorher-/Nachherpreise ausschließlich öffentlich
+bekannter installierter Nodes und Upgrades. Derselbe Access-Bewerter wie beim
+wirklichen Zugriff prüft deren materiellen Trashnutzen. Höchstens zwei
+verschiedene nützliche Empfänger tragen den begrenzten bedingten Aufbauwert;
+ihre gemeinsamen Trashpreise, die Credituntergrenze, Quellenkosten und
+Klickgelegenheit müssen finanziert sein. Fehlende, unbekannte oder bereits
+kostenlose Empfänger erzeugen keinen Rabattbedarf. Unabhängige Funktionen
+gemischter Quellen behalten ihre bisherige Bewertung.
+
+Der P5-Installationskopf verspricht weder einen späteren Run noch einen
+garantierten Zugriff oder heutiges Einkommen. Der spätere Run- beziehungsweise
+Access-Owner entscheidet mit seinen frischen Angeboten und Preisen. Die
+nativen Fälle in `hand-development/rip-derek.native.test.ts` prüfen die
+tatsächliche Quelleninstallation, den fehlenden öffentlichen Nutzen als
+Gegenfall, die gesondert kontrollierte Access-Fortsetzung und die positive
+DTO-/Versionsbindung.
+
 ## 6. `runner.economy`
 
 Ein gebundener Einkommens-/Run-Verbund ist vollständig eine Runroute des
@@ -4797,6 +4835,17 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
+zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
+dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,
+anhand derer er eine andere Position bevorzugen könnte. Der Owner prüft
+die installierte Quelle mit `pre_access_rd_cut`, Run, Zustand, genaue
+Choice und den vollständigen Bereich von null bis zur sichtbaren
+Deckgröße. Maßgeblich ist das Zugriffsziel einschließlich einer
+Umleitung. Die aktuelle Planfortsetzung bindet die gewählte Option
+vor der Ausführung. Die getrennte private Umsortierung eines sichtbaren
+Präfixes behält ihre eigene Bewertung.
 
 Bei der verpflichtenden Ausgabenansage am Runbeginn bindet der Run-Window-Owner
 den bereits begonnenen Run an die sichtbare gerezzte Quelle, die aktuelle
@@ -7974,10 +8023,12 @@ Kosten-/Pfadvergleich ihres Run-Owners.
 
 Die normale Runprojektion erhält den Engine-Aufschlagtyp und seinen festen
 Parameter unverändert durch das DTO. Der Runowner unterscheidet einen
-Aufschlag nach gedrucktem Preis von einem Aufschlag je anderem Fort mit gerezztem
-ICE. Nur ein gegenwärtig unrezztes ICE auf dem Zielpfad begründet dessen
-aktuellen Zweck; die zweite Familie benötigt zusätzlich ein tatsächlich anderes
-Fort mit gerezztem ICE. Vollständig gerezzte Zielpfade und fehlende andere
+Aufschlag nach gedrucktem Preis, einen Aufschlag je anderem Fort mit gerezztem
+ICE und einen [festen Creditaufschlag](../card-rules/run-rez-surcharges.md).
+Nur ein gegenwärtig unrezztes ICE auf dem Zielpfad begründet dessen aktuellen
+Zweck; die zweite Familie benötigt zusätzlich ein tatsächlich anderes Fort
+mit gerezztem ICE, der feste Aufschlag einen positiven Betrag. Vollständig
+gerezzte Zielpfade, ein fester Betrag null und fehlende benötigte andere
 Quellenforts erhalten daraus keinen Nutzen. Der bestehende bedingte
 Corp-Tax-Entwicklungswert darf als Zukunftspotential konkurrieren. Er ist weder
 zugesicherte Corpzahlung noch Runnergeld oder garantierter Zugang; die üblichen

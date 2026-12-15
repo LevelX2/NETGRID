@@ -2,6 +2,11 @@ import {
   compareCorpProjects,
   type CorpProjectTrial,
 } from "./corp-project-comparison";
+import {
+  compareCorpStrategies,
+  type CorpStrategyRequest,
+} from "./corp-strategy-choice";
+import { strategicOrigins } from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import { compareCorpScoreSupport } from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
@@ -236,6 +241,7 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
@@ -293,6 +299,14 @@ export function prepareCorpTurnPlanner(params: {
       }))
     : [];
   const strategyProbe = params.agendaProbe?.strategy;
+  if (
+    params.strategyRequest &&
+    (!strategyProbe ||
+      !domain ||
+      params.authorityMode !== "cutover" ||
+      params.projectTrial)
+  )
+    throw Error("corp_strategy:incompatible_comparison");
   const defense = domain
     ? corpDefensePlanningPortfolio(
         params.context,
@@ -629,15 +643,26 @@ export function prepareCorpTurnPlanner(params: {
     });
   }
 
-  return {
+  // Compare only after the actual continuation check. The initial result
+  // supplies the unmodified lines used to decide whether to retain a plan.
+  let fullSearch: TurnRemainderSearchResult | undefined;
+  let confirmSearch: (() => void) | undefined;
+  const prepared = {
     heads,
     coverage,
     actionSet,
     currentStepSearch,
-    finish(currentStep) {
+    finish(
+      currentStep?: TurnRemainderSearchResult,
+      free = false,
+    ): CorpTurnPlannerShadowResult {
       const ranked =
         currentStep ??
-        searchDeterministicRemainderTurnPlans({ entryFrame, offers });
+        (fullSearch ??= searchDeterministicRemainderTurnPlans({
+          entryFrame,
+          offers,
+          ...(params.strategyRequest ? { preserveStrategicStarts: true } : {}),
+        }));
       const scoreSupport =
         !currentStep && domain
           ? compareCorpScoreSupport(
@@ -738,7 +763,8 @@ export function prepareCorpTurnPlanner(params: {
       const handoff = params.projectTrial?.followUp;
       if (
         handoff &&
-        (params.projectTrial?.mode !== "sequence" ||
+        ((params.projectTrial?.mode !== "sequence" &&
+          params.projectTrial?.mode !== "horizon") ||
           params.projectTrial.decisionId !== input.decisionId ||
           params.projectTrial.index !== input.actionNumber ||
           params.projectTrial.version !== input.playerView.stateVersion)
@@ -760,6 +786,7 @@ export function prepareCorpTurnPlanner(params: {
             fundingOrders,
             domain?.scoreProjects ?? [],
             !!currentStep || !!liveHeadLine,
+            params.projectTrial?.mode === "horizon",
           )
         : undefined;
       const project =
@@ -774,13 +801,42 @@ export function prepareCorpTurnPlanner(params: {
               domain?.defenseNeeds ?? [],
             )
           : undefined;
+      const base = liveHeadLine ?? selectedSearchLine;
+      const strategic =
+        params.strategyRequest && domain && base
+          ? compareCorpStrategies(
+              params.strategyRequest,
+              {
+                input,
+                domain,
+                offers,
+                funding: fundingOrders,
+              },
+              ordinary,
+              base,
+              !!currentStep || !!liveHeadLine,
+              free,
+            )
+          : undefined;
+      const strategicChange =
+        strategic && strategic.receipt.selected !== strategic.receipt.reference
+          ? strategic.line
+          : undefined;
       const comparison =
+        strategicChange ??
         project ??
         (sequence && sequence.receipt.selected !== sequence.receipt.reference
           ? sequence
           : undefined);
       const search = comparison
-        ? { ...ordinary, selectedLineId: comparison.lineId }
+        ? {
+            ...ordinary,
+            selectedLineId: comparison.lineId,
+            ...(strategicChange &&
+            !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
+              ? { lines: [...ordinary.lines, strategicChange] }
+              : {}),
+          }
         : ordinary;
       const selectedLine = comparison
         ? search.lines.find((l) => l.lineId === comparison.lineId)
@@ -805,17 +861,39 @@ export function prepareCorpTurnPlanner(params: {
               : scoreSupport?.comparison,
             project?.receipt,
             sequence?.receipt,
+            strategic
+              ? {
+                  ...strategic.receipt,
+                  origins: strategicOrigins({
+                    instances: params.runtimeResult.portfolio.instances,
+                    routes: planningRoutes,
+                    raw: rawHeadRecords,
+                    deduplicated: deduplicatedHeadRecords,
+                    heads,
+                  }),
+                }
+              : undefined,
           );
-        observeCorpAgendaSearch({
-          probe: params.agendaProbe,
-          input,
-          samples,
-          slices: agendaSlices,
-          headLines,
-          records: headRecords,
-          search,
-          retained: !!liveHeadLine,
-        });
+        const probe = params.agendaProbe;
+        const record = () =>
+          observeCorpAgendaSearch({
+            probe,
+            input,
+            samples,
+            slices: agendaSlices,
+            headLines,
+            records: headRecords,
+            search,
+            retained: !!liveHeadLine,
+          });
+        if (
+          !free &&
+          !currentStep &&
+          params.strategyRequest?.evaluate &&
+          !strategic?.receipt.block
+        )
+          confirmSearch = record;
+        else record();
       }
       const shadowHead = selectedLine?.steps[0]
         ? heads.find(
@@ -892,7 +970,21 @@ export function prepareCorpTurnPlanner(params: {
         })),
       };
     },
+    ...(params.strategyRequest
+      ? {
+          afterContinuation(continued: boolean) {
+            const receipt = strategyProbe?.search?.strategicChoice;
+            if (!receipt) throw Error("corp_strategy:missing_comparison");
+            if (continued) receipt.block = "retained";
+            else if (!receipt.block && params.strategyRequest?.evaluate)
+              return prepared.finish(undefined, true);
+            confirmSearch?.();
+            return undefined;
+          },
+        }
+      : {}),
   };
+  return prepared;
 }
 
 export function corpPlanProgressRoots(params: {

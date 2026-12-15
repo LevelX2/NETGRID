@@ -9,6 +9,8 @@ import {
 } from "./mechanics";
 import { requiredFiniteNumber } from "./values";
 import type { PlanningEntry } from "./types";
+import { creditGainHintAmount } from "./credit-gain";
+import { runRezSurchargeHint } from "./run-rez-surcharge";
 
 export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
@@ -34,7 +36,7 @@ export function deriveHintEffects(
               ? entry.facts.side
               : effect.recipient,
           timing: "action",
-          amount: effect.amount,
+          ...creditGainHintAmount(effect),
           finite: true,
         });
       if (effect.kind === "draw_cards")
@@ -73,7 +75,7 @@ export function deriveHintEffects(
       target: "resource.connection",
     });
   for (const modifier of engine.modifiers ?? []) {
-    if (modifier.kind === "rez_cost")
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
       effects.push({
         kind: "rez_discount",
         scope: "ice",
@@ -264,7 +266,14 @@ export function deriveHintEffects(
         );
     }
   for (const effect of engine.lifecycle?.on_install ?? [])
-    if (effect.kind === "gain_credits") {
+    if (effect.kind === "make_run") {
+      effects.push({
+        kind: "future_run_effect",
+        scope: "runner",
+        timing: "action",
+        target: "required_run_after_install",
+      });
+    } else if (effect.kind === "gain_credits") {
       effects.push({
         kind: "economy",
         scope: "runner",
@@ -276,7 +285,7 @@ export function deriveHintEffects(
         scope: "runner",
         timing: "action",
         resource: "credits",
-        amount: effect.amount,
+        ...creditGainHintAmount(effect),
       });
       effects.push({
         kind: "counter_economy",
@@ -294,7 +303,7 @@ export function deriveHintEffects(
           timing: "start_of_turn",
           resource: "credits",
           target: "economy.turn_start_credit",
-          amount: effect.amount,
+          ...creditGainHintAmount(effect),
           repeatable: true,
         });
       if (effect.kind === "lose_credits" && effect.amount !== undefined) {
@@ -528,7 +537,7 @@ function deriveClosedExtendedHintEffects(
           timing: "action",
           resource: "credits",
           target: "burst_credit",
-          amount: effect.amount,
+          ...creditGainHintAmount(effect),
           finite: true,
         });
       if (effect.kind === "draw_cards")
@@ -670,18 +679,7 @@ function deriveClosedExtendedHintEffects(
             });
         }
         if (effect.corpRezCostSurcharge !== undefined)
-          effects.push({
-            kind: "run_tax",
-            scope: "corp",
-            timing: "during_run",
-            resource: "credits",
-            target:
-              effect.corpRezCostSurcharge.kind ===
-              "per_other_fort_with_rezzed_ice"
-                ? "other_fort_rezzed_ice_surcharge"
-                : "matching_printed_rez_cost_surcharge",
-            finite: true,
-          });
+          effects.push(runRezSurchargeHint(effect.corpRezCostSurcharge));
       }
       if (effect.kind === "transfer_hosted_credits")
         effects.push({
@@ -1632,7 +1630,10 @@ function appendClosedHardwareEffects(
         timing: "during_run",
         resource: "credits",
         target: "run.break_cost_penalty",
-        amount: modifier.amount,
+        ...(modifier.kind === "break_subroutine_cost" &&
+        modifier.repeat !== undefined
+          ? {}
+          : { amount: modifier.amount }),
         repeatable: true,
       });
   }
@@ -1675,7 +1676,7 @@ function appendClosedHardwareEffects(
           timing: "start_of_turn",
           resource: "credits",
           target: "economy.turn_start_credit",
-          amount: effect.amount,
+          ...creditGainHintAmount(effect),
           repeatable: true,
         });
   for (const trigger of engine.lifecycle?.on_runner_run_start ?? [])

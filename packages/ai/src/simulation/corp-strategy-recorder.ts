@@ -253,6 +253,31 @@ function completeFrame(
     )
       throw Error("corp_project:sequence_execution");
   }
+  const choice = domain.search.strategicChoice;
+  if (choice) {
+    const link = choice.bindings[choice.selected],
+      winner = comparison.winner;
+    const changed = choice.selected !== choice.reference;
+    if (
+      !link ||
+      choice.index !== index ||
+      choice.version !== before.stateVersion ||
+      (changed &&
+        (choice.block ||
+          kind !== "plan" ||
+          !choice.values ||
+          window.selection !== "direct")) ||
+      (choice.values && kind !== "plan") ||
+      (kind === "plan" &&
+        (link.candidate !== winner.candidate ||
+          link.root !== winner.rootPlan ||
+          link.plan !== window.resolution.planId ||
+          winner.step !== window.resolution.stepId ||
+          link.need !== winner.need ||
+          link.action !== window.actionId))
+    )
+      throw Error("corp_strategy:execution");
+  }
   const trial = domain.search.projectTrial;
   if (trial) {
     const link = trial.selected === "finance" ? trial.finance : trial.install;
@@ -325,6 +350,7 @@ function followBindings(
 export function createCorpStrategyRecorder(
   preparation: CorpDeckPreparation,
   advice?: CorpReviewedDeckAdvice,
+  experiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment,
 ) {
   const offerDeck = corpOfferDeck(preparation, advice);
   const frames: Frame[] = [],
@@ -364,14 +390,68 @@ export function createCorpStrategyRecorder(
         throw Error("corp_strategy:duplicate_observation");
       const probe: CorpStrategyProbe = {};
       measurement.probe.strategy = probe;
+      const hand = handSupply(input, preparation);
       frames.push({
         before,
         intent,
         index,
         features: measurement.features,
-        hand: handSupply(input, preparation),
+        hand,
         probe,
       });
+      if (experiment) {
+        const { active, phase, decisions, reserve } = intent;
+        return {
+          context: {
+            deck: offerDeck,
+            position: measurement.features,
+            pointsToWin: input.playerView.agendaPointsToWin,
+            tools: hand,
+            intent: { active, phase, decisions, reserve },
+          },
+          index,
+          version: before.stateVersion,
+          decisionId: input.decisionId,
+          ...(experiment.scope ? { scope: experiment.scope } : {}),
+          ...(experiment.mode === "opening" && experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  mode: "opening" as const,
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateOpening,
+                  assess(allocation) {
+                    return corpAllocationRequests({
+                      before,
+                      intent,
+                      index,
+                      features: measurement.features,
+                      hand,
+                      domain: { resources: { allocation } },
+                    }).map((q) => ({ ...q, values: null }));
+                  },
+                },
+              }
+            : {}),
+          ...(experiment.mode === "protection" &&
+          experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateProtection,
+                },
+              }
+            : {}),
+          ...(experiment.mode === "evaluate" &&
+          (experiment.actionIndex === undefined ||
+            experiment.actionIndex === index)
+            ? { evaluate: experiment.evaluate }
+            : {}),
+        } satisfies import("../plans/corp-strategy-choice").CorpStrategyRequest;
+      }
     },
     finish(summary: AiSimulationSummary, study: CorpStudyBatch) {
       if (
@@ -411,6 +491,52 @@ export function createCorpStrategyRecorder(
       const windows = frames.map((frame, i) =>
         completeFrame(frame, frames[i - 1], study, i),
       );
+      if (experiment) {
+        if (experiment.mode === "protection" || experiment.mode === "opening") {
+          const idx = windows.findIndex(
+            (w) => w.index === experiment.actionIndex,
+          );
+          const frame = windows[idx]?.domain,
+            decision = frame?.band.decision;
+          const values = decision?.taskValues;
+          const opening = experiment.mode === "opening";
+          if (
+            !decision ||
+            !values ||
+            decision.reason !==
+              (opening ? "opening_choice" : "ordinary_reference")
+          )
+            throw Error("corp_protection:unavailable_task");
+          const executed = study.agendaWindows[idx]?.actionId;
+          const choice = frame.search.strategicChoice;
+          if (
+            !executed ||
+            windows[idx]?.kind !==
+              (opening && values.central > values.score
+                ? "priority"
+                : "plan") ||
+            !choice ||
+            choice.options[choice.selected]?.provider !== "defense" ||
+            choice.bindings[choice.selected]?.action !== executed ||
+            (values.central > values.score
+              ? decision.kind !== "generic" ||
+                !decision.actions.includes(executed) ||
+                executed === decision.scoreAction
+              : decision.kind !== "score" || executed !== decision.scoreAction)
+          )
+            throw Error("corp_protection:unconfirmed_task");
+        }
+        for (const w of windows)
+          if (w.domain && !w.domain.search.strategicChoice)
+            throw Error("corp_strategy:missing_comparison");
+        if (
+          experiment.mode === "evaluate" &&
+          experiment.actionIndex !== undefined &&
+          !windows.find((w) => w.index === experiment.actionIndex)?.domain
+            ?.search.strategicChoice?.values
+        )
+          throw Error("corp_strategy:unavailable_choice");
+      }
       return {
         schema: "corp-strategy-v8" as const,
         allocations: traceAllocationOrders(windows, study.agendaWindows),

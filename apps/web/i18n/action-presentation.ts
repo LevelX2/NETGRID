@@ -37,6 +37,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionContinueToApproach: "Continue to approach",
   actionContinueToAccess: "Continue to access",
   actionContinueRun: "Continue run",
+  actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
+  actionRequiredInstallRun: "Required run on {server}",
+  actionRequiredInstallRunUnavailable: "No legal target for required run",
   actionCorpEncounterPass: "Let Runner act",
   archivesInstallChooseCard: "Choose a face-up node or upgrade from Archives",
   archivesInstallChooseServer: "Choose a fort for {card}",
@@ -380,6 +383,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Expose {count} unrezzed ice for {credits} credit(s) and put the source into maintenance, or decline",
   actionTrashSourceAndGain: "Trash this card: gain {amount} {credits}",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptTrashRipMarkedPrograms:
+    "Choose installed programs with RIP counters to trash ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choose {count} of your installed cards to trash",
   choicePromptUniqueCleanup: "Choose the Unique copy to keep; trash the others",
@@ -756,6 +761,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
   actionContinueRun: "Run fortsetzen",
+  actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
+  actionRequiredInstallRun: "Pflicht-Run auf {server}",
+  actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
   actionCorpEncounterPass: "Weiter zum Runner",
   archivesInstallChooseCard:
     "Offene Node oder offenes Upgrade aus dem Archiv wählen",
@@ -1104,6 +1112,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{count} ungerezzte ICE für {credits} Credit(s) aufdecken und die Quelle in Wartung versetzen, oder verzichten",
   actionTrashSourceAndGain: "Diese Karte trashen: {amount} {credits} erhalten",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptTrashRipMarkedPrograms:
+    "Wähle installierte Programme mit RIP-Markern zum Trashen (Anzahl: {count})",
   choicePromptTrashOwnInstalledCards:
     "Wähle {count} eigene installierte Karte(n) zum Trashen",
   choicePromptUniqueCleanup:
@@ -1484,6 +1494,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Passer à l’approche",
   actionContinueToAccess: "Passer à l’accès",
   actionContinueRun: "Continuer le piratage",
+  actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
+  actionRequiredInstallRun: "Exécution obligatoire sur {server}",
+  actionRequiredInstallRunUnavailable:
+    "Aucune cible légale pour l’exécution obligatoire",
   actionCorpEncounterPass: "Laisser agir le Runner",
   archivesInstallChooseCard:
     "Choisir un nœud ou une amélioration face visible dans les Archives",
@@ -1835,6 +1849,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Exposer {count} glaces non activées pour {credits} crédit(s) et mettre la source en maintenance, ou renoncer",
   actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptTrashRipMarkedPrograms:
+    "Choisissez les programmes installés avec des marqueurs RIP à effacer ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:

@@ -1,4 +1,5 @@
 import { applyPublicRezStateCostContext } from "./public-rez-state-cost-context";
+import { applyPublicCorpResourceTrashContext } from "./public-corp-resource-trash-context";
 import {
   isCardDefinitionId,
   isRandomPurposeCode,
@@ -14,6 +15,7 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
+  applyPublicCorpResourceTrashContext(legalAction, context);
   const revealedInstall = legalAction.payload;
   if (
     revealedInstall?.cardImplementationEffectKind ===
@@ -507,6 +509,7 @@ export function applyPublicCardAbilityContext(
       "sourceDefinitionId",
       "gainedCredits",
       "drawnCards",
+      "corpDrawFromBottom",
       "drawnCount",
       "repairedCardCount",
       "paidRepairCredits",

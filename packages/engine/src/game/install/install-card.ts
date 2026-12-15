@@ -168,7 +168,7 @@ export type InstallCardHost = {
       amount: number,
     ) => void;
     spendCredits: (side: Side, amount: number) => void;
-    rezCostForCard: (cardId: CardInstanceId) => number;
+    rezCostForCard: (cardId: CardInstanceId, destination?: ServerId) => number;
   };
   counters: {
     setCardCounter: (
@@ -672,7 +672,7 @@ export function installCorpRootCardFromEffect(
 
   if (serverId === "new_remote") host.servers.assertCorpCanCreateNewDataFort();
   const installCredits = host.servers.rootInstallRezzesOnInstall(definition)
-    ? host.payment.rezCostForCard(cardId)
+    ? host.payment.rezCostForCard(cardId, serverId)
     : 0;
   if (host.state.corp.credits < installCredits)
     throw new Error("Die normalen Installationskosten sind nicht bezahlbar.");
@@ -761,8 +761,13 @@ function installCorpCard(
   );
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
   const rootRezCredits = rootRezOnInstall
-    ? (legalAction.costs[0]?.credits ?? host.payment.rezCostForCard(cardId))
+    ? host.payment.rezCostForCard(cardId, server.id)
     : 0;
+  if (
+    rootRezOnInstall &&
+    (legalAction.costs[0]?.credits ?? 0) !== rootRezCredits
+  )
+    throw Error("corp_root_install_rez_cost_changed");
   placeCorpRoot(state, cardId, server, rootRezOnInstall, () => {
     if (rootRezOnInstall) host.payment.spendCredits("corp", rootRezCredits);
   });

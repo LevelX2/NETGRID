@@ -93,7 +93,7 @@ import { planBoundStartRunRedirectSelection } from "../corp/defense/start-run-re
 import { selectedRunnerRunProgramSearchOptionIds } from "../runner/run-window/run-window-program-search-binding";
 import {
   selectedCorpAccessPaymentOptionsFromAmbushPlan,
-  selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan,
+  selectedCorpAccessProgramTargetOptionIdsFromResidentAmbushPlan,
   selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan,
 } from "../corp/ambush/ambush-choice-binding";
 import {
@@ -873,17 +873,20 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("proteus.return_runner_programs:")
+    (choice.source.startsWith("proteus.return_runner_programs:") ||
+      choice.source.startsWith("rip.access_mark:"))
   ) {
     return resolved(
-      selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan(
+      selectedCorpAccessProgramTargetOptionIdsFromResidentAmbushPlan(
         input,
         action,
         choice,
         selectableOptions,
         currentPortfolio,
       ),
-      "resident_corp_ambush_program_bounce",
+      choice.source.startsWith("rip.access_mark:")
+        ? "resident_corp_ambush_icebreaker_mark"
+        : "resident_corp_ambush_program_bounce",
     );
   }
   if (

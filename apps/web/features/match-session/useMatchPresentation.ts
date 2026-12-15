@@ -2,6 +2,7 @@
 import { damagePresentation, dismissDamageImpact } from "../../app/action-cues";
 
 import { useMatchPresentationDismissals } from "../match-session/useMatchPresentationDismissals";
+import { accessPresentationIdentity } from "./match-presentation-dismissals";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -21,7 +22,7 @@ import {
 } from "../actions/access-presentation";
 import { dismissPendingAccessPresentationEvent } from "../actions/access-presentation-queue";
 import {
-  type AccessPresentationId,
+  type AccessPresentationIdentity,
   type PendingAccessContinuation,
 } from "../actions/access-reveal-ui";
 import { latestSuccessfulRunOutcomePresentation } from "../actions/successful-run-outcome-presentation";
@@ -72,7 +73,7 @@ export function useMatchPresentation({
     dismissAccessEvent,
     dismissExposeReview,
     dismissSuccessfulRunOutcome,
-  } = useMatchPresentationDismissals(payload, pendingAccessPresentationEvents);
+  } = useMatchPresentationDismissals(payload);
   const [damageImpactQueue, setDamageImpactQueue] = useState<DamageImpactCue[]>(
     [],
   );
@@ -142,7 +143,7 @@ export function useMatchPresentation({
   const queuedAccessRevealEvent =
     (pendingAccessContinuationRef.current &&
     latestAccessRevealEvent?.eventId !==
-      pendingAccessContinuationRef.current.accessEventId
+      pendingAccessContinuationRef.current.access.eventId
       ? latestAccessRevealEvent
       : null) ??
     pendingAccessPresentationEvents.find(
@@ -255,9 +256,21 @@ export function useMatchPresentation({
     terminalAccessFlatline: accessRevealEvent?.publicPayload.flatline === true,
   });
   const showAccessReveal = overlayPresentation.showAccessReveal;
+  const accessId = accessReveal?.eventId;
+  const accessIdentity = useMemo(
+    () =>
+      accessId === undefined
+        ? null
+        : accessPresentationIdentity(accessId, [
+            ...(matchPublicEvents ?? []),
+            ...pendingAccessPresentationEvents,
+          ]),
+    [accessId, matchPublicEvents, pendingAccessPresentationEvents],
+  );
   const dismissAccessPresentation = useCallback(
-    (eventId: AccessPresentationId) => {
-      dismissAccessEvent(eventId);
+    (identity: AccessPresentationIdentity) => {
+      dismissAccessEvent(identity);
+      const { eventId } = identity;
       setPendingAccessPresentationEvents((events) =>
         dismissPendingAccessPresentationEvent(events, eventId),
       );
@@ -337,7 +350,11 @@ export function useMatchPresentation({
     successfulRunOutcomeCard,
     latestAccessRevealEvent,
     accessRevealEvent,
-    accessReveal,
+    accessReveal: accessReveal &&
+      accessIdentity && {
+        ...accessReveal,
+        identity: accessIdentity,
+      },
     overlayPresentation,
     showAccessReveal,
     dismissAccessPresentation,

@@ -303,7 +303,7 @@ export type CardHiddenReplacementLongtailImplementation =
     };
 
 export type CardCorpTrashInstalledRunnerSourceImplementation = {
-  trashCannotBePrevented: true;
+  trashCannotBePrevented: boolean;
   kind: "corp_trash_installed_runner_resource";
   timing: "corp_main";
   cost: { clicks: 1; credits: number };
@@ -517,6 +517,13 @@ export type CardAccessEffectImplementation = {
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | {
+      kind: "choose_installed_icebreaker_counter";
+      chooser: "corp";
+      counterType: "rip";
+      amount: 1;
+      visibility: "public";
+    }
+  | {
       kind: "prohibit_accessed_fort_runs_until_turn_end";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
@@ -550,6 +557,8 @@ export type CardAccessEffectStepImplementation =
       /** The Corp chooses unless this effect explicitly delegates to the Runner. */
       chooser?: "corp" | "runner";
       target: "program" | "hardware" | "daemon";
+      /** Optional target qualification, independent of the number trashed. */
+      requiredTargetCounter?: { counterType: "rip"; minimum: number };
       amount:
         | number
         | {
@@ -684,6 +693,12 @@ export type CardSuccessfulRunFollowupImplementation =
     };
 
 export type CardFortRunWindowImplementation =
+  | (AddressableCapabilityContract & {
+      kind: "mark_used_icebreakers_after_encounter";
+      counterType: CounterType;
+      amount: number;
+      visibility: "public";
+    })
   | (AddressableCapabilityContract & {
       kind: "boost_other_fort_ice_at_run_start";
       timing: "run_start_before_first_approach";

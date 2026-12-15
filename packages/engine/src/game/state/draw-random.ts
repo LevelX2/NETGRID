@@ -41,8 +41,12 @@ export function mustArrayValue<T>(
   return value;
 }
 
-function setAsideCorpCardFromRd(state: GameState): CardInstanceId | undefined {
-  const cardId = state.corp.rd.shift();
+function setAsideCorpCardFromRd(
+  state: GameState,
+  deckEnd: "top" | "bottom" = "top",
+): CardInstanceId | undefined {
+  const cardId =
+    deckEnd === "bottom" ? state.corp.rd.pop() : state.corp.rd.shift();
   if (!cardId) {
     state.winner = "runner";
     state.gameEndReason = "corp_deck_empty";
@@ -75,6 +79,7 @@ export function drawCorpCards(
   state: GameState,
   amount: number,
   continuation?: CorpDrawContinuation,
+  deckEnd: "top" | "bottom" = "top",
 ): void {
   if (!Number.isInteger(amount) || amount < 0)
     throw new Error(
@@ -84,7 +89,7 @@ export function drawCorpCards(
     throw new Error("Es ist bereits ein Corp-Draw-Vorgang offen.");
   const drawnCardIds: CardInstanceId[] = [];
   for (let index = 0; index < amount; index += 1) {
-    const cardId = setAsideCorpCardFromRd(state);
+    const cardId = setAsideCorpCardFromRd(state, deckEnd);
     if (cardId) drawnCardIds.push(cardId);
     if (state.winner) {
       addSetAsideCorpCardsToHq(state, drawnCardIds);
@@ -155,15 +160,13 @@ export function nextRandom(state: GameState, purpose: RandomPurpose): number {
   return record.value;
 }
 
-function engineRandomDraw(state: GameState, purpose: RandomPurpose): RandomDrawRecord {
+function engineRandomDraw(
+  state: GameState,
+  purpose: RandomPurpose,
+): RandomDrawRecord {
   assertRandomCursor(state.randomCounter, state.randomDrawRecords);
   assertRandomPurpose(purpose);
-  return createRandomDraw(
-    state.seed,
-    purpose,
-    state.randomCounter,
-    "engine",
-  );
+  return createRandomDraw(state.seed, purpose, state.randomCounter, "engine");
 }
 
 // The ordinary action application owns the full mutable state copy. A selection
@@ -189,7 +192,11 @@ export function prepareAiSelectionDraw(
 ): { state: GameState; record: AiTurnPlanRandomDrawRecord } | undefined {
   const counter = state.aiTurnPlanRandomCounter;
   const history = state.aiTurnPlanRandomDrawRecords;
-  if (counter === undefined || !history || !isRandomHistory(counter, history, "ai_turn_plan_selection"))
+  if (
+    counter === undefined ||
+    !history ||
+    !isRandomHistory(counter, history, "ai_turn_plan_selection")
+  )
     return undefined;
   const record: AiTurnPlanRandomDrawRecord = {
     ...createRandomDraw(state.seed, purpose, counter, "ai_turn_plan_selection"),

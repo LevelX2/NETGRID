@@ -1,4 +1,7 @@
 import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
+import { runnerTrashCostReduction } from "./engine/runner-trash-cost-reduction";
+import { stateDependentCreditEffect } from "./engine/state-dependent-credit";
+import { isCorpRunRezSurchargeDefinition } from "./engine/run-rez-surcharge";
 import { selectedHostedCreditEffect } from "./engine/hosted-credit-selection";
 import type { ActivatedCardAbilityImplementation } from "./engine/definition-ability-contracts";
 import {
@@ -132,6 +135,7 @@ const ENGINE_KEY_LIST = [
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
@@ -407,6 +411,16 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.scoreRestriction !== undefined) {
+    const path = "$cardSpec.engine.scoreRestriction";
+    const rule = closedObject(engine.scoreRestriction, new Set(["kind"]), path);
+    if (
+      identity.side !== "corp" ||
+      identity.cardType !== "agenda" ||
+      rule.kind !== "not_installed_this_turn"
+    )
+      invalid(path, "requires a Corp agenda and a supported score restriction");
+  }
   if (engine.runnerReserveTrade !== undefined) {
     const path = "$cardSpec.engine.runnerReserveTrade";
     const rule = closedObject(
@@ -1065,6 +1079,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
     });
   }
   assertVirusCounterScope(engine.virusCounter);
+  assertAccessTrashCounterBindings(engine.accessEffects);
+  assertBreakSubroutineCostBindings(
+    engine.modifiers,
+    identity.side,
+    identity.cardType,
+  );
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertConditionalSubroutineModifiers(
@@ -1286,6 +1306,66 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   assertDynamicDamageSubroutineBinding(engine);
+  if (engine.modifiers !== undefined) {
+    if (!Array.isArray(engine.modifiers))
+      invalid("$cardSpec.engine.modifiers", "requires an array of modifiers");
+    for (const modifier of engine.modifiers) {
+      try {
+        runnerTrashCostReduction(modifier);
+      } catch {
+        invalid(
+          "$cardSpec.engine.modifiers",
+          "requires an exact nonnegative Runner trash-cost reduction",
+        );
+      }
+    }
+  }
+  if (engine.corpTrashInstalledRunnerSource !== undefined) {
+    const rule = closedObject(
+      engine.corpTrashInstalledRunnerSource,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "timing",
+        "cost",
+        "target",
+        "trashCannotBePrevented",
+        "visibility",
+      ]),
+      "$cardSpec.engine.corpTrashInstalledRunnerSource",
+    );
+    const cost = closedObject(
+      rule.cost,
+      new Set(["clicks", "credits"]),
+      "$cardSpec.engine.corpTrashInstalledRunnerSource.cost",
+    );
+    if (
+      typeof rule.trashCannotBePrevented !== "boolean" ||
+      cost.clicks !== 1 ||
+      typeof cost.credits !== "number" ||
+      !Number.isSafeInteger(cost.credits) ||
+      cost.credits < 0
+    )
+      invalid(
+        "$cardSpec.engine.corpTrashInstalledRunnerSource",
+        "requires explicit prevention semantics and valid independent costs",
+      );
+  }
+  const assertCurrentCreditFormulas = (value: unknown, path: string): void => {
+    if (!value || typeof value !== "object") return;
+    try {
+      stateDependentCreditEffect(value);
+    } catch {
+      invalid(
+        path,
+        "requires an exact nonnegative current-credit threshold and branch amounts",
+      );
+    }
+    for (const [key, child] of Object.entries(value))
+      assertCurrentCreditFormulas(child, `${path}.${key}`);
+  };
+  assertCurrentCreditFormulas(engine, "$cardSpec.engine");
   assertActivatedAbilityTimingExtensions(engine.abilities);
   for (const ability of (engine.abilities ??
     []) as ActivatedCardAbilityImplementation[])
@@ -1351,21 +1431,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         continue;
       const surcharge = effect.corpRezCostSurcharge as Record<string, unknown>;
-      if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
-        closedObject(
-          surcharge,
-          new Set(["kind", "amountPerFort"]),
+      if (!isCorpRunRezSurchargeDefinition(surcharge))
+        invalid(
           "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+          "requires a known surcharge with its exact nonnegative fixed amount or positive amount per other fort",
         );
-        if (
-          !Number.isSafeInteger(surcharge.amountPerFort) ||
-          Number(surcharge.amountPerFort) <= 0
-        )
-          invalid(
-            "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
-            "requires a positive exact amount per other fort",
-          );
-      }
+      closedObject(
+        surcharge,
+        new Set([
+          "kind",
+          ...(surcharge.kind === "fixed" ? ["amount"] : []),
+          ...(surcharge.kind === "per_other_fort_with_rezzed_ice"
+            ? ["amountPerFort"]
+            : []),
+        ]),
+        "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+      );
     }
   }
   if (
@@ -2969,6 +3050,98 @@ function assertIcebreakerStrengthModifiers(
   });
 }
 
+function assertAccessTrashCounterBindings(value: unknown): void {
+  if (!Array.isArray(value)) return;
+  for (const [effectIndex, effect] of value.entries()) {
+    if (!Array.isArray(effect?.effects)) continue;
+    for (const [index, step] of effect.effects.entries()) {
+      if (
+        step?.kind !== "trash_installed_runner_cards" ||
+        step.requiredTargetCounter === undefined
+      )
+        continue;
+      const path = `$cardSpec.engine.accessEffects[${effectIndex}].effects[${index}].requiredTargetCounter`;
+      const counter = closedObject(
+        step.requiredTargetCounter,
+        new Set(["counterType", "minimum"]),
+        path,
+      );
+      if (
+        effect.kind !== "on_access" ||
+        effect.installedSourceActivation !== "requires_rezzed" ||
+        !Array.isArray(effect.sourceZones) ||
+        effect.sourceZones.length !== 1 ||
+        effect.sourceZones[0] !== "installed" ||
+        step.target !== "program" ||
+        counter.counterType !== "rip" ||
+        !Number.isSafeInteger(counter.minimum) ||
+        Number(counter.minimum) < 1
+      )
+        invalid(
+          path,
+          "requires installed rezzed access and a positive RIP counter threshold on programs",
+        );
+    }
+  }
+}
+
+function assertBreakSubroutineCostBindings(
+  value: unknown,
+  side: unknown,
+  cardType: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    const raw = entry as Record<string, unknown> | null;
+    if (raw?.kind !== "break_subroutine_cost") return;
+    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const modifier = closedObject(
+      raw,
+      new Set([
+        "kind",
+        "operation",
+        "amount",
+        "activeWhile",
+        "sourceZone",
+        "side",
+        "visibility",
+        "appliesTo",
+        "repeat",
+      ]),
+      path,
+    );
+    const appliesTo = closedObject(
+      modifier.appliesTo,
+      new Set(["cardType"]),
+      `${path}.appliesTo`,
+    );
+    const repeat = closedObject(
+      modifier.repeat,
+      new Set(["kind", "counterType"]),
+      `${path}.repeat`,
+    );
+    if (
+      side !== "corp" ||
+      cardType !== "ice" ||
+      modifier.side !== "corp" ||
+      modifier.sourceZone !== "corp_installed" ||
+      modifier.activeWhile !== "rezzed" ||
+      modifier.visibility !== "public" ||
+      modifier.operation !== "increase" ||
+      appliesTo.cardType !== "ice" ||
+      repeat.kind !== "for_each_runner_icebreaker_counter" ||
+      repeat.counterType !== "rip" ||
+      !Number.isSafeInteger(modifier.amount) ||
+      Number(modifier.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires a positive public break price per Runner icebreaker counter on this rezzed ICE",
+      );
+  });
+}
+
 function assertIceStrengthModifierBindings(value: unknown): void {
   if (value === undefined) return;
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
@@ -3004,17 +3177,15 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     if (modifier.repeat !== undefined) {
       const repeat = closedObject(
         modifier.repeat,
-        new Set(["kind", "scope", "excludeSource"]),
+        new Set(["kind", "scope", "excludeSource", "counterType"]),
         `${path}.repeat`,
       );
-      enumValue(repeat.kind, ["for_each_installed_ice"], `${path}.repeat.kind`);
       enumValue(
-        repeat.scope,
-        ["outside_source_same_server"],
-        `${path}.repeat.scope`,
+        repeat.kind,
+        ["for_each_installed_ice", "for_each_runner_icebreaker_counter"],
+        `${path}.repeat.kind`,
       );
       if (
-        repeat.excludeSource !== true ||
         !Number.isSafeInteger(modifier.amount) ||
         Number(modifier.amount) < 0 ||
         modifier.sourceZone !== "corp_installed" ||
@@ -3025,8 +3196,27 @@ function assertIceStrengthModifierBindings(value: unknown): void {
       )
         invalid(
           path,
-          "ICE-count strength repeats require a nonnegative amount, a self-only installed Corp ICE source and exclude that source",
+          "strength repeats require a nonnegative amount and a self-only installed Corp ICE source",
         );
+      if (repeat.kind === "for_each_installed_ice") {
+        enumValue(
+          repeat.scope,
+          ["outside_source_same_server"],
+          `${path}.repeat.scope`,
+        );
+        if (repeat.excludeSource !== true || repeat.counterType !== undefined)
+          invalid(
+            `${path}.repeat`,
+            "ICE-count strength repeats exclude their source",
+          );
+      } else {
+        enumValue(repeat.counterType, ["rip"], `${path}.repeat.counterType`);
+        if (repeat.scope !== undefined || repeat.excludeSource !== undefined)
+          invalid(
+            `${path}.repeat`,
+            "icebreaker-counter strength repeats take only a counter type",
+          );
+      }
     }
     if (
       modifier.sourceZone === "corp_installed" &&
@@ -3059,6 +3249,38 @@ function assertCapabilityIdentities(
       return;
     }
     const record = current as Record<string, unknown>;
+    if (record.kind === "damage" && typeof record.preventable !== "boolean")
+      invalid(`${currentPath}.preventable`, "must be an explicit boolean");
+    if (
+      record.endRunAfterDamage !== undefined &&
+      (record.kind !== "damage" ||
+        record.endRunAfterDamage !== true ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.endRunAfterDamage`,
+        "must be true on a direct printed damage subroutine",
+      );
+    if (
+      record.traceLimitPerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "trace" ||
+        record.traceLimitPerRunnerIcebreakerCounter !== "rip" ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.traceLimitPerRunnerIcebreakerCounter`,
+        "requires a direct RIP-counter-scaled printed trace",
+      );
+    if (
+      record.additionalCopiesPerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "end_the_run" ||
+        record.additionalCopiesPerRunnerIcebreakerCounter !== "rip" ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.additionalCopiesPerRunnerIcebreakerCounter`,
+        "requires a direct RIP-counter-repeated printed run end",
+      );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(

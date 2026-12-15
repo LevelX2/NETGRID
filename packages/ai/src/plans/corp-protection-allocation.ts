@@ -1,3 +1,5 @@
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import { compareOpening } from "./corp-opening-choice";
 import { protectionOrder } from "./corp-protection-order";
 import { isFundedTerminalClosure } from "../corp/defense/corp-defense-staging-policy";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -101,7 +103,10 @@ type ProtectionConflict = {
 
 // A single plan decision before the scheduler binds Defense to one parent.
 // Only the ordinary, discretionary band has a reference preference.
-export function compareCorpProtection(c: ProtectionConflict) {
+export function compareCorpProtection(
+  c: ProtectionConflict,
+  ordinary = ordinaryProtectionReference,
+) {
   const result = <T extends string>(kind: "score" | "generic", reason: T) => ({
     kind,
     reason,
@@ -120,9 +125,11 @@ export function compareCorpProtection(c: ProtectionConflict) {
   )
     return result("score", "funded_opening");
   if (c.score === "P4" && (c.defense === "P5" || c.defense === "P6")) {
-    const values = ordinaryProtectionReference();
+    const values = ordinary();
+    if (!Number.isFinite(values.score) || !Number.isFinite(values.central))
+      throw Error("corp_protection:invalid_values");
     return result(
-      values.score > values.central ? "score" : "generic",
+      values.score >= values.central ? "score" : "generic",
       "ordinary_reference",
     );
   }
@@ -142,6 +149,72 @@ function placement(p: KnownCorpFundedIceInstallRouteProjection) {
     reserveCredits: p.after.totalScoreReserveCredits,
     reserveClicks: p.after.hardClickReserve,
   };
+}
+
+// Bind each quoted action to its owner. Only prices and effects cross the
+// evaluator boundary, including the cost of the selected ICE after install.
+function protectionQuote(
+  context: PlanSchedulerContext,
+  id: string,
+  ice: ReturnType<typeof placement> | null,
+) {
+  const { input } = context;
+  const a = input.legalActions.find((x) => x.actionId === id);
+  if (
+    !a ||
+    a.side !== "corp" ||
+    a.expiresAtStateVersion !== input.playerView.stateVersion ||
+    a.timingPoint !== input.playerView.timingPoint ||
+    (ice &&
+      (ice.action !== id ||
+        a.source !== ice.ice ||
+        a.payload?.serverId !== ice.fort))
+  )
+    throw Error("corp_protection:binding");
+  return {
+    use: a.type,
+    clicks: actionClickCost(a),
+    credits: actionCreditCost(a),
+    layer: ice
+      ? {
+          installClicks: ice.installClicks,
+          installCredits: ice.installCredits,
+          rezCredits: ice.rezCredits,
+          reserveCredits: ice.reserveCredits,
+          reserveClicks: ice.reserveClicks,
+        }
+      : null,
+  };
+}
+
+type ProtectionQuote = ReturnType<typeof protectionQuote>;
+type TaskQuotes = { score: ProtectionQuote; defense: ProtectionQuote[] };
+export type ProtectionEvaluator = (
+  input: TaskQuotes,
+) => ReturnType<typeof ordinaryProtectionReference>;
+export type ProtectionTaskTrial = {
+  index: number;
+  version: number;
+  decisionId: string;
+  evaluate: ProtectionEvaluator;
+  result?: {
+    binding: string;
+    values: ReturnType<typeof ordinaryProtectionReference>;
+  };
+};
+
+export function compareProtectionTasks(
+  conflict: ProtectionConflict,
+  offers: TaskQuotes,
+  evaluate: ProtectionEvaluator,
+) {
+  // Support-only funding is not an executable rival. No scorer is called
+  // on either a priority decision or two descriptions of the same step.
+  return compareCorpProtection(conflict, () =>
+    offers.defense.length
+      ? evaluate(structuredClone(offers))
+      : ordinaryProtectionReference(),
+  );
 }
 
 export function planCorpProtection(
@@ -191,7 +264,82 @@ export function planCorpProtection(
         .numerator === 0,
     deadline: openingDeadline(context, route),
   };
-  const reference = compareCorpProtection(conflict);
+  // Keep the two purposes together until the allocation decision. Bindings
+  // stay with Defense. An advertised route is not yet a playable turn line.
+  const scoreInstall = install ? placement(install.projection) : null;
+  const actions = band.candidates.map((c) => c.candidate.actionId);
+  const centrals = band.centralRoutes.map(({ projection }) =>
+    placement(projection),
+  );
+  const tasks = {
+    score: {
+      role: "score",
+      priority: conflict.score,
+      action: route.candidate.actionId,
+      placement: scoreInstall,
+      deadline: conflict.deadline,
+    },
+    defense: {
+      role: "defense",
+      priority: conflict.defense,
+      actions,
+      placements: centrals.filter((p) => actions.includes(p.action)),
+    },
+  } as const;
+  const offers = {
+    score: protectionQuote(context, tasks.score.action, scoreInstall),
+    defense: tasks.defense.actions
+      .filter((id) => id !== tasks.score.action)
+      .map((id) =>
+        protectionQuote(
+          context,
+          id,
+          tasks.defense.placements.find((p) => p.action === id) ?? null,
+        ),
+      ),
+  };
+  const request = (
+    context.domain as Pick<CorpCorePlanDomain, "protectionTrial"> | undefined
+  )?.protectionTrial;
+  // Early action disposition and the actual portfolio visit the same
+  // comparison. A second visit must certify precisely the original pair.
+  const reference = compareProtectionTasks(conflict, offers, (quotes) => {
+    if (!request || !conflict.safeCentrals)
+      return ordinaryProtectionReference();
+    const { input } = context;
+    if (
+      input.decisionId !== request.decisionId ||
+      input.actionNumber !== request.index ||
+      input.playerView.stateVersion !== request.version ||
+      input.side !== "corp" ||
+      input.playerView.pendingChoice ||
+      input.playerView.timingPoint !== "corp_action.main"
+    )
+      throw Error("corp_protection:trial_binding");
+    const binding = JSON.stringify([
+      tasks,
+      quotes,
+      signal.parentProjectId,
+      signal.parentNeedId,
+    ]);
+    if (!request.result) {
+      const values = request.evaluate(quotes);
+      if (
+        !values ||
+        Object.keys(values).length !== 2 ||
+        !Object.hasOwn(values, "central") ||
+        !Object.hasOwn(values, "score")
+      )
+        throw Error("corp_protection:invalid_values");
+      request.result = {
+        binding,
+        values: { central: values.central, score: values.score },
+      };
+    }
+    if (request.result.binding !== binding)
+      throw Error("corp_protection:changed_offers");
+    return request.result.values;
+  });
   const trial = (
     context.domain as Pick<CorpCorePlanDomain, "protectionOrders"> | undefined
   )?.protectionOrders;
@@ -225,9 +373,34 @@ export function planCorpProtection(
           fort: allocation.selectedServerId,
         })
       : undefined;
+  const opening = (
+    context.domain as Pick<CorpCorePlanDomain, "openingChoice"> | undefined
+  )?.openingChoice;
+  // The opening already permits the score route despite central P3.
+  // Never unlock a priority decision, a second copy or a support action.
+  const compared =
+    opening &&
+    reference.reason === "funded_opening" &&
+    conflict.score === "P4" &&
+    conflict.defense === "P3" &&
+    scoreInstall &&
+    primary &&
+    actions.length === 1 &&
+    tasks.defense.placements.some(
+      (p) => p.action === primary && p.ice === scoreInstall.ice,
+    )
+      ? compareOpening(context.input, opening, allocation, {
+          ice: scoreInstall.ice,
+          centralAction: primary,
+          scoreAction: scoreInstall.action,
+          project: signal.parentProjectId,
+          need: signal.parentNeedId,
+          fort: scoreInstall.fort,
+        })
+      : undefined;
   const decision = order?.centralFirst
     ? { kind: "generic" as const, reason: "protected_order" as const }
-    : reference;
+    : (compared ?? reference);
   return {
     ...decision,
     ...(order ? { order } : {}),
@@ -236,11 +409,14 @@ export function planCorpProtection(
     project: signal.parentProjectId,
     need: signal.parentNeedId,
     scoreAction: route.candidate.actionId,
-    scoreInstall: install ? placement(install.projection) : null,
-    actions: band.candidates.map((c) => c.candidate.actionId),
+    tasks,
+    offers,
+    ...(request?.result ? { taskValues: request.result.values } : {}),
+    scoreInstall,
+    actions,
     centralTarget:
       allocation?.status === "known" ? allocation.selectedServerId : null,
-    centrals: band.centralRoutes.map(({ projection }) => placement(projection)),
+    centrals,
   };
 }
 export type CorpProtectionDecision = ReturnType<typeof planCorpProtection>;

@@ -50,7 +50,11 @@ export type CardEffectExecutionContext = {
   grantSourceBoundActions?: (side: Side, amount: number) => number;
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
-  drawCards?: (side: Side, amount: number) => CardEffectDrawCardsResult;
+  drawCards?: (
+    side: Side,
+    amount: number,
+    deckEnd?: "bottom",
+  ) => CardEffectDrawCardsResult;
   discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,

@@ -27,6 +27,8 @@ export type VisibleCorpScoreContinuationQuote =
       serverId: Exclude<ServerId, "new_remote">;
       expiresAtStateVersion: number;
       complete: true;
+      /** The agenda must remain installed until a later turn before scoring. */
+      scoreTimingBlockedThisTurn?: true;
       remainingAdvancementCounters: number;
       advancementCreditCostPerCounter: 1;
       advancementClickCostPerCounter: 1;
@@ -52,6 +54,7 @@ export type CorpAgendaInstallScoreHorizonPayload =
   | {
       agendaInstallScoreHorizonQuoteSchemaVersion: typeof CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION;
       agendaInstallScoreHorizonQuoteComplete: false;
+      agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn?: true;
       agendaInstallScoreHorizonQuoteReason: "not_completable_by_next_corp_turn";
       agendaInstallScoreHorizonQuoteCardId: CardInstanceId;
       agendaInstallScoreHorizonQuoteTargetServerId: ServerId;
@@ -64,6 +67,7 @@ export type CorpAgendaInstallScoreHorizonPayload =
   | {
       agendaInstallScoreHorizonQuoteSchemaVersion: typeof CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION;
       agendaInstallScoreHorizonQuoteComplete: true;
+      agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn?: true;
       agendaInstallScoreHorizonQuoteCardId: CardInstanceId;
       agendaInstallScoreHorizonQuoteTargetServerId: ServerId;
       agendaInstallScoreHorizonQuoteExpiresAtStateVersion: number;

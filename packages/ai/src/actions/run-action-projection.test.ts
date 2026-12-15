@@ -4,6 +4,50 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { projectRunnerRunActions } from "./run-action-projection";
 
 describe("projectRunnerRunActions", () => {
+  it.each([0, 1, 3])(
+    "preserves a quoted fixed rez surcharge of %s without inventing target scope",
+    (amount) => {
+      const event = action({
+        type: "play_event",
+        payload: {
+          runnerEventRun: true,
+          serverId: "rd",
+          corpRezCostSurchargeKind: "fixed",
+          corpRezCostSurchargeAmount: amount,
+          corpRezCostSurchargeSourceDefinitionId: 1199,
+        },
+      });
+      expect(
+        projectRunnerRunActions({ input: input([event]) })[0]
+          ?.corpRezCostSurcharge,
+      ).toEqual({
+        kind: "fixed",
+        amount,
+        sourceDefinitionId: 1199,
+      });
+    },
+  );
+
+  it.each([undefined, -1, 0.5, "1"])(
+    "rejects a malformed fixed run amount %s at the action boundary",
+    (amount) => {
+      const event = action({
+        type: "play_event",
+        payload: {
+          runnerEventRun: true,
+          serverId: "rd",
+          corpRezCostSurchargeKind: "fixed",
+          ...(amount !== undefined
+            ? { corpRezCostSurchargeAmount: amount }
+            : {}),
+        },
+      });
+      expect(() => projectRunnerRunActions({ input: input([event]) })).toThrow(
+        "run_action_rez_surcharge_quote_invalid",
+      );
+    },
+  );
+
   it.each([
     { approachIceExposeDecision: "expose" },
     { approachIceExposeDecision: "decline" },

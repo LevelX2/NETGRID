@@ -68,6 +68,7 @@ export type CardSpecCardImplementation = {
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
+  | "scoreRestriction"
   | "selfRezAdditionalCosts"
   | "selfRezCostModifiers"
   | "selfRezWindows"
@@ -245,6 +246,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
@@ -347,6 +349,10 @@ export function projectPrintedSubroutines(
           type: "do_damage",
           damageType:
             subroutine.damageType === "brain" ? "core" : subroutine.damageType,
+          preventable: subroutine.preventable,
+          ...(subroutine.endRunAfterDamage === true
+            ? { endRunAfterDamage: true as const }
+            : {}),
           ...amount,
         } satisfies SubroutineDefinition;
       }
@@ -357,6 +363,29 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: subroutine.kind,
+          ...(subroutine.kind === "end_the_run" &&
+          subroutine.additionalCopiesPerRunnerIcebreakerCounter === "rip"
+            ? { additionalCopiesPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "roll_below_runner_icebreaker_counter_to_end_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          dieFaces: subroutine.dieFaces,
+          dieEndRunCounterType: subroutine.counterType,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "corp_optional_draw")
         return {
@@ -600,6 +629,9 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "initiate_trace",
           traceLimit: subroutine.traceLimit,
+          ...(subroutine.traceLimitPerRunnerIcebreakerCounter === "rip"
+            ? { traceLimitPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
           traceSuccessEffect: projectTraceSuccessEffect(subroutine.onSuccess),
           ...(subroutine.breakTags === undefined
             ? {}

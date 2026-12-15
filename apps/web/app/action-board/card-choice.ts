@@ -122,6 +122,12 @@ export function cardChoiceUsesOrderedSelection(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
   if (choice.kind !== "select_cards") return false;
+  // A single marked target has no order for the player to arrange.
+  if (
+    choice.presentationKey === "trash_rip_marked_programs" &&
+    choice.maxSelections === 1
+  )
+    return false;
   if (choice.selectionOrdering) return choice.selectionOrdering === "ordered";
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(

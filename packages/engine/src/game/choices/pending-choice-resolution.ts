@@ -929,6 +929,7 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
+    state.pendingChoice.source.startsWith("rip.access_mark:") ||
     state.pendingChoice.source.startsWith("proteus.return_runner_programs") ||
     state.pendingChoice.source.startsWith("classic.shock_treatment_programs")
   ) {

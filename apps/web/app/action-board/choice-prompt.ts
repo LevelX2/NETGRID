@@ -202,6 +202,14 @@ export function choicePromptPresentationLabel(
         credits: quote.creditCost,
       });
     }
+    case "trash_rip_marked_programs":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashRipMarkedPrograms",
+        {
+          count: choice.maxSelections,
+        },
+      );
     case "trash_own_installed_cards":
       return actionPresentationText(
         locale,

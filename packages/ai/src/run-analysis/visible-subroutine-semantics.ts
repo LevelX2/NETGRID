@@ -28,8 +28,14 @@ export function isVisibleHardEndRunSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): boolean {
   return (
+    (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+      subroutine.runnerIcebreakerCounterConditionMet === true) ||
     (subroutine.type === "end_the_run_if_last_passage_resolved" &&
       subroutine.lastPassageCondition?.status === "met") ||
+    (subroutine.type === "do_damage" &&
+      subroutine.endRunAfterDamage === true) ||
+    (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run" &&
+      subroutine.randomEndRunSuccesses === 6) ||
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn"
   );

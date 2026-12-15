@@ -1,3 +1,5 @@
+import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
+import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {
@@ -21,6 +23,7 @@ import {
   type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
@@ -39,7 +42,12 @@ export function visibleEffectiveIceRunQuote(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
-  if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
+  if (
+    !visibleIce.known ||
+    !definitionId ||
+    (visibleIce.rezzed !== true &&
+      !isCurrentTemporaryIceEncounter(state, iceId))
+  )
     return undefined;
   const definition = CARD_DEFINITIONS_BY_ID[definitionId];
   if (!definition || definition.type !== "ice") return undefined;
@@ -170,10 +178,7 @@ export function visibleEffectiveEncounteredIceRunQuote(
   if (state.run?.encounteredIceId !== iceId || !visibleIce.known) {
     return undefined;
   }
-  return visibleEffectiveIceRunQuote(state, iceId, {
-    ...visibleIce,
-    rezzed: true,
-  });
+  return visibleEffectiveIceRunQuote(state, iceId, visibleIce);
 }
 
 function visibleConditionalEncounterEffects(
@@ -252,6 +257,15 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
+      : {}),
+    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter"
+      ? {
+          runnerIcebreakerCounterConditionMet:
+            runnerIcebreakerCounterConditionMet(source.state, subroutine),
+        }
+      : {}),
     ...(subroutine.type === "end_the_run_if_last_passage_resolved"
       ? {
           lastPassageCondition: lastIcePassageConditionQuote(
@@ -275,6 +289,12 @@ function visibleEffectiveSubroutine(
     ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
+      : {}),
+    ...(subroutine.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
+      : {}),
+    ...(subroutine.preventable !== undefined
+      ? { preventable: subroutine.preventable }
       : {}),
     ...(subroutine.traceLimit !== undefined
       ? { traceLimit: subroutine.traceLimit }
