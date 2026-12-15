@@ -546,6 +546,13 @@ export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | { kind: "clear_corp_bad_publicity"; visibility: "public" }
   | {
+      kind: "damage_with_runner_prevention_surcharge";
+      damageType: "core";
+      amount: 1;
+      preventionSurcharge: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "allow_agenda_decline_for_credits";
       amount: number;
       visibility: "public";

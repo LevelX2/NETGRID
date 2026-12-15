@@ -3321,6 +3321,7 @@
       "franchiseFunded": "{source}: {amount} Franchisemarker erhalten. Bestand: {balance}.",
       "franchiseSkipped": "{source}: {amount} Franchisemarker eingesetzt; Pflichtziehen ausgelassen. Noch {balance} Marker.",
       "franchiseKept": "{source}: Pflichtziehen beibehalten; {balance} Franchisemarker bleiben.",
+      "paidPreventionSurcharge": "{source}: {amount} Credits Aufpreis für die Verhinderung (insgesamt {total} Credits bezahlt).",
       "agendaNotStolenCredits": "{source} nicht gestohlen: {amount} Credits erhalten.",
       "badPublicityCleared": "{source}: {amount} Marker für schlechte Publicity entfernt.",
       "badPublicityGained": "{subject}: durch {source} {amount} Bad Publicity erhalten.",

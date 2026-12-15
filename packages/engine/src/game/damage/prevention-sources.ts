@@ -1,3 +1,4 @@
+import { cloneGameStateForAction } from "../apply-action-state";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -104,9 +105,35 @@ export function collectEventModificationCandidates(
     const cybertech = cybertechThinkTankBoostCandidates(state, event);
     if (cybertech.length > 0) return cybertech;
     if (event.payload.cannotBePrevented === true) return [];
-    const runtime = collectRuntimeDamagePreventionCandidates(state, event);
-    const harness = collectHarnessDamagePreventionCandidates(state, event);
-    return [...runtime, ...harness];
+    const surcharge = event.payload.damagePreventionSurcharge;
+    const paymentState =
+      surcharge === undefined ? state : cloneGameStateForAction(state);
+    if (surcharge !== undefined) {
+      if (
+        typeof surcharge !== "number" ||
+        !Number.isSafeInteger(surcharge) ||
+        surcharge <= 0
+      )
+        throw Error("damage_prevention_surcharge_quote_invalid");
+      if (availableRunnerRunCreditsWithoutSupport({ state }) < surcharge)
+        return [];
+      spendRunnerRunCredits({ state: paymentState }, surcharge);
+    }
+    const runtime = collectRuntimeDamagePreventionCandidates(
+      paymentState,
+      event,
+    );
+    const harness = collectHarnessDamagePreventionCandidates(
+      paymentState,
+      event,
+    );
+    return [...runtime, ...harness].map((candidate) =>
+      typeof surcharge === "number" &&
+      candidate.kind === "prevent" &&
+      candidate.controller === "runner"
+        ? { ...candidate, damagePreventionSurcharge: surcharge }
+        : candidate,
+    );
   }
   if (event.eventType === "add_tag")
     return collectRuntimeTagPreventionCandidates(state, event);
@@ -651,6 +678,20 @@ export function payDamagePreventionCandidate(
   candidate: EventModificationCandidate,
   amount: number,
 ): Record<string, unknown> {
+  const surcharge = candidate.damagePreventionSurcharge;
+  if (surcharge !== undefined) {
+    if (
+      !Number.isSafeInteger(surcharge) ||
+      surcharge <= 0 ||
+      amount <= 0 ||
+      candidate.kind !== "prevent" ||
+      candidate.controller !== "runner" ||
+      availableRunnerRunCreditsWithoutSupport({ state }) < surcharge
+    )
+      throw Error("damage_prevention_surcharge_payment_invalid");
+    const paid = spendRunnerRunCredits({ state }, surcharge);
+    if (!paid.paid) throw Error("damage_prevention_surcharge_not_paid");
+  }
   revalidateDamagePreventionCandidateSource(state, candidate);
   registerDamagePreventionUsage(state, candidate, amount);
   if (
@@ -661,7 +702,14 @@ export function payDamagePreventionCandidate(
       0,
       state.run.damagePreventionPool.remaining - amount,
     );
-  return applyRuntimeDamagePreventionCost(state, candidate, amount);
+  const result = applyRuntimeDamagePreventionCost(state, candidate, amount);
+  if (surcharge === undefined) return result;
+  return {
+    ...result,
+    paidCredits: surcharge + Number(result.paidCredits ?? 0),
+    damagePreventionSurchargePaid: surcharge,
+    runnerCreditsAfter: state.runner.credits,
+  };
 }
 
 export function applyRuntimeDamagePreventionCost(

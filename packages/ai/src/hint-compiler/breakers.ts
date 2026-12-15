@@ -28,7 +28,10 @@ export function deriveMechanicalValueHints(
       result.leavePlayPayCost = effect.amount;
   for (const access of engine.accessEffects ?? [])
     for (const effect of access.effects)
-      if (effect.kind === "damage")
+      if (
+        effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge"
+      )
         result.damage = Math.max(result.damage ?? 0, effect.amount);
       else if (effect.kind === "damage_from_source_advancement_counters")
         result.damage = Math.max(result.damage ?? 0, effect.minimumAmount);

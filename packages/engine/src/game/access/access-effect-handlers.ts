@@ -300,6 +300,7 @@ export function resumeAccessEffectAfterDamagePrevention(
     !effect.sourceZones.includes(accessZone) ||
     (effect.ignoreIfAccessedFrom ?? []).includes(accessZone) ||
     (damageStep?.kind !== "damage" &&
+      damageStep?.kind !== "damage_with_runner_prevention_surcharge" &&
       damageStep?.kind !== "damage_from_source_advancement_counters")
   )
     throw new Error("Die Access-Damage-Fortsetzung ist veraltet.");

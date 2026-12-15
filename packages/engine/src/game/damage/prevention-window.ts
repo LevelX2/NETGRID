@@ -52,6 +52,8 @@ import {
   placeProgramsOnMicrotechBackupDrive,
 } from "../state/microtech-backup";
 
+import { cloneGameStateForAction } from "../apply-action-state";
+
 const DAMAGE_PREVENTION_BYPASS_CHOICE_PREFIX = "damage_prevention_bypass_pay_";
 const SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR = "__prevent_amount_";
 const SELECTABLE_TRASH_TARGET_CHOICE_PREFIX =
@@ -191,6 +193,23 @@ export function openEventModificationWindow(
   return true;
 }
 
+function preventionSurchargeChoiceMetadata(
+  state: GameState,
+  candidate: EventModificationCandidate,
+  amount: number,
+): NonNullable<ChoiceRequest["options"][number]["metadata"]> {
+  if (candidate.damagePreventionSurcharge === undefined) return {};
+  const receipt = payDamagePreventionCandidate(
+    cloneGameStateForAction(state),
+    candidate,
+    amount,
+  );
+  return {
+    creditCost: Number(receipt.paidCredits),
+    damagePreventionSurcharge: candidate.damagePreventionSurcharge,
+  };
+}
+
 export function eventModificationChoice(
   state: GameState,
   window: EventModificationWindow,
@@ -323,6 +342,11 @@ export function eventModificationChoice(
               metadata: {
                 optionKind: "prevent_damage",
                 ...currentMaintenancePreventionMetadata(state, stageCandidate),
+                ...preventionSurchargeChoiceMetadata(
+                  state,
+                  stageCandidate,
+                  preventedAmount,
+                ),
                 ...(stageCandidate.sourceRef.kind === "card"
                   ? {
                       cardTitle: stageCandidate.sourceRef.label,
@@ -353,6 +377,11 @@ export function eventModificationChoice(
             publicLabel: "Event Modification",
             metadata: {
               ...currentMaintenancePreventionMetadata(state, stageCandidate),
+              ...preventionSurchargeChoiceMetadata(
+                state,
+                stageCandidate,
+                Math.min(amount, stageCandidate.preventAmount ?? 0),
+              ),
               optionKind: corpDamagePreventionCancel
                 ? "allow_prevention"
                 : event.eventType === "add_tag"
@@ -1091,6 +1120,11 @@ export function resolveEventModificationChoice(
   )
     throw new Error("Die gewählte Damage-Prevention-Menge ist nicht legal.");
   const finalAmount = Math.max(0, originalAmount - preventedAmount);
+  if (
+    candidate.damagePreventionSurcharge !==
+    event.payload.damagePreventionSurcharge
+  )
+    throw Error("damage_prevention_surcharge_offer_stale");
   const preventionCostPayload = payDamagePreventionCandidate(
     state,
     candidate,
@@ -1115,6 +1149,25 @@ export function resolveEventModificationChoice(
       : {}),
     ...preventionCostPayload,
   };
+  if (candidate.damagePreventionSurcharge !== undefined) {
+    const causeId =
+      event.source.definitionId ?? legalAction.payload.publicRevealDefinitionId;
+    if (!isCardDefinitionId(causeId))
+      throw Error("damage_prevention_surcharge_source_unbound");
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `damage.prevention_surcharge.${state.stateVersion}.${causeId}`,
+        kind: "lose_credits",
+        visibility: "public",
+        side: "runner",
+        amount: candidate.damagePreventionSurcharge,
+        paidCredits: Number(preventionCostPayload.paidCredits),
+        sourceDefinitionId: causeId,
+        reason: "damage_prevention_surcharge_paid",
+      },
+    ];
+  }
   if (
     finalAmount > 0 &&
     continueEventModificationWindow(

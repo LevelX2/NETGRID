@@ -3321,6 +3321,7 @@
       "franchiseFunded": "{source}: placed {amount} franchise counters. Total: {balance}.",
       "franchiseSkipped": "{source}: spent {amount} franchise counter; skipped the mandatory draw. {balance} remaining.",
       "franchiseKept": "{source}: kept the mandatory draw and all {balance} franchise counters.",
+      "paidPreventionSurcharge": "{source}: paid a {amount} credit prevention surcharge ({total} credits paid in total).",
       "agendaNotStolenCredits": "Did not steal {source}: gained {amount} credits.",
       "badPublicityCleared": "{source}: removed {amount} bad publicity counters.",
       "badPublicityGained": "{subject}: gained {amount} bad publicity through {source}.",

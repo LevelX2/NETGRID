@@ -62,6 +62,8 @@ export type EventModificationCandidate = {
   visibility: EventVisibilityClass;
   optional: boolean;
   preventAmount?: number;
+  /** One-time printed price in addition to the chosen prevention source. */
+  damagePreventionSurcharge?: number;
   /**
    * The controller may choose any positive quantity up to preventAmount.
    * This is intentionally a candidate property rather than a card-specific
