@@ -11,14 +11,17 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-it.each([
+const wording = [
   ["de", "Kein Icebreaker", "RIP-Marker"],
   ["en", "No icebreaker", "RIP counters"],
   ["fr", "aucun brise-glace", "marqueurs RIP"],
-] as const)(
+] as const;
+it.each(
+  [1131, 1132].flatMap((id) => wording.map((entry) => [...entry, id] as const)),
+)(
   "shows missed conditional stop and awarded RIP marker in %s to both sides",
-  (locale, continued, marker) => {
-    const f = observedDoorwayFixture(false);
+  (locale, continued, marker, id) => {
+    const f = observedDoorwayFixture(false, id);
     let s = apply(
       f.encounter,
       "runner",
@@ -58,7 +61,7 @@ it.each([
         titles,
       );
       expect(first.title).toContain(continued);
-      expect(first.title).toContain(titles[1131]!.title);
+      expect(first.title).toContain(titles[id]!.title);
       const second = formatSemanticChronicleEffect(
         event,
         counter,

@@ -11,10 +11,14 @@ import { observedDoorwayFixture } from "../../../../../tests/cards/observed-door
 import { isVisibleHardEndRunSubroutine } from "../../run-analysis/visible-subroutine-semantics";
 import { sanitizeVisibleEffectiveIceRunQuote } from "../../actions/visible-effective-ice-run-quote";
 
-it.each([false, true])(
-  "consumes the exact public run-ending marker quote (%s), for both sides",
-  (marked) => {
-    const f = observedDoorwayFixture(marked);
+it.each(
+  [1131, 1132].flatMap((id) =>
+    [false, true].map((marked) => [marked, id] as const),
+  ),
+)(
+  "consumes the exact public run-ending marker quote (%s, %i), for both sides",
+  (marked, id) => {
+    const f = observedDoorwayFixture(marked, id);
     for (const side of ["runner", "corp"] as const) {
       const ice = getPlayerView(f.encounter, side)
         .servers.find((s) => s.id === "rd")

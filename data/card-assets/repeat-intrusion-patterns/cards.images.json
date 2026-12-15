@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "a4609255276c218fc4af569b1935490f5919b308a7c8869727a94b7e4de850fd",
+    "artworkManifest": "6bdc44cec152f1d8bae73e6a28f14a4dfe81f8ae251b2c05e59818c6783fd449",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "f9a595b5bff3f9ca3b203c486597393f77cb8d0e2ff7b5de4588002a997f5e2b",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -215,6 +215,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-177034af0c605929.webp",
         "sha256": "177034af0c605929ab54a40d1cd5541c862c1d51fd85a1918cbfdf2285896a38"
+      }
+    },
+    {
+      "cardId": 1132,
+      "printingId": "repeat_intrusion_patterns_rip-c032",
+      "printedSpecSHA256": "bdd8deaa02f7f8775b75552478218fd9ccaad2a4c1f4e4011782b3ee0fdda1e4",
+      "title": { "de": "Mündliche Prüfung", "en": "Oral Exam" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-de-3248ba4df72a0f32.webp",
+        "sha256": "3248ba4df72a0f327c8b0cb931a1a985c3d1fe967079cb55a689393fead87106"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-en-62f63540ea271f51.webp",
+        "sha256": "62f63540ea271f51bd173c6af97ec013aa22cdaf870584b933623316bb9a3fb8"
       }
     },
     {

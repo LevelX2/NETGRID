@@ -11,15 +11,19 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
-it.each([false, true])(
-  "revalidates the run-ending condition at the actual subroutine (%s)",
-  (marked) => {
-    const f = observedDoorwayFixture(marked);
+it.each(
+  [1131, 1132].flatMap((id) =>
+    [false, true].map((marked) => [marked, id] as const),
+  ),
+)(
+  "revalidates the run-ending condition at the actual subroutine (%s, %i)",
+  (marked, id) => {
+    const f = observedDoorwayFixture(marked, id);
     const s = apply(f.encounter, "runner", (a) => a.type === "continue_run");
     const effect = getPlayerView(s, "runner")
       .publicEvents.flatMap((e) => e.publicPayload.resolvedEffects ?? [])
       .find(
-        (e) => e.sourceDefinitionId === 1131 && e.kind === "resolve_subroutine",
+        (e) => e.sourceDefinitionId === id && e.kind === "resolve_subroutine",
       );
     expect(effect).toMatchObject({ endedRun: marked });
     if (marked) expect(s.run).toBeUndefined();
@@ -112,4 +116,35 @@ it("a pump alone counts as use, but does not make the just-resolving subroutine 
       endedRun: false,
     }),
   );
+});
+
+it("Oral Exam charges 4 to rez and needs 3 paid pumps at strength zero before a break", () => {
+  const f = observedDoorwayFixture(true, 1132);
+  expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 4);
+  let s = f.encounter;
+  for (let n = 0; n < 3; n++) {
+    expect(
+      getLegalActions(s, "runner").some(
+        (a) => a.source === f.breaker && a.type === "break_subroutine",
+      ),
+    ).toBe(false);
+    s = apply(
+      s,
+      "runner",
+      (a) => a.type === "pump_breaker" && a.source === f.breaker,
+    );
+    expect(cardCounterAmount(s, f.breaker, "rip")).toBe(1);
+  }
+  expect(s.runner.credits).toBe(f.before.runner.credits - 3);
+  s = apply(
+    s,
+    "runner",
+    (a) => a.type === "break_subroutine" && a.source === f.breaker,
+  );
+  s = apply(s, "runner", (a) => a.type === "continue_run");
+  expect(cardCounterAmount(s, f.breaker, "rip")).toBe(2);
+  expect(
+    replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(s));
 });
