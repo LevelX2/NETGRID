@@ -41,8 +41,8 @@ export type CardConditionImplementation =
   | { kind: "runner_trashed_advertisement_this_turn" }
   | { kind: "runner_trashed_transactions_this_turn" }
   | { kind: "runner_installed_resource_last_turn" }
-  /** Completed program/hardware installation from heap or an own face-up spare-parts area. */
-  | { kind: "runner_reinstalled_card_this_turn" }
+  /** Completed program/hardware installation from any origin during this turn. */
+  | { kind: "runner_installed_program_or_hardware_this_turn" }
   | { kind: "runner_damaged_during_last_three_actions" }
   | {
       kind: "runner_liberated_agenda_subtype_this_turn";

@@ -10,8 +10,13 @@ keine aktiven Fähigkeiten. Jede Quelleninstanz hat ihre eigene Kapazität eins.
 
 Am Zugbeginn darf der Runner das Ersatzteil zum regulären Preis mit
 deklariertem Rabatt bis mindestens null ohne zusätzliche Aktion installieren.
-Je nach Quellenvertrag stehen außerdem Verkauf (dauerhaft entfernen und
-Credits erhalten) und Rücknahme auf die Hand oder Liegenlassen zur Wahl.
+Am Graumarkt am Ring entscheidet der Runner zwischen dem Einbau mit zwei
+Credits Rabatt und dem Verkauf für vier Credits. Der Verkauf entfernt das
+Teil aus dem Spiel. Ist kein Einbau möglich, bleibt nur der Verkauf.
+Bei der Werkstatt unter Gleis vier legt der Runner für eine Aktion eine
+Hardwarekarte aus der Ablage bereit. Alle Handkarten bleiben erhalten.
+Zu Beginn eines späteren eigenen Zuges darf er sie mit zwei Credits Rabatt
+einbauen oder liegen lassen.
 Beim Liegenlassen bleibt der Platz belegt; jeder spätere eigene Zugbeginn
 bietet erneut die aktuell zulässigen Möglichkeiten an. Nur verfügbare
 Installationsvarianten werden angeboten. MU, Hosting, Zusatzkosten,
@@ -25,10 +30,10 @@ in den Heap zurück; schon eingebaute Teile bleiben installiert.
 - CardSpec: `runnerReserveTrade` bindet Herkunft (`grip`/`heap`), Typmenge,
   Aktionen, optionalen Handkarten-Subtypepreis (`trashGripSubtype`),
   Verkaufsertrag und Rabatt unabhängig. `saleCredits: null` deaktiviert den
-  Verkauf; numerisch null bleibt ein erlaubter Verkauf. `retainOnDecline: true`
-  erhält das Teil bis zum nächsten eigenen Zugbeginn; ohne dieses Flag ist
-  Rücknahme auf die Hand die reguläre Alternative. Diese Parameter dürfen
-  unabhängig kombiniert werden; keine Herkunft wird aus der Rücknahme abgeleitet.
+  Verkauf. Numerisch null bleibt ein erlaubter Verkauf. `decline` legt fest,
+  ob ein Teil liegen bleiben (`keep`) oder zurück auf die Hand gehen darf
+  (`return`). Ohne Verzicht (`none`) muss ein Verkauf zulässig sein, damit
+  jede Wahl auch bei unbezahlbarem Einbau auflösbar bleibt.
 - Vorbereitung: `runner-reserve-trade-actions.ts` bindet Quelle, bereits vor
   Zahlung verfügbares Ziel und gegebenenfalls eine andere Handkarteninstanz.
   `cardReserveTargets` prüft Platz und Herkunft; der gemeinsame Handkarten-

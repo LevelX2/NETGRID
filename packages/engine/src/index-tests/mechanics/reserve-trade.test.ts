@@ -49,7 +49,7 @@ function fillMemory(state: GameState) {
 }
 afterEach(() => vi.restoreAllMocks());
 describe("next-turn reserve trade", () => {
-  it.each(["sell", "return", "install"])(
+  it.each(["sell", "install"])(
     "prepares a public inactive card and resolves %s at the next owner turn",
     (mode) => {
       const f = reserveTradeFixture();
@@ -89,17 +89,13 @@ describe("next-turn reserve trade", () => {
         actions = state.runner.clicks;
       state = applyChoice(state, "runner", option.id);
       expect(state.runner.clicks).toBe(actions);
-      expect(state.runner.credits).toBe(
-        money + (mode === "sell" ? 4 : mode === "install" ? -2 : 0),
-      );
+      expect(state.runner.credits).toBe(money + (mode === "sell" ? 4 : -2));
       expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
       expect(state.specialZones?.setAside).not.toContain(f.target);
       expect(
         mode === "sell"
           ? state.specialZones!.removedFromGame
-          : mode === "return"
-            ? state.runner.grip
-            : state.runner.rig.hardware,
+          : state.runner.rig.hardware,
       ).toContain(f.target);
       expect(state.runner.heap).not.toContain(f.target);
       expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
@@ -128,11 +124,7 @@ describe("next-turn reserve trade", () => {
         ).toEqual([
           "prepared",
           "trade_opened",
-          mode === "sell"
-            ? "sold"
-            : mode === "return"
-              ? "reclaimed"
-              : "installed",
+          mode === "sell" ? "sold" : "installed",
         ]);
       }
     },
@@ -141,13 +133,35 @@ describe("next-turn reserve trade", () => {
     const f = preparedTrade();
     f.state.runner.credits = 0;
     const state = nextTradeTurn(f.state);
-    expect(state.pendingChoice!.options.map((o) => o.id)).toEqual([
-      "sell",
-      "return",
-    ]);
-    const after = applyChoice(state, "runner", "return");
-    expect(after.runner.credits).toBe(0);
-    expect(after.runner.grip).toContain(f.target);
+    expect(state.pendingChoice!.options.map((o) => o.id)).toEqual(["sell"]);
+    const action = getLegalActions(state, "runner").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const before = hashState(state);
+    for (const id of ["return", "keep"]) {
+      expect(
+        applyAction(state, {
+          side: "runner",
+          matchId: state.matchId,
+          actionId: action.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          selectedChoices: {
+            choiceId: state.pendingChoice!.choiceId,
+            selectedOptionIds: [id],
+          },
+        }).ok,
+      ).toBe(false);
+      expect(hashState(state)).toBe(before);
+    }
+    const after = applyChoice(state, "runner", "sell");
+    expect(after.runner.credits).toBe(4);
+    expect(after.specialZones?.removedFromGame).toContain(f.target);
+    expect(
+      replayEvents(state, after.eventLog.slice(state.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(after),
+    });
   });
   it.each([
     [0, 0],
@@ -248,12 +262,16 @@ describe("next-turn reserve trade", () => {
     expect(order).toBeDefined();
     state = applyChoice(state, "runner", order.id);
     expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.source);
-    state = applyChoice(state, "runner", "return");
+    state = applyChoice(
+      state,
+      "runner",
+      state.pendingChoice!.options.find((o) => o.runnerInstallAction)!.id,
+    );
     expect(state.pendingChoice?.sourceCardInstanceId).toBe(second);
     state = applyChoice(state, "runner", "sell");
     expect(state.pendingChoice).toBeUndefined();
     expect(state.pendingRunnerReserveTrade).toBeUndefined();
-    expect(state.runner.grip).toContain(f.target);
+    expect(state.runner.rig.hardware).toContain(f.target);
     expect(state.specialZones!.removedFromGame).toContain(target);
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length))
@@ -314,8 +332,9 @@ describe("next-turn reserve trade", () => {
     state = applyChoices(state, "runner", []);
     expect(state.pendingChoice?.source).toBe("runner_start.reserve_trade");
     expect(state.runner.credits).toBe(money);
-    state = applyChoice(state, "runner", "return");
-    expect(state.runner.grip).toContain(f.target);
+    state = applyChoice(state, "runner", "sell");
+    expect(state.specialZones!.removedFromGame).toContain(f.target);
+    expect(state.runner.credits).toBe(money + 4);
     expect(validateGameState(state).ok).toBe(true);
   });
   it("uses hosted installation and the exact optional payment split", () => {
@@ -368,7 +387,7 @@ describe("next-turn reserve trade", () => {
         .actualFinalStateHash,
     ).toBe(hashState(state));
   });
-  it.each(["sell", "return", "install"])(
+  it.each(["sell", "install"])(
     "fires real reinstallation and hardware conditions only for %s",
     (mode) => {
       const f = preparedTrade(351, [

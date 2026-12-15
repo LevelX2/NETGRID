@@ -12,7 +12,7 @@ import { onPlayDamageCost } from "./on-play-damage-cost";
 import { projectedCreditGain } from "./installed-unrezzed-ice-condition";
 import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
-import { runnerReinstalledCardThisTurn } from "../mechanics/runner-installation-history";
+import { runnerInstalledProgramOrHardwareThisTurn } from "../mechanics/runner-installation-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type {
   CardAbilityImplementation,
@@ -477,8 +477,8 @@ export function cardImplementationConditionMet(
       return deps.runnerTrashedTransactionsThisTurn(state);
     case "runner_installed_resource_last_turn":
       return deps.runnerInstalledResourceLastTurn(state);
-    case "runner_reinstalled_card_this_turn":
-      return runnerReinstalledCardThisTurn(state);
+    case "runner_installed_program_or_hardware_this_turn":
+      return runnerInstalledProgramOrHardwareThisTurn(state);
     case "runner_damaged_during_last_three_actions":
       return deps.runnerWasDamagedDuringLastThreeActions(state);
     case "runner_liberated_agenda_subtype_this_turn":

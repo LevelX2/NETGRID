@@ -87,7 +87,7 @@ Aktuelle gemeinsame Mechaniken:
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
 
 - [Offene Ersatzteile mit verzögerter Handelswahl](reserve-trade.md): Handkarte
-  vorbereiten, am nächsten Zugbeginn verkaufen, regulär installieren oder zurücknehmen;
+  vorbereiten, am nächsten Zugbeginn verkaufen oder vergünstigt installieren,
   unabhängige Quellen und fortsetzbare Installation.
 
 - [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):
