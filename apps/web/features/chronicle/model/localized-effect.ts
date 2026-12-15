@@ -19,6 +19,7 @@ import {
   positiveIntegerValue,
 } from "./payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { counterTitle } from "./counter-detail";
 import { semanticChronicleSubject } from "./wording";
 import {
   chronicleEffectVisibility,
@@ -229,6 +230,7 @@ export function formatSemanticChronicleEffect(
         {
           source: sourceTitle,
           card: target ?? sourceTitle,
+          counter: counterTitle("rip", translate, amount),
           amount,
           remaining: numberValue(effect.remainingCounters) ?? 0,
         },

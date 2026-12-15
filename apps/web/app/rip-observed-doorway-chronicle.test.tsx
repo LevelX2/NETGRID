@@ -1,3 +1,6 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { getPlayerView } from "@netgrid/engine";
@@ -12,9 +15,9 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 const wording = [
-  ["de", "Kein Icebreaker", "RIP-Marker"],
-  ["en", "No icebreaker", "RIP counters"],
-  ["fr", "aucun brise-glace", "marqueurs RIP"],
+  ["de", "Kein Icebreaker", "1 RIP-Marker auf"],
+  ["en", "No icebreaker", "1 RIP counter on"],
+  ["fr", "aucun brise-glace", "1 marqueur RIP sur"],
 ] as const;
 it.each(
   [1131, 1132, 1135].flatMap((id) =>
@@ -73,6 +76,93 @@ it.each(
       );
       expect(second.title).toContain(marker);
       expect(second.title).toContain(titles[id === 1135 ? 248 : 226]!.title);
+    }
+  },
+);
+
+const mutationWording = [
+  ["de", "1 RIP-Marker auf", "1 RIP-Marker von", "insgesamt 1", "0 übrig"],
+  [
+    "en",
+    "placed 1 RIP counter on",
+    "removed 1 RIP counter from",
+    "1 in total",
+    "0 remaining",
+  ],
+  [
+    "fr",
+    "1 marqueur RIP placé sur",
+    "1 marqueur RIP retiré de",
+    "1 au total",
+    "reste : 0",
+  ],
+] as const;
+
+it.each(
+  [1131, 1132, 1135].flatMap((id) =>
+    mutationWording.map(
+      ([locale, ...words]) => [locale, id, ...words] as const,
+    ),
+  ),
+)(
+  "renders added and removed RIP counters in the actual %s chronicle for both sides (ICE %i)",
+  (locale, id, added, removed, afterAdd, afterRemove) => {
+    const f = observedDoorwayFixture(false, id);
+    const pumped = apply(
+      f.encounter,
+      "runner",
+      (a) => a.type === "pump_breaker" && a.source === f.breaker,
+    );
+    const marked = apply(pumped, "runner", (a) => a.type === "continue_run");
+    const paid = observedDoorwayFixture(true, id);
+    const cleared = apply(
+      paid.before,
+      "runner",
+      (a) =>
+        a.payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
+        a.source === paid.breaker,
+    );
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const side of ["runner", "corp"] as const) {
+      for (const [state, operation, total] of [
+        [marked, added, afterAdd],
+        [cleared, removed, afterRemove],
+      ] as const) {
+        const event = getPlayerView(state, side).publicEvents.at(-1)!;
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+          expect(text).toContain(operation);
+          expect(text).toContain(total);
+          expect(text).toContain(titles[id === 1135 ? 248 : 226]!.title);
+          if (state === marked) expect(text).toContain(titles[id]!.title);
+          expect(text).not.toContain(
+            messages[locale].Chronicle.details.counterUnknown,
+          );
+        }
+      }
     }
   },
 );

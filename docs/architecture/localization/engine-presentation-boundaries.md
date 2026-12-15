@@ -332,6 +332,14 @@ Auswahlbeginn und vollständige Verteilung werden in DE/EN/FR gerendert;
 die native und nummerierte Regression liegt in
 `apps/web/app/parallel-sign-off-presentation.test.tsx`.
 
+Beim Setzen und Entfernen von RIP-Markern verwenden Kurztext und
+Detailansicht die gemeinsame Bezeichnung für `rip` aus `counter-detail.ts`.
+Die Detailansicht setzt den sichtbaren Eintrag aus `PublicCounterMutation`
+zusammen. Ein isolierter Test von `formatSemanticChronicleEffect` erfasst
+diese Ausgabe nur teilweise. `apps/web/app/rip-observed-doorway-chronicle.test.tsx`
+prüft deshalb auch das gerenderte `ChroniclePanel` mit Ziel, Änderung und
+Restbestand in allen drei Detailstufen und Sprachen aus beiden Sichten.
+
 Leere Auswahlen werden nur bei `minSelections = 0` als Verzicht beschrieben.
 Eine ausdrücklich angebotene Pass-/Ablehnungsoption bleibt auch dann gültig,
 wenn genau eine Entscheidung gefordert ist. Die ICE-Rezzahlung nennt
