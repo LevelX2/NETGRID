@@ -257,7 +257,7 @@ export type GameState = {
     stage: "drawing" | "choosing" | "installing";
     drawnCount: number;
     searchResult?: {
-      targetCardId: CardInstanceId;
+      targetCardIds: CardInstanceId[];
       filter: CardToGripSearchFilter;
     };
     drawSequenceId?: number;

@@ -149,3 +149,22 @@ it("declines an affordable hardware install when spending would breach the curre
   expect(result.state.runner.grip).toContain("found");
   assertReplay(initial, result.state);
 });
+
+it("takes the two distinct names even with multiple copies of the strategic target", () => {
+  const initial = fixture(12);
+  add(initial, 351, "duplicate", "stack");
+  add(initial, 668, "aster", "stack");
+  const search = play(initial);
+  const picked = decide(search, initial).state;
+  const ids = picked.runner.grip.filter((id) =>
+    search.runner.stack.includes(id),
+  );
+  expect(ids).toHaveLength(2);
+  expect(
+    new Set(ids.map((id) => picked.cardInstances[id]!.definitionId)).size,
+  ).toBe(2);
+  expect(ids.some((id) => picked.cardInstances[id]!.definitionId === 351)).toBe(
+    true,
+  );
+  assertReplay(initial, picked);
+});

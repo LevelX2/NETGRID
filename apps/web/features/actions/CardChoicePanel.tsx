@@ -297,7 +297,14 @@ export function CardChoicePanel({
               {row.map((option) => {
                 const active = selected.includes(option.id);
                 const selectionIndex = selected.indexOf(option.id);
-                const selectable = cardChoiceOptionSelectable(option);
+                const selectable =
+                  cardChoiceOptionSelectable(option) &&
+                  (active ||
+                    choice.cardSearchPresentation?.distinctTitleLimit ===
+                      undefined ||
+                    !selectedOptions.some(
+                      (o) => o.card?.title === option.card?.title,
+                    ));
                 const card = option.card ? enrichCard(option.card) : null;
                 const cardChoiceDisplayMode: CardDisplayMode = card?.imageUrl
                   ? "placeholder"

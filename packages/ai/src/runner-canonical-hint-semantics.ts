@@ -21,6 +21,9 @@ export function runnerSearchToGripProfiles(
       typeof p.optional !== "boolean" ||
       typeof p.revealToCorp !== "boolean" ||
       p.shuffleAfterwards !== true ||
+      (p.distinctTitleLimit !== undefined &&
+        (!Number.isSafeInteger(p.distinctTitleLimit) ||
+          p.distinctTitleLimit < 1)) ||
       typeof p.installFoundCard !== "boolean"
     )
       throw Error("runner_search_to_grip_hint_invalid");

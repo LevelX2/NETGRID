@@ -64781,7 +64781,7 @@
     },
     {
       "cardId": 1247,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3f1043ed2bf72a01",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:88c2b898c7089704",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
       "hint": {
         "cardId": 1247,
@@ -64805,7 +64805,8 @@
                   "optional": true,
                   "revealToCorp": true,
                   "shuffleAfterwards": true,
-                  "installFoundCard": true
+                  "installFoundCard": true,
+                  "distinctTitleLimit": 2
                 },
                 "finite": true
               }
@@ -64824,7 +64825,8 @@
               "optional": true,
               "revealToCorp": true,
               "shuffleAfterwards": true,
-              "installFoundCard": true
+              "installFoundCard": true,
+              "distinctTitleLimit": 2
             },
             "finite": true
           }

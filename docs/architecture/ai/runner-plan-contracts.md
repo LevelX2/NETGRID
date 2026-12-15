@@ -7707,8 +7707,9 @@ Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
 eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
-Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional.
+Erst die Suchauswahl bestätigt, welche Karten verfügbar sind. Die KI wählt
+bis zu zwei verschiedene Titel und bewertet den optionalen Einbau anhand
+der angebotenen Kosten und des aktuellen Bedarfs an Brecherguthaben.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 

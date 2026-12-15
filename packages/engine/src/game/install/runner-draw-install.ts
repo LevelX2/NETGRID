@@ -25,7 +25,8 @@ function offers(state: GameState) {
       (type === "program" || type === "hardware") &&
       rule.allowedTypes.includes(type) &&
       (!pending.searchResult ||
-        target?.instanceId === pending.searchResult.targetCardId)
+        (target &&
+          pending.searchResult.targetCardIds.includes(target.instanceId)))
     );
   });
 }

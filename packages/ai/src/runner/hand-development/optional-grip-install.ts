@@ -1,4 +1,4 @@
-import { needsWorkshopMaterial } from "./hardware-demand";
+import { finiteBreakerDemand, needsWorkshopMaterial } from "./hardware-demand";
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import {
@@ -176,6 +176,19 @@ export function optionalGripInstallDevelopments(
         {
           option,
           enablesRun,
+          // One immediate install among several finds. Prioritize a funded
+          // breaker pool that can pay for a known path this turn.
+          usefulPool:
+            !f.trade &&
+            f.respectDeferral &&
+            option.card?.definitionId &&
+            typeof option.metadata?.installPoolCreditCost === "number"
+              ? (finiteBreakerDemand(
+                  input,
+                  option.card.definitionId,
+                  option.metadata.installPoolCreditCost,
+                )?.useful ?? 0)
+              : 0,
           followUp,
           fit,
           cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
@@ -186,6 +199,7 @@ export function optionalGripInstallDevelopments(
     .sort(
       (a, b) =>
         Number(b.enablesRun) - Number(a.enablesRun) ||
+        b.usefulPool - a.usefulPool ||
         b.fit - a.fit ||
         Number(a.memory) - Number(b.memory) ||
         a.cost - b.cost ||

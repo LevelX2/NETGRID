@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import {
+  add,
   fixture,
   play,
   choose,
@@ -49,9 +50,17 @@ it.each(["de", "en", "fr"] as const)(
         throw error;
       },
     }) as unknown as ChronicleTranslate;
-    const search = play(fixture(5));
+    const input = fixture(5);
+    add(input, 668, "second", "stack");
+    const search = play(input);
+    const both = choose(search, ["card_found", "card_second"]);
+    const secondInstalled = choose(both, [installOption(both, "second")]);
+    const bothKept = choose(both, []);
+    const poor = fixture(1);
+    add(poor, 668, "second", "stack");
+    const neither = choose(play(poor), ["card_found", "card_second"]);
     const offered = choose(search, ["card_found"]);
-    for (const state of [search, offered])
+    for (const state of [search, offered, both])
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -75,6 +84,9 @@ it.each(["de", "en", "fr"] as const)(
         );
         expect(html).toContain(choicePromptPresentationLabel(choice, locale));
         expect(html).not.toMatch(/missing|undefined/);
+        if (state === search)
+          expect(choicePromptPresentationLabel(choice, locale)).toContain("2");
+        if (state === both) expect(choice.options).toHaveLength(2);
         if (state === offered) {
           expect(choice.options).toHaveLength(1);
           const option = choice.options[0]!;
@@ -102,6 +114,10 @@ it.each(["de", "en", "fr"] as const)(
       declined,
       unavailable,
       empty,
+      both,
+      secondInstalled,
+      bothKept,
+      neither,
     ]) {
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(state, side).publicEvents;
@@ -115,8 +131,8 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(
             translate(`details.searchInstall_${status}`, {
               source: titles[1247]!.title,
-              target: titles[351]!.title,
-              credits: 4,
+              target: titles[state === secondInstalled ? 668 : 351]!.title,
+              credits: state === secondInstalled ? 2 : 4,
             }),
           );
         const html = renderToStaticMarkup(
@@ -152,6 +168,12 @@ it.each(["de", "en", "fr"] as const)(
               fr: "pile mélangée",
             }[locale],
           );
+        }
+        if ([both, secondInstalled, bothKept, neither].includes(state)) {
+          for (const id of [351, 668])
+            expect(html).toContain(titles[id]!.title.replace(/&/g, "&amp;"));
+          if (state === secondInstalled)
+            expect(html.split(titles[668]!.title).length).toBeGreaterThan(2);
         }
         if (state === search || state === empty)
           expect(html).not.toContain("R&amp;D Interface");

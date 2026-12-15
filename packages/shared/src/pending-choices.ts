@@ -300,6 +300,7 @@ export type StackSearchResolution = {
 export type CardSearchPresentation = StackSearchResolution & {
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
+  distinctTitleLimit?: number;
   sourceZone: "stack" | "heap";
   selectableFilter:
     | "program"
