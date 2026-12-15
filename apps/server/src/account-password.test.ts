@@ -14,6 +14,79 @@ import {
 } from "./account-session";
 
 describe("AccountAuthService", () => {
+  it("keeps the original open link across the upgrade without reviving old links", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-invite-upgrade-"));
+    const dbPath = join(dir, "test.sqlite");
+    const options = {
+      tokenSalt: "synthetic-invite-upgrade",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    };
+    let auth = new AccountAuthService(
+      new SqliteAccountStorage({ dbPath }),
+      options,
+    );
+    const password = "Only for synthetic registrations";
+    try {
+      const { account } = await auth.bootstrapAdmin({
+        loginName: "control",
+        displayName: "Control",
+        password,
+      });
+      const ids = ["valid", "expired", "blocked", "used"];
+      const hashes = ids.map((token) =>
+        auth.sessions.hashOneTimeToken("invite", token),
+      );
+      auth.close();
+      const db = new DatabaseSync(dbPath);
+      try {
+        db.exec(
+          "ALTER TABLE account_registration_invites RENAME TO fresh_invites; CREATE TABLE account_registration_invites (invite_id TEXT PRIMARY KEY,invite_token_hash TEXT NOT NULL UNIQUE,created_by_account_id TEXT NOT NULL REFERENCES accounts(account_id),created_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT, revoked_at TEXT)",
+        );
+        ids.forEach((id, index) =>
+          db
+            .prepare(
+              "INSERT INTO account_registration_invites VALUES(?,?,?,?,?,?,?)",
+            )
+            .run(
+              id,
+              hashes[index]!,
+              account.accountId,
+              "2026-01-01T00:00:00.000Z",
+              id === "expired"
+                ? "2000-01-01T00:00:00.000Z"
+                : "2099-01-01T00:00:00.000Z",
+              id === "used" ? "2026-01-01T01:00:00.000Z" : null,
+              id === "blocked" ? "2026-01-01T01:00:00.000Z" : null,
+            ),
+        );
+      } finally {
+        db.close();
+      }
+      auth = new AccountAuthService(
+        new SqliteAccountStorage({ dbPath }),
+        options,
+      );
+      expect(await auth.inspectInvite("valid")).toEqual({ expiresAt: null });
+      for (const token of ids.slice(1))
+        expect(await auth.inspectInvite(token)).toBeUndefined();
+      auth.close();
+      auth = new AccountAuthService(
+        new SqliteAccountStorage({ dbPath }),
+        options,
+      );
+      const accepted = await auth.acceptInvite({
+        inviteToken: "valid",
+        loginName: "Nordlicht",
+        password,
+      });
+      expect(accepted?.account.loginName).toBe("Nordlicht");
+      expect(await auth.inspectInvite("valid")).toBeUndefined();
+    } finally {
+      auth.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("issues independent unnamed codes and claims each once with the player's chosen name", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-invite-test-"));
     const sqlite = new SqliteAccountStorage({
@@ -77,8 +150,102 @@ describe("AccountAuthService", () => {
         expect(
           await accept(names[0]?.status === "rejected" ? 2 : 3, "Venus"),
         ).toBeDefined();
-        now = "2026-12-04T10:00:00.000Z";
-        expect(await accept(4, "Erde")).toBeUndefined();
+        now = "2040-12-04T10:00:00.000Z";
+        expect((await accept(4, "Erde"))?.account.loginName).toBe("Erde");
+        const adminId = admin.account.accountId;
+        const invitation = await service.createInvite({
+          chooseName: true,
+          createdByAccountId: adminId,
+          note: "  Für Janosch  ",
+        });
+        const { inviteId, inviteToken } = invitation;
+        const change = (
+          expectedStatus: string,
+          action: "block" | "unblock" | "delete",
+        ) =>
+          service.manageRegistrationInvite({
+            inviteId,
+            adminId,
+            expectedStatus,
+            action,
+          });
+        const list = () => service.listRegistrationInvites(adminId);
+        expect(await service.listRegistrationInvites("other")).toEqual([]);
+        expect((await list())[0]).toMatchObject({
+          inviteId,
+          note: "Für Janosch",
+          status: "open",
+          loginName: null,
+        });
+        expect(JSON.stringify(await list())).not.toContain(inviteToken);
+        expect(await service.inspectInvite(inviteToken)).toEqual({
+          expiresAt: null,
+        });
+        await change("open", "block");
+        expect(
+          await service.acceptInvite({
+            inviteToken,
+            loginName: "Polaris",
+            password,
+          }),
+        ).toBeUndefined();
+        await change("blocked", "unblock");
+        const player = await service.acceptInvite({
+          inviteToken,
+          loginName: "Polaris",
+          password,
+        });
+        if (!player) throw Error("registration_failed");
+        expect(await change("open", "delete")).toBeUndefined();
+        expect((await list())[0]).toMatchObject({
+          status: "registered",
+          loginName: "Polaris",
+          usedAt: now,
+          createdAt: now,
+        });
+        const reset = await service.createResetToken({ loginName: "Polaris" });
+        await change("registered", "block");
+        expect((await list())[0]?.status).toBe("suspended");
+        expect(
+          (await service.authenticateSession(player.session.sessionToken)).ok,
+        ).toBe(false);
+        expect(
+          (await service.login({ loginName: "Polaris", password })).ok,
+        ).toBe(false);
+        expect(
+          await service.acceptReset({
+            resetToken: reset!.resetToken,
+            newPassword: password,
+          }),
+        ).toBe(false);
+        await change("suspended", "unblock");
+        expect(
+          (await service.authenticateSession(player.session.sessionToken)).ok,
+        ).toBe(false);
+        expect(
+          (await service.login({ loginName: "Polaris", password })).ok,
+        ).toBe(true);
+        expect(await service.inspectInvite(inviteToken)).toBeUndefined();
+        expect(await change("registered", "delete")).toEqual({
+          deletedAccountId: player.account.accountId,
+        });
+        expect((await list()).some((i) => i.inviteId === inviteId)).toBe(false);
+        expect(
+          await storage.loadPasswordCredential(player.account.accountId),
+        ).toBeUndefined();
+        expect(
+          (await storage.loadAccount(player.account.accountId))?.status,
+        ).toBe("deleted");
+        expect(
+          await service.manageRegistrationInvite({
+            adminId,
+            inviteId: codes[5]!.inviteId,
+            expectedStatus: "open",
+            action: "delete",
+          }),
+        ).toBeDefined();
+        expect(await accept(5, "Saturn")).toBeUndefined();
+        expect((await storage.loadAccount(adminId))?.status).toBe("active");
       }
     } finally {
       sqlite.close();

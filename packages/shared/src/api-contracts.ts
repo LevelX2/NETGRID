@@ -246,6 +246,23 @@ export type ApiAccountMatchHistory = {
   nextCursor?: string;
 };
 
+export type ApiAdminInvitation = {
+  inviteId: string;
+  note: string;
+  createdAt: string;
+  status:
+    | "open"
+    | "blocked"
+    | "registered"
+    | "suspended"
+    | "expired"
+    | "historical";
+  usedAt: string | null;
+  loginName: string | null;
+};
+
+export type ApiInvitationAction = "block" | "unblock" | "delete";
+
 export type ApiAccountActivePublicMatchIds = {
   schemaVersion: "netgrid-account-active-public-match-ids-v1";
   generatedAt: string;

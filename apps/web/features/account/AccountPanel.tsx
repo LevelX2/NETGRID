@@ -10,6 +10,7 @@ import {
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
+import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 
 export function AccountPanel({
@@ -31,7 +32,7 @@ export function AccountPanel({
   const [adminLoginName, setAdminLoginName] = useState("");
   const [adminDisplayName, setAdminDisplayName] = useState("");
   const [issuedLink, setIssuedLink] = useState("");
-  const [issuedCodes, setIssuedCodes] = useState<string[]>([]);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [registrationName, setRegistrationName] = useState("");
   const [registrationLogin, setRegistrationLogin] = useState("");
@@ -187,89 +188,64 @@ export function AccountPanel({
         ) : null}
         {accountSession.account.role === "admin" &&
         accountSession.accessPolicy?.mode === "invite_only" ? (
-          <details className="accountSegment">
+          <details
+            className="accountSegment"
+            onToggle={(event) => setAdminOpen(event.currentTarget.open)}
+          >
             <summary>{t("administration")}</summary>
+            {accountSession.required && (
+              <RegistrationManager
+                key={accountSession.account.accountId}
+                visible={adminOpen}
+                csrfToken={accountSession.csrfToken}
+              />
+            )}
             <div className="accountSegmentContent accountFormGrid">
-              <form
-                className="accountForm"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void accountSession
-                    .createInvite(adminLoginName, adminDisplayName)
-                    .then((created) => {
-                      if (created && accountSession.required) {
-                        setIssuedCodes((current) => [
-                          created.inviteToken,
-                          ...current,
-                        ]);
-                      } else if (created)
-                        setIssuedLink(
-                          `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
-                        );
-                    });
-                }}
-              >
-                <h3>{t("inviteAccount")}</h3>
-                {accountSession.required ? (
-                  <small>{t("inviteSelfHelp")}</small>
-                ) : (
-                  <>
-                    <label>
-                      {t("loginName")}
-                      <input
-                        onChange={(event) =>
-                          setAdminLoginName(event.target.value)
-                        }
-                        required
-                        value={adminLoginName}
-                      />
-                    </label>
-                    <label>
-                      {t("displayName")}
-                      <input
-                        onChange={(event) =>
-                          setAdminDisplayName(event.target.value)
-                        }
-                        required
-                        value={adminDisplayName}
-                      />
-                    </label>
-                  </>
-                )}
-                <button
-                  className="button primary"
-                  disabled={accountSession.busy}
-                  type="submit"
+              {!accountSession.required && (
+                <form
+                  className="accountForm"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void accountSession
+                      .createInvite(adminLoginName, adminDisplayName)
+                      .then((created) => {
+                        if (created)
+                          setIssuedLink(
+                            `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
+                          );
+                      });
+                  }}
                 >
-                  {accountSession.required
-                    ? t("createInviteCode")
-                    : t("createInviteLink")}
-                </button>
-                {issuedCodes.map((code, index) => (
-                  <div key={code} className="accountIssuedLink">
-                    <label>
-                      {t("inviteCode")} {issuedCodes.length - index}
-                      <input
-                        readOnly
-                        value={code}
-                        onFocus={(e) => e.currentTarget.select()}
-                      />
-                    </label>
-                    <label>
-                      {t("oneTimeLink")}
-                      <input
-                        readOnly
-                        value={
-                          window.location.origin +
-                          "/#invite=" +
-                          encodeURIComponent(code)
-                        }
-                        onFocus={(e) => e.currentTarget.select()}
-                      />
-                    </label>
-                  </div>
-                ))}
-              </form>
+                  <h3>{t("inviteAccount")}</h3>
+                  <label>
+                    {t("loginName")}
+                    <input
+                      onChange={(event) =>
+                        setAdminLoginName(event.target.value)
+                      }
+                      required
+                      value={adminLoginName}
+                    />
+                  </label>
+                  <label>
+                    {t("displayName")}
+                    <input
+                      onChange={(event) =>
+                        setAdminDisplayName(event.target.value)
+                      }
+                      required
+                      value={adminDisplayName}
+                    />
+                  </label>
+                  <button
+                    className="button primary"
+                    disabled={accountSession.busy}
+                    type="submit"
+                  >
+                    {t("createInviteLink")}
+                  </button>
+                </form>
+              )}
               <form
                 className="accountForm"
                 onSubmit={(event) => {

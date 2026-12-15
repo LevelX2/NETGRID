@@ -25,7 +25,9 @@ function select(next, token = "") {
   byId("loginLabel").textContent =
     mode === "invite" ? "Spielername wählen" : "Anmeldename";
   byId("nameHint").hidden = mode !== "invite";
-  byId("codeField").hidden = code.disabled = loggingIn;
+  code.disabled = loggingIn;
+  byId("codeField").hidden =
+    loggingIn || (mode === "invite" && /^[A-Za-z0-9_-]{43}$/.test(token));
   byId("repeatField").hidden = repeat.disabled = loggingIn;
   byId("hint").hidden = loggingIn;
   repeat.required = code.required = !loggingIn;
@@ -110,7 +112,9 @@ form.onsubmit = async (event) => {
         : response.status === 401
           ? "Anmeldename oder Passwort stimmt nicht."
           : response.status === 404
-            ? "Dieser Code ist ungültig, abgelaufen oder bereits verwendet."
+            ? mode === "invite"
+              ? "Diese Einladung ist ungültig, gesperrt oder bereits verwendet."
+              : "Dieser Rücksetzcode ist ungültig, abgelaufen oder bereits verwendet."
             : response.status === 400
               ? "Bitte prüfe deine Eingaben und die Passwortregeln."
               : "Der Zugang ist gerade nicht verfügbar.";

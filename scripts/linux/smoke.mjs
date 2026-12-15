@@ -172,6 +172,83 @@ async function verifyPrivateSessions(server, password) {
       assert.equal((await accept()).status, 404);
       players.push({ auth: player, socket: await open(player) });
     }
+    const list = (auth) =>
+      fetch(server + "/api/account/admin/invites", {
+        headers: { cookie: auth.cookie, origin },
+      });
+    const inventory = async () => {
+      const res = await list(admin);
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get("cache-control"), "no-store");
+      const data = await res.json();
+      assert.ok(!JSON.stringify(data).includes("inviteToken"));
+      return data.invitations;
+    };
+    assert.equal((await list(players[0].auth)).status, 403);
+    const fresh = await post(
+      "admin/invites",
+      { note: "Synthetic admin note" },
+      admin,
+    );
+    const { inviteId, inviteToken, invite } = await fresh.json();
+    assert.equal(invite.expiresAt, null);
+    const manage = (
+      action,
+      expectedStatus,
+      confirmDelete = false,
+      who = admin,
+    ) =>
+      post(
+        "admin/invites/" + inviteId + "/" + action,
+        { expectedStatus, confirmDelete },
+        who,
+      );
+    const enroll = () =>
+      post("invites/" + inviteToken + "/accept", {
+        loginName: "Nebula",
+        password,
+      });
+    const rows = await inventory();
+    assert.equal(rows[0].note, "Synthetic admin note");
+    assert.ok(!JSON.stringify(rows).includes(inviteToken));
+    assert.equal(
+      (await manage("block", "open", false, players[0].auth)).status,
+      403,
+    );
+    assert.equal(
+      (await manage("block", "open", false, { ...admin, csrfToken: "invalid" }))
+        .status,
+      403,
+    );
+    assert.equal((await manage("block", "open")).status, 200);
+    assert.equal((await enroll()).status, 404);
+    assert.equal((await manage("unblock", "blocked")).status, 200);
+    const registered = await session(await enroll());
+    const live = await open(registered);
+    assert.equal((await inventory())[0].loginName, "Nebula");
+    assert.equal((await manage("delete", "open", true)).status, 409);
+    assert.equal((await manage("delete", "registered")).status, 400);
+    const [, blocked] = await Promise.all([
+      closed(live),
+      manage("block", "registered"),
+    ]);
+    assert.equal(blocked.status, 200);
+    assert.equal(await status(registered), 401);
+    const playerLogin = () => post("login", { loginName: "Nebula", password });
+    assert.equal((await playerLogin()).status, 401);
+    assert.equal((await manage("unblock", "suspended")).status, 200);
+    assert.equal((await enroll()).status, 404);
+    const restored = await session(await playerLogin());
+    const again = await open(restored);
+    const [, removed] = await Promise.all([
+      closed(again),
+      manage("delete", "registered", true),
+    ]);
+    assert.equal(removed.status, 200);
+    assert.equal(await status(restored), 401);
+    assert.equal((await playerLogin()).status, 401);
+    assert.equal((await inventory()).length, 5);
+    console.log("INVITE_ADMIN_OK");
     assert.equal(a.readyState, WebSocket.OPEN);
     assert.equal(b.readyState, WebSocket.OPEN);
     const [, , next] = await Promise.all([

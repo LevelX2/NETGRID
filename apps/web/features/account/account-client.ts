@@ -1,5 +1,7 @@
 import type {
   ApiAccountActivePublicMatchIds,
+  ApiAdminInvitation,
+  ApiInvitationAction,
   ApiJoinMatchResponse,
 } from "@netgrid/shared";
 
@@ -209,23 +211,58 @@ export function createAccountInvite(
     displayName: string;
     csrfToken: string;
     chooseName?: boolean;
+    note?: string;
   },
   fetcher: AccountFetch = fetch,
 ): Promise<{
+  inviteId: string;
   inviteToken: string;
-  invite: { loginName?: string; displayName?: string; expiresAt: string };
+  invite: {
+    loginName?: string;
+    displayName?: string;
+    expiresAt: string | null;
+  };
 }> {
   return accountRequest(fetcher, "/api/account/admin/invites", {
     ...mutation(input.csrfToken),
     body: JSON.stringify(
       input.chooseName
-        ? {}
+        ? { note: input.note ?? "" }
         : {
             loginName: input.loginName,
             displayName: input.displayName,
           },
     ),
   });
+}
+
+export function listInvitations(): Promise<{
+  invitations: ApiAdminInvitation[];
+}> {
+  return accountRequest(fetch, "/api/account/admin/invites", {
+    method: "GET",
+    cache: "no-store",
+  });
+}
+export function manageInvitation(
+  item: ApiAdminInvitation,
+  action: ApiInvitationAction,
+  csrfToken: string,
+): Promise<{ ok: true }> {
+  return accountRequest(
+    fetch,
+    "/api/account/admin/invites/" +
+      encodeURIComponent(item.inviteId) +
+      "/" +
+      action,
+    {
+      ...mutation(csrfToken),
+      body: JSON.stringify({
+        expectedStatus: item.status,
+        confirmDelete: action === "delete",
+      }),
+    },
+  );
 }
 
 export function createAccountReset(

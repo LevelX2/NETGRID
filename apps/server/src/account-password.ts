@@ -1,6 +1,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type {
   AccountInviteRecord,
+  ManageInvitation,
   AccountAccessMode,
   AccountPasswordCredentialRecord,
   AccountResetTokenRecord,
@@ -12,6 +13,7 @@ import type {
 } from "./account-session";
 import {
   AccountSessionService,
+  anonymizedAccount,
   normalizeLoginName,
   validateLoginName,
 } from "./account-session";
@@ -51,7 +53,7 @@ export type AccountPasswordLoginResult =
 export type AccountInvitePublicView = {
   loginName?: string;
   displayName?: string;
-  expiresAt: string;
+  expiresAt: string | null;
 };
 
 export type AccountAccessPolicyView = {
@@ -298,12 +300,27 @@ export class AccountAuthService {
     return { account, session };
   }
 
+  async listRegistrationInvites(adminId: string) {
+    return this.storage.listRegistrationInvites(adminId, this.now());
+  }
+
+  async manageRegistrationInvite(input: Omit<ManageInvitation, "now">) {
+    return this.storage.manageRegistrationInvite({ ...input, now: this.now() });
+  }
+
   async createInvite(
     input: (
       | { loginName: string; displayName: string; createdByAccountId?: string }
-      | { chooseName: true; createdByAccountId: string }
+      | { chooseName: true; createdByAccountId: string; note?: string }
     ) & { expiresInHours?: number },
-  ): Promise<{ inviteToken: string; invite: AccountInvitePublicView }> {
+  ): Promise<{
+    inviteId: string;
+    inviteToken: string;
+    invite: AccountInvitePublicView;
+  }> {
+    const note = "chooseName" in input ? (input.note?.trim() ?? "") : "";
+    if (note.length > 160 || /[\u0000-\u001f\u007f]/u.test(note))
+      throw Error("invite_note_invalid");
     const account =
       "chooseName" in input
         ? undefined
@@ -315,11 +332,15 @@ export class AccountAuthService {
           });
     const now = this.now();
     const inviteToken = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(
-      Date.parse(now) + clampHours(input.expiresInHours, 72) * 60 * 60 * 1000,
-    ).toISOString();
+    const expiresAt = account
+      ? new Date(
+          Date.parse(now) +
+            clampHours(input.expiresInHours, 72) * 60 * 60 * 1000,
+        ).toISOString()
+      : null;
     const invite: AccountInviteRecord = {
       inviteId: randomId("acct_inv"),
+      note,
       inviteTokenHash: this.sessions.hashOneTimeToken("invite", inviteToken),
       ...(account ? { targetAccountId: account.accountId } : {}),
       createdAt: now,
@@ -330,6 +351,7 @@ export class AccountAuthService {
     };
     await this.storage.saveInvite(invite);
     return {
+      inviteId: invite.inviteId,
       inviteToken,
       invite: {
         ...(account
@@ -436,7 +458,7 @@ export class AccountAuthService {
     const account = await this.storage.loadAccountByLoginNameNormalized(
       normalizeLoginName(input.loginName).normalized,
     );
-    if (!account || account.status === "deleted") return undefined;
+    if (!account || account.status !== "active") return undefined;
     const now = this.now();
     const resetToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(
@@ -466,7 +488,7 @@ export class AccountAuthService {
     const now = this.now();
     if (!resetToken || !isOneTimeTokenUsable(resetToken, now)) return false;
     const account = await this.storage.loadAccount(resetToken.targetAccountId);
-    if (!account || account.status === "deleted") return false;
+    if (!account || account.status !== "active") return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
     const credential = await createPasswordCredential({
       accountId: account.accountId,
@@ -512,6 +534,12 @@ export class AccountAuthService {
     )
       return { ok: false, errorCode: "invalid_credentials" };
 
+    const current = await this.storage.loadAccount(account.accountId);
+    if (
+      current?.status !== "active" ||
+      current.credentialVersion !== account.credentialVersion
+    )
+      return { ok: false, errorCode: "invalid_credentials" };
     if (verification.needsRehash) {
       await this.storage.savePasswordCredential(
         await createPasswordCredential({
@@ -553,15 +581,20 @@ export class AccountAuthService {
       credentialVersion: account.credentialVersion + 1,
       updatedAt: this.now(),
     };
-    await this.storage.savePasswordCredential(
-      await createPasswordCredential({
-        accountId: account.accountId,
-        password: input.newPassword,
-        changedAt: this.now(),
-        parameters: this.passwordKdf,
-        mustChange: false,
-      }),
-    );
+    const changed = await createPasswordCredential({
+      accountId: account.accountId,
+      password: input.newPassword,
+      changedAt: this.now(),
+      parameters: this.passwordKdf,
+      mustChange: false,
+    });
+    const current = await this.storage.loadAccount(account.accountId);
+    if (
+      current?.status !== "active" ||
+      current.credentialVersion !== account.credentialVersion
+    )
+      return false;
+    await this.storage.savePasswordCredential(changed);
     await this.storage.saveAccount(nextAccount);
     await this.sessions.revokeAllAccountSessions(account.accountId);
     return true;
@@ -573,7 +606,7 @@ export class AccountAuthService {
     mustChange?: boolean;
   }): Promise<boolean> {
     const account = await this.storage.loadAccount(input.accountId);
-    if (!account || account.status === "deleted") return false;
+    if (!account || account.status !== "active") return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
     const now = this.now();
     await this.storage.savePasswordCredential(
@@ -624,16 +657,9 @@ export class AccountAuthService {
     )
       return false;
     const now = this.now();
-    await this.storage.deleteAccountPrivateData({
-      ...account,
-      loginName: `deleted_${account.accountId}`,
-      loginNameNormalized: `deleted_${account.accountId}`,
-      displayName: "Gelöschter Account",
-      status: "deleted",
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
-      deletedAt: now,
-    });
+    await this.storage.deleteAccountPrivateData(
+      anonymizedAccount(account, now),
+    );
     return true;
   }
 
@@ -784,13 +810,14 @@ export function validateAccountLoginName(loginName: string): void {
 }
 
 function isOneTimeTokenUsable(
-  record: { usedAt?: string; revokedAt?: string; expiresAt: string },
+  record: { usedAt?: string; revokedAt?: string; expiresAt: string | null },
   now: string,
 ): boolean {
   return (
     !record.usedAt &&
     !record.revokedAt &&
-    Date.parse(record.expiresAt) > Date.parse(now)
+    (record.expiresAt === null ||
+      Date.parse(record.expiresAt) > Date.parse(now))
   );
 }
 
