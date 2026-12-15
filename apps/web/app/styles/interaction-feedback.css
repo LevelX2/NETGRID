@@ -181,6 +181,7 @@
 }
 
 .opponentCueOverlay.floatingCue {
+  z-index: 4001;
   width: min(680px, calc(100vw - 24px));
   padding: 0;
   border: 0;
