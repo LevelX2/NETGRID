@@ -6215,6 +6215,22 @@
             }
           },
           {
+            "cardId": 1192,
+            "printingId": "repeat_intrusion_patterns_rip-r015",
+            "title": {
+              "de": "Umleiter",
+              "en": "Redirector"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-en-8376ea7d584ac926.webp",
+              "sha256": "8376ea7d584ac926a5fd1c9e0159aa8dbd07a899f59537e3dbbb6fabfcfae7e7"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-de-dd76d06ac8f10259.webp",
+              "sha256": "dd76d06ac8f102594db8f36d005ebaeae1c3dc6f24e26a750de03f3c0bc5bc85"
+            }
+          },
+          {
             "cardId": 1194,
             "printingId": "repeat_intrusion_patterns_rip-r017",
             "title": {

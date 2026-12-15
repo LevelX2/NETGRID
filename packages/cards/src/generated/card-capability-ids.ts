@@ -1167,4 +1167,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1187, "trash_source_break_all_and_drain_stealth"],
   [1189, "icebreaker_abilities_increase_strength"],
   [1189, "trash_stealth_to_trash_current_ice"],
+  [1192, "icebreaker_abilities_increase_strength"],
+  [1192, "stealth_break_code_gate_or_wall"],
+  [1192, "stealth_break_sentry"],
 ];

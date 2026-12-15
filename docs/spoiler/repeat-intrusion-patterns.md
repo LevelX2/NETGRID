@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 87 spielbar · 67 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 88 spielbar · 66 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 29 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 30 von 77 Karten spielbar
 
 ### Programm
 
@@ -1012,7 +1012,7 @@ A, [6]: Put a +1 strength counter on an icebreaker.
 
 #### RIP-R015 · Umleiter / Redirector
 
-**Programm – Icebreaker / Stealth** · Installation 3 · MU 1 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 3
+**Programm – Icebreaker / Stealth** · Installation 3 · MU 1 · Stärke 0 · Rare · [ID 1192](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r015_redirector.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 3
 
 **DE** [1]: Brich eine Code-Gate- oder Wall-Subroutine.<br>
 [2]: Brich eine Sentry-Subroutine.<br>
