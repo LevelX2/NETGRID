@@ -136,7 +136,7 @@ When Runner encounters Arena, you must show the top card of R&D to the Runner. I
 
 #### RIP-C014 · Stacheldrahtzaun / Barbed Wire Fence
 
-**ICE – Wall / RIP** · Rez 4 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 2
+**ICE – Wall / RIP** · Rez 4 · Stärke 0 · Rare · [ID 1114](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c014_barbed-wire-fence.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 2
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>
