@@ -76,6 +76,7 @@ export type ChoicePresentationKey =
   | "generic_confirm"
   | "run_start_exposure"
   | "generic_select_cards"
+  | "trash_rip_marked_programs"
   | "trash_own_installed_cards"
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"

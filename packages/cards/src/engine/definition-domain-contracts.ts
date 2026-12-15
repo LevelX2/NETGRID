@@ -557,6 +557,8 @@ export type CardAccessEffectStepImplementation =
       /** The Corp chooses unless this effect explicitly delegates to the Runner. */
       chooser?: "corp" | "runner";
       target: "program" | "hardware" | "daemon";
+      /** Optional target qualification, independent of the number trashed. */
+      requiredTargetCounter?: { counterType: "rip"; minimum: number };
       amount:
         | number
         | {

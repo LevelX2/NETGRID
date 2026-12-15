@@ -35,6 +35,8 @@ Aktuelle gemeinsame Mechaniken:
 
 - [Einkommen nach aktuellem Creditstand](current-credit-income.md): geordnete
   Kosten, unabhängige Schwellen und Erträge sowie aktuelle Engine-Ressourcenquoten.
+- [RIP-Marker: Bruchpreis und Nutzung](rip-marker-pricing-and-targets.md):
+  gemeinsamer Bruchpreis aus öffentlichen Markern und gebundene Zahlung.
 - [Fester Rezaufschlag während eines Runs](run-rez-surcharges.md): alle ICE,
   unabhängiger Preis, normale Rabatte und gebundene Runlebensdauer.
 - [Runner-Rabatte auf Trashkosten](runner-trash-cost-reductions.md): kombinierte
