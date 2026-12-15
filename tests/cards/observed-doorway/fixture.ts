@@ -12,6 +12,10 @@ export function observedDoorwayFixture(
   marked: boolean,
   iceDefinitionId = 1131,
   breakerDefinitionId = iceDefinitionId === 1135 ? 248 : 226,
+  rigCounters: {
+    first: number;
+    second?: { definitionId: number; counters: number };
+  } = { first: marked ? 1 : 0 },
 ) {
   let s = createGameAfterSetup({
     seed: "rip-counter-gate-" + iceDefinitionId,
@@ -20,6 +24,9 @@ export function observedDoorwayFixture(
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
         { id: breakerDefinitionId, quantity: 1 },
+        ...(rigCounters.second
+          ? [{ id: rigCounters.second.definitionId, quantity: 1 }]
+          : []),
       ],
     },
     corpDeck: {
@@ -37,7 +44,13 @@ export function observedDoorwayFixture(
   s.corp.credits = 5;
   const ice = putCorpIceOnServer(s, "rd", iceDefinitionId);
   const breaker = installRunnerProgramForTest(s, breakerDefinitionId);
-  if (marked) setCardCounterForTest(s, breaker, "rip", 1);
+  if (rigCounters.first > 0)
+    setCardCounterForTest(s, breaker, "rip", rigCounters.first);
+  const second =
+    rigCounters.second &&
+    installRunnerProgramForTest(s, rigCounters.second.definitionId);
+  if (second && rigCounters.second && rigCounters.second.counters > 0)
+    setCardCounterForTest(s, second, "rip", rigCounters.second.counters);
   const before = s;
   s = apply(
     s,
@@ -45,5 +58,5 @@ export function observedDoorwayFixture(
     (a) => a.type === "start_run" && a.payload?.serverId === "rd",
   );
   s = apply(s, "corp", (a) => a.type === "rez_ice" && a.source === ice);
-  return { before, encounter: s, breaker, ice };
+  return { before, encounter: s, breaker, ice, second };
 }

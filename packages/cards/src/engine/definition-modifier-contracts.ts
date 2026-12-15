@@ -152,11 +152,16 @@ export type CardIceStrengthModifierImplementation = {
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
     position?: "outermost" | "innermost" | "only";
   };
-  repeat?: {
-    kind: "for_each_installed_ice";
-    scope: "outside_source_same_server";
-    excludeSource: true;
-  };
+  repeat?:
+    | {
+        kind: "for_each_installed_ice";
+        scope: "outside_source_same_server";
+        excludeSource: true;
+      }
+    | {
+        kind: "for_each_runner_icebreaker_counter";
+        counterType: Extract<CounterType, "rip">;
+      };
 };
 
 /** Recomputed continuously, including temporary encounters and hosted programs. */

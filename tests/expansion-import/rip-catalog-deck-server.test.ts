@@ -148,11 +148,19 @@ const ripCards = [
     type: "event",
     side: "runner",
   },
+  {
+    cardId: 1116,
+    printingId: "repeat_intrusion_patterns_rip-c016",
+    collectorNumber: "RIP-C016",
+    type: "ice",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
   { cardId: 1113, quantity: 18 },
-  { cardId: 1127, quantity: 12 },
+  { cardId: 1116, quantity: 1 },
+  { cardId: 1127, quantity: 11 },
   { cardId: 1131, quantity: 1 },
   { cardId: 1132, quantity: 1 },
   { cardId: 1135, quantity: 1 },

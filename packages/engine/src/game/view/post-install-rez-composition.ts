@@ -170,12 +170,25 @@ const SELF_STRENGTH_FIELDS = {
   appliesTo: true,
   repeat: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
+type SelfStrengthRepeat = NonNullable<
+  CardIceStrengthModifierImplementation["repeat"]
+>;
 const SELF_STRENGTH_REPEAT_FIELDS = {
   kind: true,
   scope: true,
   excludeSource: true,
 } as const satisfies Record<
-  keyof NonNullable<CardIceStrengthModifierImplementation["repeat"]>,
+  keyof Extract<SelfStrengthRepeat, { kind: "for_each_installed_ice" }>,
+  true
+>;
+const SELF_STRENGTH_COUNTER_REPEAT_FIELDS = {
+  kind: true,
+  counterType: true,
+} as const satisfies Record<
+  keyof Extract<
+    SelfStrengthRepeat,
+    { kind: "for_each_runner_icebreaker_counter" }
+  >,
   true
 >;
 const SELF_STRENGTH_TARGET_FIELDS = {
@@ -723,6 +736,10 @@ function fixedSelfStrength(
         modifier.repeat.kind === "for_each_installed_ice" &&
         modifier.repeat.scope === "outside_source_same_server" &&
         modifier.repeat.excludeSource === true &&
+        modifier.appliesTo.position === undefined) ||
+      (onlyKnownFields(modifier.repeat, SELF_STRENGTH_COUNTER_REPEAT_FIELDS) &&
+        modifier.repeat.kind === "for_each_runner_icebreaker_counter" &&
+        modifier.repeat.counterType === "rip" &&
         modifier.appliesTo.position === undefined))
   );
 }

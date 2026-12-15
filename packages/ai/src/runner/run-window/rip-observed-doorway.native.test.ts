@@ -67,3 +67,20 @@ it("offers the public paid mark removal to the existing recovery owner", () => {
   const next = apply(position, "runner", (a) => a.actionId === result.actionId);
   expect(cardCounterAmount(next, f.breaker, "rip")).toBe(0);
 });
+
+it.each([0, 1, 3])(
+  "reads Combination Lock's strength directly from the public Engine quote (%i)",
+  (first) => {
+    const f = observedDoorwayFixture(false, 1116, 226, { first });
+    const before = getPlayerView(f.before, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === f.ice);
+    expect(before?.effectiveRunQuote).toBeUndefined();
+    const after = getPlayerView(f.encounter, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === f.ice);
+    const quote = sanitizeVisibleEffectiveIceRunQuote(after?.effectiveRunQuote);
+    expect(quote?.encounterStrength).toBe(first);
+    expect(isVisibleHardEndRunSubroutine(quote!.subroutines[0]!)).toBe(true);
+  },
+);
