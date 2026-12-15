@@ -782,6 +782,11 @@ export function createScoredEconomyRuntimeHosts(
         markScoredBlackOpsAgendaThisTurn: () => {
           ensureCorpTurnFlags(state).scoredBlackOpsAgendaThisTurn = true;
         },
+        mandatoryBaseDrawSkipped: () =>
+          state.corpTurnFlags?.corpMandatoryBaseDrawSkipped === true,
+        skipMandatoryBaseDraw: () => {
+          ensureCorpTurnFlags(state).corpMandatoryBaseDrawSkipped = true;
+        },
         scoredAgendaStartDrawChoiceResolvedSourceIds: () =>
           ensureCorpTurnFlags(state)
             .scoredAgendaStartDrawChoiceResolvedSourceIds ?? [],

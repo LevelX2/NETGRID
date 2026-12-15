@@ -5159,6 +5159,22 @@
             }
           },
           {
+            "cardId": 1104,
+            "printingId": "repeat_intrusion_patterns_rip-c004",
+            "title": {
+              "de": "Franchise in Mitarbeiterhand",
+              "en": "Employee-Owned Franchise"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-en-9b3ae81ef87595eb.webp",
+              "sha256": "9b3ae81ef87595eb698cd7a2e229b5e5b379f45829151494e1f35d9095c0945a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-de-add55e9de551ca67.webp",
+              "sha256": "add55e9de551ca676b7cfc98f34d7cae02323dedbea10e5fafbdb13271caaef2"
+            }
+          },
+          {
             "cardId": 1107,
             "printingId": "repeat_intrusion_patterns_rip-c007",
             "title": {

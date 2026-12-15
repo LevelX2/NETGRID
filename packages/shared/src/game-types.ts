@@ -145,6 +145,7 @@ export type CounterType =
   | "boon"
   | "rebuild"
   | "pdca"
+  | "franchise"
   | "remap"
   | "kludge"
   | "term"

@@ -109,6 +109,7 @@ const cardCounterMessages: Partial<
   drip: ["badgeDrip", "tooltipDrip"],
   boon: ["badgeBoon", "tooltipBoon"],
   pdca: ["badgePdca", "tooltipPdca"],
+  franchise: ["badgeFranchise", "tooltipFranchise"],
   rebuild: ["badgeRebuild", "tooltipRebuild"],
   trace_bit_counter_pool_asset: ["badgeTraceCredits", "tooltipTraceCredits"],
 };

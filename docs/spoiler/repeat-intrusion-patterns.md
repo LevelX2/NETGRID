@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 76 spielbar · 78 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 77 spielbar · 77 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -44,7 +44,7 @@ If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fu
 
 #### RIP-C004 · Franchise in Mitarbeiterhand / Employee-Owned Franchise
 
-**Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 2 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 4
+**Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 2 · Rare · [ID 1104](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 4
 
 **DE** Wenn du diese Agenda wertest, lege 6 Franchisemarker darauf.<br>
 Franchisemarker: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.

@@ -205,6 +205,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (option.value === 0 && metadata?.amount === 0)
         return actionPresentationText(locale, "choiceDeclineDraw");
       return extraDrawOption(data);
+    case "franchise_mandatory_draw":
+      return actionPresentationText(
+        locale,
+        option.id === "skip"
+          ? "choiceSkipMandatoryDraw"
+          : "choiceKeepMandatoryDraw",
+      );
     case "extra_draw":
       return extraDrawOption(data);
     case "pdca_damage_replacement":

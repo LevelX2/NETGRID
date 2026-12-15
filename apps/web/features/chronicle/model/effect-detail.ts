@@ -486,6 +486,26 @@ export function chronicleEffectDetail(
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
+  if (
+    effect.kind === "counter_change" &&
+    effect.counterType === "franchise" &&
+    [
+      "mandatory_draw_skip_funded",
+      "mandatory_draw_skipped",
+      "mandatory_draw_skip_declined",
+    ].includes(effect.reason ?? "")
+  ) {
+    const balance = n("remainingCounters");
+    if (balance === undefined)
+      throw Error("chronicle_franchise_counter_balance_missing");
+    const wording =
+      effect.reason === "mandatory_draw_skip_funded"
+        ? "franchiseFunded"
+        : effect.reason === "mandatory_draw_skipped"
+          ? "franchiseSkipped"
+          : "franchiseKept";
+    return say(wording, { balance }, "turn");
+  }
   if (effect.kind === "remove_bad_publicity")
     return say("badPublicityCleared", {}, "danger");
   if (effect.kind === "bad_publicity" || effect.kind === "add_bad_publicity")

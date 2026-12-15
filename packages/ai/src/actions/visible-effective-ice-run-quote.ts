@@ -108,6 +108,7 @@ const TRACE_COUNTER_TYPES = {
   trauma: true,
   boon: true,
   pdca: true,
+  franchise: true,
   remap: true,
   kludge: true,
   term: true,

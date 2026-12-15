@@ -203,6 +203,7 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
   };
   const counters = new Map<string, number>();
   const removed: CardInstanceId[] = [];
+  let mandatoryBaseDrawSkipped = false;
   const employeeResolved: CardInstanceId[] = [];
   const callbacks = {
     dataFort: [] as CardInstanceId[],
@@ -288,6 +289,10 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
     },
     flags: {
       markScoredBlackOpsAgendaThisTurn: () => undefined,
+      mandatoryBaseDrawSkipped: () => mandatoryBaseDrawSkipped,
+      skipMandatoryBaseDraw: () => {
+        mandatoryBaseDrawSkipped = true;
+      },
       scoredAgendaStartDrawChoiceResolvedSourceIds: () => employeeResolved,
       markScoredAgendaStartDrawChoiceResolved: (cardId) =>
         employeeResolved.push(cardId),

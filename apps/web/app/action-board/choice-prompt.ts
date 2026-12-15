@@ -408,6 +408,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptExposePrevention");
     case "printed_subroutine_draw":
       return actionPresentationText(locale, "choicePromptPrintedDraw");
+    case "franchise_mandatory_draw":
+      return actionPresentationText(locale, "choicePromptFranchise");
     case "extra_draw":
       if (choice.options.every((o) => typeof o.value === "number"))
         return actionPresentationText(locale, "choicePromptDrawAmount");

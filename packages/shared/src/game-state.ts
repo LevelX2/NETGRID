@@ -793,6 +793,7 @@ export type GameState = {
     restrictedActionGrants?: RestrictedActionGrantBucket;
     edgerunnerTempsInstallActionsRemaining?: number;
     counterPreventionUsedSourceIdsThisTurn?: CardInstanceId[];
+    corpMandatoryBaseDrawSkipped?: true;
     scoredAgendaStartDrawChoiceResolvedSourceIds?: CardInstanceId[];
     scoredAgendaStartDrawChoiceSelectedSourceIds?: CardInstanceId[];
     corpStartOfTurnResolvedSourceIds?: CardInstanceId[];

@@ -1049,6 +1049,7 @@ function specialCounterDisplays(
         ["drip", "Drip-Counter", "status_marker"],
         ["boon", "Bonusmarker", "spendable"],
         ["pdca", "PDCA-Counter", "spendable"],
+        ["franchise", "Franchisemarker", "spendable"],
         ["rebuild", "Wiederaufbaumarker", "spendable"],
       ] as const
     ).flatMap(([counterType, label, usageHint]) =>
