@@ -389,16 +389,12 @@ export function buildRunnerEncounterActions(
                   iceId: encounteredIceId,
                   subroutineIndex: index,
                   subroutineId: subroutine.id,
-                  ...(breakHasNoDamageOrSecondaryPurpose(
+                  ...encounterBreakPurposePayload(
                     host,
-                    subroutine,
+                    subroutines,
+                    [index],
                     breakAbility,
-                  )
-                    ? {
-                        breakSubroutinePurpose:
-                          "zero_damage_no_secondary_effect",
-                      }
-                    : {}),
+                  ),
                   targetIceDefinitionId: iceDefinition.id,
                   targetIceTitle: iceDefinition.title,
                   ...dynamicSubroutinePayload(subroutine),
@@ -587,14 +583,51 @@ export function buildRunnerEncounterActions(
 
 /** Exact mechanical certificate, not a recommendation or a legality filter.
  * Run-end source disposal cannot add a payoff to preventing zero damage. */
-function breakHasNoDamageOrSecondaryPurpose(
+function encounterBreakPurposePayload(
   host: RunnerEncounterActionHost,
-  subroutine: Subroutine,
+  subroutines: readonly Subroutine[],
+  indexes: readonly number[],
+  ability: RuntimeIcebreakerAbility,
+): {
+  breakSubroutinePurpose?:
+    | "zero_damage_no_secondary_effect"
+    | "unmet_end_run_no_secondary_effect";
+} {
+  if (indexes.length === 0 || !breakHasNoSecondaryPurpose(host, ability))
+    return {};
+  if (
+    indexes.every(
+      (index) =>
+        subroutines[index]?.type === "do_damage" &&
+        subroutines[index]?.amount === 0,
+    )
+  )
+    return { breakSubroutinePurpose: "zero_damage_no_secondary_effect" };
+
+  const run = host.run.currentRun();
+  const harmless = (subroutine: Subroutine) =>
+    subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+    !runnerIcebreakerCounterConditionMet(host.state, subroutine);
+  // Only certify an entirely inert remainder; another unresolved routine
+  // could alter the registered counter population before this one resolves.
+  if (
+    indexes.every(
+      (index) => subroutines[index] && harmless(subroutines[index]!),
+    ) &&
+    subroutines.every(
+      (subroutine, index) =>
+        subroutineIsUnavailable(run, index) || harmless(subroutine),
+    )
+  )
+    return { breakSubroutinePurpose: "unmet_end_run_no_secondary_effect" };
+  return {};
+}
+
+function breakHasNoSecondaryPurpose(
+  host: RunnerEncounterActionHost,
   ability: RuntimeIcebreakerAbility,
 ): boolean {
   if (
-    subroutine.type !== "do_damage" ||
-    subroutine.amount !== 0 ||
     (ability.special !== undefined &&
       ability.special !== "run_end_trash_source_if_used" &&
       ability.special !== "blink_random_break_or_net_damage") ||
@@ -815,15 +848,12 @@ function multiBreakSubroutineActions(
         {
           breakerId,
           iceId: encounteredIceId,
-          ...(eligibleIndexes.every((index) =>
-            breakHasNoDamageOrSecondaryPurpose(
-              host,
-              subroutines[index]!,
-              breakAbility,
-            ),
-          )
-            ? { breakSubroutinePurpose: "zero_damage_no_secondary_effect" }
-            : {}),
+          ...encounterBreakPurposePayload(
+            host,
+            subroutines,
+            eligibleIndexes,
+            breakAbility,
+          ),
           breakSubroutineCount: eligibleIndexes.length,
           multiBreakSubroutines: true,
           breakAllMatchingSubroutines: true,
@@ -890,15 +920,12 @@ function multiBreakSubroutineActions(
             {
               breakerId,
               iceId: encounteredIceId,
-              ...(subroutineIndexes.every((index) =>
-                breakHasNoDamageOrSecondaryPurpose(
-                  host,
-                  subroutines[index]!,
-                  breakAbility,
-                ),
-              )
-                ? { breakSubroutinePurpose: "zero_damage_no_secondary_effect" }
-                : {}),
+              ...encounterBreakPurposePayload(
+                host,
+                subroutines,
+                subroutineIndexes,
+                breakAbility,
+              ),
               breakSubroutineCount: subroutineIndexes.length,
               multiBreakSubroutines: true,
               targetIceDefinitionId: iceDefinition.id,
