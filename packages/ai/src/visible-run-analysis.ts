@@ -629,7 +629,10 @@ function assessKnownRezzedIcePathBranch(
   let consumedBreakerId: string | undefined;
   const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
-  const spendPathBreak = (assessment: BreakAssessment) => {
+  const spendPathBreak = (
+    assessment: BreakAssessment,
+    encounterRig: VisibleCard[],
+  ) => {
     if (assessment.sourceReturnsToGrip) {
       const index = rigCards.findIndex(
         (card) => card.instanceId === assessment.breakerInstanceId,
@@ -637,6 +640,14 @@ function assessKnownRezzedIcePathBranch(
       if (index < 0)
         throw Error("projected_return_to_grip_breaker_source_unavailable");
       rigCards.splice(index, 1);
+      // The filtered encounter snapshot can outlive the first subroutine.
+      // Do not quote the same returned breaker for any remaining subroutine.
+      if (encounterRig !== rigCards) {
+        const position = encounterRig.findIndex(
+          (c) => c.instanceId === assessment.breakerInstanceId,
+        );
+        if (position >= 0) encounterRig.splice(position, 1);
+      }
     }
     if (assessment.sourceEntersMaintenance) {
       const source = rigCards.find(
@@ -923,7 +934,7 @@ function assessKnownRezzedIcePathBranch(
       }
       visibleBreakCost += assessment.cost;
       futureClicksLost += assessment.futureClicksLost ?? 0;
-      spendPathBreak(assessment);
+      spendPathBreak(assessment, rigCardsForEncounter);
       advanceVisibleRunBreakerState(breakerState, assessment, true);
       recordProjectedBreakerStrength(
         assessment,
@@ -1061,7 +1072,7 @@ function assessKnownRezzedIcePathBranch(
       if (breakAssessment.conditionalRiskReason)
         conditionalRiskReasons.add(breakAssessment.conditionalRiskReason);
       futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-      spendPathBreak(breakAssessment);
+      spendPathBreak(breakAssessment, rigCardsForEncounter);
       if (consumedBreakerId)
         rigCards = rigCards.filter((c) => c.instanceId !== consumedBreakerId);
       advanceVisibleRunBreakerState(
@@ -1140,7 +1151,7 @@ function assessKnownRezzedIcePathBranch(
       ) {
         visibleBreakCost += breakAssessment.cost;
         futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(breakAssessment);
+        spendPathBreak(breakAssessment, rigCardsForEncounter);
         firstKnownIceBreakable = true;
         recordProjectedBreakerStrength(
           breakAssessment,
@@ -1206,7 +1217,7 @@ function assessKnownRezzedIcePathBranch(
             subroutineId: subroutine.id,
           });
         futureClicksLost += payment.breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(payment.breakAssessment);
+        spendPathBreak(payment.breakAssessment, rigCardsForEncounter);
         if (isVisibleTrashUnlessRunnerPaysSubroutine(subroutine)) {
           advanceVisibleRunBreakerState(
             breakerState,
@@ -1276,7 +1287,7 @@ function assessKnownRezzedIcePathBranch(
         });
         visibleBreakCost += avoidancePayment.assessment.cost;
         futureClicksLost += avoidancePayment.assessment.futureClicksLost ?? 0;
-        spendPathBreak(avoidancePayment.assessment);
+        spendPathBreak(avoidancePayment.assessment, rigCardsForEncounter);
         recordProjectedBreakerStrength(
           avoidancePayment.assessment,
           breakerStrengths,
@@ -1527,7 +1538,7 @@ function assessKnownRezzedIcePathBranch(
           });
           visibleBreakCost += breakAssessment.cost;
           futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-          spendPathBreak(breakAssessment);
+          spendPathBreak(breakAssessment, rigCardsForEncounter);
           creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
           firstKnownIceBreakable = true;
           recordProjectedBreakerStrength(
@@ -1674,7 +1685,7 @@ function assessKnownRezzedIcePathBranch(
         });
         visibleBreakCost += breakAssessment.cost;
         futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(breakAssessment);
+        spendPathBreak(breakAssessment, rigCardsForEncounter);
         creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
         firstKnownIceBreakable = true;
         recordProjectedBreakerStrength(
