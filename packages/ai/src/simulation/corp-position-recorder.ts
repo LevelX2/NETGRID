@@ -70,7 +70,24 @@ export function assertCorpStudyReplay(
     summary.terminationKind === "runtime_failure" ||
     summary.actions !== summary.actionSequence.length
   ) {
-    throw new Error("corp_position:invalid_run");
+    throw new Error("corp_position:invalid_run", {
+      cause: {
+        actions: summary.actions,
+        termination: summary.terminationKind,
+        replay:
+          summary.replayOk &&
+          !summary.replayErrors.length &&
+          summary.finalStateHash === replayHash,
+        failures: summary.runtimeFailures?.map(
+          ({ code, side, stateVersion, timingPoint }) => ({
+            code,
+            side,
+            stateVersion,
+            timingPoint,
+          }),
+        ),
+      },
+    });
   }
   if (
     summary.terminationKind === "game_result"

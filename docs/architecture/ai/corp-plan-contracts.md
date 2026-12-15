@@ -177,6 +177,36 @@ Die [Trainingsserie](learned-evaluation.md#vollständige-eröffnungszüge)
 vergleicht auch die Passung zum eigenen Deckprofil. Für das normale
 Spiel ändert sich keine Präferenz.
 
+### Gemeinsamer Schutzbedarf im Simulator
+
+`corpDefenseTrial` verwendet dieselben zwei Vorschauen und denselben
+Entscheidungspunkt. Die [Bedarfsrechnung](../../../packages/ai/src/corp/defense/corp-opening-defense.ts)
+liest vor dem Zugabschluss aus der Corp-Sicht die von der Engine
+belegte Stellung zu Beginn des nächsten Runner-Zugs. Ein fehlender
+Ausblick, unbekannte Kosten oder eine nicht auswertbare Angriffslinie
+schließen den Vergleich mit benanntem Grund aus. Die Grenze liegt bei
+einem Fort mit Agenda und drei noch inaktiven ICE mit aktuellen festen
+Preisen ohne zusätzliche Agendakosten.
+
+Die Berechnung prüft jede bezahlbare Kombination konkreter ICE-Kopien.
+Die Einschränkung trifft nur den Rez, installierte Schichten und
+bereits aktives ICE bleiben erhalten. Die bestehende Bewertung des
+Runner-Zugs berücksichtigt die sichtbaren Mittel und erreichbaren
+Zugriffe. Der Vergleich minimiert zuerst die Möglichkeit eines
+entscheidenden Zugriffs, danach die bedingte Punktexposition, den
+Zugriff auf das Agendafort, die maximal erreichbaren Punkte und
+zuletzt die gemeinsame Rez-Reserve. Es gibt getrennte Ergebnisse ohne
+weiteren Rez, bei Vorrang der Verteidigung und bei zurückgelegtem
+Wertungsgeld. Reicht das Geld schon für die Wertung allein nicht,
+fehlt die letzte Variante ausdrücklich.
+
+Der [Bewertungsvertrag](../../../packages/ai/src/plans/corp-defense-turn-evaluation.ts)
+lässt die Regel oder das trainierte Modell dieselben zwei Angebote
+bewerten. Der Preis für alle ICE bleibt als Belastungsgrenze im
+Zugprofil erhalten. Keine Auswahl erzwingt später einen Rez, ein Gebot
+oder eine Wertung. [Versuch und Grenzen](learned-evaluation.md#schutzbedarf-im-runner-zug)
+halten die spätere Gegenprobe getrennt von den Entscheidungsdaten.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
