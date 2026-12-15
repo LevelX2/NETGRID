@@ -3074,6 +3074,8 @@
       "socialAutoPass": "{subject}: ICE {number} auf {server} durch Social Engineering automatisch passiert; der Run läuft weiter.",
       "passProgramTrashChoice": "{subject}: trotz {source} weitergemacht; ein installiertes Programm muss getrasht werden ({count} Kandidaten).",
       "viralProgramTrashed": "{subject}: durch Viral 15 {count} {count, select, 1 {Programm} other {Programme}} getrasht: {card}.",
+      "ripRunJackOutCost": "{source}: Ausstöpseln kostet für den restlichen Run {amount} je RIP-Marker.",
+      "jackOutPaidNoAccess": "Für das Ausstöpseln wurden {amount} bezahlt; kein Zugriff auf {server}.",
       "jackOutNoAccess": "Auf {server} wurde keine Karte zugegriffen.",
       "viralJackOut": "Viral 15: {amount} {amount, select, 1 {Credit} other {Credits}} für den Ausstieg bezahlt; kein Zugriff auf {server} und kein Programm getrasht.",
       "rio": "{subject}: {ice} auf {server} passiert. Rio de Janeiro City Grid würfelt {roll} – {outcome}.",

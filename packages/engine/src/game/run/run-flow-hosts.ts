@@ -290,7 +290,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       payment: {
         availableRunnerRunCredits: (breakerId) =>
           availableRunnerRunCredits(runDurationPaymentHost(state), breakerId),
-        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run),
+        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run, state),
       },
       actions: {
         buildLegalAction: (type, label, source, costs, payload, metadata) =>

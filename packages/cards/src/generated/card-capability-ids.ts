@@ -1122,4 +1122,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1136, "mark_used_icebreakers_after_encounter"],
   [1136, "subroutine_future_ice_strength"],
   [1136, "subroutine_stealth_loss_each_source"],
+  [1140, "mark_used_icebreakers_after_encounter"],
+  [1140, "subroutine_end_run"],
+  [1140, "subroutine_rip_jack_out_cost"],
 ];

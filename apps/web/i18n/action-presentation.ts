@@ -32,6 +32,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give {target} a safe +{amount} strength for this encounter",
   actionRollCardStrengthForEncounter:
     "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this encounter",
+  actionJackOutWithCost: "Jack out ({amount} credits)",
   actionJackOut: "Jack out",
   actionDeclineRez: "Do not rez",
   actionContinueToApproach: "Continue to approach",
@@ -755,6 +756,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{target} für diese Begegnung sicher +{amount} Stärke geben",
   actionRollCardStrengthForEncounter:
     "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diese Begegnung",
+  actionJackOutWithCost: "Run abbrechen ({amount} Credits)",
   actionJackOut: "Run abbrechen (Jack-out)",
   actionDeclineRez: "Nicht rezzen",
   actionContinueToApproach: "Weiter zur Annäherung",
@@ -1487,6 +1489,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Donner à {target} +{amount} de force garantie pour cette rencontre",
   actionRollCardStrengthForEncounter:
     "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour cette rencontre",
+  actionJackOutWithCost: "Déconnecter ({amount} crédits)",
   actionJackOut: "Déconnecter",
   actionDeclineRez: "Ne pas activer",
   actionContinueToApproach: "Passer à l’approche",

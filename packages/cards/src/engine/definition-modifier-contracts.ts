@@ -823,6 +823,7 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "run_duration_jack_out_cost";
       amount: number;
+      perRunnerIcebreakerCounter?: "rip";
       text: string;
       breakTags?: readonly string[];
     }

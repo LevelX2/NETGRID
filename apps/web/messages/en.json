@@ -3074,6 +3074,8 @@
       "socialAutoPass": "{subject}: automatically passed ICE {number} on {server} through Social Engineering; the run continues.",
       "passProgramTrashChoice": "{subject}: continued despite {source}; an installed program must be trashed ({count} candidates).",
       "viralProgramTrashed": "{subject}: trashed {count} {count, select, 1 {program} other {programs}} through Viral 15: {card}.",
+      "ripRunJackOutCost": "{source}: Jacking out costs {amount} per RIP counter for the remainder of this run.",
+      "jackOutPaidNoAccess": "Paid {amount} to jack out; no access to {server}.",
       "jackOutNoAccess": "No card was accessed on {server}.",
       "viralJackOut": "Viral 15: paid {amount} {amount, select, 1 {credit} other {credits}} to jack out; no access on {server} and no program trashed.",
       "rio": "{subject}: passed {ice} on {server}. Rio de Janeiro City Grid rolls {roll} – {outcome}.",

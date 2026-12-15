@@ -177,8 +177,15 @@ export function localizedActionButtonLabel(
           })
         : actionPresentationText(locale, "groupRun");
     }
-    case "jack_out":
-      return actionPresentationText(locale, "actionJackOut");
+    case "jack_out": {
+      const amount = action.costs.reduce(
+        (sum, entry) => sum + (entry.credits ?? 0),
+        0,
+      );
+      return amount > 0
+        ? actionPresentationText(locale, "actionJackOutWithCost", { amount })
+        : actionPresentationText(locale, "actionJackOut");
+    }
     case "rez_ice":
     case "rez_card":
       return named("actionRezCard", "actionRez");

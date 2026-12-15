@@ -1,3 +1,4 @@
+import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -650,10 +651,24 @@ export function recordRunnerRunCreditSpend(
   };
 }
 
-export function runJackOutAdditionalCost(run: ActiveRun): number {
+export function runJackOutAdditionalCost(
+  run: ActiveRun,
+  state?: GameState,
+): number {
+  const scale = run.jackOutRipMultiplierForRun;
+  if (
+    scale !== undefined &&
+    (!Number.isSafeInteger(scale) ||
+      scale <= 0 ||
+      state?.run?.runId !== run.runId)
+  )
+    throw Error("run_jack_out_rip_quote_unbound");
   return (
     Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) +
-    (run.activeIceProgramTrashSourceIceId ? 1 : 0)
+    (run.activeIceProgramTrashSourceIceId ? 1 : 0) +
+    (scale !== undefined && state
+      ? scale * totalPublicRunnerIcebreakerCounters(state, "rip")
+      : 0)
   );
 }
 

@@ -121,6 +121,7 @@ export type SubroutineDefinition = {
   };
   damageType?: DamageType;
   damagePerRunnerIcebreakerCounter?: "rip";
+  jackOutCostPerRunnerIcebreakerCounter?: "rip";
   /** Whether damage from this subroutine permits prevention; absent means true. */
   preventable?: boolean;
   /** One damage subroutine also ends the run when it resolves. */
