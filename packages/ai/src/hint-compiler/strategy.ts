@@ -1586,9 +1586,10 @@ export function derivedStrategyEvidence(
       const operation =
         modifier.operation === "reduce" ? "discount" : "increase";
       evidence.add(`score.agenda_difficulty_${operation}`);
-      evidence.add(
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
-      );
+      if (modifier.appliesTo.subtype !== undefined)
+        evidence.add(
+          `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        );
     }
   }
   for (const access of engine.accessEffects ?? []) {

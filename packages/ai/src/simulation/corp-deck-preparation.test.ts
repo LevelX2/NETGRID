@@ -209,7 +209,21 @@ describe("Corp deck preparation before setup", () => {
     const rapid = prepare(pilot(lists[3])).automatic;
     expect(
       rapid.opportunities.find((w) => w.goal === "accelerated_score")?.needs,
-    ).toMatchObject({ acceleration: { copies: 12 } });
+    ).toMatchObject({
+      acceleration: { copies: 13, sources: expect.arrayContaining([413]) },
+    });
+    // Executive Extraction enables Corporate Downsizing after scoring.
+    expect(rapid.inventory.cards.find((c) => c.cardId === 413)).toMatchObject({
+      discountTargets: [406],
+      agendaDiscounts: [
+        {
+          amount: 1,
+          activeWhile: "scored",
+          subtype: "gray_ops",
+          sameServer: false,
+        },
+      ],
+    });
     expect(
       rapid.inventory.cards.find((c) => c.cardId === 524)?.abilities,
     ).toMatchObject([
