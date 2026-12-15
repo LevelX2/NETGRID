@@ -235,6 +235,15 @@ export function formatSemanticChronicleEvent(
     translate,
   );
   let titleKey = semanticChronicleTitleKey(actionType);
+  if (payload.requiredInstallRun === "start" && actionType === "start_run")
+    titleKey = "event.requiredInstallRunStarted";
+  if (
+    payload.requiredInstallRun === "unavailable" &&
+    actionType === "trigger_ability"
+  )
+    titleKey = "event.requiredInstallRunUnavailable";
+  if (payload.requiredInstallRun === "pending" && actionType === "install_card")
+    titleKey = "event.requiredInstallRunPending";
   let titleSubject = subject;
   let titleCount = amount;
   let icon: ChronicleIcon | undefined;

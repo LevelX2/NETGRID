@@ -119,6 +119,26 @@ export function formatSemanticChronicleEffect(
       groupLabel: translate("group.run", { server }),
     };
   }
+  if (visibility === "public" && kind === "required_install_run_pending") {
+    if (!knownSourceTitle || sourceDefinitionId === undefined)
+      throw Error("chronicle_required_install_run_source_missing");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "normal",
+      visibility,
+      ...(actor ? { actor } : {}),
+      title: translate("event.requiredInstallRunPending", {
+        subject,
+        card: knownSourceTitle,
+      }),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
+    };
+  }
   if (visibility === "public" && kind === "start_run") {
     const server = semanticServerLabel(
       stringValue(effect.serverLabel) ?? stringValue(effect.serverId),

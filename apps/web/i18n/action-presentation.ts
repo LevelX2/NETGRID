@@ -37,6 +37,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionContinueToApproach: "Continue to approach",
   actionContinueToAccess: "Continue to access",
   actionContinueRun: "Continue run",
+  actionRequiredInstallRun: "Required run on {server}",
+  actionRequiredInstallRunUnavailable: "No legal target for required run",
   actionCorpEncounterPass: "Let Runner act",
   archivesInstallChooseCard: "Choose a face-up node or upgrade from Archives",
   archivesInstallChooseServer: "Choose a fort for {card}",
@@ -751,6 +753,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
   actionContinueRun: "Run fortsetzen",
+  actionRequiredInstallRun: "Pflicht-Run auf {server}",
+  actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
   actionCorpEncounterPass: "Weiter zum Runner",
   archivesInstallChooseCard:
     "Offene Node oder offenes Upgrade aus dem Archiv wählen",
@@ -1474,6 +1478,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Passer à l’approche",
   actionContinueToAccess: "Passer à l’accès",
   actionContinueRun: "Continuer le piratage",
+  actionRequiredInstallRun: "Exécution obligatoire sur {server}",
+  actionRequiredInstallRunUnavailable:
+    "Aucune cible légale pour l’exécution obligatoire",
   actionCorpEncounterPass: "Laisser agir le Runner",
   archivesInstallChooseCard:
     "Choisir un nœud ou une amélioration face visible dans les Archives",

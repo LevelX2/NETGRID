@@ -5319,6 +5319,22 @@
             }
           },
           {
+            "cardId": 1178,
+            "printingId": "repeat_intrusion_patterns_rip-r001",
+            "title": {
+              "de": "AutoCyph™-Prototyp",
+              "en": "AutoCyph™ Prototype"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-fbc1ea84ae1cb707.webp",
+              "sha256": "fbc1ea84ae1cb7073db15160ec0893bf39250e1ec0b22fd222fd8725e733dfd3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-de-14d5014ac252deb5.webp",
+              "sha256": "14d5014ac252deb5f468600f86814ec0151b4da8c21b3bfe18b5293a5b55a5d4"
+            }
+          },
+          {
             "cardId": 1182,
             "printingId": "repeat_intrusion_patterns_rip-r005",
             "title": {

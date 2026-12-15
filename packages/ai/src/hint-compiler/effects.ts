@@ -266,7 +266,14 @@ export function deriveHintEffects(
         );
     }
   for (const effect of engine.lifecycle?.on_install ?? [])
-    if (effect.kind === "gain_credits") {
+    if (effect.kind === "make_run") {
+      effects.push({
+        kind: "future_run_effect",
+        scope: "runner",
+        timing: "action",
+        target: "required_run_after_install",
+      });
+    } else if (effect.kind === "gain_credits") {
       effects.push({
         kind: "economy",
         scope: "runner",

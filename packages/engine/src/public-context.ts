@@ -585,6 +585,7 @@ export function publicContextForAction(
     "badPublicityAdded",
     "corpBadPublicityBefore",
     "corpBadPublicityAfter",
+    "requiredInstallRun",
     "sourceVisibility",
     "sourceDefinitionId",
     "sourceZone",
