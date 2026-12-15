@@ -20,7 +20,7 @@ const wording = [
   ["fr", "aucun brise-glace", "1 marqueur RIP sur"],
 ] as const;
 it.each(
-  [1131, 1132, 1135, 1137].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1129].flatMap((id) =>
     wording.map((entry) => [...entry, id] as const),
   ),
 )(
@@ -99,7 +99,7 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137, 1116, 1134, 1118].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1129, 1116, 1134, 1118].flatMap((id) =>
     mutationWording.map(
       ([locale, ...words]) => [locale, id, ...words] as const,
     ),

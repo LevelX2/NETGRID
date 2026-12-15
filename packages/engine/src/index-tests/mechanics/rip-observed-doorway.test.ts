@@ -12,7 +12,7 @@ import {
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
 it.each(
-  [1131, 1132, 1135, 1137].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1129].flatMap((id) =>
     [false, true].map((marked) => [marked, id] as const),
   ),
 )(
