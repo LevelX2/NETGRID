@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **100 Karten**:
-**15 aus Chrysalid Matrix und 85 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **101 Karten**:
+**15 aus Chrysalid Matrix und 86 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 85 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 86 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **128 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **127 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -59,6 +59,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R001 |   1178 | [AutoCyph™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts)                    | Programm  | Nach bezahlter Installation verpflichtender Run auf ein zulässiges Fort ohne weiteren Aktionsverbrauch. Normaler Decoder mit Standardkosten.                               | Eigene Vollkarte in DE und EN                   |
 | RIP-R003 |   1180 | [AutoPing™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts)                    | Programm  | Normaler Killer mit bezahltem Sentry-Bruch und verpflichtendem Run nach erfolgreicher Installation.                                                                        | Eigene Vollkarte in DE und EN                   |
 | RIP-R004 | 1181 | [Camouflage](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r004_camouflage.card-spec.ts) | Programm – Stealth | Aktuelles ICE nur bei ausreichender Stärke passieren; beide Aktivierungen ausschließlich aus Tarncredits | Eigene Vollkarte in DE und EN |
+| RIP-R010 | 1187 | [Kamikaze](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r010_kamikaze.card-spec.ts) | Programm – Icebreaker / Noisy | Opfert sich für den Gesamtbruch und leert die Tarnquellen | Eigene Vollkarte in DE und EN |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
@@ -150,7 +151,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 85 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 86 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -311,7 +312,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 110 offen
+### Repeat Intrusion Patterns: 68 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -336,7 +337,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C076 | Shanghai City Grid           | E      | Nach Passage des letzten ICE würfeln, Run am ersten ICE fortsetzen und Jack-out-Preis binden.                                 |
 | RIP-R008 | Insidious Bug                | E      | Passage ungerezzter ICE vergibt Virusmarker, die ab zwei Markern Rez blockieren; neue Viruswirkung.                           |
 | RIP-R009 | Invalidator                  | E      | Bei nicht wertbarer Agenda eine optionale Trashroute anbieten statt normalem Steal-/Access-Abschluss.                         |
-| RIP-R010 | Kamikaze                     | E      | Quellentrash als Preis eines Gesamtbruchs plus Verlust aller Stealth-Bits; nicht vorhandene Überlastungskosten.               |
 | RIP-R012 | Ninja                        | E      | Gewählte Stealth-Karte als Trashpreis und stärkegebundener ICE-Trash während Begegnung; Stealth-only-Zahlung.                 |
 | RIP-R014 | Perpetual Access             | G      | Alle RIP-Vergaben auf eine Nichtbreaker-Quelle umleiten, anschließend Schwellen-Selbsttrash am Runende.                       |
 | RIP-R015 | Redirector                   | E      | Mehrfach-Subtype-Bruch passt; ausschließliche Zahlung aus Stealth-Quellen fehlt.                                              |

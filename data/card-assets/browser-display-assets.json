@@ -6151,6 +6151,22 @@
             }
           },
           {
+            "cardId": 1187,
+            "printingId": "repeat_intrusion_patterns_rip-r010",
+            "title": {
+              "de": "Kamikaze",
+              "en": "Kamikaze"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-en-68d8c18374a0f984.webp",
+              "sha256": "68d8c18374a0f984fce0f99625813f9812cad2ffd1b1fe8a2b94e838d253e05d"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-de-b3c847380fccd50c.webp",
+              "sha256": "b3c847380fccd50ccce719a63e327e74b99eb3dbabbc78af2b6522b18190d228"
+            }
+          },
+          {
             "cardId": 1188,
             "printingId": "repeat_intrusion_patterns_rip-r011",
             "title": {

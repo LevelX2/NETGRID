@@ -190,6 +190,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1044: "Lege einen +1-Stärkemarker",
   1045: "Entferne einen RIP-Marker",
   1078: "Mit Tarnung passieren oder verstärken",
+  1079: "+1 Stärke",
+  1080: "Programm trashen und alle Subroutinen brechen",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -290,6 +292,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1044: "Place one +1 strength counter",
   1045: "Remove one RIP counter",
   1078: "Use stealth to pass or boost",
+  1079: "+1 strength",
+  1080: "Trash this program and break all subroutines",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -390,6 +394,8 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1044: "Placer un marqueur de force +1",
   1045: "Retirer un marqueur RIP",
   1078: "Passer ou augmenter la force avec des crédits furtifs",
+  1079: "+1 force",
+  1080: "Effacer ce programme et briser toutes les routines",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<

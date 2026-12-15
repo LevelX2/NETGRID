@@ -84,6 +84,14 @@ export function actionButtonLabel(
   actionCard?: VisibleCard,
 ): string {
   if (
+    action.type === "break_subroutine" &&
+    action.payload?.breakerDrainsAllStealthOnUse === true
+  ) {
+    return actionPresentationText(locale, "actionTrashBreakDrainStealth", {
+      count: action.subroutineIndexes?.length ?? 0,
+    });
+  }
+  if (
     action.payload?.runnerAbility === "paid_strength_bound_stealth_pass" ||
     action.payload?.runnerAbility === "paid_strength_bound_stealth_boost"
   ) {

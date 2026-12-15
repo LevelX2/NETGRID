@@ -11,6 +11,7 @@ import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange
 import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
 import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
 import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
+import { runnerDrainingBreakPreparation } from "./view/runner-draining-break-preparation";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
@@ -1070,6 +1071,20 @@ export function buildLegalActions(
       };
     const breakerSourceCost = runnerBreakerSourceCostQuote(host.state, action);
     if (breakerSourceCost) action.runnerRunActionQuote = breakerSourceCost;
+    const drainingPreparation = runnerDrainingBreakPreparation(
+      host.state,
+      action,
+      (projected) => {
+        if (!defaultHostFactory)
+          throw Error("draining_break_preparation_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(projected),
+          "runner",
+        );
+      },
+    );
+    if (drainingPreparation)
+      action.payload = { ...action.payload, ...drainingPreparation };
     const strengthBoost = visibleRunnerStrengthBoostQuote(host.state, action);
     if (strengthBoost) action.runnerStrengthBoostQuote = strengthBoost;
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(

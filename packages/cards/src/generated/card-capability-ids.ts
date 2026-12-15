@@ -1163,4 +1163,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1130, "subroutine_run_unbroken_damage"],
   [1163, "access_pay_four_per_core_damage"],
   [1181, "stealth_paid_strength_bound_pass"],
+  [1187, "icebreaker_abilities_increase_strength"],
+  [1187, "trash_source_break_all_and_drain_stealth"],
 ];

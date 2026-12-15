@@ -180,7 +180,8 @@ export function chronicleEffectDetail(
   });
   if (
     effect.kind === "counter_change" &&
-    effect.reason === "ice_stealth_source_loss"
+    (effect.reason === "ice_stealth_source_loss" ||
+      effect.reason === "breaker_stealth_source_drain")
   ) {
     const target = publicCardTitle(d("cardDefinitionId"), catalog);
     const mutation = effect.counterMutation;
@@ -365,6 +366,16 @@ export function chronicleEffectDetail(
           .map((id) => publicCardTitle(id, catalog))
           .filter(Boolean)
           .join(", "),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_breaker_stealth_drain")
+    return say(
+      "runnerBreakerStealthDrain",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
       },
       "run",
     );

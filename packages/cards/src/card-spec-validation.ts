@@ -3857,6 +3857,18 @@ function assertRunEndCounterAwards(engine: Record<string, unknown>): void {
   for (const ability of (engine.icebreakerAbilities ?? []) as Array<
     Record<string, unknown>
   >) {
+    for (const effect of (ability.onUse ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (effect.kind !== "drain_all_stealth_credits") continue;
+      const path = "$cardSpec.engine.icebreakerAbilities.onUse";
+      closedObject(effect, new Set(["kind"]), path);
+      if (
+        ability.kind !== "break_subroutine" ||
+        ability.breakTarget !== "all_matching_subroutines"
+      )
+        invalid(path, "stealth drain requires a complete break action");
+    }
     for (const effect of (ability.onSuccessfulBreak ?? []) as Array<
       Record<string, unknown>
     >) {
