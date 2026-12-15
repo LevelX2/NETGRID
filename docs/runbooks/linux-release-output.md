@@ -56,6 +56,9 @@ Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
 mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
 StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, gesperrte Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
+Der Kontotest verwendet einen Testadministrator und drei Einmalcodes.
+Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
+den Wechsel der Sitzung und die Abmeldung mit anderen aktiven Konten.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
 Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.
 
@@ -114,7 +117,7 @@ Windows-Start und die lokale Entwicklungsdatenbank bleiben unabhängig.
 2. **NETGRID Verbindung trennen** schließt den zugehörigen Tunnel.
    Das Schließen des Browsers allein lässt ihn geöffnet. Andere Programme
    auf demselben PC können die Loopback-Adresse währenddessen erreichen.
-   Die SSH-Anmeldung und die optionale Anmeldung im Spiel sind getrennt.
+   Die SSH-Anmeldung und die erforderliche Anmeldung im Spiel sind getrennt.
 3. Der lokale Starter und das öffentliche Zertifikat liegen unter
    `%LOCALAPPDATA%\NETGRID\VPS`. Die Verknüpfungen verwenden
    `Privatserver.ps1` zum Öffnen und `Privatserver.ps1 -Disconnect` zum
@@ -144,6 +147,23 @@ erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
 Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
+### Versionswechsel
+
+Für Build `11721` gehören das Programmverzeichnis aus `c52e2c66d` und
+`/opt/netgrid/private-access-11721` zusammen. Für die Rückkehr bleiben
+Build `11717` und `/opt/netgrid/private-access-11717` erhalten.
+Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
+`/home/ubuntu/netgrid-packages/`.
+
+Vor einem Wechsel den Abschluss aller offenen Partien und das Ende
+aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
+der Zielversion installieren, die nginx-Konfiguration prüfen und
+`current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste
+neu starten und nginx neu laden. Anschließend die Buildkennung beider
+Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler den
+vorherigen Stand für Anwendung und Zugangsschicht gemeinsam aktivieren.
+Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
+
 ### Betrieb prüfen
 
 ```bash
@@ -167,9 +187,9 @@ Die Dateien in `scripts/linux/private-access/` gehören auf dem VPS nach
 `/opt/netgrid/private-access/`. Die dortige `nginx.conf` wird als
 `/etc/netgrid/nginx.conf` eingesetzt. Vor dem Neuladen mit
 `sudo nginx -t -c /etc/netgrid/nginx.conf` prüfen. Nur die private
-Loopback-Origin ist konfiguriert. Das aktuelle Archiv 11717 benötigt diese
-Zugangsschicht außerhalb der Anwendung. Die internen Dienste bleiben auf
-Loopback und dürfen nicht direkt weitergeleitet werden.
+Loopback-Origin ist konfiguriert. Die internen Dienste benötigen diese
+Zugangsschicht. Sie bleiben auf Loopback und dürfen nicht direkt
+weitergeleitet werden.
 
 Ohne Sitzung zeigt die Startseite die Anmeldung. Auch die Annahme eines
 Einladungs- oder Rücksetzcodes und der reduzierte Healthcheck für den
@@ -177,10 +197,24 @@ Starter sind ohne Sitzung erreichbar. nginx prüft die Sitzung über
 `/api/account/session` vor der Spieloberfläche, den Spieldaten und dem
 WebSocket-Upgrade. Die Anwendung prüft weiterhin Rollen, CSRF und
 Matchberechtigungen. Die gemeinsame Gastbibliothek, Wartung und
-`ai-decision-debug` bleiben am Proxy gesperrt. Die Sitzungskontrolle beim
-Upgrade endet mit dem Aufbau der Verbindung. Vor einer Öffnung für andere
-Spieler den Widerruf laufender Verbindungen sowie die Trennung zweier
-Spielerkonten einschließlich Decks, Match und Reconnect separat prüfen.
+`ai-decision-debug` bleiben am Proxy gesperrt. Die Anmeldung lädt das
+NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
+
+Ab Build `11721` ersetzt eine erfolgreiche Passwortanmeldung im Profil
+`private_internet` die bisherigen Sitzungen desselben Spielerkontos.
+Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
+Browserprofil teilen sich das Cookie. Die Abmeldung im Profil führt zur
+Anmeldeseite und benachrichtigt andere Tabs. Offene Seiten prüfen die
+Sitzung auch bei Fokus und alle 15 Sekunden. Hintergrundtabs können
+durch den Browser verzögert werden.
+
+Der Spielserver bindet WebSockets beim Aufbau an eine Kontositzung.
+Er prüft diese vor eingehenden Nachrichten, bei einem Widerruf und alle
+15 Sekunden. Ein Widerruf schließt betroffene Verbindungen mit Code 4001.
+Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Vor einer
+Öffnung für weitere Spieler die Trennung zweier Spielerkonten einschließlich
+Decks, Match und Reconnect separat prüfen. Der lokale Windows-Start
+behält seinen bisherigen Kontomodus.
 
 Unter **Account → Administration → Account einladen** Anmeldenamen und
 Anzeigenamen reservieren und **Einladungslink erzeugen** wählen. Nur an
