@@ -239,7 +239,8 @@ export function createCardLifecycleRuntimeHosts(
           side === "corp"
             ? spendCorpInstallRezCredits(state, amount)
             : spendCredits(state, side, amount),
-        rezCostForCard: (cardId) => rezCostForCard(state, cardId),
+        rezCostForCard: (cardId, destination) =>
+          rezCostForCard(state, cardId, destination),
       },
       counters: {
         setCardCounter: (cardId, counterType, amount) =>

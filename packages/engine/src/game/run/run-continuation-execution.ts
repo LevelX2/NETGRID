@@ -1,3 +1,4 @@
+import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   resolvePrintedDieReward,
@@ -346,6 +347,7 @@ export function continueRun(
     return;
   }
   applyBartmossPostEncounterTrigger(host, run, legalAction);
+  markUsedIcebreakersAfterEncounter(state, legalAction);
   movePastCurrentIce(host.movement.host(), legalAction);
   if (
     encounteredIceId &&

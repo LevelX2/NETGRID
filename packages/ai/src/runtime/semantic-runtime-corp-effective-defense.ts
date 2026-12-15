@@ -474,7 +474,10 @@ function subroutineType(subroutine: unknown): string | undefined {
 
 function subroutineLooksLikeImmediateStop(subroutine: unknown): boolean {
   const type = subroutineType(subroutine);
-  if (type === "end_the_run_if_last_passage_resolved")
+  if (
+    type === "end_the_run_if_last_passage_resolved" ||
+    type === "end_the_run_if_runner_icebreaker_counter"
+  )
     return isVisibleHardEndRunSubroutine(
       subroutine as VisibleEffectiveSubroutine,
     );

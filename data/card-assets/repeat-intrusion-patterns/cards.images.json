@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6e44d0b2b72fff2d785e9af78714f3a0f5a0f814aea35143a357bae904ef5ca5",
+    "artworkManifest": "5605fd6478b3a056e833386c09086d259142145db91b421512d410a97052b865",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "0262b9231920dc04d24ed89cb38088fcbd2a937859f093e3386ec73111b9392e",
+    "renderer": "cdb31ca52bc4c5220044d1b6d8396495d7784388c2959b6526bf6b64d88d2d6e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -204,6 +204,34 @@
       }
     },
     {
+      "cardId": 1131,
+      "printingId": "repeat_intrusion_patterns_rip-c031",
+      "printedSpecSHA256": "0ce0d77055aa13d4b4cfb0cfde1c0d4dd6a86b1ec50ad2b41305b35e8b88ef71",
+      "title": { "de": "Überwachter Durchgang", "en": "Observed Doorway" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-de-ee7a3f862e6a8495.webp",
+        "sha256": "ee7a3f862e6a849599fca07c6cc670bcd31aba46ac7346b9b78dece5a076fb29"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-177034af0c605929.webp",
+        "sha256": "177034af0c605929ab54a40d1cd5541c862c1d51fd85a1918cbfdf2285896a38"
+      }
+    },
+    {
+      "cardId": 1132,
+      "printingId": "repeat_intrusion_patterns_rip-c032",
+      "printedSpecSHA256": "bdd8deaa02f7f8775b75552478218fd9ccaad2a4c1f4e4011782b3ee0fdda1e4",
+      "title": { "de": "Mündliche Prüfung", "en": "Oral Exam" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-de-3248ba4df72a0f32.webp",
+        "sha256": "3248ba4df72a0f327c8b0cb931a1a985c3d1fe967079cb55a689393fead87106"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-en-62f63540ea271f51.webp",
+        "sha256": "62f63540ea271f51bd173c6af97ec013aa22cdaf870584b933623316bb9a3fb8"
+      }
+    },
+    {
       "cardId": 1133,
       "printingId": "repeat_intrusion_patterns_rip-c033",
       "printedSpecSHA256": "8c4384b8f69649df3e4fb4c2eb5be946189eb66cd652582c00ee60a94c290e81",
@@ -215,6 +243,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
         "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
+      }
+    },
+    {
+      "cardId": 1135,
+      "printingId": "repeat_intrusion_patterns_rip-c035",
+      "printedSpecSHA256": "8cec56bd3db27782e0304ce42c217beb83b03a9821291f65290be322467ecc90",
+      "title": { "de": "Lattenzaun", "en": "Picket Fence" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-de-2f89b91fda32dd34.webp",
+        "sha256": "2f89b91fda32dd34895015598eb8516c813c769f57470bf6d6b2add442d13009"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-0ff2dd6392009a51.webp",
+        "sha256": "0ff2dd6392009a5198d8419f3f391448e86a120ffc7915064241937ebcf32edc"
       }
     },
     {
@@ -260,6 +302,82 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-en-4becac6b25fe91ab.webp",
         "sha256": "4becac6b25fe91ab0dec44111a1ee8ec117409c3453ba5525afb80bc10f890c4"
+      }
+    },
+    {
+      "cardId": 1167,
+      "printingId": "repeat_intrusion_patterns_rip-c067",
+      "printedSpecSHA256": "12167bdbfdd5d151c50511a0b51d0f71928fd69578711e3d63abb61cb9b8e071",
+      "title": {
+        "de": "Externes Forschungszentrum",
+        "en": "Remote Research Center"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-de-c55ff856f21b79d3.webp",
+        "sha256": "c55ff856f21b79d3b6f636a4348d6c538c2a80f1ca169ee099abf04366243352"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-9c283ba601bd6736.webp",
+        "sha256": "9c283ba601bd673612f66ece8a65c836fe9697a419b36efce391889e12f0e039"
+      }
+    },
+    {
+      "cardId": 1173,
+      "printingId": "repeat_intrusion_patterns_rip-c073",
+      "printedSpecSHA256": "e895b22f0c3dffa3e13c1ac3fd645bff7716e51eab02a361a62de98fd41380d2",
+      "title": {
+        "de": "Stadtnetz von Long Island",
+        "en": "Long Island City Grid"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-de-a11438622c30a68b.webp",
+        "sha256": "a11438622c30a68b331136f8e480efa91a33b1f5ea45b2e833dc3518b83228fc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-en-c0b0e0abc7efff38.webp",
+        "sha256": "c0b0e0abc7efff3843cbb51b81e83a149a675c6fb7d4f8c565487866c5a14342"
+      }
+    },
+    {
+      "cardId": 1178,
+      "printingId": "repeat_intrusion_patterns_rip-r001",
+      "printedSpecSHA256": "9ecf528b4d956ab5a5d6d449ebebc57c2f7ea06947b60b3f7b4fe3ebb06a7af5",
+      "title": { "de": "AutoCyph™-Prototyp", "en": "AutoCyph™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-de-14d5014ac252deb5.webp",
+        "sha256": "14d5014ac252deb5f468600f86814ec0151b4da8c21b3bfe18b5293a5b55a5d4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-fbc1ea84ae1cb707.webp",
+        "sha256": "fbc1ea84ae1cb7073db15160ec0893bf39250e1ec0b22fd222fd8725e733dfd3"
+      }
+    },
+    {
+      "cardId": 1179,
+      "printingId": "repeat_intrusion_patterns_rip-r002",
+      "printedSpecSHA256": "33c8888656ba52d5d2dd6fb22501cff41bd007c0bc24b2203719730cc1a58ae1",
+      "title": { "de": "AutoGrynd™-Prototyp", "en": "AutoGrynd™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-de-62da5b01dd638808.webp",
+        "sha256": "62da5b01dd63880861180897b10cff6dcc0f356dac0f3e1a5f09a8670590424b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-en-ccfcfd8e9967acc7.webp",
+        "sha256": "ccfcfd8e9967acc77d75c478c9f012d16179d8d9d389fbdc856a7dcd33a1c5ab"
+      }
+    },
+    {
+      "cardId": 1180,
+      "printingId": "repeat_intrusion_patterns_rip-r003",
+      "printedSpecSHA256": "f4214d0410ad042f88f4fbeed2e556743397efb03097b6db833246b342af8abe",
+      "title": { "de": "AutoPing™-Prototyp", "en": "AutoPing™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-de-c8413f9a8de1d8c0.webp",
+        "sha256": "c8413f9a8de1d8c02a4a3f73cc14e1bfe34acf94b35113cfcc11739cf3263f87"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-00784c4685cd9ce5.webp",
+        "sha256": "00784c4685cd9ce5480fe513a0a1cc393bc2361e213d33c2a5b72afb038a1e1e"
       }
     },
     {
@@ -333,6 +451,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-73eb09302244086c.webp",
         "sha256": "73eb09302244086c7bab9f519298644480b3f61c48e1ca16eaf6e66f1954778a"
+      }
+    },
+    {
+      "cardId": 1211,
+      "printingId": "repeat_intrusion_patterns_rip-r034",
+      "printedSpecSHA256": "301b81ca86c9d4209300d8207103a75fd66fa3283446221b4fb90bdaf0246162",
+      "title": { "de": "Teamarbeit", "en": "Teamwork" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-de-42a7c6e5ed4572a5.webp",
+        "sha256": "42a7c6e5ed4572a501b607c83e83e8913566e4ce2bdd2cb6da63320545ddbeb5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-ece471d3c6094f72.webp",
+        "sha256": "ece471d3c6094f72e96c938864a6b7831cb86e91eae044beb1e0ba5ca899e5a3"
       }
     },
     {

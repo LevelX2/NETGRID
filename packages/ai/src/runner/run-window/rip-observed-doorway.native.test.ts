@@ -1,0 +1,69 @@
+import { DEMO_DECKS } from "@netgrid/shared";
+import {
+  apply,
+  cardCounterAmount,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { expect, it } from "vitest";
+import { getPlayerView } from "@netgrid/engine";
+import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
+import { isVisibleHardEndRunSubroutine } from "../../run-analysis/visible-subroutine-semantics";
+import { sanitizeVisibleEffectiveIceRunQuote } from "../../actions/visible-effective-ice-run-quote";
+
+it.each(
+  [1131, 1132, 1135].flatMap((id) =>
+    [false, true].map((marked) => [marked, id] as const),
+  ),
+)(
+  "consumes the exact public run-ending marker quote (%s, %i), for both sides",
+  (marked, id) => {
+    const f = observedDoorwayFixture(marked, id);
+    for (const side of ["runner", "corp"] as const) {
+      const ice = getPlayerView(f.encounter, side)
+        .servers.find((s) => s.id === "rd")
+        ?.ice.find((c) => c.instanceId === f.ice);
+      const raw = ice?.effectiveRunQuote;
+      expect(raw).toBeDefined();
+      const quote = sanitizeVisibleEffectiveIceRunQuote(raw);
+      expect(quote?.subroutines[0]).toMatchObject({
+        type: "end_the_run_if_runner_icebreaker_counter",
+        runnerIcebreakerCounterConditionMet: marked,
+      });
+      expect(isVisibleHardEndRunSubroutine(quote!.subroutines[0]!)).toBe(
+        marked,
+      );
+    }
+  },
+);
+
+it("offers the public paid mark removal to the existing recovery owner", () => {
+  const f = observedDoorwayFixture(true);
+  const position = f.before;
+  position.cardInstances[f.ice]!.faceup = true;
+  position.cardInstances[f.ice]!.rezzed = true;
+  position.runner.clicks = 1;
+  position.runner.credits = 1;
+  const decision = buildAiDecisionInput(position, "runner", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: "rip-observed-doorway-recovery",
+      side: "runner",
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        { id: 226, quantity: 1 },
+      ].map((row) => ({ cardId: row.id, quantity: row.quantity })),
+    },
+  });
+  const result = chooseAiAction(decision);
+  expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const action = decision.legalActions.find(
+    (a) => a.actionId === result.actionId,
+  );
+  expect(action?.payload?.runnerAbility).toBe("remove_icebreaker_rip_counter");
+  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "runner.defense_and_recovery",
+  );
+  const next = apply(position, "runner", (a) => a.actionId === result.actionId);
+  expect(cardCounterAmount(next, f.breaker, "rip")).toBe(0);
+});

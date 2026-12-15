@@ -1053,6 +1053,11 @@ function supportedSubroutine(
 ): boolean {
   if (subroutine.type === "choose_mode")
     return readVisiblePrintedModeFamily(subroutine) !== undefined;
+  if (subroutine.type === "end_the_run_if_runner_icebreaker_counter")
+    return (
+      "runnerIcebreakerCounterConditionMet" in subroutine &&
+      typeof subroutine.runnerIcebreakerCounterConditionMet === "boolean"
+    );
   if (subroutine.type === "end_the_run_if_last_passage_resolved")
     return (
       "lastPassageCondition" in subroutine &&
@@ -1156,6 +1161,9 @@ function isHardEndTheRunSubroutine(
 ): boolean {
   return (
     subroutine.type === "end_the_run" ||
+    (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+      "runnerIcebreakerCounterConditionMet" in subroutine &&
+      subroutine.runnerIcebreakerCounterConditionMet === true) ||
     (subroutine.type === "end_the_run_if_last_passage_resolved" &&
       "lastPassageCondition" in subroutine &&
       subroutine.lastPassageCondition?.status === "met") ||

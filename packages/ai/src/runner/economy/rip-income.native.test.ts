@@ -13,7 +13,10 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
-import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  moveRunnerCardCopyToGrip,
+  toRunnerTurnFromCorpMain,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -54,8 +57,12 @@ function execute(state: GameState, action: LegalAction): GameState {
   return result.state;
 }
 
-function fixture(credits: number, additionalDefinitionId?: number) {
-  const definitionId = 1198;
+function fixture(
+  credits: number,
+  additionalDefinitionId?: number,
+  teamworkCount?: number,
+) {
+  const definitionId = teamworkCount === undefined ? 1198 : 1211;
   const runnerDeck: DeckDefinition = {
     id: `rip-income-native-${definitionId}`,
     name: "Current income with a legal competitor",
@@ -65,6 +72,7 @@ function fixture(credits: number, additionalDefinitionId?: number) {
       { id: definitionId, quantity: 1 },
       { id: 309, quantity: additionalDefinitionId === 309 ? 2 : 1 },
       { id: 320, quantity: 10 },
+      ...(teamworkCount ? [{ id: 1258, quantity: teamworkCount }] : []),
       ...(additionalDefinitionId !== undefined && additionalDefinitionId !== 309
         ? [{ id: additionalDefinitionId, quantity: 1 }]
         : []),
@@ -114,6 +122,18 @@ function fixture(credits: number, additionalDefinitionId?: number) {
     state.cardInstances[install.source]!.faceup = true;
   }
   state = toRunnerTurnFromCorpMain(state);
+  if (teamworkCount) {
+    state.runner.credits = 20;
+    for (let i = 0; i < teamworkCount; i++) {
+      const resource = moveRunnerCardCopyToGrip(state, 1258);
+      state = execute(
+        state,
+        getLegalActions(state, "runner").find(
+          (a) => a.type === "install_card" && a.source === resource,
+        )!,
+      );
+    }
+  }
   const all = [...state.runner.grip, ...state.runner.stack];
   const source = all.find(
     (id) => state.cardInstances[id]!.definitionId === definitionId,
@@ -490,3 +510,38 @@ it("replans a retained income choice after a native predecessor changes the curr
   const after = execute(changed, chosen);
   expect(after.runner).toMatchObject({ credits: 6, clicks: 0 });
 });
+
+it.each([1, 4])(
+  "evaluates Teamwork exactly at %i installed Cyberpunks against a legal three-credit event",
+  (count) => {
+    const f = fixture(2, undefined, count);
+    const { input, candidates } = inspect(f);
+    const teamwork = input.legalActions.find(
+      (a) => a.type === "play_event" && a.source === f.source,
+    )!;
+    const alternative = input.legalActions.find(
+      (a) => a.type === "play_event" && a.source === f.competitor,
+    )!;
+    expect(currentRunnerDrawTaxQuote(input, teamwork)).toMatchObject({
+      complete: true,
+      projectedCreditsGained: count,
+    });
+    expect(
+      candidates.find((c) => c.actionId === teamwork.actionId)
+        ?.economyProjection,
+    ).toMatchObject({ kind: "immediate_liquid", netLiquidCreditGain: count });
+    const decision = chooseAiAction(input);
+    const chosen = count > 3 ? teamwork : alternative;
+    expect(decision).toMatchObject({
+      actionId: chosen.actionId,
+      fallbackUsed: false,
+      timeoutUsed: false,
+    });
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "runner.economy" },
+      route: { actionId: chosen.actionId, stateVersion: f.state.stateVersion },
+    });
+    const result = execute(f.state, chosen);
+    expect(result.runner.credits).toBe(2 + Math.max(3, count));
+  },
+);

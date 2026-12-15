@@ -40,7 +40,7 @@ export type CardRezCostModifierImplementation = {
   sourceZone: "corp_root";
   visibility: EventVisibilityClass;
   appliesTo: {
-    cardType: "ice";
+    cardType: "ice" | "asset" | "upgrade";
     subtype?: string;
     selectedSubtypeAsSource?: true;
     sameServerAsSource?: boolean;
@@ -635,6 +635,11 @@ export type CardTrashPreventionSourceImplementation = {
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
   | { kind: "end_the_run_if_last_passage_resolved"; text: string }
+  | {
+      kind: "end_the_run_if_runner_icebreaker_counter";
+      counterType: CounterType;
+      minimum: number;
+    }
   | {
       /** Bind the immediate inner neighbour; next rez only in its next approach this run. */
       kind: "reduce_next_inner_ice_rez_cost";

@@ -238,6 +238,7 @@ const NUMERIC_FIELDS = {
   agendaPoints: true,
 } as const satisfies Record<keyof CardDefinitionNumericFields, true>;
 const FIXED_ROUTINE_FIELDS = {
+  runnerIcebreakerCounter: false,
   programTarget: true,
   id: true,
   provenance: true,
@@ -278,6 +279,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  runnerIcebreakerCounterConditionMet: false,
   lastPassageCondition: false,
   dieReward: false,
   programTarget: false,
