@@ -6,7 +6,7 @@ import {
 import {
   bindSingleVirusCounterRemoval,
   executeSingleVirusCounterRemoval,
-} from "../game/counters/single-virus-counter-removal";
+} from "../mechanics/single-virus-counter-removal";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {

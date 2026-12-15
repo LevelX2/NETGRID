@@ -6,7 +6,7 @@ import {
 import {
   singleVirusCounterTargets,
   singleVirusCounterTargetPayload,
-} from "../game/counters/single-virus-counter-removal";
+} from "../mechanics/single-virus-counter-removal";
 import { bindActivatedDrawQuote } from "./activated-draw-quote";
 import {
   activatedTagRemovalMaximum,

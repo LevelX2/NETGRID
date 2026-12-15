@@ -1,5 +1,5 @@
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
-import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
+import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {

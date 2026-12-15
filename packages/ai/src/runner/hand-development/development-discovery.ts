@@ -1,4 +1,4 @@
-import { runnerHardwareDiscountDevelopments } from "./install-discount-development";
+import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
 import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
 import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";

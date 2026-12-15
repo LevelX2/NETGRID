@@ -1,8 +1,8 @@
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { visibleRunnerIcebreaker } from "./public-runner-icebreaker-counters";
 import type { ActivatedCardAbilityImplementation } from "./definition-types";
-import { mutatePublicIcebreakerCounter } from "../game/run/encounter-icebreaker-counter";
-import { definitionFor } from "../game/state/card-server-lookup";
+import { mutatePublicIcebreakerCounter } from "../mechanics/encounter-icebreaker-counter";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 
 type Effect = {
   kind: "mutate_chosen_runner_icebreaker_counter";
@@ -51,7 +51,7 @@ export function runnerIcebreakerCounterTargets(
             cardId,
             position: position + 1,
             count,
-            definition: definitionFor(state, cardId),
+            definition: CARD_DEFINITIONS_BY_ID[instance.definitionId]!,
           },
         ];
   });

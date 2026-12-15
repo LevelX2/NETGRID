@@ -1,5 +1,5 @@
-import { quoteRunnerStartCreditRefresh } from "../payment/runner-start-credit-refresh";
-import { ripCounterRemovalActions } from "../run/encounter-icebreaker-counter";
+import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
+import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";

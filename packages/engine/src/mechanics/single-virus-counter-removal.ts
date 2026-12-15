@@ -6,10 +6,10 @@ import {
   type LegalAction,
   type PublicCounterMutationScope,
 } from "@netgrid/shared";
-import { corpVirusLocations } from "./virus-location-purge";
-import { definitionFor } from "../state/card-server-lookup";
+import { corpVirusLocations } from "../game/counters/virus-location-purge";
+import { definitionFor } from "../game/state/card-server-lookup";
 import { publicCounterMutation } from "./public-counter-mutations";
-import { corpStartVirusDrawCount } from "../turn/corp-mandatory-virus-draw-count";
+import { corpStartVirusDrawCount } from "../game/turn/corp-mandatory-virus-draw-count";
 
 type Target = {
   key: string;

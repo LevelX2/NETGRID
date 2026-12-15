@@ -2,7 +2,7 @@ import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,
 } from "./activated-runner-icebreaker-counter";
-import { singleVirusCounterTargets } from "../game/counters/single-virus-counter-removal";
+import { singleVirusCounterTargets } from "../mechanics/single-virus-counter-removal";
 import {
   advancementSourceContext,
   quoteAdvancementDistribution,

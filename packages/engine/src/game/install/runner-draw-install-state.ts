@@ -1,6 +1,6 @@
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import type { GameState, LegalAction } from "@netgrid/shared";
 
 export const RUNNER_DRAW_INSTALL_SOURCE =
   "runner.draw_then_optional_grip_install";
@@ -76,36 +76,6 @@ export function runnerDrawInstallBinding(state: GameState) {
     throw Error("runner_draw_install_source_binding_invalid");
   const allowedTypes: readonly string[] = rule.allowedTypes;
   return { pending, source, rule: { ...rule, allowedTypes }, bundleEffect };
-}
-
-export function queueRunnerHardwareInstallBundle(
-  state: GameState,
-  action: LegalAction,
-  sourceCardId: CardInstanceId,
-  limit: number,
-  singleInstallDiscount: number,
-): void {
-  if (
-    state.pendingRunnerDrawInstall ||
-    state.pendingChoice ||
-    state.run ||
-    state.activeSide !== "runner" ||
-    state.turnSerial === undefined ||
-    !Number.isSafeInteger(limit) ||
-    limit <= 0 ||
-    !Number.isSafeInteger(singleInstallDiscount) ||
-    singleInstallDiscount <= 0
-  )
-    throw Error("runner_hardware_install_bundle_window_invalid");
-  state.pendingRunnerDrawInstall = {
-    sourceCardId,
-    sourceDefinitionId: state.cardInstances[sourceCardId]!.definitionId,
-    originActionId: action.actionId,
-    turnSerial: state.turnSerial,
-    stage: "drawing",
-    drawnCount: 0,
-    hardwareBundle: { remaining: limit, discountAvailable: true },
-  };
 }
 
 /** Revalidate the discount only on the exact selected paid route. */

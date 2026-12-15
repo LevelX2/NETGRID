@@ -1,4 +1,4 @@
-import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
+import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import {

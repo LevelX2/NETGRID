@@ -7,7 +7,7 @@ import type {
 } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 

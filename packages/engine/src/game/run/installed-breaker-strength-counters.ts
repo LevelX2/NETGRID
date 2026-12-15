@@ -1,4 +1,4 @@
-import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import {
   installedBreakerCounterSource,
@@ -15,7 +15,7 @@ import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program
 import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
 import { appendResolvedSubroutineEffect } from "./encounter-resolution";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 
 /** The installed ledger includes hosted programs. Maintenance does not uninstall a breaker. */
 export function installedBreakerCounterTargets(

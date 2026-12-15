@@ -1,5 +1,5 @@
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
-import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
+import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   resolvePrintedDieReward,

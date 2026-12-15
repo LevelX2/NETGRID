@@ -21,7 +21,7 @@ import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
-import { queueRunnerHardwareInstallBundle } from "../game/install/runner-draw-install-state";
+import { queueRunnerHardwareInstallBundle } from "../mechanics/runner-hardware-install-bundle";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has

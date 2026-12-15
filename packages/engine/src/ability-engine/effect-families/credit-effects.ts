@@ -1,8 +1,8 @@
 import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,
-} from "../../game/payment/runner-start-credit-refresh";
-import { publicCounterMutation } from "../../game/counters/public-counter-mutations";
+} from "../../mechanics/runner-start-credit-refresh";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { projectedCreditGain } from "../installed-unrezzed-ice-condition";

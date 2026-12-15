@@ -30,7 +30,7 @@ function execute(
     actionId,
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: `hardware-bundle-${actionId}-${state.stateVersion}`,
-    selectedChoices,
+    ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!result.ok) throw Error(result.error.message);
   return result.state;
