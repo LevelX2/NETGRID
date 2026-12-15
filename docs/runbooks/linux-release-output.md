@@ -54,7 +54,7 @@ Bibliotheken nicht aus dem Buildverzeichnis laden kann. Der Test verwendet
 freie Loopback-Ports, eine neue temporäre Datenbank und eine synthetische
 Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
 mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
-StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, gesperrte Wartung und das
+StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
@@ -79,8 +79,9 @@ Alle vier Aufrufe benötigen die gemeinsame, kanonische HTTPS-Origin in
 `NETGRID_WEB_BASE_URL` ohne Pfad oder abschließenden Schrägstrich und ein
 existierendes, absolutes `NETGRID_DATA_ROOT` außerhalb des Programms.
 Web und Spielserver erhalten unterschiedliche Ports über 1023 und binden an
-`127.0.0.1`. Beide laufen mit `release` und `private_internet`. Wartung ist
-deaktiviert. Einen eigenen zufälligen, dauerhaften Token-Salt mit mindestens
+`127.0.0.1`. Beide laufen mit `release` und `private_internet`. Das Linux-Paket aktiviert
+die Wartung auf der Spiel-Origin über HTTPS mit dem vertrauenswürdigen
+Proxy `127.0.0.1`. Einen eigenen zufälligen, dauerhaften Token-Salt mit mindestens
 32 Zeichen nur für die benötigten Prozesse bereitstellen. Geheimnisse
 gehören weder in Befehlsargumente noch ins Archiv oder Git.
 
@@ -131,7 +132,8 @@ einer Erneuerung neu. Für die Funktionsprüfung
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
 Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
-schreibgeschützt in `images-11717`. Die Laufzeitdaten unter
+schreibgeschützt in `images-11717` und für Maintenance Window und Repeat
+Intrusion Patterns in `images-11793`. Die Laufzeitdaten unter
 `/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
@@ -140,9 +142,10 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11726` aus `60285ccd3` mit
-`/opt/netgrid/private-access-11726`. Das vorherige öffentliche Paket
-`11723` aus `16364ac7b` bleibt erhalten. Es kann unbefristete Links mit
+Der öffentliche Stand ist Build `11793` aus `251a2c038` mit
+`/opt/netgrid/private-access-11793`. Die vorherige Kombination aus Build
+`11726` und `private-access-11726` bleibt verfügbar. Dort fehlen
+Wartungszugang und stündliche Prüfung auf dem VPS. Build `11723` kann unbefristete Links mit
 `expires_at IS NULL` nicht einlösen. Bei Problemen mit der Verwaltung
 eine korrigierte Version einsetzen und die Kontodatenbank erhalten.
 
@@ -165,6 +168,27 @@ Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler vor der Rückke
 die Datenverträglichkeit der älteren Version prüfen und Anwendung und
 Zugangsschicht immer gemeinsam wechseln.
 Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
+
+### Spielerdaten beim Versionswechsel
+
+- Vorab SQLite-Schema und Änderungen an Tabellen, Datenformaten sowie
+  Spielerexport und Wiederherstellung abgleichen. Auch bei unveränderter
+  Schemanummer auf neue Spalten und Constraints achten. Der Wechsel von
+  11726 auf 11793 ändert keine Tabellen.
+- Im isolierten Testverzeichnis mit dem alten Paket ein Testkonto anlegen,
+  ein Standarddeck kopieren, Anzeigeeinstellungen speichern und eine
+  Einladung erzeugen. Das neue Paket auf derselben Testdatenbank starten.
+  Anmeldung und Daten vergleichen, `integrity_check` und `foreign_key_check`
+  prüfen. Gespeicherte Betriebsregeln müssen den Neustart überstehen.
+- Vor einer Schemaänderung den integrierten SQLite-Sicherungspfad und die
+  Wiederherstellung in ein separates Ziel prüfen. Den Migrationslauf zuerst
+  auf einer isolierten Datenbank testen. Eine neue Spalte im Spielerbestand
+  auch im selektiven OneDrive-Export und im Restore prüfen. Dieser Export
+  enthält weder Einladungen noch die vollständige Spiel-Datenbank.
+- Vor der Umschaltung den Stand der Spielersicherung prüfen. Im ruhenden
+  Betrieb serverintern Konten, Decks, Einstellungen und Einladungen mit
+  dem Zustand nach dem Start vergleichen. Bei Abweichungen die Ursache
+  klären und keine älteren Daten über den aktuellen Bestand schreiben.
 
 ### Betrieb prüfen
 
@@ -193,8 +217,20 @@ eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
 auf dem VPS lokal erreichbar. nginx prüft die Sitzung über
 `/api/account/session` vor der Spieloberfläche, den Spieldaten und dem
 WebSocket-Upgrade. Die Anwendung prüft weiterhin Rollen, CSRF und
-Matchberechtigungen. Die gemeinsame Gastbibliothek, Wartung und
-`ai-decision-debug` bleiben am Proxy gesperrt. Die Anmeldung lädt das
+Matchberechtigungen. Die gemeinsame Gastbibliothek und
+`ai-decision-debug` bleiben am Proxy gesperrt. nginx verlangt für
+`/maintenance` und `/health` einen positiven Admin-Nachweis. Die
+Wartungs-API prüft jede Anfrage erneut. Bei Änderungen sind Origin und
+CSRF erforderlich. Für sensible Vorgänge das Passwort des angemeldeten
+Admin-Kontos bestätigen. Die Bestätigung gilt einmalig für maximal 60 Sekunden.
+
+Unter **Profil → Administration → Backend öffnen → Status → Cleanup**
+die Aufbewahrung einstellen. Auf diesem VPS setzt
+`/etc/systemd/system/netgrid-server.service.d/40-cleanup.conf` bei fehlender
+Richtlinie `NETGRID_INITIAL_CLEANUP_RETENTION_DAYS=5` und
+`NETGRID_INITIAL_CLEANUP_VACUUM=true`. Der gespeicherte Wert hat Vorrang,
+auch bei deaktivierter Automatik. Die [Bereinigung](netgrid-cleanup.md)
+läuft unabhängig von der Anmeldung. Die Anmeldung lädt das
 NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
 
 Ab Build `11721` ersetzt eine erfolgreiche Passwortanmeldung im Profil
