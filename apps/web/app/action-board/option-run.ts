@@ -86,6 +86,17 @@ export function accessAbilityOption({
   locale,
   creditLabel,
 }: OptionContext): string | undefined {
+  if (/^pay_[1-9]\d*$/.test(option.id)) {
+    const credits = metadata?.creditCost;
+    const amount = metadata?.amount;
+    if (typeof credits !== "number" || typeof amount !== "number")
+      throw Error("choice_access_damage_quantity_missing");
+    return actionPresentationText(locale, "choiceAccessDamageQuantity", {
+      cost: credits,
+      credits: creditLabel(credits),
+      amount,
+    });
+  }
   if (optionPresentation(option) === "pay") {
     const amount = Number(metadata?.creditCost);
     if (Number.isFinite(amount))

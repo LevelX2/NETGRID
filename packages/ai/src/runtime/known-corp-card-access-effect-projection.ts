@@ -201,7 +201,10 @@ export function projectKnownCorpCardAccessEffect(params: {
       damage = damageProjection(
         params.input,
         effect.damageType,
-        effect.amount,
+        accessEffect.cost?.kind === "corp_may_pay_credits" &&
+          accessEffect.cost.repeat
+          ? Math.floor(corpCredits / accessEffect.cost.amount) * effect.amount
+          : effect.amount,
         runnerHandCount,
         effect.kind === "damage_with_runner_prevention_surcharge"
           ? effect.preventionSurcharge

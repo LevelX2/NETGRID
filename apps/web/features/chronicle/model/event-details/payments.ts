@@ -336,7 +336,9 @@ export function accessPaymentDetail(
     return say(
       b("ambushPaymentAvailable") === false
         ? "ambushPaymentUnavailable"
-        : "ambushPaymentOffered",
+        : b("ambushPaymentScaled") === true
+          ? "ambushDamagePackagesOffered"
+          : "ambushPaymentOffered",
       {
         source: name(accessSourceId) ?? source,
         corp: t("side.corp"),
@@ -352,12 +354,17 @@ export function accessPaymentDetail(
       n("ambushPaidCost") !== undefined)
   )
     return say(
-      b("ambushPaymentDeclined") === true ? "ambushDeclined" : "ambushPaid",
+      b("ambushPaymentDeclined") === true
+        ? "ambushDeclined"
+        : n("ambushPaidDamage") !== undefined
+          ? "ambushDamagePackagesPaid"
+          : "ambushPaid",
       {
         source:
           name(d("ambushDefinitionId", "accessEffectSourceDefinitionId")) ??
           source,
         amount: known(n("ambushPaidCost")),
+        damage: known(n("ambushPaidDamage")),
       },
       undefined,
       "run",

@@ -146,6 +146,7 @@ export type OfferedLegalAction = Omit<
   | "choiceRequirements"
   | "corpScoreRecoveryQuote"
   | "corpAccessDamagePaymentQuote"
+  | "corpAccessDamagePaymentOptionQuotes"
   | "runEncounterProjectionQuote"
   | "runnerActivatedDrawQuote"
   | "runnerIncomeRunPreparation"

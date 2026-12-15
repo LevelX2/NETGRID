@@ -534,7 +534,11 @@ export type CardAccessEffectImplementation = {
         target: "program" | "hardware" | "daemon";
       };
   cost?:
-    | { kind: "corp_may_pay_credits"; amount: number }
+    | {
+        kind: "corp_may_pay_credits";
+        amount: number;
+        repeat?: "per_damage_increment";
+      }
     | { kind: "tap_source" }
     | { kind: "trash_source" };
   optional?: boolean;

@@ -199,6 +199,7 @@ export type LegalAction = EncounterActionTargets & {
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
   corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
+  corpAccessDamagePaymentOptionQuotes?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote[];
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   /** Conditional runner-only budget after a repair or repeatable income.

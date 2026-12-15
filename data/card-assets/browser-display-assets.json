@@ -5879,6 +5879,22 @@
             }
           },
           {
+            "cardId": 1163,
+            "printingId": "repeat_intrusion_patterns_rip-c063",
+            "title": {
+              "de": "Schleichender Hirntod",
+              "en": "Lingering Brain-Death"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-en-d44f76d207669aaf.webp",
+              "sha256": "d44f76d207669aaf18c31bd4d3a1fbf40ccab40ee1b3c5074753c11544d7ab0c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-de-936a78c2aee4ec8d.webp",
+              "sha256": "936a78c2aee4ec8de629f1ca377cb5c5bdf2dc14d54a532902c38d968efa3aa8"
+            }
+          },
+          {
             "cardId": 1164,
             "printingId": "repeat_intrusion_patterns_rip-c064",
             "title": {
