@@ -46,12 +46,14 @@ export function ghostSetup({
   rezzed = true,
   marks = [1, 0, 0],
   doubleSource = false,
+  duplicateBreakers = false,
   connectGate = false,
   caseId = "engine",
 }: {
   rezzed?: boolean;
   marks?: readonly number[];
   doubleSource?: boolean;
+  duplicateBreakers?: boolean;
   connectGate?: boolean;
   caseId?: string;
 } = {}) {
@@ -59,7 +61,14 @@ export function ghostSetup({
     matchId: "rip-ghost-" + caseId,
     seed: "rip-ghost-" + caseId,
     corpDeck,
-    runnerDeck,
+    runnerDeck: duplicateBreakers
+      ? {
+          ...runnerDeck,
+          cards: runnerDeck.cards.map((entry) =>
+            entry.id === decoder ? { ...entry, quantity: 2 } : entry,
+          ),
+        }
+      : runnerDeck,
   });
   s = apply(s, "corp", (a) => a.type === "mandatory_draw");
   s.corp.credits = 10;
@@ -89,7 +98,19 @@ export function ghostSetup({
   s.runner.credits = 12;
   s.runner.clicks = 4;
   const primary = installRunnerProgramForTest(s, decoder);
-  const secondary = installRunnerProgramForTest(s, otherBreaker);
+  let secondary: string;
+  if (duplicateBreakers) {
+    const next = Object.values(s.cardInstances).find(
+      (c) => c.definitionId === decoder && c.instanceId !== primary,
+    )!;
+    secondary = next.instanceId;
+    removeFromAllZones(s, secondary);
+    s.runner.rig.programs.push(secondary);
+    s.runner.memoryUsed += 1;
+    next.zone = { side: "runner", zone: "rig" };
+    next.faceup = true;
+    next.rezzed = true;
+  } else secondary = installRunnerProgramForTest(s, otherBreaker);
   const utility = installRunnerProgramForTest(s, nonBreaker);
   for (const [i, id] of [primary, secondary, utility].entries())
     if (marks[i]) setCardCounterForTest(s, id, "rip", marks[i]);

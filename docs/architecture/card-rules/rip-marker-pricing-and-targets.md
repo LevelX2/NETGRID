@@ -1,6 +1,10 @@
 # RIP-Marker: Bruchpreis und Nutzung
 
-Der Bruchpreis pro Subroutine kann durch das gerezzte ICE selbst steigen.
+Der Bruchpreis pro Subroutine kann durch das ICE selbst steigen: im
+gerezzten installierten Zustand oder in seiner aktuell gebundenen,
+öffentlichen temporären Begegnung (etwa durch Dr. Dreff). Temporäres ICE
+ist dabei weder gerezzt noch installiert; andere Karten und ihre
+Rez- oder Installationseffekte werden nicht aktiviert.
 Beim Variablen Zugangscode gilt ein Credit pro RIP-Marker auf den sichtbaren,
 installierten Icebreakern des Runners. Marker auf anderen Programmen zählen
 hier nicht. Maßgeblich ist der Zustand bei Preisanfrage und Ausführung,

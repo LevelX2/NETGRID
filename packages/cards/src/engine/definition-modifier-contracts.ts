@@ -328,7 +328,8 @@ export type CardBreakSubroutineCostModifierImplementation = {
       sourceZone: "corp_installed";
       appliesToRunner?: never;
       sameServerAsSource?: never;
-      /** This rezzed ICE only; amount is a credit rate, not a quoted cost. */
+      /** This ICE only, including its bound public temporary encounter.
+       * Amount is a credit rate, not a quoted cost. */
       repeat: {
         kind: "for_each_runner_icebreaker_counter";
         counterType: "rip";
