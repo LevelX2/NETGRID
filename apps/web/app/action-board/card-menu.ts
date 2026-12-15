@@ -67,6 +67,14 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "play_operation" &&
+    typeof action.payload?.operationRdTrashAmount === "number"
+  )
+    return actionPresentationText(locale, "actionTrashRdForIncome", {
+      count: action.payload.operationRdTrashAmount,
+      credits: Number(action.payload.operationRdTrashCredits),
+    });
+  if (
+    action.type === "play_operation" &&
     action.payload?.operationInnermostIcePrivateId !== undefined
   ) {
     const card = view.own.gripOrHq.find(

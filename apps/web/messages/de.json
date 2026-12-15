@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source}: Ziehen von {drawn} Karten begonnen.",
       "orderedHqOnRdExhausted": "{source}: {drawn} Karten gezogen; F&E ist erschöpft.",
       "orderedHqOnRdOffered": "{source}: {drawn} Karten gezogen. Zwei HQ-Karten werden privat für die Spitze von F&E gewählt.",
+      "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
       "hardwareInstallCostDiscount": "{target} für {credits} Credits installiert. {sources} senkte die Kosten um {amount}.",

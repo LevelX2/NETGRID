@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 66 spielbar · 88 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 67 spielbar · 87 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -632,7 +632,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C055 · Technologieausverkauf / Technology Sell-Off
 
-**Operation** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 3
+**Operation** · Spielkosten 1 · Common · [ID 1155](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c055_technology-sell-off.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 3
 
 **DE** Trashe bis zu 5 Karten von oben aus F&E. Erhalte [2] für jede so getrashte Karte.
 

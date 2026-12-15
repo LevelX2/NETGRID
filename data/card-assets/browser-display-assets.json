@@ -5687,6 +5687,22 @@
             }
           },
           {
+            "cardId": 1155,
+            "printingId": "repeat_intrusion_patterns_rip-c055",
+            "title": {
+              "de": "Technologieausverkauf",
+              "en": "Technology Sell-Off"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-en-33717347f61d38c3.webp",
+              "sha256": "33717347f61d38c3d8deba1248c89608eaa18cc2122eb1922422d091e73d6e15"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-de-bfeae4aee0b0a70f.webp",
+              "sha256": "bfeae4aee0b0a70f236945ad8397cec2f16482c39c12135ff2c15ff4819fddd1"
+            }
+          },
+          {
             "cardId": 1160,
             "printingId": "repeat_intrusion_patterns_rip-c060",
             "title": {

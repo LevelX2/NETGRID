@@ -573,6 +573,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionTrashRdForIncome:
+    "Trash {count} cards face down from R&D (+{credits} credits)",
   actionInstallIceInnermostWithOperation:
     "Install {card} (HQ card {position}) as the innermost ICE on {server}",
   choicePromptHardwareInstallBundle:
@@ -1321,6 +1323,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionTrashRdForIncome:
+    "{count} Karten verdeckt von F&E trashen (+{credits} Credits)",
   actionInstallIceInnermostWithOperation:
     "{card} (HQ-Karte {position}) als innerstes ICE an {server} installieren",
   choicePromptHardwareInstallBundle:
@@ -2077,6 +2081,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionTrashRdForIncome:
+    "Effacer {count} cartes de R&D face cachée (+{credits} crédits)",
   actionInstallIceInnermostWithOperation:
     "Installer {card} (carte {position} du QG) au plus près de {server}",
   choicePromptHardwareInstallBundle:

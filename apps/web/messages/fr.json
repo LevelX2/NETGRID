@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source} : pioche de {drawn} cartes commencée.",
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
+      "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
       "hardwareInstallCostDiscount": "{target} installé pour {credits} crédits. {sources} a réduit le coût de {amount}.",

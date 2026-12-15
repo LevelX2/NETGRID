@@ -93,9 +93,19 @@ export function applyPublicHiddenZoneContext(
       if (typeof p[key] === "number" || typeof p[key] === "boolean")
         context[key] = p[key];
   }
-  if (legalAction.payload?.hiddenZoneBarrier === true) {
+  if (p?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (p.hiddenZoneAction === "trash_rd_for_income") {
+      if (
+        !Number.isSafeInteger(p.trashedCardsCount) ||
+        Number(p.trashedCardsCount) < 0 ||
+        !Number.isSafeInteger(p.operationRdTrashCredits)
+      )
+        throw Error("public_rd_trash_income_unbound");
+      context.trashedCardsCount = p.trashedCardsCount;
+      context.operationRdTrashCredits = p.operationRdTrashCredits;
+    }
     if (
       legalAction.payload.hiddenZoneAction === "corp_draw_then_order_hq_on_rd"
     ) {

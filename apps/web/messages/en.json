@@ -2830,6 +2830,7 @@
       "orderedHqOnRdDrawing": "{source}: began drawing {drawn} cards.",
       "orderedHqOnRdExhausted": "{source}: drew {drawn} cards; R&D ran out.",
       "orderedHqOnRdOffered": "{source}: drew {drawn} cards. Privately choose two cards from HQ to place on top of R&D.",
+      "operationRdTrashIncome": "{source}: trashed {count} cards face down from the top of R&D and gained {credits} credits.",
       "orderedHqOnRdPlaced": "{source}: placed {count} hidden cards from HQ on top of R&D in the chosen order.",
       "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
       "hardwareInstallCostDiscount": "Installed {target} for {credits} credits. {sources} reduced the cost by {amount}.",
