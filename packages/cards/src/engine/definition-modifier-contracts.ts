@@ -36,16 +36,29 @@ export type CardRezCostModifierImplementation = {
   kind: "rez_cost";
   operation: "reduce";
   amount: number;
-  activeWhile: "rezzed";
-  sourceZone: "corp_root";
   visibility: EventVisibilityClass;
-  appliesTo: {
-    cardType: "ice";
-    subtype?: string;
-    selectedSubtypeAsSource?: true;
-    sameServerAsSource?: boolean;
-  };
-};
+} & (
+  | {
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      appliesTo: {
+        cardType: "ice" | "asset" | "upgrade";
+        subtype?: string;
+        selectedSubtypeAsSource?: true;
+        sameServerAsSource?: boolean;
+      };
+    }
+  | {
+      activeWhile: "scored";
+      sourceZone: "corp_scored_agenda";
+      appliesTo: {
+        cardType: "ice";
+        subtype: string;
+        selectedSubtypeAsSource?: never;
+        sameServerAsSource?: never;
+      };
+    }
+);
 
 export type CardRunnerInstallCostModifierImplementation = {
   kind: "runner_install_cost";
@@ -152,11 +165,16 @@ export type CardIceStrengthModifierImplementation = {
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
     position?: "outermost" | "innermost" | "only";
   };
-  repeat?: {
-    kind: "for_each_installed_ice";
-    scope: "outside_source_same_server";
-    excludeSource: true;
-  };
+  repeat?:
+    | {
+        kind: "for_each_installed_ice";
+        scope: "outside_source_same_server";
+        excludeSource: true;
+      }
+    | {
+        kind: "for_each_runner_icebreaker_counter";
+        counterType: Extract<CounterType, "rip">;
+      };
 };
 
 /** Recomputed continuously, including temporary encounters and hosted programs. */
@@ -634,7 +652,17 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
+  | {
+      kind: "roll_below_runner_icebreaker_counter_to_end_run";
+      dieFaces: 6;
+      counterType: "rip";
+    }
   | { kind: "end_the_run_if_last_passage_resolved"; text: string }
+  | {
+      kind: "end_the_run_if_runner_icebreaker_counter";
+      counterType: CounterType;
+      minimum: number;
+    }
   | {
       /** Bind the immediate inner neighbour; next rez only in its next approach this run. */
       kind: "reduce_next_inner_ice_rez_cost";
@@ -656,6 +684,7 @@ export type CardResolvedPrintedSubroutineImplementation =
     }
   | {
       kind: "end_the_run";
+      additionalCopiesPerRunnerIcebreakerCounter?: "rip";
       text: "*End the run.";
     }
   | {
@@ -707,6 +736,7 @@ export type CardResolvedPrintedSubroutineImplementation =
       damageType: "net" | "brain";
       amount: CardPrintedDamageAmount;
       preventable: boolean;
+      endRunAfterDamage?: true;
       text: string;
     }
   | {
@@ -808,6 +838,7 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "trace";
       traceLimit: number;
+      traceLimitPerRunnerIcebreakerCounter?: "rip";
       onSuccess: readonly CardTraceSuccessEffectImplementation[];
       text: string;
       breakTags?: readonly string[];

@@ -1,3 +1,4 @@
+import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import type {
   CardInstanceId,
   GameState,
@@ -8,6 +9,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 export type PublicIceRunSubroutineDerivation = {
   printedSubroutines: SubroutineDefinition[];
   appendedSubroutines: SubroutineDefinition[];
+  counterRepeatedSubroutines: SubroutineDefinition[];
 };
 
 /**
@@ -34,31 +36,87 @@ export function publicIceRunSubroutineDerivation(
     printedSubroutines,
   );
 
-  const adjustedPrintedSubroutines = printedSubroutines.map((subroutine) => {
-    if (subroutine.type === "initiate_trace") {
+  const counterRepeatedSubroutines: SubroutineDefinition[] = [];
+  const adjustedPrintedSubroutines = printedSubroutines.map(
+    (subroutine, printedIndex) => {
+      if (subroutine.additionalCopiesPerRunnerIcebreakerCounter !== undefined) {
+        const {
+          additionalCopiesPerRunnerIcebreakerCounter: counter,
+          ...bound
+        } = subroutine;
+        if (!instance || subroutine.type !== "end_the_run" || counter !== "rip")
+          throw Error("counter_repeated_subroutine_binding_invalid");
+        const count = totalPublicRunnerIcebreakerCounters(state, counter);
+        for (let index = 0; index < count; index++) {
+          counterRepeatedSubroutines.push({
+            id: `rip:${printedIndex}:${index}`,
+            type: "end_the_run",
+            provenance: [
+              "a",
+              instance.definitionId,
+              iceId,
+              printedIndex,
+              index,
+            ],
+          });
+        }
+        return bound;
+      }
       if (
-        variableRez?.kind === "x_strength" &&
-        variableIceState?.family === "x_strength"
+        subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
       ) {
-        const value = Math.max(0, Math.floor(variableIceState.value));
+        const { dieEndRunCounterType: counter, ...bound } = subroutine;
+        if (counter !== "rip" || bound.dieFaces !== 6)
+          throw Error("die_end_run_counter_binding_invalid");
         return {
-          ...subroutine,
-          ...(variableRez.traceLimitFromValue ? { traceLimit: value } : {}),
+          ...bound,
+          amount: totalPublicRunnerIcebreakerCounters(state, counter),
         };
       }
-    }
-    if (
-      subroutine.type === "do_damage" &&
-      dynamicDamageBinding !== undefined &&
-      dynamicDamageBinding.subroutineCapabilityKey === subroutine.id
-    ) {
-      return {
-        ...subroutine,
-        amount: rezzedIceOutsideThisIce * dynamicDamageBinding.amountPerCount,
-      };
-    }
-    return subroutine;
-  });
+      if (subroutine.type === "initiate_trace") {
+        if (subroutine.traceLimitPerRunnerIcebreakerCounter !== undefined) {
+          const { traceLimitPerRunnerIcebreakerCounter: counter, ...bound } =
+            subroutine;
+          if (
+            typeof bound.traceLimit !== "number" ||
+            !Number.isSafeInteger(bound.traceLimit) ||
+            bound.traceLimit < 0 ||
+            counter !== "rip" ||
+            variableRez?.kind === "x_strength"
+          )
+            throw Error("counter_scaled_trace_binding_invalid");
+          return {
+            ...bound,
+            traceLimit:
+              bound.traceLimit +
+              totalPublicRunnerIcebreakerCounters(state, counter),
+          };
+        }
+
+        if (
+          variableRez?.kind === "x_strength" &&
+          variableIceState?.family === "x_strength"
+        ) {
+          const value = Math.max(0, Math.floor(variableIceState.value));
+          return {
+            ...subroutine,
+            ...(variableRez.traceLimitFromValue ? { traceLimit: value } : {}),
+          };
+        }
+      }
+      if (
+        subroutine.type === "do_damage" &&
+        dynamicDamageBinding !== undefined &&
+        dynamicDamageBinding.subroutineCapabilityKey === subroutine.id
+      ) {
+        return {
+          ...subroutine,
+          amount: rezzedIceOutsideThisIce * dynamicDamageBinding.amountPerCount,
+        };
+      }
+      return subroutine;
+    },
+  );
 
   const appendedSubroutines: SubroutineDefinition[] = [];
   if (variableIceState?.family === "paid_end_the_run_subroutines") {
@@ -90,6 +148,7 @@ export function publicIceRunSubroutineDerivation(
   return {
     printedSubroutines: adjustedPrintedSubroutines,
     appendedSubroutines,
+    counterRepeatedSubroutines,
   };
 }
 
@@ -181,4 +240,18 @@ function rezzedIceOutsideThisIceCount(
     .slice(iceIndex + 1)
     .filter((candidateId) => state.cardInstances[candidateId]?.rezzed === true)
     .length;
+}
+
+export function dieEndRunSuccessCount(
+  subroutine: SubroutineDefinition,
+): number {
+  if (
+    subroutine.type !== "roll_below_runner_icebreaker_counter_to_end_run" ||
+    subroutine.dieFaces !== 6 ||
+    typeof subroutine.amount !== "number" ||
+    !Number.isSafeInteger(subroutine.amount) ||
+    subroutine.amount < 0
+  )
+    throw Error("die_end_run_threshold_unbound");
+  return Math.min(subroutine.dieFaces, Math.max(0, subroutine.amount - 1));
 }

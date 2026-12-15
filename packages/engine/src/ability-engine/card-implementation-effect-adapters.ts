@@ -85,7 +85,12 @@ type RunnerDrawSummaryForCardImplementation = {
 export type CardImplementationEffectAdapterHost = {
   // These dependencies are the mutation boundary: index.ts owns the underlying
   // primitives, while this module shapes them for the CardImplementation runtime.
-  drawCorpCards: (state: GameState, amount: number) => void;
+  drawCorpCards: (
+    state: GameState,
+    amount: number,
+    continuation?: undefined,
+    deckEnd?: "top" | "bottom",
+  ) => void;
   drawRunnerCards: (
     state: GameState,
     amount: number,
@@ -169,10 +174,11 @@ export function createCardImplementationEffectAdapters(
     state: GameState,
     side: Side,
     amount: number,
+    deckEnd?: "bottom",
   ): CardEffectDrawCardsResult {
     if (side === "corp") {
       const rdBefore = state.corp.rd.length;
-      host.drawCorpCards(state, amount);
+      host.drawCorpCards(state, amount, undefined, deckEnd);
       const drawnCount =
         state.pendingCorpDraw?.baseDrawCount ?? rdBefore - state.corp.rd.length;
       return {
@@ -181,6 +187,7 @@ export function createCardImplementationEffectAdapters(
       };
     }
 
+    if (deckEnd !== undefined) throw Error("runner_bottom_draw_not_supported");
     const summary = host.drawRunnerCards(state, amount);
     return {
       drawnCount: summary.drawnCount,

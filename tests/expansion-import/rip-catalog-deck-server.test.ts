@@ -78,16 +78,208 @@ const ripCards = [
     type: "resource",
     side: "runner",
   },
+  {
+    cardId: 1167,
+    printingId: "repeat_intrusion_patterns_rip-c067",
+    collectorNumber: "RIP-C067",
+    type: "asset",
+    side: "corp",
+  },
+  {
+    cardId: 1173,
+    printingId: "repeat_intrusion_patterns_rip-c073",
+    collectorNumber: "RIP-C073",
+    type: "upgrade",
+    side: "corp",
+  },
+  {
+    cardId: 1178,
+    printingId: "repeat_intrusion_patterns_rip-r001",
+    collectorNumber: "RIP-R001",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1180,
+    printingId: "repeat_intrusion_patterns_rip-r003",
+    collectorNumber: "RIP-R003",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1179,
+    printingId: "repeat_intrusion_patterns_rip-r002",
+    collectorNumber: "RIP-R002",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1131,
+    printingId: "repeat_intrusion_patterns_rip-c031",
+    collectorNumber: "RIP-C031",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1132,
+    printingId: "repeat_intrusion_patterns_rip-c032",
+    collectorNumber: "RIP-C032",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1135,
+    printingId: "repeat_intrusion_patterns_rip-c035",
+    collectorNumber: "RIP-C035",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1137,
+    printingId: "repeat_intrusion_patterns_rip-c037",
+    collectorNumber: "RIP-C037",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1211,
+    printingId: "repeat_intrusion_patterns_rip-r034",
+    collectorNumber: "RIP-R034",
+    type: "event",
+    side: "runner",
+  },
+  {
+    cardId: 1116,
+    printingId: "repeat_intrusion_patterns_rip-c016",
+    collectorNumber: "RIP-C016",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1134,
+    printingId: "repeat_intrusion_patterns_rip-c034",
+    collectorNumber: "RIP-C034",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1118,
+    printingId: "repeat_intrusion_patterns_rip-c018",
+    collectorNumber: "RIP-C018",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1129,
+    printingId: "repeat_intrusion_patterns_rip-c029",
+    collectorNumber: "RIP-C029",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1114,
+    printingId: "repeat_intrusion_patterns_rip-c014",
+    collectorNumber: "RIP-C014",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1120,
+    printingId: "repeat_intrusion_patterns_rip-c020",
+    collectorNumber: "RIP-C020",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1141,
+    printingId: "repeat_intrusion_patterns_rip-c041",
+    collectorNumber: "RIP-C041",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1107,
+    printingId: "repeat_intrusion_patterns_rip-c007",
+    collectorNumber: "RIP-C007",
+    type: "agenda",
+    side: "corp",
+  },
+  {
+    cardId: 1177,
+    printingId: "repeat_intrusion_patterns_rip-c077",
+    collectorNumber: "RIP-C077",
+    type: "upgrade",
+    side: "corp",
+  },
+  {
+    cardId: 1109,
+    printingId: "repeat_intrusion_patterns_rip-c009",
+    collectorNumber: "RIP-C009",
+    type: "agenda",
+    side: "corp",
+  },
+  {
+    cardId: 1169,
+    printingId: "repeat_intrusion_patterns_rip-c069",
+    collectorNumber: "RIP-C069",
+    type: "asset",
+    side: "corp",
+  },
+  {
+    cardId: 1115,
+    printingId: "repeat_intrusion_patterns_rip-c015",
+    collectorNumber: "RIP-C015",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1117,
+    printingId: "repeat_intrusion_patterns_rip-c017",
+    collectorNumber: "RIP-C017",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1144,
+    printingId: "repeat_intrusion_patterns_rip-c044",
+    collectorNumber: "RIP-C044",
+    type: "ice",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
-  { cardId: 1110, quantity: 9 },
+  { cardId: 1107, quantity: 2 },
+  { cardId: 1109, quantity: 1 },
+  { cardId: 1110, quantity: 5 },
   { cardId: 1113, quantity: 18 },
-  { cardId: 1127, quantity: 18 },
+  { cardId: 1114, quantity: 1 },
+  { cardId: 1115, quantity: 1 },
+  { cardId: 1116, quantity: 1 },
+  { cardId: 1117, quantity: 1 },
+  { cardId: 1118, quantity: 1 },
+  { cardId: 1120, quantity: 1 },
+  { cardId: 1127, quantity: 1 },
+  { cardId: 1129, quantity: 1 },
+  { cardId: 1131, quantity: 1 },
+  { cardId: 1132, quantity: 1 },
+  { cardId: 1134, quantity: 1 },
+  { cardId: 1135, quantity: 1 },
+  { cardId: 1137, quantity: 1 },
+  { cardId: 1141, quantity: 1 },
+  { cardId: 1144, quantity: 1 },
+  { cardId: 1167, quantity: 1 },
+  { cardId: 1169, quantity: 1 },
+  { cardId: 1173, quantity: 1 },
+  { cardId: 1177, quantity: 1 },
 ];
 const runnerCards = [
-  { cardId: 1198, quantity: 15 },
+  { cardId: 1178, quantity: 1 },
+  { cardId: 1179, quantity: 1 },
+  { cardId: 1180, quantity: 1 },
+  { cardId: 1198, quantity: 12 },
   { cardId: 1199, quantity: 15 },
-  { cardId: 1258, quantity: 15 },
+  { cardId: 1211, quantity: 1 },
+  { cardId: 1258, quantity: 14 },
 ];
 const sides = ["corp", "runner"] as const;
 
@@ -123,6 +315,15 @@ function snapshots() {
 }
 
 describe("RIP expansion import: catalog, deck and server integration", () => {
+  it("keeps RIP-C020 Gladiator distinct from unimplemented RIP-C021 Gladiator 2.0", () => {
+    expect(cardsById[1120]?.title).toBe("Gladiator");
+    expect(
+      Object.values(cardsById).some(
+        (c) => c.printingId === "repeat_intrusion_patterns_rip-c021",
+      ),
+    ).toBe(false);
+  });
+
   it("includes RIP through the normal selectable match pool", () => {
     expect(
       SELECTABLE_CARD_SETS.some(
@@ -305,7 +506,7 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
     ({ cardId, side }) => {
       const wrongSide = side === "corp" ? "runner" : "corp";
       const wrongDeck = draft(wrongSide);
-      wrongDeck.cards[wrongDeck.cards.length - 1]!.quantity -= 1;
+      wrongDeck.cards.find((entry) => entry.quantity > 1)!.quantity -= 1;
       wrongDeck.cards.push({ cardId, quantity: 1 });
       const invalid = createDeckSnapshot(wrongDeck, {
         cardsById,

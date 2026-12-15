@@ -9,6 +9,8 @@ import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type VisibleEffectiveSubroutine = {
   lastPassageCondition?: LastIcePassageConditionQuote;
+  runnerIcebreakerCounterConditionMet?: boolean;
+  randomEndRunSuccesses?: number;
   dieReward?: {
     dieFaces: 6;
     creditOnResults: readonly number[];
@@ -24,6 +26,8 @@ export type VisibleEffectiveSubroutine = {
   damageType?: DamageType;
   /** Public prevention rule for effective visible damage; absent means true. */
   preventable?: boolean;
+  /** One damage subroutine also ends the run when it resolves. */
+  endRunAfterDamage?: true;
   traceLimit?: number;
   runFutureStrengthCancelPaymentAmount?: number;
   traceSuccessEffect?: TraceSuccessEffect;

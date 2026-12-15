@@ -1066,12 +1066,23 @@ export function encounterSubroutinesForNextContinue(
   ).flatMap((index) => (subroutines[index] ? [subroutines[index]!] : []));
 }
 
+export function resolvedEndingDamageSubroutineIndex(
+  run: ActiveRun,
+  subroutines: readonly EncounterSubroutine[],
+): number | undefined {
+  return run.resolvedSubroutineIndexes.find(
+    (index) => subroutines[index]?.endRunAfterDamage === true,
+  );
+}
+
 export function encounterSubroutineIndexesForNextContinue(
   state: GameState,
   iceDefinition: CardDefinition,
   run: ActiveRun,
   subroutines: readonly EncounterSubroutine[],
 ): number[] {
+  if (resolvedEndingDamageSubroutineIndex(run, subroutines) !== undefined)
+    return [];
   const indexes: number[] = [];
   for (let index = 0; index < subroutines.length; index += 1) {
     const subroutine = subroutines[index];
@@ -1089,6 +1100,7 @@ export function encounterSubroutineIndexesForNextContinue(
       break;
     indexes.push(index);
     if (
+      subroutine.endRunAfterDamage === true ||
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
       subroutine.type === "initiate_trace" ||

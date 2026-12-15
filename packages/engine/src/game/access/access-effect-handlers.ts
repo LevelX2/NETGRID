@@ -1,3 +1,5 @@
+import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
+import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
 import {
   cardImplementationAccessZone,
@@ -350,6 +352,69 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
 ): AccessEffectHandlerResult {
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
+  if (choice?.source.startsWith("rip.access_mark:")) {
+    const [, source = "", effectIndexRaw, stepIndexRaw, versionRaw] =
+      choice.source.split(":");
+    const sourceId = source as CardInstanceId;
+    const effectIndex = Number(effectIndexRaw);
+    const stepIndex = Number(stepIndexRaw);
+    const definition = host.cards.definitionFor(sourceId);
+    const effect = host.cards.accessEffectsForDefinition(definition.id)[
+      effectIndex
+    ];
+    const step = effect?.effects[stepIndex];
+    const accessZone = cardImplementationAccessZone(host, sourceId);
+    if (
+      legalAction.side !== "corp" ||
+      choice.sourceCardInstanceId !== sourceId ||
+      choice.sourceCardDefinitionId !== definition.id ||
+      host.state.run?.accessedCardId !== sourceId ||
+      Number(versionRaw) !== host.state.stateVersion ||
+      !effect ||
+      !accessEffectApplies(host, sourceId, effect, accessZone) ||
+      step?.kind !== "choose_installed_icebreaker_counter"
+    )
+      throw Error("access_icebreaker_counter_choice_unbound");
+    const targets = selectedCardIdsFromChoice(choice, selectedOptionIds);
+    const target = targets[0];
+    if (
+      targets.length !== 1 ||
+      !target ||
+      !visibleRunnerIcebreaker(host.state, target)
+    )
+      throw Error("access_icebreaker_counter_choice_target_invalid");
+    const mutation = mutatePublicIcebreakerCounter(
+      host.state,
+      target,
+      step.counterType,
+      step.amount,
+      definition.id,
+      accessEffectId(definition, sourceId, stepIndex, "rip_choice_resolved"),
+      "rip_access_icebreaker_counter",
+    );
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      mutation,
+    ];
+    delete host.state.pendingChoice;
+    executeCardImplementationAccessEffectSteps(
+      host,
+      sourceId,
+      definition,
+      effect,
+      effectIndex,
+      stepIndex + 1,
+    );
+    return {
+      handled: true,
+      sourceCardId: sourceId,
+      sourceDefinitionId: definition.id,
+      accessZone,
+      deletePendingChoice: true,
+      stateChanged: true,
+      resolvedEffects: legalAction.resolvedEffects,
+    };
+  }
   if (choice?.source.startsWith("classic.shock_treatment_programs"))
     return resolveShockTreatmentProgramChoice(host, selectedOptionIds);
   if (!choice || !choice.source.startsWith("proteus.return_runner_programs"))

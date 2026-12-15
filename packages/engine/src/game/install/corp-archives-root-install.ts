@@ -1,3 +1,4 @@
+import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import type {
   CardInstanceId,
@@ -62,19 +63,23 @@ export function corpArchivesRootInstallOptions(
 
     const mandatoryRezOnInstall =
       host.servers.rootInstallRezzesOnInstall(definition);
-    const normalInstallCredits = mandatoryRezOnInstall
-      ? host.payment.rezCostForCard(cardId)
-      : 0;
-    if (
-      !Number.isSafeInteger(normalInstallCredits) ||
-      normalInstallCredits < 0 ||
-      state.corp.credits < normalInstallCredits
-    )
-      continue;
     for (const server of [
       ...state.corp.servers,
       ...(nextServer ? [nextServer] : []),
     ]) {
+      const normalInstallCredits = mandatoryRezOnInstall
+        ? quoteCorpRootInstallRezCredits(
+            state,
+            cardId,
+            server === nextServer ? "new_remote" : server.id,
+          )
+        : 0;
+      if (
+        !Number.isSafeInteger(normalInstallCredits) ||
+        normalInstallCredits < 0 ||
+        state.corp.credits < normalInstallCredits
+      )
+        continue;
       if (!host.servers.canInstallCorpRootCardInServer(definition, server))
         continue;
       options.push({

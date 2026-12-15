@@ -52,7 +52,10 @@ function compileIcebreakerStrengthCounterModifiers() {
       ...(implementation.accessEffects ?? []),
     ]) {
       for (const effect of capability.effects ?? []) {
-        if (effect.kind !== "add_counter_to_all_installed_runner_icebreakers")
+        if (
+          effect.kind !== "add_counter_to_all_installed_runner_icebreakers" ||
+          effect.counterType === "rip"
+        )
           continue;
         const amountPerCounter = effect.counterEffect.amountPerCounter;
         const existing = modifiersByCounterType.get(effect.counterType);

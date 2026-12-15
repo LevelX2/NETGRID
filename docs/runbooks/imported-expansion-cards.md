@@ -1,10 +1,10 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **33 Karten**:
-**15 aus Chrysalid Matrix und 18 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **57 Karten**:
+**15 aus Chrysalid Matrix und 42 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 18 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 42 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **195 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **171 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -51,11 +51,35 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C039 |   1139 | [Pretty Boy](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts)                                     | ICE       | Programmtrash, 1 Net-Schaden und Runende als drei vorhandene gedruckte Subroutinen.                                                                                        | Eigene Vollkarte in DE und EN                   |
 | RIP-C053 |   1153 | [Short Development Cycle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts)           | Operation | Normale Operation mit gain_actions: 1, danach draw_cards: 1; vorhandene Effektsequenz.                                                                                     | Eigene Vollkarte in DE und EN                   |
 | RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                                   | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.                                                                      | Eigene Vollkarte in DE und EN                   |
+| RIP-C073 |   1173 | [Long Island City Grid](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec.ts)               | Upgrade   | Die gerezzte Region senkt lokale Rezpreise von ICE, Nodes und Upgrades; andere Forts bleiben unverändert.                                                                  | Eigene Vollkarte in DE und EN                   |
+| RIP-C067 |   1167 | [Remote Research Center](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec.ts)             | Node      | Aktivierung zieht über den regulären Korp-Ziehvorgang von der Unterseite von F&E. Zusatzziehungen aus Ziehersatz bleiben am oberen Ende.                                   | Eigene Vollkarte in DE und EN                   |
+| RIP-R001 |   1178 | [AutoCyph™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts)                    | Programm  | Nach bezahlter Installation verpflichtender Run auf ein zulässiges Fort ohne weiteren Aktionsverbrauch. Normaler Decoder mit Standardkosten.                               | Eigene Vollkarte in DE und EN                   |
+| RIP-R003 |   1180 | [AutoPing™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts)                    | Programm  | Normaler Killer mit bezahltem Sentry-Bruch und verpflichtendem Run nach erfolgreicher Installation.                                                                        | Eigene Vollkarte in DE und EN                   |
+| RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
+| RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
+| RIP-C032 |   1132 | [Oral Exam](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c032_oral-exam.card-spec.ts)                                       | ICE       | Gleiche öffentliche RIP-Bedingung und Begegnungsmarkierung wie Observed Doorway; Rez 4 und Stärke 3.                                                                       | Eigene Vollkarte in DE und EN                   |
+| RIP-C035 |   1135 | [Picket Fence](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec.ts)                                 | ICE       | Wall mit Stärke 0, Rez 2 und derselben RIP-Bedingung samt öffentlicher Begegnungsmarkierung.                                                                               | Eigene Vollkarte in DE und EN                   |
+| RIP-C037 |   1137 | [Pop Quiz](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c037_pop-quiz.card-spec.ts) | ICE | Code Gate, Rez 1, Stärke 0; bedingtes Runende und RIP-Markierung tatsächlich verwendeter Breaker nach der Begegnung. | Eigene Vollkarte in DE und EN |
+| RIP-C016 |   1116 | [Combination Lock](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec.ts) | ICE | Runende; laufender Stärkebonus pro öffentlichen RIP-Marker auf installierten Icebreakern. | Eigene Vollkarte in DE und EN |
+| RIP-C034 |   1134 | [Palisade](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec.ts) | ICE | Skalierende Wall mit unbedingtem Runende und Begegnungsmarkierung. | Eigene Vollkarte in DE und EN |
+| RIP-C018 |   1118 | [Disassembler](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec.ts) | ICE | Skalierende Sentry mit unbedingtem Runende und Begegnungsmarkierung; nur passende Icebreaker. | Eigene Vollkarte in DE und EN |
+| RIP-C029 |   1129 | [Maze of Deceptions](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec.ts) | ICE | Stärkebonus nach Gesamtsumme und bedingtes Runende nach vorhandenem RIP-Marker; markiert verwendete Breaker. | Eigene Vollkarte in DE und EN |
+| RIP-C014 |   1114 | [Barbed Wire Fence](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c014_barbed-wire-fence.card-spec.ts) | ICE | Skalierende Wall mit unabhängig brechbarem Netzwerkschaden und Runende. | Eigene Vollkarte in DE und EN |
+| RIP-C020 |   1120 | [Gladiator](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec.ts) | ICE | Skalierende Sentry mit festem 1 Netzwerkschaden und separatem Runende; nicht Gladiator 2.0. | Eigene Vollkarte in DE und EN |
+| RIP-C041 |   1141 | [Sparticus](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec.ts) | ICE | Skalierende Sentry mit drei Hirnschaden-Subroutinen; das Runende gehört ausschließlich zur dritten. | Eigene Vollkarte in DE und EN |
+| RIP-C007 |   1107 | [Pattern Development](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) | Agenda | Beim Zugriff erhält jeder öffentliche installierte Icebreaker genau einen RIP-Marker. | Eigene Vollkarte in DE und EN |
+| RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
+| RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
+| RIP-C069 |   1169 | [RIP Database](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) | Node | Globaler RIP-ICE-Stärkebonus und beim Zugriff auf die gerezzte Node eine gebundene Markerauswahl. | Eigene Vollkarte in DE und EN |
+| RIP-C015 |   1115 | [Beagle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec.ts) | ICE | Trace-Limit skaliert öffentlich mit RIP-Markern; nur ein erfolgreicher Trace gibt einen Tag. | Eigene Vollkarte in DE und EN |
+| RIP-C017 |   1117 | [Concentric Walls](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec.ts) | ICE | Eine feste und pro öffentlichem RIP-Marker eine zusätzliche, getrennt brechbare Runende-Subroutine. | Eigene Vollkarte in DE und EN |
+| RIP-C044 |   1144 | [Wall of Electrons](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts) | ICE | Deterministischer W6; der Run endet ausschließlich bei einem Wurf strikt unter der RIP-Gesamtzahl. | Eigene Vollkarte in DE und EN |
 | RIP-R005 |   1182 | [Code-Net™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts)                    | Programm  | Installationscredit und Einziel-Programmschutz gegen kostenlose Quellenrückgabe passen zu vorhandenen Verträgen.                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R006 |   1183 | [Encryption Algorithm](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts)                 | Programm  | Code-Gate-Bruch, bezahlter Basislink und Linksteigerung sind vorhandene aktivierte Bausteine.                                                                              | Eigene Vollkarte in DE und EN                   |
 | RIP-R011 |   1188 | [Misdirection](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts)                                 | Programm  | on_install lädt 2 Bits, on_runner_run_start lädt 1; endlicher nicht verrauschender Breakervorrat kann akkumulieren.                                                        | Eigene Vollkarte in DE und EN                   |
 | RIP-R021 |   1198 | [Charity Work](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec.ts)                                 | Prep      | 6 Credits bei höchstens 2 Credits, sonst 2; Zustand nach tatsächlichen Spielkosten und vor der Auszahlung.                                                                 | Eigene Vollkarte in DE und EN                   |
 | RIP-R022 |   1199 | [Data Fort Technical Readouts](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec.ts) | Prep      | Run mit festem Rezaufschlag von 1 Credit auf jedes ICE während dieses Runs, unabhängig vom Fort.                                                                           | Eigene Vollkarte in DE und EN                   |
+| RIP-R034 |   1211 | [Teamwork](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts)                                         | Prep      | Installierte Cyberpunk-Ressourcen bestimmen die tatsächliche Creditmenge und den gebundenen Finanzierungswert.                                                             | Eigene Vollkarte in DE und EN                   |
 | RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)                   | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.                                                                    | Eigene Vollkarte in DE und EN                   |
 | RIP-R054 |   1258 | [Derek, Street Ronin](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts)                    | Ressource | Trashkosten von Nodes/Upgrades um 1 senken, mindestens 0; mehrere Kopien addieren sich. Korp darf 1 Aktion und 1 Credit für einen verhinderbaren Quellentrash zahlen.      | Eigene Vollkarte in DE und EN                   |
 
@@ -83,7 +107,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 18 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 42 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -244,7 +268,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 136 offen
+### Repeat Intrusion Patterns: 133 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -253,36 +277,20 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C004 | Employee-Owned Franchise     | E      | Scored-Marker gegen Auslassen genau des Pflichtziehens tauschen; Wahlfenster vor Pflichtziehen fehlt.                         |
 | RIP-C005 | Malicious AI                 | E      | Zahlung macht sonst unverhinderbaren Zugriffsschaden verhinderbar; kein normales optionales Korp-Zahlen.                      |
 | RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
-| RIP-C007 | Pattern Development          | E      | RIP-Marker auf alle installierten Breaker aus Agenda-Zugriff plus individuelle Runner-Entfernaktion.                          |
-| RIP-C009 | RIP Technology               | E      | RIP-Subtype kann beschrieben werden; Rez-Rabatt aus gewerteter Agenda statt gerezzter Root-Quelle ergänzen.                   |
 | RIP-C011 | Think Outside the Box        | E      | Rez-Rabatt aus Score-Zone nur ohne bereits gerezzte Namenskopie; neue dynamische Kostenbedingung.                             |
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
-| RIP-C014 | Barbed Wire Fence            | E      | RIP-Gesamtzahl erhöht Stärke; jeder benutzte Breaker erhält nach Begegnung einen Marker.                                      |
-| RIP-C015 | Beagle                       | E      | Trace-Grenze aus allen RIP-Markern und Marker an benutzten Breakern ergänzen.                                                 |
-| RIP-C016 | Combination Lock             | E      | RIP-Stärke und quellenunabhängige individuelle Markerentfernung ergänzen.                                                     |
-| RIP-C017 | Concentric Walls             | E      | Zusätzliche ETR-Subroutine je RIP-Marker im Rig, mit stabilen Subroutinenherkünften.                                          |
-| RIP-C018 | Disassembler                 | E      | RIP-Stärke und Begegnungsnutzung einzelner Breaker protokollieren.                                                            |
-| RIP-C020 | Gladiator                    | E      | Basis-ICE vorhanden; RIP-Stärke und nachträgliche Markerbelastung fehlen.                                                     |
 | RIP-C021 | Gladiator 2.0                | E      | Net-Schaden aus RIP-Summe; Selbstreferenz nennt im Original fälschlich Gladiator.                                             |
 | RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |
 | RIP-C023 | House of Wax                 | E      | Bezahlte Stärkeübernahme von gewähltem gerezztem ICE für genau eine Begegnung ergänzen.                                       |
 | RIP-C024 | Jack the Ripper              | E      | Net- und Kernschaden nach RIP-Gesamtzahl sowie Markervergabe nach Begegnung.                                                  |
 | RIP-C025 | Labyrinth                    | E      | Bedingte ETRs und Subroutinenbruchpreis aus allen RIP-Markern ergänzen.                                                       |
 | RIP-C028 | Maze of Contortions          | E      | Runweiter Bruchaufschlag nur bei vorhandenem RIP-Marker plus Begegnungsmarker.                                                |
-| RIP-C029 | Maze of Deceptions           | E      | Bedingtes Runende und Stärke nach RIP-Gesamtzahl.                                                                             |
 | RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |
-| RIP-C031 | Observed Doorway             | E      | ETR nur bei mindestens einem RIP-Marker im Rig; Nutzung erzeugt später Marker.                                                |
-| RIP-C032 | Oral Exam                    | E      | Wie Observed Doorway mit anderen Grundwerten; eigener RIP-Owner nötig.                                                        |
-| RIP-C034 | Palisade                     | E      | RIP-Stärkeskalierung und Begegnungsmarker ergänzen.                                                                           |
-| RIP-C035 | Picket Fence                 | E      | Markerabhängiges Runende und RIP-Verteilung nach Begegnung ergänzen.                                                          |
 | RIP-C036 | Poodle                       | E      | RIP-Stärke; Stealth-Vorratsverlust aus ICE-Subroutine statt vorhandenem Breaker-Nutzungseffekt.                               |
-| RIP-C037 | Pop Quiz                     | E      | Markerabhängiges Runende und RIP-Verteilung nach Begegnung ergänzen.                                                          |
 | RIP-C038 | Possibility Vortex           | E      | RIP-Marker aus Subroutine nur bei bestehendem RIP im Rig, zusätzlich normale Begegnungsmarkierung.                            |
 | RIP-C040 | Signal Lock                  | E      | Jack-out-Preis aus aktueller RIP-Gesamtzahl statt fester Runstrafe.                                                           |
-| RIP-C041 | Sparticus                    | E      | RIP-Stärke sowie kombinierte Kernschaden-plus-Runende-Subroutine ergänzen.                                                    |
 | RIP-C042 | Variable Access Code         | E      | Bruchpreis pro Subroutine aus RIP-Summe; neue Marker-Preisquote.                                                              |
 | RIP-C043 | Virtual Firestorm            | E      | Anzahl zu trashender Programme aus RIP-Summe, mit gemeinsamer Zielwahl und Revalidierung.                                     |
-| RIP-C044 | Wall of Electrons            | E      | Runende bei Würfelergebnis unter RIP-Gesamtzahl; RNG vorhanden, Vergleichsfamilie neu.                                        |
 | RIP-C045 | Bio-Feedback                 | E      | Bis zwei Cybernetics-Hardwareziele als Trash vor unverhinderbarem Meat-Schaden; Zielfilter/Sequenz ergänzen.                  |
 | RIP-C046 | Corporate Bribery            | G      | Agendapunkt anbieten, Runner-Annahme abwarten, danach vereinbarte Nichtagenden entfernen.                                     |
 | RIP-C047 | Corporate Payoff             | G      | Credits anbieten und nur nach Runner-Annahme mit Entfernung einer Karte austauschen.                                          |
@@ -303,20 +311,13 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C063 | Lingering Brain-Death        | E      | Variabel viele Pakete aus 4 Credits zu 1 Kernschaden im Zugriff quotieren; bisheriger Accesspreis ist fest.                   |
 | RIP-C065 | Murphy                       | E      | Auf bezahlte Programmaktivierungen vor deren Wirkung würfeln und gegebenenfalls die Quelle trashen.                           |
 | RIP-C066 | Remote Development Station   | E      | Leavetrigger muss Überschreiben und gegnerischen Trash samt alter Markerzahl unterscheiden.                                   |
-| RIP-C067 | Remote Research Center       | E      | Draw vom unteren statt oberen R&D-Ende; Ziehowner um explizite Richtung erweitern.                                            |
 | RIP-C068 | Resource Control             | E      | Pro tatsächlich gezogener Runnerkarte würfeln und ggf. Tag-abhängigen Handdiscard auslösen.                                   |
-| RIP-C069 | RIP Database                 | E      | Statischer RIP-ICE-Bonus passt; Zugriffsmärker auf einen Breaker und dessen Entfernung ergänzen.                              |
 | RIP-C070 | Bender Harlow                | E      | Örtlicher Aufschlag nur auf Trace-Subroutinen; bisheriger Bruchkostentarget hat keinen Trace-Filter.                          |
 | RIP-C071 | Ghost                        | E      | Zugriffstrash auf Programme mit RIP-Marker beschränken; aktives/gerezztes Source-Gating vorhanden.                            |
 | RIP-C072 | JI3                          | E      | Einzelnen Virusmarker mit örtlich unbeschränkter Zielwahl entfernen statt vollständigem Location-Purge.                       |
-| RIP-C073 | Long Island City Grid        | E      | Rezrabatt auch für Nodes/Upgrades statt nur ICE; Quote und Root-Rez-Pfad erweitern.                                           |
 | RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |
 | RIP-C075 | Scalper Mattison             | G      | Runlang fortbestehendes absolutes Trashverbot und Rückgabe entwickelter Root-Karten beim Source-Trash.                        |
 | RIP-C076 | Shanghai City Grid           | E      | Nach Passage des letzten ICE würfeln, Run am ersten ICE fortsetzen und Jack-out-Preis binden.                                 |
-| RIP-C077 | Simon Graves                 | E      | Bei Zugriff auf gerezzte Quelle allen Breakern RIP geben; neue RIP-Familie wiederverwenden.                                   |
-| RIP-R001 | AutoCyph Prototype           | E      | Normaler Decoder vorhanden; on_install besitzt keinen startRun-/Runzielkontext für den verpflichtenden Run.                   |
-| RIP-R002 | AutoGrynd Prototype          | E      | Wie AutoCyph; Stealth-Verlust des Noisy-Breakers ist bereits beschreibbar.                                                    |
-| RIP-R003 | AutoPing Prototype           | E      | Normaler Killer vorhanden; verpflichtenden Run nach Installation mit Unterbrechung/Rückkehr ergänzen.                         |
 | RIP-R004 | Camouflage                   | E      | Stärkegebundener Bypass eines Nichtbreakers und verpflichtende Stealth-Zahlung ergänzen.                                      |
 | RIP-R007 | Icepick Prototype            | E      | Nach erfolgreichem Bruch Quelle auf die Hand zurück; dieser Break-Nebeneffekt fehlt.                                          |
 | RIP-R008 | Insidious Bug                | E      | Passage ungerezzter ICE vergibt Virusmarker, die ab zwei Markern Rez blockieren; neue Viruswirkung.                           |
@@ -342,7 +343,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R031 | Retraction Offer             | G      | Bad-Publicity-Abbau nur gegen vereinbarte Korp-Zahlung und echte Annahme.                                                     |
 | RIP-R032 | Soft Reset                   | E      | Stealth-Vorräte außerhalb des Zugbeginns wie beim Zugbeginn auffüllen; eigener expliziter Effekteinstieg.                     |
 | RIP-R033 | Status Report Request        | E      | HQ-Erfolg ohne Zugriff, danach R&D-ICE für den Restzug schwächen; anderer Ziel-/Dauerumfang als Runbonus.                     |
-| RIP-R034 | Teamwork                     | E      | Creditmenge aus installierten Cyberpunk-Ressourcen ableiten statt festem Betrag.                                              |
 | RIP-R035 | True-Value Hardware Bundle   | E      | Bis fünf Hardwareinstallationen und genau ein individueller 2-Credit-Rabatt; kein festes Valu-Pak-Profil.                     |
 | RIP-R036 | Word on the Street           | E      | Bis drei Cyberpunk-Ressourcen suchen, zeigen und auf Hand nehmen; bisherige Suchfilter/-mengen sind enger.                    |
 | RIP-R037 | Adaptekt 2100                | E      | Deck/+1 MU vorhanden; Hardware-Installrabatt mit Chip- und Nicht-Cybernetic-Filter ergänzen.                                  |

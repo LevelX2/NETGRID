@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 18 spielbar · 136 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 42 spielbar · 112 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 11 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 31 von 77 Karten spielbar
 
 ### Agenda
 
@@ -70,7 +70,7 @@ Franchise counter: Do not take your mandatory draw this turn. You may only use t
 
 #### RIP-C007 · Musterentwicklung / Pattern Development
 
-**Agenda – Research / RIP** · Entwicklungsbedarf 4 · Agendapunkte 3 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Agenda – Research / RIP** · Entwicklungsbedarf 4 · Agendapunkte 3 · Uncommon · [ID 1107](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** Greift der Runner auf diese Agenda zu, gib jedem installierten Icebreaker einen RIP-Marker.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
@@ -88,7 +88,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C009 · RIP-Technologie / RIP Technology
 
-**Agenda – Asset** · Entwicklungsbedarf 3 · Agendapunkte 2 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 1
+**Agenda – Asset** · Entwicklungsbedarf 3 · Agendapunkte 2 · Rare · [ID 1109](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 1
 
 **DE** Die Rezkosten von RIP-ICE sinken um [1] auf mindestens [0].
 
@@ -136,7 +136,7 @@ When Runner encounters Arena, you must show the top card of R&D to the Runner. I
 
 #### RIP-C014 · Stacheldrahtzaun / Barbed Wire Fence
 
-**ICE – Wall / RIP** · Rez 4 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 2
+**ICE – Wall / RIP** · Rez 4 · Stärke 0 · Rare · [ID 1114](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c014_barbed-wire-fence.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 2
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>
@@ -152,7 +152,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C015 · Beagle
 
-**ICE – Sentry / Bloodhound / RIP** · Rez 0 · Stärke 2 · Common · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 3
+**ICE – Sentry / Bloodhound / RIP** · Rez 0 · Stärke 2 · Common · [ID 1115](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 3
 
 **DE** → Trace 0 – Gib dem Runner bei Erfolg einen Tag. Erhöhe das Trace-Limit um 1 für jeden RIP-Marker auf den Icebreakern des Runners.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -164,7 +164,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C016 · Zahlenschloss / Combination Lock
 
-**ICE – Code Gate / RIP** · Rez 2 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 4
+**ICE – Code Gate / RIP** · Rez 2 · Stärke 0 · Rare · [ID 1116](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 4
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>
@@ -178,7 +178,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C017 · Konzentrische Mauern / Concentric Walls
 
-**ICE – Wall / RIP** · Rez 5 · Stärke 2 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**ICE – Wall / RIP** · Rez 5 · Stärke 2 · Common · [ID 1117](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** → Beende den Run.<br>
 Dieses ICE hat für jeden RIP-Marker auf den Icebreakern des Runners eine zusätzliche Subroutine „→ Beende den Run.“<br>
@@ -192,7 +192,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C018 · Disassembler
 
-**ICE – Sentry / DecKrash / RIP** · Rez 4 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**ICE – Sentry / DecKrash / RIP** · Rez 4 · Stärke 0 · Common · [ID 1118](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>
@@ -216,7 +216,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C020 · Gladiator
 
-**ICE – Sentry / AP / Sword / RIP** · Rez 5 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 4
+**ICE – Sentry / AP / Sword / RIP** · Rez 5 · Stärke 0 · Common · [ID 1120](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 4
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>
@@ -334,7 +334,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C029 · Irrgarten der Täuschungen / Maze of Deceptions
 
-**ICE – Code Gate / RIP** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**ICE – Code Gate / RIP** · Rez 3 · Stärke 0 · Common · [ID 1129](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>
@@ -356,7 +356,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C031 · Überwachter Durchgang / Observed Doorway
 
-**ICE – Code Gate / RIP** · Rez 2 · Stärke 1 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 3
+**ICE – Code Gate / RIP** · Rez 2 · Stärke 1 · Common · [ID 1131](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 3
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -368,7 +368,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C032 · Mündliche Prüfung / Oral Exam
 
-**ICE – Code Gate / RIP** · Rez 4 · Stärke 3 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 4
+**ICE – Code Gate / RIP** · Rez 4 · Stärke 3 · Common · [ID 1132](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c032_oral-exam.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 4
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -388,7 +388,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C034 · Palisade
 
-**ICE – Wall / RIP** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 2
+**ICE – Wall / RIP** · Rez 3 · Stärke 0 · Common · [ID 1134](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>
@@ -402,7 +402,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C035 · Lattenzaun / Picket Fence
 
-**ICE – Wall / RIP** · Rez 2 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 3
+**ICE – Wall / RIP** · Rez 2 · Stärke 0 · Common · [ID 1135](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 3
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -430,7 +430,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C037 · Überraschungstest / Pop Quiz
 
-**ICE – Code Gate / RIP** · Rez 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 1
+**ICE – Code Gate / RIP** · Rez 1 · Stärke 0 · Common · [ID 1137](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c037_pop-quiz.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -484,7 +484,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C041 · Sparticus
 
-**ICE – Sentry / AP / Black Ice / Zombie / RIP** · Rez 9 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 1
+**ICE – Sentry / AP / Black Ice / Zombie / RIP** · Rez 9 · Stärke 0 · Uncommon · [ID 1141](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 1
 
 **DE** → Verursache 1 Hirnschaden.<br>
 → Verursache 1 Hirnschaden.<br>
@@ -530,7 +530,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C044 · Elektronenwall / Wall of Electrons
 
-**ICE – Wall / Random / RIP** · Rez 3 · Stärke 2 · Common · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 4
+**ICE – Wall / Random / RIP** · Rez 3 · Stärke 2 · Common · [ID 1144](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 4
 
 **DE** → Wirf einen Würfel. Ist das Ergebnis kleiner als die Anzahl der RIP-Marker auf den Icebreakern des Runners, beende den Run.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
@@ -750,7 +750,7 @@ If Runner trashes Remote Development Station, discard 1 card for each advancemen
 
 #### RIP-C067 · Externes Forschungszentrum / Remote Research Center
 
-**Node** · Rez 3 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 3
+**Node** · Rez 3 · Trashkosten 0 · Uncommon · [ID 1167](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 3
 
 **DE** A: Ziehe die unterste Karte von F&E.
 
@@ -766,7 +766,7 @@ If Runner trashes Remote Development Station, discard 1 card for each advancemen
 
 #### RIP-C069 · RIP-Datenbank / RIP Database
 
-**Node – RIP** · Rez 2 · Trashkosten 0 · Common · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 1
+**Node – RIP** · Rez 2 · Trashkosten 0 · Common · [ID 1169](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 1
 
 **DE** Alle RIP-ICE erhalten +1 Stärke.<br>
 Greift der Runner auf die RIP-Datenbank zu, gib einem Icebreaker einen RIP-Marker. Ignoriere diesen Effekt, wenn die RIP-Datenbank nicht gerezzt ist.<br>
@@ -806,7 +806,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C073 · Stadtnetz von Long Island / Long Island City Grid
 
-**Upgrade – Region** · Rez 1 · Trashkosten 2 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 1
+**Upgrade – Region** · Rez 1 · Trashkosten 2 · Rare · [ID 1173](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 1
 
 **DE** Senke die Rezkosten von Karten in oder an diesem Fort um [1] auf mindestens [0].<br>
 Rezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.
@@ -846,7 +846,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### RIP-C077 · Simon Graves
 
-**Upgrade – Sysop / Ambush / RIP** · Rez 5 · Trashkosten 4 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 2 · Spalte 1
+**Upgrade – Sysop / Ambush / RIP** · Rez 5 · Trashkosten 4 · Rare · [ID 1177](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 2 · Spalte 1
 
 **DE** Greift der Runner auf Simon Graves zu, erhält jeder Icebreaker einen RIP-Marker. Ignoriere diesen Effekt, wenn Simon Graves nicht gerezzt ist.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
@@ -856,13 +856,13 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 7 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 11 von 77 Karten spielbar
 
 ### Programm
 
 #### RIP-R001 · AutoCyph™-Prototyp / AutoCyph™ Prototype
 
-**Programm – Icebreaker** · Installation 1 · MU 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Programm – Icebreaker** · Installation 1 · MU 1 · Stärke 0 · Common · [ID 1178](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** [1]: Brich eine Code-Gate-Subroutine.<br>
 [1]: +1 Stärke.<br>
@@ -874,7 +874,7 @@ Make a run when you install AutoCyph™ Prototype.
 
 #### RIP-R002 · AutoGrynd™-Prototyp / AutoGrynd™ Prototype
 
-**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 2
+**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · [ID 1179](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 2
 
 **DE** [1]: Brich eine Wall-Subroutine.<br>
 [1]: +1 Stärke.<br>
@@ -888,7 +888,7 @@ Whenever you break a wall subroutine with AutoGrynd™ Prototype, lose [1] from 
 
 #### RIP-R003 · AutoPing™-Prototyp / AutoPing™ Prototype
 
-**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 3
+**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Common · [ID 1180](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 3
 
 **DE** [2]: Brich eine Sentry-Subroutine.<br>
 [1]: +1 Stärke.<br>
@@ -1174,7 +1174,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R034 · Teamarbeit / Teamwork
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 2
+**Prep** · Spielkosten 0 · Common · [ID 1211](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 2
 
 **DE** Erhalte [1] für jede deiner Cyberpunk-Ressourcen im Spiel.
 
