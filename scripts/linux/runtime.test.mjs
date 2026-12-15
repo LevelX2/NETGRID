@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { configuration } from "./runtime.mjs";
+
+const env = {
+  NETGRID_WEB_BASE_URL: "https://netgrid.example",
+  NETGRID_DATA_ROOT: path.resolve("isolated-data"),
+  NETGRID_TOKEN_SALT: "a".repeat(32),
+  NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD: "test-only",
+  NETGRID_SERVER_PORT: "19125",
+  PORT: "19124",
+  NETGRID_ALLOWED_ORIGINS: "*",
+  NETGRID_SERVER_HOST: "0.0.0.0",
+  NETGRID_DEPLOYMENT_PROFILE: "local",
+  NETGRID_MAINTENANCE_ENABLED: "true",
+  NETGRID_SQLITE_STORAGE_PATH: "other.sqlite",
+  NODE_OPTIONS: "--inspect",
+};
+test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", () => {
+  const server = configuration("server", env);
+  assert.equal(server.NETGRID_DEPLOYMENT_PROFILE, "private_internet");
+  assert.equal(server.NETGRID_RUNTIME_PROFILE, "release");
+  assert.equal(server.NETGRID_ALLOWED_ORIGINS, env.NETGRID_WEB_BASE_URL);
+  assert.equal(server.NETGRID_SERVER_BASE_URL, env.NETGRID_WEB_BASE_URL);
+  assert.equal(server.NETGRID_SERVER_HOST, "127.0.0.1");
+  assert.equal(server.NETGRID_MAINTENANCE_ENABLED, "false");
+  assert.equal(
+    server.NETGRID_SQLITE_STORAGE_PATH,
+    path.join(
+      env.NETGRID_DATA_ROOT,
+      "runtime",
+      "multiplayer",
+      "netgrid.sqlite",
+    ),
+  );
+  assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
+  assert.equal(server.NODE_OPTIONS, undefined);
+});
+test("übergibt nur dem Kontowerkzeug das Bootstrap-Passwort", () => {
+  const web = configuration("web", env);
+  assert.equal(web.HOSTNAME, "127.0.0.1");
+  assert.equal(web.NETGRID_TOKEN_SALT, undefined);
+  assert.equal(web.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
+  assert.equal(
+    configuration("account-auth", env).NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD,
+    env.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD,
+  );
+});
+test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
+  for (const value of [
+    undefined,
+    "http://example.org",
+    "https://*.example",
+    "https://example.org/web",
+    "https://a@b.example",
+    "https://example.org?q=1",
+  ])
+    assert.throws(
+      () => configuration("server", { ...env, NETGRID_WEB_BASE_URL: value }),
+      /linux_https_origin_required/,
+    );
+  for (const value of [
+    undefined,
+    "relative",
+    path.parse(env.NETGRID_DATA_ROOT).root,
+  ])
+    assert.throws(
+      () => configuration("server", { ...env, NETGRID_DATA_ROOT: value }),
+      /linux_external_data_required/,
+    );
+  for (const value of [undefined, "0", "99999", "1234x"])
+    assert.throws(
+      () => configuration("web", { ...env, PORT: value }),
+      /linux_port_invalid/,
+    );
+  assert.throws(
+    () => configuration("server", { ...env, NETGRID_TOKEN_SALT: " " }),
+    /linux_token_salt_required/,
+  );
+  assert.throws(() => configuration("../other", env), /linux_role_required/);
+});

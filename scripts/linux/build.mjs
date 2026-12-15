@@ -50,6 +50,21 @@ writeFileSync(
 const fixtures = path.resolve(
   "packages/runtime-data/src/release-deck-fixtures.ts",
 );
+// The product simulator consumes only holdout membership for its metrics.
+const { holdoutSeeds } = JSON.parse(
+  readFileSync("data/ai/ai-soak-seeds-0.9.json", "utf8"),
+);
+if (
+  !Array.isArray(holdoutSeeds) ||
+  !holdoutSeeds.length ||
+  holdoutSeeds.some((s) => typeof s !== "string")
+)
+  throw Error("linux_simulation_metrics_invalid");
+const metrics = path.resolve("output/linux-simulation-metrics.mjs");
+writeFileSync(
+  metrics,
+  "export const SOAK_SEEDS=" + JSON.stringify({ holdoutSeeds }) + ";\n",
+);
 const server = await build({
   entryPoints: {
     server: "apps/server/src/index.ts",
@@ -80,6 +95,11 @@ const server = await build({
     {
       name: "release-card-index",
       setup(ctx) {
+        ctx.onResolve({ filter: /^\.\/soak-seed-data$/ }, (args) =>
+          args.importer.endsWith("/simulation/ai-game-simulator.ts")
+            ? { path: metrics }
+            : undefined,
+        );
         ctx.onResolve({ filter: /card-spec-import-index$/ }, (args) =>
           args.importer.endsWith("registry-runtime.ts")
             ? { path: serverIndex }
@@ -91,7 +111,7 @@ const server = await build({
 });
 for (const input of Object.keys(server.metafile.inputs)) {
   if (
-    /\/specs\/testset\/|deck-(snapshots|templates)-0\.8\.json|\/generated\/card-spec-import-index\.ts/.test(
+    /ai-soak-seeds-|\/specs\/testset\/|deck-(snapshots|templates)-0\.8\.json|\/generated\/card-spec-import-index\.ts/.test(
       input,
     )
   )
@@ -106,6 +126,7 @@ execFileSync(
       ...process.env,
       NETGRID_RELEASE_BUILD: "true",
       NETGRID_RUNTIME_PROFILE: "release",
+      NETGRID_DATA_ROOT: path.resolve("output", "build-data"),
       NETGRID_RELEASE_CARD_INDEX: serverIndex,
       NETGRID_NEXT_DIST_DIR: dist,
       NETGRID_LINUX_BUILD_INFO: JSON.stringify(info),
@@ -125,6 +146,15 @@ cpSync(standalone, out, {
     );
   },
 });
+writeFileSync(
+  path.join(out, "package.json"),
+  JSON.stringify({
+    name: "netgrid-linux",
+    private: true,
+    type: "module",
+    engines: { node: "24.x" },
+  }) + "\n",
+);
 const web = path.join(out, "apps/web");
 cpSync("apps/web/public", path.join(web, "public"), { recursive: true });
 cpSync(path.join(webDist, "static"), path.join(web, dist, "static"), {

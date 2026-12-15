@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { Worker } from "node:worker_threads";
+import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  rmSync,
+} from "node:fs";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { checkPlatform, checkTree } from "./runtime.mjs";
+
+checkPlatform();
+const root = realpathSync(process.argv[2]);
+checkTree(root);
+const info = JSON.parse(readFileSync(path.join(root, "build.json"), "utf8"));
+const sharp = createRequire(path.join(root, "server.mjs"))("sharp");
+await sharp({ create: { width: 1, height: 1, channels: 3, background: "red" } })
+  .png()
+  .toBuffer();
+const worker = new Worker(path.join(root, "server.mjs"), {
+  workerData: "netgrid-ai-decision",
+  env: { NETGRID_RUNTIME_PROFILE: "release" },
+});
+try {
+  const [message] = await once(worker, "message", {
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(message, "netgrid-ai-decision-ready");
+} finally {
+  await worker.terminate();
+}
+const WebSocket = createRequire(
+  new URL("../../apps/server/package.json", import.meta.url),
+)("ws");
+const origin = "https://netgrid.example";
+const foreign = "https://other.example";
+const host = "127.0.0.1";
+const children = [];
+const data = mkdtempSync(path.join(tmpdir(), "netgrid-linux-smoke-"));
+const salt = randomBytes(32).toString("hex");
+
+async function freePort() {
+  const listener = createServer();
+  listener.listen(0, host);
+  await once(listener, "listening");
+  const { port } = listener.address();
+  await new Promise((resolve) => listener.close(resolve));
+  assert.ok(![3100, 8787].includes(port));
+  return port;
+}
+
+function start(role, port) {
+  const child = spawn(process.execPath, ["runtime.mjs", role], {
+    cwd: root,
+    stdio: "inherit",
+    env: {
+      PATH: process.env.PATH,
+      HOME: data,
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_DATA_ROOT: data,
+      ...(role === "web"
+        ? { PORT: String(port) }
+        : { NETGRID_SERVER_PORT: String(port), NETGRID_TOKEN_SALT: salt }),
+    },
+  });
+  children.push(child);
+  return "http://" + host + ":" + port;
+}
+async function ready(url) {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    assert.ok(
+      children.every(
+        (child) => child.exitCode === null && child.signalCode === null,
+      ),
+      "linux_child_exited",
+    );
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      assert.equal(response.status, 200, url);
+      return response;
+    } catch (e) {
+      if (e.cause?.code !== "ECONNREFUSED") throw e;
+      await delay(250);
+    }
+  }
+  throw Error("linux_start_timeout:" + url);
+}
+async function handshake(server, from) {
+  const socket = new WebSocket(server.replace("http:", "ws:") + "/ws", {
+    origin: from,
+    handshakeTimeout: 5000,
+  });
+  return new Promise((resolve, reject) => {
+    socket.once("error", reject);
+    socket.once("open", () => {
+      socket.close();
+      resolve(101);
+    });
+    socket.once("unexpected-response", (_, response) => {
+      response.resume();
+      resolve(response.statusCode);
+      socket.terminate();
+    });
+  });
+}
+try {
+  const serverPort = await freePort();
+  const webPort = await freePort();
+  assert.notEqual(serverPort, webPort);
+  const storage = (dir, ...args) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        ["runtime.mjs", "storage-admin", ...args],
+        {
+          cwd: root,
+          env: {
+            PATH: process.env.PATH,
+            HOME: data,
+            NETGRID_WEB_BASE_URL: origin,
+            NETGRID_DATA_ROOT: dir,
+            NETGRID_SERVER_PORT: String(serverPort),
+            NETGRID_TOKEN_SALT: salt,
+          },
+          encoding: "utf8",
+          timeout: 30000,
+        },
+      ),
+    );
+  const server = start("server", serverPort);
+  const web = start("web", webPort);
+  const health = await (await ready(server + "/health")).json();
+  assert.equal(health.ok, true);
+  assert.equal(health.profile, "private_internet");
+  assert.equal(health.storage.ok, true);
+  assert.equal(health.storage.kind, "sqlite");
+  assert.equal(health.build.commit, info.commit);
+  assert.equal(health.build.buildNumber, info.buildNumber);
+  const html = await (await ready(web)).text();
+  assert.ok(html.includes('data-netgrid-server-origin="' + origin + '"'));
+  assert.ok(
+    html.includes(
+      'data-netgrid-build="' +
+        health.build.productVersion +
+        "/" +
+        info.buildNumber +
+        "/" +
+        info.commit +
+        '"',
+    ),
+  );
+  assert.ok(!html.includes(salt));
+  const catalog = await (await ready(web + "/api/cards/catalog")).json();
+  assert.ok(
+    catalog.cards.length > 0 &&
+      !catalog.cards.some((card) => card.setId === "testset"),
+  );
+  const { snapshots } = await (
+    await ready(web + "/api/decks/snapshots")
+  ).json();
+  assert.ok(!snapshots.some((deck) => deck.deckSnapshotId.startsWith("demo_")));
+  assert.equal((await fetch(web + "/tutorial")).status, 404);
+  assert.equal(
+    (
+      await fetch(server + "/api/storage/maintenance/auth/session", {
+        headers: { origin },
+      })
+    ).status,
+    403,
+  );
+  assert.equal(await handshake(server, foreign), 403);
+  assert.equal(await handshake(server, origin), 101);
+  const simulation = (from) =>
+    fetch(server + "/api/simulations/ai-vs-ai", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: from },
+      body: JSON.stringify({ seed: "release-product-smoke", maxActions: 12 }),
+      signal: AbortSignal.timeout(60000),
+    });
+  assert.equal((await simulation(foreign)).status, 403);
+  const response = await simulation(origin);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.mode, "ai_vs_ai");
+  assert.match(result.summary.finalStateHash, /^fnv1a:/);
+  assert.ok(
+    statSync(path.join(data, "runtime/multiplayer/netgrid.sqlite")).size > 0,
+  );
+  const backup = storage(data, "backup");
+  assert.equal(backup.ok, true);
+  const restored = path.join(data, "restored");
+  mkdirSync(restored);
+  assert.equal(storage(restored, "restore", backup.backupDir).ok, true);
+  assert.equal(storage(restored, "inspect").ok, true);
+  console.log(
+    "LINUX_SMOKE_OK",
+    info.commit,
+    serverPort,
+    webPort,
+    catalog.cards.length,
+    result.summary.finalStateHash,
+  );
+} finally {
+  for (const child of children.reverse()) {
+    if (child.exitCode !== null || child.signalCode !== null) continue;
+    const exited = once(child, "exit");
+    child.kill("SIGTERM");
+    await exited;
+  }
+  rmSync(data, { recursive: true });
+}
