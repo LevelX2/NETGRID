@@ -1,3 +1,4 @@
+import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import { discardHandCard } from "../state/zone-mutation";
 import { resolveIceReserveLifecycle } from "../install/corp-ice-reserve-lifecycle";
 import { resolveHostedCreditWithdrawal } from "../../ability-engine/hosted-credit-withdrawal";
@@ -728,6 +729,19 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           continuation,
+        );
+        return;
+      case "corp_draw_then_order_hq_on_rd":
+        if (
+          deps.definitionFor(state, continuation.sourceCardId).id !==
+          continuation.sourceDefinitionId
+        )
+          throw Error("corp_ordered_hq_draw_source_stale");
+        startCorpOrderedHqOnRd(
+          state,
+          legalAction,
+          continuation.sourceCardId,
+          receipt.drawnCount,
         );
         return;
       case "corporate_shuffle_hq_to_rd": {

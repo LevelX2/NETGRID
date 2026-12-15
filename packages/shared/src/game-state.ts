@@ -68,6 +68,7 @@ import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
 export type GameState = {
+  pendingRunnerHackCounterDecay?: number;
   /** Captured pass effect: source departure never cancels its pending result. */
   strengthCounterTransfer?: {
     sourceCardInstanceId: CardInstanceId;
@@ -248,7 +249,7 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
-  /** Ordered acquisition, then one optional ordinary hand installation without another action. */
+  /** Optional hand installations without another action, following acquisition or a printed bundle grant. */
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -256,14 +257,25 @@ export type GameState = {
     turnSerial: number;
     stage: "drawing" | "choosing" | "installing";
     drawnCount: number;
+    hardwareBundle?: {
+      remaining: number;
+      discountAvailable: boolean;
+    };
     searchResult?: {
-      targetCardId: CardInstanceId;
+      targetCardIds: CardInstanceId[];
       filter: CardToGripSearchFilter;
     };
     drawSequenceId?: number;
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
+  pendingRunnerDepartureReactions?: Array<{
+    watcherId: CardInstanceId;
+    watcherDefinitionId: CardDefinitionId;
+    departedId: CardInstanceId;
+    departedDefinitionId: CardDefinitionId;
+    departedType: "program" | "hardware";
+  }>;
   pendingNormalMaintenanceRewards?: {
     returnActiveSide?: Side;
     turnSerial: number;
@@ -739,6 +751,12 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    privateStackPreview?: {
+      cardIds: CardInstanceId[];
+      stateVersion: number;
+      actionOrdinal: number;
+      rngCursor: number;
+    };
     successfulRunExtraRunPending?: boolean;
     successfulRunExtraRunUsedThisTurn?: boolean;
     delayedEndTurnEffects?: Array<{

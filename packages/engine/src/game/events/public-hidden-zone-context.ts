@@ -96,6 +96,92 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (
+      legalAction.payload.hiddenZoneAction === "runner_start_private_inspection"
+    ) {
+      const p = legalAction.payload;
+      if (
+        !Number.isSafeInteger(p.runnerInspectionCount) ||
+        (p.runnerInspectionStatus !== "shown" &&
+          p.runnerInspectionStatus !== "done")
+      )
+        throw Error("public_runner_inspection_unbound");
+      context.runnerInspectionCount = p.runnerInspectionCount;
+      context.runnerInspectionStatus = p.runnerInspectionStatus;
+      if (p.runnerInspectionZone === "stack")
+        context.runnerInspectionZone = "stack";
+    }
+    if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
+      const p = legalAction.payload;
+      if (
+        !Number.isSafeInteger(p.trashedCardsCount) ||
+        Number(p.trashedCardsCount) < 0 ||
+        !Number.isSafeInteger(p.operationRdTrashCredits)
+      )
+        throw Error("public_rd_trash_income_unbound");
+      context.trashedCardsCount = p.trashedCardsCount;
+      context.operationRdTrashCredits = p.operationRdTrashCredits;
+    }
+    if (
+      legalAction.payload.hiddenZoneAction === "corp_draw_then_order_hq_on_rd"
+    ) {
+      const p = legalAction.payload;
+      if (
+        !["drawing", "game_over", "offered", "placed"].includes(
+          String(p.orderedHqOnRdStatus),
+        ) ||
+        !Number.isSafeInteger(p.orderedHqOnRdCount) ||
+        Number(p.orderedHqOnRdCount) < 1 ||
+        (p.orderedHqOnRdDrawnCount !== undefined &&
+          !Number.isSafeInteger(p.orderedHqOnRdDrawnCount))
+      )
+        throw Error("public_ordered_hq_on_rd_unbound");
+      for (const key of [
+        "orderedHqOnRdStatus",
+        "orderedHqOnRdCount",
+        "orderedHqOnRdDrawnCount",
+      ] as const)
+        if (p[key] !== undefined) context[key] = p[key];
+    }
+    if (
+      legalAction.payload.hiddenZoneAction ===
+      "operation_install_hq_ice_innermost"
+    ) {
+      const p = legalAction.payload;
+      if (
+        typeof p.operationInnermostIceServerId !== "string" ||
+        p.operationInnermostIceInstalledCount !== 1 ||
+        p.operationInnermostIceInstallCostPaid !== 0 ||
+        p.operationInnermostIcePosition !== 1
+      )
+        throw Error("public_innermost_ice_install_unbound");
+      for (const key of [
+        "operationInnermostIceServerId",
+        "operationInnermostIceInstalledCount",
+        "operationInnermostIceInstallCostPaid",
+        "operationInnermostIcePosition",
+      ] as const)
+        context[key] = p[key];
+    }
+    if (
+      legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
+      legalAction.payload.searchFilter === "cyberpunk_resource"
+    ) {
+      context.searchFilter = "cyberpunk_resource";
+      for (const key of [
+        "selectedCount",
+        "revealedCount",
+        "movedCardCount",
+      ] as const) {
+        const value = legalAction.payload[key];
+        if (typeof value === "number") context[key] = value;
+      }
+      if (typeof legalAction.payload.revealedCardDefinitionIds === "string")
+        context.revealedCardDefinitionIds =
+          legalAction.payload.revealedCardDefinitionIds;
+      if (legalAction.payload.shufflePerformed === true)
+        context.shufflePerformed = true;
+    }
     if (legalAction.payload.hiddenZoneAction === "draw_discard") {
       if (
         !Number.isSafeInteger(legalAction.payload.sourceDefinitionId) ||

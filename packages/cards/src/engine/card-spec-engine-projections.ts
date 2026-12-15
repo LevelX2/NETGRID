@@ -22,6 +22,12 @@ export type CardSpecCardImplementation = {
   | "accessHooks"
   | "agendaAccessReplacement"
   | "advanceable"
+  | "rezRestriction"
+  | "runnerStartAdvancementDebit"
+  | "runnerStartBoardIncome"
+  | "runnerStartPrivateInspection"
+  | "runnerDiscardPriceRootTrash"
+  | "runnerCorpOperationSurcharge"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
@@ -200,6 +206,12 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "accessHooks",
   "agendaAccessReplacement",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "corpRootRezCreditOutcome",
@@ -354,6 +366,12 @@ export function projectPrintedSubroutines(
             ? { endRunAfterDamage: true as const }
             : {}),
           ...amount,
+          ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+            ? {
+                damagePerRunnerIcebreakerCounter:
+                  subroutine.damagePerRunnerIcebreakerCounter,
+              }
+            : {}),
         } satisfies SubroutineDefinition;
       }
       if (
@@ -401,6 +419,25 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "end_the_run_and_trash_source_at_end_of_turn",
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind ===
+        "add_icebreaker_counter_if_runner_icebreaker_counter"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "add_icebreaker_strength_penalty")
         return {
           id: subroutine.capabilityKey,
@@ -414,6 +451,13 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "trash_installed_program",
+          ...(subroutine.countPerRunnerIcebreakerCounter
+            ? {
+                trashCountByRunnerIcebreakerCounter: {
+                  ...subroutine.countPerRunnerIcebreakerCounter,
+                },
+              }
+            : {}),
           ...(subroutine.programTarget
             ? { programTarget: subroutine.programTarget }
             : {}),
@@ -429,6 +473,15 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "end_the_run_unless_runner_pays",
           amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_lose_stealth_credits_from_each_source")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_ice_strength") {
         const cancelPayment = subroutine.runnerMayCancelOnPassingSource?.amount;
@@ -499,6 +552,12 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "set_run_jack_out_additional_cost",
+          ...(subroutine.perRunnerIcebreakerCounter !== undefined
+            ? {
+                jackOutCostPerRunnerIcebreakerCounter:
+                  subroutine.perRunnerIcebreakerCounter,
+              }
+            : {}),
           amount: requirePositiveSubroutineAmount(
             subroutine.amount,
             subroutine.kind,

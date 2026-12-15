@@ -20,7 +20,11 @@ export function isImmediateSafetyThreatSubroutine(
   // The current Engine quote can resolve a relative damage effect to zero.
   // Its damage type and generic effect marker do not create actual harm.
   // Independent full-break obligations are assessed by the run-window owner.
-  if (isDirectDamageSubroutine(subroutine) && subroutine.amount === 0)
+  if (
+    (isDirectDamageSubroutine(subroutine) ||
+      subroutine.type === "trash_installed_program") &&
+    subroutine.amount === 0
+  )
     return false;
   if (subroutine.type === "set_next_encounter_unless_fully_break_damage")
     return false;

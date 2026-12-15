@@ -137,13 +137,10 @@ export function CardChoicePanel({
   const hasDisplayOnlyOptions =
     !readonlyPrivateLook &&
     choice.options.some((option) => option.selectable === false);
-  const visibleOptions = readonlyPrivateLook
-    ? choice.options.filter(
-        (option) => option.id !== readonlyConfirmationOptionId,
-      )
-    : showOnlySelectable
-      ? choice.options.filter(cardChoiceOptionSelectable)
-      : choice.options;
+  const { visibleOptions, skipInstall } = cardChoiceDisplayOptions(
+    choice,
+    showOnlySelectable,
+  );
   const readableCards = cardChoiceUsesReadableCards(choice);
   const rows =
     readableCards && visibleOptions.length > 0
@@ -297,7 +294,14 @@ export function CardChoicePanel({
               {row.map((option) => {
                 const active = selected.includes(option.id);
                 const selectionIndex = selected.indexOf(option.id);
-                const selectable = cardChoiceOptionSelectable(option);
+                const selectable =
+                  cardChoiceOptionSelectable(option) &&
+                  (active ||
+                    choice.cardSearchPresentation?.distinctTitleLimit ===
+                      undefined ||
+                    !selectedOptions.some(
+                      (o) => o.card?.title === option.card?.title,
+                    ));
                 const card = option.card ? enrichCard(option.card) : null;
                 const cardChoiceDisplayMode: CardDisplayMode = card?.imageUrl
                   ? "placeholder"
@@ -423,6 +427,24 @@ export function CardChoicePanel({
             </p>
           </div>
           <div className="cardChoiceFooterActions">
+            {skipInstall ? (
+              <button
+                type="button"
+                className="button"
+                disabled={disabled}
+                onClick={() =>
+                  onChoiceOptions(action, choice.choiceId, [skipInstall.id])
+                }
+              >
+                {choiceOptionPresentationLabel(
+                  choice,
+                  skipInstall,
+                  locale,
+                  cardPresentationsById,
+                  view,
+                )}
+              </button>
+            ) : null}
             {orderedSelection && selected.length > 0 ? (
               <button
                 className="button"
@@ -550,6 +572,24 @@ function visibleCardsByInstanceId(view: PlayerView): Map<string, VisibleCard> {
     ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
   ];
   return new Map(cards.map((card) => [card.instanceId, card]));
+}
+
+export function cardChoiceDisplayOptions(
+  choice: VisibleChoice,
+  onlySelectable: boolean,
+) {
+  const confirmationId = cardChoiceReadonlyConfirmationOptionId(choice);
+  const skipInstall =
+    choice.cardSearchPresentation?.destination === "install_hardware"
+      ? choice.options.find((option) => option.value === "decline")
+      : undefined;
+  const visibleOptions = choice.options.filter((option) =>
+    confirmationId !== null
+      ? option.id !== confirmationId
+      : option !== skipInstall &&
+        (!onlySelectable || cardChoiceOptionSelectable(option)),
+  );
+  return { visibleOptions, skipInstall };
 }
 
 function cardChoiceOptionSelectable(option: VisibleChoiceOption): boolean {
@@ -754,6 +794,8 @@ function cardChoiceEffectHint(
           : "",
     });
   }
+  if (presentation?.selectableFilter === "cyberpunk_resource")
+    return t("effect.cyberpunkSearch", { count: choice.maxSelections });
   if (resolution?.destination === "grip") {
     const movement = t("effect.toGrip", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",

@@ -381,6 +381,8 @@ export function createEncounterMovementRuntimeHosts(
           ),
       },
       effects: {
+        returnRunnerInstalledCardToGrip: (source) =>
+          deps.returnRunnerInstalledCardToGrip(state, source),
         trashRunnerInstalledCardToHeap: (source, action) =>
           deps.trashRunnerInstalledCardToHeap(state, source, action),
         executeEffectCommands: (commands) =>

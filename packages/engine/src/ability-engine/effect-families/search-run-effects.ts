@@ -12,6 +12,7 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         );
       if (
         effect.filter !== "hardware" &&
+        effect.filter !== "cyberpunk_resource" &&
         effect.filter !== "program" &&
         effect.filter !== "any_card" &&
         effect.filter !== "non_icebreaker_program"
@@ -19,6 +20,14 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         throw new Error("search_stack_to_grip filter is invalid.");
       if (effect.shuffleAfterwards !== true)
         throw new Error("search_stack_to_grip must shuffle afterwards.");
+      if (
+        effect.selectionCount !== undefined &&
+        (!Number.isSafeInteger(effect.selectionCount) ||
+          effect.selectionCount < 1 ||
+          effect.optional !== true ||
+          (effect.installFoundCard && effect.selectionCount !== 1))
+      )
+        throw Error("search_stack_to_grip_count_invalid");
       if (!context.startSearchStackToGrip)
         throw new Error(
           "search_stack_to_grip requires a startSearchStackToGrip execution context.",
@@ -29,6 +38,11 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         effect.shuffleAfterwards,
         effect.optional,
         effect.installFoundCard,
+        ...(effect.distinctTitleLimit !== undefined
+          ? ([effect.selectionCount, effect.distinctTitleLimit] as const)
+          : effect.selectionCount === undefined
+            ? ([] as const)
+            : ([effect.selectionCount] as const)),
       );
       mergePublicPayload(publicPayload, searchResult.publicPayload);
       return true;

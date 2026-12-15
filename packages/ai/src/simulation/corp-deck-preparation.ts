@@ -70,10 +70,22 @@ function opportunities(inventory: Inventory) {
     },
     {
       goal: "accelerated_score",
-      needs: { agenda, acceleration: pool("distribute", "extraActions") },
+      needs: {
+        agenda,
+        acceleration: pool(
+          "distribute",
+          "extraActions",
+          "agendaDiscount",
+          "moveCounters",
+        ),
+      },
       budget: [
         "install",
         "enable_accelerator",
+        "compatible_agenda",
+        "score_source_if_required",
+        "same_fort_if_required",
+        "existing_counters_for_transfer",
         "remaining_advances",
         "reserve_for_centrals",
       ],

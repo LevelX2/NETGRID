@@ -1,5 +1,6 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { minimumCreditFloorForPersistentInstall } from "./runner-persistent-install-evaluation";
 import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -90,11 +91,26 @@ export function stackInspectionDevelopments(
     .ownRunnerStrategicIntent;
   const hardwareTargets =
     f.choice.cardSearchPresentation?.selectableFilter === "hardware" && strategy
-      ? runnerStrategicProgramSearchTargets(input, strategy, "hardware")
+      ? runnerStrategicProgramSearchTargets(
+          input,
+          strategy,
+          "hardware",
+          0,
+          f.choice.cardSearchPresentation.distinctTitleLimit === undefined
+            ? undefined
+            : {
+                distinctTitleLimit:
+                  f.choice.cardSearchPresentation.distinctTitleLimit,
+                reserve: minimumCreditFloorForPersistentInstall(input),
+              },
+        )
       : undefined;
   const strategicRank = (definitionId: number | undefined) =>
-    hardwareTargets?.find((target) => target.definitionId === definitionId)
-      ?.rank ?? 0;
+    definitionId !== undefined &&
+    hardwareTargets?.[0]?.secondDefinitionId === definitionId
+      ? hardwareTargets[0].rank - 1
+      : (hardwareTargets?.find((target) => target.definitionId === definitionId)
+          ?.rank ?? 0);
   const ranked = selectableChoiceOptions(f.choice.options)
     .map((option) => ({ option, score: keepScore(input, option.card!) }))
     .sort(
@@ -109,6 +125,15 @@ export function stackInspectionDevelopments(
   // Hand-retention scores use a 100-point base card value. Compare the
   // observed card's marginal value with each credit spent; a legal paid
   // acquisition is optional even when the Runner can afford it.
+  const limit = f.choice.cardSearchPresentation?.distinctTitleLimit;
+  if (
+    limit !== undefined &&
+    (!Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit < f.choice.maxSelections)
+  )
+    throw Error("stack_inspection_title_limit_invalid");
+  const titles = new Set<string>();
   const selected = ranked
     .filter(
       (entry, index) =>
@@ -116,6 +141,14 @@ export function stackInspectionDevelopments(
         index < f.choice.minSelections ||
         entry.score.total > f.costPerTaken * 100,
     )
+    .filter(({ option }) => {
+      if (limit === undefined) return true;
+      const title = option.card?.title;
+      if (!title) throw Error("stack_inspection_title_missing");
+      if (titles.has(title)) return false;
+      titles.add(title);
+      return true;
+    })
     .slice(0, f.choice.maxSelections)
     .map((entry) => entry.option.id);
   if (selected.length * f.costPerTaken > input.playerView.own.credits)

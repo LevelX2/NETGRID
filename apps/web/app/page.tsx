@@ -623,6 +623,8 @@ export default function Page() {
   const {
     storageIssues: gameplayStorageIssues,
     preferColumns,
+    iceOverlap,
+    setIceOverlap,
     handInfo,
     setColumns,
     setHandInfo,
@@ -672,6 +674,8 @@ export default function Page() {
     phone,
     columns,
     preferColumns,
+    iceOverlap,
+    setIceOverlap,
     handInfo,
     setColumns,
     setHandInfo,

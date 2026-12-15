@@ -32,11 +32,22 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give {target} a safe +{amount} strength for this encounter",
   actionRollCardStrengthForEncounter:
     "Roll a D6 for {target}: +{amount} strength on {threshold}–6 for this encounter",
+  actionJackOutWithCost: "Jack out ({amount} credits)",
   actionJackOut: "Jack out",
   actionDeclineRez: "Do not rez",
   actionContinueToApproach: "Continue to approach",
   actionContinueToAccess: "Continue to access",
   actionContinueRun: "Continue run",
+  actionSingleVirusCounterRemoval:
+    "Remove one virus counter from {target} ({cost} credits)",
+  actionVirusCounterCorpPool: "the Corp pool",
+  placeHackCountersOnBreaker: "Place three hack counters on {target}",
+  choiceRunnerInspectionSelectHq: "Choose the HQ cards the Runner may see",
+  choiceRunnerInspectionViewStack:
+    "Look at the top of your stack in its current order",
+  choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
+  choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
+  actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -75,6 +86,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAdvanceCard: "Advance installation",
   actionPlaceAdvancementOnOneCard:
     "Place {amount} advancement counters on 1 card",
+  actionEndTurnWithRunIncome: "End turn (run income: {amount})",
   actionEndTurn: "End turn",
   actionStopInstallSequence: "End installation sequence",
   actionConfirmDecision: "Confirm decision",
@@ -196,6 +208,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionTargetServer: "Target {server}",
   actionScoreSelectServer: "Score: select {server}",
   actionStrengthIncrease: "Strength {amount}",
+  actionBreakAndReturnToGrip:
+    "Break subroutine {number} and return this program to your grip",
   actionBreakSubroutine: "Break subroutine {number}",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "Break {count} subroutines",
@@ -410,13 +424,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   turnStartOrderStorageError:
     "The order preference could not be loaded or saved. Automatic ordering is paused; you can choose effects manually.",
   turnStartOrderReset: "Reset saved order",
+  choicePromptDistinctHardware:
+    "Choose up to {amount} pieces of hardware with different names.",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
+  choicePromptTrashInstalledPrograms:
+    "Choose {count} installed programs to trash.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
+  choicePromptInstalledBreakerRipCounter:
+    "Choose an installed icebreaker for {amount} RIP counters.",
   choicePromptInstalledBreakerCounter:
     "Choose an installed icebreaker for {amount} −1 strength counters.",
   counterStrengthPenalty: "−1 strength counters",
@@ -564,6 +584,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionRunnerDiscardForRoot:
+    "Discard {discard} ({price}) against {target} (trash cost {threshold})",
+  actionPaidReturnRunnerResource: "Pay {amount} credits to return {target}",
+  actionTrashPublicUniqueResource: "Trash the installed resource {target}",
+  actionRemoveRunnerHeapCard:
+    "Remove {target} from the game from the Runner’s trash",
+  actionTrashRdForIncome:
+    "Trash {count} cards face down from R&D (+{credits} credits)",
+  actionInstallIceInnermostWithOperation:
+    "Install {card} (HQ card {position}) as the innermost ICE on {server}",
+  choicePromptHardwareInstallBundle:
+    "Install hardware from your hand without another action, or stop.",
+  choiceHardwareInstallBundleDiscount: "use the one-time discount",
   choicePromptRunnerDrawInstall:
     "Install up to 1 program or hardware from your hand at its normal cost, without another action?",
   choicePromptNormalMaintenanceDraw:
@@ -756,11 +789,23 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{target} für diese Begegnung sicher +{amount} Stärke geben",
   actionRollCardStrengthForEncounter:
     "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diese Begegnung",
+  actionJackOutWithCost: "Run abbrechen ({amount} Credits)",
   actionJackOut: "Run abbrechen (Jack-out)",
   actionDeclineRez: "Nicht rezzen",
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
   actionContinueRun: "Run fortsetzen",
+  actionSingleVirusCounterRemoval:
+    "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
+  actionVirusCounterCorpPool: "der Korp",
+  placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
+  choiceRunnerInspectionSelectHq: "HQ-Karten wählen, die der Runner sehen darf",
+  choiceRunnerInspectionViewStack:
+    "Die obersten Stackkarten in ihrer Reihenfolge ansehen",
+  choiceRunnerInspectionViewHq: "Die gezeigten HQ-Karten ansehen",
+  choicePromptRemoveHackCounter:
+    "Wähle ein Programm, das einen Hackmarker verliert",
+  actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -802,6 +847,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceCard: "Installation ausbauen",
   actionPlaceAdvancementOnOneCard:
     "{amount} Entwicklungsmarker auf 1 Karte legen",
+  actionEndTurnWithRunIncome: "Zug beenden (Einkommen aus Runs: {amount})",
   actionEndTurn: "Zug beenden",
   actionStopInstallSequence: "Installationssequenz beenden",
   actionConfirmDecision: "Entscheidung bestätigen",
@@ -925,6 +971,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTargetServer: "Auf {server} ausrichten",
   actionScoreSelectServer: "Scoren: {server} wählen",
   actionStrengthIncrease: "Stärke {amount}",
+  actionBreakAndReturnToGrip:
+    "Subroutine {number} brechen und dieses Programm zurück auf die Hand nehmen",
   actionBreakSubroutine: "Subroutine {number} brechen",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "{count} Subroutinen brechen",
@@ -1140,14 +1188,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Die Reihenfolge konnte nicht geladen oder gespeichert werden. Die automatische Auswahl ist angehalten; du kannst Effekte manuell wählen.",
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
+  choicePromptDistinctHardware:
+    "Wähle bis zu {amount} Hardwarekarten mit unterschiedlichen Namen.",
   choicePromptOrderedCards:
     "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
     "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter F&E (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in F&E gemischt.",
+  choicePromptTrashInstalledPrograms:
+    "Wähle {count} installierte Programme zum Trashen.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
+  choicePromptInstalledBreakerRipCounter:
+    "Wähle einen installierten Icebreaker für {amount} RIP-Marker.",
   choicePromptInstalledBreakerCounter:
     "Wähle einen installierten Icebreaker für {amount} −1-Stärkemarker.",
   counterStrengthPenalty: "−1-Stärkemarker",
@@ -1297,6 +1351,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionRunnerDiscardForRoot:
+    "{discard} ({price}) gegen {target} (Trashkosten {threshold}) abwerfen",
+  actionPaidReturnRunnerResource:
+    "{amount} Credits zahlen, um {target} auf die Hand zurückzugeben",
+  actionTrashPublicUniqueResource: "Installierte Ressource {target} trashen",
+  actionRemoveRunnerHeapCard:
+    "{target} aus der Runner-Ablage aus dem Spiel entfernen",
+  actionTrashRdForIncome:
+    "{count} Karten verdeckt von F&E trashen (+{credits} Credits)",
+  actionInstallIceInnermostWithOperation:
+    "{card} (HQ-Karte {position}) als innerstes ICE an {server} installieren",
+  choicePromptHardwareInstallBundle:
+    "Hardware aus deiner Hand ohne weitere Aktion installieren oder aufhören.",
+  choiceHardwareInstallBundleDiscount: "Einmalrabatt verwenden",
   choicePromptRunnerDrawInstall:
     "Bis zu 1 Programm oder Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion installieren?",
   choicePromptNormalMaintenanceDraw:
@@ -1489,11 +1557,25 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Donner à {target} +{amount} de force garantie pour cette rencontre",
   actionRollCardStrengthForEncounter:
     "Lancer un D6 pour {target} : +{amount} de force sur {threshold}–6 pour cette rencontre",
+  actionJackOutWithCost: "Déconnecter ({amount} crédits)",
   actionJackOut: "Déconnecter",
   actionDeclineRez: "Ne pas activer",
   actionContinueToApproach: "Passer à l’approche",
   actionContinueToAccess: "Passer à l’accès",
   actionContinueRun: "Continuer le piratage",
+  actionSingleVirusCounterRemoval:
+    "Retirer un marqueur virus de {target} ({cost} crédits)",
+  actionVirusCounterCorpPool: "la réserve Corpo",
+  placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
+  choiceRunnerInspectionSelectHq:
+    "Choisir les cartes du QG que le Runner peut voir",
+  choiceRunnerInspectionViewStack:
+    "Consulter les premières cartes de la pile sans changer leur ordre",
+  choiceRunnerInspectionViewHq: "Consulter les cartes du QG montrées",
+  choicePromptRemoveHackCounter:
+    "Choisir un programme qui perd un marqueur Hack",
+  actionAddBreakerStrengthCounter:
+    "Placer un marqueur de force +1 sur {target}",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
@@ -1535,6 +1617,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceCard: "Avancer l'installation",
   actionPlaceAdvancementOnOneCard:
     "Placer {amount} pions avancement sur 1 carte",
+  actionEndTurnWithRunIncome: "Fin du tour (revenu des piratages : {amount})",
   actionEndTurn: "Terminer le tour",
   actionStopInstallSequence: "Terminer la séquence d'installation",
   actionConfirmDecision: "Confirmer la décision",
@@ -1659,6 +1742,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTargetServer: "Cibler {server}",
   actionScoreSelectServer: "Valider : choisir {server}",
   actionStrengthIncrease: "Force {amount}",
+  actionBreakAndReturnToGrip:
+    "Neutraliser la routine {number} et reprendre ce programme en main",
   actionBreakSubroutine: "Neutraliser la routine {number}",
   targetSubroutine: "Routine {number}",
   actionBreakSubroutines: "Neutraliser {count} routines",
@@ -1877,14 +1962,20 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderStorageError:
     "Impossible de charger ou d’enregistrer l’ordre. Le choix automatique est suspendu ; vous pouvez choisir les effets manuellement.",
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",
+  choicePromptDistinctHardware:
+    "Choisissez jusqu’à {amount} cartes de matériel de noms différents.",
   choicePromptOrderedCards:
     "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:
     "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
+  choicePromptTrashInstalledPrograms:
+    "Choisissez {count} programmes installés à effacer.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
+  choicePromptInstalledBreakerRipCounter:
+    "Choisissez un brise-glace installé pour {amount} pions RIP.",
   choicePromptInstalledBreakerCounter:
     "Choisissez un brise-glace installé pour {amount} pions de force −1.",
   counterStrengthPenalty: "pions de force −1",
@@ -2036,6 +2127,20 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionRunnerDiscardForRoot:
+    "Défausser {discard} ({price}) contre {target} (coût d’effacement {threshold})",
+  actionPaidReturnRunnerResource:
+    "Payer {amount} crédits pour renvoyer {target}",
+  actionTrashPublicUniqueResource: "Effacer la ressource installée {target}",
+  actionRemoveRunnerHeapCard:
+    "Retirer {target} de la partie depuis la défausse du Runner",
+  actionTrashRdForIncome:
+    "Effacer {count} cartes de R&D face cachée (+{credits} crédits)",
+  actionInstallIceInnermostWithOperation:
+    "Installer {card} (carte {position} du QG) au plus près de {server}",
+  choicePromptHardwareInstallBundle:
+    "Installer du matériel de votre main sans action supplémentaire ou terminer.",
+  choiceHardwareInstallBundleDiscount: "utiliser la remise unique",
   choicePromptRunnerDrawInstall:
     "Installer jusqu’à 1 programme ou matériel de votre main à son coût normal, sans action supplémentaire ?",
   choicePromptNormalMaintenanceDraw:

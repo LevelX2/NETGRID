@@ -18,6 +18,7 @@ import {
 import { getLegalActions } from "./legal-actions";
 
 const internalOfferPayloadKeys = [
+  "singleVirusCounterTargetKey",
   "corpPostPassIceMoveQuoteJson",
   "corpRootRezPreparationQuoteJson",
   "corpEconomyRootInstallationPriceJson",

@@ -4836,6 +4836,16 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
+bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,
+wenn die sichtbare Agenda das Spiel beendet, ihr gebundener Stehlpreis
+gedeckt ist und die verbleibenden gedruckten Schadenspakete zusammen
+überlebbar sind. Der Owner verzichtet nur in diesem belegten Fall auf die
+Handreserve; er übernimmt weder unbekannte Zugriffe noch weitere ICE oder
+ungerichtete Risiken. Bei einem bereits ausgelösten temporären Encounter
+ist ausschließlich dessen alleinige Zusatzquelle als weiterer Root zulässig.
+
+
 Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
 zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
 dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,
@@ -7707,8 +7717,21 @@ Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
 eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
-Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional.
+Bei einer Suche nach verschiedenen Hardwaretiteln bewertet der Plan
+`runner.develop_board_and_hand` vor dem Ausspielen auch einen zweiten
+möglichen Fund. `strategic-program-search-targets` berücksichtigt fehlende
+Titel, freien Handplatz, Suchpreis, beide Einbaupreise und die Creditreserve.
+Ein zweiter Bedarf oder eine fehlende Hardware auf der Hand kann den Wert
+der Suche um eine Handkarte erhöhen. Ohne vorrangiges Suchziel kommt die
+Beschaffung eines Paars bei fehlendem Verkaufsmaterial oder einer
+Sortierkartusche mit weiterer plausibler Hardware im Stack infrage.
+
+Erst die private Suchauswahl bestätigt die Funde. Sie bewertet die Titel nach
+Bezahlung der Suche neu. Der Plan setzt weder einen weiteren Fund durch die
+Sortierkartusche noch zwei Soforteinbauten voraus. Er bewertet den optionalen
+Einbau anhand der angebotenen Kosten und des aktuellen Brecherguthabenbedarfs.
+`runner/hand-development/spare-parts-catalogue.native.test.ts` prüft die freie
+Aktionswahl, gleiche Titel, Handlimit, Reserve und Folgeentscheidungen.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 
@@ -8231,3 +8254,17 @@ Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
 aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
 `meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
 neue und bereits gebundene Quellen sowie den bekannten Restpfad.
+
+Kehrt ein Breaker nach dem Bruch auf die Hand zurück, prüft die Engine
+markerabhängige Runende-Bedingungen am tatsächlichen Folgezustand erneut.
+Die private `runnerRunActionQuote` bindet Zahlung, verbleibende Subroutinen
+und die sichtbare Ausrüstung an das aktuelle Angebot. Für temporäres ICE
+enthält `encounterAfter.temporaryIceRunQuote` die sichtbare Begegnung.
+Das ICE bleibt ungerezzt und außerhalb des Forts. Bei temporärem ICE belegt
+diese Projektion die Passage nur bei leerem oder nachweislich wirkungslosem
+Rest. Offene Reaktionen und private Zonenänderungen außer der bekannten
+Rückgabe lassen die Projektion unvollständig. Der Runplan behält den Breaker,
+wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
+Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
+Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
+oder zum Runende.

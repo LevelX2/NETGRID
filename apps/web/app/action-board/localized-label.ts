@@ -33,6 +33,68 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (action.payload?.runnerHackStrengthCounterPlacement === 3) {
+    const target = localizedActionDefinitionTitle(
+      action.payload.targetCardDefinitionId,
+      cardPresentationsById,
+    );
+    const position = action.payload.targetRunnerIcebreakerPosition;
+    if (!target || typeof position !== "number")
+      throw Error("hack_counter_placement_presentation_unbound");
+    return actionPresentationText(locale, "placeHackCountersOnBreaker", {
+      target: `${target} #${position}`,
+    });
+  }
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "mutate_chosen_runner_icebreaker_counter"
+  ) {
+    const p = action.payload;
+    const target = localizedActionDefinitionTitle(
+      p.targetCardDefinitionId,
+      cardPresentationsById,
+    );
+    if (!target || typeof p.targetRunnerIcebreakerPosition !== "number")
+      throw Error("activated_breaker_counter_target_presentation_unbound");
+    return actionPresentationText(
+      locale,
+      p.counterType === "rip"
+        ? "actionRemoveRipCounter"
+        : "actionAddBreakerStrengthCounter",
+      { target: `${target} #${p.targetRunnerIcebreakerPosition}` },
+    );
+  }
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "remove_one_public_virus_counter"
+  ) {
+    const p = action.payload;
+    const def = localizedActionDefinitionTitle(
+      p.singleVirusCounterTargetDefinitionId,
+      cardPresentationsById,
+    );
+    const server =
+      typeof p.singleVirusCounterTargetServerId === "string"
+        ? localizedServerDisplayLabel(
+            p.singleVirusCounterTargetServerId,
+            locale,
+          )
+        : undefined;
+    const position =
+      typeof p.singleVirusCounterTargetPosition === "string"
+        ? Number(p.singleVirusCounterTargetPosition.split(":")[1]) + 1
+        : undefined;
+    return actionPresentationText(locale, "actionSingleVirusCounterRemoval", {
+      target:
+        def && typeof p.singleVirusCounterTargetPublicPosition === "number"
+          ? `${def} #${p.singleVirusCounterTargetPublicPosition}`
+          : server && position
+            ? `${server} · ICE ${position}`
+            : (server ??
+              actionPresentationText(locale, "actionVirusCounterCorpPool")),
+      cost: action.costs[0]?.credits ?? 0,
+    });
+  }
   if (
     action.type === "trigger_ability" &&
     action.payload?.abilityKind === "corp_trash_installed_runner_resource"
@@ -177,8 +239,15 @@ export function localizedActionButtonLabel(
           })
         : actionPresentationText(locale, "groupRun");
     }
-    case "jack_out":
-      return actionPresentationText(locale, "actionJackOut");
+    case "jack_out": {
+      const amount = action.costs.reduce(
+        (sum, entry) => sum + (entry.credits ?? 0),
+        0,
+      );
+      return amount > 0
+        ? actionPresentationText(locale, "actionJackOutWithCost", { amount })
+        : actionPresentationText(locale, "actionJackOut");
+    }
     case "rez_ice":
     case "rez_card":
       return named("actionRezCard", "actionRez");
@@ -233,6 +302,10 @@ export function localizedActionButtonLabel(
       });
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
+      if (action.payload?.breakerReturnsToGripOnBreak === true)
+        return actionPresentationText(locale, "actionBreakAndReturnToGrip", {
+          number: (indexes[0] ?? 0) + 1,
+        });
       if (indexes.length > 1)
         return actionPresentationText(
           locale,
@@ -262,8 +335,14 @@ export function localizedActionButtonLabel(
       return actionPresentationText(locale, "actionPurgeVirusCounters");
     case "forgo_action":
       return actionPresentationText(locale, "actionForgoAction");
-    case "end_turn":
-      return actionPresentationText(locale, "actionEndTurn");
+    case "end_turn": {
+      const expected = action.payload?.runnerRunHistoryEndTurnGainQuote;
+      return typeof expected === "number" && expected > 0
+        ? actionPresentationText(locale, "actionEndTurnWithRunIncome", {
+            amount: expected,
+          })
+        : actionPresentationText(locale, "actionEndTurn");
+    }
     case "move_to_set_aside":
       return actionPresentationText(locale, "actionMoveToSetAside");
     case "move_to_removed_from_game":

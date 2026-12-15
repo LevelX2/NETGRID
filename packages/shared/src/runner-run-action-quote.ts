@@ -43,6 +43,8 @@ export type RunnerRunActionQuote = {
       encounterAfter?: {
         iceInstanceId: string;
         remainingSubroutineIds: string[];
+        /** A temporary encounter is visible but absent from the installed board. */
+        temporaryIceRunQuote?: import("./ice-quotes").VisibleEffectiveIceRunQuote;
       };
       runAfter: {
         badPublicityCredits: number;

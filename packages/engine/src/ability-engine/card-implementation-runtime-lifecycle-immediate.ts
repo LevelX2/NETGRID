@@ -21,6 +21,7 @@ export type ImmediateLifecycle = Exclude<
   | "start_of_runner_turn"
   | "end_of_runner_turn"
   | "on_runner_run_start"
+  | "on_other_runner_installation_leaves"
   | "can_rez_at_start_of_corp_turn"
 >;
 

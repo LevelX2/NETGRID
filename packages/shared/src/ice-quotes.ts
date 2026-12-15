@@ -29,6 +29,8 @@ export type VisibleEffectiveSubroutine = {
   /** One damage subroutine also ends the run when it resolves. */
   endRunAfterDamage?: true;
   traceLimit?: number;
+  /** Public surcharge for breaking this specific effective subroutine. */
+  additionalBreakCost?: number;
   runFutureStrengthCancelPaymentAmount?: number;
   traceSuccessEffect?: TraceSuccessEffect;
   deflectorTarget?: "archives" | "any_data_fort" | "subsidiary_data_fort";

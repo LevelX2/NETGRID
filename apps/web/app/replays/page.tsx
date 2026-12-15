@@ -481,6 +481,7 @@ export default function ReplayPage() {
                     phone,
                     columns: phone || boardSettings.fortColumns,
                     preferColumns: boardSettings.fortColumns,
+                    iceOverlap: boardSettings.iceOverlap,
                     handInfo: false,
                   }}
                 >

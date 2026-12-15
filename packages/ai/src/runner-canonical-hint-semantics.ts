@@ -15,12 +15,19 @@ export function runnerSearchToGripProfiles(
     if (
       effect.kind !== "search" ||
       effect.scope !== "stack" ||
-      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
-        effect.target ?? "",
-      ) ||
+      ![
+        "program",
+        "non_icebreaker_program",
+        "hardware",
+        "cyberpunk_resource",
+        "any_card",
+      ].includes(effect.target ?? "") ||
       typeof p.optional !== "boolean" ||
       typeof p.revealToCorp !== "boolean" ||
       p.shuffleAfterwards !== true ||
+      (p.distinctTitleLimit !== undefined &&
+        (!Number.isSafeInteger(p.distinctTitleLimit) ||
+          p.distinctTitleLimit < 1)) ||
       typeof p.installFoundCard !== "boolean"
     )
       throw Error("runner_search_to_grip_hint_invalid");

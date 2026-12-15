@@ -132,6 +132,10 @@ export type CardEffectExecutionContext = {
     retainCostPerCard: number,
   ) => CardEffectHiddenInfoResult;
   startDerezRezzedBlackIceChoice?: () => CardEffectHiddenInfoResult;
+  startRunnerHardwareInstallBundle?: (
+    limit: number,
+    singleInstallDiscount: number,
+  ) => void;
   startRunnerProgramInstallActionBundle?: (
     actionCount: 5,
     temporaryCredit: 1,
@@ -163,6 +167,8 @@ export type CardEffectExecutionContext = {
     shuffleAfterwards: true,
     optional?: true,
     installFoundCard?: true,
+    selectionCount?: number,
+    distinctTitleLimit?: number,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip?: () => CardEffectHiddenInfoResult;
   moveTopHostedProgramToGrip?: () => CardEffectHiddenInfoResult;

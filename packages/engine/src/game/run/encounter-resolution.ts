@@ -301,7 +301,7 @@ export function resolveRunDurationMarkerSubroutine(
     run.activeIceProgramTrashSourceIceId = run.encounteredIceId;
     legalActionPayload(legalAction, {
       v1922CorpIceAbility: "active_ice_program_trash_run_modifier",
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
     });
     return {
@@ -309,25 +309,41 @@ export function resolveRunDurationMarkerSubroutine(
       sourceDefinitionId: definition.id,
       subroutineId: subroutine.id,
       setRunMarkers: ["activeIceProgramTrashSourceIceId"],
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       mustTrashProgramAfterPass: true,
       stateChanged: true,
     };
   }
   if (subroutine.type === "set_run_jack_out_additional_cost") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
-    run.jackOutAdditionalCostForRun =
-      Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) + amount;
+    const scaled =
+      subroutine.jackOutCostPerRunnerIcebreakerCounter !== undefined;
+    if (scaled) {
+      if (
+        subroutine.jackOutCostPerRunnerIcebreakerCounter !== "rip" ||
+        typeof subroutine.amount !== "number" ||
+        !Number.isSafeInteger(subroutine.amount) ||
+        subroutine.amount <= 0
+      )
+        throw Error("run_jack_out_rip_modifier_invalid");
+      run.jackOutRipMultiplierForRun =
+        (run.jackOutRipMultiplierForRun ?? 0) + subroutine.amount;
+    } else {
+      run.jackOutAdditionalCostForRun =
+        Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) + amount;
+    }
     legalActionPayload(legalAction, {
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
     });
     return {
       handled: true,
       sourceDefinitionId: definition.id,
       subroutineId: subroutine.id,
-      setRunMarkers: ["jackOutAdditionalCostForRun"],
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      setRunMarkers: [
+        scaled ? "jackOutRipMultiplierForRun" : "jackOutAdditionalCostForRun",
+      ],
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       stateChanged: amount > 0,
     };
   }
@@ -974,7 +990,10 @@ export function appendResolvedSubroutineEffect(
     kind: "resolve_subroutine",
     visibility: "public",
     side: "runner",
-    reason: "ice_subroutine",
+    reason:
+      subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+        ? "rip_run_jack_out_cost"
+        : "ice_subroutine",
     sourceDefinitionId: definition.id,
     sourceTitle: definition.title,
     subroutineIndex,
@@ -1005,7 +1024,11 @@ export function appendResolvedSubroutineEffect(
           cardsTrashed: damageSummary.cardsTrashed,
         }
       : {}),
-    ...(options.amount !== undefined ? { amount: options.amount } : {}),
+    ...(subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+      ? { amount: subroutine.amount }
+      : options.amount !== undefined
+        ? { amount: options.amount }
+        : {}),
     ...(options.paidCredits !== undefined
       ? { paidCredits: options.paidCredits }
       : {}),

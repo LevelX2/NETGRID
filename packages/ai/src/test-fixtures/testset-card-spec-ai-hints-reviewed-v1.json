@@ -573,7 +573,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "asset_trash_target",
-          "economy_asset"
+          "economy_asset",
+          "asset"
         ],
         "planRoles": [
           "bait_runner",
@@ -772,7 +773,8 @@
         "functionSignals": [
           "economy.corp_credit_burst",
           "economy.generic",
-          "economy.burst_credit"
+          "economy.burst_credit",
+          "economy.operation_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -1302,7 +1304,8 @@
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "tag_punishment"
+          "tag_punishment",
+          "operation"
         ],
         "planRoles": [
           "punish_tagged_runner"
@@ -1779,7 +1782,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "asset_trash_target",
-          "economy_asset"
+          "economy_asset",
+          "asset"
         ],
         "planRoles": [
           "bait_runner",
@@ -1894,7 +1898,8 @@
         "functionSignals": [
           "economy.corp_credit_burst",
           "economy.generic",
-          "economy.burst_credit"
+          "economy.burst_credit",
+          "economy.operation_income"
         ],
         "tacticSignals": [
           "economy.card",

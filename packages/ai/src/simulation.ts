@@ -11,6 +11,11 @@ export {
   type CorpTurnRoute,
   type CorpTurnTrial,
 } from "./plans/corp-turn-evaluation";
+export {
+  evaluateDefenseTurn,
+  type CorpDefenseInput,
+  type CorpDefenseTrial,
+} from "./plans/corp-defense-turn-evaluation";
 export { CorpTurnUnavailable } from "./simulation/corp-opening-projection";
 export type { AiSimulationConfig } from "./simulation/ai-simulation-config";
 export type { CorpPositionBatch } from "./simulation/corp-position-recorder";

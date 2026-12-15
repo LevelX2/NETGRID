@@ -9,6 +9,7 @@ import {
   reachSampleOffer,
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/material-sample-fixture";
+import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   boardCardActionLabel,
@@ -64,16 +65,18 @@ it.each(["de", "en", "fr"] as const)(
         }
       }
     }
-    const offer = reachSampleOffer(f, "hq");
+    const offer = reachSampleOffer(f, "rd");
     const selection = applyChoice(offer, "runner", "search");
     for (const state of [offer, selection]) {
       const raw = getPlayerView(state, "runner");
       for (const view of [raw, buildMatchPlayerOffer(raw)]) {
         const choice = view.pendingChoice!;
         const prompt = choicePromptPresentationLabel(choice, locale);
-        const labels = choice.options.map((o) =>
-          choiceOptionPresentationLabel(choice, o, locale, titles, view),
-        );
+        const labels = choice.options
+          .filter((o) => o.selectable !== false)
+          .map((o) =>
+            choiceOptionPresentationLabel(choice, o, locale, titles, view),
+          );
         expect(new Set(labels).size).toBe(labels.length);
         if (state === offer) {
           expect(prompt).toBe(
@@ -104,6 +107,8 @@ it.each(["de", "en", "fr"] as const)(
       JSON.stringify(buildMatchPlayerOffer(getPlayerView(selection, "corp"))),
     ).not.toContain(f.pico);
     for (const [state, statuses] of [
+      [offer, ["hardware_opened"]],
+      [selection, ["hardware_opened", "hardware_searching"]],
       [
         applyChoice(offer, "runner", "decline"),
         ["hardware_opened", "hardware_declined"],
@@ -122,7 +127,11 @@ it.each(["de", "en", "fr"] as const)(
       ],
     ] as const) {
       for (const side of ["runner", "corp"] as const) {
-        const events = getPlayerView(state, side).publicEvents.slice(
+        const installedAster = state.runner.rig.hardware.includes(f.aster);
+        const visible = installedAster
+          ? apply(state, "runner", (a) => a.type === "access_card")
+          : state;
+        const events = getPlayerView(visible, side).publicEvents.slice(
           f.state.eventLog.length,
         );
         const expected: string[] = [];
@@ -134,7 +143,7 @@ it.each(["de", "en", "fr"] as const)(
           for (const change of event.publicPayload
             .maintenanceCompletionChanges ?? []) {
             const text = t(`details.completion_${change.status}`, {
-              server: "HQ",
+              server: t("server.rd"),
               source: titles[1256]!.title,
               credits: 2,
               target:
@@ -172,10 +181,36 @@ it.each(["de", "en", "fr"] as const)(
           .replace(/<[^>]*>/g, "")
           .replaceAll("&amp;", "&")
           .replaceAll("&#x27;", "'");
-        for (const text of expected)
-          expect(rendered).toContain(
-            text.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),
+        expect(html.match(/<button class="chronicleGroup run\b/g)).toHaveLength(
+          1,
+        );
+        const articles =
+          html.match(/<article class="chronicleEntry [^"]*"/g) ?? [];
+        expect(articles.length).toBeGreaterThan(installedAster ? 3 : 0);
+        expect(articles.every((article) => article.includes("group-run"))).toBe(
+          true,
+        );
+        for (const [index, text] of expected.entries()) {
+          const message = text.replace(
+            /\s(?:Credits?|credits?|crédits?)\b/g,
+            "",
           );
+          if (index === expected.length - 1)
+            expect(rendered).toContain(message);
+          else expect(rendered).not.toContain(message);
+        }
+        if (installedAster) {
+          const asterEntries = html
+            .split("</article>")
+            .map((part) => part.replace(/<[^>]*>/g, ""))
+            .filter((part) => part.includes(titles[668]!.title));
+          expect(asterEntries).toHaveLength(2);
+          expect(
+            asterEntries.some((entry) =>
+              /\b3\b/.test(entry.replaceAll(titles[668]!.title, "")),
+            ),
+          ).toBe(true);
+        }
         expect(rendered).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
         );

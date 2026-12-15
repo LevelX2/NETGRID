@@ -179,7 +179,7 @@ function accessProgramTargetChoiceSignal(
   const accessZone = sourceParts[3];
   const sourceStateVersion = Number(sourceParts[4]);
   if (
-    sourceParts.length !== 5 ||
+    (sourceParts.length !== 5 && (!marking || sourceParts.length !== 6)) ||
     !sourceInstanceId ||
     !Number.isSafeInteger(effectIndex) ||
     effectIndex < 0 ||
@@ -194,16 +194,35 @@ function accessProgramTargetChoiceSignal(
     !sourceDefinitionId ||
     location.card.known !== true ||
     location.card.owner !== "corp" ||
-    !(marking
-      ? location.card.rezzed === true &&
-        planningCardByDefinitionId(sourceDefinitionId)?.engine.accessEffects?.[
-          effectIndex
-        ]?.effects.some(
-          (step) => step.kind === "choose_installed_icebreaker_counter",
-        )
-      : definitionSupportsProgramBounceAmbush(sourceDefinitionId))
+    (!marking && !definitionSupportsProgramBounceAmbush(sourceDefinitionId))
   ) {
     return undefined;
+  }
+  if (marking) {
+    const source =
+      planningCardByDefinitionId(sourceDefinitionId)?.engine.accessEffects?.[
+        effectIndex
+      ];
+    const step = source?.effects[Number(accessZone)];
+    const activation = source?.installedSourceActivation ?? "requires_rezzed";
+    if (
+      !source?.sourceZones.includes("installed") ||
+      (activation === "requires_rezzed" && location.card.rezzed !== true) ||
+      (activation === "unrezzed_only" && location.card.rezzed === true) ||
+      step?.kind !== "choose_installed_icebreaker_counter"
+    )
+      return undefined;
+    const advancement = Math.max(
+      0,
+      Math.floor(location.card.advancementCounters ?? 0),
+    );
+    if (
+      step.scaleBy
+        ? advancement <= 0 ||
+          sourceParts[5] !== String(advancement * step.amount)
+        : sourceParts.length !== 5
+    )
+      return undefined;
   }
   const resolveCandidates = candidates.filter(
     (candidate) =>
@@ -249,6 +268,10 @@ function accessProgramTargetChoiceSignal(
     }))
     .sort(
       (left, right) =>
+        (marking
+          ? Number((left.card.counters?.rip ?? 0) > 0) -
+            Number((right.card.counters?.rip ?? 0) > 0)
+          : 0) ||
         visibleProgramTargetScore(right.card) -
           visibleProgramTargetScore(left.card) ||
         left.optionId.localeCompare(right.optionId),

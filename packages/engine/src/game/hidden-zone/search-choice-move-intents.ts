@@ -260,6 +260,9 @@ function buildSearchToGripResolvedPayloadForResults(
           cardDefinitionId: first.selectedCardDefinitionId,
           publicRevealKind: "reveal",
           publicRevealDefinitionId: first.selectedCardDefinitionId,
+          ...(results.length > 1
+            ? { publicRevealDefinitionIds: revealedDefinitionIds.join(",") }
+            : {}),
           revealedCardDefinitionIds: revealedDefinitionIds.join(","),
           revealedCount: results.length,
         }

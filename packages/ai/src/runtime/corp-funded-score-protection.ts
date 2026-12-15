@@ -229,6 +229,9 @@ export type CorpFundedScoreProtectionAssessment =
   | UnknownCorpFundedScoreProtectionAssessment;
 
 export type CorpBestFundedScoreProtectionInput = Readonly<{
+  /** A shared reservation may withhold a physical ICE from this window.
+   * Keep the installed path intact, including outer ICE geometry. */
+  eligibleRezSources?: ReadonlySet<string>;
   serverIce: readonly CorpFundedScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   installSourceCardId?: string;
@@ -565,6 +568,11 @@ export function assessBestFundedCorpScoreProtection(
         ],
       );
     }
+    if (
+      input.eligibleRezSources &&
+      !input.eligibleRezSources.has(ice.instanceId)
+    )
+      continue;
     for (const option of quote.options) {
       candidates.push({
         ice: option.projectedIce,
@@ -594,7 +602,11 @@ export function assessBestFundedCorpScoreProtection(
     rezCandidateGroups(candidates),
     (totalRezCost, totalAgendaPointCost, size) => {
       if (totalAgendaPointCost > input.availableCorpAgendaPoints) return true;
-      if (input.requireCompleteRezAssessment || !minimumWitness || !fundedWitness)
+      if (
+        input.requireCompleteRezAssessment ||
+        !minimumWitness ||
+        !fundedWitness
+      )
         return false;
       // Future selections only add nonnegative credit and agenda-point costs.
       // If they cannot improve either satisfying witness, no progress route
@@ -603,8 +615,10 @@ export function assessBestFundedCorpScoreProtection(
         totalAgendaPointCost - witness.totalAgendaPointCost ||
         totalRezCost - witness.totalRezCost ||
         size - witness.selectedRezCosts.length;
-      return costs(minimumWitness) > 0 &&
-        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0);
+      return (
+        costs(minimumWitness) > 0 &&
+        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0)
+      );
     },
   );
   let assessedSubsets = 0;
@@ -721,7 +735,8 @@ export function assessBestFundedCorpScoreProtection(
         minimumWitness = assessment;
       if (
         totalRezCost <= availableRezCredits &&
-        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+        (!fundedWitness ||
+          satisfyingAssessmentIsBetter(assessment, fundedWitness))
       )
         fundedWitness = assessment;
     }
@@ -744,14 +759,24 @@ export function assessBestFundedCorpScoreProtection(
       : {}),
   });
   const best = selectedRoutes.funded;
-  if (rezSearchIncomplete && (!best?.protection.protectsScore || input.requireCompleteRezAssessment)) {
-    return unknownFundedAssessment(input, "search_space_exceeded", reserve.totalCredits, [
-      "fundedScoreProtectionKnown:false",
-      `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
-      `knownRezAssessmentCount:${knownAssessments.length}`,
-    ]);
+  if (
+    rezSearchIncomplete &&
+    (!best?.protection.protectsScore || input.requireCompleteRezAssessment)
+  ) {
+    return unknownFundedAssessment(
+      input,
+      "search_space_exceeded",
+      reserve.totalCredits,
+      [
+        "fundedScoreProtectionKnown:false",
+        `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
+        `knownRezAssessmentCount:${knownAssessments.length}`,
+      ],
+    );
   }
-  const minimumSatisfying = rezSearchIncomplete ? undefined : selectedRoutes.minimumSatisfying;
+  const minimumSatisfying = rezSearchIncomplete
+    ? undefined
+    : selectedRoutes.minimumSatisfying;
   if (
     !best ||
     (input.requireCompleteRezAssessment &&

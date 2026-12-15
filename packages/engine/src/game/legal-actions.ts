@@ -1,3 +1,4 @@
+import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
 import {
   projectPreparedIceReserve,
   resolveIceReserveLifecycle,
@@ -171,12 +172,22 @@ import { buildRunnerGripHardwareInstallActions } from "./turn/runner-hardware-in
 /** Effect-granted installations use the same host, MU, payment and target owners. */
 export function runnerGripInstallActionsForEffect(
   state: GameState,
+  hardwareBundleDiscount = 0,
 ): LegalAction[] {
   if (!defaultHostFactory) throw Error("runner_grip_install_host_missing");
   const host = defaultHostFactory(state).hosts.runnerMainActionGenerationHost();
   return state.runner.grip.flatMap((id) => [
     ...buildRunnerGripProgramInstallActions(host, id, { spendAction: false }),
     ...buildRunnerGripHardwareInstallActions(host, id, false),
+    ...(hardwareBundleDiscount > 0
+      ? buildRunnerGripHardwareInstallActions(
+          host,
+          id,
+          false,
+          "grip",
+          hardwareBundleDiscount,
+        )
+      : []),
   ]);
 }
 
@@ -567,7 +578,9 @@ export function buildLegalActions(
   host: LegalActionGenerationHost,
   side: Side,
 ): LegalAction[] {
-  const actions = buildLegalActionsUnchecked(host, side);
+  const raw = buildLegalActionsUnchecked(host, side);
+  const actions =
+    side === "corp" ? bindCorpOperationSurchargeOffers(host.state, raw) : raw;
   if (side === "runner") {
     bindRunnerIncomeRunPreparation(
       host.state,

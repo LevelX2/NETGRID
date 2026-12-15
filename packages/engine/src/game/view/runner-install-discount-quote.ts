@@ -25,13 +25,21 @@ export function visibleRunnerInstallDiscountQuote(
   )
     return;
   const source = state.cardInstances[action.source];
+  const modifiers = source
+    ? engineCardByDefinitionId(source.definitionId)?.engine.modifiers?.filter(
+        (m) => m.kind === "runner_install_cost",
+      )
+    : undefined;
+  const recipientType = modifiers?.some(
+    (m) => m.appliesTo.cardType === "hardware",
+  )
+    ? "hardware"
+    : "program";
   if (
     !source ||
     source.zone.zone !== "grip" ||
     !state.runner.grip.includes(action.source) ||
-    !engineCardByDefinitionId(source.definitionId)?.engine.modifiers?.some(
-      (m) => m.kind === "runner_install_cost" && m.operation === "reduce",
-    )
+    !modifiers?.length
   )
     return;
   const binding = {
@@ -39,7 +47,10 @@ export function visibleRunnerInstallDiscountQuote(
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     sourceCardInstanceId: action.source,
-    assumption: "native_source_install_then_known_grip_programs" as const,
+    assumption:
+      recipientType === "hardware"
+        ? ("native_source_install_then_known_grip_hardware" as const)
+        : ("native_source_install_then_known_grip_programs" as const),
   };
   const cost = (a: LegalAction) => ({
     clicks: a.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
@@ -100,7 +111,8 @@ export function visibleRunnerInstallDiscountQuote(
         !target ||
         !state.runner.grip.includes(target.instanceId) ||
         target.instanceId === source!.instanceId ||
-        engineCardByDefinitionId(target.definitionId)?.cardType !== "program" ||
+        engineCardByDefinitionId(target.definitionId)?.cardType !==
+          recipientType ||
         offered.choiceRequirements?.length ||
         offered.payload?.runnerProgramTrashBeforeInstall ||
         offered.payload?.hostOnCardId ||

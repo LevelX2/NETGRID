@@ -115,7 +115,8 @@ describe("card-choice language and compulsory selection audit", () => {
         const choice: VisibleChoiceRequest = {
           choiceId: 1,
           source:
-            presentationKey === "installed_breaker_strength_counter"
+            presentationKey === "installed_breaker_strength_counter" ||
+            presentationKey === "installed_breaker_rip_counter"
               ? installedBreakerCounterSource({
                   runId: 1,
                   sourceIceId: "prompt-source",
@@ -123,6 +124,9 @@ describe("card-choice language and compulsory selection audit", () => {
                   subroutineIndex: 0,
                   subroutineId: "counter",
                   amount: 1,
+                  ...(presentationKey === "installed_breaker_rip_counter"
+                    ? { counterType: "rip" as const }
+                    : {}),
                 })
               : "prompt-family-audit",
           sourceCardInstanceId: "prompt-source",
