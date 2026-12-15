@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import {
   scoreSlack,
   displacesScore,
@@ -7,11 +8,14 @@ import {
 import { inspectCorpWindows } from "./lib/corp-strategy-inspection.mjs";
 import {
   fitCorpModel,
+  fitTaskModel,
   corpEvaluator,
   METHODS,
 } from "./lib/corp-strategy-model.mjs";
 import {
   pairedResult,
+  verifySplit,
+  compareTasks,
   summarize,
   signTest,
 } from "./lib/corp-strategy-comparison.mjs";
@@ -459,6 +463,34 @@ test("the prospective draw prefers another strategic role across windows and ins
     /unknown_sampling/,
   );
 });
+test("task estimators enforce a separate feature version and a unique representative per role", () => {
+  const input = learningInput(),
+    rule = () => [0, 1];
+  const model = fitTaskModel(
+    [{ input, target: { pair: [0, 1], value: 1, weight: 1 } }],
+    rule,
+  );
+  assert.equal(model.linear.length, 62);
+  assert.equal(model.net.w.length, 8);
+  assert.equal(corpEvaluator(model, rule)(input).network.length, 2);
+  assert.throws(
+    () =>
+      corpEvaluator({ ...model, schema: "corp-strategic-estimator-v1" }, rule),
+    /invalid_model/,
+  );
+  const r = branch();
+  assert(candidates(r.proof, r.main, "tasks-v1").chosen);
+  const [a, b] = r.main[0].x.alternatives;
+  b.role = b.forecast.steps[0].role = a.role;
+  assert.throws(
+    () => candidates(r.proof, r.main, "tasks-v1"),
+    /duplicate_task/,
+  );
+  assert.throws(
+    () => corpEvaluator(model, rule)(r.main[0].x),
+    /duplicate_task/,
+  );
+});
 test("shared scorers learn a difference, respect swaps and reject malformed artifacts", () => {
   const input = learningInput();
   const rule = (x) => x.alternatives.map((o) => (o.role === "hand" ? 1 : 0));
@@ -584,6 +616,59 @@ test("an internal ICE comparison differs from two independent strategic entries"
   assert.throws(() => inspectCorpWindows([g]), /missing_projection/);
 });
 
+test("reject reused training families and seeds before the model is frozen", () => {
+  const starts = Array.from({ length: 320 }, (_, i) => ({
+    n: i + 1,
+    matchId: "m" + i,
+    seed: "s" + i,
+    simulationRngSeed: "a" + i,
+    ...(i < 240
+      ? { stage: "train", corp: "C1", runner: "R1" }
+      : { stage: "validation", corp: "V1", runner: "W1" }),
+  }));
+  const series = { sampling: "tasks-v1", starts };
+  verifySplit(series);
+  starts[240].corp = "C1";
+  assert.throws(() => verifySplit(series), /family/);
+  starts[240].corp = "V1";
+  starts[319].seed = starts[1].seed;
+  assert.throws(() => verifySplit(series), /origin/);
+});
+test("a third recommendation never acquires the played alternative's result", () => {
+  const input = learningInput();
+  input.alternatives.push(option("score", "install_card", "new"));
+  const validation = {
+    samples: [{ input }],
+    used: [
+      {
+        n: 241,
+        corp: "V1",
+        runner: "W1",
+        R: { winner: "runner" },
+        A: { winner: "corp" },
+        draw: { chosen: { i: 5, r: 0, j: 1, key: "deadline" } },
+      },
+    ],
+  };
+  const predicted = {
+    n: 241,
+    index: 5,
+    ref: 0,
+    pair: 1,
+    input: createHash("sha256").update(JSON.stringify(input)).digest("hex"),
+    scores: Object.fromEntries(METHODS.map((m) => [m, [0, -1, 1]])),
+    best: Object.fromEntries(METHODS.map((m) => [m, 2])),
+  };
+  const result = compareTasks(validation, [predicted]);
+  assert.equal(result.outside.linear, 1);
+  assert.equal(result.all.byMethod.linear.wins, 0);
+  assert.equal(result.runners.W2.n, 0);
+  assert.deepEqual(result.recommended, []);
+  assert.throws(
+    () => compareTasks(validation, [{ ...predicted, pair: 2 }]),
+    /changed_target/,
+  );
+});
 test("each fold isolates both deck families and the complete original game", () => {
   const groups = [
     ["c1", "r1"],

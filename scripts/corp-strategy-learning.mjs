@@ -30,7 +30,7 @@ const files = [
   "summary.json",
 ];
 const schema = "corp-development-comparison-v1";
-function save(dir, name, value) {
+export function save(dir, name, value) {
   const text = JSON.stringify(value) + "\n";
   const path = join(dir, name);
   if (existsSync(path))
@@ -42,8 +42,8 @@ function save(dir, name, value) {
   else writeFileSync(path, text, { flag: "wx" });
 }
 const key = (g) => g.corp + "/" + g.runner;
-function dataset(root) {
-  const d = join(root, "dataset");
+export function dataset(root, stage) {
+  const d = join(root, stage === "validation" ? "validation" : "dataset");
   const sums = Object.fromEntries(
     files.map((name) => [name, hash(bytes(d, name))]),
   );
@@ -58,7 +58,18 @@ function dataset(root) {
     audit = rows("audit"),
     summary = json(d, "summary.json");
   const manifest = hash(bytes(root, "Serie.json"));
-  const origins = json(root, "Serie.json").starts;
+  const series = json(root, "Serie.json");
+  if (stage) {
+    assert(
+      series.sampling === "tasks-v1" &&
+        summary.sampling === series.sampling &&
+        summary.stage === stage,
+    );
+    assert(stage === "train" || stage === "validation");
+  }
+  const origins = stage
+    ? series.starts.filter((g) => g.stage === stage)
+    : series.starts;
   assert.equal(manifest, summary.manifest);
   assert.equal(audit.length, origins.length);
   assert.equal(xs.length, ys.length);
@@ -76,10 +87,13 @@ function dataset(root) {
       "corp_model:origin",
     );
   });
-  const folds = familyFolds(
-    audit,
-    used.map((g) => g.origin),
-  );
+  const folds =
+    stage === "validation"
+      ? []
+      : familyFolds(
+          audit,
+          used.map((g) => g.origin),
+        );
   assert.deepEqual(folds, json(d, "folds.json"), "corp_model:folds");
   const samples = used.map((g, i) => {
     assert(g.example === i && g.A && g.R, "corp_model:pair");

@@ -2,6 +2,8 @@
 // enters the per-offer map. The same map is used in training and inference.
 import assert from "node:assert/strict";
 import { checkCorpTrainingInput } from "./corp-training-input.mjs";
+import { scoreSlack, displacesScore } from "./corp-task-timing.mjs";
+const TASKS = "corp-task-estimator-v1";
 const SCHEMA = "corp-strategic-estimator-v1";
 export const METHODS = ["rule", "linear", "network", "hybrid"];
 const HIDDEN = 8,
@@ -125,12 +127,23 @@ function features(c, o) {
   assert(v.every(Number.isFinite), "corp_model:nonfinite_features");
   return v;
 }
-const DIM = 60;
-function encode(x) {
+function dimension(schema) {
+  assert(schema === SCHEMA || schema === TASKS, "corp_model:invalid_model");
+  return schema === TASKS ? 62 : 60;
+}
+function encode(x, schema) {
   checkCorpTrainingInput(x);
+  if (schema === TASKS)
+    assert.equal(
+      new Set(x.alternatives.map((o) => o.role)).size,
+      x.alternatives.length,
+      "corp_model:duplicate_task",
+    );
   return x.alternatives.map((o) => {
     const v = features(x.context, o);
-    assert.equal(v.length, DIM, "corp_model:dimension");
+    if (schema === TASKS)
+      v.push(Number(scoreSlack(o) === 0), Number(displacesScore(x, o)));
+    assert.equal(v.length, dimension(schema), "corp_model:dimension");
     return v;
   });
 }
@@ -146,10 +159,10 @@ function gradient(net, grad, x, h, factor) {
     grad.out[j] += factor * h[j];
     const d = factor * net.out[j] * (1 - h[j] * h[j]);
     grad.bias[j] += d;
-    for (let k = 0; k < DIM; k++) grad.w[j][k] += d * x[k];
+    for (let k = 0; k < x.length; k++) grad.w[j][k] += d * x[k];
   }
 }
-function shape(init) {
+function shape(init, DIM) {
   return {
     w: vector(HIDDEN, (j) => vector(DIM, (k) => init(j * DIM + k))),
     bias: vector(HIDDEN, (j) => init(HIDDEN * DIM + j)),
@@ -161,10 +174,14 @@ function update(w, g) {
 }
 // Full-batch gradients for 1/2 mean((s(left)-s(right)-y)^2).
 // The fixed, asymmetric initialization consumes no game randomness.
-export function fitCorpModel(rows, rule) {
+export function fitTaskModel(rows, rule) {
+  return fitCorpModel(rows, rule, TASKS);
+}
+export function fitCorpModel(rows, rule, schema = SCHEMA) {
+  const DIM = dimension(schema);
   assert(rows.length > 0, "corp_model:no_examples");
   const samples = rows.map(({ input, target }) => {
-    const vs = encode(input);
+    const vs = encode(input, schema);
     const { pair, value, weight } = target;
     assert(
       Array.isArray(pair) &&
@@ -184,10 +201,10 @@ export function fitCorpModel(rows, rule) {
     return { a: vs[i], b: vs[j], truth: value, d: baseline[i] - baseline[j] };
   });
   const linear = vector(DIM, () => 0),
-    net = shape((i) => 0.18 * Math.sin((i + 1) * (i + 13) * 0.317));
+    net = shape((i) => 0.18 * Math.sin((i + 1) * (i + 13) * 0.317), DIM);
   const n = samples.length;
   for (let epoch = 0; epoch < EPOCHS; epoch++) {
-    const g = shape(() => 0),
+    const g = shape(() => 0, DIM),
       lg = vector(DIM, () => 0);
     for (const { a, b, truth } of samples) {
       const l = (dot(linear, a) - dot(linear, b) - truth) / n;
@@ -213,7 +230,7 @@ export function fitCorpModel(rows, rule) {
   }
   assert(sqRule > 0 && sqNet > 0, "corp_model:undefined_scale");
   const m = {
-    schema: SCHEMA,
+    schema,
     linear,
     net,
     scale: Math.sqrt(sqNet / sqRule),
@@ -223,11 +240,11 @@ export function fitCorpModel(rows, rule) {
   return m;
 }
 function validateModel(m) {
+  const DIM = dimension(m?.schema);
   const valid = (v, n) =>
     Array.isArray(v) && v.length === n && Array.from(v).every(Number.isFinite);
   assert(
-    m?.schema === SCHEMA &&
-      m.blend === 0.5 &&
+    m.blend === 0.5 &&
       Number.isFinite(m.scale) &&
       m.scale > 0 &&
       valid(m.linear, DIM) &&
@@ -243,7 +260,7 @@ export function corpEvaluator(model, rule) {
   const m = structuredClone(model);
   validateModel(m);
   return (input) => {
-    const vectors = encode(input);
+    const vectors = encode(input, m.schema);
     const base = rule(input);
     assert(
       base.length === vectors.length && base.every(Number.isFinite),

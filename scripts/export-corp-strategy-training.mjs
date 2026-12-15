@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { inspectCorpWindows } from "./lib/corp-strategy-inspection.mjs";
 import {
   candidates,
   checkHistory,
@@ -34,12 +35,16 @@ function openSeries(root) {
   const { starts, sources, head, ids } = series;
   const sampling = series.sampling;
   assert(
-    sampling === undefined || sampling === "role-first-v1",
+    sampling === undefined ||
+      sampling === "role-first-v1" ||
+      sampling === "tasks-v1",
     "corp_training:series_sampling",
   );
-  const count = sampling === "role-first-v1" ? 80 : 200;
+  const tasks = sampling === "tasks-v1";
+  const count = tasks ? 320 : sampling === "role-first-v1" ? 80 : 200;
   assert.equal(starts.length, count);
-  assert.equal(new Set(ids).size, 8);
+  assert.equal(ids.length, tasks ? 12 : 8);
+  assert.equal(new Set(ids).size, ids.length);
   assert.equal(new Set(starts.map((g) => g.matchId)).size, count);
   assert.equal(new Set(starts.map((g) => g.seed)).size, count);
   assert(/^[a-f0-9]{40}$/.test(head));
@@ -68,6 +73,21 @@ function openSeries(root) {
     assert.equal(previous.starts.length, 200);
     blocked.push(...previous.starts);
   }
+  const pairs = pilot.games.slice(0, 8);
+  if (tasks) {
+    for (const [suffix, expected] of [
+      ["corp-trainingspaare-20261215/Serie.json", 200],
+      ["corp-lernvergleich-20261215/Serie.json", 80],
+    ]) {
+      const previous = json(requiredSource(suffix));
+      assert.equal(previous.starts.length, expected);
+      blocked.push(...previous.starts);
+    }
+    pairs.push(
+      ...pilot.reserve.filter((g) => g.corp.startsWith("V")).slice(0, 4),
+    );
+    assert.equal(new Set(pairs.map((g) => g.corp + "/" + g.runner)).size, 12);
+  }
   const snapshots = new Set(),
     families = new Map();
   for (const [index, g] of starts.entries()) {
@@ -78,17 +98,38 @@ function openSeries(root) {
     );
     assert.equal(g.simulationRngSeed, g.seed + ":sim-rng");
     const pair = ids.indexOf(g.id);
+    const validation = tasks && index >= 240;
+    if (tasks) {
+      assert.equal(g.stage, validation ? "validation" : "train");
+      assert.equal(pair >= 8, validation);
+      assert.equal(
+        g.round,
+        1 +
+          Math.floor((validation ? index - 240 : index) / (validation ? 4 : 8)),
+      );
+      assert.equal(
+        pair,
+        (validation ? 8 : 0) + ((index + g.round - 1) % (validation ? 4 : 8)),
+      );
+    }
     assert(
       pair >= 0 &&
-        g.corp === pilot.games[pair].corp &&
-        g.runner === pilot.games[pair].runner,
+        g.corp === pairs[pair].corp &&
+        g.runner === pairs[pair].runner,
       "corp_training:pairing",
     );
     for (const side of ["corp", "runner"]) {
       const key = g[side],
         deck = pilot.snapshots[key],
         info = pilot.summary[key];
-      assert(new RegExp(side === "corp" ? "^C[1-4]$" : "^R[1-4]$").test(key));
+      const pattern = validation
+        ? side === "corp"
+          ? /^V[12]$/
+          : /^W[12]$/
+        : side === "corp"
+          ? /^C[1-4]$/
+          : /^R[1-4]$/;
+      assert(pattern.test(key));
       assert.equal(deck.side, side);
       assert.equal(deck.deckHash, info.hash);
       assert.equal(deck.sourceDeckId, info.id);
@@ -104,10 +145,13 @@ function openSeries(root) {
       families.set(deck.sourceDeckId, key);
     }
   }
-  assert.equal(snapshots.size, 8);
-  assert.equal(families.size, 8);
-  for (const id of ids)
-    assert.equal(starts.filter((g) => g.id === id).length, count / 8);
+  assert.equal(snapshots.size, ids.length);
+  assert.equal(families.size, ids.length);
+  for (const [j, id] of ids.entries())
+    assert.equal(
+      starts.filter((g) => g.id === id).length,
+      tasks ? (j < 8 ? 30 : 20) : count / 8,
+    );
   const names = json("Kennungen.json");
   assert.deepEqual(names.ids, ids);
   assert.equal(names.job, series.job);
@@ -261,7 +305,7 @@ function category(w, t) {
   }
   return "other";
 }
-export function exportStudy(root, technicalOnly = false) {
+export function exportStudy(root, technicalOnly = false, validation = false) {
   const { starts, manifest, load, head, sampling } = openSeries(root);
   const groups = [],
     examples = [],
@@ -272,7 +316,15 @@ export function exportStudy(root, technicalOnly = false) {
     mapping = [],
     controls = [];
   let freeCount = 0;
+  const tasks = sampling === "tasks-v1";
+  assert(!validation || (tasks && !technicalOnly));
+  if (validation) {
+    const seal = JSON.parse(readFileSync(join(root, "Festlegung.json")));
+    assert.equal(seal.manifest, manifest);
+    assert.equal(seal.model, sha(readFileSync(join(root, "Modell.json"))));
+  }
   for (const g of starts) {
+    if (tasks && g.stage !== (validation ? "validation" : "train")) continue;
     const { n, corp, runner, id: pairing } = g,
       origin = g.matchId;
     const r = load(g, "R", !technicalOnly);
@@ -280,6 +332,7 @@ export function exportStudy(root, technicalOnly = false) {
     assert.deepEqual(draw, r.proof.pick, "corp_training:changed_draw");
     const t = draw.chosen;
     const row = { n, origin, corp, runner, pairing, draw, R: outcome(r) };
+    if (tasks) row.inspection = inspectCorpWindows([r], sampling);
     audit.push(row);
     groups.push({ origin, corp, runner, pairing });
     for (const w of r.main.filter((w) => w.block === null)) {
@@ -301,7 +354,7 @@ export function exportStudy(root, technicalOnly = false) {
       row.status = "no_pair";
       continue;
     }
-    const technical = controls.length < 10;
+    const technical = !validation && controls.length < 10;
     if (technical) {
       const ref = technicalOnly ? load(g, "R", true) : r;
       const control = load(g, "K", true, t);
@@ -331,7 +384,7 @@ export function exportStudy(root, technicalOnly = false) {
     }
     if (technicalOnly && controls.length === 10) break;
   }
-  assert.equal(controls.length, 10);
+  assert.equal(controls.length, validation ? 0 : 10);
   assert.equal(features.length, labels.length);
   function summarize(origins) {
     const prefix = audit.slice(0, origins);
@@ -341,6 +394,7 @@ export function exportStudy(root, technicalOnly = false) {
     return {
       schema: "corp-training-pairs-v1",
       ...(sampling ? { sampling } : {}),
+      ...(tasks ? { stage: validation ? "validation" : "train" } : {}),
       head,
       manifest,
       controls,
@@ -360,16 +414,18 @@ export function exportStudy(root, technicalOnly = false) {
   if (technicalOnly) output["Abnahme.json"] = JSON.stringify(summary, null, 2);
   else {
     const verified = JSON.parse(readFileSync(join(root, "Abnahme.json")));
-    assert.deepEqual(
-      verified,
-      summarize(controls.at(-1)),
-      "corp_training:changed_acceptance",
-    );
-    const folds = familyFolds(groups, examples);
-    assert.equal(folds.length, 8);
+    assert.equal(verified.manifest, manifest);
+    if (!validation)
+      assert.deepEqual(
+        verified,
+        summarize(controls.at(-1)),
+        "corp_training:changed_acceptance",
+      );
+    const folds = validation ? [] : familyFolds(groups, examples);
+    assert.equal(folds.length, validation ? 0 : 8);
     assert.equal(
       folds.reduce((n, f) => n + f.validation.length, 0),
-      labels.length,
+      validation ? 0 : labels.length,
     );
     Object.assign(output, {
       "inputs.jsonl": lines(features),
@@ -382,7 +438,9 @@ export function exportStudy(root, technicalOnly = false) {
     });
   }
   // Verify everything before opening an output. A repeat is a byte comparison.
-  const dest = technicalOnly ? root : join(root, "dataset");
+  const dest = technicalOnly
+    ? root
+    : join(root, validation ? "validation" : "dataset");
   mkdirSync(dest, { recursive: true });
   for (const [f, s] of Object.entries(output)) {
     const path = join(dest, f);
@@ -402,8 +460,18 @@ if (
 ) {
   const [dir, mode, ...extra] = process.argv.slice(2);
   assert(
-    dir && ["verify-ten", "export"].includes(mode) && !extra.length,
-    "usage: node scripts/export-corp-strategy-training.mjs <study> verify-ten|export",
+    dir &&
+      ["verify-ten", "export", "export-validation"].includes(mode) &&
+      !extra.length,
+    "usage: node scripts/export-corp-strategy-training.mjs <study> verify-ten|export|export-validation",
   );
-  console.log(JSON.stringify(exportStudy(resolve(dir), mode === "verify-ten")));
+  console.log(
+    JSON.stringify(
+      exportStudy(
+        resolve(dir),
+        mode === "verify-ten",
+        mode === "export-validation",
+      ),
+    ),
+  );
 }
