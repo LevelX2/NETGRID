@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { AccountRequired, returnToLogin } from "./PrivateAccess";
 import { useTranslations } from "use-intl/react";
 import {
   AccountClientError,
@@ -35,6 +36,7 @@ export type AccountSessionState = {
 };
 
 export function useAccountSession() {
+  const required = useContext(AccountRequired);
   const t = useTranslations("Account.session");
   const [state, setState] = useState<AccountSessionState>({
     status: "loading",
@@ -48,17 +50,21 @@ export function useAccountSession() {
   const [csrfToken, setCsrfToken] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
 
-  const becomeGuest = useCallback((error = "") => {
-    setCsrfToken("");
-    setState((current) => ({
-      ...current,
-      status: "guest",
-      account: null,
-      session: null,
-      error,
-      busy: false,
-    }));
-  }, []);
+  const becomeGuest = useCallback(
+    (error = "") => {
+      if (required) return returnToLogin();
+      setCsrfToken("");
+      setState((current) => ({
+        ...current,
+        status: "guest",
+        account: null,
+        session: null,
+        error,
+        busy: false,
+      }));
+    },
+    [required],
+  );
 
   useEffect(() => {
     if (state.busy) return;
@@ -73,6 +79,18 @@ export function useAccountSession() {
           restoreAccountSession(),
         ]);
         if (!isCurrent()) return;
+        if (
+          required &&
+          [sessionResult, policyResult].some(
+            (result) =>
+              result.status === "rejected" &&
+              result.reason instanceof AccountClientError &&
+              result.reason.status === 401,
+          )
+        ) {
+          window.location.replace("/");
+          return;
+        }
         if (policyResult.status === "rejected") throw policyResult.reason;
         if (
           sessionResult.status === "rejected" &&
@@ -127,7 +145,7 @@ export function useAccountSession() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [state.busy, refreshVersion, t]);
+  }, [state.busy, refreshVersion, t, required]);
 
   const runSessionStart = useCallback(
     async (operation: () => ReturnType<typeof loginAccount>) => {
@@ -335,6 +353,7 @@ export function useAccountSession() {
 
   return {
     ...state,
+    required,
     csrfToken,
     retry: () => {
       setState((current) => ({ ...current, error: "" }));

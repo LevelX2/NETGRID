@@ -247,7 +247,10 @@ export type NetgridServerOptions = {
 
 export class NetgridRealtimeServer {
   private readonly connections = new Map<string, Map<Side, Connection>>();
-  private readonly chronicleCursors = new WeakMap<WebSocket, MatchChronicleCursor>();
+  private readonly chronicleCursors = new WeakMap<
+    WebSocket,
+    MatchChronicleCursor
+  >();
   private readonly countdownTimers = new Map<
     string,
     ReturnType<typeof setTimeout>
@@ -263,12 +266,16 @@ export class NetgridRealtimeServer {
   >();
   private readonly socketContexts = new WeakMap<WebSocket, WsContext>();
   private wss?: WebSocketServer;
+  private readonly upgrades = new WeakMap<IncomingMessage, string>();
+  private readonly accountSessions = new WeakMap<WebSocket, string>();
+  private sessionCheck?: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly service: MultiplayerService,
     private readonly deploymentConfig: DeploymentConfig,
     private readonly rateLimiter: FixedWindowRateLimiter,
     private readonly connectionAudit: ConnectionAuditLogger = noopConnectionAuditLogger,
+    private readonly socketAuth?: AccountAuthService,
   ) {}
 
   attach(server: Server): void {
@@ -302,10 +309,32 @@ export class NetgridRealtimeServer {
           done(false, 429, "rate_limited");
           return;
         }
-        done(true);
+        if (!this.socketAuth) return done(true);
+        void this.socketAuth
+          .authenticateSession(accountSessionToken(info.req) ?? "")
+          .then(
+            (result) => {
+              if (!result.ok) return done(false, 401, "account_auth_required");
+              this.upgrades.set(info.req, result.session.sessionId);
+              done(true);
+            },
+            () => done(false, 503, "account_unavailable"),
+          );
       },
     });
+    if (this.socketAuth) {
+      this.sessionCheck = setInterval(
+        () => void this.closeInvalidAccountSockets(),
+        15000,
+      );
+      this.sessionCheck.unref();
+    }
     this.wss.on("connection", (socket, request) => {
+      if (this.socketAuth) {
+        const id = this.upgrades.get(request);
+        if (!id) return socket.close(4001, "account_auth_required");
+        this.accountSessions.set(socket, id);
+      }
       const origin = originOfHeader(request.headers.origin);
       const clientKey = hashClientKey(
         clientIdentity(request, this.deploymentConfig),
@@ -334,7 +363,30 @@ export class NetgridRealtimeServer {
     });
   }
 
+  private async checkAccountSocket(socket: WebSocket): Promise<boolean> {
+    if (!this.socketAuth) return true;
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    const id = this.accountSessions.get(socket);
+    try {
+      if (id && (await this.socketAuth.sessions.isSessionActive(id)))
+        return socket.readyState === WebSocket.OPEN;
+    } catch {
+      socket.close(1011, "account_unavailable");
+      return false;
+    }
+    socket.close(4001, "account_auth_required");
+    return false;
+  }
+
+  async closeInvalidAccountSockets(): Promise<void> {
+    if (this.socketAuth && this.wss)
+      await Promise.all(
+        [...this.wss.clients].map((socket) => this.checkAccountSocket(socket)),
+      );
+  }
+
   close(): Promise<void> {
+    if (this.sessionCheck) clearInterval(this.sessionCheck);
     return new Promise((resolve) => {
       this.wss?.close(() => resolve());
       if (!this.wss) resolve();
@@ -350,6 +402,7 @@ export class NetgridRealtimeServer {
   }
 
   private async handleMessage(socket: WebSocket, raw: string): Promise<void> {
+    if (this.socketAuth && !(await this.checkAccountSocket(socket))) return;
     const message = parseWsMessage(raw);
     const actionIdempotencyKey =
       message?.type === "submit_action" &&
@@ -709,7 +762,10 @@ export class NetgridRealtimeServer {
     if (result.opponentPayload) this.broadcastPayload(result.opponentPayload);
   }
 
-  async refreshSide(matchId: string, side: Side): Promise<SafeErrorPayload | undefined> {
+  async refreshSide(
+    matchId: string,
+    side: Side,
+  ): Promise<SafeErrorPayload | undefined> {
     const connection = this.connection(matchId, side);
     if (!connection) return;
     let payload: Awaited<ReturnType<MultiplayerService["bootstrap"]>>;
@@ -865,9 +921,10 @@ export class NetgridRealtimeServer {
       playerView: buildMatchPlayerOffer(payload.playerView),
     };
     const previous = this.chronicleCursors.get(socket);
-    const delta = update === "action" && previous
-      ? buildMatchChronicleDelta(previous, sidePayload)
-      : undefined;
+    const delta =
+      update === "action" && previous
+        ? buildMatchChronicleDelta(previous, sidePayload)
+        : undefined;
     send(socket, delta ?? { type: "state_update", payload: sidePayload });
     const cursor = matchChronicleCursor(sidePayload);
     if (cursor) this.chronicleCursors.set(socket, cursor);
@@ -1027,6 +1084,7 @@ export function createNetgridHttpServer(
     deploymentConfig,
     rateLimiter,
     connectionAudit,
+    deploymentConfig.profile === "private_internet" ? accountAuth : undefined,
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
@@ -1515,6 +1573,7 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       const result = await accountAuth.login({
+        replaceOthers: deploymentConfig.profile === "private_internet",
         loginName: typeof body.loginName === "string" ? body.loginName : "",
         password: typeof body.password === "string" ? body.password : "",
         ...(typeof body.deviceLabel === "string"
@@ -1523,6 +1582,7 @@ async function routeHttp(
       });
       if (!result.ok)
         return sendJson(response, 401, accountInvalidCredentialsPayload());
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         accountSessionCookie(
@@ -1573,6 +1633,7 @@ async function routeHttp(
       await accountAuth.sessions.revokeSessionByToken(
         accountSessionToken(request) ?? "",
       );
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         clearAccountSessionCookie(request, deploymentConfig),
@@ -1597,6 +1658,7 @@ async function routeHttp(
       const revoked = await accountAuth.sessions.revokeAllAccountSessions(
         auth.account.accountId,
       );
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         clearAccountSessionCookie(request, deploymentConfig),
@@ -1644,6 +1706,7 @@ async function routeHttp(
         if (payload) return sendJson(response, 400, payload);
         throw error;
       }
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         clearAccountSessionCookie(request, deploymentConfig),
@@ -1758,6 +1821,7 @@ async function routeHttp(
         if (payload) return sendJson(response, 400, payload);
         throw error;
       }
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         clearAccountSessionCookie(request, deploymentConfig),
@@ -2213,6 +2277,7 @@ async function routeHttp(
       await accountMatchStartPreferences?.delete(auth.account.accountId);
       await accountUiPreferences?.delete(auth.account.accountId);
       await accountStatistics?.deleteAccountData(auth.account.accountId);
+      await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
         clearAccountSessionCookie(request, deploymentConfig),
@@ -4848,7 +4913,10 @@ function parseWsMessage(raw: string): ClientWsMessage | null {
     const parsed = JSON.parse(raw) as ClientWsMessage;
     if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
       return null;
-    if (parsed.type === "request_state_update" && Object.keys(parsed.payload).length !== 0)
+    if (
+      parsed.type === "request_state_update" &&
+      Object.keys(parsed.payload).length !== 0
+    )
       return null;
     if (
       parsed.type === "player_clock_presence" &&

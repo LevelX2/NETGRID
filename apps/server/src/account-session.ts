@@ -146,7 +146,10 @@ export type AccountStorage = {
   loadCredential(
     credentialId: string,
   ): Promise<AccountCredentialRecord | undefined>;
-  saveSession(session: AccountSessionRecord): Promise<void>;
+  saveSession(
+    session: AccountSessionRecord,
+    replaceOthers?: boolean,
+  ): Promise<void>;
   loadSession(sessionId: string): Promise<AccountSessionRecord | undefined>;
   loadSessionByTokenHash(
     sessionTokenHash: string,
@@ -175,6 +178,7 @@ export type CreateAccountInput = {
 };
 
 export type CreateAccountSessionInput = {
+  replaceOthers?: boolean;
   accountId: string;
   deviceLabel?: string;
   sessionToken?: string;
@@ -299,7 +303,21 @@ export class InMemoryAccountStorage implements AccountStorage {
     return credential ? clone(credential) : undefined;
   }
 
-  async saveSession(session: AccountSessionRecord): Promise<void> {
+  async saveSession(
+    session: AccountSessionRecord,
+    replaceOthers = false,
+  ): Promise<void> {
+    if (this.sessions.get(session.sessionId)?.revokedAt) return;
+    if (replaceOthers) {
+      for (const other of this.sessions.values()) {
+        if (
+          other.accountId === session.accountId &&
+          !other.revokedAt &&
+          other.sessionId !== session.sessionId
+        )
+          other.revokedAt = session.createdAt;
+      }
+    }
     this.sessions.set(session.sessionId, clone(session));
   }
 
@@ -671,11 +689,29 @@ export class SqliteAccountStorage implements AccountStorage {
     return row ? credentialFromRow(row) : undefined;
   }
 
-  async saveSession(session: AccountSessionRecord): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO account_sessions (
+  async saveSession(
+    session: AccountSessionRecord,
+    replaceOthers = false,
+  ): Promise<void> {
+    if (replaceOthers) {
+      runSqliteTransaction(this.db, () => {
+        this.db
+          .prepare(
+            "UPDATE account_sessions SET revoked_at=? WHERE account_id=? AND session_id<>? AND revoked_at IS NULL",
+          )
+          .run(session.createdAt, session.accountId, session.sessionId);
+        this.writeSession(session);
+      });
+    } else {
+      runSqliteStorageOperation(() => this.writeSession(session));
+    }
+  }
+
+  private writeSession(session: AccountSessionRecord): void {
+    // A concurrent last-seen or CSRF update must never reactivate a revoked session.
+    this.db
+      .prepare(
+        `INSERT INTO account_sessions (
           session_id, account_id, session_token_hash, csrf_token_hash, credential_version,
           auth_strength, created_at, last_seen_at, expires_at, revoked_at, device_label
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -687,22 +723,21 @@ export class SqliteAccountStorage implements AccountStorage {
           last_seen_at = excluded.last_seen_at,
           expires_at = excluded.expires_at,
           revoked_at = excluded.revoked_at,
-          device_label = excluded.device_label`,
-        )
-        .run(
-          session.sessionId,
-          session.accountId,
-          session.sessionTokenHash,
-          session.csrfTokenHash,
-          session.credentialVersion,
-          session.authStrength,
-          session.createdAt,
-          session.lastSeenAt,
-          session.expiresAt,
-          session.revokedAt ?? null,
-          session.deviceLabel ?? null,
-        ),
-    );
+          device_label = excluded.device_label WHERE account_sessions.revoked_at IS NULL`,
+      )
+      .run(
+        session.sessionId,
+        session.accountId,
+        session.sessionTokenHash,
+        session.csrfTokenHash,
+        session.credentialVersion,
+        session.authStrength,
+        session.createdAt,
+        session.lastSeenAt,
+        session.expiresAt,
+        session.revokedAt ?? null,
+        session.deviceLabel ?? null,
+      );
   }
 
   async loadSession(
@@ -992,12 +1027,27 @@ export class AccountSessionService {
       expiresAt: input.expiresAt ?? this.expiresAt(now),
       ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
     };
-    await this.storage.saveSession(session);
+    await this.storage.saveSession(session, input.replaceOthers);
     return {
       sessionToken,
       csrfToken,
       session: accountSessionSelfView(session),
     };
+  }
+
+  async isSessionActive(sessionId: string): Promise<boolean> {
+    const session = await this.storage.loadSession(sessionId);
+    if (
+      !session ||
+      session.revokedAt ||
+      !(Date.parse(session.expiresAt) > Date.parse(this.now()))
+    )
+      return false;
+    const account = await this.storage.loadAccount(session.accountId);
+    return (
+      account?.status === "active" &&
+      account.credentialVersion === session.credentialVersion
+    );
   }
 
   async authenticateSessionToken(
