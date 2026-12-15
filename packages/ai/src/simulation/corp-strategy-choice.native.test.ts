@@ -441,10 +441,10 @@ describe("Corp strategic offer comparison before commitment", () => {
       reason: "opening_scope",
     },
     {
-      seed: "be449d63e44b05c55b3e44077ae9bb0e",
-      corp: "standard_corp_universal_fast_advance",
-      runner: "standard_classic_runner_prep_economy_pressure_2026_07_01",
-      index: 95,
+      seed: "b636218e7c29a72be2ed266b24674252",
+      corp: "standard_corp_mr96xg94",
+      runner: "standard_runner_ice_destruction_runner",
+      index: 21,
       reason: "no_current_agenda",
     },
   ])(

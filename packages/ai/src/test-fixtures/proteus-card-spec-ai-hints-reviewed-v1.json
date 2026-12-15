@@ -30,7 +30,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_3pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -178,7 +182,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_3pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -311,11 +319,9 @@
           "agenda",
           "score_plan",
           "agenda_3pt",
-          "no_ability_agenda",
           "ambush",
           "net_damage",
-          "hidden_zone",
-          "upgrade"
+          "hidden_zone"
         ],
         "planRoles": [
           "corp_score_agenda",
@@ -430,7 +436,6 @@
           "agenda",
           "score_plan",
           "agenda_2pt",
-          "no_ability_agenda",
           "hidden_zone"
         ],
         "planRoles": [
@@ -553,7 +558,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_2pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -599,7 +608,9 @@
         ],
         "functionSignals": [
           "damage.corp_damage_replacement",
-          "score.action_counter_bank"
+          "score.action_counter_bank",
+          "action.corp_counter_to_extra_action",
+          "score.banked_action_support"
         ],
         "conditions": [
           {
@@ -634,7 +645,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_2pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -692,7 +707,8 @@
         ],
         "functionSignals": [
           "economy.action",
-          "score.overadvance_action"
+          "score.overadvance_action",
+          "action.corp_recurring_extra_action"
         ],
         "conditions": [
           {
@@ -727,7 +743,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_2pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -918,7 +938,11 @@
         "side": "corp",
         "cardType": "agenda",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "agenda",
+          "score_plan",
+          "agenda_3pt"
+        ],
         "planRoles": [
           "corp_score_agenda",
           "score_next_turn"
@@ -1236,7 +1260,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -1373,7 +1398,8 @@
           "damage.payoff",
           "trace.source",
           "corp_ice.rez_economy",
-          "economy.generic"
+          "economy.generic",
+          "economy.rez_income"
         ],
         "tacticSignals": [
           "corp_ice.trace_source",
@@ -1614,7 +1640,10 @@
         ],
         "functionSignals": [
           "corp_ice.rez_economy",
-          "economy.generic"
+          "economy.generic",
+          "ice.future_pressure",
+          "ice.strength_modifier",
+          "economy.rez_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -1763,7 +1792,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -2101,7 +2131,10 @@
         "side": "corp",
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "sentry_ice",
+          "ice"
+        ],
         "planRoles": [
           "protect_hq",
           "protect_rnd",
@@ -2131,7 +2164,9 @@
         ],
         "functionSignals": [
           "corp_ice.rez_paid_scaling",
-          "ice.strength_modifier"
+          "ice.strength_modifier",
+          "corp_ice.conditional_end_run",
+          "corp_ice.paid_end_run"
         ],
         "costProfile": {
           "credits": 4
@@ -2163,7 +2198,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -2255,7 +2291,8 @@
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "code_gate_ice"
+          "code_gate_ice",
+          "ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -2286,7 +2323,9 @@
         ],
         "functionSignals": [
           "corp_ice.rez_paid_scaling",
-          "ice.strength_modifier"
+          "ice.strength_modifier",
+          "corp_ice.conditional_end_run",
+          "corp_ice.paid_end_run"
         ],
         "costProfile": {
           "credits": 3
@@ -2640,7 +2679,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "damage_ice"
+          "damage_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -2689,7 +2729,9 @@
           }
         ],
         "functionSignals": [
-          "corp_ice.net_damage"
+          "corp_ice.net_damage",
+          "corp_ice.conditional_end_run",
+          "corp_ice.activated_end_run"
         ],
         "tacticSignals": [
           "corp.remote_protection",
@@ -3090,7 +3132,10 @@
         "side": "corp",
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "sentry_ice",
+          "ice"
+        ],
         "planRoles": [
           "protect_hq",
           "protect_rnd",
@@ -3119,6 +3164,10 @@
             "confidence": "high",
             "rationale": "v2: Minotaur erzeugt position-skalierende ETR-Subroutinen, aber keinen Strength-Modifier."
           }
+        ],
+        "functionSignals": [
+          "corp_ice.conditional_end_run",
+          "corp_ice.position_end_run"
         ],
         "tacticSignals": [
           "corp.remote_protection"
@@ -3216,7 +3265,9 @@
           "corp_ice.runner_pay_or_end_run",
           "ice.etr",
           "corp_ice.rez_economy",
-          "economy.generic"
+          "economy.generic",
+          "corp_ice.conditional_end_run",
+          "economy.rez_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -3277,7 +3328,8 @@
         "roles": [
           "ice",
           "damage_ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -3385,7 +3437,8 @@
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "code_gate_ice"
+          "code_gate_ice",
+          "ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -3421,6 +3474,10 @@
               "credits": 2
             }
           }
+        ],
+        "functionSignals": [
+          "corp_ice.conditional_end_run",
+          "corp_ice.activated_end_run"
         ],
         "costProfile": {
           "credits": 2
@@ -3475,7 +3532,9 @@
         ],
         "functionSignals": [
           "corp_ice.end_run",
-          "ice.etr"
+          "ice.etr",
+          "risk.random_outcome",
+          "corp_ice.conditional_end_run"
         ],
         "tacticSignals": [
           "corp.remote_protection",
@@ -3531,7 +3590,10 @@
         "side": "corp",
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "wall_ice",
+          "ice"
+        ],
         "planRoles": [
           "protect_hq",
           "protect_rnd",
@@ -3576,7 +3638,9 @@
         ],
         "functionSignals": [
           "corp_ice.rez_paid_scaling",
-          "ice.strength_modifier"
+          "ice.strength_modifier",
+          "corp_ice.conditional_end_run",
+          "corp_ice.paid_end_run"
         ],
         "costProfile": {
           "credits": 4
@@ -3611,7 +3675,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -3683,6 +3748,7 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
+          "wall_ice",
           "etr_ice"
         ],
         "planRoles": [
@@ -3735,7 +3801,9 @@
           "corp_ice.runner_pay_or_end_run",
           "ice.etr",
           "corp_ice.rez_economy",
-          "economy.generic"
+          "economy.generic",
+          "corp_ice.conditional_end_run",
+          "economy.rez_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -3978,7 +4046,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -4224,7 +4293,8 @@
         "aiSupportStatus": "ai_supported",
         "roles": [
           "ice",
-          "etr_ice"
+          "etr_ice",
+          "wall_ice"
         ],
         "planRoles": [
           "protect_hq",
@@ -4341,7 +4411,10 @@
         ],
         "functionSignals": [
           "corp_ice.rez_economy",
-          "economy.generic"
+          "economy.generic",
+          "corp_ice.conditional_program_trash",
+          "tax.runner_credit",
+          "economy.rez_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -4418,6 +4491,9 @@
             "bankable": false,
             "repeatable": false
           }
+        ],
+        "functionSignals": [
+          "action.corp_future_extra_action"
         ],
         "costProfile": {
           "clicks": 1,
@@ -4499,7 +4575,8 @@
         "functionSignals": [
           "economy.controller_credit_burst",
           "economy.generic",
-          "economy.burst_credit"
+          "economy.burst_credit",
+          "economy.operation_income"
         ],
         "tacticSignals": [
           "economy.card",
@@ -4535,7 +4612,9 @@
         "side": "corp",
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "operation"
+        ],
         "planRoles": [],
         "valueHints": {},
         "strategicRole": [
@@ -4772,7 +4851,9 @@
         "side": "corp",
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "operation"
+        ],
         "planRoles": [],
         "valueHints": {},
         "strategicRole": [
@@ -5063,7 +5144,9 @@
         "side": "corp",
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "operation"
+        ],
         "planRoles": [
           "conditional_trace_tag_source"
         ],
@@ -5241,7 +5324,9 @@
         "side": "corp",
         "cardType": "operation",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "operation"
+        ],
         "planRoles": [
           "resource_denial"
         ],
@@ -5427,7 +5512,8 @@
         "roles": [
           "ambush",
           "net_damage",
-          "hidden_zone"
+          "hidden_zone",
+          "asset"
         ],
         "planRoles": [
           "rnd_access_trap"
@@ -5656,8 +5742,7 @@
         "roles": [
           "hidden_zone",
           "asset",
-          "ambush",
-          "upgrade"
+          "ambush"
         ],
         "planRoles": [
           "build_scoring_remote"
@@ -5792,7 +5877,9 @@
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "asset"
+        ],
         "planRoles": [
           "run_window_credit_reserve"
         ],
@@ -5913,7 +6000,9 @@
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "asset"
+        ],
         "planRoles": [
           "recover_economy"
         ],
@@ -6080,6 +6169,9 @@
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
         ],
+        "functionSignals": [
+          "ice.reorder"
+        ],
         "costProfile": {
           "credits": 1
         },
@@ -6109,7 +6201,9 @@
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "asset"
+        ],
         "planRoles": [
           "recover_economy"
         ],
@@ -6144,6 +6238,9 @@
               }
             ]
           }
+        ],
+        "functionSignals": [
+          "economy.trace_credit"
         ],
         "conditions": [
           {
@@ -6184,7 +6281,9 @@
         "side": "corp",
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "upgrade"
+        ],
         "planRoles": [
           "ambush_advancement_support"
         ],
@@ -6227,6 +6326,9 @@
             "targetType": "card",
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
+        ],
+        "functionSignals": [
+          "advance.access_window"
         ],
         "costProfile": {
           "credits": 0
@@ -6342,7 +6444,8 @@
           }
         ],
         "functionSignals": [
-          "risk.random_outcome"
+          "risk.random_outcome",
+          "ice.repeat_subroutine"
         ],
         "actionTacticSignals": [
           "effect:random_discard",
@@ -6444,6 +6547,9 @@
             "targetType": "installed_ice",
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
+        ],
+        "functionSignals": [
+          "ice.repeat_subroutine"
         ],
         "costProfile": {
           "credits": 0
@@ -6774,7 +6880,8 @@
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "hidden_zone"
+          "hidden_zone",
+          "asset"
         ],
         "planRoles": [],
         "valueHints": {
@@ -6804,7 +6911,9 @@
         ],
         "functionSignals": [
           "access.archives_safe_exception",
-          "access.rnd_reveal_requirement"
+          "access.rnd_reveal_requirement",
+          "ice.mark_breaker",
+          "access.punish"
         ],
         "tacticSignals": [
           "access.archives_safe_exception",
@@ -6908,6 +7017,9 @@
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
         ],
+        "functionSignals": [
+          "remote.content_swap"
+        ],
         "costProfile": {
           "credits": 2
         },
@@ -6942,7 +7054,9 @@
         "side": "corp",
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "upgrade"
+        ],
         "planRoles": [
           "build_scoring_remote"
         ],
@@ -7095,6 +7209,9 @@
             "hiddenInfoPolicy": "public_or_controller_known_only"
           }
         ],
+        "functionSignals": [
+          "economy.corp_run_temporary_credit"
+        ],
         "tacticSignals": [
           "economy.card"
         ],
@@ -7228,7 +7345,8 @@
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
         "roles": [
-          "hidden_zone"
+          "hidden_zone",
+          "upgrade"
         ],
         "planRoles": [],
         "valueHints": {},
@@ -7344,6 +7462,10 @@
             "rationale": "Run redirect/control supports remote defense but adds no planner or legality behavior. Node/Asset type and subtypes remain card data and are not mirrored as tactic signals."
           }
         ],
+        "functionSignals": [
+          "run.corp_redirect",
+          "remote.bait"
+        ],
         "costProfile": {
           "credits": 3
         },
@@ -7378,7 +7500,8 @@
         "roles": [
           "ambush",
           "net_damage",
-          "hidden_zone"
+          "hidden_zone",
+          "asset"
         ],
         "planRoles": [],
         "valueHints": {
@@ -7463,7 +7586,9 @@
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
+        "roles": [
+          "asset"
+        ],
         "planRoles": [
           "find_economy"
         ],
@@ -7558,7 +7683,8 @@
         "functionSignals": [
           "economy.generic",
           "economy.own_rezzed_ice_liquidation",
-          "ice.trash"
+          "ice.trash",
+          "economy.asset_income"
         ],
         "tacticSignals": [
           "economy.card"

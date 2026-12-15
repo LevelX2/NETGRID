@@ -2,6 +2,12 @@ import {
   configurableDeckCoverageCandidates,
   deckBreakerCoverage,
 } from "./deck-breaker-coverage";
+import {
+  agendaDiscountTargets,
+  scoreAccelerationSignals,
+  corpIncomeSignals,
+  icePressureSignals,
+} from "./corp-deck-functions";
 import type { KnownHintBreakerCoverage } from "./hint-ontology";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { Side } from "@netgrid/shared";
@@ -31,7 +37,7 @@ import {
 // verwendeten Strategiequellen erhöhen. Das Standarddeck-Guide-Gate prüft die
 // resultierenden Profile zusätzlich vollständig.
 export const DECK_STRATEGY_PROFILE_ANALYSIS_REVISION =
-  "deck-strategy-profile-v3" as const;
+  "deck-strategy-profile-v4" as const;
 
 export type DeckStrategyConfidence = "low" | "medium" | "high";
 
@@ -539,8 +545,38 @@ function canonicalDoctrineFunctionSignals(
   )
     signals.add("setup.search");
 
+  // A delay on the agenda itself (e.g. installation by the Runner) cannot
+  // protect other agendas. Only a fort upgrade provides this support.
   if (
     hint.side === "corp" &&
+    hint.cardType === "upgrade" &&
+    hint.functionSignals?.some((s) =>
+      [
+        "access.corp_delayed_agenda_score",
+        "run.corp_server_lock",
+        "run.corp_pay_or_end_run",
+        "run.random_end",
+        "ice.corp_fort_defense",
+        "run.reactive_install",
+      ].includes(s),
+    )
+  )
+    signals.add("remote.scoring_protection");
+  if (
+    hint.side === "corp" &&
+    hint.cardType === "ice" &&
+    hint.functionSignals?.some((s) =>
+      [
+        "corp_ice.next_ice_break_lock",
+        "corp_ice.next_ice_jack_out_lock",
+      ].includes(s),
+    )
+  )
+    signals.add("ice.future_pressure");
+
+  if (
+    hint.side === "corp" &&
+    !hint.functionSignals?.includes("action.corp_action_refund") &&
     hint.actionCapacityProfiles?.some(
       (profile) =>
         profile.recipient === "corp" &&
@@ -592,17 +628,54 @@ function deckStrategyStats(
       | undefined;
     const cardType = hint?.cardType ?? runtimeCard?.type;
     const functionSignals = sortedUnique([
-      ...(hint?.functionSignals ?? []),
+      ...(hint?.functionSignals ?? []).filter(
+        (signal) =>
+          !(
+            snapshot.side === "corp" &&
+            signal === "tag.source" &&
+            hint?.functionSignals?.includes("tag.follow_up")
+          ),
+      ),
       ...canonicalDoctrineFunctionSignals(hint),
     ]);
+    if (
+      snapshot.side === "corp" &&
+      functionSignals.includes("score.agenda_difficulty_discount") &&
+      agendaDiscountTargets(entry.cardId, sortedCards).length
+    ) {
+      functionSignals.push("score.compatible_discount");
+      functionSignals.sort();
+    }
+    // A printed reduction alone is not a strategy when no agenda can use it.
+    // Keep independent support on cards with more than one function.
+    const unavailableDiscount =
+      snapshot.side === "corp" &&
+      functionSignals.includes("score.agenda_difficulty_discount") &&
+      !functionSignals.includes("score.compatible_discount");
+    const usableAnchor = (id: string) => {
+      if (!unavailableDiscount) return true;
+      if (id === "corp.fast_advance")
+        return scoreAccelerationSignals.some((s) =>
+          functionSignals.includes(s),
+        );
+      if (id === "corp.remote_scoring")
+        return functionSignals.some((s) =>
+          ["remote.scoring_protection", "remote.agenda_steal_tax"].includes(s),
+        );
+      return true;
+    };
     const derivedStrategyAnchors = sortedUnique(
-      (hint?.strategyAnchors ?? []).filter((strategyId) =>
-        strategyMatchesSide(strategyId, snapshot.side),
+      (hint?.strategyAnchors ?? []).filter(
+        (strategyId) =>
+          strategyMatchesSide(strategyId, snapshot.side) &&
+          usableAnchor(strategyId),
       ),
     );
     const roles = sortedUnique(hint?.roles ?? []);
     const planRoles = sortedUnique(hint?.planRoles ?? []);
-    const lineSupport = sortedUnique(hint?.lineSupport ?? []);
+    const lineSupport = sortedUnique(
+      (hint?.lineSupport ?? []).filter(usableAnchor),
+    );
     const strategicRoles = sortedUnique(hint?.strategicRole ?? []);
     const accessBreakerCoverageBlocked = breakerProfileBlocksAccessCoverage(
       hint?.breakerProfile,
@@ -944,6 +1017,13 @@ function supportComponentScore(
         2,
       );
     case "assetDensity":
+      if (stats.side === "corp")
+        return evidenceFromSignals(
+          stats,
+          dimension,
+          ["economy.asset_income", "economy.debt"],
+          3,
+        );
       return evidenceFromSignalsAndType(
         stats,
         dimension,
@@ -992,6 +1072,8 @@ function supportComponentScore(
     case "earlyIce":
       return earlyIceSupport(stats, dimension);
     case "economy":
+      if (stats.side === "corp")
+        return evidenceFromSignals(stats, dimension, corpIncomeSignals, 4);
       return evidenceFromSignals(
         stats,
         dimension,
@@ -1008,7 +1090,7 @@ function supportComponentScore(
           "economy.trace_credit",
           "economy.trash_credit",
         ],
-        stats.side === "runner" ? 3 : 4,
+        3,
       );
     case "eventDensity":
       return evidenceFromCardType(stats, "event", dimension, 3);
@@ -1051,6 +1133,7 @@ function supportComponentScore(
         dimension,
         [
           "remote.asset_economy",
+          "economy.asset_income",
           "remote.scoring_protection",
           "remote.bait",
           "remote.ambush",
@@ -1062,20 +1145,16 @@ function supportComponentScore(
       return evidenceFromSignals(
         stats,
         dimension,
-        ["economy.rez_discount", "economy.recurring", "economy.generic"],
+        [
+          "economy.rez_discount",
+          "economy.corp_install_rez_credit",
+          "ice.corp_free_rez",
+          ...corpIncomeSignals,
+        ],
         3,
       );
     case "scoreAcceleration":
-      return evidenceFromSignals(
-        stats,
-        dimension,
-        [
-          "score.advance_burst",
-          "score.agenda_action",
-          "score.fast_advance_support",
-        ],
-        2,
-      );
+      return evidenceFromSignals(stats, dimension, scoreAccelerationSignals, 2);
     case "scorePlan":
       return scorePlanSupport(stats, dimension, anchorEvidence);
     case "searchOrDraw":
@@ -1124,9 +1203,7 @@ function supportComponentScore(
           "advance.overadvance_payoff",
           "score.overadvance_bonus",
           "score.overadvance_scaling",
-          "score.advance_burst",
-          "score.agenda_action",
-          "score.fast_advance_support",
+          ...scoreAccelerationSignals,
         ],
         2,
       );
@@ -1201,7 +1278,7 @@ function supportComponentScore(
       return evidenceFromSignals(
         stats,
         dimension,
-        ["trace.source", "economy.trace_credit"],
+        ["trace.source", "economy.trace_credit", "trace.corp_credit_support"],
         2,
       );
     default:
@@ -1216,27 +1293,33 @@ function evidenceFromSignals(
   dimension: string,
   signalIds: string[],
   fullSupportCount: number,
+  cardType?: string,
 ): { score: number; evidence: DeckStrategyEvidence[] } {
   const signalSet = new Set(signalIds);
-  const evidence = stats.cards
-    .filter((card) =>
+  const matched = stats.cards.filter(
+    (card) =>
+      (cardType === undefined || card.cardType === cardType) &&
       card.functionSignals.some((signal) => signalSet.has(signal)),
-    )
-    .flatMap((card) =>
-      card.functionSignals
-        .filter((signal) => signalSet.has(signal))
-        .map((signal) => ({
-          cardId: card.cardId,
-          quantity: card.quantity,
-          source: "functionSignal" as const,
-          signal,
-          reason: `support:${dimension}`,
-        })),
-    );
-  const count = signalIds.reduce(
-    (sum, signal) => sum + (stats.functionSignalCounts[signal] ?? 0),
-    0,
   );
+  const evidence = matched.flatMap((card) =>
+    card.functionSignals
+      .filter((signal) => signalSet.has(signal))
+      .map((signal) => ({
+        cardId: card.cardId,
+        quantity: card.quantity,
+        source: "functionSignal" as const,
+        signal,
+        reason: `support:${dimension}`,
+      })),
+  );
+  // Explain every matching function, but a Corp copy supports a dimension once.
+  const count =
+    stats.side === "corp"
+      ? matched.reduce((n, c) => n + c.quantity, 0)
+      : signalIds.reduce(
+          (sum, signal) => sum + (stats.functionSignalCounts[signal] ?? 0),
+          0,
+        );
   return {
     score: supportCountScore(count, fullSupportCount),
     evidence: sortedEvidence(evidence),
@@ -1438,15 +1521,9 @@ function iceSupport(
   const signalSupport = evidenceFromSignals(
     stats,
     dimension,
-    [
-      "ice.etr",
-      "ice.future_pressure",
-      "tax.ice",
-      "trace.source",
-      "tag.source",
-      "damage.payoff",
-    ],
+    icePressureSignals,
     4,
+    "ice",
   );
   return {
     score: Math.max(typeSupport.score, signalSupport.score),
@@ -1535,7 +1612,11 @@ function remoteScoringSupport(
     score: Math.max(
       signalSupport.score,
       supportCountScore(
-        remoteAnchorEvidence.reduce((sum, entry) => sum + entry.quantity, 0),
+        [
+          ...new Map(
+            remoteAnchorEvidence.map((row) => [row.cardId, row.quantity]),
+          ).values(),
+        ].reduce((sum, quantity) => sum + quantity, 0),
         2,
       ),
     ),
@@ -1555,11 +1636,7 @@ function scorePlanSupport(
   const acceleration = evidenceFromSignals(
     stats,
     dimension,
-    [
-      "score.advance_burst",
-      "score.agenda_action",
-      "score.fast_advance_support",
-    ],
+    scoreAccelerationSignals,
     2,
   );
   return {
@@ -1944,6 +2021,8 @@ function buildCorpProfiles(
 ): CorpDeckStrategyProfiles {
   const programTrashCount = cardsWithSignalsAndType(stats, "ice", [
     "corp_ice.program_trash",
+    "corp_ice.conditional_program_trash",
+    "corp_ice.future_program_trash",
   ]);
   const regionSupport = stats.cards
     .filter(
@@ -1956,43 +2035,44 @@ function buildCorpProfiles(
     )
     .reduce((sum, card) => sum + card.quantity, 0);
   const operationEconomy = cardsWithSignalsAndType(stats, "operation", [
-    "economy.action",
-    "economy.advanceable",
-    "economy.burst",
-    "economy.counter",
-    "economy.finite_pool",
-    "economy.generic",
-    "economy.recurring",
-    "economy.start_of_turn",
-    "economy.trace_credit",
+    "economy.operation_income",
+    "economy.conditional_operation",
+    "economy.rd_liquidation",
+    "economy.stolen_agenda_recovery",
   ]);
-  const assetEconomy = Math.max(
-    stats.functionSignalCounts["remote.asset_economy"] ?? 0,
-    cardsWithSignalsAndType(stats, "asset", [
-      "economy.generic",
-      "economy.recurring",
-      "economy.start_of_turn",
-      "economy.counter",
-    ]),
-  );
+  const assetEconomy = cardsWithSignalsAndType(stats, "asset", [
+    "economy.asset_income",
+    "economy.debt",
+  ]);
   return {
     iceProfile: {
-      etr: stats.functionSignalCounts["ice.etr"] ?? 0,
+      etr: cardsWithSignalsAndType(stats, "ice", [
+        "ice.etr",
+        "corp_ice.conditional_end_run",
+      ]),
       trace: cardsWithSignalsAndType(stats, "ice", ["trace.source"]),
       tag: cardsWithSignalsAndType(stats, "ice", ["tag.source"]),
-      damage: cardsWithSignalsAndType(stats, "ice", ["damage.payoff"]),
+      damage: cardsWithSignalsAndType(stats, "ice", [
+        "damage.payoff",
+        "corp_ice.meat_damage",
+        "corp_ice.net_damage",
+        "corp_ice.brain_damage",
+        "corp_ice.future_damage",
+      ]),
       programTrash: programTrashCount > 0 ? programTrashCount : "unknown",
       futureEncounter: stats.functionSignalCounts["ice.future_pressure"] ?? 0,
-      taxRunCost:
-        (stats.functionSignalCounts["tax.ice"] ?? 0) +
-        (stats.functionSignalCounts["tax.remote"] ?? 0) +
-        (stats.functionSignalCounts["ice.etr"] ?? 0),
+      taxRunCost: supportCopies(stats, [
+        "tax.ice",
+        "tax.remote",
+        "ice.etr",
+        "corp_ice.conditional_end_run",
+        "run.break_cost_penalty",
+        "corp_ice.encounter_tax",
+        "run.corp_pay_or_end_run",
+      ]),
     },
     scoreProfile: {
-      scoreAcceleration:
-        (stats.functionSignalCounts["score.advance_burst"] ?? 0) +
-        (stats.functionSignalCounts["score.agenda_action"] ?? 0) +
-        (stats.functionSignalCounts["score.fast_advance_support"] ?? 0),
+      scoreAcceleration: supportCopies(stats, scoreAccelerationSignals),
       agendaInstallAdvanceScoreSupport:
         (stats.cardTypeCounts.agenda ?? 0) +
         Math.round(
@@ -2009,8 +2089,19 @@ function buildCorpProfiles(
       operationEconomy,
       assetEconomy,
       rezSupport: stats.functionSignalCounts["economy.rez_discount"] ?? 0,
-      recurring: stats.functionSignalCounts["economy.recurring"] ?? 0,
-      finite: stats.functionSignalCounts["economy.finite_pool"] ?? 0,
+      recurring: supportCopies(stats, [
+        "economy.turn_start_credit",
+        "economy.recurring",
+      ]),
+      finite: stats.cards.reduce(
+        (n, c) =>
+          n +
+          (c.functionSignals.includes("economy.finite_pool") &&
+          c.functionSignals.includes("economy.hosted_credit_cashout")
+            ? c.quantity
+            : 0),
+        0,
+      ),
     },
     punishProfile: {
       tagSources: stats.functionSignalCounts["tag.source"] ?? 0,
@@ -2081,6 +2172,14 @@ function riskyEconomyCount(stats: DeckStrategyStats): number | "unknown" {
     })
     .reduce((sum, card) => sum + card.quantity, 0);
   return risky > 0 ? risky : "unknown";
+}
+
+function supportCopies(stats: DeckStrategyStats, signals: string[]) {
+  return stats.cards.reduce(
+    (n, c) =>
+      n + (c.functionSignals.some((s) => signals.includes(s)) ? c.quantity : 0),
+    0,
+  );
 }
 
 function cardsWithSignalsAndType(

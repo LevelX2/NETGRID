@@ -716,14 +716,16 @@ export function deriveGenericTypedHintOverlay(
         kind: "global_modifier",
         scope: "remote",
         timing: "persistent",
-        target: `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        target: `score.${modifier.appliesTo.subtype ?? "agenda"}_difficulty_${operation}`,
         amount: modifier.amount,
         repeatable: true,
       });
       overlay.functionSignals.push(
         `remote.agenda_difficulty_${operation}`,
         `score.agenda_difficulty_${operation}`,
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        ...(modifier.appliesTo.subtype === undefined
+          ? []
+          : [`score.${modifier.appliesTo.subtype}_difficulty_${operation}`]),
       );
     }
     if (modifier.kind === "steal_cost") {

@@ -513,13 +513,32 @@ bleibt beim bestehenden Defense-Dienst und der gebundenen Score-Choice.
 Ein solcher Einzel-ICE-Effekt verlangt keinen erfundenen Fortparameter.
 Fehlende tatsächliche Fortbindungen scheitern weiterhin sichtbar.
 
-Das Deckstrategieprofil übernimmt `score.fast_advance_support` aus den
-aktuellen kanonischen Kartenhints in den Scorebeschleunigungswert sowie die
-Supportnachweise für Fast Advance, Scoreplan und Advancement-Fenster. Ein
-vorhandener Countertransfer oder eine Counterplatzierung darf nicht allein
-wegen älterer Signalnamen als fehlende Unterstützung erscheinen. Diese
-statische Kapazität ist keine aktuelle Aktionszulassung: Verbraucher,
-Counterquelle, Kosten und Frist prüft weiterhin der konkrete Score-Owner.
+Das Deckstrategieprofil `deck-strategy-profile-v4` zählt bei der Corp
+die Kopien pro Unterstützungsmerkmal. Mehrere passende Signale einer Karte
+erklären den Beitrag, erhöhen aber die Kopienzahl innerhalb desselben
+Merkmals nicht. Verschiedene Verwendungen derselben Karte bleiben sichtbar.
+
+- Die Wertungsbeschleunigung, der Wertungsplan und das Fortschrittsfenster
+  verwenden gemeinsame Kriterien für Marker, zusätzliche Aktionen und
+  passende Ermäßigungen. Eine aktivierbare Agenda allein belegt keine
+  Beschleunigung. Ein Rabatt ohne Ziel trägt weder die schnelle Wertung
+  noch das Wertungsfort als Strategie. Das Inventar hält Zielkarten,
+  erforderliche Wertung oder Rezzen und Fortbindung fest.
+- Die Vorbereitung unterscheidet sofortige Aktionen, spätere Aktionen aus
+  einem Vorrat, Erstattungen und Wertungen mit Installationsfrist. Wer
+  einen Marker als Einkommen nutzt, kann ihn nicht mehr übertragen.
+- Die Wirtschaftsmerkmale unterscheiden Betriebseinnahmen, Erträge beim
+  Rezzen und Auszahlungen mit oder ohne Klick. Ein Speicher eigener Credits
+  oder ein reines Trace-Budget deckt keine allgemeine Finanzierung.
+- Die ICE-Dichte verwendet nur ICE. Das Profil erfasst auch bedingte
+  Run-Enden und spätere Programmverluste als Potenzial. Eine Sperre oder
+  Verzögerung durch ein Upgrade kann das Fort schützen. Ein Effekt auf
+  der gestohlenen Agenda selbst schützt keine zweite Agenda. Ein Effekt,
+  der einen Tag voraussetzt, liefert keinen ersten Tag.
+
+Die statische Kapazität ist keine aktuelle Aktionszulassung. Die konkrete
+Planung prüft verfügbare Quelle, Kosten, konkurrierende Verwendungen,
+Gegenspiel und Frist anhand der zulässigen Sicht und der Engine-Angebote.
 
 Die Schutzbewertung für den nächsten Runnerzug berücksichtigt neben liquiden
 Credits die öffentlich gespeicherten, dann auszahlbaren Credits. Die Engine

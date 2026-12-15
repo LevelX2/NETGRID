@@ -2598,8 +2598,8 @@ daraus eine Strategie und passende Werkzeuge ableiten. Schließlich muss
 am konkreten Planangebot sichtbar sein, ob das Werkzeug jetzt verfügbar
 und bezahlbar ist und welche andere Verwendung dafür entfällt.
 
-Stichproben aus den zwölf Decks zeigen unterschiedliche Grenzen des
-Zusatzversuchs.
+Die folgenden Stichproben aus den zwölf Decks beziehen sich auf den
+damaligen Zusatzversuch vor der Revision des Deckprofils.
 
 - **Overtime Incentives** gewährt zwei Aktionen. Die Planrolle
   `corp_action_burst`, die Zuordnung `extra_action_burst` zur schnellen
@@ -2617,15 +2617,49 @@ Zusatzversuchs.
   ist vorhanden. Der Anteil solcher Karten am Deck sagt weder die
   verbleibende Auszahlung noch die dafür nötigen Klicks voraus.
 
-Für die nächste Serie zuerst die Corp-Karten nach tatsächlichen
-Fähigkeiten mit den Rollen abgleichen. Jeweils die erste Stelle einer
-Abweichung korrigieren. Fehlende Funktionssignale allein sind kein
-Nachweis für eine fehlende Rolle. Bei korrekten Hinweisen und fehlender
-strategischer Wirkung ist die Verarbeitung zu prüfen. Die Gegenprobe
-soll bei gleicher Deckliste die verfügbare Karte, ihre fehlende
-Voraussetzung und konkurrierende Verwendungen unterscheiden. Die
-Strategiebewertung erhält daraus Kosten, Fristen und verfügbare
-Wirkungen. Kartennamen dienen hier nur als Beispiele.
+#### Revision der Corp-Kartenrollen und der Deckanalyse
+
+Der Abgleich mit den strukturierten Kartenfähigkeiten erfasst alle 349
+Corp-Karten der stabilen Sets. 187 gehören zum Originalset, 77 zu Proteus,
+27 zu Classic, 10 zu Chrysalid Matrix und 48 zu Repeat Intrusion Patterns.
+Maintenance Window und Testkarten bleiben außerhalb der Auswertung.
+Im Vergleich zu `fdf15cb03b` ändern sich 242 Hinweise. 173 Karten
+erhalten geänderte Rollen, 129 geänderte Funktionssignale. Beide Gruppen
+überschneiden sich. Vorher hatten 78 Karten eine leere Rollenliste und 21
+Agenden keine Agenda-Rolle. Jetzt trägt jede Karte ihren tatsächlichen
+Typ. Tycho Extension hat als einzige Karte kein eigenes Funktionssignal.
+Ihre Wertung ist über die Agenda- und Punkterolle belegt.
+
+Das [Deckprofil und das Inventar](corp-plan-contracts.md) unterscheiden
+mit Revision 4 unter anderem Nettoaktionen und Erstattungen, Einnahmen
+und eigenes Guthaben sowie Voraussetzungen für Agendarabatte. Die
+Kombination aus Quelle und Ziel zählt. Research Bunker kann eine
+Research-Agenda im selben Fort unterstützen. Synthetic Intelligence
+behält trotzdem die Installationsfrist. Eine zweite Gegenprobe im
+Checkpoint 978d enthält Artificial Security Directors, aber keine
+Black-Ops-Agenda. Dort trägt die Ermäßigung keine schnelle Wertung.
+
+Bei identischen Listen der 64 stabilen Corp-Standarddecks ändern sich
+59 Teilprofile und bei 55 Decks die Strategiewerte. 19 Decks erhalten
+eine andere Auswahl an Hauptstrategien, drei weitere eine andere
+Reihenfolge. 63 Decks erhalten mindestens eine Hauptstrategie.
+Bei „TRQ 23 – Golden Loop – Corporate Negotiating Center“ passen die
+Untertypen der drei Agenden wechselseitig zu ihren Ermäßigungen. In acht
+Decks rückt die gestaffelte ICE-Verteidigung auf den ersten Rang. Im
+Spielvergleich ist zu prüfen, ob diese Decks günstige Wertungsfenster
+verpassen. Rent-to-Own in der Grundfassung bleibt wegen
+`low_rez_economy` ohne Hauptstrategie. Aufgeschobene Rez-Kosten ersetzen
+kein Einkommen. Die Auswertung pro Karte und Deck liegt lokal unter
+`docs/Berichte/2026-12-15_NETGRID-KI-Kartenrollen-Corporation.html`.
+
+Der Vergleich misst die Deckanalyse. Die folgenden Partieergebnisse
+gehören zur früheren Auswertung. Für eine Aussage über Spielstärke den
+neuen Stand auf identischen Starts gegen den bisherigen spielen und
+getrennt ausweisen, welche Planangebote sich ändern. Die nächste
+Trainingsserie ermittelt die Merkmale aus dem neuen Stand. Eine
+Gegenprobe muss bei gleicher Liste das verfügbare Werkzeug, die fehlende
+Voraussetzung und konkurrierende Verwendungen trennen. Die bisherige
+Serie und ihre trainierten Modelle behalten ihre ursprüngliche Bindung.
 
 ### Ergebnisse auf vier getrennten Corp-Decks
 
