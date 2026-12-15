@@ -145,9 +145,12 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source.startsWith(
+    (context.input.playerView.pendingChoice.source.startsWith(
       "proteus.return_runner_programs:",
-    )
+    ) ||
+      context.input.playerView.pendingChoice.source.startsWith(
+        "rip.access_mark:",
+      ))
   ) {
     return undefined;
   }

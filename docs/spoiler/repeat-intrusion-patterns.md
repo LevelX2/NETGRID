@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 38 spielbar · 116 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 39 spielbar · 115 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 27 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 28 von 77 Karten spielbar
 
 ### Agenda
 
@@ -766,7 +766,7 @@ If Runner trashes Remote Development Station, discard 1 card for each advancemen
 
 #### RIP-C069 · RIP-Datenbank / RIP Database
 
-**Node – RIP** · Rez 2 · Trashkosten 0 · Common · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 1
+**Node – RIP** · Rez 2 · Trashkosten 0 · Common · [ID 1169](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 1
 
 **DE** Alle RIP-ICE erhalten +1 Stärke.<br>
 Greift der Runner auf die RIP-Datenbank zu, gib einem Icebreaker einen RIP-Marker. Ignoriere diesen Effekt, wenn die RIP-Datenbank nicht gerezzt ist.<br>

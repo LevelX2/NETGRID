@@ -2701,6 +2701,7 @@
       }
     },
     "details": {
+      "ripAccessChooseTarget": "{source}: Die Korp wählt einen installierten Icebreaker für 1 RIP-Marker.",
       "ripAccessNoTargets": "{source}: Keine installierten Icebreaker; keine RIP-Marker gelegt.",
       "iceReserve_preparation_opened": "{source}: ICE aus Archives können als offene, inaktive Ersatzteile eingelagert werden.",
       "iceReserve_preparation_declined": "{source}: Keine Ersatzteile eingelagert.",

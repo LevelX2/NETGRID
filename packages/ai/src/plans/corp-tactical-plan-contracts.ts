@@ -65,7 +65,7 @@ export type CorpAmbushSignal = {
     targetExpiry?: CorpAccessTargetExpiry;
     damageQuote?: import("@netgrid/shared").CorpAccessDamagePaymentQuote;
   };
-  accessProgramBounceChoiceBinding?: {
+  accessProgramTargetChoiceBinding?: {
     actionId: string;
     choiceId: string;
     choiceSource: string;

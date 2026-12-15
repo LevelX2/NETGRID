@@ -6,6 +6,7 @@ import {
 import {
   apply,
   putCorpRootInRemote,
+  putCorpIceOnServer,
   installRunnerProgramForTest,
   setCardCounterForTest,
   toRunnerTurnFromCorpMain,
@@ -71,21 +72,30 @@ export function startRdAccess(state: GameState, server = "rd") {
   throw Error("R&D access not reached");
 }
 
-export function simonGravesSetup(rezzed: boolean) {
+export function simonGravesSetup(rezzed: boolean, sourceId = 1177) {
   let state = createGameAfterSetup({
     seed: "rip-simon-graves-access",
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 226, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        { id: 226, quantity: 1 },
+        { id: 248, quantity: 1 },
+      ],
     },
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
-      cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 1177, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        ...[sourceId, 1116, 1133].map((id) => ({ id, quantity: 1 })),
+      ],
     },
   });
   state = apply(state, "corp", (a) => a.type === "mandatory_draw");
-  const source = putCorpRootInRemote(state, 1177);
-  state.corp.credits = 7;
+  const source = putCorpRootInRemote(state, sourceId);
+  const ripIce = putCorpIceOnServer(state, "rd", 1116);
+  const regularIce = putCorpIceOnServer(state, "hq", 1133);
+  state.corp.credits = sourceId === 1169 ? 10 : 7;
   if (rezzed)
     state = apply(
       state,
@@ -94,5 +104,7 @@ export function simonGravesSetup(rezzed: boolean) {
     );
   state = toRunnerTurnFromCorpMain(state);
   const breaker = installRunnerProgramForTest(state, 226);
-  return { state, breaker, source };
+  const second =
+    sourceId === 1169 ? installRunnerProgramForTest(state, 248) : undefined;
+  return { state, breaker, second, source, ripIce, regularIce };
 }

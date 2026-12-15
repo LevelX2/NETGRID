@@ -517,6 +517,13 @@ export type CardAccessEffectImplementation = {
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | {
+      kind: "choose_installed_icebreaker_counter";
+      chooser: "corp";
+      counterType: "rip";
+      amount: 1;
+      visibility: "public";
+    }
+  | {
       kind: "prohibit_accessed_fort_runs_until_turn_end";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }

@@ -12,7 +12,10 @@ import { expect, it } from "vitest";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { observedDoorwayFixture } from "../../../tests/cards/observed-doorway/fixture";
-import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  applyChoice,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { formatSemanticChronicleEffect } from "../features/chronicle/model/localized-effect";
 import type { ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
@@ -364,6 +367,51 @@ it.each(["de", "en", "fr"] as const)(
         );
         for (const id of [1109, 1173, 1116])
           expect(html).toContain(titles[id]!.title);
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "shows RIP Database choice and resulting marker in the rendered timeline (%s)",
+  (locale) => {
+    const f = simonGravesSetup(true, 1169);
+    const access = startRdAccess(f.state, "r1");
+    const next = applyChoice(access, "corp", `card_${f.breaker}`);
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(next, side).publicEvents.slice(-2);
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={titles}
+              displayMode="text-card"
+              detailMode={detailMode}
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        expect(html).toContain(titles[1169]!.title);
+        expect(html).toContain(titles[226]!.title);
+        expect(html).toContain(
+          messages[locale].Chronicle.details.ripAccessChooseTarget
+            .split(": ")
+            .at(-1),
+        );
       }
     }
   },
