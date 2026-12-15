@@ -109,6 +109,97 @@ async function handshake(server, from) {
     });
   });
 }
+async function verifyPrivateSessions(server, password) {
+  const post = (route, body, auth) =>
+    fetch(server + "/api/account/" + route, {
+      method: "POST",
+      headers: {
+        origin,
+        "content-type": "application/json",
+        ...(auth
+          ? { cookie: auth.cookie, "x-netgrid-csrf": auth.csrfToken }
+          : {}),
+      },
+      body: JSON.stringify(body),
+    });
+  const session = async (response) => {
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get("set-cookie")?.split(";")[0];
+    const { csrfToken, account } = await response.json();
+    assert.ok(cookie && csrfToken);
+    return { cookie, csrfToken, role: account.role };
+  };
+  const status = async ({ cookie }) =>
+    (await fetch(server + "/api/account/session", { headers: { cookie } }))
+      .status;
+  const sockets = [];
+  const open = async ({ cookie }) => {
+    const socket = new WebSocket(server.replace("http:", "ws:") + "/ws", {
+      origin,
+      headers: { cookie },
+      handshakeTimeout: 5000,
+    });
+    sockets.push(socket);
+    await once(socket, "open");
+    return socket;
+  };
+  const closed = async (socket) => {
+    const [code] = await once(socket, "close", {
+      signal: AbortSignal.timeout(10000),
+    });
+    assert.equal(code, 4001);
+  };
+  try {
+    const login = (password) =>
+      post("login", { loginName: "testadmin", password });
+    const admin = await session(await login(password));
+    const a = await open(admin);
+    const b = await open(admin);
+    assert.equal((await login(password + "x")).status, 401);
+    assert.equal(await status(admin), 200);
+    const players = [];
+    for (let i = 1; i <= 3; i++) {
+      const invite = await post(
+        "admin/invites",
+        { loginName: "tester-" + i, displayName: "Test " + i },
+        admin,
+      );
+      assert.equal(invite.status, 201);
+      const { inviteToken } = await invite.json();
+      const accept = () =>
+        post("invites/" + inviteToken + "/accept", {
+          password: randomBytes(24).toString("hex"),
+        });
+      const player = await session(await accept());
+      assert.equal(player.role, "user");
+      assert.equal((await accept()).status, 404);
+      players.push({ auth: player, socket: await open(player) });
+    }
+    assert.equal(a.readyState, WebSocket.OPEN);
+    assert.equal(b.readyState, WebSocket.OPEN);
+    const [, , next] = await Promise.all([
+      closed(a),
+      closed(b),
+      login(password).then(session),
+    ]);
+    assert.equal(await status(admin), 401);
+    assert.equal(await status(next), 200);
+    const current = await open(next);
+    const [, logout] = await Promise.all([
+      closed(current),
+      post("logout", {}, next),
+    ]);
+    assert.equal(logout.status, 200);
+    assert.equal(await status(next), 401);
+    for (const { auth, socket } of players) {
+      assert.equal(await status(auth), 200);
+      assert.equal(socket.readyState, WebSocket.OPEN);
+    }
+    console.log("PRIVATE_SESSIONS_OK 3 invites, 2 tabs, replacement, logout");
+  } finally {
+    for (const socket of sockets) socket.terminate();
+  }
+}
 try {
   // A synthetic WebP exercises the external image root without any personal files.
   const manifest = JSON.parse(
@@ -153,6 +244,24 @@ try {
         },
       ),
     );
+  const password = randomBytes(24).toString("hex");
+  execFileSync(
+    process.execPath,
+    ["runtime.mjs", "account-auth", "bootstrap", "testadmin", "Test Admin"],
+    {
+      cwd: root,
+      env: {
+        PATH: process.env.PATH,
+        HOME: data,
+        NETGRID_WEB_BASE_URL: origin,
+        NETGRID_DATA_ROOT: data,
+        NETGRID_SERVER_PORT: String(serverPort),
+        NETGRID_TOKEN_SALT: salt,
+        NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD: password,
+      },
+      timeout: 30000,
+    },
+  );
   const server = start("server", serverPort);
   const web = start("web", webPort);
   const health = await (await ready(server + "/health")).json();
@@ -175,6 +284,7 @@ try {
         '"',
     ),
   );
+  assert.ok(html.includes('data-netgrid-account-required="true"'));
   assert.ok(!html.includes(salt));
   const catalog = await (await ready(web + "/api/cards/catalog")).json();
   assert.ok(
@@ -203,7 +313,8 @@ try {
     403,
   );
   assert.equal(await handshake(server, foreign), 403);
-  assert.equal(await handshake(server, origin), 101);
+  assert.equal(await handshake(server, origin), 401);
+  await verifyPrivateSessions(server, password);
   const simulation = (from) =>
     fetch(server + "/api/simulations/ai-vs-ai", {
       method: "POST",

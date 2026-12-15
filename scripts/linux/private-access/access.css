@@ -21,7 +21,15 @@ body {
     #060e19;
   color-scheme: dark;
 }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("/access-world.png") center / cover no-repeat;
+  pointer-events: none;
+}
 main {
+  position: relative;
   width: min(440px, 92vw);
   padding: 30px 0;
 }
@@ -31,13 +39,16 @@ img {
   max-height: 100px;
   object-fit: contain;
   margin: 0 auto 24px;
+  filter: drop-shadow(0 3px 12px #020916);
 }
 section {
   padding: clamp(22px, 6vw, 36px);
-  background: #0b1928;
-  border: 1px solid #28465c;
+  background: linear-gradient(155deg, #102637f5, #071422fa 65%);
+  backdrop-filter: blur(12px);
+  border: 1px solid #548194;
+  border-top: 2px solid #79e7dc;
   border-radius: 14px;
-  box-shadow: 0 24px 80px #02070c80;
+  box-shadow: 0 24px 80px #02070cc4;
 }
 .label {
   margin: 0;
@@ -112,6 +123,27 @@ button:hover {
 button:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+@media (max-aspect-ratio: 2/1) {
+  body::before {
+    background-size: 100% auto;
+    mask-image: linear-gradient(
+      transparent calc(50% - 20vw),
+      black calc(50% - 15vw),
+      black calc(50% + 15vw),
+      transparent calc(50% + 20vw)
+    );
+  }
+}
+@media (max-width: 760px) {
+  body::before {
+    background-size: auto 100%;
+    background-position: 17% center;
+    mask-image: none;
+  }
+  main {
+    padding: 18px 0;
+  }
 }
 nav {
   display: flex;

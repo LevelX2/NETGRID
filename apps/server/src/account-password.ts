@@ -453,6 +453,7 @@ export class AccountAuthService {
   }
 
   async login(input: {
+    replaceOthers?: boolean;
     loginName: string;
     password: string;
     deviceLabel?: string;
@@ -489,6 +490,7 @@ export class AccountAuthService {
     }
     const session = await this.sessions.createSession({
       accountId: account.accountId,
+      replaceOthers: input.replaceOthers === true,
       ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
     });
     return { ok: true, account: accountSelfView(account), session };

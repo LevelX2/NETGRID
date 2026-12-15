@@ -2874,6 +2874,9 @@ export default function Page() {
     ComponentProps<typeof OptionsPanel>,
     "session" | "matchView" | "onCopyReconnectLink" | "onDiscardLocalSession"
   >;
+  if (accountSession.required && !accountSession.account) {
+    return <AccountPanel accountSession={accountSession} />;
+  }
   if (!session || !payload || !activeView) {
     const participantProps = {
       displayName,
