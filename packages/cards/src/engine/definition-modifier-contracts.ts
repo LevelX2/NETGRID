@@ -817,6 +817,7 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "run_duration_break_subroutine_cost";
       amount: number;
+      whileRunnerIcebreakerHasCounter?: "rip";
       text: string;
       breakTags?: readonly string[];
     }

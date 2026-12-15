@@ -855,6 +855,7 @@ const SUBROUTINE_OUTCOMES = new Set([
   "initiate_trace",
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
   "set_run_future_end_the_run_subroutine",
   "set_run_active_ice_program_trash",
   "set_run_future_strength_bonus",

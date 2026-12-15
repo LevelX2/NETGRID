@@ -1,4 +1,7 @@
-import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
+import {
+  totalPublicRunnerIcebreakerCounters,
+  visibleRunnerIcebreaker,
+} from "../../ability-engine/public-runner-icebreaker-counters";
 import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
 import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
@@ -264,7 +267,11 @@ function visibleEffectiveSubroutine(
   },
 ): VisibleEffectiveSubroutine {
   const dynamic = dynamicSubroutineAttributionFor(subroutine);
-  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(subroutine);
+  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(
+    subroutine,
+    source.state,
+    source.iceId,
+  );
   const sourceDefinitionId = dynamic?.sourceDefinitionId ?? source.definitionId;
   const sourceTitle = dynamic?.sourceTitle ?? source.title;
   return {
@@ -370,6 +377,8 @@ function visibleEffectiveSubroutine(
 
 function visibleUnbrokenRunEffectForSubroutine(
   subroutine: SubroutineDefinition,
+  state: GameState,
+  iceId: CardInstanceId,
 ): VisibleEffectiveSubroutine["unbrokenRunEffect"] | undefined {
   const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
   const traceSuccessEffect =
@@ -380,6 +389,19 @@ function visibleUnbrokenRunEffectForSubroutine(
   switch (subroutine.type) {
     case "set_run_future_end_the_run_subroutine":
       return { addsFutureEndTheRunSubroutines: 1 };
+    case "set_run_rip_break_subroutine_cost_modifier": {
+      // A breaker already used on this ICE will be marked when it passes,
+      // even if the surcharge is not active yet. No hidden rig data is read.
+      const willMark =
+        state.run?.encounteredIceId === iceId &&
+        (state.run.usedIcebreakerIdsThisEncounter ?? []).some((id) =>
+          visibleRunnerIcebreaker(state, id),
+        );
+      return amount > 0 &&
+        (willMark || totalPublicRunnerIcebreakerCounters(state, "rip") > 0)
+        ? { increasesFutureBreakCostPerSubroutine: amount }
+        : undefined;
+    }
     case "set_run_break_subroutine_cost_modifier":
       return amount > 0
         ? { increasesFutureBreakCostPerSubroutine: amount }

@@ -89,6 +89,8 @@ export function resolvedSubroutineOutcomeText(
         : "trasht ein installiertes Programm";
     case "set_run_encounter_tax":
       return `erhöht für den restlichen Run die Kosten jeder späteren ICE-Begegnung um ${creditText(normalizedAmount)}`;
+    case "set_run_rip_break_subroutine_cost_modifier":
+      return `erhöht die Bruchkosten für den Rest des Runs um ${creditText(normalizedAmount)}, solange ein Icebreaker einen RIP-Marker hat`;
     case "set_run_break_subroutine_cost_modifier":
       return `erhöht für den restlichen Run die Kosten zum Brechen jeder Subroutine um ${creditText(normalizedAmount)}`;
     case "set_run_future_end_the_run_subroutine":

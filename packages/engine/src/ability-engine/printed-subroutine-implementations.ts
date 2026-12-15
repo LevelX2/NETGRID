@@ -226,7 +226,9 @@ export function printedSubroutineDefinitionForImplementation(
       );
     return {
       ...identity,
-      type: "set_run_break_subroutine_cost_modifier",
+      type: subroutine.whileRunnerIcebreakerHasCounter
+        ? "set_run_rip_break_subroutine_cost_modifier"
+        : "set_run_break_subroutine_cost_modifier",
       amount,
       ...(breakTags.length ? { breakTags } : {}),
     };

@@ -1140,6 +1140,7 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "trash_installed_program_unless_runner_pays",
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
   "set_run_future_strength_bonus",
   "set_next_encounter_unless_fully_break_damage",
   "set_run_jack_out_lock",

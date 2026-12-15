@@ -379,6 +379,12 @@ export type RunState = {
   encounterTaxSourceDefinitionId?: CardDefinitionId;
   breakSubroutineAdditionalCost?: number;
   breakSubroutineAdditionalCostSourceDefinitionId?: CardDefinitionId;
+  /** Each resolved subroutine is independently in force until this run ends. */
+  runRipBreakCostModifiers?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+  }>;
   runDurationAdditionalSubroutineModifiers?: Array<{
     modifierId: string;
     sourceCardInstanceId: CardInstanceId;

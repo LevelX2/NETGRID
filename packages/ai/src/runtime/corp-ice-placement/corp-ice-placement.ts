@@ -397,6 +397,7 @@ function subroutineLooksLikeTax(subroutine: unknown): boolean {
   return [
     "corp_gain_credit",
     "set_run_break_subroutine_cost_modifier",
+    "set_run_rip_break_subroutine_cost_modifier",
     "set_run_encounter_tax",
     "trash_installed_program_unless_runner_pays",
     "end_the_run_unless_runner_pays",

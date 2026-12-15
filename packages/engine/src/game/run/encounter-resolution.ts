@@ -247,6 +247,25 @@ export function resolveRunDurationMarkerSubroutine(
       stateChanged: amount > 0,
     };
   }
+  if (subroutine.type === "set_run_rip_break_subroutine_cost_modifier") {
+    if (!run.encounteredIceId) throw Error("rip_break_cost_source_missing");
+    const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
+    run.runRipBreakCostModifiers = [
+      ...(run.runRipBreakCostModifiers ?? []),
+      {
+        sourceCardInstanceId: run.encounteredIceId,
+        sourceDefinitionId: definition.id,
+        amount,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runRipBreakCostModifiers"],
+      stateChanged: amount > 0,
+    };
+  }
   if (subroutine.type === "set_run_break_subroutine_cost_modifier") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
     run.breakSubroutineAdditionalCost =

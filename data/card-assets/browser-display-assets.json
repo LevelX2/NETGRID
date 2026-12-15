@@ -5495,6 +5495,22 @@
             }
           },
           {
+            "cardId": 1128,
+            "printingId": "repeat_intrusion_patterns_rip-c028",
+            "title": {
+              "de": "Irrgarten der Verrenkungen",
+              "en": "Maze of Contortions"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-en-9f7f8ed2ce257852.webp",
+              "sha256": "9f7f8ed2ce257852b8623f296f3831e2e588cf972735cd27e4430b720a1fdf0a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-de-ac2e7469e647e35c.webp",
+              "sha256": "ac2e7469e647e35cb95c238e23b0a8b10b1e22b2a8b7505fb3dcc88c8b627e5e"
+            }
+          },
+          {
             "cardId": 1129,
             "printingId": "repeat_intrusion_patterns_rip-c029",
             "title": {

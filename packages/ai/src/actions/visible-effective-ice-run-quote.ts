@@ -37,6 +37,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
   set_run_break_subroutine_cost_modifier: true,
+  set_run_rip_break_subroutine_cost_modifier: true,
   set_run_future_end_the_run_subroutine: true,
   set_run_active_ice_program_trash: true,
   set_run_future_strength_bonus: true,
