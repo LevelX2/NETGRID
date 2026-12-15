@@ -5335,6 +5335,22 @@
             }
           },
           {
+            "cardId": 1124,
+            "printingId": "repeat_intrusion_patterns_rip-c024",
+            "title": {
+              "de": "Jack the Ripper",
+              "en": "Jack the Ripper"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-en-cad90e1e929de012.webp",
+              "sha256": "cad90e1e929de0121887251e7571d3d6b9e8a5a04c5f6b2fb16f775d3041c640"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-de-7e1e9cb757a5b979.webp",
+              "sha256": "7e1e9cb757a5b979e0a8e103c58ca60af3a7a6a8abe93191b14fd46f5758e4ae"
+            }
+          },
+          {
             "cardId": 1126,
             "printingId": "repeat_intrusion_patterns_rip-c026",
             "title": {

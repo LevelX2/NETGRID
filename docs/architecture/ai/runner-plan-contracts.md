@@ -4827,6 +4827,16 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
+bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,
+wenn die sichtbare Agenda das Spiel beendet, ihr gebundener Stehlpreis
+gedeckt ist und die verbleibenden gedruckten Schadenspakete zusammen
+überlebbar sind. Der Owner verzichtet nur in diesem belegten Fall auf die
+Handreserve; er übernimmt weder unbekannte Zugriffe noch weitere ICE oder
+ungerichtete Risiken. Bei einem bereits ausgelösten temporären Encounter
+ist ausschließlich dessen alleinige Zusatzquelle als weiterer Root zulässig.
+
+
 Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
 zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
 dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,

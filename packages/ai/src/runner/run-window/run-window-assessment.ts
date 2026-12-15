@@ -1,3 +1,4 @@
+import { hasVisibleTerminalEncounterPass } from "./run-window-terminal-access";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
 import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
@@ -616,7 +617,7 @@ export function currentRunAbortAssessment(
         : {}),
       deferredNextEncounterDamage: path.deferredNextEncounterDamage,
       requiredHandFloor:
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
         runnerConfirmedDamageRequiredHandFloor(input),
       ...(path.fullyBrokenIceInstanceIds
         ? { fullyBrokenIceInstanceIds: path.fullyBrokenIceInstanceIds }
@@ -663,7 +664,9 @@ export function runnerRunWindowEncounterRequiredHandFloor(
   runOrigin:
     | (RunnerRunOrigin & Partial<Pick<ActiveRunnerRunRoot, "parentBinding">>)
     | undefined,
+  input?: AiDecisionInput,
 ): number | undefined {
+  if (input && hasVisibleTerminalEncounterPass(input)) return 0;
   return runOrigin?.parentBinding?.moduleId === "runner.contest_remote" &&
     runOrigin.parentBinding.signal.terminalPatternThreat === true &&
     runOrigin.purpose === "contest" &&
@@ -1151,7 +1154,7 @@ function runnerRunWindowActionAssessment(
       ? dependencies.runnerEncounterActionExclusion(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const fullPathCommitmentPreserved = runnerFullPathCommitmentIsPreserved(
@@ -1181,7 +1184,7 @@ function runnerRunWindowActionAssessment(
       ? optionalDamageBreakContinuationQuote(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const optionalPayments = optionalQuote?.payments ?? [];
@@ -1270,7 +1273,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -1295,7 +1298,7 @@ function runnerRunWindowActionAssessment(
     ? currentEncounterMitigationForAction(
         input,
         action,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       )
     : undefined;
   const programPreservation = programPreservationAssessment(input, action);
@@ -1381,7 +1384,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -2079,7 +2082,7 @@ function runnerRunWindowPlanStepExclusion(
   const currentMitigation = currentEncounterMitigationForAction(
     input,
     action,
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
   );
   const cashOnlyExitLoss =
     action.type === "pump_breaker" || action.type === "break_subroutine"
@@ -2186,7 +2189,7 @@ function runnerRunWindowPlanStepExclusion(
       dependencies.runnerEncounterActionExclusion(
         input,
         offer,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       ) === undefined,
   );
   if (deflection) {
@@ -2227,7 +2230,7 @@ function runnerRunWindowPlanStepExclusion(
       dependencies.runnerEncounterActionExclusion(
         input,
         candidate,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       ) === undefined &&
       runnerRunWindowPlanStepExclusion(
         input,
@@ -2337,7 +2340,7 @@ export function runnerCurrentEncounterRequiresDamagePreservingBreak(
   return currentEncounterRequiresDamagePreservingBreak(
     input,
     // The bound information-run reserve remains an additional requirement.
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
       Math.max(
         runnerConfirmedDamageRequiredHandFloor(input),
         runOrigin?.purpose === "information"
