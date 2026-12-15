@@ -3314,6 +3314,7 @@
       "corpIcePositionInstalled": "{subject} : GLACE installée devant {server}, en position {position}.",
       "subroutineRandomDamage": "{source} : routine {number}, jet de {roll} et {amount} {damage} infligés.",
       "subroutineRandomMiss": "{source} : routine {number}, jet de {roll} ; aucun {damage}.",
+      "subroutineDamageEndsRun": "{source} : routine {number}, {amount} {damage} infligés et fin du piratage.",
       "subroutineDamage": "{source} : routine {number}, {amount} {damage} infligés.",
       "subroutineExternalSource": "{target} (via {source})",
       "subroutineOutcome": "{source} : routine {number} – {outcome}.",

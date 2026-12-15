@@ -260,6 +260,7 @@ const FIXED_ROUTINE_FIELDS = {
   derivedAmount: false,
   damageType: true,
   preventable: true,
+  endRunAfterDamage: true,
   dieFaces: false,
   damageOnResults: false,
   creditOnResults: false,
@@ -277,6 +278,7 @@ const FIXED_ROUTINE_FIELDS = {
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
 const NO_BREAK_ROUTINE_FIELDS = {
   ...FIXED_ROUTINE_FIELDS,
+  endRunAfterDamage: false,
   amount: false,
   damageType: false,
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
@@ -303,6 +305,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   amount: false,
   damageType: false,
   preventable: false,
+  endRunAfterDamage: false,
   traceLimit: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
@@ -492,6 +495,8 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
       : FIXED_ROUTINE_FIELDS;
   return (
     FIXED_ROUTINE_TYPES.has(routine.type) &&
+    (routine.endRunAfterDamage === undefined ||
+      (routine.type === "do_damage" && routine.endRunAfterDamage === true)) &&
     onlyAllowedDefinedFields(routine, fields)
   );
 }
@@ -499,7 +504,9 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
 function fixedVisibleRoutine(routine: VisibleEffectiveSubroutine): boolean {
   if (
     !FIXED_ROUTINE_TYPES.has(routine.type) ||
-    routine.dynamicSourceKind !== undefined
+    routine.dynamicSourceKind !== undefined ||
+    (routine.endRunAfterDamage !== undefined &&
+      (routine.type !== "do_damage" || routine.endRunAfterDamage !== true))
   )
     return false;
   if (routine.type !== "set_next_encounter_no_break_subroutines") return true;

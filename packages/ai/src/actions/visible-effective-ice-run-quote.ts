@@ -405,6 +405,8 @@ export function sanitizeVisibleEffectiveSubroutine(
       value.damageType !== "net" &&
       value.damageType !== "meat" &&
       value.damageType !== "core") ||
+    (value.endRunAfterDamage !== undefined &&
+      (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
     (value.traceLimit !== undefined &&
@@ -448,6 +450,9 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.amount !== undefined ? { amount: value.amount } : {}),
     ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
+    ...(value.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
+      : {}),
     ...(value.preventable !== undefined
       ? { preventable: value.preventable }
       : {}),

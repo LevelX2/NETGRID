@@ -190,6 +190,13 @@ const ripCards = [
     type: "ice",
     side: "corp",
   },
+  {
+    cardId: 1141,
+    printingId: "repeat_intrusion_patterns_rip-c041",
+    collectorNumber: "RIP-C041",
+    type: "ice",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
@@ -198,13 +205,14 @@ const corpCards = [
   { cardId: 1116, quantity: 1 },
   { cardId: 1118, quantity: 1 },
   { cardId: 1120, quantity: 1 },
-  { cardId: 1127, quantity: 6 },
+  { cardId: 1127, quantity: 5 },
   { cardId: 1129, quantity: 1 },
   { cardId: 1131, quantity: 1 },
   { cardId: 1132, quantity: 1 },
   { cardId: 1134, quantity: 1 },
   { cardId: 1135, quantity: 1 },
   { cardId: 1137, quantity: 1 },
+  { cardId: 1141, quantity: 1 },
   { cardId: 1167, quantity: 1 },
   { cardId: 1173, quantity: 1 },
 ];

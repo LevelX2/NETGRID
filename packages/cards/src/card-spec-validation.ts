@@ -3139,6 +3139,16 @@ function assertCapabilityIdentities(
     const record = current as Record<string, unknown>;
     if (record.kind === "damage" && typeof record.preventable !== "boolean")
       invalid(`${currentPath}.preventable`, "must be an explicit boolean");
+    if (
+      record.endRunAfterDamage !== undefined &&
+      (record.kind !== "damage" ||
+        record.endRunAfterDamage !== true ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.endRunAfterDamage`,
+        "must be true on a direct printed damage subroutine",
+      );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(

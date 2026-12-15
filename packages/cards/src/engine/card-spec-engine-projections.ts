@@ -350,6 +350,9 @@ export function projectPrintedSubroutines(
           damageType:
             subroutine.damageType === "brain" ? "core" : subroutine.damageType,
           preventable: subroutine.preventable,
+          ...(subroutine.endRunAfterDamage === true
+            ? { endRunAfterDamage: true as const }
+            : {}),
           ...amount,
         } satisfies SubroutineDefinition;
       }

@@ -717,6 +717,7 @@ export type CardResolvedPrintedSubroutineImplementation =
       damageType: "net" | "brain";
       amount: CardPrintedDamageAmount;
       preventable: boolean;
+      endRunAfterDamage?: true;
       text: string;
     }
   | {

@@ -8,6 +8,7 @@ import {
 } from "../../index";
 import {
   apply,
+  applyChoice,
   cardCounterAmount,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
@@ -212,3 +213,90 @@ it.each(
     ).toBe(hashState(state));
   },
 );
+
+it.each([false, true])(
+  "Sparticus binds brain damage and run end to the same third subroutine (break=%s)",
+  (breakThird) => {
+    const f = observedDoorwayFixture(false, 1141, 1180, { first: 2 });
+    const quote = getPlayerView(f.encounter, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 9);
+    expect(quote?.encounterStrength).toBe(2);
+    expect(quote?.subroutines).toMatchObject([
+      { type: "do_damage", damageType: "core", amount: 1 },
+      { type: "do_damage", damageType: "core", amount: 1 },
+      {
+        type: "do_damage",
+        damageType: "core",
+        amount: 1,
+        endRunAfterDamage: true,
+      },
+    ]);
+    let state = f.encounter;
+    if (breakThird) {
+      for (let pump = 0; pump < 2; pump++)
+        state = apply(
+          state,
+          "runner",
+          (a) => a.type === "pump_breaker" && a.source === f.breaker,
+        );
+      state = apply(
+        state,
+        "runner",
+        (a) =>
+          a.type === "break_subroutine" &&
+          a.source === f.breaker &&
+          a.payload?.subroutineIndex === 2,
+      );
+    }
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+    expect(state.run !== undefined).toBe(breakThird);
+    expect(state.runner.coreDamage).toBe(breakThird ? 2 : 3);
+    expect(cardCounterAmount(state, f.breaker, "rip")).toBe(breakThird ? 3 : 2);
+    expect(
+      replayEvents(f.before, state.eventLog.slice(f.before.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(state));
+  },
+);
+
+it("Sparticus ends the run even after the third damage packet is fully prevented", () => {
+  const f = observedDoorwayFixture(false, 1141, 1180, {
+    first: 0,
+    second: { definitionId: 144, counters: 0 },
+  });
+  let state = f.encounter;
+  for (let index = 0; index < 3; index++) {
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+    expect(state.imminentEvent?.eventType).toBe("damage");
+    const shield = state.pendingChoice?.options.find((o) =>
+      o.label.includes("Enterprise"),
+    );
+    expect(shield).toBeDefined();
+    state = applyChoice(state, "runner", shield!.id);
+    expect(state.runner.coreDamage).toBe(0);
+  }
+  if (state.run?.phase === "encounter_ice") {
+    const offer = getLegalActions(state, "runner").find(
+      (a) => a.type === "continue_run",
+    );
+    expect(offer?.payload?.encounterWillEndRun).toBe(true);
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+  }
+  expect(state.run).toBeUndefined();
+  expect(state.runner.coreDamage).toBe(0);
+  expect(state.runner.credits).toBe(f.before.runner.credits - 3);
+  const receipts = getPlayerView(state, "runner").publicEvents.flatMap(
+    (event) => event.publicPayload.resolvedEffects ?? [],
+  );
+  expect(
+    receipts.filter(
+      (effect) => effect.sourceDefinitionId === 1141 && effect.endedRun,
+    ),
+  ).toMatchObject([{ subroutineIndex: 2, endedRun: true }]);
+  expect(
+    replayEvents(f.before, state.eventLog.slice(f.before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(state));
+});

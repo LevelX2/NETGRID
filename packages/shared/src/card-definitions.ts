@@ -115,6 +115,8 @@ export type SubroutineDefinition = {
   damageType?: DamageType;
   /** Whether damage from this subroutine permits prevention; absent means true. */
   preventable?: boolean;
+  /** One damage subroutine also ends the run when it resolves. */
+  endRunAfterDamage?: true;
   dieFaces?: 6;
   damageOnResults?: number[];
   creditOnResults?: readonly number[];

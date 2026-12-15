@@ -113,3 +113,22 @@ it.each([
     expect(isVisibleHardEndRunSubroutine(quote.subroutines[1]!)).toBe(true);
   },
 );
+
+it("quotes both threats at Sparticus's third break index", () => {
+  const f = observedDoorwayFixture(false, 1141, 1180, { first: 2 });
+  const ice = getPlayerView(f.encounter, "runner")
+    .servers.find((server) => server.id === "rd")
+    ?.ice.find((card) => card.instanceId === f.ice);
+  const quote = sanitizeVisibleEffectiveIceRunQuote(ice?.effectiveRunQuote)!;
+  expect(quote.encounterStrength).toBe(2);
+  expect(quote.subroutines.map(isVisibleHardEndRunSubroutine)).toEqual([
+    false,
+    false,
+    true,
+  ]);
+  expect(quote.subroutines[2]).toMatchObject({
+    damageType: "core",
+    amount: 1,
+    endRunAfterDamage: true,
+  });
+});
