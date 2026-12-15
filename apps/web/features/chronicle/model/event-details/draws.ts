@@ -149,6 +149,21 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const rootTrash = s("runnerRootTrashResult");
+  if (rootTrash) {
+    const discard = name(d("runnerRootTrashDiscardDefinitionId"));
+    const target = name(d("runnerRootTrashTargetDefinitionId"));
+    const price = n("runnerRootTrashDiscardPrice");
+    const threshold = n("runnerRootTrashThreshold");
+    if (!discard || !target || price === undefined || threshold === undefined)
+      throw Error("chronicle_discard_for_root_trash_unbound");
+    return facts.say(
+      rootTrash === "trashed"
+        ? "runnerDiscardTrashedRoot"
+        : "runnerDiscardDidNotTrashRoot",
+      { discard, target, price, threshold },
+    );
+  }
   if (s("hiddenZoneAction") === "runner_start_private_inspection") {
     const count = n("runnerInspectionCount");
     if (count === undefined)

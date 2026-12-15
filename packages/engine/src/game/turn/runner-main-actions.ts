@@ -1,3 +1,4 @@
+import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
 import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
 import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
@@ -427,7 +428,10 @@ export function buildRunnerMainActions(
 
   const requiredInstallActions = buildRequiredInstallRunActions(state, action);
   if (requiredInstallActions !== undefined) return requiredInstallActions;
-  const actions: LegalAction[] = [...maintenanceRepairActions(state)];
+  const actions: LegalAction[] = [
+    ...maintenanceRepairActions(state),
+    ...runnerDiscardForRootTrashActions(state, action),
+  ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
     actions.push(

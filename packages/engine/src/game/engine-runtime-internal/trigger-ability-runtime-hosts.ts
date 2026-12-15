@@ -282,6 +282,7 @@ export function createTriggerAbilityRuntimeHosts(
         ensureTurnFlags: ensureRunnerTurnFlags,
       },
       corp: {
+        trashInstalledCorpCard: deps.trashCorpInstalledCardToArchives,
         activeObligationCount: deps.activeObligationCount,
         removeActiveObligation: deps.removeActiveObligation,
       },

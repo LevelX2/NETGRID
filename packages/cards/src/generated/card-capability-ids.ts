@@ -1144,4 +1144,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1261, "gain_credits_per_rezzed_corp_root"],
   [1262, "corp_show_hq_per_copy_at_runner_start"],
   [1262, "corp_trash_resource_source"],
+  [1263, "corp_return_resource_source"],
+  [1263, "discard_grip_then_trash_public_root"],
 ];

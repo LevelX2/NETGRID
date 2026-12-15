@@ -67,6 +67,27 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "trigger_ability" &&
+    action.payload?.runnerDiscardForRootTrash === true
+  ) {
+    const discardId = action.payload.runnerRootTrashDiscardDefinitionId;
+    const targetId = action.payload.runnerRootTrashTargetDefinitionId;
+    const discard =
+      typeof discardId === "number" &&
+      publicCardTitle(discardId, cardPresentationsById, locale);
+    const target =
+      typeof targetId === "number" &&
+      publicCardTitle(targetId, cardPresentationsById, locale);
+    if (!discard || !target)
+      throw Error("runner_discard_public_root_label_unbound");
+    return actionPresentationText(locale, "actionRunnerDiscardForRoot", {
+      discard,
+      target,
+      price: Number(action.payload.runnerRootTrashDiscardPrice),
+      threshold: Number(action.payload.runnerRootTrashThreshold),
+    });
+  }
+  if (
+    action.type === "trigger_ability" &&
     action.payload?.abilityKind === "corp_return_installed_runner_resource"
   ) {
     const id = action.payload.sourceDefinitionId;

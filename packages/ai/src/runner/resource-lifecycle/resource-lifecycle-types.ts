@@ -17,7 +17,7 @@ export type RunnerResourceLifecycleSignal = {
   fundingGap?: number;
   fundingRouteActionIds?: string[];
   fundingRouteAssessment?: RunnerFundingRouteAssessment;
-  priorityClass: "P5";
+  priorityClass: "P4" | "P5";
   value: number;
   evidenceCodes: string[];
 };

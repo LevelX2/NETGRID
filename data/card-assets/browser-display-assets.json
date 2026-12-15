@@ -6245,6 +6245,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-de-ea12d58857fb25df.webp",
               "sha256": "ea12d58857fb25dfb0a04abfa05727b122e94e4e6f65efc4c2ab72e606d6f144"
             }
+          },
+          {
+            "cardId": 1263,
+            "printingId": "repeat_intrusion_patterns_rip-r052",
+            "title": {
+              "de": "Clyton, Elite-Solo",
+              "en": "Clyton, Elite Solo"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-en-57405f1c17de82d6.webp",
+              "sha256": "57405f1c17de82d69ae57482a15f11ddeaed4fe35aee8a55a6a8af6ab6dce14e"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-de-4144a8bf459ad306.webp",
+              "sha256": "4144a8bf459ad306298bebc6f697b9832aba0c536918cd2d38baba063a574ddf"
+            }
           }
         ]
       }

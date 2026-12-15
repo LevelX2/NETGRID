@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 71 spielbar · 83 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 72 spielbar · 82 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 23 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 24 von 77 Karten spielbar
 
 ### Programm
 
@@ -1342,7 +1342,7 @@ The Corp may trash a Chuck Lie, Police Detective by taking an action to spend [1
 
 #### RIP-R052 · Clyton, Elite-Solo / Clyton, Elite Solo
 
-**Ressource – Cyberpunk / Solo / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 4
+**Ressource – Cyberpunk / Solo / Unique** · Installation 6 · Rare · [ID 1263](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 4
 
 **DE** A, wirf eine Karte ab: Wähle eine gerezzte oder exponierte Node oder ein gerezztes oder exponiertes Upgrade. Übersteigen die Spielkosten der abgeworfenen Karte die Trashkosten der gewählten Karte, trashe die gewählte Karte kostenlos.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Clyton, Elite-Solo“ auf die Hand des Runners zurückzugeben.

@@ -1,3 +1,4 @@
+import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
 import { returnRunnerInstalledCardToGrip } from "../damage/damage-runtime-context";
 import { isConcealedRunnerResource } from "../view/card-view";
 import { resolveRipCounterRemoval } from "../../mechanics/encounter-icebreaker-counter";
@@ -67,6 +68,11 @@ export type TriggerAbilityExecutionHost = {
     ) => NonNullable<GameState["runnerTurnFlags"]>;
   };
   corp: {
+    trashInstalledCorpCard?: (
+      state: GameState,
+      id: CardInstanceId,
+      action: LegalAction,
+    ) => void;
     activeObligationCount: (state: GameState) => number;
     removeActiveObligation: (state: GameState) => void;
   };
@@ -122,6 +128,17 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.runnerDiscardForRootTrash === true) {
+    if (!host.corp.trashInstalledCorpCard)
+      throw Error("runner_root_trash_owner_missing");
+    resolveRunnerDiscardForRootTrash(
+      state,
+      legalAction,
+      host.actions.spendClick,
+      host.corp.trashInstalledCorpCard,
+    );
+    return handled(legalAction);
+  }
   if (legalAction.payload?.requiredInstallRun === "unavailable") {
     resolveRequiredInstallRunUnavailable(state, legalAction);
     return handled(legalAction);
