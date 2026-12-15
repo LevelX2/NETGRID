@@ -101,3 +101,62 @@ Aufteilung der Web- und Spielserverrouten sowie WebSocket-Upgrade für
 beschränken. `invite_only` schützt die Kontoregistrierung. Gastzugriff,
 privilegierte KI-Diagnosen und die gemeinsame Deckbibliothek müssen vor
 einer Öffnung für weitere Personen gesondert abgesichert werden.
+
+## Privater Dauerbetrieb auf dem Ubuntu-VPS
+
+Die Erstinstallation verwendet Build `11717` aus `3bd8095af`. Der reguläre
+Windows-Start und die lokale Entwicklungsdatenbank bleiben unabhängig.
+
+1. Im persönlichen Windows-Startmenü **NETGRID Privatserver** wählen.
+   Der Starter verwendet den vorhandenen Windows-SSH-Agent, prüft den
+   bekannten Server und öffnet nach HTTPS-Prüfung Edge unter
+   `https://127.0.0.1:18443/`. Er kann einen laufenden Tunnel wiederverwenden.
+2. **NETGRID Verbindung trennen** schließt den zugehörigen Tunnel.
+   Das Schließen des Browsers allein lässt ihn geöffnet. Andere Programme
+   auf demselben PC können die Loopback-Adresse währenddessen erreichen.
+   Die SSH-Anmeldung und die optionale Anmeldung im Spiel sind getrennt.
+3. Der lokale Starter und das öffentliche Zertifikat liegen unter
+   `%LOCALAPPDATA%\NETGRID\VPS`. Die Verknüpfungen verwenden
+   `Privatserver.ps1` zum Öffnen und `Privatserver.ps1 -Disconnect` zum
+   Trennen. Mit `-CheckOnly` verbindet der Starter ohne Browserstart.
+   Bei Zertifikatswechsel vor Ablauf auch den Fingerabdruck im Starter
+   und den Vertrauenseintrag im Windows-Benutzerkonto prüfen und erneuern.
+   Keine Zertifikatswarnung übergehen.
+
+| Dienst                   | Bindung auf dem VPS | Aufgabe                                                       |
+| ------------------------ | ------------------- | ------------------------------------------------------------- |
+| `nginx.service`          | `127.0.0.1:18443`   | HTTPS und WebSocket-Upgrade über die lokale SSH-Weiterleitung |
+| `netgrid-web.service`    | `127.0.0.1:19124`   | Next.js, Kartenkatalog, Kartenbilder und Deckeditor           |
+| `netgrid-server.service` | `127.0.0.1:19125`   | Spiel, Konten, Standarddecks, Replays und `/ws`               |
+
+Alle drei Dienste starten über systemd. Das nginx-Drop-in
+`/etc/systemd/system/nginx.service.d/netgrid.conf` wählt ausdrücklich
+`/etc/netgrid/nginx.conf` aus. Diese Konfiguration blockiert fremde
+Origins und Wartung. Bei neuen API-Routen die Zuordnung prüfen.
+Die Firewall benötigt für diesen Zugriff nur den bestehenden SSH-Zugang.
+
+Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
+Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
+schreibgeschützt in `images-11717`. Die Laufzeitdaten unter
+`/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
+erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
+`/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
+diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
+Eine externe Sicherung der Betriebsdaten ist separat einzurichten.
+
+### Betrieb prüfen
+
+```bash
+systemctl is-enabled nginx netgrid-web netgrid-server
+systemctl is-active nginx netgrid-web netgrid-server
+sudo nginx -t -c /etc/netgrid/nginx.conf
+sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
+sudo openssl x509 -in /etc/netgrid/loopback.crt -noout -dates -fingerprint -sha256
+ss -ltn
+```
+
+Der Healthcheck muss `private_internet`, die erwartete Buildkennung
+und einen betriebsbereiten SQLite-Speicher melden. Nach einem Update
+auch den Browser über den Tunnel, ein Kartenbild, die Deckrouten und
+`wss://127.0.0.1:18443/ws` prüfen. Bei Zugriffsproblemen die
+Loopback-Bindung beibehalten.
