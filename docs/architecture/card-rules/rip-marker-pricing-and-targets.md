@@ -56,3 +56,18 @@ RIP-Runende-Gruppe inaktiv ist und der Break selbst keine weiteren
 positiven Wirkungen auslöst, kennzeichnet die Engine den Bruch als unnötig.
 Die reguläre Begegnungsmarkierung verändert die gerade aufgelöste
 Bedingung nicht rückwirkend.
+
+## Gezielte Marker in offenen Begegnungen
+
+Possibility Vortex stellt Stärke aus der öffentlichen RIP-Summe bereit,
+auch als eigene, ausdrücklich deklarierte Stärke im gebundenen temporären
+Encounter. Das installiert oder rezzt die Quelle nicht; Fremdeffekte und
+Anschlüsse an Installationspositionen werden dadurch nicht aktiviert.
+Die erste Subroutine prüft vorhandene öffentliche RIP-Marker auf den
+Icebreakern bei Auflösung. Falls keiner vorhanden ist, gibt es keine
+Auswahl und keine Markierung. Sonst wählt die Korp genau einen öffentlichen
+installierten Icebreaker, auch wenn dieser noch unmarkiert ist.
+Die Auswahl bindet den aktuellen Run, das ICE, die Subroutine, den
+Markerbetrag und die konkrete Zielinstanz. Sie prüft ihre Bindung, die
+Zielgültigkeit und das Markerprädikat erneut. Danach setzt der Runner
+die Begegnung fort; erst an deren Ende folgt die reguläre Benutzungsmarkierung.

@@ -229,6 +229,18 @@ export function choicePromptPresentationLabel(
         { rate: presentation.creditPerAgendaPoint },
       );
     }
+    case "installed_breaker_rip_counter": {
+      const context = readInstalledBreakerCounterSource(choice.source);
+      if (context?.counterType !== "rip")
+        throw Error(
+          "installed_breaker_rip_counter_presentation_binding_missing",
+        );
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledBreakerRipCounter",
+        { amount: context.amount },
+      );
+    }
     case "installed_breaker_strength_counter": {
       const context = readInstalledBreakerCounterSource(choice.source);
       if (!context)

@@ -837,6 +837,19 @@ function deriveClosedExtendedHintEffects(
         target: "corp_ice.jack_out_lock",
         finite: true,
       });
+    if (
+      subroutine.kind === "add_icebreaker_counter_if_runner_icebreaker_counter"
+    ) {
+      effects.push({
+        kind: "persistent_counter_effect",
+        scope: "installed_program",
+        timing: "encounter",
+        resource: "counters",
+        target: "corp_ice.icebreaker_rip_counter",
+        amount: subroutine.amount,
+        finite: true,
+      });
+    }
     if (subroutine.kind === "add_icebreaker_strength_penalty") {
       if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
         throw Error("card_spec_invalid_icebreaker_strength_penalty_amount");

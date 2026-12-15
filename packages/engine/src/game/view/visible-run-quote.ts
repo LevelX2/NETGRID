@@ -260,7 +260,8 @@ function visibleEffectiveSubroutine(
     ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
       ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
       : {}),
-    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter"
+    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter" ||
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
       ? {
           runnerIcebreakerCounterConditionMet:
             runnerIcebreakerCounterConditionMet(source.state, subroutine),

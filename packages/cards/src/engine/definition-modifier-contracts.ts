@@ -155,6 +155,7 @@ export type CardIceStrengthModifierImplementation = {
     | "corp_installed"
     | "corp_scored_agenda";
   visibility: EventVisibilityClass;
+  duringBoundTemporaryEncounter?: true;
   appliesTo: {
     side: Extract<Side, "corp">;
     cardType: Extract<CardType, "ice">;
@@ -730,6 +731,12 @@ export type CardResolvedPrintedSubroutineImplementation =
       kind: "end_the_run_unless_runner_pays";
       amount: number;
       text: `*End the run unless Runner pays [${number}].`;
+    }
+  | {
+      kind: "add_icebreaker_counter_if_runner_icebreaker_counter";
+      counterType: "rip";
+      minimum: number;
+      amount: number;
     }
   | {
       kind: "add_icebreaker_strength_penalty";

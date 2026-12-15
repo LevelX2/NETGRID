@@ -5511,6 +5511,22 @@
             }
           },
           {
+            "cardId": 1138,
+            "printingId": "repeat_intrusion_patterns_rip-c038",
+            "title": {
+              "de": "Wirbel der Möglichkeiten",
+              "en": "Possibility Vortex"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-en-080f52ced11988c2.webp",
+              "sha256": "080f52ced11988c2ae0a3a45f171a94c57e0a15a664a9cddd2e64d8f83118a8a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-de-ed357929f05f75ba.webp",
+              "sha256": "ed357929f05f75ba905d84d6f5c042eef25199bfd043b5c9b7113abf4a301759"
+            }
+          },
+          {
             "cardId": 1139,
             "printingId": "repeat_intrusion_patterns_rip-c039",
             "title": {

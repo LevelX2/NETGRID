@@ -207,7 +207,10 @@ export function formatSemanticChronicleEffect(
   if (
     visibility === "public" &&
     ((runnerCounterStop && effect.endedRun !== true) ||
-      (kind === "counter_change" && effect.counterType === "rip"))
+      (kind === "counter_change" &&
+        effect.counterType === "rip" &&
+        effect.reason !== "installed_breaker_counter_choice" &&
+        effect.reason !== "installed_breaker_counter_result"))
   ) {
     const targetId = cardDefinitionIdValue(effect.cardDefinitionId);
     const target =

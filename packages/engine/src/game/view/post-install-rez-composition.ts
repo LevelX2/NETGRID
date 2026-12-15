@@ -169,6 +169,7 @@ const SELF_STRENGTH_FIELDS = {
   visibility: true,
   appliesTo: true,
   repeat: true,
+  duringBoundTemporaryEncounter: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
 type SelfStrengthRepeat = NonNullable<
   CardIceStrengthModifierImplementation["repeat"]

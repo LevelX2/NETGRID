@@ -23,6 +23,18 @@ export const gladiatorDeck = [
   { id: raptor, quantity: 1 },
 ].map(({ id, quantity }) => ({ cardId: id, quantity }));
 
+type EncounterFixtureOptions = {
+  amount?: number;
+  temporary?: boolean;
+  contest?: boolean;
+  credits?: number;
+  definitionId?: number;
+  breakerDefinitionId?: number;
+  secondBreakerDefinitionId?: number;
+  rezCost?: number;
+  outer?: { definitionId: number; rezCost: number };
+};
+
 export function gladiatorEncounter({
   amount = 0,
   temporary = false,
@@ -30,9 +42,10 @@ export function gladiatorEncounter({
   credits = 5,
   definitionId = gladiator,
   breakerDefinitionId = raptor,
+  secondBreakerDefinitionId = 248,
   rezCost = definitionId === gladiator ? 8 : 5,
-  outer = undefined as { definitionId: number; rezCost: number } | undefined,
-} = {}) {
+  outer,
+}: EncounterFixtureOptions = {}) {
   const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}`;
   const before = toRunnerTurn(
     createGameAfterSetup({
@@ -57,7 +70,7 @@ export function gladiatorEncounter({
   );
   const secondBreaker = addInstalledRunnerProgramForTest(
     before,
-    248,
+    secondBreakerDefinitionId,
     "second_breaker",
   );
   const nonBreaker = addInstalledRunnerProgramForTest(

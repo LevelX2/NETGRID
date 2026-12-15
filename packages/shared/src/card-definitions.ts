@@ -78,6 +78,7 @@ export type SubroutineType =
   | "random_damage"
   | "initiate_trace"
   | "end_the_run_and_trash_source_at_end_of_turn"
+  | "add_icebreaker_counter_if_runner_icebreaker_counter"
   | "add_icebreaker_strength_penalty"
   | "trash_installed_program"
   | "trash_installed_program_unless_runner_pays"

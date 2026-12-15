@@ -407,6 +407,25 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "end_the_run_and_trash_source_at_end_of_turn",
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind ===
+        "add_icebreaker_counter_if_runner_icebreaker_counter"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "add_icebreaker_strength_penalty")
         return {
           id: subroutine.capabilityKey,

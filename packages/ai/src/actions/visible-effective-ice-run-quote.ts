@@ -31,6 +31,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   initiate_trace: true,
   end_the_run_and_trash_source_at_end_of_turn: true,
   add_icebreaker_strength_penalty: true,
+  add_icebreaker_counter_if_runner_icebreaker_counter: true,
   trash_installed_program: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
@@ -382,7 +383,8 @@ export function sanitizeVisibleEffectiveSubroutine(
     value.lastPassageCondition,
   );
   if (
-    (value.type === "end_the_run_if_runner_icebreaker_counter"
+    (value.type === "end_the_run_if_runner_icebreaker_counter" ||
+    value.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
       ? typeof value.runnerIcebreakerCounterConditionMet !== "boolean"
       : value.runnerIcebreakerCounterConditionMet !== undefined) ||
     (value.type === "end_the_run_if_last_passage_resolved"
