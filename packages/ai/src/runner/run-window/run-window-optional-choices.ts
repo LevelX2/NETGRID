@@ -77,7 +77,7 @@ export function runnerBlindRdCut(
     choice !== v.pendingChoice ||
     exactCurrentChoiceAction(input, choice) !== action ||
     !run ||
-    run.attackedServerId !== "rd" ||
+    (run.accessServerOverride ?? run.attackedServerId) !== "rd" ||
     !source?.known ||
     source.owner !== "runner" ||
     !hooks?.some((h) => h.kind === "pre_access_rd_cut") ||
