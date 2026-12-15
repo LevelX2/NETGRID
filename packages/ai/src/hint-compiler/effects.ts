@@ -1061,6 +1061,15 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
+    effects.push({
+      kind: "install",
+      scope: "fort",
+      timing: "action",
+      target: "ice",
+      amount: 1,
+      finite: true,
+    });
   if (utility?.kind === "runner_memory_limit_modifier_until_end_of_turn")
     effects.push(
       {

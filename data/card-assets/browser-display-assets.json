@@ -5639,6 +5639,22 @@
             }
           },
           {
+            "cardId": 1149,
+            "printingId": "repeat_intrusion_patterns_rip-c049",
+            "title": {
+              "de": "Umbau der Festung",
+              "en": "Fortress Restructuring"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-en-96d77ed8459dc829.webp",
+              "sha256": "96d77ed8459dc829866e55756b176eec8ae5dd96078745f19da983bfd4172ba5"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-de-c0a8e3a154baaf61.webp",
+              "sha256": "c0a8e3a154baaf6193cf28ca62ea98159adc759f36e8d5066e9c235bffb52371"
+            }
+          },
+          {
             "cardId": 1153,
             "printingId": "repeat_intrusion_patterns_rip-c053",
             "title": {

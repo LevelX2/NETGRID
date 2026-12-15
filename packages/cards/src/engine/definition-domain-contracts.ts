@@ -84,6 +84,10 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "install_hq_ice_innermost_without_install_costs";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       /** Optional differently named, shared-subtype replacement; normal costs after the predecessor leaves. */
       kind: "exchange_rezzed_upgrade_from_rd";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

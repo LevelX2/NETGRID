@@ -2827,6 +2827,7 @@
       "searchInstall_installed": "{source}: installed {target} for {credits} credits without an additional action.",
       "drawInstall_drawing": "{source}: drew {amount} cards so far; the draw continues.",
       "runnerDepartureTrashedHardware": "{source} left play, so {target} was trashed.",
+      "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
       "hardwareInstallCostDiscount": "Installed {target} for {credits} credits. {sources} reduced the cost by {amount}.",
       "hardwareInstallBundleOffered": "{source}: up to {remaining} hardware installations without another action. One installation can be discounted.",
       "hardwareInstallBundleInstalled": "{source}: installed {target} for {credits} credits. Installations remaining: {remaining}.",

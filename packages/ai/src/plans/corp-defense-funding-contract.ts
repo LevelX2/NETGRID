@@ -9,7 +9,9 @@ export function corpGenericDefensePriorityClass(
     genericSignals.some(
       (signal) =>
         signal.urgent &&
-        (signal.phase === "install_ice" ||
+        ((signal.phase === "prepare_access_protection" &&
+          signal.defenseId.startsWith("innermost-hq-ice-operation:")) ||
+          signal.phase === "install_ice" ||
           signal.phase === "install_defense_support" ||
           signal.phase === "repair_ice_counters" ||
           signal.phase === "fund_rez_reserve" ||

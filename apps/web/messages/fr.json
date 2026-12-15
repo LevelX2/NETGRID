@@ -2827,6 +2827,7 @@
       "searchInstall_installed": "{source} : {target} installé pour {credits} crédits sans action supplémentaire.",
       "drawInstall_drawing": "{source} : {amount} cartes piochées jusqu’ici ; la pioche continue.",
       "runnerDepartureTrashedHardware": "{source} a quitté le jeu, ce qui a détruit {target}.",
+      "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
       "hardwareInstallCostDiscount": "{target} installé pour {credits} crédits. {sources} a réduit le coût de {amount}.",
       "hardwareInstallBundleOffered": "{source} : jusqu’à {remaining} installations de matériel sans action supplémentaire. Une installation peut bénéficier d’une remise.",
       "hardwareInstallBundleInstalled": "{source} : {target} installé pour {credits} crédits. Installations restantes : {remaining}.",
