@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
 import { runnerBlindRdCut } from "../runner/run-window/run-window-optional-choices";
 import { runnerRetryBudget } from "../plans/corp-protection-horizon";
@@ -449,6 +450,117 @@ describe("Corp strategic offer comparison before commitment", () => {
         .options.map((o) => o.role)
         .sort(),
     ).toEqual(["economy", "score"]);
+  }, 120000);
+  it("compares the two funded opening sites once before Defense commits the same ICE", () => {
+    const start = "6d006e6ab32154dbca34bcc60d1f1530";
+    const decks = {
+      corp: deck("standard_corp_ivory_bastion"),
+      runner: deck("standard_runner_bit_denial_lock"),
+    };
+    const base = run({ mode: "observe", scope: "tasks" }, start, decks, 4);
+    const frame = base.batch.windows.at(-1)!;
+    const d = frame.domain!.band.decision!;
+    expect(d.reason).toBe("funded_opening");
+    const { input, binding } = frame.allocationRequests.find(
+      (q) =>
+        q.binding.centralAction === d.actions[0] &&
+        q.binding.scoreAction === d.scoreAction &&
+        q.binding.project === d.project &&
+        q.binding.need === d.need,
+    )!;
+    expect(discretionaryOpening(input)).toBe(true);
+    for (const z of [
+      { threat: "acute" as const },
+      { threat: "terminal" as const },
+      { successfulTurns: 1 },
+      { multiaccess: true },
+      { recentRunsOrAccesses: 1 },
+      { accessAfter: { numerator: 1, denominator: 2 } },
+    ])
+      expect(
+        discretionaryOpening({ ...input, central: { ...input.central, ...z } }),
+      ).toBe(false);
+    for (const w of [
+      { timing: null },
+      { closeout: true },
+      { reserveCredits: input.score.creditsLeft + 1 },
+      { scoreCredits: input.score.creditsLeft + 1 },
+      { timing: { ...input.score.timing!, guaranteedNext: 0 } },
+    ])
+      expect(
+        discretionaryOpening({ ...input, score: { ...input.score, ...w } }),
+      ).toBe(false);
+    const compare = (central: number) => {
+      const calls: unknown[] = [];
+      const trial = run(
+        {
+          mode: "opening",
+          scope: "tasks",
+          actionIndex: frame.index,
+          evaluateOpening(pair) {
+            calls.push(pair);
+            return { central, score: 0 };
+          },
+        },
+        start,
+        decks,
+        4,
+      );
+      expect(calls).toEqual([input]);
+      return trial;
+    };
+    expect(compare(0).game.actionSequence).toEqual(base.game.actionSequence);
+    const other = compare(1);
+    expect(other.game.actionSequence.slice(0, frame.index)).toEqual(
+      base.game.actionSequence.slice(0, frame.index),
+    );
+    const alt = other.batch.windows.at(-1)!.domain!.band.decision!;
+    expect(alt.tasks).toEqual(d.tasks);
+    expect(alt).toMatchObject({
+      kind: "generic",
+      reason: "opening_choice",
+      taskValues: { central: 1, score: 0 },
+    });
+    expect(alt.tasks.defense.placements).toContainEqual(
+      expect.objectContaining({
+        action: binding.centralAction,
+        ice: binding.ice,
+        fort: input.central.fort,
+      }),
+    );
+    expect(alt.tasks.score.placement).toMatchObject({
+      ice: binding.ice,
+      fort: "new_remote",
+    });
+    const step = other.batch.study.agendaWindows.at(-1)!;
+    const chosen = other.choices.at(-1)!;
+    expect(chosen.options[chosen.selected]?.provider).toBe("defense");
+    expect(step).toMatchObject({
+      actionType: "install_card",
+      actionId: binding.centralAction,
+      resolution: {
+        kind: "plan",
+        stateVersion: binding.version,
+        planId: chosen.bindings[chosen.selected]!.plan,
+        candidateId: chosen.bindings[chosen.selected]!.candidate,
+      },
+    });
+    expect(() => compare(Number.NaN)).toThrow("corp_allocation:invalid_values");
+    expect(() =>
+      run(
+        {
+          mode: "opening",
+          scope: "tasks",
+          actionIndex: 4,
+          evaluateOpening() {
+            throw Error("forbidden");
+          },
+        },
+        "651a3e238dbb82872e4a40327a036e02",
+        decks,
+        5,
+      ),
+    ).toThrow("corp_protection:unavailable_task");
   }, 120000);
   it("binds the competing ordinary protection task once through Defense", () => {
     expect(() =>

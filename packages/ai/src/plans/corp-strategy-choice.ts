@@ -51,6 +51,12 @@ export type CorpStrategicEvaluator = (
 export type CorpStrategyExperiment =
   | { mode: "observe"; scope?: "tasks" }
   | {
+      mode: "opening";
+      scope: "tasks";
+      actionIndex: number;
+      evaluateOpening: import("./corp-allocation-evaluation").CorpAllocationEvaluator;
+    }
+  | {
       mode: "protection";
       scope: "tasks";
       actionIndex: number;
@@ -69,7 +75,9 @@ export type CorpStrategyRequest = {
   index: number;
   version: number;
   evaluate?: CorpStrategicEvaluator;
-  protectionTrial?: import("./corp-protection-allocation").ProtectionTaskTrial;
+  protectionTrial?:
+    | import("./corp-protection-allocation").ProtectionTaskTrial
+    | import("./corp-opening-choice").OpeningTrial;
 };
 
 function freeze<T>(x: T): T {

@@ -413,6 +413,27 @@ export function createCorpStrategyRecorder(
           version: before.stateVersion,
           decisionId: input.decisionId,
           ...(experiment.scope ? { scope: experiment.scope } : {}),
+          ...(experiment.mode === "opening" && experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  mode: "opening" as const,
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateOpening,
+                  assess(allocation) {
+                    return corpAllocationRequests({
+                      before,
+                      intent,
+                      index,
+                      features: measurement.features,
+                      hand,
+                      domain: { resources: { allocation } },
+                    }).map((q) => ({ ...q, values: null }));
+                  },
+                },
+              }
+            : {}),
           ...(experiment.mode === "protection" &&
           experiment.actionIndex === index
             ? {
@@ -471,20 +492,29 @@ export function createCorpStrategyRecorder(
         completeFrame(frame, frames[i - 1], study, i),
       );
       if (experiment) {
-        if (experiment.mode === "protection") {
+        if (experiment.mode === "protection" || experiment.mode === "opening") {
           const idx = windows.findIndex(
             (w) => w.index === experiment.actionIndex,
           );
           const frame = windows[idx]?.domain,
             decision = frame?.band.decision;
           const values = decision?.taskValues;
-          if (!decision || !values || decision.reason !== "ordinary_reference")
+          const opening = experiment.mode === "opening";
+          if (
+            !decision ||
+            !values ||
+            decision.reason !==
+              (opening ? "opening_choice" : "ordinary_reference")
+          )
             throw Error("corp_protection:unavailable_task");
           const executed = study.agendaWindows[idx]?.actionId;
           const choice = frame.search.strategicChoice;
           if (
             !executed ||
-            windows[idx]?.kind !== "plan" ||
+            windows[idx]?.kind !==
+              (opening && values.central > values.score
+                ? "priority"
+                : "plan") ||
             !choice ||
             choice.options[choice.selected]?.provider !== "defense" ||
             choice.bindings[choice.selected]?.action !== executed ||
