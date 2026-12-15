@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 74 spielbar · 80 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 75 spielbar · 79 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -18,7 +18,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 #### RIP-C001 · Schuldeingeständnis / Admission of Guilt
 
-**Agenda – Gray Ops / Bad Publicity** · Entwicklungsbedarf 3 · Agendapunkte 2 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Agenda – Gray Ops / Bad Publicity** · Entwicklungsbedarf 3 · Agendapunkte 2 · Rare · [ID 1101](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c001_admission-of-guilt.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** Du musst diese Agenda bei der Installation exponieren. Greift der Runner auf sie zu, entferne alle Marker für schlechte Publicity. Wenn du diese Agenda wertest, erhältst du 1 Marker für schlechte Publicity.<br>
 Hat die Korp mindestens 7 Punkte schlechte Publicity, verliert sie die Partie, selbst wenn sie gleichzeitig die Siegbedingungen erfüllt.

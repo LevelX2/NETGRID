@@ -665,6 +665,24 @@ function revealForPublicEvent(
       return { cardDefinitionId: definition.id, title: definition.title };
     }
   }
+  if (legalAction.type === "install_card" && legalAction.side === "corp") {
+    const id = legalAction.payload?.cardId ?? legalAction.source;
+    const card = typeof id === "string" ? state.cardInstances[id] : undefined;
+    if (
+      card?.zone.side === "corp" &&
+      card.zone.zone === "serverRoot" &&
+      card.faceup &&
+      !card.rezzed
+    ) {
+      const definition = CARD_DEFINITIONS_BY_ID[card.definitionId];
+      if (definition)
+        return {
+          cardDefinitionId: definition.id,
+          title: definition.title,
+          corpRootExposedOnInstall: true,
+        };
+    }
+  }
   const revealsCard =
     [
       "access_card",

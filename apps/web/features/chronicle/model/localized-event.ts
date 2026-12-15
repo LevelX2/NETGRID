@@ -476,7 +476,23 @@ export function formatSemanticChronicleEvent(
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
-    if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+    if (installPlacement === "root") {
+      if (
+        payload.corpRootExposedOnInstall === true &&
+        cardDefinitionId !== undefined
+      ) {
+        explicitTitle = translate("event.corpRootInstalledExposed", {
+          subject: titleSubject,
+          card:
+            publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
+            stringValue(payload.title) ??
+            cardTitle,
+          server,
+        });
+      } else {
+        titleKey = "event.corpRootInstalled";
+      }
+    }
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&

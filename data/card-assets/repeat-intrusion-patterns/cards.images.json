@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "efef024d2a0c7da0de858ac0b7c695c0be2a4e3045cc788a464891a834198b49",
+    "artworkManifest": "13910a9a077e94ef876c77c46dbb6397ec10584df6c22a3d3cb0137eddc5f2f4",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "c17ba43fd3b81380019d82907fc8f8ec91fa19a13543e77d76e7e6bbf76a6f82",
+    "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -102,6 +102,20 @@
     ]
   },
   "cards": [
+    {
+      "cardId": 1101,
+      "printingId": "repeat_intrusion_patterns_rip-c001",
+      "printedSpecSHA256": "967717882fd17538cb6a426194ed8a74033b591d371d66d6629b5aab539c5e1b",
+      "title": { "de": "Schuldeingeständnis", "en": "Admission of Guilt" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-de-aeec36b405bb6024.webp",
+        "sha256": "aeec36b405bb6024e2aa28cbff928b2e780ca31ce0e6d5de9c6cc1fd9dcf85af"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-en-ae0dd8dd69700ebc.webp",
+        "sha256": "ae0dd8dd69700ebc07ab9c31b7514672be2cb9fee62c8d50b97d49512d02783b"
+      }
+    },
     {
       "cardId": 1102,
       "printingId": "repeat_intrusion_patterns_rip-c002",

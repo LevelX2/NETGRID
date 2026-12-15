@@ -484,7 +484,9 @@ export function chronicleEffectDetail(
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
-  if (effect.kind === "bad_publicity")
+  if (effect.kind === "remove_bad_publicity")
+    return say("badPublicityCleared", {}, "danger");
+  if (effect.kind === "bad_publicity" || effect.kind === "add_bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
     effect.kind === "counter_change" &&

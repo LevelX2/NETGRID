@@ -5111,6 +5111,22 @@
         "setId": "repeat-intrusion-patterns",
         "cards": [
           {
+            "cardId": 1101,
+            "printingId": "repeat_intrusion_patterns_rip-c001",
+            "title": {
+              "de": "Schuldeingeständnis",
+              "en": "Admission of Guilt"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-en-ae0dd8dd69700ebc.webp",
+              "sha256": "ae0dd8dd69700ebc07ab9c31b7514672be2cb9fee62c8d50b97d49512d02783b"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-de-aeec36b405bb6024.webp",
+              "sha256": "aeec36b405bb6024e2aa28cbff928b2e780ca31ce0e6d5de9c6cc1fd9dcf85af"
+            }
+          },
+          {
             "cardId": 1102,
             "printingId": "repeat_intrusion_patterns_rip-c002",
             "title": {

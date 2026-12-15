@@ -65,6 +65,7 @@ import { quoteCorpScoreRecovery } from "../hidden-zone/corp-score-recovery-quote
 import { quoteCorpHostedCreditBankCycle } from "../payment/hosted-credit-bank-cycle-quote";
 import { corpScoreMandatoryDrawHorizonPayload } from "../corp/score-mandatory-draw-horizon";
 import { corpScoreCreditOutcomeQuotePayload } from "../corp/scored-agenda/score-credit-outcome";
+import { corpScoreBadPublicityOutcomePayload } from "../corp/scored-agenda/score-bad-publicity-outcome";
 import { operationFreeRezRunQuotePayload } from "../view/visible-post-rez-run-quote";
 import { operationPaidRezRunQuotePayload } from "../view/operation-paid-rez-run-quote";
 import { quoteCorpOperationIceRezPayment } from "../payment/corp-ice-rez-payment";
@@ -433,6 +434,7 @@ export function buildCorpMainActions(
                   selectedServerId: targetServer.id,
                   ...corpScoreMandatoryDrawHorizonPayload(state, id),
                   ...corpScoreCreditOutcomeQuotePayload(state, id),
+                  ...corpScoreBadPublicityOutcomePayload(state, id),
                 },
               ),
             );
@@ -450,6 +452,7 @@ export function buildCorpMainActions(
                 cardId: id,
                 ...corpScoreMandatoryDrawHorizonPayload(state, id),
                 ...corpScoreCreditOutcomeQuotePayload(state, id),
+                ...corpScoreBadPublicityOutcomePayload(state, id),
               },
             ),
           );
