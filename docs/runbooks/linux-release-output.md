@@ -140,8 +140,13 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11723` aus `16364ac7b` mit
-`/opt/netgrid/private-access-11723`. Zur Rückkehr zum Tunnelbetrieb mit
+Der öffentliche Stand ist Build `11726` aus `60285ccd3` mit
+`/opt/netgrid/private-access-11726`. Das vorherige öffentliche Paket
+`11723` aus `16364ac7b` bleibt erhalten. Es kann unbefristete Links mit
+`expires_at IS NULL` nicht einlösen. Bei Problemen mit der Verwaltung
+eine korrigierte Version einsetzen und die Kontodatenbank erhalten.
+
+Zur Rückkehr zum Tunnelbetrieb mit
 Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
 `systemctl daemon-reload` ausführen und die Zugangsschicht
 `private-access-11721` mit `with-acme.conf` aktivieren. Dann ist die
@@ -156,8 +161,9 @@ aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
 der Zielversion installieren, die nginx-Konfiguration prüfen und
 `current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste
 neu starten und nginx neu laden. Anschließend die Buildkennung beider
-Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler den
-vorherigen Stand für Anwendung und Zugangsschicht gemeinsam aktivieren.
+Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler vor der Rückkehr
+die Datenverträglichkeit der älteren Version prüfen und Anwendung und
+Zugangsschicht immer gemeinsam wechseln.
 Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
 
 ### Betrieb prüfen
@@ -205,14 +211,31 @@ Er prüft diese vor eingehenden Nachrichten, bei einem Widerruf und alle
 Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Der lokale
 Windows-Start behält seinen bisherigen Kontomodus.
 
-Unter **Profil → Administration → Einladungscode erstellen** erzeugt
-jeder Klick einen weiteren unabhängigen Code ohne festes Kontingent.
-Die Ansicht zeigt den Code und den zugehörigen Link mit `#invite=`.
-Vor dem Verlassen kopieren und nur der vorgesehenen Person übermitteln.
-Die erste erfolgreiche Einlösung innerhalb von 72 Stunden erstellt ein
-Spielerkonto. Der Spieler wählt seinen Anmelde- und Anzeigenamen selbst
-und legt ein eigenes Passwort fest. Ein belegter Name verbraucht den
-Code nicht. Wer den Code vor der Einlösung erhält, kann ihn verwenden.
+Unter **Profil → Administration** bei Bedarf eine private Notiz mit bis zu
+160 Zeichen eintragen und **Einladungslink erstellen** wählen. Es gibt
+kein festes Kontingent. Jeden neuen Link mit **Link kopieren** vor dem
+Verlassen der Ansicht sichern und nur der vorgesehenen Person übermitteln.
+Die Übersicht enthält keine kopierbaren Zugangsdaten. Wer den Link hat,
+kann bis zur ersten erfolgreichen Registrierung Namen und Passwort wählen.
+Ein belegter Name verbraucht den Link nicht.
+
+Ab Build `11726` haben diese Links kein Ablaufdatum. Beim Wechsel behalten
+noch gültige, offene Einladungen ihren bisherigen Code und verlieren die
+Zeitgrenze. Abgelaufene, widerrufene und verbrauchte Codes bleiben ungültig.
+
+**Einladungen** zeigt die eigenen Einladungen mit Notiz, Status und
+Erstellungszeit. Nach Einlösung stehen dort auch Zeitpunkt und Anmeldename.
+Die Ansicht aktualisiert sich bei Fensterfokus, alle 20 Sekunden und auf
+Anforderung. Die Zuordnung zum Konto wird ab Build `11726` gespeichert.
+
+- Eine offene Einladung lässt sich sperren, wieder freigeben oder nach
+  Bestätigung endgültig löschen. Löschen macht den Link ungültig.
+- Nach Einlösung betrifft eine Sperre das Spielerkonto. Sie beendet
+  Sitzungen und Spielverbindungen. Freigeben erlaubt die erneute Anmeldung
+  und lässt den Einladungslink verbraucht.
+- **Konto löschen** entfernt nach Bestätigung auch die Einladung,
+  persönliche Decks, Einstellungen und Kontostatistiken. Bereits erstellte
+  Sicherungen bleiben erhalten.
 
 ### Spielerdaten sichern und zurückspielen
 
