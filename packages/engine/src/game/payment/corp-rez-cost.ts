@@ -41,11 +41,13 @@ import {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForScoredCorpAgendas,
   activeCardImplementationModifiersForRunnerInstalled,
   cardDefinitionForInstance,
   cardDefinitionMatchesModifierAppliesTo,
   corpServerIdForInstalledCard,
   isPublicRezzedCorpRootModifier,
+  isPublicScoredCorpAgendaModifier,
   isPublicRunnerInstalledModifier,
   sameServerAsSourceApplies,
 } from "../../ability-engine/card-implementation-modifiers";
@@ -1136,7 +1138,8 @@ function corpRezCostModifierAppliesToCard(
   if (
     sourceCardInstanceId === cardId ||
     modifier.operation !== "reduce" ||
-    !isPublicRezzedCorpRootModifier(modifier)
+    (!isPublicRezzedCorpRootModifier(modifier) &&
+      !isPublicScoredCorpAgendaModifier(modifier))
   )
     return false;
   if (
@@ -1193,10 +1196,10 @@ function activeCorpRezCostModifiersForCard(
   selectedIceSubtypes?: readonly string[],
 ): ActiveCorpRezCostModifier[] {
   const matches: ActiveCorpRezCostModifier[] = [];
-  for (const match of activeCardImplementationModifiersForCorpRoot(
-    state,
-    "rez_cost",
-  )) {
+  for (const match of [
+    ...activeCardImplementationModifiersForCorpRoot(state, "rez_cost"),
+    ...activeCardImplementationModifiersForScoredCorpAgendas(state, "rez_cost"),
+  ]) {
     if (
       !corpRezCostModifierAppliesToCard(
         state,

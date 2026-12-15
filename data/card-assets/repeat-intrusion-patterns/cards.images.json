@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "d3edd8e048c15d6a488dc0f5eb8e1e1b7926e4443aad1eed791ec1d6334b3e0d",
+    "artworkManifest": "af7d853aaddb204af653363458cc7bf89ed982d5c730c197930e53f1a27fb1f2",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "cbaba6a50649889d7f96a749921a52a0b1a9a0fb843f75348267d452696c788e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -142,6 +142,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-en-34ab65f4f98a9acd.webp",
         "sha256": "34ab65f4f98a9acd184d9526a77726332236520e9bb064489f61d4d6de52cd31"
+      }
+    },
+    {
+      "cardId": 1109,
+      "printingId": "repeat_intrusion_patterns_rip-c009",
+      "printedSpecSHA256": "c424ed0191b3307f46cda627553e430176b2e0ac42f7de1b046c87abd3948450",
+      "title": { "de": "RIP-Technologie", "en": "RIP Technology" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-de-73a060affac4bb3e.webp",
+        "sha256": "73a060affac4bb3e98ce91020ec1b9cb0bf70fc8d91460a082011eabde70ea69"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-en-cf6661860a4e07ab.webp",
+        "sha256": "cf6661860a4e07ab844b52e976eceeb5712492664d447367574393e3af096b32"
       }
     },
     {

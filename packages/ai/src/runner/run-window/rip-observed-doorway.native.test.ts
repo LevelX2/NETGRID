@@ -1,3 +1,4 @@
+import { ripRezFixture } from "../../../../../tests/cards/rip-rez/fixture";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   apply,
@@ -131,4 +132,23 @@ it("quotes both threats at Sparticus's third break index", () => {
     amount: 1,
     endRunAfterDamage: true,
   });
+});
+
+it("offers the corp planner the actual zero-credit rez after scored and local discounts", () => {
+  const { approach, ice } = ripRezFixture({ scored: true, region: true });
+  const input = buildAiDecisionInput(approach, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: "rip-technology-corp",
+      side: "corp",
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        ...[1109, 1173, 1116].map((id) => ({ id, quantity: 1 })),
+      ].map(({ id, quantity }) => ({ cardId: id, quantity })),
+    },
+  });
+  const offered = input.legalActions.find(
+    (a) => a.type === "rez_ice" && a.source === ice,
+  );
+  expect(offered?.costs).toEqual([{ credits: 0 }]);
 });

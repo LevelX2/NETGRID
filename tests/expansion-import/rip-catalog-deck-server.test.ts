@@ -211,6 +211,13 @@ const ripCards = [
     type: "upgrade",
     side: "corp",
   },
+  {
+    cardId: 1109,
+    printingId: "repeat_intrusion_patterns_rip-c009",
+    collectorNumber: "RIP-C009",
+    type: "agenda",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
