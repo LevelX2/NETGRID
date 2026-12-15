@@ -37,6 +37,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionContinueToApproach: "Continue to approach",
   actionContinueToAccess: "Continue to access",
   actionContinueRun: "Continue run",
+  actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
   actionCorpEncounterPass: "Let Runner act",
@@ -753,6 +754,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
   actionContinueRun: "Run fortsetzen",
+  actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
   actionCorpEncounterPass: "Weiter zum Runner",
@@ -1478,6 +1480,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Passer à l’approche",
   actionContinueToAccess: "Passer à l’accès",
   actionContinueRun: "Continuer le piratage",
+  actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
     "Aucune cible légale pour l’exécution obligatoire",

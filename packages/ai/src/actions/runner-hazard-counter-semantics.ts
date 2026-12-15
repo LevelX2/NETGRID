@@ -8,9 +8,12 @@ const REMOVABLE_RUNNER_HAZARD_COUNTERS = new Set([
   "cerberus",
   "mastiff",
   "doppelganger",
+  "rip",
 ]);
 
-export function isRemovableRunnerHazardCounterType(counterType: string): boolean {
+export function isRemovableRunnerHazardCounterType(
+  counterType: string,
+): boolean {
   return REMOVABLE_RUNNER_HAZARD_COUNTERS.has(counterType);
 }
 
@@ -49,7 +52,9 @@ export function removesPersistentRunnerHazardCounter(
   return (
     action.side === "runner" &&
     action.type === "trigger_ability" &&
-    payload?.runnerAbility === "remove_runner_trace_counter" &&
+    (payload?.runnerAbility === "remove_runner_trace_counter" ||
+      (payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
+        payload.counterType === "rip")) &&
     typeof payload.counterType === "string" &&
     isRemovableRunnerHazardCounterType(payload.counterType) &&
     typeof payload.removeCounterAmount === "number" &&

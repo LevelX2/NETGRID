@@ -1,3 +1,4 @@
+import { resolveRipCounterRemoval } from "../run/encounter-icebreaker-counter";
 import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
@@ -146,6 +147,15 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+    resolveRipCounterRemoval(
+      state,
+      legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
+    );
+    return handled(legalAction);
   }
   if (
     legalAction.payload?.actionEconomyAbility === "accept_extra_action_offer"

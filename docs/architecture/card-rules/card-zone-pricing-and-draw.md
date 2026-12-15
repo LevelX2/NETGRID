@@ -48,3 +48,15 @@ Pflicht. Die Engine bietet und revalidiert jedes Fort einzeln;
 `runner.convert_run_window` ordnet die aktuellen Angebote anhand sichtbarer
 Run-Fakten. Die öffentliche Chronik nennt Quelle, gewähltes Fort oder
 Unmöglichkeit und verrät keine verdeckten Karten.
+
+## RIP-Marker nach Begegnungsnutzung
+
+RIP-Marker sind öffentliche Marker auf installierten Icebreakern, keine
+Virus- oder Verschleißmarker. Die Engine wertet die Bedingung erst bei der
+Subroutine aus; auch eine wirkungslose Subroutine bleibt regulär brechbar.
+Ein Fort-Run-Effekt mit `mark_used_icebreakers_after_encounter` markiert jeden
+tatsächlich benutzten, noch installierten Icebreaker genau einmal. Auch die
+bezahlte Stärkeerhöhung zählt als Nutzung. Die nachgelagerte Markierung
+ändert nicht rückwirkend die bereits ausgewertete Subroutine. Die Entfernung
+zahlt einen Klick und einen Credit und betrifft genau einen Marker. KI und
+Chronik beziehen sich auf aktuelle, öffentliche Quotes und Mutationen.

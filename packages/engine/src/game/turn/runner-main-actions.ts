@@ -1,3 +1,4 @@
+import { ripCounterRemovalActions } from "../run/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
@@ -568,6 +569,13 @@ export function buildRunnerMainActions(
     return actions;
   }
   if (hasClicks) {
+    actions.push(
+      ...ripCounterRemovalActions(
+        state,
+        action,
+        state.runner.credits + availableCostPenaltyCredits(),
+      ),
+    );
     actions.push(buildRunnerGainCreditAction(state));
     if (state.runner.stack.length > 0)
       actions.push(
