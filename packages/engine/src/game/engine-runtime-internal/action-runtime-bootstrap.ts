@@ -1,5 +1,7 @@
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
+import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
+import { resumeAfterHardwareSearch } from "../run/successful-run-hardware";
 import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
@@ -564,6 +566,13 @@ export function configureActionRuntimeBootstrap({
           );
           runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
         }
+        if (state.run?.hardwareSearchStage === "resume")
+          resumeAfterHardwareSearch(state, () =>
+            enterAccessFromSuccessfulRun(
+              runtimePorts.runAccessTransitionHost(state),
+              legalAction,
+            ),
+          );
         if (state.corpUpgradeExchange)
           resumeUpgradeExchange(
             runtimePorts.installCardHost(state),

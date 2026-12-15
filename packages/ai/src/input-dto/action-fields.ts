@@ -339,7 +339,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "sparePartMemoryBonus",
   "reserveTradeFromZone",
-  "reserveTradeRetainOnDecline",
+  "reserveTradeDecline",
   "reserveTradeTrashGripSubtype",
   "reserveTradeMaterialDefinitionId",
   "reserveTradeSaleCredits",

@@ -21,6 +21,8 @@ import {
 } from "../../test-fixtures/freshly-rigged-fixture";
 import { nextRunnerTurn } from "../../test-fixtures/program-reserve-fixture";
 import {
+  installMarket,
+  reserveTradeFixture,
   preparedTrade,
   nextTradeTurn,
 } from "../../test-fixtures/reserve-trade-fixture";
@@ -81,15 +83,39 @@ it.each(["heap", "stack", "grip", "spare_parts"] as const)(
       offers(state, f.id)
         .map((a) => a.payload?.serverId)
         .sort(),
-    ).toEqual(
-      origin === "heap" || origin === "spare_parts" ? ["hq", "rd"] : [],
+    ).toEqual(["hq", "rd"]);
+    expect(state.firstRunnerReinstallationThisTurn !== undefined).toBe(
+      origin === "heap" || origin === "spare_parts",
     );
     replay(before, state);
   },
 );
 
-it.each(["install", "return", "sell"] as const)(
-  "uses the native hardware turn-start %s result, not preparation or hand return",
+it("distinguishes resource setup, preparation and installing hardware from hand", () => {
+  const f = reserveTradeFixture(668, [{ id: 1240, quantity: 1 }]);
+  const event = moveRunnerCardCopyToGrip(f.state, 1240);
+  const before = structuredClone(f.state);
+  let state = installMarket(f.state, f.source);
+  expect(offers(state, event)).toHaveLength(0);
+  const credits = state.runner.credits;
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === f.target,
+  );
+  expect(state.runner.credits).toBe(credits - 2);
+  expect(state.cardInstances[f.target]!.counters?.bit).toBe(3);
+  expect(state.firstRunnerReinstallationThisTurn).toBeUndefined();
+  expect(offers(state, event)).toHaveLength(2);
+  state = freshlyRiggedAccess(playFreshlyRigged(state, event, "rd"));
+  expect(
+    state.run?.breach?.queue.filter((entry) => entry.zone === "rd"),
+  ).toHaveLength(3);
+  replay(before, state);
+});
+
+it.each(["install", "sell"] as const)(
+  "uses the native hardware turn-start %s result",
   (mode) => {
     const f = preparedTrade(351, [{ id: 1240, quantity: 1 }]);
     let state = nextTradeTurn(f.state);
@@ -98,12 +124,6 @@ it.each(["install", "return", "sell"] as const)(
       mode === "install" ? !!o.runnerInstallAction : o.id === mode,
     )!;
     state = applyChoice(state, "runner", option.id);
-    if (mode === "return")
-      state = apply(
-        state,
-        "runner",
-        (a) => a.type === "install_card" && a.source === f.target,
-      );
     const event = moveRunnerCardCopyToGrip(state, 1240);
     expect(offers(state, event)).toHaveLength(mode === "install" ? 2 : 0);
     // The explicit hand fixture move is outside this native transition's replay.
@@ -268,7 +288,9 @@ it.each(["redirect", "end_run", "jack_out"] as const)(
 
 it("shares the condition across on-play, activated and all-of callers without inventing a missing turn", () => {
   const deps = {} as CardImplementationRuntimeDependencies;
-  const condition = { kind: "runner_reinstalled_card_this_turn" } as const;
+  const condition = {
+    kind: "runner_installed_program_or_hardware_this_turn",
+  } as const;
   const onPlay = cardImplementationForDefinitionId(1240)!.abilities!.find(
     (a) => a.kind === "on_play",
   )!;

@@ -157,7 +157,7 @@ export function sanitizeVisibleChoiceRequest(
       );
       if (
         (choice.source === "successful_run.return_spare_part" ||
-          choice?.source === "successful_run.return_heap_hardware") &&
+          choice.source === "successful_run.install_stack_hardware") &&
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         option.id !== "decline"

@@ -261,8 +261,8 @@ export type CardMechanicalDefinition = {
     resolveAt: "next_owner_turn_start";
     /** null disables selling; zero is a legal sale with no base income. */
     saleCredits: number | null;
-    /** Omitted: return to grip. Present: keep the spare for a later owner turn. */
-    retainOnDecline?: true;
+    /** Without a decline option, a sale must always be available. */
+    decline: "return" | "keep" | "none";
     installDiscount: number;
     installActions: 0;
     onSourceLeave: "return_to_heap";

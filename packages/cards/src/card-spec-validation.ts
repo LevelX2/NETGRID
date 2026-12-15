@@ -435,7 +435,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "actions",
         "resolveAt",
         "saleCredits",
-        "retainOnDecline",
+        "decline",
         "trashGripSubtype",
         "installDiscount",
         "installActions",
@@ -450,7 +450,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
       engine.runnerSparePartMemory !== undefined ||
       rule.timing !== "owner_main_outside_run" ||
       (rule.fromZone !== "grip" && rule.fromZone !== "heap") ||
-      (rule.retainOnDecline !== undefined && rule.retainOnDecline !== true) ||
+      (rule.decline !== "keep" &&
+        rule.decline !== "return" &&
+        rule.decline !== "none") ||
+      (rule.decline === "none" && rule.saleCredits === null) ||
       (rule.trashGripSubtype !== undefined &&
         (typeof rule.trashGripSubtype !== "string" ||
           !rule.trashGripSubtype.trim())) ||
@@ -1412,6 +1415,17 @@ export function assertCardSpecContract(spec: CardSpec): void {
       Record<string, unknown>
     >) {
       if (
+        effect.successfulRunHardwareInstallMaxCost !== undefined &&
+        (effect.kind !== "make_run" ||
+          !Number.isSafeInteger(effect.successfulRunHardwareInstallMaxCost) ||
+          Number(effect.successfulRunHardwareInstallMaxCost) < 0 ||
+          effect.successfulRunMustMatchChosenTarget !== true)
+      )
+        invalid(
+          "$cardSpec.engine.abilities.make_run.successfulRunHardwareInstallMaxCost",
+          "requires a nonnegative printed price limit on a successful run at the chosen fort",
+        );
+      if (
         effect.kind !== "make_run" ||
         effect.corpRezCostSurcharge === undefined
       )
@@ -2074,7 +2088,7 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   const record = value as Record<string, unknown>;
   if (
     record.kind === "corp_installed_ice_last_turn" ||
-    record.kind === "runner_reinstalled_card_this_turn" ||
+    record.kind === "runner_installed_program_or_hardware_this_turn" ||
     record.kind === "source_fort_no_successful_run_last_runner_turn"
   )
     closedObject(value, new Set(["kind"]), path);

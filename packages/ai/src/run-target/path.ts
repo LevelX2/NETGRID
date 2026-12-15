@@ -283,7 +283,7 @@ function retargetRunProjection(
     delete redirectedProjection.conditionalAccessBonus;
     delete redirectedProjection.successfulRunSelfTags;
     delete redirectedProjection.successfulRunRunnerCreditGain;
-    delete redirectedProjection.successfulRunReturnHeapHardwareIfStrained;
+    delete redirectedProjection.successfulRunHardwareInstallMaxCost;
     delete redirectedProjection.successfulRunBeforeAccessCreditGain;
     delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
   }
