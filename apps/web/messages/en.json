@@ -406,7 +406,6 @@
       "inviteTitle": "Invite a player",
       "inviteSelfHelp": "Each link allows one registration without a time limit. Copy it before leaving your profile. Only administrators see the note.",
       "inviteNote": "Note (optional)",
-      "inviteExample": "For Janosch",
       "inviteCopied": "Copied",
       "copyInvitation": "Copy link",
       "inviteCopyError": "Copy failed. Select and copy the link manually.",
