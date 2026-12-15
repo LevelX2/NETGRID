@@ -55,6 +55,35 @@ bleiben geschützt. Im privaten Nachweis bezeichnet `same_task` die
 zusätzlichen Ausführungen. Die Rohbindung bleibt außerhalb der
 Modelleingabe.
 
+### Freie Aufgaben im laufenden Spiel
+
+Im Simulator erweitert `corpStrategyExperiment` mit `scope: "midgame"`
+die Aufgabenwahl nach der Eröffnung. Der [bestehende Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+öffnet nur dann, wenn die bisherige Aufgabe selbst Verteidigung,
+Wertung oder Wirtschaft ist. Der Auftrag des Stammplans entscheidet.
+Eine Geldaktion für eine konkrete Wertung bleibt ein Wertungsauftrag.
+Die vorbereitende Errichtung eines Forts hat einen eigenen Owner und
+wird nicht als Wertung umgedeutet.
+
+Die drei Aufgaben dürfen im Versuch innerhalb P4 bis P6 auch über
+Klassen hinweg konkurrieren. Die Regeln für Verpflichtungen, laufende
+Pläne, gebundene Wertung und P1 bis P3 gelten weiter. Ein anderer
+Auftrag mit identischem erstem Befehl wie die Referenz ist kein
+Gegenversuch. Pro Aufgabe bleibt die führende zulässige Ausführung
+beim Zugplaner. Nach der Wahl gilt dieselbe Bindung an Plan, Step,
+Angebot, Ziel und Befehl wie bisher. Die Suche kann sich im nächsten
+freien Fenster erneut entscheiden. Der Bewerter wird weder in einem
+Run noch beim Bezahlen oder in einer Choice aufgerufen.
+
+Der [Ausblick nach dem letzten Klick](../../../packages/ai/src/plans/corp-midgame-window.ts)
+verwendet für Agendaeinbauten die eigene Projektion der Engine. Bei
+anderen Aktionen mit bekannter Agenda in HQ oder im Fort gilt die
+Aktionsprojektion. Fehlende Pflichtprojektionen brechen den Vergleich
+ab. Ohne auswertbaren Übergang, bei offenen Klicks oder ohne aktuelle
+Agenda kennzeichnet ein Grund die Grenze der Bewertung. Bei bekanntem
+Ausblick gilt die gemeinsame Schutzrechnung. Eine unbekannte
+Zugriffslage erhält keine Zusicherung über den Schutz.
+
 Bei konkurrierendem Schutz bindet `planCorpProtection` die Wertungsroute
 und die tatsächlich angebotenen anderen Schutzschritte gemeinsam vor
 der Festlegung der verteidigenden Instanz. `tasks` hält die konkreten
