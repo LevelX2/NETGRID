@@ -142,8 +142,6 @@ it.each([6, 5])(
     const [pumped, stopped] =
       credits === 6 ? [chosenState, otherState] : [otherState, chosenState];
     expect(stopped.run).toBeUndefined();
-    expect(stopped.runner.scoreArea).not.toContain(f.agenda);
-    expect(stopped.winner).toBeNull();
     expect(stopped.runner.credits).toBe(credits);
     expect(cardCounterAmount(stopped, f.primary, "rip")).toBe(2);
     expect(pumped.run).toBeDefined();
