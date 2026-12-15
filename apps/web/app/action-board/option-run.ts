@@ -86,7 +86,10 @@ export function accessAbilityOption({
   locale,
   creditLabel,
 }: OptionContext): string | undefined {
-  if (/^pay_[1-9]\d*$/.test(option.id)) {
+  if (
+    metadata?.optionKind === "pay_credits" &&
+    typeof metadata.amount === "number"
+  ) {
     const credits = metadata?.creditCost;
     const amount = metadata?.amount;
     if (typeof credits !== "number" || typeof amount !== "number")

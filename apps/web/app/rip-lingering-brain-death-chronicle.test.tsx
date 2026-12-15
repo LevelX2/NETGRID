@@ -1,4 +1,4 @@
-import { getPlayerView } from "@netgrid/engine";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -26,6 +26,20 @@ it.each([
     const option = choice.options.find((o) => o.id === "pay_2")!;
     expect(
       choiceOptionPresentationLabel(choice, option, locale).toLowerCase(),
+    ).toContain(total.toLowerCase());
+    const numbered = buildMatchPlayerOffer(
+      getPlayerView(f.access, "corp"),
+    ).pendingChoice!;
+    const numberedOption = numbered.options.find(
+      (o) => o.metadata?.creditCost === 8,
+    )!;
+    expect(typeof numberedOption.id).toBe("number");
+    expect(
+      choiceOptionPresentationLabel(
+        numbered,
+        numberedOption,
+        locale,
+      ).toLowerCase(),
     ).toContain(total.toLowerCase());
     const paid = applyChoice(f.access, "corp", option.id);
     const cards = Object.fromEntries(

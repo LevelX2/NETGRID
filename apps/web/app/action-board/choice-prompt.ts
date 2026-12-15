@@ -357,7 +357,11 @@ export function choicePromptPresentationLabel(
     case "access_ability":
       return actionPresentationText(
         locale,
-        choice.options.some((option) => /^pay_[1-9]\d*$/.test(option.id))
+        choice.options.some(
+          (option) =>
+            option.metadata?.optionKind === "pay_credits" &&
+            typeof option.metadata.amount === "number",
+        )
           ? "choicePromptAccessDamageQuantity"
           : "choicePromptAccessAbility",
       );
