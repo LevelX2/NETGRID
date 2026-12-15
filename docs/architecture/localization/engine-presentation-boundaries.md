@@ -211,6 +211,11 @@ prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
 
+Bei einer ausdrücklich gewählten Entnahme von null Credits nennt die Chronik
+den Verzicht („keine Entnahme“) und zeigt kein Credit-Symbol für null. Positive
+Entnahmen zeigen das Symbol mit dem tatsächlichen Betrag. Die Regressionen für
+lady@butterfield.bm und North Quay Leasing prüfen beide Fälle in DE/EN/FR.
+
 Für Stack- und Heap-Suchen, Sichtungen, Ziehen mit Abwurf oder Tagentfernung,
 Entnahmen, Run-Entscheidungen, Rückholungen, Austausch und Markerplatzierung
 prüft `apps/web/features/chronicle/model/resolved-choices.ts` die passenden öffentlichen
@@ -331,6 +336,11 @@ denselben Formatter; Angebots- und Zahlungsstatus bleiben separat gebunden.
 Auswahlbeginn und vollständige Verteilung werden in DE/EN/FR gerendert;
 die native und nummerierte Regression liegt in
 `apps/web/app/parallel-sign-off-presentation.test.tsx`.
+
+Für die Typzeile einer Karte benötigt auch der Untertyp RIP einen Eintrag in
+`Cards.classification.subtype` aller drei Sprachen. Die Bezeichnung der
+Marker in der Chronik und die gerenderten Vollkarten sind davon unabhängig.
+`apps/web/features/cards/card-text-lines.test.ts` prüft alle Katalogeinträge.
 
 Beim Setzen und Entfernen von RIP-Markern verwenden Kurztext und
 Detailansicht die gemeinsame Bezeichnung für `rip` aus `counter-detail.ts`.
