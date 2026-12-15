@@ -1,10 +1,12 @@
-import { applyAction } from "@netgrid/engine";
+import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import {
   apply,
   cardCounterAmount,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
+  dreffVariableAccessFixture,
+  dreffRunnerDeck,
   pumpVariableDecoder,
   variableAccessFixture,
   variableRunnerDeck,
@@ -140,6 +142,8 @@ it.each([6, 5])(
     const [pumped, stopped] =
       credits === 6 ? [chosenState, otherState] : [otherState, chosenState];
     expect(stopped.run).toBeUndefined();
+    expect(stopped.runner.scoreArea).not.toContain(f.agenda);
+    expect(stopped.winner).toBeNull();
     expect(stopped.runner.credits).toBe(credits);
     expect(cardCounterAmount(stopped, f.primary, "rip")).toBe(2);
     expect(pumped.run).toBeDefined();
@@ -163,5 +167,124 @@ it.each([6, 5])(
         (a) => a.type === "break_subroutine" && a.source === f.primary,
       ),
     ).toBe(credits === 6);
+  },
+);
+
+it.each([
+  { credits: 6, contest: true },
+  { credits: 5, contest: true },
+  { credits: 6, contest: false },
+])(
+  "values and executes the temporary route with $credits credits and terminal contest $contest",
+  ({ credits, contest }) => {
+    const f = dreffVariableAccessFixture({ credits, contest });
+    const shouldBreak = credits === 6 && contest;
+    const state = pumpVariableDecoder(f.encounter, f.primary);
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "dreff-variable-code",
+        side: "runner",
+        cards: dreffRunnerDeck,
+      },
+    });
+    expect(input.playerView.run?.encounteredIce).toMatchObject({
+      instanceId: f.ice,
+      rezzed: false,
+      effectiveRunQuote: {
+        iceGeometry: { kind: "temporary" },
+        breakSubroutineAdditionalCostPerSubroutine: 3,
+      },
+    });
+    expect(JSON.stringify(input)).not.toContain(f.secret);
+    expect(JSON.stringify(input)).not.toContain(f.otherCopy);
+    const decision = chooseAiAction(input);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const trace = decision.decisionDebug?.planFirstDecision;
+    expect(trace?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+    expect(trace?.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: state.stateVersion,
+    });
+    if (contest)
+      expect(input.playerView.servers.find((s) => s.id === "r1")?.root).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            instanceId: f.agenda,
+            type: "agenda",
+            known: true,
+            agendaPoints: 3,
+          }),
+        ]),
+      );
+    expect(input.playerView.own.agendaPoints).toBe(contest ? 5 : 0);
+    const stop = input.legalActions.find((a) => a.type === "continue_run");
+    const pass = input.legalActions.find((a) => a.type === "break_subroutine");
+    expect(stop?.payload?.encounterWillEndRun).toBe(true);
+    if (!stop) throw Error("missing stop");
+    if (credits === 6) expect(pass?.costs).toEqual([{ credits: 4 }]);
+    else expect(pass).toBeUndefined();
+    expect(decision.actionId).toBe(
+      shouldBreak ? pass?.actionId : stop.actionId,
+    );
+    const play = (actionId: string) => {
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId,
+        clientKnownStateVersion: state.stateVersion,
+        idempotencyKey: "dreff-rip-" + actionId,
+      });
+      if (!result.ok) throw Error(result.error.message);
+      return result.state;
+    };
+    if (!decision.actionId) throw Error("missing decision action");
+    const chosen = play(decision.actionId);
+    const stopped = shouldBreak ? play(stop.actionId) : chosen;
+    expect(stopped.run).toBeUndefined();
+    expect(stopped.runner.scoreArea).not.toContain(f.agenda);
+    expect(stopped.winner).toBeNull();
+    expect(stopped.runner.credits).toBe(credits - 2);
+    expect(stopped.corp.archives).toContain(f.ice);
+    const checkReplay = (result: typeof state) => {
+      const replay = replayEvents(
+        f.before,
+        result.eventLog.slice(f.before.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(result));
+    };
+    checkReplay(stopped);
+    if (pass) {
+      const broken = shouldBreak ? chosen : play(pass.actionId);
+      expect(broken.runner.credits).toBe(0);
+      expect(cardCounterAmount(broken, f.primary, "rip")).toBe(2);
+      let passed = apply(broken, "runner", (a) => a.type === "continue_run");
+      expect(cardCounterAmount(passed, f.primary, "rip")).toBe(3);
+      if (passed.run?.phase !== "access")
+        passed = apply(passed, "runner", (a) => a.type === "continue_run");
+      expect(passed.run).toMatchObject({ phase: "access", successful: true });
+      expect(passed.corp.archives).toContain(f.ice);
+      let accessed = apply(passed, "runner", (a) => a.type === "access_card");
+      expect(accessed.run?.accessedCardId).not.toBe(f.agenda);
+      accessed = apply(accessed, "runner", (a) => a.type === "decline_trash");
+      if (!contest) {
+        expect(accessed.run).toBeUndefined();
+        expect(accessed.runner.scoreArea).toEqual(stopped.runner.scoreArea);
+        expect(accessed.winner).toBeNull();
+        checkReplay(accessed);
+        return;
+      }
+      accessed = apply(accessed, "runner", (a) => a.type === "access_card");
+      expect(accessed.run?.accessedCardId).toBe(f.agenda);
+      const won = apply(
+        accessed,
+        "runner",
+        (a) => a.type === "steal_agenda" && a.source === f.agenda,
+      );
+      expect(won.runner.scoreArea).toContain(f.agenda);
+      expect(won.winner).toBe("runner");
+      checkReplay(won);
+    }
   },
 );

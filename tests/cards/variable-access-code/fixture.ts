@@ -2,11 +2,23 @@ import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import {
   apply,
+  applyChoice,
+  onrV1Game,
+  ONR_V1_RUNNER_DECK,
+  putCorpRootInRemote,
+  scoreRunnerAgendaForTest,
+  toRunnerTurn,
   installRunnerProgramForTest,
   putCorpIceOnServer,
   setCardCounterForTest,
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+
+import {
+  addCorpCardToHqForTest,
+  addInstalledRunnerProgramForTest,
+  addRezzedCorpRootForTest,
+} from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 
 export const variableAccessCode = 1142;
 export const decoder = 1178;
@@ -92,4 +104,72 @@ export function pumpVariableDecoder(s: GameState, primary: string) {
       (a) => a.type === "pump_breaker" && a.source === primary,
     );
   return s;
+}
+
+export const dreffRunnerDeck = [
+  ...ONR_V1_RUNNER_DECK.cards,
+  { id: decoder, quantity: 1 },
+  { id: otherBreaker, quantity: 1 },
+].map(({ id, quantity }) => ({ cardId: id, quantity }));
+
+export function dreffVariableAccessFixture({
+  marks = [2, 1],
+  credits = 6,
+  scenarioKey = "engine",
+  contest = false,
+}: {
+  marks?: readonly number[];
+  credits?: number;
+  scenarioKey?: string;
+  contest?: boolean;
+} = {}) {
+  const before = toRunnerTurn(onrV1Game("dreff-variable-code-" + scenarioKey));
+  before.corp.credits = 20;
+  before.runner.credits = credits;
+  addRezzedCorpRootForTest(before, 570, "r1", "dreff");
+  const ice = addCorpCardToHqForTest(before, variableAccessCode, "temporary");
+  const otherCopy = addCorpCardToHqForTest(
+    before,
+    variableAccessCode,
+    "hidden",
+  );
+  const secret = addCorpCardToHqForTest(before, 435, "secret");
+  const primary = addInstalledRunnerProgramForTest(before, decoder, "decoder");
+  const secondary = addInstalledRunnerProgramForTest(
+    before,
+    otherBreaker,
+    "second-breaker",
+  );
+  for (const [i, id] of [primary, secondary].entries())
+    if (marks[i]) setCardCounterForTest(before, id, "rip", marks[i]);
+  let agenda: string | undefined;
+  if (contest) {
+    for (const id of [599, 617])
+      addCorpCardToHqForTest(before, id, `scored-${id}`);
+    scoreRunnerAgendaForTest(before, 599);
+    scoreRunnerAgendaForTest(before, 617);
+    addCorpCardToHqForTest(before, 599, "agenda");
+    agenda = putCorpRootInRemote(before, 599);
+    before.cardInstances[agenda]!.faceup = true;
+    before.cardInstances[agenda]!.advancementCounters = 3;
+  }
+  const approach = apply(
+    before,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+  );
+  const option = approach.pendingChoice?.options.find((o) => o.value === ice);
+  if (!option) throw Error("missing Dr. Dreff ICE option");
+  const encounter = applyChoice(approach, "corp", option.id);
+  return {
+    before,
+    approach,
+    encounter,
+    ice,
+    otherCopy,
+    secret,
+    primary,
+    secondary,
+    agenda,
+  };
 }

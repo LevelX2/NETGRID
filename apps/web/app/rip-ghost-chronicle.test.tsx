@@ -1,9 +1,16 @@
-import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import {
+  applyAction,
+  buildMatchPlayerOffer,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { bindMatchActionOffer } from "../../../packages/engine/src/game/player-offer";
 import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   ghost,
@@ -166,3 +173,80 @@ it.each([
     expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
   },
 );
+
+it("distinguishes and resolves either of two same-title Ghost targets in the numbered card menu", () => {
+  const f = ghostSetup({ marks: [2, 1, 0], duplicateBreakers: true });
+  const state = reachGhost(f.before);
+  const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+  const choice = view.pendingChoice!;
+  const action = view.legalActions.find((a) => a.type === "resolve_choice")!;
+  expect(choice.options).toHaveLength(2);
+  const presentations = Object.fromEntries(
+    listPublicCardViews().map((c) => [c.cardDefinitionId, c]),
+  );
+  const html = renderToStaticMarkup(
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardImagePreferenceContext.Provider
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: "en",
+            showSetBadges: true,
+          }}
+        >
+          <CardChoicePanel
+            choice={choice}
+            action={action}
+            view={view}
+            disabled={false}
+            highlighted={false}
+            enrichCard={(card) => card}
+            onChoiceOptions={() => {}}
+          />
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+  const slots = html.split('<div class="cardChoiceOptionSlot').slice(1);
+  expect(slots).toHaveLength(2);
+  for (const [index, option] of choice.options.entries()) {
+    const target = option.card!.instanceId;
+    expect([f.primary, f.secondary]).toContain(target);
+    expect(option.card!.definitionId).toBe(decoder);
+    const count = target === f.primary ? 2 : 1;
+    expect(option.card!.counterDisplays).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ counterType: "rip", amount: count }),
+      ]),
+    );
+    expect(slots[index]).toMatch(
+      new RegExp(`aria-label="[^"]*${count}[^"]*RIP`, "i"),
+    );
+    const binding = bindMatchActionOffer(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      clientKnownMatchVersion: 1,
+      idempotencyKey: "rip-ghost-duplicate-" + option.id,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: [option.id],
+      },
+    });
+    if (!("action" in binding)) throw Error(binding.errorCode);
+    const resolved = applyAction(state, binding.action);
+    if (!resolved.ok) throw Error(resolved.error.message);
+    const after = resolved.state;
+    expect(after.runner.heap).toEqual([target]);
+    expect(after.runner.rig.programs).toContain(
+      target === f.primary ? f.secondary : f.primary,
+    );
+    const replay = replayEvents(
+      f.before,
+      after.eventLog.slice(f.before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+  }
+});
