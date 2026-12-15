@@ -573,6 +573,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionTrashPublicUniqueResource: "Trash the installed resource {target}",
+  actionRemoveRunnerHeapCard:
+    "Remove {target} from the game from the Runner’s trash",
   actionTrashRdForIncome:
     "Trash {count} cards face down from R&D (+{credits} credits)",
   actionInstallIceInnermostWithOperation:
@@ -1323,6 +1326,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionTrashPublicUniqueResource: "Installierte Ressource {target} trashen",
+  actionRemoveRunnerHeapCard:
+    "{target} aus der Runner-Ablage aus dem Spiel entfernen",
   actionTrashRdForIncome:
     "{count} Karten verdeckt von F&E trashen (+{credits} Credits)",
   actionInstallIceInnermostWithOperation:
@@ -2081,6 +2087,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionTrashPublicUniqueResource: "Effacer la ressource installée {target}",
+  actionRemoveRunnerHeapCard:
+    "Retirer {target} de la partie depuis la défausse du Runner",
   actionTrashRdForIncome:
     "Effacer {count} cartes de R&D face cachée (+{credits} crédits)",
   actionInstallIceInnermostWithOperation:

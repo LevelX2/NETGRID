@@ -1,3 +1,4 @@
+import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -756,6 +757,12 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
+    const publicZone = runnerPublicZoneDisruptionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (publicZone) return [publicZone];
     const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );

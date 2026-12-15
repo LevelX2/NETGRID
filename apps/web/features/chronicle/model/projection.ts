@@ -240,7 +240,11 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   if (actionType === "resolve_choice") {
     if (corpDrawPublicProgress(payload)) return false;
-    if (payload.orderedHqOnRdStatus === "placed") return false;
+    if (
+      payload.orderedHqOnRdStatus === "placed" ||
+      payload.runnerPublicZoneResult
+    )
+      return false;
     if (
       typeof payload.traceStartLinkAmount === "number" ||
       payload.traceStartReactionPassed === true ||

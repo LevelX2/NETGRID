@@ -149,6 +149,22 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const disruption = s("runnerPublicZoneResult");
+  if (disruption) {
+    const target = name(d("runnerPublicZoneTargetDefinitionId"));
+    const publicity = n("runnerPublicZoneBadPublicity");
+    if (!target || (disruption !== "attempted" && publicity === undefined))
+      throw Error("chronicle_runner_zone_disruption_unbound");
+    const key =
+      disruption === "removed"
+        ? "operationPublicZoneRemoved"
+        : disruption === "trashed"
+          ? "operationPublicZoneTrashed"
+          : disruption === "prevented"
+            ? "operationPublicZonePrevented"
+            : "operationPublicZoneAttempted";
+    return facts.say(key, { target, publicity: publicity ?? 0 });
+  }
   if (s("hiddenZoneAction") === "trash_rd_for_income") {
     const { say } = facts;
     const count = n("trashedCardsCount");
