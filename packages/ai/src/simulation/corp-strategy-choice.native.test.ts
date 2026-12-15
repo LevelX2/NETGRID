@@ -450,6 +450,89 @@ describe("Corp strategic offer comparison before commitment", () => {
         .sort(),
     ).toEqual(["economy", "score"]);
   }, 120000);
+  it("binds the competing ordinary protection task once through Defense", () => {
+    expect(() =>
+      run(
+        {
+          mode: "protection",
+          scope: "tasks",
+          actionIndex: 3,
+          evaluateProtection() {
+            throw Error("forbidden");
+          },
+        },
+        "1a6a5e78c6da77bdaedcf1d309986d83",
+        {
+          corp: deck("standard_corp_ivory_bastion"),
+          runner: deck("standard_runner_bit_denial_lock"),
+        },
+        5,
+      ),
+    ).toThrow("corp_protection:unavailable_task");
+    const initial = "741b94cf8371a8e40381106bbe6bb3ee";
+    const decks = {
+      corp: deck("standard_corp_ivory_bastion"),
+      runner: deck("standard_runner_rnd_interface_dig"),
+    };
+    const baseline = run(
+      { mode: "observe", scope: "tasks" },
+      initial,
+      decks,
+      14,
+    );
+    expect(() =>
+      run(
+        {
+          mode: "protection",
+          scope: "tasks",
+          actionIndex: 14,
+          evaluateProtection() {
+            throw Error("active_commitment");
+          },
+        },
+        initial,
+        decks,
+        15,
+      ),
+    ).toThrow("corp_protection:unavailable_task");
+    const calls: unknown[] = [];
+    const other = run(
+      {
+        mode: "protection",
+        scope: "tasks",
+        actionIndex: 13,
+        evaluateProtection(offers) {
+          calls.push(offers);
+          return { central: 1, score: 0 };
+        },
+      },
+      initial,
+      decks,
+      14,
+    );
+    expect(other.game.actionSequence.slice(0, 13)).toEqual(
+      baseline.game.actionSequence.slice(0, 13),
+    );
+    const a = baseline.batch.windows.at(-1)!.domain!.band.decision!;
+    const b = other.batch.windows.at(-1)!.domain!.band.decision!;
+    expect(calls).toEqual([a.offers]);
+    expect(b.tasks).toEqual(a.tasks);
+    expect(a.kind).toBe("score");
+    expect(b.kind).toBe("generic");
+    const step = other.batch.study.agendaWindows.at(-1)!;
+    expect(b.actions).toContain(step.actionId);
+    expect(baseline.batch.study.agendaWindows.at(-1)).toMatchObject({
+      actionId: a.scoreAction,
+      actionType: "draw_card",
+    });
+    expect(step.actionType).toBe("install_card");
+    expect(b.centralTarget).toBe("hq");
+    expect(step.resolution).toMatchObject({
+      kind: "plan",
+      replan: "turn_changed",
+      stateVersion: b.version,
+    });
+  }, 120000);
   it("switches the actual installation with public central pressure and keeps the reference prefix", () => {
     const start = "361c206a7c4ce8774ff41d4e58cffe92";
     const decks = {

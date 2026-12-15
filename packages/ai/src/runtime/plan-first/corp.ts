@@ -2,6 +2,7 @@ import {
   prepareProtectionOrders,
   type CorpProtectionOrderTrial,
 } from "../../plans/corp-protection-order";
+import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-planner-cutover";
 import { turnKey } from "../runtime-identifiers";
 import {
   observeCorpResources,
@@ -181,6 +182,7 @@ export function corpContext(
   discardKeepScore: DiscardKeepScorer | undefined,
   strategy?: CorpStrategyProbe,
   orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-protection-allocation").ProtectionTaskTrial,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -207,6 +209,7 @@ export function corpContext(
     strategy,
     resources,
     orderTrial,
+    protectionTrial,
   );
   const discoveredDomain = {
     ...rawDomain,
@@ -402,6 +405,7 @@ function buildCorpDomain(
   strategy?: CorpStrategyProbe,
   resources?: CorpResourceObserver,
   orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-protection-allocation").ProtectionTaskTrial,
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -521,6 +525,21 @@ function buildCorpDomain(
     (signal) =>
       !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
   );
+  // At turn change the cutover invalidates the old commitment, including
+  // its lease. Do not retry a decision with an active current-turn binding.
+  const prior = previous?.turnPlanCommitment;
+  const lease = previous?.turnPlanExecutionLease;
+  const expired =
+    prior &&
+    input.playerView.turnSerial !== undefined &&
+    prior.turnKey !== commitmentTurnKey(input) &&
+    (!lease || lease.commitmentId === prior.commitmentId);
+  const taskTrial =
+    protectionTrial &&
+    !orderTrial &&
+    (expired || (prior?.status !== "active" && !lease))
+      ? { protectionTrial }
+      : {};
   const allowOrder =
     orderTrial &&
     previous?.turnPlanCommitment?.status !== "active" &&
@@ -660,6 +679,7 @@ function buildCorpDomain(
         actionCandidates: candidates,
         turnKey: currentTurnKey,
         domain: {
+          ...taskTrial,
           ...(protectionOrders ? { protectionOrders } : {}),
           scoreProjects,
           defenseNeeds,
@@ -724,6 +744,7 @@ function buildCorpDomain(
     previous,
   );
   return {
+    ...taskTrial,
     ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,
