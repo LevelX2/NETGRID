@@ -1,5 +1,6 @@
 import {
   patternDevelopmentSetup,
+  simonGravesSetup,
   startRdAccess,
 } from "../../../tests/cards/rip-access/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -271,6 +272,53 @@ it.each(["de", "en", "fr"] as const)(
                 .at(-1),
             );
           }
+        }
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "renders Simon Graves markers only after the rezzed access (%s)",
+  (locale) => {
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const rezzed of [false, true]) {
+      const next = startRdAccess(simonGravesSetup(rezzed).state, "r1");
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(next, side).publicEvents.slice(-1);
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          if (rezzed) {
+            expect(html).toContain(titles[1177]!.title);
+            expect(html).toContain(titles[226]!.title);
+          } else {
+            expect(html).not.toContain(titles[226]!.title);
+          }
+          expect(html).not.toContain(
+            messages[locale].Chronicle.details.counterUnknown,
+          );
         }
       }
     }

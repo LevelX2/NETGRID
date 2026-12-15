@@ -5511,6 +5511,22 @@
             }
           },
           {
+            "cardId": 1177,
+            "printingId": "repeat_intrusion_patterns_rip-c077",
+            "title": {
+              "de": "Simon Graves",
+              "en": "Simon Graves"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-en-de41c4a9e35050c8.webp",
+              "sha256": "de41c4a9e35050c893e4e90bb0b838f44f11f41343556a303355f8001503e03f"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-de-955f72c1eed7b97e.webp",
+              "sha256": "955f72c1eed7b97e154edca74e534e32dfc50c49fa4c3429de8e61870b3e8a3b"
+            }
+          },
+          {
             "cardId": 1178,
             "printingId": "repeat_intrusion_patterns_rip-r001",
             "title": {

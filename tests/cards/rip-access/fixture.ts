@@ -5,6 +5,7 @@ import {
 } from "../../../packages/engine/src/index";
 import {
   apply,
+  putCorpRootInRemote,
   installRunnerProgramForTest,
   setCardCounterForTest,
   toRunnerTurnFromCorpMain,
@@ -50,11 +51,11 @@ export function patternDevelopmentSetup(withBreakers: boolean) {
   return { state, breakers, nonBreaker };
 }
 
-export function startRdAccess(state: GameState) {
+export function startRdAccess(state: GameState, server = "rd") {
   let next = apply(
     state,
     "runner",
-    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    (a) => a.type === "start_run" && a.payload?.serverId === server,
   );
   for (let n = 0; n < 8; n++) {
     const actions = getLegalActions(next, next.activeSide);
@@ -68,4 +69,30 @@ export function startRdAccess(state: GameState) {
     next = apply(next, progress.side, (a) => a.actionId === progress.actionId);
   }
   throw Error("R&D access not reached");
+}
+
+export function simonGravesSetup(rezzed: boolean) {
+  let state = createGameAfterSetup({
+    seed: "rip-simon-graves-access",
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 226, quantity: 1 }],
+    },
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 1177, quantity: 1 }],
+    },
+  });
+  state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+  const source = putCorpRootInRemote(state, 1177);
+  state.corp.credits = 7;
+  if (rezzed)
+    state = apply(
+      state,
+      "corp",
+      (a) => a.type === "rez_card" && a.source === source,
+    );
+  state = toRunnerTurnFromCorpMain(state);
+  const breaker = installRunnerProgramForTest(state, 226);
+  return { state, breaker, source };
 }

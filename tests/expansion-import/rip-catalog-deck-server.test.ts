@@ -204,6 +204,13 @@ const ripCards = [
     type: "agenda",
     side: "corp",
   },
+  {
+    cardId: 1177,
+    printingId: "repeat_intrusion_patterns_rip-c077",
+    collectorNumber: "RIP-C077",
+    type: "upgrade",
+    side: "corp",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
@@ -212,7 +219,7 @@ const corpCards = [
   { cardId: 1116, quantity: 1 },
   { cardId: 1118, quantity: 1 },
   { cardId: 1120, quantity: 1 },
-  { cardId: 1127, quantity: 5 },
+  { cardId: 1127, quantity: 4 },
   { cardId: 1129, quantity: 1 },
   { cardId: 1131, quantity: 1 },
   { cardId: 1132, quantity: 1 },
@@ -222,6 +229,7 @@ const corpCards = [
   { cardId: 1141, quantity: 1 },
   { cardId: 1167, quantity: 1 },
   { cardId: 1173, quantity: 1 },
+  { cardId: 1177, quantity: 1 },
 ];
 const runnerCards = [
   { cardId: 1178, quantity: 1 },

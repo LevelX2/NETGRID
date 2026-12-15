@@ -152,6 +152,12 @@
       "sha256": "8170c1224d1567bacd68be445385495466909bd2242f4e637802740af86f20ed"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c077",
+      "file": "repeat_intrusion_patterns_rip-c077.png",
+      "prompt": "Original retro cyberpunk drawing: an anonymous teal sysop watches a grid through an amber mirrored visor.",
+      "sha256": "03ebb765e087d8e8273fd72b08cc1e19961af445911d935895513c27d307b602"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-r001",
       "file": "repeat_intrusion_patterns_rip-r001.png",
       "prompt": "Original landscape cyberpunk illustration: smoked-glass electronics prototype and luminous abstract code gates on a soldering bench, with amber and cyan light. No text, logos, or card frame.",
