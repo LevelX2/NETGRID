@@ -119,8 +119,11 @@ export function executeRunSequenceEffect(
                 effect.successfulRunBeforeAccessCreditGain,
             }
           : {}),
-        ...(effect.successfulRunReturnHeapHardwareIfStrained
-          ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+        ...(effect.successfulRunHardwareInstallMaxCost !== undefined
+          ? {
+              successfulRunHardwareInstallMaxCost:
+                effect.successfulRunHardwareInstallMaxCost,
+            }
           : {}),
         ...(effect.lockSparePartOnRun
           ? { lockSparePartOnRun: true as const }

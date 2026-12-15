@@ -265,9 +265,15 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
-    state.pendingChoice.source === "successful_run.return_heap_hardware" ||
-    state.pendingChoice.source === "successful_run.return_spare_part"
+    state.pendingChoice.source === "successful_run.search_stack_hardware" ||
+    state.pendingChoice.source === "successful_run.install_stack_hardware"
   ) {
+    if (!host.access.resolveRunHardwareSearch)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveRunHardwareSearch(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "successful_run.return_spare_part") {
     if (!host.access.resolveSuccessfulRunSparePart)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.access.resolveSuccessfulRunSparePart(state, legalAction, playerAction);

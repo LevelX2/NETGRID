@@ -500,7 +500,13 @@ export function choosePlanFirstLiveAction(
   bindSelectedRunnerExposeInformationMemory(input, result);
   bindSelectedEngineWindowRunnerVacuumLinkOrigin(input, result, previous);
   reconcileSelectedRunnerCostPenaltySupportOrigin(input, result, previous);
-  bindRunnerOptionalRunChoice(input, result, previous);
+  bindRunnerOptionalRunChoice(
+    input,
+    result,
+    previous,
+    candidates,
+    dependencies.discardKeepScore,
+  );
   bindSelectedRunnerCoverageMultiSearchChoice(input, result);
   bindSelectedRunnerDelayedProgramSearchChoice(
     input,

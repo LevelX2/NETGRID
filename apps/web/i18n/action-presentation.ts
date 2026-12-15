@@ -481,8 +481,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPrepareIceReserveHq: "Place {card} from HQ as a spare part",
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
-  choicePromptHardwareReturn: "Return face-up hardware from the heap?",
-  choiceHardwareReturn: "Return {card} to your hand",
+  choicePromptHardwareSearch:
+    "Search the stack for hardware costing at most {amount} credits?",
+  choicePromptHardwareInstall:
+    "Which piece of hardware do you want to install for free?",
+  choiceSearchHardware: "Search the stack",
+  choiceShuffleWithoutInstall: "Shuffle without installing",
+  choiceInstallFreeHardware: "Install {card} for free",
   choicePromptCorpDraw: "Draw after maintenance?",
   choiceCorpDraw: "Draw 1 card",
   choicePromptRemoveWear: "Remove wear from ice at this fort?",
@@ -1241,8 +1246,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "{card} aus HQ als Ersatzteil einlagern",
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
-  choicePromptHardwareReturn: "Offene Hardware aus der Ablage zurücknehmen?",
-  choiceHardwareReturn: "{card} auf die Hand nehmen",
+  choicePromptHardwareSearch:
+    "Den Stack nach Hardware für höchstens {amount} Credits durchsuchen?",
+  choicePromptHardwareInstall:
+    "Welche Hardware möchtest du kostenlos installieren?",
+  choiceSearchHardware: "Stack durchsuchen",
+  choiceShuffleWithoutInstall: "Ohne Einbau mischen",
+  choiceInstallFreeHardware: "{card} kostenlos installieren",
   choicePromptCorpDraw: "Nach der Wartung ziehen?",
   choiceCorpDraw: "1 Karte ziehen",
   choicePromptRemoveWear: "Verschleiß von einem ICE an diesem Fort entfernen?",
@@ -2008,8 +2018,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "Stocker {card} du QG comme pièce de rechange",
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
-  choicePromptHardwareReturn: "Reprendre un matériel face visible du tas ?",
-  choiceHardwareReturn: "Reprendre {card} en main",
+  choicePromptHardwareSearch:
+    "Chercher dans la pile du matériel coûtant au maximum {amount} crédits ?",
+  choicePromptHardwareInstall: "Quel matériel installer gratuitement ?",
+  choiceSearchHardware: "Fouiller la pile",
+  choiceShuffleWithoutInstall: "Mélanger sans installer",
+  choiceInstallFreeHardware: "Installer {card} gratuitement",
   choicePromptCorpDraw: "Piocher après la maintenance ?",
   choiceCorpDraw: "Piocher 1 carte",
   choicePromptRemoveWear: "Retirer de l’usure d’une glace de ce fort ?",

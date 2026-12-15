@@ -117,18 +117,22 @@ export function recordRunnerReinstallation(
 }
 
 /** A completed receipt remains true after either the installed card or its carrier leaves. */
-export function runnerReinstalledCardThisTurn(state: GameState): boolean {
+export function runnerInstalledProgramOrHardwareThisTurn(
+  state: GameState,
+): boolean {
   const turnSerial = state.turnSerial;
   if (!Number.isSafeInteger(turnSerial) || turnSerial! < 0)
     throw Object.assign(
       new Error("Die Zugbindung der Installationshistorie fehlt."),
       {
-        code: "runner_reinstallation_turn_missing",
-        owner: "runnerReinstalledCardThisTurn",
+        code: "runner_installation_turn_missing",
+        owner: "runnerInstalledProgramOrHardwareThisTurn",
       },
     );
-  const receipt = state.firstRunnerReinstallationThisTurn;
-  return receipt !== undefined && receipt.turnSerial === turnSerial;
+  return (
+    runnerInstalledCardTypeThisTurn(state, "program") ||
+    runnerInstalledCardTypeThisTurn(state, "hardware")
+  );
 }
 
 export function runnerInstalledCardTypeThisTurn(

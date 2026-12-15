@@ -36,7 +36,7 @@ Deutsch und Englisch verfügbar.
 | Deck | Neue Karten | Entscheidung im Spiel |
 | --- | --- | --- |
 | Umweg übers Archiv | Fremdwartung | Wann lohnt sich die Wartung von Briefkasten Null vor einem Run, um beim Passieren von ICE Verschleiß zu erzeugen? |
-| Restwert-Express | Diagnosechip, Materialprobe | Soll der Chip vor Aufspürversuchen schützen oder aus der Hand den Wiedereinbau in der Werkstatt bezahlen? Materialprobe kann Hardware bei einem erfolgreichen Run auf ein Nebenfort mit verschlissenem ICE vor dem Zugriff auf die Hand zurückholen. |
+| Restwert-Express | Diagnosechip, Materialprobe | Welche Hardware soll Materialprobe nach einem erfolgreichen Run kostenlos aus dem Stack einbauen? Der Diagnosechip schützt vor Aufspürversuchen, Aster finanziert weitere Runs. Die Werkstatt bringt verbrauchte Hardware aus der Ablage zurück. |
 | Noch eine Tür | Austauschlager, Notbetrieb | Welches ICE soll aus HQ nach außen und welches aus dem Archiv nach innen? Für den Rez von Notbetrieb müssen neun Credits bereitstehen, etwa mit Hilfe von Auf Abruf. |
 | Zoll oder Zunder | Wartungsrücklage | Soll der Entwicklungsmarker die Wartung von Argus um zwei Credits verbilligen oder bei der Wartung der Peilzentrale vor dem nächsten Aufspürversuch einen Credit sparen? |
 

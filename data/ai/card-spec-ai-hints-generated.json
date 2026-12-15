@@ -53358,7 +53358,7 @@
     },
     {
       "cardId": 668,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f9df0e22f1a74d96",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:e7b987fb5d7857ff",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:4841dff9bb821a55",
       "hint": {
         "cardId": 668,
@@ -53417,7 +53417,7 @@
           "effect_timing:install",
           "effect_timing:persistent"
         ],
-        "costProfile": { "clicks": 1, "credits": 3 },
+        "costProfile": { "clicks": 1, "credits": 2 },
         "riskTags": ["install_runner", "restricted_credits"],
         "quality": {
           "hintReviewed": true,
@@ -65215,7 +65215,7 @@
     },
     {
       "cardId": 1238,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:01f4f8ab8cd576e7",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:e86b0f2fba1067e3",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
       "hint": {
         "reserveTrade": {
@@ -65224,6 +65224,7 @@
           "actions": 1,
           "saleCredits": 4,
           "fromZone": "grip",
+          "decline": "none",
           "installDiscount": 2
         },
         "cardId": 1238,
@@ -65393,7 +65394,7 @@
     },
     {
       "cardId": 1240,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7433c36730518ad3",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2ed16e3c7eaa9840",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
       "hint": {
         "cardId": 1240,
@@ -65405,7 +65406,7 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "reinstallation_central_run",
+            "capabilityKey": "installation_central_run",
             "effects": [
               {
                 "kind": "future_run_effect",
@@ -65447,7 +65448,7 @@
                 "kind": "use_target",
                 "timing": "on_play",
                 "targetType": "server",
-                "purpose": "make_run:reinstallation_central_run",
+                "purpose": "make_run:installation_central_run",
                 "hiddenInfoPolicy": "legal_targets_only"
               }
             ]
@@ -65459,7 +65460,7 @@
             "kind": "use_target",
             "timing": "on_play",
             "targetType": "server",
-            "purpose": "make_run:reinstallation_central_run",
+            "purpose": "make_run:installation_central_run",
             "hiddenInfoPolicy": "legal_targets_only"
           }
         ],
@@ -65631,7 +65632,7 @@
     },
     {
       "cardId": 1242,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:66601d31404ed69d",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:47ba533e17cd215a",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
       "hint": {
         "reserveTrade": {
@@ -65640,8 +65641,7 @@
           "actions": 1,
           "saleCredits": null,
           "fromZone": "heap",
-          "trashGripSubtype": "chip",
-          "retainOnDecline": true,
+          "decline": "keep",
           "installDiscount": 2
         },
         "cardId": 1242,
@@ -66540,19 +66540,19 @@
     },
     {
       "cardId": 1256,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:67d47a905dc93d44",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:2f309d6147f46075",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:525393ae74ba0cd2",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
       "hint": {
         "cardId": 1256,
         "side": "runner",
         "cardType": "event",
         "aiSupportStatus": "ai_supported",
         "roles": ["event", "run_pressure"],
-        "planRoles": ["contest_remote"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
         "valueHints": {},
         "actionCapabilitySemantics": [
           {
-            "capabilityKey": "successful_run_return_heap_hardware",
+            "capabilityKey": "successful_run_search_install_hardware",
             "effects": [
               {
                 "kind": "future_run_effect",
@@ -66569,7 +66569,7 @@
                 "kind": "use_target",
                 "timing": "on_play",
                 "targetType": "server",
-                "purpose": "make_run:successful_run_return_heap_hardware",
+                "purpose": "make_run:successful_run_search_install_hardware",
                 "hiddenInfoPolicy": "legal_targets_only"
               }
             ]
@@ -66581,7 +66581,7 @@
             "kind": "use_target",
             "timing": "on_play",
             "targetType": "server",
-            "purpose": "make_run:successful_run_return_heap_hardware",
+            "purpose": "make_run:successful_run_search_install_hardware",
             "hiddenInfoPolicy": "legal_targets_only"
           }
         ],

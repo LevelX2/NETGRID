@@ -155,6 +155,7 @@ export type ResidentPlanPortfolio = {
   turnPlanCommitment?: TurnPlanCommitment;
   turnPlanExecutionLease?: TurnPlanExecutionLease;
   runnerOptionalRunChoice?: {
+    installedHardwareId?: string;
     choiceId: string;
     actionId: string;
     stateVersion: number;

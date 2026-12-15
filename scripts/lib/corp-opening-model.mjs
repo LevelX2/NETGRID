@@ -40,12 +40,22 @@ export function vector(x) {
 }
 
 export function fitOpening(rows) {
+  return fitPaired(rows, names, vector, "corp-opening-v1");
+}
+
+export function fitPaired(rows, names, featuresFor, schema) {
   const n = rows.length;
   assert(
     n > 0 && rows.every((r) => [-1, 0, 1].includes(r.delta)),
     "opening:target",
   );
-  const features = rows.map((r) => vector(r.input));
+  const features = rows.map((r) => featuresFor(r.input));
+  assert(
+    features.every(
+      (x) => x.length === names.length && x.every(Number.isFinite),
+    ),
+    "opening:features",
+  );
   const average = (f) => features.reduce((s, x, i) => s + f(x, i), 0) / n;
   const means = names.map((_, j) => average((x) => x[j]));
   const scales = means.map((m, j) =>
@@ -71,7 +81,7 @@ export function fitOpening(rows) {
   }
   assert(weights.every(Number.isFinite));
   return {
-    schema: "corp-opening-v1",
+    schema,
     n,
     names,
     regularization,
@@ -85,11 +95,15 @@ function standardize(v, m, s) {
   return v.map((x, j) => (s[j] === 0 ? 0 : (x - m[j]) / s[j]));
 }
 export function predictOpening(model, input) {
-  assert.equal(model.schema, "corp-opening-v1");
+  return predictPaired(model, input, names, vector, "corp-opening-v1");
+}
+
+export function predictPaired(model, input, names, featuresFor, schema) {
+  assert.equal(model.schema, schema);
   assert.deepEqual(model.names, names);
   const { intercept, weights, means, scales } = model;
   const value =
-    intercept + dot(weights, standardize(vector(input), means, scales));
+    intercept + dot(weights, standardize(featuresFor(input), means, scales));
   assert(Number.isFinite(value), "opening:prediction");
   return value;
 }
@@ -106,6 +120,22 @@ export function summarizeOpening(rows, method) {
     losses,
     signP: signTest(gains, losses),
   };
+}
+export function verifyAbortedPair(g, k, evidence, manifest, head) {
+  assert.equal(evidence.manifest, manifest);
+  assert.equal(evidence.head, head);
+  assert.equal(evidence.n, g.n);
+  assert.equal(evidence.k, k);
+  assert.equal(evidence.termination, "runtime_failure");
+  assert.equal(evidence.replay, true);
+  assert.equal(evidence.failures.length, 1);
+  const failure = evidence.failures[0];
+  assert.equal(failure.side, "runner");
+  assert.equal(failure.code, "missing_plan_module_coverage");
+  assert.equal(failure.timingPoint, "run.encounter_ice");
+  assert(Number.isSafeInteger(evidence.actions) && evidence.actions >= 7);
+  assert.equal(failure.stateVersion, evidence.actions);
+  return { n: g.n, k, reason: failure.code, actions: evidence.actions };
 }
 export function checkGroups(starts) {
   assert(starts.length > 0);

@@ -35,7 +35,6 @@ import {
 import {
   apply,
   applyChoice,
-  toRunnerTurnFromCorpMain,
   moveCorpCardToHq,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -44,9 +43,9 @@ import {
 } from "../../packages/engine/src/test-fixtures/ice-reserve-fixture";
 import { nextReserveTurn } from "../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import {
-  addSparePartRunEvent,
-  playSparePartRun,
-} from "../../packages/engine/src/test-fixtures/spare-part-return-fixture";
+  materialSampleFixture,
+  reachSampleOffer,
+} from "../../packages/engine/src/test-fixtures/material-sample-fixture";
 import { fixture, fullyBroken, counters } from "./cavitation/fixture";
 import { cardImplementationForDefinitionId } from "../../packages/engine/src/card-implementations/registry";
 import type { GameState } from "../../packages/shared/src/index";
@@ -142,85 +141,28 @@ it("offers the free post-pass counter only after maintenance and independently o
   s = apply(s, "runner", (a) => a.source === f.source);
   expect(s.cardInstances[f.ice]!.counters?.strain).toBe(3);
 });
-it.each([true, false])(
-  "returns only face-up hardware before access on a strained remote (%s)",
-  (strained) => {
-    const start = corpBoard();
-    start.corp.servers.at(-1)!.ice = ["gate"];
-    const gate = start.cardInstances.gate!;
-    gate.rezzed = false;
-    gate.faceup = false;
-    if (!strained) delete gate.counters;
-    for (const id of ["second", "atlas"]) {
-      start.corp.servers[0]!.ice.push(id);
-      start.cardInstances[id]!.zone = {
-        side: "corp",
-        zone: "serverIce",
-        serverId: start.corp.servers[0]!.id,
-      };
-    }
-    let { state: s, event } = addSparePartRunEvent(
-      toRunnerTurnFromCorpMain(start),
-    );
-    s.cardInstances[event]!.definitionId = 1256;
-    for (const [id, definitionId, faceup] of [
-      ["chip", 1255, true],
-      ["hidden", 1255, false],
-      ["resource", 1257, true],
-    ] as const) {
-      s.runner.heap.push(id);
-      s.cardInstances[id] = {
-        ...s.cardInstances[event]!,
-        instanceId: id,
-        definitionId,
-        faceup,
-        zone: { side: "runner", zone: "heap" },
-      };
-    }
-    expect(
-      getLegalActions(s, "runner")
-        .filter((a) => a.source === event && a.type === "play_event")
-        .map((a) => a.payload?.serverId),
-    ).toEqual(["r1"]);
-    s = playSparePartRun(s, event, "r1");
-    for (
-      let i = 0;
-      i < 16 && s.run && !s.pendingChoice && s.run.phase !== "access";
-      i++
-    )
-      s = apply(s, s.activeSide, (a) =>
-        ["continue_run", "decline_rez"].includes(a.type),
-      );
-    if (strained) {
-      expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-        "chip",
-        "decline",
-      ]);
-      expect(s.run?.breach).toBeUndefined();
-      s = applyChoice(s, "runner", "chip");
-      expect(s.runner.grip).toContain("chip");
-    } else expect(s.runner.heap).toContain("chip");
-    expect(s.run?.breach?.serverId).toBe("r1");
-    const publicView = getPlayerView(s, "corp");
-    expect(
-      publicView.opponent.heapOrArchives?.some(
-        (c) => c.instanceId === "hidden" && c.known,
-      ),
-    ).not.toBe(true);
-    const events = publicView.publicEvents.flatMap(
-      (e) => e.publicPayload.maintenanceCompletionChanges ?? [],
-    );
-    expect(events.map((e) => e.status)).toEqual(
-      strained ? ["hardware_opened", "hardware_returned"] : [],
-    );
-    if (strained)
-      expect(events.at(-1)).toMatchObject({
-        sourceDefinitionId: 1256,
-        targetDefinitionId: 1255,
-        serverId: "r1",
-      });
-  },
-);
+it("installs a cheap piece of hardware before access even without strain or a heap target", () => {
+  const f = materialSampleFixture();
+  const start = reachSampleOffer(f);
+  expect(start.run?.breach).toBeUndefined();
+  const selection = applyChoice(start, "runner", "search");
+  expect(selection.pendingChoice?.visibility).toBe("hidden_info_barrier");
+  const done = applyChoice(selection, "runner", f.aster);
+  const changes = getPlayerView(done, "corp").publicEvents.flatMap(
+    (e) => e.publicPayload.maintenanceCompletionChanges ?? [],
+  );
+  expect(changes.map((c) => c.status)).toEqual([
+    "hardware_opened",
+    "hardware_searching",
+    "hardware_installed",
+  ]);
+  expect(changes.at(-1)).toMatchObject({
+    sourceDefinitionId: 1256,
+    targetDefinitionId: 668,
+    serverId: "r1",
+  });
+  expect(done.run?.breach?.serverId).toBe("r1");
+});
 it("binds the chip to both normal trace windows", () => {
   expect(
     traceBaseLinkCardImplementationQuotesForDefinition(1255),

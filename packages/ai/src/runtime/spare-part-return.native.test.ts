@@ -158,115 +158,104 @@ it.each(["A_high", "Z_high"])(
   },
 );
 
-it("keeps the initiating run plan through a hardware recovery at the chosen remote", () => {
-  const f = sparePartReturnFixture();
-  for (const id of f.state.runner.grip.slice())
-    if (id !== f.event) {
-      removeFromAllZones(f.state, id);
-      f.state.runner.stack.push(id);
-      f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
-    }
-  f.state.runner.clicks = 1;
-  f.state.corp.credits = 0;
-  // A controlled, openly scoreable remote is the existing Contest owner's goal.
-  const agenda = addCorpCardToHqForTest(f.state, 7, "public_agenda");
-  removeFromAllZones(f.state, agenda);
-  const hq = f.state.corp.servers.find((s) => s.id === "hq")!;
-  hq.root = hq.root.filter((id) => id !== f.source);
-  f.state.corp.servers.push({
-    id: "r1",
-    kind: "remote",
-    label: "Remote 1",
-    ice: [],
-    root: [agenda, f.source],
-  });
-  for (const id of [agenda, f.source])
-    f.state.cardInstances[id]!.zone = {
-      side: "corp",
-      zone: "serverRoot",
-      serverId: "r1",
+it.each([1255, 1236])(
+  "keeps the initiating run plan through a private, free stack install at the chosen remote (%i)",
+  (hardware) => {
+    const f = sparePartReturnFixture();
+    for (const id of f.state.runner.grip.slice())
+      if (id !== f.event) {
+        removeFromAllZones(f.state, id);
+        f.state.runner.stack.push(id);
+        f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+      }
+    f.state.runner.clicks = 1;
+    f.state.corp.credits = 0;
+    // A controlled, openly scoreable remote is the existing Contest owner's goal.
+    const agenda = addCorpCardToHqForTest(f.state, 7, "public_agenda");
+    removeFromAllZones(f.state, agenda);
+    const hq = f.state.corp.servers.find((s) => s.id === "hq")!;
+    hq.root = hq.root.filter((id) => id !== f.source);
+    f.state.corp.servers.push({
+      id: "r1",
+      kind: "remote",
+      label: "Remote 1",
+      ice: [],
+      root: [agenda, f.source],
+    });
+    for (const id of [agenda, f.source])
+      f.state.cardInstances[id]!.zone = {
+        side: "corp",
+        zone: "serverRoot",
+        serverId: "r1",
+      };
+    f.state.cardInstances[agenda]!.faceup = true;
+    f.state.cardInstances[agenda]!.advancementCounters = 3;
+
+    const state = f.state;
+    state.cardInstances[f.event]!.definitionId = 1256;
+    state.runner.stack.push("chip");
+    state.cardInstances.chip = {
+      ...state.cardInstances[f.event]!,
+      instanceId: "chip",
+      definitionId: hardware,
+      faceup: false,
+      zone: { side: "runner", zone: "stack" },
     };
-  f.state.cardInstances[agenda]!.faceup = true;
-  f.state.cardInstances[agenda]!.advancementCounters = 3;
+    const start = input(state);
+    const event = start.legalActions.find(
+      (a) =>
+        a.type === "play_event" &&
+        a.source === f.event &&
+        a.payload?.serverId === "r1",
+    )!;
+    expect(event).toBeDefined();
 
-  const state = f.state;
-  state.cardInstances[f.event]!.definitionId = 1256;
-  state.corp.servers.at(-1)!.ice.push("gate");
-  state.cardInstances.gate = {
-    ...state.cardInstances[agenda]!,
-    instanceId: "gate",
-    definitionId: 699,
-    advancementCounters: 0,
-    faceup: true,
-    rezzed: true,
-    maintenance: true,
-    counters: { strain: 1 },
-    zone: { side: "corp", zone: "serverIce", serverId: "r1" },
-  };
-  state.runner.heap.push("chip");
-  state.cardInstances.chip = {
-    ...state.cardInstances[f.event]!,
-    instanceId: "chip",
-    definitionId: 1255,
-    faceup: true,
-    zone: { side: "runner", zone: "heap" },
-  };
-  const start = input(state);
-  const event = start.legalActions.find(
-    (a) => a.type === "play_event" && a.source === f.event,
-  )!;
-  expect(event).toBeDefined();
-
-  expect(
-    start.legalActions.some(
-      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
-    ),
-  ).toBe(true);
-  for (const absent of ["wear", "hardware"]) {
-    const control = structuredClone(state);
-    if (absent === "wear") control.cardInstances.gate!.counters = {};
-    else {
-      removeFromAllZones(control, "chip");
-      control.runner.stack.push("chip");
-      Object.assign(control.cardInstances.chip!, {
-        faceup: false,
-        zone: { side: "runner", zone: "stack" },
-      });
-    }
-    const before = input(control);
-    expect(before.legalActions.some((a) => a.actionId === event.actionId)).toBe(
-      true,
-    );
-    const basic = chooseAiAction(before);
     expect(
-      before.legalActions.find((a) => a.actionId === basic.actionId),
-    ).toMatchObject({ type: "start_run", payload: { serverId: "r1" } });
-    resetResidentPlanPortfolioMemory();
-  }
-  const head = chooseAiAction(start);
-  expect(head.actionId).toBe(event.actionId);
-  let next = execute(state, head);
-  for (
-    let n = 0;
-    n < 16 &&
-    next.run &&
-    next.pendingChoice?.source !== "successful_run.return_heap_hardware";
-    n++
-  ) {
-    if (next.pendingChoice?.side === "corp")
-      next = applyChoice(next, "corp", "decline");
-    else if (next.activeSide === "corp")
-      next = apply(
-        next,
-        "corp",
-        (a) => a.type === "decline_rez" || a.type === "continue_run",
-      );
-    else next = execute(next, chooseAiAction(input(next)));
-  }
-  expect(next.pendingChoice?.source).toBe(
-    "successful_run.return_heap_hardware",
-  );
-  const decision = chooseAiAction(buildAiDecisionInputDto(input(next)));
-  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["chip"]);
-  expect(execute(next, decision).runner.grip).toContain("chip");
-});
+      start.legalActions.some(
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      ),
+    ).toBe(true);
+    const head = chooseAiAction(start);
+    expect(head.actionId).toBe(event.actionId);
+    let next = execute(state, head);
+    for (
+      let n = 0;
+      n < 16 &&
+      next.run &&
+      next.pendingChoice?.source !== "successful_run.search_stack_hardware";
+      n++
+    ) {
+      if (next.pendingChoice?.side === "corp")
+        next = applyChoice(next, "corp", "decline");
+      else if (next.activeSide === "corp")
+        next = apply(
+          next,
+          "corp",
+          (a) => a.type === "decline_rez" || a.type === "continue_run",
+        );
+      else next = execute(next, chooseAiAction(input(next)));
+    }
+    expect(next.pendingChoice?.source).toBe(
+      "successful_run.search_stack_hardware",
+    );
+    const decision = chooseAiAction(buildAiDecisionInputDto(input(next)));
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual(["search"]);
+    const selection = execute(next, decision);
+    const install = chooseAiAction(buildAiDecisionInputDto(input(selection)));
+    expect(install.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
+      head.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+    );
+    let done = execute(selection, install);
+    expect(done.runner.rig.hardware).toContain("chip");
+    expect(done.runner.credits).toBe(next.runner.credits);
+    if (hardware === 1236) {
+      expect(done.pendingChoice?.visibility).toBe("hidden_info_barrier");
+      for (let n = 0; done.pendingChoice && n < 10; n++) {
+        const operation = chooseAiAction(buildAiDecisionInputDto(input(done)));
+        done = execute(done, operation);
+      }
+      expect(done.pendingChoice).toBeUndefined();
+    }
+    expect(done.run?.breach?.serverId).toBe("r1");
+  },
+);

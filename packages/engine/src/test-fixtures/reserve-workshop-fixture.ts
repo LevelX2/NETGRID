@@ -72,7 +72,6 @@ export function prepareWorkshop(
   state: GameState,
   source: string,
   target: string,
-  material: string,
 ) {
   return apply(
     state,
@@ -82,7 +81,7 @@ export function prepareWorkshop(
       a.payload?.cardImplementationEffectKind ===
         "prepare_next_turn_reserve_trade" &&
       a.payload.targetCardId === target &&
-      a.payload.secondTargetCardId === material,
+      a.payload.secondTargetCardId === undefined,
   );
 }
 export function preparedWorkshop(
@@ -96,7 +95,6 @@ export function preparedWorkshop(
       installWorkshop(f.state, f.source),
       f.source,
       f.target,
-      f.material,
     ),
   };
 }

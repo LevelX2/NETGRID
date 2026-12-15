@@ -96,7 +96,8 @@ function centralRunFacts(after: AiDecisionInput, terminalRemote: boolean) {
         (a) =>
           a.kind === "on_play" &&
           a.capabilityKey === run.payload?.cardImplementationAbilityKey &&
-          a.condition?.kind === "runner_reinstalled_card_this_turn",
+          a.condition?.kind ===
+            "runner_installed_program_or_hardware_this_turn",
       )
     );
   });

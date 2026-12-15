@@ -228,15 +228,19 @@ it.each(["depleted", "charged", "memory", "program"] as const)(
   },
 );
 
-it.each([668, 1247])(
-  "uses a funded, finite breaker pool from grip or hardware search (%i)",
-  (card) => {
+it.each([
+  [668, false],
+  [1247, true],
+  [668, true],
+] as const)(
+  "compares a funded breaker pool from hand or catalogue (%i) with a possible free install (%s)",
+  (card, hasSample) => {
     const { state, b } = position(rest);
     b.withRunnerCardInGrip(card)
       .withRunnerCardInGrip(1224)
-      .withRunnerCardInGrip(1240)
-      .withRunnerCardInGrip(1256)
-      .withCorpCredits(0)
+      .withRunnerCardInGrip(1240);
+    if (hasSample) b.withRunnerCardInGrip(1256);
+    b.withCorpCredits(0)
       .withCorpCardInHq(724)
       .withRezzedCorpIceOnServer("hq", 729)
       .withRezzedCorpIceOnServer("rd", 703);
@@ -244,6 +248,15 @@ it.each([668, 1247])(
     installRunnerProgramForTest(state, 710);
     const { action, plan, next } = decide(state, rest);
 
+    if (hasSample && card === 668) {
+      expect(state.cardInstances[action.source]?.definitionId).toBe(1256);
+      expect(action.type).toBe("play_event");
+      const run = next();
+      expect(run.run?.attackedServerId).toBe(action.payload?.serverId);
+      expect(run.runner.credits).toBe(state.runner.credits);
+      expect(run.runner.clicks).toBe(state.runner.clicks - 1);
+      return;
+    }
     expect(state.cardInstances[action.source]?.definitionId).toBe(card);
     expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
     let installed = next();
@@ -265,11 +278,25 @@ it.each([668, 1247])(
     );
     expect(id).toBeDefined();
     expect(installed.cardInstances[id!]!.counters?.bit).toBe(3);
-    expect(installed.runner.credits).toBeLessThan(state.runner.credits);
+    expect(installed.runner.credits).toBe(
+      state.runner.credits - (card === 1247 ? 3 : 2),
+    );
+    expect(installed.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(installed.firstRunnerReinstallationThisTurn).toBeUndefined();
+    expect(
+      getLegalActions(installed, "runner")
+        .filter(
+          (a) =>
+            a.type === "play_event" &&
+            installed.cardInstances[a.source]?.definitionId === 1240,
+        )
+        .map((a) => a.payload?.serverId)
+        .sort(),
+    ).toEqual(["hq", "rd"]);
   },
 );
 
-it("keeps a catalog chip in hand for a funded workshop trade", () => {
+it("prepares a useful heap target without finding a redundant hand chip first", () => {
   const { state, b } = position(rest);
   b.withRunnerResourceInstalled(1242)
     .withRunnerCardInGrip(1247)
@@ -287,14 +314,11 @@ it("keeps a catalog chip in hand for a funded workshop trade", () => {
     faceup: true,
   });
   const choice = decide(state, rest);
-  expect(state.cardInstances[choice.action.source]?.definitionId).toBe(1247);
-  const found = decide(choice.next(), rest).next();
-  const kept = decide(found, rest).next();
-  expect(
-    kept.runner.grip.some(
-      (id) => kept.cardInstances[id]!.definitionId === 1255,
-    ),
-  ).toBe(true);
+  expect(choice.action.payload?.cardImplementationEffectKind).toBe(
+    "prepare_next_turn_reserve_trade",
+  );
+  expect(choice.action.payload?.secondTargetCardId).toBeUndefined();
+  expect(choice.next().cardInstances[pico]!.programReserve).toBeDefined();
 });
 
 it.each([

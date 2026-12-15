@@ -1019,6 +1019,23 @@ Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
 auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
 entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
 
+**Dasselbe ICE für Fort oder Zentrale.** Wenn ein Ziel bereits im
+Verteidigungsmodul ausgeschieden ist, kann die Zugrestsuche dafür
+keine zweite Linie mehr bilden. Der
+[Vergleich im Simulator](corp-plan-contracts.md#vollständiger-eröffnungszug-im-simulator)
+setzt deshalb bei den beiden noch offenen Schutzaufträgen an. Für
+jede Wahl durchläuft er die reguläre Zugplanung bis zum Zugende,
+sofern alle Folgeklicks aus der aktuellen eigenen Sicht belegbar sind.
+Die Steuerung des ersten Einbaus erteilt keine späteren Aktionen im
+Voraus. Die normale Suche darf an einer Beobachtungsgrenze enden.
+
+Für den [Schutzbedarf im Simulator](corp-plan-contracts.md#gemeinsamer-schutzbedarf-im-simulator)
+endet jede Vorschau an derselben Grenze. Der nächste Runner-Zug
+liefert eine Risikoabschätzung aus der zu diesem Zeitpunkt bekannten
+Stellung. Nur der Zugabschluss wird vorab ausgeführt. Die freien
+Runner-Entscheidungen und die tatsächlichen Ausgaben gehören zur
+nachträglichen Prüfung. Die Zugrestsuche bleibt unverändert.
+
 **Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
 zugelassenen P4-Einbauten aus HQ verbindet
 [`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)
