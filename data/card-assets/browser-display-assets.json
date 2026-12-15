@@ -6087,6 +6087,22 @@
             }
           },
           {
+            "cardId": 1181,
+            "printingId": "repeat_intrusion_patterns_rip-r004",
+            "title": {
+              "de": "Tarnanstrich",
+              "en": "Camouflage"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-en-e6509b413b38f552.webp",
+              "sha256": "e6509b413b38f5525ecbf3af3315f5e12f547ade35ddfdbb4ce019d2d81e59ad"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-de-e352f0b6e2b1651a.webp",
+              "sha256": "e352f0b6e2b1651aeccc4afb8c91c9e3d576a7f8f64f28408d071c21079940e4"
+            }
+          },
+          {
             "cardId": 1182,
             "printingId": "repeat_intrusion_patterns_rip-r005",
             "title": {

@@ -3324,6 +3324,8 @@
       "franchiseFunded": "{source}: {amount} Franchisemarker erhalten. Bestand: {balance}.",
       "franchiseSkipped": "{source}: {amount} Franchisemarker eingesetzt; Pflichtziehen ausgelassen. Noch {balance} Marker.",
       "franchiseKept": "{source}: Pflichtziehen beibehalten; {balance} Franchisemarker bleiben.",
+      "runnerStealthPassedIce": "{source} passiert {target} mit Stärke {amount} für {paid} Tarncredits.",
+      "runnerStealthBoostedForPass": "{source} erreicht gegen {target} Stärke {amount} für {paid} Tarncredits.",
       "corpRootDepartureDraw": "{source}: überschrieben mit {markers} Entwicklungsmarkern; der Korp soll {amount} Karten ziehen.",
       "corpRootDepartureDiscardOffered": "{source}: vom Runner getrasht ({markers} Entwicklungsmarker); der Korp muss {amount} Karten aus HQ abwerfen.",
       "corpRootDepartureDiscardDone": "{source}: der Korp hat {amount} Karten verdeckt aus HQ abgeworfen.",

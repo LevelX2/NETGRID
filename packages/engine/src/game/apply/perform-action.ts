@@ -1,3 +1,4 @@
+import { resolveStrengthBoundBypass } from "../run/strength-bound-bypass";
 import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
 import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
@@ -100,6 +101,7 @@ export type PerformActionExecutionHost = {
     handleRunMovementAction: (legalAction: LegalAction) => HandledResult;
     handleRunnerBreakerActionExecution: (legalAction: LegalAction) => void;
     continueRun: (legalAction: LegalAction) => void;
+    resolveStrengthBoundBypass?: (legalAction: LegalAction) => boolean;
   };
   rez: {
     handleRezActionExecution: (legalAction: LegalAction) => void;
@@ -283,6 +285,10 @@ export function createPerformActionExecutorFromDependencies(
         ),
       continueRun: (legalAction) =>
         dependencies.run.continueRun(state, legalAction),
+      resolveStrengthBoundBypass: (action) =>
+        resolveStrengthBoundBypass(state, action, (next) =>
+          dependencies.run.continueRun(state, next),
+        ),
     },
     rez: {
       handleRezActionExecution: (legalAction) =>
@@ -384,6 +390,7 @@ export function performAction(
       host.choices.resolvePendingChoice(legalAction, playerAction);
       return;
     case "trigger_ability":
+      if (host.run.resolveStrengthBoundBypass?.(legalAction)) return;
       host.abilities.handleTriggerAbilityExecution(legalAction);
       return;
   }

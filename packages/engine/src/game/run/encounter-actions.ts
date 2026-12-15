@@ -1,3 +1,4 @@
+import { strengthBoundBypassActions } from "./strength-bound-bypass";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import type {
@@ -152,6 +153,7 @@ export function buildRunnerEncounterActions(
   const encounteredIceStrength = host.ice.strengthForIce(encounteredIceId);
   const actions: LegalAction[] = [];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
+  actions.push(...strengthBoundBypassActions(host.state));
   for (const breakerId of host.state.runner.rig.programs) {
     const breaker = host.cards.definitionFor(breakerId);
     if (host.cards.cardInstanceFor(breakerId).maintenance === true) continue;

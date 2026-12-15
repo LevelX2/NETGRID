@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "787cea0d3892bdde0993129b51c8ed7baec3fe72432ab269aad531c0f610f564",
+    "artworkManifest": "21808c5412e5ca9030ee484e7b5f45057b65223b5e3f8a52334c151fc654259e",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -981,6 +981,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-00784c4685cd9ce5.webp",
         "sha256": "00784c4685cd9ce5480fe513a0a1cc393bc2361e213d33c2a5b72afb038a1e1e"
+      }
+    },
+    {
+      "cardId": 1181,
+      "printingId": "repeat_intrusion_patterns_rip-r004",
+      "printedSpecSHA256": "7e498ed04ad06f605df2ca45dda2b24c40630cd70ffe710aaf365b98ee916a17",
+      "title": { "de": "Tarnanstrich", "en": "Camouflage" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-de-e352f0b6e2b1651a.webp",
+        "sha256": "e352f0b6e2b1651aeccc4afb8c91c9e3d576a7f8f64f28408d071c21079940e4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-en-e6509b413b38f552.webp",
+        "sha256": "e6509b413b38f5525ecbf3af3315f5e12f547ade35ddfdbb4ce019d2d81e59ad"
       }
     },
     {

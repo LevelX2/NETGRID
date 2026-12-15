@@ -38,6 +38,7 @@ export type ResolvedGameEffectKind =
   | "ice_strength_copy"
   | "run_unbroken_subroutine_damage"
   | "corp_root_departure"
+  | "runner_strength_bound_bypass"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"

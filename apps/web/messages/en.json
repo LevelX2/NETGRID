@@ -3324,6 +3324,8 @@
       "franchiseFunded": "{source}: placed {amount} franchise counters. Total: {balance}.",
       "franchiseSkipped": "{source}: spent {amount} franchise counter; skipped the mandatory draw. {balance} remaining.",
       "franchiseKept": "{source}: kept the mandatory draw and all {balance} franchise counters.",
+      "runnerStealthPassedIce": "{source} passes {target} at strength {amount} for {paid} stealth credits.",
+      "runnerStealthBoostedForPass": "{source} reaches strength {amount} against {target} for {paid} stealth credits.",
       "corpRootDepartureDraw": "{source}: overwritten with {markers} advancement counters; the Corp is due to draw {amount} cards.",
       "corpRootDepartureDiscardOffered": "{source}: trashed by the Runner ({markers} advancement counters); the Corp must discard {amount} cards from HQ.",
       "corpRootDepartureDiscardDone": "{source}: the Corp discarded {amount} cards face down from HQ.",
