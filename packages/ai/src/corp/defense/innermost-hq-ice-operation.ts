@@ -60,6 +60,7 @@ export function innermostHqIceOperationDefenseSignal(
     planningCardByDefinitionId(receiver.definitionId)?.engine.characteristics
       .numeric.rezCost;
   if (
+    typeof cost !== "number" ||
     !Number.isSafeInteger(cost) ||
     cost < 0 ||
     typeof printedRez !== "number" ||
@@ -82,7 +83,8 @@ export function innermostHqIceOperationDefenseSignal(
       receiver.definitionId,
     )?.engine.printedSubroutines?.some((s) => s.kind === "end_the_run") ===
     true;
-  if (!stopping || (!agenda && fort.kind === "remote")) return;
+  if (!stopping || (!agenda && fort.id.startsWith("r") && fort.id !== "rd"))
+    return;
   return {
     kind: "generic",
     phase: "prepare_access_protection",
