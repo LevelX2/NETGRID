@@ -134,6 +134,49 @@ bleibt das Wertungsfort bei dieser Ausnahme vorn.
 Die [Auswertung der Eröffnungen](learned-evaluation.md#schutzwahl-in-der-eröffnung)
 trennt die technischen Gegenproben von den neuen Partien.
 
+### Vollständiger Eröffnungszug im Simulator
+
+`corpTurnTrial` verwendet dieselbe Ausnahme und denselben Entscheider
+für das erste ICE. Vor dem Vergleich spielt der Simulator in zwei
+voneinander getrennten Entscheidungsumgebungen denselben Anfang bis zum
+Ende des ersten Corp-Zugs durch. Genau der erste Einbau unterscheidet
+die Aufgaben. Für die beiden Folgeklicks wählen die bestehenden Module
+an den jeweils aktuellen legalen Aktionen neu. Die
+[Zugrestsuche](turn-campaign-planner.md) bleibt für jeden Durchlauf
+zuständig. Der Vergleich umfasst die beiden so erreichbaren Folgen.
+Andere Reihenfolgen mit gleichem erstem Einbau werden dabei nicht
+systematisch aufgezählt.
+
+- [Projektion](../../../packages/ai/src/simulation/corp-opening-projection.ts)
+  akzeptiert drei direkte Ein-Klick-Aktionen und den kostenlosen
+  Zugabschluss. Zugelassen sind ICE und Agenden aus der bekannten Hand,
+  Fortschritte auf ausliegenden Agenden und der einfache Credit. Vor
+  Nachzug, Operation, Zufallswahl oder anderer ungesicherter Fortsetzung
+  endet die Probe mit einem benannten Ausschlussgrund.
+- Die Verteidigungsprojektion bindet die ICE-Kosten vor der Ausführung.
+  Nach den Klicks zählt jede installierte ICE-Kopie mit aktuellem festem
+  Rez-Preis einmal. Der gesamte Rez-Bedarf ist eine Bedingung für die
+  Belastungsrechnung. Die Credits werden weiterhin erst beim Rez bezahlt.
+  Ein Fort mit ICE ist kein Beweis, dass es einen Run stoppt.
+- Nach Agenda-Einbau gelten der Installationshorizont und die aktuelle
+  Wertungsfortsetzung der Engine. Die Rechnung prüft nach allen Ausgaben
+  die garantierten Klicks und den vor dem nächsten Corp-Zug benötigten
+  Betrag einschließlich belegter freier Geldklicks. Die Kasse nach vollem
+  Rez kann negativ werden. Die Finanzierungslücke zählt diesen Fehlbetrag
+  einmal. Ein nicht erreichbarer Horizont scheidet mit `missed_deadline`
+  aus. Ohne installierte Agenda gibt es keine Wertungszusage.
+- [Vergleich](../../../packages/ai/src/simulation/corp-opening-turn.ts)
+  übergibt der Bewertungsfunktion vor dem echten ersten Klick die
+  bisherige Stellung und zwei `CorpTurnRoute`-Profile. Der Gleichstand
+  verbleibt beim Fort. Der Prüfnachweis erscheint erst nach dem Replay
+  und verlangt dieselben vier Aktionen, Zustandsschritte, Planauflösungen
+  und Kosten wie in der gewählten Vorschau. Die Laufzeitumgebung der
+  Vorschauen gibt keine Diagnoseaufrufe an die Partie weiter.
+
+Die [Trainingsserie](learned-evaluation.md#vollständige-eröffnungszüge)
+vergleicht auch die Passung zum eigenen Deckprofil. Für das normale
+Spiel ändert sich keine Präferenz.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
