@@ -89,6 +89,7 @@ const ENGINE_KEY_LIST = [
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
@@ -256,6 +257,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "normalAdvanceReward",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -771,6 +773,29 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.kind !== "runner_tagged"
     )
       invalid(path, "invalid Corp root rez restriction");
+  }
+  if (engine.runnerStartPrivateInspection !== undefined) {
+    const path = "$cardSpec.engine.runnerStartPrivateInspection";
+    const rule = closedObject(
+      engine.runnerStartPrivateInspection,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "cardsPerSource",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "corp_select_hq_per_source" ||
+      rule.visibility !== "hidden_info_barrier" ||
+      !Number.isSafeInteger(rule.cardsPerSource) ||
+      Number(rule.cardsPerSource) <= 0
+    )
+      invalid(path, "invalid Runner start private inspection");
   }
   if (engine.runnerStartBoardIncome !== undefined) {
     const path = "$cardSpec.engine.runnerStartBoardIncome";

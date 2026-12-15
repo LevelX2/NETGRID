@@ -1,4 +1,8 @@
 import {
+  isRunnerStartInspectionChoice,
+  resolveRunnerStartInspection,
+} from "../turn/runner-start-private-inspection";
+import {
   HACK_COUNTER_DECAY_SOURCE,
   resolveHackCounterDecayChoice,
 } from "../run/hack-counter-run-end";
@@ -114,6 +118,11 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (isRunnerStartInspectionChoice(state.pendingChoice?.source)) {
+    if (resolveRunnerStartInspection(state, legalAction, playerAction))
+      host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (
     state.pendingChoice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE ||
     state.pendingChoice?.runnerRunStartExposure !== undefined

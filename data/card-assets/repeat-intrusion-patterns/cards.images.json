@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "09a7d488b3995630e0c65d8b61d53e49257d1a67eb517fe2cfb4f76b4f2142a0",
+    "artworkManifest": "c509ba868cdf36833c66b9f910e0db9a5a095f1f99b4a830e06982ebcf1a0a63",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "15cc7fa4a573b45da2eeaadcdd29fd8110067890b19aa4ff7f5540882e27007b",
+    "renderer": "066488fc859295ae6499cea10ad97edb3b81b202ffc1158019b2899cf85a6cc0",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -1110,6 +1110,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-en-780c006085abbdf3.webp",
         "sha256": "780c006085abbdf30ddff3060ef034b7f3f30bd143b37ae42fc4939c61f11e4a"
+      }
+    },
+    {
+      "cardId": 1262,
+      "printingId": "repeat_intrusion_patterns_rip-r051",
+      "printedSpecSHA256": "f4f7f1a21a5075bb5a4cfc296a07a51857d1dedaf72b7ec73556a492fae2e466",
+      "title": {
+        "de": "Chuck Lie, Kriminalbeamter",
+        "en": "Chuck Lie, Police Detective"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-de-ea12d58857fb25df.webp",
+        "sha256": "ea12d58857fb25dfb0a04abfa05727b122e94e4e6f65efc4c2ab72e606d6f144"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-en-a3b919f2308aafd7.webp",
+        "sha256": "a3b919f2308aafd7c33af6c655826ce44237fc0293ede4ba04955bfb79b1139d"
       }
     }
   ]

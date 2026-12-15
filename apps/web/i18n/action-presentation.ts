@@ -42,6 +42,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Remove one virus counter from {target} ({cost} credits)",
   actionVirusCounterCorpPool: "the Corp pool",
   placeHackCountersOnBreaker: "Place three hack counters on {target}",
+  choiceRunnerInspectionSelectHq: "Choose the HQ cards the Runner may see",
+  choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
@@ -786,6 +788,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
   actionVirusCounterCorpPool: "der Korp",
   placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
+  choiceRunnerInspectionSelectHq: "HQ-Karten wählen, die der Runner sehen darf",
+  choiceRunnerInspectionViewHq: "Die gezeigten HQ-Karten ansehen",
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
@@ -1541,6 +1545,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Retirer un marqueur virus de {target} ({cost} crédits)",
   actionVirusCounterCorpPool: "la réserve Corpo",
   placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
+  choiceRunnerInspectionSelectHq:
+    "Choisir les cartes du QG que le Runner peut voir",
+  choiceRunnerInspectionViewHq: "Consulter les cartes du QG montrées",
   choicePromptRemoveHackCounter:
     "Choisir un programme qui perd un marqueur Hack",
   actionAddBreakerStrengthCounter:

@@ -96,6 +96,19 @@ export function applyPublicHiddenZoneContext(
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (
+      legalAction.payload.hiddenZoneAction === "runner_start_private_inspection"
+    ) {
+      const p = legalAction.payload;
+      if (
+        !Number.isSafeInteger(p.runnerInspectionCount) ||
+        (p.runnerInspectionStatus !== "shown" &&
+          p.runnerInspectionStatus !== "done")
+      )
+        throw Error("public_runner_inspection_unbound");
+      context.runnerInspectionCount = p.runnerInspectionCount;
+      context.runnerInspectionStatus = p.runnerInspectionStatus;
+    }
     if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
       const p = legalAction.payload;
       if (

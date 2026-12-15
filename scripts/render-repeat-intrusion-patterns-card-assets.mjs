@@ -80,6 +80,7 @@ const subtypeLabels = {
   chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
   rockerboy: ["Rockerboy", "Rockerboy"],
+  cop: ["Cop", "Cop"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],

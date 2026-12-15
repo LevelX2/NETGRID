@@ -589,6 +589,17 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === "runner_start.private_inspection_view") {
+    if (option.value === "done") return undefined;
+    if (
+      choice.side !== "runner" ||
+      option.selectable !== false ||
+      option.cardId !== cardId ||
+      !state.corp.hq.includes(cardId)
+    )
+      throw Error("runner_start_inspection_private_view_unbound");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
     if (
       choice.side !== "corp" ||
