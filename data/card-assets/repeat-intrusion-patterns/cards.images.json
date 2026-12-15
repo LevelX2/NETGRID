@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6f5400f7d8d0efc8e342bd96cd581a33906a4dc712c2534b364f55e90fe62813",
+    "artworkManifest": "edb118930ce04b1e5df1402e64c70d36340ff370cb06dd9ac89a94515ce3b781",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "cdb31ca52bc4c5220044d1b6d8396495d7784388c2959b6526bf6b64d88d2d6e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -159,6 +159,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-096f88cd1565a4f2.webp",
         "sha256": "096f88cd1565a4f2565a2202970a14c8ab6cc8323abd022d1e06094569585e65"
+      }
+    },
+    {
+      "cardId": 1116,
+      "printingId": "repeat_intrusion_patterns_rip-c016",
+      "printedSpecSHA256": "5e5dc6fc85367d4cca3534c82a6d5524d0b57d48d6bd8e8e0345ec8d4b91b1e4",
+      "title": { "de": "Zahlenschloss", "en": "Combination Lock" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-de-9f4b1b55ccf00621.webp",
+        "sha256": "9f4b1b55ccf00621445aefe53be4944e55d83396bc514914f07a2bf2f8e15943"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-en-b30375fdf8598c89.webp",
+        "sha256": "b30375fdf8598c898719051fc9b00ed12289a74fcb2a0c228129ccfed4e8ee97"
       }
     },
     {

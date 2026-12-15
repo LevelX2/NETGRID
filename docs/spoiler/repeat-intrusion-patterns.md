@@ -164,7 +164,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C016 · Zahlenschloss / Combination Lock
 
-**ICE – Code Gate / RIP** · Rez 2 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 4
+**ICE – Code Gate / RIP** · Rez 2 · Stärke 0 · Rare · [ID 1116](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 4
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>

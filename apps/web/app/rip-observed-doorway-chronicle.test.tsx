@@ -99,7 +99,7 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1116].flatMap((id) =>
     mutationWording.map(
       ([locale, ...words]) => [locale, id, ...words] as const,
     ),

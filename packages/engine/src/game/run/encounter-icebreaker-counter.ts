@@ -23,6 +23,20 @@ function visibleRunnerIcebreaker(state: GameState, id: CardInstanceId) {
   );
 }
 
+export function totalPublicRunnerIcebreakerCounters(
+  state: GameState,
+  counterType: CounterType,
+): number {
+  return state.runner.rig.programs.reduce(
+    (total, id) =>
+      total +
+      (visibleRunnerIcebreaker(state, id)
+        ? cardCounter(state, id, counterType)
+        : 0),
+    0,
+  );
+}
+
 export function runnerIcebreakerCounterConditionMet(
   state: GameState,
   subroutine: SubroutineDefinition,
