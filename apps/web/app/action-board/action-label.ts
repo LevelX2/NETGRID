@@ -207,8 +207,12 @@ export function actionButtonLabel(
       return normalizeVisibleTerms(action.label || "Run fortsetzen");
     case "access_card":
       return "Zugriff auf Karte";
-    case "decline_trash":
-      return "Zugriff abschließen";
+    case "decline_trash": {
+      const gain = action.payload?.accessAgendaDeclineGainCredits;
+      return typeof gain === "number" && Number.isSafeInteger(gain) && gain >= 0
+        ? `Agenda nicht stehlen · ${gain} Credits erhalten`
+        : "Zugriff abschließen";
+    }
     case "steal_agenda":
       return stealAgendaActionButtonLabel(action);
     case "advance_card":

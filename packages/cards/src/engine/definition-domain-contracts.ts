@@ -546,6 +546,11 @@ export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | { kind: "clear_corp_bad_publicity"; visibility: "public" }
   | {
+      kind: "allow_agenda_decline_for_credits";
+      amount: number;
+      visibility: "public";
+    }
+  | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";
       counterType: "rip";

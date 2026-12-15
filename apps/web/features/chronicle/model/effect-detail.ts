@@ -368,6 +368,8 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "gain_credits" && effect.reason === "agenda_not_stolen")
+    return say("agendaNotStolenCredits", {}, "economy");
   if (
     effect.kind === "gain_credits" &&
     effect.reason === "start_of_turn" &&

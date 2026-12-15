@@ -3318,6 +3318,7 @@
       "leavePlayLost": "{subject}: {source} leaves play; lost the game.",
       "leavePlayPaid": "{subject}: {source} leaves play; paid {paid} {paid, select, 1 {credit} other {credits}}.",
       "actionsGained": "{subject}: gained {amount} {amount, select, 1 {additional action} other {additional actions}} through {source}.",
+      "agendaNotStolenCredits": "Did not steal {source}: gained {amount} credits.",
       "badPublicityCleared": "{source}: removed {amount} bad publicity counters.",
       "badPublicityGained": "{subject}: gained {amount} bad publicity through {source}.",
       "counter_boardwalk": "Boardwalk counter",

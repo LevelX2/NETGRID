@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 75 spielbar · 79 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 76 spielbar · 78 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -36,7 +36,7 @@ If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fu
 
 #### RIP-C003 · Dreiste KI / Brazen AI
 
-**Agenda – Research / AI** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 3
+**Agenda – Research / AI** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · [ID 1103](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c003_brazen-ai.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 3
 
 **DE** Du musst diese Agenda bei der Installation exponieren. Greift der Runner darauf zu, ohne sie zu stehlen, erhält er [5]. Der Runner darf auf diese Agenda zugreifen und sich entscheiden, sie nicht zu stehlen. Greift er aus F&E darauf zu, muss er sie dir zeigen.
 
