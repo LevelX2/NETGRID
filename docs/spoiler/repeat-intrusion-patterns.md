@@ -430,7 +430,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C037 · Überraschungstest / Pop Quiz
 
-**ICE – Code Gate / RIP** · Rez 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 1
+**ICE – Code Gate / RIP** · Rez 1 · Stärke 0 · Common · [ID 1137](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c037_pop-quiz.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
 **DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>

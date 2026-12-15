@@ -12,7 +12,7 @@ import {
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
 it.each(
-  [1131, 1132, 1135].flatMap((id) =>
+  [1131, 1132, 1135, 1137].flatMap((id) =>
     [false, true].map((marked) => [marked, id] as const),
   ),
 )(
@@ -182,4 +182,22 @@ it("Picket Fence is a strength-zero Wall, not a Code Gate, and marks a wall brea
     replayEvents(b.before, result.eventLog.slice(b.before.eventLog.length))
       .actualFinalStateHash,
   ).toBe(hashState(result));
+});
+
+it("Pop Quiz costs 1 to rez; a zero-strength decoder breaks without pumping", () => {
+  const f = observedDoorwayFixture(true, 1137);
+  expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 1);
+  let s = apply(
+    f.encounter,
+    "runner",
+    (a) => a.type === "break_subroutine" && a.source === f.breaker,
+  );
+  expect(cardCounterAmount(s, f.breaker, "rip")).toBe(1);
+  s = apply(s, "runner", (a) => a.type === "continue_run");
+  expect(s.run).toBeDefined();
+  expect(cardCounterAmount(s, f.breaker, "rip")).toBe(2);
+  expect(
+    replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(s));
 });

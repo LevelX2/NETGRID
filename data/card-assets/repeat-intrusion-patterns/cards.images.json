@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "5605fd6478b3a056e833386c09086d259142145db91b421512d410a97052b865",
+    "artworkManifest": "6f5400f7d8d0efc8e342bd96cd581a33906a4dc712c2534b364f55e90fe62813",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "cdb31ca52bc4c5220044d1b6d8396495d7784388c2959b6526bf6b64d88d2d6e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -257,6 +257,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-0ff2dd6392009a51.webp",
         "sha256": "0ff2dd6392009a5198d8419f3f391448e86a120ffc7915064241937ebcf32edc"
+      }
+    },
+    {
+      "cardId": 1137,
+      "printingId": "repeat_intrusion_patterns_rip-c037",
+      "printedSpecSHA256": "bb71e1ce208cade8e32aca9c82f736c84f1b6f7a65ba9a28d01a8ff8c18c34c2",
+      "title": { "de": "Überraschungstest", "en": "Pop Quiz" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-de-51671c80221ae52b.webp",
+        "sha256": "51671c80221ae52bcd2b9f39a940c6ea20b310346eb43048c8099e9459abe614"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-en-c3181f28713e5954.webp",
+        "sha256": "c3181f28713e59545db6bb427e43d0a4f675817bb5dc961b79ad35e86d21bf52"
       }
     },
     {
