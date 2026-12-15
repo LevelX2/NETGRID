@@ -25,7 +25,7 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 
-it.each([
+const wording = [
   ["de", "Ein Run ist Pflicht", "Pflicht-Run", "Kein zulässiges"],
   [
     "en",
@@ -39,9 +39,14 @@ it.each([
     "exécution obligatoire",
     "aucun fort légal",
   ],
-] as const)(
+] as const;
+it.each(
+  [1178, 1180].flatMap((cardId) =>
+    wording.map((entry) => [...entry, cardId] as const),
+  ),
+)(
   "shows native fort offers and the real installation/run outcomes in %s to both sides",
-  (locale, onInstall, onRun, unavailable) => {
+  (locale, onInstall, onRun, unavailable, cardId) => {
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -56,7 +61,7 @@ it.each([
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    const cardTitle = cardPresentationsById[1178]!.title;
+    const cardTitle = cardPresentationsById[cardId]!.title;
     function verify(
       state: GameState,
       stage: string,
@@ -104,12 +109,15 @@ it.each([
       seed: "public-required-run",
       runnerDeck: {
         ...DEMO_DECKS.demo_runner_001,
-        cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 1178, quantity: 1 }],
+        cards: [
+          ...DEMO_DECKS.demo_runner_001.cards,
+          { id: cardId, quantity: 1 },
+        ],
       },
     });
     state = apply(state, "corp", (a) => a.type === "mandatory_draw");
     state = toRunnerTurnFromCorpMain(state);
-    const card = moveRunnerCardCopyToGrip(state, 1178);
+    const card = moveRunnerCardCopyToGrip(state, cardId);
     state = apply(
       state,
       "runner",

@@ -5335,6 +5335,22 @@
             }
           },
           {
+            "cardId": 1180,
+            "printingId": "repeat_intrusion_patterns_rip-r003",
+            "title": {
+              "de": "AutoPing™-Prototyp",
+              "en": "AutoPing™ Prototype"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-00784c4685cd9ce5.webp",
+              "sha256": "00784c4685cd9ce5480fe513a0a1cc393bc2361e213d33c2a5b72afb038a1e1e"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-de-c8413f9a8de1d8c0.webp",
+              "sha256": "c8413f9a8de1d8c02a4a3f73cc14e1bfe34acf94b35113cfcc11739cf3263f87"
+            }
+          },
+          {
             "cardId": 1182,
             "printingId": "repeat_intrusion_patterns_rip-r005",
             "title": {
