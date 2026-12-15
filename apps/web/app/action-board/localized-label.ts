@@ -35,6 +35,19 @@ export function localizedActionButtonLabel(
 ): string {
   if (
     action.type === "trigger_ability" &&
+    action.payload?.abilityKind === "corp_trash_installed_runner_resource"
+  ) {
+    const card = localizedActionDefinitionTitle(
+      action.payload.sourceDefinitionId,
+      cardPresentationsById,
+    );
+    if (!card) throw Error("corp_resource_trash_action_source_missing");
+    return cardContext
+      ? actionPresentationText(locale, "actionTrash")
+      : actionPresentationText(locale, "actionTrashCard", { card });
+  }
+  if (
+    action.type === "trigger_ability" &&
     action.payload?.runnerAbility === "boost_icebreaker_for_run"
   ) {
     const target = localizedActionDefinitionTitle(

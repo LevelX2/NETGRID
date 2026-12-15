@@ -12,6 +12,7 @@ import { iceReserveDetail } from "./chronicle-ice-reserve";
 import { programReserveDetail } from "./chronicle-program-reserve";
 import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
 import { accessInstalledTrashDetail } from "./chronicle-access-trash";
+import { corpResourceTrashDetail } from "./chronicle-corp-resource-trash";
 import {
   printedSubroutineDrawOpenedDetail,
   printedSubroutineDrawDeclinedDetail,
@@ -131,6 +132,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context }) => strengthCounterTransferDetail(event, context),
   ({ event, context, server }) =>
     accessInstalledTrashDetail(event, context, server),
+  corpResourceTrashDetail,
   hostedCreditWithdrawalDetail,
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,

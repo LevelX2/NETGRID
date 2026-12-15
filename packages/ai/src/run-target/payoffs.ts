@@ -108,10 +108,12 @@ export function runActionPayoffForTarget(
     surcharge &&
     taxServer?.ice.some((ice) => ice.rezzed === false) &&
     (surcharge.kind === "matching_printed_rez_cost" ||
-      input.playerView.servers.some(
-        (s) =>
-          s.id !== taxServer.id && s.ice.some((ice) => ice.rezzed === true),
-      ))
+      (surcharge.kind === "fixed" && surcharge.amount > 0) ||
+      (surcharge.kind === "per_other_fort_with_rezzed_ice" &&
+        input.playerView.servers.some(
+          (s) =>
+            s.id !== taxServer.id && s.ice.some((ice) => ice.rezzed === true),
+        )))
   ) {
     // The existing conditional Corp-tax development value expresses a current
     // purpose. No future rez, denied credits or successful access is asserted.

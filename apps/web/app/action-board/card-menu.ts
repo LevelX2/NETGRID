@@ -143,7 +143,11 @@ export function contextualCardActionLabel(
     locale,
   );
   if (reserve) return reserve;
-  if (action.payload?.runnerAbility === "boost_icebreaker_for_run")
+  if (
+    action.payload?.runnerAbility === "boost_icebreaker_for_run" ||
+    (action.type === "trigger_ability" &&
+      action.payload?.abilityKind === "corp_trash_installed_runner_resource")
+  )
     return localizedActionButtonLabel(
       action,
       locale,

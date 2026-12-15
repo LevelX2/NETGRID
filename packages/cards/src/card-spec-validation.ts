@@ -1,4 +1,7 @@
 import { isCorpVirusRezCostRule } from "./engine/virus-counter-rules";
+import { runnerTrashCostReduction } from "./engine/runner-trash-cost-reduction";
+import { stateDependentCreditEffect } from "./engine/state-dependent-credit";
+import { isCorpRunRezSurchargeDefinition } from "./engine/run-rez-surcharge";
 import { selectedHostedCreditEffect } from "./engine/hosted-credit-selection";
 import type { ActivatedCardAbilityImplementation } from "./engine/definition-ability-contracts";
 import {
@@ -1294,6 +1297,66 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   assertDynamicDamageSubroutineBinding(engine);
+  if (engine.modifiers !== undefined) {
+    if (!Array.isArray(engine.modifiers))
+      invalid("$cardSpec.engine.modifiers", "requires an array of modifiers");
+    for (const modifier of engine.modifiers) {
+      try {
+        runnerTrashCostReduction(modifier);
+      } catch {
+        invalid(
+          "$cardSpec.engine.modifiers",
+          "requires an exact nonnegative Runner trash-cost reduction",
+        );
+      }
+    }
+  }
+  if (engine.corpTrashInstalledRunnerSource !== undefined) {
+    const rule = closedObject(
+      engine.corpTrashInstalledRunnerSource,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "timing",
+        "cost",
+        "target",
+        "trashCannotBePrevented",
+        "visibility",
+      ]),
+      "$cardSpec.engine.corpTrashInstalledRunnerSource",
+    );
+    const cost = closedObject(
+      rule.cost,
+      new Set(["clicks", "credits"]),
+      "$cardSpec.engine.corpTrashInstalledRunnerSource.cost",
+    );
+    if (
+      typeof rule.trashCannotBePrevented !== "boolean" ||
+      cost.clicks !== 1 ||
+      typeof cost.credits !== "number" ||
+      !Number.isSafeInteger(cost.credits) ||
+      cost.credits < 0
+    )
+      invalid(
+        "$cardSpec.engine.corpTrashInstalledRunnerSource",
+        "requires explicit prevention semantics and valid independent costs",
+      );
+  }
+  const assertCurrentCreditFormulas = (value: unknown, path: string): void => {
+    if (!value || typeof value !== "object") return;
+    try {
+      stateDependentCreditEffect(value);
+    } catch {
+      invalid(
+        path,
+        "requires an exact nonnegative current-credit threshold and branch amounts",
+      );
+    }
+    for (const [key, child] of Object.entries(value))
+      assertCurrentCreditFormulas(child, `${path}.${key}`);
+  };
+  assertCurrentCreditFormulas(engine, "$cardSpec.engine");
   assertActivatedAbilityTimingExtensions(engine.abilities);
   for (const ability of (engine.abilities ??
     []) as ActivatedCardAbilityImplementation[])
@@ -1348,21 +1411,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         continue;
       const surcharge = effect.corpRezCostSurcharge as Record<string, unknown>;
-      if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
-        closedObject(
-          surcharge,
-          new Set(["kind", "amountPerFort"]),
+      if (!isCorpRunRezSurchargeDefinition(surcharge))
+        invalid(
           "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+          "requires a known surcharge with its exact nonnegative fixed amount or positive amount per other fort",
         );
-        if (
-          !Number.isSafeInteger(surcharge.amountPerFort) ||
-          Number(surcharge.amountPerFort) <= 0
-        )
-          invalid(
-            "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
-            "requires a positive exact amount per other fort",
-          );
-      }
+      closedObject(
+        surcharge,
+        new Set([
+          "kind",
+          ...(surcharge.kind === "fixed" ? ["amount"] : []),
+          ...(surcharge.kind === "per_other_fort_with_rezzed_ice"
+            ? ["amountPerFort"]
+            : []),
+        ]),
+        "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+      );
     }
   }
   if (

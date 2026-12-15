@@ -62,6 +62,8 @@ import { assessRunStrengthStock } from "./run-strength-stock";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import { assessConditionalStrengthSupportDevelopment } from "./conditional-strength-support-development";
 import { assessConditionalBreakerStrengthDevelopment } from "./conditional-breaker-strength-development";
+import { runnerReserveIncomeAlternativeDispositions } from "../economy/funding-income-alternatives";
+import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 
 export function buildRunnerCardDevelopmentSignals({
   handDevelopment,
@@ -83,6 +85,7 @@ export function buildRunnerCardDevelopmentSignals({
   defenseSupportAllInstallActionIds,
   exposeInformation,
   delegatedFundingActionIds,
+  fundingNeeds,
   economy,
   minimumHandBuffer,
   assessProgramInstallTarget,
@@ -110,6 +113,7 @@ export function buildRunnerCardDevelopmentSignals({
   defenseSupportAllInstallActionIds: readonly string[];
   exposeInformation: readonly RunnerExposeInformationSignal[];
   delegatedFundingActionIds: ReadonlySet<string>;
+  fundingNeeds: readonly RunnerFundingNeedSignal[];
   economy: RunnerEconomyPosture;
   minimumHandBuffer: number;
   assessProgramInstallTarget: RunnerDevelopmentInstallServices["assessCard"];
@@ -162,6 +166,18 @@ export function buildRunnerCardDevelopmentSignals({
       (signal) => signal.actionIds ?? [signal.selectedActionId],
     ),
   ]);
+  const fundingIncomeAlternatives = new Set(
+    runnerReserveIncomeAlternativeDispositions({
+      input,
+      candidates,
+      fundingNeeds,
+      independentlyOwnedActionIds: new Set([
+        ...delegatedFundingActionIds,
+        ...coverageOwnedActionIds,
+        ...specialistOwnedActionIds,
+      ]),
+    }).map((disposition) => disposition.actionId),
+  );
   const handCardDevelopments: RunnerPlanDomain["developments"] =
     handDevelopment.flatMap((evaluation): RunnerPlanDomain["developments"] => {
       const runStrengthStock = assessRunStrengthStock(
@@ -400,7 +416,12 @@ export function buildRunnerCardDevelopmentSignals({
       const ownedByActiveEconomyPlan =
         candidate !== undefined &&
         delegatedFundingActionIds.has(candidate.actionId);
-      if (ownedByActiveEconomyPlan) return [];
+      if (
+        ownedByActiveEconomyPlan ||
+        (candidate !== undefined &&
+          fundingIncomeAlternatives.has(candidate.actionId))
+      )
+        return [];
       const evaluationDefinitionId = evaluation.definitionId;
       const assignedCoveragePlanIds = evaluationDefinitionId
         ? coverageGaps
@@ -568,7 +589,7 @@ export function buildRunnerCardDevelopmentSignals({
       // The mechanic-specific investment quote owns admission as well as value.
       // A deferred investment cannot return through the generic useful-card plan.
       if (runCreditInvestment && !runCreditInvestment.admitted) return [];
-      const normalizedDevelopmentValue = buildsIncome
+      const baseDevelopmentValue = buildsIncome
         ? 80 + recovery.recoveryClicks * (recovery.incomePerClick - 1) * 20
         : evaluation.installPreparation
           ? evaluation.installPreparation.value
@@ -592,6 +613,19 @@ export function buildRunnerCardDevelopmentSignals({
                         evaluation.currentNeed === "setup"
                       ? Math.min(80, evaluation.priority)
                       : Math.min(20, evaluation.priority);
+      // Immediate income events already belong to this current hand plan.
+      // Compare their Engine-certified net outcome, preserving the existing
+      // urgency class and without valuing an unquoted future branch.
+      const immediateIncome = candidate?.economyProjection;
+      const normalizedDevelopmentValue =
+        baseDevelopmentValue +
+        (candidate?.actionType === "play_event" &&
+        evaluation.developmentRole === "economy_engine" &&
+        immediateIncome?.kind === "immediate_liquid" &&
+        immediateIncome.reliability === "guaranteed" &&
+        immediateIncome.creditRestriction === "general"
+          ? Math.max(0, immediateIncome.netLiquidCreditGain ?? 0)
+          : 0);
       const reserveProtectedTargetCredits = waitingForReserve
         ? evaluation.fundingNeed!.targetCredits
         : undefined;

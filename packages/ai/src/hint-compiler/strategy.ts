@@ -2,6 +2,7 @@ import {
   type listPlanningCardsWithFacts,
   type PlanningInterpretation,
   corpStartCreditProfile,
+  runnerTrashCostReduction,
 } from "@netgrid/cards/planning";
 import { addressableEngineNode, isRecord } from "./values";
 import type { KnownHintStrategySupportPairRole } from "../hint-ontology";
@@ -1574,7 +1575,12 @@ export function derivedStrategyEvidence(
       evidence.add("access.agenda_steal_tax");
       evidence.add("tax.remote");
     }
-    if (modifier.kind === "trash_cost") evidence.add("access.trash_tax");
+    if (modifier.kind === "trash_cost")
+      evidence.add(
+        runnerTrashCostReduction(modifier)
+          ? "access.trash_cost_reduction"
+          : "access.trash_tax",
+      );
     if (modifier.kind === "agenda_difficulty") {
       const operation =
         modifier.operation === "reduce" ? "discount" : "increase";
