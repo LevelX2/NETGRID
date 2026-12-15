@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "d671b659a6a92ca660b0d62af304142136b0a1b802fdcc283c9420ad4e6cb939",
+    "artworkManifest": "c012aac31238d94e57ecdd26dfafade1b8972abf057414d5c7f6c7da7a3fca83",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "f041def24f7fbc5fdfb1de20b3179f4968884c0b25fb187dfa2fb149530a33c7",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -114,6 +114,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
         "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2"
+      }
+    },
+    {
+      "cardId": 1107,
+      "printingId": "repeat_intrusion_patterns_rip-c007",
+      "printedSpecSHA256": "dd7f12624e86d7d202f00cf3684257ec962025eda0d48e389c77578dd1e4b4bd",
+      "title": { "de": "Musterentwicklung", "en": "Pattern Development" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-de-8f7ba0d93548cc1b.webp",
+        "sha256": "8f7ba0d93548cc1b0da5f0553c1dde5bc191cb49227927fabcae3d3a7b37d59e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-en-743cd38bfbff74b4.webp",
+        "sha256": "743cd38bfbff74b4983aee9e3e08a8471e7e73d86921e28f270d95afbe56cbff"
       }
     },
     {

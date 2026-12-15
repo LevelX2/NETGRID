@@ -26,6 +26,18 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "rip_access_no_targets"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    return {
+      title: t("details.ripAccessNoTargets", {
+        source: source ?? t("card.unknown"),
+      }),
+    };
+  }
   // Scored agenda reactions are public even when the triggering tag source is private.
   if (
     (effect.kind === "damage" || effect.kind === "damage_pending") &&

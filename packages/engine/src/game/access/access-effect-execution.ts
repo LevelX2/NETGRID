@@ -1,3 +1,7 @@
+import {
+  mutatePublicIcebreakerCounter,
+  visibleRunnerIcebreaker,
+} from "../run/encounter-icebreaker-counter";
 import { isRemoteServerId } from "@netgrid/shared";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
@@ -160,7 +164,9 @@ export function accessEffectHiddenZoneAction(
     return "proteus_doppelganger_counter_access";
   if (
     effect.effects.some(
-      (step) => step.kind === "add_counter_to_all_installed_runner_icebreakers",
+      (step) =>
+        step.kind === "add_counter_to_all_installed_runner_icebreakers" &&
+        step.counterType !== "rip",
     )
   )
     return "proteus_breaker_strength_penalty_access_counters";
@@ -831,6 +837,46 @@ export function executeCardImplementationAccessEffectStep(
       return;
     }
     case "add_counter_to_all_installed_runner_icebreakers": {
+      if (step.counterType === "rip") {
+        if (!Number.isSafeInteger(step.amount) || step.amount < 1)
+          throw Error("rip_access_counter_amount_invalid");
+        const targets = host.state.runner.rig.programs
+          .filter((id) => visibleRunnerIcebreaker(host.state, id))
+          .sort();
+        for (const target of targets) {
+          resolvedEffects.push(
+            mutatePublicIcebreakerCounter(
+              host.state,
+              target,
+              "rip",
+              step.amount,
+              definition.id,
+              accessEffectId(definition, cardId, index, "rip") + ":" + target,
+              "rip_access_icebreaker_counter",
+            ),
+          );
+        }
+        if (!targets.length)
+          resolvedEffects.push({
+            effectId: accessEffectId(
+              definition,
+              cardId,
+              index,
+              "rip_no_targets",
+            ),
+            kind: "counter_change",
+            visibility: "public",
+            side: "runner",
+            counterType: "rip",
+            amount: 0,
+            addedCounterAmount: 0,
+            remainingCounters: 0,
+            reason: "rip_access_no_targets",
+            sourceDefinitionId: definition.id,
+            sourceTitle: definition.title,
+          });
+        return;
+      }
       const result = host.counters.addCounterToAllInstalledRunnerIcebreakers(
         step.counterType,
         step.amount,

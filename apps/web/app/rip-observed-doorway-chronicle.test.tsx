@@ -1,3 +1,7 @@
+import {
+  patternDevelopmentSetup,
+  startRdAccess,
+} from "../../../tests/cards/rip-access/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -215,6 +219,58 @@ it.each(
           expect(text).not.toContain(
             messages[locale].Chronicle.details.counterUnknown,
           );
+        }
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "renders Pattern Development access with named targets and an empty-rig result in %s",
+  (locale) => {
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    for (const withBreakers of [false, true]) {
+      const next = startRdAccess(patternDevelopmentSetup(withBreakers).state);
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(next, side).publicEvents.slice(-1);
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html).toContain(titles[1107]!.title);
+          if (withBreakers) {
+            for (const id of [226, 248])
+              expect(html).toContain(titles[id]!.title);
+            expect(html).not.toContain(
+              messages[locale].Chronicle.details.counterUnknown,
+            );
+          } else {
+            expect(html).toContain(
+              messages[locale].Chronicle.details.ripAccessNoTargets
+                .split(": ")
+                .at(-1),
+            );
+          }
         }
       }
     }
