@@ -142,7 +142,7 @@ schreibgeschützt in `images-11717`. Die Laufzeitdaten unter
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
 diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
-Eine externe Sicherung der Betriebsdaten ist separat einzurichten.
+Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Betrieb prüfen
 
@@ -160,3 +160,85 @@ und einen betriebsbereiten SQLite-Speicher melden. Nach einem Update
 auch den Browser über den Tunnel, ein Kartenbild, die Deckrouten und
 `wss://127.0.0.1:18443/ws` prüfen. Bei Zugriffsproblemen die
 Loopback-Bindung beibehalten.
+
+### Anmeldung und Einladungen
+
+Die Dateien in `scripts/linux/private-access/` gehören auf dem VPS nach
+`/opt/netgrid/private-access/`. Die dortige `nginx.conf` wird als
+`/etc/netgrid/nginx.conf` eingesetzt. Vor dem Neuladen mit
+`sudo nginx -t -c /etc/netgrid/nginx.conf` prüfen. Nur die private
+Loopback-Origin ist konfiguriert. Das aktuelle Archiv 11717 benötigt diese
+Zugangsschicht außerhalb der Anwendung. Die internen Dienste bleiben auf
+Loopback und dürfen nicht direkt weitergeleitet werden.
+
+Ohne Sitzung zeigt die Startseite die Anmeldung. Auch die Annahme eines
+Einladungs- oder Rücksetzcodes und der reduzierte Healthcheck für den
+Starter sind ohne Sitzung erreichbar. nginx prüft die Sitzung über
+`/api/account/session` vor der Spieloberfläche, den Spieldaten und dem
+WebSocket-Upgrade. Die Anwendung prüft weiterhin Rollen, CSRF und
+Matchberechtigungen. Die gemeinsame Gastbibliothek, Wartung und
+`ai-decision-debug` bleiben am Proxy gesperrt. Die Sitzungskontrolle beim
+Upgrade endet mit dem Aufbau der Verbindung. Vor einer Öffnung für andere
+Spieler den Widerruf laufender Verbindungen sowie die Trennung zweier
+Spielerkonten einschließlich Decks, Match und Reconnect separat prüfen.
+
+Unter **Account → Administration → Account einladen** Anmeldenamen und
+Anzeigenamen reservieren und **Einladungslink erzeugen** wählen. Nur an
+die beabsichtigte Person geben. Der Link enthält den Code. Die erste
+erfolgreiche Einlösung legt das Passwort fest und aktiviert ein normales
+Spielerkonto. Die Gültigkeit beträgt standardmäßig 72 Stunden. Der Code
+weist den Besitz des Links nach. Weitergabe vor dem Einlösen ist möglich.
+
+Die Adresse `127.0.0.1` verweist auf den jeweiligen Rechner. Ein
+Einladungslink vom privaten Starter vermittelt daher keinen Netzwerkzugang.
+Keine SSH-Administrationsdaten weitergeben. Vor einer externen Einladung
+braucht es einen getrennten privaten Zugangsweg oder eine ausdrücklich
+freigegebene gemeinsame HTTPS-Origin mit passender Proxy-Konfiguration.
+Die Spieleranmeldung bleibt auch dort erforderlich.
+
+### Spielerdaten sichern und zurückspielen
+
+Die Windows-Aufgabe **NETGRID - Spielerdaten in privates OneDrive** läuft um
+20 Uhr und zwei Minuten nach der Benutzeranmeldung. Sie benötigt das
+angemeldete Windows-Konto mit SSH-Agent, eine Verbindung zum VPS und den
+privaten OneDrive-Client. Der Browser und der Spieltunnel müssen nicht
+laufen. Nach einem Fehler versucht die Aufgabe es bis zu fünfmal im
+Abstand von 20 Minuten erneut. Beim ersten erfolgreichen Lauf eines Tages
+entsteht eine Datei. Weitere Läufe prüfen die jüngste Sicherung des Tages.
+Mit `Spielersicherung.ps1 -Jetzt` entsteht eine zusätzliche Sicherung mit
+Uhrzeit im Dateinamen. Es gibt keine automatische Löschung. Eine versäumte Sicherung kann nur
+den Stand zum nächsten erfolgreichen Abruf enthalten.
+
+- Ziel ist `%OneDriveConsumer%\Backups\NETGRID\VPS-Spieler\Spieler-JJJJ-MM-TT.ngbak`.
+- Die Windows-Dateien liegen unter `%LOCALAPPDATA%\NETGRID\VPS`.
+  `Spielersicherung.ps1` ruft `spielerbackup.py` mit Python 3.11 und
+  `cryptography` auf. `Spielersicherung.status` und die Aufgabenplanung
+  zeigen das letzte lokale Ergebnis. Den OneDrive-Synchronisierungsstatus
+  getrennt prüfen.
+- Der Export liest das SQLite-Schema 13 in einer Transaktion und baut im
+  Arbeitsspeicher eine neue Datenbank aus fünf Tabellen auf. Sie enthält
+  bestehende Passwortkonten samt Rollen, Passwortprüfwerten, persönlichen
+  Decks, Start- und Oberflächeneinstellungen. Ausstehende Einladungen,
+  gelöschte Datensätze, Sitzungen, Reset-Codes, Gastdecks, Spielergebnisse,
+  Partien, Replays und Debugdaten sind ausgeschlossen.
+- Die Dateien verwenden AES-256-GCM. Der zufällige Schlüssel liegt lokal in
+  `Spielerbackup.dpapi`, geschützt für das Windows-Benutzerkonto. Für einen
+  neuen PC den separat im Passwortmanager gesicherten Schlüssel verwenden.
+  Weder der Schlüssel noch eine entschlüsselte Datenbank gehören in OneDrive.
+
+Das Werkzeug [spielerbackup.py](../../scripts/linux/player-backup/spielerbackup.py)
+liest den Wiederherstellungsschlüssel bei `verify` und `restore` verdeckt
+vom Terminal. Zum Prüfen genügt die Sicherungsdatei. `verify` prüft auch
+die referenzielle Integrität und vergleicht eine Rücksicherung im Speicher
+mit allen gesicherten Zeilen.
+
+```powershell
+python -I -B .\spielerbackup.py verify "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak"
+python -I -B .\spielerbackup.py restore "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak" --target "D:\Offline\netgrid.sqlite"
+```
+
+Eine echte Rücksicherung ausschließlich offline in eine frisch durch den
+passenden NETGRID-Build initialisierte leere Datenbank vornehmen. Das
+Werkzeug verweigert ein belegtes Ziel. Vor Inbetriebnahme Kontoanmeldung,
+Decks und Einstellungen prüfen. Eine neue Anmeldung ist erforderlich.
+Der Spielerdatenexport ersetzt keine Systemsicherung des VPS.
