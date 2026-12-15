@@ -19,6 +19,8 @@ import {
   isPublicRezzedCorpRootModifier,
   sameServerAsSourceApplies,
 } from "./card-implementation-modifiers";
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { totalPublicRunnerIcebreakerCounters } from "./public-runner-icebreaker-counters";
 import type {
   CardBreakAbilityUseCostModifierImplementation,
   CardBreakSubroutineCostModifierImplementation,
@@ -119,6 +121,33 @@ export function quoteBreakSubroutineCostModifiers(
       sourceTitle: match.sourceDefinition.title,
       amount: match.modifier.amount,
     });
+  }
+  const ice = state.cardInstances[iceId];
+  if (
+    iceDefinition.type === "ice" &&
+    ice?.rezzed &&
+    !ice.maintenance &&
+    ice.zone.side === "corp" &&
+    ice.zone.zone === "serverIce"
+  ) {
+    for (const modifier of cardImplementationForDefinitionId(iceDefinition.id)
+      ?.modifiers ?? []) {
+      if (
+        modifier.kind !== "break_subroutine_cost" ||
+        modifier.sourceZone !== "corp_installed"
+      )
+        continue;
+      const amount =
+        modifier.amount *
+        totalPublicRunnerIcebreakerCounters(state, modifier.repeat.counterType);
+      if (amount > 0)
+        modifiers.push({
+          sourceCardInstanceId: iceId,
+          sourceDefinitionId: iceDefinition.id,
+          sourceTitle: iceDefinition.title,
+          amount,
+        });
+    }
   }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,

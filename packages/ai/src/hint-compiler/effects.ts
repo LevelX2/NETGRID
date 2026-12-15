@@ -1630,7 +1630,10 @@ function appendClosedHardwareEffects(
         timing: "during_run",
         resource: "credits",
         target: "run.break_cost_penalty",
-        amount: modifier.amount,
+        ...(modifier.kind === "break_subroutine_cost" &&
+        modifier.repeat !== undefined
+          ? {}
+          : { amount: modifier.amount }),
         repeatable: true,
       });
   }

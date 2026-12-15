@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "22a2d805adc9db6fe9885d4913486e549e719db3b85ff566f75ccbcf41ccb903",
+    "artworkManifest": "fb641af46b85f1c71b1c635d7b1a6809d0cc6e6d7b7bc3f0109e91fafdb62822",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "3af502ee929fc5f12cb1aaddd16f0feaa8517f7517d6d2f12dae1c3ec4e08688",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -442,6 +442,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-en-4dd961e09c7b8a27.webp",
         "sha256": "4dd961e09c7b8a276b124d1d7fb65fc4c9a1707920308ae896545536919ea0f2"
+      }
+    },
+    {
+      "cardId": 1142,
+      "printingId": "repeat_intrusion_patterns_rip-c042",
+      "printedSpecSHA256": "0a6f6ccc8fca9fe246534bfb72b8bf856b47b0ba1512f853945dacd8ab94edfc",
+      "title": { "de": "Variabler Zugangscode", "en": "Variable Access Code" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-de-a3c9f6b1fed4e72b.webp",
+        "sha256": "a3c9f6b1fed4e72b37ccce14ad7b2c857560c719ef34b3c0e8553e957ad6f7b4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-en-41ad58d98147a143.webp",
+        "sha256": "41ad58d98147a143d4366f52057fc247b191f7c6adcb8600e6b88a5f49788df4"
       }
     },
     {
