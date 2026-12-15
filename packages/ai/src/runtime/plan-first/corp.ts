@@ -1,5 +1,6 @@
 import {
   prepareProtectionOrders,
+  bindProtectionPairs,
   type CorpProtectionOrderTrial,
 } from "../../plans/corp-protection-order";
 import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-planner-cutover";
@@ -182,7 +183,7 @@ export function corpContext(
   discardKeepScore: DiscardKeepScorer | undefined,
   strategy?: CorpStrategyProbe,
   orderTrial?: CorpProtectionOrderTrial,
-  protectionTrial?: import("../../plans/corp-protection-allocation").ProtectionTaskTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -405,7 +406,7 @@ function buildCorpDomain(
   strategy?: CorpStrategyProbe,
   resources?: CorpResourceObserver,
   orderTrial?: CorpProtectionOrderTrial,
-  protectionTrial?: import("../../plans/corp-protection-allocation").ProtectionTaskTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -534,12 +535,10 @@ function buildCorpDomain(
     input.playerView.turnSerial !== undefined &&
     prior.turnKey !== commitmentTurnKey(input) &&
     (!lease || lease.commitmentId === prior.commitmentId);
-  const taskTrial =
-    protectionTrial &&
-    !orderTrial &&
-    (expired || (prior?.status !== "active" && !lease))
-      ? { protectionTrial }
-      : {};
+  const allowedTrial =
+    !orderTrial && (expired || (prior?.status !== "active" && !lease))
+      ? protectionTrial
+      : undefined;
   const allowOrder =
     orderTrial &&
     previous?.turnPlanCommitment?.status !== "active" &&
@@ -568,6 +567,16 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  const taskTrial = !allowedTrial
+    ? {}
+    : "mode" in allowedTrial
+      ? {
+          openingChoice: {
+            trial: allowedTrial,
+            offers: bindProtectionPairs(input, allowedTrial, allocationOffers),
+          },
+        }
+      : { protectionTrial: allowedTrial };
   const protectionOrders =
     allowOrder && orderTrial
       ? prepareProtectionOrders(input, orderTrial, allocationOffers)

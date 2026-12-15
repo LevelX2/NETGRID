@@ -282,10 +282,14 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "tasks") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
-          corpStrategyExperiment.mode !== "protection") ||
-        (corpStrategyExperiment.mode === "protection" &&
+          corpStrategyExperiment.mode !== "protection" &&
+          corpStrategyExperiment.mode !== "opening") ||
+        ((corpStrategyExperiment.mode === "protection" ||
+          corpStrategyExperiment.mode === "opening") &&
           (corpStrategyExperiment.scope !== "tasks" ||
-            typeof corpStrategyExperiment.evaluateProtection !== "function" ||
+            (corpStrategyExperiment.mode === "protection"
+              ? typeof corpStrategyExperiment.evaluateProtection !== "function"
+              : typeof corpStrategyExperiment.evaluateOpening !== "function") ||
             !Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
             corpStrategyExperiment.actionIndex < 0 ||
             corpStrategyExperiment.actionIndex >=

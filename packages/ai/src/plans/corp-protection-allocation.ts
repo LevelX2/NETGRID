@@ -1,4 +1,5 @@
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import { compareOpening } from "./corp-opening-choice";
 import { protectionOrder } from "./corp-protection-order";
 import { isFundedTerminalClosure } from "../corp/defense/corp-defense-staging-policy";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -372,9 +373,34 @@ export function planCorpProtection(
           fort: allocation.selectedServerId,
         })
       : undefined;
+  const opening = (
+    context.domain as Pick<CorpCorePlanDomain, "openingChoice"> | undefined
+  )?.openingChoice;
+  // The opening already permits the score route despite central P3.
+  // Never unlock a priority decision, a second copy or a support action.
+  const compared =
+    opening &&
+    reference.reason === "funded_opening" &&
+    conflict.score === "P4" &&
+    conflict.defense === "P3" &&
+    scoreInstall &&
+    primary &&
+    actions.length === 1 &&
+    tasks.defense.placements.some(
+      (p) => p.action === primary && p.ice === scoreInstall.ice,
+    )
+      ? compareOpening(context.input, opening, allocation, {
+          ice: scoreInstall.ice,
+          centralAction: primary,
+          scoreAction: scoreInstall.action,
+          project: signal.parentProjectId,
+          need: signal.parentNeedId,
+          fort: scoreInstall.fort,
+        })
+      : undefined;
   const decision = order?.centralFirst
     ? { kind: "generic" as const, reason: "protected_order" as const }
-    : reference;
+    : (compared ?? reference);
   return {
     ...decision,
     ...(order ? { order } : {}),
