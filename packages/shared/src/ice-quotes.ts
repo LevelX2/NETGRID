@@ -10,6 +10,7 @@ import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 export type VisibleEffectiveSubroutine = {
   lastPassageCondition?: LastIcePassageConditionQuote;
   runnerIcebreakerCounterConditionMet?: boolean;
+  randomEndRunSuccesses?: number;
   dieReward?: {
     dieFaces: 6;
     creditOnResults: readonly number[];

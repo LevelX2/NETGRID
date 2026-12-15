@@ -1,3 +1,4 @@
+import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
 import { runnerIcebreakerCounterConditionMet } from "../run/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
@@ -253,6 +254,9 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
+      : {}),
     ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter"
       ? {
           runnerIcebreakerCounterConditionMet:

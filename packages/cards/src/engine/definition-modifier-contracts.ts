@@ -652,6 +652,11 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
+  | {
+      kind: "roll_below_runner_icebreaker_counter_to_end_run";
+      dieFaces: 6;
+      counterType: "rip";
+    }
   | { kind: "end_the_run_if_last_passage_resolved"; text: string }
   | {
       kind: "end_the_run_if_runner_icebreaker_counter";

@@ -65,6 +65,7 @@ export type SubroutineType =
   | "corp_optional_draw"
   | "end_the_run_if_last_passage_resolved"
   | "end_the_run_if_runner_icebreaker_counter"
+  | "roll_below_runner_icebreaker_counter_to_end_run"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -125,6 +126,7 @@ export type SubroutineDefinition = {
   traceLimit?: number;
   additionalCopiesPerRunnerIcebreakerCounter?: "rip";
   traceLimitPerRunnerIcebreakerCounter?: "rip";
+  dieEndRunCounterType?: "rip";
   traceSuccessEffect?: TraceSuccessEffect;
   runFutureStrengthCancelPaymentAmount?: number;
   requiresSuccessfulTraceSubroutineIndex?: number;

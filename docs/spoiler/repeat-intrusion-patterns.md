@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 41 spielbar · 113 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 42 spielbar · 112 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 30 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 31 von 77 Karten spielbar
 
 ### Agenda
 
@@ -530,7 +530,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C044 · Elektronenwall / Wall of Electrons
 
-**ICE – Wall / Random / RIP** · Rez 3 · Stärke 2 · Common · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 4
+**ICE – Wall / Random / RIP** · Rez 3 · Stärke 2 · Common · [ID 1144](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 4
 
 **DE** → Wirf einen Würfel. Ist das Ergebnis kleiner als die Anzahl der RIP-Marker auf den Icebreakern des Runners, beende den Run.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>

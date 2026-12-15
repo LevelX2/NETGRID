@@ -34,6 +34,8 @@ export function isVisibleHardEndRunSubroutine(
       subroutine.lastPassageCondition?.status === "met") ||
     (subroutine.type === "do_damage" &&
       subroutine.endRunAfterDamage === true) ||
+    (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run" &&
+      subroutine.randomEndRunSuccesses === 6) ||
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn"
   );

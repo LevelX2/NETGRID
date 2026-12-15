@@ -1,3 +1,4 @@
+import { electronsFixture } from "../../../tests/cards/rip-trace/electrons-fixture";
 import { beagleTrace } from "../../../tests/cards/rip-trace/fixture";
 import { ripRezFixture } from "../../../tests/cards/rip-rez/fixture";
 import {
@@ -455,6 +456,65 @@ it.each(["de", "en", "fr"] as const)(
                 amount: 1,
               }),
             );
+        }
+      }
+    }
+  },
+);
+
+it.each(["de", "en", "fr"] as const)(
+  "shows seed-derived Wall of Electrons roll, threshold and run outcome (%s)",
+  (locale) => {
+    const titles = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    const baseline = electronsFixture(0);
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    for (const delta of [0, 1]) {
+      const threshold = baseline.dieRoll + delta;
+      const f = electronsFixture(threshold);
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(f.result, side).publicEvents.slice(-1);
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={titles}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const plain = html
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .replace(/\s+:/g, ":");
+          const expected = t(
+            delta ? "details.ripDieRunEnds" : "details.ripDieRunContinues",
+            {
+              source: titles[1144]!.title,
+              number: 1,
+              roll: baseline.dieRoll,
+              threshold,
+            },
+          ).replace(/\s+:/g, ":");
+          expect(plain).toContain(expected);
         }
       }
     }

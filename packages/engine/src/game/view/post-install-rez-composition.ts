@@ -268,6 +268,7 @@ const FIXED_ROUTINE_FIELDS = {
   drawAmount: false,
   traceLimit: false,
   additionalCopiesPerRunnerIcebreakerCounter: false,
+  dieEndRunCounterType: false,
   traceLimitPerRunnerIcebreakerCounter: false,
   traceSuccessEffect: false,
   runFutureStrengthCancelPaymentAmount: false,
@@ -297,6 +298,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
   runnerIcebreakerCounterConditionMet: false,
+  randomEndRunSuccesses: false,
   lastPassageCondition: false,
   dieReward: false,
   programTarget: false,

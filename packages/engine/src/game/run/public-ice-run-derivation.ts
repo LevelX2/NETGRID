@@ -1,4 +1,4 @@
-import { totalPublicRunnerIcebreakerCounters } from "./encounter-icebreaker-counter";
+import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import type {
   CardInstanceId,
   GameState,
@@ -61,6 +61,17 @@ export function publicIceRunSubroutineDerivation(
           });
         }
         return bound;
+      }
+      if (
+        subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ) {
+        const { dieEndRunCounterType: counter, ...bound } = subroutine;
+        if (counter !== "rip" || bound.dieFaces !== 6)
+          throw Error("die_end_run_counter_binding_invalid");
+        return {
+          ...bound,
+          amount: totalPublicRunnerIcebreakerCounters(state, counter),
+        };
       }
       if (subroutine.type === "initiate_trace") {
         if (subroutine.traceLimitPerRunnerIcebreakerCounter !== undefined) {
@@ -229,4 +240,18 @@ function rezzedIceOutsideThisIceCount(
     .slice(iceIndex + 1)
     .filter((candidateId) => state.cardInstances[candidateId]?.rezzed === true)
     .length;
+}
+
+export function dieEndRunSuccessCount(
+  subroutine: SubroutineDefinition,
+): number {
+  if (
+    subroutine.type !== "roll_below_runner_icebreaker_counter_to_end_run" ||
+    subroutine.dieFaces !== 6 ||
+    typeof subroutine.amount !== "number" ||
+    !Number.isSafeInteger(subroutine.amount) ||
+    subroutine.amount < 0
+  )
+    throw Error("die_end_run_threshold_unbound");
+  return Math.min(subroutine.dieFaces, Math.max(0, subroutine.amount - 1));
 }
