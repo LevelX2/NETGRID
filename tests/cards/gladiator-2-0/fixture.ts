@@ -1,7 +1,8 @@
+import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import {
   apply,
   applyChoice,
-  onrV1Game,
+  ONR_V1_CORP_DECK,
   ONR_V1_RUNNER_DECK,
   putCorpIceOnServer,
   putCorpRootInRemote,
@@ -28,10 +29,20 @@ export function gladiatorEncounter({
   contest = false,
   credits = 5,
   definitionId = gladiator,
+  breakerDefinitionId = raptor,
   rezCost = definitionId === gladiator ? 8 : 5,
   outer = undefined as { definitionId: number; rezCost: number } | undefined,
 } = {}) {
-  const before = toRunnerTurn(onrV1Game("gladiator-counter-damage"));
+  const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}`;
+  const before = toRunnerTurn(
+    createGameAfterSetup({
+      seed: matchId,
+      matchId,
+      runnerDeck: ONR_V1_RUNNER_DECK,
+      corpDeck: ONR_V1_CORP_DECK,
+      agendaPointsToWin: 7,
+    }),
+  );
   before.runner.credits = credits;
   before.corp.credits =
     (temporary ? Math.ceil(rezCost / 2) : rezCost) + (outer?.rezCost ?? 0);
@@ -39,7 +50,11 @@ export function gladiatorEncounter({
   const secondCopy = addCorpCardToHqForTest(before, definitionId, "other_copy");
   const server = temporary || contest ? "r1" : "rd";
   if (temporary) addRezzedCorpRootForTest(before, 570, "r1", "dreff");
-  const breaker = addInstalledRunnerProgramForTest(before, raptor, "breaker");
+  const breaker = addInstalledRunnerProgramForTest(
+    before,
+    breakerDefinitionId,
+    "breaker",
+  );
   const secondBreaker = addInstalledRunnerProgramForTest(
     before,
     248,
@@ -51,7 +66,7 @@ export function gladiatorEncounter({
     "nonbreaker",
   );
   if (amount) {
-    setCardCounterForTest(before, breaker, "rip", amount - 1);
+    setCardCounterForTest(before, breaker, "rip", amount > 1 ? amount - 1 : 0);
     setCardCounterForTest(before, secondBreaker, "rip", 1);
   }
   setCardCounterForTest(before, nonBreaker, "rip", 2);

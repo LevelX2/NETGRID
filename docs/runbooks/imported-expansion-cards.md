@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **61 Karten**:
-**15 aus Chrysalid Matrix und 46 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **62 Karten**:
+**15 aus Chrysalid Matrix und 47 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 46 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 47 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **167 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **166 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -68,6 +68,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C020 |   1120 | [Gladiator](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec.ts) | ICE | Skalierende Sentry mit festem 1 Netzwerkschaden und separatem Runende; nicht Gladiator 2.0. | Eigene Vollkarte in DE und EN |
 | RIP-C021 |   1121 | [Gladiator 2.0](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec.ts) | ICE | Ein Netzwerkschaden je RIP-Marker auf den installierten aufgedeckten Icebreakern; getrenntes Runende und RIP-Vergabe nach der Begegnung. „Gladiator“ im Original ist eine Selbstreferenz. | Eigene Vollkarte in DE und EN |
 | RIP-C024 | 1124 | [Jack the Ripper](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c024_jack-the-ripper.card-spec.ts) | ICE | Getrennte verhinderbare Netz- und Kernschadenspakete je RIP-Marker; separates Runende und Begegnungsmarkierung. | Eigene Vollkarte in DE und EN |
+| RIP-C025 | 1125 | [Labyrinth](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c025_labyrinth.card-spec.ts) | ICE | Zwei getrennte Runenden nur bei vorhandenen RIP-Markern und öffentlicher RIP-Aufschlag je gebrochener Subroutine; Begegnungsmarkierung erst danach. | Eigene Vollkarte in DE und EN |
 | RIP-C041 |   1141 | [Sparticus](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec.ts) | ICE | Skalierende Sentry mit drei Hirnschaden-Subroutinen; das Runende gehört ausschließlich zur dritten. | Eigene Vollkarte in DE und EN |
 | RIP-C007 |   1107 | [Pattern Development](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) | Agenda | Beim Zugriff erhält jeder öffentliche installierte Icebreaker genau einen RIP-Marker. | Eigene Vollkarte in DE und EN |
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
@@ -111,7 +112,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 46 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 47 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -285,7 +286,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
 | RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |
 | RIP-C023 | House of Wax                 | E      | Bezahlte Stärkeübernahme von gewähltem gerezztem ICE für genau eine Begegnung ergänzen.                                       |
-| RIP-C025 | Labyrinth                    | E      | Bedingte ETRs und Subroutinenbruchpreis aus allen RIP-Markern ergänzen.                                                       |
 | RIP-C028 | Maze of Contortions          | E      | Runweiter Bruchaufschlag nur bei vorhandenem RIP-Marker plus Begegnungsmarker.                                                |
 | RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |
 | RIP-C036 | Poodle                       | E      | RIP-Stärke; Stealth-Vorratsverlust aus ICE-Subroutine statt vorhandenem Breaker-Nutzungseffekt.                               |

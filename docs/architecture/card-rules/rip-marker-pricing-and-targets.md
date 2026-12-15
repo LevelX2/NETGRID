@@ -47,3 +47,12 @@ PlayerView und Planung. Null Marker bedeuten null Schaden, ohne
 Schadenspräventionsfenster oder Zufallszugriff; eine separate Runende-
 Subroutine bleibt wirksam. Die Markierung der verwendeten Icebreaker
 geschieht weiterhin erst nach der Begegnung.
+
+Labyrinth besitzt zwei unabhängig brechbare Runende-Subroutinen. Jede
+prüft beim Auflösen den bereits vorhandenen öffentlichen RIP-Markerbestand.
+Der für jeden Bruch separat quotierte Preis fällt bei gleichen aktuellen
+Markern für jede Subroutine erneut an. Solange eine ganze offene
+RIP-Runende-Gruppe inaktiv ist und der Break selbst keine weiteren
+positiven Wirkungen auslöst, kennzeichnet die Engine den Bruch als unnötig.
+Die reguläre Begegnungsmarkierung verändert die gerade aufgelöste
+Bedingung nicht rückwirkend.

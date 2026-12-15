@@ -5351,6 +5351,22 @@
             }
           },
           {
+            "cardId": 1125,
+            "printingId": "repeat_intrusion_patterns_rip-c025",
+            "title": {
+              "de": "Labyrinth",
+              "en": "Labyrinth"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-en-cdc72cc9b04aba60.webp",
+              "sha256": "cdc72cc9b04aba60ad466cc734ad84f71ad690b6ef8ad62ff6465d1e1ec3be76"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-de-6f1026344613b62a.webp",
+              "sha256": "6f1026344613b62a5af68791f8367acb761a768584d4410c0313752913135179"
+            }
+          },
+          {
             "cardId": 1126,
             "printingId": "repeat_intrusion_patterns_rip-c026",
             "title": {
