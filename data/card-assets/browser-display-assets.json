@@ -5287,6 +5287,22 @@
             }
           },
           {
+            "cardId": 1137,
+            "printingId": "repeat_intrusion_patterns_rip-c037",
+            "title": {
+              "de": "Überraschungstest",
+              "en": "Pop Quiz"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-en-c3181f28713e5954.webp",
+              "sha256": "c3181f28713e59545db6bb427e43d0a4f675817bb5dc961b79ad35e86d21bf52"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-de-51671c80221ae52b.webp",
+              "sha256": "51671c80221ae52bcd2b9f39a940c6ea20b310346eb43048c8099e9459abe614"
+            }
+          },
+          {
             "cardId": 1139,
             "printingId": "repeat_intrusion_patterns_rip-c039",
             "title": {
