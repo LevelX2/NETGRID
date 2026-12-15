@@ -738,7 +738,9 @@ function restrictedPoolCounterDisplays(
     : restrictedPoolDisplayLabel(restrictedSource?.usableFor ?? []);
   return [
     {
-      id: traceCounterAsset ? "trace_bit_counter_pool_asset" : "restricted_pool",
+      id: traceCounterAsset
+        ? "trace_bit_counter_pool_asset"
+        : "restricted_pool",
       amount,
       displayKind: "restricted_pool",
       label,
@@ -1038,14 +1040,16 @@ function specialCounterDisplays(
         usageHint: "status_marker",
       }),
     ),
-    ...([
-      ["term", "Term-Marker", "status_marker"],
-      ["kludge", "Kludge-Marker", "status_marker"],
-      ["drip", "Drip-Counter", "status_marker"],
-      ["boon", "Bonusmarker", "spendable"],
-      ["pdca", "PDCA-Counter", "spendable"],
-      ["rebuild", "Wiederaufbaumarker", "spendable"],
-    ] as const).flatMap(([counterType, label, usageHint]) =>
+    ...(
+      [
+        ["term", "Term-Marker", "status_marker"],
+        ["kludge", "Kludge-Marker", "status_marker"],
+        ["drip", "Drip-Counter", "status_marker"],
+        ["boon", "Bonusmarker", "spendable"],
+        ["pdca", "PDCA-Counter", "spendable"],
+        ["rebuild", "Wiederaufbaumarker", "spendable"],
+      ] as const
+    ).flatMap(([counterType, label, usageHint]) =>
       singleCounterDisplay(counters[counterType], {
         id: counterType,
         displayKind: "generic_counter",
@@ -1055,6 +1059,14 @@ function specialCounterDisplays(
         usageHint,
       }),
     ),
+    ...singleCounterDisplay(counters.rip, {
+      id: "rip",
+      displayKind: "generic_counter",
+      label: "RIP",
+      ariaLabelName: "RIP-Marker",
+      counterType: "rip",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.strain, {
       id: "strain",
       displayKind: "generic_counter",

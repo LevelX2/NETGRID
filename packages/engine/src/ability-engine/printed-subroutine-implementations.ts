@@ -61,6 +61,18 @@ export function printedSubroutineDefinitionForImplementation(
   ) {
     return { ...identity, type: subroutine.kind };
   }
+  if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter") {
+    if (!Number.isSafeInteger(subroutine.minimum) || subroutine.minimum <= 0)
+      throw Error("printed_icebreaker_counter_condition_invalid");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      runnerIcebreakerCounter: {
+        counterType: subroutine.counterType,
+        minimum: subroutine.minimum,
+      },
+    };
+  }
   if (subroutine.kind === "corp_optional_draw") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
       throw Error("printed_optional_draw_amount_invalid");

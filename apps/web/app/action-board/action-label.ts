@@ -83,6 +83,20 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+    const id = action.payload.sourceDefinitionId;
+    const target =
+      publicCardTitle(
+        typeof id === "number" ? id : undefined,
+        cardPresentationsById,
+        locale === "de" ? "de" : "en",
+      ) ??
+      (typeof action.payload.sourceTitle === "string"
+        ? action.payload.sourceTitle
+        : undefined);
+    if (!target) throw Error("rip_removal_target_title_missing");
+    return actionPresentationText(locale, "actionRemoveRipCounter", { target });
+  }
   if (action.payload?.requiredInstallRun === "start") {
     const server = serverTargetIdForAction(action);
     if (!server) throw Error("required_install_run_target_missing");

@@ -1,3 +1,4 @@
+import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
 import type {
   EncounterActionTargets,
   CardDefinition,
@@ -432,11 +433,13 @@ export function buildRunnerEncounterActions(
     (subroutine) =>
       subroutine.type === "end_the_run_and_trash_source_at_end_of_turn",
   );
-  const conditionalEndRun =
-    nextSubroutines.some(
-      (subroutine) =>
-        subroutine.type === "end_the_run_if_last_passage_resolved",
-    ) && lastIcePassageResolved(host.state);
+  const conditionalEndRun = nextSubroutines.some(
+    (subroutine) =>
+      (subroutine.type === "end_the_run_if_last_passage_resolved" &&
+        lastIcePassageResolved(host.state)) ||
+      (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+        runnerIcebreakerCounterConditionMet(host.state, subroutine)),
+  );
   const willEndRun =
     conditionalEndRun ||
     nextSubroutines.some(

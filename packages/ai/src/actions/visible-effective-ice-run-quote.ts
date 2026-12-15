@@ -16,6 +16,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   gain_credits_and_bypass_inner_ice: true,
   corp_optional_draw: true,
   end_the_run_if_last_passage_resolved: true,
+  end_the_run_if_runner_icebreaker_counter: true,
   roll_die_credit_or_optional_draw: true,
   choose_mode: true,
   end_the_run: true,
@@ -53,6 +54,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
 } satisfies Record<SubroutineType, true>;
 
 const TRACE_COUNTER_TYPES = {
+  rip: true,
   advancement: true,
   virus: true,
   boardwalk: true,
@@ -379,6 +381,9 @@ export function sanitizeVisibleEffectiveSubroutine(
     value.lastPassageCondition,
   );
   if (
+    (value.type === "end_the_run_if_runner_icebreaker_counter"
+      ? typeof value.runnerIcebreakerCounterConditionMet !== "boolean"
+      : value.runnerIcebreakerCounterConditionMet !== undefined) ||
     (value.type === "end_the_run_if_last_passage_resolved"
       ? !lastPassageCondition
       : value.lastPassageCondition !== undefined) ||
@@ -400,7 +405,8 @@ export function sanitizeVisibleEffectiveSubroutine(
       value.damageType !== "net" &&
       value.damageType !== "meat" &&
       value.damageType !== "core") ||
-    (value.preventable !== undefined && typeof value.preventable !== "boolean") ||
+    (value.preventable !== undefined &&
+      typeof value.preventable !== "boolean") ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
     (value.runFutureStrengthCancelPaymentAmount !== undefined &&
@@ -442,7 +448,9 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.amount !== undefined ? { amount: value.amount } : {}),
     ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
-    ...(value.preventable !== undefined ? { preventable: value.preventable } : {}),
+    ...(value.preventable !== undefined
+      ? { preventable: value.preventable }
+      : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
     ...(value.runFutureStrengthCancelPaymentAmount !== undefined
       ? {
@@ -476,6 +484,12 @@ export function sanitizeVisibleEffectiveSubroutine(
     ...(modes !== undefined ? { modes } : {}),
     ...(dieReward ? { dieReward } : {}),
     ...(lastPassageCondition ? { lastPassageCondition } : {}),
+    ...(typeof value.runnerIcebreakerCounterConditionMet === "boolean"
+      ? {
+          runnerIcebreakerCounterConditionMet:
+            value.runnerIcebreakerCounterConditionMet,
+        }
+      : {}),
   };
 }
 

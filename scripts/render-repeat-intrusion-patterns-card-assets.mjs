@@ -69,6 +69,7 @@ const subtypeLabels = {
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
   noisy: ["Auffällig", "Noisy"],
+  rip: ["RIP", "RIP"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));

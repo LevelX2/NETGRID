@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "675e40f6f55b7f882ea05a69944f1508d2fd65ae69f51c05f7f96afe65683c92",
+    "artworkManifest": "a4609255276c218fc4af569b1935490f5919b308a7c8869727a94b7e4de850fd",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "8cd4b9ca37cd4431289388ff7c145af60017f217debedaceebe680857a1a6bda",
+    "renderer": "f9a595b5bff3f9ca3b203c486597393f77cb8d0e2ff7b5de4588002a997f5e2b",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -201,6 +201,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-d04f9129c31e12f3.webp",
         "sha256": "d04f9129c31e12f385d678efb6b1e02b6fde3874cfc98ec0bf5eaefead5e9e49"
+      }
+    },
+    {
+      "cardId": 1131,
+      "printingId": "repeat_intrusion_patterns_rip-c031",
+      "printedSpecSHA256": "0ce0d77055aa13d4b4cfb0cfde1c0d4dd6a86b1ec50ad2b41305b35e8b88ef71",
+      "title": { "de": "Überwachter Durchgang", "en": "Observed Doorway" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-de-ee7a3f862e6a8495.webp",
+        "sha256": "ee7a3f862e6a849599fca07c6cc670bcd31aba46ac7346b9b78dece5a076fb29"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-177034af0c605929.webp",
+        "sha256": "177034af0c605929ab54a40d1cd5541c862c1d51fd85a1918cbfdf2285896a38"
       }
     },
     {

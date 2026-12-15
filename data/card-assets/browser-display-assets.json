@@ -5223,6 +5223,22 @@
             }
           },
           {
+            "cardId": 1131,
+            "printingId": "repeat_intrusion_patterns_rip-c031",
+            "title": {
+              "de": "Überwachter Durchgang",
+              "en": "Observed Doorway"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-177034af0c605929.webp",
+              "sha256": "177034af0c605929ab54a40d1cd5541c862c1d51fd85a1918cbfdf2285896a38"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-de-ee7a3f862e6a8495.webp",
+              "sha256": "ee7a3f862e6a849599fca07c6cc670bcd31aba46ac7346b9b78dece5a076fb29"
+            }
+          },
+          {
             "cardId": 1133,
             "printingId": "repeat_intrusion_patterns_rip-c033",
             "title": {

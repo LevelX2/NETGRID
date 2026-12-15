@@ -1,3 +1,4 @@
+import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
@@ -67,6 +68,8 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  if (!resumeAfterTag)
+    markUsedIcebreakersAfterEncounter(host.state, legalAction);
   if (!resumeAfterTag && run)
     expirePreparedIceEncounters(host.state, legalAction);
   if (!resumeAfterTag && run)

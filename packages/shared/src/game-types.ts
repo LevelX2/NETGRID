@@ -147,6 +147,7 @@ export type CounterType =
   | "kludge"
   | "term"
   | "strain"
+  | "rip"
   | "puzzle"
   | "acid"
   | "leech"
