@@ -5175,6 +5175,22 @@
             }
           },
           {
+            "cardId": 1114,
+            "printingId": "repeat_intrusion_patterns_rip-c014",
+            "title": {
+              "de": "Stacheldrahtzaun",
+              "en": "Barbed Wire Fence"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-en-5de19282e0d76b30.webp",
+              "sha256": "5de19282e0d76b301d2275b20bfc4ad88f8ff2a4416716acb03630944e00623d"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-de-285e7469c1f866e2.webp",
+              "sha256": "285e7469c1f866e2a9a9faf7ec59dbd4beccf51d4e83d28d18f63412256831d0"
+            }
+          },
+          {
             "cardId": 1116,
             "printingId": "repeat_intrusion_patterns_rip-c016",
             "title": {

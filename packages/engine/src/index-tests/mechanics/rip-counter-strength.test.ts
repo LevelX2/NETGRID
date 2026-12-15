@@ -165,3 +165,45 @@ it("removing a RIP marker costs one click and one credit and rejects stale or un
       .actualFinalStateHash,
   ).toBe(hashState(paid));
 });
+
+it.each([0, 1])(
+  "Barbed Wire Fence breaks each subroutine independently (break %i)",
+  (index) => {
+    const f = observedDoorwayFixture(false, 1114, 248, { first: 2 });
+    const quote = getPlayerView(f.encounter, "runner")
+      .servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 4);
+    expect(quote?.encounterStrength).toBe(2);
+    expect(quote?.subroutines).toMatchObject([
+      { type: "do_damage", damageType: "net", amount: 1, preventable: true },
+      { type: "end_the_run" },
+    ]);
+    let state = f.encounter;
+    for (let pump = 0; pump < 2; pump++)
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "pump_breaker" && a.source === f.breaker,
+      );
+    state = apply(
+      state,
+      "runner",
+      (a) =>
+        a.type === "break_subroutine" &&
+        a.source === f.breaker &&
+        a.payload?.subroutineIndex === index,
+    );
+    expect(cardCounterAmount(state, f.breaker, "rip")).toBe(2);
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+    expect(state.run !== undefined).toBe(index === 1);
+    expect(state.runner.grip.length).toBe(
+      f.before.runner.grip.length - (index === 1 ? 1 : 0),
+    );
+    expect(cardCounterAmount(state, f.breaker, "rip")).toBe(3);
+    expect(
+      replayEvents(f.before, state.eventLog.slice(f.before.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(state));
+  },
+);

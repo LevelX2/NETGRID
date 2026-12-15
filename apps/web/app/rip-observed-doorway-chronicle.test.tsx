@@ -99,7 +99,7 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137, 1129, 1116, 1134, 1118].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1129, 1116, 1134, 1118, 1114].flatMap((id) =>
     mutationWording.map(
       ([locale, ...words]) => [locale, id, ...words] as const,
     ),
@@ -107,7 +107,11 @@ it.each(
 )(
   "renders added and removed RIP counters in the actual %s chronicle for both sides (ICE %i)",
   (locale, id, added, removed, afterAdd, afterRemove) => {
-    const f = observedDoorwayFixture(false, id, id === 1118 ? 1180 : undefined);
+    const f = observedDoorwayFixture(
+      false,
+      id,
+      id === 1118 ? 1180 : id === 1114 ? 248 : undefined,
+    );
     const pumped = apply(
       f.encounter,
       "runner",
@@ -117,7 +121,7 @@ it.each(
     const paid = observedDoorwayFixture(
       true,
       id,
-      id === 1118 ? 1180 : undefined,
+      id === 1118 ? 1180 : id === 1114 ? 248 : undefined,
     );
     const cleared = apply(
       paid.before,
@@ -161,10 +165,30 @@ it.each(
           expect(text).toContain(operation);
           expect(text).toContain(total);
           expect(text).toContain(
-            titles[id === 1135 || id === 1134 ? 248 : id === 1118 ? 1180 : 226]!
-              .title,
+            titles[
+              id === 1135 || id === 1134 || id === 1114
+                ? 248
+                : id === 1118
+                  ? 1180
+                  : 226
+            ]!.title,
           );
-          if (state === marked) expect(text).toContain(titles[id]!.title);
+          if (state === marked) {
+            const source = titles[id]!.title;
+            expect(text).toContain(source);
+            if (id === 1114) {
+              expect(text.toLowerCase()).toContain(
+                messages[locale].Chronicle.damageType.net.toLowerCase(),
+              );
+              expect(text.replace(/\s+:/g, ":")).toContain(
+                messages[locale].Chronicle.effect.numberedEndRunSubroutine
+                  .replace("{source}", source)
+                  .replace("{number}", "2")
+                  .replace(/\s+/g, " ")
+                  .replace(/\s+:/g, ":"),
+              );
+            }
+          }
           expect(text).not.toContain(
             messages[locale].Chronicle.details.counterUnknown,
           );

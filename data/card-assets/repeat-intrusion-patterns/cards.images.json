@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "b009d163357a692cc7d0755069838f34c4b66474adcc42c69c09cf06d0d17647",
+    "artworkManifest": "078306ae4a85aeeab8bc604a063414d1d407f8fbb67b452e9621818ae47048ec",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "65bf056b642b60b5d502b45cc1c82cf1e3ea57870660fbc1eb9d16cb6a4fa0aa",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -159,6 +159,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-096f88cd1565a4f2.webp",
         "sha256": "096f88cd1565a4f2565a2202970a14c8ab6cc8323abd022d1e06094569585e65"
+      }
+    },
+    {
+      "cardId": 1114,
+      "printingId": "repeat_intrusion_patterns_rip-c014",
+      "printedSpecSHA256": "af439680b98e0110f08ff3a4ef41e63aa1d27a208034d6675b8b103a177fdb51",
+      "title": { "de": "Stacheldrahtzaun", "en": "Barbed Wire Fence" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-de-285e7469c1f866e2.webp",
+        "sha256": "285e7469c1f866e2a9a9faf7ec59dbd4beccf51d4e83d28d18f63412256831d0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-en-5de19282e0d76b30.webp",
+        "sha256": "5de19282e0d76b301d2275b20bfc4ad88f8ff2a4416716acb03630944e00623d"
       }
     },
     {
