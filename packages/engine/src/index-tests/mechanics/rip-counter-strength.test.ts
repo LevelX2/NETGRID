@@ -14,6 +14,7 @@ import { observedDoorwayFixture } from "../../../../../tests/cards/observed-door
 const scalingIce = [
   { id: 1116, cost: 2, breaker: 226, secondBreaker: 248 },
   { id: 1134, cost: 3, breaker: 248, secondBreaker: 226 },
+  { id: 1118, cost: 4, breaker: 1180, secondBreaker: 226 },
 ] as const;
 
 it.each(
@@ -89,3 +90,15 @@ it("Palisade cannot be broken by a decoder even when its effective strength is 0
     ),
   ).toBe(false);
 });
+
+it.each([226, 248])(
+  "Disassembler is not compatible with breaker %i even at strength zero",
+  (decoder) => {
+    const f = observedDoorwayFixture(false, 1118, decoder);
+    expect(
+      getLegalActions(f.encounter, "runner").some(
+        (a) => a.type === "break_subroutine" && a.source === f.breaker,
+      ),
+    ).toBe(false);
+  },
+);

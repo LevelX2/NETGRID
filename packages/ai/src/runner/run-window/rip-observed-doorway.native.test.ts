@@ -72,6 +72,7 @@ it.each(
   [
     { id: 1116, breaker: 226 },
     { id: 1134, breaker: 248 },
+    { id: 1118, breaker: 1180 },
   ].flatMap((card) => [0, 1, 3].map((first) => ({ ...card, first }))),
 )(
   "reads ICE $id strength directly from the public Engine quote ($first)",
