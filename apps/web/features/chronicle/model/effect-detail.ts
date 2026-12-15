@@ -368,6 +368,15 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "damage_prevention_surcharge_paid"
+  )
+    return say(
+      "paidPreventionSurcharge",
+      { total: known(n("paidCredits")) },
+      "danger",
+    );
   if (effect.kind === "gain_credits" && effect.reason === "agenda_not_stolen")
     return say("agendaNotStolenCredits", {}, "economy");
   if (

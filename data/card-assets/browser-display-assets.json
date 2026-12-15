@@ -5175,6 +5175,22 @@
             }
           },
           {
+            "cardId": 1105,
+            "printingId": "repeat_intrusion_patterns_rip-c005",
+            "title": {
+              "de": "Bösartige KI",
+              "en": "Malicious AI"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-en-697ce36e36b9737b.webp",
+              "sha256": "697ce36e36b9737bebf5a3f0eeb73cf394f0de5d21a9c2c5a3254f511b751215"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-de-7ab037926af3113d.webp",
+              "sha256": "7ab037926af3113d1a68c0ab0cc5a37bd52945a4c39e18f27b2b063c1d86e8b1"
+            }
+          },
+          {
             "cardId": 1107,
             "printingId": "repeat_intrusion_patterns_rip-c007",
             "title": {

@@ -129,6 +129,7 @@ export function deriveHintEffects(
       }
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       )
         effects.push({
@@ -137,7 +138,9 @@ export function deriveHintEffects(
           timing: "on_access",
           resource: hintDamageResource(effect.damageType),
           amount:
-            effect.kind === "damage" ? effect.amount : effect.minimumAmount,
+            effect.kind === "damage_from_source_advancement_counters"
+              ? effect.minimumAmount
+              : effect.amount,
           target: accessDamageAmbushSignal(effect.damageType),
         });
     }

@@ -114,6 +114,7 @@ export function deriveRiskTags(
       access.effects.some(
         (effect) =>
           effect.kind === "damage" ||
+          effect.kind === "damage_with_runner_prevention_surcharge" ||
           effect.kind === "damage_from_source_advancement_counters",
       ),
     )

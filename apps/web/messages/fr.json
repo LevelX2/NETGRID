@@ -3321,6 +3321,7 @@
       "franchiseFunded": "{source} : {amount} marqueurs de franchise placés. Total : {balance}.",
       "franchiseSkipped": "{source} : {amount} marqueur dépensé ; pioche obligatoire ignorée. {balance} restants.",
       "franchiseKept": "{source} : pioche obligatoire maintenue et {balance} marqueurs conservés.",
+      "paidPreventionSurcharge": "{source} : supplément de {amount} crédits pour la prévention ({total} crédits payés au total).",
       "agendaNotStolenCredits": "{source} non volé : {amount} crédits gagnés.",
       "badPublicityCleared": "{source} : {amount} marqueurs de mauvaise publicité retirés.",
       "badPublicityGained": "{subject} : {amount} mauvaise publicité reçue à cause de {source}.",

@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 77 spielbar · 77 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 78 spielbar · 76 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -54,7 +54,7 @@ Franchise counter: Do not take your mandatory draw this turn. You may only use t
 
 #### RIP-C005 · Bösartige KI / Malicious AI
 
-**Agenda – Research / AI / Ambush** · Entwicklungsbedarf 5 · Agendapunkte 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 1
+**Agenda – Research / AI / Ambush** · Entwicklungsbedarf 5 · Agendapunkte 2 · Uncommon · [ID 1105](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c005_malicious-ai.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 1
 
 **DE** Greift der Runner auf diese Agenda zu, verursacht sie 1 Hirnschaden. Dieser Schaden kann nur verhindert werden, wenn der Runner zusätzlich zu allen anderen Kosten [3] zahlt.
 

@@ -227,6 +227,7 @@ export type ChoiceOption = {
     preventionSourceIndex?: number;
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
+    damagePreventionSurcharge?: number;
     tagAvoidanceDrawAmount?: number;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;

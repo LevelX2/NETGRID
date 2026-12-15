@@ -653,11 +653,15 @@ export function executeCardImplementationAccessEffectStep(
       });
       return;
     }
+    case "damage_with_runner_prevention_surcharge":
     case "damage": {
       const suspended = host.damage.resolveDamageOperation(
         step.damageType,
         step.amount,
         definition.id,
+        step.kind === "damage_with_runner_prevention_surcharge"
+          ? step.preventionSurcharge
+          : undefined,
       );
       if (suspended) {
         host.state.pendingAccessEffectDamageContinuation = {

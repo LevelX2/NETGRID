@@ -1155,4 +1155,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1101, "access_clear_corp_bad_publicity"],
   [1103, "access_optional_steal_for_decline_credits"],
   [1104, "scored_agenda_skip_base_draw_for_franchise_counter"],
+  [1105, "access_damage_runner_prevention_surcharge"],
 ];

@@ -1281,6 +1281,7 @@ export function derivedStrategyEvidence(
       accessEffects.some(
         (effect) =>
           effect.kind === "damage" ||
+          effect.kind === "damage_with_runner_prevention_surcharge" ||
           effect.kind === "damage_from_source_advancement_counters",
       )
     )
@@ -1595,6 +1596,7 @@ export function derivedStrategyEvidence(
     const accessDamageEffects = access.effects.filter(
       (effect) =>
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters",
     );
     if (accessDamageEffects.length > 0) {
