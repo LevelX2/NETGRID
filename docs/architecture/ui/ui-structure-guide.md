@@ -875,6 +875,13 @@ Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.
 ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
+Die lokal gespeicherte ICE-Überdeckung gilt für Partien und Replays.
+„Fest“ erlaubt 0 bis 60 % der Kartenbreite bzw. auf der Spielmatte der
+Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
+getrennt. Ab drei ICE verteilt die Ansicht die Karten auf 2,6 Kartenlängen.
+Dabei bleiben mindestens 40 % jeder Karte sichtbar. Auf der Spielmatte
+bestimmt der längste Stapel den gemeinsamen Platz, in der klassischen
+Ansicht zählt jedes Fort für sich.
 
 Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
 überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
