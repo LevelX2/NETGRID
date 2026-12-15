@@ -6117,6 +6117,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-de-d5809c8614171528.webp",
               "sha256": "d5809c8614171528aa3cdd4ee4c9c1f5b3280180122d6e5f9511ff9c19976695"
             }
+          },
+          {
+            "cardId": 1260,
+            "printingId": "repeat_intrusion_patterns_rip-r046",
+            "title": {
+              "de": "ZZ37-Speedchip-Prototyp",
+              "en": "ZZ37 Speed Chip Prototype"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-en-4bcb3b1d1e6205f2.webp",
+              "sha256": "4bcb3b1d1e6205f2e356937e527ade27bb2eb2fac439028a50bee16b48bc0205"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-de-4f073f7fb0c87d62.webp",
+              "sha256": "4f073f7fb0c87d62900c0dc194ac69bc41c15bfaf3ac8b90416a99740f97983a"
+            }
           }
         ]
       }

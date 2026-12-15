@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "1c916630b6a25284b0bf2907426d868ba66d0387dac05ae5cd2f5cc57d925f90",
+    "artworkManifest": "798b093f1dfeaf2cdf008373177ee12ecf06023d4b327e84926996eb65cdfc2f",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5159fed967439b246917969742e3ced8fa8de09ec2e1cfbfcae3813663825192",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -1006,6 +1006,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-en-73e31b6ae9655aee.webp",
         "sha256": "73e31b6ae9655aee343c3888a87a69a78ca8cdc3f41eba719b134f78790be2d0"
+      }
+    },
+    {
+      "cardId": 1260,
+      "printingId": "repeat_intrusion_patterns_rip-r046",
+      "printedSpecSHA256": "3cf6f4adcb644f70e5df84cacad59bad19c197b863b01455a500112d02af1a3c",
+      "title": {
+        "de": "ZZ37-Speedchip-Prototyp",
+        "en": "ZZ37 Speed Chip Prototype"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-de-4f073f7fb0c87d62.webp",
+        "sha256": "4f073f7fb0c87d62900c0dc194ac69bc41c15bfaf3ac8b90416a99740f97983a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-en-4bcb3b1d1e6205f2.webp",
+        "sha256": "4bcb3b1d1e6205f2e356937e527ade27bb2eb2fac439028a50bee16b48bc0205"
       }
     }
   ]
