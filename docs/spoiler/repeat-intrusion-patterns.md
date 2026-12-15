@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 85 spielbar · 69 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 86 spielbar · 68 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 27 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 28 von 77 Karten spielbar
 
 ### Programm
 
@@ -964,7 +964,7 @@ The Corp may remove all virus counters by forgoing its next three actions.
 
 #### RIP-R010 · Kamikaze
 
-**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 2
+**Programm – Icebreaker / Noisy** · Installation 0 · MU 1 · Stärke 0 · Common · [ID 1187](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r010_kamikaze.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 2
 
 **DE** T: Brich alle Subroutinen des ICE, dem du gerade begegnest, wenn die Stärke von Kamikaze mindestens so hoch ist wie die des ICE. Verliere bei jeder Nutzung dieser Fähigkeit alle Credits auf Karten mit Tarnung.<br>
 [2]: +1 Stärke.

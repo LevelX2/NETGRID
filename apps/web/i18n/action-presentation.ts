@@ -50,6 +50,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
   actionStealthStrengthBoost: "Spend stealth credits to boost strength",
+  actionTrashBreakDrainStealth:
+    "Trash this program: break all subroutines ({count}) and lose stealth credits",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -821,6 +823,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
   actionStealthStrengthPass: "Mit Tarncredits am ICE vorbeigehen",
   actionStealthStrengthBoost: "Stärke mit Tarncredits erhöhen",
+  actionTrashBreakDrainStealth:
+    "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -1607,6 +1611,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionStealthStrengthPass:
     "Dépenser des crédits furtifs pour passer la glace",
   actionStealthStrengthBoost: "Augmenter la force avec des crédits furtifs",
+  actionTrashBreakDrainStealth:
+    "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:

@@ -396,7 +396,10 @@ export type CardIcebreakerAbilityImplementation =
       strengthRequirement?: "ignore" | "equal";
       onSuccessfulBreak?: readonly CardIcebreakerBreakSideEffectImplementation[];
       special?: CardIcebreakerBreakSpecialImplementation;
-      onUse?: readonly CardIcebreakerUseSideEffectImplementation[];
+      onUse?: readonly (
+        | CardIcebreakerUseSideEffectImplementation
+        | { kind: "drain_all_stealth_credits" }
+      )[];
       visibility: Extract<EventVisibilityClass, "public">;
     } & CardIcebreakerBreakMultiplicity)
   | {

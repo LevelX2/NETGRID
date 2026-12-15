@@ -896,6 +896,9 @@ function multiBreakSubroutineActions(
           breakSubroutineCount: eligibleIndexes.length,
           multiBreakSubroutines: true,
           breakAllMatchingSubroutines: true,
+          ...(breakAbility.drainAllStealthOnUse
+            ? { breakerDrainsAllStealthOnUse: true }
+            : {}),
           ...(breakAbility.onUseEndRun
             ? { breakerEndsRunAfterBreak: true }
             : {}),

@@ -638,7 +638,7 @@ export function completeEncounterPaymentForBreaker(
   if (
     quote.postBreakStealthLosses?.some(
       (loss) =>
-        loss.amount > 0 &&
+        (loss.fullDrain || loss.amount > 0) &&
         loss.occurrences > 0 &&
         (!loss.optionalIfUnavailable ||
           Object.values(payment.budget.stealthCreditsBySourceId).some(

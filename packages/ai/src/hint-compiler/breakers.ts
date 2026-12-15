@@ -123,7 +123,18 @@ export function deriveBreakerProfile(
       ...(engine.characteristics.strength.kind === "fixed"
         ? { baseStrength: engine.characteristics.strength.value }
         : {}),
-      maxSubroutinesPerBreak: 1,
+      ...(breaker.onUse?.some(
+        (effect) => effect.kind === "drain_all_stealth_credits",
+      )
+        ? { sideEffects: ["stealth_loss"] }
+        : {}),
+      ...(breaker.additionalCost?.kind === "trash_source" &&
+      breaker.breakTarget === "all_matching_subroutines"
+        ? {
+            maxSubroutinesPerBreak: Number.MAX_SAFE_INTEGER,
+            multiSubroutineBreak: true,
+          }
+        : { maxSubroutinesPerBreak: 1 }),
       pumpCost: pump.cost.amount,
       pumpStrengthAmount: pump.amount,
       ...(breaker.special?.kind === "run_end_trash_source_if_used"

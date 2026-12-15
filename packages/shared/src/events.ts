@@ -39,6 +39,7 @@ export type ResolvedGameEffectKind =
   | "run_unbroken_subroutine_damage"
   | "corp_root_departure"
   | "runner_strength_bound_bypass"
+  | "runner_breaker_stealth_drain"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"

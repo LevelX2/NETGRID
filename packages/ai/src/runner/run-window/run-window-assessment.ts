@@ -1,3 +1,4 @@
+import { assessDrainingBreak } from "./draining-break-assessment";
 import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
   hasVisibleTerminalEncounterPass,
@@ -775,6 +776,8 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const drainingBreak = assessDrainingBreak(input, action);
+  if (drainingBreak) return drainingBreak;
   const strengthBypass = assessStrengthBoundBypass(input, action);
   if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
@@ -1818,17 +1821,22 @@ export function runnerExactRunWindowPhaseActionIds(
     return exactPayOrEndRunRouteActionIds;
   }
   if (run.phase === "encounter_ice") {
-    const paidPassHeads = admissibleRunWindowCandidates.filter((candidate) => {
-      const action = actionsById.get(candidate.actionId);
-      return action && assessStrengthBoundBypass(input, action)?.admissible;
-    });
-    if (paidPassHeads.length > 0) {
-      // Admit the funded no-break route next to the already valid alternatives.
-      // This is an encounter head even when no true breaker can finish it.
+    const boundEncounterHeads = admissibleRunWindowCandidates.filter(
+      (candidate) => {
+        const action = actionsById.get(candidate.actionId);
+        return (
+          action &&
+          (assessStrengthBoundBypass(input, action)?.admissible ||
+            assessDrainingBreak(input, action)?.admissible)
+        );
+      },
+    );
+    if (boundEncounterHeads.length > 0) {
+      // Admit special funded routes next to already valid alternatives.
       return admissibleRunWindowCandidates
         .filter(
           (candidate) =>
-            paidPassHeads.includes(candidate) ||
+            boundEncounterHeads.includes(candidate) ||
             candidate.actionType === "pump_breaker" ||
             candidate.actionType === "break_subroutine" ||
             candidate.actionType === "continue_run",
