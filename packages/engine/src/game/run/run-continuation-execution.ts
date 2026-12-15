@@ -1,3 +1,4 @@
+import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -240,6 +241,31 @@ export function continueRun(
       if (!legalAction) throw Error("printed_optional_draw_action_missing");
       resolvePrintedOptionalDraw(state, subroutine, index, legalAction);
       return;
+    }
+    if (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const successCount = dieEndRunSuccessCount(subroutine);
+      const dieRoll = host.callbacks.rollDeterministicDie([
+        66,
+        run.runId,
+        run.encounteredIceId,
+        index,
+      ]);
+      const endedRun = dieRoll <= successCount;
+      appendResolvedSubroutineEffect(
+        legalAction,
+        definition,
+        index,
+        subroutine,
+        undefined,
+        { dieRoll, endedRun },
+      );
+      if (!run.resolvedSubroutineIndexes.includes(index))
+        run.resolvedSubroutineIndexes.push(index);
+      if (endedRun) {
+        ended = true;
+        break;
+      }
+      continue;
     }
     if (subroutine.type === "roll_die_credit_or_optional_draw") {
       if (!legalAction) throw Error("printed_die_reward_action_missing");

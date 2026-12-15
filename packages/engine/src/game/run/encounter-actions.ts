@@ -1,3 +1,4 @@
+import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
 import type {
   EncounterActionTargets,
@@ -439,7 +440,9 @@ export function buildRunnerEncounterActions(
       (subroutine.type === "end_the_run_if_last_passage_resolved" &&
         lastIcePassageResolved(host.state)) ||
       (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
-        runnerIcebreakerCounterConditionMet(host.state, subroutine)),
+        runnerIcebreakerCounterConditionMet(host.state, subroutine)) ||
+      (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run" &&
+        dieEndRunSuccessCount(subroutine) === 6),
   );
   const endingDamageAlreadyStarted =
     resolvedEndingDamageSubroutineIndex(run, encounterSubroutines) !==

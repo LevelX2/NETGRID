@@ -80,6 +80,16 @@ export function printedSubroutineDefinitionForImplementation(
       },
     };
   }
+  if (subroutine.kind === "roll_below_runner_icebreaker_counter_to_end_run") {
+    if (subroutine.dieFaces !== 6 || subroutine.counterType !== "rip")
+      throw Error("printed_die_end_run_binding_invalid");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      dieFaces: subroutine.dieFaces,
+      dieEndRunCounterType: subroutine.counterType,
+    };
+  }
   if (subroutine.kind === "corp_optional_draw") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
       throw Error("printed_optional_draw_amount_invalid");

@@ -2701,6 +2701,8 @@
       }
     },
     "details": {
+      "ripDieRunEnds": "{source}: subroutine {number} rolls {roll} against {threshold} RIP counters and ends the run.",
+      "ripDieRunContinues": "{source}: subroutine {number} rolls {roll} against {threshold} RIP counters. The run continues.",
       "ripAccessChooseTarget": "{source}: The Corp chooses an installed icebreaker for 1 RIP counter.",
       "ripAccessNoTargets": "{source}: No installed icebreakers; no RIP counters placed.",
       "iceReserve_preparation_opened": "{source}: Ice from Archives may be stored as face-up, inactive spare parts.",

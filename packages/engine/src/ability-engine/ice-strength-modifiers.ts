@@ -4,7 +4,7 @@
  * The query is read-only and current-state based. It supports scored agenda and
  * rezzed Corp installed sources but does not contain card-specific strength rules.
  */
-import { totalPublicRunnerIcebreakerCounters } from "../game/run/encounter-icebreaker-counter";
+import { totalPublicRunnerIcebreakerCounters } from "./public-runner-icebreaker-counters";
 import { requireInstalledCardEncounterSnapshot } from "./encounter-installed-card-snapshot";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import type {

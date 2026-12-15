@@ -655,6 +655,16 @@ export function chronicleEffectDetail(
       }
       return rolled;
     }
+    if (subtype === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const threshold = n("amount");
+      if (dieRoll === undefined || threshold === undefined)
+        throw Error("chronicle_rip_die_result_unbound");
+      return say(
+        effect.endedRun === true ? "ripDieRunEnds" : "ripDieRunContinues",
+        { number, roll: dieRoll, threshold },
+        "run",
+      );
+    }
     if (subtype === "random_damage")
       return say(
         p.randomDamageApplied === true

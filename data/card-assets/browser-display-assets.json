@@ -5495,6 +5495,22 @@
             }
           },
           {
+            "cardId": 1144,
+            "printingId": "repeat_intrusion_patterns_rip-c044",
+            "title": {
+              "de": "Elektronenwall",
+              "en": "Wall of Electrons"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-en-33fd2c348e7ad64d.webp",
+              "sha256": "33fd2c348e7ad64d898e20b211a15915ddaab5df094827cd8030166af6c80fa3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-de-2df55237f7ed5820.webp",
+              "sha256": "2df55237f7ed58203876657751d0885c2e708ac4b53e68081819d8325dec5b02"
+            }
+          },
+          {
             "cardId": 1153,
             "printingId": "repeat_intrusion_patterns_rip-c053",
             "title": {

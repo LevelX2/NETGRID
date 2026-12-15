@@ -18,6 +18,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   end_the_run_if_last_passage_resolved: true,
   end_the_run_if_runner_icebreaker_counter: true,
   roll_die_credit_or_optional_draw: true,
+  roll_below_runner_icebreaker_counter_to_end_run: true,
   choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
@@ -400,6 +401,10 @@ export function sanitizeVisibleEffectiveSubroutine(
     (value.eligibleProgramTargetCount !== undefined &&
       value.programTarget !== "faceup_runner_controlled_programs") ||
     !isVisibleEffectiveSubroutineType(value.type) ||
+    (value.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? !isNonNegativeSafeInteger(value.randomEndRunSuccesses) ||
+        value.randomEndRunSuccesses > 6
+      : value.randomEndRunSuccesses !== undefined) ||
     (value.amount !== undefined && !isNonNegativeSafeInteger(value.amount)) ||
     (value.damageType !== undefined &&
       value.damageType !== "net" &&
@@ -441,6 +446,9 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
+    ...(typeof value.randomEndRunSuccesses === "number"
+      ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
+      : {}),
     ...(value.programTarget === "faceup_runner_controlled_programs"
       ? {
           programTarget: value.programTarget,

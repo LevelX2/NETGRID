@@ -380,6 +380,13 @@ export function projectPrintedSubroutines(
             ),
           },
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "roll_below_runner_icebreaker_counter_to_end_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          dieFaces: subroutine.dieFaces,
+          dieEndRunCounterType: subroutine.counterType,
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "corp_optional_draw")
         return {
           id: subroutine.capabilityKey,

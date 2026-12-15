@@ -8,35 +8,11 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
+import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { publicCounterMutation } from "../counters/public-counter-mutations";
 import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
 import type { buildLegalAction } from "../turn/action-builders";
-
-export function visibleRunnerIcebreaker(state: GameState, id: CardInstanceId) {
-  const instance = state.cardInstances[id];
-  return (
-    instance?.faceup === true &&
-    instance.controller === "runner" &&
-    state.runner.rig.programs.includes(id) &&
-    effectiveCardHasNormalizedSubtype(state, id, "icebreaker")
-  );
-}
-
-export function totalPublicRunnerIcebreakerCounters(
-  state: GameState,
-  counterType: CounterType,
-): number {
-  return state.runner.rig.programs.reduce(
-    (total, id) =>
-      total +
-      (visibleRunnerIcebreaker(state, id)
-        ? cardCounter(state, id, counterType)
-        : 0),
-    0,
-  );
-}
 
 export function runnerIcebreakerCounterConditionMet(
   state: GameState,

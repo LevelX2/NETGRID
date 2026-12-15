@@ -234,3 +234,18 @@ it("Concentric Walls quotes independently identified hard stops to the native AI
     true,
   ]);
 });
+
+it.each([0, 3, 7])(
+  "passes Wall of Electrons' Engine-bound W6 threat (%i RIP) to native AI",
+  (total) => {
+    const f = observedDoorwayFixture(false, 1144, 248, { first: total });
+    const quote = getPlayerView(f.encounter, "runner")
+      .servers.find((s) => s.id === "rd")
+      ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+    const routine = sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines[0]!;
+    expect(routine.randomEndRunSuccesses).toBe(
+      Math.max(0, Math.min(6, total - 1)),
+    );
+    expect(isVisibleHardEndRunSubroutine(routine)).toBe(total === 7);
+  },
+);

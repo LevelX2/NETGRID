@@ -58,6 +58,7 @@ const subtypeLabels = {
   ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
   bloodhound: ["Bloodhound", "Bloodhound"],
+  random: ["Zufall", "Random"],
   deckrash: ["DecKrash", "DecKrash"],
   ap: ["AP", "AP"],
   black_ice: ["Black ICE", "Black ICE"],
