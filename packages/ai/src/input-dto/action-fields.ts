@@ -291,6 +291,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerEventInstallChoiceQuoteSelectableTargetIds",
   "regionReplacementWarning",
   "rootReplacement",
+  "rootDepartureDrawCount",
+  "rootDepartureDrawDeckout",
   "encounterContinue",
   "unbrokenSubroutineCount",
   "encounterRemainingSubroutineCount",

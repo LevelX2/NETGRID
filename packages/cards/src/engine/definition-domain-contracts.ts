@@ -39,6 +39,12 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
+  /** A rezzed Root source reacts to two distinct causes with its last installed counters. */
+  on_corp_root_departure?: {
+    drawPerAdvancementOnOverwrite: number;
+    discardPerAdvancementOnRunnerTrash: number;
+    visibility: "public";
+  };
   /** A currently installed source reacts to another permanent leaving the Runner rig. */
   on_other_runner_installation_leaves?: {
     watchedTypes: readonly ("program" | "hardware")[];

@@ -1043,7 +1043,12 @@ export function selectedChoicesForDecision(
       `resident_${input.side}_unique_cleanup`,
     );
   }
-  if (choice.kind === "select_cards" && choice.source === "discard_phase") {
+  if (
+    choice.kind === "select_cards" &&
+    (choice.source === "discard_phase" ||
+      (input.side === "corp" &&
+        choice.source === "corp.root_departure_discard"))
+  ) {
     if (input.side === "corp") {
       return resolved(
         selectedCorpHandCardChoice(

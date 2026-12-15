@@ -39,6 +39,7 @@ const cards = [
   { cardId: 1111, kind: "agenda", number: "c011" },
   { cardId: 1177, kind: "upgrade", number: "c077" },
   { cardId: 1109, kind: "agenda", number: "c009" },
+  { cardId: 1166, kind: "asset", number: "c066" },
   { cardId: 1163, kind: "asset", number: "c063" },
   { cardId: 1160, kind: "asset", number: "c060" },
   { cardId: 1169, kind: "asset", number: "c069" },

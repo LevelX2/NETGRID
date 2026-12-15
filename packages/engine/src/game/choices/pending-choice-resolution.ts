@@ -14,6 +14,10 @@ import { resolveCorpMaintenanceReward } from "../turn/corp-maintenance-rewards";
 import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
 import { resolveCardEffectDiscard } from "./card-effect-discard";
 import {
+  CORP_ROOT_DEPARTURE_DISCARD,
+  resolveCorpRootDepartureDiscard,
+} from "../install/corp-root-departure";
+import {
   PRINTED_DRAW_SOURCE,
   resolvePrintedDrawChoice,
 } from "../run/printed-die-reward";
@@ -364,6 +368,10 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === HAND_DISCARD_SOURCE) {
     resolveCardEffectDiscard(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_ROOT_DEPARTURE_DISCARD) {
+    resolveCorpRootDepartureDiscard(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "discard_phase") {

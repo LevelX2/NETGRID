@@ -3,6 +3,7 @@ import {
   runnerProgramUsesMemory,
   runnerInstalledProgramMemoryCost,
 } from "../state/runner-program-trash";
+import { recordCorpRootDeparture } from "../install/corp-root-departure";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
 import { snapshotPersistentTrashCostModifiersForSource } from "../../ability-engine/trash-cost-lifecycle";
 import type {
@@ -351,7 +352,7 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
-    visibility?: "preserve",
+    visibility?: "preserve" | "overwrite",
   ): void {
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
@@ -361,7 +362,7 @@ export function createLifecycleRuntime(
           state,
           hostedId,
           legalAction,
-          visibility,
+          visibility === "overwrite" ? "preserve" : visibility,
         );
     }
     const instance = deps.mustInstance(state.cardInstances, cardId);
@@ -377,7 +378,18 @@ export function createLifecycleRuntime(
           cleanup.kind === "trash_agenda_or_node_if_fort_over_capacity" &&
           cleanup.target === "agenda_or_node_inside_same_fort",
       );
-    const faceup = visibility === "preserve" ? instance.faceup : true;
+    if (
+      legalAction &&
+      sourceServerId &&
+      (visibility === "overwrite" || legalAction.side === "runner")
+    ) {
+      recordCorpRootDeparture(
+        state,
+        cardId,
+        visibility === "overwrite" ? "overwrite" : "runner_trash",
+      );
+    }
+    const faceup = visibility ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
     // Copy only after the canonical departure clears installation-bound receipts.
     const { hostedOn: _hostedOn, ...withoutHost } = deps.mustInstance(

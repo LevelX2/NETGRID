@@ -1,3 +1,4 @@
+import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
   beginRunnerDepartureJournal,
   endRunnerDepartureJournal,
@@ -250,6 +251,7 @@ function performLegalActionTransition(
   }
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
+  advanceCorpRootDepartures(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

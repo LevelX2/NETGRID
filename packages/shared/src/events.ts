@@ -37,6 +37,7 @@ export type ResolvedGameEffectKind =
   | "icebreaker_strength_change"
   | "ice_strength_copy"
   | "run_unbroken_subroutine_damage"
+  | "corp_root_departure"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -63,6 +64,7 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   reason?: string;
   counterType?: CounterType;
   removedCounterAmount?: number;
+  advancementCounterCount?: number;
   remainingCounters?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;

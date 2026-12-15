@@ -1,3 +1,4 @@
+import { corpRootDepartureQuote } from "../install/corp-root-departure";
 import type {
   CardInstanceId,
   CorpAgendaInstallScoreHorizonPayload,
@@ -192,6 +193,18 @@ export function buildCorpServerRootInstallAction(
   options: CorpRootInstallOptions = {},
 ): LegalAction {
   const rootRez = projectRootRezCostAfterInstall(state, cardId, server.id);
+  const departingIds = options.nodeToReplace
+    ? [options.nodeToReplace]
+    : options.replacesRootAsset
+      ? (state.corp.servers.find((s) => s.id === server.id)?.root ?? []).filter(
+          (id) => definitionFor(state, id).type === "asset",
+        )
+      : [];
+  const rootDepartureDrawCount = departingIds.reduce(
+    (sum, id) =>
+      sum + (corpRootDepartureQuote(state, id, "overwrite")?.amount ?? 0),
+    0,
+  );
   return withHostedCreditReservePreparation(
     state,
     buildLegalAction(
@@ -222,6 +235,13 @@ export function buildCorpServerRootInstallAction(
                     replacedRootCardPosition: options.replacementPosition,
                   }
                 : {}),
+            }
+          : {}),
+        ...(rootDepartureDrawCount > 0
+          ? {
+              rootDepartureDrawCount,
+              rootDepartureDrawDeckout:
+                rootDepartureDrawCount > state.corp.rd.length,
             }
           : {}),
         ...(options.replacesRegion ? { regionReplacementWarning: true } : {}),
@@ -279,7 +299,10 @@ function corpAgendaInstallScoreHorizonPayload(
       nextCorpTurnGuaranteedFlexibleClicks,
     ...(cardImplementationForDefinitionId(definition.id)?.scoreRestriction
       ?.kind === "not_installed_this_turn"
-      ? { agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn: true as const }
+      ? {
+          agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn:
+            true as const,
+        }
       : {}),
   } as const;
   if (

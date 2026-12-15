@@ -65,6 +65,7 @@ export type ChoicePresentationKey =
   | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"

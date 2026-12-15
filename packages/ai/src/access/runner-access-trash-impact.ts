@@ -262,6 +262,28 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     remainingSteal.before > params.runnerCredits &&
     remainingSteal.after <= creditsAfterTrash;
   const stealSavings = (steal?.futureRunCostReduction ?? 0) * 180;
+  const departure = planning.engine.lifecycle?.on_corp_root_departure;
+  const visibleDepartingRoot =
+    departure &&
+    params.accessed.rezzed === true &&
+    context?.servers.some((server) =>
+      server.root.some(
+        (card) =>
+          card.known &&
+          card.rezzed &&
+          !card.maintenance &&
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId,
+      ),
+    );
+  const forcedCorpDiscard =
+    departure && visibleDepartingRoot
+      ? Math.min(
+          context?.opponent.handCount ?? 0,
+          nonNegativeInteger(params.accessed.advancementCounters ?? 0) *
+            departure.discardPerAdvancementOnRunnerTrash,
+        )
+      : 0;
   const visibleImpactValue =
     storedEconomyValue +
     prospectiveEconomyValue +
@@ -270,6 +292,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     strategicImpactValue +
     hazardImpactValue +
     storedScoreSupportValue +
+    forcedCorpDiscard * 350 +
     stealSavings;
   if ((limit || toll) && !facts.impactClasses.includes("defense_or_tax"))
     facts.impactClasses.push("defense_or_tax");
@@ -329,6 +352,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     impactClasses: [
       ...facts.impactClasses,
       ...(deckRecovery ? ["deck_preservation" as const] : []),
+      ...(forcedCorpDiscard ? ["other_visible_impact" as const] : []),
     ],
     evidenceCodes: [
       "runner_access_trash_impact:canonical_card_spec",
@@ -352,6 +376,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
         : []),
       ...(protectedEconomyReserve
         ? ["runner_access_trash_protected_credit_reserve"]
+        : []),
+      ...(forcedCorpDiscard
+        ? [`runner_access_trash_bound_corp_discard:${forcedCorpDiscard}`]
         : []),
       `runner_access_trash_visible_impact:${visibleImpactValue}`,
       `runner_access_trash_impact_classes:${facts.impactClasses.join(",") || "none"}`,

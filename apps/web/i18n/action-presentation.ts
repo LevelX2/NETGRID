@@ -371,6 +371,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Draw {draw} {drawCards}, then discard {discard} {discardCards} from HQ",
   actionCorpDiscardIceBonus:
     "; gain {gain} {credits} if any discarded card is ICE",
+  choicePromptCorpRootDepartureDiscard: "Discard {amount} cards from HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -1145,6 +1146,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionCorpDrawDiscard:
     "{draw} {drawCards} ziehen, dann {discard} {discardCards} aus HQ abwerfen",
   actionCorpDiscardIceBonus: "; bei abgeworfenem ICE {gain} {credits} erhalten",
+  choicePromptCorpRootDepartureDiscard: "Wirf {amount} Karten aus HQ ab",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -1931,6 +1933,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Piocher {draw} {drawCards}, puis défausser {discard} {discardCards} du QG",
   actionCorpDiscardIceBonus:
     " ; gagner {gain} {credits} si une glace est défaussée",
+  choicePromptCorpRootDepartureDiscard: "Défaussez {amount} cartes du QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:

@@ -157,7 +157,9 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      context.input.playerView.pendingChoice.source ===
+        "corp.root_departure_discard")
   ) {
     return undefined;
   }
