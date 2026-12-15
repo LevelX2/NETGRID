@@ -6183,6 +6183,22 @@
             }
           },
           {
+            "cardId": 1189,
+            "printingId": "repeat_intrusion_patterns_rip-r012",
+            "title": {
+              "de": "Ninja",
+              "en": "Ninja"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-2e3f662cf366edff.webp",
+              "sha256": "2e3f662cf366edff0e61a8cae8067b60ffb92167aa56914cb5df83d3a4251fce"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-73eba7d6571815c1.webp",
+              "sha256": "73eba7d6571815c1d80f31d348228544c325f76f5af63fcabb4564c11b69e696"
+            }
+          },
+          {
             "cardId": 1190,
             "printingId": "repeat_intrusion_patterns_rip-r013",
             "title": {

@@ -50,6 +50,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
   actionStealthStrengthBoost: "Spend stealth credits to boost strength",
+  actionTrashStealthToTrashIce: "Trash {cost} to trash {target} ({n}/{total})",
   actionTrashBreakDrainStealth:
     "Trash this program: break all subroutines ({count}) and lose stealth credits",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
@@ -823,6 +824,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
   actionStealthStrengthPass: "Mit Tarncredits am ICE vorbeigehen",
   actionStealthStrengthBoost: "Stärke mit Tarncredits erhöhen",
+  actionTrashStealthToTrashIce:
+    "{cost} opfern, um {target} zu trashen ({n}/{total})",
   actionTrashBreakDrainStealth:
     "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
@@ -1611,6 +1614,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionStealthStrengthPass:
     "Dépenser des crédits furtifs pour passer la glace",
   actionStealthStrengthBoost: "Augmenter la force avec des crédits furtifs",
+  actionTrashStealthToTrashIce:
+    "Effacer {cost} pour effacer {target} ({n}/{total})",
   actionTrashBreakDrainStealth:
     "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",

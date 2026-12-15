@@ -1,3 +1,4 @@
+import { assessStealthTrash } from "./stealth-trash-assessment";
 import { assessDrainingBreak } from "./draining-break-assessment";
 import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
@@ -776,6 +777,8 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const stealthTrash = assessStealthTrash(input, action);
+  if (stealthTrash) return stealthTrash;
   const drainingBreak = assessDrainingBreak(input, action);
   if (drainingBreak) return drainingBreak;
   const strengthBypass = assessStrengthBoundBypass(input, action);
@@ -1827,7 +1830,8 @@ export function runnerExactRunWindowPhaseActionIds(
         return (
           action &&
           (assessStrengthBoundBypass(input, action)?.admissible ||
-            assessDrainingBreak(input, action)?.admissible)
+            assessDrainingBreak(input, action)?.admissible ||
+            assessStealthTrash(input, action)?.admissible)
         );
       },
     );

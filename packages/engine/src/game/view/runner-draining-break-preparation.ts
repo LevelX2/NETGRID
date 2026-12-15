@@ -1,3 +1,5 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { STRENGTH_BOUND_STEALTH_TRASH } from "../run/strength-bound-stealth-trash";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
@@ -20,8 +22,16 @@ export function runnerDrainingBreakPreparation(
     action.side !== "runner" ||
     action.type !== "pump_breaker" ||
     run?.phase !== "encounter_ice" ||
-    !run.encounteredIceId ||
-    !icebreakerAbilitiesForDefinition(definitionFor(state, action.source)).some(
+    !run.encounteredIceId
+  )
+    return undefined;
+  const definition = definitionFor(state, action.source);
+  const stealthTrash =
+    cardImplementationForDefinitionId(definition.id)?.runnerUtilityLongtail
+      ?.kind === "strength_bound_stealth_trash";
+  if (
+    !stealthTrash &&
+    !icebreakerAbilitiesForDefinition(definition).some(
       (ability) =>
         ability.drainAllStealthOnUse &&
         ability.additionalCost?.kind === "trash_source",
@@ -49,13 +59,47 @@ export function runnerDrainingBreakPreparation(
     )
       return undefined;
     const offers = legalRunnerActions(after);
-    const finish = offers.find(
-      (offer) =>
-        offer.type === "break_subroutine" &&
-        offer.source === action.source &&
-        offer.payload?.breakerDrainsAllStealthOnUse === true &&
-        offer.payload.iceId === run.encounteredIceId,
-    );
+    if (stealthTrash) {
+      const trash = offers.find(
+        (offer) =>
+          offer.side === "runner" &&
+          offer.source === action.source &&
+          offer.payload?.runnerAbility === STRENGTH_BOUND_STEALTH_TRASH &&
+          offer.payload.iceId === run.encounteredIceId,
+      );
+      if (trash) {
+        const outcome = projectLegalActionTransitionForQuote(
+          after,
+          trash,
+        ).state;
+        if (
+          outcome.activeSide !== "runner" ||
+          outcome.pendingChoice ||
+          outcome.eventModificationWindow ||
+          outcome.winner ||
+          outcome.run?.runId !== run.runId ||
+          outcome.run.phase !== "movement" ||
+          !outcome.corp.archives.includes(run.encounteredIceId) ||
+          installationQuotePrivateBoundaryCrossed(after, outcome, action.source)
+        )
+          return undefined;
+        return {
+          stealthTrashPrepSourceId: action.source,
+          stealthTrashPrepIceId: run.encounteredIceId,
+          stealthTrashPrepPumps: count,
+          stealthTrashPrepTotalCredits: total,
+        };
+      }
+    }
+    const finish = stealthTrash
+      ? undefined
+      : offers.find(
+          (offer) =>
+            offer.type === "break_subroutine" &&
+            offer.source === action.source &&
+            offer.payload?.breakerDrainsAllStealthOnUse === true &&
+            offer.payload.iceId === run.encounteredIceId,
+        );
     if (finish) {
       const outcome = runnerBreakerSourceCostQuote(after, finish);
       if (

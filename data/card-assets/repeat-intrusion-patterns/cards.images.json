@@ -3,10 +3,10 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "3180abbf9c4e3f1b4bccaa4ede6bb6f7ea71d905fd65159556f0bd9b36a080e2",
+    "artworkManifest": "278a550da6bd166c247e02ad211a6f8fc0469e79cb2adaf8ef3df53a75ad8bbc",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
-    "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
+    "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
     "schemaVersion": "card-image-render-provenance-v1",
@@ -1065,6 +1065,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-c12f5b3fc7e460ea.webp",
         "sha256": "c12f5b3fc7e460eac5b89f718a1a0fe180fc38e68e67d9a20476ec8c111d926b"
+      }
+    },
+    {
+      "cardId": 1189,
+      "printingId": "repeat_intrusion_patterns_rip-r012",
+      "printedSpecSHA256": "f17fda55cf51bb8ce04f3cebc00ceae72c9c9a24fac44c8c04ea946aa74411a3",
+      "title": { "de": "Ninja", "en": "Ninja" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-73eba7d6571815c1.webp",
+        "sha256": "73eba7d6571815c1d80f31d348228544c325f76f5af63fcabb4564c11b69e696"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-2e3f662cf366edff.webp",
+        "sha256": "2e3f662cf366edff0e61a8cae8067b60ffb92167aa56914cb5df83d3a4251fce"
       }
     },
     {

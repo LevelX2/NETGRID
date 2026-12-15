@@ -62,6 +62,9 @@ export function runnerConsoleKindForCardSpec(cardSpec) {
       flexible = true;
     else throw Error(`RUNNER_CONSOLE_MATCHER_UNSUPPORTED: ${matcher?.kind}`);
   }
+  // A strength-bound trash affects any current ICE but never breaks a routine.
+  if (cardSpec.engine.runnerUtilityLongtail?.kind === "strength_bound_stealth_trash")
+    return "universal";
   if (breaks === 0)
     throw Error(
       "RUNNER_CONSOLE_BINDING_INVALID: no native breaking ability is present.",

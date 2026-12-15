@@ -6,6 +6,7 @@ import {
   ONR_V1_CORP_DECK,
   ONR_V1_RUNNER_DECK,
   putCorpIceOnServer,
+  putCorpIceCopyOnServer,
   putCorpRootInRemote,
   scoreRunnerAgendaForTest,
   setCardCounterForTest,
@@ -35,7 +36,7 @@ type EncounterFixtureOptions = {
   utilityDefinitionId?: number;
   stealth?: readonly number[];
   rezCost?: number;
-  outer?: { definitionId: number; rezCost: number };
+  outer?: { definitionId: number; rezCost: number; separateCopy?: boolean };
   configure?: (
     state: GameState,
     server: Exclude<ServerId, "new_remote">,
@@ -123,7 +124,9 @@ export function gladiatorEncounter({
   let outerIce: typeof ice | undefined;
   if (outer) {
     addCorpCardToHqForTest(before, outer.definitionId, "outer");
-    outerIce = putCorpIceOnServer(before, server, outer.definitionId);
+    outerIce = (
+      outer.separateCopy ? putCorpIceCopyOnServer : putCorpIceOnServer
+    )(before, server, outer.definitionId);
   }
   configure?.(before, server, breaker);
   const approach = apply(

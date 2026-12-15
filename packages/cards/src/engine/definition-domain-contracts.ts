@@ -347,6 +347,10 @@ export type CardCorpTrashInstalledRunnerSourceImplementation = {
 
 export type CardRunnerUtilityLongtailImplementation =
   | (AddressableCapabilityContract & {
+      kind: "strength_bound_stealth_trash";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "strength_bound_stealth_bypass";
       passCost: number;
       strengthCost: number;
