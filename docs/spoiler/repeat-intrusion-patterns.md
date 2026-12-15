@@ -388,7 +388,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C034 · Palisade
 
-**ICE – Wall / RIP** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 2
+**ICE – Wall / RIP** · Rez 3 · Stärke 0 · Common · [ID 1134](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>

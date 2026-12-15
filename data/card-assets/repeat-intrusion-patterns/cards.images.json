@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "edb118930ce04b1e5df1402e64c70d36340ff370cb06dd9ac89a94515ce3b781",
+    "artworkManifest": "0dba5e8ddc60a15fc1e0c708167afbfd9e1cbfe8fd9d93a9d15bcc26a0535440",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "cdb31ca52bc4c5220044d1b6d8396495d7784388c2959b6526bf6b64d88d2d6e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -257,6 +257,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
         "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
+      }
+    },
+    {
+      "cardId": 1134,
+      "printingId": "repeat_intrusion_patterns_rip-c034",
+      "printedSpecSHA256": "6f95a28660003004f21b2b22b90e4ecf0a004106a865dc719898f5b98a9afa19",
+      "title": { "de": "Palisade", "en": "Palisade" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-dbb6092da1622113.webp",
+        "sha256": "dbb6092da1622113498db70c9d7e5641301b597d5e77c334b2c6b866b8c03db0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-244551d5f7272eb7.webp",
+        "sha256": "244551d5f7272eb76cef4b72b7552d11c5cf94745827651766ca3fabc6e910cb"
       }
     },
     {

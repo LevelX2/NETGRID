@@ -5287,6 +5287,22 @@
             }
           },
           {
+            "cardId": 1134,
+            "printingId": "repeat_intrusion_patterns_rip-c034",
+            "title": {
+              "de": "Palisade",
+              "en": "Palisade"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-244551d5f7272eb7.webp",
+              "sha256": "244551d5f7272eb76cef4b72b7552d11c5cf94745827651766ca3fabc6e910cb"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-dbb6092da1622113.webp",
+              "sha256": "dbb6092da1622113498db70c9d7e5641301b597d5e77c334b2c6b866b8c03db0"
+            }
+          },
+          {
             "cardId": 1135,
             "printingId": "repeat_intrusion_patterns_rip-c035",
             "title": {
