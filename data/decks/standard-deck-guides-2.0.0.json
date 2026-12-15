@@ -13286,7 +13286,7 @@
           "pilotingTips": [
             "You can delay the workshop installation if the run is still too expensive.",
             "Aster arrives after you pass the ice. Use its credits on a later run.",
-            "Use Spare Parts Catalogue when you need hardware before a run. You can install it immediately at normal cost."
+            "Use Spare Parts Catalogue to find up to two pieces of hardware with different names. You can install one immediately at normal cost and keep the other for later."
           ],
           "weaknesses": [
             "The workshop holds one spare. It provides no MU or credits until installed.",
@@ -13336,7 +13336,7 @@
           "pilotingTips": [
             "Du kannst den Einbau in der Werkstatt verschieben. Warte, falls dir der Run noch zu teuer ist.",
             "Die Aster kommt erst nach dem Passieren des ICE ins Spiel. Nutze ihre Credits für einen späteren Run.",
-            "Nutze den Ersatzteilkatalog, wenn du die Hardware schon vor dem Run brauchst. Du kannst sie sofort zum normalen Preis installieren."
+            "Suche mit dem Ersatzteilkatalog bis zu zwei Hardwarekarten mit unterschiedlichen Namen. Eine kannst du sofort zum normalen Preis installieren und die andere für später behalten."
           ],
           "weaknesses": [
             "In der Werkstatt ist Platz für ein Ersatzteil. Erst nach dem Einbau liefert es MU oder Credits.",

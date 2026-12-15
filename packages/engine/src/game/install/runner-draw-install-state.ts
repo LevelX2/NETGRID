@@ -64,7 +64,12 @@ export function runnerDrawInstallBinding(state: GameState) {
     source.owner !== "runner" ||
     source.controller !== "runner" ||
     (!search && !state.runner.heap.includes(source.instanceId)) ||
-    (search && !state.cardInstances[search.targetCardId]) ||
+    (search &&
+      (!search.targetCardIds.length ||
+        new Set(search.targetCardIds).size !== search.targetCardIds.length ||
+        search.targetCardIds.some((id) => !state.cardInstances[id]) ||
+        effect?.kind !== "search_stack_to_grip" ||
+        search.targetCardIds.length > (effect.distinctTitleLimit ?? 1))) ||
     pending.turnSerial !== state.turnSerial ||
     rule?.kind !== "draw_then_optional_grip_install" ||
     rule.installPayment !== "normal" ||
@@ -107,13 +112,13 @@ export function queueFoundGripInstall(
   state: GameState,
   action: LegalAction,
   sourceCardId: import("@netgrid/shared").CardInstanceId,
-  targetCardId: import("@netgrid/shared").CardInstanceId,
+  targetCardIds: import("@netgrid/shared").CardInstanceId[],
   filter: import("@netgrid/shared").CardToGripSearchFilter,
 ): void {
   if (
     state.pendingRunnerDrawInstall ||
     state.turnSerial === undefined ||
-    !state.runner.grip.includes(targetCardId)
+    targetCardIds.some((id) => !state.runner.grip.includes(id))
   )
     throw Error("search_found_install_binding_invalid");
   state.pendingRunnerDrawInstall = {
@@ -123,7 +128,7 @@ export function queueFoundGripInstall(
     turnSerial: state.turnSerial,
     stage: "drawing",
     drawnCount: 0,
-    searchResult: { targetCardId, filter },
+    searchResult: { targetCardIds, filter },
   };
   runnerDrawInstallBinding(state);
 }
@@ -153,7 +158,8 @@ export function isGrantedGripInstall(
     !state.runner.grip.includes(target.instanceId) ||
     (type !== "program" && type !== "hardware") ||
     !rule.allowedTypes.includes(type) ||
-    (pending.searchResult && targetId !== pending.searchResult.targetCardId) ||
+    (pending.searchResult &&
+      !pending.searchResult.targetCardIds.includes(target.instanceId)) ||
     (action.type === "install_card" &&
       action.actionId !== pending.installAction.actionId)
   )
