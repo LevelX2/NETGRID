@@ -41,6 +41,7 @@ export type ResolvedGameEffectKind =
   | "runner_strength_bound_bypass"
   | "runner_breaker_stealth_drain"
   | "runner_strength_bound_ice_trash"
+  | "runner_run_ice_rez_lock"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"

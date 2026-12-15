@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 88 spielbar · 66 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 89 spielbar · 65 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 30 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 31 von 77 Karten spielbar
 
 ### Programm
 
@@ -1054,7 +1054,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R019 · Umgehungscode / Bypass Code
 
-**Prep** · Spielkosten 6 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 6 · Rare · [ID 1196](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r019_bypass-code.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 3
 
 **DE** Wähle ein ICE an einem Datenfort und führe einen Run auf dieses Datenfort durch. Während dieses Runs darf die Korp das gewählte ICE nicht rezzen.
 

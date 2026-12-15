@@ -188,6 +188,7 @@ export function createScoredEconomyRuntimeHosts(
       };
     };
     const availableEffectDrivenRezVariants = (cardId: CardInstanceId) => {
+      if (state.run?.rezLockedIceId === cardId) return [];
       const definition = definitionFor(state, cardId);
       const agendaPointCost = effectDrivenCorpIceRezAgendaPointCost(definition);
       if (deps.corpAgendaPointTotal(state) < agendaPointCost) return [];

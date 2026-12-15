@@ -171,15 +171,27 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
   );
+  const currentAction = input.legalActions.find(
+    (action) => action.actionId === evaluation.actionId,
+  );
+  const lockedPosition = evaluation.runActionProjection.rezLockTargetPosition;
+  const boundRezLock =
+    lockedPosition !== undefined &&
+    currentAction?.type === "play_event" &&
+    currentAction.expiresAtStateVersion === input.playerView.stateVersion &&
+    currentAction.payload?.serverId === serverId &&
+    currentAction.payload.runRezLockTargetPosition === lockedPosition &&
+    currentAction.executionParameters?.targetIceIndex === lockedPosition - 1;
   const exactVisibleIceQuotes =
     server !== undefined &&
     server.ice.every(
-      (ice) =>
-        ice.known !== false &&
-        ice.rezzed === true &&
-        ice.effectiveRunQuote !== undefined &&
-        ice.effectiveRunQuote.iceInstanceId === ice.instanceId &&
-        Number.isFinite(ice.effectiveRunQuote.effectiveStrength),
+      (ice, index) =>
+        (boundRezLock && lockedPosition === index + 1 && !ice.rezzed) ||
+        (ice.known !== false &&
+          ice.rezzed === true &&
+          ice.effectiveRunQuote !== undefined &&
+          ice.effectiveRunQuote.iceInstanceId === ice.instanceId &&
+          Number.isFinite(ice.effectiveRunQuote.effectiveStrength)),
     );
   const quote = evaluation.routeQuote;
   return (

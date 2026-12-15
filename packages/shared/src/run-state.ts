@@ -368,6 +368,8 @@ export type RunState = {
   runTraceLinkBonus?: number;
   runTraceLinkBonusSourceDefinitionId?: CardDefinitionId;
   bypassFirstIceRemaining?: boolean;
+  /** This installation alone cannot be rezzed during the current run. */
+  rezLockedIceId?: CardInstanceId;
   /** One next-approach receipt per resolution, scoped to this run and target installation. */
   nextApproachBypasses?: Array<{
     sourceCardInstanceId: CardInstanceId;

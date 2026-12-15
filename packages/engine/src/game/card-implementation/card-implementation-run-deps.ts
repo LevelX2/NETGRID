@@ -86,6 +86,35 @@ export function startRunForCardImplementation(
       state.cardInstances[sourceCardId]?.controller !== "runner")
   )
     throw Error("RUN_ENCOUNTER_STRENGTH_SOURCE_UNBOUND");
+  let rezLockedIceId: CardInstanceId | undefined;
+  if (options.lockChosenIceRezForRun) {
+    const p = legalAction.payload;
+    const index = p?.targetIceIndex;
+    if (
+      legalAction.type !== "play_event" ||
+      legalAction.side !== "runner" ||
+      !sourceCardId ||
+      legalAction.abilityRef?.sourceCardInstanceId !== sourceCardId ||
+      p?.cardId !== sourceCardId ||
+      p?.serverId !== serverId ||
+      typeof index !== "number" ||
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      p.runRezLockTargetPosition !== index + 1
+    )
+      throw Error("run_rez_lock_target_unbound");
+    rezLockedIceId = state.corp.servers.find((server) => server.id === serverId)
+      ?.ice[index];
+    const ice = rezLockedIceId && state.cardInstances[rezLockedIceId];
+    if (
+      !ice ||
+      ice.zone.side !== "corp" ||
+      ice.zone.zone !== "serverIce" ||
+      ice.zone.serverId !== serverId ||
+      ice.controller !== "corp"
+    )
+      throw Error("run_rez_lock_target_not_installed");
+  }
   const ordinarySuccessBonusCredits =
     options.successfulRunAccessReplacement === undefined
       ? options.successfulRunRunnerCreditGain
@@ -226,6 +255,7 @@ export function startRunForCardImplementation(
       ...(options.followupRunOnEnd === "optional"
         ? { grantBonusRunOnFinish: true }
         : {}),
+      ...(rezLockedIceId ? { rezLockedIceId } : {}),
       ...(options.bypassFirstIce ? { bypassFirstIceRemaining: true } : {}),
       ...(options.runTraceLinkBonus !== undefined
         ? { runTraceLinkBonus: options.runTraceLinkBonus }
@@ -300,6 +330,24 @@ export function startRunForCardImplementation(
     ordinarySuccessBonusCredits,
     legalAction,
   );
+  if (rezLockedIceId) {
+    const icePosition = legalAction.payload?.runRezLockTargetPosition;
+    if (typeof icePosition !== "number")
+      throw Error("run_rez_lock_public_position_missing");
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `run_rez_lock:${state.stateVersion + 1}:${icePosition}`,
+      kind: "runner_run_ice_rez_lock",
+      visibility: "public",
+      side: "runner",
+      sourceDefinitionId: requireSourceDefinitionId(),
+      serverId,
+      serverLabel:
+        state.corp.servers.find((server) => server.id === serverId)?.label ??
+        serverId,
+      icePosition,
+      paidCredits: legalAction.costs[0]?.credits ?? 0,
+    });
+  }
   if (prepaid)
     applyRunStartCreditLoss(
       state,

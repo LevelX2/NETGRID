@@ -125,6 +125,7 @@ export type RunActionProjection = {
   spendLimit?: number;
   noNoisyBreakers: boolean;
   bypassFirstIce: boolean;
+  rezLockTargetPosition?: number;
   encounterIceStrengthDelta?: number;
   projectionStatus: RunnerRunActionProjectionStatus;
   evidence: string[];

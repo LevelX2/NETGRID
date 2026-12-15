@@ -992,6 +992,43 @@ export function buildRunnerMainActions(
               continue;
             if (!evaluateRunStartEligibility(state, server.id).allowed)
               continue;
+            if (makeRunEffect.lockChosenIceRezForRun) {
+              for (const [targetIceIndex, iceId] of server.ice.entries()) {
+                const ice = state.cardInstances[iceId];
+                if (
+                  !ice ||
+                  ice.zone.side !== "corp" ||
+                  ice.zone.zone !== "serverIce" ||
+                  ice.zone.serverId !== server.id ||
+                  ice.controller !== "corp"
+                )
+                  continue;
+                actions.push(
+                  action(
+                    state,
+                    "runner",
+                    "play_event",
+                    `${definition.title}: ICE ${targetIceIndex + 1} an ${server.label}`,
+                    id,
+                    [{ clicks: playEventClickCost, credits: eventPlayCost }],
+                    {
+                      cardId: id,
+                      serverId: server.id,
+                      runnerEventRun: true,
+                      targetIceIndex,
+                      runRezLockTargetPosition: targetIceIndex + 1,
+                      ...deterministicResourcePayload,
+                      ...eventCapabilityBinding?.payload,
+                    },
+                    {
+                      ...eventAbilityMetadata,
+                      executionParameters: { targetIceIndex },
+                    },
+                  ),
+                );
+              }
+              continue;
+            }
             actions.push(
               action(
                 state,

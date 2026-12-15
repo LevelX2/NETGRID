@@ -595,6 +595,16 @@ export function buildPlayerViewProjection(
               ],
             }
           : {}),
+        ...(state.run.rezLockedIceId
+          ? {
+              rezLockedVisibleIceId: visibleCorpCard(
+                state,
+                state.run.rezLockedIceId,
+                side,
+                "ice",
+              ).instanceId,
+            }
+          : {}),
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
