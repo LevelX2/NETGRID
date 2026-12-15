@@ -1127,4 +1127,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1140, "subroutine_rip_jack_out_cost"],
   [1160, "access_choose_icebreaker_to_mark"],
   [1172, "remove_one_public_virus_counter"],
+  [1184, "break_subroutine_then_return_source_to_grip"],
 ];

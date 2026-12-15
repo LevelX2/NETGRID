@@ -403,6 +403,9 @@ export function buildRunnerEncounterActions(
                   ...(singleBreakCost?.publicPayload ?? {
                     breakSubroutineBaseCost: breakAbility.cost.credits,
                   }),
+                  ...(breakAbility.returnsSourceToGripOnBreak
+                    ? { breakerReturnsToGripOnBreak: true }
+                    : {}),
                   ...icebreakerAbilityBindingPayload(breakAbility, breakerId),
                 },
                 host.actions.abilityMetadata(
@@ -641,6 +644,7 @@ function breakHasNoSecondaryPurpose(
     ability.onSuccessfulBreakEffects?.length ||
     ability.onUseEffects?.length ||
     ability.onUseEndRun ||
+    ability.returnsSourceToGripOnBreak ||
     ability.postBreakStealthLossSourceMode
   )
     return false;

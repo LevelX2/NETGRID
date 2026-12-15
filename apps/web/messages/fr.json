@@ -3183,6 +3183,8 @@
       "used": "utilisée",
       "declined": "refusée",
       "installedCardSacrificePaid": "{source} : {card} effacé dans {server} comme coût et {amount, plural, one {# crédit payé} other {# crédits payés}}.",
+      "breakerRemovedOnLeavingPlay": "{source} a été retiré de la partie en quittant le jeu.",
+      "breakerReturnedToGrip": "{source} est retourné dans la main.",
       "sourceTrashed": "{source} a été effacé.",
       "damagePreventionOpened": "{source} : le Runner choisit s’il prévient {amount} {damage} avec {sources}.",
       "damagePreventionOverloaded": "{source} en surcharge : {prevented} {damage} au Runner prévenus ; il en reste {final}.",

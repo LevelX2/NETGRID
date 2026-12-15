@@ -712,6 +712,7 @@ export function structuredBreakerAssessment(params: {
   let runEndTrashSourceIfUsed = false;
   let dependsOnRandomBreakAttempt = false;
   let sourceEntersMaintenance = false;
+  let sourceReturnsToGrip = false;
   let requiresStrengthComparison = false;
   while (remainingIndexes.size > 0) {
     const option = quote.breakOptions
@@ -786,6 +787,15 @@ export function structuredBreakerAssessment(params: {
     const freeUsesApplied = Math.min(uses, freeBreakUses);
     const paidUses = Math.max(0, uses - freeUsesApplied);
     freeBreakUses = Math.max(0, freeBreakUses - uses);
+    if (
+      option.consequences.some(
+        (effect) => effect.kind === "return_source_to_grip",
+      )
+    ) {
+      if (uses !== 1 || coveredIndexes.length !== remainingIndexes.size)
+        return undefined;
+      sourceReturnsToGrip = true;
+    }
     breakCost += paidUses * option.creditCost;
     const stealthLoss = option.consequences.find(
       (effect) => effect.kind === "lose_stealth_credits",
@@ -823,6 +833,7 @@ export function structuredBreakerAssessment(params: {
       0,
     );
   return {
+    ...(sourceReturnsToGrip ? { sourceReturnsToGrip: true as const } : {}),
     ...(sourceEntersMaintenance
       ? { sourceEntersMaintenance: true as const }
       : {}),

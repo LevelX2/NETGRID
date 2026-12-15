@@ -271,6 +271,10 @@ export function localizedActionButtonLabel(
       });
     case "break_subroutine": {
       const indexes = selectedSubroutineIndexes(action);
+      if (action.payload?.breakerReturnsToGripOnBreak === true)
+        return actionPresentationText(locale, "actionBreakAndReturnToGrip", {
+          number: (indexes[0] ?? 0) + 1,
+        });
       if (indexes.length > 1)
         return actionPresentationText(
           locale,

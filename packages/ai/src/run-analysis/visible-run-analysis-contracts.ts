@@ -93,6 +93,7 @@ export type BreakAssessment = {
   cost: number;
   /** Paid once for the selected break; the installed source stays in the rig. */
   sourceEntersMaintenance?: true;
+  sourceReturnsToGrip?: true;
   breakerInstanceId: string;
   breakerDefinitionId: number;
   breakerSubtypes: string[];

@@ -426,6 +426,7 @@ export type CardIcebreakerBreakMatcherImplementation =
   | { kind: "subroutine_traces" };
 
 export type CardIcebreakerBreakSideEffectImplementation =
+  | { kind: "return_source_to_grip" }
   | { kind: "add_source_credits_at_run_end"; amount: number }
   | {
       kind: "lose_bits_from_stealth_sources";

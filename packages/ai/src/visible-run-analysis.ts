@@ -630,6 +630,14 @@ function assessKnownRezzedIcePathBranch(
   const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
   const spendPathBreak = (assessment: BreakAssessment) => {
+    if (assessment.sourceReturnsToGrip) {
+      const index = rigCards.findIndex(
+        (card) => card.instanceId === assessment.breakerInstanceId,
+      );
+      if (index < 0)
+        throw Error("projected_return_to_grip_breaker_source_unavailable");
+      rigCards.splice(index, 1);
+    }
     if (assessment.sourceEntersMaintenance) {
       const source = rigCards.find(
         (card) => card.instanceId === assessment.breakerInstanceId,

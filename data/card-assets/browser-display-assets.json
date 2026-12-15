@@ -5879,6 +5879,22 @@
             }
           },
           {
+            "cardId": 1184,
+            "printingId": "repeat_intrusion_patterns_rip-r007",
+            "title": {
+              "de": "Icepick™-Prototyp",
+              "en": "Icepick™ Prototype"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-en-232164723c7fbfad.webp",
+              "sha256": "232164723c7fbfad5b2da69adc1f9e62c6be5866d116a0e805623a05f07bf0bd"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-de-1239f9d444298046.webp",
+              "sha256": "1239f9d444298046d63aaeb84534c7f4626530edcede834d74c3c3ae841c098f"
+            }
+          },
+          {
             "cardId": 1188,
             "printingId": "repeat_intrusion_patterns_rip-r011",
             "title": {
