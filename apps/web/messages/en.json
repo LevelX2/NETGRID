@@ -2087,6 +2087,10 @@
         "identity": "Identity"
       },
       "subtype": {
+        "rockerboy": "Rockerboy",
+        "cop": "Cop",
+        "media": "Media",
+        "fixer": "Fixer",
         "access_control": "Access Control",
         "advertisement": "Advertisement",
         "ai": "AI",

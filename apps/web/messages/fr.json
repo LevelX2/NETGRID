@@ -2087,6 +2087,10 @@
         "identity": "Identité"
       },
       "subtype": {
+        "rockerboy": "Rockerboy",
+        "cop": "Policier",
+        "media": "Médias",
+        "fixer": "Intermédiaire",
         "access_control": "Contrôle d’accès",
         "advertisement": "Publicité",
         "ai": "IA",
