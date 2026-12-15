@@ -153,8 +153,14 @@ Browseranmeldung. Ein erneuter Bootstrap wird serverseitig abgewiesen.
 ## Einladungen und Resets
 
 Administratoren erzeugen Einladungen und Resetlinks über die Accountoberfläche
-beziehungsweise die geschützten Admin-Endpunkte. Für eine lokale
-Betreiberoperation stehen zusätzlich zur Verfügung:
+beziehungsweise die geschützten Admin-Endpunkte. Auf dem
+[Ubuntu-VPS](linux-release-output.md#anmeldung-und-einladungen) wählt
+der Empfänger den Spielernamen bei der Registrierung. Die Administration
+erstellt beliebig viele unabhängige Einmalcodes ohne vorab reservierte
+Konten. Erst bei erfolgreicher Einlösung werden der Code beansprucht und
+das Konto mit Passwortprüfwert in einer Transaktion gespeichert.
+
+Für den lokalen Betrieb mit vorgegebenem Namen gibt es zusätzlich diese Befehle
 
 ```powershell
 corepack pnpm account:auth -- invite runner1 "Runner Eins"
@@ -167,8 +173,8 @@ liegt nur sein HMAC-Hash. Ein Invite ist standardmäßig 72 Stunden, ein Reset
 
 ## Sicherheitsverhalten
 
-- Keine Registrierung im Deploymentprofil `private_internet` und keine
-  E-Mail-Erhebung in dieser Stufe.
+- Im Deploymentprofil `private_internet` ist die Registrierung nur mit
+  gültiger Einladung möglich. Eine E-Mail-Adresse ist nicht erforderlich.
 - Browser erhalten den Session-Rohwert ausschließlich als `HttpOnly`-Cookie.
 - Login-, Invite- und Resetmutationen verlangen eine erlaubte Origin;
   eingeloggte Mutationen zusätzlich `X-NETGRID-CSRF`.
@@ -188,7 +194,7 @@ Vor einer SQLite-Schemamigration erzeugt die autoritative Storage-Kette ein
 Backup im konfigurierten Backupverzeichnis. Für manuelle Sicherung und Restore
 gelten dieselben konsistenten SQLite-Regeln wie im Storage-Runbook; die Tabellen
 `accounts`, `account_password_credentials`, `account_sessions`,
-`account_invites`, `account_reset_tokens`, `account_decks`,
+`account_invites`, `account_registration_invites`, `account_reset_tokens`, `account_decks`,
 `account_match_participants`, `account_game_results` und
 `account_series_results` müssen gemeinsam gesichert werden.
 

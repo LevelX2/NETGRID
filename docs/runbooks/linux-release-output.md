@@ -1,4 +1,4 @@
-# Linux-Paket für den privaten NETGRID-Server
+# Linux-Paket für den NETGRID-Spielserver
 
 Das Archiv enthält den Next.js-Webclient, den Spielserver mit KI-Worker,
 die Konten- und SQLite-Werkzeuge und native Bildbibliotheken für Linux x64
@@ -56,7 +56,7 @@ Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
 mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
 StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, gesperrte Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
-Der Kontotest verwendet einen Testadministrator und drei Einmalcodes.
+Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
 den Wechsel der Sitzung und die Abmeldung mit anderen aktiven Konten.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
@@ -94,49 +94,38 @@ setzt keine persönlichen Kartenbilder voraus. Freigegebene Bilder liegen
 unter `card-images/` und lokalisierte deutsche Bilder unter
 `card-assets/localized/de/` im Datenverzeichnis.
 
-## Grenzen des Tests
+## Dauerbetrieb auf dem Ubuntu-VPS
 
-Die HTTPS-Origin im Test ist ein Konfigurationswert. Der Test spricht die
-beiden internen HTTP-Dienste direkt an. Es gibt keine öffentliche Freigabe.
-Vor dem Browserbetrieb eine gemeinsame HTTPS-Adresse mit zutreffender
-Aufteilung der Web- und Spielserverrouten sowie WebSocket-Upgrade für
-`/ws` prüfen. Für den ersten privaten Test den Zugang auf den Betreiber
-beschränken. `invite_only` schützt die Kontoregistrierung. Gastzugriff,
-privilegierte KI-Diagnosen und die gemeinsame Deckbibliothek müssen vor
-einer Öffnung für weitere Personen gesondert abgesichert werden.
+Die gemeinsame Adresse für Administrator und Spieler lautet
+[https://vmd216724.contaboserver.net/](https://vmd216724.contaboserver.net/).
+Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
+Der bisherige Windows-Starter öffnet über den lokalen Tunnel eine Weiterleitung.
+Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
-## Privater Dauerbetrieb auf dem Ubuntu-VPS
+| Dienst | Bindung auf dem VPS | Aufgabe |
+| --- | --- | --- |
+| nginx | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
+| nginx | 127.0.0.1:18443 | Healthcheck des alten Starters und Weiterleitung |
+| netgrid-web | 127.0.0.1:19124 | Next.js, Kartenkatalog, Kartenbilder und Deckeditor |
+| netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
 
-Die Erstinstallation verwendet Build `11717` aus `3bd8095af`. Der reguläre
-Windows-Start und die lokale Entwicklungsdatenbank bleiben unabhängig.
+Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
+für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://vmd216724.contaboserver.net`.
+Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
+Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
+Die Firewall erlaubt SSH, HTTP und HTTPS.
 
-1. Im persönlichen Windows-Startmenü **NETGRID Privatserver** wählen.
-   Der Starter verwendet den vorhandenen Windows-SSH-Agent, prüft den
-   bekannten Server und öffnet nach HTTPS-Prüfung Edge unter
-   `https://127.0.0.1:18443/`. Er kann einen laufenden Tunnel wiederverwenden.
-2. **NETGRID Verbindung trennen** schließt den zugehörigen Tunnel.
-   Das Schließen des Browsers allein lässt ihn geöffnet. Andere Programme
-   auf demselben PC können die Loopback-Adresse währenddessen erreichen.
-   Die SSH-Anmeldung und die erforderliche Anmeldung im Spiel sind getrennt.
-3. Der lokale Starter und das öffentliche Zertifikat liegen unter
-   `%LOCALAPPDATA%\NETGRID\VPS`. Die Verknüpfungen verwenden
-   `Privatserver.ps1` zum Öffnen und `Privatserver.ps1 -Disconnect` zum
-   Trennen. Mit `-CheckOnly` verbindet der Starter ohne Browserstart.
-   Bei Zertifikatswechsel vor Ablauf auch den Fingerabdruck im Starter
-   und den Vertrauenseintrag im Windows-Benutzerkonto prüfen und erneuern.
-   Keine Zertifikatswarnung übergehen.
+Für den öffentlichen Zugang `scripts/linux/private-access/contabo.conf`
+als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
+Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
+liegen unter `/opt/netgrid/private-access/`. Die Startseite und die
+Codeeinlösung sind öffentlich. Die Spieloberfläche braucht eine Anmeldung.
 
-| Dienst                   | Bindung auf dem VPS | Aufgabe                                                       |
-| ------------------------ | ------------------- | ------------------------------------------------------------- |
-| `nginx.service`          | `127.0.0.1:18443`   | HTTPS und WebSocket-Upgrade über die lokale SSH-Weiterleitung |
-| `netgrid-web.service`    | `127.0.0.1:19124`   | Next.js, Kartenkatalog, Kartenbilder und Deckeditor           |
-| `netgrid-server.service` | `127.0.0.1:19125`   | Spiel, Konten, Standarddecks, Replays und `/ws`               |
-
-Alle drei Dienste starten über systemd. Das nginx-Drop-in
-`/etc/systemd/system/nginx.service.d/netgrid.conf` wählt ausdrücklich
-`/etc/netgrid/nginx.conf` aus. Diese Konfiguration blockiert fremde
-Origins und Wartung. Bei neuen API-Routen die Zuordnung prüfen.
-Die Firewall benötigt für diesen Zugriff nur den bestehenden SSH-Zugang.
+Certbot nutzt den Webroot `/var/www/netgrid-acme` und `certbot.timer`.
+Der ausführbare Hook `/etc/letsencrypt/renewal-hooks/deploy/50-netgrid-nginx`
+aus `renew-nginx.sh` (LF) prüft die Konfiguration und lädt nginx nach
+einer Erneuerung neu. Für die Funktionsprüfung
+`sudo certbot renew --dry-run --run-deploy-hooks` verwenden.
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
 Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
@@ -149,9 +138,12 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Für Build `11721` gehören das Programmverzeichnis aus `c52e2c66d` und
-`/opt/netgrid/private-access-11721` zusammen. Für die Rückkehr bleiben
-Build `11717` und `/opt/netgrid/private-access-11717` erhalten.
+Der öffentliche Stand ist Build `11723` aus `16364ac7b` mit
+`/opt/netgrid/private-access-11723`. Zur Rückkehr zum Tunnelbetrieb mit
+Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
+`systemctl daemon-reload` ausführen und die Zugangsschicht
+`private-access-11721` mit `with-acme.conf` aktivieren. Dann ist die
+Anmeldung für externe Spieler nicht erreichbar.
 Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
 `/home/ubuntu/netgrid-packages/`.
 
@@ -171,25 +163,20 @@ systemctl is-enabled nginx netgrid-web netgrid-server
 systemctl is-active nginx netgrid-web netgrid-server
 sudo nginx -t -c /etc/netgrid/nginx.conf
 sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
-sudo openssl x509 -in /etc/netgrid/loopback.crt -noout -dates -fingerprint -sha256
+curl -fsS https://vmd216724.contaboserver.net/ -o /dev/null
+sudo certbot certificates
 ss -ltn
 ```
 
 Der Healthcheck muss `private_internet`, die erwartete Buildkennung
 und einen betriebsbereiten SQLite-Speicher melden. Nach einem Update
-auch den Browser über den Tunnel, ein Kartenbild, die Deckrouten und
-`wss://127.0.0.1:18443/ws` prüfen. Bei Zugriffsproblemen die
-Loopback-Bindung beibehalten.
+die öffentliche Anmeldung und Sperre der Spiel-API ohne Sitzung prüfen.
+Im isolierten Testbetrieb zusätzlich Kontotrennung, Deckformate und
+WebSocket-Verbindungen testen. Läuft ein separater nginx-Testprozess als
+anderer Benutzer, braucht er für große Deckanfragen einen eigenen
+beschreibbaren `client_body_temp_path`.
 
 ### Anmeldung und Einladungen
-
-Die Dateien in `scripts/linux/private-access/` gehören auf dem VPS nach
-`/opt/netgrid/private-access/`. Die dortige `nginx.conf` wird als
-`/etc/netgrid/nginx.conf` eingesetzt. Vor dem Neuladen mit
-`sudo nginx -t -c /etc/netgrid/nginx.conf` prüfen. Nur die private
-Loopback-Origin ist konfiguriert. Die internen Dienste benötigen diese
-Zugangsschicht. Sie bleiben auf Loopback und dürfen nicht direkt
-weitergeleitet werden.
 
 Ohne Sitzung zeigt die Startseite die Anmeldung. Auch die Annahme eines
 Einladungs- oder Rücksetzcodes und der reduzierte Healthcheck für den
@@ -211,24 +198,17 @@ durch den Browser verzögert werden.
 Der Spielserver bindet WebSockets beim Aufbau an eine Kontositzung.
 Er prüft diese vor eingehenden Nachrichten, bei einem Widerruf und alle
 15 Sekunden. Ein Widerruf schließt betroffene Verbindungen mit Code 4001.
-Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Vor einer
-Öffnung für weitere Spieler die Trennung zweier Spielerkonten einschließlich
-Decks, Match und Reconnect separat prüfen. Der lokale Windows-Start
-behält seinen bisherigen Kontomodus.
+Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Der lokale
+Windows-Start behält seinen bisherigen Kontomodus.
 
-Unter **Account → Administration → Account einladen** Anmeldenamen und
-Anzeigenamen reservieren und **Einladungslink erzeugen** wählen. Nur an
-die beabsichtigte Person geben. Der Link enthält den Code. Die erste
-erfolgreiche Einlösung legt das Passwort fest und aktiviert ein normales
-Spielerkonto. Die Gültigkeit beträgt standardmäßig 72 Stunden. Der Code
-weist den Besitz des Links nach. Weitergabe vor dem Einlösen ist möglich.
-
-Die Adresse `127.0.0.1` verweist auf den jeweiligen Rechner. Ein
-Einladungslink vom privaten Starter vermittelt daher keinen Netzwerkzugang.
-Keine SSH-Administrationsdaten weitergeben. Vor einer externen Einladung
-braucht es einen getrennten privaten Zugangsweg oder eine ausdrücklich
-freigegebene gemeinsame HTTPS-Origin mit passender Proxy-Konfiguration.
-Die Spieleranmeldung bleibt auch dort erforderlich.
+Unter **Profil → Administration → Einladungscode erstellen** erzeugt
+jeder Klick einen weiteren unabhängigen Code ohne festes Kontingent.
+Die Ansicht zeigt den Code und den zugehörigen Link mit `#invite=`.
+Vor dem Verlassen kopieren und nur der vorgesehenen Person übermitteln.
+Die erste erfolgreiche Einlösung innerhalb von 72 Stunden erstellt ein
+Spielerkonto. Der Spieler wählt seinen Anmelde- und Anzeigenamen selbst
+und legt ein eigenes Passwort fest. Ein belegter Name verbraucht den
+Code nicht. Wer den Code vor der Einlösung erhält, kann ihn verwenden.
 
 ### Spielerdaten sichern und zurückspielen
 
