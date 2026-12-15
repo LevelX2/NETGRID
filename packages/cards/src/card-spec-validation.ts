@@ -3307,6 +3307,18 @@ function assertCapabilityIdentities(
         currentPath,
         "requires a positive direct printed stealth loss per source",
       );
+    if (
+      record.perRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "run_duration_jack_out_cost" ||
+        record.perRunnerIcebreakerCounter !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a positive direct printed jack-out price per RIP",
+      );
     if (record.countPerRunnerIcebreakerCounter !== undefined) {
       const count = closedObject(
         record.countPerRunnerIcebreakerCounter,

@@ -5559,6 +5559,22 @@
             }
           },
           {
+            "cardId": 1140,
+            "printingId": "repeat_intrusion_patterns_rip-c040",
+            "title": {
+              "de": "Signalsperre",
+              "en": "Signal Lock"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-en-6ce4266fe501eadc.webp",
+              "sha256": "6ce4266fe501eadc5aa5fc30285682798172308d473097e3e541ccecdbe68f87"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-de-f1d1a399ae84df33.webp",
+              "sha256": "f1d1a399ae84df3382443daa54edbc19ec8e70ba77f066adfee4bff7db76e83f"
+            }
+          },
+          {
             "cardId": 1141,
             "printingId": "repeat_intrusion_patterns_rip-c041",
             "title": {

@@ -540,6 +540,12 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "set_run_jack_out_additional_cost",
+          ...(subroutine.perRunnerIcebreakerCounter !== undefined
+            ? {
+                jackOutCostPerRunnerIcebreakerCounter:
+                  subroutine.perRunnerIcebreakerCounter,
+              }
+            : {}),
           amount: requirePositiveSubroutineAmount(
             subroutine.amount,
             subroutine.kind,

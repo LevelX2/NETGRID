@@ -657,7 +657,7 @@ export function buildPlayerViewProjection(
                 locked:
                   state.run.nextEncounterJackOutLock === true ||
                   state.run.jackOutLockedForRun === true,
-                additionalCost: runJackOutAdditionalCost(state.run),
+                additionalCost: runJackOutAdditionalCost(state.run, state),
               },
             }
           : {}),

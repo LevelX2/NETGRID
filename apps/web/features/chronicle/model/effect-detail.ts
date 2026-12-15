@@ -196,6 +196,20 @@ export function chronicleEffectDetail(
       "run",
     );
   }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.reason === "rip_run_jack_out_cost"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("chronicle_rip_jack_out_cost_unbound");
+    return say("ripRunJackOutCost", { amount }, "run");
+  }
   if (effect.kind === "look_top_stack_take_matching") {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
       throw Error("chronicle_automatic_stack_inspection_binding_missing");

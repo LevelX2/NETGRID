@@ -3074,6 +3074,8 @@
       "socialAutoPass": "{subject} : glace {number} passée automatiquement sur {server} grâce à Social Engineering ; le piratage continue.",
       "passProgramTrashChoice": "{subject} : poursuite malgré {source} ; un programme installé doit être effacé ({count} candidats).",
       "viralProgramTrashed": "{subject} : {count} {count, select, 1 {programme} other {programmes}} effacés à cause de Viral 15 : {card}.",
+      "ripRunJackOutCost": "{source} : se déconnecter coûte {amount} par pion RIP pour le reste du piratage.",
+      "jackOutPaidNoAccess": "{amount} payés pour se déconnecter ; aucun accès à {server}.",
       "jackOutNoAccess": "Aucune carte n'a été accédée sur {server}.",
       "viralJackOut": "Viral 15 : {amount} {amount, select, 1 {crédit} other {crédits}} payés pour se déconnecter ; aucun accès à {server} et aucun programme effacé.",
       "rio": "{subject} : passage de {ice} sur {server}. Rio de Janeiro City Grid obtient {roll} – {outcome}.",

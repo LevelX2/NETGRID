@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 50 spielbar · 104 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 51 spielbar · 103 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 39 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 40 von 77 Karten spielbar
 
 ### Agenda
 
@@ -470,7 +470,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C040 · Signalsperre / Signal Lock
 
-**ICE – Sentry / RIP** · Rez 4 · Stärke 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 4
+**ICE – Sentry / RIP** · Rez 4 · Stärke 0 · Common · [ID 1140](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c040_signal-lock.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 4
 
 **DE** → Für den Rest des Runs muss der Runner zum Ausstöpseln [1] für jeden RIP-Marker auf seinen Icebreakern zahlen.<br>
 → Beende den Run.<br>

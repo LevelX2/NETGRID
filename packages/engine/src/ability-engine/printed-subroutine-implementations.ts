@@ -263,6 +263,12 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "set_run_jack_out_additional_cost",
+      ...(subroutine.perRunnerIcebreakerCounter !== undefined
+        ? {
+            jackOutCostPerRunnerIcebreakerCounter:
+              subroutine.perRunnerIcebreakerCounter,
+          }
+        : {}),
       amount,
       ...(breakTags.length ? { breakTags } : {}),
     };
