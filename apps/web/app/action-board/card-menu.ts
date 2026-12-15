@@ -67,6 +67,23 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "play_operation" &&
+    action.payload?.runnerPublicZoneMode !== undefined
+  ) {
+    const targetId = action.payload.runnerPublicZoneTargetDefinitionId;
+    const target =
+      typeof targetId === "number" &&
+      publicCardTitle(targetId, cardPresentationsById, locale);
+    if (!target) throw Error("operation_public_zone_target_label_unbound");
+    return actionPresentationText(
+      locale,
+      action.payload.runnerPublicZoneMode === "trash_resource"
+        ? "actionTrashPublicUniqueResource"
+        : "actionRemoveRunnerHeapCard",
+      { target },
+    );
+  }
+  if (
+    action.type === "play_operation" &&
     typeof action.payload?.operationRdTrashAmount === "number"
   )
     return actionPresentationText(locale, "actionTrashRdForIncome", {

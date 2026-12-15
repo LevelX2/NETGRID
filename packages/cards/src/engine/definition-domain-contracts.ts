@@ -84,6 +84,10 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "trash_unique_resource_or_remove_heap_then_bad_publicity";
+      badPublicity: number;
+    }
+  | {
       kind: "trash_up_to_from_rd_gain_credits";
       maximum: number;
       creditsPerCard: number;

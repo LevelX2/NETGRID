@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "7247ce2486fb5298fca2d4689d150beee6360b1160a6218b00918aae78aa9ed6",
+    "artworkManifest": "003d8dcd75629013df6fd08d479cefefac27cc95ce3ed770bc2181623fefadcb",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "5159fed967439b246917969742e3ced8fa8de09ec2e1cfbfcae3813663825192",
+    "renderer": "70e32d9a29a8474220d43f86ffff54683f8e2ffb52a93e311e8101ff8baf3787",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -630,6 +630,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-en-33717347f61d38c3.webp",
         "sha256": "33717347f61d38c3d8deba1248c89608eaa18cc2122eb1922422d091e73d6e15"
+      }
+    },
+    {
+      "cardId": 1156,
+      "printingId": "repeat_intrusion_patterns_rip-c056",
+      "printedSpecSHA256": "f277a48d79a8cb2a59743dd6974074251eead9c619477ccf6cc22b96a258f338",
+      "title": { "de": "Kontakte zur Unterwelt", "en": "Underworld Resources" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-de-7d89e32853ff7739.webp",
+        "sha256": "7d89e32853ff7739dcc6f85ae409f6b5f82323babe04f6f035c7ade9ced522c3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-en-d3bd128f6f75bd70.webp",
+        "sha256": "d3bd128f6f75bd70e0f48a30733d5ef2dfcccb334cce2d10ec3c0e2f6effffee"
       }
     },
     {

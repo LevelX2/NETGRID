@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 67 spielbar · 87 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 68 spielbar · 86 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -640,7 +640,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C056 · Kontakte zur Unterwelt / Underworld Resources
 
-**Operation – Gray Ops / Bad Publicity** · Spielkosten 4 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 4
+**Operation – Gray Ops / Bad Publicity** · Spielkosten 4 · Uncommon · [ID 1156](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c056_underworld-resources.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 4
 
 **DE** Trashe kostenlos eine einzigartige, nicht verborgene Ressource oder nimm eine Karte aus der Ablage des Runners und entferne sie aus dem Spiel. Erhalte 2 Punkte schlechte Publicity.
 

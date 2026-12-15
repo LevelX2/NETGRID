@@ -2,6 +2,11 @@ import {
   resolveTrashUpToFromRd,
   trashUpToFromRdActions,
 } from "./corp-operation-trash-from-rd";
+import {
+  resolveRunnerPublicZoneDisruption,
+  runnerPublicZoneDisruptionActions,
+  runnerPublicZoneDisruptionTargets,
+} from "./corp-operation-runner-public-zones";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import {
   innermostHqIcePlacementTargets,
@@ -304,6 +309,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "trash_unique_resource_or_remove_heap_then_bad_publicity":
+      return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
       return true;
     case "draw_corp_cards_then_order_hq_on_rd":
@@ -389,6 +396,9 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "trash_unique_resource_or_remove_heap_then_bad_publicity":
+      resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
+      return;
     case "trash_up_to_from_rd_gain_credits":
       resolveTrashUpToFromRd(host.state, legalAction, definition, utility);
       return;
@@ -818,6 +828,16 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (
+    utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
+  )
+    return runnerPublicZoneDisruptionActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
   if (utility?.kind === "trash_up_to_from_rd_gain_credits")
     return trashUpToFromRdActions(
       host.state,
