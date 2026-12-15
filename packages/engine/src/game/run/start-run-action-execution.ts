@@ -8,6 +8,10 @@ import {
 } from "@netgrid/shared";
 import type { StartRunOptions } from "./run-core-execution";
 import type { RunTaxPaymentResult } from "./run-duration-payment";
+import {
+  completeRequiredInstallRun,
+  verifyRequiredInstallRunAction,
+} from "./required-install-run";
 import { assertRunStartEligible } from "./run-start-eligibility";
 import { applyRunStartCreditLoss } from "./run-start-cost-facts";
 
@@ -53,10 +57,14 @@ export function executeStartRunAction(
   >;
   assertRunStartEligible(host.state, serverId);
   const flags = host.turn.ensureRunnerTurnFlags();
+  const requiredInstallRun = verifyRequiredInstallRunAction(
+    host.state,
+    legalAction,
+  );
   const pendingSequence = nextMultiServerSuccessSequence(flags);
   const nextSequenceServerId = pendingSequence?.pendingServerIds[0];
   const bodyweightExtraRunPending = flags.successfulRunExtraRunPending === true;
-  if (bodyweightExtraRunPending) {
+  if (!requiredInstallRun && bodyweightExtraRunPending) {
     if (
       legalAction.payload?.bonusRunNoClick !== true ||
       !isCardDefinitionId(legalAction.payload?.bonusRunSource) ||
@@ -65,7 +73,7 @@ export function executeStartRunAction(
       throw new Error(
         "Das unmittelbare Bodyweight-Fenster erlaubt nur den angebotenen Bonus-Run.",
       );
-  } else if (pendingSequence && nextSequenceServerId) {
+  } else if (!requiredInstallRun && pendingSequence && nextSequenceServerId) {
     if (
       legalAction.payload?.multiServerSuccessSequenceRun !== true ||
       legalAction.payload?.bonusRunNoClick !== true
@@ -115,7 +123,9 @@ export function executeStartRunAction(
     ].sort();
     host.state.runner.clicks += 1;
   }
-  if (legalAction.payload?.bonusRunNoClick === true) {
+  if (requiredInstallRun) {
+    completeRequiredInstallRun(host.state);
+  } else if (legalAction.payload?.bonusRunNoClick === true) {
     if (legalAction.payload?.multiServerSuccessSequenceRun !== true) {
       flags.bonusRunPending = false;
       flags.successfulRunExtraRunPending = false;

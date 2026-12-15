@@ -1,3 +1,4 @@
+import { quoteCorpRootInstallRezCredits } from "../../payment/corp-rez-cost";
 import type {
   CardInstanceId,
   ChoiceOption,
@@ -51,7 +52,7 @@ function profile(host: ScoreDrawOrInstallHost, source: CardInstanceId) {
 /** Enumerates normal placement, replacement, uniqueness and payment rules without
  * granting a click or temporarily entering the main-action window. */
 function installOffers(host: ScoreDrawOrInstallHost): InstallOffer[] {
-  const { state, cards, servers, payment } = host.install;
+  const { state, cards, servers } = host.install;
   const destinations: Array<{ serverId: ServerId; server: CorpServer }> =
     state.corp.servers
       .filter(
@@ -81,7 +82,7 @@ function installOffers(host: ScoreDrawOrInstallHost): InstallOffer[] {
           ? 0
           : host.iceInstallCost(cardId, server)
         : servers.rootInstallRezzesOnInstall(definition)
-          ? payment.rezCostForCard(cardId)
+          ? quoteCorpRootInstallRezCredits(state, cardId, serverId)
           : 0;
       if (!Number.isSafeInteger(credits) || credits < 0)
         throw Error("score_draw_or_install_price_invalid");

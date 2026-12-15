@@ -16,13 +16,18 @@ export function trashProtectionOutcomes(
   if (
     typeof payload.accessTrashTotalCost === "number" &&
     typeof payload.accessTrashCostModifier === "number" &&
-    payload.accessTrashCostModifier > 0
+    (payload.accessTrashCostModifier > 0 || payload.accessTrashCostModifier < 0)
   ) {
     results.push(
-      t("details.fortTrashPrice", {
-        amount: payload.accessTrashTotalCost,
-        modifier: payload.accessTrashCostModifier,
-      }),
+      t(
+        payload.accessTrashCostModifier > 0
+          ? "details.fortTrashPrice"
+          : "details.accessTrashDiscountPrice",
+        {
+          amount: payload.accessTrashTotalCost,
+          modifier: Math.abs(payload.accessTrashCostModifier),
+        },
+      ),
     );
   }
   for (const [field, key] of [

@@ -6,6 +6,7 @@ import type {
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
+  stateDependentCreditEffect,
 } from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
@@ -90,12 +91,19 @@ export function validateRunnerDrawTaxQuote(
         "projectedCreditsPaid",
         "projectedTagsAdded",
         "creditsAfterResourceEffectsAndTaxes",
+        "projectedCreditsGained",
         "deferredTagRemoval",
       ].some((k) => k in q)
     )
       return fail();
     return { ...base, complete: false, reason: q.reason };
   }
+  const hasCreditFormula = ability.effects.some(
+    (effect) => stateDependentCreditEffect(effect) !== undefined,
+  );
+  const hasDraw = ability.effects.some(
+    (effect) => effect.kind === "draw_cards",
+  );
   if (
     q.complete !== true ||
     !integer(q.drawCount) ||
@@ -105,8 +113,14 @@ export function validateRunnerDrawTaxQuote(
     !integer(q.projectedTagsAdded) ||
     q.projectedCreditsPaid + q.projectedTagsAdded !==
       q.drawCount * q.sourceCount ||
-    q.drawCount !== action.payload.projectedGrossDrawCount ||
-    q.sourceCount !== action.payload.visibleDrawTaxSourceCount
+    (hasDraw
+      ? q.drawCount !== action.payload.projectedGrossDrawCount ||
+        q.sourceCount !== action.payload.visibleDrawTaxSourceCount
+      : !hasCreditFormula || q.drawCount !== 0 || q.sourceCount !== 0) ||
+    (hasCreditFormula
+      ? !integer(q.projectedCreditsGained) ||
+        q.projectedCreditsGained !== action.payload.gainCreditsAmount
+      : q.projectedCreditsGained !== undefined)
   )
     return fail();
   const deferredIndex = ability.effects.findIndex(
@@ -137,6 +151,9 @@ export function validateRunnerDrawTaxQuote(
     projectedCreditsPaid: q.projectedCreditsPaid,
     projectedTagsAdded: q.projectedTagsAdded,
     creditsAfterResourceEffectsAndTaxes: q.creditsAfterResourceEffectsAndTaxes,
+    ...(q.projectedCreditsGained !== undefined
+      ? { projectedCreditsGained: q.projectedCreditsGained }
+      : {}),
     ...(q.deferredTagRemoval
       ? {
           deferredTagRemoval: {
@@ -166,19 +183,27 @@ export function currentRunnerDrawTaxQuote(
         a.kind === (activated ? "activated" : "on_play") &&
         a.capabilityKey === action.payload?.cardImplementationAbilityKey,
     );
-  const needed =
+  const orderedDraw =
     ability &&
-    ability.effects.some((e) => e.kind === "draw_cards") &&
+    ability.effects.some((effect) => effect.kind === "draw_cards") &&
     (ability.effects.some(
-      (e, index) =>
-        index > 0 && e.kind === "remove_tags" && e.mode === "up_to_amount",
+      (effect, index) =>
+        index > 0 &&
+        effect.kind === "remove_tags" &&
+        effect.mode === "up_to_amount",
     ) ||
-      ability.effects.some((e) =>
+      ability.effects.some((effect) =>
         [
           "gain_credits",
           "lose_credits",
           "gain_credits_for_runner_trash_history",
-        ].includes(e.kind),
+        ].includes(effect.kind),
+      ));
+  const needed =
+    orderedDraw ||
+    (ability &&
+      ability.effects.some(
+        (effect) => stateDependentCreditEffect(effect) !== undefined,
       ));
   const q = validateRunnerDrawTaxQuote(action);
   if (!q) {

@@ -35,6 +35,148 @@ Verantwortung:
 Der Plan darf nicht pauschal jedes Central mit einem ICE versehen. Er folgt
 Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
+## Aufgabenwahl der Corporation
+
+Der Simulator prüft in `corpStrategyExperiment` mit `scope: "tasks"` die
+Wahl zwischen Aufgaben. Im regulären Spiel gibt es keinen Modellaufruf.
+Die bisherige Linie bleibt der Vertreter ihrer Aufgabe. Für die übrigen
+Aufgaben nimmt der Zugplaner die jeweils erste zulässige Linie aus der
+geordneten Suchfront, danach aus den geordneten zusätzlichen Anfängen.
+Erst dann sortiert er die anonymen Angebote für die Bewertung. Ein
+Bewertungswechsel wählt eine ganze Linie mit ausführender Planinstanz,
+Step, Ziel, Kosten und aktueller LegalAction. Der Bewerter kann keine
+andere Ausführung derselben Aufgabe einsetzen. Gleiche Werte erhalten
+die bisherige Wahl.
+
+Der Vergleich verlangt gleichen Vorrang in P4 bis P6, gleiche geforderte,
+erfüllte und zurückgestellte Verpflichtungen und keine Verletzung.
+Gebundene Ausführung, Wertungsbudgets und die Prioritäten P1 bis P3
+bleiben geschützt. Im privaten Nachweis bezeichnet `same_task` die
+zusätzlichen Ausführungen. Die Rohbindung bleibt außerhalb der
+Modelleingabe.
+
+Bei konkurrierendem Schutz bindet `planCorpProtection` die Wertungsroute
+und die tatsächlich angebotenen anderen Schutzschritte gemeinsam vor
+der Festlegung der verteidigenden Instanz. `tasks` hält die konkreten
+Bindungen. `offers` enthält nur den Aktionstyp, aktuelle Klick- und
+Kreditkosten sowie die gegebenenfalls vorliegende Installations-,
+Rez- und Reserveprojektion. Fehlende Projektionen bleiben unbekannt.
+Der Vergleich berücksichtigt nur verschiedene Befehle. Eine
+Unterstützung ohne aktuell ausführbare Gegenaktion bleibt beim
+bestehenden Vorrang. Die feste Wertungspräferenz bei P4 gegen P5 oder
+P6 gilt ausschließlich im regulären Schutzvergleich. Wiederholter
+Zugriff, HQ-Gefährdung und die bewiesene Eröffnungsfrist gehen vor.
+Eine vorab durchgerechnete Platzierung zählt erst mit eigener
+zugelassener Linie als freies Angebot des Zugplaners. Die
+[Versuchsergebnisse](learned-evaluation.md#aufgabenwahl-auf-neuen-deckfamilien)
+weisen diese Stufen getrennt aus.
+
+Für eine isolierte Gegenprobe markiert der Simulator mit
+`mode: "protection"`, `scope: "tasks"` und `actionIndex` genau eine
+Entscheidung vor der Bindung. Nur der reguläre Vergleich P4 gegen P5
+oder P6 ohne akute oder abschließende Gefahr an den Zentralen kann
+`evaluateProtection` aufrufen. Der Aufruf liefert zwei endliche Werte
+für Wertung und allgemeine Verteidigung. Bei Gleichstand bleibt die
+Wertung vorn. Die Verteidigung bestimmt den konkreten Schritt.
+Die frühe Prüfung und die spätere Planbildung müssen dieselben
+Angebote, Projekt- und Bedarfsbindungen verwenden. Sie teilen sich ein
+einmalig berechnetes Ergebnis.
+
+Eine aktive Bindung im aktuellen Zug sperrt den Versuch. Bei Zugwechsel
+darf die abgelaufene Bindung mit zugehöriger Ausführungsberechtigung
+die neue Wahl freigeben. Maßgeblich ist derselbe Zugschlüssel wie bei
+der regulären Planfortsetzung. Der Simulator verlangt anschließend
+die gewählte Aktion in der tatsächlich ausgeführten Verteidigungslinie.
+Ein unerreichbares Angebot oder eine andere ausführende Instanz beendet
+die Probe mit einer Diagnose. Die Probe ändert weder die Prioritäten im
+normalen Spiel noch die gespeicherten Trainingspaare.
+
+### Dasselbe ICE in der finanzierten Eröffnung
+
+Die Einstufung P3 für einen produktiven Einbau bei materiellem
+Zentralenrisiko kommt aus `corpGenericDefensePriorityClass`. Sie regelt
+die Dringlichkeit des Verteidigungsauftrags. Ob die Zentrale damit auch
+das erste ICE erhalten muss, entscheidet der Vergleich der Schutzaufträge
+in `planCorpProtection`. Schon die reguläre Eröffnungsregel erlaubt hier
+eine finanzierte Wertungsroute mit P4 vor P3. Diese eng begrenzte
+Präferenz lässt sich im Simulator mit `mode: "opening"`, `scope: "tasks"`
+und `actionIndex` der gemeinsamen Bewertung übergeben. Im normalen Spiel
+bleibt das Wertungsfort bei dieser Ausnahme vorn.
+
+- Die Verteidigung bestätigt beide unterschiedlichen aktuellen
+  Installationsaktionen derselben ICE-Kopie. Die Zentrale muss die
+  ausgewählte unbeschützte Zentrale mit materiellem Risiko sein.
+  Akute und terminale Gefahr, Mehrfachzugriff, jüngster Druck, eine
+  gebundene HQ-Zurückhaltung und eine Engine-Zufallsauswahl sperren
+  den Vergleich. Für ein bereits belegtes Fort oder eine abschließende
+  Wertung gilt die Ausnahme ebenfalls nicht.
+- Beide Projektionen müssen mit eigenständigem Rez aus freien Credits
+  den ersten Zugriff stoppen. Bewertung und Einbau referenzieren
+  dasselbe Projekt und denselben Bedarf. Installation der Agenda,
+  Fortschritte bis einschließlich des nächsten eigenen Zugs und
+  Reserven müssen gedeckt sein. Eine fällige Zahlung am Zugende,
+  unvollständige Preise oder eine laufende Zugbindung eröffnen keine Wahl.
+- `bindProtectionPairs` bindet die vor der Auswahl beobachteten Angebote.
+  `compareOpening` übergibt der strategischen Funktion `evaluateOpening`
+  einmalig die beiden Kosten- und Wirkungsprofile, die sichtbare Stellung
+  und die eigenen Deckwerkzeuge gemäß `CorpAllocationInput`. Der Bewerter
+  sieht keine Aktions-, Karten-, Deck- oder Plankennungen. Die Antwort
+  enthält je einen endlichen Wert für Zentrale und Wertung. Gleichstand
+  behält den bisherigen Plan. Bei der zweiten Prüfung desselben Angebots
+  muss die Bindung unverändert sein.
+- `corp.defend_servers` bleibt für den konkreten Einbau zuständig.
+  Die Zugplanung kann einen anderen Auftrag vorziehen. Der Versuch
+  verlangt daher die Bestätigung durch die tatsächlich gewählte Linie.
+  Bei einer dritten Aufgabe, geänderter Bindung oder fehlender Alternative
+  gibt es kein Lernpaar. Eine spätere Rez-Aktion gehört weiterhin zu
+  ihrem eigenen Entscheidungsfenster.
+
+Die [Auswertung der Eröffnungen](learned-evaluation.md#schutzwahl-in-der-eröffnung)
+trennt die technischen Gegenproben von den neuen Partien.
+
+### Vollständiger Eröffnungszug im Simulator
+
+`corpTurnTrial` verwendet dieselbe Ausnahme und denselben Entscheider
+für das erste ICE. Vor dem Vergleich spielt der Simulator in zwei
+voneinander getrennten Entscheidungsumgebungen denselben Anfang bis zum
+Ende des ersten Corp-Zugs durch. Genau der erste Einbau unterscheidet
+die Aufgaben. Für die beiden Folgeklicks wählen die bestehenden Module
+an den jeweils aktuellen legalen Aktionen neu. Die
+[Zugrestsuche](turn-campaign-planner.md) bleibt für jeden Durchlauf
+zuständig. Der Vergleich umfasst die beiden so erreichbaren Folgen.
+Andere Reihenfolgen mit gleichem erstem Einbau werden dabei nicht
+systematisch aufgezählt.
+
+- [Projektion](../../../packages/ai/src/simulation/corp-opening-projection.ts)
+  akzeptiert drei direkte Ein-Klick-Aktionen und den kostenlosen
+  Zugabschluss. Zugelassen sind ICE und Agenden aus der bekannten Hand,
+  Fortschritte auf ausliegenden Agenden und der einfache Credit. Vor
+  Nachzug, Operation, Zufallswahl oder anderer ungesicherter Fortsetzung
+  endet die Probe mit einem benannten Ausschlussgrund.
+- Die Verteidigungsprojektion bindet die ICE-Kosten vor der Ausführung.
+  Nach den Klicks zählt jede installierte ICE-Kopie mit aktuellem festem
+  Rez-Preis einmal. Der gesamte Rez-Bedarf ist eine Bedingung für die
+  Belastungsrechnung. Die Credits werden weiterhin erst beim Rez bezahlt.
+  Ein Fort mit ICE ist kein Beweis, dass es einen Run stoppt.
+- Nach Agenda-Einbau gelten der Installationshorizont und die aktuelle
+  Wertungsfortsetzung der Engine. Die Rechnung prüft nach allen Ausgaben
+  die garantierten Klicks und den vor dem nächsten Corp-Zug benötigten
+  Betrag einschließlich belegter freier Geldklicks. Die Kasse nach vollem
+  Rez kann negativ werden. Die Finanzierungslücke zählt diesen Fehlbetrag
+  einmal. Ein nicht erreichbarer Horizont scheidet mit `missed_deadline`
+  aus. Ohne installierte Agenda gibt es keine Wertungszusage.
+- [Vergleich](../../../packages/ai/src/simulation/corp-opening-turn.ts)
+  übergibt der Bewertungsfunktion vor dem echten ersten Klick die
+  bisherige Stellung und zwei `CorpTurnRoute`-Profile. Der Gleichstand
+  verbleibt beim Fort. Der Prüfnachweis erscheint erst nach dem Replay
+  und verlangt dieselben vier Aktionen, Zustandsschritte, Planauflösungen
+  und Kosten wie in der gewählten Vorschau. Die Laufzeitumgebung der
+  Vorschauen gibt keine Diagnoseaufrufe an die Partie weiter.
+
+Die [Trainingsserie](learned-evaluation.md#vollständige-eröffnungszüge)
+vergleicht auch die Passung zum eigenen Deckprofil. Für das normale
+Spiel ändert sich keine Präferenz.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
@@ -2796,7 +2938,11 @@ Score-Ausblick das installierte Ziel vor dem Score. Einen exakt ausgewählten,
 spielentscheidenden Score führt der Score-Executor ohne Gratis-Rez-Zielbindung
 aus. Die Engine beendet das Spiel mit der Wertung. Bei mehreren Zielservern steht ihre aktuelle erwartete
 Agendapunkt-Exposition vor der ersparten normalen Rez-Zahlung. HQ/R&D
-konsumieren die bestehenden zentralen Defense-Fakten; eigene übrige
+nutzen für jeden tatsächlich angebotenen Zielserver die bestehende
+Verlustberechnung der zentralen Verteidigung. Ein unbekannter Runpfad
+auf einem anderen Server ohne aktivierbares ICE schließt die Zielfindung
+nicht aus. Für jeden Zielserver bleibt die vollständige Projektion Pflicht.
+Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
 Die gerade gescorete Agenda zählt nicht mehr als zu schützende Rootkarte.
 Ein vollständig abgeglichenes leeres HQ oder R&D hat null erreichbare Karten
@@ -6788,6 +6934,18 @@ aktuelle Abschlüsse behalten ihren bestehenden Anspruch. Der Punish-Owner
 kann dadurch seine tatsächlich veröffentlichte Installationspräferenz nutzen.
 
 ## Ressourcenentfernung ohne Tagbedingung
+
+Eine kanonische `corpTrashInstalledRunnerSource`-Fähigkeit gehört ebenfalls
+zum bestehenden `corp.punish_campaign`. Der gemeinsame Faktenleser bindet die
+aktuelle Corp-Action an ihre Capability, die öffentlich bekannte installierte
+Runnerressource, Zeitpunkt und tatsächliche Preise. Nur dieses ausdrückliche
+Quellenangebot benötigt keinen Tag; die normale taggebundene Trashaktion
+behält ihre Zulassung. Erlaubt die Quelle Verhinderung, bewertet Punish die
+Folge als `robust_but_reactive` und behauptet weder erzwungenen Trash noch
+bekannte verdeckte Schutzkarten. Die native Regression
+`corp/punish/rip-derek-source-trash.native.test.ts` prüft verschiedene legale
+Preise, die konkurrierende Wertungsroute, Zahlung, Schutz und Replay. Den
+Enginevertrag führt [Runner-Rabatte auf Trashkosten](../card-rules/runner-trash-cost-reductions.md).
 
 Eine aktuell legale bezahlte Operation mit dem kanonischen Vertrag
 `trash_runner_resources` gehört zum vorhandenen `corp.punish_campaign`.

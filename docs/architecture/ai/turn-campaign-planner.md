@@ -1019,6 +1019,16 @@ Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
 auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
 entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
 
+**Dasselbe ICE für Fort oder Zentrale.** Wenn ein Ziel bereits im
+Verteidigungsmodul ausgeschieden ist, kann die Zugrestsuche dafür
+keine zweite Linie mehr bilden. Der
+[Vergleich im Simulator](corp-plan-contracts.md#vollständiger-eröffnungszug-im-simulator)
+setzt deshalb bei den beiden noch offenen Schutzaufträgen an. Für
+jede Wahl durchläuft er die reguläre Zugplanung bis zum Zugende,
+sofern alle Folgeklicks aus der aktuellen eigenen Sicht belegbar sind.
+Die Steuerung des ersten Einbaus erteilt keine späteren Aktionen im
+Voraus. Die normale Suche darf an einer Beobachtungsgrenze enden.
+
 **Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
 zugelassenen P4-Einbauten aus HQ verbindet
 [`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)
@@ -1272,6 +1282,38 @@ Zusätzlich sind Linien vor jeder weichen Bewertung ungültig, wenn sie:
 - Rules-Context-, State- oder Invocation-Invarianten verletzen;
 - einen ungeplanten Rootwechsel ohne Phasenübergang oder Replan-Grund
   enthalten.
+
+#### Gemeinsame Planwahl der Corporation im Simulator
+
+Der private Versuch `corpStrategyExperiment` benutzt dieselben
+Kandidaten, Kosten- und Pflichtprüfungen wie der reguläre Zugplaner.
+Die [Suche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+behält dafür zusätzlich die beste geprüfte Linie je angewandtem
+Einstieg vor der abschließenden Dominanz- und Mengenbegrenzung.
+Suchbudget, Abhängigkeiten, Beobachtungsgrenzen und die reguläre
+Rangfolge bleiben erhalten. Nur als Folge zulässige Schritte sind
+keine eigenständigen Einstiege.
+
+Die [gemeinsame Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+trennt die Aufgabe von ihrem Ausführer. Erst nach der Prüfung einer
+laufenden Bindung darf sie eine freie Wahl derselben Klasse P4, P5
+oder P6 mit denselben geforderten und erfüllten Pflichten ändern.
+Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
+zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
+festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
+
+Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
+Auch eine erst nach der Suche bestätigte Fortsetzung sperrt den Bewerter.
+Bei Freigabe wird aus derselben Suche eine konkrete Linie gewählt.
+Der normale [Übergang zur Ausführung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+bindet sie vor dem ersten Schritt. Es gibt keine zweite Auswahl im
+Fachmodul. Beim nächsten echten Zustand werden Bindung und neue
+Pflichten wieder geprüft. Die [Abnahme](learned-evaluation.md#versuchsplan-für-die-gemeinsame-planwahl)
+trennt Beobachtung, kontrollierten Wechsel und spätere Spielstärke.
+Die [deterministische Bewertung](corp-plan-decisions.md#deterministische-bewertung-im-simulator)
+ist als Versuch an genau dieser freien Wahl angeschlossen. Die Ermittlung
+der Prioritäten und die Fortsetzungsprüfung bleiben beim bisherigen Planer.
 
 ### 3.2 Versioniertes Bewertungsregister
 

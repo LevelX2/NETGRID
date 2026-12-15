@@ -66,6 +66,41 @@ export function executeCardImplementationLifecycleEffects(
   if (!continuation && state.cardInstances[cardId]?.maintenance) return;
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
+  if (
+    lifecycle === "on_install" &&
+    effects.some((effect) => effect.kind === "make_run")
+  ) {
+    const [run] = effects;
+    if (
+      effects.length !== 1 ||
+      !run ||
+      run.kind !== "make_run" ||
+      run.visibility !== "public" ||
+      run.target.kind !== "chosen_server" ||
+      Object.keys(run).length !== 3 ||
+      Object.keys(run.target).length !== 1
+    )
+      throw Error("required_install_run_requires_plain_public_chosen_server");
+    if (!deps.queueRequiredInstallRun)
+      throw Error("required_install_run_runtime_missing");
+    deps.queueRequiredInstallRun(state, cardId, definition.id, legalAction);
+    if (!legalAction || legalAction.type !== "install_card") {
+      const published = [
+        {
+          effectId: `required_install_run:${cardId}:${state.stateVersion + 1}`,
+          kind: "required_install_run_pending",
+          visibility: "public",
+          side: "runner",
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      ] satisfies RuntimeEffectCollector;
+      if (effectCollector) effectCollector.push(...published);
+      else if (legalAction)
+        deps.appendResolvedEffectsToPayload(legalAction, published);
+    }
+    return;
+  }
   const reason = lifecycleReason(lifecycle);
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
   const result = executeCardImplementationEffects(

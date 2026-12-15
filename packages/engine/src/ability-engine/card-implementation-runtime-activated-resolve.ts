@@ -372,8 +372,8 @@ export function resolveActivatedCardImplementationAbility(
         }),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, match.cardId, amount),
-      drawCards: (side, amount) => {
-        const drawn = deps.drawCards(state, side, amount);
+      drawCards: (side, amount, deckEnd) => {
+        const drawn = deps.drawCards(state, side, amount, deckEnd);
         if (
           side === "runner" &&
           (state.runnerDrawSequence || state.pendingChoice)

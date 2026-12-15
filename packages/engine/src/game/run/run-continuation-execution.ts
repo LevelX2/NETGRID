@@ -1,3 +1,5 @@
+import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
+import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   resolvePrintedDieReward,
@@ -19,6 +21,7 @@ import {
   cleanupEncounterDurationMarkers,
   preparePayOrEndRunSubroutinePayment,
   resolvePostEncounterNetDamage,
+  resolvedEndingDamageSubroutineIndex,
   type DamageSummary,
   type EncounterResolutionHost,
 } from "./encounter-resolution";
@@ -130,6 +133,28 @@ export function continueRun(
   let ended = false;
   const damageSummaries: DamageSummary[] = [];
   const subroutines = host.encounter.currentSubroutines(definition);
+  // The damage owner marks a started subroutine before suspension. Once the
+  // encounter can continue after that response, its bound run-end still fires.
+  const resumedEndingDamageIndex = resolvedEndingDamageSubroutineIndex(
+    run,
+    subroutines,
+  );
+  if (resumedEndingDamageIndex !== undefined) {
+    const subroutine = subroutines[resumedEndingDamageIndex]!;
+    appendResolvedSubroutineEffect(
+      legalAction,
+      definition,
+      resumedEndingDamageIndex,
+      { id: subroutine.id, type: "end_the_run" },
+    );
+    cleanupEncounterDurationMarkers(
+      host.encounter.resolutionHost(),
+      legalAction,
+    );
+    host.cleanup.resetBreakerStrength();
+    host.callbacks.finishRun(false, legalAction);
+    return;
+  }
   const payOrEndRunPayment = preparePayOrEndRunSubroutinePayment(
     host.encounter.resolutionHost(),
     subroutines,
@@ -217,6 +242,31 @@ export function continueRun(
       resolvePrintedOptionalDraw(state, subroutine, index, legalAction);
       return;
     }
+    if (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const successCount = dieEndRunSuccessCount(subroutine);
+      const dieRoll = host.callbacks.rollDeterministicDie([
+        66,
+        run.runId,
+        run.encounteredIceId,
+        index,
+      ]);
+      const endedRun = dieRoll <= successCount;
+      appendResolvedSubroutineEffect(
+        legalAction,
+        definition,
+        index,
+        subroutine,
+        undefined,
+        { dieRoll, endedRun },
+      );
+      if (!run.resolvedSubroutineIndexes.includes(index))
+        run.resolvedSubroutineIndexes.push(index);
+      if (endedRun) {
+        ended = true;
+        break;
+      }
+      continue;
+    }
     if (subroutine.type === "roll_die_credit_or_optional_draw") {
       if (!legalAction) throw Error("printed_die_reward_action_missing");
       if (resolvePrintedDieReward(state, subroutine, index, legalAction))
@@ -248,6 +298,18 @@ export function continueRun(
       );
       if (damageResult.suspended) return;
       if (state.winner) return;
+      if (subroutine.endRunAfterDamage === true) {
+        appendResolvedSubroutineEffect(
+          legalAction,
+          definition,
+          index,
+          subroutine,
+          undefined,
+          { endedRun: true },
+        );
+        ended = true;
+        break;
+      }
     }
     if (subroutine.type === "random_damage") {
       const damageResult = resolvePrintedRandomDamageSubroutine(
@@ -346,6 +408,7 @@ export function continueRun(
     return;
   }
   applyBartmossPostEncounterTrigger(host, run, legalAction);
+  markUsedIcebreakersAfterEncounter(state, legalAction);
   movePastCurrentIce(host.movement.host(), legalAction);
   if (
     encounteredIceId &&

@@ -377,10 +377,14 @@ export function createLifecycleRuntime(
           cleanup.kind === "trash_agenda_or_node_if_fort_over_capacity" &&
           cleanup.target === "agenda_or_node_inside_same_fort",
       );
-    const { hostedOn: _hostedOn, ...withoutHost } = instance;
-    void _hostedOn;
     const faceup = visibility === "preserve" ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
+    // Copy only after the canonical departure clears installation-bound receipts.
+    const { hostedOn: _hostedOn, ...withoutHost } = deps.mustInstance(
+      state.cardInstances,
+      cardId,
+    );
+    void _hostedOn;
     delete withoutHost.publiclyKnownInstallation;
     state.corp.archives.push(cardId);
     state.cardInstances[cardId] = {

@@ -10,6 +10,7 @@ import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import { onPlayDamageCost } from "./on-play-damage-cost";
 import { projectedCreditGain } from "./installed-unrezzed-ice-condition";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import { runnerInstalledProgramOrHardwareThisTurn } from "../mechanics/runner-installation-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
@@ -100,11 +101,17 @@ export function deterministicOnPlayResourcePayload(
       "RUN_STRENGTH_PROJECTION_REQUIRES_PURE_NEGATIVE_RUN_EFFECT",
     );
   const effects = implementation?.effects ?? [];
+  // The ordered quote pays actual costs and resolves each preceding gain/loss.
+  // A pre-cost nominal sum cannot represent a current-state formula.
+  const orderedCreditFormula = effects.some(
+    (effect) => stateDependentCreditEffect(effect) !== undefined,
+  );
   const conditionalGainIndex = effects.findIndex(
     (effect) =>
       effect.kind === "gain_credits" && effect.condition !== undefined,
   );
   if (
+    !orderedCreditFormula &&
     conditionalGainIndex >= 0 &&
     effects
       .slice(0, conditionalGainIndex)
@@ -141,13 +148,14 @@ export function deterministicOnPlayResourcePayload(
       "recipient" in effect &&
       (effect.recipient === "controller" || effect.recipient === controller);
     if (!recipientMatchesController) continue;
-    if (effect.kind === "gain_credits") {
+    if (effect.kind === "gain_credits" && !orderedCreditFormula) {
       gainCreditsAmount += Math.max(
         0,
         projectedCreditGain(state, controller, effect),
       );
     } else if (
       effect.kind === "gain_credits_for_runner_trash_history" &&
+      !orderedCreditFormula &&
       controller === "runner" &&
       state !== undefined
     ) {
@@ -305,6 +313,12 @@ export function deterministicOnPlayResourcePayload(
             ? {
                 corpRezCostSurchargeKind:
                   makeRunEffect.corpRezCostSurcharge.kind,
+                ...(makeRunEffect.corpRezCostSurcharge.kind === "fixed"
+                  ? {
+                      corpRezCostSurchargeAmount:
+                        makeRunEffect.corpRezCostSurcharge.amount,
+                    }
+                  : {}),
                 ...(makeRunEffect.corpRezCostSurcharge.kind ===
                 "per_other_fort_with_rezzed_ice"
                   ? {

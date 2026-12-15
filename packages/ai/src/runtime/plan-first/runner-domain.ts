@@ -816,6 +816,7 @@ export function prepareRunnerDomain(
           defenseSupportAllInstallActionIds,
           exposeInformation,
           delegatedFundingActionIds,
+          fundingNeeds: preDevelopmentFundingNeeds,
           economy,
           minimumHandBuffer,
           assessProgramInstallTarget,

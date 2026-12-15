@@ -79,6 +79,8 @@ const FAMILIES = {
   // Loss recovery never changes the run path at installation or rez.
   creditLossRecovery: "local",
   advanceable: "static",
+  // Scoring legality never changes installation/rez/run behavior.
+  scoreRestriction: "static",
   printedSubroutines: "local",
   selfRezCostModifiers: "rez_cost",
   selfRezAdditionalCosts: "rez_cost",
@@ -168,12 +170,25 @@ const SELF_STRENGTH_FIELDS = {
   appliesTo: true,
   repeat: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
+type SelfStrengthRepeat = NonNullable<
+  CardIceStrengthModifierImplementation["repeat"]
+>;
 const SELF_STRENGTH_REPEAT_FIELDS = {
   kind: true,
   scope: true,
   excludeSource: true,
 } as const satisfies Record<
-  keyof NonNullable<CardIceStrengthModifierImplementation["repeat"]>,
+  keyof Extract<SelfStrengthRepeat, { kind: "for_each_installed_ice" }>,
+  true
+>;
+const SELF_STRENGTH_COUNTER_REPEAT_FIELDS = {
+  kind: true,
+  counterType: true,
+} as const satisfies Record<
+  keyof Extract<
+    SelfStrengthRepeat,
+    { kind: "for_each_runner_icebreaker_counter" }
+  >,
   true
 >;
 const SELF_STRENGTH_TARGET_FIELDS = {
@@ -236,6 +251,7 @@ const NUMERIC_FIELDS = {
   agendaPoints: true,
 } as const satisfies Record<keyof CardDefinitionNumericFields, true>;
 const FIXED_ROUTINE_FIELDS = {
+  runnerIcebreakerCounter: false,
   programTarget: true,
   id: true,
   provenance: true,
@@ -243,12 +259,17 @@ const FIXED_ROUTINE_FIELDS = {
   amount: true,
   derivedAmount: false,
   damageType: true,
+  preventable: true,
+  endRunAfterDamage: true,
   dieFaces: false,
   damageOnResults: false,
   creditOnResults: false,
   creditAmount: false,
   drawAmount: false,
   traceLimit: false,
+  additionalCopiesPerRunnerIcebreakerCounter: false,
+  dieEndRunCounterType: false,
+  traceLimitPerRunnerIcebreakerCounter: false,
   traceSuccessEffect: false,
   runFutureStrengthCancelPaymentAmount: false,
   requiresSuccessfulTraceSubroutineIndex: false,
@@ -260,6 +281,7 @@ const FIXED_ROUTINE_FIELDS = {
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
 const NO_BREAK_ROUTINE_FIELDS = {
   ...FIXED_ROUTINE_FIELDS,
+  endRunAfterDamage: false,
   amount: false,
   damageType: false,
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
@@ -275,6 +297,8 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  runnerIcebreakerCounterConditionMet: false,
+  randomEndRunSuccesses: false,
   lastPassageCondition: false,
   dieReward: false,
   programTarget: false,
@@ -284,6 +308,8 @@ const NO_BREAK_VISIBLE_FIELDS = {
   type: true,
   amount: false,
   damageType: false,
+  preventable: false,
+  endRunAfterDamage: false,
   traceLimit: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
@@ -473,6 +499,8 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
       : FIXED_ROUTINE_FIELDS;
   return (
     FIXED_ROUTINE_TYPES.has(routine.type) &&
+    (routine.endRunAfterDamage === undefined ||
+      (routine.type === "do_damage" && routine.endRunAfterDamage === true)) &&
     onlyAllowedDefinedFields(routine, fields)
   );
 }
@@ -480,7 +508,9 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
 function fixedVisibleRoutine(routine: VisibleEffectiveSubroutine): boolean {
   if (
     !FIXED_ROUTINE_TYPES.has(routine.type) ||
-    routine.dynamicSourceKind !== undefined
+    routine.dynamicSourceKind !== undefined ||
+    (routine.endRunAfterDamage !== undefined &&
+      (routine.type !== "do_damage" || routine.endRunAfterDamage !== true))
   )
     return false;
   if (routine.type !== "set_next_encounter_no_break_subroutines") return true;
@@ -717,6 +747,10 @@ function fixedSelfStrength(
         modifier.repeat.kind === "for_each_installed_ice" &&
         modifier.repeat.scope === "outside_source_same_server" &&
         modifier.repeat.excludeSource === true &&
+        modifier.appliesTo.position === undefined) ||
+      (onlyKnownFields(modifier.repeat, SELF_STRENGTH_COUNTER_REPEAT_FIELDS) &&
+        modifier.repeat.kind === "for_each_runner_icebreaker_counter" &&
+        modifier.repeat.counterType === "rip" &&
         modifier.appliesTo.position === undefined))
   );
 }
@@ -754,6 +788,12 @@ function implementationRefusal(
             (!onlyKnownFields(implementation.advanceable!, { while: true }) ||
               implementation.advanceable!.while !==
                 "installed_before_and_after_rez")) ||
+          (key === "scoreRestriction" &&
+            (!onlyKnownFields(implementation.scoreRestriction!, {
+              kind: true,
+            }) ||
+              implementation.scoreRestriction!.kind !==
+                "not_installed_this_turn")) ||
           (key === "unique" &&
             (!onlyKnownFields(implementation.unique!, {
               kind: true,

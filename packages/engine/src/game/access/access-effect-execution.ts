@@ -1,3 +1,6 @@
+import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
+import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
+import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isRemoteServerId } from "@netgrid/shared";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
@@ -160,7 +163,9 @@ export function accessEffectHiddenZoneAction(
     return "proteus_doppelganger_counter_access";
   if (
     effect.effects.some(
-      (step) => step.kind === "add_counter_to_all_installed_runner_icebreakers",
+      (step) =>
+        step.kind === "add_counter_to_all_installed_runner_icebreakers" &&
+        step.counterType !== "rip",
     )
   )
     return "proteus_breaker_strength_penalty_access_counters";
@@ -548,6 +553,7 @@ export function executeCardImplementationAccessEffectSteps(
     );
     if (
       host.state.winner ||
+      host.state.pendingChoice?.source.startsWith("rip.access_mark:") ||
       host.state.pendingAddTagContinuation ||
       host.state.pendingAccessEffectDamageContinuation
     ) {
@@ -830,7 +836,97 @@ export function executeCardImplementationAccessEffectStep(
       });
       return;
     }
+    case "choose_installed_icebreaker_counter": {
+      if (
+        step.chooser !== "corp" ||
+        step.counterType !== "rip" ||
+        step.amount !== 1
+      )
+        throw Error("access_icebreaker_counter_parameters_invalid");
+      const targets = host.state.runner.rig.programs
+        .filter((id) => visibleRunnerIcebreaker(host.state, id))
+        .sort();
+      const effectId = accessEffectId(definition, cardId, index, "rip_choice");
+      if (targets.length > 0) {
+        if (host.state.pendingChoice)
+          throw Error("access_icebreaker_counter_choice_already_open");
+        const version = host.state.stateVersion + 1;
+        host.state.pendingChoice = {
+          choiceId: `rip_access_mark_${version}`,
+          side: "corp",
+          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+          sourceCardInstanceId: cardId,
+          sourceCardDefinitionId: definition.id,
+          prompt: `${definition.title}: Icebreaker für einen RIP-Marker wählen`,
+          kind: "select_cards",
+          minSelections: 1,
+          maxSelections: 1,
+          stateVersion: version,
+          visibility: "public",
+          options: targets.map((id) => ({
+            id: `card_${id}`,
+            value: id,
+            label: host.cards.definitionFor(id).title,
+          })),
+        };
+      }
+      resolvedEffects.push({
+        effectId,
+        kind: "counter_change",
+        visibility: "public",
+        side: "runner",
+        counterType: "rip",
+        amount: 0,
+        addedCounterAmount: 0,
+        reason: targets.length
+          ? "rip_access_choice_opened"
+          : "rip_access_no_targets",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
     case "add_counter_to_all_installed_runner_icebreakers": {
+      if (step.counterType === "rip") {
+        if (!Number.isSafeInteger(step.amount) || step.amount < 1)
+          throw Error("rip_access_counter_amount_invalid");
+        const targets = host.state.runner.rig.programs
+          .filter((id) => visibleRunnerIcebreaker(host.state, id))
+          .sort();
+        for (const target of targets) {
+          resolvedEffects.push(
+            mutatePublicIcebreakerCounter(
+              host.state,
+              target,
+              "rip",
+              step.amount,
+              definition.id,
+              accessEffectId(definition, cardId, index, "rip") + ":" + target,
+              "rip_access_icebreaker_counter",
+            ),
+          );
+        }
+        if (!targets.length)
+          resolvedEffects.push({
+            effectId: accessEffectId(
+              definition,
+              cardId,
+              index,
+              "rip_no_targets",
+            ),
+            kind: "counter_change",
+            visibility: "public",
+            side: "runner",
+            counterType: "rip",
+            amount: 0,
+            addedCounterAmount: 0,
+            remainingCounters: 0,
+            reason: "rip_access_no_targets",
+            sourceDefinitionId: definition.id,
+            sourceTitle: definition.title,
+          });
+        return;
+      }
       const result = host.counters.addCounterToAllInstalledRunnerIcebreakers(
         step.counterType,
         step.amount,
@@ -898,6 +994,7 @@ export function executeCardImplementationAccessEffectStep(
         index,
         step.chooser ?? "corp",
         typeof step.amount !== "number",
+        step.requiredTargetCounter,
       );
       return;
     }
@@ -1335,12 +1432,22 @@ export function trashRunnerInstalledTargetsForAccessEffect(
   effectIndex: number,
   chooser: "corp" | "runner" = "corp",
   usesAdvancement = true,
+  requiredCounter?: { counterType: "rip"; minimum: number },
 ): void {
   const legalAction = requireLegalAction(host);
   const eligibleTargetIds = runnerInstalledTrashCandidatesForAccessEffect(
     host,
     target,
+  ).filter(
+    (id) =>
+      !requiredCounter ||
+      isRunnerAccessTrashCounterTarget(host.state, id, requiredCounter),
   );
+  if (requiredCounter)
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      accessTrashRequiresRipCounter: true,
+    };
   const targetCount = Math.min(amount, eligibleTargetIds.length);
   if (targetCount === 0) {
     legalAction.payload = {
@@ -1354,6 +1461,7 @@ export function trashRunnerInstalledTargetsForAccessEffect(
     return;
   }
   if (
+    requiredCounter ||
     chooser === "runner" ||
     eligibleTargetIds.length > targetCount ||
     targetCount > 1
@@ -1376,6 +1484,9 @@ export function trashRunnerInstalledTargetsForAccessEffect(
         targetCardType: target,
         chooser,
         usesAdvancement,
+        ...(requiredCounter
+          ? { accessTargetCounter: { effectIndex, ...requiredCounter } }
+          : {}),
         minimumTargets: targetCount,
         maximumTargets: targetCount,
         selectionOrdering: "ordered",

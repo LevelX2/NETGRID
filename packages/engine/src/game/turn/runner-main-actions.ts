@@ -1,3 +1,4 @@
+import { ripCounterRemovalActions } from "../run/encounter-icebreaker-counter";
 import { buildRunnerSparePartMemoryActions } from "./runner-spare-part-memory-actions";
 import { bindOnPlayInstalledCardCostOffers } from "./on-play-installed-card-cost-offers";
 import { buildRunnerGripHardwareInstallActions } from "./runner-hardware-install-offers";
@@ -37,6 +38,7 @@ import {
 import { onPlayTagRemovalSelections } from "../../ability-engine/card-implementation-tag-selection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
+import { buildRequiredInstallRunActions } from "../run/required-install-run";
 import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { runnerCanStartRun } from "../run/run-start-lock";
 import {
@@ -418,6 +420,8 @@ export function buildRunnerMainActions(
   const uniqueDirectLongtailImplementationForCard =
     host.runner.uniqueDirectLongtailImplementationForCard;
 
+  const requiredInstallActions = buildRequiredInstallRunActions(state, action);
+  if (requiredInstallActions !== undefined) return requiredInstallActions;
   const actions: LegalAction[] = [...maintenanceRepairActions(state)];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
@@ -565,6 +569,13 @@ export function buildRunnerMainActions(
     return actions;
   }
   if (hasClicks) {
+    actions.push(
+      ...ripCounterRemovalActions(
+        state,
+        action,
+        state.runner.credits + availableCostPenaltyCredits(),
+      ),
+    );
     actions.push(buildRunnerGainCreditAction(state));
     if (state.runner.stack.length > 0)
       actions.push(

@@ -36,6 +36,19 @@ export function prepareProtectionOrders(
   trial: CorpProtectionOrderTrial,
   offers: CorpAllocationOffers | undefined,
 ): CorpProtectionOrders {
+  if (trial.mode !== "reference" && trial.mode !== "deadline")
+    throw Error("corp_order:trial_binding");
+  return {
+    mode: trial.mode,
+    offers: bindProtectionPairs(input, trial, offers),
+  };
+}
+
+export function bindProtectionPairs(
+  input: AiDecisionInput,
+  trial: Omit<CorpProtectionOrderTrial, "mode">,
+  offers: CorpAllocationOffers | undefined,
+) {
   if (
     input.side !== "corp" ||
     input.playerView.timingPoint !== "corp_action.main" ||
@@ -46,7 +59,6 @@ export function prepareProtectionOrders(
     !offers ||
     offers.index !== trial.index ||
     offers.version !== trial.version ||
-    (trial.mode !== "reference" && trial.mode !== "deadline") ||
     typeof trial.assess !== "function"
   )
     throw Error("corp_order:trial_binding");
@@ -72,7 +84,7 @@ export function prepareProtectionOrders(
         throw Error("corp_order:offer_binding");
       return z.independent && w.independent;
     });
-  return { mode: trial.mode, offers: eligible };
+  return eligible;
 }
 
 type Pair = CorpProtectionOrders["offers"][number];

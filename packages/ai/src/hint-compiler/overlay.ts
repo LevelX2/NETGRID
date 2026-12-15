@@ -3,6 +3,7 @@ import {
   canonicalCapabilityId,
   isCorpVirusRezCostRule,
   corpStartCreditProfile,
+  runnerTrashCostReduction,
 } from "@netgrid/cards/planning";
 import { deriveMaintenanceHintOverlay } from "../card-spec-maintenance-hints";
 import {
@@ -155,6 +156,19 @@ export function deriveGenericTypedHintOverlay(
     overlay.functionSignals.push("score.fast_advance_support");
 
   for (const modifier of engine.modifiers ?? []) {
+    const reduction = runnerTrashCostReduction(modifier);
+    if (reduction) {
+      overlay.effects.push({
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        resource: "credits",
+        target: `access.${reduction.appliesTo.cardType}_trash_cost_reduction`,
+        amount: reduction.amount,
+      });
+      overlay.functionSignals.push("access.trash_cost_reduction");
+      continue;
+    }
     if (
       modifier.kind !== "trash_cost" ||
       modifier.targetScope !== "stored_and_installed"

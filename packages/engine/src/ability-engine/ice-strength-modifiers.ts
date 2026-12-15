@@ -4,6 +4,7 @@
  * The query is read-only and current-state based. It supports scored agenda and
  * rezzed Corp installed sources but does not contain card-specific strength rules.
  */
+import { totalPublicRunnerIcebreakerCounters } from "./public-runner-icebreaker-counters";
 import { requireInstalledCardEncounterSnapshot } from "./encounter-installed-card-snapshot";
 import type { RunEncounterStrengthEffect } from "@netgrid/shared";
 import type {
@@ -182,12 +183,24 @@ function iceStrengthModifierAppliesToIce(
 }
 
 /** Installed order is public; unrezzed, unidentified and maintained ICE count. */
-function installedIceStrengthRepeatCount(
+function iceStrengthRepeatCount(
   state: GameState,
   sourceId: CardInstanceId,
   modifier: CardIceStrengthModifierImplementation,
 ): number {
   if (!modifier.repeat) return 1;
+  if (modifier.repeat.kind === "for_each_runner_icebreaker_counter") {
+    if (
+      modifier.sourceZone !== "corp_installed" ||
+      modifier.appliesTo.sourceCardOnly !== true ||
+      modifier.repeat.counterType !== "rip"
+    )
+      throw new Error("ICE_STRENGTH_COUNTER_REPEAT_CONTRACT_INVALID");
+    return totalPublicRunnerIcebreakerCounters(
+      state,
+      modifier.repeat.counterType,
+    );
+  }
   if (
     modifier.repeat.kind !== "for_each_installed_ice" ||
     modifier.repeat.scope !== "outside_source_same_server" ||
@@ -310,11 +323,7 @@ export function iceStrengthModifierBonusFor(
       continue;
     const amount =
       match.modifier.amount *
-      installedIceStrengthRepeatCount(
-        state,
-        match.sourceCardInstanceId,
-        match.modifier,
-      );
+      iceStrengthRepeatCount(state, match.sourceCardInstanceId, match.modifier);
     bonus += currentStrengthContribution(
       state,
       iceId,

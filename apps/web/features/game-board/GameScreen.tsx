@@ -1,6 +1,28 @@
 "use client";
 import type { ReactNode, Ref } from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
+import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
+
+function observeBoardTop(board: HTMLElement | null) {
+  if (!board) return;
+  const main = board.parentElement!;
+  const update = () => {
+    const top = `${Math.max(0, Math.ceil(board.getBoundingClientRect().top))}px`;
+    if (main.style.getPropertyValue("--board-top") !== top)
+      main.style.setProperty("--board-top", top);
+  };
+  // Notices above the grid can move it without resizing the board itself.
+  const observer = new ResizeObserver(update);
+  observer.observe(main.parentElement!);
+  observer.observe(main);
+  const stop = observeMatchViewport(update);
+  return () => {
+    stop();
+    observer.disconnect();
+    main.style.removeProperty("--board-top");
+  };
+}
+
 type GameScreenProps = {
   chronicleWidth: ChronicleWidth;
   rightRailCollapsed: boolean;
@@ -60,7 +82,11 @@ export function GameScreen({
           </div>
         )}
       </aside>
-      <section className="board boardPanel" data-testid="active-board">
+      <section
+        ref={observeBoardTop}
+        className="board boardPanel"
+        data-testid="active-board"
+      >
         {!playerBars && matchClock}
         {children}
       </section>

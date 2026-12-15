@@ -36,6 +36,7 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import * as registry from "../../../../engine/src/card-implementations/registry";
+import * as printedSubroutines from "../../../../engine/src/ability-engine/printed-subroutine-implementations";
 
 const original = JSON.parse(
   readFileSync(
@@ -118,6 +119,7 @@ function income(
   alternative = false,
   secondIce = false,
   iceDefinition = 441,
+  gripDefinition?: number,
 ) {
   const corpDeck = {
     ...ONR_V1_1_2K_CORP_DECK,
@@ -134,13 +136,16 @@ function income(
     ...ONR_V1_1_2K_RUNNER_DECK,
     cards: [
       ...ONR_V1_1_2K_RUNNER_DECK.cards.filter(
-        (c) => ![137, 139, 186, 218, 283].includes(c.id),
+        (c) => ![137, 139, 186, 218, 283, gripDefinition].includes(c.id),
       ),
       { id: 137, quantity: 1 },
       { id: 139, quantity: 1 },
       { id: 186, quantity: 1 },
       { id: 218, quantity: 1 },
       { id: 283, quantity: 1 },
+      ...(gripDefinition === undefined
+        ? []
+        : [{ id: gripDefinition, quantity: 1 }]),
     ],
   };
   let state = createGameAfterSetup({
@@ -570,6 +575,102 @@ it("does not claim absence of a private flatline response from a nonempty public
     },
   });
 });
+it.each([true, false, undefined])(
+  "preserves the native preventable=%s damage contract through Entry DTO, hidden response assessment and actual resolution",
+  (preventable) => {
+    const printed = printedSubroutines.printedSubroutinesForCardImplementation;
+    vi.spyOn(
+      printedSubroutines,
+      "printedSubroutinesForCardImplementation",
+    ).mockImplementation((definition) => {
+      const result = printed(definition);
+      if (definition.id !== 490) return result;
+      return (result ?? definition.subroutines)?.map((subroutine) => {
+        if (subroutine.type !== "do_damage") return subroutine;
+        const varied = { ...subroutine };
+        if (preventable === undefined) delete varied.preventable;
+        else varied.preventable = preventable;
+        return varied;
+      });
+    });
+    const f = income(10, false, false, 490, 290);
+    emptyRunnerGripForTest(f.state);
+    const response = moveRunnerCardToGrip(f.state, 290);
+    const initial = structuredClone(f.state);
+    const p = inspect(f.state, f.context);
+    const quote = p.action.corpMaintenancePreparationQuote;
+    expect(quote?.complete && quote.entryFacts.complete).toBe(true);
+    if (!quote?.complete || !quote.entryFacts.complete)
+      throw Error("Missing Entry facts");
+    const damages = quote.entryFacts.ice[0]!.runQuote.subroutines.filter(
+      (subroutine) => subroutine.type === "do_damage",
+    );
+    expect(damages).toHaveLength(2);
+    for (const subroutine of damages) {
+      expect(subroutine.preventable).toBe(preventable);
+      expect(Object.hasOwn(subroutine, "preventable")).toBe(
+        preventable !== undefined,
+      );
+    }
+    expect(() => buildAiDecisionInputDto(p.input)).not.toThrow();
+    expect(p.assessment.entryBudget).toMatchObject(
+      preventable === false
+        ? { complete: true }
+        : {
+            complete: false,
+            reason: "hidden_hand_damage_replacement_not_evaluated",
+          },
+    );
+    // The opposing input only sees the count, while native execution actually
+    // contains the response that the public Entry model must not rule out.
+    expect(p.input.playerView.opponent.handCount).toBe(1);
+    expect(
+      JSON.stringify(p.action.corpMaintenancePreparationQuote),
+    ).not.toContain(response);
+    let state = toRunnerTurnFromCorpMain(execute(f.state, p.action));
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "r1",
+    );
+    for (
+      let count = 0;
+      count < 8 && state.run?.phase !== "encounter_ice";
+      count++
+    ) {
+      state = apply(
+        state,
+        state.activeSide,
+        (action) =>
+          action.type === "continue_run" || action.type === "decline_rez",
+      );
+    }
+    expect(state.run?.phase).toBe("encounter_ice");
+    state = apply(state, "runner", (action) => action.type === "continue_run");
+    if (preventable === false) {
+      expect(state.winner).toBe("corp");
+      expect(state.gameEndReason).toBe("flatline");
+      expect(state.replacementWindow).toBeUndefined();
+      expect(state.pendingChoice).toBeUndefined();
+    } else {
+      expect(state.winner).toBeNull();
+      expect(state.replacementWindow?.candidates).toContainEqual(
+        expect.objectContaining({
+          sourceRef: expect.objectContaining({ instanceId: response }),
+        }),
+      );
+      expect(state.pendingChoice).toBeDefined();
+    }
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+    expect(validateGameState(state).ok).toBe(true);
+  },
+);
 it("evaluates the formerly unmodeled single fixed-rez family at cash5 without assigning unknown receiver value", () => {
   const old = JSON.parse(
     readFileSync(
@@ -762,6 +863,33 @@ it("does not reinterpret an active installed run-start credit effect as harmless
 });
 
 const driftCases: Array<[string, (q: any) => void, boolean]> = [
+  [
+    "prevention type",
+    (q: any) =>
+      (q.entryFacts.ice[0].runQuote.subroutines[0].preventable = "false"),
+    true,
+  ],
+  [
+    "prevention on end-the-run",
+    (q: any) =>
+      (q.entryFacts.ice[0].runQuote.subroutines.find(
+        (s: any) => s.type === "end_the_run",
+      ).preventable = false),
+    true,
+  ],
+  [
+    "prevention drift",
+    (q: any) =>
+      (q.entryFacts.ice[0].runQuote.subroutines[0].preventable = false),
+    false,
+  ],
+  [
+    "omitted prevention drift",
+    (q: any) => {
+      delete q.entryFacts.ice[0].runQuote.subroutines[0].preventable;
+    },
+    false,
+  ],
   [
     "prepared root",
     (q: any) => q.entryFacts.preparedRootOrder.reverse(),

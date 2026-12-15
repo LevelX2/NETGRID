@@ -1,4 +1,6 @@
 export { assertStrengthCounterTransferRule } from "../engine/strength-counter-transfer";
+export { stateDependentCreditEffect } from "../engine/state-dependent-credit";
+export { isCorpRunRezSurchargeDefinition } from "../engine/run-rez-surcharge";
 export { corpStartCreditProfile } from "../engine/corp-start-credit-profile";
 export type {
   CorpStartCreditProfile,
@@ -123,3 +125,4 @@ export function createPlanningRegistryContext(
     versions,
   );
 }
+export { runnerTrashCostReduction } from "../engine/runner-trash-cost-reduction";

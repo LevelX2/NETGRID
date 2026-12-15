@@ -84,6 +84,8 @@ import {
   applySimulationEngineSelection,
 } from "./engine-selection";
 import { metricsFor } from "./simulation-quality-adapters";
+import { simulateOpeningTurn, type OpeningTrace } from "./corp-opening-turn";
+import { CorpTurnUnavailable } from "./corp-opening-projection";
 import { SOAK_SEEDS } from "./soak-seed-data";
 
 type ActionSequenceEntryDiagnostics = Partial<
@@ -172,6 +174,15 @@ export function createAiGameSimulator(
   function simulateAiGame(
     config: AiSimulationConfig = {},
   ): AiSimulationSummary {
+    if (config.corpTurnTrial)
+      return simulateOpeningTurn(config, config.corpTurnTrial, runIsolated);
+    return runIsolated(config);
+  }
+
+  function runIsolated(
+    config: AiSimulationConfig,
+    trace?: OpeningTrace,
+  ): AiSimulationSummary {
     config = bindSimulationDecks(config);
     const deckSupportErrors = validateSimulationDeckSupport(config);
     if (deckSupportErrors.length > 0) {
@@ -234,13 +245,17 @@ export function createAiGameSimulator(
     // The decision scope owns simulation memory, even with a supplied replay matchId.
     releaseAiMatchRuntime(simulationScopeId);
     try {
-      return runSimulation(config, {
-        seed,
-        simulationRng,
-        simulationScopeId,
-        runnerDeckDefinition,
-        corpDeckDefinition,
-      });
+      return runSimulation(
+        config,
+        {
+          seed,
+          simulationRng,
+          simulationScopeId,
+          runnerDeckDefinition,
+          corpDeckDefinition,
+        },
+        trace,
+      );
     } finally {
       releaseAiMatchRuntime(simulationScopeId);
     }
@@ -261,6 +276,7 @@ export function createAiGameSimulator(
       runnerDeckDefinition: DeckDefinition;
       corpDeckDefinition: DeckDefinition;
     },
+    trace?: OpeningTrace,
   ): AiSimulationSummary {
     const {
       corpPositionCapture,
@@ -270,8 +286,39 @@ export function createAiGameSimulator(
       corpStrategyCapture,
       corpOrderTrial,
       corpProjectTrial,
+      corpStrategyExperiment,
       ...config
     } = settings;
+    if (
+      corpStrategyExperiment &&
+      (!corpStrategyCapture ||
+        corpOrderTrial ||
+        corpProjectTrial ||
+        (corpStrategyExperiment.scope !== undefined &&
+          corpStrategyExperiment.scope !== "tasks") ||
+        (corpStrategyExperiment.mode !== "observe" &&
+          corpStrategyExperiment.mode !== "evaluate" &&
+          corpStrategyExperiment.mode !== "protection" &&
+          corpStrategyExperiment.mode !== "opening") ||
+        ((corpStrategyExperiment.mode === "protection" ||
+          corpStrategyExperiment.mode === "opening") &&
+          (corpStrategyExperiment.scope !== "tasks" ||
+            (corpStrategyExperiment.mode === "protection"
+              ? typeof corpStrategyExperiment.evaluateProtection !== "function"
+              : typeof corpStrategyExperiment.evaluateOpening !== "function") ||
+            !Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
+            corpStrategyExperiment.actionIndex < 0 ||
+            corpStrategyExperiment.actionIndex >=
+              (config.maxActions ?? 120))) ||
+        (corpStrategyExperiment.mode === "evaluate" &&
+          (typeof corpStrategyExperiment.evaluate !== "function" ||
+            (corpStrategyExperiment.actionIndex !== undefined &&
+              (!Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
+                corpStrategyExperiment.actionIndex < 0 ||
+                corpStrategyExperiment.actionIndex >=
+                  (config.maxActions ?? 120))))))
+    )
+      throw Error("corp_strategy:experiment_config");
     if (
       corpOrderTrial &&
       (!corpStrategyCapture ||
@@ -296,6 +343,7 @@ export function createAiGameSimulator(
           "risk",
           "progress",
           "sequence",
+          "horizon",
         ].includes(corpProjectTrial.mode))
     )
       throw Error("corp_project:config");
@@ -324,7 +372,11 @@ export function createAiGameSimulator(
         : undefined;
     const strategy =
       corpStrategyCapture && preparation
-        ? createCorpStrategyRecorder(preparation, corpStrategyAdvice)
+        ? createCorpStrategyRecorder(
+            preparation,
+            corpStrategyAdvice,
+            corpStrategyExperiment,
+          )
         : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
@@ -440,8 +492,10 @@ export function createAiGameSimulator(
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
-      if (strategy && ranking)
-        strategy.beforeChoice(input, ranking, measurement);
+      const strategyRequest =
+        strategy && ranking
+          ? strategy.beforeChoice(input, ranking, measurement)
+          : undefined;
       const projectTrial =
         followUp &&
         measurement &&
@@ -451,7 +505,10 @@ export function createAiGameSimulator(
               index,
               version: input.playerView.stateVersion,
               decisionId: input.decisionId,
-              mode: "sequence" as const,
+              mode:
+                corpProjectTrial?.mode === "horizon"
+                  ? ("horizon" as const)
+                  : ("sequence" as const),
               followUp,
             }
           : corpProjectTrial?.actionIndex === index
@@ -502,6 +559,9 @@ export function createAiGameSimulator(
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
+              ...(strategyRequest
+                ? { corpStrategyRequest: strategyRequest }
+                : {}),
               ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
               ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
@@ -509,7 +569,7 @@ export function createAiGameSimulator(
           simulationRng,
         );
       } catch (error) {
-        if (projectTrial) throw error;
+        if (projectTrial || strategyRequest) throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -537,6 +597,14 @@ export function createAiGameSimulator(
         )
           throw Error("corp_project:protected_execution");
       }
+      if (
+        trace &&
+        index >= 3 &&
+        index <= 6 &&
+        decision.selectionKind !== undefined &&
+        decision.selectionKind !== "direct"
+      )
+        throw new CorpTurnUnavailable("random");
       const randomizedResult = applySimulationEngineSelection(
         state,
         decision,
@@ -567,6 +635,7 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (trace && index >= 3 && index <= 6) trace.step(input, action);
       const stateBeforeAction = state;
       const directCommand: PlayerAction = {
         matchId: state.matchId,

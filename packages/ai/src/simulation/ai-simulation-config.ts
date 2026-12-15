@@ -49,6 +49,10 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Opt-in, full first Corp turn, confirmed after replay only. */
+  corpTurnTrial?: import("../plans/corp-turn-evaluation").CorpTurnTrial;
+  /** Compare plan purposes at every free Corp main window, or at one bound index. */
+  corpStrategyExperiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment;
   /** One controlled Corp comparison. Sequence may revalidate the next click. */
   corpProjectTrial?: {
     actionIndex: number;

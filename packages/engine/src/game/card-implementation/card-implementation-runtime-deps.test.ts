@@ -418,6 +418,7 @@ describe("game card implementation runtime deps root", () => {
         "finishRun",
         "gainCredits",
         "grantSourceBoundActions",
+        "queueRequiredInstallRun",
         "startPrivateLook",
         "exposeInstalledCorpCardTargets",
         "exposeInstalledCorpCard",

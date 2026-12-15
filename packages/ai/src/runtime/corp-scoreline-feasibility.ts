@@ -189,6 +189,9 @@ function actionCanCloseScorelineThisTurn(
   action: LegalAction,
 ): boolean {
   if (action.type === "score_agenda") return true;
+  const development = action.corpScoreDevelopmentQuote;
+  if (development !== undefined)
+    return development.complete && development.outcome.kind === "scored";
   const agenda = visibleCardForAction(playerView, action);
   if (agenda?.type !== "agenda") return false;
   const requirement =

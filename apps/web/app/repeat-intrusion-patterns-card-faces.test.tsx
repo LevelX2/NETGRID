@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
+import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
+import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
+import { localCardImageUrl } from "../features/cards/card-image-service";
+
+const cards = [
+  { cardId: 1110, kind: "agenda", number: "c010" },
+  { cardId: 1113, kind: "ice", number: "c013" },
+  { cardId: 1127, kind: "ice", number: "c027" },
+  { cardId: 1137, kind: "ice", number: "c037" },
+  { cardId: 1116, kind: "ice", number: "c016" },
+  { cardId: 1134, kind: "ice", number: "c034" },
+  { cardId: 1118, kind: "ice", number: "c018" },
+  { cardId: 1129, kind: "ice", number: "c029" },
+  { cardId: 1114, kind: "ice", number: "c014" },
+  { cardId: 1120, kind: "ice", number: "c020" },
+  { cardId: 1141, kind: "ice", number: "c041" },
+  { cardId: 1107, kind: "agenda", number: "c007" },
+  { cardId: 1177, kind: "upgrade", number: "c077" },
+  { cardId: 1109, kind: "agenda", number: "c009" },
+  { cardId: 1169, kind: "asset", number: "c069" },
+  { cardId: 1115, kind: "ice", number: "c015" },
+  { cardId: 1117, kind: "ice", number: "c017" },
+  { cardId: 1171, kind: "upgrade", number: "c071" },
+  { cardId: 1142, kind: "ice", number: "c042" },
+  { cardId: 1144, kind: "ice", number: "c044" },
+] as const;
+
+describe("Repeat Intrusion Patterns added card faces", () => {
+  it.each(cards)(
+    "publishes both full-card faces for $cardId in the deck and game views",
+    ({ cardId, kind, number }) => {
+      const entry = repeatIntrusionPatternsCardImageData.cards.find(
+        (card) => card.cardId === cardId,
+      );
+      expect(entry).toBeDefined();
+      expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
+      for (const locale of ["de", "en"] as const) {
+        expect(cardImageLanguage(cardId, locale)).toBe(locale);
+        expect(fullCardImageAsset(cardId, locale)).toEqual({
+          printingId: entry!.printingId,
+          ...entry![locale],
+        });
+        expectPrintedCardFaces(
+          { ...entry!, sourceSetId: "repeat-intrusion-patterns" },
+          locale,
+          kind,
+        );
+      }
+      expect(cardImageLanguage(cardId, "fr")).toBe("en");
+      expect(fullCardImageAsset(cardId, "fr")).toBeUndefined();
+      expect(localCardImageUrl(cardId, { language: "fr" })).toBe(
+        `/api/card-images/${cardId}?v=${entry!.en.sha256}&source=netgrid`,
+      );
+    },
+  );
+});

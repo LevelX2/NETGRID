@@ -21,6 +21,7 @@ import type {
 export type ResolvedGameEffectKind =
   | "look_top_stack_take_matching"
   | "prohibit_server_run"
+  | "required_install_run_pending"
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"

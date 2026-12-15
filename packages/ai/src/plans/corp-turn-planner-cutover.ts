@@ -128,6 +128,7 @@ export function resolvePreparedTurnPlannerCutover(
     resolveSearchedTurnPlannerCutover(
       { ...context, planner: params.prepared.finish() },
       turnKey,
+      params.prepared.afterContinuation,
     ),
     turnKey,
   );
@@ -205,6 +206,7 @@ function requireCorpCompletionCertificate(
 function resolveSearchedTurnPlannerCutover(
   params: TurnPlannerCutoverContext & { planner: TurnPlannerShadowResult },
   turnKey: string,
+  afterContinuation?: PreparedTurnPlanner<TurnPlannerShadowResult>["afterContinuation"],
 ): TurnPlannerCutoverResult {
   const continuation = continueResidentCommitment({
     ...params,
@@ -212,8 +214,11 @@ function resolveSearchedTurnPlannerCutover(
     heads: params.planner.heads,
   });
   if (continuation?.kind === "executable") {
+    afterContinuation?.(true);
     return continuedCutover(params.planner, continuation);
   }
+  const selection = afterContinuation?.(false);
+  if (selection) params = { ...params, planner: selection };
 
   const created = createCurrentCommitment({
     ...params,
@@ -244,7 +249,7 @@ function resolveSearchedTurnPlannerCutover(
   };
 }
 
-function currentTurnKey(input: AiDecisionInput): string {
+export function currentTurnKey(input: AiDecisionInput): string {
   return `${input.side}:turn:${input.playerView.turnSerial ?? "unknown"}`;
 }
 

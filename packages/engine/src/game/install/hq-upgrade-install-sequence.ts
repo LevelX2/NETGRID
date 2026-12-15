@@ -1,3 +1,4 @@
+import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import type { CardEffectImplementation } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -39,7 +40,7 @@ export function hqUpgradeInstallOptions(
   host: InstallCardHost,
   sequence?: Sequence,
 ): ChoiceOption[] {
-  const { state, cards, servers, payment } = host;
+  const { state, cards, servers } = host;
   const destinations: Array<{ id: ServerId; server: CorpServer }> =
     state.corp.servers
       .filter(
@@ -75,13 +76,13 @@ export function hqUpgradeInstallOptions(
       continue;
     const definition = cards.definitionFor(cardId);
     if (definition.type !== "upgrade") continue;
-    const credits = servers.rootInstallRezzesOnInstall(definition)
-      ? payment.rezCostForCard(cardId)
-      : 0;
-    if (!Number.isSafeInteger(credits) || credits < 0)
-      throw Error("hq_upgrade_install_cost_invalid");
-    if (state.corp.credits < credits) continue;
     for (const { id, server } of destinations) {
+      const credits = servers.rootInstallRezzesOnInstall(definition)
+        ? quoteCorpRootInstallRezCredits(state, cardId, id)
+        : 0;
+      if (!Number.isSafeInteger(credits) || credits < 0)
+        throw Error("hq_upgrade_install_cost_invalid");
+      if (state.corp.credits < credits) continue;
       if (!servers.canInstallCorpRootCardInServer(definition, server)) continue;
       result.push({
         id: `install:${cardId}:${id}`,

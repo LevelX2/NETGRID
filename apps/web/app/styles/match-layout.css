@@ -127,15 +127,14 @@
 }
 
 .main {
-  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(
-      290px,
-      360px
-    );
+  --side-panel-width: 300px;
+  --side-column: minmax(250px, var(--side-panel-width));
+  grid-template-columns: var(--side-column) minmax(0, 1fr) minmax(290px, 360px);
   align-items: start;
 }
 
 .main.rightRailCollapsed {
-  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  grid-template-columns: var(--side-column) minmax(0, 1fr);
 }
 
 .main.rightRailCollapsed .rightRail {
@@ -155,7 +154,7 @@
   .main.chronicle-wide,
   .main.chronicle-medium,
   .main.chronicle-narrow {
-    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) var(
+    grid-template-columns: var(--side-column) minmax(0, 1fr) var(
         --chronicle-width
       );
   }
@@ -186,10 +185,17 @@
 
 @media (min-width: 1181px) {
   .activeMatch .main[data-testid="active-game"] {
-    --rail-top: calc(var(--match-chrome-bottom) + 10px);
-    --rail-height: calc(
-      100dvh - var(--rail-top) - var(--match-footer-height, 0px) - 10px
-    );
+    --rail-top: max(var(--match-chrome-bottom) + 10px, var(--board-top));
+    --rail-bottom: calc(var(--match-footer-height, 0px) + 10px);
+    --rail-height: calc(100dvh - var(--rail-top) - var(--rail-bottom));
+  }
+  .activeMatch .main[data-testid="active-game"] > .boardPanel {
+    grid-column: 2;
+  }
+  .activeMatch .main[data-testid="active-game"] > .sidePanel {
+    position: fixed;
+    bottom: calc(var(--rail-bottom) + var(--hand-overlap-height, 0px));
+    width: var(--side-panel-width);
   }
   .activeMatch .main > :is(.sidePanel, .rightRail) {
     top: var(--rail-top);
@@ -255,7 +261,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: calc(var(--rail-height) - var(--hand-overlap-height, 0px));
     background: transparent;
     border: 0;
     box-shadow: none;

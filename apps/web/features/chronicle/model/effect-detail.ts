@@ -26,6 +26,24 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  if (
+    effect.kind === "counter_change" &&
+    (effect.reason === "rip_access_no_targets" ||
+      effect.reason === "rip_access_choice_opened")
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    return {
+      title: t(
+        effect.reason === "rip_access_choice_opened"
+          ? "details.ripAccessChooseTarget"
+          : "details.ripAccessNoTargets",
+        {
+          source: source ?? t("card.unknown"),
+        },
+      ),
+    };
+  }
   // Scored agenda reactions are public even when the triggering tag source is private.
   if (
     (effect.kind === "damage" || effect.kind === "damage_pending") &&
@@ -637,6 +655,16 @@ export function chronicleEffectDetail(
       }
       return rolled;
     }
+    if (subtype === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const threshold = n("amount");
+      if (dieRoll === undefined || threshold === undefined)
+        throw Error("chronicle_rip_die_result_unbound");
+      return say(
+        effect.endedRun === true ? "ripDieRunEnds" : "ripDieRunContinues",
+        { number, roll: dieRoll, threshold },
+        "run",
+      );
+    }
     if (subtype === "random_damage")
       return say(
         p.randomDamageApplied === true
@@ -655,23 +683,30 @@ export function chronicleEffectDetail(
         "danger",
       );
     if (subtype === "do_damage")
-      return say(
-        ep.eventModificationWindowOpened === true &&
-          ep.imminentEventType === "damage" &&
-          ep.damageResolved !== true
-          ? "subroutineDamageWindow"
-          : "subroutineDamage",
-        {
-          number,
-          damage:
-            damageType === "net" ||
-            damageType === "core" ||
-            damageType === "meat"
-              ? t(`damageType.${damageType}`)
-              : t("damageType.unknown"),
-        },
-        "danger",
-      );
+      return {
+        ...say(
+          ep.eventModificationWindowOpened === true &&
+            ep.imminentEventType === "damage" &&
+            ep.damageResolved !== true
+            ? "subroutineDamageWindow"
+            : effect.endedRun === true
+              ? "subroutineDamageEndsRun"
+              : "subroutineDamage",
+          {
+            number,
+            damage:
+              damageType === "net" ||
+              damageType === "core" ||
+              damageType === "meat"
+                ? t(`damageType.${damageType}`)
+                : t("damageType.unknown"),
+          },
+          "danger",
+        ),
+        ...(p.preventable === false
+          ? { description: t("details.damageUnpreventable", { source }) }
+          : {}),
+      };
     if (subtype && SUBROUTINE_OUTCOMES.has(subtype))
       return say(
         "subroutineOutcome",

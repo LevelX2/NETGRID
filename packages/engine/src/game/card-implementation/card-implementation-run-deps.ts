@@ -328,6 +328,11 @@ export function startRunForCardImplementation(
     ...(options.corpRezCostSurcharge !== undefined
       ? {
           corpRezCostSurchargeKind: options.corpRezCostSurcharge.kind,
+          ...(options.corpRezCostSurcharge.kind === "fixed"
+            ? {
+                corpRezCostSurchargeAmount: options.corpRezCostSurcharge.amount,
+              }
+            : {}),
           ...(options.corpRezCostSurcharge.kind ===
           "per_other_fort_with_rezzed_ice"
             ? {

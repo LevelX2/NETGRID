@@ -1,0 +1,127 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { PlanActionDisposition } from "../../plans/plan-scheduler";
+import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
+import {
+  validRunnerFundingNeedContract,
+  type RunnerFundingNeedSignal,
+} from "../../plans/runner-funding-contracts";
+import { runnerStrategicExchangeRequiresBoundParent } from "../../runtime/runner-strategic-exchange";
+
+/** A finite reserve has already assessed its exact income head. Equal or lower
+ * income at the same costs cannot reopen that comparison as acute development. */
+export function runnerReserveIncomeAlternativeDispositions({
+  input,
+  candidates,
+  fundingNeeds,
+  independentlyOwnedActionIds,
+}: {
+  input: AiDecisionInput;
+  candidates: readonly ActionSemanticCandidate[];
+  fundingNeeds: readonly RunnerFundingNeedSignal[];
+  independentlyOwnedActionIds: ReadonlySet<string>;
+}): PlanActionDisposition[] {
+  const reserveHeads = new Set(
+    fundingNeeds.flatMap((need) =>
+      need.kind === "portfolio_reserve" &&
+      need.currentCreditsAtRevalidation === input.playerView.own.credits &&
+      validRunnerFundingNeedContract(need, input.playerView.stateVersion)
+        ? need.routeActionIds
+        : [],
+    ),
+  );
+  if (reserveHeads.size === 0) return [];
+  const incomes = candidates.flatMap((candidate) => {
+    const outcome = currentPureIncome(input, candidate);
+    return outcome ? [{ candidate, outcome }] : [];
+  });
+  const bound = incomes.filter(({ candidate }) =>
+    reserveHeads.has(candidate.actionId),
+  );
+  return incomes.flatMap(({ candidate, outcome }) => {
+    if (
+      reserveHeads.has(candidate.actionId) ||
+      independentlyOwnedActionIds.has(candidate.actionId)
+    )
+      return [];
+    const selected = bound.find(
+      ({ outcome: selectedOutcome }) =>
+        selectedOutcome.clickCost === outcome.clickCost &&
+        selectedOutcome.creditCost === outcome.creditCost &&
+        selectedOutcome.netLiquidCreditGain >= outcome.netLiquidCreditGain,
+    );
+    return selected
+      ? [
+          {
+            actionId: candidate.actionId,
+            ownerModuleId: "runner.economy" as const,
+            disposition: "explicitly_nonproductive" as const,
+            evidenceCode: `runner_income_alternative_covered_by_reserve_head:${selected.candidate.actionId}`,
+          },
+        ]
+      : [];
+  });
+}
+
+function currentPureIncome(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+):
+  | { clickCost: number; creditCost: number; netLiquidCreditGain: number }
+  | undefined {
+  const projection = candidate.economyProjection;
+  if (
+    candidate.actionType !== "play_event" ||
+    candidate.actorSide !== "runner" ||
+    candidate.stateVersion !== input.playerView.stateVersion ||
+    candidate.sourceDefinitionId === undefined ||
+    candidate.costProfile.costKnownStatus !== "known" ||
+    candidate.costProfile.additionalCosts.length !== 0 ||
+    runnerStrategicExchangeRequiresBoundParent(candidate) ||
+    !runnerFundingRouteCandidateIsMaterializable(candidate) ||
+    !projection ||
+    projection.source !== "legal_action_payload" ||
+    projection.confidence !== "high" ||
+    projection.cardsDrawn !== 0 ||
+    projection.cardsConsumed !== 1 ||
+    projection.netHandDelta !== -1 ||
+    projection.clickCost !== candidate.costProfile.clickCost ||
+    projection.creditCost !== (candidate.costProfile.creditCost ?? 0)
+  )
+    return;
+  const action = input.legalActions.find(
+    (entry) => entry.actionId === candidate.actionId,
+  );
+  if (
+    action?.type !== "play_event" ||
+    action.side !== "runner" ||
+    action.expiresAtStateVersion !== input.playerView.stateVersion ||
+    action.source !== candidate.sourceCardInstanceId ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.instanceId === action.source &&
+        card.definitionId === candidate.sourceDefinitionId &&
+        card.controller === "runner",
+    )
+  )
+    return;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  const abilities = card?.engine.abilities;
+  if (
+    card?.cardType !== "event" ||
+    abilities?.length !== 1 ||
+    abilities[0]?.kind !== "on_play" ||
+    abilities[0].effects.length === 0 ||
+    !abilities[0].effects.every(
+      (effect) =>
+        effect.kind === "gain_credits" && effect.recipient === "controller",
+    )
+  )
+    return;
+  return {
+    clickCost: projection.clickCost,
+    creditCost: projection.creditCost,
+    netLiquidCreditGain: projection.netLiquidCreditGain!,
+  };
+}

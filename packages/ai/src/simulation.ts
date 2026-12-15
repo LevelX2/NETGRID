@@ -5,6 +5,13 @@ export type {
   AiMatchProgressionMetrics,
   AiMatchProgressionProfileComparison,
 } from "./simulation/ai-match-progression-types";
+export {
+  evaluateCorpTurn,
+  type CorpTurnInput,
+  type CorpTurnRoute,
+  type CorpTurnTrial,
+} from "./plans/corp-turn-evaluation";
+export { CorpTurnUnavailable } from "./simulation/corp-opening-projection";
 export type { AiSimulationConfig } from "./simulation/ai-simulation-config";
 export type { CorpPositionBatch } from "./simulation/corp-position-recorder";
 export {
@@ -13,6 +20,17 @@ export {
 } from "./simulation/corp-deck-preparation";
 export type { CorpStudyBatch } from "./simulation/corp-agenda-recorder";
 export { compareCorpProjectTurns } from "./simulation/corp-project-turns";
+export type {
+  CorpStrategicInput,
+  CorpStrategicEvaluator,
+  CorpStrategyExperiment,
+} from "./plans/corp-strategy-choice";
+export {
+  evaluateDeterministicCorpStrategy,
+  explainCorpStrategy,
+  CORP_STRATEGY_RULE,
+} from "./plans/corp-strategy-evaluation";
+export type { CorpStrategicOffer } from "./plans/corp-strategic-offers";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
 export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";

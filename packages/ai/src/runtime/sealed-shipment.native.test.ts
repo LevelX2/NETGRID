@@ -299,7 +299,7 @@ function drawInput(
   });
 }
 
-it.each([723, 533, 534])(
+it.each([723, 533, 534, 1167])(
   "uses native pure activated draw %s under Hand with its own amount and full cost",
   (cardId) => {
     const deck = {
@@ -309,6 +309,7 @@ it.each([723, 533, 534])(
         { id: 449, quantity: 1 },
         { id: 491, quantity: 1 },
         { id: 533, quantity: 1 },
+        { id: 1167, quantity: 1 },
       ],
     };
     const f = fixture(
@@ -336,7 +337,7 @@ it.each([723, 533, 534])(
     const draw = input.legalActions.find(
       (a) => a.source === source && a.type === "activated_card_ability",
     )!;
-    const amount = cardId === 723 ? 3 : 2;
+    const amount = cardId === 723 ? 3 : cardId === 1167 ? 1 : 2;
     expect(draw.corpActivatedDrawQuote).toMatchObject({
       complete: true,
       cost: {
@@ -397,6 +398,8 @@ it.each([723, 533, 534])(
     });
     if (!result.ok) throw Error(result.error.message);
     expect(result.state.corp.hq).toHaveLength(amount);
+    if (cardId === 1167)
+      expect(result.state.corp.hq).toEqual([state.corp.rd.at(-1)!]);
     expect(result.state.corp.archives.includes(source)).toBe(cardId === 723);
     expect(result.state.corp.credits).toBe(
       state.corp.credits - (cardId === 534 ? 1 : 0),
