@@ -24,6 +24,7 @@ export type CardSpecCardImplementation = {
   | "advanceable"
   | "rezRestriction"
   | "runnerStartAdvancementDebit"
+  | "runnerStartBoardIncome"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
@@ -204,6 +205,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "advanceable",
   "rezRestriction",
   "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "corpRootRezCreditOutcome",

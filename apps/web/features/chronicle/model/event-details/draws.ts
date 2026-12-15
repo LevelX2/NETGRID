@@ -149,6 +149,14 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const returned = d("corpReturnedRunnerResourceDefinitionId");
+  if (returned !== undefined) {
+    const target = name(returned);
+    const amount = n("corpResourceReturnCost");
+    if (!target || amount === undefined)
+      throw Error("chronicle_runner_resource_return_unbound");
+    return facts.say("corpPaidRunnerResourceReturn", { target, amount });
+  }
   const disruption = s("runnerPublicZoneResult");
   if (disruption) {
     const target = name(d("runnerPublicZoneTargetDefinitionId"));

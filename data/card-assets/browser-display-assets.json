@@ -6213,6 +6213,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-de-4f073f7fb0c87d62.webp",
               "sha256": "4f073f7fb0c87d62900c0dc194ac69bc41c15bfaf3ac8b90416a99740f97983a"
             }
+          },
+          {
+            "cardId": 1261,
+            "printingId": "repeat_intrusion_patterns_rip-r049",
+            "title": {
+              "de": "Blackball, Rockstar",
+              "en": "Blackball, Major Rocker"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-en-780c006085abbdf3.webp",
+              "sha256": "780c006085abbdf30ddff3060ef034b7f3f30bd143b37ae42fc4939c61f11e4a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-de-b73e360de3de1bd2.webp",
+              "sha256": "b73e360de3de1bd29cd4c70d37410b03c5730ab7b257a73d850601d29d110dff"
+            }
           }
         ]
       }

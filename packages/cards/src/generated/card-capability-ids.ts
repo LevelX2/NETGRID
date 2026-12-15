@@ -1140,4 +1140,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1155, "corp_utility_trash_rd_for_income"],
   [1156, "corp_utility_runner_public_zone_disruption"],
   [1159, "runner_start_advancement_debit"],
+  [1261, "corp_return_resource_source"],
+  [1261, "gain_credits_per_rezzed_corp_root"],
 ];

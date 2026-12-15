@@ -57,6 +57,7 @@ export function hasAdditionalRunnerStartOfTurnPath(
   const implementation = cardImplementationForDefinitionId(
     definitionFor(state, sourceId).id,
   );
+  if (implementation?.runnerStartBoardIncome) return true;
   if (
     implementation?.uniqueDirectLongtail?.kind ===
       "runner_start_turn_drip_counter_action_or_core_damage" ||

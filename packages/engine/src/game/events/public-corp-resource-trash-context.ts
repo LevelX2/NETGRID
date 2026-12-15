@@ -32,6 +32,17 @@ export function applyPublicCorpResourceTrashContext(
     payload?.corpAbility !== "trash_installed_runner_resource_source"
   )
     return;
+  if (payload.abilityKind === "corp_return_installed_runner_resource") {
+    if (
+      !Number.isSafeInteger(payload.corpReturnedRunnerResourceDefinitionId) ||
+      !Number.isSafeInteger(payload.trashCostPaid)
+    )
+      throw Error("public_runner_resource_return_unbound");
+    context.corpReturnedRunnerResourceDefinitionId =
+      payload.corpReturnedRunnerResourceDefinitionId;
+    context.corpResourceReturnCost = payload.trashCostPaid;
+    return;
+  }
   if (
     payload.abilityKind !== "corp_trash_installed_runner_resource" ||
     typeof payload.trashCannotBePrevented !== "boolean"

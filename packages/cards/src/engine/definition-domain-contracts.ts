@@ -328,8 +328,11 @@ export type CardHiddenReplacementLongtailImplementation =
     };
 
 export type CardCorpTrashInstalledRunnerSourceImplementation = {
+  kind:
+    | "corp_trash_installed_runner_resource"
+    | "corp_return_installed_runner_resource";
+  /** Only meaningful for a trash, never for returning to the Grip. */
   trashCannotBePrevented: boolean;
-  kind: "corp_trash_installed_runner_resource";
   timing: "corp_main";
   cost: { clicks: 1; credits: number };
   target: "source";
