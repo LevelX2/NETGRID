@@ -1,3 +1,4 @@
+import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import {
   innermostHqIcePlacementTargets,
   innermostHqIceOperationActions,
@@ -299,6 +300,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "draw_corp_cards_then_order_hq_on_rd":
+      return host.state.corp.rd.length > 0;
     case "install_hq_ice_innermost_without_install_costs":
       return innermostHqIcePlacementTargets(host.state).length > 0;
     case "exchange_rezzed_upgrade_from_rd":
@@ -380,6 +383,47 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "draw_corp_cards_then_order_hq_on_rd": {
+      const sourceCardId = sourceCardIdFromAction(legalAction);
+      if (
+        !sourceCardId ||
+        definitionFor(host.state, sourceCardId).id !== definition.id ||
+        !Number.isSafeInteger(utility.drawCount) ||
+        utility.drawCount < 1 ||
+        !Number.isSafeInteger(utility.putBackCount) ||
+        utility.putBackCount < 1
+      )
+        throw Error("corp_ordered_hq_on_rd_operation_invalid");
+      const before = host.state.corp.hq.length;
+      host.corp.drawCorpCards(utility.drawCount, {
+        kind: "corp_draw_then_order_hq_on_rd",
+        sourceCardId,
+        sourceDefinitionId: definition.id,
+      });
+      legalAction.payload = {
+        ...legalAction.payload,
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "corp_draw_then_order_hq_on_rd",
+        sourceDefinitionId: definition.id,
+        orderedHqOnRdStatus: host.state.pendingCorpDraw
+          ? "drawing"
+          : host.state.winner
+            ? "game_over"
+            : "offered",
+        orderedHqOnRdDrawnCount:
+          host.state.pendingCorpDraw?.baseDrawCount ??
+          host.state.corp.hq.length - before,
+        orderedHqOnRdCount: utility.putBackCount,
+      };
+      if (!host.state.pendingCorpDraw && !host.state.winner)
+        startCorpOrderedHqOnRd(
+          host.state,
+          legalAction,
+          sourceCardId,
+          host.state.corp.hq.length - before,
+        );
+      return;
+    }
     case "install_hq_ice_innermost_without_install_costs": {
       const selected = bindInnermostHqIceOperation(
         host.state,

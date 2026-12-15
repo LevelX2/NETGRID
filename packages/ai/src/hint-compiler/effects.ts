@@ -1061,6 +1061,16 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "draw_corp_cards_then_order_hq_on_rd")
+    effects.push({
+      kind: "draw",
+      scope: "corp",
+      timing: "action",
+      resource: "cards",
+      target: "draw.corp_draw",
+      amount: utility.drawCount,
+      finite: true,
+    });
   if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
     effects.push({
       kind: "install",

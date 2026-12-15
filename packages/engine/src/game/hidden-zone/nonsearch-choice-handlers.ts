@@ -1,4 +1,8 @@
 import { trashRunnerGripCardToHeap } from "../state/zone-mutation";
+import {
+  CORP_ORDERED_HQ_ON_RD,
+  resolveCorpOrderedHqOnRd,
+} from "./corp-ordered-hq-on-rd";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -101,6 +105,20 @@ export function handleHiddenZoneNonSearchChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const source = host.state.pendingChoice?.source ?? "";
+  if (source === CORP_ORDERED_HQ_ON_RD) {
+    const movedCardIds = resolveCorpOrderedHqOnRd(
+      host.state,
+      host.legalAction,
+      requirePlayerAction(host),
+      host.zones.removeFromAllZones,
+    );
+    return {
+      handled: true,
+      stateChanged: true,
+      deletePendingChoice: true,
+      movedCardIds,
+    };
+  }
   if (source.startsWith("v1922.corp_archives_to_hq"))
     return resolveCorpArchivesToHqChoice(host);
   if (source.startsWith("classic.corporate_shuffle_hq_to_rd"))

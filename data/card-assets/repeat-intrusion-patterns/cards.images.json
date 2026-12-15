@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "29d2fa7544d284fc6e8629131c0e9aad6b71557a9a3eb77c2a519281d8578026",
+    "artworkManifest": "1a837d8a39f720b0a703db84a338119d310209e815ca65cf699a9954a08f7c88",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5159fed967439b246917969742e3ced8fa8de09ec2e1cfbfcae3813663825192",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -599,6 +599,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-en-4eabec9263650443.webp",
         "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c"
+      }
+    },
+    {
+      "cardId": 1154,
+      "printingId": "repeat_intrusion_patterns_rip-c054",
+      "printedSpecSHA256": "f0dca8da27c27b3a717640ef1c763ce4a0b7e63c641de9beeb39fcdb3929e9de",
+      "title": {
+        "de": "Statistische Auswertung",
+        "en": "Statistical Analysis"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-f836b8aac7c39c87.webp",
+        "sha256": "f836b8aac7c39c8764ebe7ad92eb06e9ffb48091d63bc76032251b133bfad8cd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-3c8618c564e67f7b.webp",
+        "sha256": "3c8618c564e67f7bfd7d7ff0abb44dcee0e21fdd5a813e4fb5e40b2ad5749537"
       }
     },
     {

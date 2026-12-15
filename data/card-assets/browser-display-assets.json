@@ -5671,6 +5671,22 @@
             }
           },
           {
+            "cardId": 1154,
+            "printingId": "repeat_intrusion_patterns_rip-c054",
+            "title": {
+              "de": "Statistische Auswertung",
+              "en": "Statistical Analysis"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-3c8618c564e67f7b.webp",
+              "sha256": "3c8618c564e67f7bfd7d7ff0abb44dcee0e21fdd5a813e4fb5e40b2ad5749537"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-f836b8aac7c39c87.webp",
+              "sha256": "f836b8aac7c39c8764ebe7ad92eb06e9ffb48091d63bc76032251b133bfad8cd"
+            }
+          },
+          {
             "cardId": 1160,
             "printingId": "repeat_intrusion_patterns_rip-c060",
             "title": {

@@ -149,6 +149,20 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
+    const { say } = facts;
+    const status = s("orderedHqOnRdStatus");
+    const count = n("orderedHqOnRdCount");
+    const drawn = n("orderedHqOnRdDrawnCount");
+    if (count === undefined || (status !== "placed" && drawn === undefined))
+      throw Error("chronicle_ordered_hq_on_rd_unbound");
+    if (status === "placed") return say("orderedHqOnRdPlaced", { count });
+    if (status === "drawing")
+      return say("orderedHqOnRdDrawing", { drawn: drawn! });
+    if (status === "game_over")
+      return say("orderedHqOnRdExhausted", { drawn: drawn! });
+    return say("orderedHqOnRdOffered", { count, drawn: drawn! });
+  }
   const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
     (effect) =>
       effect.kind === "trash_card" &&
