@@ -52,6 +52,27 @@ export function programTrashPosition(captured: AiDecisionInputWithDeckCapabiliti
     encounteredIceId: run.encounteredIce.instanceId,
     brokenSubroutineIndexes: [], resolvedSubroutineIndexes: [], successful: false,
   };
+  // The captured set-aside ICE was introduced by a public intervention.
+  // Restore that exact binding instead of treating its location as a rez.
+  if (state.specialZones?.setAside.includes(run.encounteredIce.instanceId)) {
+    const intervention = (captured.eventTail ?? []).slice().reverse().find(
+      (event) =>
+        event.publicPayload.hiddenZoneAction === "successful_run_temporary_encounter" &&
+        event.publicPayload.serverId === run.attackedServerId,
+    );
+    const sourceDefinitionId = intervention?.publicPayload.sourceDefinitionId;
+    const sources = view.servers.find((s) => s.id === run.attackedServerId)?.root.filter(
+      (card) => card.known && card.rezzed && card.definitionId === sourceDefinitionId,
+    );
+    if (!sourceDefinitionId || sources?.length !== 1)
+      throw Error("Set-aside program-trash control needs its public intervention source");
+    state.run.delayedSuccessfulRun = {
+      originalServerId: run.attackedServerId,
+      interventionSourceId: sources[0]!.instanceId,
+      pendingMode: "temporary_hq_ice_encounter",
+      temporaryIceId: run.encounteredIce.instanceId,
+    };
+  }
   state.pendingChoice = {
     ...structuredClone(choice), runnerProgramTrashProjection: true,
   } as ChoiceRequest;
