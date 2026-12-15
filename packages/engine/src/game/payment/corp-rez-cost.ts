@@ -1127,6 +1127,21 @@ function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
   return cardDefinitionForInstance(state, id);
 }
 
+function hasOtherRezzedIceWithSameName(
+  state: GameState,
+  iceId: CardInstanceId,
+  name: string,
+): boolean {
+  return state.corp.servers.some((server) =>
+    server.ice.some(
+      (otherId) =>
+        otherId !== iceId &&
+        state.cardInstances[otherId]?.rezzed === true &&
+        definitionFor(state, otherId).title === name,
+    ),
+  );
+}
+
 function corpRezCostModifierAppliesToCard(
   state: GameState,
   modifier: CardRezCostModifierImplementation,
@@ -1150,6 +1165,11 @@ function corpRezCostModifierAppliesToCard(
         : definition,
       modifier.appliesTo,
     )
+  )
+    return false;
+  if (
+    modifier.appliesTo.noRezzedIceWithSamePrintedName === true &&
+    hasOtherRezzedIceWithSameName(state, cardId, definition.title)
   )
     return false;
   if (modifier.appliesTo.selectedSubtypeAsSource) {
@@ -1613,6 +1633,30 @@ export function quoteCorpRezCost(
   const publicPayload: NonNullable<LegalAction["payload"]> = {
     cardId: iceId,
   };
+  const conditionalScoredDiscounts =
+    definition.type === "ice" && !options.waiveBaseCreditCost
+      ? activeCardImplementationModifiersForScoredCorpAgendas(
+          state,
+          "rez_cost",
+        ).filter(
+          ({ modifier }) =>
+            isPublicScoredCorpAgendaModifier(modifier) &&
+            modifier.appliesTo.noRezzedIceWithSamePrintedName === true &&
+            cardDefinitionMatchesModifierAppliesTo(
+              definition,
+              modifier.appliesTo,
+            ),
+        )
+      : [];
+  if (
+    conditionalScoredDiscounts.length &&
+    hasOtherRezzedIceWithSameName(state, iceId, definition.title)
+  )
+    publicPayload.rezSameNameDiscountBlockedSourceDefinitionIds =
+      conditionalScoredDiscounts
+        .map(({ sourceDefinitionId }) => sourceDefinitionId)
+        .sort((a, b) => a - b)
+        .join(",");
   const modifiers = existingModifierMatches.map((match) =>
     corpRezCostModifierQuoteForMatch(match),
   );

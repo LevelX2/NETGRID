@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 78 spielbar · 76 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 79 spielbar · 75 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -104,7 +104,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C011 · Um die Ecke denken / Think Outside the Box
 
-**Agenda – Asset** · Entwicklungsbedarf 3 · Agendapunkte 1 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 3
+**Agenda – Asset** · Entwicklungsbedarf 3 · Agendapunkte 1 · Common · [ID 1111](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c011_think-outside-the-box.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 3
 
 **DE** Senke beim Rezzen eines ICE die Rezkosten um [1] auf mindestens [0], es sei denn, es ist bereits ein ICE desselben Namens gerezzt.
 

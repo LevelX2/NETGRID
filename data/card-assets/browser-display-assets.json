@@ -5255,6 +5255,22 @@
             }
           },
           {
+            "cardId": 1111,
+            "printingId": "repeat_intrusion_patterns_rip-c011",
+            "title": {
+              "de": "Um die Ecke denken",
+              "en": "Think Outside the Box"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-en-f18d4afcacf2d77f.webp",
+              "sha256": "f18d4afcacf2d77f14ca7162fcc3ec1b27c3b551ae7031c5936e0b8932836abe"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-de-d1b9bfc5d92e696f.webp",
+              "sha256": "d1b9bfc5d92e696fe2dfb6e9c45898d67f9dfb0b5f0d1f61a5279103115044f5"
+            }
+          },
+          {
             "cardId": 1113,
             "printingId": "repeat_intrusion_patterns_rip-c013",
             "title": {

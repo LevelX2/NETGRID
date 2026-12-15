@@ -2889,6 +2889,7 @@
       "prepaidRunStarted": "{subject}: started the prepaid run with {source} on {server} after payment.",
       "runRezSurchargeStarted": "{source}: during this run, rezzing any ICE costs {amount} additional {amount, plural, one {credit} other {credits}}.",
       "corpDrawFromBottom": "Draw position: bottom of R&D.",
+      "rezSameNameDiscountBlocked": "No discount from {sources}: ICE with the same name is already rezzed.",
       "rezDiscountApplied": "Rez discount from {sources}: {amount} {amount, plural, one {credit} other {credits}}.",
       "runRezSurchargePaid": "{source}: rez surcharge of {amount} {amount, plural, one {credit} other {credits}}; total paid: {total} {total, plural, one {credit} other {credits}}.",
       "corpResourceTrashPending": "{subject}: paid {amount} {amount, plural, one {credit} other {credits}} to trash {card}; trash prevention is pending.",

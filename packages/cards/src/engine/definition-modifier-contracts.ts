@@ -46,6 +46,7 @@ export type CardRezCostModifierImplementation = {
         subtype?: string;
         selectedSubtypeAsSource?: true;
         sameServerAsSource?: boolean;
+        noRezzedIceWithSamePrintedName?: never;
       };
     }
   | {
@@ -53,10 +54,12 @@ export type CardRezCostModifierImplementation = {
       sourceZone: "corp_scored_agenda";
       appliesTo: {
         cardType: "ice";
-        subtype: string;
         selectedSubtypeAsSource?: never;
         sameServerAsSource?: never;
-      };
+      } & (
+        | { subtype: string; noRezzedIceWithSamePrintedName?: true }
+        | { subtype?: never; noRezzedIceWithSamePrintedName: true }
+      );
     }
 );
 

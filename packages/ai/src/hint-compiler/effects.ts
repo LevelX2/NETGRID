@@ -87,7 +87,12 @@ export function deriveHintEffects(
               conditional: true,
               target: "ice.source_installation_selected_subtype",
             }
-          : {}),
+          : modifier.appliesTo.noRezzedIceWithSamePrintedName
+            ? {
+                conditional: true,
+                target: "ice.no_rezzed_copy_with_same_printed_name",
+              }
+            : {}),
       });
     if (
       modifier.kind === "ice_strength" &&

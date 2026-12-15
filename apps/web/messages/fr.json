@@ -2889,6 +2889,7 @@
       "prepaidRunStarted": "{subject} : run prépayé lancé avec {source} sur {server} après paiement.",
       "runRezSurchargeStarted": "{source} : pendant ce run, le rezz de chaque glace coûte {amount} {amount, plural, one {crédit supplémentaire} other {crédits supplémentaires}}.",
       "corpDrawFromBottom": "Pioche effectuée sous la R&D.",
+      "rezSameNameDiscountBlocked": "Pas de réduction par {sources} : une glace du même nom est déjà rezzée.",
       "rezDiscountApplied": "Réduction du coût de rezz par {sources} : {amount} {amount, plural, one {crédit} other {crédits}}.",
       "runRezSurchargePaid": "{source} : surcoût de rezz de {amount} {amount, plural, one {crédit} other {crédits}} ; total payé : {total} {total, plural, one {crédit} other {crédits}}.",
       "corpResourceTrashPending": "{subject} : {amount} {amount, plural, one {crédit payé} other {crédits payés}} pour trasher {card} ; la prévention du trash est en attente.",

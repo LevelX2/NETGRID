@@ -933,6 +933,16 @@ export function formatSemanticChronicleEvent(
     );
     if (reduction && sources.length)
       supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+    const blocked =
+      stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
+        ?.split(",")
+        .flatMap((raw) => {
+          const id = cardDefinitionIdValue(Number(raw));
+          const title = publicCardTitle(id, context.cardPresentationsById);
+          return title ? [title] : [];
+        }) ?? [];
+    if (blocked.length)
+      supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
   }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

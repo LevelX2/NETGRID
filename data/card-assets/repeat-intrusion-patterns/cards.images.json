@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "2436c50bf20f7d2d5c1ec64b02a8205c958f0bad9e89ed6d98b69293e1ad9090",
+    "artworkManifest": "51488e5e93cc8c33a6ffe44d2f255f3050a9b8ea1d0164e119e775783ed8cdd6",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -232,6 +232,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-en-fb07250d699e0255.webp",
         "sha256": "fb07250d699e0255a14e97eabf12a8920fe1184204c1abf55b37069f248e401b"
+      }
+    },
+    {
+      "cardId": 1111,
+      "printingId": "repeat_intrusion_patterns_rip-c011",
+      "printedSpecSHA256": "33cbedba825fc17569ea40118e7f4d6113013093db493c053999c491d1d91719",
+      "title": { "de": "Um die Ecke denken", "en": "Think Outside the Box" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-de-d1b9bfc5d92e696f.webp",
+        "sha256": "d1b9bfc5d92e696fe2dfb6e9c45898d67f9dfb0b5f0d1f61a5279103115044f5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-en-f18d4afcacf2d77f.webp",
+        "sha256": "f18d4afcacf2d77f14ca7162fcc3ec1b27c3b551ae7031c5936e0b8932836abe"
       }
     },
     {
