@@ -435,7 +435,8 @@ function corpHandChoiceSelection(
   const choice = input.playerView.pendingChoice;
   const sourceMatches =
     kind === "discard"
-      ? choice?.source === "discard_phase"
+      ? choice?.source === "discard_phase" ||
+        choice?.source === "corp.root_departure_discard"
       : kind === "strategic_planning_group"
         ? choice?.source.startsWith(
             "card_implementation.strategic_planning_group_draw:",

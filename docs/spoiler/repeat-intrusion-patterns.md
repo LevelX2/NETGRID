@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 83 spielbar · 71 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 84 spielbar · 70 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 57 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 58 von 77 Karten spielbar
 
 ### Agenda
 
@@ -740,7 +740,7 @@ The Runner may remove a Murphy counter by taking an action to pay [5].
 
 #### RIP-C066 · Externe Entwicklungsstation / Remote Development Station
 
-**Node** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 2
+**Node** · Rez 0 · Trashkosten 0 · Uncommon · [ID 1166](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c066_remote-development-station.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 2
 
 **DE** Du darfst diese Node vor und nach dem Rezzen entwickeln. Du darfst sie jederzeit rezzen. Überschreibst du sie, ziehe für jeden Entwicklungsmarker darauf 3 Karten.<br>
 Trasht der Runner diese Node, wirf für jeden Entwicklungsmarker darauf 1 Karte ab.

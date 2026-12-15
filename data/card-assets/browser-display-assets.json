@@ -5911,6 +5911,22 @@
             }
           },
           {
+            "cardId": 1166,
+            "printingId": "repeat_intrusion_patterns_rip-c066",
+            "title": {
+              "de": "Externe Entwicklungsstation",
+              "en": "Remote Development Station"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-en-59e63c0d6e55e297.webp",
+              "sha256": "59e63c0d6e55e2978b318c588c2ad2f4e1db71d87b4958ed962b1676028b8255"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-de-b266949ab9810987.webp",
+              "sha256": "b266949ab9810987feae36092b6fa0df92f73c345aa02df83287d4e41a3c845b"
+            }
+          },
+          {
             "cardId": 1167,
             "printingId": "repeat_intrusion_patterns_rip-c067",
             "title": {

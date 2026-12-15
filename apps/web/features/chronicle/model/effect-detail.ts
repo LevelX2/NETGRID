@@ -368,6 +368,19 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "corp_root_departure")
+    return say(
+      effect.reason === "overwrite"
+        ? "corpRootDepartureDraw"
+        : effect.reason === "discard_offered"
+          ? "corpRootDepartureDiscardOffered"
+          : "corpRootDepartureDiscardDone",
+      {
+        markers: known(effect.advancementCounterCount),
+        amount: known(n("amount")),
+      },
+      "run",
+    );
   if (effect.kind === "run_unbroken_subroutine_damage")
     return say(
       effect.reason === "damage_window_opened"

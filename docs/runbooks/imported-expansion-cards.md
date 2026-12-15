@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **98 Karten**:
-**15 aus Chrysalid Matrix und 83 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **99 Karten**:
+**15 aus Chrysalid Matrix und 84 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 83 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 84 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **130 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **129 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -53,6 +53,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C063 | 1163 | [Lingering Brain-Death](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c063_lingering-brain-death.card-spec.ts) | Node | Wahl beim Zugriff außerhalb des Archivs: je vier Credits erhöhen einen verhinderbaren Core-Schadenseffekt um eins | Eigene Vollkarte in DE und EN |
 | RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                                   | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.                                                                      | Eigene Vollkarte in DE und EN                   |
 | RIP-C073 |   1173 | [Long Island City Grid](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec.ts)               | Upgrade   | Die gerezzte Region senkt lokale Rezpreise von ICE, Nodes und Upgrades; andere Forts bleiben unverändert.                                                                  | Eigene Vollkarte in DE und EN                   |
+| RIP-C066 | 1166 | [Remote Development Station](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c066_remote-development-station.card-spec.ts) | Node | Entwickelbar vor und nach Rez; Überschreiben zieht drei Karten, Runner-Trash erzwingt privaten HQ-Abwurf je altem Entwicklungsmarker | Eigene Vollkarte in DE und EN |
 | RIP-C067 |   1167 | [Remote Research Center](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec.ts)             | Node      | Aktivierung zieht über den regulären Korp-Ziehvorgang von der Unterseite von F&E. Zusatzziehungen aus Ziehersatz bleiben am oberen Ende.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C060 |   1160 | [Grabwächter / Gravekeeper](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec.ts)                     | Node      | Zugriff bindet Entwicklungsmarker an genau einen installierten Icebreaker.                                                                                                                | Eigene Vollkarte in DE und EN                   |
 | RIP-R001 |   1178 | [AutoCyph™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts)                    | Programm  | Nach bezahlter Installation verpflichtender Run auf ein zulässiges Fort ohne weiteren Aktionsverbrauch. Normaler Decoder mit Standardkosten.                               | Eigene Vollkarte in DE und EN                   |
@@ -148,7 +149,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 83 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 84 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -328,7 +329,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C061 | Insidious Software House     | E      | Auf gegnerische Programminstallation bezahlt reagieren; später markiertes Programm bei Tag trashen.                           |
 | RIP-C062 | LDL Router                   | E      | Eigenes Rezfenster beim Runstart und speicherbare, frei auszahlbare Zähler pro begonnenem Run.                                |
 | RIP-C065 | Murphy                       | E      | Auf bezahlte Programmaktivierungen vor deren Wirkung würfeln und gegebenenfalls die Quelle trashen.                           |
-| RIP-C066 | Remote Development Station   | E      | Leavetrigger muss Überschreiben und gegnerischen Trash samt alter Markerzahl unterscheiden.                                   |
 | RIP-C068 | Resource Control             | E      | Pro tatsächlich gezogener Runnerkarte würfeln und ggf. Tag-abhängigen Handdiscard auslösen.                                   |
 | RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |
 | RIP-C075 | Scalper Mattison             | G      | Runlang fortbestehendes absolutes Trashverbot und Rückgabe entwickelter Root-Karten beim Source-Trash.                        |

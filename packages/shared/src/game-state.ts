@@ -331,6 +331,14 @@ export type GameState = {
     installAction: LegalAction;
   };
   pendingChoice?: PendingChoice;
+  pendingCorpRootDepartures?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    cause: "overwrite" | "runner_trash";
+    advancement: number;
+    amount: number;
+    resumeSide?: Side;
+  }>;
   pendingAardvarkBreakerContinuation?: {
     aardvarkId: CardInstanceId;
     breakerId: CardInstanceId;

@@ -110,6 +110,12 @@ export function choicePromptPresentationLabel(
       );
     case "card_effect_discard_from_grip":
       return actionPresentationText(locale, "choicePromptHandDiscard");
+    case "corp_root_departure_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpRootDepartureDiscard",
+        { amount: choice.minSelections },
+      );
     case "corp_hand_archive_discard":
       return actionPresentationText(
         locale,

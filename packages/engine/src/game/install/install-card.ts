@@ -118,7 +118,7 @@ export type InstallCardHost = {
     trashCorpInstalledCardToArchives: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
-      visibility?: "preserve",
+      visibility?: "preserve" | "overwrite",
     ) => void;
   };
   runner: {
@@ -926,7 +926,7 @@ function replaceCorpRootNodesForInstall(
     replacedNodes.includes(id) ? [index] : [],
   );
   for (const id of replacedNodes) {
-    host.zones.trashCorpInstalledCardToArchives(id, legalAction, "preserve");
+    host.zones.trashCorpInstalledCardToArchives(id, legalAction, "overwrite");
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
