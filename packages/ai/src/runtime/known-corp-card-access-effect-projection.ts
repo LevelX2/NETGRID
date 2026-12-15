@@ -2,7 +2,11 @@ import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
 } from "@netgrid/cards/planning";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  CardInstanceId,
+  VisibleCard,
+} from "@netgrid/shared";
 import { icebreakerAbilitiesForDefinition } from "@netgrid/engine";
 import {
   breakerCardBlocksAccessReachability,
@@ -22,6 +26,7 @@ export type KnownCorpCardAccessEffectProjection = {
   };
   tags?: number;
   installedProgramTrash?: number;
+  counterQualifiedProgramTargetIds?: readonly CardInstanceId[];
   runnerCoverageAtRisk?: ("wall" | "code_gate" | "sentry")[];
   installedHardwareTrash?: number;
   relevantVisibleTargetCount?: number;
@@ -182,6 +187,7 @@ export function projectKnownCorpCardAccessEffect(params: {
   let damage: KnownCorpCardAccessEffectProjection["damage"];
   let tags = 0;
   let installedProgramTrash = 0;
+  let counterQualifiedProgramTargetIds: CardInstanceId[] | undefined;
   let installedHardwareTrash = 0;
   let relevantVisibleTargetCount = 0;
   const coverageAtRisk = new Set<"wall" | "code_gate" | "sentry">();
@@ -225,11 +231,25 @@ export function projectKnownCorpCardAccessEffect(params: {
       continue;
     }
     if (effect.kind === "trash_installed_runner_cards") {
-      const targets = runnerRig.filter((card) =>
-        effect.target === "daemon"
-          ? card.subtypes?.includes("daemon") === true
-          : card.type === effect.target,
+      const requirement = effect.requiredTargetCounter;
+      const targets = runnerRig.filter(
+        (card) =>
+          (effect.target === "daemon"
+            ? card.subtypes?.includes("daemon") === true
+            : card.type === effect.target) &&
+          (!requirement ||
+            (card.known === true &&
+              card.faceup === true &&
+              card.controller === "runner" &&
+              (card.counters?.[requirement.counterType] ?? 0) >=
+                requirement.minimum)),
       );
+      if (requirement) {
+        if (counterQualifiedProgramTargetIds !== undefined) unsupported = true;
+        counterQualifiedProgramTargetIds = targets.map(
+          (card) => card.instanceId,
+        );
+      }
       const targetCount = targets.length;
       const amount =
         typeof effect.amount === "number" ? effect.amount : counters;
@@ -317,6 +337,9 @@ export function projectKnownCorpCardAccessEffect(params: {
     ...(damage ? { damage } : {}),
     ...(tags > 0 ? { tags } : {}),
     ...(installedProgramTrash > 0 ? { installedProgramTrash } : {}),
+    ...(counterQualifiedProgramTargetIds !== undefined
+      ? { counterQualifiedProgramTargetIds }
+      : {}),
     ...(installedHardwareTrash > 0 ? { installedHardwareTrash } : {}),
     ...(coverageAtRisk.size > 0
       ? { runnerCoverageAtRisk: [...coverageAtRisk] }

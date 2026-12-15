@@ -19,6 +19,9 @@ import {
   isPublicRezzedCorpRootModifier,
   sameServerAsSourceApplies,
 } from "./card-implementation-modifiers";
+import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { totalPublicRunnerIcebreakerCounters } from "./public-runner-icebreaker-counters";
 import type {
   CardBreakAbilityUseCostModifierImplementation,
   CardBreakSubroutineCostModifierImplementation,
@@ -119,6 +122,37 @@ export function quoteBreakSubroutineCostModifiers(
       sourceTitle: match.sourceDefinition.title,
       amount: match.modifier.amount,
     });
+  }
+  // Only the target ICE contributes its own price, including when a public
+  // temporary encounter binds it without installing or rezzing it.
+  const ice = state.cardInstances[iceId];
+  if (
+    iceDefinition.type === "ice" &&
+    ice &&
+    !ice.maintenance &&
+    ((ice.rezzed &&
+      ice.zone.side === "corp" &&
+      ice.zone.zone === "serverIce") ||
+      isCurrentTemporaryIceEncounter(state, iceId))
+  ) {
+    for (const modifier of cardImplementationForDefinitionId(iceDefinition.id)
+      ?.modifiers ?? []) {
+      if (
+        modifier.kind !== "break_subroutine_cost" ||
+        modifier.sourceZone !== "corp_installed"
+      )
+        continue;
+      const amount =
+        modifier.amount *
+        totalPublicRunnerIcebreakerCounters(state, modifier.repeat.counterType);
+      if (amount > 0)
+        modifiers.push({
+          sourceCardInstanceId: iceId,
+          sourceDefinitionId: iceDefinition.id,
+          sourceTitle: iceDefinition.title,
+          amount,
+        });
+    }
   }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,

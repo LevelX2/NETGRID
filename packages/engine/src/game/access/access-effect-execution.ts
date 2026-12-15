@@ -1,3 +1,4 @@
+import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -993,6 +994,7 @@ export function executeCardImplementationAccessEffectStep(
         index,
         step.chooser ?? "corp",
         typeof step.amount !== "number",
+        step.requiredTargetCounter,
       );
       return;
     }
@@ -1430,12 +1432,22 @@ export function trashRunnerInstalledTargetsForAccessEffect(
   effectIndex: number,
   chooser: "corp" | "runner" = "corp",
   usesAdvancement = true,
+  requiredCounter?: { counterType: "rip"; minimum: number },
 ): void {
   const legalAction = requireLegalAction(host);
   const eligibleTargetIds = runnerInstalledTrashCandidatesForAccessEffect(
     host,
     target,
+  ).filter(
+    (id) =>
+      !requiredCounter ||
+      isRunnerAccessTrashCounterTarget(host.state, id, requiredCounter),
   );
+  if (requiredCounter)
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      accessTrashRequiresRipCounter: true,
+    };
   const targetCount = Math.min(amount, eligibleTargetIds.length);
   if (targetCount === 0) {
     legalAction.payload = {
@@ -1449,6 +1461,7 @@ export function trashRunnerInstalledTargetsForAccessEffect(
     return;
   }
   if (
+    requiredCounter ||
     chooser === "runner" ||
     eligibleTargetIds.length > targetCount ||
     targetCount > 1
@@ -1471,6 +1484,9 @@ export function trashRunnerInstalledTargetsForAccessEffect(
         targetCardType: target,
         chooser,
         usesAdvancement,
+        ...(requiredCounter
+          ? { accessTargetCounter: { effectIndex, ...requiredCounter } }
+          : {}),
         minimumTargets: targetCount,
         maximumTargets: targetCount,
         selectionOrdering: "ordered",

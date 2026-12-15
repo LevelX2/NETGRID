@@ -1,3 +1,5 @@
+import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/engine";
 import {
@@ -334,6 +336,11 @@ export function createCorpRuntimeResolvers(
       targetCardType: "resource" | "hardware" | "program" | "daemon";
       chooser?: "corp" | "runner";
       usesAdvancement?: boolean;
+      accessTargetCounter?: NonNullable<
+        NonNullable<
+          GameState["pendingRunnerInstalledMultiTrash"]
+        >["accessTargetCounter"]
+      >;
       minimumTargets: number;
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";
@@ -370,9 +377,11 @@ export function createCorpRuntimeResolvers(
       choiceId: `runner_installed_multi_trash_${state.stateVersion + 1}`,
       side: input.chooser ?? "corp",
       source: "card_implementation.runner_installed_multi_trash",
-      ...(input.chooser === "runner"
-        ? { presentationKey: "trash_own_installed_cards" as const }
-        : {}),
+      ...(input.accessTargetCounter
+        ? { presentationKey: "trash_rip_marked_programs" as const }
+        : input.chooser === "runner"
+          ? { presentationKey: "trash_own_installed_cards" as const }
+          : {}),
       ...(input.targetCardType === "program" ||
       input.targetCardType === "daemon"
         ? { runnerProgramTrashProjection: true as const }
@@ -484,8 +493,40 @@ export function createCorpRuntimeResolvers(
                   definitionFor(state, id).type === "resource",
               ),
     );
+    const counter = continuation.accessTargetCounter;
+    if (counter) {
+      const sourceId = continuation.sourceCardInstanceId;
+      const source = state.cardInstances[sourceId];
+      const effect = cardImplementationForDefinitionId(
+        continuation.sourceDefinitionId,
+      )?.accessEffects?.[counter.effectIndex];
+      if (
+        state.run?.accessedCardId !== sourceId ||
+        source?.definitionId !== continuation.sourceDefinitionId ||
+        source.zone.side !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        !source.rezzed ||
+        source.maintenance ||
+        effect?.installedSourceActivation !== "requires_rezzed" ||
+        continuation.targetCardType !== "program" ||
+        !effect.effects.some(
+          (step) =>
+            step.kind === "trash_installed_runner_cards" &&
+            step.target === continuation.targetCardType &&
+            (step.chooser ?? "corp") === choice.side &&
+            step.requiredTargetCounter?.counterType === counter.counterType &&
+            step.requiredTargetCounter.minimum === counter.minimum,
+        )
+      )
+        throw new Error(
+          "Die markierte Programm-Choice ist nicht mehr an ihre aktive Zugriffsquelle gebunden.",
+        );
+    }
     for (const cardId of selectedIds) {
-      if (!currentLegalTargets.has(cardId))
+      if (
+        !currentLegalTargets.has(cardId) ||
+        (counter && !isRunnerAccessTrashCounterTarget(state, cardId, counter))
+      )
         throw new Error("Ein Runner-Multi-Trash-Ziel ist nicht mehr legal.");
     }
     delete state.pendingChoice;
@@ -494,6 +535,7 @@ export function createCorpRuntimeResolvers(
       ...(legalAction.payload ?? {}),
       cardId: continuation.sourceCardInstanceId,
       sourceDefinitionId: continuation.sourceDefinitionId,
+      ...(counter ? { accessTrashRequiresRipCounter: true } : {}),
       ...(continuation.usesAdvancement !== undefined
         ? { accessTrashUsesAdvancement: continuation.usesAdvancement }
         : {}),

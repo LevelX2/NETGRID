@@ -182,6 +182,8 @@ export function openRunnerInstalledTrashPreventionWindow(
   if (typeof legalAction.payload?.accessTrashUsesAdvancement === "boolean")
     event.payload.accessTrashUsesAdvancement =
       legalAction.payload.accessTrashUsesAdvancement;
+  if (legalAction.payload?.accessTrashRequiresRipCounter === true)
+    event.payload.accessTrashRequiresRipCounter = true;
   return openEventModificationWindow(state, event, legalAction);
 }
 

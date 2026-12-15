@@ -5495,6 +5495,22 @@
             }
           },
           {
+            "cardId": 1142,
+            "printingId": "repeat_intrusion_patterns_rip-c042",
+            "title": {
+              "de": "Variabler Zugangscode",
+              "en": "Variable Access Code"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-en-41ad58d98147a143.webp",
+              "sha256": "41ad58d98147a143d4366f52057fc247b191f7c6adcb8600e6b88a5f49788df4"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-de-a3c9f6b1fed4e72b.webp",
+              "sha256": "a3c9f6b1fed4e72b37ccce14ad7b2c857560c719ef34b3c0e8553e957ad6f7b4"
+            }
+          },
+          {
             "cardId": 1144,
             "printingId": "repeat_intrusion_patterns_rip-c044",
             "title": {
@@ -5572,6 +5588,22 @@
             "de": {
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-de-0ba54b5fa1a0819e.webp",
               "sha256": "0ba54b5fa1a0819e549217d15b6be298c404d68450bed4c447e0a443e1bb56c0"
+            }
+          },
+          {
+            "cardId": 1171,
+            "printingId": "repeat_intrusion_patterns_rip-c071",
+            "title": {
+              "de": "Geist",
+              "en": "Ghost"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-en-d7761f644828ef56.webp",
+              "sha256": "d7761f644828ef56d41ee276e9278a7467d360c3d25cfb51ca0fb40a7ff12f2d"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-de-a4600074130b7ae1.webp",
+              "sha256": "a4600074130b7ae1c1170c1d415aec9948bbd54f2a22f388a10a5a6cc6003ba6"
             }
           },
           {

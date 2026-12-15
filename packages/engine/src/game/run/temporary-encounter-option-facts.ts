@@ -28,7 +28,7 @@ export function temporaryEncounterOptionFacts(
   state: GameState,
   iceId: CardInstanceId,
   definition: CardDefinition,
-  interventionSourceId?: CardInstanceId,
+  interventionSourceId: CardInstanceId,
 ) {
   const instance = state.cardInstances[iceId];
   if (
@@ -64,12 +64,19 @@ export function temporaryEncounterOptionFacts(
     ...state.run,
     phase: "encounter_ice" as const,
     encounteredIceId: iceId,
+    delayedSuccessfulRun: {
+      originalServerId: state.run.attackedServerId,
+      interventionSourceId,
+      pendingMode: "temporary_hq_ice_encounter" as const,
+      temporaryIceId: iceId,
+    },
   };
   delete run.encounterAdditionalSubroutines;
   delete run.encounterTemporaryIceStrengthModifiers;
   delete run.encounterTemporaryTraceCredits;
   const projected: GameState = {
     ...state,
+    timingPoint: "run.encounter_ice",
     run,
     corp: { ...state.corp, hq: state.corp.hq.filter((id) => id !== iceId) },
     specialZones: {
@@ -91,18 +98,8 @@ export function temporaryEncounterOptionFacts(
   run.noBreakSubroutinesActive =
     state.run.nextEncounterNoBreakSubroutines === true;
   const implementation = cardImplementationForDefinitionId(definition.id);
-  if (installedCardEncounterProfile(projected, iceId)) {
-    if (!interventionSourceId)
-      throw Error("temporary_encounter_projection_source_missing");
-    projected.timingPoint = "run.encounter_ice";
-    run.delayedSuccessfulRun = {
-      originalServerId: run.attackedServerId,
-      interventionSourceId,
-      pendingMode: "temporary_hq_ice_encounter",
-      temporaryIceId: iceId,
-    };
+  if (installedCardEncounterProfile(projected, iceId))
     captureInstalledCardEncounterSnapshot(projected, iceId);
-  }
   const facts = {
     temporaryEncounterSubroutineTypes: effectiveIceRunSubroutines(
       projected,

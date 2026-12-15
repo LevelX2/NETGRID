@@ -705,6 +705,9 @@ export function resolveRunnerInstalledTrashImminentEvent(
               hiddenZoneBarrier: true,
               hiddenZoneAction: "v1919_access_ambush_trash_installed",
               ambushDefinitionId: event.source.definitionId ?? "",
+              ...(event.payload.accessTrashRequiresRipCounter === true
+                ? { accessTrashRequiresRipCounter: true }
+                : {}),
               ...(event.payload.accessTrashUsesAdvancement === false
                 ? {}
                 : { advancementCounterCount: targetIds.length }),
