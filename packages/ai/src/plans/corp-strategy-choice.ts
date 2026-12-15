@@ -1,3 +1,4 @@
+import { midgameWindow } from "./corp-midgame-window";
 import type {
   corpOfferDeck,
   CorpOfferGoal,
@@ -40,7 +41,9 @@ export type CorpStrategicContext = {
 export type CorpStrategicInput = Frozen<{
   schema: "corp-strategy-options-v2";
   context: CorpStrategicContext;
-  alternatives: CorpStrategicOffer[];
+  alternatives: (CorpStrategicOffer & {
+    runnerWindow?: ReturnType<typeof midgameWindow>;
+  })[];
 }>;
 
 // The evaluator has no binding channel. An index is meaningful only in
@@ -49,7 +52,7 @@ export type CorpStrategicEvaluator = (
   input: CorpStrategicInput,
 ) => readonly number[];
 export type CorpStrategyExperiment =
-  | { mode: "observe"; scope?: "tasks" }
+  | { mode: "observe"; scope?: "tasks" | "midgame" }
   | {
       mode: "opening";
       scope: "tasks";
@@ -64,13 +67,13 @@ export type CorpStrategyExperiment =
     }
   | {
       mode: "evaluate";
-      scope?: "tasks";
+      scope?: "tasks" | "midgame";
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
 export type CorpStrategyRequest = {
   context: CorpStrategicContext;
-  scope?: "tasks";
+  scope?: "tasks" | "midgame";
   decisionId: string;
   index: number;
   version: number;
@@ -181,17 +184,25 @@ export function compareCorpStrategies(
     throw Error("corp_strategy:decision_binding");
   const reference = describeStrategyLine(s, first);
   const main = reference.option;
-  const restriction = locked
-    ? "retained"
-    : !["P4", "P5", "P6"].includes(first.priorityClass)
-      ? "priority"
-      : main.role === "completion"
-        ? "completion"
-        : main.role === "execution" || main.provider === "execution"
-          ? "locked_sequence"
-          : first.priorityCoverage.violatedObligationIds.length
-            ? "obligations"
-            : null;
+  const mid = request.scope === "midgame";
+  const task = request.scope !== undefined;
+  const core = (role: typeof main.role) =>
+    role === "score" || role === "defense" || role === "economy";
+  const unavailable =
+    mid && (!request.context.position.turnSerial || !core(main.role));
+  const restriction = unavailable
+    ? "outside_midgame"
+    : locked
+      ? "retained"
+      : !["P4", "P5", "P6"].includes(first.priorityClass)
+        ? "priority"
+        : main.role === "completion"
+          ? "completion"
+          : main.role === "execution" || main.provider === "execution"
+            ? "locked_sequence"
+            : first.priorityCoverage.violatedObligationIds.length
+              ? "obligations"
+              : null;
   const alternatives = new Map<string, typeof reference>();
   const rejected: { candidate: string; reason: string }[] = [];
   const seen = new Set<string>();
@@ -205,20 +216,30 @@ export function compareCorpStrategies(
     const h = s.offers.find((o) => o.head.candidateId === id)!.head;
     const why =
       restriction ??
-      (line.priorityClass !== first.priorityClass ||
-      h.priorityClass !== first.priorityClass
-        ? "other_priority"
-        : !obligationsEqual(first, line) ||
-            (request.scope === "tasks" && !sameDeferrals(first, line))
-          ? "obligations"
-          : item.option.role === "completion" ||
-              item.option.role === "execution" ||
-              item.option.provider === "execution"
-            ? "locked_sequence"
-            : h.ownsCurrentTurnScoreBudget ||
-                h.scoreWindow === "same_turn_closeout"
-              ? "bound_score"
-              : null);
+      (mid &&
+      (!core(item.option.role) ||
+        (line !== first && item.binding.action === reference.binding.action))
+        ? "outside_midgame"
+        : (
+              mid
+                ? ![line.priorityClass, h.priorityClass].every((p) =>
+                    ["P4", "P5", "P6"].includes(p),
+                  )
+                : line.priorityClass !== first.priorityClass ||
+                  h.priorityClass !== first.priorityClass
+            )
+          ? "other_priority"
+          : !obligationsEqual(first, line) ||
+              (task && !sameDeferrals(first, line))
+            ? "obligations"
+            : item.option.role === "completion" ||
+                item.option.role === "execution" ||
+                item.option.provider === "execution"
+              ? "locked_sequence"
+              : h.ownsCurrentTurnScoreBudget ||
+                  h.scoreWindow === "same_turn_closeout"
+                ? "bound_score"
+                : null);
     if (why && line !== first) {
       rejected.push({ candidate: id, reason: why });
       continue;
@@ -226,12 +247,11 @@ export function compareCorpStrategies(
     // The incumbent comes first, then the planner's ordered front and
     // finally its ordered per-start witnesses. A task evaluator cannot
     // substitute a different ICE, server or payment within that task.
-    const goal =
-      request.scope === "tasks" ? item.option.role : strategicPurpose(item);
+    const goal = task ? item.option.role : strategicPurpose(item);
     if (alternatives.has(goal)) {
       rejected.push({
         candidate: id,
-        reason: request.scope === "tasks" ? "same_task" : "same_purpose",
+        reason: task ? "same_task" : "same_purpose",
       });
       continue;
     }
@@ -282,7 +302,14 @@ export function compareCorpStrategies(
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
     context: request.context,
-    alternatives: entries.map((x) => x.option),
+    alternatives: entries.map((x) =>
+      mid && !block
+        ? {
+            ...x.option,
+            runnerWindow: midgameWindow(input, x.binding.action, x.option),
+          }
+        : x.option,
+    ),
   };
   const values =
     free && !block && request.evaluate
