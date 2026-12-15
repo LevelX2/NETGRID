@@ -33,6 +33,14 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  const search = choice.cardSearchPresentation;
+  if (
+    search?.distinctTitleLimit !== undefined &&
+    search.selectableFilter === "hardware"
+  )
+    return actionPresentationText(locale, "choicePromptDistinctHardware", {
+      amount: search.distinctTitleLimit,
+    });
   const titleOf = (definitionId: CardDefinitionId | undefined) =>
     requirePublicCardTitle(
       definitionId,

@@ -1415,6 +1415,16 @@ export function assertCardSpecContract(spec: CardSpec): void {
       Record<string, unknown>
     >) {
       if (
+        effect.distinctTitleLimit !== undefined &&
+        (effect.kind !== "search_stack_to_grip" ||
+          !Number.isSafeInteger(effect.distinctTitleLimit) ||
+          Number(effect.distinctTitleLimit) < 1)
+      )
+        invalid(
+          "$cardSpec.engine.abilities.search_stack_to_grip.distinctTitleLimit",
+          "requires a positive integer selection limit",
+        );
+      if (
         effect.successfulRunHardwareInstallMaxCost !== undefined &&
         (effect.kind !== "make_run" ||
           !Number.isSafeInteger(effect.successfulRunHardwareInstallMaxCost) ||

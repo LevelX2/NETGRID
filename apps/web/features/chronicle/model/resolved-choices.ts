@@ -21,6 +21,7 @@ export type ChoiceEvent = PublicGameEvent & {
         zone: "stack" | "heap";
         count: number;
         target?: number;
+        targets?: number[];
         shuffled: boolean;
       }
     | { kind: "discard"; drawn: number; count: number; gain: number }
@@ -666,10 +667,14 @@ function projectSearch({
     (q.drawInstallStatus === "declined" ||
       q.drawInstallStatus === "installing" ||
       (q.drawInstallStatus === "installed" &&
-        q.drawInstallTargetDefinitionId === prior.target &&
+        (prior.targets ?? [prior.target]).includes(
+          Number(q.drawInstallTargetDefinitionId),
+        ) &&
         quantity(q.drawInstallCredits))) &&
     (q.drawInstallTargetDefinitionId === undefined ||
-      q.drawInstallTargetDefinitionId === prior.target)
+      (prior.targets ?? [prior.target]).includes(
+        Number(q.drawInstallTargetDefinitionId),
+      ))
   )
     return replace(prior, {
       publicRevealDefinitionId: prior.target,
@@ -701,17 +706,24 @@ function projectSearch({
     q.searchedZone === (heap ? "runner_heap" : "runner_stack") &&
     quantity(q.selectedCount) &&
     q.selectedCount === q.movedCardCount &&
-    q.selectedCount <= 1 &&
+    (q.selectedCount <= 1 ||
+      (q.drawInstallFromSearch === true && q.publicRevealKind === "reveal")) &&
     typeof q.shufflePerformed === "boolean" &&
     (!q.drawInstallFromSearch ||
       q.drawInstallSourceDefinitionId === p.sourceDefinitionId)
   ) {
     const target = q.publicRevealDefinitionId;
+    const targets = cardDefinitionIdsFromCsv(q.publicRevealDefinitionIds);
+    if (
+      q.selectedCount > 1 &&
+      (targets.length !== q.selectedCount || targets[0] !== target)
+    )
+      return;
     if (
       target !== undefined &&
       (!isCardDefinitionId(target) ||
         q.publicRevealKind !== "reveal" ||
-        q.selectedCount !== 1)
+        q.selectedCount < 1)
     )
       return;
     if (target === undefined && (q.publicRevealKind === "reveal" || heap))
@@ -724,6 +736,7 @@ function projectSearch({
         trashed: p.sourceTrashed === true,
         source: p.sourceDefinitionId,
         count: q.selectedCount,
+        ...(q.selectedCount > 1 ? { targets } : {}),
         zone: heap ? "heap" : "stack",
         shuffled: q.shufflePerformed,
         ...(target !== undefined ? { target } : {}),

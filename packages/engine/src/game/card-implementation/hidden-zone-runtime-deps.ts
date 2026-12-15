@@ -191,6 +191,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       shuffleAfterwards,
       optional,
       installFoundCard,
+      distinctTitleLimit,
     ) =>
       startSearchStackToGripActivation(
         host.hiddenZone.searchActivationHandlerHost(state, legalAction),
@@ -202,6 +203,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           shuffleAfterwards,
           ...(optional ? { optional: true } : {}),
           ...(installFoundCard ? { installFoundCard: true } : {}),
+          ...(distinctTitleLimit === undefined ? {} : { distinctTitleLimit }),
         },
       ),
     moveTopTrashToGrip: (

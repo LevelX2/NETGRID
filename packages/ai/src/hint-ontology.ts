@@ -694,6 +694,7 @@ export type AiHintStructuredEffect = {
     revealToCorp: boolean;
     shuffleAfterwards: true;
     installFoundCard: boolean;
+    distinctTitleLimit?: number;
   };
   payOrTakeTags?: { capabilityId: number; creditCost: number; tags: number };
   tagCreditExchange?: {
@@ -1348,7 +1349,11 @@ function validateEffects(
         !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
           String(effect.target),
         ) ||
-        Object.keys(p).length !== 4 ||
+        Object.keys(p).length !==
+          (p.distinctTitleLimit === undefined ? 4 : 5) ||
+        (p.distinctTitleLimit !== undefined &&
+          (!Number.isSafeInteger(p.distinctTitleLimit) ||
+            Number(p.distinctTitleLimit) < 1)) ||
         p.shuffleAfterwards !== true ||
         ![
           "optional",

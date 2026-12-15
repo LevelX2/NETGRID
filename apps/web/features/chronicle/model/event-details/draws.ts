@@ -179,7 +179,10 @@ export function drawAndInstallDetail(
       parts.push(
         t("details.searchInstall_found", {
           source,
-          target: name(d("publicRevealDefinitionId"))!,
+          target:
+            n("movedCardCount")! > 1
+              ? titles("publicRevealDefinitionIds").join(", ")
+              : name(d("publicRevealDefinitionId"))!,
         }),
       );
     }

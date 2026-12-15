@@ -109,6 +109,15 @@ export function stackInspectionDevelopments(
   // Hand-retention scores use a 100-point base card value. Compare the
   // observed card's marginal value with each credit spent; a legal paid
   // acquisition is optional even when the Runner can afford it.
+  const limit = f.choice.cardSearchPresentation?.distinctTitleLimit;
+  if (
+    limit !== undefined &&
+    (!Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit < f.choice.maxSelections)
+  )
+    throw Error("stack_inspection_title_limit_invalid");
+  const titles = new Set<string>();
   const selected = ranked
     .filter(
       (entry, index) =>
@@ -116,6 +125,14 @@ export function stackInspectionDevelopments(
         index < f.choice.minSelections ||
         entry.score.total > f.costPerTaken * 100,
     )
+    .filter(({ option }) => {
+      if (limit === undefined) return true;
+      const title = option.card?.title;
+      if (!title) throw Error("stack_inspection_title_missing");
+      if (titles.has(title)) return false;
+      titles.add(title);
+      return true;
+    })
     .slice(0, f.choice.maxSelections)
     .map((entry) => entry.option.id);
   if (selected.length * f.costPerTaken > input.playerView.own.credits)

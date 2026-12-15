@@ -19,6 +19,7 @@ it("carries hardware and independent search parameters from CardSpec through gen
       revealToCorp: true,
       shuffleAfterwards: true,
       installFoundCard: true,
+      distinctTitleLimit: 2,
     },
   ]);
   const ability = entry.planning.engine.abilities![0]!;
