@@ -99,7 +99,7 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137, 1116, 1134].flatMap((id) =>
+  [1131, 1132, 1135, 1137, 1116, 1134, 1118].flatMap((id) =>
     mutationWording.map(
       ([locale, ...words]) => [locale, id, ...words] as const,
     ),
@@ -107,14 +107,18 @@ it.each(
 )(
   "renders added and removed RIP counters in the actual %s chronicle for both sides (ICE %i)",
   (locale, id, added, removed, afterAdd, afterRemove) => {
-    const f = observedDoorwayFixture(false, id);
+    const f = observedDoorwayFixture(false, id, id === 1118 ? 1180 : undefined);
     const pumped = apply(
       f.encounter,
       "runner",
       (a) => a.type === "pump_breaker" && a.source === f.breaker,
     );
     const marked = apply(pumped, "runner", (a) => a.type === "continue_run");
-    const paid = observedDoorwayFixture(true, id);
+    const paid = observedDoorwayFixture(
+      true,
+      id,
+      id === 1118 ? 1180 : undefined,
+    );
     const cleared = apply(
       paid.before,
       "runner",
@@ -157,7 +161,8 @@ it.each(
           expect(text).toContain(operation);
           expect(text).toContain(total);
           expect(text).toContain(
-            titles[id === 1135 || id === 1134 ? 248 : 226]!.title,
+            titles[id === 1135 || id === 1134 ? 248 : id === 1118 ? 1180 : 226]!
+              .title,
           );
           if (state === marked) expect(text).toContain(titles[id]!.title);
           expect(text).not.toContain(

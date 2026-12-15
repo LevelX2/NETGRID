@@ -55,6 +55,7 @@ const subtypeLabels = {
   research: ["Forschung", "Research"],
   ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
+  deckrash: ["DecKrash", "DecKrash"],
   ap: ["AP", "AP"],
   black_ice: ["Black ICE", "Black ICE"],
   brainwipe: ["Brainwipe", "Brainwipe"],

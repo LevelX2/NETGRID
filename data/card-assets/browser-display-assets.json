@@ -5191,6 +5191,22 @@
             }
           },
           {
+            "cardId": 1118,
+            "printingId": "repeat_intrusion_patterns_rip-c018",
+            "title": {
+              "de": "Disassembler",
+              "en": "Disassembler"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-en-9bb433a5abf44f73.webp",
+              "sha256": "9bb433a5abf44f735fd47502d1e6c22a6d4a0182ec9ff441e454dee4597bbced"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-de-e50662d9a5e29f29.webp",
+              "sha256": "e50662d9a5e29f295f77d5968d81b06c9774a3bc360f762d29b2465eabf7c55a"
+            }
+          },
+          {
             "cardId": 1119,
             "printingId": "repeat_intrusion_patterns_rip-c019",
             "title": {

@@ -192,7 +192,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C018 · Disassembler
 
-**ICE – Sentry / DecKrash / RIP** · Rez 4 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**ICE – Sentry / DecKrash / RIP** · Rez 4 · Stärke 0 · Common · [ID 1118](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
 Dieses ICE erhält +1 Stärke für jeden RIP-Marker auf den Icebreakern des Runners.<br>
