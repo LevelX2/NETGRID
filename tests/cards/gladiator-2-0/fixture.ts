@@ -1,3 +1,4 @@
+import type { GameState, ServerId } from "../../../packages/shared/src/index";
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
 import {
   apply,
@@ -35,6 +36,12 @@ type EncounterFixtureOptions = {
   stealth?: readonly number[];
   rezCost?: number;
   outer?: { definitionId: number; rezCost: number };
+  configure?: (
+    state: GameState,
+    server: Exclude<ServerId, "new_remote">,
+    breaker: string,
+  ) => void;
+  caseId?: string;
 };
 
 export function gladiatorEncounter({
@@ -49,8 +56,10 @@ export function gladiatorEncounter({
   stealth = [],
   rezCost = definitionId === gladiator ? 8 : 5,
   outer,
+  configure,
+  caseId = "",
 }: EncounterFixtureOptions = {}) {
-  const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}-${stealth.join(".")}`;
+  const matchId = `rip-encounter-${definitionId}-${temporary}-${amount}-${contest}-${credits}-${outer?.definitionId ?? "single"}-${stealth.join(".")}${caseId ? `-${caseId}` : ""}`;
   const before = toRunnerTurn(
     createGameAfterSetup({
       seed: matchId,
@@ -116,6 +125,7 @@ export function gladiatorEncounter({
     addCorpCardToHqForTest(before, outer.definitionId, "outer");
     outerIce = putCorpIceOnServer(before, server, outer.definitionId);
   }
+  configure?.(before, server, breaker);
   const approach = apply(
     before,
     "runner",

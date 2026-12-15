@@ -388,6 +388,7 @@ export function createCardRuntimeDepsHosts(
           ability.cost.credits,
           subroutineIndexes.length,
           breakerId,
+          subroutineIndexes.map((index) => subroutines[index]!.type),
         ).totalCost;
     if (
       !options.costAlreadyPaid &&
@@ -549,6 +550,7 @@ export function createCardRuntimeDepsHosts(
       ability.cost.credits,
       1,
       breakerId,
+      [subroutine.type],
     ).totalCost;
     if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
       throw new Error("Break-Subroutine-Kosten sind nicht mehr gueltig.");

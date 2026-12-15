@@ -3028,6 +3028,7 @@
       "pumpDetails": "{strength} Stärke {duration, select, current_run {bis zum Runende} current_turn {bis zum Zugende} other {für diese Begegnung}}; Stärke danach {after}; Kosten {cost} {cost, select, 1 {Credit} other {Credits}}.",
       "breakCost": "Kosten für das Brechen: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "breakSurcharge": "Darin enthaltene Zusatzkosten durch ICE-Effekte: {amount} {amount, select, 1 {Credit} other {Credits}}.",
+      "breakSelectiveSurcharge": "{source}: {amount} {amount, plural, one {zusätzlicher Credit} other {zusätzliche Credits}} für Trace-Subroutinen.",
       "memoryAfter": "MU danach: {used}/{limit}.",
       "memoryFreed": "{amount} MU freigemacht.",
       "highlighterAccess": "Highlighter: {counters} Counter ermöglichen zusätzliche Zugriffe; Zugriff {number} von {total}.",

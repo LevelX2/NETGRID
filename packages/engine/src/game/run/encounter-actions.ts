@@ -116,6 +116,7 @@ export type RunnerEncounterActionHost = {
       baseCost: number,
       subroutineCount?: number,
       breakerId?: CardInstanceId,
+      subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
     ) => BreakSubroutineCostBreakdown;
   };
   callbacks: {
@@ -361,6 +362,7 @@ export function buildRunnerEncounterActions(
             breakAbility.cost.credits,
             1,
             breakerId,
+            [subroutine.type],
           );
           if (
             host.payment.availableRunnerRunCredits(breakerId) <
@@ -830,6 +832,7 @@ function multiBreakSubroutineActions(
       breakAbility.cost.credits,
       eligibleIndexes.length,
       breakerId,
+      eligibleIndexes.map((index) => subroutines[index]!.type),
     );
     if (host.payment.availableRunnerRunCredits(breakerId) < breakCost.totalCost)
       return [];
@@ -902,6 +905,7 @@ function multiBreakSubroutineActions(
           breakAbility.cost.credits,
           subroutineIndexes.length,
           breakerId,
+          subroutineIndexes.map((index) => subroutines[index]!.type),
         );
         if (
           host.payment.availableRunnerRunCredits(breakerId) <

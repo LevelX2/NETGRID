@@ -10,6 +10,7 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
+  SubroutineType,
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
@@ -17,6 +18,7 @@ import {
   cardHasNormalizedSubtype,
   cardDefinitionMatchesModifierAppliesTo,
   isPublicRezzedCorpRootModifier,
+  corpServerIdForInstalledCard,
   sameServerAsSourceApplies,
 } from "./card-implementation-modifiers";
 import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
@@ -38,6 +40,7 @@ export type BreakSubroutineCostQuote = {
   subroutineCount: number;
   perSubroutineAdditionalCost: number;
   perAbilityUseAdditionalCost: number;
+  selectedSubroutineAdditionalCost: number;
   totalAdditionalCost: number;
   modifiers: BreakSubroutineCostModifierQuote[];
   abilityUseModifiers: BreakSubroutineCostModifierQuote[];
@@ -77,6 +80,14 @@ function breakSubroutineCostModifierAppliesToIce(
     )
       return false;
   }
+  if (
+    modifier.sameServerAsSource &&
+    isCurrentTemporaryIceEncounter(state, iceId)
+  )
+    return (
+      corpServerIdForInstalledCard(state, sourceCardInstanceId) ===
+      state.run?.attackedServerId
+    );
   return sameServerAsSourceApplies(
     state,
     sourceCardInstanceId,
@@ -96,9 +107,11 @@ export function quoteBreakSubroutineCostModifiers(
   iceId: CardInstanceId,
   subroutineCount = 1,
   breakerId?: CardInstanceId,
+  subroutineTypes: readonly SubroutineType[] = [],
 ): BreakSubroutineCostQuote {
   const safeSubroutineCount = Math.max(1, Math.floor(subroutineCount));
   const iceDefinition = cardDefinitionForInstance(state, iceId);
+  const selectedModifiers: BreakSubroutineCostModifierQuote[] = [];
   const modifiers: BreakSubroutineCostModifierQuote[] = [];
   const abilityUseModifiers: BreakSubroutineCostModifierQuote[] = [];
   for (const match of activeCardImplementationModifiersForCorpRoot(
@@ -116,11 +129,19 @@ export function quoteBreakSubroutineCostModifiers(
       )
     )
       continue;
-    modifiers.push({
+    const selectedType =
+      match.modifier.sourceZone === "corp_root"
+        ? match.modifier.onlySubroutineType
+        : undefined;
+    const matches = selectedType
+      ? subroutineTypes.filter((type) => type === selectedType).length
+      : 0;
+    if (selectedType && matches === 0) continue;
+    (selectedType ? selectedModifiers : modifiers).push({
       sourceCardInstanceId: match.sourceCardInstanceId,
       sourceDefinitionId: match.sourceDefinitionId,
       sourceTitle: match.sourceDefinition.title,
-      amount: match.modifier.amount,
+      amount: match.modifier.amount * (selectedType ? matches : 1),
     });
   }
   // Only the target ICE contributes its own price, including when a public
@@ -194,9 +215,14 @@ export function quoteBreakSubroutineCostModifiers(
     (sum, modifier) => sum + modifier.amount,
     0,
   );
+  const selectedSubroutineAdditionalCost = selectedModifiers.reduce(
+    (sum, modifier) => sum + modifier.amount,
+    0,
+  );
   const totalAdditionalCost =
     perSubroutineAdditionalCost * safeSubroutineCount +
-    perAbilityUseAdditionalCost;
+    perAbilityUseAdditionalCost +
+    selectedSubroutineAdditionalCost;
   const publicPayload: NonNullable<LegalAction["payload"]> = {};
   if (totalAdditionalCost > 0) {
     if (modifiers.length > 0) {
@@ -208,6 +234,14 @@ export function quoteBreakSubroutineCostModifiers(
         .join(",");
       publicPayload.breakSubroutineCostPerSubroutine =
         perSubroutineAdditionalCost;
+    }
+    if (selectedModifiers.length) {
+      publicPayload.breakSubroutineSelectedAdditionalCost =
+        selectedSubroutineAdditionalCost;
+      publicPayload.breakSubroutineSelectedCostSourceDefinitionIds =
+        selectedModifiers
+          .map((modifier) => modifier.sourceDefinitionId)
+          .join(",");
     }
     if (abilityUseModifiers.length > 0) {
       publicPayload.breakAbilityUseCostSourceDefinitionIds = abilityUseModifiers
@@ -223,6 +257,7 @@ export function quoteBreakSubroutineCostModifiers(
     subroutineCount: safeSubroutineCount,
     perSubroutineAdditionalCost,
     perAbilityUseAdditionalCost,
+    selectedSubroutineAdditionalCost,
     totalAdditionalCost,
     modifiers,
     abilityUseModifiers,

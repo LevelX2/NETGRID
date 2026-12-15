@@ -3080,7 +3080,28 @@ function assertBreakSubroutineCostBindings(
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
     const raw = entry as Record<string, unknown> | null;
     if (raw?.kind !== "break_subroutine_cost") return;
-    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) return;
+    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) {
+      if (raw.onlySubroutineType === undefined) return;
+      if (
+        raw.onlySubroutineType !== "initiate_trace" ||
+        side !== "corp" ||
+        cardType !== "upgrade" ||
+        raw.side !== "corp" ||
+        raw.sameServerAsSource !== true ||
+        raw.activeWhile !== "rezzed" ||
+        raw.visibility !== "public" ||
+        raw.operation !== "increase" ||
+        !Number.isSafeInteger(raw.amount) ||
+        Number(raw.amount) <= 0 ||
+        (raw.appliesTo as { cardType?: unknown } | undefined)?.cardType !==
+          "ice"
+      )
+        invalid(
+          `$cardSpec.engine.modifiers[${index}]`,
+          "requires a positive public same-fort trace surcharge",
+        );
+      return;
+    }
     const path = `$cardSpec.engine.modifiers[${index}]`;
     const modifier = closedObject(
       raw,

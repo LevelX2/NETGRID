@@ -273,6 +273,8 @@ export function applyPublicSubroutineBreakContext(
       "breakSubroutineBaseCost",
       "breakSubroutineAdditionalCost",
       "breakSubroutineTotalCost",
+      "breakSubroutineSelectedAdditionalCost",
+      "breakSubroutineSelectedCostSourceDefinitionIds",
       "breakAllMatchingSubroutines",
       "breakerEndsRunAfterBreak",
       "randomBreakOutcomeKind",

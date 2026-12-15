@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **67 Karten**:
-**15 aus Chrysalid Matrix und 52 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **68 Karten**:
+**15 aus Chrysalid Matrix und 53 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 52 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 53 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **161 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **160 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -79,6 +79,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
 | RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
 | RIP-C069 |   1169 | [RIP Database](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) | Node | Globaler RIP-ICE-Stärkebonus und beim Zugriff auf die gerezzte Node eine gebundene Markerauswahl. | Eigene Vollkarte in DE und EN |
+| RIP-C070 | 1170 | [Bender Harlow](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c070_bender-harlow.card-spec.ts) | Upgrade | Nur zum Brechen gewählte Trace-Subroutinen auf dem geschützten Fort erhalten die zusätzlichen Kreditkosten. | Eigene Vollkarte in DE und EN |
 | RIP-C015 |   1115 | [Beagle](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec.ts) | ICE | Trace-Limit skaliert öffentlich mit RIP-Markern; nur ein erfolgreicher Trace gibt einen Tag. | Eigene Vollkarte in DE und EN |
 | RIP-C017 |   1117 | [Concentric Walls](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec.ts) | ICE | Eine feste und pro öffentlichem RIP-Marker eine zusätzliche, getrennt brechbare Runende-Subroutine. | Eigene Vollkarte in DE und EN |
 | RIP-C044 |   1144 | [Wall of Electrons](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts) | ICE | Deterministischer W6; der Run endet ausschließlich bei einem Wurf strikt unter der RIP-Gesamtzahl. | Eigene Vollkarte in DE und EN |
@@ -117,7 +118,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 52 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 53 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -313,7 +314,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C065 | Murphy                       | E      | Auf bezahlte Programmaktivierungen vor deren Wirkung würfeln und gegebenenfalls die Quelle trashen.                           |
 | RIP-C066 | Remote Development Station   | E      | Leavetrigger muss Überschreiben und gegnerischen Trash samt alter Markerzahl unterscheiden.                                   |
 | RIP-C068 | Resource Control             | E      | Pro tatsächlich gezogener Runnerkarte würfeln und ggf. Tag-abhängigen Handdiscard auslösen.                                   |
-| RIP-C070 | Bender Harlow                | E      | Örtlicher Aufschlag nur auf Trace-Subroutinen; bisheriger Bruchkostentarget hat keinen Trace-Filter.                          |
 | RIP-C072 | JI3                          | E      | Einzelnen Virusmarker mit örtlich unbeschränkter Zielwahl entfernen statt vollständigem Location-Purge.                       |
 | RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |
 | RIP-C075 | Scalper Mattison             | G      | Runlang fortbestehendes absolutes Trashverbot und Rückgabe entwickelter Root-Karten beim Source-Trash.                        |

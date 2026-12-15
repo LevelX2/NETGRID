@@ -5719,6 +5719,22 @@
             }
           },
           {
+            "cardId": 1170,
+            "printingId": "repeat_intrusion_patterns_rip-c070",
+            "title": {
+              "de": "Bender Harlow",
+              "en": "Bender Harlow"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-en-d174849199ec0f1a.webp",
+              "sha256": "d174849199ec0f1a1495c234abf3224ef4d49cb1c982e7fc8f5413680da9107d"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-de-bd4fb3b5ba2631b5.webp",
+              "sha256": "bd4fb3b5ba2631b54959d85a12dafa8571af1e179843e4139a073a2f55597809"
+            }
+          },
+          {
             "cardId": 1171,
             "printingId": "repeat_intrusion_patterns_rip-c071",
             "title": {

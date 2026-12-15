@@ -60,6 +60,7 @@ export function visibleEffectiveIceRunQuote(
     encounterState.run?.encounteredIceId === iceId
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
+  let selectiveTraceCost: number | undefined;
   const subroutines = effectiveIceRunSubroutines(
     encounterState,
     iceId,
@@ -71,6 +72,16 @@ export function visibleEffectiveIceRunQuote(
       state,
       iceId,
     }),
+    ...(subroutine.type === "initiate_trace" &&
+    (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
+      state,
+      iceId,
+      1,
+      undefined,
+      ["initiate_trace"],
+    ).selectedSubroutineAdditionalCost) > 0
+      ? { additionalBreakCost: selectiveTraceCost }
+      : {}),
     ...(subroutine.programTarget === "faceup_runner_controlled_programs"
       ? {
           programTarget: subroutine.programTarget,

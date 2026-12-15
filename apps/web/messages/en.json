@@ -3028,6 +3028,7 @@
       "pumpDetails": "{strength} strength {duration, select, current_run {until the end of the run} current_turn {until the end of the turn} other {for this encounter}}; strength afterward {after}; cost {cost} {cost, select, 1 {credit} other {credits}}.",
       "breakCost": "Cost to break: {amount} {amount, select, 1 {credit} other {credits}}.",
       "breakSurcharge": "Includes an ICE-effect surcharge of {amount} {amount, select, 1 {credit} other {credits}}.",
+      "breakSelectiveSurcharge": "{source}: {amount} extra {amount, plural, one {credit} other {credits}} for trace subroutines.",
       "memoryAfter": "MU afterward: {used}/{limit}.",
       "memoryFreed": "Freed {amount} MU.",
       "highlighterAccess": "Highlighter: {counters} counters allow additional accesses; access {number} of {total}.",
