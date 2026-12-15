@@ -6,6 +6,7 @@ import {
   hasVisibleHardwareReturn,
   runnerRunProjectionPreservesNormalAccess,
 } from "../actions/run-action-projection";
+import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/planning";
 export function runnerCardRunHasVisibleDifferentialPayoff(
   input: PlanSchedulerContext["input"],
   candidate: ActionSemanticCandidate,
@@ -125,6 +126,18 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
     if (target === "matching_printed_rez_cost_surcharge") {
       // The surcharge changes only a future rez; rezzed ICE cannot pay it again.
       return server.ice.some((ice) => ice.rezzed === false);
+    }
+    if (target === "fixed_rez_cost_surcharge") {
+      const action = input.legalActions.find(
+        (entry) => entry.actionId === candidate.actionId,
+      );
+      const rule = {
+        kind: action?.payload?.corpRezCostSurchargeKind,
+        amount: action?.payload?.corpRezCostSurchargeAmount,
+      };
+      if (!isCorpRunRezSurchargeDefinition(rule) || rule.kind !== "fixed")
+        throw Error("run_action_rez_surcharge_quote_invalid");
+      return rule.amount > 0 && server.ice.some((ice) => ice.rezzed === false);
     }
     if (target === "other_fort_rezzed_ice_surcharge") {
       return (

@@ -400,6 +400,7 @@ export function sanitizeVisibleEffectiveSubroutine(
       value.damageType !== "net" &&
       value.damageType !== "meat" &&
       value.damageType !== "core") ||
+    (value.preventable !== undefined && typeof value.preventable !== "boolean") ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
     (value.runFutureStrengthCancelPaymentAmount !== undefined &&
@@ -441,6 +442,7 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.amount !== undefined ? { amount: value.amount } : {}),
     ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
+    ...(value.preventable !== undefined ? { preventable: value.preventable } : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
     ...(value.runFutureStrengthCancelPaymentAmount !== undefined
       ? {

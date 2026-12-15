@@ -79,6 +79,8 @@ const FAMILIES = {
   // Loss recovery never changes the run path at installation or rez.
   creditLossRecovery: "local",
   advanceable: "static",
+  // Scoring legality never changes installation/rez/run behavior.
+  scoreRestriction: "static",
   printedSubroutines: "local",
   selfRezCostModifiers: "rez_cost",
   selfRezAdditionalCosts: "rez_cost",
@@ -243,6 +245,7 @@ const FIXED_ROUTINE_FIELDS = {
   amount: true,
   derivedAmount: false,
   damageType: true,
+  preventable: true,
   dieFaces: false,
   damageOnResults: false,
   creditOnResults: false,
@@ -284,6 +287,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   type: true,
   amount: false,
   damageType: false,
+  preventable: false,
   traceLimit: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
@@ -754,6 +758,12 @@ function implementationRefusal(
             (!onlyKnownFields(implementation.advanceable!, { while: true }) ||
               implementation.advanceable!.while !==
                 "installed_before_and_after_rez")) ||
+          (key === "scoreRestriction" &&
+            (!onlyKnownFields(implementation.scoreRestriction!, {
+              kind: true,
+            }) ||
+              implementation.scoreRestriction!.kind !==
+                "not_installed_this_turn")) ||
           (key === "unique" &&
             (!onlyKnownFields(implementation.unique!, {
               kind: true,

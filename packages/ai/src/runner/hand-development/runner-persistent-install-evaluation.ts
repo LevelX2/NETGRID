@@ -1,4 +1,5 @@
 import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
+import { hasRunnerTrashCostReduction } from "../../actions/runner-trash-cost-reduction-facts";
 import { onlyRunnerInstallationDraw } from "../../actions/runner-installation-reward-facts";
 import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -285,6 +286,7 @@ export function persistentFunctionalProfileForCard(
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);
   const postPassCounter = postPassCounterProfile(card.definitionId);
   const accessSupport =
+    hasRunnerTrashCostReduction(card.definitionId) ||
     postPassCounter !== undefined ||
     corpForcedDraw ||
     postBreakIceTrash ||

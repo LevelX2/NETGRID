@@ -274,6 +274,7 @@ export function currentEncounterMitigationForBreaker(
       subroutine.type,
       subroutine.damageType,
       subroutine.amount,
+      subroutine.preventable !== false,
       subroutine.breakTags,
     ]);
     const previous = families.at(-1);
@@ -373,6 +374,7 @@ export function currentEncounterMitigationForBreaker(
         Number(amount),
         subroutine.damageType,
         pools,
+        subroutine.preventable,
       );
       pools = { netOrCore: result.netOrCore, run: result.run };
       damage += result.damage;

@@ -42,6 +42,8 @@ export type CardInstance = {
   agendaPointsSpent?: number;
   /** Authoritative scoring transition; simultaneous scores share this value. */
   scoredAtStateVersion?: number;
+  /** Private receipt for scoring restrictions, reset by each actual installation. */
+  installedAtTurnSerial?: number;
   counters?: Partial<Record<CounterType, number>>;
   /** Credits actually paid by this installation, due at its next Runner turn start. */
   hostedCreditsSpentSinceRefresh?: number;

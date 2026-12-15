@@ -31,6 +31,17 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Einkommen nach aktuellem Creditstand](current-credit-income.md): geordnete
+  Kosten, unabhängige Schwellen und Erträge sowie aktuelle Engine-Ressourcenquoten.
+- [Fester Rezaufschlag während eines Runs](run-rez-surcharges.md): alle ICE,
+  unabhängiger Preis, normale Rabatte und gebundene Runlebensdauer.
+- [Runner-Rabatte auf Trashkosten](runner-trash-cost-reductions.md): kombinierte
+  Preise, aktiver Quellenlebenszyklus und bezahlter verhinderbarer Korp-Quellentrash.
+
+- [Wertungssperre im Installationszug und unverhinderbarer Subroutinenschaden](score-timing-and-printed-damage.md):
+  private Installationsbelege, zeitgebundene Score-Prognosen und vollständige
+  Weitergabe der Schadensverhinderbarkeit durch Engine, KI und Chronik.
+
 - [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
   unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
 

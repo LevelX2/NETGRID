@@ -6789,6 +6789,18 @@ kann dadurch seine tatsächlich veröffentlichte Installationspräferenz nutzen.
 
 ## Ressourcenentfernung ohne Tagbedingung
 
+Eine kanonische `corpTrashInstalledRunnerSource`-Fähigkeit gehört ebenfalls
+zum bestehenden `corp.punish_campaign`. Der gemeinsame Faktenleser bindet die
+aktuelle Corp-Action an ihre Capability, die öffentlich bekannte installierte
+Runnerressource, Zeitpunkt und tatsächliche Preise. Nur dieses ausdrückliche
+Quellenangebot benötigt keinen Tag; die normale taggebundene Trashaktion
+behält ihre Zulassung. Erlaubt die Quelle Verhinderung, bewertet Punish die
+Folge als `robust_but_reactive` und behauptet weder erzwungenen Trash noch
+bekannte verdeckte Schutzkarten. Die native Regression
+`corp/punish/rip-derek-source-trash.native.test.ts` prüft verschiedene legale
+Preise, die konkurrierende Wertungsroute, Zahlung, Schutz und Replay. Den
+Enginevertrag führt [Runner-Rabatte auf Trashkosten](../card-rules/runner-trash-cost-reductions.md).
+
 Eine aktuell legale bezahlte Operation mit dem kanonischen Vertrag
 `trash_runner_resources` gehört zum vorhandenen `corp.punish_campaign`.
 Die Engine zertifiziert die erforderlichen begonnenen Runs im letzten

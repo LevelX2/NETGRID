@@ -7,6 +7,7 @@ import { corpServerIdsAreCanonicalAndUnique } from "../state/remote-server-id";
 
 import { isInstalledMaintenanceSource } from "../state/maintenance-state";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 
 export function validateCardPlacement(
   errors: string[],
@@ -55,6 +56,27 @@ export function validateCardPlacement(
 
   const reserveSources = new Set<string>();
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    const hasScoreRestriction = Boolean(
+      cardImplementationForDefinitionId(instance.definitionId)
+        ?.scoreRestriction,
+    );
+    if (
+      hasScoreRestriction &&
+      instance.zone.side === "corp" &&
+      instance.zone.zone === "serverRoot"
+    ) {
+      try {
+        agendaScoreRestrictionMet(state, id);
+      } catch {
+        errors.push(
+          `CardInstance ${id} has an invalid installation turn receipt.`,
+        );
+      }
+    } else if (instance.installedAtTurnSerial !== undefined) {
+      errors.push(
+        `CardInstance ${id} retains an unexpected installation turn receipt.`,
+      );
+    }
     if (
       instance.publiclyKnownInstallation &&
       (instance.zone.side !== "corp" || instance.zone.zone !== "serverIce")

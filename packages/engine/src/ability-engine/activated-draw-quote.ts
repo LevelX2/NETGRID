@@ -39,7 +39,14 @@ export function bindActivatedDrawQuote(
     },
     { ability },
   );
-  if (orderedTax) action.runnerDrawTaxQuote = orderedTax;
+  if (orderedTax) {
+    action.runnerDrawTaxQuote = orderedTax;
+    if (orderedTax.complete && orderedTax.projectedCreditsGained !== undefined)
+      action.payload = {
+        ...action.payload,
+        gainCreditsAmount: orderedTax.projectedCreditsGained,
+      };
+  }
   if (
     action.side !== "runner" ||
     state.run ||

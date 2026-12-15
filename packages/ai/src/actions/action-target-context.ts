@@ -2,6 +2,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
 import type { LegalAction } from "@netgrid/shared";
 import { breakSubroutineIndexesForAction } from "../runtime/subroutine-indexes";
+import { corpSourceResourceTrashProfile } from "./corp-source-resource-trash-facts";
 import type {
   ActionProjectionIssue,
   ActionRunProjectionSummary,
@@ -441,7 +442,10 @@ function cardPayloadTargetForAction(
       evidence: [`AI039 legal action payload card target: ${cardId}`],
     };
   }
-  if (action.type === "trash_resource") {
+  if (
+    action.type === "trash_resource" ||
+    corpSourceResourceTrashProfile(action)
+  ) {
     return {
       targetId: cardId,
       targetKind: "resource",
@@ -469,7 +473,9 @@ function cardPayloadTargetForAction(
     action.type === "trigger_ability" &&
     typeof action.payload?.delayedInstallAbility === "string"
   ) {
-    const targetDefinitionId = cardDefinitionIdValue(action.payload?.targetCardDefinitionId);
+    const targetDefinitionId = cardDefinitionIdValue(
+      action.payload?.targetCardDefinitionId,
+    );
     return {
       targetId: cardId,
       targetKind: "card",

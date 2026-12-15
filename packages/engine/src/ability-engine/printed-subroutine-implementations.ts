@@ -302,8 +302,10 @@ export function printedSubroutineDefinitionForImplementation(
     };
   }
   if (subroutine.kind === "damage") {
-    if (subroutine.preventable !== true)
-      throw new Error("Unsupported unpreventable printed damage subroutine.");
+    if (typeof subroutine.preventable !== "boolean")
+      throw new Error(
+        "Printed damage subroutines require boolean preventability.",
+      );
     if (typeof subroutine.amount !== "number") {
       const capabilityKey = (subroutine as { capabilityKey?: string })
         .capabilityKey;
@@ -317,6 +319,7 @@ export function printedSubroutineDefinitionForImplementation(
         id: capabilityKey,
         type: "do_damage",
         damageType: subroutine.damageType === "brain" ? "core" : "net",
+        preventable: subroutine.preventable,
         derivedAmount: {
           kind: "relative_ice_dynamic_damage",
           ownerCapabilityKey: subroutine.amount.ownerCapabilityKey,
@@ -331,6 +334,7 @@ export function printedSubroutineDefinitionForImplementation(
       type: "do_damage",
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
+      preventable: subroutine.preventable,
     };
   }
   if (subroutine.kind === "reduce_next_inner_ice_rez_cost")

@@ -232,6 +232,7 @@ export type RunnerHandDevelopmentEvaluation = {
       | "normal_maintenance_funding"
       | "normal_maintenance_discount"
       | "program_install_discount"
+      | "access_trash_discount"
       | "runner_installation_reward";
     actionId: string;
     receiverCardIds: string[];
