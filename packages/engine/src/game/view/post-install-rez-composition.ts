@@ -271,7 +271,6 @@ const FIXED_ROUTINE_FIELDS = {
   creditAmount: false,
   drawAmount: false,
   traceLimit: false,
-  additionalBreakCost: false,
   additionalCopiesPerRunnerIcebreakerCounter: false,
   dieEndRunCounterType: false,
   traceLimitPerRunnerIcebreakerCounter: false,
