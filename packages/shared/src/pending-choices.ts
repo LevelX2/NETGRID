@@ -113,6 +113,7 @@ export type ChoicePresentationKey =
   | "expose_prevention"
   | "extra_draw"
   | "franchise_mandatory_draw"
+  | "encounter_strength_copy"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"

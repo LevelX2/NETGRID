@@ -217,6 +217,8 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.copy_rezzed_strength" ||
+    context.input.playerView.pendingChoice?.source ===
       handDiscardChoiceSource ||
     isStackInspectionChoice(
       context.input.playerView.pendingChoice?.source ?? "",

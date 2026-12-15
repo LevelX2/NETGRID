@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "51488e5e93cc8c33a6ffe44d2f255f3050a9b8ea1d0164e119e775783ed8cdd6",
+    "artworkManifest": "c1bc9e8b6eb72ead8f13a27cc3bb145908bfbe01eb84f0f6339c9642e5713c35",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -372,6 +372,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-en-abc7a02bb57a906b.webp",
         "sha256": "abc7a02bb57a906b386196b3e99e99f79aaa77ccbbbf601be866855193a102df"
+      }
+    },
+    {
+      "cardId": 1123,
+      "printingId": "repeat_intrusion_patterns_rip-c023",
+      "printedSpecSHA256": "26f511573b4de95b0e07feaa8601d61ede811fc9ba955ed9b35bd42d073502b7",
+      "title": { "de": "Wachsfigurenkabinett", "en": "House of Wax" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-de-081cd91cd6f9cf41.webp",
+        "sha256": "081cd91cd6f9cf41764bafc6cbc4603337733f8ac9abb5f37a174310bc208e37"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-en-e3c2d184fb61b4f0.webp",
+        "sha256": "e3c2d184fb61b4f0ff300d99eeef5b87e8bed30fdb52d2b5453f794af04d77a7"
       }
     },
     {

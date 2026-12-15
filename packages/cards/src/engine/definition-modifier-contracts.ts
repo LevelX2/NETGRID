@@ -920,6 +920,11 @@ export type CardPrintedSubroutineImplementation =
 
 export type CardIceEncounterImplementation =
   | {
+      kind: "copy_current_rezzed_ice_strength";
+      credits: number;
+      visibility: "public";
+    }
+  | {
       /** Freeze floor(installed matching Runner cards / divisor) at each entry.
        * The same value adds strength and repeats the declared subroutine.
        * Installed hosted/inactive cards count; later rig changes do not. */

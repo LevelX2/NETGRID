@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 79 spielbar · 75 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 80 spielbar · 74 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -256,7 +256,7 @@ _Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Glad
 
 #### RIP-C023 · Wachsfigurenkabinett / House of Wax
 
-**ICE – Sentry** · Rez 0 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 3
+**ICE – Sentry** · Rez 0 · Stärke 0 · Rare · [ID 1123](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c023_house-of-wax.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 3
 
 **DE** → Beende den Run.<br>
 Wenn der Runner diesem ICE begegnet, darfst du ein gerezztes ICE wählen und [2] zahlen. Für den Rest der Begegnung hat das Wachsfigurenkabinett die Stärke des gewählten ICE anstelle seiner eigenen.

@@ -1156,4 +1156,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1103, "access_optional_steal_for_decline_credits"],
   [1104, "scored_agenda_skip_base_draw_for_franchise_counter"],
   [1105, "access_damage_runner_prevention_surcharge"],
+  [1123, "encounter_pay_to_copy_rezzed_ice_current_strength"],
+  [1123, "subroutine_end_the_run"],
 ];

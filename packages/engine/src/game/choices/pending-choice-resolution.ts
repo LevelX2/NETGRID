@@ -1,4 +1,8 @@
 import {
+  ENCOUNTER_STRENGTH_COPY_SOURCE,
+  resolveEncounterStrengthCopy,
+} from "../run/encounter-strength-copy";
+import {
   isRunnerStartInspectionChoice,
   resolveRunnerStartInspection,
 } from "../turn/runner-start-private-inspection";
@@ -242,6 +246,10 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (state.pendingChoice.source === ENCOUNTER_STRENGTH_COPY_SOURCE) {
+    resolveEncounterStrengthCopy(state, legalAction, playerAction);
     return;
   }
   if (isEncounterAugmentationSource(state.pendingChoice.source)) {

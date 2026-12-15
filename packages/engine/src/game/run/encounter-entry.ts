@@ -4,6 +4,7 @@ import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/enco
 import { consumePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { openEncounterAugmentation } from "./encounter-augmentation";
+import { openEncounterStrengthCopy } from "./encounter-strength-copy";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -267,6 +268,7 @@ export function beginEncounter(
   host.state.timingPoint = "run.encounter_ice";
   host.state.activeSide = "runner";
   openEncounterAugmentation(host.state, encounteredIceId, legalAction);
+  openEncounterStrengthCopy(host.state, encounteredIceId, legalAction);
   return {
     handled: true,
     encounterStarted: true,

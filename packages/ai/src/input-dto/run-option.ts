@@ -78,6 +78,28 @@ export function sanitizeRunMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
+    choice.source === "ice_encounter.copy_rezzed_strength" &&
+    option.id.startsWith("copy_ice_")
+  ) {
+    const strength = option.metadata?.strength,
+      cost = option.metadata?.creditCost;
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      typeof strength !== "number" ||
+      !Number.isSafeInteger(strength) ||
+      strength < 0 ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 0 ||
+      typeof value !== "string" ||
+      option.id !== `copy_ice_${value}`
+    )
+      throw Error("invalid_encounter_strength_copy_option");
+    metadata = { ...metadata, strength, creditCost: cost };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
     (choice.source === "ice_encounter.optional_counter_subroutine" ||
       choice.source === "ice_encounter.optional_strength_counter") &&
     option.id === "use"

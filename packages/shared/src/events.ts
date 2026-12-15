@@ -35,6 +35,7 @@ export type ResolvedGameEffectKind =
   | "purge_counters"
   | "counter_change"
   | "icebreaker_strength_change"
+  | "ice_strength_copy"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"

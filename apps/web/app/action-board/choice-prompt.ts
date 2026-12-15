@@ -322,6 +322,8 @@ export function choicePromptPresentationLabel(
         "choicePromptNormalMaintenanceDraw",
         { amount: normalMaintenanceDrawAmount(choice) },
       );
+    case "encounter_strength_copy":
+      return actionPresentationText(locale, "choicePromptEncounterCopy");
     case "encounter_strength_counter":
       return actionPresentationText(locale, "choicePromptEncounterStrength", {
         strength: encounterAugmentationAmount(choice, "strength"),
