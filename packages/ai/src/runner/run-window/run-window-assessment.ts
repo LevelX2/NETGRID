@@ -18,7 +18,10 @@ import { postPassCounterAssessment } from "./run-window-post-pass-counters";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
-import { paidBreakPrecedesHarmlessResolution } from "./run-window-harmless-resolution";
+import {
+  paidBreakPrecedesHarmlessResolution,
+  returningBreakAgainstInactivePacket,
+} from "./run-window-harmless-resolution";
 import {
   completeEncounterBreakerPayment,
   completeCancellableEncounterPayment,
@@ -2064,6 +2067,13 @@ function runnerRunWindowPlanStepExclusion(
 ): SemanticRuntimeExclusion | undefined {
   const run = input.playerView.run;
   if (!run) return undefined;
+  if (returningBreakAgainstInactivePacket(input, action))
+    return {
+      key: "returning_break_against_inactive_packet",
+      label:
+        "Installierten Breaker bei wirkungslosen Runende-Bedingungen behalten",
+      reason: "all_remaining_counter_end_run_conditions_unmet",
+    };
   if (oneShotBreakWastesTerminalAccess(input, action))
     return {
       key: "one_shot_break_would_waste_terminal_access",
