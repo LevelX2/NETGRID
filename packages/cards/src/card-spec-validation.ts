@@ -86,6 +86,8 @@ const ENGINE_KEY_LIST = [
   "accessEffects",
   "accessHooks",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
@@ -251,6 +253,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "firstDamageReward",
   "corpMaintenance",
   "normalAdvanceReward",
+  "runnerStartAdvancementDebit",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -746,6 +749,50 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
     )
       invalid(path, "invalid normal Corp maintenance reward");
+  }
+  if (engine.advanceable !== undefined) {
+    const path = "$cardSpec.engine.advanceable";
+    const rule = closedObject(engine.advanceable, new Set(["while"]), path);
+    if (
+      !["installed_before_and_after_rez", "installed_and_rezzed"].includes(
+        String(rule.while),
+      )
+    )
+      invalid(path, "invalid installed advancement window");
+  }
+  if (engine.rezRestriction !== undefined) {
+    const path = "$cardSpec.engine.rezRestriction";
+    const rule = closedObject(engine.rezRestriction, new Set(["kind"]), path);
+    if (
+      identity.side !== "corp" ||
+      !["asset", "upgrade"].includes(String(identity.cardType)) ||
+      rule.kind !== "runner_tagged"
+    )
+      invalid(path, "invalid Corp root rez restriction");
+  }
+  if (engine.runnerStartAdvancementDebit !== undefined) {
+    const path = "$cardSpec.engine.runnerStartAdvancementDebit";
+    const rule = closedObject(
+      engine.runnerStartAdvancementDebit,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "creditsPerAdvancement",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      !["asset", "upgrade"].includes(String(identity.cardType)) ||
+      rule.kind !== "lose_runner_credits_per_advancement" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.creditsPerAdvancement) ||
+      Number(rule.creditsPerAdvancement) <= 0 ||
+      !engine.advanceable
+    )
+      invalid(path, "invalid installed advancement debit");
   }
   if (engine.normalAdvanceReward !== undefined) {
     const path = "$cardSpec.engine.normalAdvanceReward";

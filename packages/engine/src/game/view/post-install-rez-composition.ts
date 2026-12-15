@@ -79,6 +79,8 @@ const FAMILIES = {
   // Loss recovery never changes the run path at installation or rez.
   creditLossRecovery: "local",
   advanceable: "static",
+  rezRestriction: "local",
+  runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
   scoreRestriction: "static",
   printedSubroutines: "local",
@@ -792,8 +794,10 @@ function implementationRefusal(
         if (
           (key === "advanceable" &&
             (!onlyKnownFields(implementation.advanceable!, { while: true }) ||
-              implementation.advanceable!.while !==
-                "installed_before_and_after_rez")) ||
+              ![
+                "installed_before_and_after_rez",
+                "installed_and_rezzed",
+              ].includes(implementation.advanceable!.while))) ||
           (key === "scoreRestriction" &&
             (!onlyKnownFields(implementation.scoreRestriction!, {
               kind: true,

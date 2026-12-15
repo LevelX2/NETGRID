@@ -184,3 +184,17 @@ RIP-C049 (Fortress Restructuring) kostet vier Credits und eine Aktion. Der separ
 ## Private Reihenfolge von HQ-Karten oben auf F&E
 
 RIP-C054 (Statistical Analysis) schließt erst den regulären Ziehvorgang samt Ersetzungen ab. Danach wählt die Korp in einer privaten, geordneten Auswahl zwei beliebige aktuelle HQ-Instanzen. Auswahlposition 1 wird die nächste oberste Karte; Position 2 liegt unmittelbar darunter. Beide Karten werden verdeckt auf den Stapel gelegt, nicht gemischt. Öffentliche Chronik enthält nur Quelle, Ziehzahl und Platzierzahl. Eine Niederlage durch erschöpftes F&E lässt keine weitere Auswahl offen.
+
+### Beginning-of-turn debit from Corp advancement
+
+Falsified Debit uses the common public root rez quote and the execution-side
+rez guard. Its tag requirement is only for rezzing; removing the Runner's
+last tag does not derez the Node. Ordinary advancement and other effects
+asking for an advanceable target use the same rezzed-only predicate.
+
+The beginning of each Runner turn collects one ordinary Runner credit per
+advancement counter on each installed, rezzed source. If the balance is
+insufficient, the Runner spends the available credits, never a negative
+balance. The Corp gains nothing. There is no lingering debt, no consumption
+of advancement counters, and no use of run-only or breaker-only credits.
+The same public event identifies the source and actual amount paid.

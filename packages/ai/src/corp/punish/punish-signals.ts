@@ -1,3 +1,4 @@
+import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
@@ -757,6 +758,12 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
+    const debit = runnerStartAdvancementDebitSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (debit) return [debit];
     const publicZone = runnerPublicZoneDisruptionSignal(
       input,
       candidate,

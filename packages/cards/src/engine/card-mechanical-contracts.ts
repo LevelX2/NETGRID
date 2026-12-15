@@ -149,7 +149,13 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   advanceable?: {
-    while: "installed_before_and_after_rez";
+    while: "installed_before_and_after_rez" | "installed_and_rezzed";
+  };
+  rezRestriction?: { kind: "runner_tagged" };
+  runnerStartAdvancementDebit?: {
+    kind: "lose_runner_credits_per_advancement";
+    creditsPerAdvancement: number;
+    visibility: "public";
   };
   /** Restricts Corp scoring only; accessing and stealing remain independent. */
   scoreRestriction?: {
@@ -409,6 +415,7 @@ type AddressableMechanicalFamilyKey =
   | "firstDamageReward"
   | "corpMaintenance"
   | "normalAdvanceReward"
+  | "runnerStartAdvancementDebit"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -451,6 +458,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpRootRezCreditOutcome"
     | "creditLossRecovery"
     | "advanceable"
+    | "rezRestriction"
     | "scoreRestriction"
     | "printedSubroutines"
     | "selfRezCostModifiers"
@@ -466,6 +474,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "firstDamageReward"
     | "corpMaintenance"
     | "normalAdvanceReward"
+    | "runnerStartAdvancementDebit"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

@@ -22,6 +22,8 @@ export type CardSpecCardImplementation = {
   | "accessHooks"
   | "agendaAccessReplacement"
   | "advanceable"
+  | "rezRestriction"
+  | "runnerStartAdvancementDebit"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
@@ -200,6 +202,8 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "accessHooks",
   "agendaAccessReplacement",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "corpRootRezCreditOutcome",

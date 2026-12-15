@@ -5719,6 +5719,22 @@
             }
           },
           {
+            "cardId": 1159,
+            "printingId": "repeat_intrusion_patterns_rip-c059",
+            "title": {
+              "de": "Gefälschte Abbuchung",
+              "en": "Falsified Debit"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-en-f8e532f0ae00fa10.webp",
+              "sha256": "f8e532f0ae00fa10d85286ad4fa75a8477c2b04c63dfd59cb8e41d14a4abbac7"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-de-6ec430ae9bfbf1e3.webp",
+              "sha256": "6ec430ae9bfbf1e38b779f8256bd922bf9495f669bd9f31ae33b94211c31483b"
+            }
+          },
+          {
             "cardId": 1160,
             "printingId": "repeat_intrusion_patterns_rip-c060",
             "title": {

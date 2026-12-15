@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 68 spielbar · 86 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 69 spielbar · 85 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -674,7 +674,7 @@ Quality counter: Gain [1].
 
 #### RIP-C059 · Gefälschte Abbuchung / Falsified Debit
 
-**Node – Transactions** · Rez 2 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 3
+**Node – Transactions** · Rez 2 · Trashkosten 0 · Rare · [ID 1159](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c059_falsified-debit.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 3
 
 **DE** Du darfst diese Node erst nach dem Rezzen entwickeln. Du darfst sie nur rezzen, wenn der Runner getaggt ist. Für jeden Entwicklungsmarker auf dieser Node muss der Runner zu Beginn seines Zuges [1] zahlen.
 
