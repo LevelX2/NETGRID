@@ -11,12 +11,16 @@ import {
 export function observedDoorwayFixture(
   marked: boolean,
   iceDefinitionId = 1131,
+  breakerDefinitionId = iceDefinitionId === 1135 ? 248 : 226,
 ) {
   let s = createGameAfterSetup({
     seed: "rip-counter-gate-" + iceDefinitionId,
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 226, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        { id: breakerDefinitionId, quantity: 1 },
+      ],
     },
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
@@ -32,7 +36,7 @@ export function observedDoorwayFixture(
   s.runner.clicks = 4;
   s.corp.credits = 5;
   const ice = putCorpIceOnServer(s, "rd", iceDefinitionId);
-  const breaker = installRunnerProgramForTest(s, 226);
+  const breaker = installRunnerProgramForTest(s, breakerDefinitionId);
   if (marked) setCardCounterForTest(s, breaker, "rip", 1);
   const before = s;
   s = apply(

@@ -12,7 +12,7 @@ import {
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
 it.each(
-  [1131, 1132].flatMap((id) =>
+  [1131, 1132, 1135].flatMap((id) =>
     [false, true].map((marked) => [marked, id] as const),
   ),
 )(
@@ -147,4 +147,39 @@ it("Oral Exam charges 4 to rez and needs 3 paid pumps at strength zero before a 
     replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length))
       .actualFinalStateHash,
   ).toBe(hashState(s));
+});
+
+it("Picket Fence is a strength-zero Wall, not a Code Gate, and marks a wall breaker after resolution", () => {
+  const b = observedDoorwayFixture(true, 1135);
+  expect(b.encounter.corp.credits).toBe(b.before.corp.credits - 2);
+  const a = getLegalActions(b.encounter, "runner").find(
+    (x) => x.type === "break_subroutine" && x.source === b.breaker,
+  );
+  expect(a).toBeDefined();
+  const broken = apply(
+    b.encounter,
+    "runner",
+    (x) => x.actionId === a?.actionId,
+  );
+  expect(broken.runner.credits).toBe(b.before.runner.credits);
+  const result = apply(broken, "runner", (x) => x.type === "continue_run");
+  expect(cardCounterAmount(result, b.breaker, "rip")).toBe(2);
+
+  const wrong = observedDoorwayFixture(true, 1135, 226);
+  expect(
+    getLegalActions(wrong.encounter, "runner").some(
+      (x) => x.type === "break_subroutine" && x.source === wrong.breaker,
+    ),
+  ).toBe(false);
+  const stopped = apply(
+    wrong.encounter,
+    "runner",
+    (x) => x.type === "continue_run",
+  );
+  expect(stopped.run).toBeUndefined();
+  expect(cardCounterAmount(stopped, wrong.breaker, "rip")).toBe(1);
+  expect(
+    replayEvents(b.before, result.eventLog.slice(b.before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(result));
 });

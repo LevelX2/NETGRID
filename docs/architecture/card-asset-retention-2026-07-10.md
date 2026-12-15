@@ -202,7 +202,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die 26 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 27 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,7 +211,7 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die 26 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
+bindet die 27 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
@@ -221,7 +221,7 @@ CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 52 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 54 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
@@ -246,7 +246,7 @@ horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
 Layoutberechnung wird nicht geändert.
 
 Alle neuen Bilder wurden visuell geprüft. Der reguläre Quellen-/Hashcheck
-validiert 52 Fassungen; die gemeinsame Aktivierung prüft alle registrierten
+validiert 54 Fassungen; die gemeinsame Aktivierung prüft alle registrierten
 Familien einschließlich vollständiger Bilddekodierung. Bei der Runner-Ergänzung
 blieben die bisherigen 30 Bilder und der erste Erzeugungsnachweis unverändert.
 
