@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f78ba340f88350856fb681d1bdd615ab09592e71c05d86efd2c2d105ba78f4b5",
+    "artworkManifest": "4517a50e24454a4fd0d6d9bd0c28518b33e3f862517f66333046ff32ec150e6a",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "cbaba6a50649889d7f96a749921a52a0b1a9a0fb843f75348267d452696c788e",
+    "renderer": "6d3e302f6b6d3430930a776ba843ed7e539eedd5f622d45e01b37dd4cf25af5e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -201,6 +201,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-en-5de19282e0d76b30.webp",
         "sha256": "5de19282e0d76b301d2275b20bfc4ad88f8ff2a4416716acb03630944e00623d"
+      }
+    },
+    {
+      "cardId": 1115,
+      "printingId": "repeat_intrusion_patterns_rip-c015",
+      "printedSpecSHA256": "ebc209c5c9e2cea4a28f9f6c9c0e382ade19b253a2233785fdcb3c1403a37ea5",
+      "title": { "de": "Beagle", "en": "Beagle" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-de-3fbd9b80e7593930.webp",
+        "sha256": "3fbd9b80e75939304b21a99df4f0f5764de30e388e3459fbff2ca18778d752d0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-en-ab8933f7d5eadff7.webp",
+        "sha256": "ab8933f7d5eadff7fbd49d56591164eab8128cc60b21e9a43688ee91a2f16666"
       }
     },
     {

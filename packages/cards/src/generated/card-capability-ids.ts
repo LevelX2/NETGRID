@@ -1094,4 +1094,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1107, "access_mark_all_installed_runner_icebreakers"],
   [1177, "access_mark_all_installed_runner_icebreakers"],
   [1169, "access_choose_icebreaker_to_mark"],
+  [1115, "mark_used_icebreakers_after_encounter"],
+  [1115, "subroutine_trace_rip_total_tag"],
 ];

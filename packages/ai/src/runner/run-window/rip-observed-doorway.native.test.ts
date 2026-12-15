@@ -199,3 +199,19 @@ it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choic
   if (!applied.ok) throw Error(applied.error.message);
   expect(cardCounterAmount(applied.state, option.value, "rip")).toBe(1);
 });
+
+it("Beagle exposes the Engine's numeric trace limit and tag receipt to native AI", () => {
+  const f = observedDoorwayFixture(false, 1115, 1180, {
+    first: 2,
+    second: { definitionId: 248, counters: 1 },
+  });
+  const quote = getPlayerView(f.encounter, "runner")
+    .servers.find((s) => s.id === "rd")
+    ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+  expect(
+    sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines[0],
+  ).toMatchObject({
+    traceLimit: 3,
+    traceSuccessEffect: { type: "add_tag", amount: 1 },
+  });
+});
