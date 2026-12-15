@@ -30,7 +30,7 @@ export function checkTree(root) {
     withFileTypes: true,
   })) {
     const file = path.join(item.parentPath, item.name);
-    const rel = path.relative(base, file);
+    const rel = path.relative(base, file).split(path.sep).join("/");
     if (
       item.isSymbolicLink() &&
       !realpathSync(file).startsWith(base + path.sep)
@@ -44,9 +44,10 @@ export function checkTree(root) {
       throw Error("linux_forbidden_file:" + rel);
     if (
       item.isFile() &&
+      rel !== "runtime.mjs" &&
       !rel.includes("node_modules/") &&
       /\.m?js$/.test(rel) &&
-      /packages\/cards\/src\/specs\/testset|demo_runner_008_snapshot_v0_8/.test(
+      /packages\/cards\/src\/specs\/testset|ai-v09-tune-|ai-v143-tuning-|tutorial_runner_v160/.test(
         readFileSync(file, "utf8"),
       )
     )
@@ -56,14 +57,20 @@ export function checkTree(root) {
 export function configuration(role, env) {
   if (!["web", "server", "account-auth", "storage-admin"].includes(role))
     throw Error("linux_role_required");
-  const origin = new URL(env.NETGRID_WEB_BASE_URL);
+  const origin = URL.parse(env.NETGRID_WEB_BASE_URL);
   if (
+    !origin ||
+    origin.hostname.includes("*") ||
     origin.protocol !== "https:" ||
     origin.origin !== env.NETGRID_WEB_BASE_URL
   )
     throw Error("linux_https_origin_required");
   const data = env.NETGRID_DATA_ROOT;
-  if (!data || !path.isAbsolute(data) || path.resolve(data) === "/")
+  if (
+    !data ||
+    !path.isAbsolute(data) ||
+    path.resolve(data) === path.parse(data).root
+  )
     throw Error("linux_external_data_required");
   const port = role === "web" ? env.PORT : env.NETGRID_SERVER_PORT;
   if (!/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
@@ -76,6 +83,7 @@ export function configuration(role, env) {
     NETGRID_RUNTIME_PROFILE: "release",
     NETGRID_DEPLOYMENT_PROFILE: "private_internet",
     NETGRID_ACCOUNT_ACCESS_MODE: "invite_only",
+    NETGRID_PUBLIC_HOST: origin.hostname,
     NETGRID_WEB_BASE_URL: origin.origin,
     NETGRID_SERVER_BASE_URL: origin.origin,
     NETGRID_ALLOWED_ORIGINS: origin.origin,
@@ -89,6 +97,12 @@ export function configuration(role, env) {
     throw Error("linux_token_salt_required");
   return {
     ...config,
+    NETGRID_SQLITE_STORAGE_PATH: path.join(
+      data,
+      "runtime",
+      "multiplayer",
+      "netgrid.sqlite",
+    ),
     NETGRID_SERVER_HOST: "127.0.0.1",
     NETGRID_SERVER_PORT: port,
     NETGRID_TOKEN_SALT: env.NETGRID_TOKEN_SALT,
@@ -110,9 +124,13 @@ if (
     const env = configuration(role, process.env);
     const data = realpathSync(env.NETGRID_DATA_ROOT);
     if (
+      data === "/" ||
       data === realpathSync(root) ||
-      data.startsWith(realpathSync(root) + path.sep)
+      data.startsWith(realpathSync(root) + path.sep) ||
+      realpathSync(root).startsWith(data + path.sep)
     )
+      throw Error("linux_external_data_required");
+    if (!statSync(data).isDirectory())
       throw Error("linux_external_data_required");
     const child = spawn(
       process.execPath,
