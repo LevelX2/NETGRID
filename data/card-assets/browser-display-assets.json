@@ -5751,6 +5751,22 @@
             }
           },
           {
+            "cardId": 1172,
+            "printingId": "repeat_intrusion_patterns_rip-c072",
+            "title": {
+              "de": "JI3",
+              "en": "JI3"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-en-e4081c75e7cea2e4.webp",
+              "sha256": "e4081c75e7cea2e4b3e3bdb1638d8b35e74143667fe8921eb34b60e90353ef6f"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-de-f1cdeacea4ccb36e.webp",
+              "sha256": "f1cdeacea4ccb36ea697aebb5336cbb040220f28a808e111ded98ce957114913"
+            }
+          },
+          {
             "cardId": 1173,
             "printingId": "repeat_intrusion_patterns_rip-c073",
             "title": {

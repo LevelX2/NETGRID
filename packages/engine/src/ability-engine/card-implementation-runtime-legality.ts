@@ -1,3 +1,4 @@
+import { singleVirusCounterTargets } from "../game/counters/single-virus-counter-removal";
 import {
   advancementSourceContext,
   quoteAdvancementDistribution,
@@ -40,6 +41,8 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "remove_one_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")

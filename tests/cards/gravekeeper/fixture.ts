@@ -7,6 +7,8 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import { addCorpCardToHqForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { startRdAccess } from "../rip-access/fixture";
 
 export const gravekeeper = 1160;
@@ -16,9 +18,10 @@ export function gravekeeperFixture({
   counters = 3,
   rez = false,
   copies = 2,
+  signalLock = false,
 }: { counters?: number; rez?: boolean; copies?: number } = {}) {
   let state = createGameAfterSetup({
-    seed: `rip-gravekeeper-advancement-${counters}-${rez}-${copies}`,
+    seed: `rip-gravekeeper-advancement-${counters}-${rez}-${copies}${signalLock ? "-signal" : ""}`,
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
       cards: [
@@ -49,6 +52,15 @@ export function gravekeeperFixture({
         "corp",
         (a) => a.type === "rez_card" && a.source === source,
       );
+  }
+  if (signalLock) {
+    for (const [definitionId, suffix] of [
+      [1142, "inner"],
+      [1140, "signal"],
+    ] as const) {
+      addCorpCardToHqForTest(state, definitionId, suffix);
+      putCorpIceOnServer(state, "hq", definitionId);
+    }
   }
   state = toRunnerTurnFromCorpMain(state);
   const targets = Object.values(state.cardInstances)

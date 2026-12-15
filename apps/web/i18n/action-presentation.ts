@@ -38,6 +38,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionContinueToApproach: "Continue to approach",
   actionContinueToAccess: "Continue to access",
   actionContinueRun: "Continue run",
+  actionSingleVirusCounterRemoval:
+    "Remove one virus counter from {target} ({cost} credits)",
+  actionVirusCounterCorpPool: "the Corp pool",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -762,6 +765,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
   actionContinueRun: "Run fortsetzen",
+  actionSingleVirusCounterRemoval:
+    "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
+  actionVirusCounterCorpPool: "der Korp",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -1495,6 +1501,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionContinueToApproach: "Passer à l’approche",
   actionContinueToAccess: "Passer à l’accès",
   actionContinueRun: "Continuer le piratage",
+  actionSingleVirusCounterRemoval:
+    "Retirer un marqueur virus de {target} ({cost} crédits)",
+  actionVirusCounterCorpPool: "la réserve Corpo",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:

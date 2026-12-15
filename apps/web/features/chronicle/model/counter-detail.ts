@@ -41,6 +41,14 @@ const COUNTER_TYPES = new Set([
   "socket",
   "highlighter",
   "scaldan",
+  "boardwalk",
+  "successful_hq_run_pair_credit",
+  "chaos",
+  "doom",
+  "crumble",
+  "thought",
+  "gremlin",
+  "incubate",
 ]);
 
 export function counterTitle(

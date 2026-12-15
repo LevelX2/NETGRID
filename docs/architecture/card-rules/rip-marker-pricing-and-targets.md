@@ -116,3 +116,11 @@ charge each selected trace, not each trace on the ICE or each selected routine.
 The temporary Dr. Dreff encounter uses the attacked fort. Effective public
 subroutines carry only their own surcharge; the native cost comparison sums those
 amounts instead of applying a flat rate to a mixed group.
+
+JI3's HQ/R&D root admission reuses the ordinary install constraint; the paid
+activation is not limited to the source fort. Each numbered offer binds one
+public virus pool or installed copy and its current count before charging.
+The resulting mutation describes quantity and remainder and does not identify
+hidden ICE. The Corp virus-pressure owner can use a selective paid removal
+to preserve a valid upcoming mandatory draw rather than purging unrelated
+markers or wasting credits.

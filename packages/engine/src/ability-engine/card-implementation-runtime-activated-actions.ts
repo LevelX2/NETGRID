@@ -1,3 +1,7 @@
+import {
+  singleVirusCounterTargets,
+  singleVirusCounterTargetPayload,
+} from "../game/counters/single-virus-counter-removal";
 import { bindActivatedDrawQuote } from "./activated-draw-quote";
 import {
   activatedTagRemovalMaximum,
@@ -199,6 +203,26 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    if (
+      ability.effects.some(
+        (effect) => effect.kind === "remove_one_public_virus_counter",
+      )
+    ) {
+      if (side !== "corp" || ability.effects.length !== 1)
+        throw Error("single_virus_counter_effect_contract_invalid");
+      for (const target of singleVirusCounterTargets(state))
+        actions.push(
+          createBoundAction(
+            `${definition.title}: Virusmarker bei ${target.label} entfernen`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              cardImplementationEffectKind: "remove_one_public_virus_counter",
+              ...singleVirusCounterTargetPayload(target),
+            },
+          ),
+        );
+      continue;
+    }
     const tagLimit = activatedTagRemovalMaximum(ability);
     if (tagLimit !== undefined) {
       const payload = activatedAbilityPayload(
