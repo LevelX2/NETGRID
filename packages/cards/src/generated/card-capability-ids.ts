@@ -1148,4 +1148,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1263, "discard_grip_then_trash_public_root"],
   [1264, "corp_return_resource_source"],
   [1264, "extra_credits_play_corp_operations"],
+  [1265, "corp_trash_resource_source"],
+  [1265, "look_runner_stack_per_copy_at_turn_start"],
 ];

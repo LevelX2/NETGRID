@@ -863,6 +863,7 @@ import { cardSpec as cardSpec858 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec859 } from "../specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec";
 import { cardSpec as cardSpec860 } from "../specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec";
 import { cardSpec as cardSpec861 } from "../specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec";
+import { cardSpec as cardSpec862 } from "../specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1735,6 +1736,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec859,
   cardSpec860,
   cardSpec861,
+  cardSpec862,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6037,6 +6039,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1264,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1265,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

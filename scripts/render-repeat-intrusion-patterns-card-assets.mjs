@@ -82,6 +82,7 @@ const subtypeLabels = {
   rockerboy: ["Rockerboy", "Rockerboy"],
   media: ["Medien", "Media"],
   cop: ["Cop", "Cop"],
+  fixer: ["Fixer", "Fixer"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],

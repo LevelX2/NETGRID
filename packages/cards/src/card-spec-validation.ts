@@ -832,7 +832,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
-      rule.kind !== "corp_select_hq_per_source" ||
+      !["corp_select_hq_per_source", "look_runner_stack_per_source"].includes(
+        String(rule.kind),
+      ) ||
       rule.visibility !== "hidden_info_barrier" ||
       !Number.isSafeInteger(rule.cardsPerSource) ||
       Number(rule.cardsPerSource) <= 0
