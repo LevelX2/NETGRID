@@ -2,7 +2,8 @@
 // Individual window counts are not independent game or training counts.
 import assert from "node:assert/strict";
 import { candidates } from "./corp-strategy-pairs.mjs";
-export function inspectCorpWindows(games) {
+export function inspectCorpWindows(games, sampling = "role-first-v1") {
+  const taskStudy = sampling === "tasks-v1";
   const counts = { centralVsFort: 0 },
     blocks = {},
     pairedBlocks = {},
@@ -20,8 +21,12 @@ export function inspectCorpWindows(games) {
       proof.mode === "R" && probes.length === main.length,
       "corp_inspect:reference",
     );
-    const before = candidates(proof, main).chosen;
-    const after = candidates(proof, main, "role-first-v1");
+    const before = candidates(
+      proof,
+      main,
+      taskStudy ? "role-first-v1" : "scarcity-v1",
+    ).chosen;
+    const after = candidates(proof, main, sampling);
     assert.deepEqual(after, proof.pick);
     const type = (t) => {
       if (!t || t.key === "claim") return "none";
@@ -31,7 +36,9 @@ export function inspectCorpWindows(games) {
     const old = type(before),
       fresh = type(after.chosen);
     assert(old !== "cross" || fresh === "cross");
-    assert.equal(old === "none", fresh === "none");
+    if (!taskStudy) assert.equal(old === "none", fresh === "none");
+    else if (old === "none" && fresh === "cross")
+      assert.equal(after.chosen.key, "deadline");
     add(counts, old + "_to_" + fresh);
     for (const [index, probe] of probes.entries()) {
       const d = probe.domain,
@@ -82,6 +89,15 @@ export function inspectCorpWindows(games) {
         if (central.length) add(counts, "legalAndHead");
         if (both) add(counts, "legalAndBoth");
       }
+      if (taskStudy) {
+        for (const entry of c.rejected)
+          if (entry.reason === "same_task") add(counts, "sameTask");
+        assert.equal(
+          new Set(c.options.map((o) => o.role)).size,
+          c.options.length,
+          "corp_inspect:duplicate_task",
+        );
+      }
       if (hasChoice) {
         add(counts, "free");
         if (cross) add(counts, "cross");
@@ -100,6 +116,36 @@ export function inspectCorpWindows(games) {
       }
       const order = d.band.decision;
       if (!order) continue;
+      if (taskStudy) {
+        const { tasks, offers } = order;
+        assert.equal(tasks.score.action, order.scoreAction);
+        assert.equal(tasks.score.priority, order.score);
+        assert.deepEqual(tasks.score.placement, order.scoreInstall);
+        assert.deepEqual(tasks.defense.actions, order.actions);
+        assert.deepEqual(
+          tasks.defense.placements,
+          order.centrals.filter((p) => order.actions.includes(p.action)),
+        );
+        assert.equal(
+          offers.defense.length,
+          order.actions.filter((a) => a !== order.scoreAction).length,
+        );
+        if (offers.defense.length) {
+          add(counts, "protectionSteps");
+          if (order.reason === "ordinary_reference") {
+            assert(order.defense === "P5" || order.defense === "P6");
+            assert.equal(order.score, "P4");
+            add(counts, "ordinarySteps");
+          }
+        }
+        if (
+          tasks.score.placement &&
+          tasks.defense.placements.some(
+            (p) => p.ice === tasks.score.placement.ice,
+          )
+        )
+          add(counts, "sameIceSteps");
+      }
       add(counts, "insideDefense");
       add(protection, order.reason);
       const install = order.scoreInstall;

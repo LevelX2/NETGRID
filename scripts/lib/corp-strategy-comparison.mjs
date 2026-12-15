@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { METHODS } from "./corp-strategy-model.mjs";
 export function pairedResult(scores, i, j, regular, other) {
   assert(
@@ -19,6 +20,96 @@ export function pairedResult(scores, i, j, regular, other) {
     error2: (delta - (other - regular)) ** 2,
   };
 }
+export function verifySplit(series) {
+  assert.equal(series.sampling, "tasks-v1");
+  const starts = series.starts;
+  assert.equal(starts.length, 320);
+  for (const name of ["matchId", "seed", "simulationRngSeed"])
+    assert.equal(
+      new Set(starts.map((g) => g[name])).size,
+      starts.length,
+      "corp_tasks:origin",
+    );
+  starts.forEach((g, i) => {
+    const train = i < 240;
+    assert.equal(g.n, i + 1);
+    assert.equal(g.stage, train ? "train" : "validation");
+    assert(
+      (train ? /^C[1-4]$/ : /^V[12]$/).test(g.corp) &&
+        (train ? /^R[1-4]$/ : /^W[12]$/).test(g.runner),
+      "corp_tasks:family",
+    );
+  });
+}
+
+export function compareTasks(validation, predictions) {
+  const selected = predictions.filter((x) => x.pair !== null);
+  assert.equal(selected.length, validation.used.length);
+  const results = validation.used.map((g, i) => {
+    const item = selected[i],
+      t = g.draw.chosen;
+    const input = validation.samples[i].input;
+    assert(
+      item.n === g.n &&
+        item.index === t.i &&
+        item.ref === t.r &&
+        item.pair === t.j &&
+        item.input ===
+          createHash("sha256").update(JSON.stringify(input)).digest("hex"),
+      "corp_tasks:changed_target",
+    );
+    const ref = Number(g.R.winner === "corp"),
+      alt = Number(g.A.winner === "corp");
+    const roles = [t.r, t.j].map((k) => input.alternatives[k].role);
+    assert.notEqual(roles[0], roles[1]);
+    return {
+      n: g.n,
+      corp: g.corp,
+      runner: g.runner,
+      kind: t.key,
+      roles,
+      ref,
+      alt,
+      results: Object.fromEntries(
+        METHODS.map((m) => [
+          m,
+          pairedResult(item.scores[m], t.r, t.j, ref, alt),
+        ]),
+      ),
+    };
+  });
+  const group = (name, value) =>
+    summarize(results.filter((g) => g[name] === value));
+  const runners = Object.fromEntries(
+    ["W1", "W2"].map((r) => [r, group("runner", r)]),
+  );
+  const all = summarize(results);
+  const recommended = METHODS.filter(
+    (m) =>
+      all.byMethod[m].signP < 0.05 / METHODS.length &&
+      Object.values(runners).every(
+        (g) => g.byMethod[m].gains > g.byMethod[m].losses,
+      ),
+  );
+  return {
+    all,
+    runners,
+    recommended,
+    corporations: Object.fromEntries(
+      ["V1", "V2"].map((c) => [c, group("corp", c)]),
+    ),
+    deadlines: group("kind", "deadline"),
+    observations: predictions.length,
+    outside: Object.fromEntries(
+      METHODS.map((m) => [
+        m,
+        selected.filter((s) => ![s.ref, s.pair].includes(s.best[m])).length,
+      ]),
+    ),
+    results,
+  };
+}
+
 // Exact two-sided sign test conditional on the number of changed outcomes.
 // Games, not individual decision windows, are the units.
 export function signTest(gains, losses) {
