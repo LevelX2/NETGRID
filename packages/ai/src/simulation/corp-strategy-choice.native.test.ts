@@ -110,6 +110,31 @@ describe("Corp strategic offer comparison before commitment", () => {
           (a) => a.actionId === legalAction.actionId,
         )!;
         expect(runnerBlindRdCut(copy, action, ch)).toEqual(["cut_0"]);
+        const redirected = {
+          ...copy,
+          playerView: {
+            ...copy.playerView,
+            run: {
+              ...copy.playerView.run!,
+              attackedServerId: "hq" as const,
+              accessServerOverride: "rd" as const,
+            },
+          },
+        };
+        expect(runnerBlindRdCut(redirected, action, ch)).toEqual(["cut_0"]);
+        expect(() =>
+          runnerBlindRdCut(
+            {
+              ...copy,
+              playerView: {
+                ...copy.playerView,
+                run: { ...copy.playerView.run!, accessServerOverride: "hq" },
+              },
+            },
+            action,
+            ch,
+          ),
+        ).toThrow();
         ch.source += ":stale";
         expect(() => runnerBlindRdCut(copy, action, ch)).toThrow();
       },

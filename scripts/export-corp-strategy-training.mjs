@@ -29,14 +29,15 @@ const stableSets = [
 
 export function validationSource(root) {
   const bytes = (f) => readFileSync(join(root, f));
-  const v = JSON.parse(bytes("Pruefstand.json"));
+  const dir = join(root, "pruefung");
+  const v = JSON.parse(readFileSync(join(dir, "Pruefstand.json")));
   assert.match(v.head, /^[a-f0-9]{40}$/);
   assert.equal(v.manifest, sha(bytes("Serie.json")));
   assert.equal(v.model, sha(bytes("Modell.json")));
   assert.equal(v.freeze, sha(bytes("Festlegung.json")));
   for (const file of ["pruefen.cjs", "wiederholen.cjs"])
-    assert.equal(v.sources[file], sha(bytes(file)));
-  return { dir: join(root, "pruefspiele"), head: v.head };
+    assert.equal(v.sources[file], sha(readFileSync(join(dir, file))));
+  return { dir, head: v.head };
 }
 
 function openSeries(root, validation) {
