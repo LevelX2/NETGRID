@@ -400,6 +400,8 @@
       "newPassword": "New password",
       "passwordHelp": "At least 15 characters; all sessions will end after the change.",
       "administration": "Administration",
+      "createInviteCode": "Create invitation code",
+      "inviteSelfHelp": "Each code is valid once for 72 hours. Share either the code or the link. Players choose their own name and password. Copy the invitations before leaving this view.",
       "inviteAccount": "Invite account",
       "displayName": "Display name",
       "createInviteLink": "Create invitation link",

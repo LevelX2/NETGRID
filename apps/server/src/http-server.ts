@@ -1761,6 +1761,7 @@ async function routeHttp(
       try {
         const accepted = await accountAuth.acceptInvite({
           inviteToken: decodeURIComponent(inviteAcceptRoute[1] ?? ""),
+          loginName: typeof body.loginName === "string" ? body.loginName : "",
           password: typeof body.password === "string" ? body.password : "",
           ...(typeof body.deviceLabel === "string"
             ? { deviceLabel: body.deviceLabel }
@@ -1847,9 +1848,14 @@ async function routeHttp(
       const body = await readJson(request);
       try {
         const created = await accountAuth.createInvite({
-          loginName: typeof body.loginName === "string" ? body.loginName : "",
-          displayName:
-            typeof body.displayName === "string" ? body.displayName : "",
+          ...(deploymentConfig.profile === "private_internet"
+            ? { chooseName: true as const }
+            : {
+                loginName:
+                  typeof body.loginName === "string" ? body.loginName : "",
+                displayName:
+                  typeof body.displayName === "string" ? body.displayName : "",
+              }),
           createdByAccountId: auth.account.accountId,
           ...(typeof body.expiresInHours === "number"
             ? { expiresInHours: body.expiresInHours }

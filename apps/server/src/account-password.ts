@@ -49,8 +49,8 @@ export type AccountPasswordLoginResult =
   | { ok: false; errorCode: "invalid_credentials" };
 
 export type AccountInvitePublicView = {
-  loginName: string;
-  displayName: string;
+  loginName?: string;
+  displayName?: string;
   expiresAt: string;
 };
 
@@ -298,18 +298,21 @@ export class AccountAuthService {
     return { account, session };
   }
 
-  async createInvite(input: {
-    loginName: string;
-    displayName: string;
-    createdByAccountId?: string;
-    expiresInHours?: number;
-  }): Promise<{ inviteToken: string; invite: AccountInvitePublicView }> {
-    const account = await this.sessions.createAccount({
-      loginName: input.loginName,
-      displayName: input.displayName,
-      role: "user",
-      status: "disabled",
-    });
+  async createInvite(
+    input: (
+      | { loginName: string; displayName: string; createdByAccountId?: string }
+      | { chooseName: true; createdByAccountId: string }
+    ) & { expiresInHours?: number },
+  ): Promise<{ inviteToken: string; invite: AccountInvitePublicView }> {
+    const account =
+      "chooseName" in input
+        ? undefined
+        : await this.sessions.createAccount({
+            loginName: input.loginName,
+            displayName: input.displayName,
+            role: "user",
+            status: "disabled",
+          });
     const now = this.now();
     const inviteToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(
@@ -318,7 +321,7 @@ export class AccountAuthService {
     const invite: AccountInviteRecord = {
       inviteId: randomId("acct_inv"),
       inviteTokenHash: this.sessions.hashOneTimeToken("invite", inviteToken),
-      targetAccountId: account.accountId,
+      ...(account ? { targetAccountId: account.accountId } : {}),
       createdAt: now,
       expiresAt,
       ...(input.createdByAccountId
@@ -329,8 +332,9 @@ export class AccountAuthService {
     return {
       inviteToken,
       invite: {
-        loginName: account.loginName,
-        displayName: account.displayName,
+        ...(account
+          ? { loginName: account.loginName, displayName: account.displayName }
+          : {}),
         expiresAt,
       },
     };
@@ -343,6 +347,7 @@ export class AccountAuthService {
       this.sessions.hashOneTimeToken("invite", inviteToken),
     );
     if (!invite || !isOneTimeTokenUsable(invite, this.now())) return undefined;
+    if (!invite.targetAccountId) return { expiresAt: invite.expiresAt };
     const account = await this.storage.loadAccount(invite.targetAccountId);
     if (!account || account.status !== "disabled") return undefined;
     return {
@@ -354,6 +359,7 @@ export class AccountAuthService {
 
   async acceptInvite(input: {
     inviteToken: string;
+    loginName?: string;
     password: string;
     deviceLabel?: string;
   }): Promise<
@@ -368,6 +374,35 @@ export class AccountAuthService {
     );
     const now = this.now();
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
+    if (!invite.targetAccountId) {
+      const name = normalizeLoginName(input.loginName ?? "");
+      validateLoginName(name);
+      validateNewAccountPassword(input.password, name.display);
+      const account = await this.sessions.prepareAccount({
+        loginName: name.display,
+        displayName: name.display,
+        role: "user",
+      });
+      const credential = await createPasswordCredential({
+        accountId: account.accountId,
+        password: input.password,
+        changedAt: now,
+        parameters: this.passwordKdf,
+      });
+      const result = await this.storage.registerInvitedPlayer(
+        invite.inviteId,
+        account,
+        credential,
+        this.now(),
+      );
+      if (result === "unavailable") return undefined;
+      if (result === "taken") throw Error("login_name_unavailable");
+      const session = await this.sessions.createSession({
+        accountId: account.accountId,
+        ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
+      });
+      return { account: accountSelfView(account), session };
+    }
     const account = await this.storage.loadAccount(invite.targetAccountId);
     if (!account || account.status !== "disabled") return undefined;
     validateNewAccountPassword(input.password, account.loginName);

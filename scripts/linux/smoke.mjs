@@ -158,16 +158,13 @@ async function verifyPrivateSessions(server, password) {
     assert.equal((await login(password + "x")).status, 401);
     assert.equal(await status(admin), 200);
     const players = [];
-    for (let i = 1; i <= 3; i++) {
-      const invite = await post(
-        "admin/invites",
-        { loginName: "tester-" + i, displayName: "Test " + i },
-        admin,
-      );
+    for (let i = 1; i <= 5; i++) {
+      const invite = await post("admin/invites", {}, admin);
       assert.equal(invite.status, 201);
       const { inviteToken } = await invite.json();
       const accept = () =>
         post("invites/" + inviteToken + "/accept", {
+          loginName: "tester-" + i,
           password: randomBytes(24).toString("hex"),
         });
       const player = await session(await accept());
@@ -195,7 +192,7 @@ async function verifyPrivateSessions(server, password) {
       assert.equal(await status(auth), 200);
       assert.equal(socket.readyState, WebSocket.OPEN);
     }
-    console.log("PRIVATE_SESSIONS_OK 3 invites, 2 tabs, replacement, logout");
+    console.log("PRIVATE_SESSIONS_OK 5 invites, 2 tabs, replacement, logout");
   } finally {
     for (const socket of sockets) socket.terminate();
   }

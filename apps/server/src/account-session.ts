@@ -62,7 +62,7 @@ export type AccountCredentialRecord = {
 export type AccountInviteRecord = {
   inviteId: string;
   inviteTokenHash: string;
-  targetAccountId: string;
+  targetAccountId?: string;
   createdByAccountId?: string;
   createdAt: string;
   expiresAt: string;
@@ -159,6 +159,12 @@ export type AccountStorage = {
   loadInviteByTokenHash(
     inviteTokenHash: string,
   ): Promise<AccountInviteRecord | undefined>;
+  registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+  ): Promise<"registered" | "unavailable" | "taken">;
   claimInvite(inviteId: string, usedAt: string): Promise<boolean>;
   saveResetToken(reset: AccountResetTokenRecord): Promise<void>;
   loadResetTokenByHash(
@@ -358,6 +364,35 @@ export class InMemoryAccountStorage implements AccountStorage {
     return invite ? clone(invite) : undefined;
   }
 
+  async registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+  ) {
+    const invite = this.invites.get(inviteId);
+    if (
+      !invite ||
+      invite.targetAccountId ||
+      invite.usedAt ||
+      invite.revokedAt ||
+      Date.parse(invite.expiresAt) <= Date.parse(usedAt)
+    )
+      return "unavailable" as const;
+    if (
+      [...this.accounts.values()].some(
+        (other) =>
+          other.loginNameNormalized === account.loginNameNormalized ||
+          other.accountId === account.accountId,
+      )
+    )
+      return "taken" as const;
+    this.accounts.set(account.accountId, clone(account));
+    this.passwordCredentials.set(account.accountId, clone(credential));
+    this.invites.set(inviteId, { ...invite, usedAt });
+    return "registered" as const;
+  }
+
   async claimInvite(inviteId: string, usedAt: string): Promise<boolean> {
     const invite = this.invites.get(inviteId);
     if (
@@ -431,10 +466,13 @@ export class SqliteAccountStorage implements AccountStorage {
   }
 
   async saveAccount(account: AccountRecord): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO accounts (
+    runSqliteStorageOperation(() => this.writeAccount(account));
+  }
+
+  private writeAccount(account: AccountRecord) {
+    this.db
+      .prepare(
+        `INSERT INTO accounts (
           account_id, login_name, login_name_normalized, display_name, status, role,
           credential_version, created_at, updated_at, deleted_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -447,20 +485,19 @@ export class SqliteAccountStorage implements AccountStorage {
           credential_version = excluded.credential_version,
           updated_at = excluded.updated_at,
           deleted_at = excluded.deleted_at`,
-        )
-        .run(
-          account.accountId,
-          account.loginName,
-          account.loginNameNormalized,
-          account.displayName,
-          account.status,
-          account.role,
-          account.credentialVersion,
-          account.createdAt,
-          account.updatedAt,
-          account.deletedAt ?? null,
-        ),
-    );
+      )
+      .run(
+        account.accountId,
+        account.loginName,
+        account.loginNameNormalized,
+        account.displayName,
+        account.status,
+        account.role,
+        account.credentialVersion,
+        account.createdAt,
+        account.updatedAt,
+        account.deletedAt ?? null,
+      );
   }
 
   async loadAccount(accountId: string): Promise<AccountRecord | undefined> {
@@ -605,10 +642,13 @@ export class SqliteAccountStorage implements AccountStorage {
   async savePasswordCredential(
     credential: AccountPasswordCredentialRecord,
   ): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO account_password_credentials (
+    runSqliteStorageOperation(() => this.writePasswordCredential(credential));
+  }
+
+  private writePasswordCredential(credential: AccountPasswordCredentialRecord) {
+    this.db
+      .prepare(
+        `INSERT INTO account_password_credentials (
           account_id, algorithm, parameters_version, salt, password_hash, key_length,
           cost, block_size, parallelization, max_memory, changed_at, must_change
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -624,22 +664,21 @@ export class SqliteAccountStorage implements AccountStorage {
           max_memory = excluded.max_memory,
           changed_at = excluded.changed_at,
           must_change = excluded.must_change`,
-        )
-        .run(
-          credential.accountId,
-          credential.algorithm,
-          credential.parametersVersion,
-          credential.salt,
-          credential.passwordHash,
-          credential.keyLength,
-          credential.cost,
-          credential.blockSize,
-          credential.parallelization,
-          credential.maxMemory,
-          credential.changedAt,
-          credential.mustChange ? 1 : 0,
-        ),
-    );
+      )
+      .run(
+        credential.accountId,
+        credential.algorithm,
+        credential.parametersVersion,
+        credential.salt,
+        credential.passwordHash,
+        credential.keyLength,
+        credential.cost,
+        credential.blockSize,
+        credential.parallelization,
+        credential.maxMemory,
+        credential.changedAt,
+        credential.mustChange ? 1 : 0,
+      );
   }
 
   async loadPasswordCredential(
@@ -771,6 +810,25 @@ export class SqliteAccountStorage implements AccountStorage {
   }
 
   async saveInvite(invite: AccountInviteRecord): Promise<void> {
+    if (!invite.targetAccountId) {
+      if (!invite.createdByAccountId) throw Error("invite_admin_required");
+      const creator = invite.createdByAccountId;
+      runSqliteStorageOperation(() =>
+        this.db
+          .prepare(
+            "INSERT INTO account_registration_invites (invite_id,invite_token_hash,created_by_account_id,created_at,expires_at) VALUES (?,?,?,?,?)",
+          )
+          .run(
+            invite.inviteId,
+            invite.inviteTokenHash,
+            creator,
+            invite.createdAt,
+            invite.expiresAt,
+          ),
+      );
+      return;
+    }
+    const target = invite.targetAccountId;
     runSqliteStorageOperation(() =>
       this.db
         .prepare(
@@ -787,7 +845,7 @@ export class SqliteAccountStorage implements AccountStorage {
         .run(
           invite.inviteId,
           invite.inviteTokenHash,
-          invite.targetAccountId,
+          target,
           invite.createdByAccountId ?? null,
           invite.createdAt,
           invite.expiresAt,
@@ -801,9 +859,41 @@ export class SqliteAccountStorage implements AccountStorage {
     inviteTokenHash: string,
   ): Promise<AccountInviteRecord | undefined> {
     const row = this.db
-      .prepare("SELECT * FROM account_invites WHERE invite_token_hash = ?")
-      .get(inviteTokenHash) as AccountInviteRow | undefined;
+      .prepare(
+        `SELECT invite_id,invite_token_hash,NULL AS target_account_id,created_by_account_id,created_at,expires_at,used_at,revoked_at
+        FROM account_registration_invites WHERE invite_token_hash = ?
+        UNION ALL SELECT invite_id,invite_token_hash,target_account_id,created_by_account_id,created_at,expires_at,used_at,revoked_at
+        FROM account_invites WHERE invite_token_hash = ?`,
+      )
+      .get(inviteTokenHash, inviteTokenHash) as AccountInviteRow | undefined;
     return row ? inviteFromRow(row) : undefined;
+  }
+
+  async registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+  ) {
+    return runSqliteTransaction(this.db, () => {
+      if (
+        this.db
+          .prepare(
+            "SELECT 1 FROM accounts WHERE login_name_normalized=? OR account_id=?",
+          )
+          .get(account.loginNameNormalized, account.accountId)
+      )
+        return "taken" as const;
+      const used = this.db
+        .prepare(
+          "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?",
+        )
+        .run(usedAt, inviteId, usedAt);
+      if (!used.changes) return "unavailable" as const;
+      this.writeAccount(account);
+      this.writePasswordCredential(credential);
+      return "registered" as const;
+    });
   }
 
   async claimInvite(inviteId: string, usedAt: string): Promise<boolean> {
@@ -888,6 +978,11 @@ export class SqliteAccountStorage implements AccountStorage {
         .run(account.accountId);
       this.db
         .prepare(
+          "DELETE FROM account_registration_invites WHERE created_by_account_id = ?",
+        )
+        .run(account.accountId);
+      this.db
+        .prepare(
           "DELETE FROM account_invites WHERE target_account_id = ? OR created_by_account_id = ?",
         )
         .run(account.accountId, account.accountId);
@@ -962,6 +1057,12 @@ export class AccountSessionService {
   }
 
   async createAccount(input: CreateAccountInput): Promise<AccountSelfView> {
+    const account = await this.prepareAccount(input);
+    await this.storage.saveAccount(account);
+    return accountSelfView(account);
+  }
+
+  async prepareAccount(input: CreateAccountInput): Promise<AccountRecord> {
     const now = this.now();
     const accountId = input.accountId ?? randomId("acct");
     const loginName = normalizeLoginName(input.loginName ?? accountId);
@@ -984,8 +1085,7 @@ export class AccountSessionService {
       createdAt: now,
       updatedAt: now,
     };
-    await this.storage.saveAccount(account);
-    return accountSelfView(account);
+    return account;
   }
 
   async saveCredential(
@@ -1242,7 +1342,7 @@ type AccountSessionRow = {
 type AccountInviteRow = {
   invite_id: string;
   invite_token_hash: string;
-  target_account_id: string;
+  target_account_id: string | null;
   created_by_account_id: string | null;
   created_at: string;
   expires_at: string;
@@ -1328,7 +1428,9 @@ function inviteFromRow(row: AccountInviteRow): AccountInviteRecord {
   return {
     inviteId: row.invite_id,
     inviteTokenHash: row.invite_token_hash,
-    targetAccountId: row.target_account_id,
+    ...(row.target_account_id
+      ? { targetAccountId: row.target_account_id }
+      : {}),
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     ...(row.created_by_account_id
