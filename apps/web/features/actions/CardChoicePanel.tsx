@@ -137,13 +137,10 @@ export function CardChoicePanel({
   const hasDisplayOnlyOptions =
     !readonlyPrivateLook &&
     choice.options.some((option) => option.selectable === false);
-  const visibleOptions = readonlyPrivateLook
-    ? choice.options.filter(
-        (option) => option.id !== readonlyConfirmationOptionId,
-      )
-    : showOnlySelectable
-      ? choice.options.filter(cardChoiceOptionSelectable)
-      : choice.options;
+  const { visibleOptions, skipInstall } = cardChoiceDisplayOptions(
+    choice,
+    showOnlySelectable,
+  );
   const readableCards = cardChoiceUsesReadableCards(choice);
   const rows =
     readableCards && visibleOptions.length > 0
@@ -423,6 +420,24 @@ export function CardChoicePanel({
             </p>
           </div>
           <div className="cardChoiceFooterActions">
+            {skipInstall ? (
+              <button
+                type="button"
+                className="button"
+                disabled={disabled}
+                onClick={() =>
+                  onChoiceOptions(action, choice.choiceId, [skipInstall.id])
+                }
+              >
+                {choiceOptionPresentationLabel(
+                  choice,
+                  skipInstall,
+                  locale,
+                  cardPresentationsById,
+                  view,
+                )}
+              </button>
+            ) : null}
             {orderedSelection && selected.length > 0 ? (
               <button
                 className="button"
@@ -550,6 +565,24 @@ function visibleCardsByInstanceId(view: PlayerView): Map<string, VisibleCard> {
     ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
   ];
   return new Map(cards.map((card) => [card.instanceId, card]));
+}
+
+export function cardChoiceDisplayOptions(
+  choice: VisibleChoice,
+  onlySelectable: boolean,
+) {
+  const confirmationId = cardChoiceReadonlyConfirmationOptionId(choice);
+  const skipInstall =
+    choice.cardSearchPresentation?.destination === "install_hardware"
+      ? choice.options.find((option) => option.value === "decline")
+      : undefined;
+  const visibleOptions = choice.options.filter((option) =>
+    confirmationId !== null
+      ? option.id !== confirmationId
+      : option !== skipInstall &&
+        (!onlySelectable || cardChoiceOptionSelectable(option)),
+  );
+  return { visibleOptions, skipInstall };
 }
 
 function cardChoiceOptionSelectable(option: VisibleChoiceOption): boolean {

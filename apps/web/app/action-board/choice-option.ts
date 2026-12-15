@@ -141,6 +141,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceShuffleWithoutInstall");
       if (!cardTitle) throw Error("stack_hardware_title_missing");
+      if (option.selectable === false) return cardTitle;
       return actionPresentationText(locale, "choiceInstallFreeHardware", {
         card: cardTitle,
       });

@@ -299,7 +299,11 @@ export type StackSearchResolution = {
   publicRevealKind?: string;
 };
 
-export type CardSearchPresentation = StackSearchResolution & {
+export type CardSearchPresentation = Omit<
+  StackSearchResolution,
+  "destination"
+> & {
+  destination: StackSearchResolution["destination"] | "install_hardware";
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
   sourceZone: "stack" | "heap";
