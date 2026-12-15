@@ -238,6 +238,7 @@ export function decisionFromScheduler(
             alternative,
             runnerRunWindowEncounterRequiredHandFloor(
               activeRunRootPlan(result.portfolio, input),
+              input,
             ),
           )
         : undefined;

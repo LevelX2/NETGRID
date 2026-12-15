@@ -287,7 +287,11 @@ export function runnerDrawInstallOption({
     normalizedLocale,
   );
   const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-  return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`;
+  const suffix =
+    action.payload?.hardwareBundleUseDiscount === true
+      ? ` · ${actionPresentationText(normalizedLocale, "choiceHardwareInstallBundleDiscount")}`
+      : "";
+  return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}${suffix}`;
 }
 
 export function normalAdvanceRewardOption({

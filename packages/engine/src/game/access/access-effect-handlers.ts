@@ -1,4 +1,4 @@
-import { mutatePublicIcebreakerCounter } from "../run/encounter-icebreaker-counter";
+import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
 import {
@@ -6,6 +6,7 @@ import {
   executeCardImplementationAccessEffectSteps,
   accessEffectApplies,
   accessEffectId,
+  accessIcebreakerCounterAmount,
   maxRunnerProgramReturnCount,
   runnerInstalledTrashCandidatesForAccessEffect,
   resolveCardImplementationAccessEffects,
@@ -353,8 +354,14 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
   if (choice?.source.startsWith("rip.access_mark:")) {
-    const [, source = "", effectIndexRaw, stepIndexRaw, versionRaw] =
-      choice.source.split(":");
+    const [
+      ,
+      source = "",
+      effectIndexRaw,
+      stepIndexRaw,
+      versionRaw,
+      boundAmount,
+    ] = choice.source.split(":");
     const sourceId = source as CardInstanceId;
     const effectIndex = Number(effectIndexRaw);
     const stepIndex = Number(stepIndexRaw);
@@ -375,6 +382,17 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       step?.kind !== "choose_installed_icebreaker_counter"
     )
       throw Error("access_icebreaker_counter_choice_unbound");
+    const amount = accessIcebreakerCounterAmount(
+      step,
+      host.cards.mustInstance(sourceId).advancementCounters,
+    );
+    if (
+      amount <= 0 ||
+      (step.scaleBy
+        ? String(amount) !== boundAmount
+        : boundAmount !== undefined)
+    )
+      throw Error("access_icebreaker_counter_choice_amount_invalid");
     const targets = selectedCardIdsFromChoice(choice, selectedOptionIds);
     const target = targets[0];
     if (
@@ -387,7 +405,7 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       host.state,
       target,
       step.counterType,
-      step.amount,
+      amount,
       definition.id,
       accessEffectId(definition, sourceId, stepIndex, "rip_choice_resolved"),
       "rip_access_icebreaker_counter",

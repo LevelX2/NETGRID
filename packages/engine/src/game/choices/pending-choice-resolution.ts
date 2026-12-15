@@ -1,3 +1,11 @@
+import {
+  isRunnerStartInspectionChoice,
+  resolveRunnerStartInspection,
+} from "../turn/runner-start-private-inspection";
+import {
+  HACK_COUNTER_DECAY_SOURCE,
+  resolveHackCounterDecayChoice,
+} from "../run/hack-counter-run-end";
 import { resolveCorpMaintenanceReward } from "../turn/corp-maintenance-rewards";
 import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
 import { resolveCardEffectDiscard } from "./card-effect-discard";
@@ -110,6 +118,11 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (isRunnerStartInspectionChoice(state.pendingChoice?.source)) {
+    if (resolveRunnerStartInspection(state, legalAction, playerAction))
+      host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (
     state.pendingChoice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE ||
     state.pendingChoice?.runnerRunStartExposure !== undefined
@@ -167,6 +180,10 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === HACK_COUNTER_DECAY_SOURCE) {
+    resolveHackCounterDecayChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === ON_PLAY_TAG_CHOICE) {
     resolveOnPlayTagChoice(state, legalAction, playerAction);
     return;

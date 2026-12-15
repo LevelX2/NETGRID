@@ -21,6 +21,7 @@ import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
+import { queueRunnerHardwareInstallBundle } from "../mechanics/runner-hardware-install-bundle";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -278,6 +279,7 @@ export function executeOnPlayCardImplementationAbility(
         shuffleAfterwards,
         optional,
         installFoundCard,
+        ...count
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -289,6 +291,7 @@ export function executeOnPlayCardImplementationAbility(
           shuffleAfterwards,
           optional,
           installFoundCard,
+          ...count,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(state, legalAction, cardId, definition.id),
@@ -410,6 +413,14 @@ export function executeOnPlayCardImplementationAbility(
           legalAction,
           cardId,
           retainCostPerCard,
+        ),
+      startRunnerHardwareInstallBundle: (limit, singleInstallDiscount) =>
+        queueRunnerHardwareInstallBundle(
+          state,
+          legalAction,
+          cardId,
+          limit,
+          singleInstallDiscount,
         ),
       startRunnerProgramInstallActionBundle: (actionCount, temporaryCredit) =>
         deps.startRunnerProgramInstallActionBundle(

@@ -657,7 +657,7 @@ export function buildPlayerViewProjection(
                 locked:
                   state.run.nextEncounterJackOutLock === true ||
                   state.run.jackOutLockedForRun === true,
-                additionalCost: runJackOutAdditionalCost(state.run),
+                additionalCost: runJackOutAdditionalCost(state.run, state),
               },
             }
           : {}),
@@ -850,6 +850,25 @@ export function buildPlayerViewProjection(
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
           runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
           runnerHqAccessBonus: runnerHqAccessBonusForState(state),
+          ...(() => {
+            const preview = state.runnerTurnFlags?.privateStackPreview;
+            if (
+              !preview ||
+              preview.stateVersion > state.stateVersion ||
+              preview.actionOrdinal !==
+                (state.runnerTurnFlags?.runnerActionOrdinal ?? 0) ||
+              preview.rngCursor !== state.randomCounter ||
+              !preview.cardIds.every(
+                (id, index) => state.runner.stack[index] === id,
+              )
+            )
+              return {};
+            return {
+              runnerStackPreview: preview.cardIds.map((id) =>
+                visibleOwnCard(state, id),
+              ),
+            };
+          })(),
           availableBadPublicityRunCredits: Math.max(
             0,
             Math.floor(state.corp.badPublicity),

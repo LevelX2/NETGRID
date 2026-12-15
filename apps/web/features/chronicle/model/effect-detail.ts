@@ -27,6 +27,19 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
   if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "corp_operation_surcharge"
+  ) {
+    return {
+      title: t("details.corpOperationSurcharge", {
+        source:
+          publicCardTitle(effect.sourceDefinitionId, catalog) ??
+          t("card.unknown"),
+        amount: effect.amount ?? 0,
+      }),
+    };
+  }
+  if (
     effect.kind === "counter_change" &&
     (effect.reason === "rip_access_no_targets" ||
       effect.reason === "rip_access_choice_opened")
@@ -40,6 +53,7 @@ export function chronicleEffectDetail(
           : "details.ripAccessNoTargets",
         {
           source: source ?? t("card.unknown"),
+          amount: effect.amount || 1,
         },
       ),
     };
@@ -164,6 +178,52 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "ice_stealth_source_loss"
+  ) {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    if (!sourceId || !target || !mutation || mutation.operation !== "remove")
+      throw Error("chronicle_stealth_source_loss_unbound");
+    return say(
+      "stealthSourceCreditLoss",
+      { target, amount: mutation.amount, remaining: mutation.after },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType === "runner_lose_stealth_credits_from_each_source"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_stealth_loss_total_unbound");
+    return say(
+      amount === 0 ? "stealthSourceLossNone" : "stealthSourceLossTotal",
+      { amount },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.reason === "rip_run_jack_out_cost"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("chronicle_rip_jack_out_cost_unbound");
+    return say("ripRunJackOutCost", { amount }, "run");
+  }
   if (effect.kind === "look_top_stack_take_matching") {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
       throw Error("chronicle_automatic_stack_inspection_binding_missing");
@@ -175,7 +235,13 @@ export function chronicleEffectDetail(
   ) {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! <= 0)
       throw Error("chronicle_breaker_counter_choice_binding_missing");
-    return say("breakerCounterChoice", {}, "run");
+    return say(
+      effect.counterType === "rip"
+        ? "breakerRipCounterChoice"
+        : "breakerCounterChoice",
+      {},
+      "run",
+    );
   }
   if (
     effect.kind === "counter_change" &&
@@ -187,15 +253,27 @@ export function chronicleEffectDetail(
       !sourceId ||
       !target ||
       !mutation ||
-      mutation.counterType !== "breaker_strength_penalty" ||
+      (mutation.counterType !== "breaker_strength_penalty" &&
+        mutation.counterType !== "rip") ||
       mutation.operation !== "add"
     )
       throw Error("chronicle_breaker_counter_result_binding_missing");
     return say(
-      "breakerCounterResult",
+      mutation.counterType === "rip"
+        ? "breakerRipCounterResult"
+        : "breakerCounterResult",
       { target, amount: mutation.amount, total: mutation.after },
       "run",
     );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType ===
+      "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (!sourceId || n("amount") !== 0)
+      throw Error("chronicle_breaker_rip_counter_empty_result_missing");
+    return say("breakerRipCounterNotPlaced", {}, "run");
   }
   if (
     effect.kind === "resolve_subroutine" &&

@@ -183,6 +183,12 @@ export function projectPlayers(
       view.own.runnerHqAccessBonus >= 0
         ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
         : {}),
+      ...(view.side === "runner" && view.own.runnerStackPreview
+        ? {
+            runnerStackPreview:
+              view.own.runnerStackPreview.map(sanitizeVisibleCard),
+          }
+        : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
         ? {
             availableBadPublicityRunCredits:

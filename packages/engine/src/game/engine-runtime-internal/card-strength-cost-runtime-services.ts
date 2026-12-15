@@ -99,6 +99,7 @@ export function createCardStrengthCostRuntimeServices(
     baseCost: number,
     subroutineCount = 1,
     breakerId?: CardInstanceId,
+    subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
   ): BreakSubroutineCostBreakdown {
     const run = mustRun(state);
     const encounteredIceId = run.encounteredIceId;
@@ -113,6 +114,7 @@ export function createCardStrengthCostRuntimeServices(
       encounteredIceId,
       subroutineCount,
       breakerId,
+      subroutineTypes,
     );
     const cardImplementationAdditionalCost =
       cardImplementationQuote.totalAdditionalCost;

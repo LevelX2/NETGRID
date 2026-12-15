@@ -1,3 +1,4 @@
+import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
@@ -845,6 +846,11 @@ function bindDefenseCandidates(
         );
       }
       if (signal.phase === "prepare_access_protection") {
+        if (signal.defenseId.startsWith("innermost-hq-ice-operation:"))
+          return (
+            innermostHqIceOperationDefenseSignal(context.input, candidate)
+              ?.defenseId === signal.defenseId
+          );
         const facts = maintenanceCurrentDomainFacts(
           context.input,
           context.domain,

@@ -157,7 +157,8 @@ export function deriveHintEffects(
         scope: "runner",
         timing: "encounter_resolution",
         resource: hintDamageResource(subroutine.damageType),
-        ...(typeof subroutine.amount === "number"
+        ...(typeof subroutine.amount === "number" &&
+        subroutine.damagePerRunnerIcebreakerCounter === undefined
           ? { amount: subroutine.amount }
           : { amountKind: "dynamic" as const }),
         finite: true,
@@ -836,6 +837,19 @@ function deriveClosedExtendedHintEffects(
         target: "corp_ice.jack_out_lock",
         finite: true,
       });
+    if (
+      subroutine.kind === "add_icebreaker_counter_if_runner_icebreaker_counter"
+    ) {
+      effects.push({
+        kind: "persistent_counter_effect",
+        scope: "installed_program",
+        timing: "encounter",
+        resource: "counters",
+        target: "corp_ice.icebreaker_rip_counter",
+        amount: subroutine.amount,
+        finite: true,
+      });
+    }
     if (subroutine.kind === "add_icebreaker_strength_penalty") {
       if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
         throw Error("card_spec_invalid_icebreaker_strength_penalty_amount");
@@ -1047,6 +1061,25 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "draw_corp_cards_then_order_hq_on_rd")
+    effects.push({
+      kind: "draw",
+      scope: "corp",
+      timing: "action",
+      resource: "cards",
+      target: "draw.corp_draw",
+      amount: utility.drawCount,
+      finite: true,
+    });
+  if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
+    effects.push({
+      kind: "install",
+      scope: "fort",
+      timing: "action",
+      target: "ice",
+      amount: 1,
+      finite: true,
+    });
   if (utility?.kind === "runner_memory_limit_modifier_until_end_of_turn")
     effects.push(
       {

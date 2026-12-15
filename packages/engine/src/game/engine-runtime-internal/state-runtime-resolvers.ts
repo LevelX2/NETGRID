@@ -1,3 +1,7 @@
+import {
+  quoteRunnerStartCreditRefresh,
+  applyRunnerStartCreditRefresh,
+} from "../../mechanics/runner-start-credit-refresh";
 import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import { addEncounterBreakerStrength } from "../state/temporary-breaker-strength";
 import {
@@ -70,7 +74,6 @@ import {
 } from "../damage/damage-core";
 import {
   hostedPaymentCredits,
-  restrictedHostedCreditSourceForDefinition,
   restrictedHostedCreditSourceIds,
   restrictedHostedCredits,
   spendHostedPaymentCredits,
@@ -1435,59 +1438,23 @@ export function createStateRuntimeResolvers(
     effects?: AutomaticEffectCollector,
   ): void {
     if (side !== "runner") return;
-    for (const cardId of runnerInstalledCardIds(state)) {
-      const definition = definitionFor(state, cardId);
-      const restrictedSource =
-        restrictedHostedCreditSourceForDefinition(definition);
-      if (restrictedSource?.refresh?.timing === "run_start") continue;
-      if (restrictedSource?.refresh) {
-        if (
-          restrictedSource.counterType !== "bit" ||
-          restrictedSource.refresh.timing !== "start_of_runner_turn" ||
-          !["refill_to_capacity_if_used", "replace_spent_credits"].includes(
-            restrictedSource.refresh.mode,
-          )
-        )
-          throw new Error("Restricted hosted credit source is invalid.");
-        const previous = cardCounter(state, cardId, "bit");
-        const instance = state.cardInstances[cardId]!;
-        const capacity =
-          restrictedSource.refresh.mode === "replace_spent_credits"
-            ? previous + (instance.hostedCreditsSpentSinceRefresh ?? 0)
-            : Math.max(0, Math.floor(restrictedSource.capacity));
-        delete instance.hostedCreditsSpentSinceRefresh;
-        if (previous < capacity) {
-          setCardCounter(state, cardId, "bit", capacity);
-          effects?.push(
-            deps.automaticCounterChangeEffect(
-              `runner.start.restricted_hosted_credit.${cardId}`,
-              "runner",
-              definition.id,
-              "bit",
-              capacity,
-              capacity - previous,
-            ),
-          );
-        }
-        continue;
-      }
-      const recurringCredits = definition.recurringCredits ?? 0;
-      if (recurringCredits > 0) {
-        const previous = cardCounter(state, cardId, "recurring_credit");
-        setCardCounter(state, cardId, "recurring_credit", recurringCredits);
-        if (previous !== recurringCredits) {
-          effects?.push(
-            deps.automaticCounterChangeEffect(
-              `runner.start.recurring_credit.${cardId}`,
-              "runner",
-              definition.id,
-              "recurring_credit",
-              recurringCredits,
-              Math.max(0, recurringCredits - previous),
-            ),
-          );
-        }
-      }
+    for (const entry of quoteRunnerStartCreditRefresh(state)) {
+      applyRunnerStartCreditRefresh(state, entry);
+      if (entry.before === entry.after) continue;
+      const family =
+        entry.counterType === "bit"
+          ? "restricted_hosted_credit"
+          : "recurring_credit";
+      effects?.push(
+        deps.automaticCounterChangeEffect(
+          `runner.start.${family}.${entry.cardId}`,
+          "runner",
+          entry.definitionId,
+          entry.counterType,
+          entry.after,
+          Math.max(0, entry.after - entry.before),
+        ),
+      );
     }
   }
 

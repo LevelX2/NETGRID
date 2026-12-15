@@ -117,6 +117,7 @@ export function resolveSearchToGripSelections(input: {
       filter !== "program" &&
       filter !== "any_card" &&
       filter !== "non_icebreaker_program" &&
+      filter !== "cyberpunk_resource" &&
       filter !== "faceup_program")
   )
     throw new Error("Die CardImplementation-Search-Choice ist ungueltig.");

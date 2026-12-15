@@ -1,3 +1,18 @@
+import {
+  resolveTrashUpToFromRd,
+  trashUpToFromRdActions,
+} from "./corp-operation-trash-from-rd";
+import {
+  resolveRunnerPublicZoneDisruption,
+  runnerPublicZoneDisruptionActions,
+  runnerPublicZoneDisruptionTargets,
+} from "./corp-operation-runner-public-zones";
+import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
+import {
+  innermostHqIcePlacementTargets,
+  innermostHqIceOperationActions,
+  bindInnermostHqIceOperation,
+} from "./corp-operation-innermost-ice";
 import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 import type {
   CardDefinition,
@@ -28,7 +43,10 @@ import type {
   CardCorpUtilityImplementation,
   CardEffectImplementation,
 } from "../../ability-engine/definition-types";
-import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import {
+  corpOperationCreditAvailability,
+  corpOperationSurcharge,
+} from "../payment/corp-operation-surcharge";
 import {
   isPrintedCostOnPlayAbility,
   onPlayCardImplementationClickCost,
@@ -176,6 +194,11 @@ export type CorpOperationResolutionHost = {
     resolveAdvancementPlacementOperation: (legalAction: LegalAction) => void;
   };
   operations: {
+    installHqIceInnermostForOperation?: (
+      cardId: CardInstanceId,
+      serverId: import("@netgrid/shared").ServerId,
+      action: LegalAction,
+    ) => void;
     hardwareTrashByCounterEligibleHardwareIds: () => CardInstanceId[];
     resolveHardwareTrashByCounterOperation: (legalAction: LegalAction) => void;
     resolveRunnerResourceMultiTrashOperation: (
@@ -212,7 +235,7 @@ export function canPlayCorpOperation(
     return (
       host.state.corp.clicks >=
         onPlayCardImplementationClickCostForDefinition(definition) &&
-      corpGeneralCreditAvailability(host.state) >=
+      corpOperationCreditAvailability(host.state) >=
         minimumPlayCostCredits(definition) +
           onPlayCardImplementationAdditionalOperationCost(definition) &&
       host.cardImplementation.canPlayPrintedCostOnPlay(definition) &&
@@ -289,6 +312,14 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "trash_unique_resource_or_remove_heap_then_bad_publicity":
+      return runnerPublicZoneDisruptionTargets(host.state).length > 0;
+    case "trash_up_to_from_rd_gain_credits":
+      return true;
+    case "draw_corp_cards_then_order_hq_on_rd":
+      return host.state.corp.rd.length > 0;
+    case "install_hq_ice_innermost_without_install_costs":
+      return innermostHqIcePlacementTargets(host.state).length > 0;
     case "exchange_rezzed_upgrade_from_rd":
       return upgradeExchangePredecessors(host.state).length > 0;
     case "gain_restricted_install_actions":
@@ -301,7 +332,7 @@ export function canPlayCorpUtilityOperation(
       );
     case "x_future_actions_and_credit_forfeit":
       return (
-        corpGeneralCreditAvailability(host.state) >= utility.costMultiplier
+        corpOperationCreditAvailability(host.state) >= utility.costMultiplier
       );
     case "corp_archives_to_hq":
       return host.state.corp.archives.some((cardId) => {
@@ -349,7 +380,8 @@ export function canPlayCorpUtilityOperation(
       return (
         host.state.runner.tags > 0 &&
         (playCost.minimumX === 0 ||
-          (corpGeneralCreditAvailability(host.state) >= playCost.creditsPerX &&
+          (corpOperationCreditAvailability(host.state) >=
+            playCost.creditsPerX &&
             host.operations.hardwareTrashByCounterEligibleHardwareIds().length >
               0))
       );
@@ -368,6 +400,78 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "trash_unique_resource_or_remove_heap_then_bad_publicity":
+      resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
+      return;
+    case "trash_up_to_from_rd_gain_credits":
+      resolveTrashUpToFromRd(host.state, legalAction, definition, utility);
+      return;
+    case "draw_corp_cards_then_order_hq_on_rd": {
+      const sourceCardId = sourceCardIdFromAction(legalAction);
+      if (
+        !sourceCardId ||
+        definitionFor(host.state, sourceCardId).id !== definition.id ||
+        !Number.isSafeInteger(utility.drawCount) ||
+        utility.drawCount < 1 ||
+        !Number.isSafeInteger(utility.putBackCount) ||
+        utility.putBackCount < 1
+      )
+        throw Error("corp_ordered_hq_on_rd_operation_invalid");
+      const before = host.state.corp.hq.length;
+      host.corp.drawCorpCards(utility.drawCount, {
+        kind: "corp_draw_then_order_hq_on_rd",
+        sourceCardId,
+        sourceDefinitionId: definition.id,
+      });
+      legalAction.payload = {
+        ...legalAction.payload,
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "corp_draw_then_order_hq_on_rd",
+        sourceDefinitionId: definition.id,
+        orderedHqOnRdStatus: host.state.pendingCorpDraw
+          ? "drawing"
+          : host.state.winner
+            ? "game_over"
+            : "offered",
+        orderedHqOnRdDrawnCount:
+          host.state.pendingCorpDraw?.baseDrawCount ??
+          host.state.corp.hq.length - before,
+        orderedHqOnRdCount: utility.putBackCount,
+      };
+      if (!host.state.pendingCorpDraw && !host.state.winner)
+        startCorpOrderedHqOnRd(
+          host.state,
+          legalAction,
+          sourceCardId,
+          host.state.corp.hq.length - before,
+        );
+      return;
+    }
+    case "install_hq_ice_innermost_without_install_costs": {
+      const selected = bindInnermostHqIceOperation(
+        host.state,
+        definition,
+        legalAction,
+      );
+      if (!host.operations.installHqIceInnermostForOperation)
+        throw Error("innermost_hq_ice_operation_owner_missing");
+      host.operations.installHqIceInnermostForOperation(
+        selected.iceId,
+        selected.serverId,
+        legalAction,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "operation_install_hq_ice_innermost",
+        sourceDefinitionId: definition.id,
+        operationInnermostIceServerId: selected.serverId,
+        operationInnermostIceInstalledCount: 1,
+        operationInnermostIceInstallCostPaid: 0,
+        operationInnermostIcePosition: 1,
+      };
+      return;
+    }
     case "exchange_rezzed_upgrade_from_rd":
       if (!host.hiddenZone.startUpgradeExchange)
         throw Error("upgrade_exchange_start_owner_missing");
@@ -419,7 +523,10 @@ export function resolveCorpUtilityOperation(
       if (!Number.isInteger(x) || x <= 0)
         throw new Error("Future-action X muss positiv sein.");
       const expectedCost = x * utility.costMultiplier;
-      if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
+      if (
+        (legalAction.costs[0]?.credits ?? 0) !==
+        expectedCost + corpOperationSurcharge(host.state).amount
+      )
         throw new Error("Future-action X-Kosten passen nicht.");
       const sourceCardId = sourceCardIdFromAction(legalAction);
       if (
@@ -728,6 +835,31 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (
+    utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
+  )
+    return runnerPublicZoneDisruptionActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
+  if (utility?.kind === "trash_up_to_from_rd_gain_credits")
+    return trashUpToFromRdActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
+  if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
+    return innermostHqIceOperationActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+    );
   if (utility?.kind === "exchange_rezzed_upgrade_from_rd")
     return upgradeExchangeOperationActions(
       host.state,
@@ -745,7 +877,7 @@ export function cardImplementationOperationLegalActions(
     );
   if (utility?.kind === "x_future_actions_and_credit_forfeit") {
     const maxX = Math.floor(
-      corpGeneralCreditAvailability(host.state) / utility.costMultiplier,
+      corpOperationCreditAvailability(host.state) / utility.costMultiplier,
     );
     const actions: LegalAction[] = [];
     for (let x = 1; x <= maxX; x += 1) {
@@ -778,7 +910,7 @@ export function cardImplementationOperationLegalActions(
     const totalCost = fixedPlayCostCredits(definition);
     if (
       host.state.corp.clicks < utilityClickCost ||
-      corpGeneralCreditAvailability(host.state) < totalCost ||
+      corpOperationCreditAvailability(host.state) < totalCost ||
       !canPlayCorpUtilityOperation(host, definition, utility)
     )
       return [];
@@ -819,7 +951,7 @@ export function cardImplementationOperationLegalActions(
     if (!binding) throw Error("operation_repair_capability_missing");
     const normalCredits = fixedPlayCostCredits(definition) + additionalCost;
     const alternatives =
-      normalCredits <= corpGeneralCreditAvailability(host.state)
+      normalCredits <= corpOperationCreditAvailability(host.state)
         ? operationIceRepairs(host.state, repair).map((q) => {
             const action = host.actions.buildLegalAction(
               host.state,
@@ -841,7 +973,7 @@ export function cardImplementationOperationLegalActions(
       .filter(
         (q) =>
           normalCredits + q.creditCost <=
-          corpGeneralCreditAvailability(host.state),
+          corpOperationCreditAvailability(host.state),
       )
       .map((q) => {
         const action = host.actions.buildLegalAction(
@@ -879,13 +1011,14 @@ export function cardImplementationOperationLegalActions(
     if (!host.cards.operationIceRezActions)
       throw new Error("Operation-Rez-Owner fehlt.");
     const playCredits = fixedPlayCostCredits(definition) + additionalCost;
-    if (corpGeneralCreditAvailability(host.state) < playCredits) return [];
+    if (corpOperationCreditAvailability(host.state) < playCredits) return [];
     return host.cards
       .operationIceRezActions(cardId)
       .filter(
         (rez) =>
           host.state.corp.credits + corpIceRezCreditsAvailable(host.state) >=
           playCredits +
+            corpOperationSurcharge(host.state).amount +
             rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
       )
       .map((rez) =>
@@ -932,7 +1065,7 @@ export function cardImplementationOperationLegalActions(
   if (
     !isVariableKludgeRez &&
     totalCost !== undefined &&
-    corpGeneralCreditAvailability(host.state) < totalCost
+    corpOperationCreditAvailability(host.state) < totalCost
   ) {
     return [];
   }
@@ -946,9 +1079,9 @@ export function cardImplementationOperationLegalActions(
           freeRezEffect.amount.kind === "bounded_x_by_rez_cost_min_one"
             ? Math.min(
                 Math.max(1, targetRezCost),
-                corpGeneralCreditAvailability(host.state),
+                corpOperationCreditAvailability(host.state),
               )
-            : corpGeneralCreditAvailability(host.state);
+            : corpOperationCreditAvailability(host.state);
         for (let x = 1; x <= xUpperBound; x += 1) {
           actions.push(
             host.actions.buildLegalAction(
@@ -1130,7 +1263,7 @@ function onPlayCardImplementationChoicesAreAvailable(
             q.creditCost +
               fixedPlayCostCredits(definition) +
               onPlayCardImplementationAdditionalOperationCost(definition) <=
-            corpGeneralCreditAvailability(host.state),
+            corpOperationCreditAvailability(host.state),
         )
       )
         return false;

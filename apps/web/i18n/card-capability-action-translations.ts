@@ -186,6 +186,9 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   942: "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
   960: "Basislink 2 nutzen",
   961: "+1 Link",
+  1042: "Einen Virusmarker entfernen",
+  1044: "Lege einen +1-Stärkemarker",
+  1045: "Entferne einen RIP-Marker",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -282,6 +285,9 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   942: "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
   960: "Use base link 2",
   961: "+1 link",
+  1042: "Remove one virus counter",
+  1044: "Place one +1 strength counter",
+  1045: "Remove one RIP counter",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -378,6 +384,9 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   942: "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
   960: "Utiliser le Link de base 2",
   961: "+1 Link",
+  1042: "Retirer un marqueur virus",
+  1044: "Placer un marqueur de force +1",
+  1045: "Retirer un marqueur RIP",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<

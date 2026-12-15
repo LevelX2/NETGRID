@@ -1,3 +1,9 @@
+import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
+import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
+import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
+import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
+import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
+import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
   assessReserveTradeSource,
@@ -853,6 +859,12 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...installedBreakerStrengthDevelopments(input),
+    ...runnerStealthRefreshDevelopments(input),
+    ...runnerHardwareBundleDevelopments(input),
+    ...runnerHardwareDiscountDevelopments(input),
+    ...runnerFragileHardwareDevelopments(input),
+    ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
     ...reserveTrades,

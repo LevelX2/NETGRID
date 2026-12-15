@@ -1215,6 +1215,9 @@ function contributeCorpActionDispositionForCandidate(
     candidate.actionType === "advance_card" &&
     visibleSource?.type === "asset" &&
     !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
+    !domain.punishCampaigns.some((signal) =>
+      corpPunishCampaignOwnsCandidate(signal, candidate),
+    ) &&
     !domain.defenseNeeds.some(
       (s) =>
         s.kind === "generic" &&

@@ -1,12 +1,44 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   currentEncounteredIceCard,
+  currentEncounterCompleteSubroutineIndexes,
   currentEncounterRequiresFullBreak,
   currentEncounterUnbrokenSubroutineIndexes,
 } from "../../runtime/current-encounter";
 import { breakSubroutineIndexesForAction } from "../../runtime/subroutine-indexes";
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+
+/** A return has a real secondary effect, so the Engine cannot label the
+ * break effectless. Preserve the installed program when all clauses are inert. */
+export function returningBreakAgainstInactivePacket(
+  input: AiDecisionInput,
+  action: LegalAction,
+): boolean {
+  if (
+    action.type !== "break_subroutine" ||
+    action.payload?.breakerReturnsToGripOnBreak !== true ||
+    !actionMatchesCurrentDecision(input, action) ||
+    !input.legalActions.includes(action) ||
+    input.playerView.run?.phase !== "encounter_ice" ||
+    currentEncounterRequiresFullBreak(input)
+  )
+    return false;
+  const ice = currentEncounteredIceCard(input);
+  if (!ice?.effectiveRunQuote || action.payload.iceId !== ice.instanceId)
+    return false;
+  const packet = currentEncounterCompleteSubroutineIndexes(input);
+  return (
+    !!packet?.size &&
+    [...packet].every((i) => {
+      const s = ice.effectiveRunQuote!.subroutines[i];
+      return (
+        s?.type === "end_the_run_if_runner_icebreaker_counter" &&
+        s.runnerIcebreakerCounterConditionMet === false
+      );
+    })
+  );
+}
 
 /** The next Engine continuation can resolve only a prefix of an encounter.
  * Do not pay for a later group before an exactly certified harmless prefix.

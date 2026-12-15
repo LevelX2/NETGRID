@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import {
   finishStackInspectionRemainder,
@@ -752,6 +753,32 @@ function handleCardImplementationSearchToGripChoice(
         ? searchTrashToGripTargets(host, filter)
         : searchStackToGripTargets(host, filter),
   });
+  if (
+    selection.sourceZone === "stack" &&
+    selection.filter === "cyberpunk_resource"
+  ) {
+    const source = state.cardInstances[selection.sourceCardId];
+    const definition =
+      source && cardImplementationForDefinitionId(source.definitionId);
+    const effect = definition?.abilities
+      ?.flatMap((a) => a.effects ?? [])
+      .filter((e) => e.kind === "search_stack_to_grip")
+      .find((e) => e.filter === selection.filter);
+    const targetCount = searchStackToGripTargets(host, selection.filter).length;
+    if (
+      !source ||
+      !state.runner.heap.includes(source.instanceId) ||
+      !effect?.selectionCount ||
+      effect.optional !== true ||
+      effect.revealToCorp !== selection.revealToCorp ||
+      !selection.shuffleNeeded ||
+      choice.minSelections !== 0 ||
+      choice.maxSelections !== Math.min(effect.selectionCount, targetCount) ||
+      choice.sourceCardInstanceId !== source.instanceId ||
+      choice.sourceCardDefinitionId !== source.definitionId
+    )
+      throw Error("bounded_stack_search_source_changed");
+  }
   const move = applyResolvedSearchToGripMoves({
     selection,
     sourceCardIds:
@@ -771,6 +798,9 @@ function handleCardImplementationSearchToGripChoice(
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
+    ...(selection.filter === "cyberpunk_resource"
+      ? { searchFilter: selection.filter }
+      : {}),
   };
   if (
     choice.cardSearchPresentation?.installFoundCard &&

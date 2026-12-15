@@ -15,7 +15,7 @@ import { visibleCorpCard } from "../view/card-view";
 import {
   installedCorpPosition,
   publicCounterMutation,
-} from "./public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 
 /** Applies a whole validated allocation and emits the same public effects for every caller. */
 export function placeAdvancementCounters(

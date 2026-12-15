@@ -246,13 +246,33 @@ export function iceStrengthModifierBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
-  if (!iceInstance.rezzed)
-    return (
-      installedIceCounterStrength(state, iceId) +
-      (isCurrentTemporaryIceEncounter(state, iceId)
-        ? encounterIceStrengthBonusFor(state, iceId)
-        : 0)
-    );
+  if (!iceInstance.rezzed) {
+    let bonus = installedIceCounterStrength(state, iceId);
+    if (!isCurrentTemporaryIceEncounter(state, iceId)) return bonus;
+    bonus += encounterIceStrengthBonusFor(state, iceId);
+    const definition = cardDefinitionForInstance(state, iceId);
+    if (definition.type !== "ice") return bonus;
+    for (const modifier of cardImplementationForDefinitionId(definition.id)
+      ?.modifiers ?? []) {
+      if (
+        modifier.kind === "ice_strength" &&
+        modifier.duringBoundTemporaryEncounter === true &&
+        iceStrengthModifierAppliesToIce(
+          state,
+          modifier,
+          iceId,
+          iceId,
+          definition,
+          encounteredIceId,
+        )
+      ) {
+        const amount =
+          modifier.amount * iceStrengthRepeatCount(state, iceId, modifier);
+        bonus += modifier.operation === "reduce" ? -amount : amount;
+      }
+    }
+    return bonus;
+  }
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
   requireInstalledCardEncounterSnapshot(state, iceId);

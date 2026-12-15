@@ -367,6 +367,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return onPlayRemoveTagsOption(data);
     case "reserve_trade":
       return reserveTradeOption(data);
+    case "runner_hardware_install_bundle":
     case "runner_draw_install":
       return runnerDrawInstallOption(data);
     case "hosted_credit_withdrawal":

@@ -86,6 +86,12 @@ const ENGINE_KEY_LIST = [
   "accessEffects",
   "accessHooks",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
@@ -251,6 +257,11 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "firstDamageReward",
   "corpMaintenance",
   "normalAdvanceReward",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
+  "runnerCorpOperationSurcharge",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -749,6 +760,136 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
     )
       invalid(path, "invalid normal Corp maintenance reward");
+  }
+  if (engine.advanceable !== undefined) {
+    const path = "$cardSpec.engine.advanceable";
+    const rule = closedObject(engine.advanceable, new Set(["while"]), path);
+    if (
+      !["installed_before_and_after_rez", "installed_and_rezzed"].includes(
+        String(rule.while),
+      )
+    )
+      invalid(path, "invalid installed advancement window");
+  }
+  if (engine.rezRestriction !== undefined) {
+    const path = "$cardSpec.engine.rezRestriction";
+    const rule = closedObject(engine.rezRestriction, new Set(["kind"]), path);
+    if (
+      identity.side !== "corp" ||
+      !["asset", "upgrade"].includes(String(identity.cardType)) ||
+      rule.kind !== "runner_tagged"
+    )
+      invalid(path, "invalid Corp root rez restriction");
+  }
+  if (engine.runnerCorpOperationSurcharge !== undefined) {
+    const path = "$cardSpec.engine.runnerCorpOperationSurcharge";
+    const rule = closedObject(
+      engine.runnerCorpOperationSurcharge,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "credits",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "additional_credits_to_play_corp_operation" ||
+      !Number.isSafeInteger(rule.credits) ||
+      Number(rule.credits) <= 0 ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerDiscardPriceRootTrash !== undefined) {
+    const path = "$cardSpec.engine.runnerDiscardPriceRootTrash";
+    const rule = closedObject(
+      engine.runnerDiscardPriceRootTrash,
+      new Set(["capabilityKey", "addressability", "kind", "visibility"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "discard_grip_then_trash_cheaper_public_root" ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid public root trash price test");
+  }
+  if (engine.runnerStartPrivateInspection !== undefined) {
+    const path = "$cardSpec.engine.runnerStartPrivateInspection";
+    const rule = closedObject(
+      engine.runnerStartPrivateInspection,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "cardsPerSource",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      !["corp_select_hq_per_source", "look_runner_stack_per_source"].includes(
+        String(rule.kind),
+      ) ||
+      rule.visibility !== "hidden_info_barrier" ||
+      !Number.isSafeInteger(rule.cardsPerSource) ||
+      Number(rule.cardsPerSource) <= 0
+    )
+      invalid(path, "invalid Runner start private inspection");
+  }
+  if (engine.runnerStartBoardIncome !== undefined) {
+    const path = "$cardSpec.engine.runnerStartBoardIncome";
+    const rule = closedObject(
+      engine.runnerStartBoardIncome,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "creditsPerCard",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "gain_credits_per_rezzed_corp_root" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.creditsPerCard) ||
+      Number(rule.creditsPerCard) <= 0
+    )
+      invalid(path, "invalid Runner start income per rezzed Corp root");
+  }
+  if (engine.runnerStartAdvancementDebit !== undefined) {
+    const path = "$cardSpec.engine.runnerStartAdvancementDebit";
+    const rule = closedObject(
+      engine.runnerStartAdvancementDebit,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "creditsPerAdvancement",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      !["asset", "upgrade"].includes(String(identity.cardType)) ||
+      rule.kind !== "lose_runner_credits_per_advancement" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.creditsPerAdvancement) ||
+      Number(rule.creditsPerAdvancement) <= 0 ||
+      !engine.advanceable
+    )
+      invalid(path, "invalid installed advancement debit");
   }
   if (engine.normalAdvanceReward !== undefined) {
     const path = "$cardSpec.engine.normalAdvanceReward";
@@ -3094,7 +3235,28 @@ function assertBreakSubroutineCostBindings(
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
     const raw = entry as Record<string, unknown> | null;
     if (raw?.kind !== "break_subroutine_cost") return;
-    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) return;
+    if (raw.sourceZone === "corp_root" && raw.repeat === undefined) {
+      if (raw.onlySubroutineType === undefined) return;
+      if (
+        raw.onlySubroutineType !== "initiate_trace" ||
+        side !== "corp" ||
+        cardType !== "upgrade" ||
+        raw.side !== "corp" ||
+        raw.sameServerAsSource !== true ||
+        raw.activeWhile !== "rezzed" ||
+        raw.visibility !== "public" ||
+        raw.operation !== "increase" ||
+        !Number.isSafeInteger(raw.amount) ||
+        Number(raw.amount) <= 0 ||
+        (raw.appliesTo as { cardType?: unknown } | undefined)?.cardType !==
+          "ice"
+      )
+        invalid(
+          `$cardSpec.engine.modifiers[${index}]`,
+          "requires a positive public same-fort trace surcharge",
+        );
+      return;
+    }
     const path = `$cardSpec.engine.modifiers[${index}]`;
     const modifier = closedObject(
       raw,
@@ -3163,6 +3325,23 @@ function assertIceStrengthModifierBindings(value: unknown): void {
       ]),
       `${path}.appliesTo`,
     );
+
+    if (
+      modifier.duringBoundTemporaryEncounter !== undefined &&
+      (modifier.duringBoundTemporaryEncounter !== true ||
+        modifier.activeWhile !== "rezzed" ||
+        modifier.sourceZone !== "corp_installed" ||
+        modifier.visibility !== "public" ||
+        appliesTo.sourceCardOnly !== true ||
+        appliesTo.sameServerAsSource !== undefined ||
+        appliesTo.position !== undefined ||
+        (modifier.repeat as Record<string, unknown> | undefined)?.kind ===
+          "for_each_installed_ice")
+    )
+      invalid(
+        path,
+        "temporary strength requires a public own-ICE modifier without installed geometry",
+      );
     if (
       appliesTo.sourceCardOnly !== undefined &&
       typeof appliesTo.sourceCardOnly !== "boolean"
@@ -3280,6 +3459,72 @@ function assertCapabilityIdentities(
       invalid(
         `${currentPath}.additionalCopiesPerRunnerIcebreakerCounter`,
         "requires a direct RIP-counter-repeated printed run end",
+      );
+    if (
+      record.kind === "add_icebreaker_counter_if_runner_icebreaker_counter" &&
+      (record.counterType !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !Number.isSafeInteger(record.minimum) ||
+        (record.minimum as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a direct positive printed RIP counter binding",
+      );
+    if (
+      record.kind === "runner_lose_stealth_credits_from_each_source" &&
+      (!Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a positive direct printed stealth loss per source",
+      );
+    if (
+      record.perRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "run_duration_jack_out_cost" ||
+        record.perRunnerIcebreakerCounter !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        currentPath,
+        "requires a positive direct printed jack-out price per RIP",
+      );
+    if (record.countPerRunnerIcebreakerCounter !== undefined) {
+      const count = closedObject(
+        record.countPerRunnerIcebreakerCounter,
+        new Set(["counterType", "multiplier"]),
+        `${currentPath}.countPerRunnerIcebreakerCounter`,
+      );
+      if (
+        record.kind !== "trash_program" ||
+        record.programTarget !== "faceup_runner_controlled_programs" ||
+        count.counterType !== "rip" ||
+        !Number.isSafeInteger(count.multiplier) ||
+        (count.multiplier as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath)
+      )
+        invalid(
+          currentPath,
+          "requires a positive public program-trash count per installed RIP counter",
+        );
+    }
+    if (
+      record.damagePerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "damage" ||
+        record.damagePerRunnerIcebreakerCounter !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.damagePerRunnerIcebreakerCounter`,
+        "requires a positive multiplier on direct RIP-counter-scaled printed damage",
       );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
