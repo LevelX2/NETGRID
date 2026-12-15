@@ -1,3 +1,7 @@
+import type {
+  CorpDefenseInput,
+  CorpDefenseTrial,
+} from "../plans/corp-defense-turn-evaluation";
 import type { AiSimulationConfig } from "./ai-simulation-config";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -41,7 +45,7 @@ function receipt(
   );
   if (!offer) throw Error("corp_turn:missing_offer");
   same(offer.input, opening, "different_offer");
-  const { route, binding } = trace.finish(d.deadline.agenda);
+  const { route, binding, defense } = trace.finish(d.deadline.agenda);
   const plans = binding.map(({ action, version }, i) => {
     const w = batch.study.agendaWindows[i];
     if (
@@ -53,18 +57,19 @@ function receipt(
       throw new CorpTurnUnavailable("step_binding");
     return w.resolution;
   });
-  return { route, binding, plans, offer };
+  return { route, binding, plans, offer, defense };
 }
 
 // Each preview owns an isolated match runtime. Only the opening task is
 // varied. Even the second click is selected anew by the normal scheduler.
 export function simulateOpeningTurn(
   settings: AiSimulationConfig,
-  trial: CorpTurnTrial,
+  trial: CorpTurnTrial | CorpDefenseTrial,
   run: Run,
 ) {
   const {
     corpTurnTrial,
+    corpDefenseTrial,
     corpStrategyExperiment,
     corpOrderTrial,
     corpProjectTrial,
@@ -77,7 +82,8 @@ export function simulateOpeningTurn(
     ...base
   } = settings;
   if (
-    !corpTurnTrial ||
+    Boolean(corpTurnTrial) === Boolean(corpDefenseTrial) ||
+    (corpDefenseTrial !== undefined) !== "evaluateDefense" in trial ||
     corpStrategyExperiment ||
     corpOrderTrial ||
     corpProjectTrial ||
@@ -85,12 +91,14 @@ export function simulateOpeningTurn(
     corpPositionCapture ||
     base.aiDecisionRuntimeOptions ||
     (base.maxActions ?? 120) < 7 ||
-    typeof trial.evaluate !== "function" ||
+    typeof ("evaluateDefense" in trial
+      ? trial.evaluateDefense
+      : trial.evaluate) !== "function" ||
     typeof trial.capture !== "function"
   )
     throw Error("corp_turn:config");
   function project(choice: Choice) {
-    const trace = openingTrace();
+    const trace = openingTrace(!!corpDefenseTrial);
     let opening: CorpAllocationInput | undefined,
       proof: ReturnType<typeof receipt> | undefined;
     const result = run(
@@ -136,7 +144,17 @@ export function simulateOpeningTurn(
     score: score.route,
     central: central.route,
   };
-  const trace = openingTrace();
+  function runnerWindow(): CorpDefenseInput {
+    if (!score.defense || !central.defense)
+      throw Error("corp_turn:missing_defense");
+    return {
+      schema: "corp-opening-defense-v1",
+      turn: input,
+      score: score.defense,
+      central: central.defense,
+    };
+  }
+  const trace = openingTrace(!!corpDefenseTrial);
   let values: CorpAllocationValues | undefined;
   return run(
     {
@@ -155,7 +173,11 @@ export function simulateOpeningTurn(
         evaluateOpening(pair) {
           if (values) throw Error("corp_turn:repeat");
           same(pair, input.opening, "different_pair");
-          values = structuredClone(trial.evaluate(structuredClone(input)));
+          values = structuredClone(
+            "evaluateDefense" in trial
+              ? trial.evaluateDefense(structuredClone(runnerWindow()))
+              : trial.evaluate(structuredClone(input)),
+          );
           return values;
         },
       },
@@ -167,7 +189,9 @@ export function simulateOpeningTurn(
           confirmed === "central" ? central : score,
           "execution",
         );
-        trial.capture({ input, values, confirmed });
+        if ("evaluateDefense" in trial)
+          trial.capture({ input: runnerWindow(), values, confirmed });
+        else trial.capture({ input, values, confirmed });
         corpStrategyCapture?.(batch);
       },
     },
