@@ -153,7 +153,7 @@ export function corpDeckInventory(deck: DeckSnapshot) {
       source: CardDefinitionId;
       kind: "install_cost" | "rez_cost";
       amount: number;
-      activeWhile: "installed" | "rezzed";
+      activeWhile: "installed" | "rezzed" | "scored";
       subtype: string | null;
       requiresSubtypeChoice: boolean;
       sameServer: boolean;
