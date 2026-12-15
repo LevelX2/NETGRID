@@ -11,6 +11,8 @@ import {
   hasScoredRunEndCounterConsumer,
 } from "./mechanics";
 import { canonicalCapabilityId } from "@netgrid/cards/planning";
+import { creditGainHintAmount } from "./credit-gain";
+import { runRezSurchargeHint } from "./run-rez-surcharge";
 
 export function virusCounterHintTarget(
   scope: PlanningVirusCounterScope,
@@ -492,7 +494,7 @@ export function appendGenericAbilityEffect(
       timing,
       resource: "credits",
       target: "economy.burst_credit",
-      amount: effect.amount,
+      ...creditGainHintAmount(effect),
       ...(ability.kind === "activated"
         ? { economyMode: "liquid_payout" as const }
         : {}),
@@ -1304,6 +1306,8 @@ function appendMakeRunProjection(
       target: "make_run",
       finite: true,
     });
+  if (effect.corpRezCostSurcharge?.kind === "fixed")
+    overlay.effects.push(runRezSurchargeHint(effect.corpRezCostSurcharge));
   if (effect.conditionalAccessBonus !== undefined) {
     const bonus = effect.conditionalAccessBonus;
     if (

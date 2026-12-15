@@ -28,6 +28,7 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
+import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
 import { chronicleEventSupplement } from "./event-supplements";
@@ -820,6 +821,8 @@ export function formatSemanticChronicleEvent(
     translate,
   );
   if (tracePayment) result.title = `${result.title} ${tracePayment}`;
+  const runRezSurcharge = runRezSurchargeChronicle(event, context);
+  if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -828,6 +831,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&

@@ -10,11 +10,27 @@ import {
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { runnerDrawProjectionFor } from "./action-economy-projection";
 import { applyRunnerEncounterIceStrengthFacts } from "./runner-encounter-ice-strength-facts";
+import { corpSourceResourceTrashProfile } from "./corp-source-resource-trash-facts";
 
 export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (corpSourceResourceTrashProfile(action)) {
+    return {
+      ...candidate,
+      semanticActionType: "tag.trash_runner_resource",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical paid Corp source-resource removal; the current ability needs no Runner tag",
+      ],
+    };
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "prepare_next_turn_reserve_trade"

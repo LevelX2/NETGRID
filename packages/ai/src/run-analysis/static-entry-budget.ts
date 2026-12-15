@@ -156,9 +156,15 @@ export function assessStaticEntryBudget(
             if (s.type === "end_the_run") blocked = true;
             else if (s.type === "do_damage") {
               // The normative damage replacement owner can offer a response
-              // from a nonempty private grip to lethal damage. Its absence must
-              // never be inferred from the Corp's public hand count.
-              if (s.amount! > remainingHand && remainingHand > 0)
+              // from a nonempty private grip to preventable lethal damage. Its
+              // absence must never be inferred from the Corp's public hand
+              // count. The Engine skips that window for unpreventable damage;
+              // omitted legacy flags retain its preventable default.
+              if (
+                s.preventable !== false &&
+                s.amount! > remainingHand &&
+                remainingHand > 0
+              )
                 hiddenDamageResponse = true;
               remainingHand = Math.max(0, remainingHand - s.amount!);
               damage += s.amount!;

@@ -1,6 +1,7 @@
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 import { normalAdvanceMenuActions } from "./normal-advance-menu-actions";
 import type {
   CardDefinition,
@@ -65,6 +66,10 @@ import { corpScoreCreditOutcomeQuotePayload } from "../corp/scored-agenda/score-
 import { operationFreeRezRunQuotePayload } from "../view/visible-post-rez-run-quote";
 import { operationPaidRezRunQuotePayload } from "../view/operation-paid-rez-run-quote";
 import { quoteCorpOperationIceRezPayment } from "../payment/corp-ice-rez-payment";
+import {
+  canonicalCapabilityId,
+  engineCardByDefinitionId,
+} from "@netgrid/cards/engine";
 
 export type CorpMainActionGenerationHost = {
   state: GameState;
@@ -403,7 +408,8 @@ export function buildCorpMainActions(
       if (
         definition.type === "agenda" &&
         effectiveAgendaDifficulty(state, id) <=
-          mustInstance(state.cardInstances, id).advancementCounters
+          mustInstance(state.cardInstances, id).advancementCounters &&
+        agendaScoreRestrictionMet(state, id)
       ) {
         if (
           scoredAgendaKindForDefinition(definition) ===
@@ -595,6 +601,14 @@ export function buildCorpMainActions(
     ) {
       continue;
     }
+    const sourceCapability = engineCardByDefinitionId(definition.id)?.engine
+      .corpTrashInstalledRunnerSource;
+    if (!sourceCapability)
+      throw Error("corp_source_resource_trash_canonical_capability_missing");
+    const sourceAbilityId = canonicalCapabilityId(
+      definition.id,
+      sourceCapability.capabilityKey,
+    );
     actions.push(
       action(
         state,
@@ -614,8 +628,12 @@ export function buildCorpMainActions(
           abilityKind: "corp_trash_installed_runner_resource",
           sourceDefinitionId: definition.id,
           trashCostPaid: corpTrashAbility.cost.credits,
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: sourceCapability.capabilityKey,
+          cardImplementationAbilityId: sourceAbilityId,
         },
         {
+          abilityRef: { sourceCardInstanceId: id, sourceAbilityId },
           targetRequirements: [
             {
               id: "runnerResourceSource",

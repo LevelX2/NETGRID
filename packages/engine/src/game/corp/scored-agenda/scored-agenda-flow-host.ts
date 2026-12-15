@@ -21,6 +21,7 @@ export type ScoredAgendaFlowHost = {
     | "purgeableRunnerVirusCounters"
     | "corpRunnerVirusCounterPreventionCharges"
     | "stateVersion"
+    | "turnSerial"
     | "phase"
     | "activeSide"
     | "timingPoint"

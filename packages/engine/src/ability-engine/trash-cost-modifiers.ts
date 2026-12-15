@@ -12,11 +12,13 @@ import type {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForRunnerInstalled,
   cardDefinitionMatchesModifierAppliesTo,
   corpServerIdForInstalledCard,
   isPublicRezzedCorpRootModifier,
 } from "./card-implementation-modifiers";
 import type { CardTrashCostModifierImplementation } from "./definition-types";
+import { runnerTrashCostReduction } from "@netgrid/cards/engine";
 
 import { currentAccessIdentity } from "../mechanics/access-identity";
 
@@ -129,6 +131,26 @@ export function quoteTrashCostWithResolvedContributions(
   contributions: readonly ResolvedTrashContribution[],
 ): AccessTrashCostQuote {
   const modifiers: TrashCostModifierQuote[] = [];
+  for (const match of activeCardImplementationModifiersForRunnerInstalled(
+    state,
+    "trash_cost",
+  )) {
+    const reduction = runnerTrashCostReduction(match.modifier);
+    if (
+      !reduction ||
+      !cardDefinitionMatchesModifierAppliesTo(
+        targetDefinition,
+        reduction.appliesTo,
+      )
+    )
+      continue;
+    modifiers.push({
+      sourceCardInstanceId: match.sourceCardInstanceId,
+      sourceDefinitionId: match.sourceDefinitionId,
+      sourceTitle: match.sourceDefinition.title,
+      amount: -reduction.amount,
+    });
+  }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "trash_cost",
@@ -199,7 +221,7 @@ export function quoteTrashCostWithResolvedContributions(
   return {
     baseCost,
     modifier,
-    totalCost: baseCost + modifier,
+    totalCost: Math.max(0, baseCost + modifier),
     modifiers,
   };
 }

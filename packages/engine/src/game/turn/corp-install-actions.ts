@@ -22,6 +22,7 @@ import { visibleCorpIcePostInstallRunQuote } from "../view/visible-post-rez-run-
 import { withHostedCreditReservePreparation } from "../economy/hosted-credit-reserve-quote";
 import { corpIcePlacementRunProjectionPayload } from "../view/corp-ice-placement-run-projection";
 import { projectRootRezCostAfterInstall } from "../payment/root-support-post-install-rez-quote";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export type CorpInstallServerRef = Pick<CorpServer, "id" | "label">;
 
@@ -276,6 +277,10 @@ function corpAgendaInstallScoreHorizonPayload(
       remainingAdvancesAfterCurrentTurn,
     agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks:
       nextCorpTurnGuaranteedFlexibleClicks,
+    ...(cardImplementationForDefinitionId(definition.id)?.scoreRestriction
+      ?.kind === "not_installed_this_turn"
+      ? { agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn: true as const }
+      : {}),
   } as const;
   if (
     remainingAdvancesAfterCurrentTurn > nextCorpTurnGuaranteedFlexibleClicks

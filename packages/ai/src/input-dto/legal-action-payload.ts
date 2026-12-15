@@ -1,4 +1,5 @@
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
+import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
 import { corpRunnerWindowProjectionIsBound } from "../corp/defense/corp-action-risk-projection";
 import { validateIceCounterRepairQuote } from "../corp/defense/ice-counter-repair-quote";
 import {
@@ -84,6 +85,9 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  const trashReduction = validateRunnerTrashCostReductionQuote(action);
+  if (trashReduction)
+    result.runnerTrashCostReductionQuoteJson = JSON.stringify(trashReduction);
   if (payload.corpActionRiskProjectionJson !== undefined) {
     if (
       action.side !== "corp" ||

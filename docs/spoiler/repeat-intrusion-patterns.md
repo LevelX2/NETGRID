@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 12 spielbar · 142 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 18 spielbar · 136 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 8 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 11 von 77 Karten spielbar
 
 ### Agenda
 
@@ -96,7 +96,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C010 · Synthetische Intelligenz / Synthetic Intelligence
 
-**Agenda – Research / AI** · Entwicklungsbedarf 2 · Agendapunkte 2 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 2
+**Agenda – Research / AI** · Entwicklungsbedarf 2 · Agendapunkte 2 · Common · [ID 1110](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 2
 
 **DE** Du darfst diese Agenda nicht in dem Zug werten, in dem du sie installierst.
 
@@ -124,7 +124,7 @@ When Runner encounters Arena, you must show the top card of R&D to the Runner. I
 
 #### RIP-C013 · Arenameister / Arena Champion
 
-**ICE – Sentry / AP / Black Ice / Killer / Brainwipe / Sword** · Rez 9 · Stärke 4 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**ICE – Sentry / AP / Black Ice / Killer / Brainwipe / Sword** · Rez 9 · Stärke 4 · Uncommon · [ID 1113](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c013_arena-champion.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** → Trashe ein Programm.<br>
 → Verursache 1 Hirnschaden. Der Runner darf diesen Schaden nicht verhindern.<br>
@@ -244,7 +244,7 @@ Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entf
 If Runner uses an icebreaker on Gladiator, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-*Quellenhinweis* Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“.
+_Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“.
 
 #### RIP-C022 · Spiegelkabinett / House of Mirrors
 
@@ -312,7 +312,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C027 · Magnetgreifer / Magnetic Grapple
 
-**ICE – Sentry** · Rez 6 · Stärke 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**ICE – Sentry** · Rez 6 · Stärke 2 · Common · [ID 1127](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** → Verursache 1 Netzwerkschaden. Der Runner kann diesen Schaden nicht verhindern.<br>
 → Beende den Run.
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 4 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 7 von 77 Karten spielbar
 
 ### Programm
 
@@ -1070,7 +1070,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R021 · Wohltätigkeitsarbeit / Charity Work
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**Prep** · Spielkosten 0 · Common · [ID 1198](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** Hast du höchstens [2], erhalte [6]. Andernfalls erhalte [2].
 
@@ -1078,7 +1078,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R022 · Technische Pläne des Datenforts / Data Fort Technical Readouts
 
-**Prep** · Spielkosten 5 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 2
+**Prep** · Spielkosten 5 · Rare · [ID 1199](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 2
 
 **DE** Führe einen Run durch. Während dieses Runs muss die Korp zum Rezzen von ICE zusätzlich zu den normalen Kosten [1] zahlen.
 
@@ -1308,7 +1308,7 @@ A, A, [2]: Select an ice type: code gate or wall. Make a run. During the run, al
 If a Corp trashes Licensed by Arasaka, that Corp may trash two icebreakers at no cost.<br>
 Only one license can be in play at a time. You cannot play a license while you have one in play.
 
-*Quellenhinweis* Der Regeltext nennt diese Karte „Licensed by Arasaka“.
+_Quellenhinweis_ Der Regeltext nennt diese Karte „Licensed by Arasaka“.
 
 #### RIP-R049 · Blackball, Rockstar / Blackball, Major Rocker
 
@@ -1366,7 +1366,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R054 · Derek, Straßenronin / Derek, Street Ronin
 
-**Ressource – Cyberpunk / Solo** · Installation 1 · Common · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 2
+**Ressource – Cyberpunk / Solo** · Installation 1 · Common · [ID 1258](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 2
 
 **DE** Senke die Trashkosten von Nodes und Upgrades um [1] auf mindestens [0].<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Derek, Straßenronin“ zu trashen.
@@ -1598,7 +1598,7 @@ Es darf nur eine Lizenz gleichzeitig im Spiel sein. Du kannst keine Lizenz spiel
 If the Corp trashes Licensed by WNS, remove 3 Bad Publicity points from the Corp.<br>
 Only one license can be in play at a time. You cannot play a license while you have one in play.
 
-*Quellenhinweis* Der Regeltext nennt diese Karte „Licensed by WNS“.
+_Quellenhinweis_ Der Regeltext nennt diese Karte „Licensed by WNS“.
 
 #### RIP-R076 · WorldSat-Lizenz / WorldSat License
 

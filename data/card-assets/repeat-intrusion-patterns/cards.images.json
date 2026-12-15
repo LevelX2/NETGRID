@@ -3,10 +3,103 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
+    "artworkManifest": "6e44d0b2b72fff2d785e9af78714f3a0f5a0f814aea35143a357bae904ef5ca5",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "07221977602a4d2a83d067b7a087b13eeda1c1e235f3fa9760f848f40a4851d6",
-    "frames": "2f827e499d0a3d47e2b64b74526dfd3a906bcde00c90b8b2aaf02bc015586ac8"
+    "renderer": "0262b9231920dc04d24ed89cb38088fcbd2a937859f093e3386ec73111b9392e",
+    "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
+  },
+  "renderProvenance": {
+    "schemaVersion": "card-image-render-provenance-v1",
+    "overrides": [
+      {
+        "cardIds": [1110, 1113, 1127],
+        "languages": ["de", "en"],
+        "mode": "one-time-offline-canvas-svg",
+        "reason": "Chromium was unavailable in the artifact-generation environment; the configured Playwright browser download was blocked.",
+        "layout": "Unchanged scripts/lib/card-face-layout.mjs",
+        "frames": "Unchanged docs/ui-designsets/maintenance-window/frames.mjs",
+        "textMeasurement": {
+          "library": "@napi-rs/canvas",
+          "version": "0.1.100",
+          "fontFamilyResolution": {
+            "Impact, \"Arial Black\", sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "Impact,Arial Narrow,Arial"
+            },
+            "\"Times New Roman\",serif": {
+              "measuredFamily": "Liberation Serif",
+              "svgStack": "\"Times New Roman\",serif"
+            },
+            "\"Arial Narrow\",Arial,sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "\"Arial Narrow\",Arial,sans-serif"
+            },
+            "Arial,sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "Arial,sans-serif"
+            }
+          }
+        },
+        "rasterizer": {
+          "library": "sharp",
+          "version": "0.34.5",
+          "svgBackend": "librsvg",
+          "svgBackendVersion": "2.61.2"
+        },
+        "encoding": "Regular encodeFullCardImage: lossless WebP, 756x1056",
+        "adapterSHA256": "79a6a8a4ce8e2b3482e1ecce6b74bf5e774b5ea5acf0c3d34cc2518e7bcd61d5",
+        "preservedExistingFaces": 24
+      },
+      {
+        "cardIds": [1198, 1199, 1258],
+        "languages": ["de", "en"],
+        "mode": "one-time-offline-canvas-svg",
+        "reason": "Chromium was unavailable in the artifact-generation environment; the configured Playwright browser download was blocked.",
+        "layout": "Unchanged scripts/lib/card-face-layout.mjs",
+        "frames": "Unchanged docs/ui-designsets/maintenance-window/frames.mjs",
+        "textMeasurement": {
+          "library": "@napi-rs/canvas",
+          "version": "0.1.100",
+          "fontFamilyResolution": {
+            "Impact, \"Arial Black\", sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "Impact,Arial Narrow,Arial"
+            },
+            "\"Times New Roman\",serif": {
+              "measuredFamily": "Liberation Serif",
+              "svgStack": "\"Times New Roman\",serif"
+            },
+            "\"Arial Narrow\",Arial,sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "\"Arial Narrow\",Arial,sans-serif"
+            },
+            "Arial,sans-serif": {
+              "measuredFamily": "Liberation Sans",
+              "svgStack": "Arial,sans-serif"
+            }
+          }
+        },
+        "rasterizer": {
+          "library": "sharp",
+          "version": "0.34.5",
+          "svgBackend": "librsvg",
+          "svgBackendVersion": "2.61.2"
+        },
+        "encoding": "Regular encodeFullCardImage: lossless WebP, 756x1056",
+        "adapterSHA256": "3a544c348c251a08df2a115f60cabe045beb53f0b427f823d4004de81cf8304d",
+        "preservedExistingFaces": 30,
+        "svgCompatibility": {
+          "textLength": "The title textLength/spacingAndGlyphs fit from the unchanged canonical layout is realized as an equivalent SVG x transform because librsvg ignores textLength.",
+          "affectedFaces": [
+            {
+              "faceId": "repeat_intrusion_patterns_rip-r022-de",
+              "width": 514,
+              "scale": 0.9252092724220295
+            }
+          ]
+        }
+      }
+    ]
   },
   "cards": [
     {
@@ -38,6 +131,37 @@
       }
     },
     {
+      "cardId": 1110,
+      "printingId": "repeat_intrusion_patterns_rip-c010",
+      "printedSpecSHA256": "536cabf6087d1ea8b1b2071612bb441cca3ce7a32729dc16bfc4a91781cecb76",
+      "title": {
+        "de": "Synthetische Intelligenz",
+        "en": "Synthetic Intelligence"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-de-7986228210385f9d.webp",
+        "sha256": "7986228210385f9df5254d788df8c25a539aed75fa5bd28a47a152bcb29eda13"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-en-fb07250d699e0255.webp",
+        "sha256": "fb07250d699e0255a14e97eabf12a8920fe1184204c1abf55b37069f248e401b"
+      }
+    },
+    {
+      "cardId": 1113,
+      "printingId": "repeat_intrusion_patterns_rip-c013",
+      "printedSpecSHA256": "4ac2cc82588e54edcb3e264f143fb2129b7c1535460f8890df0a7c62627e0122",
+      "title": { "de": "Arenameister", "en": "Arena Champion" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-de-138bfc2f5f01586f.webp",
+        "sha256": "138bfc2f5f01586f8cf940f9a25ceeebd3559c312197c9fa2ebaac9f323b2ccb"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-096f88cd1565a4f2.webp",
+        "sha256": "096f88cd1565a4f2565a2202970a14c8ab6cc8323abd022d1e06094569585e65"
+      }
+    },
+    {
       "cardId": 1119,
       "printingId": "repeat_intrusion_patterns_rip-c019",
       "printedSpecSHA256": "69a697362a7be37cdb2d350ed1815d380447decfaed9bb1446444cda7b25a5d5",
@@ -63,6 +187,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-en-7a347e2fd4707bf4.webp",
         "sha256": "7a347e2fd4707bf47980333dfe92c2480f66b6a4e77618a1761904454d716341"
+      }
+    },
+    {
+      "cardId": 1127,
+      "printingId": "repeat_intrusion_patterns_rip-c027",
+      "printedSpecSHA256": "f86b3637b26be56e61533f19106b576bfe076bac514cfcb3aa7224d9f3850da0",
+      "title": { "de": "Magnetgreifer", "en": "Magnetic Grapple" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-de-5a2667056bc7840b.webp",
+        "sha256": "5a2667056bc7840b0e55ff44588b180e9e16ab2695a80bef1114b2010982594f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-d04f9129c31e12f3.webp",
+        "sha256": "d04f9129c31e12f385d678efb6b1e02b6fde3874cfc98ec0bf5eaefead5e9e49"
       }
     },
     {
@@ -167,6 +305,37 @@
       }
     },
     {
+      "cardId": 1198,
+      "printingId": "repeat_intrusion_patterns_rip-r021",
+      "printedSpecSHA256": "483f4c883680605e320e5dc4b49a7738bf046cdb0236618ef702e59e4caf6342",
+      "title": { "de": "Wohltätigkeitsarbeit", "en": "Charity Work" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-de-91a39754f2f6d148.webp",
+        "sha256": "91a39754f2f6d14888e789f1fe78f7c6de22f99ec025f22937cc473333229a1d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-en-761baad1687e9d39.webp",
+        "sha256": "761baad1687e9d39317fa4fe6bba1dc291d324e814261c7d7a6fe69c57235371"
+      }
+    },
+    {
+      "cardId": 1199,
+      "printingId": "repeat_intrusion_patterns_rip-r022",
+      "printedSpecSHA256": "f773a4c74a1df97ed79439402f5828d32857bd845aafb1660bd820bedc7a1262",
+      "title": {
+        "de": "Technische Pläne des Datenforts",
+        "en": "Data Fort Technical Readouts"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-de-183da56a2ddb51cd.webp",
+        "sha256": "183da56a2ddb51cd9f49503f80440eb72a74b019352466f067239590ead810f6"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-73eb09302244086c.webp",
+        "sha256": "73eb09302244086c7bab9f519298644480b3f61c48e1ca16eaf6e66f1954778a"
+      }
+    },
+    {
       "cardId": 1215,
       "printingId": "repeat_intrusion_patterns_rip-r038",
       "printedSpecSHA256": "93c34d7670fe17dc4578fcd151aec319074951637cf5207fc3a91ef4fa74dfaf",
@@ -178,6 +347,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-en-3d1a94aef420e97e.webp",
         "sha256": "3d1a94aef420e97e18c39630179c96d37ecba18a57bcb2eba97e3d67b195fbfa"
+      }
+    },
+    {
+      "cardId": 1258,
+      "printingId": "repeat_intrusion_patterns_rip-r054",
+      "printedSpecSHA256": "082a8790643e65a03dae02e9df9b79cb75a9b051cb434f766188c93dcacb6644",
+      "title": { "de": "Derek, Straßenronin", "en": "Derek, Street Ronin" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-de-7cc35c296d088909.webp",
+        "sha256": "7cc35c296d08890928a5320ce7286b41c88ba4fdeaa1fca4daa324321e05ae66"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-en-355513ee26cf6e5e.webp",
+        "sha256": "355513ee26cf6e5e47df9044d12de7445f848a021a0f330598fdc1dce870b285"
       }
     }
   ]

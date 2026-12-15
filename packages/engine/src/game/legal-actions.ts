@@ -23,6 +23,7 @@ import { visibleRunnerInstallationRewardQuote } from "./view/runner-installation
 import { visibleCorpHandPreparationQuote } from "./view/corp-hand-preparation-quote";
 import { visibleCorpScoreDrawQuote } from "./view/corp-score-draw-quote";
 import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discount-quote";
+import { visibleRunnerTrashCostReductionQuote } from "./view/runner-trash-cost-reduction-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
 import { visibleRunnerInitialPoolInstallQuote } from "./view/runner-initial-pool-install-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
@@ -708,6 +709,15 @@ export function buildLegalActions(
       },
     );
     if (installDiscount) action.runnerInstallDiscountQuote = installDiscount;
+    const trashReduction = visibleRunnerTrashCostReductionQuote(
+      host.state,
+      action,
+    );
+    if (trashReduction)
+      action.payload = {
+        ...action.payload,
+        runnerTrashCostReductionQuoteJson: JSON.stringify(trashReduction),
+      };
     const searchPreparation = visibleRunnerProgramSearchPreparationQuote(
       host.state,
       action,
@@ -833,7 +843,14 @@ export function buildLegalActions(
       };
     bindRunnerInstalledCardCostQuote(host.state, action);
     const drawTax = runnerDrawTaxQuote(host.state, action);
-    if (drawTax) action.runnerDrawTaxQuote = drawTax;
+    if (drawTax) {
+      action.runnerDrawTaxQuote = drawTax;
+      if (drawTax.complete && drawTax.projectedCreditsGained !== undefined)
+        action.payload = {
+          ...action.payload,
+          gainCreditsAmount: drawTax.projectedCreditsGained,
+        };
+    }
     const accessRecovery = quoteCorpAccessRecovery(host.state, action);
     if (accessRecovery) action.corpAccessRecoveryQuote = accessRecovery;
     const postPassDerez = visibleRunnerPostPassDerezQuote(

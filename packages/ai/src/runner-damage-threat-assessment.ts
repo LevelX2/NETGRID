@@ -287,6 +287,7 @@ export function projectRunnerVisibleIceDamage(
           netOrCore: netOrCorePreventionRemaining,
           run: runPreventionRemaining,
         },
+        subroutine.preventable,
       );
       netOrCorePreventionRemaining = prevention.netOrCore;
       runPreventionRemaining = prevention.run;

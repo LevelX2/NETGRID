@@ -10,7 +10,7 @@ import {
   type LegalAction,
   type SubroutineDefinition,
 } from "@netgrid/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   applyPrintedTraceSuccessFollowups,
   encounterPrintedEffectHost,
@@ -265,6 +265,114 @@ function makeHost(
 }
 
 describe("encounter printed effects boundary", () => {
+  it.each(
+    [true, false].flatMap((preventable) =>
+      (["net", "core"] as const).map((damageType) => ({
+        preventable,
+        damageType,
+      })),
+    ),
+  )(
+    "only opens damage modification for preventable $damageType damage: $preventable",
+    ({ preventable, damageType }) => {
+      const state = makeState();
+      const legalAction = { payload: {} } as LegalAction;
+      const summaries: DamageSummary[] = [];
+      const openDamageResolutionWindow = vi.fn(() => true);
+      const result = resolvePrintedDamageSubroutine(
+        makeHost(state, legalAction, { openDamageResolutionWindow }),
+        {
+          definition: definitionFor("ice_1" as CardInstanceId),
+          subroutine: {
+            id: "0",
+            provenance: ["p", 2528423081, 0],
+            type: "do_damage",
+            damageType,
+            amount: 3,
+            preventable,
+          },
+          subroutineIndex: 0,
+          damageSummaries: summaries,
+          legalAction,
+        },
+      );
+      expect(openDamageResolutionWindow).toHaveBeenCalledTimes(
+        preventable ? 1 : 0,
+      );
+      expect(result).toMatchObject({
+        handled: true,
+        suspended: preventable,
+        damageAmount: 3,
+        damageType,
+      });
+      expect(summaries).toHaveLength(preventable ? 0 : 1);
+      expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
+      if (!preventable) {
+        expect(legalAction.resolvedEffects).toContainEqual(
+          expect.objectContaining({
+            kind: "resolve_subroutine",
+            damageType,
+            amount: 3,
+            preventable: false,
+          }),
+        );
+      }
+    },
+  );
+
+  it.each([true, false])(
+    "only applies the AP hardware damage cap when preventable=%s",
+    (preventable) => {
+      const state = makeState();
+      const trodesId = "trodes" as CardInstanceId;
+      state.runner.rig.hardware.push(trodesId);
+      state.cardInstances[trodesId] = instance(trodesId, 344, {
+        side: "runner",
+        zone: "rig",
+      });
+      const legalAction = { payload: {} } as LegalAction;
+      const result = resolvePrintedDamageSubroutine(
+        makeHost(state, legalAction, {
+          definitionFor: (cardId) =>
+            cardId === trodesId
+              ? ({
+                  id: 344,
+                  title: "Microtech ’Trode Set",
+                  type: "hardware",
+                } as CardDefinition)
+              : definitionFor(cardId),
+        }),
+        {
+          definition: definitionFor("ice_1" as CardInstanceId),
+          subroutine: {
+            id: "0",
+            provenance: ["p", 2528423081, 0],
+            type: "do_damage",
+            damageType: "net",
+            amount: 3,
+            preventable,
+          },
+          subroutineIndex: 0,
+          damageSummaries: [],
+          legalAction,
+        },
+      );
+      expect(result.damageAmount).toBe(preventable ? 1 : 3);
+      expect(legalAction.resolvedEffects).toContainEqual(
+        expect.objectContaining({ amount: preventable ? 1 : 3, preventable }),
+      );
+      if (preventable) {
+        expect(legalAction.payload).toMatchObject({
+          printedDamageAmount: 3,
+          sourceDefinitionId: 344,
+          damageAmount: 1,
+        });
+      } else {
+        expect(legalAction.payload).not.toHaveProperty("runnerHardwareAbility");
+      }
+    },
+  );
+
   it("delegates printed Net damage through the damage callback and preserves payload shape", () => {
     const state = makeState();
     const legalAction = { payload: {} } as LegalAction;

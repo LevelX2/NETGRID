@@ -2,11 +2,12 @@ import { validateRunEncounterProjectionQuote } from "./run-encounter-projection-
 import { boundMakeRunEffect } from "./bound-make-run-effect";
 import {
   canonicalCapabilityId,
+  isCorpRunRezSurchargeDefinition,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
 import { runnerPrefersSuccessfulRunCredits } from "../run-analysis/successful-run-credit-payoff";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
-import { isRemoteServerId } from "@netgrid/shared";
+import { isCardDefinitionId, isRemoteServerId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate";
@@ -1206,30 +1207,25 @@ function corpRezCostSurchargeForRunAction(
   action: LegalAction,
 ): RunActionProjection["corpRezCostSurcharge"] | undefined {
   const payload = payloadRecord(action);
-  if (payload.corpRezCostSurchargeKind === "per_other_fort_with_rezzed_ice") {
-    if (
-      !Number.isSafeInteger(payload.corpRezCostSurchargeAmountPerFort) ||
-      Number(payload.corpRezCostSurchargeAmountPerFort) <= 0
-    )
-      throw Error("run_action_rez_surcharge_quote_invalid");
-    return {
-      kind: "per_other_fort_with_rezzed_ice",
-      amountPerFort: Number(payload.corpRezCostSurchargeAmountPerFort),
-      ...(typeof payload.corpRezCostSurchargeSourceDefinitionId === "number"
-        ? { sourceDefinitionId: payload.corpRezCostSurchargeSourceDefinitionId }
-        : {}),
-    };
-  }
-  if (payload.corpRezCostSurchargeKind === undefined) return undefined;
-  if (payload.corpRezCostSurchargeKind !== "matching_printed_rez_cost")
+  const kind = payload.corpRezCostSurchargeKind;
+  if (kind === undefined) return undefined;
+  const rule =
+    kind === "fixed"
+      ? { kind, amount: payload.corpRezCostSurchargeAmount }
+      : kind === "per_other_fort_with_rezzed_ice"
+        ? { kind, amountPerFort: payload.corpRezCostSurchargeAmountPerFort }
+        : { kind };
+  if (!isCorpRunRezSurchargeDefinition(rule))
+    throw Error("run_action_rez_surcharge_quote_invalid");
+  const sourceDefinitionId = payload.corpRezCostSurchargeSourceDefinitionId;
+  if (
+    sourceDefinitionId !== undefined &&
+    !isCardDefinitionId(sourceDefinitionId)
+  )
     throw Error("run_action_rez_surcharge_quote_invalid");
   return {
-    kind: "matching_printed_rez_cost",
-    ...(typeof payload.corpRezCostSurchargeSourceDefinitionId === "number"
-      ? {
-          sourceDefinitionId: payload.corpRezCostSurchargeSourceDefinitionId,
-        }
-      : {}),
+    ...rule,
+    ...(sourceDefinitionId !== undefined ? { sourceDefinitionId } : {}),
   };
 }
 
