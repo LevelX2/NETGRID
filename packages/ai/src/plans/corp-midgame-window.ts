@@ -1,5 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
+import { readCorpAgendaInstallRiskProjection } from "../corp/defense/agenda-install-risk-projection";
 import { priceRunnerWindow } from "../corp/defense/corp-opening-defense";
 import type { CorpStrategicOffer } from "./corp-strategic-offers";
 
@@ -14,7 +15,20 @@ export function midgameWindow(
   if (!a) throw Error("corp_midgame:unbound_action");
   if (offer.immediate.clicks !== input.playerView.own.clicks)
     return { known: false, reason: "further_choices" } as const;
-  const q = readCorpActionRiskProjection(input, a);
+  const v = input.playerView;
+  const agendas = v.own.gripOrHq.filter((c) => c.type === "agenda");
+  if (
+    !agendas.length &&
+    !v.servers.some((s) => s.root.some((c) => c.known && c.type === "agenda"))
+  )
+    return { known: false, reason: "no_current_agenda" } as const;
+  const installing =
+    a.type === "install_card" &&
+    a.payload?.placement === "root" &&
+    agendas.some((c) => c.instanceId === a.source);
+  const q = installing
+    ? readCorpAgendaInstallRiskProjection(input, a)
+    : readCorpActionRiskProjection(input, a);
   if (!q.complete || !q.runnerWindow.complete)
     return { known: false, reason: "unresolved_window" } as const;
   const view = q.runnerWindow.projectedView;
