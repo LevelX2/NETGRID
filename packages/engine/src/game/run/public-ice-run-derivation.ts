@@ -39,6 +39,24 @@ export function publicIceRunSubroutineDerivation(
   const counterRepeatedSubroutines: SubroutineDefinition[] = [];
   const adjustedPrintedSubroutines = printedSubroutines.map(
     (subroutine, printedIndex) => {
+      if (subroutine.trashCountByRunnerIcebreakerCounter !== undefined) {
+        const { trashCountByRunnerIcebreakerCounter: count, ...bound } =
+          subroutine;
+        if (
+          bound.type !== "trash_installed_program" ||
+          bound.programTarget !== "faceup_runner_controlled_programs" ||
+          count.counterType !== "rip" ||
+          !Number.isSafeInteger(count.multiplier) ||
+          count.multiplier <= 0
+        )
+          throw Error("counter_scaled_program_trash_binding_invalid");
+        return {
+          ...bound,
+          amount:
+            count.multiplier *
+            totalPublicRunnerIcebreakerCounters(state, count.counterType),
+        };
+      }
       if (subroutine.damagePerRunnerIcebreakerCounter !== undefined) {
         const { damagePerRunnerIcebreakerCounter: counter, ...bound } =
           subroutine;

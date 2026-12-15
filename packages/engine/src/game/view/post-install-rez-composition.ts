@@ -254,6 +254,7 @@ const NUMERIC_FIELDS = {
 const FIXED_ROUTINE_FIELDS = {
   runnerIcebreakerCounter: false,
   programTarget: true,
+  trashCountByRunnerIcebreakerCounter: false,
   id: true,
   provenance: true,
   type: true,

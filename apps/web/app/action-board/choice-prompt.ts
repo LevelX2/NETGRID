@@ -252,6 +252,15 @@ export function choicePromptPresentationLabel(
       );
     }
     case "trash_installed_program":
+      if (
+        choice.minSelections === choice.maxSelections &&
+        choice.minSelections > 1
+      )
+        return actionPresentationText(
+          locale,
+          "choicePromptTrashInstalledPrograms",
+          { count: choice.minSelections },
+        );
       return actionPresentationText(
         locale,
         "choicePromptTrashInstalledProgram",

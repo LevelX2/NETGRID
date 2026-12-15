@@ -3297,6 +3297,25 @@ function assertCapabilityIdentities(
         currentPath,
         "requires a direct positive printed RIP counter binding",
       );
+    if (record.countPerRunnerIcebreakerCounter !== undefined) {
+      const count = closedObject(
+        record.countPerRunnerIcebreakerCounter,
+        new Set(["counterType", "multiplier"]),
+        `${currentPath}.countPerRunnerIcebreakerCounter`,
+      );
+      if (
+        record.kind !== "trash_program" ||
+        record.programTarget !== "faceup_runner_controlled_programs" ||
+        count.counterType !== "rip" ||
+        !Number.isSafeInteger(count.multiplier) ||
+        (count.multiplier as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath)
+      )
+        invalid(
+          currentPath,
+          "requires a positive public program-trash count per installed RIP counter",
+        );
+    }
     if (
       record.damagePerRunnerIcebreakerCounter !== undefined &&
       (record.kind !== "damage" ||
