@@ -20,6 +20,7 @@ export function expectPrintedCardFaces(
     | "ice"
     | "agenda"
     | "upgrade"
+    | "hardware"
     | "program"
     | "event",
 ) {

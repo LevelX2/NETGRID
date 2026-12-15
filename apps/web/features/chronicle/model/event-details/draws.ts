@@ -172,17 +172,21 @@ export function drawAndInstallDetail(
       category: "card",
       visibility: "public",
       chips: [...new Set(lines.flatMap((row) => [row.source, row.target]))],
-      cardDefinitionId: departures[0]!.cardDefinitionId,
+      ...(departures[0]!.cardDefinitionId !== undefined
+        ? { cardDefinitionId: departures[0]!.cardDefinitionId }
+        : {}),
       cardTitle: lines[0]!.target,
     };
   }
   if (s("hardwareInstallBundleStatus")) {
     const status = s("hardwareInstallBundleStatus");
-    const source = name(d("hardwareInstallBundleSourceDefinitionId"));
+    const sourceId = d("hardwareInstallBundleSourceDefinitionId");
+    const source = name(sourceId);
     const target = name(d("hardwareInstallBundleTargetDefinitionId"));
     const credits = n("hardwareInstallBundleCredits");
     const remaining = n("hardwareInstallBundleRemaining");
     if (
+      sourceId === undefined ||
       !source ||
       remaining === undefined ||
       (status === "installed" && (!target || credits === undefined))
@@ -206,17 +210,23 @@ export function drawAndInstallDetail(
       title: line,
       category: "card",
       visibility: "public",
-      cardDefinitionId: d("hardwareInstallBundleSourceDefinitionId"),
+      cardDefinitionId: sourceId,
       cardTitle: source,
       chips: [source, ...(target ? [target] : [])],
     };
   }
   const hardwareDiscount = n("hardwareInstallDiscountAmount");
   if (hardwareDiscount !== undefined) {
-    const target = name(d("hardwareInstallDiscountTargetDefinitionId"));
+    const targetId = d("hardwareInstallDiscountTargetDefinitionId");
+    const target = name(targetId);
     const sources = titles("hardwareInstallDiscountSourceDefinitionIds");
     const paid = n("hardwareInstallDiscountPaidCredits");
-    if (!target || sources.length === 0 || paid === undefined)
+    if (
+      targetId === undefined ||
+      !target ||
+      sources.length === 0 ||
+      paid === undefined
+    )
       throw Error("chronicle_hardware_install_discount_unbound");
     return {
       title: t("details.hardwareInstallCostDiscount", {
@@ -229,7 +239,7 @@ export function drawAndInstallDetail(
       visibility: "public",
       chips: [...sources, target],
       cardTitle: target,
-      cardDefinitionId: d("hardwareInstallDiscountTargetDefinitionId"),
+      cardDefinitionId: targetId,
     };
   }
   if (s("drawInstallStatus")) {
