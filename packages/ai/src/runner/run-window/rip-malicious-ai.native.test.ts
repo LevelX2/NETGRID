@@ -64,7 +64,14 @@ it("lets the native Runner select the offered full prevention price instead of f
   expect(opening.action.type).toBe("access_card");
   const access = play(f.before, opening);
   const prevention = decide(access);
-  const chosen = prevention.decision.selectedChoices?.selectedOptionIds?.[0];
+  const selected = prevention.decision.selectedChoices?.selectedOptionIds;
+  if (
+    !Array.isArray(selected) ||
+    selected.length !== 1 ||
+    typeof selected[0] !== "string"
+  )
+    throw Error("missing the single native damage prevention option");
+  const chosen = selected[0];
   expect(
     prevention.input.playerView.pendingChoice?.options.find(
       (o) => o.id === chosen,

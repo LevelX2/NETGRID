@@ -28,6 +28,8 @@ it.each([true, false])(
       },
     });
     const decision = chooseAiAction(input);
+    if (!decision.actionId)
+      throw Error("missing the native franchise choice offer");
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     const trace = decision.decisionDebug?.planFirstDecision;
     expect(trace?.selectedPlan?.moduleId).toBe(
@@ -75,6 +77,8 @@ it.each([true, false])(
           },
         });
         const follow = chooseAiAction(nextInput);
+        if (!follow.actionId)
+          throw Error("missing the native mandatory draw offer");
         expect(follow).toMatchObject({
           actionId: mandatory.actionId,
           fallbackUsed: false,
