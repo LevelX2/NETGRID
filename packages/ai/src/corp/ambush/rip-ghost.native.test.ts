@@ -71,7 +71,13 @@ it.each([false, true])(
       if (!result.ok) throw Error(result.error.message);
       return result.state;
     };
-    const applied = transition(decision.selectedChoices!.selectedOptionIds!);
+    const selectedOptionIds = decision.selectedChoices?.selectedOptionIds;
+    if (
+      !Array.isArray(selectedOptionIds) ||
+      !selectedOptionIds.every((id): id is string => typeof id === "string")
+    )
+      throw Error("missing the native selected target IDs");
+    const applied = transition(selectedOptionIds);
     expect(applied.runner.heap).toEqual([target]);
     expect(applied.corp.credits).toBe(state.corp.credits);
     expect(applied.run?.accessedCardId).toBe(f.source);
