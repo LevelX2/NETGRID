@@ -3350,6 +3350,8 @@
       "counter_agenda": "Agenda-Counter",
       "counter_pox": "Pox-Counter",
       "counter_pattel": "Pattel-Counter",
+      "hackCounterDecayChoiceOpened": "Der Runner wählt eines von {count} Programmen, das einen Hackmarker verliert.",
+      "counter_hack": "Hackmarker",
       "counter_strength_bonus": "+1-Stärkemarker",
       "counter_strength_penalty": "−1-Stärkemarker",
       "breakerRipCounterChoice": "{source}: Die Korp wählt einen installierten Icebreaker für {amount} RIP-Marker.",

@@ -16,6 +16,7 @@ const COUNTER_TYPES = new Set([
   "leech",
   "strain",
   "rip",
+  "hack",
   "data_raven",
   "doppelganger",
   "cerberus",

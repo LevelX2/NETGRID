@@ -85,6 +85,11 @@ export function chronicleEventSupplement(
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");
+  const decayTargets = n("hackCounterDecayTargetCount");
+  if (decayTargets && decayTargets > 1)
+    outcomes.push(
+      t("details.hackCounterDecayChoiceOpened", { count: decayTargets }),
+    );
   const action = s("actionType") ?? event.type;
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");

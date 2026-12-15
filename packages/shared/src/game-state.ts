@@ -68,6 +68,7 @@ import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
 export type GameState = {
+  pendingRunnerHackCounterDecay?: number;
   /** Captured pass effect: source departure never cancels its pending result. */
   strengthCounterTransfer?: {
     sourceCardInstanceId: CardInstanceId;

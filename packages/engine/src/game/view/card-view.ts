@@ -179,7 +179,8 @@ function visibleKnownCardWithReferenceViewer(
           temporaryBreakerStrengthBonusUntilEndOfTurn(state, id) +
           runRemainderStrengthBonus -
           breakerStrengthPenaltyCounterAmount(instance) +
-          Math.max(0, instance.counters?.breaker_strength_bonus ?? 0)
+          Math.max(0, instance.counters?.breaker_strength_bonus ?? 0) +
+          Math.max(0, instance.counters?.hack ?? 0)
       : undefined;
   const conditionalStrength =
     visibleStrength !== undefined &&
@@ -1074,6 +1075,14 @@ function specialCounterDisplays(
       label: "Verschleißmarker",
       ariaLabelName: "Verschleißmarker",
       counterType: "strain",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.hack, {
+      id: "hack",
+      displayKind: "generic_counter",
+      label: "Hackmarker",
+      ariaLabelName: "Hackmarker",
+      counterType: "hack",
       usageHint: "status_marker",
     }),
     ...singleCounterDisplay(counters.breaker_strength_bonus, {

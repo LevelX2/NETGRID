@@ -33,6 +33,8 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.source === "run_end.hack_counter_decay")
+    return actionPresentationText(locale, "choicePromptRemoveHackCounter");
   const titleOf = (definitionId: CardDefinitionId | undefined) =>
     requirePublicCardTitle(
       definitionId,

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "cf64d4e66d4083731d7dd39e7150c602c0b03b8db668462257f77fbbb13c8cc7",
+    "artworkManifest": "14062209910fbf10526f1a8efbc3834d8f93c6f233064c722fff82a796c193e7",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -843,6 +843,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-en-3321bcd76ab6d793.webp",
         "sha256": "3321bcd76ab6d793a02b6b8b173804c1565fe62d1c4e1b47ff076c84ce29295c"
+      }
+    },
+    {
+      "cardId": 1195,
+      "printingId": "repeat_intrusion_patterns_rip-r018",
+      "printedSpecSHA256": "0aa0d1e5830da1e76209bd79c2f29c9f8811523e84680aa2f1182e6374cf969d",
+      "title": { "de": "Amateurhack", "en": "Amateur Hack" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-de-5213097449cfabb2.webp",
+        "sha256": "5213097449cfabb2acfd8ef135dac28cab97942abacdb2eea526fd65a7c07b4e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-en-3f29bec8b9785a2d.webp",
+        "sha256": "3f29bec8b9785a2d9bcca5a657400b73d79805fb2135a5f7e210f5bc44420c53"
       }
     },
     {

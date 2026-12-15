@@ -41,6 +41,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionSingleVirusCounterRemoval:
     "Remove one virus counter from {target} ({cost} credits)",
   actionVirusCounterCorpPool: "the Corp pool",
+  placeHackCountersOnBreaker: "Place three hack counters on {target}",
+  choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
@@ -772,6 +774,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
   actionVirusCounterCorpPool: "der Korp",
+  placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
+  choicePromptRemoveHackCounter:
+    "Wähle ein Programm, das einen Hackmarker verliert",
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
@@ -1512,6 +1517,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Retirer un marqueur virus de {target} ({cost} crédits)",
   actionVirusCounterCorpPool: "la réserve Corpo",
+  placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
+  choicePromptRemoveHackCounter:
+    "Choisir un programme qui perd un marqueur Hack",
   actionAddBreakerStrengthCounter:
     "Placer un marqueur de force +1 sur {target}",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",

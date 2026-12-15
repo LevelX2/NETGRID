@@ -1,3 +1,4 @@
+import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "./encounter-icebreaker-counter";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
@@ -164,6 +165,7 @@ export function handleRunEndCleanup(
   const spendCapShortfall = run
     ? applyRunCreditSpendCapShortfall(host, run, legalAction)
     : { handled: false, lostCredits: 0, shortfall: 0 };
+  if (run) queueHackCounterDecayForRunEnd(host.state);
   const runEndTrash = run
     ? applyRunEndTrashUsedBreakers(
         host,

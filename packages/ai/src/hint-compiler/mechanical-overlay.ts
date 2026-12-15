@@ -496,16 +496,19 @@ export function deriveClosedMechanicalHintOverlay(
     overlay.functionSignals.push("setup.install");
   }
   if (targetedEffect?.kind === "add_strength_counter_to_installed_icebreaker") {
-    if (
-      targetedEffect.counterType !== "power" ||
-      targetedEffect.amount !== 1 ||
-      targetedEffect.visibility !== "public"
-    )
+    const standard =
+      targetedEffect.counterType === "power" && targetedEffect.amount === 1;
+    const hack =
+      targetedEffect.counterType === "hack" &&
+      targetedEffect.amount === 3 &&
+      targetedEffect.requireEmpty === true &&
+      targetedEffect.decayAfterRun === 1;
+    if ((!standard && !hack) || targetedEffect.visibility !== "public")
       throw new Error("card_spec_unknown_breaker_strength_counter_shape");
     overlay.effects.push(
       {
         kind: "global_modifier",
-        amount: 1,
+        amount: targetedEffect.amount,
         resource: "strength",
         scope: "installed_program",
         target: "icebreaker",

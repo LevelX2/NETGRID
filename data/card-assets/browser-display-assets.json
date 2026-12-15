@@ -5943,6 +5943,22 @@
             }
           },
           {
+            "cardId": 1195,
+            "printingId": "repeat_intrusion_patterns_rip-r018",
+            "title": {
+              "de": "Amateurhack",
+              "en": "Amateur Hack"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-en-3f29bec8b9785a2d.webp",
+              "sha256": "3f29bec8b9785a2d9bcca5a657400b73d79805fb2135a5f7e210f5bc44420c53"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-de-5213097449cfabb2.webp",
+              "sha256": "5213097449cfabb2acfd8ef135dac28cab97942abacdb2eea526fd65a7c07b4e"
+            }
+          },
+          {
             "cardId": 1198,
             "printingId": "repeat_intrusion_patterns_rip-r021",
             "title": {

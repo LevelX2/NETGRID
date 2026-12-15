@@ -3350,6 +3350,8 @@
       "counter_agenda": "pions projet",
       "counter_pox": "pions Pox",
       "counter_pattel": "pions Pattel",
+      "hackCounterDecayChoiceOpened": "Le Runner choisit un des {count} programmes qui perdra un marqueur Hack.",
+      "counter_hack": "marqueur Hack",
       "counter_strength_bonus": "marqueur de force +1",
       "counter_strength_penalty": "pions de force −1",
       "breakerRipCounterChoice": "{source} : la Corpo choisit un brise-glace installé pour {amount} pions RIP.",
