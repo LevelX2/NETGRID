@@ -361,6 +361,18 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: subroutine.kind,
         } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "corp_optional_draw")
         return {
           id: subroutine.capabilityKey,

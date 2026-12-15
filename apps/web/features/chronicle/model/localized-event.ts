@@ -235,6 +235,15 @@ export function formatSemanticChronicleEvent(
     translate,
   );
   let titleKey = semanticChronicleTitleKey(actionType);
+  if (payload.requiredInstallRun === "start" && actionType === "start_run")
+    titleKey = "event.requiredInstallRunStarted";
+  if (
+    payload.requiredInstallRun === "unavailable" &&
+    actionType === "trigger_ability"
+  )
+    titleKey = "event.requiredInstallRunUnavailable";
+  if (payload.requiredInstallRun === "pending" && actionType === "install_card")
+    titleKey = "event.requiredInstallRunPending";
   let titleSubject = subject;
   let titleCount = amount;
   let icon: ChronicleIcon | undefined;
@@ -740,6 +749,36 @@ export function formatSemanticChronicleEvent(
             payload.hiddenZoneBarrier === true
           ? "redacted"
           : "public";
+  const stealthLost = numberValue(payload.postBreakStealthLoss);
+  const stealthPending = numberValue(payload.postBreakStealthLossPending);
+  if (actionType === "break_subroutine") {
+    const stealthDetail =
+      stealthPending && stealthPending > 0
+        ? translate("event.postBreakStealthPending", { amount: stealthPending })
+        : stealthLost && stealthLost > 0
+          ? translate("event.postBreakStealthLost", { amount: stealthLost })
+          : undefined;
+    if (stealthDetail)
+      description = [description, stealthDetail].filter(Boolean).join(" ");
+  } else if (
+    actionType === "resolve_choice" &&
+    stealthLost &&
+    stealthLost > 0
+  ) {
+    const id = cardDefinitionIdValue(
+      payload.postBreakStealthBreakerDefinitionId,
+    );
+    if (id !== undefined) {
+      const breaker = publicCardTitle(id, context.cardPresentationsById);
+      if (!breaker) throw Error("chronicle_stealth_loss_breaker_missing");
+      explicitTitle = translate("event.postBreakStealthChoice", {
+        subject,
+        breaker,
+        amount: stealthLost,
+      });
+      category = "run";
+    }
+  }
   const title =
     explicitTitle ??
     translate(titleKey, {
@@ -841,5 +880,20 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  if (payload.corpDrawFromBottom === true)
+    supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
+  if (actionType === "rez_card" || actionType === "rez_ice") {
+    const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
+    const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);
+    const sources = [...new Set(rawSources?.split(",") ?? [])].flatMap(
+      (raw) => {
+        const id = cardDefinitionIdValue(Number(raw));
+        const title = publicCardTitle(id, context.cardPresentationsById);
+        return title ? [title] : [];
+      },
+    );
+    if (reduction && sources.length)
+      supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+  }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

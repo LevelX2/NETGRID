@@ -1,3 +1,4 @@
+import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
 import { normalHqIceInstallIndexes } from "../install/corp-ice-placement";
 import { basicAdvanceQuote } from "../../mechanics/corp-development";
@@ -321,7 +322,6 @@ export function buildCorpMainActions(
   const isInstalledCorpCardAdvanceable =
     host.install.isInstalledCorpCardAdvanceable;
   const rootInstallRezzesOnInstall = host.rez.rootInstallRezzesOnInstall;
-  const rezCostForCard = host.rez.rezCostForCard;
   const quoteCorpRootRezCost = host.rez.quoteCorpRootRezCost;
   const specialZoneHarnessActions = host.specialZones.specialZoneHarnessActions;
   const edgerunnerTempsInstallActionsRemaining =
@@ -787,7 +787,7 @@ export function buildCorpMainActions(
     ) {
       const rootRezOnInstall = rootInstallRezzesOnInstall(definition);
       const regionInstallCost = rootRezOnInstall
-        ? rezCostForCard(state, id)
+        ? quoteCorpRootInstallRezCredits(state, id, "new_remote")
         : 0;
       if (
         state.corp.credits >= regionInstallCost &&
@@ -798,8 +798,11 @@ export function buildCorpMainActions(
           buildCorpNewRemoteRootInstallAction(state, id, regionInstallCost),
         );
       }
-      if (state.corp.credits < regionInstallCost) continue;
       for (const server of state.corp.servers) {
+        const regionInstallCost = rootRezOnInstall
+          ? quoteCorpRootInstallRezCredits(state, id, server.id)
+          : 0;
+        if (state.corp.credits < regionInstallCost) continue;
         const rootFull =
           server.kind === "remote" &&
           definition.type !== "upgrade" &&

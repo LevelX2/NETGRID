@@ -685,6 +685,12 @@ export type CardSuccessfulRunFollowupImplementation =
 
 export type CardFortRunWindowImplementation =
   | (AddressableCapabilityContract & {
+      kind: "mark_used_icebreakers_after_encounter";
+      counterType: CounterType;
+      amount: number;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "boost_other_fort_ice_at_run_start";
       timing: "run_start_before_first_approach";
       costs: readonly [

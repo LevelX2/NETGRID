@@ -1,3 +1,4 @@
+import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -191,7 +192,7 @@ export function upgradeExchangeOptions(
     )
       return [];
     const credits = host.servers.rootInstallRezzesOnInstall(definition)
-      ? host.payment.rezCostForCard(id)
+      ? quoteCorpRootInstallRezCredits(projected, id, server.id)
       : 0;
     if (!Number.isSafeInteger(credits) || credits < 0)
       throw Error("upgrade_exchange_cost_invalid");

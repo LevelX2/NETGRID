@@ -715,6 +715,10 @@ export type GameState = {
     startOfTurnFloatingCreditsApplied?: boolean;
     incubatorPendingTransforms?: number;
     bonusRunPending?: boolean;
+    requiredInstallRuns?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+    }[];
     forgoNextActionPending?: boolean;
     forgoNextActionsPending?: number;
     /** Public causes retained until the deferred action debt is actually consumed. */

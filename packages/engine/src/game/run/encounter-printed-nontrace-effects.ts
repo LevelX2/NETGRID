@@ -1,3 +1,4 @@
+import { runnerIcebreakerCounterConditionMet } from "./encounter-icebreaker-counter";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
 import { resolveInnerIceCreditBypass } from "./next-approach-bypass";
@@ -411,6 +412,7 @@ export function resolveEncounterPrintedNonTraceEffect(
   if (
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_if_last_passage_resolved" ||
+    subroutine.type === "end_the_run_if_runner_icebreaker_counter" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
     subroutine.type === "end_the_run_unless_runner_pays"
   )
@@ -1394,11 +1396,14 @@ function resolveDirectEndRunSubroutine(
 ): DirectEndRunSubroutineResult {
   if (
     options.subroutine.type === "end_the_run" ||
-    options.subroutine.type === "end_the_run_if_last_passage_resolved"
+    options.subroutine.type === "end_the_run_if_last_passage_resolved" ||
+    options.subroutine.type === "end_the_run_if_runner_icebreaker_counter"
   ) {
     const endedRun =
       options.subroutine.type === "end_the_run" ||
-      lastIcePassageResolved(host.state);
+      (options.subroutine.type === "end_the_run_if_last_passage_resolved"
+        ? lastIcePassageResolved(host.state)
+        : runnerIcebreakerCounterConditionMet(host.state, options.subroutine));
     appendResolvedSubroutineEffect(
       options.legalAction,
       options.definition,

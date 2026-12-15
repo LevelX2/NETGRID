@@ -64,6 +64,7 @@ export type SubroutineType =
   | "gain_credits_and_bypass_inner_ice"
   | "corp_optional_draw"
   | "end_the_run_if_last_passage_resolved"
+  | "end_the_run_if_runner_icebreaker_counter"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
@@ -100,6 +101,7 @@ export type SubroutineType =
   | "rewind_run_to_rezzed_ice_by_die";
 
 export type SubroutineDefinition = {
+  runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
   programTarget?: "faceup_runner_controlled_programs";
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */

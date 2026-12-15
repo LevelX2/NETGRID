@@ -509,6 +509,7 @@ export function applyPublicCardAbilityContext(
       "sourceDefinitionId",
       "gainedCredits",
       "drawnCards",
+      "corpDrawFromBottom",
       "drawnCount",
       "repairedCardCount",
       "paidRepairCredits",

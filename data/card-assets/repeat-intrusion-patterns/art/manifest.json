@@ -44,10 +44,28 @@
       "sha256": "51061304390f7fa382e6fc1a61157d8148d08dec1575213ea6258acad7530e64"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c031",
+      "file": "repeat_intrusion_patterns_rip-c031.png",
+      "prompt": "Original gouache cyberpunk illustration of an amber data-fort portal with teal scanner line and wet burgundy corridor.",
+      "sha256": "d9d5aebb3e31331c8406fc25a6e072968c17e9d9a7dd66d0b5336af67d40052d"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c032",
+      "file": "repeat_intrusion_patterns_rip-c032.png",
+      "prompt": "Original gouache cyberpunk illustration of an unoccupied data-fort examination cubicle with brass microphone and spectral waves.",
+      "sha256": "47eaf34288cf6217607e872f65e49d4a8745ede92d56adb121f61349bd6be412"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-c033",
       "file": "repeat_intrusion_patterns_rip-c033.png",
       "prompt": "Original standalone VERY TALL, NARROW portrait raster artwork for the narrow vertical art window of a tabletop card. 1990s cyberpunk gouache, rough charcoal contours and airbrushed highlights, bright printed spot colors and deep ink shadows, instantly readable at thumbnail scale. Height about 2.75× the width. The game crops the art to a very narrow central column; keep the entire lock silhouette within the central 44 percent of the canvas width and strictly between 24 and 79 percent of the canvas height. Large clear silhouette in the lower middle third, continuous background into the top edge with no other focal object. Edge-to-edge. No text, lettering, numbers, signature, border, card frame, watermarks or photo realism. A squat shock-orange mechanical padlock with a heavy mint-teal rounded metal shackle, pinching a blue low-poly cable, as a simple oversized cyberspace icon. Fully closed shackle, one big dark keyhole, rough painted industrial bevels and small offset ink speckle. Keep whole lock narrow with generous side space; its shackle begins below the upper quarter. A dark royal purple field with sparse, long vertical mint wireframe strands and a sliver of diagonal reflected light.",
       "sha256": "e5257d2a8c3fddefdfdde6ecd53b9526c9e51db44ed6cae4589b4ae32afa8a49"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c035",
+      "file": "repeat_intrusion_patterns_rip-c035.png",
+      "prompt": "Original retro gouache illustration of crooked translucent ceramic pickets linked by a white data fiber across a night rooftop.",
+      "sha256": "59a43fc0f7418ff771e8ea3062744ec7a7e860cab857e561b6b342816bb6da0c"
     },
     {
       "printingId": "repeat_intrusion_patterns_rip-c039",
@@ -66,6 +84,36 @@
       "file": "repeat_intrusion_patterns_rip-c064.png",
       "prompt": "Original standalone raster artwork for a retro 1990s cyberpunk tabletop card, landscape 16:9. Hand-painted gouache and airbrush with dry brush edges and very subtle offset print grain, like a small mass-market 1996 science-fiction illustration. Bold saturated spot-color contrasts, chunky painted shapes, deep ink shadows, readable in a tiny card window. One foreground read, sparse abstract backdrop with a few perspectival marks; broadly colored, with restrained detail. Keep the ENTIRE focal silhouette and all important storytelling inside the central horizontal 54 percent and about 25–86% down from the top. The top quarter shows continuous environmental shapes, grid or airbrush texture continuing naturally into the scene, with no foreground subject there. The far left and right can crop. Edge-to-edge art. No text, lettering, numerals, symbols from games, logos, border, card frame, barcode, watermark, photorealism, glossy 3D, current-era HUDs, or crowded neon city. An intense coral-red ceramic chip package with a vivid lime exposed die, cradled between a pair of tall dark indigo spring clips, seen close up from three-quarter above. Two thick luminous aquamarine signals peel out of its leads. Render like an iconic tiny object, not a busy motherboard. Warm honey-yellow darkening to ochre around it, widely spaced etched traces and subtle printed shading.",
       "sha256": "c0ea5590084e8242f9f407b8a2e810735736a49e286233ddecc2308f98334a70"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c067",
+      "file": "repeat_intrusion_patterns_rip-c067.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: Isolated brutalist corporate research station above remote winter cliffs, courier drone approaching a quietly lit receiving aperture; cool slate cyan and small amber accents. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "e0c033b8e0e55d50c4e3af7cb09c72d7026fbd7714c3c901de31f16ac8b07002"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-c073",
+      "file": "repeat_intrusion_patterns_rip-c073.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: View across a stylized East River at industrial Long Island City in a fictional far-future, transformer spires connected by flowing golden power arcs, violet dusk and indigo water, no real brands. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "8170c1224d1567bacd68be445385495466909bd2242f4e637802740af86f20ed"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-r001",
+      "file": "repeat_intrusion_patterns_rip-r001.png",
+      "prompt": "Original landscape cyberpunk illustration: smoked-glass electronics prototype and luminous abstract code gates on a soldering bench, with amber and cyan light. No text, logos, or card frame.",
+      "sha256": "91c9cdd99c4a961fdedda7c1d6920c1eb5c613f7642782a1745a31f4fbe9857d"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-r002",
+      "file": "repeat_intrusion_patterns_rip-r002.png",
+      "prompt": "Original gouache-style retro cyberpunk abrasion console, luminous sparks, geometric digital wall and a draining stealth coil.",
+      "sha256": "af6816137f14d1b88f157d4dc31e6dab945ee1c3c95f9cef6a34f53ba2f58adf"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-r003",
+      "file": "repeat_intrusion_patterns_rip-r003.png",
+      "prompt": "Original retro cyberpunk illustration of an analog sonar terminal and angular sentinel silhouette with green vector waves.",
+      "sha256": "f041b8ec981fd0046fbf0703b036f489ea217cd7ee3394dd55598bddecee21a9"
     },
     {
       "printingId": "repeat_intrusion_patterns_rip-r005",
@@ -96,6 +144,12 @@
       "file": "repeat_intrusion_patterns_rip-r022.png",
       "prompt": "Original standalone raster artwork for a retro 1990s cyberpunk tabletop card, landscape 16:9. Hand-painted gouache and airbrush with dry brush edges and very subtle offset print grain, like a small mass-market 1996 science-fiction illustration. Bold saturated spot-color contrasts, chunky painted shapes, deep ink shadows, readable in a tiny card window. One foreground read, sparse abstract backdrop with a few perspectival marks; broadly colored, with restrained detail. Keep the ENTIRE focal silhouette and all important storytelling inside the central horizontal 54 percent and about 25–86% down from the top. The top quarter shows continuous environmental shapes, grid or airbrush texture continuing naturally into the scene, with no foreground subject there. The far left and right can crop. Edge-to-edge art. No text, lettering, numerals, game symbols, logos, border, card frame, barcode, watermark, photorealism, glossy 3D, current-era HUDs, or crowded neon city. Subject: a single chunky handheld diagnostic terminal, an upright squat magenta-and-copper CRT unit in three-quarter view, fully visible in the lower center. Its luminous mint screen shows a simple angular cobalt data fortress as an abstract schematic of three connected geometric towers, without any text, numbers or interface icons. A short thick ochre probe rests diagonally against one lower corner of the terminal. The screen, terminal silhouette and probe fit inside the central half of the canvas. This is a battered practical 1990s hacker tool for understanding an expensive security system. A dark royal-blue field with a few spare lime perspective marks and one warm airbrushed reflection; no other devices.",
       "sha256": "fc68ba7cf0752610bb8ed475eb550beba6280df49842f500986f09ec51a60fc8"
+    },
+    {
+      "printingId": "repeat_intrusion_patterns_rip-r034",
+      "file": "repeat_intrusion_patterns_rip-r034.png",
+      "prompt": "Original landscape 3:2 art-only tabletop card illustration, for a 1990s retro-futurist cyberpunk card game; digital matte painting with print-like fine grain, high contrast readable in a small frame. Scene: Three distinct underground cyberpunk community members combining their improvised signal relay equipment at a crowded workbench, warm communal tungsten and contrasting teal shadows. Keep focal point near center, image edge to edge. No text, numbers, watermarks, borders, brand logos, weapons, or card layout. No imitation of any existing copyrighted card image.",
+      "sha256": "3caee8c2da038110d9a103be42a153aa1f2a343c4b2666b7fbc2687f56ba28ae"
     },
     {
       "printingId": "repeat_intrusion_patterns_rip-r038",

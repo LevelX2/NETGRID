@@ -78,16 +78,88 @@ const ripCards = [
     type: "resource",
     side: "runner",
   },
+  {
+    cardId: 1167,
+    printingId: "repeat_intrusion_patterns_rip-c067",
+    collectorNumber: "RIP-C067",
+    type: "asset",
+    side: "corp",
+  },
+  {
+    cardId: 1173,
+    printingId: "repeat_intrusion_patterns_rip-c073",
+    collectorNumber: "RIP-C073",
+    type: "upgrade",
+    side: "corp",
+  },
+  {
+    cardId: 1178,
+    printingId: "repeat_intrusion_patterns_rip-r001",
+    collectorNumber: "RIP-R001",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1180,
+    printingId: "repeat_intrusion_patterns_rip-r003",
+    collectorNumber: "RIP-R003",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1179,
+    printingId: "repeat_intrusion_patterns_rip-r002",
+    collectorNumber: "RIP-R002",
+    type: "program",
+    side: "runner",
+  },
+  {
+    cardId: 1131,
+    printingId: "repeat_intrusion_patterns_rip-c031",
+    collectorNumber: "RIP-C031",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1132,
+    printingId: "repeat_intrusion_patterns_rip-c032",
+    collectorNumber: "RIP-C032",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1135,
+    printingId: "repeat_intrusion_patterns_rip-c035",
+    collectorNumber: "RIP-C035",
+    type: "ice",
+    side: "corp",
+  },
+  {
+    cardId: 1211,
+    printingId: "repeat_intrusion_patterns_rip-r034",
+    collectorNumber: "RIP-R034",
+    type: "event",
+    side: "runner",
+  },
 ] as const;
 const corpCards = [
   { cardId: 1110, quantity: 9 },
   { cardId: 1113, quantity: 18 },
-  { cardId: 1127, quantity: 18 },
+  { cardId: 1127, quantity: 13 },
+  { cardId: 1131, quantity: 1 },
+  { cardId: 1132, quantity: 1 },
+  { cardId: 1135, quantity: 1 },
+  { cardId: 1167, quantity: 1 },
+  { cardId: 1173, quantity: 1 },
 ];
 const runnerCards = [
-  { cardId: 1198, quantity: 15 },
+  { cardId: 1178, quantity: 1 },
+  { cardId: 1179, quantity: 1 },
+  { cardId: 1180, quantity: 1 },
+  { cardId: 1198, quantity: 12 },
   { cardId: 1199, quantity: 15 },
-  { cardId: 1258, quantity: 15 },
+  { cardId: 1211, quantity: 1 },
+  { cardId: 1258, quantity: 14 },
 ];
 const sides = ["corp", "runner"] as const;
 
@@ -305,7 +377,7 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
     ({ cardId, side }) => {
       const wrongSide = side === "corp" ? "runner" : "corp";
       const wrongDeck = draft(wrongSide);
-      wrongDeck.cards[wrongDeck.cards.length - 1]!.quantity -= 1;
+      wrongDeck.cards.find((entry) => entry.quantity > 1)!.quantity -= 1;
       wrongDeck.cards.push({ cardId, quantity: 1 });
       const invalid = createDeckSnapshot(wrongDeck, {
         cardsById,

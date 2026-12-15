@@ -750,7 +750,8 @@ export function derivedTacticSignals(
   if (engine.corpRootRezCreditOutcome !== undefined)
     signals.add("economy.corp_credit_burst");
   for (const modifier of engine.modifiers ?? []) {
-    if (modifier.kind === "rez_cost") signals.add("ice.corp_rez_discount");
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
+      signals.add("ice.corp_rez_discount");
     if (
       modifier.kind === "ice_strength" &&
       entry.facts.side === "corp" &&
