@@ -124,3 +124,10 @@ The resulting mutation describes quantity and remainder and does not identify
 hidden ICE. The Corp virus-pressure owner can use a selective paid removal
 to preserve a valid upcoming mandatory draw rather than purging unrelated
 markers or wasting credits.
+
+Icepick Prototype's rebate is a normal install lifecycle effect. Its return is
+a successful-break consequence, not a payment or trash. It frees installed
+capacity after the recorded subroutine break and is absent as a source on any
+later action. Its native path quote allows exactly one use and removes it from
+later projected coverage; on verified immediate winning access, the encounter
+owner does not spend that use blocking an irrelevant jack-out-only fee.

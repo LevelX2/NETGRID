@@ -15,6 +15,9 @@ import { breakSubroutineIndexesForAction } from "../../runtime/subroutine-indexe
 /** A terminal access can accept permanent damage, but only on a bound, survivable simple route. */
 export function hasVisibleTerminalEncounterPass(
   input: AiDecisionInput,
+  candidateFits: (
+    action: AiDecisionInput["legalActions"][number],
+  ) => boolean = () => true,
 ): boolean {
   const view = input.playerView;
   const run = view.run;
@@ -91,6 +94,7 @@ export function hasVisibleTerminalEncounterPass(
   const unbroken = currentEncounterUnbrokenSubroutineIndexes(input);
   return input.legalActions.some((action) => {
     if (
+      !candidateFits(action) ||
       !actionMatchesCurrentDecision(input, action) ||
       action.type !== "break_subroutine" ||
       action.payload?.iceId !== encountered.instanceId ||
@@ -116,6 +120,8 @@ export function hasVisibleTerminalEncounterPass(
     for (const index of unbroken) {
       if (target.has(index)) continue;
       const subroutine = ice.subroutines[index];
+      // A paid jack-out term cannot alter this exact last-ICE winning route.
+      if (subroutine?.type === "set_run_jack_out_additional_cost") continue;
       if (
         !subroutine ||
         subroutine.type !== "do_damage" ||
@@ -140,4 +146,30 @@ export function hasVisibleTerminalEncounterPass(
       )
     );
   });
+}
+
+/** A consumable break must not spend its only use clearing a jack-out fee
+ * when the same bound source can instead unlock a verified terminal access. */
+export function oneShotBreakWastesTerminalAccess(
+  input: AiDecisionInput,
+  action: AiDecisionInput["legalActions"][number],
+): boolean {
+  const ice = currentEncounteredIceCard(input)?.effectiveRunQuote;
+  const targets = breakSubroutineIndexesForAction(action);
+  if (
+    !ice ||
+    action.payload?.breakerReturnsToGripOnBreak !== true ||
+    targets.size === 0 ||
+    ![...targets].every(
+      (index) =>
+        ice.subroutines[index]?.type === "set_run_jack_out_additional_cost",
+    )
+  )
+    return false;
+  return hasVisibleTerminalEncounterPass(
+    input,
+    (candidate) =>
+      candidate.actionId !== action.actionId &&
+      candidate.source === action.source,
+  );
 }

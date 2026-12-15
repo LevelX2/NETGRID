@@ -200,6 +200,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionTargetServer: "Target {server}",
   actionScoreSelectServer: "Score: select {server}",
   actionStrengthIncrease: "Strength {amount}",
+  actionBreakAndReturnToGrip:
+    "Break subroutine {number} and return this program to your grip",
   actionBreakSubroutine: "Break subroutine {number}",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "Break {count} subroutines",
@@ -932,6 +934,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTargetServer: "Auf {server} ausrichten",
   actionScoreSelectServer: "Scoren: {server} wählen",
   actionStrengthIncrease: "Stärke {amount}",
+  actionBreakAndReturnToGrip:
+    "Subroutine {number} brechen und dieses Programm zurück auf die Hand nehmen",
   actionBreakSubroutine: "Subroutine {number} brechen",
   targetSubroutine: "Subroutine {number}",
   actionBreakSubroutines: "{count} Subroutinen brechen",
@@ -1669,6 +1673,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTargetServer: "Cibler {server}",
   actionScoreSelectServer: "Valider : choisir {server}",
   actionStrengthIncrease: "Force {amount}",
+  actionBreakAndReturnToGrip:
+    "Neutraliser la routine {number} et reprendre ce programme en main",
   actionBreakSubroutine: "Neutraliser la routine {number}",
   targetSubroutine: "Routine {number}",
   actionBreakSubroutines: "Neutraliser {count} routines",

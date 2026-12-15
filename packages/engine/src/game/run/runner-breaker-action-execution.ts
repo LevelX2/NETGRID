@@ -110,6 +110,7 @@ export type RunnerBreakerActionExecutionHost = {
     ) => void;
   };
   effects: {
+    returnRunnerInstalledCardToGrip?: (source: CardInstanceId) => void;
     trashRunnerInstalledCardToHeap: (
       source: CardInstanceId,
       action: LegalAction,
@@ -350,6 +351,7 @@ function executeBreakSubroutineAction(
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
     recordNextSentryFreeBreakIfEarned(host, breakerId, breakAbility);
+    returnSourceToGripOnSuccess(host, breakerId, breakAbility, legalAction);
     if (breakAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
     return;
   }
@@ -464,8 +466,48 @@ function executeBreakSubroutineAction(
     host.fort.applyPostBreakStealthLoss(breakerId, legalAction);
     recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
     recordNextSentryFreeBreakIfEarned(host, breakerId, breakAbility);
+    returnSourceToGripOnSuccess(host, breakerId, breakAbility, legalAction);
     if (breakAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
   }
+}
+
+function returnSourceToGripOnSuccess(
+  host: RunnerBreakerActionExecutionHost,
+  breakerId: CardInstanceId,
+  ability: RuntimeIcebreakerAbility | undefined,
+  action: LegalAction,
+): void {
+  if (!ability?.returnsSourceToGripOnBreak) return;
+  if (
+    !host.state.runner.rig.programs.includes(breakerId) ||
+    !host.effects.returnRunnerInstalledCardToGrip
+  )
+    throw Error("successful_break_return_source_not_bound");
+  const replacedByRemoval =
+    host.state.cardInstances[breakerId]?.installedAsRunnerProgram
+      ?.removeFromGameOnLeavePlay === true;
+  host.effects.returnRunnerInstalledCardToGrip(breakerId);
+  if (
+    replacedByRemoval &&
+    host.state.specialZones?.removedFromGame.includes(breakerId)
+  ) {
+    action.payload = {
+      ...action.payload,
+      breakerRemovedOnLeavingPlay: true,
+      breakerDefinitionId: host.cards.definitionFor(breakerId).id,
+    };
+    return;
+  }
+  if (
+    !host.state.runner.grip.includes(breakerId) ||
+    host.state.runner.rig.programs.includes(breakerId)
+  )
+    throw Error("successful_break_return_source_not_moved");
+  action.payload = {
+    ...action.payload,
+    breakerReturnedToGrip: true,
+    breakerDefinitionId: host.cards.definitionFor(breakerId).id,
+  };
 }
 
 function recordBrokenSubroutineBreaker(

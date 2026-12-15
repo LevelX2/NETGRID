@@ -1,4 +1,7 @@
-import { hasVisibleTerminalEncounterPass } from "./run-window-terminal-access";
+import {
+  hasVisibleTerminalEncounterPass,
+  oneShotBreakWastesTerminalAccess,
+} from "./run-window-terminal-access";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
 import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
@@ -2061,6 +2064,12 @@ function runnerRunWindowPlanStepExclusion(
 ): SemanticRuntimeExclusion | undefined {
   const run = input.playerView.run;
   if (!run) return undefined;
+  if (oneShotBreakWastesTerminalAccess(input, action))
+    return {
+      key: "one_shot_break_would_waste_terminal_access",
+      label: "Einmaligen Bruch für den spielentscheidenden Zugriff erhalten",
+      reason: "same_source_beats_end_the_run_on_bound_terminal_access",
+    };
 
   if (
     action.type === "trash_accessed_card" &&

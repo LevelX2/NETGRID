@@ -14,7 +14,7 @@ export function expectPrintedCardFaces(
     en: { sha256: string };
   },
   cardLanguage: "de" | "en",
-  kind: "asset" | "operation" | "ice" | "agenda" | "upgrade",
+  kind: "asset" | "operation" | "ice" | "agenda" | "upgrade" | "program",
 ) {
   const renderFace = (face: ReactElement) =>
     renderToStaticMarkup(

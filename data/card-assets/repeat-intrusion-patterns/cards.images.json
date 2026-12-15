@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "240de687fdaab0a52e09a5bb6f632b4e18462a9544c27f916fc04ef964a41389",
+    "artworkManifest": "af559f0aa38627dd2cd77564b60a6c3ac068f75cb7c0b9af253f1b28f894a6c5",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -787,6 +787,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-en-6c4476f63ab0af51.webp",
         "sha256": "6c4476f63ab0af51c9a730682f51fc450fd3cec1a7d3aafe87b36abb52f45cd2"
+      }
+    },
+    {
+      "cardId": 1184,
+      "printingId": "repeat_intrusion_patterns_rip-r007",
+      "printedSpecSHA256": "4fca277345e3648f6c1be0e129f8f7dd3a57ec1ece65d4f8e5630f23a7eb5379",
+      "title": { "de": "Icepick™-Prototyp", "en": "Icepick™ Prototype" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-de-1239f9d444298046.webp",
+        "sha256": "1239f9d444298046d63aaeb84534c7f4626530edcede834d74c3c3ae841c098f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-en-232164723c7fbfad.webp",
+        "sha256": "232164723c7fbfad5b2da69adc1f9e62c6be5866d116a0e805623a05f07bf0bd"
       }
     },
     {
