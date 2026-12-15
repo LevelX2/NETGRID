@@ -209,6 +209,9 @@ export function executeRunSequenceEffect(
         ...(effect.followupRunOnEnd
           ? { followupRunOnEnd: effect.followupRunOnEnd }
           : {}),
+        ...(effect.lockChosenIceRezForRun
+          ? { lockChosenIceRezForRun: true as const }
+          : {}),
         ...(effect.bypassFirstIce !== undefined
           ? { bypassFirstIce: effect.bypassFirstIce }
           : {}),

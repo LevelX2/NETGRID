@@ -95,6 +95,7 @@ export function moveCorpCardToArchivesFaceup(
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
   removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);

@@ -604,9 +604,19 @@ function evaluateRunnerRunPath(
     params.iceEntryIndex === undefined
       ? visibleServerIce
       : visibleServerIce.slice(0, params.iceEntryIndex + 1);
-  const routeIce = projection.bypassFirstIce
+  const rawRouteIce = projection.bypassFirstIce
     ? enteredIce.slice(0, -1)
     : enteredIce;
+  const lockIndex = projection.rezLockTargetPosition;
+  const locked =
+    lockIndex === undefined ? undefined : visibleServerIce[lockIndex - 1];
+  const rezLockRemovesThreat =
+    locked !== undefined &&
+    !locked.rezzed &&
+    rawRouteIce.some((ice) => ice.instanceId === locked.instanceId);
+  const routeIce = rezLockRemovesThreat
+    ? rawRouteIce.filter((ice) => ice.instanceId !== locked.instanceId)
+    : rawRouteIce;
   const decline = params.declinedIceDeflection;
   const serverIceForVisibleRezProjection = decline
     ? routeIce.map((ice) => {
@@ -1801,6 +1811,9 @@ function evaluateRunnerRunPath(
       `run_action_projection_no_noisy_breakers:${projection.noNoisyBreakers}`,
       `run_action_projection_bypass_first_ice:${projection.bypassFirstIce}`,
       `run_action_projection_bypassed_first_ice:${bypassedFirstIce}`,
+      ...(rezLockRemovesThreat
+        ? [`run_action_rez_locked_ice_position:${lockIndex}`]
+        : []),
       `server_stealth_credits_blocked:${stealthCreditsBlocked}`,
       `risky_universal_coverage:${riskyUniversalCoverage}`,
       `probabilistic_universal_path_reachable:${probabilisticUniversalPathReachable}`,

@@ -369,6 +369,16 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "runner_run_ice_rez_lock")
+    return say(
+      "runnerRunIceRezLock",
+      {
+        server: s("serverLabel") ?? s("serverId") ?? t("card.unknown"),
+        position: known(n("icePosition")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (effect.kind === "runner_strength_bound_ice_trash")
     return say(
       "runnerStrengthBoundIceTrash",

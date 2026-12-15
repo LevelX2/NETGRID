@@ -1170,4 +1170,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1192, "icebreaker_abilities_increase_strength"],
   [1192, "stealth_break_code_gate_or_wall"],
   [1192, "stealth_break_sentry"],
+  [1196, "make_run_with_chosen_ice_rez_lock"],
 ];

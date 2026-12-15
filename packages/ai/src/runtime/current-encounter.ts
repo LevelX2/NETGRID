@@ -276,7 +276,11 @@ export function currentRunRemainingIce(input: AiDecisionInput): VisibleCard[] {
   return (
     server?.ice
       .slice(0, Math.max(0, remainingIceCount))
-      .filter((ice) => !currentRunBypassesIce(run, ice.instanceId)) ?? []
+      .filter(
+        (ice) =>
+          !currentRunBypassesIce(run, ice.instanceId) &&
+          (ice.rezzed || ice.instanceId !== run.rezLockedVisibleIceId),
+      ) ?? []
   );
 }
 

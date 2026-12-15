@@ -83,6 +83,17 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (
+    action.type === "play_event" &&
+    typeof action.payload?.runRezLockTargetPosition === "number"
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("run_rez_lock_target_server_missing");
+    return actionPresentationText(locale, "actionRunAndLockIceRez", {
+      server: localizedServerDisplayLabel(server, locale),
+      position: action.payload.runRezLockTargetPosition,
+    });
+  }
   if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
     const language = locale === "de" ? "de" : "en";
     const cost = publicCardTitle(

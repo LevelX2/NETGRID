@@ -1822,6 +1822,7 @@ export function quoteCorpRezCost(
     ],
     modifiers,
     canPay:
+      (definition.type !== "ice" || state.run?.rezLockedIceId !== iceId) &&
       state.corp.credits +
         (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=
         finalCredits &&

@@ -845,6 +845,7 @@ export type MakeRunEffectImplementation = {
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;
+  lockChosenIceRezForRun?: true;
   runTraceLinkBonus?: number;
   runTemporaryCredits?: {
     side: "runner";

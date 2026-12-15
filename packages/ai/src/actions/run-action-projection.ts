@@ -235,6 +235,14 @@ export function projectInternalRunnerRunActions(
       ...(spendLimit !== undefined ? { spendLimit } : {}),
       noNoisyBreakers: noNoisyBreakersForRunAction(action),
       bypassFirstIce: bypassFirstIceForRunAction(action),
+      ...(makeRun?.lockChosenIceRezForRun === true &&
+      typeof action.payload?.runRezLockTargetPosition === "number" &&
+      Number.isSafeInteger(action.payload.runRezLockTargetPosition) &&
+      action.payload.runRezLockTargetPosition >= 1 &&
+      action.executionParameters?.targetIceIndex ===
+        action.payload.runRezLockTargetPosition - 1
+        ? { rezLockTargetPosition: action.payload.runRezLockTargetPosition }
+        : {}),
     } satisfies Omit<
       InternalRunActionProjection,
       "targetServerId" | "targetKind" | "projectionStatus" | "evidence"

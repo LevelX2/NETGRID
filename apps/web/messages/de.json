@@ -3324,6 +3324,7 @@
       "franchiseFunded": "{source}: {amount} Franchisemarker erhalten. Bestand: {balance}.",
       "franchiseSkipped": "{source}: {amount} Franchisemarker eingesetzt; Pflichtziehen ausgelassen. Noch {balance} Marker.",
       "franchiseKept": "{source}: Pflichtziehen beibehalten; {balance} Franchisemarker bleiben.",
+      "runnerRunIceRezLock": "{source}: Run auf {server} für {paid} Credits. ICE {position} kann in diesem Run nicht gerezzt werden.",
       "runnerStrengthBoundIceTrash": "{source} opfert {cost} und trasht {target} mit Stärke {strength} für {paid} Credits.",
       "runnerBreakerStealthDrain": "{source} aktiviert den Gesamtbruch gegen {target}. Verlorene Tarncredits: {amount}.",
       "runnerStealthPassedIce": "{source} passiert {target} mit Stärke {amount} für {paid} Tarncredits.",

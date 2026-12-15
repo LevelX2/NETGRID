@@ -126,6 +126,7 @@ export function buildCanonicalPaidIceRezActions(
   iceId: CardInstanceId,
   options: CorpRezCostOptions = {},
 ): LegalAction[] {
+  if (host.state.run?.rezLockedIceId === iceId) return [];
   const variants: CorpRezCostOptions[] = [options];
   if (!options.derezDiscount)
     for (const route of currentIceRezDerezDiscounts(host.state, iceId))

@@ -52,6 +52,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunSourceDefinitionId"
   | "successfulRunSourceTitle"
   | "bypassFirstIceRemaining"
+  | "rezLockedIceId"
   | "runTraceLinkBonus"
   | "runTraceLinkBonusSourceDefinitionId"
   | "runnerRunTemporaryCredits"

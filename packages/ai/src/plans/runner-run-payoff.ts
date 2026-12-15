@@ -41,6 +41,27 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       evaluation.actionId === candidate.actionId &&
       evaluation.targetServerId === serverId,
   );
+  const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
+  if (route && rezLockPosition !== undefined) {
+    const locked = server.ice[rezLockPosition - 1];
+    if (!locked || locked.rezzed || route.pathPassability !== "reachable")
+      return false;
+    const basic = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    // Denying rez is useful only if it changes a route the Corp could defend.
+    // A rezzed target is not derezzed and a safely free direct path dominates.
+    return (
+      basic !== undefined &&
+      basic.routeQuote?.reachability !== "guaranteed_access" &&
+      (route.routeQuote?.reachability === "guaranteed_access" ||
+        (basic.unknownUnrezzedIceCount ?? 0) >
+          (route.unknownUnrezzedIceCount ?? 0))
+    );
+  }
   if (route && hasHardwareSearchOpportunity(input, route.runActionProjection))
     return true;
   return (candidate.effectTargets ?? []).some((target) => {

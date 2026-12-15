@@ -54,6 +54,7 @@ export type StartRunOptions = Pick<
   | "successfulRunSourceDefinitionId"
   | "successfulRunSourceTitle"
   | "bypassFirstIceRemaining"
+  | "rezLockedIceId"
   | "runTraceLinkBonus"
   | "runTraceLinkBonusSourceDefinitionId"
   | "runnerRunTemporaryCredits"
@@ -268,6 +269,9 @@ export function startRun(
       : {}),
     ...(options?.successfulRunSourceTitle
       ? { successfulRunSourceTitle: options.successfulRunSourceTitle }
+      : {}),
+    ...(options?.rezLockedIceId
+      ? { rezLockedIceId: options.rezLockedIceId }
       : {}),
     ...(options?.bypassFirstIceRemaining
       ? { bypassFirstIceRemaining: true }

@@ -132,6 +132,8 @@ export function rezCard(
   },
 ): boolean {
   const definition = host.cards.definitionFor(cardId);
+  if (definition.type === "ice" && host.state.run?.rezLockedIceId === cardId)
+    throw Error("corp_ice_rez_locked_for_current_run");
   if (!corpMayRezWithPrintedRestriction(host.state, definition.id))
     throw Error("corp_printed_rez_restriction_unsatisfied");
   const derezDiscount =

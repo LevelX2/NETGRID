@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6782768c6647f7796bac257c56133466fca2bb6fede73e95950f41a6f711e4d8",
+    "artworkManifest": "3bdbbff98ba38d2200eec3c64a91054b2281e660fe4c5d42e07e91820340693e",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1135,6 +1135,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-en-3f29bec8b9785a2d.webp",
         "sha256": "3f29bec8b9785a2d9bcca5a657400b73d79805fb2135a5f7e210f5bc44420c53"
+      }
+    },
+    {
+      "cardId": 1196,
+      "printingId": "repeat_intrusion_patterns_rip-r019",
+      "printedSpecSHA256": "d1dfad87d0b80f3387d44e63ac3d627819ee562bb67a209accd0020dc328505d",
+      "title": { "de": "Umgehungscode", "en": "Bypass Code" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-de-9f6482defb89636a.webp",
+        "sha256": "9f6482defb89636ae2f5771b1a71d2ea5409f0672c4031aea38bf5209b1e2aa7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-en-6dc64088513a9b5b.webp",
+        "sha256": "6dc64088513a9b5b8cbaefc1c551a746f3260a79624e7cdec1c3994a98ebab52"
       }
     },
     {
