@@ -1,3 +1,4 @@
+import { agendaAccessDeclinePayload } from "./optional-agenda-steal";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -251,7 +252,11 @@ export function buildRunnerAccessActions(
       accessServerId,
       definition,
     );
-    if (stealCostQuote.totalCost > 0) {
+    const declineReward = agendaAccessDeclinePayload(host.state, definition);
+    if (
+      stealCostQuote.totalCost > 0 ||
+      declineReward.accessAgendaDeclineGainCredits !== undefined
+    ) {
       const declineStealAction = host.actions.buildLegalAction(
         "runner",
         "decline_trash",
@@ -261,6 +266,7 @@ export function buildRunnerAccessActions(
         {
           cardId: run.accessedCardId,
           ...stealCostQuote.publicPayload,
+          ...declineReward,
         },
       );
       if (
@@ -291,7 +297,9 @@ export function buildRunnerAccessActions(
             "steal_agenda",
             `${definition.title} stehlen`,
             run.accessedCardId,
-            [{ credits: stealCostQuote.totalCost }],
+            stealCostQuote.totalCost === 0
+              ? []
+              : [{ credits: stealCostQuote.totalCost }],
             {
               cardId: run.accessedCardId,
               ...stealCostQuote.publicPayload,

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "13910a9a077e94ef876c77c46dbb6397ec10584df6c22a3d3cb0137eddc5f2f4",
+    "artworkManifest": "6f01ba2fd06649793b25b57cab938d57a6f7243ae2cb9ff36cec34ce23f87481",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -128,6 +128,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
         "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2"
+      }
+    },
+    {
+      "cardId": 1103,
+      "printingId": "repeat_intrusion_patterns_rip-c003",
+      "printedSpecSHA256": "24af8273638db2448f2215bc277292381b5ba618ae61ef3a3c4eb293226832ea",
+      "title": { "de": "Dreiste KI", "en": "Brazen AI" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-de-7a9d34bb91656d9e.webp",
+        "sha256": "7a9d34bb91656d9e292c6bce561ff570dbccc1576f273a1cb3e134c2b5ba1198"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-en-607f9224d1411856.webp",
+        "sha256": "607f9224d1411856c625bad6bcb7e8d6a451abd792cd690c6aa36651abfa2bcd"
       }
     },
     {

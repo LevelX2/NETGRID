@@ -1,3 +1,4 @@
+import { resolveAgendaAccessNoStealGain } from "./optional-agenda-steal";
 import { parseRunIdToken } from "@netgrid/shared";
 import { startCorpAccessRecovery } from "../hidden-zone/corp-hand-archive";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -321,6 +322,12 @@ export function resolveMercenaryCurrentAccessTrashChoice(
 
   const completesCurrent =
     !!currentCardId && selectedIds.includes(currentCardId);
+  if (completesCurrent)
+    resolveAgendaAccessNoStealGain(
+      host.state,
+      host.cards.definitionFor(currentCardId),
+      legalAction,
+    );
   if (
     startCorpAccessRecovery(host.state, installedTrashedIds, completesCurrent)
   )
@@ -825,6 +832,7 @@ export function trashAccessedCard(
     legalAction,
   );
   recordAccessTrashConsequences(host, cardId as CardInstanceId, definition);
+  resolveAgendaAccessNoStealGain(host.state, definition, legalAction);
   consumeAccessTrashCounters(host, definition, legalAction);
   if (
     legalAction?.side === "runner" &&
@@ -939,6 +947,7 @@ export function declineCurrentAccess(
   const cardId = run?.accessedCardId;
   if (run && cardId) {
     const definition = host.cards.definitionFor(cardId);
+    resolveAgendaAccessNoStealGain(host.state, definition, legalAction);
     const replacement = cardImplementationForDefinitionId(
       definition.id,
     )?.agendaAccessReplacement;

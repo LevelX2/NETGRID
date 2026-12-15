@@ -289,8 +289,14 @@ export function localizedActionButtonLabel(
       return actionPresentationText(locale, "actionContinueRun");
     case "access_card":
       return actionPresentationText(locale, "actionAccessCard");
-    case "decline_trash":
+    case "decline_trash": {
+      const gain = action.payload?.accessAgendaDeclineGainCredits;
+      if (typeof gain === "number" && Number.isSafeInteger(gain) && gain >= 0)
+        return actionPresentationText(locale, "actionDeclineAgendaForCredits", {
+          credits: gain,
+        });
       return actionPresentationText(locale, "actionFinishAccess");
+    }
     case "steal_agenda":
       return named("actionStealCard", "actionStealAgenda");
     case "trash_accessed_card":

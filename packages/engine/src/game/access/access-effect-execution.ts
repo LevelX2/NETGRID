@@ -608,6 +608,10 @@ export function executeCardImplementationAccessEffectStep(
 ): void {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
+    case "allow_agenda_decline_for_credits":
+      // Setting up the access publishes only the required reveal. The
+      // currently accessed agenda pays when the disposition is resolved.
+      return;
     case "clear_corp_bad_publicity": {
       const amount = host.state.corp.badPublicity;
       host.state.corp.badPublicity = 0;

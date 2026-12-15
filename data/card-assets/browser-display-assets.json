@@ -5143,6 +5143,22 @@
             }
           },
           {
+            "cardId": 1103,
+            "printingId": "repeat_intrusion_patterns_rip-c003",
+            "title": {
+              "de": "Dreiste KI",
+              "en": "Brazen AI"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-en-607f9224d1411856.webp",
+              "sha256": "607f9224d1411856c625bad6bcb7e8d6a451abd792cd690c6aa36651abfa2bcd"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-de-7a9d34bb91656d9e.webp",
+              "sha256": "7a9d34bb91656d9e292c6bce561ff570dbccc1576f273a1cb3e134c2b5ba1198"
+            }
+          },
+          {
             "cardId": 1107,
             "printingId": "repeat_intrusion_patterns_rip-c007",
             "title": {

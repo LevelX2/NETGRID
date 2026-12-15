@@ -144,6 +144,25 @@ function runWindowCandidateValue(
     if (candidate.actionType === "continue_run") return 0;
   }
   if (candidate.actionType === "steal_agenda") return 400;
+  if (candidate.actionType === "decline_trash") {
+    const action = context.input.legalActions.find(
+      (entry) => entry.actionId === candidate.actionId,
+    );
+    const card = context.input.playerView.run?.accessedCard;
+    const gain = action?.payload?.accessAgendaDeclineGainCredits;
+    if (
+      card?.known &&
+      card.type === "agenda" &&
+      action?.expiresAtStateVersion === context.input.playerView.stateVersion &&
+      action?.payload?.accessAgendaDeclineDefinitionId === card.definitionId &&
+      typeof gain === "number" &&
+      Number.isSafeInteger(gain) &&
+      gain >= 0
+    )
+      // Preserve the ordinary point advantage of a steal; the exact printed
+      // alternative remains a useful scored access head when stealing is blocked.
+      return Math.min(390, 100 + 30 * gain);
+  }
   if (candidate.actionType === "start_run" && assessedValue !== undefined)
     return assessedValue;
   if (!commitment) return assessedValue ?? 100;
