@@ -1,4 +1,5 @@
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
+import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -48,7 +49,7 @@ const sha256 = (bytes: string | Buffer) =>
 const repoFile = (file: string) => new URL(`../../../${file}`, import.meta.url);
 
 describe("English old-set ICE reuse existing artwork and frames", () => {
-  it("binds exactly 106 native ICE to canonical English text, unchanged German faces and original values", async () => {
+  it("contains exactly the 106 native old-set ICE and their variable-strength models", () => {
     const expected = Object.values(cards).filter(
       (card) =>
         card.type === "ice" &&
@@ -61,12 +62,16 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
     expect(
       entries.filter((c) => c.header.strength === "X").map((c) => c.cardId),
     ).toEqual([78, 83]);
-    const personalRoot = await mkdtemp(
-      path.join(tmpdir(), "netgrid-ice-images-"),
-    );
-    const personalStore = new CardImageStore({ root: personalRoot });
-    try {
-      for (const entry of entries) {
+  });
+
+  it.each(entries)(
+    "binds $printingId ($cardId) to canonical English text, unchanged German faces and original values",
+    async (entry) => {
+      const personalRoot = await mkdtemp(
+        path.join(tmpdir(), "netgrid-ice-images-"),
+      );
+      const personalStore = new CardImageStore({ root: personalRoot });
+      try {
         const card = cards[entry.cardId]!;
         const german = localizedDeCardSkinData.cards.find(
           (c) => c.cardId === entry.cardId,
@@ -142,11 +147,11 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
             );
             await validateFullCardImage(bytes);
           }
+      } finally {
+        await rm(personalRoot, { recursive: true, force: true });
       }
-    } finally {
-      await rm(personalRoot, { recursive: true, force: true });
-    }
-  }, 30_000);
+    },
+  );
 
   it("renders deck and game faces in both languages without duplicate printed overlays, while unknown ICE stays hidden", () => {
     for (const entry of entries)
@@ -167,9 +172,22 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
 
   it("keeps corrupted registered English bindings fail-closed while the separate German edition remains valid", async () => {
     const entry = entries[0]!;
-    const original = entry.en.file;
+    const binding = fullCardImageCollections
+      .find(
+        ({ assetDirectory }) => assetDirectory === "generated-corporation-ice",
+      )
+      ?.data.cards.find((card) => card.cardId === entry.cardId);
+    if (!binding) throw Error("Missing active ice image binding");
+    const original = binding.en.file;
+    const expected = {
+      printingId: entry.printingId,
+      file: original,
+      sha256: binding.en.sha256,
+    };
+    expect(original).toBe(entry.en.file);
+    expect(fullCardImageAsset(entry.cardId, "en")).toEqual(expected);
     try {
-      entry.en.file = original.replace("-en-", "-de-");
+      binding.en.file = original.replace("-en-", "-de-");
       expect(fullCardImageAsset(entry.cardId, "en")).toBeUndefined();
       expect(
         localCardImageUrl(entry.cardId, { language: "en" }),
@@ -188,8 +206,9 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
         ),
       ).resolves.toMatchObject({ kind: "localized_de" });
     } finally {
-      entry.en.file = original;
+      binding.en.file = original;
     }
+    expect(fullCardImageAsset(entry.cardId, "en")).toEqual(expected);
   });
 
   it("keeps native installations hidden and renders every native rez variant in DE/EN/FR from both views", () => {

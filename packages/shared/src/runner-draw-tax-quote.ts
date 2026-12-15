@@ -22,6 +22,8 @@ export type RunnerDrawTaxQuote = {
       projectedCreditsPaid: number;
       projectedTagsAdded: number;
       creditsAfterResourceEffectsAndTaxes: number;
+      /** Actual liquid income after costs/modifiers; required for a live credit formula. */
+      projectedCreditsGained?: number;
       /** Conditional later response; no tags have been removed by this quote. */
       deferredTagRemoval?: {
         mode: "up_to_amount";

@@ -151,6 +151,10 @@ export type CardMechanicalDefinition = {
   advanceable?: {
     while: "installed_before_and_after_rez";
   };
+  /** Restricts Corp scoring only; accessing and stealing remain independent. */
+  scoreRestriction?: {
+    kind: "not_installed_this_turn";
+  };
   printedSubroutines?: readonly CardPrintedSubroutineImplementation[];
   selfRezCostModifiers?: readonly CardSelfRezCostModifierImplementation[];
   selfRezAdditionalCosts?: readonly CardSelfRezAdditionalCostImplementation[];
@@ -436,6 +440,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpRootRezCreditOutcome"
     | "creditLossRecovery"
     | "advanceable"
+    | "scoreRestriction"
     | "printedSubroutines"
     | "selfRezCostModifiers"
     | "selfRezAdditionalCosts"

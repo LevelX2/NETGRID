@@ -19,6 +19,7 @@ import {
 import { corpRestrictedCreditProjection } from "./corp-restricted-credit-projection";
 import { corpScoreCreditOutcomeProjection } from "./corp-score-credit-outcome-projection";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { validateRunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 
 export type RootRezCreditOutcomeProjectionStatus =
   | { status: "not_applicable" }
@@ -109,6 +110,13 @@ export function actionEconomyProjectionFor(
   const grossLiquidCreditGain =
     rootRezGrossGain ?? payloadGain ?? basicActionGain;
   const creditCost = Math.max(0, candidate.costProfile.creditCost ?? 0);
+  const orderedResources = validateRunnerDrawTaxQuote(action);
+  const netLiquidCreditGain =
+    orderedResources?.complete &&
+    orderedResources.projectedCreditsGained !== undefined
+      ? orderedResources.creditsAfterResourceEffectsAndTaxes -
+        orderedResources.creditsBeforeAction
+      : (grossLiquidCreditGain ?? 0) - creditCost;
   const clickCost = Math.max(0, candidate.costProfile.clickCost ?? 0);
   const storedCreditsAdded = positiveNumber(
     action.payload?.hostedCreditAddAmount,
@@ -254,7 +262,7 @@ export function actionEconomyProjectionFor(
     ...(grossLiquidCreditGain !== undefined
       ? [
           `gross_liquid_credit_gain:${grossLiquidCreditGain}`,
-          `net_liquid_credit_gain:${grossLiquidCreditGain - creditCost}`,
+          `net_liquid_credit_gain:${netLiquidCreditGain}`,
         ]
       : []),
     ...(storedCreditsAdded !== undefined
@@ -322,7 +330,7 @@ export function actionEconomyProjectionFor(
     ...(grossLiquidCreditGain !== undefined
       ? {
           grossLiquidCreditGain,
-          netLiquidCreditGain: grossLiquidCreditGain - creditCost,
+          netLiquidCreditGain,
           ...(action.side === "corp"
             ? { corpStandardCreditGain: grossLiquidCreditGain }
             : {}),

@@ -154,6 +154,7 @@ export function resolvePrintedDamageSubroutine(
   const run = mustRun(state);
   const { definition, subroutine, subroutineIndex, legalAction } = options;
   const damageType = subroutine.damageType ?? "net";
+  const preventable = subroutine.preventable !== false;
   if (
     subroutine.derivedAmount?.kind === "relative_ice_dynamic_damage" &&
     subroutine.amount === undefined
@@ -163,6 +164,7 @@ export function resolvePrintedDamageSubroutine(
   const apNetDamageReducerSourceDefinitionId =
     runnerApNetDamageReducerSourceDefinitionId(host);
   const microtechApNetReduction =
+    preventable &&
     damageType === "net" &&
     printedAmount > 1 &&
     cardHasSubtype(definition, "ap") &&
@@ -200,6 +202,7 @@ export function resolvePrintedDamageSubroutine(
     };
   }
   if (
+    preventable &&
     legalAction &&
     host.callbacks.openDamageResolutionWindow(event, legalAction)
   ) {
