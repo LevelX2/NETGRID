@@ -99,13 +99,15 @@ unter `card-images/` und lokalisierte deutsche Bilder unter
 Die gemeinsame Adresse für Administrator und Spieler lautet
 [https://vmd216724.contaboserver.net/](https://vmd216724.contaboserver.net/).
 Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
-Der bisherige Windows-Starter öffnet über den lokalen Tunnel eine Weiterleitung.
+Der frühere Windows-Starter und der lokale Vertrauenseintrag für
+`127.0.0.1` wurden entfernt. Die Spielersicherung verwendet den SSH-Agent
+unabhängig vom Browser.
 Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
 | Dienst | Bindung auf dem VPS | Aufgabe |
 | --- | --- | --- |
 | nginx | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
-| nginx | 127.0.0.1:18443 | Healthcheck des alten Starters und Weiterleitung |
+| nginx | 127.0.0.1:18443 | VPS-interner Healthcheck und Weiterleitung |
 | netgrid-web | 127.0.0.1:19124 | Next.js, Kartenkatalog, Kartenbilder und Deckeditor |
 | netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
 
@@ -143,7 +145,9 @@ Der öffentliche Stand ist Build `11723` aus `16364ac7b` mit
 Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
 `systemctl daemon-reload` ausführen und die Zugangsschicht
 `private-access-11721` mit `with-acme.conf` aktivieren. Dann ist die
-Anmeldung für externe Spieler nicht erreichbar.
+Anmeldung für externe Spieler nicht erreichbar. Für Browserzugriffe im
+Tunnelbetrieb müssten die lokale Weiterleitung und das Vertrauen in das
+geprüfte Loopback-Zertifikat erneut eingerichtet werden.
 Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
 `/home/ubuntu/netgrid-packages/`.
 
@@ -178,9 +182,9 @@ beschreibbaren `client_body_temp_path`.
 
 ### Anmeldung und Einladungen
 
-Ohne Sitzung zeigt die Startseite die Anmeldung. Auch die Annahme eines
-Einladungs- oder Rücksetzcodes und der reduzierte Healthcheck für den
-Starter sind ohne Sitzung erreichbar. nginx prüft die Sitzung über
+Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen
+eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
+auf dem VPS lokal erreichbar. nginx prüft die Sitzung über
 `/api/account/session` vor der Spieloberfläche, den Spieldaten und dem
 WebSocket-Upgrade. Die Anwendung prüft weiterhin Rollen, CSRF und
 Matchberechtigungen. Die gemeinsame Gastbibliothek, Wartung und
