@@ -846,7 +846,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### RIP-C077 · Simon Graves
 
-**Upgrade – Sysop / Ambush / RIP** · Rez 5 · Trashkosten 4 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 2 · Spalte 1
+**Upgrade – Sysop / Ambush / RIP** · Rez 5 · Trashkosten 4 · Rare · [ID 1177](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 2 · Spalte 1
 
 **DE** Greift der Runner auf Simon Graves zu, erhält jeder Icebreaker einen RIP-Marker. Ignoriere diesen Effekt, wenn Simon Graves nicht gerezzt ist.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.

@@ -1092,4 +1092,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1141, "subroutine_brain_damage_first"],
   [1141, "subroutine_brain_damage_second"],
   [1107, "access_mark_all_installed_runner_icebreakers"],
+  [1177, "access_mark_all_installed_runner_icebreakers"],
 ];

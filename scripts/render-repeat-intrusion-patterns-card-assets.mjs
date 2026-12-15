@@ -53,6 +53,8 @@ const families = {
 const subtypeLabels = {
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
+  sysop: ["Sysop", "Sysop"],
+  ambush: ["Hinterhalt", "Ambush"],
   ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
   deckrash: ["DecKrash", "DecKrash"],
