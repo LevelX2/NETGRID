@@ -750,6 +750,7 @@ export type CardResolvedPrintedSubroutineImplementation =
       kind: "damage";
       damageType: "net" | "brain";
       amount: CardPrintedDamageAmount;
+      damagePerRunnerIcebreakerCounter?: "rip";
       preventable: boolean;
       endRunAfterDamage?: true;
       text: string;

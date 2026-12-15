@@ -35,3 +35,15 @@ der aktuelle Markerbestand werden vor der Ausführung erneut geprüft.
 Programmverluste und etwaige Prävention gehören dem bestehenden Trash-Owner.
 Der Ambush-Owner bewertet nur aus der Engine-Wahl und der bekannten
 sichtbaren Zielmenge bindbare Programme, ohne verdeckte Karten zu lesen.
+
+## Schadensmenge aus öffentlichen RIP-Markern
+
+Eine gedruckte Schadenssubroutine kann die Schadensmenge pro RIP-Marker
+deklarieren. Der positive Multiplikator bezieht sich auf alle installierten,
+aufgedeckten und vom Runner kontrollierten Icebreaker, nicht nur auf den
+gegenwärtig benutzten. Die gemeinsame Begegnungsableitung bindet bei
+normalen und vorübergehenden Begegnungen dieselbe Menge für Ausführung,
+PlayerView und Planung. Null Marker bedeuten null Schaden, ohne
+Schadenspräventionsfenster oder Zufallszugriff; eine separate Runende-
+Subroutine bleibt wirksam. Die Markierung der verwendeten Icebreaker
+geschieht weiterhin erst nach der Begegnung.

@@ -3267,6 +3267,18 @@ function assertCapabilityIdentities(
         `${currentPath}.additionalCopiesPerRunnerIcebreakerCounter`,
         "requires a direct RIP-counter-repeated printed run end",
       );
+    if (
+      record.damagePerRunnerIcebreakerCounter !== undefined &&
+      (record.kind !== "damage" ||
+        record.damagePerRunnerIcebreakerCounter !== "rip" ||
+        !Number.isSafeInteger(record.amount) ||
+        (record.amount as number) <= 0 ||
+        !/^\$cardSpec\.engine\.printedSubroutines\[\d+\]$/.test(currentPath))
+    )
+      invalid(
+        `${currentPath}.damagePerRunnerIcebreakerCounter`,
+        "requires a positive multiplier on direct RIP-counter-scaled printed damage",
+      );
     for (const displayField of FORBIDDEN_ENGINE_DISPLAY_FIELDS)
       if (Object.hasOwn(record, displayField))
         throw new CardSpecValidationError(

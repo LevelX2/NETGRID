@@ -259,6 +259,7 @@ const FIXED_ROUTINE_FIELDS = {
   amount: true,
   derivedAmount: false,
   damageType: true,
+  damagePerRunnerIcebreakerCounter: false,
   preventable: true,
   endRunAfterDamage: true,
   dieFaces: false,

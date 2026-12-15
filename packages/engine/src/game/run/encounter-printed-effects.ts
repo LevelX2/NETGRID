@@ -160,6 +160,8 @@ export function resolvePrintedDamageSubroutine(
     subroutine.amount === undefined
   )
     throw new Error("runtime_unresolved_derived_damage_subroutine");
+  if (subroutine.damagePerRunnerIcebreakerCounter !== undefined)
+    throw Error("runtime_unresolved_counter_scaled_damage_subroutine");
   const printedAmount = subroutine.amount ?? 1;
   const apNetDamageReducerSourceDefinitionId =
     runnerApNetDamageReducerSourceDefinitionId(host);

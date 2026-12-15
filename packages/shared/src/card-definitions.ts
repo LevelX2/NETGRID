@@ -114,6 +114,7 @@ export type SubroutineDefinition = {
     ownerCapabilityKey: string;
   };
   damageType?: DamageType;
+  damagePerRunnerIcebreakerCounter?: "rip";
   /** Whether damage from this subroutine permits prevention; absent means true. */
   preventable?: boolean;
   /** One damage subroutine also ends the run when it resolves. */

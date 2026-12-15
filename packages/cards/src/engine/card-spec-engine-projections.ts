@@ -354,6 +354,12 @@ export function projectPrintedSubroutines(
             ? { endRunAfterDamage: true as const }
             : {}),
           ...amount,
+          ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+            ? {
+                damagePerRunnerIcebreakerCounter:
+                  subroutine.damagePerRunnerIcebreakerCounter,
+              }
+            : {}),
         } satisfies SubroutineDefinition;
       }
       if (
