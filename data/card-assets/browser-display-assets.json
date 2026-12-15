@@ -5239,6 +5239,22 @@
             }
           },
           {
+            "cardId": 1132,
+            "printingId": "repeat_intrusion_patterns_rip-c032",
+            "title": {
+              "de": "Mündliche Prüfung",
+              "en": "Oral Exam"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-en-62f63540ea271f51.webp",
+              "sha256": "62f63540ea271f51bd173c6af97ec013aa22cdaf870584b933623316bb9a3fb8"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-de-3248ba4df72a0f32.webp",
+              "sha256": "3248ba4df72a0f327c8b0cb931a1a985c3d1fe967079cb55a689393fead87106"
+            }
+          },
+          {
             "cardId": 1133,
             "printingId": "repeat_intrusion_patterns_rip-c033",
             "title": {

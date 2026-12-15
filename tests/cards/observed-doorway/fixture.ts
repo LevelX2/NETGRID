@@ -8,16 +8,22 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
-export function observedDoorwayFixture(marked: boolean) {
+export function observedDoorwayFixture(
+  marked: boolean,
+  iceDefinitionId = 1131,
+) {
   let s = createGameAfterSetup({
-    seed: "rip-observed-doorway",
+    seed: "rip-counter-gate-" + iceDefinitionId,
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
       cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 226, quantity: 1 }],
     },
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
-      cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 1131, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        { id: iceDefinitionId, quantity: 1 },
+      ],
     },
   });
   s = apply(s, "corp", (a) => a.type === "mandatory_draw");
@@ -25,7 +31,7 @@ export function observedDoorwayFixture(marked: boolean) {
   s.runner.credits = 5;
   s.runner.clicks = 4;
   s.corp.credits = 5;
-  const ice = putCorpIceOnServer(s, "rd", 1131);
+  const ice = putCorpIceOnServer(s, "rd", iceDefinitionId);
   const breaker = installRunnerProgramForTest(s, 226);
   if (marked) setCardCounterForTest(s, breaker, "rip", 1);
   const before = s;

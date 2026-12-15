@@ -1067,4 +1067,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1179, "icebreaker_abilities_increase_strength"],
   [1131, "mark_used_icebreakers_after_encounter"],
   [1131, "subroutine_end_run"],
+  [1132, "mark_used_icebreakers_after_encounter"],
+  [1132, "subroutine_end_run"],
 ];
