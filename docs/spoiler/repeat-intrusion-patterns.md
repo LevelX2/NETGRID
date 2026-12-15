@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 56 spielbar · 98 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 57 spielbar · 97 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 13 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 14 von 77 Karten spielbar
 
 ### Programm
 
@@ -1036,7 +1036,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R017 · Überwachung / Surveillance
 
-**Programm** · Installation 0 · MU 1 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**Programm** · Installation 0 · MU 1 · Uncommon · [ID 1194](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r017_surveillance.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** Erhalte am Ende deines Zuges [1] für jeden Run, den du durchgeführt hast.
 

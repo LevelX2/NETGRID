@@ -100,6 +100,30 @@ export function formatSemanticChronicleEffect(
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"
       : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && effect.reason === "runner_run_history_end_turn_income") {
+    const runCount = positiveIntegerValue(effect.runCount);
+    if (
+      !knownSourceTitle ||
+      !runCount ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("chronicle_runner_run_history_income_receipt_invalid");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "economy",
+      importance: "normal",
+      visibility,
+      title: translate("details.runnerRunHistoryIncome", {
+        source: knownSourceTitle,
+        amount,
+        runCount,
+      }),
+      chips: [],
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
+    };
+  }
   if (visibility === "public" && kind === "prohibit_server_run") {
     if (
       sourceDefinitionId === undefined ||

@@ -3185,6 +3185,7 @@
       "installedCardSacrificePaid": "{source}: {card} in {server} als Kosten getrasht und {amount, plural, one {# Credit} other {# Credits}} bezahlt.",
       "breakerRemovedOnLeavingPlay": "{source} wurde beim Verlassen des Spiels aus der Partie entfernt.",
       "breakerReturnedToGrip": "{source} kam zurück auf die Hand.",
+      "runnerRunHistoryIncome": "{source}: {amount} {amount, plural, one {Credit} other {Credits}} für {runCount} {runCount, plural, one {Run} other {Runs}} in diesem Zug.",
       "sourceTrashed": "{source} wurde getrasht.",
       "damagePreventionOpened": "{source}: Der Runner entscheidet, ob er {amount} {damage} mit {sources} verhindert.",
       "damagePreventionOverloaded": "{source} überlastet: {prevented} {damage} für den Runner verhindert; {final} bleiben.",

@@ -41,6 +41,8 @@ export type AdditionalActivatedCardAbilityTiming = {
 };
 
 export type CardLifecycleTriggeredAbilityImplementation = {
+  /** Mandatory end-of-Runner-turn credit settlement, not a separate action. */
+  mandatory?: true;
   condition?: CardConditionImplementation;
   /**
    * Explicit author guarantee for simultaneous copies of this lifecycle
