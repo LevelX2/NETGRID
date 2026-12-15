@@ -23,9 +23,6 @@ const root = realpathSync(process.argv[2]);
 checkTree(root);
 const info = JSON.parse(readFileSync(path.join(root, "build.json"), "utf8"));
 const sharp = createRequire(path.join(root, "server.mjs"))("sharp");
-await sharp({ create: { width: 1, height: 1, channels: 3, background: "red" } })
-  .png()
-  .toBuffer();
 const worker = new Worker(path.join(root, "server.mjs"), {
   workerData: "netgrid-ai-decision",
   env: { NETGRID_RUNTIME_PROFILE: "release" },
@@ -113,6 +110,26 @@ async function handshake(server, from) {
   });
 }
 try {
+  // A synthetic WebP exercises the external image root without any personal files.
+  const manifest = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../data/card-assets/runner-programs/cards.images.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const [sample] = manifest.cards;
+  const imageRoot = path.join(data, "card-images");
+  const file = path.resolve(imageRoot, sample.en.file);
+  assert.ok(file.startsWith(imageRoot + path.sep) && file.endsWith(".webp"));
+  mkdirSync(path.dirname(file), { recursive: true });
+  await sharp({
+    create: { width: 64, height: 96, channels: 3, background: "red" },
+  })
+    .webp()
+    .toFile(file);
   const serverPort = await freePort();
   const webPort = await freePort();
   assert.notEqual(serverPort, webPort);
@@ -164,6 +181,14 @@ try {
     catalog.cards.length > 0 &&
       !catalog.cards.some((card) => card.setId === "testset"),
   );
+  const thumb = await ready(
+    web + "/api/card-images/" + sample.cardId + "?variant=thumb",
+  );
+  assert.equal(thumb.headers.get("content-type"), "image/webp");
+  const metadata = await sharp(
+    Buffer.from(await thumb.arrayBuffer()),
+  ).metadata();
+  assert.equal(metadata.format, "webp");
   const { snapshots } = await (
     await ready(web + "/api/decks/snapshots")
   ).json();
@@ -191,7 +216,16 @@ try {
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(result.mode, "ai_vs_ai");
+  assert.ok(result.summary.actions > 0);
+  assert.equal(result.summary.replayOk, true);
+  assert.equal(result.summary.runtimeFailures.length, 0);
   assert.match(result.summary.finalStateHash, /^fnv1a:/);
+  const repeat = await simulation(origin);
+  assert.equal(repeat.status, 200);
+  assert.equal(
+    (await repeat.json()).summary.finalStateHash,
+    result.summary.finalStateHash,
+  );
   assert.ok(
     statSync(path.join(data, "runtime/multiplayer/netgrid.sqlite")).size > 0,
   );
