@@ -32,6 +32,7 @@ const cards = [
   { cardId: 1115, kind: "ice", number: "c015" },
   { cardId: 1117, kind: "ice", number: "c017" },
   { cardId: 1171, kind: "upgrade", number: "c071" },
+  { cardId: 1172, kind: "upgrade", number: "c072" },
   { cardId: 1142, kind: "ice", number: "c042" },
   { cardId: 1144, kind: "ice", number: "c044" },
 ] as const;

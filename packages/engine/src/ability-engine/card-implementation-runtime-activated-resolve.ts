@@ -1,3 +1,7 @@
+import {
+  bindSingleVirusCounterRemoval,
+  executeSingleVirusCounterRemoval,
+} from "../game/counters/single-virus-counter-removal";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -66,6 +70,47 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    if (
+      initialMatch.ability.effects.some(
+        (effect) => effect.kind === "remove_one_public_virus_counter",
+      )
+    ) {
+      if (
+        legalAction.side !== "corp" ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("single_virus_counter_effect_contract_invalid");
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = bindSingleVirusCounterRemoval(state, legalAction);
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      executeSingleVirusCounterRemoval(
+        state,
+        legalAction,
+        target,
+        initialMatch.definition.id,
+        initialMatch.definition.title,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+        singleVirusCounterRemoved: 1,
+        singleVirusCounterCreditsPaid: legalAction.costs[0]?.credits ?? 0,
+      };
+      return true;
+    }
     const heap = initialMatch.ability.effects.find(
       (x) => x.kind === "install_faceup_heap_program",
     );

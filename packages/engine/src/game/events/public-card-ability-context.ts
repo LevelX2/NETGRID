@@ -16,6 +16,19 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (legalAction.payload?.singleVirusCounterRemoved === 1) {
+    const { sourceDefinitionId, singleVirusCounterCreditsPaid } =
+      legalAction.payload;
+    if (
+      !isCardDefinitionId(sourceDefinitionId) ||
+      typeof singleVirusCounterCreditsPaid !== "number"
+    )
+      throw Error("public_single_virus_counter_removal_unbound");
+    Object.assign(context, {
+      sourceDefinitionId,
+      singleVirusCounterCreditsPaid,
+    });
+  }
   const revealedInstall = legalAction.payload;
   if (
     revealedInstall?.cardImplementationEffectKind ===

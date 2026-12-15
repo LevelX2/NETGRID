@@ -59,6 +59,7 @@ export type CardEffectImplementation =
   | ReturnSourceToGripIfPaidEffectImplementation
   | AddCountersToSourceEffectImplementation
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
+  | { kind: "remove_one_public_virus_counter"; visibility: "public" }
   | DamageEffectImplementation
   | TraceEffectImplementation
   | MakeRunEffectImplementation

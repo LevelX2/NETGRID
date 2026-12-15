@@ -34,6 +34,37 @@ export function localizedActionButtonLabel(
   cardContext = false,
 ): string {
   if (
+    action.payload?.cardImplementationEffectKind ===
+    "remove_one_public_virus_counter"
+  ) {
+    const p = action.payload;
+    const def = localizedActionDefinitionTitle(
+      p.singleVirusCounterTargetDefinitionId,
+      cardPresentationsById,
+    );
+    const server =
+      typeof p.singleVirusCounterTargetServerId === "string"
+        ? localizedServerDisplayLabel(
+            p.singleVirusCounterTargetServerId,
+            locale,
+          )
+        : undefined;
+    const position =
+      typeof p.singleVirusCounterTargetPosition === "string"
+        ? Number(p.singleVirusCounterTargetPosition.split(":")[1]) + 1
+        : undefined;
+    return actionPresentationText(locale, "actionSingleVirusCounterRemoval", {
+      target:
+        def && typeof p.singleVirusCounterTargetPublicPosition === "number"
+          ? `${def} #${p.singleVirusCounterTargetPublicPosition}`
+          : server && position
+            ? `${server} · ICE ${position}`
+            : (server ??
+              actionPresentationText(locale, "actionVirusCounterCorpPool")),
+      cost: action.costs[0]?.credits ?? 0,
+    });
+  }
+  if (
     action.type === "trigger_ability" &&
     action.payload?.abilityKind === "corp_trash_installed_runner_resource"
   ) {
