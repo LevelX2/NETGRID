@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **96 Karten**:
-**15 aus Chrysalid Matrix und 81 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **97 Karten**:
+**15 aus Chrysalid Matrix und 82 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 81 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 82 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **132 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **131 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -57,6 +57,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R001 |   1178 | [AutoCyph™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts)                    | Programm  | Nach bezahlter Installation verpflichtender Run auf ein zulässiges Fort ohne weiteren Aktionsverbrauch. Normaler Decoder mit Standardkosten.                               | Eigene Vollkarte in DE und EN                   |
 | RIP-R003 |   1180 | [AutoPing™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts)                    | Programm  | Normaler Killer mit bezahltem Sentry-Bruch und verpflichtendem Run nach erfolgreicher Installation.                                                                        | Eigene Vollkarte in DE und EN                   |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
+| RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
 | RIP-C032 |   1132 | [Oral Exam](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c032_oral-exam.card-spec.ts)                                       | ICE       | Gleiche öffentliche RIP-Bedingung und Begegnungsmarkierung wie Observed Doorway; Rez 4 und Stärke 3.                                                                       | Eigene Vollkarte in DE und EN                   |
 | RIP-C035 |   1135 | [Picket Fence](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec.ts)                                 | ICE       | Wall mit Stärke 0, Rez 2 und derselben RIP-Bedingung samt öffentlicher Begegnungsmarkierung.                                                                               | Eigene Vollkarte in DE und EN                   |
@@ -146,7 +147,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 81 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 82 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -314,7 +315,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
 | RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |
-| RIP-C030 | Maze of Thorns               | E      | Runweiter Zusatzschaden bei jeder nicht gebrochenen aufzulösenden Subroutine; neuer Auflösungshook.                           |
 | RIP-C045 | Bio-Feedback                 | E      | Bis zwei Cybernetics-Hardwareziele als Trash vor unverhinderbarem Meat-Schaden; Zielfilter/Sequenz ergänzen.                  |
 | RIP-C046 | Corporate Bribery            | G      | Agendapunkt anbieten, Runner-Annahme abwarten, danach vereinbarte Nichtagenden entfernen.                                     |
 | RIP-C047 | Corporate Payoff             | G      | Credits anbieten und nur nach Runner-Annahme mit Entfernung einer Karte austauschen.                                          |

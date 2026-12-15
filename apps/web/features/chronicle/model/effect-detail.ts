@@ -368,6 +368,24 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "run_unbroken_subroutine_damage")
+    return say(
+      effect.reason === "damage_window_opened"
+        ? "unbrokenRoutineDamageOffered"
+        : "unbrokenRoutineDamageApplied",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        number: known(
+          n("subroutineIndex") === undefined
+            ? undefined
+            : n("subroutineIndex")! + 1,
+        ),
+        amount: known(n("amount")),
+        trashed: known(n("cardsTrashed")),
+      },
+      "danger",
+    );
   if (effect.kind === "ice_strength_copy" && effect.reason === "copy_offered")
     return say("encounterStrengthCopyOffered", {}, "run");
   if (effect.kind === "ice_strength_copy" && effect.reason === "copy_declined")
@@ -856,6 +874,7 @@ const SUBROUTINE_OUTCOMES = new Set([
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
   "set_run_rip_break_subroutine_cost_modifier",
+  "set_run_unbroken_subroutine_damage",
   "set_run_future_end_the_run_subroutine",
   "set_run_active_ice_program_trash",
   "set_run_future_strength_bonus",

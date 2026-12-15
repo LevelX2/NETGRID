@@ -233,6 +233,19 @@ export function printedSubroutineDefinitionForImplementation(
       ...(breakTags.length ? { breakTags } : {}),
     };
   }
+  if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("run_unbroken_subroutine_damage_amount_invalid");
+    return {
+      ...identity,
+      type: "set_run_unbroken_subroutine_damage",
+      amount: subroutine.amount,
+      damageType: subroutine.damageType,
+      ...(subroutine.breakTags?.length
+        ? { breakTags: [...subroutine.breakTags] }
+        : {}),
+    };
+  }
   if (subroutine.kind === "run_duration_cannot_jack_out") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
     return {

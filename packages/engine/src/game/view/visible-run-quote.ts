@@ -389,6 +389,8 @@ function visibleUnbrokenRunEffectForSubroutine(
   switch (subroutine.type) {
     case "set_run_future_end_the_run_subroutine":
       return { addsFutureEndTheRunSubroutines: 1 };
+    case "set_run_unbroken_subroutine_damage":
+      return amount > 0 ? { causesDamageOrProgramTrash: true } : undefined;
     case "set_run_rip_break_subroutine_cost_modifier": {
       // A breaker already used on this ICE will be marked when it passes,
       // even if the surcharge is not active yet. No hidden rig data is read.

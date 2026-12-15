@@ -822,6 +822,12 @@ export type CardResolvedPrintedSubroutineImplementation =
       breakTags?: readonly string[];
     }
   | {
+      kind: "run_duration_damage_per_unbroken_subroutine";
+      damageType: "net";
+      amount: number;
+      breakTags?: readonly string[];
+    }
+  | {
       kind: "run_duration_cannot_jack_out";
       text: string;
       breakTags?: readonly string[];
