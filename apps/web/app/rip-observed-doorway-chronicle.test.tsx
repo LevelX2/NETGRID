@@ -109,39 +109,29 @@ const mutationWording = [
 ] as const;
 
 it.each(
-  [1131, 1132, 1135, 1137, 1129, 1116, 1134, 1118, 1114, 1120, 1141].flatMap(
-    (id) =>
-      mutationWording.map(
-        ([locale, ...words]) => [locale, id, ...words] as const,
-      ),
+  [
+    1131, 1132, 1135, 1137, 1129, 1116, 1134, 1118, 1114, 1120, 1141, 1117,
+  ].flatMap((id) =>
+    mutationWording.map(
+      ([locale, ...words]) => [locale, id, ...words] as const,
+    ),
   ),
 )(
   "renders added and removed RIP counters in the actual %s chronicle for both sides (ICE %i)",
   (locale, id, added, removed, afterAdd, afterRemove) => {
-    const f = observedDoorwayFixture(
-      false,
-      id,
-      id === 1118 || id === 1120 || id === 1141
-        ? 1180
-        : id === 1114
-          ? 248
-          : undefined,
-    );
+    const breakerId = [1118, 1120, 1141].includes(id)
+      ? 1180
+      : [1114, 1117, 1134, 1135].includes(id)
+        ? 248
+        : 226;
+    const f = observedDoorwayFixture(false, id, breakerId);
     const pumped = apply(
       f.encounter,
       "runner",
       (a) => a.type === "pump_breaker" && a.source === f.breaker,
     );
     const marked = apply(pumped, "runner", (a) => a.type === "continue_run");
-    const paid = observedDoorwayFixture(
-      true,
-      id,
-      id === 1118 || id === 1120 || id === 1141
-        ? 1180
-        : id === 1114
-          ? 248
-          : undefined,
-    );
+    const paid = observedDoorwayFixture(true, id, breakerId);
     const cleared = apply(
       paid.before,
       "runner",
@@ -183,15 +173,7 @@ it.each(
           const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
           expect(text).toContain(operation);
           expect(text).toContain(total);
-          expect(text).toContain(
-            titles[
-              id === 1135 || id === 1134 || id === 1114
-                ? 248
-                : id === 1118 || id === 1120 || id === 1141
-                  ? 1180
-                  : 226
-            ]!.title,
-          );
+          expect(text).toContain(titles[breakerId]!.title);
           if (state === marked) {
             const source = titles[id]!.title;
             expect(text).toContain(source);

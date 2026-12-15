@@ -90,6 +90,9 @@ export function effectiveIceRunSubroutines(
     ),
     // Scored sources depend continuously on current counters, not encounter entry.
     ...scoredConditionalSubroutinesForIce(state, iceId),
+    // Repeated public-counter slots are last so changing the count never
+    // renumbers a different printed or dynamically added subroutine.
+    ...publicDerivation.counterRepeatedSubroutines,
   ];
   return orderedBaseSubroutines
     .flatMap((subroutine) =>

@@ -59,7 +59,14 @@ export function printedSubroutineDefinitionForImplementation(
     subroutine.kind === "end_the_run" ||
     subroutine.kind === "end_the_run_if_last_passage_resolved"
   ) {
-    return { ...identity, type: subroutine.kind };
+    return {
+      ...identity,
+      type: subroutine.kind,
+      ...(subroutine.kind === "end_the_run" &&
+      subroutine.additionalCopiesPerRunnerIcebreakerCounter === "rip"
+        ? { additionalCopiesPerRunnerIcebreakerCounter: "rip" as const }
+        : {}),
+    };
   }
   if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter") {
     if (!Number.isSafeInteger(subroutine.minimum) || subroutine.minimum <= 0)

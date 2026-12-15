@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "4517a50e24454a4fd0d6d9bd0c28518b33e3f862517f66333046ff32ec150e6a",
+    "artworkManifest": "cb6a00f30196b6a8f47186d45e92e3166bbbddc0bf1edc2eeac868c047ddc76c",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "6d3e302f6b6d3430930a776ba843ed7e539eedd5f622d45e01b37dd4cf25af5e",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -229,6 +229,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-en-b30375fdf8598c89.webp",
         "sha256": "b30375fdf8598c898719051fc9b00ed12289a74fcb2a0c228129ccfed4e8ee97"
+      }
+    },
+    {
+      "cardId": 1117,
+      "printingId": "repeat_intrusion_patterns_rip-c017",
+      "printedSpecSHA256": "ebb8a2fe81c945e8808b607c237405b27165b136aef16499621554f6dacdcf88",
+      "title": { "de": "Konzentrische Mauern", "en": "Concentric Walls" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-de-f7caaef12aa39246.webp",
+        "sha256": "f7caaef12aa39246c5d45789bdd4936120e992bdd4482e7936441d99217249c1"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-en-c4fa3a4a425f39e4.webp",
+        "sha256": "c4fa3a4a425f39e42d7a1af220fded85ca001e0e80fd5f47aef3d3a051d86773"
       }
     },
     {

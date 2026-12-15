@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 40 spielbar · 114 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 41 spielbar · 113 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 29 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 30 von 77 Karten spielbar
 
 ### Agenda
 
@@ -178,7 +178,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C017 · Konzentrische Mauern / Concentric Walls
 
-**ICE – Wall / RIP** · Rez 5 · Stärke 2 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**ICE – Wall / RIP** · Rez 5 · Stärke 2 · Common · [ID 1117](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** → Beende den Run.<br>
 Dieses ICE hat für jeden RIP-Marker auf den Icebreakern des Runners eine zusätzliche Subroutine „→ Beende den Run.“<br>

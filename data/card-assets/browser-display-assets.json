@@ -5255,6 +5255,22 @@
             }
           },
           {
+            "cardId": 1117,
+            "printingId": "repeat_intrusion_patterns_rip-c017",
+            "title": {
+              "de": "Konzentrische Mauern",
+              "en": "Concentric Walls"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-en-c4fa3a4a425f39e4.webp",
+              "sha256": "c4fa3a4a425f39e42d7a1af220fded85ca001e0e80fd5f47aef3d3a051d86773"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-de-f7caaef12aa39246.webp",
+              "sha256": "f7caaef12aa39246c5d45789bdd4936120e992bdd4482e7936441d99217249c1"
+            }
+          },
+          {
             "cardId": 1118,
             "printingId": "repeat_intrusion_patterns_rip-c018",
             "title": {
