@@ -1152,4 +1152,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1265, "look_runner_stack_per_copy_at_turn_start"],
   [1240, "installation_central_run"],
   [1256, "successful_run_search_install_hardware"],
+  [1101, "access_clear_corp_bad_publicity"],
 ];

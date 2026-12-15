@@ -608,6 +608,21 @@ export function executeCardImplementationAccessEffectStep(
 ): void {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
+    case "clear_corp_bad_publicity": {
+      const amount = host.state.corp.badPublicity;
+      host.state.corp.badPublicity = 0;
+      resolvedEffects.push({
+        effectId: accessEffectId(definition, cardId, index, step.kind),
+        kind: "remove_bad_publicity",
+        visibility: step.visibility,
+        side: "corp",
+        amount,
+        corpBadPublicityAfter: 0,
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
     case "prohibit_accessed_fort_runs_until_turn_end": {
       const run = host.state.run;
       const breach = run?.breach;

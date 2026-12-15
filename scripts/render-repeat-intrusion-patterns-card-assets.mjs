@@ -227,6 +227,10 @@ for (const source of catalog) {
       (isProgram ? ` – ${numeric.memoryCost} MU` : "");
     const paragraphs = text.rulesText.split(/\n\s*\n/u);
     record.title[locale] = text.title;
+    const geometry = normalCardGeometry(cardId, family, iceKind);
+    // Keep the complete, unabridged loss-condition reminder in the standard
+    // agenda window, without shrinking the type below the published minimum.
+    if (cardId === 1101) geometry.rules.lineHeight = 1.05;
     return {
       id: `${printingId}-${locale}`,
       locale,
@@ -255,7 +259,7 @@ for (const source of catalog) {
       pointsLabel: locale === "de" ? "PUNKTE" : "POINTS",
       trash: numeric.trashCost,
       footer: `REPEAT INTRUSION PATTERNS / ${source.collectorNumber}`,
-      geometry: normalCardGeometry(cardId, family, iceKind),
+      geometry,
     };
   });
   cards.push({ record, art, faces });

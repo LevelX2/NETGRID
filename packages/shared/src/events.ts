@@ -25,6 +25,7 @@ export type ResolvedGameEffectKind =
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"
+  | "remove_bad_publicity"
   | "draw_cards"
   | "lose_credits"
   | "rez_card"
@@ -383,6 +384,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Actor-safe canonical location of an installed Corp card. */
   serverId?: ServerId;
   installPlacement?: "ice" | "root";
+  /** The installed root card identity was exposed, rather than merely installed. */
+  corpRootExposedOnInstall?: true;
   /** Opaque stable anchor; never a CardInstanceId or card definition. */
   installedPositionKey?: string;
   runnerCostPenaltySupportWindowOpened?: boolean;

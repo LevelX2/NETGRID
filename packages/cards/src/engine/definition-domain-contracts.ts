@@ -544,6 +544,7 @@ export type CardAccessEffectImplementation = {
 
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
+  | { kind: "clear_corp_bad_publicity"; visibility: "public" }
   | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";
@@ -941,6 +942,7 @@ export type CardRegionBaselineImplementation = {
 };
 
 export type CardInstallCapabilityImplementation =
+  | { kind: "expose_corp_root_on_install"; visibility: "public" }
   | {
       kind: "choose_position_on_normal_hq_install";
       visibility: Extract<EventVisibilityClass, "public">;
