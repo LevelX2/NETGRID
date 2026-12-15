@@ -269,6 +269,13 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
+  pendingRunnerDepartureReactions?: Array<{
+    watcherId: CardInstanceId;
+    watcherDefinitionId: CardDefinitionId;
+    departedId: CardInstanceId;
+    departedDefinitionId: CardDefinitionId;
+    departedType: "program" | "hardware";
+  }>;
   pendingNormalMaintenanceRewards?: {
     returnActiveSide?: Side;
     turnSerial: number;

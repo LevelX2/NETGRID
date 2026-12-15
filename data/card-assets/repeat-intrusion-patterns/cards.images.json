@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "dabd7f76429c26dfef0346b7700ee9b1923437a372f9460dd7c4224071af4454",
+    "artworkManifest": "1c916630b6a25284b0bf2907426d868ba66d0387dac05ae5cd2f5cc57d925f90",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5159fed967439b246917969742e3ced8fa8de09ec2e1cfbfcae3813663825192",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -989,6 +989,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-en-355513ee26cf6e5e.webp",
         "sha256": "355513ee26cf6e5e47df9044d12de7445f848a021a0f330598fdc1dce870b285"
+      }
+    },
+    {
+      "cardId": 1259,
+      "printingId": "repeat_intrusion_patterns_rip-r045",
+      "printedSpecSHA256": "8839a43db7f371e0df6d04c61da1ac8c0c3876e7b10aa9c0d1df3a8617d7bac4",
+      "title": {
+        "de": "WuTech-Speicherprototyp",
+        "en": "WuTech Memory Prototype"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-de-d5809c8614171528.webp",
+        "sha256": "d5809c8614171528aa3cdd4ee4c9c1f5b3280180122d6e5f9511ff9c19976695"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-en-73e31b6ae9655aee.webp",
+        "sha256": "73e31b6ae9655aee343c3888a87a69a78ca8cdc3f41eba719b134f78790be2d0"
       }
     }
   ]

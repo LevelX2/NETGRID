@@ -1,3 +1,8 @@
+import {
+  beginRunnerDepartureJournal,
+  endRunnerDepartureJournal,
+} from "./install/runner-departure-journal";
+import { resolveRunnerDepartureReactions } from "./install/runner-departure-reactions";
 import { resumeHackCounterDecayAfterRun } from "./run/hack-counter-run-end";
 import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
 import {
@@ -203,39 +208,46 @@ function performLegalActionTransition(
   playerAction: PlayerAction,
 ): void {
   const before = next.stateVersion;
-  withActionRandomHistory(next, () => {
-    if (legalAction.type === "set_hosted_credit_reservation") {
+  beginRunnerDepartureJournal(next);
+  try {
+    withActionRandomHistory(next, () => {
+      if (legalAction.type === "set_hosted_credit_reservation") {
+        host.actions.performAction(next, legalAction, playerAction);
+        return;
+      }
+      if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
+        delete next.run.encounterStartSources;
       host.actions.performAction(next, legalAction, playerAction);
-      return;
-    }
-    if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
-      delete next.run.encounterStartSources;
-    host.actions.performAction(next, legalAction, playerAction);
-    const resumedChoice = resolveMaintenanceEntryCreditRewards(
-      next,
-      legalAction,
-    );
-    if (resumedChoice?.source === "printed_subroutine.payment")
-      refreshPrintedSubroutinePaymentChoice(next);
-    host.actions.afterPerformAction?.(next, legalAction);
-    // Resumed ordered effects can start another draw in the post-action hook.
-    if (next.runnerDrawSequence?.originActionId.length === 0) {
-      next.runnerDrawSequence.originActionId = legalAction.actionId;
-    }
-    trashEmptyRunnerCreditSources(next, legalAction);
-    resumeFirstDamageRewards(next, legalAction);
-    resumeCorpMaintenanceRewards(next);
-    resumeNormalMaintenanceRewards(next, legalAction);
-    resumeNormalAdvanceRewards(next, legalAction);
-    resumeRunnerDrawInstall(
-      next,
-      legalAction,
-      host.actions.quoteRunnerInstallPoolCost,
-    );
-    cleanupUninstalledMaintenance(next);
-    finishPreEncounterInstallation(next);
-    resolveRunEndCreditRewards(next, legalAction);
-  });
+      const resumedChoice = resolveMaintenanceEntryCreditRewards(
+        next,
+        legalAction,
+      );
+      if (resumedChoice?.source === "printed_subroutine.payment")
+        refreshPrintedSubroutinePaymentChoice(next);
+      host.actions.afterPerformAction?.(next, legalAction);
+      // Resumed ordered effects can start another draw in the post-action hook.
+      if (next.runnerDrawSequence?.originActionId.length === 0) {
+        next.runnerDrawSequence.originActionId = legalAction.actionId;
+      }
+      trashEmptyRunnerCreditSources(next, legalAction);
+      resumeFirstDamageRewards(next, legalAction);
+      resumeCorpMaintenanceRewards(next);
+      resumeNormalMaintenanceRewards(next, legalAction);
+      resumeNormalAdvanceRewards(next, legalAction);
+      resolveRunnerDepartureReactions(next, legalAction);
+      resumeRunnerDrawInstall(
+        next,
+        legalAction,
+        host.actions.quoteRunnerInstallPoolCost,
+      );
+      cleanupUninstalledMaintenance(next);
+      finishPreEncounterInstallation(next);
+      resolveRunEndCreditRewards(next, legalAction);
+      resolveRunnerDepartureReactions(next, legalAction);
+    });
+  } finally {
+    endRunnerDepartureJournal(next);
+  }
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
   next.stateVersion = before + 1;

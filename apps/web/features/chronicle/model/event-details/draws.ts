@@ -149,6 +149,33 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
+    (effect) =>
+      effect.kind === "trash_card" &&
+      effect.reason === "another_runner_installation_left_play" &&
+      effect.visibility === "public",
+  );
+  if (departures.length) {
+    const lines = departures.map((effect) => {
+      const source = name(effect.sourceDefinitionId);
+      const target = name(effect.cardDefinitionId);
+      if (!source || !target)
+        throw Error("chronicle_runner_departure_trash_unbound");
+      return {
+        source,
+        target,
+        line: t("details.runnerDepartureTrashedHardware", { source, target }),
+      };
+    });
+    return {
+      title: lines.map((row) => row.line).join(" "),
+      category: "card",
+      visibility: "public",
+      chips: [...new Set(lines.flatMap((row) => [row.source, row.target]))],
+      cardDefinitionId: departures[0]!.cardDefinitionId,
+      cardTitle: lines[0]!.target,
+    };
+  }
   if (s("hardwareInstallBundleStatus")) {
     const status = s("hardwareInstallBundleStatus");
     const source = name(d("hardwareInstallBundleSourceDefinitionId"));

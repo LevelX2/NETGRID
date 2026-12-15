@@ -672,6 +672,34 @@ export function resolveRunnerInstalledTrashImminentEvent(
       trashRunnerInstalledCardToHeap(state, targetId, legalAction);
   const trashedCount = resolvedTargetIds.length;
   const effectKind = stringPayload(event, "source");
+  if (effectKind === "runner_hardware_departure" && event.source.definitionId) {
+    for (const id of resolvedTargetIds) {
+      const target = definitionFor(state, id);
+      const cause =
+        event.source.instanceId && state.cardInstances[event.source.instanceId];
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        {
+          effectId: `runner-departure:${event.eventId}:${id}`,
+          kind: "trash_card",
+          visibility: "public",
+          side: "runner",
+          reason: "another_runner_installation_left_play",
+          cardDefinitionId: target.id,
+          cardTitle: target.title,
+          sourceDefinitionId: event.source.definitionId,
+          ...(cause
+            ? { sourceTitle: definitionFor(state, cause.instanceId).title }
+            : {}),
+          ...(event.source.instanceId
+            ? { sourceCardInstanceId: event.source.instanceId }
+            : {}),
+          targetCardInstanceId: id,
+          targetCardDefinitionId: target.id,
+        },
+      ];
+    }
+  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     preventedTrashCount: preventedTargetIds.length,

@@ -852,6 +852,7 @@ import { cardSpec as cardSpec847 } from "../specs/maintenance-window/mw_r75_diag
 import { cardSpec as cardSpec848 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
 import { cardSpec as cardSpec849 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
 import { cardSpec as cardSpec850 } from "../specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec";
+import { cardSpec as cardSpec851 } from "../specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1713,6 +1714,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec848,
   cardSpec849,
   cardSpec850,
+  cardSpec851,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5960,6 +5962,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1258,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1259,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

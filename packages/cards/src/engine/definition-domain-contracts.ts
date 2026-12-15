@@ -39,6 +39,12 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
+  /** A currently installed source reacts to another permanent leaving the Runner rig. */
+  on_other_runner_installation_leaves?: {
+    watchedTypes: readonly ("program" | "hardware")[];
+    effect: "trash_source";
+    visibility: "public";
+  };
   start_of_corp_turn?: readonly (CardLifecycleTriggeredAbilityImplementation & {
     /** A single bounded take_hosted_credits effect; choose any whole amount including zero. */
     chooseHostedCreditAmount?: true;

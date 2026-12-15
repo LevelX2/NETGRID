@@ -1,3 +1,4 @@
+import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
 import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
 import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
@@ -862,6 +863,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerStealthRefreshDevelopments(input),
     ...runnerHardwareBundleDevelopments(input),
     ...runnerHardwareDiscountDevelopments(input),
+    ...runnerFragileHardwareDevelopments(input),
     ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
