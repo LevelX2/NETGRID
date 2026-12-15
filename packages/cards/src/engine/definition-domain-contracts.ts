@@ -1388,6 +1388,12 @@ export type CardScoredAgendaImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "corp_start_turn_spend_counter_to_skip_base_draw";
+      counterType: "franchise";
+      countersOnScore: number;
+      visibility: "public";
+    }
+  | {
       kind: "corp_start_turn_optional_draw";
       drawCount: 1;
       visibility: Extract<EventVisibilityClass, "public">;

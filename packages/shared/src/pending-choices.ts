@@ -112,6 +112,7 @@ export type ChoicePresentationKey =
   | "expose_fort"
   | "expose_prevention"
   | "extra_draw"
+  | "franchise_mandatory_draw"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"
@@ -410,6 +411,7 @@ export type ChoiceRequest = {
     additionalDrawCount: number;
     committedDrawCount: number;
     mandatoryDrawCount: number;
+    franchiseCounters?: number;
   };
 };
 

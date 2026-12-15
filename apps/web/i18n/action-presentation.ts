@@ -533,6 +533,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptExposeFort: "Choose a remote server to expose",
   choicePromptExposePrevention: "Prevent the expose effect?",
   choicePromptExtraDraw: "Draw an additional card?",
+  badgeFranchise: "Franchise",
+  tooltipFranchise: "Spend 1 franchise counter to skip the mandatory draw.",
+  choicePromptFranchise:
+    "Spend 1 franchise counter to skip the mandatory draw?",
+  choiceSkipMandatoryDraw: "Spend 1 franchise counter · skip mandatory draw",
+  choiceKeepMandatoryDraw: "Take the mandatory draw",
   choicePromptFreeRezIce: "{card}: rez ICE at no cost",
   choicePromptGypsyReveal: "{card}: reveal R&D",
   choicePromptHiddenResourceAfterMeatDamage:
@@ -1298,6 +1304,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Fort zum Aufdecken wählen",
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
+  badgeFranchise: "Franchise",
+  tooltipFranchise:
+    "Setze 1 Franchisemarker ein, um das Pflichtziehen auszulassen.",
+  choicePromptFranchise: "Pflichtziehen mit 1 Franchisemarker auslassen?",
+  choiceSkipMandatoryDraw:
+    "1 Franchisemarker einsetzen · Pflichtziehen auslassen",
+  choiceKeepMandatoryDraw: "Pflichtziehen ausführen",
   choicePromptFreeRezIce: "{card}: ICE kostenlos rezzen",
   choicePromptGypsyReveal: "{card}: F&E aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
@@ -2072,6 +2085,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Choisir un serveur distant à exposer",
   choicePromptExposePrevention: "Empêcher l'exposition ?",
   choicePromptExtraDraw: "Piocher une carte supplémentaire ?",
+  badgeFranchise: "Franchise",
+  tooltipFranchise:
+    "Dépenser un marqueur de franchise pour ignorer la pioche obligatoire.",
+  choicePromptFranchise:
+    "Dépenser un marqueur de franchise pour ignorer la pioche obligatoire ?",
+  choiceSkipMandatoryDraw:
+    "Dépenser un marqueur · ignorer la pioche obligatoire",
+  choiceKeepMandatoryDraw: "Effectuer la pioche obligatoire",
   choicePromptFreeRezIce: "{card} : activer une glace gratuitement",
   choicePromptGypsyReveal: "{card} : révéler R&D",
   choicePromptHiddenResourceAfterMeatDamage:

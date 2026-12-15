@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **91 Karten**:
-**15 aus Chrysalid Matrix und 76 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **92 Karten**:
+**15 aus Chrysalid Matrix und 77 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 76 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 77 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **137 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **136 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -83,6 +83,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C007 |   1107 | [Pattern Development](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec.ts) | Agenda | Beim Zugriff erhält jeder öffentliche installierte Icebreaker genau einen RIP-Marker. | Eigene Vollkarte in DE und EN |
 | RIP-C001 | 1101 | [Admission of Guilt](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c001_admission-of-guilt.card-spec.ts) | Agenda | Bei Installation exponieren; Zugriff entfernt alle Bad-Publicity-Marker, Wertung fügt einen hinzu. | Eigene Vollkarte in DE und EN |
 | RIP-C003 | 1103 | [Brazen AI](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c003_brazen-ai.card-spec.ts) | Agenda | Exponiert bei Installation und bei R&D-Zugriff; [5] nach tatsächlich abgeschlossenem Zugriff ohne Stehlen. | Eigene Vollkarte in DE und EN |
+| RIP-C004 | 1104 | [Employee-Owned Franchise](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec.ts) | Agenda | Bei Wertung sechs Franchisemarker; am Zugbeginn optional einen für das Auslassen des Pflichtziehens ausgeben. | Eigene Vollkarte in DE und EN |
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
 | RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
 | RIP-C069 |   1169 | [RIP Database](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec.ts) | Node | Globaler RIP-ICE-Stärkebonus und beim Zugriff auf die gerezzte Node eine gebundene Markerauswahl. | Eigene Vollkarte in DE und EN |
@@ -141,7 +142,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 76 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 77 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -306,7 +307,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| RIP-C004 | Employee-Owned Franchise     | E      | Scored-Marker gegen Auslassen genau des Pflichtziehens tauschen; Wahlfenster vor Pflichtziehen fehlt.                         |
 | RIP-C005 | Malicious AI                 | E      | Zahlung macht sonst unverhinderbaren Zugriffsschaden verhinderbar; kein normales optionales Korp-Zahlen.                      |
 | RIP-C006 | Net Matrix Technology        | E      | Gewertete Quelle für Runstart-Zahlung pro Tag oder Runende; vorhandene Tax ist enger gebunden.                                |
 | RIP-C011 | Think Outside the Box        | E      | Rez-Rabatt aus Score-Zone nur ohne bereits gerezzte Namenskopie; neue dynamische Kostenbedingung.                             |

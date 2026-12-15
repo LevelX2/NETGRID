@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "6f01ba2fd06649793b25b57cab938d57a6f7243ae2cb9ff36cec34ce23f87481",
+    "artworkManifest": "b9da887f49f0cf051b213c649867e981baf9d75c6a2ded96860c8a57a0c0d808",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -142,6 +142,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-en-607f9224d1411856.webp",
         "sha256": "607f9224d1411856c625bad6bcb7e8d6a451abd792cd690c6aa36651abfa2bcd"
+      }
+    },
+    {
+      "cardId": 1104,
+      "printingId": "repeat_intrusion_patterns_rip-c004",
+      "printedSpecSHA256": "0f7f2af90f6ace9d17622be80144a10d0a34817d1dd507049cb6b6fbf0ed29f5",
+      "title": {
+        "de": "Franchise in Mitarbeiterhand",
+        "en": "Employee-Owned Franchise"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-de-add55e9de551ca67.webp",
+        "sha256": "add55e9de551ca676b7cfc98f34d7cae02323dedbea10e5fafbdb13271caaef2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-en-9b3ae81ef87595eb.webp",
+        "sha256": "9b3ae81ef87595eb698cd7a2e229b5e5b379f45829151494e1f35d9095c0945a"
       }
     },
     {
