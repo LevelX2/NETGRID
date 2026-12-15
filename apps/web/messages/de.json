@@ -2832,6 +2832,7 @@
       "orderedHqOnRdOffered": "{source}: {drawn} Karten gezogen. Zwei HQ-Karten werden privat für die Spitze von F&E gewählt.",
       "runnerDiscardTrashedRoot": "{source}: {discard} ({price}) abgeworfen, {target} (Trashkosten {threshold}) kostenlos getrasht.",
       "runnerDiscardDidNotTrashRoot": "{source}: {discard} ({price}) abgeworfen. {target} bleibt, weil {price} die Trashkosten {threshold} nicht übersteigt.",
+      "runnerStartPrivateStackInspection": "{source}: Der Runner sieht {count} oberste Stackkarten privat an. Die Reihenfolge bleibt unverändert.",
       "runnerStartPrivateHqInspection": "{source}: Der Runner sieht {count} Karten aus dem HQ privat.",
       "corpOperationSurcharge": "Die Korp zahlt wegen {source} {amount} Credits zusätzlich für die Operation.",
       "corpPaidRunnerResourceReturn": "Der Korp zahlt {amount} Credits und gibt {target} auf die Hand des Runners zurück.",

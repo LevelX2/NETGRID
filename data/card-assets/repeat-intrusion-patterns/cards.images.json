@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "dde58a03449070088178cedc7a137ab4cb3b7245f09210867339032e75701cb1",
+    "artworkManifest": "efef024d2a0c7da0de858ac0b7c695c0be2a4e3045cc788a464891a834198b49",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "45b492a9a08c9e72a810e388a7d30af65476dcd637eda4802c1074f40b86d74f",
+    "renderer": "c17ba43fd3b81380019d82907fc8f8ec91fa19a13543e77d76e7e6bbf76a6f82",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
   },
   "renderProvenance": {
@@ -1158,6 +1158,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-en-a1662c80a033f53a.webp",
         "sha256": "a1662c80a033f53ab6a8b3f6f718a38276b649eb3339f22fab57dad579ed48c4"
+      }
+    },
+    {
+      "cardId": 1265,
+      "printingId": "repeat_intrusion_patterns_rip-r074",
+      "printedSpecSHA256": "ae437970f70c8c36f81709a43d4e67914d7d78248b37bef02598c769e6c8d5e3",
+      "title": { "de": "Weasel, Straßenpunk", "en": "Weasel, Street Punk" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-de-e6b10ef3222d6e99.webp",
+        "sha256": "e6b10ef3222d6e99caa170bd1d5aa88741e9834324a24c584c92c46b0a0b0a20"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-en-eaac13c220006bfb.webp",
+        "sha256": "eaac13c220006bfb40a01324990700c2dc7af80f7685024cc72eb9e8fdb47c01"
       }
     }
   ]

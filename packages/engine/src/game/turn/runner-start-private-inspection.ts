@@ -1,3 +1,4 @@
+import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
 import type {
   CardInstanceId,
   GameState,
@@ -10,8 +11,9 @@ import { definitionFor } from "../state/card-server-lookup";
 
 const SELECT = "runner_start.private_inspection_hq_select";
 const VIEW = "runner_start.private_inspection_view";
+const STACK_VIEW = "runner_start.private_inspection_stack_view";
 export const isRunnerStartInspectionChoice = (source?: string) =>
-  source === SELECT || source === VIEW;
+  source === SELECT || source === VIEW || source === STACK_VIEW;
 
 function inspection(state: GameState, id: CardInstanceId) {
   const card = state.cardInstances[id];
@@ -49,6 +51,37 @@ export function startRunnerPrivateInspection(
 ): boolean {
   const data = inspection(state, sourceId);
   if (!data || data.copies[0] !== sourceId) return false;
+  if (data.rule.kind === "look_runner_stack_per_source") {
+    const ids = state.runner.stack.slice(
+      0,
+      data.copies.length * data.rule.cardsPerSource,
+    );
+    if (!ids.length) return false;
+    state.pendingChoice = {
+      source: STACK_VIEW,
+      choiceId: `runner_stack_inspection_${state.stateVersion + 1}`,
+      side: "runner",
+      kind: "select_cards",
+      sourceCardInstanceId: sourceId,
+      sourceCardDefinitionId: data.definitionId,
+      prompt: "Oberste Stackkarten in Stapelreihenfolge ansehen",
+      options: [
+        ...ids.map((id) => ({
+          id: `card_${id}`,
+          value: id,
+          label: definitionFor(state, id).title,
+          selectable: false,
+          publicLabel: "Verdeckte Stackkarte",
+        })),
+        { id: "done", value: "done", label: "Fertig", publicLabel: "Fertig" },
+      ],
+      minSelections: 1,
+      maxSelections: 1,
+      visibility: "hidden_info_barrier",
+      stateVersion: state.stateVersion + 1,
+    };
+    return true;
+  }
   const count = Math.min(
     state.corp.hq.length,
     data.copies.length * data.rule.cardsPerSource,
@@ -88,6 +121,8 @@ export function resolveRunnerStartInspection(
     !data ||
     data.definitionId !== c.sourceCardDefinitionId ||
     !isRunnerStartInspectionChoice(c.source) ||
+    (c.source === STACK_VIEW) !==
+      (data.rule.kind === "look_runner_stack_per_source") ||
     data.copies[0] !== source ||
     c.stateVersion !== state.stateVersion ||
     c.side !== action.side ||
@@ -141,7 +176,26 @@ export function resolveRunnerStartInspection(
   } else {
     if (keys.length !== 1 || keys[0] !== "done")
       throw Error("runner_start_private_inspection_confirm_invalid");
-    count = c.options.filter((o) => o.selectable === false).length;
+    const inspected = c.options.filter((o) => o.selectable === false);
+    count = inspected.length;
+    if (c.source === STACK_VIEW) {
+      const prefix = state.runner.stack.slice(
+        0,
+        data.copies.length * data.rule.cardsPerSource,
+      );
+      if (
+        prefix.length !== inspected.length ||
+        inspected.some((o, i) => o.value !== prefix[i])
+      )
+        throw Error("runner_start_stack_inspection_order_stale");
+      const flags = ensureRunnerTurnFlags(state);
+      flags.privateStackPreview = {
+        cardIds: prefix,
+        stateVersion: state.stateVersion + 1,
+        actionOrdinal: flags.runnerActionOrdinal ?? 0,
+        rngCursor: state.randomCounter,
+      };
+    }
     delete state.pendingChoice;
   }
   action.payload = {
@@ -151,6 +205,7 @@ export function resolveRunnerStartInspection(
     sourceDefinitionId: data.definitionId,
     runnerInspectionCount: count,
     runnerInspectionStatus: c.source === SELECT ? "shown" : "done",
+    ...(c.source === STACK_VIEW ? { runnerInspectionZone: "stack" } : {}),
   };
-  return c.source === VIEW;
+  return c.source === VIEW || c.source === STACK_VIEW;
 }

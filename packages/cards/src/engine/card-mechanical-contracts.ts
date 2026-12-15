@@ -162,7 +162,7 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   runnerStartPrivateInspection?: {
-    kind: "corp_select_hq_per_source";
+    kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
     cardsPerSource: number;
     visibility: "hidden_info_barrier";
   };

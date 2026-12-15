@@ -2832,6 +2832,7 @@
       "orderedHqOnRdOffered": "{source}: drew {drawn} cards. Privately choose two cards from HQ to place on top of R&D.",
       "runnerDiscardTrashedRoot": "{source}: discarded {discard} ({price}) and trashed {target} (trash cost {threshold}) for free.",
       "runnerDiscardDidNotTrashRoot": "{source}: discarded {discard} ({price}); {target} stays installed because {price} is not above its trash cost of {threshold}.",
+      "runnerStartPrivateStackInspection": "{source}: the Runner privately sees {count} cards at the top of the stack without changing their order.",
       "runnerStartPrivateHqInspection": "{source}: the Runner privately sees {count} cards from HQ.",
       "corpOperationSurcharge": "The Corp pays {amount} extra credits for the operation because of {source}.",
       "corpPaidRunnerResourceReturn": "The Corp pays {amount} credits and returns {target} to the Runner’s hand.",

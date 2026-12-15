@@ -43,6 +43,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionVirusCounterCorpPool: "the Corp pool",
   placeHackCountersOnBreaker: "Place three hack counters on {target}",
   choiceRunnerInspectionSelectHq: "Choose the HQ cards the Runner may see",
+  choiceRunnerInspectionViewStack:
+    "Look at the top of your stack in its current order",
   choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
@@ -791,6 +793,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionVirusCounterCorpPool: "der Korp",
   placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
   choiceRunnerInspectionSelectHq: "HQ-Karten wählen, die der Runner sehen darf",
+  choiceRunnerInspectionViewStack:
+    "Die obersten Stackkarten in ihrer Reihenfolge ansehen",
   choiceRunnerInspectionViewHq: "Die gezeigten HQ-Karten ansehen",
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
@@ -1551,6 +1555,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
   choiceRunnerInspectionSelectHq:
     "Choisir les cartes du QG que le Runner peut voir",
+  choiceRunnerInspectionViewStack:
+    "Consulter les premières cartes de la pile sans changer leur ordre",
   choiceRunnerInspectionViewHq: "Consulter les cartes du QG montrées",
   choicePromptRemoveHackCounter:
     "Choisir un programme qui perd un marqueur Hack",

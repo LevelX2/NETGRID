@@ -198,3 +198,20 @@ insufficient, the Runner spends the available credits, never a negative
 balance. The Corp gains nothing. There is no lingering debt, no consumption
 of advancement counters, and no use of run-only or breaker-only credits.
 The same public event identifies the source and actual amount paid.
+
+### Private Runner start inspections
+
+Check the first live copy of each source in deterministic instance order
+and resolve that source once. Each live copy contributes its printed
+amount. Chuck Lie lets the Corp choose distinct cards actually still in
+HQ; no slot, title, or private selection appears in the public chronicle.
+Weasel emits an immutable preview of the exact available Stack prefix.
+Neither preview draws, rearranges, shuffles, or changes RNG state. An
+empty zone creates no private window.
+
+Weasel permits the next Runner decision to use the confirmed preview
+alongside ordinary hand, coverage, and credit constraints. The owner-only
+projection requires the same action ordinal, RNG cursor, and actual Stack
+prefix. Spending a click, mutating the prefix, or shuffling invalidates
+it. It is never part of the Corp view or the public chronicle. Chuck
+and Weasel can occur in either order alongside other start effects.

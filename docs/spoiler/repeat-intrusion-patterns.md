@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 73 spielbar · 81 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 74 spielbar · 80 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 25 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 26 von 77 Karten spielbar
 
 ### Programm
 
@@ -1578,7 +1578,7 @@ Only one Territory can be in play at a time. If you bring another into play, tra
 
 #### RIP-R074 · Weasel, Straßenpunk / Weasel, Street Punk
 
-**Ressource – Cyberpunk / Fixer** · Installation 1 · Common · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 2
+**Ressource – Cyberpunk / Fixer** · Installation 1 · Common · [ID 1265](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 2
 
 **DE** Sieh dir zu Beginn deines Zuges für jede Kopie von „Weasel, Straßenpunk“ im Spiel eine Karte von oben aus deinem Stack an. Lege die Karten in derselben Reihenfolge zurück auf den Stack.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Weasel, Straßenpunk“ zu trashen.

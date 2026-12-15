@@ -108,6 +108,8 @@ export function applyPublicHiddenZoneContext(
         throw Error("public_runner_inspection_unbound");
       context.runnerInspectionCount = p.runnerInspectionCount;
       context.runnerInspectionStatus = p.runnerInspectionStatus;
+      if (p.runnerInspectionZone === "stack")
+        context.runnerInspectionZone = "stack";
     }
     if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
       const p = legalAction.payload;

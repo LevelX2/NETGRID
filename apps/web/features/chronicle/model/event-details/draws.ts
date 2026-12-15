@@ -168,7 +168,12 @@ export function drawAndInstallDetail(
     const count = n("runnerInspectionCount");
     if (count === undefined)
       throw Error("chronicle_runner_private_inspection_count_unbound");
-    return facts.say("runnerStartPrivateHqInspection", { count });
+    return facts.say(
+      s("runnerInspectionZone") === "stack"
+        ? "runnerStartPrivateStackInspection"
+        : "runnerStartPrivateHqInspection",
+      { count },
+    );
   }
   const returned = d("corpReturnedRunnerResourceDefinitionId");
   if (returned !== undefined) {

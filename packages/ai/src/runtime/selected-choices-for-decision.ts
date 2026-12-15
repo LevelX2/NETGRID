@@ -600,7 +600,8 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "runner" &&
-    choice.source === "runner_start.private_inspection_view"
+    (choice.source === "runner_start.private_inspection_view" ||
+      choice.source === "runner_start.private_inspection_stack_view")
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (input.side === "corp" && choice.source === "corp.ordered_hq_on_rd")

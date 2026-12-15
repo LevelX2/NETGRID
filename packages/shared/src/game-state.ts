@@ -751,6 +751,12 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    privateStackPreview?: {
+      cardIds: CardInstanceId[];
+      stateVersion: number;
+      actionOrdinal: number;
+      rngCursor: number;
+    };
     successfulRunExtraRunPending?: boolean;
     successfulRunExtraRunUsedThisTurn?: boolean;
     delayedEndTurnEffects?: Array<{

@@ -2832,6 +2832,7 @@
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
       "runnerDiscardTrashedRoot": "{source} : défausse {discard} ({price}) et efface gratuitement {target} (coût {threshold}).",
       "runnerDiscardDidNotTrashRoot": "{source} : défausse {discard} ({price}) ; {target} reste installé, car {price} ne dépasse pas le coût {threshold}.",
+      "runnerStartPrivateStackInspection": "{source} : le Runner consulte secrètement {count} cartes au sommet de sa pile sans changer leur ordre.",
       "runnerStartPrivateHqInspection": "{source} : le Runner consulte secrètement {count} cartes du QG.",
       "corpOperationSurcharge": "La Corpo paie {amount} crédits supplémentaires pour l’opération à cause de {source}.",
       "corpPaidRunnerResourceReturn": "La Corpo paie {amount} crédits et renvoie {target} dans la main du Runner.",
