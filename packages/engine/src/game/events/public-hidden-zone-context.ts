@@ -97,6 +97,26 @@ export function applyPublicHiddenZoneContext(
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
     if (
+      legalAction.payload.hiddenZoneAction ===
+      "operation_install_hq_ice_innermost"
+    ) {
+      const p = legalAction.payload;
+      if (
+        typeof p.operationInnermostIceServerId !== "string" ||
+        p.operationInnermostIceInstalledCount !== 1 ||
+        p.operationInnermostIceInstallCostPaid !== 0 ||
+        p.operationInnermostIcePosition !== 1
+      )
+        throw Error("public_innermost_ice_install_unbound");
+      for (const key of [
+        "operationInnermostIceServerId",
+        "operationInnermostIceInstalledCount",
+        "operationInnermostIceInstallCostPaid",
+        "operationInnermostIcePosition",
+      ] as const)
+        context[key] = p[key];
+    }
+    if (
       legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
       legalAction.payload.searchFilter === "cyberpunk_resource"
     ) {

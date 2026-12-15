@@ -573,6 +573,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionInstallIceInnermostWithOperation:
+    "Install {card} (HQ card {position}) as the innermost ICE on {server}",
   choicePromptHardwareInstallBundle:
     "Install hardware from your hand without another action, or stop.",
   choiceHardwareInstallBundleDiscount: "use the one-time discount",
@@ -1319,6 +1321,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionInstallIceInnermostWithOperation:
+    "{card} (HQ-Karte {position}) als innerstes ICE an {server} installieren",
   choicePromptHardwareInstallBundle:
     "Hardware aus deiner Hand ohne weitere Aktion installieren oder aufhören.",
   choiceHardwareInstallBundleDiscount: "Einmalrabatt verwenden",
@@ -2073,6 +2077,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionInstallIceInnermostWithOperation:
+    "Installer {card} (carte {position} du QG) au plus près de {server}",
   choicePromptHardwareInstallBundle:
     "Installer du matériel de votre main sans action supplémentaire ou terminer.",
   choiceHardwareInstallBundleDiscount: "utiliser la remise unique",

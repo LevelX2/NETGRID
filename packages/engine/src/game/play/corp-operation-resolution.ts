@@ -1,3 +1,8 @@
+import {
+  innermostHqIcePlacementTargets,
+  innermostHqIceOperationActions,
+  bindInnermostHqIceOperation,
+} from "./corp-operation-innermost-ice";
 import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 import type {
   CardDefinition,
@@ -176,6 +181,11 @@ export type CorpOperationResolutionHost = {
     resolveAdvancementPlacementOperation: (legalAction: LegalAction) => void;
   };
   operations: {
+    installHqIceInnermostForOperation?: (
+      cardId: CardInstanceId,
+      serverId: import("@netgrid/shared").ServerId,
+      action: LegalAction,
+    ) => void;
     hardwareTrashByCounterEligibleHardwareIds: () => CardInstanceId[];
     resolveHardwareTrashByCounterOperation: (legalAction: LegalAction) => void;
     resolveRunnerResourceMultiTrashOperation: (
@@ -289,6 +299,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "install_hq_ice_innermost_without_install_costs":
+      return innermostHqIcePlacementTargets(host.state).length > 0;
     case "exchange_rezzed_upgrade_from_rd":
       return upgradeExchangePredecessors(host.state).length > 0;
     case "gain_restricted_install_actions":
@@ -368,6 +380,31 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "install_hq_ice_innermost_without_install_costs": {
+      const selected = bindInnermostHqIceOperation(
+        host.state,
+        definition,
+        legalAction,
+      );
+      if (!host.operations.installHqIceInnermostForOperation)
+        throw Error("innermost_hq_ice_operation_owner_missing");
+      host.operations.installHqIceInnermostForOperation(
+        selected.iceId,
+        selected.serverId,
+        legalAction,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "operation_install_hq_ice_innermost",
+        sourceDefinitionId: definition.id,
+        operationInnermostIceServerId: selected.serverId,
+        operationInnermostIceInstalledCount: 1,
+        operationInnermostIceInstallCostPaid: 0,
+        operationInnermostIcePosition: 1,
+      };
+      return;
+    }
     case "exchange_rezzed_upgrade_from_rd":
       if (!host.hiddenZone.startUpgradeExchange)
         throw Error("upgrade_exchange_start_owner_missing");
@@ -728,6 +765,13 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "install_hq_ice_innermost_without_install_costs")
+    return innermostHqIceOperationActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+    );
   if (utility?.kind === "exchange_rezzed_upgrade_from_rd")
     return upgradeExchangeOperationActions(
       host.state,

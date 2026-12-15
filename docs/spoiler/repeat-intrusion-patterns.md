@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 64 spielbar · 90 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 65 spielbar · 89 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 43 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 44 von 77 Karten spielbar
 
 ### Agenda
 
@@ -582,7 +582,7 @@ Runner may remove a Cyber-Psychosis counter by taking an action to trash a piece
 
 #### RIP-C049 · Umbau der Festung / Fortress Restructuring
 
-**Operation** · Spielkosten 4 · Common · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 1
+**Operation** · Spielkosten 4 · Common · [ID 1149](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 1
 
 **DE** Installiere ein ICE als innerstes ICE an einem Datenfort. Ignoriere alle Installationskosten.
 

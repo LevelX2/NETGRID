@@ -1,3 +1,4 @@
+import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
@@ -341,6 +342,11 @@ export function buildCorpDefenseNeeds({
           );
           return rescue ? [rescue] : [];
         }
+        const restructured = innermostHqIceOperationDefenseSignal(
+          input,
+          candidate,
+        );
+        if (restructured) return [restructured];
         const preparation = normalMaintenanceSupportSignal(
           input,
           candidate,
