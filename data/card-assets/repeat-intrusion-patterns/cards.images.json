@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "af559f0aa38627dd2cd77564b60a6c3ac068f75cb7c0b9af253f1b28f894a6c5",
+    "artworkManifest": "133a759483bd42742eab5137e34546fadfad5b94b66f6d00e86d1e97613c9b0e",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -815,6 +815,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-c12f5b3fc7e460ea.webp",
         "sha256": "c12f5b3fc7e460eac5b89f718a1a0fe180fc38e68e67d9a20476ec8c111d926b"
+      }
+    },
+    {
+      "cardId": 1190,
+      "printingId": "repeat_intrusion_patterns_rip-r013",
+      "printedSpecSHA256": "153d9a48c4974510ab1f65361bbb79c09c8da45e678aeb5a62b29a04467dea37",
+      "title": { "de": "Programmierwerkzeug", "en": "Programmer's Toolkit" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-de-9c02d1e59c05fa5b.webp",
+        "sha256": "9c02d1e59c05fa5bfd8170d23743143686d05f81c9d5f3cda7c79a8ef650fc9d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-43878b16b3f3c293.webp",
+        "sha256": "43878b16b3f3c29356486c6cac3bff081227216d142d84c387eb330ac08b729b"
       }
     },
     {

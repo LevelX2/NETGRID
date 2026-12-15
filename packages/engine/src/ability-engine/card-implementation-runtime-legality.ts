@@ -1,3 +1,7 @@
+import {
+  activatedRunnerIcebreakerCounterEffect,
+  runnerIcebreakerCounterTargets,
+} from "./activated-runner-icebreaker-counter";
 import { singleVirusCounterTargets } from "../game/counters/single-virus-counter-removal";
 import {
   advancementSourceContext,
@@ -149,6 +153,9 @@ export function canResolveActivatedCardImplementationAbility(
     ability,
     sourceCardId,
   );
+  const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
+  if (breakerCounter)
+    return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
     if (effect.kind === "distribute_advancement_counters")
       return (

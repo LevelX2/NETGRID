@@ -41,6 +41,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionSingleVirusCounterRemoval:
     "Remove one virus counter from {target} ({cost} credits)",
   actionVirusCounterCorpPool: "the Corp pool",
+  actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -770,6 +771,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
   actionVirusCounterCorpPool: "der Korp",
+  actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -1508,6 +1510,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Retirer un marqueur virus de {target} ({cost} crédits)",
   actionVirusCounterCorpPool: "la réserve Corpo",
+  actionAddBreakerStrengthCounter:
+    "Placer un marqueur de force +1 sur {target}",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:

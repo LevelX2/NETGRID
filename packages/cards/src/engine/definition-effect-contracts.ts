@@ -58,6 +58,12 @@ export type CardEffectImplementation =
   | AvoidNextTagEffectImplementation
   | ReturnSourceToGripIfPaidEffectImplementation
   | AddCountersToSourceEffectImplementation
+  | {
+      kind: "mutate_chosen_runner_icebreaker_counter";
+      counterType: "rip" | "breaker_strength_bonus";
+      delta: -1 | 1;
+      visibility: "public";
+    }
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
   | { kind: "remove_one_public_virus_counter"; visibility: "public" }
   | DamageEffectImplementation

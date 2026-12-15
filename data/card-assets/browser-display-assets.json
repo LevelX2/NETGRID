@@ -5911,6 +5911,22 @@
             }
           },
           {
+            "cardId": 1190,
+            "printingId": "repeat_intrusion_patterns_rip-r013",
+            "title": {
+              "de": "Programmierwerkzeug",
+              "en": "Programmer's Toolkit"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-43878b16b3f3c293.webp",
+              "sha256": "43878b16b3f3c29356486c6cac3bff081227216d142d84c387eb330ac08b729b"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-de-9c02d1e59c05fa5b.webp",
+              "sha256": "9c02d1e59c05fa5bfd8170d23743143686d05f81c9d5f3cda7c79a8ef650fc9d"
+            }
+          },
+          {
             "cardId": 1198,
             "printingId": "repeat_intrusion_patterns_rip-r021",
             "title": {

@@ -19,7 +19,12 @@ export function gravekeeperFixture({
   rez = false,
   copies = 2,
   signalLock = false,
-}: { counters?: number; rez?: boolean; copies?: number } = {}) {
+}: {
+  counters?: number;
+  rez?: boolean;
+  copies?: number;
+  signalLock?: boolean;
+} = {}) {
   let state = createGameAfterSetup({
     seed: `rip-gravekeeper-advancement-${counters}-${rez}-${copies}${signalLock ? "-signal" : ""}`,
     corpDeck: {

@@ -463,6 +463,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "addCounterAmount",
   "removedCounterAmount",
   "removeCounterAmount",
+  "targetRunnerIcebreakerPosition",
+  "runnerIcebreakerCounterAmountBefore",
   "removePowerCounterAmount",
   "remainingCounters",
   "remainingCountersBefore",

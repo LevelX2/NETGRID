@@ -3349,6 +3349,7 @@
       "counter_agenda": "pions projet",
       "counter_pox": "pions Pox",
       "counter_pattel": "pions Pattel",
+      "counter_strength_bonus": "marqueur de force +1",
       "counter_strength_penalty": "pions de force −1",
       "breakerRipCounterChoice": "{source} : la Corpo choisit un brise-glace installé pour {amount} pions RIP.",
       "breakerRipCounterResult": "{source} : {target} reçoit {amount} pions RIP ({total} au total).",

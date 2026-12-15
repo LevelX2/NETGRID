@@ -121,9 +121,10 @@ export function createCardRuntimeDepsHosts(
     state: GameState,
     breakerId: CardInstanceId,
   ): number {
+    const strength = cardCounter(state, breakerId, "breaker_strength_bonus");
     if (icebreakerHasRunEndCounterAward(definitionFor(state, breakerId)))
-      return 0;
-    return cardCounter(state, breakerId, "power");
+      return strength;
+    return strength + cardCounter(state, breakerId, "power");
   }
 
   function pumpAmountForLegalAction(

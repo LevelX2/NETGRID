@@ -1128,4 +1128,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1160, "access_choose_icebreaker_to_mark"],
   [1172, "remove_one_public_virus_counter"],
   [1184, "break_subroutine_then_return_source_to_grip"],
+  [1190, "add_strength_to_chosen_breaker"],
+  [1190, "remove_rip_from_chosen_breaker"],
 ];
