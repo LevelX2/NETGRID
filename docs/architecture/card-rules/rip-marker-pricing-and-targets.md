@@ -102,3 +102,10 @@ RIP-Summe samt Markern, die zwischen Auflösung und Ausstöpseln durch die
 Begegnungsmarkierung hinzukommen. Weitere Aufschläge addieren sich; mit
 Runende entfällt der Multiplikator. Die Chronik unterscheidet den
 Preis pro Marker von der tatsächlich bezahlten Summe.
+
+Gravekeeper binds the installed source, access step, advancement-scaled amount,
+and Engine state version when it opens the single-target choice. Zero advancement
+opens no choice. A changed advancement total or removed target cannot reuse the
+old choice. The ordinary rezzed-only, one-marker access choice stays compatible.
+The Corp plan binds the actual option and prioritizes marking another operating
+breaker before piling markers onto an already marked equivalent.

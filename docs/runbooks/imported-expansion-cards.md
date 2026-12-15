@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **66 Karten**:
-**15 aus Chrysalid Matrix und 51 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **67 Karten**:
+**15 aus Chrysalid Matrix und 52 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 51 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 52 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **162 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **161 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -53,6 +53,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C064 |   1164 | [Microkernal](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts)                                   | Node      | Vor/nach Rez entwickelbar; advancement_counter-Kosten plus draw_cards: 2 in corp_paid sind vorhanden.                                                                      | Eigene Vollkarte in DE und EN                   |
 | RIP-C073 |   1173 | [Long Island City Grid](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec.ts)               | Upgrade   | Die gerezzte Region senkt lokale Rezpreise von ICE, Nodes und Upgrades; andere Forts bleiben unverändert.                                                                  | Eigene Vollkarte in DE und EN                   |
 | RIP-C067 |   1167 | [Remote Research Center](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec.ts)             | Node      | Aktivierung zieht über den regulären Korp-Ziehvorgang von der Unterseite von F&E. Zusatzziehungen aus Ziehersatz bleiben am oberen Ende.                                   | Eigene Vollkarte in DE und EN                   |
+| RIP-C060 |   1160 | [Grabwächter / Gravekeeper](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec.ts)                     | Node      | Zugriff bindet Entwicklungsmarker an genau einen installierten Icebreaker.                                                                                                                | Eigene Vollkarte in DE und EN                   |
 | RIP-R001 |   1178 | [AutoCyph™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec.ts)                    | Programm  | Nach bezahlter Installation verpflichtender Run auf ein zulässiges Fort ohne weiteren Aktionsverbrauch. Normaler Decoder mit Standardkosten.                               | Eigene Vollkarte in DE und EN                   |
 | RIP-R003 |   1180 | [AutoPing™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts)                    | Programm  | Normaler Killer mit bezahltem Sentry-Bruch und verpflichtendem Run nach erfolgreicher Installation.                                                                        | Eigene Vollkarte in DE und EN                   |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
@@ -116,7 +117,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 51 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 52 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -306,7 +307,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C057 | Damage Control Center        | G      | Korp-ICE-Trashschutz, gegnerische Viruswahl, Installationsbündel und Bad-Publicity-Abbau beim Runnertrash.                    |
 | RIP-C058 | ESA Quality Organization     | E      | Frei auszahlbaren Korp-Vorrat mit verbrauchsabhängiger Auffüllung ergänzen; vorhandener Korp-Recurringpool ist tracegebunden. |
 | RIP-C059 | Falsified Debit              | E      | Rez nur bei Tag, Entwickeln nur gerezzter Quelle und Zugbeginnzahlung pro Entwicklungsmarker.                                 |
-| RIP-C060 | Gravekeeper                  | E      | Zugriff legt pro Entwicklungsmarker RIP auf gewählten Breaker; RIP-Ziel-/Mengenbindung ergänzen.                              |
 | RIP-C061 | Insidious Software House     | E      | Auf gegnerische Programminstallation bezahlt reagieren; später markiertes Programm bei Tag trashen.                           |
 | RIP-C062 | LDL Router                   | E      | Eigenes Rezfenster beim Runstart und speicherbare, frei auszahlbare Zähler pro begonnenem Run.                                |
 | RIP-C063 | Lingering Brain-Death        | E      | Variabel viele Pakete aus 4 Credits zu 1 Kernschaden im Zugriff quotieren; bisheriger Accesspreis ist fest.                   |

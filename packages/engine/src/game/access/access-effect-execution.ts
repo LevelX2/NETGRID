@@ -142,6 +142,18 @@ export function installedAccessActivationMet(
   }
 }
 
+export function accessIcebreakerCounterAmount(
+  step: Extract<
+    CardAccessEffectStepImplementation,
+    { kind: "choose_installed_icebreaker_counter" }
+  >,
+  sourceAdvancementCounters: number,
+): number {
+  return step.scaleBy === "source_advancement_counters"
+    ? Math.max(0, Math.floor(sourceAdvancementCounters)) * step.amount
+    : step.amount;
+}
+
 export function accessEffectHiddenZoneAction(
   definition: CardDefinition,
   effect: CardAccessEffectImplementation,
@@ -843,6 +855,11 @@ export function executeCardImplementationAccessEffectStep(
         step.amount !== 1
       )
         throw Error("access_icebreaker_counter_parameters_invalid");
+      const amount = accessIcebreakerCounterAmount(
+        step,
+        host.cards.mustInstance(cardId).advancementCounters,
+      );
+      if (amount === 0) return;
       const targets = host.state.runner.rig.programs
         .filter((id) => visibleRunnerIcebreaker(host.state, id))
         .sort();
@@ -854,10 +871,10 @@ export function executeCardImplementationAccessEffectStep(
         host.state.pendingChoice = {
           choiceId: `rip_access_mark_${version}`,
           side: "corp",
-          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}${step.scaleBy ? `:${amount}` : ""}`,
           sourceCardInstanceId: cardId,
           sourceCardDefinitionId: definition.id,
-          prompt: `${definition.title}: Icebreaker für einen RIP-Marker wählen`,
+          prompt: `${definition.title}: Icebreaker für ${amount} RIP-Marker wählen`,
           kind: "select_cards",
           minSelections: 1,
           maxSelections: 1,
@@ -876,7 +893,7 @@ export function executeCardImplementationAccessEffectStep(
         visibility: "public",
         side: "runner",
         counterType: "rip",
-        amount: 0,
+        amount: targets.length ? amount : 0,
         addedCounterAmount: 0,
         reason: targets.length
           ? "rip_access_choice_opened"

@@ -5655,6 +5655,22 @@
             }
           },
           {
+            "cardId": 1160,
+            "printingId": "repeat_intrusion_patterns_rip-c060",
+            "title": {
+              "de": "Grabwächter",
+              "en": "Gravekeeper"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-7aa3f9e1f8f937bf.webp",
+              "sha256": "7aa3f9e1f8f937bfbb5a19d1394cee1afd9085f01e12bda824fe60f5f4ba69d4"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-de-86de055d26c7c0f7.webp",
+              "sha256": "86de055d26c7c0f7cb125e71c494791477f32acf7d6103a05fe9ecaba7cfb0e7"
+            }
+          },
+          {
             "cardId": 1164,
             "printingId": "repeat_intrusion_patterns_rip-c064",
             "title": {

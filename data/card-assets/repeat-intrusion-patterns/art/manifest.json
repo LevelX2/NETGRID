@@ -218,6 +218,12 @@
       "sha256": "e0c033b8e0e55d50c4e3af7cb09c72d7026fbd7714c3c901de31f16ac8b07002"
     },
     {
+      "printingId": "repeat_intrusion_patterns_rip-c060",
+      "file": "repeat_intrusion_patterns_rip-c060.png",
+      "prompt": "Native original NETGRID trading-card artwork, horizontal 3:2 image only, absolutely no typography, logos, frame or writing. 1990s hand-painted cyberpunk cover illustration, BRUSH TEXTURE, cinematic muted blackened blue, patinated iron, warm ion-orange highlights. Gravekeeper: oblique wide low angle inside a buried corporate archival vault, one corp maintenance automaton with an iron shovel-like scanner arm marks a single translucent cable-cartridge left by an intruder. Stacked sarcophagus-like cold storage drawers disappear in deep dark perspective; a staggered series of small warm lights on the selected cartridge mirrors the vault's stacked preparation cells. Put focal action in the middle horizontally and vertically safe for card cropping. Real materials, floor condensation, thin atmospheric dust, asymmetrical silhouette, not a row of symbols, no people, no gore. Strong values and readable focal contrast down to thumbnail. No prominent face. No text.",
+      "sha256": "e8f684f3d1a9c1a2ae3e953b1dc07726aeefde1844ee37fc318ea47a2c554c8c"
+    },
+    {
       "printingId": "repeat_intrusion_patterns_rip-c069",
       "file": "repeat_intrusion_patterns_rip-c069.png",
       "prompt": "Original retro cyberpunk drawing: three floating database wafers, linked by a single apricot record path.",

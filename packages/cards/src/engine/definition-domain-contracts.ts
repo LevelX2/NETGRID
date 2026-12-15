@@ -521,6 +521,7 @@ export type CardAccessEffectStepImplementation =
       chooser: "corp";
       counterType: "rip";
       amount: 1;
+      scaleBy?: "source_advancement_counters";
       visibility: "public";
     }
   | {

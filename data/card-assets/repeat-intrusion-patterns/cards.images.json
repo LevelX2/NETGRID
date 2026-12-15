@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "9c2d53cb25a4c85fb73c0b55600b6b61724d2febc447c9ccd2ec78eebfd70936",
+    "artworkManifest": "bc6867520ab2d5fec21e8bb694c8e60f3cfdbec26207fc078180a0770be66807",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "983c05bf94bc3342d4cd3d0cb2dbf3232645d19f2ec224c09eeca3978422f224",
     "frames": "d843290897b6d05de6f2bada3aed464d63d25b4fb4eb07de7022ed05b1b344b8"
@@ -585,6 +585,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-en-4eabec9263650443.webp",
         "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c"
+      }
+    },
+    {
+      "cardId": 1160,
+      "printingId": "repeat_intrusion_patterns_rip-c060",
+      "printedSpecSHA256": "a9c05a411e71b99b85e3f69a6d8e16ded5bb425cda1d66e5a5194c5a661f0d92",
+      "title": { "de": "Grabwächter", "en": "Gravekeeper" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-de-86de055d26c7c0f7.webp",
+        "sha256": "86de055d26c7c0f7cb125e71c494791477f32acf7d6103a05fe9ecaba7cfb0e7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-7aa3f9e1f8f937bf.webp",
+        "sha256": "7aa3f9e1f8f937bfbb5a19d1394cee1afd9085f01e12bda824fe60f5f4ba69d4"
       }
     },
     {
