@@ -26,7 +26,10 @@ it("keeps an agenda private and runs both the chosen disclosure and an agenda-re
   const d = chooseAiAction(input);
   expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   const selections = d.selectedChoices?.selectedOptionIds;
-  if (!selections?.every((id): id is string => typeof id === "string"))
+  if (
+    !Array.isArray(selections) ||
+    !selections.every((id): id is string => typeof id === "string")
+  )
     throw Error("Chuck AI selection missing");
   expect(selections).toHaveLength(2);
   expect(selections).not.toContain(`card_${f.hiddenAgenda}`);
