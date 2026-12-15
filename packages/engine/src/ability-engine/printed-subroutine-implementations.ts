@@ -366,6 +366,12 @@ export function printedSubroutineDefinitionForImplementation(
       type: "do_damage",
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
+      ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+        ? {
+            damagePerRunnerIcebreakerCounter:
+              subroutine.damagePerRunnerIcebreakerCounter,
+          }
+        : {}),
       preventable: subroutine.preventable,
       ...(subroutine.endRunAfterDamage === true
         ? { endRunAfterDamage: true as const }

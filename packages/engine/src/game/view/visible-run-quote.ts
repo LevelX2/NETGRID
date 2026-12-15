@@ -365,10 +365,13 @@ function visibleUnbrokenRunEffectForSubroutine(
       return { preventsJackOut: true };
     case "set_next_encounter_lock":
       return { preventsFutureBreaking: true, preventsJackOut: true };
+    case "do_damage":
+      return subroutine.amount === 0
+        ? undefined
+        : { causesDamageOrProgramTrash: true };
     case "set_next_encounter_unless_fully_break_damage":
     case "set_run_pass_rezzed_ice_program_trash":
     case "set_run_active_ice_program_trash":
-    case "do_damage":
     case "trash_installed_program":
       return { causesDamageOrProgramTrash: true };
     case "set_runner_run_lock_actions":

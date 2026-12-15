@@ -5319,6 +5319,22 @@
             }
           },
           {
+            "cardId": 1121,
+            "printingId": "repeat_intrusion_patterns_rip-c021",
+            "title": {
+              "de": "Gladiator 2.0",
+              "en": "Gladiator 2.0"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-en-abc7a02bb57a906b.webp",
+              "sha256": "abc7a02bb57a906b386196b3e99e99f79aaa77ccbbbf601be866855193a102df"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-de-54943b42c574dc16.webp",
+              "sha256": "54943b42c574dc166d92364a247f981cd7e0c6efe6a24e871c50d8513f4733bb"
+            }
+          },
+          {
             "cardId": 1126,
             "printingId": "repeat_intrusion_patterns_rip-c026",
             "title": {

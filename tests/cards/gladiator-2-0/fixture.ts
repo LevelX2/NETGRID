@@ -1,0 +1,92 @@
+import {
+  apply,
+  applyChoice,
+  onrV1Game,
+  ONR_V1_RUNNER_DECK,
+  putCorpIceOnServer,
+  putCorpRootInRemote,
+  scoreRunnerAgendaForTest,
+  setCardCounterForTest,
+  toRunnerTurn,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  addCorpCardToHqForTest,
+  addInstalledRunnerProgramForTest,
+  addRezzedCorpRootForTest,
+} from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+
+export const gladiator = 1121;
+export const raptor = 266;
+export const gladiatorDeck = [
+  ...ONR_V1_RUNNER_DECK.cards,
+  { id: raptor, quantity: 1 },
+].map(({ id, quantity }) => ({ cardId: id, quantity }));
+
+export function gladiatorEncounter({
+  amount = 0,
+  temporary = false,
+  contest = false,
+  credits = 5,
+  definitionId = gladiator,
+} = {}) {
+  const before = toRunnerTurn(onrV1Game("gladiator-counter-damage"));
+  before.runner.credits = credits;
+  before.corp.credits = temporary ? 4 : definitionId === gladiator ? 8 : 5;
+  const iceInHq = addCorpCardToHqForTest(before, definitionId, "source");
+  const secondCopy = addCorpCardToHqForTest(before, definitionId, "other_copy");
+  const server = temporary || contest ? "r1" : "rd";
+  if (temporary) addRezzedCorpRootForTest(before, 570, "r1", "dreff");
+  const breaker = addInstalledRunnerProgramForTest(before, raptor, "breaker");
+  const secondBreaker = addInstalledRunnerProgramForTest(
+    before,
+    248,
+    "second_breaker",
+  );
+  const nonBreaker = addInstalledRunnerProgramForTest(
+    before,
+    276,
+    "nonbreaker",
+  );
+  if (amount) {
+    setCardCounterForTest(before, breaker, "rip", amount - 1);
+    setCardCounterForTest(before, secondBreaker, "rip", 1);
+  }
+  setCardCounterForTest(before, nonBreaker, "rip", 2);
+  let agenda: ReturnType<typeof putCorpRootInRemote> | undefined;
+  if (contest) {
+    for (const id of [599, 617])
+      addCorpCardToHqForTest(before, id, `scored-${id}`);
+    scoreRunnerAgendaForTest(before, 599);
+    scoreRunnerAgendaForTest(before, 617);
+    addCorpCardToHqForTest(before, 599, "agenda");
+    agenda = putCorpRootInRemote(before, 599);
+    before.cardInstances[agenda]!.faceup = true;
+    before.cardInstances[agenda]!.advancementCounters = 3;
+  }
+  const ice = temporary
+    ? iceInHq
+    : putCorpIceOnServer(before, server, definitionId);
+  const approach = apply(
+    before,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === server,
+  );
+  const encounter = temporary
+    ? applyChoice(
+        approach,
+        "corp",
+        approach.pendingChoice!.options.find((o) => o.value === ice)!.id,
+      )
+    : apply(approach, "corp", (a) => a.type === "rez_ice" && a.source === ice);
+  return {
+    before,
+    approach,
+    encounter,
+    ice,
+    breaker,
+    secondBreaker,
+    secondCopy,
+    agenda,
+    server,
+  };
+}

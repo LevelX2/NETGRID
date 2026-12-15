@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 44 spielbar · 110 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 45 spielbar · 109 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 33 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 34 von 77 Karten spielbar
 
 ### Agenda
 
@@ -232,7 +232,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C021 · Gladiator 2.0
 
-**ICE – Sentry / AP / Sword / RIP** · Rez 8 · Stärke 4 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**ICE – Sentry / AP / Sword / RIP** · Rez 8 · Stärke 4 · Uncommon · [ID 1121](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** → Verursache 1 Netzwerkschaden für jeden RIP-Marker auf den Icebreakern des Runners.<br>
 → Beende den Run.<br>
@@ -244,7 +244,7 @@ Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entf
 If Runner uses an icebreaker on Gladiator, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-_Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“.
+_Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Gladiator“ ohne „2.0“. In NETGRID bezeichnet die Selbstreferenz dieses ICE, nicht die getrennte Karte RIP-C020.
 
 #### RIP-C022 · Spiegelkabinett / House of Mirrors
 
