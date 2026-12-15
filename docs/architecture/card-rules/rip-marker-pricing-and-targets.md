@@ -170,3 +170,7 @@ RIP-R036 (Word on the Street) verwendet die vorhandene private Stack-Suche. Wäh
 ## Kontinuierlicher Preisnachlass für Chip-Hardware
 
 RIP-R037 (Adaptekt 2100) gewährt als installiertes Deck +1 effektive MU. Die gewöhnliche Engine-Preisbildung vergünstigt Hardware mit Untertyp Chip, solange sie nicht auch Kybernetik ist. Bei normaler oder gewährter Installation wird zuerst der kontinuierliche Rabatt von bis zu drei angewandt, dann gegebenenfalls der Einzelrabatt einer ausdrücklich gewählten Installation; der tatsächliche Preis kann nicht negativ werden. Für jedes Angebot wird der Rabatt erneut am installierten Zustand der Quelle geprüft. Die öffentliche Chronik nennt den tatsächlich beobachteten Preis, den Chip, die aktiven Quellen und die Einsparung.
+
+## Fragile Hardware und Abgang einer anderen Installation
+
+RIP-R045 (WuTech Memory Prototype) gibt bei erfolgreicher Installation einen Credit und erhöht als aktiver Chip das effektive MU-Limit um zwei. Ein Abgang wird an der wirklichen Veränderung des Runner-Rigs erkannt, nicht an einer Handkartenbewegung und nicht nur beim Entfernen aus dem gesamten Spiel. Ein nur umgehängtes beziehungsweise in derselben atomaren Aktion noch installiertes Programm ist kein Abgang. Identische betroffene Chip-Exemplare bleiben als einzelne Ziele gebunden. Die gewöhnliche Trash-Prävention greift für diesen Folgeeffekt, ohne einen bereits erfolgten Abgang zurückzunehmen.

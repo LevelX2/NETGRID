@@ -6101,6 +6101,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-de-7cc35c296d088909.webp",
               "sha256": "7cc35c296d08890928a5320ce7286b41c88ba4fdeaa1fca4daa324321e05ae66"
             }
+          },
+          {
+            "cardId": 1259,
+            "printingId": "repeat_intrusion_patterns_rip-r045",
+            "title": {
+              "de": "WuTech-Speicherprototyp",
+              "en": "WuTech Memory Prototype"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-en-73e31b6ae9655aee.webp",
+              "sha256": "73e31b6ae9655aee343c3888a87a69a78ca8cdc3f41eba719b134f78790be2d0"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-de-d5809c8614171528.webp",
+              "sha256": "d5809c8614171528aa3cdd4ee4c9c1f5b3280180122d6e5f9511ff9c19976695"
+            }
           }
         ]
       }

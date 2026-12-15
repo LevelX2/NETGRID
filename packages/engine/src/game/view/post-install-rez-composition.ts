@@ -153,6 +153,7 @@ const LIFECYCLE = {
   on_install: true,
   on_score: true,
   on_leave_play: true,
+  on_other_runner_installation_leaves: true,
   start_of_corp_turn: true,
   start_of_runner_turn: true,
   end_of_runner_turn: true,
