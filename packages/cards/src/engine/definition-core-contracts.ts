@@ -37,6 +37,7 @@ export type CardConditionImplementation =
   | { kind: "source_has_advancement_counters"; minimum: number }
   | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
   | { kind: "runner_attempted_run_this_game"; minimumRuns: number }
+  | { kind: "runner_accessed_unscored_agenda_this_turn" }
   | { kind: "runner_trashed_node_last_turn" }
   | { kind: "runner_trashed_advertisement_this_turn" }
   | { kind: "runner_trashed_transactions_this_turn" }

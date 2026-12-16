@@ -94,6 +94,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassAllowStrength: "{card}: allow +{amount} strength bonus",
   actionAccessCard: "Access card",
   actionFinishAccess: "Finish access",
+  actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
   actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
   actionStealAgenda: "Steal agenda",
   actionAdvanceCard: "Advance installation",
@@ -926,6 +927,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card}: Stärke-Bonus +{amount} zulassen",
   actionAccessCard: "Zugriff auf Karte",
   actionFinishAccess: "Zugriff abschließen",
+  actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
   actionDeclineAgendaForCredits:
     "Agenda nicht stehlen · {credits} Credits erhalten",
   actionStealAgenda: "Agenda stehlen",
@@ -1772,6 +1774,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card} : autoriser le bonus de force +{amount}",
   actionAccessCard: "Accéder à la carte",
   actionFinishAccess: "Terminer l'accès",
+  actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",
   actionDeclineAgendaForCredits:
     "Ne pas voler le projet · gagner {credits} crédits",
   actionStealAgenda: "Voler le projet",

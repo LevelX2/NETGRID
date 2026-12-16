@@ -135,6 +135,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.stoleAgendaThisTurn = false;
     flags.stoleAgendaLastTurn = false;
     flags.stolenAgendaIdsThisTurn = [];
+    delete flags.accessedAgendaIdsThisTurn;
     flags.stolenAgendaAdvancementCountersThisTurn = 0;
     flags.stolenAgendaAdvancementCountersLastTurn = 0;
     flags.runnerReceivedTagThisTurn = false;

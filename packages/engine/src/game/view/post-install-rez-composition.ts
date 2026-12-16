@@ -82,6 +82,7 @@ const FAMILIES = {
   rezRestriction: "local",
   runnerCorpOperationSurcharge: "local",
   runnerDiscardPriceRootTrash: "local",
+  runnerAgendaStealOptional: "local",
   runnerTerritory: "local",
   runnerDiscardHardwareSalvage: "local",
   runnerCorpTrashReward: "local",

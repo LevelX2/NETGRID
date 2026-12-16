@@ -2,7 +2,10 @@ import {
   requireCyberpunkBreachTrash,
   recordCyberpunkBreachTrash,
 } from "./cyberpunk-breach";
-import { resolveAgendaAccessNoStealGain } from "./optional-agenda-steal";
+import {
+  installedAgendaStealDeclineSource,
+  resolveAgendaAccessNoStealGain,
+} from "./optional-agenda-steal";
 import { parseRunIdToken } from "@netgrid/shared";
 import { startCorpAccessRecovery } from "../hidden-zone/corp-hand-archive";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -983,6 +986,19 @@ export function declineCurrentAccess(
   const cardId = run?.accessedCardId;
   if (run && cardId) {
     const definition = host.cards.definitionFor(cardId);
+    const voluntaryDeclineSource =
+      legalAction?.payload?.agendaVoluntaryDeclineSourceDefinitionId;
+    if (
+      voluntaryDeclineSource !== undefined &&
+      (definition.type !== "agenda" ||
+        voluntaryDeclineSource !==
+          installedAgendaStealDeclineSource(host.state) ||
+        !runnerCanPayCurrentAgendaSteal(
+          host.state,
+          currentAgendaAccessStealQuote(host.state, run, definition).totalCost,
+        ))
+    )
+      throw Error("agenda_voluntary_decline_quote_changed");
     resolveAgendaAccessNoStealGain(host.state, definition, legalAction);
     const replacement = cardImplementationForDefinitionId(
       definition.id,

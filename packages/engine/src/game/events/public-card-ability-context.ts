@@ -784,6 +784,13 @@ export function applyPublicCardAbilityContext(
         context[key] = legalAction.payload[key];
   if (legalAction.payload?.fortIceStrengthTurnExpired === true)
     context.fortIceStrengthTurnExpired = true;
+  if (
+    legalAction.type === "decline_trash" &&
+    typeof legalAction.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+      "number"
+  )
+    context.agendaVoluntaryDeclineSourceDefinitionId =
+      legalAction.payload.agendaVoluntaryDeclineSourceDefinitionId;
   const runQuota = legalAction.payload;
   if (
     runQuota?.runnerRunQuotaStage === "granted" ||

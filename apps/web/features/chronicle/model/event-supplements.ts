@@ -65,6 +65,16 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  const voluntaryAgendaDeclineSource = firstDefinitionId(p, [
+    "agendaVoluntaryDeclineSourceDefinitionId",
+  ]);
+  if (voluntaryAgendaDeclineSource !== undefined) {
+    const source = name(voluntaryAgendaDeclineSource);
+    if (!source)
+      throw Error("chronicle_agenda_voluntary_decline_source_missing");
+    outcomes.push(t("details.agendaDeclinedVoluntarily", { source }));
+    hasCompactOutcomes = true;
+  }
   const fortDebuffSource = firstDefinitionId(p, [
     "fortIceStrengthTurnSourceDefinitionId",
   ]);

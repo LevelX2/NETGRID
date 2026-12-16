@@ -277,7 +277,10 @@ export function actionButtonLabel(
       const gain = action.payload?.accessAgendaDeclineGainCredits;
       return typeof gain === "number" && Number.isSafeInteger(gain) && gain >= 0
         ? `Agenda nicht stehlen · ${gain} Credits erhalten`
-        : "Zugriff abschließen";
+        : typeof action.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+            "number"
+          ? "Agenda freiwillig nicht stehlen"
+          : "Zugriff abschließen";
     }
     case "steal_agenda":
       return stealAgendaActionButtonLabel(action);

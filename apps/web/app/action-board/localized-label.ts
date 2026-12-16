@@ -308,6 +308,11 @@ export function localizedActionButtonLabel(
         return actionPresentationText(locale, "actionDeclineAgendaForCredits", {
           credits: gain,
         });
+      if (
+        typeof action.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+        "number"
+      )
+        return actionPresentationText(locale, "actionDeclineAgendaVoluntarily");
       return actionPresentationText(locale, "actionFinishAccess");
     }
     case "steal_agenda":

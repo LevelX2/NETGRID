@@ -1,3 +1,4 @@
+import { voluntaryNonScoreAccessValue } from "./optional-agenda-steal-value";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -157,6 +158,8 @@ function runWindowCandidateValue(
     const action = context.input.legalActions.find(
       (entry) => entry.actionId === candidate.actionId,
     );
+    const voluntary = voluntaryNonScoreAccessValue(context.input, action);
+    if (voluntary !== undefined) return voluntary;
     const card = context.input.playerView.run?.accessedCard;
     const gain = action?.payload?.accessAgendaDeclineGainCredits;
     if (

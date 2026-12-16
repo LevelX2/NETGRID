@@ -1,7 +1,10 @@
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
 import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
-import { agendaAccessDeclinePayload } from "./optional-agenda-steal";
+import {
+  agendaAccessDeclinePayload,
+  installedAgendaStealDeclineSource,
+} from "./optional-agenda-steal";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -335,9 +338,13 @@ function buildOrdinaryRunnerAccessActions(
       definition,
     );
     const declineReward = agendaAccessDeclinePayload(host.state, definition);
+    const voluntaryDeclineSource = installedAgendaStealDeclineSource(
+      host.state,
+    );
     if (
       stealCostQuote.totalCost > 0 ||
-      declineReward.accessAgendaDeclineGainCredits !== undefined
+      declineReward.accessAgendaDeclineGainCredits !== undefined ||
+      voluntaryDeclineSource !== undefined
     ) {
       const declineStealAction = host.actions.buildLegalAction(
         "runner",
@@ -349,6 +356,13 @@ function buildOrdinaryRunnerAccessActions(
           cardId: run.accessedCardId,
           ...stealCostQuote.publicPayload,
           ...declineReward,
+          ...(voluntaryDeclineSource !== undefined &&
+          runnerCanPayCurrentAgendaSteal(host.state, stealCostQuote.totalCost)
+            ? {
+                agendaVoluntaryDeclineSourceDefinitionId:
+                  voluntaryDeclineSource,
+              }
+            : {}),
         },
       );
       if (

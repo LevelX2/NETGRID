@@ -6917,6 +6917,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-4d956de3b35f478f.webp",
               "sha256": "4d956de3b35f478fe63ca06b404bb772ecab8bae896b68cc111cf17ccf474e8b"
             }
+          },
+          {
+            "cardId": 1276,
+            "printingId": "repeat_intrusion_patterns_rip-r043",
+            "title": {
+              "de": "Video-Fernschnittstelle",
+              "en": "Remote Video Interface"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-en-98ee157338ccadaa.webp",
+              "sha256": "98ee157338ccadaab8d2d80815ef99e86426bf353e8c2bf1c194a6a890a67f5c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-de-dfefa1ae9d3c7212.webp",
+              "sha256": "dfefa1ae9d3c7212ed45888ced42833dda9dfa558b38a64e364930c693ec5be2"
+            }
           }
         ]
       }

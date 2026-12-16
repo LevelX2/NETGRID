@@ -28,6 +28,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "accessAgendaDeclineDefinitionId",
   "accessAgendaDeclinePrintedCredits",
   "accessAgendaDeclineGainCredits",
+  "agendaVoluntaryDeclineSourceDefinitionId",
   "agendaTrashProgramId",
   "agendaTrashProgramDefinitionId",
   "agendaTrashProgramCapabilityId",
