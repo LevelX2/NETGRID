@@ -402,6 +402,15 @@ export type CardRunnerUtilityLongtailImplementation =
       kind: "replace_installed_program_trash_with_host_on_source";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "convert_just_passed_ice_subtype";
+      timing: "after_passing_fully_broken_ice";
+      from: readonly ["wall", "sentry"];
+      to: "code_gate";
+      credits: 3;
+      trashSource: true;
+      visibility: "public";
+    })
   | {
       kind: "trash_fully_broken_passed_ice";
       timing: "after_passing_fully_broken_ice";

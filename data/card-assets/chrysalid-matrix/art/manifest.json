@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 12,
+  "setRevision": 13,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -25,6 +25,7 @@
     "chrysalid_matrix_cm-c033",
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
+    "chrysalid_matrix_cm-r005",
     "chrysalid_matrix_cm-r007",
     "chrysalid_matrix_cm-r008",
     "chrysalid_matrix_cm-r009",
@@ -354,6 +355,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. A long-legged stealth relay like a quiet mechanical heron waits motionless above one thin luminous conduit at lower center. Its dark ceramic shell stores a single warm amber pinprick, visible against electric teal and deep aubergine; long still shadows. Roof trusses and sparse scan lines continue into the upper quarter. Emphasize the patient stillness and elegant silhouette."
+    },
+    {
+      "id": "cm-r005",
+      "cardId": "card:cm-r005",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r005",
+      "title": {
+        "de": "Vom Maulkorb zum Rätsel",
+        "en": "Muzzle-to-Puzzle"
+      },
+      "file": "chrysalid_matrix_cm-r005.png",
+      "sha256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Muzzle-to-Puzzle, Chrysalid Matrix. Hand-built stop-motion puppet miniature photographed with grainy tungsten light, tactile scratched pewter parts and oil-painted midnight teal and red clay. One main object: a mechanical canine-shaped security avatar's hinged restraint face transforming at its boundary into an intricate mechanical puzzle lock with clear chunky interlocking brass and verdigris plates, mouth closed, no anguish, animal figurine only, not a real dog. One anonymous hacker glove sliding a single wedge-shaped puzzle piece into the machine lock with a decisive gesture; clear silhouette and readable puzzle seam. The upper fifth recedes to low-detail dark analog workshop void. Central low main action with robust card-crop safe margins. No numbers, lettering, signage, logos, code, UI, frame or watermark."
     },
     {
       "id": "cm-r007",

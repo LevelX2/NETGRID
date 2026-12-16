@@ -1229,4 +1229,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1020, "subroutine_end_run"],
   [1022, "multi_subtype_ice_fully_broken_pass"],
   [1022, "subroutine_end_run"],
+  [1042, "convert_just_passed_ice_subtype"],
+  [1042, "icebreaker_abilities_break_subroutine"],
+  [1042, "icebreaker_abilities_increase_strength"],
 ];

@@ -77,6 +77,7 @@ export type CardInstance = {
     originalType?: CardType;
   };
   /** Last public encounter assignment; a fresh installation starts undefined. */
+  installedIceSubtypeConversions?: Array<"wall" | "sentry">;
   encounterRolledIceSubtype?: "sentry" | "wall" | "code_gate";
   variableIceState?: {
     family: "x_strength" | "paid_end_the_run_subroutines" | "alternate_subtype";

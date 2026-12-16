@@ -1,3 +1,4 @@
+import { passedIceSubtypeConversionActions } from "./passed-ice-subtype-conversion";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
@@ -843,6 +844,7 @@ export function buildRunnerMovementActions(
       handled: true,
       legalActions: postPassPayOrEndRunActions(host, run),
     };
+  const subtypeConversions = passedIceSubtypeConversionActions(host.state);
   if (
     run.jackOutLockedUntilEncounterEnds ||
     run.nextEncounterJackOutLock ||
@@ -851,6 +853,7 @@ export function buildRunnerMovementActions(
     return {
       handled: true,
       legalActions: [
+        ...subtypeConversions,
         host.actions.buildLegalAction(
           "continue_run",
           "Run fortsetzen",
@@ -859,7 +862,7 @@ export function buildRunnerMovementActions(
       ],
     };
   }
-  const actions: LegalAction[] = [];
+  const actions: LegalAction[] = [...subtypeConversions];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...host.callbacks.postPassSpecialWindowActions());
   actions.push(...buildRevealedStackProgramInstallRunActions(host, run));

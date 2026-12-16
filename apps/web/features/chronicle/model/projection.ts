@@ -190,6 +190,7 @@ export function shouldSuppressChronicleEventItem(
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
     typeof payload.iceEncounterSubtypeRolled === "string" ||
+    payload.convertedIceSubtypeApplied === true ||
     typeof payload.fullyBrokenIcePassCreditsGained === "number" ||
     payload.paidFortIceStrengthResolved === true ||
     payload.runnerHardwareInstallGrantBought === true ||

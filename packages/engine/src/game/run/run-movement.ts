@@ -606,6 +606,11 @@ function movePastCurrentIcePosition(
   delete run.fullyBrokenPassedIcePendingId;
   delete run.fullyBrokenPassedIceTrashPendingId;
   if (
+    passedIceFollowups.fullyBrokenPassedIcePendingId !==
+    run.fullyBrokenByOneBreakerPending?.iceId
+  )
+    delete run.fullyBrokenByOneBreakerPending;
+  if (
     passedIceId &&
     host.cards.cardInstanceFor(passedIceId).rezzed &&
     applyPassedIceRunEndTrigger(
@@ -708,6 +713,7 @@ export function continueFromMovement(
   clearFullyBrokenPassedIcePostPassMarker(
     host.encounter.encounterResolutionHost(),
   );
+  if (state.run) delete state.run.fullyBrokenByOneBreakerPending;
   state.timingPoint = "run.movement_rez_window";
   state.activeSide = "corp";
   if (host.rules.corpRunRootRezWindowOpen())
