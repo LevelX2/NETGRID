@@ -95,6 +95,7 @@ const FAMILIES = {
   runnerCentralPileShunt: "global",
   corpFortLastIceLoop: "local",
   corpEncounterRdExchange: "local",
+  corpEncounterProfileCopy: "local",
   // This protection governs a Runner trash, not the rez of another card.
   corpFortTrashProtection: "static",
   corpDamageControl: "global",

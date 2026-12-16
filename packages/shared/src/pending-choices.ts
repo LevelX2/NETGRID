@@ -159,6 +159,7 @@ export type ChoicePresentationKey =
   | "extra_draw"
   | "franchise_mandatory_draw"
   | "encounter_strength_copy"
+  | "encounter_profile_copy"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"

@@ -7509,6 +7509,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-de-81d41783f05ce20e.webp",
               "sha256": "81d41783f05ce20ee8cc094187f4632c39bce67d43e9bcedc64ab58ac9fe2804"
             }
+          },
+          {
+            "cardId": 1312,
+            "printingId": "repeat_intrusion_patterns_rip-c022",
+            "title": {
+              "de": "Spiegelkabinett",
+              "en": "House of Mirrors"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-en-590387f2d6747c43.webp",
+              "sha256": "590387f2d6747c4322a1e6d6f377ef0369807211e08d20fac0a6dc59c0c0897f"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-de-9459c26bdd61f851.webp",
+              "sha256": "9459c26bdd61f8519db26880933968126c79d4c4f2dac4db8009808c941d0eaa"
+            }
           }
         ]
       }

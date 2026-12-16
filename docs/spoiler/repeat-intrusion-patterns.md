@@ -248,7 +248,7 @@ _Quellenhinweis_ Die Regel zur Vergabe des RIP-Markers nennt im Original „Glad
 
 #### RIP-C022 · Spiegelkabinett / House of Mirrors
 
-**ICE – Wall** · Rez 3 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 2
+**ICE – Wall** · Rez 3 · Stärke 0 · Rare · [ID 1312](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c022_house-of-mirrors.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 2
 
 **DE** Wenn der Runner diesem ICE begegnet, darfst du ein gerezztes ICE wählen und die Hälfte seiner Rezkosten zahlen, abgerundet. Für den Rest der Begegnung hat das Spiegelkabinett die Schlüsselwörter, Subroutinen und Stärke des gewählten ICE anstelle seiner eigenen. Andere Fähigkeiten des gewählten ICE übernimmt es nicht.
 

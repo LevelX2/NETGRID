@@ -38,6 +38,7 @@ export type CardSpecCardImplementation = {
   | "runnerPlayTopOfHeap"
   | "corpFortLastIceLoop"
   | "corpEncounterRdExchange"
+  | "corpEncounterProfileCopy"
   | "corpFortTrashProtection"
   | "runnerCentralPileShunt"
   | "corpRunnerDrawDie"
@@ -247,6 +248,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
   "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
   "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",

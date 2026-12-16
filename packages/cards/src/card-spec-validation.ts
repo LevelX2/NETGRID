@@ -102,6 +102,7 @@ const ENGINE_KEY_LIST = [
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
   "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
   "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",
@@ -851,6 +852,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpEncounterProfileCopy !== undefined) {
+    const path = "$cardSpec.engine.corpEncounterProfileCopy";
+    const rule = closedObject(engine.corpEncounterProfileCopy, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" ||
+        rule.kind !== "copy_current_rezzed_ice_profile_for_half_rez")
+      invalid(path, "Invalid encounter profile copy.");
   }
   if (engine.corpEncounterRdExchange !== undefined) {
     const path = "$cardSpec.engine.corpEncounterRdExchange";

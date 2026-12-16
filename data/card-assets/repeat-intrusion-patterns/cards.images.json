@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "cb25c1367fa659da17c8411ca089057c059039bbde28c5d48e2c4727f1680c80",
+    "artworkManifest": "a814627664b277d761c78c28a931d67946b594fd26e5f994214eb56559fef144",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2296,6 +2296,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-en-294627e52d90f0ac.webp",
         "sha256": "294627e52d90f0ac84a6808d2cd8a865eecbc14dc260bc756287e53117888f6f"
+      }
+    },
+    {
+      "cardId": 1312,
+      "printingId": "repeat_intrusion_patterns_rip-c022",
+      "printedSpecSHA256": "38bc2c968d5a6f5a2e7d4304640b9f060600d1958e1d7e2d2b5ad3f53eb2140b",
+      "title": { "de": "Spiegelkabinett", "en": "House of Mirrors" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-de-9459c26bdd61f851.webp",
+        "sha256": "9459c26bdd61f8519db26880933968126c79d4c4f2dac4db8009808c941d0eaa"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-en-590387f2d6747c43.webp",
+        "sha256": "590387f2d6747c4322a1e6d6f377ef0369807211e08d20fac0a6dc59c0c0897f"
       }
     }
   ]

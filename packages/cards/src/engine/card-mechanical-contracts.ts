@@ -165,6 +165,7 @@ export type CardMechanicalDefinition = {
   };
   corpFortLastIceLoop?: { hit: 1; extraJackOutCredits: 4 };
   corpEncounterRdExchange?: { kind: "reveal_top_and_replace_installed_source_with_rezzed_ice" };
+  corpEncounterProfileCopy?: { kind: "copy_current_rezzed_ice_profile_for_half_rez" };
   corpFortTrashProtection?: { kind: "other_cards_and_return_advanced_root_on_runner_trash" };
   runnerCentralPileShunt?: { from: "rd"; to: "hq" } | { from: "hq"; to: "rd" };
   corpRunnerDrawDie?: { kind: "gain_one_or_tagged_discard_per_runner_draw" };
@@ -663,6 +664,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerPlayTopOfHeap"
     | "corpFortLastIceLoop"
     | "corpEncounterRdExchange"
+    | "corpEncounterProfileCopy"
     | "corpFortTrashProtection"
     | "runnerCentralPileShunt"
     | "corpRunnerDrawDie"
