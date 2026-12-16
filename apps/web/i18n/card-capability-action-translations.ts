@@ -17,6 +17,7 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1120: "Geschützten Run starten",
   1115: "Nicht stehlbare Agenda trashen",
   1103: "Hardware im Stack suchen",
   1105: "Ziehe drei Karten",
@@ -202,6 +203,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1120: "Make a protected run",
   1115: "Trash the unscorable agenda",
   1103: "Search your stack for hardware",
   1105: "Draw three cards",
@@ -311,6 +313,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1120: "Lancer un piratage protégé",
   1115: "Détruire le projet qui ne peut pas être marqué",
   1103: "Chercher du matériel dans la pile",
   1105: "Piocher trois cartes",

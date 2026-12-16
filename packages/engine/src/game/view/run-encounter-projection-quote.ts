@@ -17,7 +17,8 @@ export function bindRunEncounterProjectionQuote(
   const card = source && engineCardByDefinitionId(source.definitionId);
   const ability = card?.engine.abilities?.find(
     (a) =>
-      a.kind === "on_play" &&
+      a.kind ===
+        (action.type === "activated_card_ability" ? "activated" : "on_play") &&
       canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
         action.abilityRef?.sourceAbilityId,
   );
@@ -26,7 +27,8 @@ export function bindRunEncounterProjectionQuote(
   );
   if (
     action.side !== "runner" ||
-    action.type !== "play_event" ||
+    (action.type !== "play_event" &&
+      action.type !== "activated_card_ability") ||
     state.run ||
     action.expiresAtStateVersion !== state.stateVersion ||
     !source ||
@@ -35,17 +37,27 @@ export function bindRunEncounterProjectionQuote(
     action.payload?.cardId !== source.instanceId ||
     action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
     !ability ||
-    ability.kind !== "on_play" ||
+    (ability.kind !== "on_play" && ability.kind !== "activated") ||
     ability.effects.length !== 1 ||
     ability.effects[0]?.kind !== "make_run" ||
     ability.effects[0].encounterIceStrengthDelta !== delta ||
     !Number.isSafeInteger(delta) ||
     typeof delta !== "number" ||
-    delta >= 0 ||
+    delta === 0 ||
+    (action.type === "play_event" && delta > 0) ||
     !server
   )
     throw Error("run_encounter_projection_capability_unbound");
+  const protection = ability.effects[0].ignoreApSubroutinesAndNetCoreDamage;
+  if (protection)
+    action.payload = {
+      ...action.payload,
+      protectedRunEncounterStrengthIncrease: delta,
+    };
   const effect = {
+    ...(protection
+      ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+      : {}),
     encounterIceStrengthDelta: delta,
     successfulRunSourceCardId: source.instanceId,
     successfulRunSourceDefinitionId: source.definitionId,
@@ -59,6 +71,9 @@ export function bindRunEncounterProjectionQuote(
     sourceDefinitionId: source.definitionId,
     sourceAbilityId: action.abilityRef!.sourceAbilityId,
     targetServerId: server.id,
+    ...(protection
+      ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+      : {}),
     encounterIceStrengthDelta: delta,
     ice: server.ice.flatMap((id) => {
       const visible = visibleCorpCard(state, id, "runner", "ice");

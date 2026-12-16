@@ -33,6 +33,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunEffectTargetServerId"
   | "successfulRunAllowedServers"
   | "encounterIceStrengthDelta"
+  | "ignoreApSubroutinesAndNetCoreDamage"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
   | "runnerCreditRepaymentsAtRunEnd"

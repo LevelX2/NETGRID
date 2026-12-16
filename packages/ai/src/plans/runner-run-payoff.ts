@@ -64,6 +64,40 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       (route.accessPayoff === "agenda" || route.accessPayoff === "score_threat")
     );
   }
+  if (route?.runActionProjection.ignoreApSubroutinesAndNetCoreDamage) {
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    const protectedQuote = route.routeQuote;
+    const ordinaryQuote = ordinary?.routeQuote;
+    if (
+      !protectedQuote ||
+      !ordinaryQuote ||
+      protectedQuote.reachability !== "guaranteed_access" ||
+      route.pathPassability !== "reachable"
+    )
+      return false;
+    return (
+      ordinaryQuote.reachability !== "guaranteed_access" ||
+      (ordinary &&
+        route.pathCost < ordinary.pathCost &&
+        ordinary.pathCost - route.pathCost >= 2) ||
+      ordinaryQuote.effects.some(
+        (effect) =>
+          effect.kind === "damage" &&
+          (effect.amount ?? 0) > 0 &&
+          !protectedQuote.effects.some(
+            (other) =>
+              other.kind === "damage" &&
+              other.sourceDefinitionId === effect.sourceDefinitionId &&
+              (other.amount ?? 0) >= (effect.amount ?? 0),
+          ),
+      )
+    );
+  }
   const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
   if (route && rezLockPosition !== undefined) {
     const locked = server.ice[rezLockPosition - 1];

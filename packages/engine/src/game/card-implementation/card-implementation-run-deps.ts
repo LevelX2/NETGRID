@@ -1,3 +1,7 @@
+import {
+  assertRunStartEligible,
+  evaluateRunStartEligibility,
+} from "../run/run-start-eligibility";
 import type { CardInstanceId, ServerId } from "@netgrid/shared";
 import type { CardEffectMakeRunOptions } from "../../ability-engine/effect-execution-types";
 import type {
@@ -12,13 +16,63 @@ import {
   prepareRunnerRunTemporaryCreditGain,
 } from "../economy/credit-gain";
 import {
+  availableRunnerRunStartCredits,
   payRunnerRunStartCreditAmount,
   runDurationPaymentHost,
 } from "../run/run-duration-payment";
 import {
   applyRunStartCreditLoss,
   runStartTaxForCorpRootAssets,
+  runStartCreditLossForServer,
 } from "../run/run-start-cost-facts";
+
+export function signedActivatedRunRoutes(state: RuntimeState) {
+  const tax = runStartTaxForCorpRootAssets(state);
+  if (
+    tax.amount > availableRunnerRunStartCredits(runDurationPaymentHost(state))
+  )
+    return [];
+  return state.corp.servers.flatMap((server) =>
+    evaluateRunStartEligibility(state, server.id).allowed
+      ? [
+          {
+            serverId: server.id,
+            serverLabel: server.label,
+            serverKind: server.kind,
+            taxCredits: tax.amount,
+            lossCredits: runStartCreditLossForServer(state, server.id).amount,
+          },
+        ]
+      : [],
+  );
+}
+
+export function fundSignedActivatedRun(
+  state: RuntimeState,
+  action: RuntimeLegalAction,
+): "paid" | "waiting" {
+  const target = state.corp.servers.find(
+    (server) => server.id === action.payload?.serverId,
+  );
+  if (!target) throw Error("activated_signed_run_target_unbound");
+  assertRunStartEligible(state, target.id);
+  const tax = runStartTaxForCorpRootAssets(state).amount;
+  if (action.payload?.runStartTaxCredits !== tax)
+    throw Error("activated_signed_run_start_cost_unbound");
+  if (tax === 0) return "paid";
+  // Give the ordinary payment window its exact original offer; the hardware
+  // stays installed and the click is still unpaid until it can be resumed.
+  const payment = payRunnerRunStartCreditAmount(
+    runDurationPaymentHost(state),
+    tax,
+    action,
+  );
+  if (payment.handled && payment.paid === false) return "waiting";
+  if (!payment.handled || !payment.paid)
+    throw Error("activated_signed_run_start_tax_failed");
+  action.payload = { ...action.payload, runStartTaxPaid: tax };
+  return "paid";
+}
 
 export function startRunForCardImplementation(
   host: GameCardImplementationRuntimeDepsHost,
@@ -60,6 +114,21 @@ export function startRunForCardImplementation(
       runStartTaxPaid: prepaid.runStartCreditCost,
     };
   }
+  const signedActivation =
+    legalAction.type === "activated_card_ability" &&
+    options.encounterIceStrengthDelta !== undefined;
+  const signedRunStartLoss = signedActivation
+    ? runStartCreditLossForServer(state, serverId).amount
+    : undefined;
+  if (signedActivation) {
+    const tax = runStartTaxForCorpRootAssets(state).amount;
+    if (
+      tax !== legalAction.payload?.runStartTaxCredits ||
+      (tax > 0 && legalAction.payload?.runStartTaxPaid !== tax) ||
+      signedRunStartLoss !== legalAction.payload?.runStartLossCredits
+    )
+      throw Error("activated_signed_run_start_cost_unbound");
+  }
   const sourceCardId =
     typeof legalAction.source === "string" &&
     state.cardInstances[legalAction.source]
@@ -77,7 +146,8 @@ export function startRunForCardImplementation(
     return sourceDefinitionId;
   };
   if (
-    options.encounterIceStrengthDelta !== undefined &&
+    (options.encounterIceStrengthDelta !== undefined ||
+      options.ignoreApSubroutinesAndNetCoreDamage) &&
     (!sourceCardId ||
       !sourceDefinitionId ||
       legalAction.source !== sourceCardId ||
@@ -155,13 +225,9 @@ export function startRunForCardImplementation(
       })()
     : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(state) > 0;
-  if (prepaid && payScoredToll)
-    applyRunStartCreditLoss(
-      state,
-      legalAction,
-      serverId,
-      prepaid.runStartCreditLoss,
-    );
+  const startLoss = prepaid?.runStartCreditLoss ?? signedRunStartLoss;
+  if (startLoss !== undefined && payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
   host.run.startRun(
     state,
     serverId,
@@ -187,6 +253,9 @@ export function startRunForCardImplementation(
         : {}),
       ...(options.successfulRunAllowedServers
         ? { successfulRunAllowedServers: options.successfulRunAllowedServers }
+        : {}),
+      ...(options.ignoreApSubroutinesAndNetCoreDamage
+        ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
         : {}),
       ...(options.encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }
@@ -307,6 +376,7 @@ export function startRunForCardImplementation(
               options.successfulRunArchivesMoveCount,
           }
         : {}),
+
       ...(options.followupRunOnEnd === "optional"
         ? { grantBonusRunOnFinish: true }
         : {}),
@@ -403,15 +473,17 @@ export function startRunForCardImplementation(
       paidCredits: legalAction.costs[0]?.credits ?? 0,
     });
   }
-  if (prepaid && !payScoredToll)
-    applyRunStartCreditLoss(
-      state,
-      legalAction,
-      serverId,
-      prepaid.runStartCreditLoss,
-    );
+  if (startLoss !== undefined && !payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...(options.ignoreApSubroutinesAndNetCoreDamage
+      ? {
+          protectedRunSourceDefinitionId: requireSourceDefinitionId(),
+          protectedRunEncounterStrengthIncrease:
+            options.encounterIceStrengthDelta,
+        }
+      : {}),
     ...(options.followupRunOnEnd === "optional"
       ? { bonusRunOnFinish: true }
       : {}),

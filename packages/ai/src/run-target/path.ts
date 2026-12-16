@@ -885,6 +885,21 @@ function evaluateRunnerRunPath(
         ? { baseAccessDepth: projection.baseAccessDepth }
         : {}),
     });
+  if (
+    projection.action.runEncounterProjectionQuote
+      ?.ignoreApSubroutinesAndNetCoreDamage &&
+    payoff.knownAccessDamage &&
+    payoff.knownAccessDamage.damageType !== "meat"
+  ) {
+    payoff = {
+      ...payoff,
+      knownAccessDamage: undefined,
+      evidence: [
+        ...payoff.evidence,
+        "run_action_ignores_visible_access_net_core_damage",
+      ],
+    };
+  }
   if (marginalHqRefreshDeferred) {
     payoff = {
       ...payoff,

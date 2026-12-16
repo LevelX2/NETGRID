@@ -1369,7 +1369,7 @@ function appendMakeRunProjection(
   if (effect.encounterIceStrengthDelta !== undefined) {
     if (
       !Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
-      effect.encounterIceStrengthDelta >= 0
+      effect.encounterIceStrengthDelta === 0
     )
       throw new Error("card_spec_invalid_run_encounter_strength_delta");
     overlay.effects.push({

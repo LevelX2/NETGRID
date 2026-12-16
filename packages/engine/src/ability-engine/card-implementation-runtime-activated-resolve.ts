@@ -75,6 +75,32 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const effect = initialMatch.ability.effects[0];
+    if (
+      effect?.kind === "make_run" &&
+      effect.encounterIceStrengthDelta !== undefined
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = state.corp.servers.find(
+        (server) => server.id === legalAction.payload?.serverId,
+      );
+      if (
+        !target ||
+        legalAction.runEncounterProjectionQuote?.targetServerId !== target.id ||
+        legalAction.runEncounterProjectionQuote.encounterIceStrengthDelta !==
+          effect.encounterIceStrengthDelta
+      )
+        throw Error("activated_signed_run_target_unbound");
+      if (!deps.fundSignedActivatedRun)
+        throw Error("activated_signed_run_payment_owner_missing");
+      if (deps.fundSignedActivatedRun(state, legalAction) === "waiting")
+        return true;
+    }
     const breakerCounter = activatedRunnerIcebreakerCounterEffect(
       initialMatch.ability,
     );

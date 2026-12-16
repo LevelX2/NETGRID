@@ -261,6 +261,20 @@ export function validateActivatedAbilityCosts(
     legalAction.source as CardInstanceId,
     legalAction.payload?.sacrificeCardId as CardInstanceId | undefined,
   );
+  const effect = ability.effects[0];
+  const signedRunTax = legalAction.payload?.runStartTaxCredits;
+  if (
+    ability.effects.length === 1 &&
+    effect?.kind === "make_run" &&
+    effect.encounterIceStrengthDelta !== undefined &&
+    typeof signedRunTax === "number" &&
+    Number.isSafeInteger(signedRunTax) &&
+    signedRunTax > 0
+  ) {
+    if (legalAction.costs.at(-1)?.credits !== signedRunTax)
+      throw Error("activated_signed_run_tax_cost_missing");
+    expectedCosts.push({ credits: signedRunTax });
+  }
   const expectedFirst = expectedCosts[0] ?? {};
   const actualFirst = legalAction.costs[0] ?? {};
   if (

@@ -38,6 +38,7 @@ export type StartRunOptions = Pick<
   | "successfulRunEffectTargetServerId"
   | "successfulRunAllowedServers"
   | "encounterIceStrengthDelta"
+  | "ignoreApSubroutinesAndNetCoreDamage"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
   | "runnerCreditRepaymentsAtRunEnd"
@@ -163,6 +164,9 @@ export function startRun(
           successfulRunAllowedServers:
             options.successfulRunAllowedServers.slice(),
         }
+      : {}),
+    ...(options?.ignoreApSubroutinesAndNetCoreDamage
+      ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
       : {}),
     ...(options?.encounterIceStrengthDelta !== undefined
       ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }

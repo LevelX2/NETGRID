@@ -36,6 +36,17 @@ export type CardImplementationRuntimeCoreDependencies = {
     action: LegalAction,
     amount: number,
   ) => void;
+  signedActivatedRunRoutes?: (state: GameState) => Array<{
+    serverId: Exclude<ServerId, "new_remote">;
+    serverLabel: string;
+    serverKind: "hq" | "rd" | "archives" | "remote";
+    taxCredits: number;
+    lossCredits: number;
+  }>;
+  fundSignedActivatedRun?: (
+    state: GameState,
+    action: LegalAction,
+  ) => "paid" | "waiting";
   quotePrepaidRunRoutes?: (
     state: GameState,
     sourceId: CardInstanceId,

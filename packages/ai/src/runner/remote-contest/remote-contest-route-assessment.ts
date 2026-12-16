@@ -122,7 +122,10 @@ export function bindRunnerRemoteRunActionAssessments(
     const actionCandidate = candidatesByActionId.get(evaluation.actionId);
     const lacksDifferentialPayoff =
       directlyAvailableBasicRun &&
-      actionCandidate?.semanticActionType === "play.runner_event" &&
+      actionCandidate !== undefined &&
+      (actionCandidate.semanticActionType === "play.runner_event" ||
+        evaluation.runActionProjection.ignoreApSubroutinesAndNetCoreDamage ===
+          true) &&
       !runnerCardRunHasVisibleDifferentialPayoff(
         input,
         actionCandidate,

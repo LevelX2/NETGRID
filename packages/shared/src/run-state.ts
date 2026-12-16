@@ -185,6 +185,7 @@ export type RunState = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;

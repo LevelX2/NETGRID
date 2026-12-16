@@ -16,7 +16,10 @@ import { validateInitialPoolInstallQuote } from "../actions/initial-pool-install
 import { validatePrivateRdOrderQuote } from "../actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "../actions/runner-run-action-quote";
 import { sanitizeRunnerTagActionQuote } from "../actions/runner-tag-receipt-quote";
-import { validateRunEncounterProjectionQuote } from "../actions/run-encounter-projection-facts";
+import {
+  validateProtectedRunInstallationQuote,
+  validateRunEncounterProjectionQuote,
+} from "../actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "../actions/runner-activated-draw-facts";
 import { validateCorpActivatedDrawQuote } from "../actions/corp-activated-draw-facts";
 import { validateRunnerNormalMaintenancePreparationQuote } from "../actions/runner-normal-maintenance-preparation-facts";
@@ -97,6 +100,7 @@ export function sanitizeAction(
   const programSearchPreparation =
     validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
+  const protectedRunInstall = validateProtectedRunInstallationQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -342,6 +346,9 @@ export function sanitizeAction(
             ),
           },
         }
+      : {}),
+    ...(protectedRunInstall
+      ? { runnerProtectedRunInstallationQuote: protectedRunInstall }
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
     ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),

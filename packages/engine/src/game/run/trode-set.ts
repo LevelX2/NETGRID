@@ -14,16 +14,28 @@ export function runnerHasTrodeSet(state: GameState): boolean {
   );
 }
 
+export function isAccessPointIce(ice: CardDefinition): boolean {
+  return ice.subtypes.some((subtype) => subtype.toLowerCase() === "ap");
+}
+
+export function runIgnoresNetCoreDamage(
+  state: GameState,
+  damageType: string,
+): boolean {
+  return (
+    state.run?.ignoreApSubroutinesAndNetCoreDamage === true &&
+    (damageType === "net" || damageType === "core")
+  );
+}
+
 export function trodeSetIgnoresSubroutine(
   state: GameState,
   iceDefinition: CardDefinition,
   subroutine: SubroutineDefinition,
 ): boolean {
-  if (
-    !runnerHasTrodeSet(state) ||
-    !iceDefinition.subtypes.some((subtype) => subtype.toLowerCase() === "ap")
-  )
-    return false;
+  if (!isAccessPointIce(iceDefinition)) return false;
+  if (state.run?.ignoreApSubroutinesAndNetCoreDamage) return true;
+  if (!runnerHasTrodeSet(state)) return false;
   if (subroutine.type === "initiate_trace") return false;
   return !(
     (subroutine.type === "do_damage" || subroutine.type === "random_damage") &&

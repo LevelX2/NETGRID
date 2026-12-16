@@ -497,6 +497,12 @@ function makeRunLegalActionProjectionPayload(
   return {
     cardImplementationEffectKind: "make_run",
     runActionKind: "make_run",
+    ...(effect.encounterIceStrengthDelta !== undefined
+      ? {
+          cardImplementationRunEncounterIceStrengthDelta:
+            effect.encounterIceStrengthDelta,
+        }
+      : {}),
     ...(targetServerId
       ? { serverId: targetServerId, runServerId: targetServerId }
       : { runTargetChoiceRequired: true }),

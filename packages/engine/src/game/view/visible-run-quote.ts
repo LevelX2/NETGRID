@@ -32,6 +32,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
+import { isAccessPointIce } from "../run/trode-set";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { publicEncounterTemporaryTraceCreditsForIce } from "../run/public-ice-run-derivation";
 import {
@@ -64,35 +65,49 @@ export function visibleEffectiveIceRunQuote(
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
   let selectiveTraceCost: number | undefined;
+  const protectedRun =
+    prospectiveRunEffect?.ignoreApSubroutinesAndNetCoreDamage === true ||
+    (encounterState.run?.ignoreApSubroutinesAndNetCoreDamage === true &&
+      (encounterState.run.encounteredIceId === iceId ||
+        iceIsOnCurrentRunServer(encounterState, iceId)));
+
   const subroutines = effectiveIceRunSubroutines(
     encounterState,
     iceId,
     definition,
-  ).map((subroutine) => ({
-    ...visibleEffectiveSubroutine(subroutine, {
-      definitionId,
-      title: definition.title,
-      state,
-      iceId,
-    }),
-    ...(subroutine.type === "initiate_trace" &&
-    (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
-      state,
-      iceId,
-      1,
-      undefined,
-      ["initiate_trace"],
-    ).selectedSubroutineAdditionalCost) > 0
-      ? { additionalBreakCost: selectiveTraceCost }
-      : {}),
-    ...(subroutine.programTarget === "faceup_runner_controlled_programs"
-      ? {
-          programTarget: subroutine.programTarget,
-          eligibleProgramTargetCount:
-            faceupRunnerControlledProgramIds(state).length,
-        }
-      : {}),
-  }));
+  )
+    .filter(() => !protectedRun || !isAccessPointIce(definition))
+    .map((subroutine) => ({
+      ...visibleEffectiveSubroutine(subroutine, {
+        definitionId,
+        title: definition.title,
+        state,
+        iceId,
+      }),
+      ...(protectedRun &&
+      (subroutine.type === "do_damage" ||
+        subroutine.type === "random_damage") &&
+      (subroutine.damageType ?? "net") !== "meat"
+        ? { amount: 0 }
+        : {}),
+      ...(subroutine.type === "initiate_trace" &&
+      (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
+        state,
+        iceId,
+        1,
+        undefined,
+        ["initiate_trace"],
+      ).selectedSubroutineAdditionalCost) > 0
+        ? { additionalBreakCost: selectiveTraceCost }
+        : {}),
+      ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+        ? {
+            programTarget: subroutine.programTarget,
+            eligibleProgramTargetCount:
+              faceupRunnerControlledProgramIds(state).length,
+          }
+        : {}),
+    }));
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))

@@ -12,6 +12,8 @@ export function applyPublicDamageContext(
     context.damageResolved = true;
     context.damageType = legalAction.payload.damageType;
     context.damageAmount = legalAction.payload.damageAmount;
+    if (typeof legalAction.payload.ignoredRunDamage === "number")
+      context.ignoredRunDamage = legalAction.payload.ignoredRunDamage;
     context.cardsTrashed = legalAction.payload.cardsTrashed;
     context.flatline = legalAction.payload.flatline;
     if (typeof legalAction.payload.baseDamageAmount === "number")

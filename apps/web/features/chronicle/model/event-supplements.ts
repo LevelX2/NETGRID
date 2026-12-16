@@ -119,6 +119,42 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.runnerHardwareCollateral", { source, targets }));
     hasCompactOutcomes = true;
   }
+  const protectedRunSource = firstDefinitionId(p, [
+    "protectedRunSourceDefinitionId",
+  ]);
+  const protectedRunStrength = n("protectedRunEncounterStrengthIncrease");
+  const protectedRunTitle = name(protectedRunSource);
+  const ignoredSubroutines = n("protectedRunIgnoredApSubroutines");
+  const ignoredRunDamage = n("ignoredRunDamage");
+  if (protectedRunTitle && protectedRunStrength) {
+    outcomes.push(
+      t("details.protectedRun", {
+        source: protectedRunTitle,
+        strength: protectedRunStrength,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (protectedRunTitle && ignoredSubroutines) {
+    outcomes.push(
+      t("details.protectedRunIgnoredAp", {
+        source: protectedRunTitle,
+        count: ignoredSubroutines,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (ignoredRunDamage) {
+    outcomes.push(
+      t(
+        p.damageType === "core"
+          ? "details.protectedRunIgnoredCore"
+          : "details.protectedRunIgnoredNet",
+        { amount: ignoredRunDamage },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
   const repaymentSources = s("runRepaymentSourceDefinitionIds");
   if (repaymentSources) {
     const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);

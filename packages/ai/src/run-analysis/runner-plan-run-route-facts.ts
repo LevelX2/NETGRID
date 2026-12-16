@@ -162,18 +162,27 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
   serverId: string,
   scope: "current" | "funding" = "current",
 ): boolean {
+  const currentAction = input.legalActions.find(
+    (action) => action.actionId === evaluation.actionId,
+  );
+  const boundProtectedRun =
+    currentAction?.type === "activated_card_ability" &&
+    currentAction.expiresAtStateVersion === input.playerView.stateVersion &&
+    currentAction.payload?.serverId === serverId &&
+    evaluation.runActionProjection.ignoreApSubroutinesAndNetCoreDamage ===
+      true &&
+    currentAction.runEncounterProjectionQuote
+      ?.ignoreApSubroutinesAndNetCoreDamage === true;
   const candidate = candidates.find(
     (entry) =>
       entry.actionId === evaluation.actionId &&
       entry.runProjectionSummary?.serverId === serverId &&
       (entry.semanticActionType === "run.start" ||
-        entry.semanticActionType === "play.runner_event"),
+        entry.semanticActionType === "play.runner_event" ||
+        boundProtectedRun),
   );
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
-  );
-  const currentAction = input.legalActions.find(
-    (action) => action.actionId === evaluation.actionId,
   );
   const lockedPosition = evaluation.runActionProjection.rezLockTargetPosition;
   const boundRezLock =

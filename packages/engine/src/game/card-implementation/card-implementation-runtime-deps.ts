@@ -28,7 +28,11 @@ import {
   createInstallRezCardImplementationRuntimeDeps,
   type InstallRezRuntimeDepsHost,
 } from "./install-rez-runtime-deps";
-import { startRunForCardImplementation } from "./card-implementation-run-deps";
+import {
+  fundSignedActivatedRun,
+  signedActivatedRunRoutes,
+  startRunForCardImplementation,
+} from "./card-implementation-run-deps";
 import { prepaidRunRoutes, resumePrepaidRunPayment } from "./prepaid-run-route";
 import type {
   GameCardImplementationRuntimeDepsHost,
@@ -275,6 +279,8 @@ export function createGameCardImplementationRuntimeDeps(
         amount,
       ),
   };
+  result.fundSignedActivatedRun = fundSignedActivatedRun;
+  result.signedActivatedRunRoutes = signedActivatedRunRoutes;
   result.quotePrepaidRunRoutes = (state, sourceId, ability) =>
     prepaidRunRoutes(result, state, sourceId, ability);
   result.resumePrepaidRunPayment = (state, action) =>

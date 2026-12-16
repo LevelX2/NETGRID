@@ -6981,6 +6981,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-de-9cbd7444b5dbe743.webp",
               "sha256": "9cbd7444b5dbe74366c265c54662347d4e7fe237320f79e5bf0b7cf2fd9686ea"
             }
+          },
+          {
+            "cardId": 1279,
+            "printingId": "repeat_intrusion_patterns_rip-r044",
+            "title": {
+              "de": "Hautinduktionselektroden",
+              "en": "Skin Inductance 'Trodes"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-en-5a93b883708bdd44.webp",
+              "sha256": "5a93b883708bdd44382eb735413a41cc7fe18cd1ce4b2e031d9807b9283beb82"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-de-2c1a19dc0a267716.webp",
+              "sha256": "2c1a19dc0a2677161aa0ed74be9f69925592bff53b27d6b31f1f1fa46c82f2ab"
+            }
           }
         ]
       }

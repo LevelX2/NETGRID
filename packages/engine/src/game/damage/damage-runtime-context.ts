@@ -17,6 +17,7 @@ import {
 } from "../view/card-view";
 
 export type DamageSummary = {
+  ignoredRunDamage?: number;
   damageType: DamageType;
   amount: number;
   cardsTrashed: number;
