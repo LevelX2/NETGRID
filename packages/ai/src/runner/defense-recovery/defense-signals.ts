@@ -208,6 +208,7 @@ export function runnerDefenseHandBufferFacts(
 }
 import { runnerAgendaScoreLicenseInstall } from "./agenda-score-license";
 import { installsUsefulTrashShield } from "./installed-trash-shield";
+import { installsUsefulProgramRipCounterShield } from "./program-rip-counter-shield";
 import {
   runnerScoreBonusInterruptInstall,
   runnerScoreBonusResponse,
@@ -752,6 +753,9 @@ export function buildRunnerDefenseSignals(params: {
     input,
     candidates,
   );
+  const ripCounterShieldInstallActionId = trashShieldInstallActionId
+    ? undefined
+    : installsUsefulProgramRipCounterShield(input, candidates);
   const scoreBonusBinding = runnerScoreBonusResponse(input);
   const scoreBonusInstallActionId = runnerScoreBonusInterruptInstall(
     input,
@@ -768,6 +772,7 @@ export function buildRunnerDefenseSignals(params: {
   );
   const defense: RunnerDefenseSignals = {
     ...(trashShieldInstallActionId ? { trashShieldInstallActionId } : {}),
+    ...(ripCounterShieldInstallActionId ? { ripCounterShieldInstallActionId } : {}),
     ...(scoreBonusBinding ? { scoreBonusBinding } : {}),
     ...(scoreBonusInstallActionId ? { scoreBonusInstallActionId } : {}),
     ...(deferredTagRemovalPreparations.length

@@ -88,6 +88,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
   targetCardDefinitionId?: CardDefinitionId;
+  /** Public intended recipient before a counter placement was redirected. */
+  redirectedCounterFromDefinitionId?: CardDefinitionId;
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;

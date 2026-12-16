@@ -307,6 +307,8 @@ function defensePhase(
   if (signals.scoreBonusBinding) openPhases.push("score_bonus_response");
   if (signals.trashShieldInstallActionId)
     openPhases.push("install_runner_trash_shield");
+  if (signals.ripCounterShieldInstallActionId)
+    openPhases.push("install_runner_rip_counter_shield");
   if (signals.scoreBonusInstallActionId)
     openPhases.push("install_score_bonus_interrupt");
   if (signals.negotiatedInitiatorActionId) openPhases.push("negotiate_offer");
@@ -518,6 +520,8 @@ function defenseCandidates(
         return signals.negotiatedInitiatorActionId === candidate.actionId;
       if (phase === "install_runner_trash_shield")
         return signals.trashShieldInstallActionId === candidate.actionId;
+      if (phase === "install_runner_rip_counter_shield")
+        return signals.ripCounterShieldInstallActionId === candidate.actionId;
       if (phase === "score_bonus_response")
         return signals.scoreBonusBinding?.actionId === candidate.actionId;
       if (phase === "install_score_bonus_interrupt")
@@ -856,6 +860,11 @@ function defenseCapability(
       capabilityId: "install_runner_trash_shield",
       semanticActionTypes: ["install.card"],
     };
+  if (phase === "install_runner_rip_counter_shield")
+    return {
+      capabilityId: "install_runner_rip_counter_shield",
+      semanticActionTypes: ["install.card"],
+    };
   if (phase === "score_bonus_response")
     return {
       capabilityId: "resolve_scored_agenda_bonus_response",
@@ -975,6 +984,7 @@ function defensePhaseValue(
   if (phase === "negotiate_offer") return 240;
   if (phase === "score_bonus_response") return 900;
   if (phase === "install_runner_trash_shield") return 290;
+  if (phase === "install_runner_rip_counter_shield") return 285;
   if (phase === "install_score_bonus_interrupt") return 280;
   if (phase === "install_agenda_score_license") return 260;
   if (phase === "prevent_damage") return 100;
@@ -1037,6 +1047,7 @@ function defensePriorityClass(
   if (
     phase === "install_agenda_score_license" ||
     phase === "install_runner_trash_shield" ||
+    phase === "install_runner_rip_counter_shield" ||
     phase === "install_score_bonus_interrupt"
   )
     return "P3";

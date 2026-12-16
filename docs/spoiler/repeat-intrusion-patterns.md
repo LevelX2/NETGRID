@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 139 spielbar · 15 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 140 spielbar · 14 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1004,7 +1004,7 @@ A, [6]: Put a +1 strength counter on an icebreaker.
 
 #### RIP-R014 · Dauerzugriff / Perpetual Access
 
-**Programm** · Installation 0 · MU 1 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 2
+**Programm** · Installation 0 · MU 1 · Rare · [ID 1301](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r014_perpetual-access.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 2
 
 **DE** Soll ein Programm einen RIP-Marker erhalten, lege ihn stattdessen auf Dauerzugriff. Liegen am Ende eines Runs mindestens fünf RIP-Marker auf Dauerzugriff, trashe Dauerzugriff.
 

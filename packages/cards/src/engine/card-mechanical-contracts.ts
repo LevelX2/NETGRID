@@ -192,6 +192,10 @@ export type CardMechanicalDefinition = {
     | { kind: "runner_draw_cards"; count: number }
     | { kind: "runner_may_install_hardware_from_grip_free" }
     | { kind: "remove_corp_bad_publicity"; count: 3 };
+  runnerProgramRipCounterSink?: {
+    kind: "redirect_rip_counter_then_trash_at_run_end";
+    trashThreshold: number;
+  };
   runnerPlayTopOfHeap?: { kind: "play_top_as_from_grip_exile_prep" };
   runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {

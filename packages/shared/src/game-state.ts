@@ -546,6 +546,7 @@ export type GameState = {
     remainingSourceCardIds: CardInstanceId[];
     activeSourceCardId?: CardInstanceId;
     activeSourceDefinitionId?: CardDefinitionId;
+    activeRipThresholdCount?: number;
     effectCount: number;
     preventedOrReplacedCount: number;
     trashedDefinitionIds: CardDefinitionId[];

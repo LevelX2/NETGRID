@@ -1,3 +1,4 @@
+import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
@@ -26,6 +27,8 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  const ripSink = ripCounterSinkChronicleText(effect, catalog, t);
+  if (ripSink) return { title: ripSink, category: "card" };
   if (
     base.visibility === "public" &&
     effect.kind === "gain_credits" &&
