@@ -105,7 +105,12 @@ export function projectInternalRunnerRunActions(
   );
   const projections: InternalRunActionProjection[] = [];
   for (const action of params.input.legalActions) {
-    if (action.side !== "runner") continue;
+    if (
+      action.side !== "runner" ||
+      (action.type === "start_run" &&
+        action.payload?.scoredRunStartTollForecastUnpayable === true)
+    )
+      continue;
     const candidate = candidatesByActionId.get(action.actionId);
     const sourceCardId = sourceCardIdForRunAction(
       params.input,

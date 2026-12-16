@@ -1,3 +1,4 @@
+import { SCORED_RUN_START_TAG_TOLL } from "../run/scored-run-start-tag-toll";
 import {
   resolveTerritoryUpkeep,
   TERRITORY_UPKEEP,
@@ -311,6 +312,12 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === SCORED_RUN_START_TAG_TOLL) {
+    if (!host.run.resolveScoredRunStartTagToll)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveScoredRunStartTagToll(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "successful_run.tag_toll") {

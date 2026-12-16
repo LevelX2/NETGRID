@@ -33,6 +33,14 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.presentationKey === "scored_run_start_tag_toll") {
+    const credits = choice.options[0]?.metadata?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("scored_run_toll_presentation_amount_missing");
+    return actionPresentationText(locale, "choiceScoredRunStartTagToll", {
+      credits,
+    });
+  }
   if (choice.presentationKey === "runner_territory_upkeep")
     return actionPresentationText(locale, "choiceTerritoryUpkeep");
   if (

@@ -487,6 +487,18 @@ export function choiceOptionPresentationLabel(
     option.metadata?.optionKind === "overload_without_targets"
   )
     return actionPresentationText(locale, "choiceHqBottomOverloadZero");
+  if (choice.presentationKey === "scored_run_start_tag_toll") {
+    const credits = option.metadata?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("scored_run_toll_presentation_amount_missing");
+    return actionPresentationText(
+      locale,
+      option.id === "pay"
+        ? "choiceScoredRunStartTagTollPay"
+        : "choiceScoredRunStartTagTollEnd",
+      { credits },
+    );
+  }
   if (choice.presentationKey === "runner_territory_upkeep") {
     if (option.value === "pay") {
       const cost = option.metadata?.creditCost;

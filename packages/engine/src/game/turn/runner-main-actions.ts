@@ -1,3 +1,5 @@
+import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
+import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { runnerHardwareSalvageActions } from "./runner-discard-hardware-salvage";
 import { runnerCoreDamageRepairActions } from "./runner-core-damage-repair";
 import { buildDiscardPriceHqActions } from "./runner-discard-price-hq-inspection";
@@ -1248,6 +1250,23 @@ export function buildRunnerMainActions(
     amount: runStartTaxCredits,
     sourceDefinitionIds: runStartTaxSources,
   } = runStartTaxForCorpRootAssets(state);
+  const scoredToll = scoredRunStartTagTollTotal(state);
+  // A safe upper bound, not a payment quote: count even restricted refresh pools
+  // and ignore any later credit loss. An impossibility remains conclusive.
+  const scoredTollFundingUpperBound =
+    scoredToll > 0
+      ? Math.max(0, availableRunCredits() - runStartTaxCredits) +
+        Math.max(0, state.corp.badPublicity) +
+        [
+          ...state.runner.rig.hardware,
+          ...state.runner.rig.programs,
+          ...state.runner.rig.resources,
+        ].reduce(
+          (sum, id) =>
+            sum + (quoteRunStartHostedCredits(state, id)?.amount ?? 0),
+          0,
+        )
+      : 0;
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1263,6 +1282,13 @@ export function buildRunnerMainActions(
     ];
     const runPayload = {
       serverId: server.id,
+      ...(scoredToll > 0
+        ? {
+            scoredRunStartTollForecastCredits: scoredToll,
+            scoredRunStartTollForecastUnpayable:
+              scoredTollFundingUpperBound < scoredToll,
+          }
+        : {}),
       ...(runStartTaxCredits > 0
         ? {
             runStartTaxCredits,

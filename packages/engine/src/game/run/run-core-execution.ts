@@ -1,3 +1,4 @@
+import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
 import { openSparePartChoice } from "./successful-run-spare-part";
 import { bindPreparedIceEncountersToRun } from "../../ability-engine/prepared-ice-encounters";
 import {
@@ -368,6 +369,15 @@ export function continueRunStart(
   const { state } = host;
   bindPreparedIceEncountersToRun(state);
   loadRunScopedHostedCredits(state, legalAction);
+  continueRunStartAfterScoredToll(host, legalAction);
+}
+
+export function continueRunStartAfterScoredToll(
+  host: RunCoreExecutionHost,
+  legalAction?: LegalAction,
+): void {
+  const { state } = host;
+  if (openScoredRunStartTagToll(state, legalAction)) return;
   captureRunStartOtherFortIceMoves(state);
   captureRunStartIceStrength(state);
   captureRunnerRunStartExposure(state);

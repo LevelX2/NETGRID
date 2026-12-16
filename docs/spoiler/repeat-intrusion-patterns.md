@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 104 spielbar · 50 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 105 spielbar · 49 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 58 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 59 von 77 Karten spielbar
 
 ### Agenda
 
@@ -62,7 +62,7 @@ Franchise counter: Do not take your mandatory draw this turn. You may only use t
 
 #### RIP-C006 · Netzmatrix-Technologie / Net Matrix Technology
 
-**Agenda – Research** · Entwicklungsbedarf 5 · Agendapunkte 3 · Common · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 2
+**Agenda – Research** · Entwicklungsbedarf 5 · Agendapunkte 3 · Common · [ID 1106](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c006_net-matrix-technology.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
 **DE** Zu Beginn jedes Runs muss der Runner zusätzlich zu allen anderen Kosten [1] pro Tag zahlen oder den Run beenden.
 

@@ -572,6 +572,10 @@ export type RunState = {
   iceRepositionUsedSourceIdsThisRun?: CardInstanceId[];
   /** Present only before the first encounter/pass of the current run. */
   startOfRunIceRepositionOpen?: true;
+  scoredRunStartToll?: {
+    stage: "pending" | "settled";
+    paidSourceIds: CardInstanceId[];
+  };
   discountedRezUsedSourceIdsThisRun?: CardInstanceId[];
   temporaryDiscountedRezzedIceIds?: CardInstanceId[];
   successfulRunInterventionUsedSourceIds?: CardInstanceId[];
