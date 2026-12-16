@@ -1,3 +1,4 @@
+import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
@@ -27,6 +28,8 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  const software = softwareMarkerChronicleText(effect, catalog, t);
+  if (software) return { title: software, category: "card" };
   const ripSink = ripCounterSinkChronicleText(effect, catalog, t);
   if (ripSink) return { title: ripSink, category: "card" };
   if (

@@ -421,6 +421,22 @@ export function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, amount: copied, secondaryAmount: installed };
       }
       if (
+        choice.source === "corp.program_install_software_marker" &&
+        playerViewSide === "corp" && choice.side === "corp" &&
+        option.id === "mark"
+      ) {
+        const definitionId = option.metadata?.targetDefinitionId;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          !isCardDefinitionId(definitionId) ||
+          !isNonNegativeSafeInteger(metadata?.creditCost) ||
+          (metadata?.creditCost ?? 0) <= 0
+        )
+          throw Error("corp_software_marker_option_binding_invalid");
+        metadata = { ...metadata, targetDefinitionId: definitionId };
+      }
+      if (
         (choice.source.startsWith("corp.damage_control.") ||
           choice.source === "corp.install_hq_in_sequence") &&
         playerViewSide === choice.side &&

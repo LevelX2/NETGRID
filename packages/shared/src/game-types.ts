@@ -157,7 +157,8 @@ export type CounterType =
   | "drip"
   | "quality"
   | "ldl"
-  | "bug";
+  | "bug"
+  | "software";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
 export const CARD_VIRUS_COUNTER_TYPES = [

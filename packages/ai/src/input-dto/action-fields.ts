@@ -5,6 +5,7 @@ import { ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS } from "@netgrid/shared";
 export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerHeapTopPlayGrantSourceId",
   "runnerHeapTopPlayGrantDefinitionId",
+  "corpAbility",
   "cardImplementationRunBaseStrengthZeroSubtype",
   "runnerPileShuffleTarget",
   "runnerPileShufflePrivateTop",

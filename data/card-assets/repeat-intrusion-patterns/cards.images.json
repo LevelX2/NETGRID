@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "294d0ca3c0540b3589cb2f13239025168f3799bfaa99669aace6cc76f57ecff4",
+    "artworkManifest": "90e8db3d811b89214a2f0223041b9caad8a46da46e4668d16428d34959b25dc4",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2153,6 +2153,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-en-872962417e76684b.webp",
         "sha256": "872962417e76684b365e7d0296d6e60ee2fe3d905365e52a9fdfdbcf505197f6"
+      }
+    },
+    {
+      "cardId": 1302,
+      "printingId": "repeat_intrusion_patterns_rip-c061",
+      "printedSpecSHA256": "178d9c47ee630ebef76d3cd6f112ecf21f2c2f009f06a1c153e59f171772f6c3",
+      "title": {
+        "de": "Heimtückisches Softwarehaus",
+        "en": "Insidious Software House"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-de-28b9bdc04d63e7f7.webp",
+        "sha256": "28b9bdc04d63e7f7965658c5cd6ffbcadfba09e545d5d6d3d4b4a29e4901c732"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-en-37218a0395f7c55e.webp",
+        "sha256": "37218a0395f7c55ed7134239f2d1a47ce7a4b991368b22123d6fb9c08b70a886"
       }
     }
   ]

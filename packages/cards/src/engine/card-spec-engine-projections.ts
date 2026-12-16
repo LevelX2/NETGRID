@@ -47,6 +47,7 @@ export type CardSpecCardImplementation = {
   | "runnerCoreDamageRepair"
   | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
+  | "corpProgramInstallMarker"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
@@ -250,6 +251,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "corpRootRezCreditOutcome",

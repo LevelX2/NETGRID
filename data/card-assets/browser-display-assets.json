@@ -7349,6 +7349,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-de-a5a9483c75f484e1.webp",
               "sha256": "a5a9483c75f484e172262d5519f26958a96a77532e797abb8215953121920f05"
             }
+          },
+          {
+            "cardId": 1302,
+            "printingId": "repeat_intrusion_patterns_rip-c061",
+            "title": {
+              "de": "Heimtückisches Softwarehaus",
+              "en": "Insidious Software House"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-en-37218a0395f7c55e.webp",
+              "sha256": "37218a0395f7c55ed7134239f2d1a47ce7a4b991368b22123d6fb9c08b70a886"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-de-28b9bdc04d63e7f7.webp",
+              "sha256": "28b9bdc04d63e7f7965658c5cd6ffbcadfba09e545d5d6d3d4b4a29e4901c732"
+            }
           }
         ]
       }

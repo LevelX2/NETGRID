@@ -114,6 +114,7 @@ const ENGINE_KEY_LIST = [
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",
@@ -259,6 +260,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "accessEffects",
   "accessHooks",
   "agendaAccessReplacement",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "damagePreventionSources",
@@ -826,6 +828,24 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.corpProgramInstallMarker !== undefined) {
+    const path = "$cardSpec.engine.corpProgramInstallMarker";
+    const rule = closedObject(
+      engine.corpProgramInstallMarker,
+      new Set(["kind", "markCredits", "trashCost", "visibility", "capabilityKey", "addressability"]),
+      path,
+    );
+    const cost = closedObject(rule.trashCost, new Set(["clicks", "credits"]), `${path}.trashCost`);
+    if (
+      identity.side !== "corp" || identity.cardType !== "asset" ||
+      rule.kind !== "mark_installed_program_then_trash_when_tagged" ||
+      !Number.isSafeInteger(rule.markCredits) || Number(rule.markCredits) < 1 ||
+      !Number.isSafeInteger(cost.clicks) || Number(cost.clicks) < 1 ||
+      !Number.isSafeInteger(cost.credits) || Number(cost.credits) < 1 ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid paid program install marker capability");
   }
   if (engine.corpDamageControl !== undefined) {
     const path = "$cardSpec.engine.corpDamageControl";

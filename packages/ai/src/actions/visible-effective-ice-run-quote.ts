@@ -118,6 +118,7 @@ const TRACE_COUNTER_TYPES = {
   quality: true,
   ldl: true,
   bug: true,
+  software: true,
   strain: true,
   puzzle: true,
   acid: true,

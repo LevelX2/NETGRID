@@ -71,6 +71,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   agendaAccessReplacement: "requires_engine_quote",
   corpRootRezCreditOutcome: "statically_compilable",
   creditLossRecovery: "requires_engine_quote",
+  corpProgramInstallMarker: "requires_engine_quote",
   corpTrashInstalledRunnerSource: "requires_engine_quote",
   corpUtility: "requires_engine_quote",
   damagePreventionSources: "requires_engine_quote",

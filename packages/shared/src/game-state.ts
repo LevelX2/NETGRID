@@ -540,6 +540,12 @@ export type GameState = {
       paidCredits?: number;
     };
   };
+  pendingCorpProgramInstallMarkers?: Array<{
+    programId: CardInstanceId;
+    programDefinitionId: CardDefinitionId;
+    sources: CardInstanceId[];
+    resumeSide?: Side;
+  }>;
   pendingRunEndTrashContinuation?: {
     runId: RunId;
     deferActionDebtConsumption: boolean;

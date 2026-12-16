@@ -1,3 +1,4 @@
+import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
 import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
 import { openNextDamageControlReaction } from "./corp/damage-control-reactions";
 import { advanceCorpRootDepartures } from "./install/corp-root-departure";
@@ -261,6 +262,7 @@ function performLegalActionTransition(
   advanceCorpRootDepartures(next, legalAction);
   openNextDamageControlReaction(next);
   resumeCorpHqInstallSequence(next);
+  resumeCorpProgramInstallMarker(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

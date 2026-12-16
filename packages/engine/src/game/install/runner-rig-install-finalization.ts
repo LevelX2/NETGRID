@@ -1,3 +1,4 @@
+import { recordCorpProgramInstallMarkerOpportunity } from "./corp-program-install-marker";
 import type {
   CardDefinition,
   CardInstance,
@@ -67,6 +68,7 @@ export function completeRunnerProgramRigInstall(
     zone: { side: "runner", zone: "rig" },
     ...(instancePatch ?? {}),
   };
+  recordCorpProgramInstallMarkerOpportunity(state, cardId, definition.id);
   if (shouldLoadLegacyRecurringCredits(definition))
     setCardCounter(
       cardId,

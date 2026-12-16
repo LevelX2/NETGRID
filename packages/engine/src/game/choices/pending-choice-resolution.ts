@@ -1,3 +1,4 @@
+import { CORP_PROGRAM_INSTALL_MARKER, resolveCorpProgramInstallMarker } from "../install/corp-program-install-marker";
 import {
   isLicenseArchivesShuffleChoice,
   resolveLicenseArchivesShuffle,
@@ -149,6 +150,11 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === CORP_PROGRAM_INSTALL_MARKER) {
+    resolveCorpProgramInstallMarker(state, legalAction, playerAction);
+    return;
+  }
+
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {
     resolveTerritoryUpkeep(
       state,

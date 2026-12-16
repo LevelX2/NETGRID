@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 140 spielbar · 14 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 141 spielbar · 13 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -692,7 +692,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C061 · Heimtückisches Softwarehaus / Insidious Software House
 
-**Node – Virus** · Rez 4 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 1
+**Node – Virus** · Rez 4 · Trashkosten 0 · Rare · [ID 1302](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c061_insidious-software-house.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 1
 
 **DE** Wenn der Runner ein Programm installiert, darfst du [2] zahlen, um einen Softwaremarker darauf zu legen. Ist der Runner getaggt, darfst du eine Aktion ausgeben und [2] zahlen, um ein Programm mit einem Softwaremarker zu trashen.
 
