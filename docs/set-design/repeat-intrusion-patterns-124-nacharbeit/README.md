@@ -95,3 +95,32 @@ der nativen Bildgenerierung, nicht von Hand gefertigte Originale.
 | [RIP-C044](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c044.png) | Langzeitbelichtungs-Anmutung: Kalte Lichtspuren bilden die Wand und zerlegen die Figur. |
 | [RIP-C069](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c069.png) | Isometrische Modellfotografie-Anmutung: Papierstreifen verzweigen sich zu mehreren Konsolen. |
 | [RIP-C077](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c077.png) | Ölporträt-Anmutung: Der Sysop prägt mit einer einzigen Handbewegung mehrere Streifen. |
+
+## Separater Vorab-Render: nur die Titelzeile ist leer
+
+Zum Ansehen bzw. zur Übergabe an Codex die 248 verlustfreien WebPs für die
+124 Printings getrennt vom Spielbestand erzeugen. Das Ziel muss ein neuer
+Ordner außerhalb des Checkouts sein:
+
+```sh
+corepack pnpm exec tsx scripts/render-repeat-intrusion-patterns-card-assets.mjs --untitled-preview /absoluter/pfad/RIP-Vorschau
+```
+
+`index.html` zeigt alle Paare. `manifest.json` ordnet die Karten-ID und die
+Printing-ID den beiden Sprachen, endgültigen Titeln, Bilddateien, SHA-256,
+756 × 1056 Pixeln und dem Titelprofil (x, y, verfügbare Breite und minimale
+bzw. maximale Schriftgröße in SVG-Pixeln) zu. Das Manifest trägt eine eigene
+Schema-Kennung und ist ausdrücklich **nicht aktivierbar**. Die Titel stehen
+nur im Manifest und unter den Bildern der Galerie, nicht im Titelbereich der
+WebPs. Regeltext, Kartentyp, Werte, Symbole, Rahmen und Motive kommen aus der
+normalen Renderstrecke.
+
+**Titel für die Spielfassung ergänzen:** Auf dem Rechner mit der lokal
+lizenzierten, in Chromium tatsächlich aufgelösten Impact-Schrift die aktuelle
+Quellversion verwenden und den normalen Vollrender mit
+`corepack pnpm assets:render repeat-intrusion-patterns` **ohne**
+`--untitled-preview` vollständig ausführen. Die Titel kommen automatisch aus
+den lokalisierten CardSpecs; die Galeriezuordnung dient zur Kontrolle. Die
+Vorschau-WebPs nicht nachträglich beschriften oder aktivieren.
+Erst nach Prüfung der produzierten Vollkarten den regulären Aktivierungsschritt
+ausführen. Keine Schriftdatei einchecken.
