@@ -134,7 +134,7 @@ Alle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.
 
 #### CM-C013 · Stadtgespräch / Word on the Street
 
-**Node – Gray Ops / Unique** · Rez 3 · Trashkosten 2 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**Node – Gray Ops / Unique** · Rez 3 · Trashkosten 2 · Rare · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c013_word-on-the-street.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** Der Runner muss zusätzlich zu allen anderen Kosten [2] zahlen, um Ressourcen zu installieren. Ignoriere diesen Effekt, solange der Runner nicht getaggt ist.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.

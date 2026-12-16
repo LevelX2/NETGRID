@@ -99,3 +99,16 @@ gerezzt sein; einmal gelegte Marker bleiben bis zum Verlassen der laufenden
 Installation. Auseinandergehalten werden ein anderes Ziel, Nullmarker,
 ein Credit zu wenig sowie die tatsächliche bezahlte Trashaktion.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c033.png).
+
+### CM-C013 · App 1013 · `chrysalid_matrix_cm-c013`
+
+Stadtgespräch / Word on the Street rechnet für tatsächliche
+Ressourceninstallationen zwei zusätzliche Credits an, solange der Runner
+getaggt ist und die Quelle aktiv gerezzt ist. Handinstallation,
+servergebundene Ressourcen und Agendapunkt-Zusatzkosten verwenden
+denselben Preis. Hardware und Programme bleiben unberührt. Wird der
+letzte Tag entfernt, gilt der niedrigere Preis im neuen Angebot.
+Die eingebaute Unique-Auswahl behandelt die beiden Korp-Kopien nach App-ID.
+Die englische Namensgleichheit mit RIP-R036 (Word on the Street) ändert
+weder deren Runner-Prep-Typ noch einen deutschen Titel.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c013.png).

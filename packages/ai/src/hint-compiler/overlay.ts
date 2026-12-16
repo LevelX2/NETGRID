@@ -636,6 +636,33 @@ export function deriveGenericTypedHintOverlay(
 
   for (const modifier of engine.modifiers ?? []) {
     if (modifier.kind === "runner_install_cost") {
+      if (modifier.operation === "increase") {
+        if (
+          modifier.activeWhile !== "rezzed" ||
+          modifier.sourceZone !== "corp_root" ||
+          modifier.visibility !== "public" ||
+          modifier.appliesTo.cardType !== "resource" ||
+          modifier.appliesTo.runnerTagged !== true ||
+          !Number.isSafeInteger(modifier.amount) ||
+          modifier.amount < 1
+        )
+          throw Error("card_spec_unknown_runner_resource_install_surcharge");
+        overlay.effects.push({
+          kind: "run_tax",
+          scope: "runner",
+          timing: "persistent",
+          resource: "credits",
+          target: "resource.tagged_install_surcharge",
+          amount: modifier.amount,
+          repeatable: true,
+        });
+        overlay.conditions.push(
+          { kind: "requires_runner_tagged" },
+          { kind: "requires_rezzed_card" },
+        );
+        overlay.functionSignals.push("tag.payoff");
+        continue;
+      }
       if (
         modifier.operation !== "reduce" ||
         modifier.activeWhile !== "installed" ||

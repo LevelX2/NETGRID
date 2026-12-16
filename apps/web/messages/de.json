@@ -2996,6 +2996,7 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "taggedResourceInstallSurcharge": "Durch {sources}: {amount} Credits Aufschlag für die Ressourceninstallation.",
       "hardwareInstallCostDiscount": "{target} für {credits} Credits installiert. {sources} senkte die Kosten um {amount}.",
       "hardwareInstallBundleOffered": "{source}: bis zu {remaining} Hardwareinstallationen ohne weitere Aktion. Eine Installation kann ermäßigt werden.",
       "hardwareInstallBundleInstalled": "{source}: {target} für {credits} Credits installiert. Verbleibende Installationen: {remaining}.",
