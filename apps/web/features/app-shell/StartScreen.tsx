@@ -25,6 +25,7 @@ const tabs = [
 ] as const;
 export type EntryTab = (typeof tabs)[number][0];
 export function StartScreen({
+  practiceStatus,
   entryTab,
   onTab,
   accountActive,
@@ -41,6 +42,7 @@ export function StartScreen({
   notice,
   panels,
 }: {
+  practiceStatus?: ReactNode;
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
   accountActive: boolean;
@@ -76,6 +78,7 @@ export function StartScreen({
             <ConnectionBadge text={statusText} state={connection} />
           </div>
         </div>
+        {practiceStatus}
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav
@@ -106,15 +109,18 @@ export function StartScreen({
           <LobbyScreen
             key={lobbyProps.lobby.matchId}
             {...lobbyProps}
+            entryTab={entryTab}
             connection={connection}
           />
         ) : null}
-        <div
-          className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
-        >
-          {notice ? <p className="notice entryNotice">{notice}</p> : null}
-          {blocked ? null : panels[entryTab]}
-        </div>
+        {(!blocked || notice) && (
+          <div
+            className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
+          >
+            {notice ? <p className="notice entryNotice">{notice}</p> : null}
+            {blocked ? null : panels[entryTab]}
+          </div>
+        )}
       </div>
     </main>
   );

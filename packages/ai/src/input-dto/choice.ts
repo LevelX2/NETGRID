@@ -450,6 +450,9 @@ function sanitizeCardSearchPresentation(
       : { costPerTaken: value.costPerTaken }),
     sourceZone: value.sourceZone,
     selectableFilter: value.selectableFilter,
+    ...(value.distinctTitleLimit === undefined
+      ? {}
+      : { distinctTitleLimit: value.distinctTitleLimit }),
     ...(value.installFoundCard === true
       ? { installFoundCard: true as const }
       : {}),

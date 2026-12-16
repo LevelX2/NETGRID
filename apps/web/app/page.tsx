@@ -1,4 +1,10 @@
 "use client";
+import {
+  usePracticeTab,
+  usePracticeHost,
+  WaitingPractice,
+} from "../features/match-start/WaitingPractice";
+import { isLobbyPin } from "@netgrid/shared";
 import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessContinuation } from "../features/actions/useAccessContinuation";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
@@ -122,6 +128,8 @@ import { matchTimerDecisionKey, matchTimerScopeLabel } from "./match-timer-ui";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
 
 import { isCardActionSurfaceTarget } from "./card-action-menu-ui";
+import { boardTrashActionProps, isTrashChoice, resourceTrashOption } from "./action-board/trash-targets";
+import { actionPresentationText } from "../i18n/action-presentation";
 
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
 import {
@@ -357,7 +365,13 @@ export default function Page() {
     displayNameStorageLoaded,
     storageIssues: shellStorageIssues,
   } = useShellPreferences(session);
+  const practiceId = usePracticeTab();
+  const practice = Boolean(practiceId);
+  const practiceStatus = practiceId ? (
+    <WaitingPractice matchId={practiceId} />
+  ) : null;
   const setup = useMatchSetup({
+    practice,
     accountSession,
     hasActiveSession: Boolean(session),
   });
@@ -412,6 +426,10 @@ export default function Page() {
     setJoinToken,
     isPublic,
     setIsPublic,
+    lobbySetup,
+    joinLobbyOptions,
+    joinPin,
+    setJoinPin,
     runnerDeckSource,
     setRunnerDeckSource,
     corpDeckSource,
@@ -461,6 +479,7 @@ export default function Page() {
     useState<LocalMatchClockAnchor | null>(null);
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
+  const practiceAction = usePracticeHost(lobby, connection === "online");
   const [matchNotice, setMatchNotice] = useState<MatchNotice>({ text: "" });
   const notice = matchNotice.text;
   const setNotice = useCallback((text: string) => setMatchNotice({ text }), []);
@@ -623,6 +642,8 @@ export default function Page() {
   const {
     storageIssues: gameplayStorageIssues,
     preferColumns,
+    iceOverlap,
+    setIceOverlap,
     handInfo,
     setColumns,
     setHandInfo,
@@ -672,6 +693,8 @@ export default function Page() {
     phone,
     columns,
     preferColumns,
+    iceOverlap,
+    setIceOverlap,
     handInfo,
     setColumns,
     setHandInfo,
@@ -1024,11 +1047,12 @@ export default function Page() {
     activeMatchWorkspace,
   });
 
-  const activeFieldCardChoiceAction = activeFieldCardChoice
+  const boardChoice = activeView?.pendingChoice;
+  const activeFieldCardChoiceAction = boardChoice
     ? payload?.playerView.legalActions.find(
         (action) =>
           action.type === "resolve_choice" &&
-          action.payload?.choiceId === activeFieldCardChoice.choiceId,
+          action.payload?.choiceId === boardChoice.choiceId,
       )
     : undefined;
   const iceCounterRepairSelection = useIceCounterRepairSelection({
@@ -1257,6 +1281,7 @@ export default function Page() {
     !preferencesLoading &&
     !preferencesLoadFailed &&
     joinCardPool !== undefined &&
+    (joinLobbyOptions?.access !== "pin" || isLobbyPin(joinPin)) &&
     joinRulesFormat !== undefined &&
     secondaryDecksEligible &&
     joinMatchIdTrimmed.length > 0 &&
@@ -1333,6 +1358,22 @@ export default function Page() {
   const fieldChoiceCardProps = (card: VisibleCard): FieldChoiceCardProps => {
     if (iceCounterRepairSelection.active)
       return iceCounterRepairSelection.cardProps(card);
+    if (!boardChoice && activeView)
+      return boardTrashActionProps(activeView, selectedActionContext, card.instanceId);
+    if (boardChoice?.presentationKey === "resource_trash_for_credits") {
+      const target = resourceTrashOption(boardChoice, card.instanceId);
+      if (!target || !activeFieldCardChoiceAction) return {};
+      return {
+        choiceShortcut: {
+          icon: "trash",
+          selected: false,
+          disabled: actionInputDisabled,
+          label: actionPresentationText(locale, "actionTrash"),
+          selectedLabel: gameT("removeSelection"),
+          onToggle: () => submitChoiceOption(activeFieldCardChoiceAction, boardChoice.choiceId, target.id),
+        },
+      };
+    }
     const options = fieldChoiceOptionsForCard(card);
     const option = options[0] ?? null;
     if (!option) return {};
@@ -1384,13 +1425,17 @@ export default function Page() {
     ).length;
     const selected = selectedCount > 0;
     const multiOptionCard = optionIds.length > 1;
+    const trash = activeFieldCardChoice && isTrashChoice(activeFieldCardChoice);
     return {
       choiceSelected: selected,
       choiceShortcut: {
         selected,
         disabled: actionInputDisabled,
         onToggle: () => toggleFieldCardChoiceCardOptions(optionIds),
-        label: multiOptionCard
+        ...(trash ? { icon: "trash" as const } : {}),
+        label: trash
+          ? actionPresentationText(locale, "actionTrash")
+          : multiOptionCard
           ? gameT("markSelectionCount", {
               selected: selectedCount,
               total: optionIds.length,
@@ -2070,8 +2115,10 @@ export default function Page() {
       corpDifficulty,
       aiTraceStartMode,
       countdownSeconds,
+      practice,
       isPublic,
       effectiveStartMatchFormat,
+      lobbySetup,
       seriesGamesPlanned,
       matchCardPool,
       rulesFormatId,
@@ -2096,6 +2143,9 @@ export default function Page() {
       joinMatchIdTrimmed,
       joinTokenTrimmed,
       canJoinViaOpenLan,
+      ...(joinLobbyOptions?.access === "pin"
+        ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
+        : {}),
     },
   });
   const {
@@ -2740,7 +2790,7 @@ export default function Page() {
     loading: openLanLoading,
     error: openLanError,
     updatedAt: openLanUpdatedAt,
-    rejoinableMatchIds: accountRejoinableMatchIds,
+    rejoinableMatchIds: practice ? [] : accountRejoinableMatchIds,
     rejoiningMatchId: accountRejoiningMatchId,
     onRefresh: () => void refreshOpenLanMatches(),
     onJoinOpen: selectOpenLanMatch,
@@ -2874,6 +2924,9 @@ export default function Page() {
     ComponentProps<typeof OptionsPanel>,
     "session" | "matchView" | "onCopyReconnectLink" | "onDiscardLocalSession"
   >;
+  if (accountSession.required && !accountSession.account) {
+    return <AccountPanel accountSession={accountSession} />;
+  }
   if (!session || !payload || !activeView) {
     const participantProps = {
       displayName,
@@ -2903,6 +2956,7 @@ export default function Page() {
     } as const;
     return provideBoardLayout(
       <StartScreen
+        practiceStatus={practiceStatus}
         entryTab={entryTab}
         onTab={setEntryTab}
         accountActive={Boolean(accountSession.account)}
@@ -2925,6 +2979,8 @@ export default function Page() {
             ? {
                 lobby,
                 joinUrl: session.joinUrl,
+                joinVolume: audioEnabled ? audioVolume : 0,
+                practiceAction,
                 send: sendSocketMessage,
                 onCancelMatch: cancelMatchLifecycle,
                 onLeaveMatch: leaveMatchLifecycle,
@@ -2938,6 +2994,7 @@ export default function Page() {
         panels={{
           play: (
             <MatchSetup
+              practice={practice}
               mode={mode}
               recoverySelected={recoveryTabSelected}
               selectStartTab={selectStartTab}
@@ -2965,6 +3022,7 @@ export default function Page() {
               }
               host={
                 <MatchHostConsole
+                  practice={practice}
                   {...participantProps}
                   entryPending={matchEntryPending?.kind ?? null}
                   preferencesLoading={preferencesLoading}
@@ -3001,6 +3059,7 @@ export default function Page() {
                   humanSideSelection={humanSideSelection}
                   countdownSeconds={countdownSeconds}
                   isPublic={isPublic}
+                  lobbySetup={lobbySetup}
                   playerClockMode={playerClockMode}
                   playerClockMinutes={playerClockMinutes}
                   playerClockGraceSeconds={playerClockGraceSeconds}
@@ -3061,6 +3120,9 @@ export default function Page() {
                   rulesFormatId={selectionRulesFormat}
                   joinMatchIdTrimmed={joinMatchIdTrimmed}
                   joinTokenTrimmed={joinTokenTrimmed}
+                  lobbyOptions={joinLobbyOptions}
+                  pin={joinPin}
+                  setPin={setJoinPin}
                   joinLinkInput={joinLinkInput}
                   joinMatchId={joinMatchId}
                   joinToken={joinToken}
@@ -3076,7 +3138,7 @@ export default function Page() {
           games: (
             <PublicGamesPanel
               {...publicGamesPanelProps}
-              canJoinOpen={!session}
+              canJoinOpen={!session && !practice}
             />
           ),
           catalog: (
@@ -3378,6 +3440,7 @@ export default function Page() {
           ) : null}
           <ActiveMatchChrome topbarHeight={topbarHeightPx}>
             <ActiveMatchTopbar
+              practiceStatus={practiceStatus}
               topbarRef={topbarRef}
               appName={APP_NAME}
               appStatusLabel={APP_STATUS_LABEL}

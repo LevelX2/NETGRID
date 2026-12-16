@@ -852,7 +852,10 @@ function chronicleEventBelongsToActiveRun(
     return true;
   if (
     actionType === "resolve_choice" &&
-    chronicleResolveChoiceBelongsToRunPayload(event.publicPayload)
+    (event.publicPayload.maintenanceCompletionChanges?.some((change) =>
+      change.status.startsWith("hardware_"),
+    ) ||
+      chronicleResolveChoiceBelongsToRunPayload(event.publicPayload))
   )
     return true;
   if (

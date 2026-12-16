@@ -39,9 +39,11 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         effect.shuffleAfterwards,
         effect.optional,
         effect.installFoundCard,
-        ...(effect.selectionCount === undefined
-          ? ([] as [])
-          : ([effect.selectionCount] as [number])),
+        ...(effect.distinctTitleLimit !== undefined
+          ? ([effect.selectionCount, effect.distinctTitleLimit] as const)
+          : effect.selectionCount === undefined
+            ? ([] as const)
+            : ([effect.selectionCount] as const)),
       );
       mergePublicPayload(publicPayload, searchResult.publicPayload);
       return true;

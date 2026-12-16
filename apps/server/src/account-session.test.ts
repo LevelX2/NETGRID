@@ -101,6 +101,50 @@ describe("AccountSessionService", () => {
     }
   });
 
+  it("keeps revoked sessions revoked across stale writes and isolates other players", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-account-replace-"));
+    const sqlite = new SqliteAccountStorage({
+      dbPath: join(dir, "accounts.sqlite"),
+    });
+    try {
+      for (const storage of [sqlite, new InMemoryAccountStorage()]) {
+        const service = new AccountSessionService(storage, {
+          tokenSalt: "synthetic-replacement-test",
+        });
+        const player = { accountId: "acct_first" };
+        const other = { accountId: "acct_other" };
+        await service.createAccount({ ...player, displayName: "First" });
+        await service.createAccount({ ...other, displayName: "Other" });
+        const a = await service.createSession(player);
+        const b = await service.createSession(player);
+        const c = await service.createSession(other);
+        const stale = await storage.loadSession(a.session.sessionId);
+        if (!stale) throw Error("missing_fixture");
+        expect(await service.isSessionActive(stale.sessionId)).toBe(true);
+        const current = await service.createSession({
+          ...player,
+          replaceOthers: true,
+        });
+        await storage.saveSession(stale);
+        for (const old of [a, b]) {
+          expect(await service.isSessionActive(old.session.sessionId)).toBe(
+            false,
+          );
+          expect(
+            (await service.authenticateSessionToken(old.sessionToken)).ok,
+          ).toBe(false);
+        }
+        for (const valid of [current, c])
+          expect(await service.isSessionActive(valid.session.sessionId)).toBe(
+            true,
+          );
+      }
+    } finally {
+      sqlite.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("revokes one account session and then all sessions for an account", async () => {
     const storage = new InMemoryAccountStorage();
     let now = "2026-05-17T11:00:00.000Z";

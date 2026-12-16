@@ -32,6 +32,7 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
   matchId: string;
   status: ApiPublicMatchStatus;
   matchMode: ApiMatchMode;
@@ -246,6 +247,23 @@ export type ApiAccountMatchHistory = {
   nextCursor?: string;
 };
 
+export type ApiAdminInvitation = {
+  inviteId: string;
+  note: string;
+  createdAt: string;
+  status:
+    | "open"
+    | "blocked"
+    | "registered"
+    | "suspended"
+    | "expired"
+    | "historical";
+  usedAt: string | null;
+  loginName: string | null;
+};
+
+export type ApiInvitationAction = "block" | "unblock" | "delete";
+
 export type ApiAccountActivePublicMatchIds = {
   schemaVersion: "netgrid-account-active-public-match-ids-v1";
   generatedAt: string;
@@ -407,6 +425,8 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
+  createdAt?: string;
   rulesFormatId: import("./rules-format").RulesFormatId;
   hostReady: boolean;
   joinerReady: boolean;

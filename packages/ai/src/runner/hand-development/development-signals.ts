@@ -604,13 +604,11 @@ export function runnerHardwareSearchDevelopmentSignals(
   )
     return [];
   return candidates.flatMap((candidate) => {
-    if (
-      candidate.actionType !== "play_event" ||
-      !runnerSearchToGripProfiles(candidate.functionalEffects).some(
-        (p) => p.filter === "hardware",
-      )
-    )
-      return [];
+    if (candidate.actionType !== "play_event") return [];
+    const profile = runnerSearchToGripProfiles(
+      candidate.functionalEffects,
+    ).find((p) => p.filter === "hardware");
+    if (!profile) return [];
     const action = input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
@@ -628,29 +626,40 @@ export function runnerHardwareSearchDevelopmentSignals(
       strategicIntent,
       "hardware",
       price,
+      profile.distinctTitleLimit === undefined
+        ? undefined
+        : {
+            distinctTitleLimit: profile.distinctTitleLimit,
+            reserve: minimumCreditFloorForPersistentInstall(input),
+          },
     );
-    if (!targets?.length) return [];
+    const best = targets?.[0];
+    if (!best) return [];
     const funded =
-      targets[0]!.purpose === "finite_breaker_pool" ||
-      targets[0]!.purpose === "workshop_material" ||
-      targets[0]!.purpose === "memory_support";
+      best.purpose === "finite_breaker_pool" ||
+      best.purpose === "workshop_material" ||
+      best.purpose === "memory_support";
     return [
       {
         developmentId: "hardware-search:" + candidate.sourceCardInstanceId,
         definitionId: candidate.sourceDefinitionId,
         targetKind: "capability" as const,
         phase: "execute" as const,
-        purposeCode: "acquire_hardware_" + targets[0]!.purpose,
+        purposeCode: "acquire_hardware_" + best.purpose,
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: true,
         semanticActionTypes: [candidate.semanticActionType],
         actionIds: [candidate.actionId],
         priorityClass: funded ? ("P4" as const) : ("P5" as const),
-        value: funded ? targets[0]!.rank - price * 20 : 20,
+        // One additional useful card at the hand evaluator's base value.
+        value:
+          (funded ? best.rank : 20) +
+          (best.secondDefinitionId !== undefined ? 100 : 0) -
+          (funded || best.secondDefinitionId !== undefined ? price * 20 : 0),
         evidenceCode:
-          "runner_hardware_search_strategy_target:" + targets[0]!.definitionId,
-        evidenceCodes: targets[0]!.evidenceCodes,
+          "runner_hardware_search_strategy_target:" + best.definitionId,
+        evidenceCodes: best.evidenceCodes,
       },
     ];
   });

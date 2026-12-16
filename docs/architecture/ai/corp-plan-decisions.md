@@ -1,6 +1,6 @@
 # Welche Entscheidungen die Corp-Planmodule vorwegnehmen
 
-Stand 15.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
+Stand 16.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
 
 Der [Zugplaner](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
 führt die vor einer Bindung verfügbaren Vorhaben zusammen. Die
@@ -64,14 +64,57 @@ bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
 unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
 Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
 
+### Stellung nach einer Folge bewerten
+
+Im [Stellungsvergleich](corp-plan-contracts.md#stellungsvergleich-nach-dem-ersten-schritt)
+ermittelt die [Bewertung](../../../packages/ai/src/plans/corp-position-value.ts)
+für die Ausgangsstellung und die erreichte Stellung dieselben Beiträge.
+Die Differenz bewertet Punkte, Agendaentwicklung, ICE, gefährdete
+Agenden in HQ, Druck auf einzelne Ziele, finanzierbare Verteidigung,
+verbleibende Klicks und freie Credits. Der Preis des gemeinsamen
+Rez-Bedarfs mindert den verfügbaren Betrag einmal. Ein Credit,
+der bereits in eine Operation geflossen ist, steht nur über deren
+tatsächlichen Rückfluss erneut zur Verfügung.
+
+Die beiden Seiten können unterschiedlich nah am Sieg sein. Bei höchstens
+zwei fehlenden Punkten der Corp wiegt die nächste Wertungsmöglichkeit
+stärker. Bei höchstens zwei fehlenden Runner-Punkten steigen die Kosten
+eines möglichen Zugriffs und ungeschützter Agenden in HQ. Der Druck
+auf HQ, F&E oder Außenforte beeinflusst die Bewertung belegter
+Zugangsmöglichkeiten. Die Verteidigung betrachtet sichtbare Programme,
+Vorbereitung und Wiederholungsangriffe unter einem gemeinsamen
+Runner-Budget. Mögliche Zugriffe sind Obergrenzen. Verdeckte Handkarten,
+Deckreihenfolge und tatsächliche Zielwahl bleiben unbekannt.
+
+Die automatische Deckvorbereitung liefert den Schwerpunkt für schnelles
+Werten. Vollständig auf der Hand verfügbare Werkzeuggruppen für
+beschleunigte Wertung, Zentralschutz und Finanzierung verändern die
+Gewichte. Die aktuelle Credit-Reserve stammt aus dem laufenden Auftrag.
+Die Rechnung sortiert Wege eines Einstiegs nach ihrem Stellungswert.
+Beim Vergleich der Einstiege teilt sie zusätzlich den bisherigen
+Fähigkeitsbeitrag durch drei und rundet ihn auf ganze Punkte.
+Bei unvergleichbaren Enden enthält sich die deterministische Regel
+für die ganze Entscheidung. Eine gleiche Bewertung erhält die bisherige
+Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
+entscheiden und erhält eigene Merkmale für die Grenzen des Wissens.
+
+Über den aktuellen Zug hinaus schätzt die KI für jede bereits
+installierte Agenda getrennt, ob die regulären Entwicklungen und
+erforderlichen Geldklicks in das flexible Aktionsbudget des nächsten
+oder der beiden nächsten Corp-Züge passen. Dafür setzt sie den
+aktuellen sichtbaren Bedarf und die verbleibenden freien Credits an.
+Die Rechnung garantiert keine Wertung. Ein künftiger Kartenzug,
+Einkommen aus neu gezogenen Karten, Sonderaktionen oder eine
+bestimmte Runner-Reaktion sind nicht vorweggenommen.
+
 ### Deterministische Bewertung im Simulator
 
 Die [Regel](../../../packages/ai/src/plans/corp-strategy-evaluation.ts)
-`corp-strategy-deterministic-v1` arbeitet auf den unveränderlichen
+`corp-strategy-deterministic-v2` arbeitet auf den unveränderlichen
 Alternativen. `evaluateDeterministicCorpStrategy` liefert die Werte.
 `explainCorpStrategy` zerlegt dieselbe Rechnung pro Angebot in acht
-Beiträge. Die Summe ist ein relativer Vergleichswert innerhalb dieser
-Entscheidung. Sie ist keine geschätzte Gewinnwahrscheinlichkeit.
+Grundbeiträge und den Beitrag aus Kartenfähigkeiten. Die Summe ist ein
+relativer Vergleichswert innerhalb dieser Entscheidung. Sie ist keine geschätzte Gewinnwahrscheinlichkeit.
 
 | Beitrag | Maßstab |
 | --- | --- |
@@ -150,6 +193,86 @@ Bestrafung erreichten keine freie Wahl. Virusdruck, gebundene
 Bestrafungsfolge und Fallen traten in diesen Starts nicht als eigene
 Angebote auf. Für sie prüfen Modultests die Verarbeitung. Eine Aussage
 über ihre Spielstärke lässt sich daraus nicht ableiten.
+
+### Mehrere Angebote derselben Aufgabe am 16.12.2026
+
+Der [Versuch mit mehreren Wegen je Aufgabe](learned-evaluation.md#mehrere-wege-je-aufgabe)
+erfasst die zehn aktiven Module über 135 reguläre Referenzpartien.
+Bei 1.003 von 1.871 freien Entscheidungen konkurrieren mindestens zwei
+Wege derselben Aufgabe. In 385 davon gibt es nur diese eine Aufgabe.
+Insgesamt bleiben 4.987 Angebote, davon 1.400 über den ersten Vertreter
+je Aufgabe hinaus. Das ist eine Zählung innerhalb der neuen Fenster.
+Die frühere Erhebung von `same_task` verwendete andere Starts und
+eine engere Auswahl.
+
+| Modul | Bereite Instanzen | Ausführbare Einstiege als Ausführer | Als Ziel | Freie Fenster als Ziel | Davon mit mehreren Wegen | Gewählt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wertung | 5.437 | 2.583 | 5.271 | 837 | 186 | 763 |
+| Wertungsfort | 4.562 | 0 | 143 | 121 | 0 | 77 |
+| Verteidigung | 3.161 | 2.938 | 2.538 | 423 | 12 | 175 |
+| Wirtschaft | 12.729 | 11.438 | 9.039 | 1.730 | 670 | 582 |
+| Virusdruck | 9 | 9 | 9 | 2 | 0 | 2 |
+| Bestrafung | 65 | 66 | 69 | 19 | 1 | 19 |
+| Gebundene Ausführung | 3 | 3 | 0 | 0 | 0 | 0 |
+| Fallen und Bluff | 412 | 394 | 409 | 74 | 3 | 36 |
+| Hand und Agenden | 724 | 1.499 | 1.452 | 381 | 225 | 217 |
+| Zugabschluss | 2.331 | 2.331 | 2.331 | 0 | 0 | 0 |
+
+Die ersten drei Zahlenspalten umfassen die Planung einschließlich
+gebundener Fenster. Ein Auftrag kann mehrere ausführbare Anfänge haben.
+Mehrere Ziele können im selben freien Fenster vorkommen. Eine
+Wirtschaftsaktion für eine Wertung zählt als Ausführung der Wirtschaft
+und als Ziel der Wertung. Die letzte Spalte zählt die bisherige Wahl in
+freien Fenstern. Ausführungsfolgen und Zugabschluss sind korrekt von
+der freien Zielwahl ausgeschlossen.
+
+**Welche Vorauswahl blieb damals?** Der Vergleich in `scope: "portfolio"`
+behebt die Beschränkung auf eine Linie je Aufgabe in der gemeinsamen
+Auswahl. Er holt keinen schon zuvor verworfenen Bedarf zurück.
+
+- Wertung, Wirtschaft und Handverwaltung liefern regelmäßig Alternativen.
+  Die [Vorbereitung des ICE-Verkaufs](corp-plan-contracts.md#bedingter-ice-verkauf)
+  schließt eine konkret belegte Lücke in der Wirtschaft. Sie verlangt eine
+  andere Berechnung als wiederkehrendes Einkommen.
+- Das Wertungsfort liefert weiterhin höchstens ein eigenes Aufbauziel.
+  Der erste Ansatzpunkt für unterschiedliche freie Orte ist
+  `buildCorpScoringRemoteProjectSignals`. Die Verteidigung liefert trotz
+  423 freien Fenstern mit diesem Ziel nur zwölfmal mehrere Ausführungen.
+  Vor der Übergabe an die Suche sind insbesondere die Reihenfolge der
+  Schutzaufträge und die Wahl von `selectedBand` zu prüfen.
+- Virusdruck, Bestrafung und Fallen kommen als freie Ziele vor. Die
+  Fallzahlen reichen nicht aus, um aus seltenen Mehrfachangeboten einen
+  bestimmten fehlenden Plan abzuleiten. Bei der Bestrafung liegt die
+  freie Wahl in der Kampagne. Die Ausführung bleibt an diese Wahl gebunden.
+
+### ICE und Standort vor der Bindung vergleichen
+
+Im Versuch `corp-folgeplaene-20261216` kann dieselbe Verteidigung
+mehrere ihrer belegten Optionen an die Auswahl übergeben. Grundlage
+ist die [Auswahl von ICE und Wertungsfort](corp-plan-contracts.md#auswahl-von-ice-und-wertungsfort).
+Die bisherige Vorentscheidung über einen einzigen Empfänger bleibt
+für jede einzelne Ausführung nötig. Sie steht jetzt je Vorschlag fest.
+Die Ermittlung einer freien Alternative darf dabei eine konkurrierende
+Geldaktion oder ein anderes frei wählbares Projekt nicht als Sperre
+für den neuen Standort behandeln.
+
+Zwei [native Gegenproben](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+prüfen den Übergang. Bei Ivory Bastion übernimmt die Metaebene für
+`r1` eine weitere Ausführung mit identischem Ziel. Bei TRQ 10 kann sie
+statt des bisher vorgesehenen `r1` ein neues Fort wählen. Zwei
+verschiedene ICE für den Neubau liegen vor. Der Test wählt das zweite
+und prüft Aktion, Planinstanz, Kandidat und Standort im Protokoll.
+Die [Verkaufsprobe](../../../packages/ai/src/corp/economy/ice-liquidation-real-engine.test.ts)
+vergleicht den erwarteten Restschutz mit tatsächlich ausgeführten
+Schritten ab der Handkarte.
+
+Im Entwicklungsvergleich wählte der Versuch 22 zusätzliche
+Verteidigungswege aus, darunter zehn andere Standorte. Bei diesen
+zehn wechselte der Sieger dreimal zugunsten der Corp und nie zulasten
+der Corp. Für die übrigen zwölf Wege steht je ein Wechsel in jede
+Richtung. Die gezielte Auswahl ist keine Schätzung des Gewinns im
+freien Spiel. Auf den getrennten Prüfdecks blieb die bisherige Wahl
+vor beiden Bewertern. [Auswertung und Grenzen](learned-evaluation.md#fortwahl-und-finanzierung-im-spiel).
 
 ## Umfang und Maßstab
 

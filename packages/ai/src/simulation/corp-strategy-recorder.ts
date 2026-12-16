@@ -412,6 +412,7 @@ export function createCorpStrategyRecorder(
           index,
           version: before.stateVersion,
           decisionId: input.decisionId,
+          combinations: preparation.automatic.combinations,
           ...(experiment.scope ? { scope: experiment.scope } : {}),
           ...(experiment.mode === "opening" && experiment.actionIndex === index
             ? {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
 import { runnerBlindRdCut } from "../runner/run-window/run-window-optional-choices";
@@ -78,6 +79,294 @@ function run(
 }
 
 describe("Corp strategic offer comparison before commitment", () => {
+  it(
+    "prices the native wait even when no current risk payload is attached",
+    { timeout: 90000 },
+    () => {
+      const probe = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          positionPlanning: true,
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        "f0cb3fcae4111531594ca366ae0a5422",
+        {
+          corp: deck("standard_corp_universal_fast_advance"),
+          runner: deck(
+            "standard_classic_runner_prep_economy_pressure_2026_07_01",
+          ),
+        },
+        80,
+      );
+      expect(
+        probe.choices.some((c) =>
+          c.options.some((o) => o.outlook?.before.window === "measured"),
+        ),
+      ).toBe(true);
+    },
+  );
+  it(
+    "reopens a financed operation with native costs and leaves neutral commands unchanged",
+    { timeout: 120000 },
+    () => {
+      const initial = "954ee87c80a0f6f9531f43a9f8692292";
+      const decks = {
+        corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+        runner: deck("standard_runner_rnd_interface_dig"),
+      };
+      const original = run(undefined, initial, decks, 40);
+      const traced = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          positionPlanning: true,
+          evaluate(x) {
+            const o = x.alternatives.map((t) => t.outlook!);
+            expect(o.reduce((n, t) => n + t.nodes, 0)).toBeLessThanOrEqual(24);
+            expect(o.every((t) => t.steps.length <= 4)).toBe(true);
+            expect(JSON.stringify(o)).not.toMatch(
+              /actionId|instanceId|definitionId|serverId|randomCounter|matchId/,
+            );
+            const scores = evaluateDeterministicCorpStrategy(x);
+            expect(
+              evaluateDeterministicCorpStrategy({
+                ...x,
+                alternatives: [...x.alternatives].reverse(),
+              }),
+            ).toEqual([...scores].reverse());
+            return scores.map(() => 0);
+          },
+        },
+        initial,
+        decks,
+        40,
+      );
+      expect(traced.game.actionSequence.map((s) => s.stateHashAfter)).toEqual(
+        original.game.actionSequence.map((s) => s.stateHashAfter),
+      );
+      const o = traced.choices
+        .find((c) => c.index === 36)!
+        .options.find((x) => x.investment === "prepare_operation")!.outlook!;
+      expect(o.before.cash).toBe(4);
+      expect(o.steps[0]).toMatchObject({ type: "gain_credit", cashAfter: 5 });
+      const financed = o.unlocked.find(
+        (line) => line.length === 2 && line[1]?.type === "play_operation",
+      );
+      expect(financed?.[1]).toMatchObject({
+        type: "play_operation",
+        credits: 5,
+        clicks: 1,
+        financed: true,
+      });
+      expect(financed?.[1]?.cashAfter).toBe(9);
+    },
+  );
+  it(
+    "offers a conditional sale separately from ordinary income and binds only the installation",
+    { timeout: 90000 },
+    () => {
+      const seed = "3b082cab8824cd950f25e7b140312270";
+      const decks = {
+        corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+        runner: deck("standard_runner_rnd_interface_dig"),
+      };
+      const original = run(undefined, seed, decks, 96);
+      const neutral = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate(x) {
+            return x.alternatives.map(() => 0);
+          },
+        },
+        seed,
+        decks,
+        96,
+      );
+      // The diagnostic proposal counts grow, but every executed state is unchanged.
+      expect(neutral.game.actionSequence.map((s) => s.stateHashAfter)).toEqual(
+        original.game.actionSequence.map((s) => s.stateHashAfter),
+      );
+      const offer = neutral.choices.find((c) => c.index === 94)!;
+      const slot = offer.options.findIndex((o) => !!o.liquidation);
+      expect(slot).toBeGreaterThanOrEqual(0);
+      expect(offer.options[slot]).toMatchObject({
+        role: "economy",
+        investment: "install_card",
+        funding: null,
+        campaign: { projectedNetCredits: 0 },
+        liquidation: {
+          eligibleLayers: 2,
+          saleClicks: 1,
+          conditionalCredits: 4,
+          currentProtection: "preserved",
+          protectedSales: 1,
+          projectedSales: 2,
+        },
+        abilities: { prepared: ["ice_sale"], live: [] },
+      });
+      expect(offer.options[slot]!.forecast.steps).toHaveLength(1);
+      expect(offer.options[slot]!.forecast.remainingCredits.minimum).toBe(8);
+      expect(offer.reference).not.toBe(slot);
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 94,
+          evaluate(x) {
+            expect(x.portfolio).toBe(true);
+            expect(JSON.stringify(x.alternatives)).not.toMatch(
+              /instanceId|definitionId|Syd Meyer/,
+            );
+            return x.alternatives.map((o) => Number(!!o.liquidation));
+          },
+        },
+        seed,
+        decks,
+        96,
+      );
+      const actual = changed.choices.find((c) => c.index === 94)!;
+      expect(actual.selected).toBe(slot);
+      const bound = actual.bindings[slot]!;
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 94),
+      ).toMatchObject({
+        actionId: bound.action,
+        actionType: "install_card",
+        resolution: {
+          kind: "plan",
+          candidateId: bound.candidate,
+          planId: bound.plan,
+          stateVersion: actual.version,
+        },
+      });
+      expect(
+        changed.game.actionSequence.slice(0, 94).map((s) => s.stateHashAfter),
+      ).toEqual(
+        original.game.actionSequence.slice(0, 94).map((s) => s.stateHashAfter),
+      );
+      expect(changed.choices.filter((c) => c.values)).toHaveLength(1);
+    },
+  );
+
+  it(
+    "executes a secondary ICE route with the selected scoring fort and parent",
+    { timeout: 90000 },
+    () => {
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      };
+      const gameSeed = "b44630d7a47d44ec9caf5ee1256338bd";
+      const original = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        gameSeed,
+        decks,
+        71,
+      );
+      const before = original.choices.find((c) => c.index === 68)!;
+      const slot = before.bindings.findIndex((b) => b.additionalDefense);
+      expect(slot).toBeGreaterThanOrEqual(0);
+      const link = before.bindings[slot]!;
+      expect(link.site).toBe("r1");
+      expect(link.need).toBeTruthy();
+      expect(before.options[slot]).toMatchObject({
+        role: "remote",
+        provider: "defense",
+        investment: "install_card",
+      });
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 68,
+          evaluate: (x) => x.alternatives.map((_, j) => Number(j === slot)),
+        },
+        gameSeed,
+        decks,
+        71,
+      );
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 68),
+      ).toMatchObject({
+        actionId: link.action,
+        resolution: { candidateId: link.candidate, planId: link.plan },
+      });
+      expect(
+        changed.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+      ).toEqual(
+        original.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+      );
+      expect(changed.game.actionSequence[68]!.stateHashAfter).not.toBe(
+        original.game.actionSequence[68]!.stateHashAfter,
+      );
+    },
+  );
+
+  it(
+    "binds a new site instead of the idle fort and keeps the selected layer",
+    { timeout: 90000 },
+    () => {
+      const decks = {
+        corp: deck("standard_corp_trq10_a3_2"),
+        runner: deck("standard_runner_trq25_p2r_1"),
+      };
+      const gameSeed = "319a9c9d89a38696976eeca3e2a58f4e";
+      const original = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        gameSeed,
+        decks,
+        79,
+      );
+      const before = original.choices.find((c) => c.index === 76)!;
+      expect(
+        original.batch.windows.find((w) => w.index === 76)?.domain?.sites,
+      ).toMatchObject({ gate: "open", target: "r1", lease: null });
+      const slots = before.bindings.flatMap((b, i) =>
+        b.alternativeSite ? [i] : [],
+      );
+      expect(slots).toHaveLength(2);
+      const slot = slots[1]!;
+      const link = before.bindings[slot]!;
+      expect(link.site).toBe("new_remote");
+      expect(link.action).not.toBe(before.bindings[slots[0]!]!.action);
+      expect(before.options[slot]).toMatchObject({
+        role: "remote",
+        provider: "defense",
+        installation: { rez: expect.any(Number) },
+      });
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 76,
+          evaluate: (x) => x.alternatives.map((_, j) => Number(j === slot)),
+        },
+        gameSeed,
+        decks,
+        79,
+      );
+      expect(
+        changed.batch.windows.find((w) => w.index === 76)?.domain?.sites,
+      ).toMatchObject({ target: "new_remote" });
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 76),
+      ).toMatchObject({
+        actionId: link.action,
+        resolution: { candidateId: link.candidate, planId: link.plan },
+      });
+    },
+  );
+
   it("binds the blind R&D cut to its current run, independently of option order", () => {
     const initial = "75a91aa80508e1b9e7eedd78c9d06949";
     let cuts = 0;
@@ -238,6 +527,90 @@ describe("Corp strategic offer comparison before commitment", () => {
       ),
     ).toThrow("corp_strategy:absent_competition");
   });
+  it("prices the same income by the next affordable action and the remaining click window", () => {
+    const calls: CorpStrategicInput[] = [];
+    run({
+      mode: "evaluate",
+      evaluate(x) {
+        calls.push(x);
+        return x.alternatives.map(() => 0);
+      },
+    });
+    const input = calls[0]!,
+      basis = input.alternatives[0]!;
+    const before = input.context.position.corpCredits;
+    const funding = {
+      kind: "prepare_operation" as const,
+      balance: before + 1,
+      gain: 1,
+      target: before + 1,
+      remaining: 0,
+    };
+    const offer = {
+      ...basis,
+      role: "economy" as const,
+      provider: "economy" as const,
+      score: null,
+      protection: null,
+      immediate: { clicks: 1, credits: 0, agendaPoints: 0 },
+      forecast: {
+        ...basis.forecast,
+        reserve: null,
+        steps: [basis.forecast.steps[0]!],
+      },
+      funding,
+    };
+    const value = (clicks: number) => {
+      const context = {
+        ...input.context,
+        position: { ...input.context.position, clicks },
+      };
+      const use = creditUse(context, offer, [offer]);
+      const row = explainCorpStrategy({
+        ...input,
+        context,
+        alternatives: [{ ...offer, creditUse: use }, input.alternatives[1]!],
+      })[0]!;
+      return { use, funding: row.components.funding };
+    };
+    expect(value(2).use).toMatchObject({
+      closes: true,
+      missingBefore: 1,
+      shortfall: 0,
+      requiredClicks: 1,
+    });
+    expect(value(1).use).toMatchObject({
+      closes: false,
+      shortfall: 0,
+      clicksLeft: 0,
+    });
+    expect(value(2).funding).toBeGreaterThan(value(1).funding);
+    const reserve = {
+      ...input.context.intent.reserve,
+      kind: "credits",
+      required: before,
+      satisfied: true,
+    };
+    const context = {
+      ...input.context,
+      intent: { ...input.context.intent, reserve },
+    };
+    const loose = {
+      ...offer,
+      funding: {
+        ...funding,
+        kind: "income" as const,
+        target: null,
+        remaining: null,
+      },
+    };
+    expect(creditUse(context, loose, [loose])).toMatchObject({
+      beneficiary: null,
+      surplus: true,
+      closes: false,
+    });
+  });
+
   it("explains the cost of a repeat run and prices only an attainable protected window", () => {
     const calls: CorpStrategicInput[] = [];
     run({
@@ -376,6 +749,123 @@ describe("Corp strategic offer comparison before commitment", () => {
       }),
     ).toThrow("corp_strategy:invalid_input");
   }, 120000);
+  it("compares all three midgame tasks before committing and executes each through its own plan", () => {
+    const seed = "2e5cc3f3b27d56eadd01e3f9d191f83c";
+    const decks = {
+      corp: deck("standard_corp_rent_to_own_war_engine"),
+      runner: deck("standard_classic_runner_prep_economy_pressure_2026_07_01"),
+    };
+    const reference = run(undefined, seed, decks, 24);
+    const neutral = run(
+      {
+        mode: "evaluate",
+        scope: "midgame",
+        evaluate(x) {
+          expect(x.context.position.turnSerial).toBeGreaterThan(0);
+          for (const offer of x.alternatives) {
+            expect(offer.abilities).toMatchObject({
+              prepared: expect.any(Array),
+              held: expect.any(Array),
+              live: expect.any(Array),
+              reviewed: expect.any(Boolean),
+            });
+            expect(JSON.stringify(offer.abilities)).not.toMatch(
+              /cardId|instanceId|definitionId|deckHash|actionId/,
+            );
+          }
+          const ratings = explainCorpStrategy(x);
+          expect(ratings.map((r) => r.value)).toEqual(
+            evaluateDeterministicCorpStrategy(x),
+          );
+          return x.alternatives.map(() => 0);
+        },
+      },
+      seed,
+      decks,
+      24,
+    );
+    expect(neutral.game.actionSequence).toEqual(reference.game.actionSequence);
+    const closing = neutral.choices.find((c) => c.index === 23)!;
+    expect(closing.options.every((o) => o.runnerWindow?.known)).toBe(true);
+    const commands = new Set<string>();
+    for (const goal of ["defense", "economy", "score"]) {
+      const { game, choices } = run(
+        {
+          mode: "evaluate",
+          scope: "midgame",
+          actionIndex: 22,
+          evaluate(x) {
+            expect(x.context.position.turnSerial).toBe(2);
+            expect(x.alternatives.map((o) => o.role).sort()).toEqual([
+              "defense",
+              "economy",
+              "score",
+            ]);
+            expect(
+              x.alternatives.every((o) => o.runnerWindow?.known === false),
+            ).toBe(true);
+            return x.alternatives.map((o) => Number(o.role === goal));
+          },
+        },
+        seed,
+        decks,
+        23,
+      );
+      expect(game.actionSequence.slice(0, 22)).toEqual(
+        reference.game.actionSequence.slice(0, 22),
+      );
+      const c = choices.find((c) => c.index === 22)!;
+      expect(c.options[c.selected]!.role).toBe(goal);
+      commands.add(c.bindings[c.selected]!.action);
+    }
+    expect(commands.size).toBe(3);
+  }, 180000);
+  it.each([
+    {
+      seed: "389b443328681a498c6c4b8b871c2c08",
+      corp: "standard_corp_mr96xg94",
+      runner: "standard_runner_ice_destruction_runner",
+      index: 136,
+      reason: "opening_scope",
+    },
+    {
+      seed: "b636218e7c29a72be2ed266b24674252",
+      corp: "standard_corp_mr96xg94",
+      runner: "standard_runner_ice_destruction_runner",
+      index: 21,
+      reason: "no_current_agenda",
+    },
+  ])(
+    "labels the last click when the window is $reason",
+    ({ seed, corp, runner, index, reason }) => {
+      const { choices } = run(
+        {
+          mode: "evaluate",
+          scope: "midgame",
+          actionIndex: index,
+          evaluate(x) {
+            expect(x.context.position.clicks).toBe(1);
+            return x.alternatives.map(() => 0);
+          },
+        },
+        seed,
+        { corp: deck(corp), runner: deck(runner) },
+        index + 1,
+      );
+      const one = choices.find((c) => c.index === index)!;
+      expect(
+        one.options.some(
+          (o) =>
+            o.investment === "install_card" &&
+            o.runnerWindow &&
+            !o.runnerWindow.known &&
+            o.runnerWindow.reason === reason,
+        ),
+      ).toBe(true);
+      expect(one.selected).toBe(one.reference);
+    },
+    180000,
+  );
   it("keeps the planner's central target when comparing tasks", () => {
     const start = "361c206a7c4ce8774ff41d4e58cffe92";
     const decks = {

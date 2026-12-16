@@ -339,3 +339,76 @@
     opacity: 1;
   }
 }
+
+.workspaceSurface > .waitingPracticeSetup {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(18px, 4vw, 36px);
+  --primary-bg: var(--start-action);
+  --primary-text: var(--start-action-text);
+  --primary-border: var(--start-accent);
+}
+.waitingPracticeSetup :is(h2, p) {
+  margin: 0;
+  max-width: 46ch;
+}
+.startLobbyPanel.lobbyCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.lobbyCompact strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lobbyCompact .button {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.lobbyCompact .dangerButton {
+  margin-inline-start: auto;
+}
+.lobbyCompact.lobbyJoined {
+  border-color: var(--success);
+}
+.lobbyCompact.lobbyJoined strong {
+  color: var(--success);
+}
+.lobbyElapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.practiceStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 5px 8px 5px 14px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 24px #0003;
+}
+.practiceStatus strong {
+  overflow-wrap: anywhere;
+}
+.practiceStatus .button {
+  min-height: 30px;
+  font-size: 13px;
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+.practiceStatus.joined {
+  border-color: var(--success);
+}
+.practiceStatus.joined strong {
+  color: var(--success);
+}

@@ -101,6 +101,7 @@ async function createHumanVsHumanLobbyWithOptions(
 ): Promise<string> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-human").click();
+  await page.getByRole("button", { name: "Privat", exact: true }).click();
   const swap = options.format === "two_game_side_swap";
   await page
     .getByTestId(

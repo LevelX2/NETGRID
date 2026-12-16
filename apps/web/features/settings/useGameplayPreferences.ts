@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  normalizeIceOverlap,
+  type IceOverlap,
+} from "../game-board/ice-overlap";
 import { useState } from "react";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
@@ -35,6 +39,7 @@ const DEFAULT_GAMEPLAY_PREFERENCES = {
   resourceStripMode: "auto" as ResourceStripMode,
   handPlacement: "board" as HandPlacement,
   fortColumns: false,
+  iceOverlap: "auto" as IceOverlap,
   handInfo: false,
   actionPanelMode: "docked" as ActionPanelMode,
   aiDecisionDebugOverlayEnabled: false,
@@ -66,6 +71,7 @@ function parseGameplayPreferences(raw: string) {
   preferences.actionPanelMode = normalizeActionPanelMode(
     parsed.actionPanelMode,
   );
+  preferences.iceOverlap = normalizeIceOverlap(parsed.iceOverlap);
   preferences.handPlacement = normalizeHandPlacement(parsed.handPlacement);
   return preferences;
 }
@@ -104,6 +110,7 @@ export function useGameplayPreferences() {
     ...preferences.value,
     preferColumns: preferences.value.fortColumns,
     setColumns: setters.fortColumns,
+    setIceOverlap: setters.iceOverlap,
     setHandInfo: setters.handInfo,
     statusPanelsVisible,
     setStatusPanelsVisible,

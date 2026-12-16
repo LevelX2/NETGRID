@@ -1,5 +1,7 @@
 import {
   isApiMatchCardPool,
+  isLobbyOptions,
+  type LobbyOptions,
   isRulesFormatId,
   RULES_FORMAT_REVISION,
   type RulesFormatId,
@@ -22,7 +24,11 @@ export async function fetchJoinCardPool(
   token: string,
   signal: AbortSignal,
   fetcher: typeof fetch = fetch,
-): Promise<{ cardPool: ApiMatchCardPool; rulesFormatId: RulesFormatId }> {
+): Promise<{
+  lobbyOptions?: LobbyOptions;
+  cardPool: ApiMatchCardPool;
+  rulesFormatId: RulesFormatId;
+}> {
   const query = new URLSearchParams();
   if (token) query.set("token", token);
   const response = await fetcher(
@@ -63,7 +69,15 @@ export async function fetchJoinCardPool(
     payload.rulesFormatRevision !== RULES_FORMAT_REVISION
   )
     throw new JoinCardPoolError("join_info_rules_format_invalid");
-  return { cardPool: pool, rulesFormatId: payload.rulesFormatId };
+  const lobbyOptions =
+    "lobbyOptions" in payload ? payload.lobbyOptions : undefined;
+  if (lobbyOptions !== undefined && !isLobbyOptions(lobbyOptions))
+    throw new JoinCardPoolError("invalid_lobby_options");
+  return {
+    cardPool: pool,
+    rulesFormatId: payload.rulesFormatId,
+    ...(lobbyOptions ? { lobbyOptions } : {}),
+  };
 }
 
 export type JoinCardPoolState = { matchId: string; token: string } & (

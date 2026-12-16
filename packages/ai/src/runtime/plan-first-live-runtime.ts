@@ -108,7 +108,8 @@ import {
 } from "../runner/run-window/run-window-vacuum-link-continuation";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defense-choice-continuation";
 import { runnerContext } from "./plan-first/runner";
-import { corpContext } from "./plan-first/corp";
+import { corpContext, withStrategicDefense } from "./plan-first/corp";
+import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
 import {
   type TurnPlannerCutoverResult,
   resolvePreparedTurnPlannerCutover,
@@ -279,7 +280,7 @@ export function choosePlanFirstLiveAction(
     );
   };
   const boundEngineWindow = resolveCurrentEngineWindow(windowContext);
-  const context = boundEngineWindow
+  let context = boundEngineWindow
     ? windowContext
     : input.side === "runner"
       ? runnerContext(input, candidates, dependencies, previous)
@@ -291,6 +292,8 @@ export function choosePlanFirstLiveAction(
           options.corpAgendaProbe?.strategy,
           options.corpProtectionOrder,
           options.corpStrategyRequest?.protectionTrial,
+          options.corpStrategyRequest?.scope === "portfolio" &&
+            options.corpStrategyRequest.context.position.turnSerial > 0,
         );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
@@ -359,6 +362,83 @@ export function choosePlanFirstLiveAction(
     } else {
       const prepared = prepareCorpTurnPlanner({
         input,
+        strategicFrames: () => {
+          const sites = options.corpAgendaProbe?.strategy?.sites;
+          const contexts = [
+            { base: context, strategy: options.corpAgendaProbe!.strategy! },
+          ];
+          if (
+            sites?.gate === "open" &&
+            sites.cadenceOpen &&
+            !sites.lease &&
+            input.legalActions.some(
+              (a) =>
+                a.type === "install_card" && a.payload?.placement === "ice",
+            )
+          ) {
+            for (const { server, placement } of sites.sites) {
+              if (
+                server === sites.target ||
+                !(placement === "reusable" || placement === "new")
+              )
+                continue;
+              const strategy = {};
+              const alternate = corpContext(
+                input,
+                candidates,
+                previous,
+                dependencies.discardKeepScore,
+                strategy,
+                undefined,
+                undefined,
+                true,
+                server,
+              );
+              if (
+                (alternate.domain as CorpPlanDomain).remoteProjects.some(
+                  (p) =>
+                    p.serverId === server &&
+                    p.need?.capability === "improve_remote_protection_path",
+                )
+              )
+                contexts.push({ base: alternate, strategy });
+            }
+          }
+          return contexts.flatMap(({ base, strategy }) =>
+            strategicDefenseInvestments(base, base !== context).flatMap(
+              ({ defenseId, actionId }) => {
+                const variant = withStrategicDefense(base, defenseId);
+                const scheduled = runPlanScheduler({
+                  context: variant,
+                  registry,
+                  ...(previous ? { previousPortfolio: previous } : {}),
+                  resolveEngineWindow: resolveCurrentEngineWindow,
+                });
+                if (scheduled.lane !== "plan")
+                  throw Error("corp_strategy:alternate_window");
+                scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity(
+                  {
+                    input,
+                    previous: previous?.campaigns ?? [],
+                    descriptors: corpCampaignDescriptors({
+                      domain: variant.domain as CorpPlanDomain,
+                      portfolio: scheduled.portfolio,
+                    }),
+                  },
+                );
+                return [
+                  {
+                    context: variant,
+                    runtimeResult: scheduled,
+                    actionId,
+                    strategy,
+                    alternativeSite: base !== context,
+                  },
+                ];
+              },
+            ),
+          );
+        },
         ...(options.corpStrategyRequest
           ? { strategyRequest: options.corpStrategyRequest }
           : {}),
@@ -387,6 +467,11 @@ export function choosePlanFirstLiveAction(
         stateIdentity: planningInput.planningStateIdentity!,
         runtimeInstanceId: "corp-turn-planner-runtime-v1",
       });
+      const planner = turnPlannerCutover.planner;
+      if ("strategyFrame" in planner && planner.strategyFrame) {
+        context = planner.strategyFrame.context;
+        result = planner.strategyFrame.runtimeResult;
+      }
       turnPlanningDebug = turnPlannerCutover.debug;
       result = applyTurnPlannerCutoverSelection(
         input,
