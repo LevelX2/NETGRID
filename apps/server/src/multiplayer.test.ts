@@ -3170,12 +3170,12 @@ describe("Backend 0.5 private storage maintenance", () => {
       expect(preview.matchCount).toBe(2);
       expect(preview.previewId).toMatch(/^[a-f0-9]{16}$/);
       expect(preview.matches?.map((match) => match.matchId)).toEqual([
-        oldActive.matchId,
         oldFinished.matchId,
+        oldActive.matchId,
       ]);
       expect(preview.matches?.map((match) => match.status)).toEqual([
-        "active",
         "finished",
+        "active",
       ]);
       expect(preview.matches?.map((match) => match.matchId)).not.toContain(
         freshActive.matchId,
