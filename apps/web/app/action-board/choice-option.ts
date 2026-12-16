@@ -160,11 +160,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
           ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
               server: localizedServerDisplayLabel(
                 metadata.targetServerId,
-                locale,
+                normalizedLocale,
               ),
               position: metadata.targetIcePosition,
             })
-          : localizedServerDisplayLabel(metadata.targetServerId, locale)
+          : localizedServerDisplayLabel(
+              metadata.targetServerId,
+              normalizedLocale,
+            )
         : actionPresentationText(locale, "choiceNegotiationLocationCorp");
       return actionPresentationText(locale, "choiceNegotiationVirusTarget", {
         location,
@@ -182,11 +185,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         const location =
           scope.kind === "installed_corp_card"
             ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
-                server: localizedServerDisplayLabel(scope.serverId, locale),
+                server: localizedServerDisplayLabel(
+                  scope.serverId,
+                  normalizedLocale,
+                ),
                 position: Number(scope.positionKey.split(":")[1]) + 1,
               })
             : scope.kind === "server"
-              ? localizedServerDisplayLabel(scope.serverId, locale)
+              ? localizedServerDisplayLabel(scope.serverId, normalizedLocale)
               : actionPresentationText(locale, "choiceNegotiationLocationCorp");
         return `${location}: ${type}`;
       });
@@ -218,7 +224,10 @@ function specificOptionLabel(data: OptionContext): string | undefined {
               ? "choiceNegotiationExposureIce"
               : "choiceNegotiationExposureRoot",
             {
-              server: localizedServerDisplayLabel(pos.serverId, locale),
+              server: localizedServerDisplayLabel(
+                pos.serverId,
+                normalizedLocale,
+              ),
               position: pos.index + 1,
             },
           ),
