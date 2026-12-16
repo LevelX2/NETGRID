@@ -6757,6 +6757,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-de-6678f666be53f246.webp",
               "sha256": "6678f666be53f2468dab895e1091bdbe753eeabb16a4da84f505c63b67bd5ece"
             }
+          },
+          {
+            "cardId": 1275,
+            "printingId": "repeat_intrusion_patterns_rip-r077",
+            "title": {
+              "de": "Wu, Redaktionsreporter",
+              "en": "Wu, Staff Reporter"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-97ce60cb17034c91.webp",
+              "sha256": "97ce60cb17034c91dcd00be57d921bb59236302cbb52054088f12bb26a028270"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-4d956de3b35f478f.webp",
+              "sha256": "4d956de3b35f478fe63ca06b404bb772ecab8bae896b68cc111cf17ccf474e8b"
+            }
           }
         ]
       }

@@ -474,6 +474,14 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.source === "runner_start.private_inspection_rd_shuffle")
+    return actionPresentationText(
+      locale,
+      option.id === "shuffle"
+        ? "choiceRunnerInspectionShufflePay"
+        : "choiceRunnerInspectionShuffleDecline",
+    );
+
   if (
     isHqBottomCardChoice(choice) &&
     option.metadata?.optionKind === "overload_without_targets"

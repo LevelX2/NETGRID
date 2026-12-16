@@ -183,6 +183,9 @@ export function projectPlayers(
       view.own.runnerHqAccessBonus >= 0
         ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
         : {}),
+      ...(view.side === "runner" && view.own.runnerRdPreview
+        ? { runnerRdPreview: view.own.runnerRdPreview.map(sanitizeVisibleCard) }
+        : {}),
       ...(view.side === "runner" && view.own.runnerStackPreview
         ? {
             runnerStackPreview:

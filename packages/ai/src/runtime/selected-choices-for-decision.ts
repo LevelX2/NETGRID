@@ -628,9 +628,41 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     (choice.source === "runner_start.private_inspection_view" ||
-      choice.source === "runner_start.private_inspection_stack_view")
+      choice.source === "runner_start.private_inspection_stack_view" ||
+      choice.source === "runner_start.private_inspection_rd_view")
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
+  if (
+    input.side === "corp" &&
+    choice.source === "runner_start.private_inspection_rd_shuffle"
+  ) {
+    const shuffle = selectableOptions.find((o) => o.id === "shuffle");
+    const price = shuffle?.metadata?.creditCost;
+    const count = shuffle?.metadata?.amount;
+    if (
+      !shuffle ||
+      price !== 1 ||
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 1 ||
+      !selectableOptions.some((o) => o.id === "decline")
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Use the live paid R&D shuffle and its public peek count.",
+      );
+    return resolved(
+      [
+        input.playerView.own.credits >= price &&
+        input.playerView.own.stackOrRdCount > 1 &&
+        (count > 1 || input.playerView.own.credits > price)
+          ? "shuffle"
+          : "decline",
+      ],
+      "corp_runner_start_rd_shuffle_or_decline",
+    );
+  }
   if (
     input.side === "runner" &&
     choice.source === "runner_start.territory_upkeep"

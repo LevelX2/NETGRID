@@ -879,6 +879,21 @@ export function buildPlayerViewProjection(
               ),
             };
           })(),
+          ...(() => {
+            const preview = state.runnerTurnFlags?.privateRdPreview;
+            if (
+              !preview ||
+              preview.stateVersion > state.stateVersion ||
+              preview.rngCursor !== state.randomCounter ||
+              !preview.cardIds.every((id, index) => state.corp.rd[index] === id)
+            )
+              return {};
+            return {
+              runnerRdPreview: preview.cardIds.map((id) =>
+                visibleOwnCard(state, id),
+              ),
+            };
+          })(),
           availableBadPublicityRunCredits: Math.max(
             0,
             Math.floor(state.corp.badPublicity),

@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **118 Karten**:
-**15 aus Chrysalid Matrix und 103 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **119 Karten**:
+**15 aus Chrysalid Matrix und 104 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 103 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 104 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **110 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **109 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -76,6 +76,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R070 | 1271 | [The EuroTheater](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec.ts) | Ressource – Territory | Sucht eine Ressource einmal pro Zug; Unterhalt und gemeinsamer Territoriumswechsel. | Eigene Vollkarte in DE und EN |
 | RIP-R071 | 1272 | [The Rustbelt](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec.ts) | Ressource – Territory | Sucht Hardware einmal pro Zug; Unterhalt und gemeinsamer Territoriumswechsel. | Eigene Vollkarte in DE und EN |
 | RIP-R073 | 1274 | [Tokyo-Chiba](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec.ts) | Ressource – Territory | Drei Karten für eine Aktion, einmal je Runnerzug; ersetzt das ältere Territorium ohne Unterhalt. | Eigene Vollkarte in DE und EN |
+| RIP-R077 | 1275 | [Wu, Staff Reporter](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r077_wu-staff-reporter.card-spec.ts) | Ressource – Cyberpunk / Media | Private F&E-Vorschau nach Kopienzahl mit bezahlter Korp-Mischreaktion und eigenem Korp-Trash. | Eigene Vollkarte in DE und EN |
 | RIP-R072 |   1273 | [Das Ödland](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec.ts)                                  | Ressource – Territory                      | Automatisch die ersten zwei Fleischschadenspunkte pro Zug verhindern und Handkartenlimit senken                                                                                           | Eigene Vollkarte in DE und EN                   |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
@@ -168,7 +169,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 103 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 104 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -329,7 +330,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 51 offen
+### Repeat Intrusion Patterns: 50 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -383,4 +384,3 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
 | RIP-R075 | WNS License                  | G      | Agenda-Siegbedingung sperren, Steals in Bad Publicity umsetzen und Korp-Trashfolge; neuer Sieg-Eligibility-Owner.             |
 | RIP-R076 | WorldSat License             | E      | Gesamtbruch aus Ressource gegen zukünftige Aktionsschuld, einmal pro Zug; andere Kosten als Überlastung.                      |
-| RIP-R077 | Wu, Staff Reporter           | E      | R&D-Vorschau nach Kopienzahl mit anschließender bezahlter Korp-Mischreaktion.                                                 |

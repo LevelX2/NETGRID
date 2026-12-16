@@ -941,6 +941,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "addressability",
         "kind",
         "cardsPerSource",
+        "corpShuffleCreditCost",
         "visibility",
       ]),
       path,
@@ -948,9 +949,14 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
-      !["corp_select_hq_per_source", "look_runner_stack_per_source"].includes(
-        String(rule.kind),
-      ) ||
+      ![
+        "corp_select_hq_per_source",
+        "look_runner_stack_per_source",
+        "look_corp_rd_per_source",
+      ].includes(String(rule.kind)) ||
+      (rule.kind === "look_corp_rd_per_source"
+        ? rule.corpShuffleCreditCost !== 1
+        : rule.corpShuffleCreditCost !== undefined) ||
       rule.visibility !== "hidden_info_barrier" ||
       !Number.isSafeInteger(rule.cardsPerSource) ||
       Number(rule.cardsPerSource) <= 0

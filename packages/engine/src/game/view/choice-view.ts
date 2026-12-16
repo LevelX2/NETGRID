@@ -635,14 +635,20 @@ export function visibleChoiceCardForOption(
       throw Error("discard_price_hq_view_unbound");
     return visibleOwnCard(state, cardId);
   }
-  if (choice.source === "runner_start.private_inspection_stack_view") {
+  if (
+    choice.source === "runner_start.private_inspection_stack_view" ||
+    choice.source === "runner_start.private_inspection_rd_view"
+  ) {
     if (option.value === "done") return undefined;
+    const rd = choice.source === "runner_start.private_inspection_rd_view";
+    const pile = rd ? state.corp.rd : state.runner.stack;
     const ordered = choice.options.filter((o) => o.selectable === false);
     if (
       choice.side !== "runner" ||
       option.selectable !== false ||
       option.id !== `card_${cardId}` ||
-      state.runner.stack[ordered.indexOf(option)] !== cardId
+      choice.visibility !== "hidden_info_barrier" ||
+      pile[ordered.indexOf(option)] !== cardId
     )
       throw Error("runner_start_inspection_stack_view_unbound");
     return visibleOwnCard(state, cardId);

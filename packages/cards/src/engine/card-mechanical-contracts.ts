@@ -186,11 +186,18 @@ export type CardMechanicalDefinition = {
       | "discard_grip_then_trash_public_black_ice";
     visibility: "public";
   };
-  runnerStartPrivateInspection?: {
-    kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
-    cardsPerSource: number;
-    visibility: "hidden_info_barrier";
-  };
+  runnerStartPrivateInspection?:
+    | {
+        kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
+        cardsPerSource: number;
+        visibility: "hidden_info_barrier";
+      }
+    | {
+        kind: "look_corp_rd_per_source";
+        cardsPerSource: number;
+        visibility: "hidden_info_barrier";
+        corpShuffleCreditCost: 1;
+      };
   runnerStartBoardIncome?: {
     kind: "gain_credits_per_rezzed_corp_root";
     creditsPerCard: number;

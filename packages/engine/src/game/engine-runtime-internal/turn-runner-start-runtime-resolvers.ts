@@ -161,6 +161,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.delayedInstallStartTurnResolvedSourceIds = [];
     flags.runnerStartOfTurnResolvedSourceIds = [];
     delete flags.privateStackPreview;
+    delete flags.privateRdPreview;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;

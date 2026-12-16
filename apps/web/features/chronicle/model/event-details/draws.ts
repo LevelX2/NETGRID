@@ -222,6 +222,19 @@ export function drawAndInstallDetail(
       { discard, target, price, threshold },
     );
   }
+  const rdDecision = s("runnerRdInspectionDecision");
+  if (rdDecision === "shuffled" || rdDecision === "declined") {
+    const credits = n("runnerRdShuffleCreditsPaid");
+    const deck = n("runnerRdShuffleDeckCount");
+    if (credits === undefined || deck === undefined)
+      throw Error("chronicle_runner_rd_inspection_shuffle_unbound");
+    return facts.say(
+      rdDecision === "shuffled"
+        ? "runnerPrivateRdShuffled"
+        : "runnerPrivateRdShuffleDeclined",
+      { credits, deck },
+    );
+  }
   if (s("hiddenZoneAction") === "runner_start_private_inspection") {
     const count = n("runnerInspectionCount");
     if (count === undefined)
@@ -229,7 +242,9 @@ export function drawAndInstallDetail(
     return facts.say(
       s("runnerInspectionZone") === "stack"
         ? "runnerStartPrivateStackInspection"
-        : "runnerStartPrivateHqInspection",
+        : s("runnerInspectionZone") === "rd"
+          ? "runnerStartPrivateRdInspection"
+          : "runnerStartPrivateHqInspection",
       { count },
     );
   }
