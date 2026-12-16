@@ -5,7 +5,6 @@ import type {
   GameState,
   LegalAction,
 } from "@netgrid/shared";
-import { definitionFor } from "../state/card-server-lookup";
 
 export function runnerAgendaSubtypeLicense(definitionId: number) {
   return engineCardByDefinitionId(definitionId)?.engine
@@ -61,12 +60,13 @@ export function runnerAgendaSubtypeBonus(
 export function applyAgendaSubtypeLicenseOnSteal(
   state: GameState,
   agendaId: CardInstanceId,
+  definition: CardDefinition,
   action?: LegalAction,
 ): void {
+  const bonus = runnerAgendaSubtypeBonus(state, definition);
+  if (!bonus) return;
   const agenda = state.cardInstances[agendaId];
   if (!agenda) throw Error("agenda_license_steal_target_missing");
-  const bonus = runnerAgendaSubtypeBonus(state, definitionFor(state, agendaId));
-  if (!bonus) return;
   agenda.counters ??= {};
   agenda.counters.agenda =
     Math.max(0, Math.floor(agenda.counters.agenda ?? 0)) + bonus.amount;
