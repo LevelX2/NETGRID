@@ -1621,6 +1621,76 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(race(2, 2, 0, true)).toBeLessThan(race(2, 0, 0));
     },
   );
+  it(
+    "shares the remote investment budget between a new and a reusable fort",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "0758e85281489d6b8eab2dbb5d261d23",
+        {
+          corp: deck("standard_corp_universal_fast_advance"),
+          runner: deck(
+            "standard_classic_runner_prep_economy_pressure_2026_07_01",
+          ),
+        },
+        99,
+      );
+      const c = r.choices.find((x) => x.index === 96)!;
+      const remote = c.options.filter((o) => o.role === "remote");
+      expect(remote.length).toBeGreaterThan(1);
+      expect(
+        remote.some((o) =>
+          o.outlook!.review!.refused.some(
+            (r) => r.reason === "remote_investment_used",
+          ),
+        ),
+      ).toBe(true);
+      for (const o of remote)
+        expect(
+          o.outlook!.steps.filter((s) => s.type === "install_card"),
+        ).toHaveLength(1);
+      const follow = r.batch.positionReviews!.find((q) => q.index === 97);
+      expect(follow).toBeDefined();
+      expect(follow!.reason).not.toBe("not_offered");
+    },
+  );
+  it(
+    "uses only operation variants that have an owner after the credit step",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "01010d5e9bbf19a72f6fb867ab0d3093",
+        {
+          corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+          runner: deck("standard_runner_ice_destruction_runner"),
+        },
+        195,
+      );
+      const c = r.choices.find((x) => x.index === 192)!;
+      expect(
+        c.options.some((o) =>
+          o.outlook!.review!.refused.some(
+            (r) => r.reason === "no_current_operation_route",
+          ),
+        ),
+      ).toBe(true);
+      const follow = r.batch.positionReviews!.find((q) => q.index === 193);
+      expect(follow).toBeDefined();
+      expect(follow!.reason).not.toBe("not_offered");
+    },
+  );
   it("requires bound follow-up offers for the equal-value comparison", () => {
     expect(() => run({ ...followUp, resolveTies: true })).toThrow(
       "corp_strategy:experiment_config",

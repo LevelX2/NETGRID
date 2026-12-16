@@ -106,6 +106,10 @@ export function projectedPlanCheck(
           r.actionIds?.includes(action.actionId) &&
           strategicRole(r.ownerModuleId) === provider,
       );
+      // Several operation targets can have the same source, site and
+      // price. Only an exact current route can own this particular variant.
+      if (action.type === "play_operation")
+        return claimed ? null : "no_current_operation_route";
       if (action.type === "advance_card" && provider !== "score")
         return claimed ? null : "no_current_advance_route";
       if (action.type === "advance_card") {

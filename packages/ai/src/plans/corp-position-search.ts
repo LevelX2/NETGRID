@@ -76,6 +76,7 @@ export function positionContinuation(o: CorpPositionOutlook) {
   return path;
 }
 type Node = {
+  remoteUsed: number;
   path: VerifiedNext[];
   root: number;
   steps: Move[];
@@ -170,6 +171,8 @@ export function positionOutlooks(
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
+      remoteUsed:
+        e.option.role === "remote" && e.option.provider !== "remote" ? 1 : 0,
       steps: [],
       path: [],
       financed: false,
@@ -296,7 +299,17 @@ export function positionOutlooks(
               : fundedTarget && fundedTarget.kind === "defense"
                 ? ("defense" as const)
                 : undefined;
-        return rank === null ? [] : [{ move, rank, financed, provider }];
+        // A projected receipt for the shared background project uses
+        // its per-turn allowance even when a sibling targets another fort.
+        const support =
+          offered >= 0 &&
+          type === "install_card" &&
+          entries[offered]!.option.role === "remote" &&
+          provider === "defense";
+        const slots = support ? entries[offered]!.remoteSlots : undefined;
+        if (planCheck && support && slots === undefined)
+          throw Error("corp_position:missing_remote_budget");
+        return rank === null ? [] : [{ move, rank, financed, provider, slots }];
       })
       .sort((a, b) => a.rank - b.rank);
     // A refused sibling cannot occupy the only branch of its class.
@@ -308,11 +321,17 @@ export function positionOutlooks(
       const { move } = option;
       if (
         planCheck &&
-        (move.type === "install_card" || move.type === "advance_card")
+        (move.type === "install_card" ||
+          move.type === "advance_card" ||
+          move.type === "play_operation")
       ) {
         const provider =
           option.provider ??
-          (move.type === "advance_card" ? "score" : undefined);
+          (move.type === "advance_card"
+            ? "score"
+            : move.type === "play_operation" && prepared.has(move.source)
+              ? "economy"
+              : undefined);
         if (!provider || !b.review)
           throw Error("corp_position:missing_provider");
         inspect ??= planCheck(head.actionId, n.path, view);
@@ -321,14 +340,17 @@ export function positionOutlooks(
         // different score project. The next live decision may replan.
         const switched =
           recipient &&
+          move.type !== "play_operation" &&
           provider === "score" &&
           (move.source !== recipient.agenda ||
             (move.type === "install_card" &&
               recipient.site !== undefined &&
               move.server !== recipient.site));
         const reason =
-          inspect(move, provider) ??
-          (switched ? "score_recipient_changed" : null);
+          option.slots !== undefined && n.remoteUsed >= option.slots
+            ? "remote_investment_used"
+            : (inspect(move, provider) ??
+              (switched ? "score_recipient_changed" : null));
         b.review.checked++;
         if (reason !== null) {
           b.review.refused.push({
@@ -398,9 +420,10 @@ export function positionOutlooks(
         (n.move.type === "rez_card" || q.activation === "payout") &&
         branches[0]?.move.activation === "payout" &&
         branches[0].move.source === head.source;
-      for (const { move, financed, provider } of branches) {
+      for (const { move, financed, provider, slots } of branches) {
         const child: Node = {
           root: n.root,
+          remoteUsed: n.remoteUsed + Number(slots !== undefined),
           steps,
           move,
           financed,
