@@ -6247,6 +6247,22 @@
             }
           },
           {
+            "cardId": 1186,
+            "printingId": "repeat_intrusion_patterns_rip-r009",
+            "title": {
+              "de": "Entwerter",
+              "en": "Invalidator"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-en-547275022f6d53c2.webp",
+              "sha256": "547275022f6d53c2a95073e0ae81e66b3bb90a19347641eb62d76772d3e0da96"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-de-f08a42a7a4becbcf.webp",
+              "sha256": "f08a42a7a4becbcfd0374dcc10fc2c22cefb6eb6b546f3a09c6341654545b931"
+            }
+          },
+          {
             "cardId": 1187,
             "printingId": "repeat_intrusion_patterns_rip-r010",
             "title": {

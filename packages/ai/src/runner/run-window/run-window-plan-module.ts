@@ -1,3 +1,7 @@
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type {
   PlanMaterialization,
@@ -144,6 +148,11 @@ function runWindowCandidateValue(
     if (candidate.actionType === "continue_run") return 0;
   }
   if (candidate.actionType === "steal_agenda") return 400;
+  if (candidate.actionType === "trash_accessed_card") {
+    const score = unscorableAgendaTrashValue(context, candidate);
+    if (score !== undefined) return score;
+  }
+
   if (candidate.actionType === "decline_trash") {
     const action = context.input.legalActions.find(
       (entry) => entry.actionId === candidate.actionId,
@@ -192,6 +201,63 @@ function runWindowCandidateValue(
   )
     ? (assessedValue ?? 0) + 200
     : (assessedValue ?? 100);
+}
+
+function unscorableAgendaTrashValue(
+  context: PlanSchedulerContext,
+  candidate: ActionSemanticCandidate,
+): number | undefined {
+  const input = context.input;
+  const view = input.playerView;
+  const action = input.legalActions.find(
+    (offer) => offer.actionId === candidate.actionId,
+  );
+  const p = action?.payload;
+  const agenda = view.run?.accessedCard;
+  if (
+    !action ||
+    p?.agendaTrashProgramReason !== "steal_cost_unaffordable" ||
+    action.expiresAtStateVersion !== view.stateVersion ||
+    action.costs.length !== 0 ||
+    agenda?.known !== true ||
+    agenda.type !== "agenda" ||
+    action.source !== agenda.instanceId
+  )
+    return undefined;
+  const source = view.own.rig?.find(
+    (card) =>
+      card.known &&
+      card.controller === "runner" &&
+      !card.maintenance &&
+      card.instanceId === p.agendaTrashProgramId &&
+      card.definitionId === p.agendaTrashProgramDefinitionId,
+  );
+  const rule =
+    source?.definitionId === undefined
+      ? undefined
+      : planningCardByDefinitionId(source.definitionId)?.engine
+          .runnerUtilityLongtail;
+  if (
+    source?.definitionId === undefined ||
+    rule?.kind !== "trash_accessed_unscorable_agenda" ||
+    canonicalCapabilityId(source.definitionId, rule.capabilityKey) !==
+      p.agendaTrashProgramCapabilityId
+  )
+    return undefined;
+  const gain = p.accessAgendaDeclineGainCredits;
+  const payout =
+    p.accessAgendaDeclineDefinitionId === agenda.definitionId &&
+    typeof gain === "number" &&
+    Number.isSafeInteger(gain) &&
+    gain >= 0
+      ? gain
+      : 0;
+  // This paid-steal failure denies the Corp a visible agenda without giving
+  // up the same exact non-score payout. Normal steals retain priority.
+  return Math.min(
+    399,
+    105 + 30 * payout + 20 * Math.max(1, agenda.agendaPoints ?? 0),
+  );
 }
 
 export function actionCreditCost(candidate: ActionSemanticCandidate): number {

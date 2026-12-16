@@ -65,6 +65,16 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  const agendaTrashProgram = firstDefinitionId(p, [
+    "agendaTrashProgramDefinitionId",
+  ]);
+  if (agendaTrashProgram !== undefined) {
+    const source = name(agendaTrashProgram);
+    if (!source)
+      throw Error("chronicle_unscorable_agenda_trash_source_missing");
+    outcomes.push(t("details.unscorableAgendaTrashed", { source }));
+    hasCompactOutcomes = true;
+  }
   for (const mutation of p.counterMutations ?? []) {
     if (mutation.counterType !== "bug") continue;
     outcomes.push(

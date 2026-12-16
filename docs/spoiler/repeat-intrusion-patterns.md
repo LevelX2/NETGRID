@@ -956,7 +956,7 @@ The Corp may remove all virus counters by forgoing its next three actions.
 
 #### RIP-R009 · Entwerter / Invalidator
 
-**Programm** · Installation 3 · MU 1 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 1
+**Programm** · Installation 3 · MU 1 · Uncommon · [ID 1186](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r009_invalidator.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 1
 
 **DE** Greifst du auf eine Agenda zu, kannst sie aber nicht stehlen, darfst du sie trashen.
 

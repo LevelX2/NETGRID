@@ -3076,6 +3076,7 @@
       "replacedDecks": "Trashed due to deck uniqueness: {cards}.",
       "rezPaid": "Rez cost paid: {amount} {amount, select, 1 {credit} other {credits}}.",
       "agendaPoints": "Gained {amount} agenda {amount, plural, one {point} other {points}}.",
+      "unscorableAgendaTrashed": "{source}: Trashed the unscorable agenda for free.",
       "agendaInstalledAsProgram": "{subject}: installed {source} in the rig as a {memory} MU program.",
       "sourceScoredAsAgenda": "{subject}: scored {source} from the rig as an agenda worth {amount} agenda {amount, plural, one {point} other {points}}.",
       "zurich": "Overadvancement: {overadvance} additional counters; {amount} {amount, select, 1 {credit} other {credits}} at the start of every Corp turn.",

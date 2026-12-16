@@ -1199,4 +1199,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1162, "abilities_activated_corp_ldl_counter_credit"],
   [1162, "corp_utility_run_start_liquid_counter_pool"],
   [1185, "runner_utility_pass_unrezzed_ice_bug_counter"],
+  [1186, "runner_utility_trash_accessed_unscorable_agenda"],
 ];

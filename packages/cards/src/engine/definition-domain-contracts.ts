@@ -378,6 +378,10 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: "public";
     })
   | (AddressableCapabilityContract & {
+      kind: "trash_accessed_unscorable_agenda";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "strength_bound_stealth_trash";
       visibility: "public";
     })

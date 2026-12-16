@@ -1,3 +1,4 @@
+import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
 import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
 import { agendaAccessDeclinePayload } from "./optional-agenda-steal";
@@ -261,6 +262,27 @@ function buildOrdinaryRunnerAccessActions(
           ),
         ]
       : [];
+    const agendaTrashOffer = quoteUnscorableAgendaTrash(host);
+    if (agendaTrashOffer) {
+      freeTrashAction.unshift(
+        host.actions.buildLegalAction(
+          "runner",
+          "trash_accessed_card",
+          `${agendaTrashOffer.sourceTitle}: ${definition.title} kostenlos trashen`,
+          run.accessedCardId,
+          [],
+          {
+            accessTrashCostOverride: 0,
+            freeAccessTrash: true,
+            agendaTrashProgramId: agendaTrashOffer.sourceId,
+            agendaTrashProgramDefinitionId: agendaTrashOffer.sourceDefinitionId,
+            agendaTrashProgramCapabilityId: agendaTrashOffer.capabilityId,
+            agendaTrashProgramReason: agendaTrashOffer.reason,
+            ...agendaAccessDeclinePayload(host.state, definition),
+          },
+        ),
+      );
+    }
     const accessReplacement = agendaAccessReplacementForDefinition(definition);
     if (accessReplacement?.kind === "install_as_runner_program") {
       const legalActions: LegalAction[] = [
@@ -307,11 +329,9 @@ function buildOrdinaryRunnerAccessActions(
     const replacementPayload = delayedAgendaAccessReplacementEffect(run)
       ? { agendaAccessReplacement: "delay_score_until_runner_next_turn_start" }
       : undefined;
-    const accessServerId =
-      run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId;
-    const stealCostQuote = quoteStealCostForAccessedAgenda(
+    const stealCostQuote = currentAgendaAccessStealQuote(
       host.state,
-      accessServerId,
+      run,
       definition,
     );
     const declineReward = agendaAccessDeclinePayload(host.state, definition);
@@ -332,9 +352,7 @@ function buildOrdinaryRunnerAccessActions(
         },
       );
       if (
-        host.state.runner.credits +
-          runnerCostPenaltySupportCreditCapacity(host.state) <
-        stealCostQuote.totalCost
+        !runnerCanPayCurrentAgendaSteal(host.state, stealCostQuote.totalCost)
       ) {
         declineStealAction.payload = {
           ...(declineStealAction.payload ?? {}),
@@ -530,6 +548,72 @@ function buildOrdinaryRunnerAccessActions(
       ),
     ],
   };
+}
+
+export function currentAgendaAccessStealQuote(
+  state: GameState,
+  run: ActiveRun,
+  definition: CardDefinition,
+) {
+  return quoteStealCostForAccessedAgenda(
+    state,
+    run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId,
+    definition,
+  );
+}
+
+export function runnerCanPayCurrentAgendaSteal(
+  state: GameState,
+  credits: number,
+): boolean {
+  return (
+    state.runner.credits + runnerCostPenaltySupportCreditCapacity(state) >=
+    credits
+  );
+}
+
+export function quoteUnscorableAgendaTrash(host: RunnerAccessActionHost) {
+  const state = host.state;
+  const run = state.run;
+  const targetId = run?.accessedCardId;
+  if (!run || !targetId || isCurrentAccessFromArchives(host, run)) return;
+  const definition = host.cards.definitionFor(targetId);
+  if (definition.type !== "agenda") return;
+  const replacement = agendaAccessReplacementForDefinition(definition);
+  const reason =
+    replacement?.kind === "install_as_runner_program"
+      ? "printed_access_forbids_scoring"
+      : runnerCanPayCurrentAgendaSteal(
+            state,
+            currentAgendaAccessStealQuote(state, run, definition).totalCost,
+          )
+        ? undefined
+        : "steal_cost_unaffordable";
+  if (!reason) return;
+  for (const id of state.runner.rig.programs.slice().sort()) {
+    const card = state.cardInstances[id];
+    if (
+      card?.controller !== "runner" ||
+      card.zone.side !== "runner" ||
+      !card.faceup ||
+      card.maintenance
+    )
+      continue;
+    const rule = cardImplementationForDefinitionId(
+      card.definitionId,
+    )?.runnerUtilityLongtail;
+    if (rule?.kind === "trash_accessed_unscorable_agenda")
+      return {
+        sourceId: id,
+        sourceDefinitionId: card.definitionId,
+        sourceTitle: host.cards.definitionFor(id).title,
+        capabilityId: canonicalCapabilityId(
+          card.definitionId,
+          rule.capabilityKey,
+        ),
+        reason,
+      };
+  }
 }
 
 export function runnerAgendaProgramInstallMemoryReachable(
