@@ -10,8 +10,10 @@ Die Arbeit ändert keine Spielregel, Werte, Karten- oder Fähigkeitskennung.
    sind berichtigt. Deutsche Selbstverweise in R005 und R011 wurden angepasst;
    die technischen Namen, ursprünglichen englischen Regeltexte und die alten
    Spoiler-Anker bleiben erhalten.
-2. **Bildquellen:** Die geplanten 15 PNG-Motive sind eine eigene Änderung.
-   Sie sind nicht als neue Vollkarten aktiviert.
+2. **Bildquellen:** Genau 15 neue native ImageGen-PNG-Originale sind
+   unverändert übernommen. Die tatsächlichen Prompts und SHA-256 stehen im
+   Illustrationsmanifest. Die übrigen 109 Motive sind unverändert. Die
+   15 neuen Quellen sind noch nicht als Vollkarten aktiviert.
 3. **Vollkarten:** Das bestehende Manifest bindet weiterhin 124 Karten mit
    248 DE-/EN-WebPs vom Referenzstand. Alle 248 unterschiedlichen Pfade
    sind im Basisbaum vorhanden; die sechs Originaldateien C002, C008 und
@@ -65,3 +67,31 @@ CardSpecs oder Motiv-IDs. Überschneidungen sind beim Spoiler, bei der
 RIP-Renderstrecke und den aggregierten Bildmanifesten zu prüfen. Kein
 altes Manifest über den anderen Arbeitsstand kopieren. Die Vollkarten
 nach dem Abgleich auf dem gemeinsamen Quellenstand erzeugen.
+
+## Fünfzehn neue Originalmotive
+
+Alle Motive wurden als Rohbild und ohne Schrift in den kanonischen
+Typfenstern kontrolliert. Acht Querformate haben 1672 × 941 Pixel, sieben
+Wall-/Code-Gate-Hochformate 1024 × 1536 Pixel. Die proprietäre Titelschrift
+ist für diese Motivprobe weder ersetzt noch nachgebildet. Die ursprüngliche
+PNG-Ausgabe einschließlich ihrer vorhandenen Provenienzmetadaten bleibt
+bytegleich. Hinweise auf die Verfahren beschreiben die visuelle Gestaltung
+der nativen Bildgenerierung, nicht von Hand gefertigte Originale.
+
+| Quelle | Sichtbare Bildidee und Verfahren |
+| --- | --- |
+| [RIP-C007](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c007.png) | Siebdruck-Anmutung: Brandfleck auf Leiterfolie und drei Prüfgeräten. |
+| [RIP-C009](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c009.png) | Gouache-Anmutung: Ein gelber Steckkern speist ein ganzes Rack, der Zeiger kippt zurück. |
+| [RIP-C014](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c014.png) | Schabzeichnung: Heller Stofffetzen bleibt an gläsernem Draht hängen. |
+| [RIP-C015](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c015.png) | Grotesker Comic: Der Hund verfolgt die Spur bis auf das Glas des Röhrenmonitors. |
+| [RIP-C016](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c016.png) | Airbrush-Anmutung: Eine breite Walzenbank sammelt violette Spiegelungen früherer Versuche. |
+| [RIP-C017](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c017.png) | Architekturcollage: Durch die gebrochene Mauer wird der kleinere bewohnte Ring sichtbar. |
+| [RIP-C018](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c018.png) | Technische Tusche: Ein Inspektionsarm blättert die Schichten eines Datenkörpers auf. |
+| [RIP-C020](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c020.png) | Körniges Arenaplakat: Die Figur schleift ein helles Netz durch staubige Tiefe. |
+| [RIP-C029](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c029.png) | Surreale Malerei: Der Weg und das vorauseilende Spiegelbild liegen hinter reflektierendem Glas. |
+| [RIP-C034](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c034.png) | Holzschnitt-Anmutung: Die großformatige Barrikade wirft ihren Schatten auf eine kleine laufende Figur. |
+| [RIP-C037](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c037.png) | Bürocomic: Ein Prüfautomat hält den Ärmel fest; die fast leere Sanduhr bleibt im engen Fenster. |
+| [RIP-C041](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c041.png) | Verwischte Tusche-Anmutung: Die Figur erhebt sich vor ihren früheren Monitorbildern. |
+| [RIP-C044](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c044.png) | Langzeitbelichtungs-Anmutung: Kalte Lichtspuren bilden die Wand und zerlegen die Figur. |
+| [RIP-C069](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c069.png) | Isometrische Modellfotografie-Anmutung: Papierstreifen verzweigen sich zu mehreren Konsolen. |
+| [RIP-C077](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c077.png) | Ölporträt-Anmutung: Der Sysop prägt mit einer einzigen Handbewegung mehrere Streifen. |
