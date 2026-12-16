@@ -5,6 +5,11 @@ import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
 
 const cards = [
+  { cardId: 1185, kind: "program", number: "r008" },
+  { cardId: 1186, kind: "program", number: "r009" },
+  { cardId: 1202, kind: "event", number: "r025" },
+  { cardId: 1210, kind: "event", number: "r033" },
+  { cardId: 1276, kind: "hardware", number: "r043" },
   { cardId: 1145, kind: "operation", number: "c045" },
   { cardId: 1150, kind: "operation", number: "c050" },
   { cardId: 1158, kind: "asset", number: "c058" },

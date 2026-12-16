@@ -1250,7 +1250,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R043 · Video-Fernschnittstelle / Remote Video Interface
 
-**Hardware** · Installation 3 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 3
+**Hardware** · Installation 3 · Rare · [ID 1276](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r043_remote-video-interface.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 3
 
 **DE** A: Erhalte [5], wenn du in diesem Zug auf eine Agenda zugegriffen, sie aber nicht gestohlen hast. Solange diese Hardware installiert ist, darfst du auf eine Agenda zugreifen, ohne sie zu stehlen.
 

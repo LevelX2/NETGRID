@@ -724,6 +724,8 @@ export type GameState = {
     stoleAgendaThisTurn: boolean;
     stoleAgendaLastTurn: boolean;
     stolenAgendaIdsThisTurn?: CardInstanceId[];
+    /** Private identities of agendas truly accessed during this Runner turn. */
+    accessedAgendaIdsThisTurn?: CardInstanceId[];
     stolenAgendaAdvancementCountersThisTurn?: number;
     stolenAgendaAdvancementCountersLastTurn?: number;
     runnerReceivedTagThisTurn?: boolean;

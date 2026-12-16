@@ -246,6 +246,11 @@ export function shouldSuppressChronicleEventItem(
     positiveIntegerValue(payload.privateLookCount) !== undefined
   )
     return true;
+  if (
+    actionType === "decline_trash" &&
+    typeof payload.agendaVoluntaryDeclineSourceDefinitionId === "number"
+  )
+    return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
     return !payload.counterMutations?.some(
       (mutation) => mutation.counterType === "bug",

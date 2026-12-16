@@ -1202,4 +1202,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1186, "runner_utility_trash_accessed_unscorable_agenda"],
   [1202, "on_play_remote_run_with_crew_occurrence_payout"],
   [1210, "on_play_replace_hq_access_with_rd_ice_reduction"],
+  [1276, "gain_credits_after_unscored_agenda_access"],
 ];

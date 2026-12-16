@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerAgendaStealOptional",
   "runnerTerritory",
   "runnerDiscardHardwareSalvage",
   "runnerCorpTrashReward",
@@ -812,6 +813,20 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerAgendaStealOptional !== undefined) {
+    const path = "$cardSpec.engine.runnerAgendaStealOptional";
+    const rule = closedObject(
+      engine.runnerAgendaStealOptional,
+      new Set(["kind"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "hardware" ||
+      rule.kind !== "allow_runner_to_decline_agenda_steal"
+    )
+      invalid(path, "invalid installed optional agenda steal rule");
   }
   if (engine.runnerTerritory !== undefined) {
     const path = "$cardSpec.engine.runnerTerritory";
@@ -2412,6 +2427,7 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   if (
     record.kind === "corp_installed_ice_last_turn" ||
     record.kind === "runner_installed_program_or_hardware_this_turn" ||
+    record.kind === "runner_accessed_unscored_agenda_this_turn" ||
     record.kind === "source_fort_no_successful_run_last_runner_turn"
   )
     closedObject(value, new Set(["kind"]), path);

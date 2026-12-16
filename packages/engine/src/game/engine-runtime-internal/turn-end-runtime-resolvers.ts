@@ -290,6 +290,7 @@ export function createTurnEndRuntimeResolvers(
         flags.stolenAgendaAdvancementCountersThisTurn ?? 0;
       flags.stoleAgendaThisTurn = false;
       flags.stolenAgendaIdsThisTurn = [];
+      delete flags.accessedAgendaIdsThisTurn;
       flags.stolenAgendaAdvancementCountersThisTurn = 0;
       flags.runnerReceivedTagThisTurn = false;
       flags.stoleResearchAgendaThisTurn = false;

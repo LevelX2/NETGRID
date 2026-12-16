@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "38a26e5fdfb02a4a661326efa377716f572efe2363457e74ee9cd41c3b6213f0",
+    "artworkManifest": "b875269756b524814f66bc97f42ea9ac03526af4d09dd9b137c1b4f6e04b7024",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1754,6 +1754,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-97ce60cb17034c91.webp",
         "sha256": "97ce60cb17034c91dcd00be57d921bb59236302cbb52054088f12bb26a028270"
+      }
+    },
+    {
+      "cardId": 1276,
+      "printingId": "repeat_intrusion_patterns_rip-r043",
+      "printedSpecSHA256": "27e44d52211270120dfc6b50723c954a750b87bc3eb820c13df1026d77a7f800",
+      "title": {
+        "de": "Video-Fernschnittstelle",
+        "en": "Remote Video Interface"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-de-dfefa1ae9d3c7212.webp",
+        "sha256": "dfefa1ae9d3c7212ed45888ced42833dda9dfa558b38a64e364930c693ec5be2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-en-98ee157338ccadaa.webp",
+        "sha256": "98ee157338ccadaab8d2d80815ef99e86426bf353e8c2bf1c194a6a890a67f5c"
       }
     }
   ]

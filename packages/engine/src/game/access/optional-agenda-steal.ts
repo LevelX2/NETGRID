@@ -1,7 +1,31 @@
-import type { CardDefinition, GameState, LegalAction } from "@netgrid/shared";
+import type {
+  CardDefinition,
+  CardDefinitionId,
+  GameState,
+  LegalAction,
+} from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { applyCreditGain } from "../economy/credit-gain";
 import { cloneGameStateForAction } from "../apply-action-state";
+
+export function installedAgendaStealDeclineSource(
+  state: GameState,
+): CardDefinitionId | undefined {
+  for (const id of state.runner.rig.hardware) {
+    const source = state.cardInstances[id];
+    if (
+      source?.owner === "runner" &&
+      source.controller === "runner" &&
+      source.zone.side === "runner" &&
+      source.zone.zone === "rig" &&
+      source.faceup &&
+      cardImplementationForDefinitionId(source.definitionId)
+        ?.runnerAgendaStealOptional?.kind ===
+        "allow_runner_to_decline_agenda_steal"
+    )
+      return source.definitionId;
+  }
+}
 
 export function agendaAccessDeclineReward(
   definition: CardDefinition,

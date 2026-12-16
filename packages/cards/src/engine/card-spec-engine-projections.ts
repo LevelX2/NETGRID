@@ -27,6 +27,7 @@ export type CardSpecCardImplementation = {
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerAgendaStealOptional"
   | "runnerTerritory"
   | "runnerDiscardHardwareSalvage"
   | "runnerCorpTrashReward"
@@ -216,6 +217,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerAgendaStealOptional",
   "runnerTerritory",
   "runnerDiscardHardwareSalvage",
   "runnerCorpTrashReward",

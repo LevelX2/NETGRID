@@ -2785,6 +2785,7 @@
       "fortIceSwapDeclined": "{subject} : a renoncé à l’échange de glaces sur {destination} avec {source} ; aucun paiement ni changement de position.",
       "fortIceStrengthPaid": "{subject} : a surchargé {source} ; les {count} autres glaces de {destination} (positions {positions}) gagnent +{amount} en force pour ce piratage. La source n’a plus de routines actives.",
       "fortIceStrengthDeclined": "{subject} : a renoncé à la surcharge de {source} au début du piratage de {destination} ; aucune désactivation ni augmentation de force.",
+      "agendaDeclinedVoluntarily": "{source} : le Runner renonce volontairement à marquer le projet.",
       "fortIceStrengthOffered": "Au début du piratage de {destination}, {source} propose à la Corporation une surcharge pour renforcer toutes les autres glaces de ce serveur.",
       "fortIceMoved": "{subject} : a utilisé {source} pour déplacer {ice} de {origin} à la position extérieure de {destination} et payé {amount} crédits.",
       "fortIceMoveDeclined": "{subject} : a renoncé à déplacer une glace vers {destination} avec {source} ; aucun coût de déplacement payé.",

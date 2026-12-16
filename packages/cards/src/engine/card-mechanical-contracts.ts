@@ -157,6 +157,7 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerAgendaStealOptional?: { kind: "allow_runner_to_decline_agenda_steal" };
   runnerTerritory?: {
     kind: "replace_older_territories";
     immuneToCorpTrash: true;
@@ -590,6 +591,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "uniqueDirectLongtail"
     | "remainingReplacementLongtail"
     | "hardwareDeck"
+    | "runnerAgendaStealOptional"
     | "runnerTerritory"
     | "unique"
   >,
