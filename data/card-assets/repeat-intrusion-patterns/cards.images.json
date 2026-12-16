@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "9ac05bdd934fc3628bf2fd25da133fc1244252fb630f365ec9ea4a9ea9ea595b",
+    "artworkManifest": "55694fe27a644b8488183b0e1f1556dab1ea333617b97ac4e245b2146b5199cd",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1605,6 +1605,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-en-ce41b01d8609812c.webp",
         "sha256": "ce41b01d8609812c5813cd68dab7a6fde19c14ba9ab8d74b56f2de8c2c528d22"
+      }
+    },
+    {
+      "cardId": 1275,
+      "printingId": "repeat_intrusion_patterns_rip-r077",
+      "printedSpecSHA256": "d0fb7394441573aeb8168d60dd1fb203c543127b1b41487ba93a7ff562da79d6",
+      "title": { "de": "Wu, Redaktionsreporter", "en": "Wu, Staff Reporter" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-4d956de3b35f478f.webp",
+        "sha256": "4d956de3b35f478fe63ca06b404bb772ecab8bae896b68cc111cf17ccf474e8b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-97ce60cb17034c91.webp",
+        "sha256": "97ce60cb17034c91dcd00be57d921bb59236302cbb52054088f12bb26a028270"
       }
     }
   ]

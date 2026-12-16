@@ -1190,4 +1190,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1272, "search_stack_for_hardware_once_per_turn"],
   [1273, "damage_prevention_sources_automatic_per_turn"],
   [1274, "draw_three_cards_once_per_turn"],
+  [1275, "corp_trash_resource_source"],
+  [1275, "look_corp_rd_per_copy_then_offer_shuffle"],
 ];

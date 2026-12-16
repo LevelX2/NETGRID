@@ -86,6 +86,7 @@ export function cardChoiceIsReadonlyPrivateLook(
       choice.source === DISCARD_PRICE_HQ_VIEW ||
       choice.source === "runner_start.private_inspection_view" ||
       choice.source === "runner_start.private_inspection_stack_view" ||
+      choice.source === "runner_start.private_inspection_rd_view" ||
       choice.source.startsWith("p3_33.private_look:") ||
       choice.source.startsWith("p3_38.mystery_box_corp_review:") ||
       choice.source.startsWith(

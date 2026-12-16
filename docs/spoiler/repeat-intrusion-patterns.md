@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 103 spielbar · 51 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 104 spielbar · 50 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 45 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 46 von 77 Karten spielbar
 
 ### Programm
 
@@ -1614,7 +1614,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R077 · Wu, Redaktionsreporter / Wu, Staff Reporter
 
-**Ressource – Cyberpunk / Media** · Installation 1 · Common · **Nur Quelle** · PDF S. 10 · Zeile 2 · Spalte 1
+**Ressource – Cyberpunk / Media** · Installation 1 · Common · [ID 1275](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r077_wu-staff-reporter.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 2 · Spalte 1
 
 **DE** Sieh dir zu Beginn deines Zuges für jede Kopie von „Wu, Redaktionsreporter“ im Spiel eine Karte von oben aus F&E an. Lege die Karten in der ursprünglichen Reihenfolge zurück. Unmittelbar danach darf die Korp [1] zahlen, um F&E zu mischen.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Wu, Redaktionsreporter“ zu trashen.

@@ -83,6 +83,7 @@ export type OwnPlayerView = {
   runnerHqAccessBonus?: number;
   /** Exact Runner-private peek for the decision immediately following acknowledgment. */
   runnerStackPreview?: readonly VisibleCard[];
+  runnerRdPreview?: readonly VisibleCard[];
   /** Public Bad Publicity converted into run-only credits at run start. */
   availableBadPublicityRunCredits?: number;
 };

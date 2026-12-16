@@ -94,6 +94,27 @@ export function applyPublicHiddenZoneContext(
       if (typeof p[key] === "number" || typeof p[key] === "boolean")
         context[key] = p[key];
   }
+  if (
+    p?.runnerRdInspectionDecision === "shuffled" ||
+    p?.runnerRdInspectionDecision === "declined"
+  ) {
+    if (
+      !Number.isSafeInteger(p.sourceDefinitionId) ||
+      !Number.isSafeInteger(p.runnerInspectionCount) ||
+      !Number.isSafeInteger(p.runnerRdShuffleDeckCount) ||
+      p.runnerRdShuffleCreditsPaid !==
+        (p.runnerRdInspectionDecision === "shuffled" ? 1 : 0)
+    )
+      throw Error("public_runner_rd_inspection_shuffle_unbound");
+    for (const key of [
+      "sourceDefinitionId",
+      "runnerRdInspectionDecision",
+      "runnerInspectionCount",
+      "runnerRdShuffleDeckCount",
+      "runnerRdShuffleCreditsPaid",
+    ] as const)
+      context[key] = p[key];
+  }
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
@@ -109,8 +130,11 @@ export function applyPublicHiddenZoneContext(
         throw Error("public_runner_inspection_unbound");
       context.runnerInspectionCount = p.runnerInspectionCount;
       context.runnerInspectionStatus = p.runnerInspectionStatus;
-      if (p.runnerInspectionZone === "stack")
-        context.runnerInspectionZone = "stack";
+      if (p.runnerInspectionZone === "stack" || p.runnerInspectionZone === "rd")
+        context.runnerInspectionZone = p.runnerInspectionZone;
+      if (typeof p.runnerRdInspectionShuffleOffered === "boolean")
+        context.runnerRdInspectionShuffleOffered =
+          p.runnerRdInspectionShuffleOffered;
     }
     if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
       const p = legalAction.payload;

@@ -46,6 +46,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRunnerInspectionViewStack:
     "Look at the top of your stack in its current order",
   choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
+  choiceRunnerInspectionViewRd: "View the top cards of R&D in order",
+  choiceRunnerInspectionShuffleRd: "Pay 1 credit to shuffle R&D?",
+  choiceRunnerInspectionShufflePay: "Pay 1 and shuffle R&D",
+  choiceRunnerInspectionShuffleDecline: "Leave R&D in order",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
   actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
@@ -843,6 +847,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunnerInspectionViewStack:
     "Die obersten Stackkarten in ihrer Reihenfolge ansehen",
   choiceRunnerInspectionViewHq: "Die gezeigten HQ-Karten ansehen",
+  choiceRunnerInspectionViewRd:
+    "Oberste F&E-Karten in Stapelreihenfolge ansehen",
+  choiceRunnerInspectionShuffleRd: "1 Credit für das Mischen von F&E zahlen?",
+  choiceRunnerInspectionShufflePay: "1 Credit zahlen und F&E mischen",
+  choiceRunnerInspectionShuffleDecline: "F&E unverändert lassen",
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
@@ -1657,6 +1666,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunnerInspectionViewStack:
     "Consulter les premières cartes de la pile sans changer leur ordre",
   choiceRunnerInspectionViewHq: "Consulter les cartes du QG montrées",
+  choiceRunnerInspectionViewRd:
+    "Regarder les premières cartes de R&D dans l’ordre",
+  choiceRunnerInspectionShuffleRd: "Payer 1 crédit pour mélanger R&D ?",
+  choiceRunnerInspectionShufflePay: "Payer 1 crédit et mélanger R&D",
+  choiceRunnerInspectionShuffleDecline: "Laisser R&D dans cet ordre",
   choicePromptRemoveHackCounter:
     "Choisir un programme qui perd un marqueur Hack",
   actionAddBreakerStrengthCounter:
