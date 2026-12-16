@@ -1,3 +1,4 @@
+import { capturePotentialMurphyProgramPayment, recordCompletedMurphyProgramPayment, resumePaidMurphyProgramChecks } from "../mechanics/murphy-program-markers";
 import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
 import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
 import { openNextDamageControlReaction } from "./corp/damage-control-reactions";
@@ -110,6 +111,7 @@ export function configureApplyActionCoreHost(
               next,
               projectedAction,
               submission,
+              true,
             );
           const project = () =>
             options?.deferTagDamage
@@ -214,6 +216,7 @@ function performLegalActionTransition(
   next: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  quoteOnly = false,
 ): void {
   const before = next.stateVersion;
   beginRunnerDepartureJournal(next);
@@ -225,7 +228,9 @@ function performLegalActionTransition(
       }
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
+      const murphyPayment = capturePotentialMurphyProgramPayment(next, legalAction);
       host.actions.performAction(next, legalAction, playerAction);
+      recordCompletedMurphyProgramPayment(next, legalAction, murphyPayment);
       const resumedChoice = resolveMaintenanceEntryCreditRewards(
         next,
         legalAction,
@@ -251,6 +256,7 @@ function performLegalActionTransition(
       cleanupUninstalledMaintenance(next);
       finishPreEncounterInstallation(next);
       resolveRunEndCreditRewards(next, legalAction);
+      if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
     });

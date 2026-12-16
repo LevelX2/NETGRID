@@ -61,6 +61,7 @@ export type RunnerDefenseSignals = {
   visibleTagPunish: boolean;
   persistentHazardCounterRemovalAvailable: boolean;
   runQuotaRemovalValues?: Record<string, number>;
+  murphyRemovalValues?: Record<string, number>;
   persistentHazardCounterFundingNeed?: {
     needId: "runner-defense-persistent-hazard-counter-funding";
     parentPlanInstanceId: string;

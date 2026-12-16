@@ -540,6 +540,12 @@ export type GameState = {
       paidCredits?: number;
     };
   };
+  pendingMurphyProgramChecks?: Array<{
+    programId: CardInstanceId;
+    programDefinitionId: CardDefinitionId;
+    markerCount: number;
+    paidAtStateVersion: number;
+  }>;
   pendingCorpProgramInstallMarkers?: Array<{
     programId: CardInstanceId;
     programDefinitionId: CardDefinitionId;

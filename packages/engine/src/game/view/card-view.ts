@@ -1079,6 +1079,14 @@ function specialCounterDisplays(
         usageHint,
       }),
     ),
+    ...singleCounterDisplay(counters.murphy, {
+      id: "murphy",
+      displayKind: "generic_counter",
+      label: "Murphy-Marker",
+      ariaLabelName: "Murphy-Marker",
+      counterType: "murphy",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.software, {
       id: "software",
       displayKind: "generic_counter",

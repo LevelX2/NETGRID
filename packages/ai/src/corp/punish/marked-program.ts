@@ -25,7 +25,7 @@ function publicProgram(
       card.controller === "runner",
   );
 }
-function denialValue(card: VisibleCard) {
+export function programDenialValue(card: VisibleCard) {
   const definition =
     card.definitionId === undefined
       ? undefined
@@ -87,7 +87,7 @@ export function selectProgramInstallMarkerChoice(
     tagged &&
     (target.counters?.software ?? 0) === 0 &&
     input.playerView.own.credits >= rule.markCredits + rule.trashCost.credits &&
-    denialValue(target) >= rule.markCredits + rule.trashCost.credits
+    programDenialValue(target) >= rule.markCredits + rule.trashCost.credits
       ? mark.id
       : pass.id,
   ];
@@ -116,7 +116,7 @@ export function markedProgramTrashSignal(
     (target.counters?.software ?? 0) < 1
   )
     return;
-  const value = denialValue(target);
+  const value = programDenialValue(target);
   if (value < 3) return;
   const identity = {
     ownerModuleId: "corp.punish_campaign" as const,
@@ -136,4 +136,24 @@ export function markedProgramTrashSignal(
     value: 260 + 40 * value,
     evidenceCode: "corp_punish_exact_software_marked_program",
   };
+}
+
+export function selectMurphyMarkerTarget(
+  input: AiDecisionInput,
+  action: LegalAction,
+): string[] | undefined {
+  const choice = input.playerView.pendingChoice;
+  if (!choice?.source.startsWith("murphy.access_mark:")) return;
+  if (input.side !== "corp" || exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId)
+    throw unresolvedChoiceFailure(input, action, "Murphy needs one exact program choice.");
+  const ranked = choice.options.flatMap((option) => {
+    const target = publicProgram(input, option.value);
+    return !target || option.selectable === false ? [] : [{
+      id: option.id,
+      value: programDenialValue(target) / (1 + (target.counters?.murphy ?? 0)),
+    }];
+  }).sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
+  if (!ranked[0])
+    throw unresolvedChoiceFailure(input, action, "Murphy has no live visible program option.");
+  return [ranked[0].id];
 }

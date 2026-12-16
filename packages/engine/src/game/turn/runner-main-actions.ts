@@ -1,3 +1,4 @@
+import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
 import {
   runnerHeapTopPlayBinding,
   isPlayedRunnerPrepSource,
@@ -595,6 +596,7 @@ export function buildRunnerMainActions(
   }
   if (hasClicks) {
     actions.push(...runnerRunQuotaRemovalActions(state, action));
+    actions.push(...murphyCounterRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(
         state,

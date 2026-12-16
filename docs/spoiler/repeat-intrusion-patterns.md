@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 141 spielbar · 13 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 142 spielbar · 12 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -728,7 +728,7 @@ Microkernal advancement counter: Draw 2 cards.
 
 #### RIP-C065 · Murphy
 
-**Node – Virus / Ambush** · Rez 0 · Trashkosten 1 · Common · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 1
+**Node – Virus / Ambush** · Rez 0 · Trashkosten 1 · Common · [ID 1303](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c065_murphy.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 1
 
 **DE** Greift der Runner auf Murphy zu, erhält ein Programm einen Murphy-Marker. Ignoriere diesen Effekt, wenn der Runner aus dem Archiv auf Murphy zugreift. Greift er aus F&E auf Murphy zu, muss er dir die Karte zeigen.<br>
 Wenn der Runner Kosten bezahlt, um eine Fähigkeit eines Programms mit einem Murphy-Marker zu nutzen, wirf für jeden Murphy-Marker einen Würfel. Trashe das Programm bei einer 5 oder 6.<br>

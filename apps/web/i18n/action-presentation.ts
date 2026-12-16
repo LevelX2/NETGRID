@@ -83,6 +83,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRunAndLockIceRez: "Run on {server}; block rez of ICE {position}",
   actionTrashBreakDrainStealth:
     "Trash this program: break all subroutines ({count}) and lose stealth credits",
+  actionRemoveMurphyCounter: "Remove one Murphy counter from {target}",
+  choiceMurphyProgramCounterTarget: "Choose an installed program for a Murphy counter.",
+  counterMurphyMarker: "Murphy counter",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -1001,6 +1004,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRunAndLockIceRez: "Run auf {server}; Rez von ICE {position} sperren",
   actionTrashBreakDrainStealth:
     "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
+  actionRemoveMurphyCounter: "1 Murphy-Marker von {target} entfernen",
+  choiceMurphyProgramCounterTarget: "Wähle ein installiertes Programm für einen Murphy-Marker.",
+  counterMurphyMarker: "Murphy-Marker",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -1946,6 +1952,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Pirater {server} ; bloquer l’activation de la glace {position}",
   actionTrashBreakDrainStealth:
     "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
+  actionRemoveMurphyCounter: "Retirer 1 marqueur Murphy de {target}",
+  choiceMurphyProgramCounterTarget: "Choisissez un programme installé pour y placer un marqueur Murphy.",
+  counterMurphyMarker: "Marqueur Murphy",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:

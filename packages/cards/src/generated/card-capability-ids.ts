@@ -1226,4 +1226,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1299, "damage_prevention_sources_automatic_per_turn"],
   [1300, "corp_return_sev_lotrim_source"],
   [1302, "mark_installed_program_then_trash_when_tagged"],
+  [1303, "choose_installed_runner_program_murphy_counter"],
 ];

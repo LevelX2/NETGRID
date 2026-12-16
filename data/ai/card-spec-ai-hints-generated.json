@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:70a474ab2a02481f"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:0da53278d822debc"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -71,7 +71,7 @@
     1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270,
     1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282,
     1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294,
-    1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302
+    1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303
   ],
   "cards": [
     {
@@ -70909,6 +70909,48 @@
           "corpProgramInstallMarker",
           "install_remote",
           "mark_installed_program_then_trash_when_tagged",
+          "rez_card",
+          "trash_on_access"
+        ]
+      }
+    },
+    {
+      "cardId": 1303,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:67e8ab5805ad7e7c",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 1303,
+        "side": "corp",
+        "cardType": "asset",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["hidden_zone", "asset"],
+        "planRoles": [],
+        "valueHints": {},
+        "functionSignals": ["access.rnd_reveal_requirement"],
+        "tacticSignals": ["access.rnd_reveal_requirement"],
+        "conditions": [
+          { "kind": "requires_accessed_card" },
+          { "kind": "requires_rnd_top" }
+        ],
+        "costProfile": { "credits": 0 },
+        "riskTags": [
+          "hidden_info_barrier",
+          "access_window",
+          "hidden_zone_barrier"
+        ],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "accessEffects",
+          "choose_installed_runner_program_murphy_counter",
+          "install_remote",
+          "on_access",
           "rez_card",
           "trash_on_access"
         ]

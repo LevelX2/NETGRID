@@ -618,6 +618,7 @@ export type CardAccessEffectStepImplementation =
       amount: number;
       visibility: "public";
     }
+  | { kind: "choose_installed_runner_program_murphy_counter"; amount: 1; visibility: "public" }
   | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";

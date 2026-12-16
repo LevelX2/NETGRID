@@ -7365,6 +7365,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-de-28b9bdc04d63e7f7.webp",
               "sha256": "28b9bdc04d63e7f7965658c5cd6ffbcadfba09e545d5d6d3d4b4a29e4901c732"
             }
+          },
+          {
+            "cardId": 1303,
+            "printingId": "repeat_intrusion_patterns_rip-c065",
+            "title": {
+              "de": "Murphy",
+              "en": "Murphy"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-en-6c8dc7babbe9e695.webp",
+              "sha256": "6c8dc7babbe9e695063b0f17f5c839f06e118845fdc8a07a82bcee3f9986e22c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-de-30ccd6a7c7f18499.webp",
+              "sha256": "30ccd6a7c7f18499292b28702c7aab2d739739064b9865ea4645be65bef95974"
+            }
           }
         ]
       }

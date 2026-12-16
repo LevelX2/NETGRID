@@ -1,3 +1,4 @@
+import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
@@ -248,6 +249,14 @@ export function handleTriggerAbilityExecution(
       legalAction,
       host.actions.spendClick,
       host.credits.spend,
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "remove_program_murphy_counter") {
+    resolveMurphyCounterRemoval(
+      state, legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
     );
     return handled(legalAction);
   }
