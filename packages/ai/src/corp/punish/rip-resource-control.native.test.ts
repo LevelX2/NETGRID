@@ -41,8 +41,10 @@ it("binds the private current discard in the Runner defense plan and finishes th
   const selected = decide(f.offered, "runner");
   expect(selected.result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
   expect(selected.result.selectedChoices).toMatchObject({ choiceId: choice.choiceId });
-  const one = choice.options.find((row) => row.id ===
-    (!Array.isArray(selected.result.selectedChoices) ? selected.result.selectedChoices?.selectedOptionIds?.[0] : undefined));
+  const selection = selected.result.selectedChoices;
+  const selectedIds = selection && !Array.isArray(selection) ? selection.selectedOptionIds : undefined;
+  const selectedId: unknown = Array.isArray(selectedIds) ? selectedIds[0] : undefined;
+  const one = choice.options.find((row) => row.id === selectedId);
   expect(one).toBeDefined();
   expect(selected.next.runner.heap).toContain(one!.value);
   expect(selected.next.runnerDrawSequence).toBeUndefined();
