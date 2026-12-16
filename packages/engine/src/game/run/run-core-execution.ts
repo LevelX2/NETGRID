@@ -1,3 +1,4 @@
+import { beginCorpRunStartCounterRez } from "./corp-run-start-counter-rez";
 import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
 import { openSparePartChoice } from "./successful-run-spare-part";
 import { bindPreparedIceEncountersToRun } from "../../ability-engine/prepared-ice-encounters";
@@ -369,6 +370,7 @@ export function continueRunStart(
   const { state } = host;
   bindPreparedIceEncountersToRun(state);
   loadRunScopedHostedCredits(state, legalAction);
+  if (beginCorpRunStartCounterRez(state, legalAction)) return;
   continueRunStartAfterScoredToll(host, legalAction);
 }
 

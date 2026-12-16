@@ -9,8 +9,29 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const corpRunCounterWindow = state.run?.corpRunStartCounterRezWindow;
+  if (
+    corpRunCounterWindow &&
+    (state.run?.corpRunStartCounterHandled !== true ||
+      state.run.phase !== "approach_ice" ||
+      state.run.successful ||
+      state.pendingChoice?.source !== "corp.run_start_counter_rez" ||
+      state.pendingChoice.side !== "corp" ||
+      state.pendingChoice.visibility !== "private_to_side" ||
+      !corpRunCounterWindow.offeredSourceId ||
+      state.pendingChoice.sourceCardInstanceId !==
+        corpRunCounterWindow.offeredSourceId ||
+      new Set(corpRunCounterWindow.options).size !==
+        corpRunCounterWindow.options.length ||
+      corpRunCounterWindow.options.includes(
+        corpRunCounterWindow.offeredSourceId,
+      ))
+  )
+    errors.push("corp_run_start_counter_rez_window_invalid");
+
   for (const key of [
     "hasPassedIce",
+    "corpRunStartCounterHandled",
     "runnerMaintenanceEntryThisRun",
     "successfulRunCounterTriggersApplied",
     "successfulRunCounterPreventionPending",

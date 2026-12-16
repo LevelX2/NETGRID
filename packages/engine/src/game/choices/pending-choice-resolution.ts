@@ -1,3 +1,4 @@
+import { CORP_RUN_START_COUNTER_REZ } from "../run/corp-run-start-counter-rez";
 import { SCORED_RUN_START_TAG_TOLL } from "../run/scored-run-start-tag-toll";
 import {
   resolveTerritoryUpkeep,
@@ -312,6 +313,12 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_RUN_START_COUNTER_REZ) {
+    if (!host.run.resolveCorpRunStartCounterRez)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveCorpRunStartCounterRez(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === SCORED_RUN_START_TAG_TOLL) {

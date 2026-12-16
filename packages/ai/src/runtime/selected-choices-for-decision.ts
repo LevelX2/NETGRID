@@ -577,6 +577,46 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (input.side === "corp" && choice.source === "corp.run_start_counter_rez") {
+    const rez = selectableOptions.find((o) => o.id === "rez");
+    const pass = selectableOptions.find((o) => o.id === "pass");
+    const cost = rez?.metadata?.creditCost;
+    const card = input.playerView.servers
+      .flatMap((s) => s.root)
+      .find(
+        (c) =>
+          c.instanceId === choice.sourceCardInstanceId &&
+          c.definitionId === choice.sourceCardDefinitionId &&
+          c.known &&
+          !c.rezzed &&
+          c.controller === "corp",
+      );
+    const spec =
+      card?.definitionId === undefined
+        ? undefined
+        : territoryPlanningCard(card.definitionId)?.engine;
+    if (
+      spec?.corpUtility?.kind !== "run_start_liquid_counter_pool" ||
+      choice.visibility !== "private_to_side" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      !rez ||
+      !pass ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 0
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The optional run-opening rez must match its exact private source and cost.",
+      );
+    const owed = input.playerView.own.corpCreditGainDebt ?? 0;
+    return resolved(
+      [cost === 0 || (cost === 1 && owed === 0) ? rez.id : pass.id],
+      "corp_run_start_counter_rez_exact_offer",
+    );
+  }
   if (
     input.side === "runner" &&
     choice.source === "runner_run_start.scored_tag_toll"

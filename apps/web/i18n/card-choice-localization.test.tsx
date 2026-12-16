@@ -155,43 +155,52 @@ describe("card-choice language and compulsory selection audit", () => {
               }
             : {}),
           options:
-            presentationKey === "printed_subroutine_mode"
+            presentationKey === "corp_run_start_counter_rez"
               ? [
                   {
-                    id: 1,
+                    id: "rez",
+                    value: "rez",
                     label: "",
-                    subroutineModePresentation: {
-                      subroutineIndex: 0,
-                      costs: [],
-                      subroutine: {
-                        id: "normal",
-                        type: "runner_lose_credits",
-                        amount: 1,
-                      },
-                    },
+                    metadata: { creditCost: 1 },
                   },
                 ]
-              : [
-                  {
-                    id: [
-                      "normal_maintenance_draw",
-                      "first_damage_draw",
-                      "runner_installation_draw",
-                    ].includes(presentationKey)
-                      ? "draw"
-                      : presentationKey === "corp_hand_archive_recovery"
-                        ? "recover"
-                        : "use",
-                    label: "",
-                    metadata: {
-                      amount: 1,
-                      strength: 1,
-                      creditCost: 1,
-                      sourceCardInstanceId: "prompt-source",
-                      maintenanceSourceCardId: "prompt-source",
+              : presentationKey === "printed_subroutine_mode"
+                ? [
+                    {
+                      id: 1,
+                      label: "",
+                      subroutineModePresentation: {
+                        subroutineIndex: 0,
+                        costs: [],
+                        subroutine: {
+                          id: "normal",
+                          type: "runner_lose_credits",
+                          amount: 1,
+                        },
+                      },
                     },
-                  },
-                ],
+                  ]
+                : [
+                    {
+                      id: [
+                        "normal_maintenance_draw",
+                        "first_damage_draw",
+                        "runner_installation_draw",
+                      ].includes(presentationKey)
+                        ? "draw"
+                        : presentationKey === "corp_hand_archive_recovery"
+                          ? "recover"
+                          : "use",
+                      label: "",
+                      metadata: {
+                        amount: 1,
+                        strength: 1,
+                        creditCost: 1,
+                        sourceCardInstanceId: "prompt-source",
+                        maintenanceSourceCardId: "prompt-source",
+                      },
+                    },
+                  ],
           minSelections: optionalInstall ? 0 : 1,
           maxSelections: 1,
           stateVersion: 1,

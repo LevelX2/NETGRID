@@ -15,13 +15,15 @@ export function currentCorpRenewableCounterPayout(
     }
   | undefined {
   const p = action?.payload;
+  const counter = p?.cardImplementationSourceCounterType;
   if (
     input.side !== "corp" ||
     !action ||
     action.type !== "activated_card_ability" ||
     !actionMatchesCurrentDecision(input, action) ||
     action.costs.length !== 0 ||
-    p?.cardImplementationSourceCounterType !== "quality" ||
+    (counter !== "quality" && counter !== "ldl") ||
+    !p ||
     p.cardImplementationSourceCounterCost !== 1 ||
     p.cardId !== action.source ||
     p.gainCreditsAmount !== 1
@@ -36,11 +38,18 @@ export function currentCorpRenewableCounterPayout(
         c.rezzed &&
         c.controller === "corp" &&
         c.maintenance !== true &&
-        (c.counters?.quality ?? 0) > 0,
+        (c.counters?.[counter] ?? 0) > 0,
     );
   if (!card?.definitionId) return;
   const spec = planningCardByDefinitionId(card.definitionId)?.engine;
-  if (spec?.corpUtility?.kind !== "recurring_liquid_counter_pool") return;
+  const utility = spec?.corpUtility;
+  if (
+    !spec ||
+    (utility?.kind !== "recurring_liquid_counter_pool" &&
+      utility?.kind !== "run_start_liquid_counter_pool") ||
+    utility.counterType !== counter
+  )
+    return;
   const ability = spec.abilities?.find(
     (a) =>
       a.kind === "activated" &&
@@ -52,7 +61,7 @@ export function currentCorpRenewableCounterPayout(
     ability?.kind !== "activated" ||
     ability.costs.length !== 1 ||
     ability.costs[0]?.kind !== "source_counter" ||
-    ability.costs[0].counterType !== spec.corpUtility.counterType ||
+    ability.costs[0].counterType !== counter ||
     ability.costs[0].amount !== 1 ||
     ability.effects.length !== 1 ||
     ability.effects[0]?.kind !== "gain_credits" ||

@@ -155,7 +155,8 @@ export type CounterType =
   | "acid"
   | "leech"
   | "drip"
-  | "quality";
+  | "quality"
+  | "ldl";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
 export const CARD_VIRUS_COUNTER_TYPES = [

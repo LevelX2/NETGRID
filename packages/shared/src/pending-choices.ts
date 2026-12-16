@@ -78,6 +78,7 @@ export type ChoicePresentationKey =
   | "runner_territory_upkeep"
   | "corp_shuffle_rd_after_runner_inspection"
   | "scored_run_start_tag_toll"
+  | "corp_run_start_counter_rez"
   | "trash_cybernetics_before_meat_damage"
   | "discard_price_hq_select"
   | "discard_price_hq_view"

@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 108 spielbar · 46 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 109 spielbar · 45 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 62 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 63 von 77 Karten spielbar
 
 ### Agenda
 
@@ -700,7 +700,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C062 · LDL-Router / LDL Router
 
-**Node** · Rez 1 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 2
+**Node** · Rez 1 · Trashkosten 0 · Uncommon · [ID 1162](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 2
 
 **DE** Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.<br>
 LDL-Marker: Erhalte [1].

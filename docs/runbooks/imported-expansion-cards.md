@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **123 Karten**:
-**15 aus Chrysalid Matrix und 108 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **124 Karten**:
+**15 aus Chrysalid Matrix und 109 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,7 +13,7 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 108 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 109 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
@@ -114,6 +114,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C045 | 1145 | [Bio-Feedback](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c045_bio-feedback.card-spec.ts) | Operation – Black Ops | Bei mindestens zwei Tags bis zu zwei Cybernetics-Hardwareziele trashen und danach zwei unverhinderbaren Fleischschaden verursachen. | Eigene Vollkarte in DE und EN |
 | RIP-C050 | 1150 | [Net-Psychosis](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c050_net-psychosis.card-spec.ts) | Operation | Bei getaggtem Runner und zwei Runs im letzten Zug setzt die Korp einen Marker. Die aktuelle Runzahl entscheidet am Runner-Zugende über einen unverhinderbaren Schadenspunkt. Marker für einen Klick und ein installiertes Programm entfernbar. | Eigene Vollkarte in DE und EN |
 | RIP-C058 | 1158 | [ESA Quality Organization](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec.ts) | Node | Ein Qualitätsmarker beim Rezzen, als frei verfügbarer Credit ohne Klick auszahlbar. Nur verbrauchte Marker werden zum nächsten Korp-Zug ersetzt. | Eigene Vollkarte in DE und EN |
+| RIP-C062 | 1162 | [LDL Router](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec.ts) | Node | Wahlweiser Rez am Runbeginn; ein speicherbarer LDL-Marker je begonnenem Run, auch beim Rez dieses Runs. Jeder Marker ergibt ohne Aktion einen regulären Credit. | Eigene Vollkarte in DE und EN |
 | RIP-C011 | 1111 | [Think Outside the Box](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c011_think-outside-the-box.card-spec.ts) | Agenda | Wertungszonenrabatt von 1 Credit für ICE, solange keine andere gleichnamige Kopie gerezzt ist. | Eigene Vollkarte in DE und EN |
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
 | RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
@@ -173,7 +174,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 108 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 109 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -347,7 +348,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C052 | Selective Recall             | G      | Korp durchsucht gegnerischen Stack und entfernt alle gewählten Namenskopien aus Stack und Installation.                       |
 | RIP-C057 | Damage Control Center        | G      | Korp-ICE-Trashschutz, gegnerische Viruswahl, Installationsbündel und Bad-Publicity-Abbau beim Runnertrash.                    |
 | RIP-C061 | Insidious Software House     | E      | Auf gegnerische Programminstallation bezahlt reagieren; später markiertes Programm bei Tag trashen.                           |
-| RIP-C062 | LDL Router                   | E      | Eigenes Rezfenster beim Runstart und speicherbare, frei auszahlbare Zähler pro begonnenem Run.                                |
 | RIP-C065 | Murphy                       | E      | Auf bezahlte Programmaktivierungen vor deren Wirkung würfeln und gegebenenfalls die Quelle trashen.                           |
 | RIP-C068 | Resource Control             | E      | Pro tatsächlich gezogener Runnerkarte würfeln und ggf. Tag-abhängigen Handdiscard auslösen.                                   |
 | RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |

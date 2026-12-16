@@ -236,6 +236,13 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {
+      kind: "run_start_liquid_counter_pool";
+      amountPerRun: 1;
+      counterType: Extract<CounterType, "ldl">;
+      mayRezAtRunStart: true;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "recurring_liquid_counter_pool";
       counterType: Extract<CounterType, "quality">;
       visibility: Extract<EventVisibilityClass, "public">;

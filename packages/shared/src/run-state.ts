@@ -99,6 +99,14 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** A run already counted for the beginning-of-run credit sources. */
+  corpRunStartCounterHandled?: true;
+  /** Private queue for the Corp's one-shot opening rez choices; never projected. */
+  corpRunStartCounterRezWindow?: {
+    options: CardInstanceId[];
+    offeredSourceId?: CardInstanceId;
+  };
+
   nextApproachRezDiscounts?: NextApproachRezDiscount[];
   lastIcePassage?: IcePassageReceipt;
   encounterPassageContext?: {
