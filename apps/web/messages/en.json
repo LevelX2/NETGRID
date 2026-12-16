@@ -2842,6 +2842,7 @@
       "orderedHqOnRdExhausted": "{source}: drew {drawn} cards; R&D ran out.",
       "orderedHqOnRdOffered": "{source}: drew {drawn} cards. Privately choose two cards from HQ to place on top of R&D.",
       "runnerTrashReward": "{source}: {credits} credits for trashing {count, plural, one {# card} other {# cards}} ({triggers, plural, one {# trigger} other {# triggers}}); the Runner now has {remaining} credits.",
+      "territoryHardwareSearchStarted": "{subject} uses {source} to search the stack for hardware.",
       "territorySearchStarted": "{subject} uses {source} to search the stack for a resource.",
       "territorySearchTook": "{subject} reveals {cards} from the search with {source}, puts it in the grip and shuffles the stack.",
       "territorySearchEmpty": "{subject} takes nothing from the search with {source} and shuffles the stack.",

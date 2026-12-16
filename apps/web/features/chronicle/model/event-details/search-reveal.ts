@@ -39,12 +39,17 @@ export function stackAndHeapSearchDetail(
   }
   if (
     hidden === "p3_37_search_stack_to_grip" &&
-    s("searchFilter") === "resource"
+    (s("searchFilter") === "resource" || s("searchFilter") === "hardware")
   ) {
     const source = name(d("sourceDefinitionId"));
     if (!source) throw Error("territory_search_public_source_missing");
     if (!b("shufflePerformed"))
-      return say("territorySearchStarted", { source });
+      return say(
+        s("searchFilter") === "hardware"
+          ? "territoryHardwareSearchStarted"
+          : "territorySearchStarted",
+        { source },
+      );
     const count = n("selectedCount") ?? 0;
     const cards = titles("revealedCardDefinitionIds");
     if (cards.length !== count)

@@ -1187,4 +1187,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1270, "corp_return_resource_source"],
   [1270, "discard_grip_credit_from_printed_hardware"],
   [1271, "search_stack_for_resource_once_per_turn"],
+  [1272, "search_stack_for_hardware_once_per_turn"],
 ];

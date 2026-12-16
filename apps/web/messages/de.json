@@ -2842,6 +2842,7 @@
       "orderedHqOnRdExhausted": "{source}: {drawn} Karten gezogen; F&E ist erschöpft.",
       "orderedHqOnRdOffered": "{source}: {drawn} Karten gezogen. Zwei HQ-Karten werden privat für die Spitze von F&E gewählt.",
       "runnerTrashReward": "{source}: {credits} Credits für {count, plural, one {# tatsächlich getrashte Karte} other {# tatsächlich getrashte Karten}} ({triggers, plural, one {# Auslösung} other {# Auslösungen}}); der Runner hat danach {remaining} Credits.",
+      "territoryHardwareSearchStarted": "{subject} durchsucht den Stack mit {source} nach Hardware.",
       "territorySearchStarted": "{subject} durchsucht den Stack mit {source} nach einer Ressource.",
       "territorySearchTook": "{subject} zeigt {cards} bei der Suche mit {source}, nimmt die Karte auf die Hand und mischt den Stack.",
       "territorySearchEmpty": "{subject} nimmt bei der Suche mit {source} nichts und mischt den Stack.",

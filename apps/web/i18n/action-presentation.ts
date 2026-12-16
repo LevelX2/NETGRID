@@ -503,6 +503,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
   choiceTerritoryUpkeep: "Pay upkeep or trash the Territory",
+  choiceTerritoryHardwareSearch: "Find hardware in your stack, then reveal it.",
   choiceTerritoryResourceSearch:
     "Find a resource in your stack, then reveal it.",
   choiceTerritoryPay: "Pay {cost} credits",
@@ -1313,6 +1314,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
   choiceTerritoryUpkeep: "Unterhalt zahlen oder das Territorium trashen",
+  choiceTerritoryHardwareSearch: "Suche Hardware im Stack und zeige sie vor.",
   choiceTerritoryResourceSearch:
     "Suche eine Ressource im Stack und zeige sie vor.",
   choiceTerritoryPay: "{cost} Credits zahlen",
@@ -2134,6 +2136,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
   choiceTerritoryUpkeep: "Payer l’entretien ou effacer le territoire",
+  choiceTerritoryHardwareSearch:
+    "Cherchez du matériel dans la pile, puis révélez-le.",
   choiceTerritoryResourceSearch:
     "Cherchez une ressource dans la pile, puis révélez-la.",
   choiceTerritoryPay: "Payer {cost} crédits",
