@@ -218,7 +218,14 @@ export function traceIncome(
     after.free < amount
   )
     return use("defense", after.attack.rez);
-  if (reserve > 0 && after.free - amount < reserve && after.free > before.free)
+  // A new joint rez quote can reduce the available balance even after
+  // a collection. That receipt still funds the reserve. It cannot also
+  // earn a surplus bonus by comparison with an unpriced initial window.
+  if (
+    reserve > 0 &&
+    after.free - amount < reserve &&
+    (after.free > before.free || steps[start]?.activation === "payout")
+  )
     return use("reserve", reserve);
   return use(after.free - amount < 2 ? "buffer" : "surplus");
 }

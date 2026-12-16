@@ -216,8 +216,10 @@ export function positionOutlooks(
         // itself have an owner. A sale quote is invalid after any detour.
         const same =
           source === head.source && n.path.every((x) => x.source === source);
+        const sale = sales[n.root];
         const setup =
           incomeActions &&
+          (!sale || sale.funded) &&
           same &&
           type === "rez_card" &&
           n.move.type === "install_card" &&
@@ -232,7 +234,6 @@ export function positionOutlooks(
           ((same &&
             (n.move.type === "rez_card" || q.activation === "payout")) ||
             offered >= 0);
-        const sale = sales[n.root];
         const sell =
           move.activation === "ice_sale" &&
           same &&
@@ -316,9 +317,18 @@ export function positionOutlooks(
       Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
       nextSteps.set(b, n.path);
     }
-    if (stop === "expanded")
-      for (const { move, financed, provider } of branches)
-        queues[n.root]!.push({
+    if (stop === "expanded") {
+      const queue = queues[n.root]!;
+      // Finish the paid campaign within its own fair share before
+      // trying unrelated siblings. Score and advancement retain priority.
+      const collectFirst =
+        n.steps.length > 0 &&
+        n.path.every((x) => x.source === head.source) &&
+        (n.move.type === "rez_card" || q.activation === "payout") &&
+        branches[0]?.move.activation === "payout" &&
+        branches[0].move.source === head.source;
+      for (const { move, financed, provider } of branches) {
+        const child: Node = {
           root: n.root,
           steps,
           move,
@@ -339,7 +349,11 @@ export function positionOutlooks(
                 : {}),
             },
           ],
-        });
+        };
+        if (collectFirst && move === branches[0]!.move) queue.unshift(child);
+        else queue.push(child);
+      }
+    }
   }
   while (budget > 0 && queues.some((q) => q.length)) {
     for (const q of queues) {
