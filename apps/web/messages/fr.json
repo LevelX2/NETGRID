@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
+      "traceBaseLinkDieResult": "{source} : résultat {roll}, lien de base {roll}.",
       "hardwareReserveRoll": "{source} : résultat {roll}. Crédits réservés au matériel : {amount}.",
       "hardwareReserveRollDeclined": "{source} : a renoncé au jet.",
       "concealedRunnerResourceExposed": "{source} : la ressource cachée {target} est exposée.",

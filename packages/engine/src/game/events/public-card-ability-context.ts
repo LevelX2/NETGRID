@@ -17,6 +17,17 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.traceBidsRevealed === true &&
+    isCardDefinitionId(
+      legalAction.payload.traceBaseLinkDieSourceDefinitionId,
+    ) &&
+    typeof legalAction.payload.traceBaseLinkDieResult === "number"
+  ) {
+    context.traceBaseLinkDieSourceDefinitionId =
+      legalAction.payload.traceBaseLinkDieSourceDefinitionId;
+    context.traceBaseLinkDieResult = legalAction.payload.traceBaseLinkDieResult;
+  }
+  if (
     isCardDefinitionId(
       legalAction.payload?.runnerHardwareReserveRollSourceDefinitionId,
     )

@@ -1,3 +1,4 @@
+import { rollDeterministicDie } from "../state/draw-random";
 import {
   isPositiveSafeInteger,
   type CardDefinition,
@@ -52,6 +53,7 @@ import {
   assertTraceBaseLinkChoiceValid,
   installedTraceBaseLinkCardImplementation,
   quoteTraceBaseLinkChoices,
+  quoteRolledTraceBaseLinkChoices,
   traceBaseLinkChoicePublicPayload,
 } from "./base-link";
 import {
@@ -729,7 +731,8 @@ function startTraceBaseLinkChoice(
 ): boolean {
   const { state } = host;
   const candidates = quoteTraceBaseLinkChoices(state, trace);
-  if (candidates.length === 0) return false;
+  const rolls = quoteRolledTraceBaseLinkChoices(state, trace);
+  if (candidates.length === 0 && rolls.length === 0) return false;
   state.pendingChoice = {
     choiceId: `${trace.traceId}.base_link.${state.stateVersion + 1}`,
     side: "runner",
@@ -739,6 +742,12 @@ function startTraceBaseLinkChoice(
     kind: "select_option",
     options: [
       { id: "pass", label: "Keine Base-Link-Karte nutzen" },
+      ...rolls.map((candidate) => ({
+        id: `trace_base_link_roll_${candidate.sourceCardInstanceId}`,
+        label: `${candidate.label}: für den Basis-Link würfeln`,
+        publicLabel: "Base Link",
+        value: candidate.sourceCardInstanceId,
+      })),
       ...candidates.map((candidate) => ({
         id: `trace_base_link_${candidate.sourceCardInstanceId}`,
         label: `${candidate.label}: Base Link ${candidate.baseLinkValue}`,
@@ -840,7 +849,36 @@ function resolveTraceBaseLinkChoice(
       ? (option.value as CardInstanceId)
       : undefined;
   if (!cardId) throw new Error("Diese Base-Link-Quelle ist nicht legal.");
-  const candidate = assertTraceBaseLinkChoiceValid(state, cardId);
+  const rolledOffer =
+    selected === `trace_base_link_roll_${cardId}`
+      ? quoteRolledTraceBaseLinkChoices(state, trace).find(
+          (c) => c.sourceCardInstanceId === cardId,
+        )
+      : undefined;
+  if (selected.startsWith("trace_base_link_roll_") && !rolledOffer)
+    throw Error("trace_die_base_link_offer_expired");
+  const die = rolledOffer
+    ? rollDeterministicDie(state, [
+        70,
+        trace.traceId,
+        rolledOffer.sourceDefinitionId,
+        cardId,
+      ])
+    : undefined;
+  const candidate =
+    rolledOffer && die !== undefined
+      ? {
+          ...rolledOffer,
+          baseLinkValue: die,
+          canUse: true,
+          publicPayload: {
+            baseLinkUsed: true,
+            traceBaseLinkSourceDefinitionId: rolledOffer.sourceDefinitionId,
+            traceBaseLinkCostPaid: 0,
+            baseLinkValue: die,
+          },
+        }
+      : assertTraceBaseLinkChoiceValid(state, cardId);
   host.payment.recordRunActionSpendingCapSpend(candidate.creditCost);
   host.payment.spendRunnerCredits(candidate.creditCost);
   if (state.run)
@@ -858,6 +896,7 @@ function resolveTraceBaseLinkChoice(
     baseLinkSourceId: candidate.sourceCardInstanceId,
     baseLinkValue: candidate.baseLinkValue,
     baseLinkCostPaid: candidate.creditCost,
+    ...(die !== undefined ? { baseLinkDieRoll: die } : {}),
     ...(candidate.rewardCreditsOnAvoidTrace
       ? {
           traceAvoidRewardUsages: [
@@ -990,6 +1029,15 @@ function finishTraceRunnerBid(
   const tracePaymentPayload = {
     ...(corpPayment?.publicPayload ?? {}),
     ...runnerTracePaymentPublicPayload(tracePaymentReceipt),
+    ...(trace.baseLinkDieRoll !== undefined &&
+    trace.baseLinkSourceId !== undefined
+      ? {
+          traceBaseLinkDieResult: trace.baseLinkDieRoll,
+          traceBaseLinkDieSourceDefinitionId: host.cards.definitionFor(
+            trace.baseLinkSourceId,
+          ).id,
+        }
+      : {}),
   };
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

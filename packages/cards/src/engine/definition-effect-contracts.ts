@@ -94,6 +94,12 @@ export type CardEffectImplementation =
   | TrashSourceEffectImplementation
   | PayCreditsOrLoseGameEffectImplementation
   | UseBaseLinkEffectImplementation
+  | {
+      kind: "roll_die_for_base_link";
+      dieFaces: 6;
+      rewardCreditsOnAvoidTrace: 1;
+      visibility: "public";
+    }
   | IncreaseTraceLinkEffectImplementation
   | {
       kind: "shuffle_runner_pile";

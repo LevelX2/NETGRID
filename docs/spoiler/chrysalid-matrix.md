@@ -696,7 +696,7 @@ A, [2]: Look at all cards stored in HQ. Use this ability only if you made a succ
 
 #### CM-R026 · Madame Rousseaus Haus der Konstrukte / Madame Rousseau’s House of Constructs
 
-**Ressource – Base Link / Position / Random** · Installation 4 · Common · **Nur Quelle** · PDF S. 3 · Zeile 3 · Spalte 2
+**Ressource – Base Link / Position / Random** · Installation 4 · Common · **Spielbar** · PDF S. 3 · Zeile 3 · Spalte 2
 
 **DE** [0]: Wirf einen Würfel. Basis-Link X, wobei X das Würfelergebnis ist. Nutze diese Fähigkeit nur einmal pro Trace-Versuch.<br>
 Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.<br>

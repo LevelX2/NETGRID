@@ -1,3 +1,4 @@
+import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
 import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
 import {
@@ -2353,6 +2354,9 @@ export function selectedChoicesForDecision(
     choice.kind === "select_option" &&
     choice.source.startsWith("trace_base_link:")
   ) {
+    const dieChoice = traceBaseLinkDieSelection(input);
+    if (dieChoice)
+      return resolved([dieChoice], "runner_current_trace_base_link_roll");
     return resolved(
       selectedRunnerTraceBaseLinkOptionId(
         input,
