@@ -112,3 +112,15 @@ Die eingebaute Unique-Auswahl behandelt die beiden Korp-Kopien nach App-ID.
 Die englische Namensgleichheit mit RIP-R036 (Word on the Street) ändert
 weder deren Runner-Prep-Typ noch einen deutschen Titel.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c013.png).
+
+### CM-R018 · App 1055 · `chrysalid_matrix_cm-r018`
+
+Privater Algentank / Private Kelp Tank lädt am Runner-Zugbeginn
+automatisch einen Credit auf, wenn er leer ist. War bereits ein Credit
+vorhanden, zahlt er stattdessen einen aus. Kopien verwalten ihre Credits
+unabhängig. Verlässt eine andere installierte Runner-Ressource das
+Spiel, kommt die normale, verhinderbare Trash-Folge zum Zug. Dies gilt
+auch beim Rücksprung auf die Hand statt beim Trash. Der Abgang eines
+Tanks löst keine Selbstreaktion derselben Instanz aus. Bei einem
+verdeckten Auslöser zeigt die Folgemeldung ausschließlich den Tank.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r018.png).

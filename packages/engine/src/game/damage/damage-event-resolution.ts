@@ -746,7 +746,10 @@ export function resolveRunnerInstalledTrashImminentEvent(
       trashedCount ? "trashed" : "prevented",
     );
   }
-  if (effectKind === "runner_hardware_departure" && event.source.definitionId) {
+  if (
+    (effectKind === "runner_hardware_departure" && event.source.definitionId) ||
+    effectKind === "runner_resource_departure"
+  ) {
     for (const id of resolvedTargetIds) {
       const target = definitionFor(state, id);
       const cause =
@@ -758,10 +761,15 @@ export function resolveRunnerInstalledTrashImminentEvent(
           kind: "trash_card",
           visibility: "public",
           side: "runner",
-          reason: "another_runner_installation_left_play",
+          reason:
+            effectKind === "runner_resource_departure"
+              ? "another_runner_resource_left_play"
+              : "another_runner_installation_left_play",
           cardDefinitionId: target.id,
           cardTitle: target.title,
-          sourceDefinitionId: event.source.definitionId,
+          ...(event.source.definitionId !== undefined
+            ? { sourceDefinitionId: event.source.definitionId }
+            : {}),
           ...(cause
             ? { sourceTitle: definitionFor(state, cause.instanceId).title }
             : {}),

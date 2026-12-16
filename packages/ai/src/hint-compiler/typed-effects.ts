@@ -63,6 +63,20 @@ export function appendHostedCreditLifecycleEffect(
   timing: NonNullable<AiCardHint["effects"]>[number]["timing"],
   restricted: boolean,
 ): void {
+  if (effect.kind === "alternate_hosted_credit_at_turn_start") {
+    overlay.effects.push({
+      kind: "economy",
+      scope: side,
+      timing,
+      resource: "credits",
+      target: "economy.alternating_hosted_credit",
+      amountKind: "dynamic",
+      withdrawalMaximum: 1,
+      economyMode: "bank_cashout",
+    });
+    overlay.functionSignals.push("economy.hosted_credit_cashout");
+    return;
+  }
   if (effect.kind === "add_hosted_credits") {
     if (
       effect.target !== "source" ||

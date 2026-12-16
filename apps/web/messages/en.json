@@ -2961,6 +2961,7 @@
       "searchInstall_installing": "{source}: the installation of the card found is resolving.",
       "searchInstall_installed": "{source}: installed {target} for {credits} credits without an additional action.",
       "drawInstall_drawing": "{source}: drew {amount} cards so far; the draw continues.",
+      "runnerHiddenResourceDepartureTrash": "A Runner resource left play, so {target} was trashed.",
       "runnerDepartureTrashedHardware": "{source} left play, so {target} was trashed.",
       "orderedHqOnRdDrawing": "{source}: began drawing {drawn} cards.",
       "orderedHqOnRdExhausted": "{source}: drew {drawn} cards; R&D ran out.",
