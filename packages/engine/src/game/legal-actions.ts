@@ -1,3 +1,4 @@
+import { visibleRunnerLicenseEncounterBreakQuote } from "./view/runner-license-encounter-break-quote";
 import { visibleRunnerLicenseRdDeckPressureQuote } from "./view/runner-license-rd-deck-pressure-quote";
 import { visibleRunnerAgendaSubtypePreparationQuote } from "./view/runner-agenda-subtype-preparation-quote";
 import { visibleRunnerTagClearInstallationQuote } from "./view/runner-tag-clear-installation-quote";
@@ -689,6 +690,19 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const licenseBreak = visibleRunnerLicenseEncounterBreakQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("license_encounter_break_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (licenseBreak) action.runnerLicenseEncounterBreakQuote = licenseBreak;
     const licenseRdPressure = visibleRunnerLicenseRdDeckPressureQuote(
       host.state,
       action,

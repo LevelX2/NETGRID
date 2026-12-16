@@ -2803,6 +2803,8 @@
       "licenseAgendaSubtypeChosen": "{source}: chose {subtype} as the agenda type.",
       "licenseAgendaBonus": "{source}: +{bonus} agenda point for the steal ({subtype}).",
       "licenseRdTopTrashed": "{source}: Trashed {count} card from R&D face down. {remaining} remain in R&D.",
+      "licenseEncounterBreak": "{source}: Broke {count} subroutines on {target}. Pending forfeited actions: {pending}.",
+      "licenseCorpTrashActionDebt": "{source}: The Corp trash adds {amount} forfeited actions. Total pending: {pending}.",
       "licenseArchivesShuffleOffered": "{source}: The Corp may shuffle {count} cards from Archives into R&D.",
       "licenseArchivesShuffled": "{source}: Shuffled {count} cards from Archives into R&D.",
       "licenseArchivesShuffleDeclined": "{source}: The Corp leaves Archives unchanged.",

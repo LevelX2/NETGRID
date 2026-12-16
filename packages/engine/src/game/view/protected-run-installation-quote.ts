@@ -148,6 +148,8 @@ export function witnessKnownAgendaVictory(
   budget: { remaining: number },
   depth: number,
   strengthAdjustment: boolean,
+  optionalLicenseSource?: CardInstanceId,
+  allowNonterminalSteal = false,
 ): number | undefined {
   const active = current.run;
   if (
@@ -194,6 +196,8 @@ export function witnessKnownAgendaVictory(
         budget,
         depth + 1,
         strengthAdjustment,
+        optionalLicenseSource,
+        allowNonterminalSteal,
       );
       if (credits === undefined) return;
       minimum = Math.min(minimum, credits);
@@ -210,12 +214,38 @@ export function witnessKnownAgendaVictory(
     if (!steal) return;
     const finish = projectLegalActionForQuote(current, steal);
     if (
-      finish.winner === "runner" &&
+      (finish.winner === "runner" ||
+        (allowNonterminalSteal && !finish.winner)) &&
       finish.runner.scoreArea.includes(agendaId) &&
       !installationQuotePrivateBoundaryCrossed(current, finish, sourceId)
     )
       return finish.runner.credits;
     return;
+  }
+  if (optionalLicenseSource) {
+    const licenseBreak = offered.find(
+      (a) =>
+        a.type === "trigger_ability" &&
+        a.source === optionalLicenseSource &&
+        a.payload?.runnerAbility === "license_break_encounter",
+    );
+    if (licenseBreak) {
+      const projected = projectLegalActionForQuote(current, licenseBreak);
+      const won = witnessKnownAgendaVictory(
+        paid,
+        projected,
+        sourceId,
+        fort,
+        agendaId,
+        actions,
+        budget,
+        depth + 1,
+        strengthAdjustment,
+        undefined,
+        allowNonterminalSteal,
+      );
+      if (won !== undefined) return won;
+    }
   }
   if (strengthAdjustment) {
     // This setup certificate only searches deterministic free breaks.
@@ -241,6 +271,8 @@ export function witnessKnownAgendaVictory(
         budget,
         depth + 1,
         strengthAdjustment,
+        optionalLicenseSource,
+        allowNonterminalSteal,
       );
       if (result !== undefined) return result;
     }
@@ -260,5 +292,7 @@ export function witnessKnownAgendaVictory(
     budget,
     depth + 1,
     strengthAdjustment,
+    optionalLicenseSource,
+    allowNonterminalSteal,
   );
 }

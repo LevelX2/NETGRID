@@ -1,3 +1,4 @@
+import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
 import { assessStealthTrash } from "./stealth-trash-assessment";
 import { assessDrainingBreak } from "./draining-break-assessment";
 import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
@@ -799,6 +800,18 @@ function runnerRunWindowActionAssessment(
       admissible: false,
       evidenceCodes: ["preserve_solo_grant_when_current_trash_is_already_free"],
     };
+  if (action.payload?.runnerAbility === "license_break_encounter") {
+    const quote = currentRunnerLicenseEncounterEffect(input, action);
+    if (quote && !quote.terminal)
+      return {
+        admissible: true,
+        value: 520,
+        binding: "current_window",
+        evidenceCodes: [
+          "runner_license_break_debt_for_witnessed_agenda_progress",
+        ],
+      };
+  }
   const stealthTrash = assessStealthTrash(input, action);
   if (stealthTrash) return stealthTrash;
   const drainingBreak = assessDrainingBreak(input, action);

@@ -95,6 +95,7 @@ const ENGINE_KEY_LIST = [
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
   "runnerRdTopTrashAfterSuccess",
+  "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -844,6 +845,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
     )
       invalid(path, "invalid agenda subtype license");
   }
+  if (engine.runnerLicenseEncounterBreak !== undefined) {
+    const path = "$cardSpec.engine.runnerLicenseEncounterBreak";
+    const rule = closedObject(
+      engine.runnerLicenseEncounterBreak,
+      new Set(["kind", "debt", "oncePerTurn"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "break_encounter_all_for_action_debt" ||
+      rule.debt !== 1 ||
+      rule.oncePerTurn !== true
+    )
+      invalid(path, "invalid licensed encounter break");
+  }
   if (engine.runnerRdTopTrashAfterSuccess !== undefined) {
     const path = "$cardSpec.engine.runnerRdTopTrashAfterSuccess";
     const rule = closedObject(
@@ -863,7 +880,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     const path = "$cardSpec.engine.runnerLicenseCorpTrash";
     const rule = closedObject(
       engine.runnerLicenseCorpTrash,
-      new Set(["kind", "count"]),
+      new Set(["kind", "count", "amount"]),
       path,
     );
     if (
@@ -871,10 +888,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.cardType !== "resource" ||
       (rule.kind === "corp_may_trash_two_icebreakers" ||
       rule.kind === "corp_may_shuffle_archives_into_rd"
-        ? rule.count !== undefined
-        : rule.kind !== "runner_draw_cards" ||
-          !Number.isSafeInteger(rule.count) ||
-          Number(rule.count) <= 0)
+        ? rule.count !== undefined || rule.amount !== undefined
+        : rule.kind === "runner_forgo_actions"
+          ? rule.amount !== 2 || rule.count !== undefined
+          : rule.kind !== "runner_draw_cards" ||
+            rule.amount !== undefined ||
+            !Number.isSafeInteger(rule.count) ||
+            Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
   }

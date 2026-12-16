@@ -7077,6 +7077,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-de-8e40d4397bb19c0f.webp",
               "sha256": "8e40d4397bb19c0fee25e056ca4e81da0c721f4d2d07b3660e24b020009972d6"
             }
+          },
+          {
+            "cardId": 1285,
+            "printingId": "repeat_intrusion_patterns_rip-r076",
+            "title": {
+              "de": "WorldSat-Lizenz",
+              "en": "WorldSat License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-en-ae713a4b3bd358ae.webp",
+              "sha256": "ae713a4b3bd358ae0723aa3a9541e6907ff374743f5091dddabde42521baff30"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-de-578cfba7e4f67f86.webp",
+              "sha256": "578cfba7e4f67f8666da233f0f4a535b93b9bc31ab745bd89788679b77701aa0"
+            }
           }
         ]
       }

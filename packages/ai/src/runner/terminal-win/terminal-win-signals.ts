@@ -1,3 +1,4 @@
+import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -75,6 +76,23 @@ export function runnerTerminalWinSignals(
               actionIds: [candidate.actionId],
               terminalCondition: "licensed_rd_last_card" as const,
               evidenceCode: `runner_license_current_last_card_rd:${quote.kind}`,
+            },
+          ]
+        : [];
+    }),
+    ...candidates.flatMap((candidate) => {
+      const action = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const q = currentRunnerLicenseEncounterVictory(input, action);
+      return q
+        ? [
+            {
+              terminalId: `licensed-encounter-victory:${q.mode}:${candidate.actionId}`,
+              semanticActionTypes: [candidate.semanticActionType],
+              actionIds: [candidate.actionId],
+              terminalCondition: "licensed_encounter_victory" as const,
+              evidenceCode: `runner_license_exact_encounter_victory:${q.mode}`,
             },
           ]
         : [];

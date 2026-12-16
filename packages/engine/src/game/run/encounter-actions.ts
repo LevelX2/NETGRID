@@ -1,3 +1,4 @@
+import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
@@ -189,6 +190,25 @@ export function buildRunnerEncounterActions(
   const actions: LegalAction[] = [];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...strengthBoundBypassActions(host.state));
+  for (const id of host.state.runner.rig.resources) {
+    const license = licenseEncounterBreakFacts(host.state, id);
+    if (!license) continue;
+    actions.push(
+      host.actions.buildLegalAction(
+        "trigger_ability",
+        "Alle Subroutinen brechen, auf die nächste Aktion verzichten",
+        id,
+        [],
+        {
+          cardId: id,
+          runnerAbility: "license_break_encounter",
+          targetIceId: license.targetIceId,
+          licenseBreakIndexes: license.indexes.join(","),
+          licenseActionDebtCost: license.debt,
+        },
+      ),
+    );
+  }
   for (const breakerId of host.state.runner.rig.programs) {
     const breaker = host.cards.definitionFor(breakerId);
     if (host.cards.cardInstanceFor(breakerId).maintenance === true) continue;

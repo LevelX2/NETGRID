@@ -494,6 +494,17 @@ export function configureActionRuntimeBootstrap({
             runtimePorts.applyRunnerDrawSummaryPayload,
         });
         if (
+          legalAction.payload?.licenseActionDebtStage === "corp_trash" &&
+          state.activeSide === "runner" &&
+          state.timingPoint === "runner_action.main" &&
+          !state.run &&
+          !state.pendingChoice
+        )
+          runtimePorts.consumeRunnerFutureActionDebt(
+            state,
+            (legalAction.resolvedEffects ??= []),
+          );
+        if (
           resumeCorpHardwareTrashDamage(state, legalAction, (id, amount) =>
             cardImplementationRuntimeDeps.unpreventableDamageRunner(
               state,

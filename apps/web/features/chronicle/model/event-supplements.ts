@@ -147,6 +147,39 @@ export function chronicleEventSupplement(
     );
     hasCompactOutcomes = true;
   }
+  const debtSource = name(
+    firstDefinitionId(p, ["licenseActionDebtSourceDefinitionId"]),
+  );
+  const debtAdded = n("licenseActionDebtAdded");
+  const debtPending = n("licenseActionDebtPending");
+  const licenseBrokenCount = n("licenseEncounterBrokenCount");
+  const licenseBrokenIce = name(
+    firstDefinitionId(p, ["licenseEncounterBrokenIceDefinitionId"]),
+  );
+  if (debtSource && debtAdded !== undefined && debtPending !== undefined) {
+    if (
+      s("licenseActionDebtStage") === "encounter_break" &&
+      licenseBrokenCount &&
+      licenseBrokenIce
+    )
+      outcomes.push(
+        t("details.licenseEncounterBreak", {
+          source: debtSource,
+          target: licenseBrokenIce,
+          count: licenseBrokenCount,
+          pending: debtPending,
+        }),
+      );
+    if (s("licenseActionDebtStage") === "corp_trash")
+      outcomes.push(
+        t("details.licenseCorpTrashActionDebt", {
+          source: debtSource,
+          amount: debtAdded,
+          pending: debtPending,
+        }),
+      );
+    hasCompactOutcomes = true;
+  }
   const rdTrashSource = name(
     firstDefinitionId(p, ["licenseRdTrashSourceDefinitionId"]),
   );

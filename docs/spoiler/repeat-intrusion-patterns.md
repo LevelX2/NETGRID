@@ -1602,7 +1602,7 @@ _Quellenhinweis_ Der Regeltext nennt diese Karte „Licensed by WNS“.
 
 #### RIP-R076 · WorldSat-Lizenz / WorldSat License
 
-**Ressource – License** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 4
+**Ressource – License** · Installation 3 · Uncommon · [ID 1285](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 4
 
 **DE** Verzichte auf deine nächste Aktion: Brich alle Subroutinen des ICE, dem du gerade begegnest. Nutze diese Fähigkeit nur einmal pro Zug.<br>
 Trasht die Korp die WorldSat-Lizenz, musst du auf deine nächsten 2 Aktionen verzichten.<br>

@@ -1,3 +1,4 @@
+import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
 import {
   canTrashRdThroughLicense,
   resolveLicensedRdTrash,
@@ -458,6 +459,10 @@ export function handleTriggerAbilityExecution(
       actionDebtAdded: 1,
       forgoNextActionsPending: flags.forgoNextActionsPending,
     };
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "license_break_encounter") {
+    resolveLicenseEncounterBreak(state, legalAction);
     return handled(legalAction);
   }
   if (legalAction.payload?.runnerAbility === "license_trash_rd_top") {

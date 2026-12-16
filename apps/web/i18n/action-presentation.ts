@@ -65,6 +65,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceLicenseBreakerTarget: "Trash {targets} for free",
   choiceLicenseBreakerDecline: "Do not trash icebreakers",
   actionLicenseTrashRdTop: "Trash top card of R&D face down",
+  actionLicenseEncounterBreak:
+    "Break all subroutines and forgo the next action",
   choicePromptLicenseArchivesShuffle: "Shuffle all Archives into R&D?",
   choiceLicenseShuffleArchives: "Shuffle Archives into R&D",
   choiceLicenseKeepArchives: "Leave Archives as is",
@@ -915,6 +917,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
   choiceLicenseBreakerDecline: "Keine Icebreaker trashen",
   actionLicenseTrashRdTop: "Oberste F&E-Karte verdeckt trashen",
+  actionLicenseEncounterBreak:
+    "Alle Subroutinen brechen und auf die nächste Aktion verzichten",
   choicePromptLicenseArchivesShuffle: "Gesamtes Archiv in F&E mischen?",
   choiceLicenseShuffleArchives: "Archiv in F&E mischen",
   choiceLicenseKeepArchives: "Archiv liegen lassen",
@@ -1783,6 +1787,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",
   choiceLicenseBreakerDecline: "Ne détruire aucun brise-glace",
   actionLicenseTrashRdTop: "Détruire face cachée la première carte de R&D",
+  actionLicenseEncounterBreak:
+    "Briser toutes les sous-routines et renoncer à la prochaine action",
   choicePromptLicenseArchivesShuffle: "Mélanger toutes les Archives dans R&D ?",
   choiceLicenseShuffleArchives: "Mélanger les Archives dans R&D",
   choiceLicenseKeepArchives: "Conserver les Archives",
