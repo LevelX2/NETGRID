@@ -37,6 +37,13 @@ export type CardImplementationRuntimeExtendedDependencies = {
     install: LegalAction,
     discount: number,
   ) => void;
+  canStartCorpHqInstallSequence?: (state: GameState, count: number) => boolean;
+  startCorpHqInstallSequence?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    count: number,
+  ) => void;
   canStartHqUpgradeInstall?: (
     state: GameState,
     sourceId: CardInstanceId,

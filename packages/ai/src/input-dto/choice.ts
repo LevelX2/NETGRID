@@ -396,6 +396,36 @@ export function sanitizeVisibleChoiceRequest(
           throw Error("invalid_stack_recall_choice_quote");
         metadata = { ...metadata, amount: copied, secondaryAmount: installed };
       }
+      if (
+        (choice.source.startsWith("corp.damage_control.") ||
+          choice.source === "corp.install_hq_in_sequence") &&
+        playerViewSide === choice.side &&
+        choice.stateVersion === playerViewStateVersion
+      ) {
+        const m = option.metadata;
+        if (m)
+          metadata = {
+            ...metadata,
+            ...(isNonNegativeSafeInteger(m.amount) ? { amount: m.amount } : {}),
+            ...(isNonNegativeSafeInteger(m.secondaryAmount)
+              ? { secondaryAmount: m.secondaryAmount }
+              : {}),
+            ...(isNonNegativeSafeInteger(m.creditCost)
+              ? { creditCost: m.creditCost }
+              : {}),
+            ...(typeof m.optionKind === "string"
+              ? { optionKind: m.optionKind }
+              : {}),
+            ...(isCardDefinitionId(m.targetDefinitionId)
+              ? { targetDefinitionId: m.targetDefinitionId }
+              : {}),
+            ...(typeof m.targetServerId === "string" &&
+            (m.targetServerId === "new_remote" ||
+              servers.some((s) => s.id === m.targetServerId))
+              ? { targetServerId: m.targetServerId }
+              : {}),
+          };
+      }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

@@ -66,6 +66,10 @@ export type ChoicePresentationKey =
   | "turn_start_order"
   | "scored_agenda_runner_response"
   | "runner_stack_recall"
+  | "damage_control_virus_choice"
+  | "damage_control_ice_trash"
+  | "damage_control_bad_publicity"
+  | "corp_install_hq_in_sequence"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"
@@ -381,6 +385,18 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  damageControlVirus?: {
+    sourceId: CardInstanceId;
+    paidCredits: 2;
+    options: { id: string; key: string; count: number }[];
+  };
+  damageControlReaction?: import("./damage-control").DamageControlReaction;
+  corpHqInstallSequence?: {
+    sourceId: CardInstanceId;
+    installedIds: CardInstanceId[];
+    remaining: number;
+    optionActions: LegalAction[];
+  };
   /** Engine-only scoring receipt; views expose only the scored agenda and
    * the actor's current choices, never any concealed resource instance. */
   scoredAgendaRunnerResponse?: {

@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "cf21844fd4647ea95cce2a0fa0eab3777bc0c3df55e00f1732d6a05ab70ea735",
+    "artworkManifest": "3a572047f8ac12b45d5c061be7d8ca415278bf20b96f1edaa9b629e65243a235",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "92f5e41a4bd70cb805cd99a9da4d5a69cdce469f5f92aec258b384d72cb0778d",
+    "renderer": "861b4e9ff852d10f15c51d4636771f0294aa947c4b1e0b166e226344a077d34b",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -2046,6 +2046,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-en-367e56011957dcad.webp",
         "sha256": "367e56011957dcad402640c196fc246e5677c167996eb34a32695bd3b42955df"
+      }
+    },
+    {
+      "cardId": 1295,
+      "printingId": "repeat_intrusion_patterns_rip-c057",
+      "printedSpecSHA256": "98aa72de068f1ca74aff50dd930a8b9c480152391f4820c598fcaf89f432d185",
+      "title": {
+        "de": "Zentrale für Schadensbegrenzung",
+        "en": "Damage Control Center"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-de-147254538da57c82.webp",
+        "sha256": "147254538da57c82d6ecf407f5b702c8a699edc1b536c56747c5f84089baa317"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-en-e9232e00110e2efc.webp",
+        "sha256": "e9232e00110e2efc0c723da840bf24de5c543334738b1902b951c8ac403d84c3"
       }
     }
   ]

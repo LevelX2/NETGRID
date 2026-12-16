@@ -245,6 +245,8 @@ for (const source of catalog) {
     if (printingId === "repeat_intrusion_patterns_rip-c052") {
       geometry.rules.lineHeight = 1.02;
     }
+    if (printingId === "repeat_intrusion_patterns_rip-c057" && locale === "de")
+      geometry.title.min = 33;
     if (printingId === "repeat_intrusion_patterns_rip-r075") {
       geometry.rules.lineHeight = 1.09;
       geometry.rules.paragraphGap = 0.32;

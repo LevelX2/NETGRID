@@ -1,3 +1,4 @@
+import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
 import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
@@ -963,6 +964,9 @@ export function selectedChoicesForDecision(
       selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
       "resident_scored_agenda_bonus_response",
     );
+  const damageControl = selectDamageControlChoice(input, action);
+  if (damageControl)
+    return resolved(damageControl, "bound_damage_control_choice");
   if (input.side === "corp" && choice.source === runnerStackRecallChoice)
     return resolved(
       selectedRunnerStackRecallChoice(input, action, currentPortfolio),

@@ -1,3 +1,4 @@
+import { continueRun as resumeDamageControlEncounter } from "./runtime-port-bindings";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
@@ -850,6 +851,7 @@ export function createPendingChoiceRuntimeHosts(
     return {
       lifecycle: {
         trashCorpInstalledCardToArchives,
+        resumeDamageControlEncounter,
         resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
           const continuation = state.pendingChoice?.continuation;
           const paid =

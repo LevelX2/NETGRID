@@ -1218,4 +1218,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1290, "negotiate_corp_payment_for_bad_publicity_removal"],
   [1291, "negotiate_scored_points_for_facedown_rd_trash"],
   [1294, "recall_selected_runner_stack_definition"],
+  [1295, "corp_install_three_hq_cards"],
+  [1295, "runner_choose_public_virus_counter"],
 ];

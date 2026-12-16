@@ -1,3 +1,7 @@
+import {
+  canStartCorpHqInstallSequence,
+  startCorpHqInstallSequence,
+} from "../install/corp-hq-install-sequence";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
@@ -255,6 +259,8 @@ export function configureCardRuntimeBootstrap() {
             undefined,
             discount,
           ),
+        canStartCorpHqInstallSequence,
+        startCorpHqInstallSequence,
         canStartHqUpgradeInstall: (state, sourceId, effect) =>
           canStartHqUpgradeInstall(
             runtimePorts.installCardHost(state),

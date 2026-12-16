@@ -1,5 +1,9 @@
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isRunnerTerritory } from "../turn/runner-territory";
+import {
+  queueDamageControlIceTrash,
+  queueDamageControlPublicity,
+} from "../corp/damage-control-reactions";
 import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
   trashRunnerInstalledProgram,
@@ -409,6 +413,12 @@ export function createLifecycleRuntime(
       visibility !== "overwrite" &&
       legalAction?.side === "runner" &&
       !state.corp.archives.includes(cardId);
+    if (
+      actualRunnerTrash &&
+      legalAction &&
+      queueDamageControlIceTrash(state, cardId, legalAction, visibility)
+    )
+      return;
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
@@ -462,8 +472,10 @@ export function createLifecycleRuntime(
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);
-    if (actualRunnerTrash && legalAction)
+    if (actualRunnerTrash && legalAction) {
       awardActualRunnerCorpTrash(state, cardId, definition, legalAction);
+      queueDamageControlPublicity(state, cardId);
+    }
     if (sourceServerId && leavesFortCapacityModifier) {
       cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay(
         state,

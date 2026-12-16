@@ -114,6 +114,36 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "damage_control_virus_choice":
+      return actionPresentationText(locale, "choiceDamageControlVirus", {
+        location:
+          metadata?.targetTitle === "Korp"
+            ? actionPresentationText(locale, "choiceNegotiationLocationCorp")
+            : (metadata?.targetTitle ?? option.label),
+        counter: metadata?.optionKind ?? "virus",
+      });
+    case "damage_control_ice_trash":
+      if (option.id === "pass")
+        return actionPresentationText(locale, "choiceDamageControlIcePass");
+      return actionPresentationText(locale, "choiceDamageControlIcePay", {
+        card: cardTitle ?? option.label,
+        amount: metadata?.amount ?? 4,
+      });
+    case "damage_control_bad_publicity":
+      return actionPresentationText(locale, "choiceDamageControlPublicity", {
+        amount: typeof option.value === "number" ? option.value : 0,
+      });
+    case "corp_install_hq_in_sequence":
+      return actionPresentationText(locale, "choiceDamageControlInstall", {
+        card: cardTitle ?? option.label,
+        fort: metadata?.targetServerId
+          ? localizedServerDisplayLabel(
+              metadata.targetServerId,
+              normalizedLocale,
+            )
+          : option.label,
+        cost: metadata?.creditCost ?? 0,
+      });
     case "runner_stack_recall": {
       const stack = metadata?.amount;
       const installed = metadata?.secondaryAmount;

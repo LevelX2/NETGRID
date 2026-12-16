@@ -157,6 +157,10 @@ export function canResolveActivatedCardImplementationAbility(
   if (breakerCounter)
     return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
+    if (effect.kind === "runner_choose_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
+    if (effect.kind === "corp_install_hq_in_sequence")
+      return deps.canStartCorpHqInstallSequence?.(state, effect.count) === true;
     if (effect.kind === "distribute_advancement_counters")
       return (
         quoteAdvancementDistribution(

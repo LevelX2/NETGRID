@@ -1,3 +1,4 @@
+import { damageControlActionSignal } from "./damage-control-center";
 import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
@@ -778,6 +779,12 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (debit) return [debit];
+    const damageControl = damageControlActionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (damageControl) return [damageControl];
     const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
     if (recall) return [recall];
     const publicZone = runnerPublicZoneDisruptionSignal(

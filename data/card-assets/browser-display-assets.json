@@ -7237,6 +7237,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-de-7722333592674341.webp",
               "sha256": "7722333592674341799df18646bd4f5c46bb8689a6f1417f717a9b08c91a5cdd"
             }
+          },
+          {
+            "cardId": 1295,
+            "printingId": "repeat_intrusion_patterns_rip-c057",
+            "title": {
+              "de": "Zentrale für Schadensbegrenzung",
+              "en": "Damage Control Center"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-en-e9232e00110e2efc.webp",
+              "sha256": "e9232e00110e2efc0c723da840bf24de5c543334738b1902b951c8ac403d84c3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-de-147254538da57c82.webp",
+              "sha256": "147254538da57c82d6ecf407f5b702c8a699edc1b536c56747c5f84089baa317"
+            }
           }
         ]
       }
