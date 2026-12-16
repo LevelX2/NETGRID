@@ -413,6 +413,8 @@ describe("game card implementation runtime deps root", () => {
         "unpreventableDamageRunner",
         "startTrace",
         "startRun",
+        "fundSignedActivatedRun",
+        "signedActivatedRunRoutes",
         "quotePrepaidRunRoutes",
         "resumePrepaidRunPayment",
         "finishRun",

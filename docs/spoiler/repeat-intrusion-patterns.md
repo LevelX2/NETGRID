@@ -1258,7 +1258,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R044 · Hautinduktionselektroden / Skin Inductance 'Trodes
 
-**Hardware** · Installation 1 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 4
+**Hardware** · Installation 1 · Rare · [ID 1279](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r044_skin-inductance-trodes.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 4
 
 **DE** A, T: Führe einen Run durch. Ignoriere während dieses Runs alle AP-Subroutinen sowie Netzwerk- und Hirnschaden. Jedes ICE, dem du begegnest, hat +2 Stärke.
 

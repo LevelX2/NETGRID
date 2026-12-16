@@ -134,6 +134,11 @@ export function openEventModificationWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
+  if (
+    event.eventType === "damage" &&
+    typeof event.payload.ignoredRunDamage === "number"
+  )
+    return false;
   let candidates = collectEventModificationCandidates(state, event);
   if (
     event.eventType === "damage" &&

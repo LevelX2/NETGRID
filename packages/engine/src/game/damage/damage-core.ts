@@ -38,6 +38,7 @@ export function openDamageResolutionWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
+  if (typeof event.payload.ignoredRunDamage === "number") return false;
   // Reihenfolge ist regelrelevant: vollständige Replacements gehen vor
   // Prevention/Boosts; PDCA ist der letzte kartenspezifische Ersatzpfad.
   if (openReplacementWindow(state, event, legalAction)) return true;

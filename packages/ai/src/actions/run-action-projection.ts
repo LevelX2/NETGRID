@@ -306,6 +306,10 @@ export function projectInternalRunnerRunActions(
       ...(encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta }
         : {}),
+      ...(encounterIceStrengthDelta !== undefined &&
+      action.runEncounterProjectionQuote?.ignoreApSubroutinesAndNetCoreDamage
+        ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+        : {}),
       ...(damagePreventionPool !== undefined ? { damagePreventionPool } : {}),
       ...(conditionalAccessBonus ? { conditionalAccessBonus } : {}),
       ...(booleanPayloadValue(action, "eventApproachIceExposeBeforeRez")
@@ -1386,13 +1390,14 @@ function boundRunEncounterStrengthDelta(
       : planningCardByDefinitionId(sourceDefinitionId);
   const ability = card?.engine.abilities?.find(
     (a) =>
-      a.kind === "on_play" &&
+      a.kind ===
+        (action.type === "activated_card_ability" ? "activated" : "on_play") &&
       canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
         action.abilityRef?.sourceAbilityId,
   );
   const canonical =
     card?.side === "runner" &&
-    ability?.kind === "on_play" &&
+    (ability?.kind === "on_play" || ability?.kind === "activated") &&
     ability.effects.length === 1 &&
     ability.effects[0]?.kind === "make_run" &&
     ability.effects[0].encounterIceStrengthDelta === raw &&
@@ -1404,15 +1409,17 @@ function boundRunEncounterStrengthDelta(
     quote &&
     quote.stateVersion === input.playerView.stateVersion &&
     input.playerView.run === undefined &&
-    action.type === "play_event" &&
-    action.payload?.runnerEventRun === true &&
+    ((action.type === "play_event" &&
+      action.payload?.runnerEventRun === true) ||
+      action.type === "activated_card_ability") &&
     action.expiresAtStateVersion === input.playerView.stateVersion &&
     expected.length === 1 &&
     typeof raw === "number" &&
     Number.isSafeInteger(raw) &&
-    raw < 0 &&
+    raw !== 0 &&
+    (action.type === "activated_card_ability" || raw < 0) &&
     raw === expected[0]!.amount &&
-    action.source === action.payload.cardId &&
+    action.source === action.payload?.cardId &&
     action.abilityRef?.sourceCardInstanceId === action.source
   )
     return raw;

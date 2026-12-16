@@ -251,6 +251,14 @@ export function continueRun(
           ...(legalAction.payload ?? {}),
           runnerHardwareIgnoredApSubroutine: true,
           ignoredSubroutineIndexes: run.ignoredSubroutineIndexes.join(","),
+          ...(run.ignoreApSubroutinesAndNetCoreDamage
+            ? {
+                protectedRunSourceDefinitionId:
+                  run.successfulRunSourceDefinitionId,
+                protectedRunIgnoredApSubroutines:
+                  run.ignoredSubroutineIndexes.length,
+              }
+            : {}),
         };
       continue;
     }

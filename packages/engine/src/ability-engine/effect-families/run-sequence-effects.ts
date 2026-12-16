@@ -95,10 +95,10 @@ export function executeRunSequenceEffect(
       if (
         effect.encounterIceStrengthDelta !== undefined &&
         (!Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
-          effect.encounterIceStrengthDelta >= 0)
+          effect.encounterIceStrengthDelta === 0)
       )
         throw new Error(
-          "make_run encounter strength delta must be a negative integer.",
+          "make_run encounter strength delta must be a nonzero safe integer.",
         );
       if (
         effect.successfulRunRdTopReorderCount !== undefined &&
@@ -133,6 +133,9 @@ export function executeRunSequenceEffect(
         throw Error("run_credit_repayment_contract_invalid");
       const runResult = context.startRun(serverId, {
         ...(repayment ? { runnerCreditRepaymentAtRunEnd: repayment } : {}),
+        ...(effect.ignoreApSubroutinesAndNetCoreDamage
+          ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+          : {}),
         ...(effect.cyberpunkBreach
           ? { cyberpunkBreach: effect.cyberpunkBreach }
           : {}),

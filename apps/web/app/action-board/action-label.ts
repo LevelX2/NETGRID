@@ -101,6 +101,17 @@ export function actionButtonLabel(
     );
   }
   if (
+    action.type === "activated_card_ability" &&
+    typeof action.payload?.protectedRunEncounterStrengthIncrease === "number"
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("protected_run_target_server_missing");
+    return actionPresentationText(locale, "actionProtectedRun", {
+      server: localizedServerDisplayLabel(server, locale),
+      strength: action.payload.protectedRunEncounterStrengthIncrease,
+    });
+  }
+  if (
     action.type === "play_event" &&
     typeof action.payload?.runRezLockTargetPosition === "number"
   ) {

@@ -404,6 +404,50 @@ export function pushActivatedCardImplementationActionsForTiming(
       }
       continue;
     }
+    const signedRun = ability.effects[0];
+    if (
+      signedRun?.kind === "make_run" &&
+      signedRun.encounterIceStrengthDelta !== undefined
+    ) {
+      if (
+        ability.effects.length !== 1 ||
+        side !== "runner" ||
+        ability.timing !== "runner_main"
+      )
+        throw Error("activated_signed_run_contract_invalid");
+      if (!deps.signedActivatedRunRoutes)
+        throw Error("activated_signed_run_route_owner_missing");
+      for (const route of deps.signedActivatedRunRoutes(state)) {
+        if (
+          signedRun.target.kind === "central_server" &&
+          signedRun.target.server !== route.serverId
+        )
+          continue;
+        if (
+          signedRun.target.kind === "chosen_server" &&
+          ((signedRun.target.remoteOnly && route.serverKind !== "remote") ||
+            (signedRun.target.allowedServers &&
+              !signedRun.target.allowedServers.some(
+                (id) => id === route.serverId,
+              )))
+        )
+          continue;
+        const action = createBoundAction(
+          `${definition.title}: Run auf ${route.serverLabel}`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            serverId: route.serverId,
+            runServerId: route.serverId,
+            runTargetChoiceRequired: false,
+            runStartTaxCredits: route.taxCredits,
+            runStartLossCredits: route.lossCredits,
+          },
+        );
+        if (route.taxCredits) action.costs.push({ credits: route.taxCredits });
+        actions.push(action);
+      }
+      continue;
+    }
     const prepaidRoutes = currentPrepaidRunRoutes(
       deps,
       state,

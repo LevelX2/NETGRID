@@ -1,3 +1,4 @@
+import { runnerProtectedRunInstallationSignals } from "./protected-run-installation";
 import { prepareRemoteIncomeRun } from "./remote-income-run";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -1116,7 +1117,12 @@ export function buildRunnerRemoteContestSignals({
         };
       }),
   ];
-  const remoteContests = uniqueBy(
+  const protectedRunInstallations = runnerProtectedRunInstallationSignals(
+    input,
+    candidates,
+    runTargets,
+  );
+  const remoteContests: RunnerPlanDomain["remoteContests"] = uniqueBy(
     [
       ...uniqueBy(remoteContestDrafts, (signal) => signal.contestId)
         .map((draft) => {
@@ -1192,6 +1198,10 @@ export function buildRunnerRemoteContestSignals({
             candidates,
           ),
         ),
+      ...protectedRunInstallations.map((signal) => ({
+        ...signal,
+        runActionAssessments: {},
+      })),
       ...(paymentNeed
         ? [
             {

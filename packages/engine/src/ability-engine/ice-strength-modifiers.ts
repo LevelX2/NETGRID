@@ -240,6 +240,35 @@ function currentStrengthContribution(
     : amount;
 }
 
+function runScopedEncounterStrengthContribution(
+  state: GameState,
+  iceId: CardInstanceId,
+  encounteredIceId: CardInstanceId | undefined,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
+): number {
+  const runEffect = prospectiveRunEffect ?? state.run;
+  if (
+    encounteredIceId === iceId &&
+    runEffect?.encounterIceStrengthDelta !== undefined
+  ) {
+    const delta = runEffect.encounterIceStrengthDelta;
+    const sourceId = runEffect.successfulRunSourceCardId,
+      definitionId = runEffect.successfulRunSourceDefinitionId;
+    if (
+      !Number.isSafeInteger(delta) ||
+      delta === 0 ||
+      !sourceId ||
+      !definitionId ||
+      state.cardInstances[sourceId]?.definitionId !== definitionId ||
+      state.cardInstances[sourceId]?.owner !== "runner" ||
+      state.cardInstances[sourceId]?.controller !== "runner"
+    )
+      throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
+    return currentStrengthContribution(state, iceId, sourceId, delta);
+  }
+  return 0;
+}
+
 export function iceStrengthModifierBonusFor(
   state: GameState,
   iceId: CardInstanceId,
@@ -277,7 +306,15 @@ export function iceStrengthModifierBonusFor(
         bonus += modifier.operation === "reduce" ? -amount : amount;
       }
     }
-    return bonus;
+    return (
+      bonus +
+      runScopedEncounterStrengthContribution(
+        state,
+        iceId,
+        encounteredIceId,
+        prospectiveRunEffect,
+      )
+    );
   }
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
@@ -287,26 +324,12 @@ export function iceStrengthModifierBonusFor(
     encounterIceStrengthBonusFor(state, iceId) +
     runIceStrengthBonusFor(state, iceId) +
     installedIceCounterStrength(state, iceId);
-  const runEffect = prospectiveRunEffect ?? state.run;
-  if (
-    encounteredIceId === iceId &&
-    runEffect?.encounterIceStrengthDelta !== undefined
-  ) {
-    const delta = runEffect.encounterIceStrengthDelta;
-    const sourceId = runEffect.successfulRunSourceCardId,
-      definitionId = runEffect.successfulRunSourceDefinitionId;
-    if (
-      !Number.isSafeInteger(delta) ||
-      delta >= 0 ||
-      !sourceId ||
-      !definitionId ||
-      state.cardInstances[sourceId]?.definitionId !== definitionId ||
-      state.cardInstances[sourceId]?.owner !== "runner" ||
-      state.cardInstances[sourceId]?.controller !== "runner"
-    )
-      throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
-    bonus += currentStrengthContribution(state, iceId, sourceId, delta);
-  }
+  bonus += runScopedEncounterStrengthContribution(
+    state,
+    iceId,
+    encounteredIceId,
+    prospectiveRunEffect,
+  );
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "ice_strength",

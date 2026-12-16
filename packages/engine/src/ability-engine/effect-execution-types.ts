@@ -343,6 +343,7 @@ export type CardEffectMakeRunOptions = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   accessCount?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
   /** In-play Cyberpunk count at the start of the matching central breach. */

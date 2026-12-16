@@ -1,3 +1,4 @@
+import { visibleProtectedRunInstallationQuote } from "./view/protected-run-installation-quote";
 import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
 import {
   projectPreparedIceReserve,
@@ -685,6 +686,20 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const protectedRunInstallation = visibleProtectedRunInstallationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("protected_run_installation_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.activeSide,
+        );
+      },
+    );
+    if (protectedRunInstallation)
+      action.runnerProtectedRunInstallationQuote = protectedRunInstallation;
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,

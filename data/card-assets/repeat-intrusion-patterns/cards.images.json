@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "4391968ba1c2629392a908e944ed416d44f5e999c8a20a8d8ba1f3aebd2b272e",
+    "artworkManifest": "60870e6177fbaabb9c341ee80e122a0459a6d9146adbcc719053cac9c7f2dfa8",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1816,6 +1816,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-en-40707c7e8439686f.webp",
         "sha256": "40707c7e8439686f89bf44c2cddc8c4d0a606d35af79908afeb872b373660b86"
+      }
+    },
+    {
+      "cardId": 1279,
+      "printingId": "repeat_intrusion_patterns_rip-r044",
+      "printedSpecSHA256": "972704c6030ddc97692997e9df4c3f9c5e424ad0b9b6b9d3804b896e621d2135",
+      "title": {
+        "de": "Hautinduktionselektroden",
+        "en": "Skin Inductance 'Trodes"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-de-2c1a19dc0a267716.webp",
+        "sha256": "2c1a19dc0a2677161aa0ed74be9f69925592bff53b27d6b31f1f1fa46c82f2ab"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-en-5a93b883708bdd44.webp",
+        "sha256": "5a93b883708bdd44382eb735413a41cc7fe18cd1ce4b2e031d9807b9283beb82"
       }
     }
   ]

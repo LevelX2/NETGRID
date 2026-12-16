@@ -1,3 +1,4 @@
+import { runIgnoresNetCoreDamage } from "../run/trode-set";
 import {
   CORP_HARDWARE_THEN_DAMAGE,
   completeHardwareTrashForDamage,
@@ -65,6 +66,14 @@ export function doDamage(
   // Dieser Finalresolver zieht sofort Zufall. Fenster müssen vor dem Aufruf
   // vollständig abgearbeitet sein, damit Replay und RandomCounter stabil bleiben.
   assertPositiveIntegerAmount(request.amount);
+  if (runIgnoresNetCoreDamage(state, request.damageType))
+    return {
+      damageType: request.damageType,
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+      ignoredRunDamage: request.amount,
+    };
   const runnerGripBefore = state.runner.grip.length;
   const cardsToTrash = Math.min(request.amount, runnerGripBefore);
   const available = state.runner.grip.slice();
@@ -347,6 +356,9 @@ export function setDamagePayload(
     ...(summary.runnerGripAfter !== undefined
       ? { runnerGripAfter: summary.runnerGripAfter }
       : {}),
+    ...(summary.ignoredRunDamage !== undefined
+      ? { ignoredRunDamage: summary.ignoredRunDamage }
+      : {}),
     ...(summary.coreDamageAfter !== undefined
       ? { coreDamageAfter: summary.coreDamageAfter }
       : {}),
@@ -370,7 +382,12 @@ export function createDamageImminentEvent(
     throw new Error("runtime_damage_random_source_missing");
   const damageAmountModifier =
     request.damageType === "meat" ? corpScoredMeatDamageBonus(state) : 0;
-  const amount = request.amount + damageAmountModifier;
+  const ignoredRunDamage =
+    runIgnoresNetCoreDamage(state, request.damageType) && request.amount > 0
+      ? request.amount
+      : undefined;
+  const amount =
+    ignoredRunDamage === undefined ? request.amount + damageAmountModifier : 0;
   return {
     eventId: `imminent_damage_${state.stateVersion + 1}_${sanitizeId(request.damageId)}`,
     eventType: "damage",
@@ -381,6 +398,7 @@ export function createDamageImminentEvent(
       damageId: request.damageId,
       damageType: request.damageType,
       amount,
+      ...(ignoredRunDamage !== undefined ? { ignoredRunDamage } : {}),
       ...(damageAmountModifier > 0
         ? {
             baseDamageAmount: request.amount,
@@ -512,7 +530,15 @@ export function resolveDamageImminentEvent(
   if (!isDamageRandomSource(randomSource))
     throw new Error("runtime_damage_random_source_missing");
   if (amount <= 0)
-    return { damageType, amount: 0, cardsTrashed: 0, flatline: false };
+    return {
+      damageType,
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+      ...(numberPayload(event, "ignoredRunDamage") > 0
+        ? { ignoredRunDamage: numberPayload(event, "ignoredRunDamage") }
+        : {}),
+    };
   return doDamage(state, {
     damageId: stringPayload(event, "damageId"),
     damageType,
