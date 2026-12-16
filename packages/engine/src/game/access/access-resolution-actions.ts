@@ -420,6 +420,7 @@ export function stealAgenda(
   applyAgendaSubtypeLicenseOnSteal(
     host.state,
     cardId as CardInstanceId,
+    definition,
     legalAction,
   );
   const agendaPointValue = host.steal.agendaPointsForScoredCard(
