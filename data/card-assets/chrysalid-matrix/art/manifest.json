@@ -6,6 +6,7 @@
   "publishedPrintings": [
     "chrysalid_matrix_cm-c004",
     "chrysalid_matrix_cm-c005",
+    "chrysalid_matrix_cm-c006",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
@@ -52,6 +53,21 @@
       "width": 1419,
       "height": 1109,
       "prompt": "Native original illustration only for a fictional 1996 cyberpunk trading card called Tangled Web, no lettering. Landscape with a centered 676:528 card picture aperture; all significant detail in the central area, and a quiet upper strip. Handmade textile collage photographed head-on: rough felt, embroidered jalapeño-green and mustard circuitry on swamp-blue cloth, a tightly crowded listening station represented by eight actual knitted toggle banks and tactile strands, no labels. A thick crimson braided knot snags exactly three white porcelain connector ends at the visual center, obscuring all routes; an empty padded chair tucked into the lower right emphasizes the lonely operator was driven away. Deliberately contrast with a human anatomical black woodcut: no bodies, no outlines in woodcut style, broad clashing fabric patches and many striking loose fibers. Retro offline room full of improvised copper relay connectors, tactile analog detail, no glossy modern-punk neon. No human figure necessary, diagram labels, words, numbers, border, logos, frame, decorative marking, watermark, or existing card art. Small-size readability: the physical knot and the three ends are the hero."
+    },
+    {
+      "id": "cm-c006",
+      "cardId": "card:cm-c006",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c006",
+      "title": {
+        "de": "Gezielte Obsoleszenz",
+        "en": "Targeted Obsolescence"
+      },
+      "file": "chrysalid_matrix_cm-c006.png",
+      "sha256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original untitled illustration for fictional 1996-era cyberpunk trading card Targeted Obsolescence. Landscape, 676:528 picture aperture, clear center, mostly quiet scene at the very top. Satirical tabletop diorama, tactile clay puppet construction, matte painted balsa. An exhausted gray-haired corporate customer-service clerk with an absurdly perfect green tie looks straight at a harmless miniature desktop computer being deliberately fitted with a massive physical custom-shaped tapered brick that jams its exposed memory expansion slot. Empty envelopes, waiting-room seat just visible, 1990s beige CRT, labeled areas intentionally blank, worn counter, ginger-and-olive signage shapes with no language. Dry, bureaucratic menace rather than screaming; one absurdly oversized obsolete violet memory board, deadpan yellow fluorescent lighting, bold spaces for readability. Contrast with neighboring woodcut and textile patchwork using theatrical stop-motion sets and heavy clay shapes. Single edge-to-edge scene; no words, digits, symbols resembling writing, credit symbols, frame, template, modern logos, cards, or watermark. No resemblance to existing art."
     },
     {
       "id": "cm-c015",

@@ -1031,6 +1031,14 @@ function specialCounterDisplays(
       counterType: "power",
       usageHint: "status_marker",
     }),
+    ...singleCounterDisplay(counters.obsolescence, {
+      id: "obsolescence",
+      displayKind: "generic_counter",
+      label: "Obsolescence counter",
+      ariaLabelName: "Obsolescence counter",
+      counterType: "obsolescence",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.tangle, {
       id: "tangle",
       displayKind: "generic_counter",
