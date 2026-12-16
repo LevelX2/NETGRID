@@ -1,3 +1,4 @@
+import { applyInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
 import { beginCorpRunStartCounterRez } from "./corp-run-start-counter-rez";
 import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
 import { openSparePartChoice } from "./successful-run-spare-part";
@@ -376,6 +377,12 @@ export function startRun(
         : {}),
     };
   }
+
+  applyInstalledRunnerCreditAdvances(
+    state,
+    flags.runAttemptsThisTurn,
+    legalAction,
+  );
 
   if (state.run.lockSparePartOnRun) {
     if (openSparePartChoice(state, true)) return;

@@ -791,6 +791,18 @@ export function applyPublicCardAbilityContext(
   )
     context.agendaVoluntaryDeclineSourceDefinitionId =
       legalAction.payload.agendaVoluntaryDeclineSourceDefinitionId;
+  if (
+    typeof legalAction.payload?.runStartAdvanceSourceDefinitionIds === "string"
+  )
+    for (const key of [
+      "runStartAdvanceSourceDefinitionIds",
+      "runStartAdvanceGrantedCredits",
+      "runStartAdvanceRepaymentDue",
+      "runStartAdvanceRunNumber",
+      "runStartAdvanceMeatDamageAtEnd",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
   if (typeof legalAction.payload?.runRepaymentSourceDefinitionIds === "string")
     for (const key of [
       "runRepaymentSourceDefinitionIds",

@@ -592,8 +592,9 @@ function evaluateRunnerRunPath(
   const prefixCost = params.iceDeflectionPrefixCost ?? 0;
   const creditsAfterAction =
     (prepaidRun?.guaranteedNormalCreditsAfterStart ??
-      Math.max(0, params.input.playerView.own.credits - actionCreditCost) +
-        (projection.runRepayment?.advance ?? 0)) - prefixCost;
+      Math.max(0, params.input.playerView.own.credits - actionCreditCost)) +
+    (projection.runRepayment?.advance ?? 0) -
+    prefixCost;
   const temporaryRunCredits = Math.max(0, projection.temporaryRunCredits ?? 0);
   const badPublicityRunCredits = Math.max(
     0,

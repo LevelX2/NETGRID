@@ -218,6 +218,30 @@ export function projectPlayers(
               view.own.runnerStackPreview.map(sanitizeVisibleCard),
           }
         : {}),
+      ...(view.side === "runner" &&
+      view.own.runnerRunAdvanceQuote &&
+      view.own.runnerRunAdvanceQuote.stateVersion === view.stateVersion &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.runNumber) &&
+      Array.isArray(view.own.runnerRunAdvanceQuote.sourceDefinitionIds) &&
+      view.own.runnerRunAdvanceQuote.sourceDefinitionIds.length > 0 &&
+      view.own.runnerRunAdvanceQuote.sourceDefinitionIds.every(
+        isCardDefinitionId,
+      ) &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.advance) &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.due) &&
+      isNonNegativeSafeInteger(view.own.runnerRunAdvanceQuote.meatDamage)
+        ? {
+            runnerRunAdvanceQuote: {
+              stateVersion: view.stateVersion,
+              runNumber: view.own.runnerRunAdvanceQuote.runNumber,
+              sourceDefinitionIds:
+                view.own.runnerRunAdvanceQuote.sourceDefinitionIds.slice(),
+              advance: view.own.runnerRunAdvanceQuote.advance,
+              due: view.own.runnerRunAdvanceQuote.due,
+              meatDamage: view.own.runnerRunAdvanceQuote.meatDamage,
+            },
+          }
+        : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
         ? {
             availableBadPublicityRunCredits:

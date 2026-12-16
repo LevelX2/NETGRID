@@ -6949,6 +6949,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-de-dfefa1ae9d3c7212.webp",
               "sha256": "dfefa1ae9d3c7212ed45888ced42833dda9dfa558b38a64e364930c693ec5be2"
             }
+          },
+          {
+            "cardId": 1277,
+            "printingId": "repeat_intrusion_patterns_rip-r039",
+            "title": {
+              "de": "Celeritine™-Autoinjektor",
+              "en": "Celeritine™ Auto-Inject"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-en-4915cadbf9cab9b6.webp",
+              "sha256": "4915cadbf9cab9b6c5d42c92c1d294a2042c421d1f8b0bb16778830c0bf149b6"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-de-97aa66727e2f5abe.webp",
+              "sha256": "97aa66727e2f5abee42c0051d1d44d42a53d731f9327a8594c21482f8fdbc9a0"
+            }
           }
         ]
       }

@@ -157,6 +157,11 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerRunCreditAdvance?: {
+    kind: "advance_and_repay_at_run_end";
+    credits: number;
+    meatDamageAfterFirstRun: number;
+  };
   runnerAgendaStealOptional?: { kind: "allow_runner_to_decline_agenda_steal" };
   runnerTerritory?: {
     kind: "replace_older_territories";
@@ -591,6 +596,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "uniqueDirectLongtail"
     | "remainingReplacementLongtail"
     | "hardwareDeck"
+    | "runnerRunCreditAdvance"
     | "runnerAgendaStealOptional"
     | "runnerTerritory"
     | "unique"

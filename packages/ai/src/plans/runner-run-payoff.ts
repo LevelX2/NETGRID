@@ -43,7 +43,10 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       evaluation.actionId === candidate.actionId &&
       evaluation.targetServerId === serverId,
   );
-  if (route?.runActionProjection.runRepayment) {
+  if (
+    route?.runActionProjection.runRepaymentFromOfferedEvent &&
+    route.runActionProjection.runRepayment
+  ) {
     const advance = route.runActionProjection.runRepayment;
     const ordinary = runTargetEvaluations?.find(
       (e) =>

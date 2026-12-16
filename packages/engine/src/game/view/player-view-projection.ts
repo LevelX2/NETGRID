@@ -1,3 +1,4 @@
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
@@ -901,6 +902,11 @@ export function buildPlayerViewProjection(
                 visibleOwnCard(state, id),
               ),
             };
+          })(),
+          ...(() => {
+            const runnerRunAdvanceQuote =
+              quoteInstalledRunnerCreditAdvances(state);
+            return runnerRunAdvanceQuote ? { runnerRunAdvanceQuote } : {};
           })(),
           availableBadPublicityRunCredits: Math.max(
             0,

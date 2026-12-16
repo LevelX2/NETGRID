@@ -94,6 +94,15 @@ export type OwnPlayerView = {
   runnerRdPreview?: readonly VisibleCard[];
   /** Public Bad Publicity converted into run-only credits at run start. */
   availableBadPublicityRunCredits?: number;
+  /** Authoritative effects of installed hardware on the next actual run start. */
+  runnerRunAdvanceQuote?: {
+    stateVersion: number;
+    runNumber: number;
+    sourceDefinitionIds: readonly CardDefinitionId[];
+    advance: number;
+    due: number;
+    meatDamage: number;
+  };
 };
 
 export type OpponentView = {
