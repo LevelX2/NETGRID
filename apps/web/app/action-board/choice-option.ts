@@ -322,6 +322,20 @@ function specificOptionLabel(data: OptionContext): string | undefined {
           ? "choiceLicenseShuffleArchives"
           : "choiceLicenseKeepArchives",
       );
+    case "runner_license_hardware_install": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceLicenseHardwareDecline");
+      const id = metadata?.licenseFreeHardwareDefinitionId;
+      if (!id || !isCardDefinitionId(id))
+        throw Error("license_hardware_install_presentation_unbound");
+      return actionPresentationText(locale, "choiceLicenseHardwareTarget", {
+        card: requirePublicCardTitle(
+          id,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+      });
+    }
     case "runner_license_breaker_trash": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceLicenseBreakerDecline");

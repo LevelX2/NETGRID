@@ -1,4 +1,8 @@
 import {
+  recordRunnerHardwareTrashReplacement,
+  runnerHardwareTrashReplacement,
+} from "../install/runner-hardware-trash-replacement";
+import {
   recordRunnerCorpTrashProhibition,
   runnerCorpTrashProhibition,
 } from "../install/runner-corp-trash-prohibition";
@@ -107,6 +111,7 @@ export function createLifecycleRuntime(
         ? state.runner.rig.hardware
         : state.runner.rig.resources;
     if (!rig.includes(cardId)) return;
+    const replacement = runnerHardwareTrashReplacement(state, cardId);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
       state,
@@ -139,16 +144,25 @@ export function createLifecycleRuntime(
         0,
         state.runner.memoryLimit - (definition.memoryLimitBonus ?? 0),
       );
-    state.runner.heap.push(cardId);
+    const destination = replacement ? "grip" : "heap";
+    state.runner[destination].push(cardId);
     state.cardInstances[cardId] = {
       ...withoutHost,
       faceup: true,
       rezzed: true,
-      zone: { side: "runner", zone: "heap" },
+      zone: { side: "runner", zone: destination },
     };
     deps.clearCardCounters(state, cardId);
     clearDepartedBreakerStrength(state, cardId);
-    if (definition.type === "hardware")
+    if (replacement)
+      recordRunnerHardwareTrashReplacement(
+        state,
+        legalAction,
+        replacement,
+        cardId,
+        sourceInstance.faceup === true,
+      );
+    else if (definition.type === "hardware")
       recordRunnerHardwareCollateralAfterTrash(state, cardId, definition.id);
     if (definition.type === "resource")
       recordRunnerLicenseCorpTrash(
@@ -212,6 +226,7 @@ export function createLifecycleRuntime(
         cardId,
         definition,
         instance: deps.mustInstance(state.cardInstances, cardId),
+        replacement: runnerHardwareTrashReplacement(state, cardId),
         hostedIds: deps.hostedCardsOn(state, cardId),
         microtechBackedIds: microtechHostedProgramIds(state, cardId),
         programMemoryCost:
@@ -228,13 +243,22 @@ export function createLifecycleRuntime(
       const { hostedOn: _hostedOn, ...withoutHost } = snapshot.instance;
       void _hostedOn;
       deps.removeFromAllZones(state, snapshot.cardId);
-      state.runner.heap.push(snapshot.cardId);
+      const destination = snapshot.replacement ? "grip" : "heap";
+      state.runner[destination].push(snapshot.cardId);
       state.cardInstances[snapshot.cardId] = {
         ...withoutHost,
         faceup: true,
         rezzed: true,
-        zone: { side: "runner", zone: "heap" },
+        zone: { side: "runner", zone: destination },
       };
+      if (snapshot.replacement)
+        recordRunnerHardwareTrashReplacement(
+          state,
+          legalAction,
+          snapshot.replacement,
+          snapshot.cardId,
+          snapshot.instance.faceup === true,
+        );
       deps.clearCardCounters(state, snapshot.cardId);
       clearDepartedBreakerStrength(state, snapshot.cardId);
     }
@@ -279,7 +303,7 @@ export function createLifecycleRuntime(
           trashController ?? legalAction?.side ?? state.activeSide,
         );
     for (const snapshot of snapshots)
-      if (snapshot.definition.type === "hardware")
+      if (snapshot.definition.type === "hardware" && !snapshot.replacement)
         recordRunnerHardwareCollateralAfterTrash(
           state,
           snapshot.cardId,

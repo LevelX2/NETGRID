@@ -79,6 +79,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerAgendaScoreLicense",
   "runnerScoreBonusInterrupt",
   "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",

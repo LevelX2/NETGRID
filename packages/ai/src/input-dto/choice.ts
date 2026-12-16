@@ -257,6 +257,30 @@ export function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        choice.source.startsWith("runner_license.free_hardware:") &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "decline"
+      ) {
+        const definition = option.metadata?.licenseFreeHardwareDefinitionId;
+        const price = option.metadata?.licenseFreeHardwarePrintedCost;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          option.id !== `install:${value}` ||
+          !isCardDefinitionId(definition) ||
+          typeof price !== "number" ||
+          !Number.isSafeInteger(price) ||
+          price < 0
+        )
+          throw Error("free_license_hardware_option_binding_invalid");
+        metadata = {
+          ...metadata,
+          licenseFreeHardwareDefinitionId: definition,
+          licenseFreeHardwarePrintedCost: price,
+        };
+      }
+      if (
         choice.source === "runner_run_start.scored_tag_toll" &&
         playerViewSide === "runner" &&
         choice.side === "runner" &&

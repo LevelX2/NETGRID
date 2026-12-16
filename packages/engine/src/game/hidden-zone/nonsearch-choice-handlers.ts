@@ -1,3 +1,4 @@
+import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { trashRunnerGripCardToHeap } from "../state/zone-mutation";
 import {
   CORP_ORDERED_HQ_ON_RD,
@@ -807,13 +808,16 @@ function resolveRunnerInstalledTrashForCreditsChoice(
   )
     throw new Error("Die Installed-Auswahl enthaelt ungueltige Karten.");
   for (const cardId of selectedIds) moveRunnerInstalledCardToHeap(host, cardId);
-  const gainedCredits = selectedIds.length * parameters.gainPerTrashed;
+  const actuallyTrashed = selectedIds.filter(
+    (id) => !host.state.runner.grip.includes(id),
+  );
+  const gainedCredits = actuallyTrashed.length * parameters.gainPerTrashed;
   if (gainedCredits > 0) host.callbacks.gainRunnerCredits(gainedCredits);
   delete host.state.pendingChoice;
   const payload = {
     hiddenZoneBarrier: true,
     hiddenZoneAction: parameters.hiddenZoneAction,
-    trashedCount: selectedIds.length,
+    trashedCount: actuallyTrashed.length,
     gainedCredits,
     runnerCreditsAfter: host.state.runner.credits,
   };
@@ -824,7 +828,7 @@ function resolveRunnerInstalledTrashForCreditsChoice(
   return {
     handled: true,
     stateChanged: true,
-    trashedCardIds: selectedIds,
+    trashedCardIds: actuallyTrashed,
     gainedCredits,
     resolvedPayload: payload,
   };
@@ -1227,6 +1231,10 @@ function moveRunnerInstalledCardToHeap(
   host: HiddenZoneNonSearchChoiceHandlerHost,
   cardId: CardInstanceId,
 ): void {
+  if (runnerHardwareTrashReplacement(host.state, cardId)) {
+    host.zones.trashRunnerInstalledCardToHeap(cardId);
+    return;
+  }
   host.zones.removeFromAllZones(cardId);
   host.state.runner.heap.push(cardId);
   host.state.cardInstances[cardId] = {

@@ -717,6 +717,56 @@ export function selectedChoicesForDecision(
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
+    input.side === "runner" &&
+    choice.source.startsWith("runner_license.free_hardware:")
+  ) {
+    const installedDeck = input.playerView.own.rig?.find(
+      (card) =>
+        card.known &&
+        card.definitionId !== undefined &&
+        territoryPlanningCard(card.definitionId)?.engine.hardwareDeck === true,
+    );
+    const options = selectableOptions
+      .flatMap((option) => {
+        if (option.id === "decline") return [];
+        const card = input.playerView.own.gripOrHq.find(
+          (c) =>
+            c.known &&
+            c.type === "hardware" &&
+            c.instanceId === option.value &&
+            c.definitionId ===
+              option.metadata?.licenseFreeHardwareDefinitionId &&
+            option.id === `install:${c.instanceId}`,
+        );
+        if (!card || card.definitionId === undefined)
+          throw unresolvedChoiceFailure(
+            input,
+            action,
+            "Free hardware must be an exact current private Grip option.",
+          );
+        const engine = territoryPlanningCard(card.definitionId)?.engine;
+        const replacesDeck = engine?.hardwareDeck && installedDeck;
+        const value =
+          2 +
+          (card.installCost ?? 0) +
+          (card.memoryLimitBonus ?? 0) * 2 -
+          (replacesDeck
+            ? 4 +
+              (installedDeck.installCost ?? 0) +
+              (installedDeck.memoryLimitBonus ?? 0) * 2
+            : 0);
+        return value > 0 ? [{ id: option.id, value }] : [];
+      })
+      .sort(
+        (left, right) =>
+          right.value - left.value || left.id.localeCompare(right.id),
+      );
+    return resolved(
+      [options[0]?.id ?? "decline"],
+      "runner_license_use_bound_free_hardware",
+    );
+  }
+  if (
     input.side === "corp" &&
     choice.source.startsWith("runner_license.archives_shuffle:")
   ) {

@@ -264,6 +264,28 @@ export function chronicleEventSupplement(
   const trashedLicense = name(
     firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
   );
+  const freeHardware = s("licenseFreeHardwareInstallDecision");
+  if (trashedLicense && freeHardware === "offered") {
+    outcomes.push(
+      t("details.licenseHardwareInstallOffered", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "decline") {
+    outcomes.push(
+      t("details.licenseHardwareInstallDeclined", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "install") {
+    const card = name(
+      firstDefinitionId(p, ["licenseFreeHardwareInstalledDefinitionId"]),
+    );
+    if (card) {
+      outcomes.push(
+        t("details.licenseHardwareInstalled", { source: trashedLicense, card }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   const archiveShuffle = s("licenseArchivesShuffleStage");
   const archiveCount = n("licenseArchivesShuffleCount");
   if (

@@ -7285,6 +7285,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-de-f251beb53c9b5260.webp",
               "sha256": "f251beb53c9b5260cc96b23ef362f4fa2611abe57ba30b845f456ba1a37a879a"
             }
+          },
+          {
+            "cardId": 1298,
+            "printingId": "repeat_intrusion_patterns_rip-r055",
+            "title": {
+              "de": "EBM-Lizenz",
+              "en": "EBM License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-en-ce7e7ab5a5cae760.webp",
+              "sha256": "ce7e7ab5a5cae760e7636bd5f58a1ae80f6bb76686e4cb3b1c3512692bd4f15c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-de-13c1a45e05d4f985.webp",
+              "sha256": "13c1a45e05d4f9859b4711222c58d331ce4f4590bf4c390a083fdcc32cfdc7c0"
+            }
           }
         ]
       }

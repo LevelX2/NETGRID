@@ -1,3 +1,6 @@
+import { installFreeGripHardwareFromLicense } from "./install-card";
+import type { InstallCardHost } from "./install-card";
+import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { recordLicensedActionDebt } from "../run/runner-license-encounter-break";
 import { offerLicenseArchivesShuffle } from "./runner-rd-trash-license";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -23,6 +26,117 @@ type DrawLicense = Pick<
 >;
 
 const SOURCE = "runner_license.corp_trash_breakers";
+const HARDWARE_SOURCE = "runner_license.free_hardware";
+
+export function isRunnerLicenseHardwareInstallChoice(source: string): boolean {
+  return source.startsWith(`${HARDWARE_SOURCE}:`);
+}
+
+function freeLicenseHardwareTargets(state: GameState) {
+  return state.runner.grip.filter((id) => {
+    const definition = definitionFor(state, id);
+    return (
+      definition.type === "hardware" &&
+      definition.installCost != null &&
+      runnerInstallCapabilitiesMet(state, definition)
+    );
+  });
+}
+
+function offerLicenseHardwareInstall(
+  state: GameState,
+  action: LegalAction,
+  source: NonNullable<GameState["pendingRunnerLicenseCorpTrash"]>[number],
+): void {
+  state.pendingChoice = {
+    choiceId: `runner_license_free_hardware_${state.stateVersion + 1}`,
+    source: `${HARDWARE_SOURCE}:${state.activeSide}`,
+    sourceCardInstanceId: source.sourceCardInstanceId,
+    sourceCardDefinitionId: source.sourceDefinitionId,
+    side: "runner",
+    kind: "select_option",
+    presentationKey: "runner_license_hardware_install",
+    prompt: "Optional Hardware aus der Hand kostenlos installieren.",
+    options: [
+      ...freeLicenseHardwareTargets(state).map((id) => {
+        const card = definitionFor(state, id);
+        return {
+          id: `install:${id}`,
+          label: card.title,
+          value: id,
+          metadata: {
+            licenseFreeHardwareDefinitionId: card.id,
+            licenseFreeHardwarePrintedCost: card.installCost!,
+          },
+        };
+      }),
+      { id: "decline", label: "Keine Hardware installieren", value: "decline" },
+    ],
+    minSelections: 1,
+    maxSelections: 1,
+    visibility: "hidden_info_barrier",
+    stateVersion: state.stateVersion + 1,
+  };
+  state.activeSide = "runner";
+  action.payload = {
+    ...action.payload,
+    corpTrashedLicenseSourceDefinitionId: source.sourceDefinitionId,
+    licenseFreeHardwareInstallDecision: "offered",
+  };
+}
+
+export function resolveRunnerLicenseHardwareInstallChoice(
+  host: InstallCardHost,
+  action: LegalAction,
+  player: PlayerAction,
+): void {
+  const { state } = host;
+  const choice = state.pendingChoice;
+  const resume = choice?.source.slice(HARDWARE_SOURCE.length + 1);
+  if (
+    !choice ||
+    !isRunnerLicenseHardwareInstallChoice(choice.source) ||
+    action.side !== "runner" ||
+    choice.side !== "runner" ||
+    !choice.sourceCardDefinitionId ||
+    !choice.sourceCardInstanceId ||
+    !state.runner.heap.includes(choice.sourceCardInstanceId) ||
+    state.cardInstances[choice.sourceCardInstanceId]?.definitionId !==
+      choice.sourceCardDefinitionId ||
+    engineCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
+      .runnerLicenseCorpTrash?.kind !==
+      "runner_may_install_hardware_from_grip_free" ||
+    (resume !== "runner" && resume !== "corp")
+  )
+    throw Error("runner_license_free_hardware_choice_unbound");
+  const selected = selectedChoiceIds(player.selectedChoices);
+  const option = choice.options.find(({ id }) => id === selected[0]);
+  if (
+    selected.length !== 1 ||
+    !option ||
+    (option.id !== "decline" &&
+      (typeof option.value !== "string" ||
+        option.id !== `install:${option.value}` ||
+        !freeLicenseHardwareTargets(state).includes(option.value)))
+  )
+    throw Error("runner_license_free_hardware_target_unbound");
+  delete state.pendingChoice;
+  state.activeSide = resume;
+  action.payload = {
+    ...action.payload,
+    corpTrashedLicenseSourceDefinitionId: choice.sourceCardDefinitionId,
+    licenseFreeHardwareInstallDecision:
+      option.id === "decline" ? "decline" : "install",
+  };
+  if (option.id !== "decline") {
+    const id = option.value as CardInstanceId;
+    installFreeGripHardwareFromLicense(host, action, id);
+    action.payload.licenseFreeHardwareInstalledDefinitionId = definitionFor(
+      state,
+      id,
+    ).id;
+  }
+}
 
 export function isRunnerLicenseTrashChoice(source: string): boolean {
   return source.startsWith(`${SOURCE}:`);
@@ -183,6 +297,10 @@ export function resolveQueuedRunnerLicenseTrash(
         reason: "corp_trashed_runner_license",
         sourceDefinitionId: record.sourceDefinitionId,
       });
+      continue;
+    }
+    if (rule.kind === "runner_may_install_hardware_from_grip_free") {
+      offerLicenseHardwareInstall(state, action, record);
       continue;
     }
     if (rule.kind === "corp_may_shuffle_archives_into_rd") {

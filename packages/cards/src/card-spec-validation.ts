@@ -97,6 +97,7 @@ const ENGINE_KEY_LIST = [
   "runnerAgendaScoreLicense",
   "runnerScoreBonusInterrupt",
   "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
@@ -948,7 +949,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
       (rule.kind === "corp_may_trash_two_icebreakers" ||
-      rule.kind === "corp_may_shuffle_archives_into_rd"
+      rule.kind === "corp_may_shuffle_archives_into_rd" ||
+      rule.kind === "runner_may_install_hardware_from_grip_free"
         ? rule.count !== undefined || rule.amount !== undefined
         : rule.kind === "runner_forgo_actions"
           ? rule.amount !== 2 || rule.count !== undefined
@@ -960,6 +962,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
               Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
+  }
+  if (engine.runnerHardwareTrashReplacement !== undefined) {
+    const path = "$cardSpec.engine.runnerHardwareTrashReplacement";
+    const rule = closedObject(engine.runnerHardwareTrashReplacement, new Set(["kind"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.kind !== "return_hardware_to_grip")
+      invalid(path, "invalid replacement for trashing installed Runner hardware");
   }
   if (engine.runnerHardwareCollateralOnTrash !== undefined) {
     const path = "$cardSpec.engine.runnerHardwareCollateralOnTrash";
