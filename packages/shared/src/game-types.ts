@@ -121,6 +121,7 @@ export type CounterType =
   | "yank"
   | "tangle"
   | "obsolescence"
+  | "partition"
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"

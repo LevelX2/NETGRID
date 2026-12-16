@@ -3674,6 +3674,7 @@
       "counter_pipe": "Pipe counters",
       "counter_spy": "Spy counters",
       "counter_bit": "Bit counters",
+      "counter_partition": "Partition counters",
       "counter_obsolescence": "Obsolescence counters",
       "counter_tangle": "Tangle counters",
       "counter_yank": "Yank counters",

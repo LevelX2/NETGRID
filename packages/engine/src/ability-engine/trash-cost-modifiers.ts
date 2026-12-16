@@ -1,3 +1,4 @@
+import { cardCounter } from "../game/state/turn-flags-counters";
 /**
  * Quotes access trash costs from CardImplementation modifiers.
  *
@@ -212,6 +213,18 @@ export function quoteTrashCostWithResolvedContributions(
       amount: contribution.amount,
     });
   }
+  const targetZone = state.cardInstances[targetCardInstanceId]?.zone;
+  const partition = cardCounter(state, targetCardInstanceId, "partition");
+  if (
+    partition > 0 && targetZone?.side === "corp" && targetZone.zone === "serverRoot" &&
+    (targetDefinition.type === "asset" || targetDefinition.type === "upgrade")
+  )
+    modifiers.push({
+      sourceCardInstanceId: targetCardInstanceId,
+      sourceDefinitionId: targetDefinition.id,
+      sourceTitle: targetDefinition.title,
+      amount: partition,
+    });
   modifiers.sort((left, right) =>
     `${left.sourceDefinitionId}:${left.sourceCardInstanceId}`.localeCompare(
       `${right.sourceDefinitionId}:${right.sourceCardInstanceId}`,

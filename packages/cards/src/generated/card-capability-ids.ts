@@ -1222,4 +1222,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1047, "icebreaker_abilities_break_subroutine"],
   [1047, "icebreaker_abilities_increase_strength"],
   [1047, "own_run_paid_core_damage_prevention_penalty"],
+  [1033, "corp_utility_pay_to_add_partition_counters"],
 ];

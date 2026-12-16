@@ -3674,6 +3674,7 @@
       "counter_pipe": "pions Pipe",
       "counter_spy": "pions Spy",
       "counter_bit": "pions Bit",
+      "counter_partition": "pions Partition",
       "counter_obsolescence": "pions Obsolescence",
       "counter_tangle": "pions Tangle",
       "counter_yank": "pions Yank",
