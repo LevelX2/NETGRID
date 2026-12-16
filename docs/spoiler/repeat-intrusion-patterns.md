@@ -836,7 +836,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### RIP-C076 · Stadtnetz von Shanghai / Shanghai City Grid
 
-**Upgrade – Region / Random** · Rez 2 · Trashkosten 7 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 4
+**Upgrade – Region / Random** · Rez 2 · Trashkosten 7 · Rare · [ID 1309](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c076_shanghai-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 4
 
 **DE** Wirf einen Würfel, wenn der Runner bei einem Run auf dieses Fort das letzte ICE passiert. Bei einer 1 setzt er den Run am ersten ICE an diesem Fort fort und muss zum Ausstöpseln zusätzlich zu den normalen Kosten [4] zahlen.<br>
 Rezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.

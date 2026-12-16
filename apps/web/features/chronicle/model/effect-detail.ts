@@ -1,3 +1,4 @@
+import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
 import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
 import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
@@ -35,6 +36,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t);
+  if (fortLastIceLoop) return { title: fortLastIceLoop, category: "run" };
   const cyberPsychosis = cyberPsychosisChronicleText(effect, catalog, t);
   if (cyberPsychosis) return { title: cyberPsychosis, category: "run" };
   const centralPileShunt = centralPileShuntChronicleText(effect, catalog, t);

@@ -1,3 +1,4 @@
+import { resolveFortLastIceLoop } from "./fort-last-ice-loop";
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
@@ -547,7 +548,7 @@ function movePastCurrentIcePosition(
   if (run.position.kind !== "ice")
     throw new Error("Runner ist nicht an ICE positioniert.");
   const server = host.servers.mustServer(run.position.serverId);
-  const nextIndex = run.position.iceIndex - 1;
+  let nextIndex = run.position.iceIndex - 1;
   const passedIceId = removedEncounter
     ? undefined
     : (run.encounteredIceId ?? run.approachedIceId);
@@ -610,6 +611,10 @@ function movePastCurrentIcePosition(
       movedPastIceId: passedIceId,
       stateChanged: true,
     };
+  }
+  if (nextIndex < 0 && passedIceId) {
+    const returnIndex = resolveFortLastIceLoop(state, server, passedIceId, legalAction);
+    if (returnIndex !== undefined) nextIndex = returnIndex;
   }
   if (nextIndex >= 0) {
     const approachedIceId = mustArrayValue(

@@ -7461,6 +7461,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-9eb5fc192837112e.webp",
               "sha256": "9eb5fc192837112e343f8414aef11078970776efcb2e5867a035ebe9cf5828cb"
             }
+          },
+          {
+            "cardId": 1309,
+            "printingId": "repeat_intrusion_patterns_rip-c076",
+            "title": {
+              "de": "Stadtnetz von Shanghai",
+              "en": "Shanghai City Grid"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-en-d33316822e5de485.webp",
+              "sha256": "d33316822e5de485a3ef879390fa3557eb2007b160ba629e4b0869347c34a9b5"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-7f2dceb3dd839332.webp",
+              "sha256": "7f2dceb3dd839332e1a66404da74cdbcfe15ea1c0952e73d85c37ef5435a8e53"
+            }
           }
         ]
       }

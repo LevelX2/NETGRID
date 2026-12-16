@@ -1,3 +1,4 @@
+import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
 import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
 import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
@@ -683,6 +684,7 @@ export function chronicleEventSupplement(
       localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
       centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
       cyberPsychosisChronicleText(effect, context.cardPresentationsById, t) ??
+      fortLastIceLoopChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
     if (ripSink) {
       outcomes.push(ripSink);

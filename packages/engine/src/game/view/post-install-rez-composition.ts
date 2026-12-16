@@ -93,6 +93,7 @@ const FAMILIES = {
   runnerPlayTopOfHeap: "global",
   corpRunnerDrawDie: "global",
   runnerCentralPileShunt: "global",
+  corpFortLastIceLoop: "local",
   corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",
