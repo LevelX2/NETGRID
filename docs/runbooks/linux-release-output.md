@@ -142,12 +142,13 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11807` aus `ac574aa18`. Anmeldeseite und
+Der öffentliche Stand ist Build `11815` aus `e4964a14c`. Anmeldeseite und
 nginx-Konfiguration entsprechen weiterhin `/opt/netgrid/private-access-11793`.
-Das vorherige Paket `11793` aus `251a2c038` liegt als Rückkehrversion bereit.
-Beide Pakete verwenden SQLite-Schema 13. Vor einer Rückkehr unbedingt alle
-offenen Lobbys schließen lassen. Build `11793` kennt die PIN-Prüfung für
-sichtbare Partien noch nicht.
+Das vorherige Paket `11807` aus `ac574aa18` liegt als Rückkehrversion bereit.
+Beide Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
+Im isolierten Test als Gastgeber unter „Spiel“ die Lobby einklappen.
+Der Bereich „Mensch gegen KI“ muss sichtbar bleiben. Die Angabe zur
+Seitenwahl erscheint nur in der aufgeklappten Lobby.
 
 Bei Updates neben der Anmeldeprüfung die drei Beitrittswege mit zwei
 Testkonten prüfen. Während eine PIN-Lobby offen ist, mit demselben Konto
