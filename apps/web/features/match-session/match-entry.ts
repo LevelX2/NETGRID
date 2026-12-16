@@ -17,7 +17,6 @@ import {
   type AccountMatchStartPreferences,
 } from "../account/account-match-start-preferences-client";
 import type { useAccountSession } from "../account/useAccountSession";
-import { sideLabel } from "../game-board/board-view-helpers";
 import type { resolveMatchDeckPair } from "../match-start/resolve-match-deck-pair";
 import { buildMatchStartDeckPayload } from "../match-start/deck-selection-payload";
 import type { MatchFeedback, MatchTransitions } from "./match-transitions";
@@ -297,6 +296,7 @@ export function matchEntry({
       setSeed(createMatchSeed());
       if (isHumanVsHuman) host.lobbySetup.setPin("");
       const view = transitions.openHost(created, displayName);
+      if (!("playerView" in view)) return;
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
         ? noticeT("deckInfo", {
@@ -304,16 +304,6 @@ export function matchEntry({
             opponent: created.playerView.deckMetadata.opponent.deckName,
           })
         : "";
-      if (!("playerView" in view)) {
-        setNotice(
-          created.lobby?.sideAssignmentMode === "random_pending"
-            ? noticeT("lobbyCreatedRandom")
-            : noticeT("lobbyCreatedSide", {
-                side: sideLabel(created.hostSide),
-              }),
-        );
-        return;
-      }
       setNotice(
         created.mode === "ai_vs_ai"
           ? noticeT("simulationReady", {

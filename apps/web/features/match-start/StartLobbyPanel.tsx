@@ -164,6 +164,7 @@ export function StartLobbyPanel({
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
   const [collapsed, setCollapsed] = useState(entryTab !== "play");
   const accessT = useTranslations("MatchStart.access");
+  const startT = useTranslations("MatchStart");
   const formatLabel = start
     ? start.matchFormat === "two_game_side_swap"
       ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
@@ -193,7 +194,7 @@ export function StartLobbyPanel({
     return () => window.clearInterval(handle);
   }, [countdownActive, start?.countdownEndsAt]);
   if (collapsed && !terminal && !countdownActive) {
-    return (
+    const compact = (
       <section
         className={`startLobbyPanel lobbyCompact${canUseReadiness ? " lobbyJoined" : ""}`}
         data-testid="start-lobby"
@@ -213,7 +214,7 @@ export function StartLobbyPanel({
             : t("waitingForOpponent")}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
-        {practiceAction}
+        {entryTab !== "play" && practiceAction}
         {!canUseReadiness && start?.createdAt && (
           <WaitTime createdAt={start.createdAt} />
         )}
@@ -233,6 +234,19 @@ export function StartLobbyPanel({
           {isHost ? t("cancelMatch") : t("leaveLobby")}
         </button>
       </section>
+    );
+    if (entryTab !== "play" || !practiceAction) return compact;
+    return (
+      <>
+        {compact}
+        <div className="entryContent workspaceSurface">
+          <section className="setupPanel waitingPracticeSetup">
+            <h2>{startT("choices.playMode.human_vs_ai.title")}</h2>
+            <p>{startT("practice.help")}</p>
+            {practiceAction}
+          </section>
+        </div>
+      </>
     );
   }
   return (
