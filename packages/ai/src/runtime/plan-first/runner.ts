@@ -326,6 +326,7 @@ function runnerTransientPlanSignals(
     defense.discardChoiceBinding !== undefined ||
     defense.negotiatedChoiceBinding !== undefined ||
     defense.negotiatedInitiatorActionId !== undefined ||
+    defense.agendaScoreLicenseInstallActionId !== undefined ||
     defense.damageReplacementBinding !== undefined ||
     defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||

@@ -94,6 +94,7 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -820,6 +821,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
     )
       invalid(path, "invalid public operation play fee");
   }
+  if (engine.runnerAgendaScoreLicense !== undefined) {
+    const path = "$cardSpec.engine.runnerAgendaScoreLicense";
+    const rule = closedObject(
+      engine.runnerAgendaScoreLicense,
+      new Set(["kind", "scoreBadPublicity"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "bad_publicity_on_score_no_runner_agenda_win" ||
+      rule.scoreBadPublicity !== 1
+    )
+      invalid(path, "invalid agenda score license");
+  }
   if (engine.runnerAgendaSubtypeLicense !== undefined) {
     const path = "$cardSpec.engine.runnerAgendaSubtypeLicense";
     const rule = closedObject(
@@ -891,10 +907,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
         ? rule.count !== undefined || rule.amount !== undefined
         : rule.kind === "runner_forgo_actions"
           ? rule.amount !== 2 || rule.count !== undefined
-          : rule.kind !== "runner_draw_cards" ||
-            rule.amount !== undefined ||
-            !Number.isSafeInteger(rule.count) ||
-            Number(rule.count) <= 0)
+          : rule.kind === "remove_corp_bad_publicity"
+            ? rule.amount !== undefined || rule.count !== 3
+            : rule.kind !== "runner_draw_cards" ||
+              rule.amount !== undefined ||
+              !Number.isSafeInteger(rule.count) ||
+              Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
   }

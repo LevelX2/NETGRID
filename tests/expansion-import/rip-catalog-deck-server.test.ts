@@ -37,6 +37,13 @@ const cardPool = matchCardPoolFromSelection({
 });
 const ripCards = [
   {
+    cardId: 1292,
+    printingId: "repeat_intrusion_patterns_rip-r075",
+    collectorNumber: "RIP-R075",
+    type: "resource",
+    side: "runner",
+  },
+  {
     cardId: 1291,
     printingId: "repeat_intrusion_patterns_rip-r029",
     collectorNumber: "RIP-R029",
@@ -983,10 +990,11 @@ const runnerCards = [
   { cardId: 1289, quantity: 1 },
   { cardId: 1290, quantity: 1 },
   { cardId: 1291, quantity: 1 },
+  { cardId: 1292, quantity: 1 },
 ];
 const sides = ["corp", "runner"] as const;
 
-/** Deliberate Unlimited fixtures: 55 Corp cards with 22 agenda points, 83 Runner cards. */
+/** Deliberate Unlimited fixtures: 55 Corp cards with 22 agenda points, 84 Runner cards. */
 function draft(side: "corp" | "runner"): EditableDeck {
   return {
     deckId: `rip-integration-${side}`,
@@ -1075,7 +1083,7 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
       const entries = side === "corp" ? corpCards : runnerCards;
       expect(snapshot.validation).toMatchObject({
         ok: true,
-        totalCards: side === "corp" ? 55 : 83,
+        totalCards: side === "corp" ? 55 : 84,
       });
       expect(pair.corpDeckSnapshot.validation.agendaPoints).toBe(22);
       expect(snapshot.immutable).toBe(true);

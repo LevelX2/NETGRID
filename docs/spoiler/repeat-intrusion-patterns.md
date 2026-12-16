@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 130 spielbar · 24 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 131 spielbar · 23 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1588,7 +1588,7 @@ The Corp may trash a Weasel, Street Punk by taking an action to spend [1].
 
 #### RIP-R075 · WNS-Lizenz / WNS License
 
-**Ressource – License / Bad Publicity** · Installation 5 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 3
+**Ressource – License / Bad Publicity** · Installation 5 · Rare · [ID 1292](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r075_wns-license.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 3
 
 **DE** Wenn du eine Agenda stiehlst, gib der Korp einen Punkt schlechte Publicity. Solange die WNS-Lizenz im Spiel ist, kannst du nicht durch Agendapunkte gewinnen.<br>
 Trasht die Korp „Licensed by WNS“, entferne 3 Punkte schlechte Publicity von der Korp.<br>

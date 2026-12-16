@@ -75,6 +75,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",

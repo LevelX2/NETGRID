@@ -206,6 +206,7 @@ export function runnerDefenseHandBufferFacts(
     minimumHandBuffer,
   };
 }
+import { runnerAgendaScoreLicenseInstall } from "./agenda-score-license";
 import {
   runnerNegotiatedInitiatingAction,
   runnerNegotiatedResponse,
@@ -743,6 +744,10 @@ export function buildRunnerDefenseSignals(params: {
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
   const negotiatedChoiceBinding = runnerNegotiatedResponse(input, candidates);
+  const agendaScoreLicenseInstallActionId = runnerAgendaScoreLicenseInstall(
+    input,
+    candidates,
+  );
   const negotiatedInitiatorActionId = runnerNegotiatedInitiatingAction(
     input,
     candidates,
@@ -851,6 +856,9 @@ export function buildRunnerDefenseSignals(params: {
     forgoTerminalDeckPressureCapacity,
     ...(discardChoiceBinding ? { discardChoiceBinding } : {}),
     ...(negotiatedChoiceBinding ? { negotiatedChoiceBinding } : {}),
+    ...(agendaScoreLicenseInstallActionId
+      ? { agendaScoreLicenseInstallActionId }
+      : {}),
     ...(negotiatedInitiatorActionId
       ? {
           negotiatedInitiatorActionId,

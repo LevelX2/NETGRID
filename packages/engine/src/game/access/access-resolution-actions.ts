@@ -1,3 +1,4 @@
+import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import { applyAgendaSubtypeLicenseOnSteal } from "../install/runner-agenda-subtype-license";
 import {
   requireCyberpunkBreachTrash,
@@ -469,6 +470,7 @@ export function stealAgenda(
       : {}),
     zone: { side: "runner", zone: "scoreArea" },
   };
+  applyRunnerScoreLicense(host.state, cardId as CardInstanceId, legalAction);
   if (host.state.run?.breach) {
     return {
       ...completeCurrentBreachAccess(host, "stolen", legalAction),

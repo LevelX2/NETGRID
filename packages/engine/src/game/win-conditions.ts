@@ -1,3 +1,4 @@
+import { runnerAgendaWinBlocked } from "./install/runner-agenda-score-license";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
   type CardInstanceId,
@@ -28,12 +29,11 @@ export function checkWinConditions(state: GameState): Winner | null {
   }
   const runnerPoints = agendaPoints(state, "runner");
   const corpPoints = agendaPoints(state, "corp");
-  if (
-    runnerPoints >= state.agendaPointsToWin &&
-    corpPoints >= state.agendaPointsToWin
-  )
+  const runnerAgendaWin =
+    runnerPoints >= state.agendaPointsToWin && !runnerAgendaWinBlocked(state);
+  if (runnerAgendaWin && corpPoints >= state.agendaPointsToWin)
     state.winner = "draw";
-  else if (runnerPoints >= state.agendaPointsToWin) state.winner = "runner";
+  else if (runnerAgendaWin) state.winner = "runner";
   else if (corpPoints >= state.agendaPointsToWin) state.winner = "corp";
   if (state.winner) {
     state.gameEndReason = "agenda_points";

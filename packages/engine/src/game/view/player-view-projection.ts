@@ -1,3 +1,4 @@
+import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
@@ -826,6 +827,9 @@ export function buildPlayerViewProjection(
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
     runnerNextTurnBasicClicks,
+    ...(runnerAgendaWinBlocked(state)
+      ? { runnerAgendaWinBlocked: true as const }
+      : {}),
     runnerNextTurnCreditClicks: Math.max(0, runnerNextTurnBasicClicks - 1),
     ...(state.corp.badPublicity > 0
       ? { runnerNextRunBadPublicityCredits: state.corp.badPublicity }

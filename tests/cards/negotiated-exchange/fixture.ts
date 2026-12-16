@@ -18,10 +18,11 @@ export const publicKnowledge = 1288;
 export const hiddenInformation = 1289;
 export const retractionOffer = 1290;
 export const insiderNegotiations = 1291;
+export const wnsLicense = 1292;
 
 export function payoffFixture(
   operationId = corporatePayoff,
-  runnerExtraId?: number,
+  runnerExtraId?: number | number[],
 ) {
   const state = createMechanicFixtureGameAfterSetup({
     seed:
@@ -51,9 +52,7 @@ export function payoffFixture(
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards.filter((entry) => entry.id !== 668),
         { id: 668, quantity: 2 },
-        ...(runnerExtraId !== undefined
-          ? [{ id: runnerExtraId, quantity: 1 }]
-          : []),
+        ...[runnerExtraId ?? []].flat().map((id) => ({ id, quantity: 1 })),
       ],
     },
   });
@@ -120,8 +119,11 @@ export function bindExchangeTargets(state: GameState, targets: string[]) {
   return applyChoices(state, choice.side, selected);
 }
 
-export function runnerNegotiationFixture(eventId = hiddenInformation) {
-  const prior = payoffFixture(corporatePayoff, eventId);
+export function runnerNegotiationFixture(
+  eventId = hiddenInformation,
+  extraIds: number[] = [],
+) {
+  const prior = payoffFixture(corporatePayoff, [eventId, ...extraIds]);
   prior.start.corp.maxHandSize = prior.start.corp.hq.length + 1;
   const start = toRunnerTurnFromCorpMain(prior.start);
   const source = moveRunnerCardCopyToGrip(start, eventId);

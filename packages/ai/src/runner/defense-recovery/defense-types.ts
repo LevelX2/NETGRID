@@ -89,6 +89,7 @@ export type RunnerDefenseSignals = {
   forgoUnsafeRunCapacity: boolean;
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
+  agendaScoreLicenseInstallActionId?: string;
   negotiatedInitiatorActionId?: string;
   negotiatedInitiatorLowPool?: true;
   negotiatedChoiceBinding?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
@@ -168,6 +169,7 @@ export type DefenseState = {
     | "build_reaction_reserve"
     | "negotiated_response"
     | "negotiate_offer"
+    | "install_agenda_score_license"
     | "discard_window"
     | "replace_damage"
     | "back_up_trashed_programs"

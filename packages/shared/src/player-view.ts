@@ -37,6 +37,8 @@ export type PlayerView = {
   runnerNextTurnCreditClicks?: number;
   /** Public run-only pool at the next run start. Omitted if the pool is empty or unavailable under the rules. */
   runnerNextRunBadPublicityCredits?: number;
+  /** Public continuous rule; only the Runner agenda victory condition is suspended. */
+  runnerAgendaWinBlocked?: true;
   side: Side;
   stateVersion: number;
   turnSerial?: number;

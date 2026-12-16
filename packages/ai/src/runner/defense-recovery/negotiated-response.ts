@@ -166,7 +166,8 @@ export function runnerNegotiatedResponse(
       throw Error("negotiated_runner_agenda_terms_missing");
     const own = input.playerView.own;
     const pointsToWin = input.playerView.agendaPointsToWin - own.agendaPoints;
-    if (pointsToWin <= 1) return bindNegotiatedOption(f, accept.id);
+    if (pointsToWin <= 1 && !input.playerView.runnerAgendaWinBlocked)
+      return bindNegotiatedOption(f, accept.id);
     // Duplicate definitions are consumed separately, and unknown targets never
     // gain card identity in this computation. They may hit the remaining rig.
     const rig = (own.rig ?? [])
@@ -188,7 +189,11 @@ export function runnerNegotiatedResponse(
       .sort((a, b) => b.value - a.value)
       .slice(0, hidden)
       .reduce((sum, card) => sum + card.value, 0);
-    const pointValue = pointsToWin === 2 ? 7 : 4;
+    const pointValue = input.playerView.runnerAgendaWinBlocked
+      ? 2
+      : pointsToWin === 2
+        ? 7
+        : 4;
     return bindNegotiatedOption(f, pointValue >= risk ? accept.id : decline.id);
   }
   const target = accept.card;
