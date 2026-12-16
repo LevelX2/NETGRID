@@ -48,3 +48,7 @@
 ### CI des vorherigen Stands
 
 Der vollständige [Lauf für Gruppe 2](https://github.com/LevelX2/NETGRID/actions/runs/49662887323) bestätigte die Korrektur des statischen Typfehlers. Statische Prüfung und KI-Teile 1 und 3 sind grün. Der [zweite KI-Teil](https://github.com/LevelX2/NETGRID/actions/runs/49662887323/job/152966015992) meldet dieselben elf `human-7521.test.ts`-Fehler wie die Basis. Der [Workspace-Lauf](https://github.com/LevelX2/NETGRID/actions/runs/49662887323/job/152966015675) meldet nur denselben Web-Auditfehler `hardware_search_limit_missing`, keine wiederholten Zeitüberschreitungen. Details zum [Abgleich mit main](ci-basis.md). Das ist keine grüne Gesamt-CI; der PR bleibt Entwurf.
+
+### Nachtrag: Ninja im Icebreaker-Audit
+
+Im [ersten vollständigen GitHub-Lauf für Gruppe 3](https://github.com/LevelX2/NETGRID/actions/runs/49670942285/job/152994583834) waren der Workspace-Typcheck, die Asset-Prüfung und die Architekturprüfungen grün. Der nachgeschaltete Test erwartete jedoch von jedem Icebreaker einen Subroutinenbruch. Ninja hat absichtlich keinen: Die Karte trasht das angetroffene ICE. Das Audit prüft in diesem Fall die strukturierte, öffentliche und kanonisch adressierte Encounter-Fähigkeit statt eines erfundenen Bruchs. Andere Icebreaker müssen weiterhin strukturierte Bruchfähigkeiten nachweisen. Die Repo-Prüfung `check:icebreaker-run-semantics` ist nach der Korrektur lokal grün; keine Workflow-Datei wurde geändert.
