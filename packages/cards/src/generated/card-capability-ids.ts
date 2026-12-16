@@ -1192,4 +1192,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1274, "draw_three_cards_once_per_turn"],
   [1275, "corp_trash_resource_source"],
   [1275, "look_corp_rd_per_copy_then_offer_shuffle"],
+  [1145, "corp_utility_trash_cybernetics_then_damage"],
 ];

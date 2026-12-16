@@ -739,6 +739,25 @@ export function corpArchivesToHqOperationProfile(
 export function corpTaggedMeatDamageOperationProfile(
   definitionId: number | undefined,
 ): CorpTaggedMeatDamageProfile | undefined {
+  const planning = planningCard(definitionId);
+  const utility = planning?.engine.corpUtility;
+  if (
+    planning?.side === "corp" &&
+    planning.cardType === "operation" &&
+    utility?.kind === "trash_cybernetics_then_unpreventable_meat_damage" &&
+    utility.minimumRunnerTags === 2 &&
+    utility.maximumTargets === 2 &&
+    utility.damageAmount === 2 &&
+    utility.visibility === "public"
+  )
+    return {
+      capabilityKey: utility.capabilityKey,
+      sourceCapabilityId: canonicalCapabilityId(
+        planning.cardDefinitionId,
+        utility.capabilityKey,
+      ),
+      damageAmount: utility.damageAmount,
+    };
   return taggedMeatDamageProfile(definitionId, "operation");
 }
 

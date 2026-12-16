@@ -216,7 +216,8 @@ export function shouldSuppressChronicleEventItem(
     return false;
   if (
     typeof payload.automaticDamagePrevention === "string" ||
-    typeof payload.scoredRunStartTollStatus === "string"
+    typeof payload.scoredRunStartTollStatus === "string" ||
+    typeof payload.corpHardwareDamageStage === "string"
   )
     return false;
   if (

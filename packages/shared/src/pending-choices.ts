@@ -77,6 +77,7 @@ export type ChoicePresentationKey =
   | "private_hq_operation_review"
   | "runner_territory_upkeep"
   | "scored_run_start_tag_toll"
+  | "trash_cybernetics_before_meat_damage"
   | "discard_price_hq_select"
   | "discard_price_hq_view"
   | "corp_hand_archive_bottom"

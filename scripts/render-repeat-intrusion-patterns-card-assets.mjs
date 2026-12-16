@@ -54,6 +54,7 @@ const subtypeLabels = {
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
   gray_ops: ["Gray Ops", "Gray Ops"],
+  "black ops": ["Black Ops", "Black Ops"],
   transactions: ["Transaktionen", "Transactions"],
   bad_publicity: ["Schlechte Publicity", "Bad Publicity"],
   sysop: ["Sysop", "Sysop"],

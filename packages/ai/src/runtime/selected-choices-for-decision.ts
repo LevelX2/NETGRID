@@ -60,6 +60,7 @@ import { selectedOnPlayTagRemoval } from "../runner/defense-recovery/on-play-tag
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
+import { selectedCorpCyberneticDamageTargets } from "./corp-cybernetic-damage-choice";
 import { selectedCorpResourceTrashOptionIdsFromResidentPunishPlan } from "../corp/punish/resource-trash-choice";
 import { corpResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import {
@@ -1077,6 +1078,15 @@ export function selectedChoicesForDecision(
       "resident_corp_start_rez_economy",
     );
   }
+  const cyberneticDamageTargets = selectedCorpCyberneticDamageTargets(
+    input,
+    action,
+  );
+  if (cyberneticDamageTargets !== undefined)
+    return resolved(
+      cyberneticDamageTargets,
+      "corp_cybernetic_trash_then_damage",
+    );
   if (
     input.side === "corp" &&
     choice.source === "card_implementation.runner_installed_multi_trash" &&
