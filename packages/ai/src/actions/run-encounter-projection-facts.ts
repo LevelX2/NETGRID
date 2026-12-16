@@ -13,6 +13,8 @@ import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 export function validateRunEncounterProjectionQuote(action: LegalAction) {
   const q = action.runEncounterProjectionQuote;
   if (q === undefined) return;
+  const delta = q.encounterIceStrengthDelta;
+  const zero = q.encounterIceBaseStrengthZeroSubtype;
   const card =
     q && Number.isSafeInteger(q.sourceDefinitionId)
       ? planningCardByDefinitionId(q.sourceDefinitionId)
@@ -38,9 +40,16 @@ export function validateRunEncounterProjectionQuote(action: LegalAction) {
     q.sourceCardInstanceId !== action.abilityRef?.sourceCardInstanceId ||
     q.sourceAbilityId !== action.abilityRef?.sourceAbilityId ||
     q.targetServerId !== action.payload?.serverId ||
-    !Number.isSafeInteger(q.encounterIceStrengthDelta) ||
-    q.encounterIceStrengthDelta === 0 ||
-    (action.type === "play_event" && q.encounterIceStrengthDelta > 0) ||
+    (zero === undefined
+      ? typeof delta !== "number" ||
+        !Number.isSafeInteger(delta) ||
+        delta === 0 ||
+        (action.type === "play_event" && delta > 0)
+      : (zero !== "code_gate" && zero !== "wall") ||
+        delta !== undefined ||
+        action.type !== "activated_card_ability" ||
+        action.payload?.selectedSubtype !== zero) ||
+    zero !== action.payload?.cardImplementationRunBaseStrengthZeroSubtype ||
     q.encounterIceStrengthDelta !==
       action.payload?.cardImplementationRunEncounterIceStrengthDelta ||
     !ability ||
@@ -49,6 +58,9 @@ export function validateRunEncounterProjectionQuote(action: LegalAction) {
     ability.effects[0]?.kind !== "make_run" ||
     ability.effects[0].encounterIceStrengthDelta !==
       q.encounterIceStrengthDelta ||
+    (ability.effects[0].setEncounterIceBaseStrengthToZeroForChosenSubtype ===
+      true) !==
+      (zero !== undefined) ||
     ability.effects[0].ignoreApSubroutinesAndNetCoreDamage !==
       q.ignoreApSubroutinesAndNetCoreDamage ||
     !Array.isArray(q.ice) ||
@@ -119,7 +131,10 @@ export function validateProtectedRunInstallationQuote(action: LegalAction) {
       a.kind === "activated" &&
       a.effects.length === 1 &&
       a.effects[0]?.kind === "make_run" &&
-      a.effects[0].ignoreApSubroutinesAndNetCoreDamage === true &&
+      (a.effects[0].ignoreApSubroutinesAndNetCoreDamage === true ||
+        (a.effects[0].encounterIceStrengthDelta ?? 0) < 0 ||
+        a.effects[0].setEncounterIceBaseStrengthToZeroForChosenSubtype ===
+          true) &&
       canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
         q.activationAbilityId,
   );

@@ -24,7 +24,10 @@ import {
   finishGrantedGripInstall,
   grantedGripInstallDiscount,
 } from "./runner-draw-install-state";
-import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
+import {
+  runnerLicenseInstallBlocked,
+  runnerInstallCapabilitiesMet,
+} from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import {
   isPaidRunnerProgramSwapInstall,
@@ -218,6 +221,11 @@ export function installCard(
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = host.cards.definitionFor(cardId);
+  if (
+    legalAction.side === "runner" &&
+    runnerLicenseInstallBlocked(host.state, definition)
+  )
+    throw Error("runner_can_only_install_one_license");
   if (
     legalAction.side === "runner" &&
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true

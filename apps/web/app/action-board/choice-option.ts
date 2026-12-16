@@ -1,3 +1,4 @@
+import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
 import { type OptionContext, optionContext } from "./option-context";
 import {
@@ -86,6 +87,26 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
+    case "runner_license_breaker_trash": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceLicenseBreakerDecline");
+      const targets = String(metadata?.licenseTrashTargetDefinitionIds ?? "")
+        .split(",")
+        .map(Number);
+      if (
+        targets.length < 1 ||
+        targets.length > 2 ||
+        !targets.every(isCardDefinitionId)
+      )
+        throw Error("license_breaker_trash_presentation_unbound");
+      return actionPresentationText(locale, "choiceLicenseBreakerTarget", {
+        targets: targets
+          .map((id) =>
+            requirePublicCardTitle(id, cardPresentationsById, normalizedLocale),
+          )
+          .join(" + "),
+      });
+    }
     case "unique_cleanup":
       return uniqueCleanupOption(data);
     case "generic_select_option":

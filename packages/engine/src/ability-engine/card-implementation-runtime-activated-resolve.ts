@@ -78,7 +78,8 @@ export function resolveActivatedCardImplementationAbility(
     const effect = initialMatch.ability.effects[0];
     if (
       effect?.kind === "make_run" &&
-      effect.encounterIceStrengthDelta !== undefined
+      (effect.encounterIceStrengthDelta !== undefined ||
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype)
     ) {
       validateActivatedCardImplementationAbility(
         deps,
@@ -93,7 +94,11 @@ export function resolveActivatedCardImplementationAbility(
         !target ||
         legalAction.runEncounterProjectionQuote?.targetServerId !== target.id ||
         legalAction.runEncounterProjectionQuote.encounterIceStrengthDelta !==
-          effect.encounterIceStrengthDelta
+          effect.encounterIceStrengthDelta ||
+        (effect.setEncounterIceBaseStrengthToZeroForChosenSubtype &&
+          legalAction.runEncounterProjectionQuote
+            .encounterIceBaseStrengthZeroSubtype !==
+            legalAction.payload?.selectedSubtype)
       )
         throw Error("activated_signed_run_target_unbound");
       if (!deps.fundSignedActivatedRun)
@@ -537,6 +542,11 @@ export function resolveActivatedCardImplementationAbility(
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
+      chosenRunIceStrengthSubtype: () =>
+        effectPayload.selectedSubtype === "code_gate" ||
+        effectPayload.selectedSubtype === "wall"
+          ? effectPayload.selectedSubtype
+          : undefined,
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
       shuffleRunnerPile: (pile) =>

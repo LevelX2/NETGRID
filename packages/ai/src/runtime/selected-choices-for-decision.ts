@@ -704,6 +704,62 @@ export function selectedChoicesForDecision(
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
+    input.side === "corp" &&
+    choice.source.startsWith("runner_license.corp_trash_breakers:")
+  ) {
+    const rig = input.playerView.opponent.rig ?? [];
+    const coverage = (id: number) =>
+      new Set(
+        territoryPlanningCard(id)?.engine.icebreakerAbilities?.flatMap((a) =>
+          a.kind === "break_subroutine" && a.matches.kind === "ice_subtype"
+            ? [a.matches.subtype]
+            : [],
+        ) ?? [],
+      );
+    const best = selectableOptions
+      .flatMap((option) => {
+        const meta = option.metadata;
+        if (
+          !meta?.licenseTrashTargetDefinitionIds ||
+          !meta.licenseTrashTargetCount ||
+          meta.licenseTrashPrintedInstallCredits === undefined
+        )
+          return [];
+        const selected = meta.licenseTrashTargetDefinitionIds
+          .split(",")
+          .map(Number);
+        const remaining = rig.flatMap((card) => {
+          if (!card.known || !card.definitionId) return [];
+          const index = selected.indexOf(card.definitionId);
+          if (index !== -1) {
+            selected.splice(index, 1);
+            return [];
+          }
+          return [...coverage(card.definitionId)];
+        });
+        if (selected.length) return [];
+        const totalLost = new Set(
+          meta.licenseTrashTargetDefinitionIds
+            .split(",")
+            .flatMap((id) => [...coverage(Number(id))]),
+        );
+        const lastCopiesLost = [...totalLost].filter(
+          (type) => !remaining.includes(type),
+        ).length;
+        return [
+          {
+            id: option.id,
+            score: 25 * lastCopiesLost + meta.licenseTrashPrintedInstallCredits,
+          },
+        ];
+      })
+      .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))[0];
+    return resolved(
+      [best?.id ?? "decline"],
+      "corp_license_erase_visible_breaker_coverage",
+    );
+  }
+  if (
     input.side === "runner" &&
     choice.source.startsWith("p3_33.private_look:ability:") &&
     choice.source.includes(":runner_stack:") &&

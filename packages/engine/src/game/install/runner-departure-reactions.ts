@@ -1,3 +1,4 @@
+import { resolveQueuedRunnerLicenseTrash } from "./runner-license-trash";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { startRunnerMemoryCheckpointChoice } from "../checkpoints/runner-memory-checkpoint";
 import { definitionFor } from "../state/card-server-lookup";
@@ -186,6 +187,8 @@ export function resolveRunnerDepartureReactions(
       removedHardware;
     pending.push(...takeRunnerDepartureJournal(state));
   }
+  if (!options?.deterministicInstallQuote)
+    resolveQueuedRunnerLicenseTrash(state, action);
   if (removedHardware && !options?.deterministicInstallQuote)
     startRunnerMemoryCheckpointChoice({
       state,

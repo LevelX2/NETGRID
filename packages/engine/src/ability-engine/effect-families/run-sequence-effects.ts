@@ -122,6 +122,17 @@ export function executeRunSequenceEffect(
             (serverId === "hq" ? "cop" : "tech"))
       )
         throw Error("cyberpunk_breach_contract_invalid");
+      const chosenBaseStrengthSubtype =
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype
+          ? context.chosenRunIceStrengthSubtype?.()
+          : undefined;
+      if (
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype &&
+        (effect.encounterIceStrengthDelta !== undefined ||
+          (chosenBaseStrengthSubtype !== "code_gate" &&
+            chosenBaseStrengthSubtype !== "wall"))
+      )
+        throw Error("run_ice_base_strength_subtype_unbound");
       const repayment = effect.runnerCreditRepaymentAtRunEnd;
       if (
         repayment &&
@@ -168,6 +179,9 @@ export function executeRunSequenceEffect(
           : {}),
         ...(effect.successfulRunAllowedServers
           ? { successfulRunAllowedServers: effect.successfulRunAllowedServers }
+          : {}),
+        ...(chosenBaseStrengthSubtype
+          ? { encounterIceBaseStrengthZeroSubtype: chosenBaseStrengthSubtype }
           : {}),
         ...(effect.encounterIceStrengthDelta !== undefined
           ? { encounterIceStrengthDelta: effect.encounterIceStrengthDelta }

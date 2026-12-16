@@ -185,6 +185,7 @@ export type RunState = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;

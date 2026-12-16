@@ -57,6 +57,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
   actionStealthStrengthBoost: "Spend stealth credits to boost strength",
   actionTrashStealthToTrashIce: "Trash {cost} to trash {target} ({n}/{total})",
+  actionLicenseRunBaseZero: "Run on {server}: {ice} have base strength 0",
+  actionLicenseIceCodeGates: "Code gates",
+  actionLicenseIceWalls: "Walls",
+  choicePromptLicenseBreakerTrash:
+    "Choose which icebreakers to trash for free, or decline",
+  choiceLicenseBreakerTarget: "Trash {targets} for free",
+  choiceLicenseBreakerDecline: "Do not trash icebreakers",
   actionProtectedRun: "Trash hardware and run on {server} (ICE +{strength})",
   actionRunAndLockIceRez: "Run on {server}; block rez of ICE {position}",
   actionTrashBreakDrainStealth:
@@ -891,6 +898,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionStealthStrengthBoost: "Stärke mit Tarncredits erhöhen",
   actionTrashStealthToTrashIce:
     "{cost} opfern, um {target} zu trashen ({n}/{total})",
+  actionLicenseRunBaseZero: "Run auf {server}: {ice} mit Grundstärke 0",
+  actionLicenseIceCodeGates: "Code Gates",
+  actionLicenseIceWalls: "Walls",
+  choicePromptLicenseBreakerTrash:
+    "Wähle Icebreaker zum kostenlosen Trash oder verzichte",
+  choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
+  choiceLicenseBreakerDecline: "Keine Icebreaker trashen",
   actionProtectedRun: "Hardware trashen und Run auf {server} (ICE +{strength})",
   actionRunAndLockIceRez: "Run auf {server}; Rez von ICE {position} sperren",
   actionTrashBreakDrainStealth:
@@ -1743,6 +1757,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionStealthStrengthBoost: "Augmenter la force avec des crédits furtifs",
   actionTrashStealthToTrashIce:
     "Effacer {cost} pour effacer {target} ({n}/{total})",
+  actionLicenseRunBaseZero: "Pirater {server} : {ice} à une force de base de 0",
+  actionLicenseIceCodeGates: "Les verrous",
+  actionLicenseIceWalls: "Les murs",
+  choicePromptLicenseBreakerTrash:
+    "Choisissez les brise-glaces à détruire gratuitement ou renoncez",
+  choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",
+  choiceLicenseBreakerDecline: "Ne détruire aucun brise-glace",
   actionProtectedRun:
     "Détruire le matériel et pirater {server} (glaces +{strength})",
   actionRunAndLockIceRez:

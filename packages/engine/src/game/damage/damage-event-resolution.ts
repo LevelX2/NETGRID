@@ -700,12 +700,33 @@ export function resolveRunnerInstalledTrashImminentEvent(
     ...resolvedTargetIds.map((targetId) => definitionFor(state, targetId).id),
   );
   if (stringPayload(event, "resolutionMode") === "ordered_batch")
-    trashRunnerInstalledCardsToHeapBatch(state, resolvedTargetIds, legalAction);
+    trashRunnerInstalledCardsToHeapBatch(
+      state,
+      resolvedTargetIds,
+      legalAction,
+      event.controller,
+    );
   else
     for (const targetId of resolvedTargetIds)
-      trashRunnerInstalledCardToHeap(state, targetId, legalAction);
+      trashRunnerInstalledCardToHeap(
+        state,
+        targetId,
+        legalAction,
+        event.controller,
+      );
   const trashedCount = resolvedTargetIds.length;
   const effectKind = stringPayload(event, "source");
+  if (
+    effectKind === "runner_license_breaker_trash" &&
+    event.source.definitionId
+  ) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      corpTrashedLicenseSourceDefinitionId: event.source.definitionId,
+      licenseBreakerTrashAppliedCount: trashedCount,
+      licenseBreakerTrashedDefinitionIds: trashedDefinitionIds.join(","),
+    };
+  }
   if (effectKind === CORP_HARDWARE_THEN_DAMAGE)
     completeHardwareTrashForDamage(
       state,

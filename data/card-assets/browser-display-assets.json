@@ -7013,6 +7013,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-de-6f22ce55cfb3c064.webp",
               "sha256": "6f22ce55cfb3c06456035c407ce00ef566aaef4411912a153468b6406147f068"
             }
+          },
+          {
+            "cardId": 1281,
+            "printingId": "repeat_intrusion_patterns_rip-r048",
+            "title": {
+              "de": "Arasaka-Lizenz",
+              "en": "Arasaka License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-en-c9dafd00ee608c0a.webp",
+              "sha256": "c9dafd00ee608c0a7d36e140b69982924be3e4f4148e6508dc7bf0c5051264ae"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-de-e561bb4db8cfb58b.webp",
+              "sha256": "e561bb4db8cfb58bc043f82ca5070ad96d9c5a3877596fe007b837084a932d39"
+            }
           }
         ]
       }

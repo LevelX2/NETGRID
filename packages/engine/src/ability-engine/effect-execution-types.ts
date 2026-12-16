@@ -141,6 +141,7 @@ export type CardEffectExecutionContext = {
     actionCount: 5,
     temporaryCredit: 1,
   ) => CardEffectHiddenInfoResult;
+  chosenRunIceStrengthSubtype?: () => "code_gate" | "wall" | undefined;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;
   shuffleRunnerPile?: (pile: "stack" | "heap") => CardEffectHiddenInfoResult;
   startPrivateLook?: (
@@ -344,6 +345,7 @@ export type CardEffectMakeRunOptions = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   accessCount?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];

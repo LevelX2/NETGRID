@@ -803,6 +803,27 @@ export function applyPublicCardAbilityContext(
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
+  if (
+    typeof legalAction.payload?.corpTrashedLicenseSourceDefinitionId ===
+    "number"
+  )
+    for (const key of [
+      "corpTrashedLicenseSourceDefinitionId",
+      "licenseBreakerTrashOfferedCount",
+      "licenseBreakerTrashDecision",
+      "licenseBreakerTrashAppliedCount",
+      "licenseBreakerTrashedDefinitionIds",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseRunSourceDefinitionId === "number")
+    for (const key of [
+      "licenseRunSourceDefinitionId",
+      "licenseRunIceStrengthDelta",
+      "licenseRunIceBaseStrengthZeroSubtype",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
   if (typeof legalAction.payload?.protectedRunSourceDefinitionId === "number")
     for (const key of [
       "protectedRunSourceDefinitionId",

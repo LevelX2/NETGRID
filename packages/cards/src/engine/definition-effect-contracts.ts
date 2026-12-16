@@ -824,6 +824,7 @@ export type MakeRunEffectImplementation = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  setEncounterIceBaseStrengthToZeroForChosenSubtype?: true;
   ignoreApSubroutinesAndNetCoreDamage?: true;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
   /** In-play Cyberpunk count at the start of the matching central breach. */

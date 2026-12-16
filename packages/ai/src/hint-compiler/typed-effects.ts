@@ -1381,6 +1381,17 @@ function appendMakeRunProjection(
     });
     overlay.functionSignals.push("access.rnd_topdeck_info");
   }
+  if (effect.setEncounterIceBaseStrengthToZeroForChosenSubtype) {
+    overlay.effects.push({
+      kind: "future_encounter_effect",
+      scope: "ice",
+      timing: "during_run",
+      target: "run.encounter_ice_base_strength_zero_for_subtype",
+      amount: 0,
+      finite: true,
+    });
+    overlay.functionSignals.push("ice.strength_modifier");
+  }
   if (effect.encounterIceStrengthDelta !== undefined) {
     if (
       !Number.isSafeInteger(effect.encounterIceStrengthDelta) ||

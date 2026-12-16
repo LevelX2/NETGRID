@@ -266,7 +266,8 @@ export function validateActivatedAbilityCosts(
   if (
     ability.effects.length === 1 &&
     effect?.kind === "make_run" &&
-    effect.encounterIceStrengthDelta !== undefined &&
+    (effect.encounterIceStrengthDelta !== undefined ||
+      effect.setEncounterIceBaseStrengthToZeroForChosenSubtype) &&
     typeof signedRunTax === "number" &&
     Number.isSafeInteger(signedRunTax) &&
     signedRunTax > 0

@@ -83,6 +83,7 @@ const FAMILIES = {
   runnerCorpOperationSurcharge: "local",
   runnerDiscardPriceRootTrash: "local",
   runnerHardwareCollateralOnTrash: "global",
+  runnerLicenseCorpTrash: "global",
   runnerRunCreditAdvance: "local",
   runnerAgendaStealOptional: "local",
   runnerTerritory: "local",

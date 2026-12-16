@@ -249,14 +249,18 @@ function runScopedEncounterStrengthContribution(
   const runEffect = prospectiveRunEffect ?? state.run;
   if (
     encounteredIceId === iceId &&
-    runEffect?.encounterIceStrengthDelta !== undefined
+    (runEffect?.encounterIceStrengthDelta !== undefined ||
+      runEffect?.encounterIceBaseStrengthZeroSubtype !== undefined)
   ) {
+    const selected = runEffect.encounterIceBaseStrengthZeroSubtype;
     const delta = runEffect.encounterIceStrengthDelta;
     const sourceId = runEffect.successfulRunSourceCardId,
       definitionId = runEffect.successfulRunSourceDefinitionId;
     if (
-      !Number.isSafeInteger(delta) ||
-      delta === 0 ||
+      (selected === undefined
+        ? !Number.isSafeInteger(delta) || delta === 0
+        : (selected !== "code_gate" && selected !== "wall") ||
+          delta !== undefined) ||
       !sourceId ||
       !definitionId ||
       state.cardInstances[sourceId]?.definitionId !== definitionId ||
@@ -264,7 +268,23 @@ function runScopedEncounterStrengthContribution(
       state.cardInstances[sourceId]?.controller !== "runner"
     )
       throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
-    return currentStrengthContribution(state, iceId, sourceId, delta);
+    if (selected) {
+      const definition = cardDefinitionForInstance(state, iceId);
+      if (
+        !definition.subtypes.some(
+          (s) => s.toLowerCase().replace(/[ -]+/gu, "_") === selected,
+        )
+      )
+        return 0;
+      const variable = state.cardInstances[iceId]?.variableIceState;
+      const base =
+        variable?.family === "x_strength" &&
+        typeof variable.strength === "number"
+          ? variable.strength
+          : (definition.strength ?? 0);
+      return currentStrengthContribution(state, iceId, sourceId, -base);
+    }
+    return currentStrengthContribution(state, iceId, sourceId, delta!);
   }
   return 0;
 }

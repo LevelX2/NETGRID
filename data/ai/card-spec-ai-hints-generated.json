@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:0d2ff2e15bd585d5"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:73d4ba7db61585c1"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -69,7 +69,7 @@
     1235, 1236, 1237, 1238, 1239, 1240, 1241, 1242, 1243, 1244, 1245, 1246,
     1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258,
     1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270,
-    1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280
+    1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281
   ],
   "cards": [
     {
@@ -69571,6 +69571,175 @@
           "install_resource",
           "private_rnd_top_look",
           "subtype_bbs"
+        ]
+      }
+    },
+    {
+      "cardId": 1281,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:4af09a4837d93bbc",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 1281,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "run_reduce_encountered_ice_strength",
+            "costProfile": { "clicks": 1, "credits": 2 },
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_encounter_effect",
+                "scope": "ice",
+                "timing": "during_run",
+                "target": "run.encounter_ice_strength_delta",
+                "amount": -1,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "ice.strength_modifier",
+              "run.any_server",
+              "run.make_run"
+            ],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "activated_ability",
+                "targetType": "server",
+                "purpose": "make_run:run_reduce_encountered_ice_strength",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          },
+          {
+            "capabilityKey": "run_zero_base_strength_of_selected_ice_type",
+            "costProfile": { "clicks": 2, "credits": 2 },
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_encounter_effect",
+                "scope": "ice",
+                "timing": "during_run",
+                "target": "run.encounter_ice_base_strength_zero_for_subtype",
+                "amount": 0,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "ice.strength_modifier",
+              "run.any_server",
+              "run.make_run"
+            ],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "activated_ability",
+                "targetType": "server",
+                "purpose": "make_run:run_zero_base_strength_of_selected_ice_type",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "activated_ability",
+            "targetType": "server",
+            "purpose": "make_run:run_reduce_encountered_ice_strength",
+            "hiddenInfoPolicy": "legal_targets_only"
+          },
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "activated_ability",
+            "targetType": "server",
+            "purpose": "make_run:run_zero_base_strength_of_selected_ice_type",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_chosen_server_run",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_encounter_effect",
+            "scope": "ice",
+            "timing": "during_run",
+            "target": "run.encounter_ice_strength_delta",
+            "amount": -1,
+            "finite": true
+          },
+          {
+            "kind": "future_encounter_effect",
+            "scope": "ice",
+            "timing": "during_run",
+            "target": "run.encounter_ice_base_strength_zero_for_subtype",
+            "amount": 0,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "run.make_run",
+          "run.any_server",
+          "ice.strength_modifier"
+        ],
+        "actionTacticSignals": [
+          "effect:future_encounter_effect",
+          "effect:future_run_effect",
+          "effect_scope:ice",
+          "effect_scope:runner",
+          "effect_timing:action",
+          "effect_timing:during_run"
+        ],
+        "costProfile": { "clicks": 1, "credits": 5 },
+        "riskTags": ["run", "credit_cost", "run_success_dependency"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "activated_ability",
+          "credit_cost",
+          "double_action_cost",
+          "install_resource",
+          "start_run",
+          "subtype_license"
         ]
       }
     }
