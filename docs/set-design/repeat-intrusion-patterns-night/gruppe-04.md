@@ -48,3 +48,7 @@
 - Gruppe 3: Die zwei eigenen Audit-Ursachen aus [CI 49670942285](https://github.com/LevelX2/NETGRID/actions/runs/49670942285) sind lokal korrigiert, siehe [G3-Nachtrag](gruppe-03.md#nachtrag-ninja-im-icebreaker-audit). Die elf historischen KI-Fälle und der Web-Promptfehler stimmen mit dem [belegten Basislauf](ci-basis.md) überein und wurden nicht verändert.
 
 Lokal geprüft: 104 Engine-, 71 KI-, 116 Web- und 176 Katalog-/Deck-/Server-Tests; zusätzlich zwei native Raldo-Fälle nach dem letzten Typ-Fix und neun Renderer-Regressionen. Engine- und Web-Typprüfungen sowie fokussierte Typprüfung der betroffenen KI-/Engine-Testdateien bestanden. Paketgrenzen, Quellenstruktur, Capability-Metadaten und Icebreaker-Audit lassen sich ohne externe Dienste wiederholen.
+
+### Nachtrag: Gruppen-CI für Elektronische Registrierung
+
+Der statische [CI-Lauf 49680534221](https://github.com/LevelX2/NETGRID/actions/runs/49680534221/job/153028305527) meldete zwei eigene Typfehler in der abgeleiteten KI-Metadatenbeschreibung. Die Felder für Ziel und Zeitpunkt stehen jetzt auf `installed_program` und `action`, wie das echte Angebot; die zwischenzeitliche Rückgabe auf die Grip bleibt im Engine-Ablauf. Der abgeleitete Eintrag und der neue Compiler-Regressionstest wurden mit den nativen Tests der Registrierung lokal geprüft. Keine Änderung der eigentlichen Kartenwirkung.

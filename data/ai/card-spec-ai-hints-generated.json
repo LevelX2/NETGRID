@@ -64114,8 +64114,8 @@
         "effects": [
           {
             "kind": "card_recovery",
-            "scope": "grip",
-            "timing": "on_play",
+            "scope": "installed_program",
+            "timing": "action",
             "target": "same_installed_program_then_tag",
             "amount": 1,
             "resource": "cards"
@@ -64124,8 +64124,8 @@
         "functionSignals": ["setup.recovery"],
         "actionTacticSignals": [
           "effect:card_recovery",
-          "effect_scope:grip",
-          "effect_timing:on_play"
+          "effect_scope:installed_program",
+          "effect_timing:action"
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {

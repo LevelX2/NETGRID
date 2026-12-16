@@ -476,8 +476,8 @@ export function deriveClosedMechanicalHintOverlay(
   if (targetedEffect?.kind === "return_and_reinstall_same_program") {
     overlay.effects.push({
       kind: "card_recovery",
-      scope: "grip",
-      timing: "on_play",
+      scope: "installed_program",
+      timing: "action",
       target: "same_installed_program_then_tag",
       amount: 1,
       resource: "cards",
