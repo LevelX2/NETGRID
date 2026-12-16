@@ -1,3 +1,4 @@
+import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
@@ -190,6 +191,7 @@ export function buildRunnerEncounterActions(
   const actions: LegalAction[] = [];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...strengthBoundBypassActions(host.state));
+  actions.push(...hiddenSubroutinePreventionActions(host.state));
   for (const id of host.state.runner.rig.resources) {
     const license = licenseEncounterBreakFacts(host.state, id);
     if (!license) continue;

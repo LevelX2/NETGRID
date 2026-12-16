@@ -3600,6 +3600,7 @@
       "runnerStrengthBoundIceTrash": "{source} sacrifices {cost} to trash {target} at strength {strength} for {paid} credits.",
       "runnerBreakerStealthDrain": "{source} uses its full break against {target}. Stealth credits lost: {amount}.",
       "riflePass": "{source} rolls {die} and passes {target}. Paid {paid} credits; lost {amount} credits from Stealth cards.",
+      "preventIceSubroutine": "{source} prevents subroutine {position} on {target} without breaking it. Paid {paid} credits.",
       "rifleBackfire": "{source} rolls {die}: 1 brain damage is imminent. {target} is not passed. Paid {paid} credits; lost {amount} credits from Stealth cards.",
       "rifleBoost": "{source} boosts to strength {amount} for {paid} credits.",
       "runnerStealthPassedIce": "{source} passes {target} at strength {amount} for {paid} stealth credits.",

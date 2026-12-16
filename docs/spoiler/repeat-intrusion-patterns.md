@@ -1432,7 +1432,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R060 · Interna / Inside Information
 
-**Ressource – Hidden** · Installation 0 · Common · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 4
+**Ressource – Hidden** · Installation 0 · Common · [ID 1314](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r060_inside-information.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 4
 
 **DE** [2], T: Verhindere, dass eine ICE-Subroutine wirksam wird.<br>
 Verborgene Ressourcen werden verdeckt installiert, aber offen in die Ablage gelegt.

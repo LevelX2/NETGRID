@@ -3600,6 +3600,7 @@
       "runnerStrengthBoundIceTrash": "{source} sacrifie {cost} pour effacer {target} avec une force de {strength} pour {paid} crédits.",
       "runnerBreakerStealthDrain": "{source} utilise sa rupture complète contre {target}. Crédits furtifs perdus : {amount}.",
       "riflePass": "{source} obtient {die} et franchit {target}. {paid} crédits payés ; {amount} crédits de Furtivité perdus.",
+      "preventIceSubroutine": "{source} neutralise la sous-routine {position} de {target} sans la briser. {paid} crédits payés.",
       "rifleBackfire": "{source} obtient {die} : 1 dégât cérébral est imminent. {target} n’est pas franchie. {paid} crédits payés ; {amount} crédits de Furtivité perdus.",
       "rifleBoost": "{source} monte à la force {amount} pour {paid} crédits.",
       "runnerStealthPassedIce": "{source} passe {target} avec une force de {amount} pour {paid} crédits furtifs.",

@@ -353,6 +353,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerAbility",
   "licenseBreakIndexes",
   "licenseActionDebtCost",
+  "insideInformationSubroutineIndex",
+  "insideInformationSubroutineType",
   "strengthBoundBypassIceId",
   "strengthBoundBypassIceDefinitionId",
   "strengthBoundBypassStrength",
