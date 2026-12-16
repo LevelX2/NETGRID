@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Database, Images, Users } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { COLOR_SCHEME_STORAGE_KEY } from "../../lib/storage-keys";
+import { configuredServerHttp } from "../../lib/server-endpoint";
 import { resolveMaintenanceServerHttp } from "../maintenance";
 import {
   MaintenanceAuthBoundary,
@@ -25,7 +26,7 @@ export default function MaintenanceShell({
   const pathname = usePathname();
   const [serverHttp] = useState(() =>
     resolveMaintenanceServerHttp(
-      process.env.NEXT_PUBLIC_NETGRID_SERVER_URL ?? "http://127.0.0.1:8787",
+      configuredServerHttp(),
       typeof window === "undefined" ? undefined : window.location.hostname,
     ),
   );
@@ -76,17 +77,22 @@ export default function MaintenanceShell({
         {auth.status === "authenticated" ? (
           <>
             <nav aria-label={t("navigation")} className="maintenanceTabs">
-              {tabs.map(({ href, label, icon: Icon, active }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  prefetch={false}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {label}
-                </Link>
-              ))}
+              {tabs
+                .filter(
+                  (tab) =>
+                    !auth.internet || tab.href !== "/maintenance/card-images",
+                )
+                .map(({ href, label, icon: Icon, active }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    prefetch={false}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                    {label}
+                  </Link>
+                ))}
             </nav>
             <MaintenanceSecurityControls auth={auth} />
           </>
