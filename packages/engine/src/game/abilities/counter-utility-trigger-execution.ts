@@ -348,7 +348,7 @@ function resolveRemoveRunnerTraceCounter(
   const counterType = legalAction.payload?.counterType;
   const counterEffect =
     host.counters.traceCounterEffectDefinitionFor(counterType);
-  if (!counterEffect)
+  if (!counterEffect || counterEffect.removeCost === undefined)
     throw new Error("Dieser Runner-Trace-Counter ist nicht entfernbar.");
   const removeAmount = Number(legalAction.payload?.removeCounterAmount ?? 0);
   if (!Number.isInteger(removeAmount) || removeAmount !== 1)

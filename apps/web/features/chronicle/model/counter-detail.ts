@@ -19,6 +19,7 @@ const COUNTER_TYPES = new Set([
   "hack",
   "data_raven",
   "doppelganger",
+  "yank",
   "cerberus",
   "mastiff",
   "crying",
