@@ -140,6 +140,44 @@ describe("Credit use on the selected path", () => {
       ]),
     ).toMatchObject({ kind: "payment", required: 7, at: 3 });
   });
+  it("does not count the same payout as a surplus when a joint rez bill first becomes measurable", () => {
+    const initial = board(9);
+    const after = {
+      ...board(4),
+      cash: 13,
+      attack: {
+        hq: 0,
+        rd: 1,
+        remote: 0,
+        rez: 9,
+        exposure: 1.2,
+        maximum: 9,
+        terminal: true,
+      },
+    };
+    const payout = {
+      type: "activated_card_ability",
+      activation: "payout" as const,
+      credits: 0,
+      clicks: 1,
+    };
+    const steps = [
+      { type: "install_card", cashAfter: 9, credits: 0, clicks: 1 },
+      { type: "rez_card", cashAfter: 9, credits: 0, clicks: 0 },
+      { ...payout, cashAfter: 11 },
+      { ...payout, cashAfter: 13 },
+    ];
+    expect(traceIncome(context(9, 5), initial, after, steps)).toMatchObject({
+      kind: "reserve",
+      amount: 2,
+      required: 5,
+      tempo: 0,
+    });
+    expect(traceIncome(context(9, 2), initial, after, steps)).toMatchObject({
+      kind: "surplus",
+      tempo: 1,
+    });
+  });
   it("values lower early access ahead of an unnecessary second layer", () => {
     const base = {
       ...board(5),
