@@ -95,6 +95,80 @@ describe("Credit use on the selected path", () => {
     credits: 0,
     cashAfter,
   });
+  it("prices each activation net of preparation, including the lost ICE", () => {
+    const c = context(5),
+      b = board(5);
+    const install = {
+      type: "install_card",
+      cashAfter: 5,
+      credits: 0,
+      clicks: 1,
+    };
+    const rez = { type: "rez_card", cashAfter: 4, credits: 1, clicks: 0 };
+    const payout = {
+      type: "activated_card_ability",
+      activation: "payout" as const,
+      cashAfter: 6,
+      credits: 0,
+      clicks: 1,
+    };
+    const sale = { ...payout, activation: "ice_sale" as const, cashAfter: 8 };
+    expect(traceIncome(c, b, board(6), [install, rez, payout])).toMatchObject({
+      activationAt: 2,
+      amount: 2,
+      tempo: 0,
+    });
+    expect(
+      traceIncome(c, b, board(7), [{ ...payout, cashAfter: 7 }]),
+    ).toMatchObject({ amount: 2, tempo: 1 });
+    const receipt = traceIncome(c, b, board(8), [install, rez, sale]);
+    expect(receipt).toMatchObject({ amount: 4, tempo: 0, kind: "surplus" });
+    expect(
+      positionDelta(
+        c,
+        { ...b, ice: 2, activeIce: 2 },
+        { ...board(8), ice: 1, activeIce: 1 },
+        receipt,
+      ).defense,
+    ).toBe(-6);
+    expect(
+      traceIncome(c, b, board(1), [
+        install,
+        rez,
+        sale,
+        { type: "advance_card", credits: 7, cashAfter: 1, clicks: 1 },
+      ]),
+    ).toMatchObject({ kind: "payment", required: 7, at: 3 });
+  });
+  it("values lower early access ahead of an unnecessary second layer", () => {
+    const base = {
+      ...board(5),
+      ice: 1,
+      centralLayers: { hq: 1, rd: 0 },
+      attack: {
+        hq: 0,
+        rd: 1,
+        rez: 0,
+        maximum: 1,
+        terminal: false,
+        exposure: 0,
+        remote: 0,
+      },
+    };
+    const next = { ...base, ice: 2, centralLayers: { hq: 2, rd: 0 } };
+    const first = {
+      ...next,
+      centralLayers: { hq: 1, rd: 1 },
+      attack: { ...base.attack, rd: 0 },
+    };
+    expect(positionDelta(context(5), base, next).defense).toBe(3);
+    expect(
+      positionDelta(context(5), base, next, undefined, true).defense,
+    ).toBeLessThan(0);
+    expect(
+      positionDelta(context(5), base, first, undefined, true).defense,
+    ).toBeGreaterThan(3);
+  });
   const burst = { type: "play_operation", credits: 5, cashAfter: 9 };
   it("does not attribute a payment already covered by later receipts", () => {
     const c = context(4),

@@ -1492,6 +1492,72 @@ describe("Corp strategic offer comparison before commitment", () => {
     },
   );
 
+  const receipts = {
+    ...followUp,
+    followUpOffers: true,
+    resolveTies: true,
+    incomeActions: true,
+  } as const;
+  it("requires explicit binding and measured credit use for the income and opening trials", () => {
+    const { purposeCredits, ...unmeasured } = receipts;
+    expect(purposeCredits).toBe(true);
+    expect(() => run(unmeasured)).toThrow("corp_strategy:experiment_config");
+    expect(() => run({ ...followUp, earlyDefense: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+  });
+  it(
+    "projects collection after rez and yields to a retained installation",
+    { timeout: 120000 },
+    () => {
+      const revised = run(
+        receipts,
+        "4f163e677a035b36680a760cd8ffd96a",
+        {
+          corp: deck("standard_corp_dr_dreffs_letzte_visite"),
+          runner: deck("standard_runner_trq19_a2_1"),
+        },
+        99,
+      );
+      const c = revised.choices.find((c) => c.index === 96)!;
+      expect(
+        c.options[c.selected]!.outlook!.steps.map(
+          (s) => s.activation ?? s.type,
+        ),
+      ).toEqual(["rez_card", "payout", "payout"]);
+      expect(
+        revised.batch.positionReviews!.find((r) => r.index === 97),
+      ).toMatchObject({ reason: "protected", matched: false });
+      expect(revised.game.actionSequence[98]!.actionType).toBe(
+        "activated_card_ability",
+      );
+    },
+  );
+  it(
+    "keeps the first HQ stop without paying for a redundant second layer",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        { ...receipts, earlyDefense: true },
+        "287f9f4687a0b3be5a4e734337bc889c",
+        {
+          corp: deck("standard_corp_chrome_rush_bureau"),
+          runner: deck("standard_runner_ice_destruction_runner"),
+        },
+        19,
+      );
+      const first = r.choices.find((c) => c.index === 16)!;
+      expect(first.options[first.selected]!.site).toBe("hq");
+      const c = r.choices.find((c) => c.index === 17)!;
+      const second = c.options.find((o) => o.site === "hq")!.outlook!;
+      const keep = c.options[c.selected]!.outlook!;
+      expect(second.after.centralLayers).toEqual({ hq: 2, rd: 1 });
+      expect(keep.after.centralLayers).toEqual({ hq: 1, rd: 1 });
+      expect(keep.after.attack).toEqual(second.after.attack);
+      expect(keep.after.cash - second.after.cash).toBe(2);
+      expect(keep.steps[0]!.type).toBe("gain_credit");
+    },
+  );
   it("requires bound follow-up offers for the equal-value comparison", () => {
     expect(() => run({ ...followUp, resolveTies: true })).toThrow(
       "corp_strategy:experiment_config",

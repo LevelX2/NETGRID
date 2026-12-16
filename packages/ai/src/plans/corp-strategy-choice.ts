@@ -62,6 +62,8 @@ export type CorpStrategyExperiment =
       purposeCredits?: true;
       followUpOffers?: true;
       resolveTies?: true;
+      incomeActions?: true;
+      earlyDefense?: true;
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
@@ -78,6 +80,8 @@ export type CorpStrategyRequest = {
   purposeCredits?: true;
   followUpOffers?: true;
   resolveTies?: true;
+  incomeActions?: true;
+  earlyDefense?: true;
   protectionTrial?:
     | import("./corp-protection-allocation").ProtectionTaskTrial
     | import("./corp-opening-choice").OpeningTrial;
@@ -197,7 +201,9 @@ export function compareCorpStrategies(
       ? role !== "completion" && role !== "execution"
       : role === "score" || role === "defense" || role === "economy";
   const unavailable =
-    mid && (!request.context.position.turnSerial || !core(main.role));
+    mid &&
+    ((!request.context.position.turnSerial && !request.earlyDefense) ||
+      !core(main.role));
   const restriction = unavailable
     ? "outside_midgame"
     : locked
@@ -354,6 +360,16 @@ export function compareCorpStrategies(
   if (referenceIndex < 0) throw Error("corp_strategy:missing_reference");
   const block =
     restriction ??
+    (request.earlyDefense &&
+    request.context.position.turnSerial === 0 &&
+    !entries.some(
+      (x) =>
+        x.option.provider === "defense" &&
+        (x.option.site === "hq" || x.option.site === "rd") &&
+        x.option.investment === "install_card",
+    )
+      ? "outside_midgame"
+      : null) ??
     (referenceHead.ownsCurrentTurnScoreBudget ||
     referenceHead.scoreWindow === "same_turn_closeout"
       ? "bound_score"
@@ -390,6 +406,8 @@ export function compareCorpStrategies(
           entries,
           request.purposeCredits,
           request.followUpOffers,
+          request.incomeActions,
+          request.earlyDefense,
         )
       : undefined;
   const facts: CorpStrategicInput = {

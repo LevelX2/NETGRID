@@ -1,4 +1,4 @@
-import { reviewIceLayer } from "./ice-layer-review";
+import { reviewIceLayer, openingCover } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -1167,6 +1167,7 @@ export function strategicDefenseInvestments(
   context: PlanSchedulerContext,
   remoteOnly: boolean,
   review?: import("../../plans/corp-installation-review").InstallationReview,
+  earlyDefense = false,
 ): Array<{
   defenseId: string;
   actionId: string;
@@ -1250,6 +1251,14 @@ export function strategicDefenseInvestments(
         actionId: review.action,
         layer,
       });
+  }
+  if (earlyDefense && !remoteOnly) {
+    for (const x of openingCover(context))
+      if (
+        !materializedActionIds.has(x.actionId) &&
+        !offers.some((y) => y.actionId === x.actionId)
+      )
+        offers.push(x);
   }
   return offers;
 }

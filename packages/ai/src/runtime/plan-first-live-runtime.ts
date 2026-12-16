@@ -412,6 +412,7 @@ export function choosePlanFirstLiveAction(
               base,
               base !== context,
               review,
+              options.corpStrategyRequest?.earlyDefense,
             ).flatMap(({ defenseId, actionId, layer }) => {
               const variant = withStrategicDefense(base, defenseId, layer);
               const scheduled = runPlanScheduler({

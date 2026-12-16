@@ -331,17 +331,25 @@ function abilityValue(c: Context, o: Offer) {
   const sale = o.liquidation;
   // The sale amount is conditional. No increase to cash or score budget.
   const preparation = sale
-    ? (sale.currentProtection === "preserved" &&
-      backed &&
-      !threatened &&
-      o.creditUse?.closes &&
-      sale.protectedSales > 0
-        ? sale.recoveryInHand
-          ? 16
-          : 12
-        : -32) -
-      3 * sale.remainingRez -
-      2 * sale.saleClicks
+    ? o.outlook?.receipts
+      ? o.outlook.steps.some((s) => s.activation === "ice_sale") &&
+        o.outlook.receipts.funded &&
+        (o.outlook.income?.kind === "payment" ||
+          o.outlook.income?.kind === "defense" ||
+          o.outlook.income?.kind === "reserve")
+        ? 0
+        : -32
+      : (sale.currentProtection === "preserved" &&
+        backed &&
+        !threatened &&
+        o.creditUse?.closes &&
+        sale.protectedSales > 0
+          ? sale.recoveryInHand
+            ? 16
+            : 12
+          : -32) -
+        3 * sale.remainingRez -
+        2 * sale.saleClicks
     : 0;
   return partner + cash + delay + sacrifice + score + tempo + preparation;
 }
@@ -373,6 +381,7 @@ export function explainCorpStrategy(input: CorpStrategicInput) {
         before,
         comparable ? after : before,
         comparable ? o.outlook!.income : undefined,
+        o.outlook!.earlyDefense,
       );
       if (comparable)
         components.abilities = Math.round(abilityValue(context, o) / 3);

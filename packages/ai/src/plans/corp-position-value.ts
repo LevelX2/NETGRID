@@ -41,6 +41,7 @@ export function positionBoard(
   input: AiDecisionInput,
   v: Board,
   window: CorpRunnerWindowRiskProjection,
+  earlyDefense = false,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const risk = next
@@ -91,6 +92,14 @@ export function positionBoard(
     secondTurn,
     futureBudget: !!budget,
     ice: ice.length,
+    ...(earlyDefense
+      ? {
+          centralLayers: {
+            hq: v.servers.find((s) => s.id === "hq")!.ice.length,
+            rd: v.servers.find((s) => s.id === "rd")!.ice.length,
+          },
+        }
+      : {}),
     activeIce: ice.filter((i) => i.rezzed).length,
     pressureHQ: own.gripOrHq.filter((c) => c.type === "agenda").length,
     overload: Math.max(0, own.gripOrHq.length - own.maxHandSize),
@@ -106,10 +115,18 @@ export function positionBoard(
 }
 type Position = Frozen<ReturnType<typeof positionBoard>>;
 
-type ReceiptStep = { type: string; cashAfter: number; credits: number };
+type ReceiptStep = {
+  activation?: "ice_sale" | "payout";
+  clicks?: number;
+  type: string;
+  cashAfter: number;
+  credits: number;
+};
 export type IncomeUse = {
   kind: "no_income" | "payment" | "defense" | "reserve" | "buffer" | "surplus";
   amount: number;
+  activationAt?: number;
+  tempo?: number;
   required: number;
   payment: string | null;
   at: number | null;
@@ -125,18 +142,64 @@ export function traceIncome(
 ): IncomeUse {
   const first = steps[0];
   if (!first) throw Error("corp_position:missing_receipt");
-  const amount =
+  const receipt = steps.findIndex((s) => s.activation);
+  const start =
     first.type === "gain_credit" || first.type === "play_operation"
-      ? Math.max(0, first.cashAfter - c.position.corpCredits)
-      : 0;
+      ? 0
+      : receipt;
+  const amount =
+    start < 0
+      ? 0
+      : Math.max(
+          0,
+          steps[start]!.cashAfter -
+            (start === 0
+              ? c.position.corpCredits
+              : steps[start - 1]!.cashAfter),
+        );
+  // Count only consecutive collections. Compare with the same clicks
+  // spent on basic credits, including investment costs. Never reward a
+  // sacrifice for cash alone or a credit already used to fund the plan.
+  let extra = 0;
+  if (
+    receipt >= 0 &&
+    steps[receipt]!.activation === "payout" &&
+    steps
+      .slice(0, receipt)
+      .every((s) => s.type === "install_card" || s.type === "rez_card")
+  ) {
+    let end = receipt;
+    while (steps[end + 1]?.activation === "payout") end++;
+    const clicks = steps.slice(0, end + 1).reduce((n, s) => {
+      if (s.clicks === undefined)
+        throw Error("corp_position:missing_income_clicks");
+      return n + s.clicks;
+    }, 0);
+    extra = Math.max(
+      0,
+      steps[end]!.cashAfter - c.position.corpCredits - clicks,
+    );
+  }
   const use = (
     kind: IncomeUse["kind"],
     required = 0,
     at: number | null = null,
     payment: string | null = null,
-  ): IncomeUse => ({ kind, amount, required, at, payment });
+  ): IncomeUse => ({
+    kind,
+    amount,
+    required,
+    at,
+    payment,
+    ...(receipt >= 0
+      ? {
+          activationAt: receipt,
+          tempo: kind === "surplus" ? Math.min(3, extra) : 0,
+        }
+      : {}),
+  });
   if (!amount) return use("no_income");
-  for (let i = 1; i < steps.length; i++) {
+  for (let i = start + 1; i < steps.length; i++) {
     const prev = steps[i - 1]!,
       step = steps[i]!;
     if (
@@ -220,6 +283,7 @@ export function positionDelta(
   before: Position,
   after: Position,
   income?: IncomeUse,
+  earlyDefense = false,
 ) {
   const a = positionComponents(c, before, !!income),
     b = positionComponents(c, after, !!income);
@@ -227,6 +291,35 @@ export function positionDelta(
   // A demonstrated payment earns one click of tempo, never a second
   // credit for the receipt or the rez already present on the final board.
   if (income?.kind === "payment") b.funding += 3;
+  b.resources += income?.tempo ?? 0;
+  if (earlyDefense && before.attack && after.attack) {
+    // Reward reducing the worst accessible central, then breaking the
+    // symmetry if both had been open. No premium per installed layer.
+    const risk = (r: NonNullable<Position["attack"]>) =>
+      Math.max(r.hq, r.rd) + 0.5 * (r.hq + r.rd);
+    b.defense += Math.round(6 * (risk(before.attack) - risk(after.attack)));
+    if (!before.centralLayers || !after.centralLayers)
+      throw Error("corp_position:missing_central_layers");
+    for (const site of ["hq", "rd"] as const) {
+      const layers =
+        after.centralLayers[site] - Math.max(1, before.centralLayers[site]);
+      if (layers > 0 && after.attack[site] >= before.attack[site]) {
+        // Remove the generic construction and deck bonuses plus the
+        // opportunity cost of an extra install with no measured benefit.
+        b.defense -= layers * 6;
+        b.deck -=
+          layers *
+          (c.tools.some(
+            (w) =>
+              w.goal === "central_protection" &&
+              w.groups.length > 0 &&
+              w.groups.every((g) => g.inHand > 0),
+          )
+            ? 2
+            : 0);
+      }
+    }
+  }
   return b;
 }
 export function totalPosition(parts: ReturnType<typeof positionComponents>) {
