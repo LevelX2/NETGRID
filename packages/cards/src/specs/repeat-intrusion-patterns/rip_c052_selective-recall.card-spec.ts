@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Selektiver Rückruf",
         rulesText:
-          "Spiele diese Karte nur, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche den Stack des Runners und wähle dann eine Karte. Trashe alle installierten Kopien der gewählten Karte. Lege alle Kopien der gewählten Karte aus dem Stack des Runners in seine Ablage. Danach muss der Runner seinen Stack mischen.",
+          "Nur spielbar, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche seinen Stack und wähle eine Karte. Trashe alle installierten Kopien. Lege alle Kopien aus dem Stack in die Runner-Ablage. Danach mischt der Runner seinen Stack.",
       },
     },
   },

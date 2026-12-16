@@ -110,6 +110,8 @@ const subtypeLabels = {
   tech: ["Tech", "Tech"],
   territory: ["Territorium", "Territory"],
   fixer: ["Fixer", "Fixer"],
+  hidden: ["Verborgen", "Hidden"],
+  nomad: ["Nomad", "Nomad"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
@@ -385,15 +387,14 @@ if (checkOnly) {
         ? renderFaces.map((face) => ({ ...face, title: "" }))
         : renderFaces,
     );
-    for (const { faces } of renderBatch) {
-      for (const face of faces) {
-        const layout = layouts[face.id];
-        assert.ok(
-          !layout.belowProfileMinimum,
-          `RULE_TEXT_EXCEEDS_FRAME: ${face.id} (${layout.ruleFont}px)`,
-        );
-      }
-    }
+    const overflows = renderFaces
+      .filter(({ id }) => layouts[id].belowProfileMinimum)
+      .map(({ id }) => `${id} (${layouts[id].ruleFont}px)`);
+    assert.equal(
+      overflows.length,
+      0,
+      `RULE_TEXT_EXCEEDS_FRAME: ${overflows.join(", ")}`,
+    );
     const destination = preview
       ? await createRipPreviewDirectory(root, preview)
       : imageRoot;

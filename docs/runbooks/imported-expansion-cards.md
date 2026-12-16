@@ -13,7 +13,7 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Alle 154 RIP-Karten haben eigene Illustrationen. Für 124 davon sind
+spielbaren Stand. Alle 154 RIP-Karten haben eigene Illustrationen. Für alle 154 sind
 Vollkarten mit der endgültigen Titelschrift in Deutsch und Englisch aktiv. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
@@ -190,12 +190,9 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Alle 154 RIP-Karten verwenden eigene NETGRID-Illustrationen. Die 248
-aktiven Bilder der bisherigen 124 Karten behalten ihre geprüfte
-Impact-Titelschrift. Für die neuen 30 Karten bleiben die 60 DE/EN-Vorlagen
-ohne Titel separat; die Referenz-Vollbilder dieses Pakets sind keine
-registrierten Spielflächen. Die Aktivierung folgt erst nach lokalem Setzen
-und Prüfen der endgültigen Titelschrift.
+Alle 154 RIP-Karten verwenden eigene NETGRID-Illustrationen. Die 308
+aktiven Vollkarten in Deutsch und Englisch wurden mit Impact gesetzt und
+vor der Aktivierung gesichtet. Die titellosen Vorlagen bleiben separat.
 
 ## Prüfstand
 
