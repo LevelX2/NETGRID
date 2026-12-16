@@ -1,3 +1,4 @@
+import { ownUninstallablePrograms } from "../../mechanics/own-uninstallable-programs";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -7,31 +8,17 @@ import type {
 } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { removeFromAllZones } from "../state/zone-mutation";
+import { shuffleRunnerStackInState } from "../hidden-zone/runner-stack-shuffle";
 import {
-  hiddenZoneSearchActivationHandlerHost,
-  returnRunnerInstalledProgramsToGripForAccess,
-  shuffleRunnerStack,
-} from "../engine-runtime-internal/runtime-port-bindings";
-import { startSearchStackInstallActivation } from "../hidden-zone/search-choice-activations";
+  startSearchStackInstallActivation,
+  type HiddenZoneSearchActivationHost,
+} from "../hidden-zone/search-choice-activations";
 import { selectedChoiceIds } from "./choice-validation";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export const RUNNER_UNINSTALL_FOR_STACK_INSTALL =
   "runner_effect.uninstall_two_programs_for_stack_install";
 export const RESERVED_PROGRAM_SEARCH_INSTALL = "two_reserved_credits";
-
-export function ownUninstallablePrograms(state: GameState) {
-  return state.runner.rig.programs.filter((id) => {
-    const card = state.cardInstances[id];
-    return (
-      card?.controller === "runner" &&
-      card.owner === "runner" &&
-      card.zone.side === "runner" &&
-      card.zone.zone === "rig" &&
-      definitionFor(state, id).type === "program"
-    );
-  });
-}
 
 export function startRunnerUninstallForStackInstall(
   state: GameState,
@@ -73,6 +60,10 @@ export function resolveRunnerUninstallForStackInstall(
   state: GameState,
   action: LegalAction,
   player: PlayerAction,
+  host: {
+    returnInstalledProgramsToGrip: (ids: readonly CardInstanceId[]) => void;
+    searchActivationHost: () => HiddenZoneSearchActivationHost;
+  },
 ) {
   const choice = state.pendingChoice;
   const source = choice?.sourceCardInstanceId;
@@ -124,7 +115,7 @@ export function resolveRunnerUninstallForStackInstall(
   // Detach a selected hosted program before its selected Daemon; unrelated
   // children still use the regular departure and trash lifecycle.
   for (const id of ordered) {
-    returnRunnerInstalledProgramsToGripForAccess(state, [id]);
+    host.returnInstalledProgramsToGrip([id]);
     if (!state.runner.grip.includes(id))
       throw Error("runner_program_uninstall_failed");
     removeFromAllZones(state, id);
@@ -136,18 +127,15 @@ export function resolveRunnerUninstallForStackInstall(
       zone: { side: "runner", zone: "stack" },
     };
   }
-  shuffleRunnerStack(state, [31, source, state.stateVersion]);
+  shuffleRunnerStackInState(state, [31, source, state.stateVersion]);
   delete state.pendingChoice;
-  startSearchStackInstallActivation(
-    hiddenZoneSearchActivationHandlerHost(state, action),
-    {
-      sourceCardId: source,
-      sourceDefinitionId: definition,
-      filter: "program",
-      installCost: RESERVED_PROGRAM_SEARCH_INSTALL,
-      shuffleAfterwards: true,
-    },
-  );
+  startSearchStackInstallActivation(host.searchActivationHost(), {
+    sourceCardId: source,
+    sourceDefinitionId: definition,
+    filter: "program",
+    installCost: RESERVED_PROGRAM_SEARCH_INSTALL,
+    shuffleAfterwards: true,
+  });
   action.payload = {
     ...action.payload,
     runnerRecombinedSourceDefinitionId: definition,

@@ -1,7 +1,7 @@
 import {
   lastCorpTurnScoring,
   runnerAgendaScorePayoutUses,
-} from "../../game/corp/recent-corp-agenda-score";
+} from "../../mechanics/recent-corp-agenda-score";
 import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,

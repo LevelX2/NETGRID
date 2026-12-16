@@ -9,7 +9,6 @@ import { definitionFor } from "../state/card-server-lookup";
 import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
 import { rollDeterministicDie } from "../state/draw-random";
 import { selectedChoiceIds } from "../choices/choice-validation";
-import { returnRunnerInstalledProgramsToGripForAccess } from "../engine-runtime-internal/runtime-port-bindings";
 
 export const RUNNER_END_PROGRAM_ROLL_SOURCE = "runner_end.program_return_roll";
 
@@ -118,6 +117,9 @@ export function resolveRunnerEndProgramRoll(
   state: GameState,
   action: LegalAction,
   player: PlayerAction,
+  returnInstalledProgramsToGrip: (ids: readonly CardInstanceId[]) => {
+    publicPayload: Record<string, string | number | boolean>;
+  },
 ) {
   const choice = state.pendingChoice,
     id = choice?.sourceCardInstanceId;
@@ -145,7 +147,7 @@ export function resolveRunnerEndProgramRoll(
   const card = state.cardInstances[target]!;
   const publicDefinitionId = card.faceup ? card.definitionId : undefined;
   delete state.pendingChoice;
-  const moved = returnRunnerInstalledProgramsToGripForAccess(state, [target]);
+  const moved = returnInstalledProgramsToGrip([target]);
   const returned = state.runner.grip.includes(target);
   action.payload = {
     ...action.payload,

@@ -1,3 +1,8 @@
+import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
+export {
+  isConcealedRunnerResource,
+  resolveHiddenRunnerResourceSlot,
+} from "../../mechanics/concealed-runner-resource-state";
 import {
   projectedIceSubtypeSet,
   filterIceStrengthIncrease,
@@ -25,7 +30,6 @@ import { resolvedDefinitionFor as effectiveDefinitionFor } from "../state/card-s
 import {
   hiddenRunnerResourceSlotId,
   hiddenVisibleCardId,
-  runnerResourceDefinitionCanBeConcealed,
 } from "./hidden-card-slot";
 export { hiddenRunnerResourceSlotId } from "./hidden-card-slot";
 // ARCH-6 read-only View-Helfer.
@@ -1435,27 +1439,6 @@ function corpIcePositionLabel(
   const position = server ? server.ice.indexOf(id) + 1 : 0;
   const positionSuffix = position > 0 ? ` Position ${position}` : "";
   return `ICE auf ${serverChoiceDisplayLabel(state, serverId)}${positionSuffix}`;
-}
-
-export function isConcealedRunnerResource(
-  state: GameState,
-  id: CardInstanceId,
-): boolean {
-  if (!state.runner.rig.resources.includes(id)) return false;
-  const instance = state.cardInstances[id];
-  if (!instance || instance.faceup) return false;
-  return runnerResourceDefinitionCanBeConcealed(definitionFor(state, id));
-}
-
-export function resolveHiddenRunnerResourceSlot(
-  state: GameState,
-  slotId: string,
-): CardInstanceId | undefined {
-  return state.runner.rig.resources.find(
-    (id) =>
-      isConcealedRunnerResource(state, id) &&
-      hiddenRunnerResourceSlotId(state, id) === slotId,
-  );
 }
 
 function corpViewerCanSeeCorpCard(

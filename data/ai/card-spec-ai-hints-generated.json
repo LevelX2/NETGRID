@@ -61325,15 +61325,21 @@
             "timing": "action",
             "resource": "credits",
             "target": "economy.burst_credit",
-            "conditional": true,
+            "amountKind": "dynamic",
             "finite": true
           }
         ],
-        "functionSignals": ["economy.runner_credit_burst"],
+        "functionSignals": [
+          "condition.corp_scored_asset_agenda_last_turn",
+          "economy.runner_credit_burst"
+        ],
         "actionTacticSignals": [
           "effect:economy",
           "effect_scope:runner",
           "effect_timing:action"
+        ],
+        "conditions": [
+          { "kind": "requires_corp_scored_asset_agenda_last_turn" }
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {

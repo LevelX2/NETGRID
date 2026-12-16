@@ -35,7 +35,7 @@ export function deriveHintEffects(
           timing: "action",
           resource: "credits",
           target: "economy.burst_credit",
-          conditional: true,
+          amountKind: "dynamic",
           finite: true,
         });
       if (effect.kind === "gain_credits")

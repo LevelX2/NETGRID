@@ -1,4 +1,4 @@
-import { effectiveIceRunSubroutines } from "../game/run/effective-ice-run-subroutines";
+import { effectiveIceRunSubroutines } from "../mechanics/effective-ice-run-subroutines";
 import {
   extraNonStrengthIceSubtypes,
   filterIceStrengthIncrease,

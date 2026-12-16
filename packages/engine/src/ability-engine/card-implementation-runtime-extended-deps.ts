@@ -105,6 +105,25 @@ export type CardImplementationRuntimeExtendedDependencies = {
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
   ) => CardEffectHiddenInfoResult;
+  startRunnerTemporaryConnectionChoice: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+  ) => CardEffectHiddenInfoResult;
+  startRunnerUninstallForStackInstall: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+  ) => CardEffectHiddenInfoResult;
+  startBadPublicityTrade: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
   startTrashUnrezzedIceChoice: (
     state: GameState,
     legalAction: LegalAction,

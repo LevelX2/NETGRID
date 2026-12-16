@@ -268,6 +268,7 @@ export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_liberated_gray_ops_agenda",
   "requires_liberated_black_ops_agenda",
   "requires_corp_scored_black_ops_agenda_last_turn",
+  "requires_corp_scored_asset_agenda_last_turn",
   "requires_accessed_card",
   "requires_remote_server",
   "requires_hq_pressure",

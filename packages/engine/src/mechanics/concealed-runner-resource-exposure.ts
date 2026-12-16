@@ -2,9 +2,9 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import {
   isConcealedRunnerResource,
   resolveHiddenRunnerResourceSlot,
-} from "../game/view/card-view";
+  hiddenRunnerResourceRevealPayload,
+} from "./concealed-runner-resource-state";
 import { hiddenRunnerResourceSlotId } from "../game/view/hidden-card-slot";
-import { hiddenRunnerResourceRevealPayload } from "../game/damage/damage-runtime-context";
 
 export function concealedRunnerResourceExposureSlots(state: GameState) {
   return state.runner.rig.resources.flatMap((id, position) =>

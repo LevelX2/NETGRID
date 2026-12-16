@@ -7,12 +7,11 @@ import type {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor } from "../state/card-server-lookup";
+import { shuffleRunnerStackInState } from "../hidden-zone/runner-stack-shuffle";
 import {
-  installCardHost,
-  returnRunnerInstalledCardToGrip,
-  shuffleRunnerStack,
-} from "../engine-runtime-internal/runtime-port-bindings";
-import { installFreeStackConnection } from "../install/install-card";
+  installFreeStackConnection,
+  type InstallCardHost,
+} from "../install/install-card";
 import { selectedChoiceIds } from "./choice-validation";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 
@@ -36,7 +35,7 @@ function connectionTargets(state: GameState) {
 }
 
 function shuffle(state: GameState, source: CardInstanceId) {
-  shuffleRunnerStack(state, [31, source, state.stateVersion]);
+  shuffleRunnerStackInState(state, [31, source, state.stateVersion]);
 }
 
 export function startRunnerTemporaryConnectionChoice(
@@ -98,10 +97,11 @@ export function startRunnerTemporaryConnectionChoice(
 }
 
 export function resolveRunnerTemporaryConnectionChoice(
-  state: GameState,
+  host: InstallCardHost,
   action: LegalAction,
   player: PlayerAction,
 ) {
+  const { state } = host;
   const choice = state.pendingChoice;
   const source = choice?.sourceCardInstanceId;
   const definition = choice?.sourceCardDefinitionId;
@@ -132,7 +132,7 @@ export function resolveRunnerTemporaryConnectionChoice(
     throw Error("runner_temporary_connection_selection_invalid");
   const connection = definitionFor(state, cardId);
   delete state.pendingChoice;
-  installFreeStackConnection(installCardHost(state), action, cardId, () =>
+  installFreeStackConnection(host, action, cardId, () =>
     shuffle(state, source),
   );
   const installed = state.runner.rig.resources.includes(cardId);
@@ -160,6 +160,10 @@ export function resolveRunnerTemporaryConnectionChoice(
 export function resolveTemporaryConnectionReturns(
   state: GameState,
   action: LegalAction,
+  returnRunnerInstalledCardToGrip: (
+    state: GameState,
+    cardId: CardInstanceId,
+  ) => void,
 ) {
   const pending = state.temporaryRunnerConnectionReturns;
   if (!pending?.length) return;

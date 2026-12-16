@@ -1,8 +1,8 @@
-import { ownUninstallablePrograms } from "../game/choices/runner-uninstall-for-stack-install";
+import { ownUninstallablePrograms } from "../mechanics/own-uninstallable-programs";
 import {
   lastCorpTurnScoring,
   runnerAgendaScorePayoutUses,
-} from "../game/corp/recent-corp-agenda-score";
+} from "../mechanics/recent-corp-agenda-score";
 import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
