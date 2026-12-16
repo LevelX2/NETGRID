@@ -1232,4 +1232,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1042, "convert_just_passed_ice_subtype"],
   [1042, "icebreaker_abilities_break_subroutine"],
   [1042, "icebreaker_abilities_increase_strength"],
+  [1043, "break_selected_keyword_zero"],
+  [1043, "choose_keyword_from_rezzed_ice_once"],
+  [1043, "icebreaker_abilities_increase_strength"],
 ];

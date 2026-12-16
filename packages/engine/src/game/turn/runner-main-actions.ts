@@ -1,3 +1,4 @@
+import { visibleRezzedIceKeywordChoices } from "../run/visible-rezzed-ice-keyword-choice";
 import {
   availableRunnerHardwareInstallAction,
   bindRunnerHardwareInstallAction,
@@ -685,6 +686,10 @@ export function buildRunnerMainActions(
     const subtypeChange = cardImplementationForDefinitionId(
       sourceDefinition.id,
     )?.icebreakerSubtypeChange;
+    if (subtypeChange?.timing === "runner_main_or_encounter") {
+      actions.push(...visibleRezzedIceKeywordChoices(state, sourceCardId));
+      continue;
+    }
     if (!subtypeChange || subtypeChange.timing !== "runner_main") continue;
     const clickCost = subtypeChange.cost.clicks;
     if (clickCost > 0 && !hasClicks) continue;

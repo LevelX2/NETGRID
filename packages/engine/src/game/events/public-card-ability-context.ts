@@ -17,6 +17,23 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.selectedIceKeywordApplied === true &&
+    isCardDefinitionId(
+      legalAction.payload.selectedIceKeywordSourceDefinitionId,
+    ) &&
+    isCardDefinitionId(
+      legalAction.payload.selectedIceKeywordTargetDefinitionId,
+    ) &&
+    typeof legalAction.payload.selectedSubtype === "string"
+  ) {
+    context.selectedIceKeywordApplied = true;
+    context.selectedIceKeywordSourceDefinitionId =
+      legalAction.payload.selectedIceKeywordSourceDefinitionId;
+    context.selectedIceKeywordTargetDefinitionId =
+      legalAction.payload.selectedIceKeywordTargetDefinitionId;
+    context.selectedIceKeyword = legalAction.payload.selectedSubtype;
+  }
+  if (
     legalAction.payload?.convertedIceSubtypeApplied === true &&
     isCardDefinitionId(legalAction.payload.sourceDefinitionId) &&
     isCardDefinitionId(legalAction.payload.targetIceDefinitionId)

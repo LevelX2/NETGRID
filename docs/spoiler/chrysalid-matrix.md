@@ -460,7 +460,7 @@ Use credits on Patience only to pay for using Patience. You may spend only credi
 
 #### CM-R006 · Regenmacher / Rainmaker
 
-**Programm – Icebreaker** · Installation 4 · MU 2 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Programm – Icebreaker** · Installation 4 · MU 2 · Stärke 0 · Rare · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r006_rainmaker.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** [0]: Brich eine Subroutine eines ICE mit dem gewählten Schlüsselwort.<br>
 [4]: +2 Stärke.<br>
