@@ -47,6 +47,9 @@ import { selectedOptionalGripInstall } from "../runner/hand-development/optional
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
 import { selectedOptionalTrace } from "../corp/punish/optional-trace";
+import { selectedCorpNegotiatedChoice } from "../corp/punish/negotiated-exchange";
+import { selectedRunnerNegotiatedResponse } from "../runner/defense-recovery/negotiated-response";
+import { isNegotiatedExchangeChoice } from "../actions/negotiated-choice-facts";
 import { selectedCorpStartTagRoll } from "../corp/punish/start-tag-roll";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
@@ -945,6 +948,13 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (isNegotiatedExchangeChoice(choice.source))
+    return resolved(
+      input.side === "corp"
+        ? selectedCorpNegotiatedChoice(input, action, currentPortfolio)
+        : selectedRunnerNegotiatedResponse(input, action, currentPortfolio),
+      "resident_negotiated_exchange",
     );
   if (input.side === "corp" && choice.source === "card_effect.optional_trace")
     return resolved(

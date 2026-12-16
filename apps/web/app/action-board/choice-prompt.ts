@@ -175,6 +175,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptHqOperationReview", {
         count: choice.maxSelections,
       });
+    case "negotiated_exchange_amount":
+      return actionPresentationText(locale, "choicePromptNegotiationAmount");
+    case "negotiated_exchange_targets":
+      return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "negotiated_exchange_response":
+      return actionPresentationText(locale, "choicePromptNegotiationResponse");
     case "matched_runner_hand_discard":
       return actionPresentationText(
         locale,

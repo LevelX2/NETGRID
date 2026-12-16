@@ -1,3 +1,4 @@
+import { NEGOTIATED_EXCHANGE_TARGETS, negotiatedTargetKnownTo } from "../state/negotiated-target-visibility";
 import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
@@ -343,6 +344,10 @@ function visibleChoiceOptionValue(
   option: ChoiceRequest["options"][number],
 ): ChoiceRequest["options"][number]["value"] | undefined {
   if (option.value === undefined || choice.traceCorpPayment) return undefined;
+  if (choice.source === NEGOTIATED_EXCHANGE_TARGETS && typeof option.value === "string") {
+    const target = state.cardInstances[option.value];
+    if (!target || !negotiatedTargetKnownTo(target, choice.side)) return undefined;
+  }
   if (
     choice.source.startsWith(
       "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:",

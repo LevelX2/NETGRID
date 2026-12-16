@@ -8,6 +8,7 @@ import type {
 } from "../../plans/plan-scheduler";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { automaticRunIncomeFacts } from "../../corp/economy/automatic-run-income-choice";
+import { isNegotiatedExchangeChoice } from "../../actions/negotiated-choice-facts";
 import { isCorpHqRetainPaymentChoice } from "../corp-hq-retain-payment-facts";
 import { isRunnerInstalledExposureChoice } from "../../runner/expose-information/expose-installed-choice-plan";
 import { isPaidLocalAdvancementChoice } from "../../corp/score/score-paid-advancement-choice";
@@ -36,6 +37,7 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
+  if (isNegotiatedExchangeChoice(context.input.playerView.pendingChoice?.source)) return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&

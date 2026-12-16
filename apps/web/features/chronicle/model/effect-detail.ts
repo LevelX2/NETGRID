@@ -439,6 +439,27 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "negotiated_exchange") {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const amount = effect.amount;
+    if (!source || amount === undefined) throw Error("negotiation_event_unbound");
+    if (effect.negotiationStage === "offered")
+      return say("negotiationOffered", { amount }, "card");
+    if (effect.negotiationStage === "declined")
+      return say("negotiationDeclined", { amount }, "card");
+    if (effect.negotiationStage === "unavailable")
+      return say("negotiationUnavailable", {}, "card");
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (effect.negotiationStage !== "accepted" || !target ||
+        effect.negotiationPayerCreditsAfter === undefined ||
+        effect.negotiationPayeeCreditsAfter === undefined)
+      throw Error("negotiation_result_unbound");
+    return say("negotiationAccepted", {
+      amount, card: target,
+      payerCredits: effect.negotiationPayerCreditsAfter,
+      payeeCredits: effect.negotiationPayeeCreditsAfter,
+    }, "card");
+  }
   if (effect.kind === "matched_hand_discard")
     return say(
       effect.reason === "corp_discarded"

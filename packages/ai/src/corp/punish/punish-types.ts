@@ -59,6 +59,7 @@ export type CorpPunishCampaignSignal = {
     runAttempts: number;
     tagOn: number;
   };
+  negotiatedChoice?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
   optionalTraceChoice?: {
     actionId: string;
     choiceId: string;

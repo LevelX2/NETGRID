@@ -1,0 +1,16 @@
+# Gruppe 1: Angebote und Annahme
+
+Ausgangsbestand: PR #28, Commit 75c2a8285dda6215e77d10ebf47c17216d0e1eff. Die 124 vorhandenen CardSpecs und Printings decken 63 Korp- und 61 Runner-Quellen ab. Alle 30 im Auftrag genannten Quellen sind dort noch nicht implementiert.
+[Bildplan der 30 neuen Motive](bildplan.md).
+
+## RIP-C047 · Schmiergeld / Corporate Payoff
+
+Quelle: RIP-Korp-PDF, Seite 6, Zeile 2 Spalte 3; Operation – Gray Ops, 0 Credits, Uncommon. App-ID 1286. Die Aktion aus dem ersten Satz bleibt auch bei Ablehnung erhalten. Für „any 1 non-agenda card“ wird der Spielbereich beider Seiten als Standardzielraum verwendet: keine Suche in Hand, Stapel, Archiven oder Heap ohne gedruckten Suchbefehl. Die Bedingungen binden einen verfügbaren Betrag (Null zulässig) und genau ein legales Ziel vor der Antwort; ohne installiertes Ziel kann kein bindendes Angebot eröffnet werden. Bei Annahme werden Angebotsdaten revalidiert, Credits transferiert und die Karte entfernt und erst dann exponiert. Entfernen ist nicht Trash. Es löst trotzdem reguläre Folgen eines Zonenwechsels und der Entfernung einer installierten Quelle aus. Öffentliche Ereignisse führen vor Annahme nur Betrag und Stückzahl, nach Annahme zusätzlich die exponierte Karte und beide Vorräte. Verdeckte IDs bleiben Engine-intern.
+
+[Bildoriginal](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c047.png) (unverändertes natives PNG; SHA-256 `b42a7339dbde3cfc95c318082c01f3c6946c7623d7167807520029a0e8075d4c`). [DE](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-de-96b1eb0480db2b6f.webp) · [EN](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-en-2eb27f74f2e6c362.webp). In beiden Größen bleiben die vom Aktenschrank eingezogene rote Mappe und seine ausgestoßenen Münzen unter der Titelzone sichtbar.
+
+Gegenprobe: Die echten Annahme-Aktionen scheiterten zunächst mit einem widersprüchlichen `zoneRef` für die entfernte Karte. Nach dem erneuten Einlesen der vom Zonen-Helfer aktualisierten Instanz prüfen dieselben Assertions einen konsistenten Zustand, den unveränderten Alternativkandidaten und die Übereinstimmung des Replay-Hashes. Zusätzlich sind ein Angebot über null, einen Teilbetrag und den ganzen Pool sowie eine Ablehnung abgedeckt.
+
+Native KI-Gegenprobe: `corp.punish_campaign` spielte Schmiergeld, bot 3 Credits und band die installierte Runner-Hardware. `runner.defense_and_recovery` nahm das Angebot an statt es abzulehnen; Entfernung und tatsächlich bewegte Vorräte wurden im Engine-Zustand geprüft. Mit dem niedrigeren Angebot von 1 Credit und teurer gebundenen Hardware war Annahme legal, der Runner lehnte aber ab. Als legale Korp-Alternative wurde „1 Credit nehmen“ tatsächlich ausgeführt und mit dem Angebot verglichen. Die Tests führen die gewählten LegalActions mit der Engine aus; der unterstützte Ablauf verlangt weder Fallback noch Timeout.
+
+Lokale Einzelabnahme: 20 Engine-/Sicht-/Reconnect-Tests, 2 native KI-Tests, 142 Web-/Darstellungs-/Sprachtests und 238 Katalog-/Deck-/Server-Tests grün. Paketgrenzen, KI-Quellstruktur, Erreichbarkeit, Kartenfähigkeits-IDs und erzeugte KI-Hinweise geprüft. Gruppenübergreifende Abnahme und GitHub-CI folgen am Paketstand.

@@ -1211,4 +1211,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1281, "run_zero_base_strength_of_selected_ice_type"],
   [1282, "license_remove_all_tags"],
   [1282, "license_remove_one_tag"],
+  [1286, "negotiate_credit_transfer_for_nonagenda_exile"],
 ];

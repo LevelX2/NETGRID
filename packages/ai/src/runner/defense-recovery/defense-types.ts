@@ -89,6 +89,7 @@ export type RunnerDefenseSignals = {
   forgoUnsafeRunCapacity: boolean;
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
+  negotiatedChoiceBinding?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
   discardChoiceBinding?: RunnerDiscardChoiceBinding;
   damageReplacementBinding?: {
     actionId: string;
@@ -163,6 +164,7 @@ export type DefenseState = {
     | "install_defense_support"
     | "build_hand_buffer"
     | "build_reaction_reserve"
+    | "negotiated_response"
     | "discard_window"
     | "replace_damage"
     | "back_up_trashed_programs"
