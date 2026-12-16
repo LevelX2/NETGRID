@@ -1,3 +1,8 @@
+import type {
+  corpOfferDeck,
+  CorpOfferGoal,
+} from "../simulation/corp-offer-deck";
+import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
@@ -25,6 +30,30 @@ export const corpStrategicRoles = {
   "corp.hand_and_agenda_management": "hand",
   "corp.complete_turn": "completion",
 } as const;
+export type Frozen<T> = T extends object
+  ? { readonly [K in keyof T]: Frozen<T[K]> }
+  : T;
+export type CorpStrategicContext = {
+  deck: ReturnType<typeof corpOfferDeck>;
+  position: CorpPositionFeatures;
+  pointsToWin: number;
+  tools: {
+    goal: CorpOfferGoal;
+    groups: { name: string; inDeck: number; inHand: number }[];
+  }[];
+  intent: {
+    active: string;
+    phase: string;
+    decisions: number;
+    reserve: {
+      kind: string;
+      required: number;
+      available: number | null;
+      satisfied: boolean;
+    };
+  };
+};
+
 export type CorpStrategicRole =
   (typeof corpStrategicRoles)[keyof typeof corpStrategicRoles];
 
@@ -325,6 +354,21 @@ export function describeStrategyLine(
           ? server
           : "remote";
   const frame = line.projectedFrame;
+  const quote = a.payload?.postInstallRezQuoteFinalCredits;
+  const installation =
+    a.type === "install_card" &&
+    a.payload?.placement === "ice" &&
+    typeof quote === "number" &&
+    Number.isSafeInteger(quote) &&
+    quote >= 0
+      ? {
+          rez: quote,
+          shortfall: Math.max(
+            0,
+            quote + actionCreditCost(a) - s.input.playerView.own.credits,
+          ),
+        }
+      : null;
   const role = strategicRole(h.rootPlanModuleId),
     provider = strategicRole(h.moduleId);
   return {
@@ -345,6 +389,7 @@ export function describeStrategyLine(
       provider,
       site: kind,
       investment: order?.kind ?? a.type,
+      installation,
       immediate: {
         clicks: actionClickCost(a),
         credits: actionCreditCost(a),
@@ -357,6 +402,8 @@ export function describeStrategyLine(
           role: strategicRole(o.head.rootPlanModuleId),
           provider: strategicRole(o.head.moduleId),
           use: o.candidate.actionType,
+          clicks: actionClickCost(currentStep(s, o.head)),
+          credits: actionCreditCost(currentStep(s, o.head)),
         })),
         remainingCredits: { ...frame.ownCredits },
         remainingClicks: { ...frame.actionCapacityLedger.unrestricted },

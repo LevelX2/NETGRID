@@ -103,8 +103,20 @@ function assess(c: Context, o: Offer) {
           : Math.max(1, 10 - cap(f.remaining ?? 0, 9))
         : 0);
     if (p.corpCredits < required) parts.funding += Math.min(12, 4 * gain);
+    const use = o.creditUse;
+    if (use) {
+      // The old closed-target bonus is only warranted while the window
+      // remains reachable. A follow-up already counted is not rewarded twice.
+      if (earmarked && closed && !use.onTime) parts.funding -= 22;
+      if (use.closes && use.enables) parts.funding += 9;
+      else if (use.closes && !earmarked) parts.funding += 12;
+      if (use.surplus) parts.funding -= 14;
+      else if (!earmarked && use.reserveGain > 0)
+        parts.funding += 2 * cap(use.reserveGain, 3);
+    }
     if (
       closed &&
+      (!use || use.onTime) &&
       earmarked &&
       budget &&
       p.clicks === o.immediate.clicks + budget.requiredClicks
@@ -267,6 +279,13 @@ function assess(c: Context, o: Offer) {
     )
   )
     parts.progress += 4;
+  if (o.installation && !q?.funded) {
+    // A staged layer still requires its own activation. Do not book a
+    // second charge for a funded path that already covers that ICE.
+    parts.resources -= 3 * cap(o.installation.shortfall, 6);
+    if (o.installation.shortfall && p.clicks === o.immediate.clicks)
+      parts.timing -= 12;
+  }
   // Evaluate only the additional shortfall. Spending an already protected
   // budget for its actual purpose is not itself a loss of liquidity.
   if (!scoreRoute && !a?.direct && o.role !== "score") {
@@ -311,11 +330,15 @@ function abilityValue(c: Context, o: Offer) {
   const sale = o.liquidation;
   // The sale amount is conditional. No increase to cash or score budget.
   const preparation = sale
-    ? (sale.currentProtection === "preserved" && backed && !threatened
+    ? (sale.currentProtection === "preserved" &&
+      backed &&
+      !threatened &&
+      o.creditUse?.closes &&
+      sale.protectedSales > 0
         ? sale.recoveryInHand
-          ? 6
-          : 3
-        : -8) -
+          ? 16
+          : 12
+        : -32) -
       3 * sale.remainingRez -
       2 * sale.saleClicks
     : 0;

@@ -160,6 +160,10 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
     remainingRez: number;
     recoveryInHand: boolean;
     eligibleLayers: number;
+    projectedSales: number;
+    protectedSales: number;
+    creditsAfterSale: number | null;
+    clicksAfterSale: number | null;
     currentProtection: "preserved" | "unknown" | "blocked";
   };
   payback: {

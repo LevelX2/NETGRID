@@ -50,9 +50,24 @@ const extra = [
   "siteNew",
   "scheduleTurns",
   "scheduleIncome",
+  "reachedMilestone",
+  "actualFollowUp",
+  "gapBefore",
+  "gapAfter",
+  "reserveGain",
+  "surplus",
+  "timely",
+  "clicksAfterReceipt",
+  "protectedSales",
+  "netSale",
+  "saleFinancesNeed",
+  "defenseTarget",
+  "scoreTarget",
+  "layerRez",
+  "layerGap",
 ];
 const portfolioNames = [...names, ...extra];
-const portfolioSchema = "corp-strategy-portfolio-v1";
+const portfolioSchema = "corp-strategy-portfolio-v2";
 export function vectors(input) {
   const base = baseVectors(input);
   return base.map((v, i) => {
@@ -105,6 +120,8 @@ export function vectors(input) {
       ...flags.map((k) => Number(a[k])),
     ];
     if (input.portfolio) {
+      assert(Object.hasOwn(o, "creditUse"), "ability:missing_credit_use");
+      const use = o.creditUse;
       const f = o.funding,
         s = o.liquidation,
         r = input.context.intent.reserve;
@@ -133,6 +150,23 @@ export function vectors(input) {
         Number(o.site === "new"),
         o.campaign?.horizonTurns ?? 0,
         o.campaign?.projectedNetCredits ?? 0,
+        Number(!!use?.closes),
+        Number(!!use?.enables),
+        use?.missingBefore ?? 0,
+        use?.shortfall ?? 0,
+        use?.reserveGain ?? 0,
+        Number(!!use?.surplus),
+        Number(!!use?.onTime),
+        use?.clicksLeft ?? 0,
+        s?.protectedSales ?? 0,
+        s?.creditsAfterSale != null
+          ? s.creditsAfterSale - input.context.position.corpCredits
+          : 0,
+        Number(!!s && !!use?.closes),
+        Number(use?.beneficiary === "defense"),
+        Number(use?.beneficiary === "score"),
+        o.installation?.rez ?? 0,
+        o.installation?.shortfall ?? 0,
       );
     }
     assert(

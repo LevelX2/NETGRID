@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { vectors, evaluate, train } from "./lib/corp-midgame-model.mjs";
-import { sample } from "./corp-midgame-study.mjs";
+import { contrast, sample } from "./corp-midgame-study.mjs";
 
 import * as skill from "./lib/corp-ability-model.mjs";
 test("ability evidence is required, order independent and excludes identity", () => {
@@ -34,7 +34,10 @@ test("ability evidence is required, order independent and excludes identity", ()
   input.alternatives.reverse();
   assert.deepEqual(skill.evaluate(m, input), original.reverse());
   input.portfolio = true;
-  for (const o of input.alternatives) o.immediate = { credits: 0, clicks: 1 };
+  for (const o of input.alternatives) {
+    o.immediate = { credits: 0, clicks: 1 };
+    o.creditUse = null;
+  }
   const sale = {
     ...input.alternatives[1],
     liquidation: {
@@ -47,7 +50,20 @@ test("ability evidence is required, order independent and excludes identity", ()
   };
   input.alternatives.push(sale);
   const expanded = skill.vectors(input);
-  assert.equal(expanded[0].length, 65);
+  assert.equal(expanded[0].length, 80);
+  const choice = {
+    reference: 1,
+    selected: 1,
+    options: input.alternatives,
+    bindings: ["a", "b", "c", "d"].map((action) => ({ action })),
+  };
+  const ws = [{ block: null, i: 2, x: input, choice }];
+  assert.equal(sample("seed", ws, "within").chosen.j, 3);
+  assert.notEqual(sample("seed", ws, "between").chosen.j, 3);
+  const group = { corp: "CA", runner: "RA", round: 1 };
+  assert.equal(contrast(group, ["CARA", "C1R1"]), "between");
+  assert.equal(contrast({ ...group, round: 2 }, ["CARA", "C1R1"]), "within");
+  assert.equal(contrast(group, ["C1R1", "CARA"]), "within");
   assert.notDeepEqual(expanded[1], expanded[3]);
   const more = skill.train([{ input, left: 1, right: 3, delta: 1 }]);
   assert.throws(() => skill.evaluate(m, input));

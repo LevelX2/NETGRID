@@ -1137,9 +1137,14 @@ function evaluateDefensePortfolio(
   const existing = proposals.get(centralAllocation);
   if (existing) return existing;
   const valid = validDefenseSignals(signals, context, centralAllocation);
+  const proposal = (
+    context.domain as
+      | import("../../plans/corp-tactical-plan-contracts").CorpPlanDomain
+      | undefined
+  )?.strategicDefenseId;
   const selectedBand = selectedDefensePortfolioBand(
     context,
-    valid,
+    proposal ? valid.filter((s) => s.defenseId === proposal) : valid,
     centralAllocation,
   );
   const evaluation = {
@@ -1152,6 +1157,77 @@ function evaluateDefensePortfolio(
   proposals.set(centralAllocation, evaluation);
   frame.portfolios.set(signals, proposals);
   return evaluation;
+}
+
+// Enumerate executable investments before the single portfolio instance
+// commits to a parent. Every variant still goes through ordinary discovery,
+// assessment, materialization, scheduling and turn search with that parent.
+export function strategicDefenseInvestments(
+  context: PlanSchedulerContext,
+  remoteOnly: boolean,
+) {
+  const d = domain(context);
+  const { signals, selectedBand, materializedActionIds } =
+    evaluateDefensePortfolio(
+      context,
+      d.defenseNeeds,
+      d.centralDefenseAllocation,
+    );
+  if (
+    ["P1", "P2", "P3"].includes(selectedBand.priorityClass) ||
+    engineRandomizedCentralIceInstallNearTie(
+      context,
+      selectedBand.candidates,
+      d.centralDefenseAllocation,
+    )
+  )
+    return [];
+  return signals.flatMap((s) => {
+    if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
+      return [];
+    if (s.kind === "generic") {
+      if (
+        s.urgent ||
+        !["install_ice", "install_defense_support"].includes(s.phase) ||
+        (s.installRoute?.disposition !== "productive" &&
+          !(
+            s.parentKind === "remote" &&
+            s.immediateInstallSupport &&
+            !s.installRoute
+          )) ||
+        s.iceInstallCostSupportActionId ||
+        !["P5", "P6"].includes(corpGenericDefensePriorityClass([s]))
+      )
+        return [];
+    } else if (
+      s.kind !== "score_protection_install" ||
+      !["P4", "P5", "P6"].includes(s.delegatedPriorityClass)
+    )
+      return [];
+    const band = selectedDefensePortfolioBand(
+      context,
+      [s],
+      d.centralDefenseAllocation,
+    );
+    return band.candidates.flatMap(({ candidate }) => {
+      const actionId = candidate.actionId;
+      if (
+        !context.input.legalActions.some(
+          (a) =>
+            a.actionId === actionId &&
+            a.type === "install_card" &&
+            a.payload?.placement === "ice" &&
+            a.payload.serverId === s.serverId,
+        ) ||
+        (!remoteOnly && materializedActionIds.has(actionId)) ||
+        !(s.kind === "generic"
+          ? s.actionIds?.includes(actionId)
+          : actionId === s.actionId)
+      )
+        return [];
+      return [{ defenseId: s.defenseId, actionId }];
+    });
+  });
 }
 
 function exactScoreProtectionParentNeedId(
