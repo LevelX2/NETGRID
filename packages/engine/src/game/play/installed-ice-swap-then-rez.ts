@@ -111,6 +111,7 @@ export function resumeSwappedIceRez(state: GameState, build: RezOffers): void {
     sourceCardDefinitionId: definitionFor(state, step.sourceId).id,
     side: "corp",
     kind: "select_option",
+    presentationKey: "corp_swapped_ice_rez",
     prompt: "Eines der vertauschten ICE zu seinen normalen Kosten rezzen?",
     options: [
       { id: "done", value: "done", label: "Kein weiteres ICE rezzen" },
@@ -121,6 +122,7 @@ export function resumeSwappedIceRez(state: GameState, build: RezOffers): void {
           label: rez.label,
           metadata: {
             targetCardInstanceId: rez.source,
+            targetDefinitionId: definitionFor(state, rez.source).id,
             creditCost: rez.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
             optionKind: "rez",
           },

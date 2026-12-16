@@ -17,6 +17,15 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1159: "Dem getaggten Runner 1 Tag geben",
+  1158: "Eine verborgene Ressource exponieren",
+  1164: "Drei aufeinanderfolgende Programminstallationsaktionen erhalten",
+  1162: "Für den Basis-Link würfeln",
+  1153: "Wasserspeier an Fort mit gerezzter Wall verschieben",
+  1133: "Eine Ressource trashen und ICE passieren",
+  1145: "Passiertes ICE zu Code Gate ändern",
+  1149: "Schlüsselwort gerezzten ICEs wählen",
+  1139: "Hardware-Zusatzaktion kaufen",
   1123: "Run mit −1 Stärke für begegnetes ICE",
   1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
   1125: "Alle Tags entfernen",
@@ -209,6 +218,15 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1159: "Give the tagged Runner 1 tag",
+  1158: "Expose a hidden resource",
+  1164: "Gain three consecutive program installation actions",
+  1162: "Roll a die for Base Link",
+  1153: "Move Gargoyle to a fort with a rezzed Wall",
+  1133: "Trash a resource to pass the ICE",
+  1145: "Convert the passed ICE to Code Gate",
+  1149: "Choose a keyword on rezzed ICE",
+  1139: "Buy hardware install action",
   1123: "Run with encountered ICE at −1 strength",
   1124: "Run with chosen ICE type at base strength 0",
   1125: "Remove all tags",
@@ -325,6 +343,15 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1159: "Donner 1 tag au Runner déjà marqué",
+  1158: "Exposer une ressource cachée",
+  1164: "Gagner trois actions consécutives d’installation de programme",
+  1162: "Lancer le dé pour la liaison de base",
+  1153: "Déplacer la Gargouille vers un fort doté d'un Mur activé",
+  1133: "Effacer une ressource pour franchir la glace",
+  1145: "Transformer la glace franchie en Verrou",
+  1149: "Choisir un mot-clé sur une glace activée",
+  1139: "Acheter une action d'installation de matériel",
   1123: "Pirater avec −1 en force pour les glaces rencontrées",
   1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
   1125: "Retirer tous les tags",

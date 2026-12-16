@@ -79,6 +79,7 @@ export function startBadPublicityTrade(
       kind: "select_option",
       sourceCardInstanceId: source,
       sourceCardDefinitionId: definition,
+      presentationKey: "bad_publicity_trade_amount",
       prompt: "Anzahl zu entfernender Punkte schlechter Publicity wählen",
       options: Array.from({ length: cap + 1 }, (_, amount) => ({
         id: `amount_${amount}`,

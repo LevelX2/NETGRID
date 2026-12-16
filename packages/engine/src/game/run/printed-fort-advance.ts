@@ -72,6 +72,7 @@ export function openPrintedFortAdvance(
     },
     side: "corp",
     kind: "select_option",
+    presentationKey: "corp_printed_fort_advance",
     prompt: "1 Credit zahlen, um eine Karte in diesem Fort zu entwickeln?",
     options: [
       { id: "decline", value: "decline", label: "Ablehnen" },

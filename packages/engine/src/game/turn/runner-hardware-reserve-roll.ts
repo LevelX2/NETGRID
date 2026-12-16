@@ -69,6 +69,7 @@ export function openRunnerHardwareReserveRoll(
     sourceCardDefinitionId: bound.instance.definitionId,
     side: "runner",
     kind: "select_option",
+    presentationKey: "runner_hardware_reserve_roll",
     prompt: "Für Hardware-Credits würfeln?",
     options: [
       { id: "roll", value: "roll", label: "Würfeln" },
