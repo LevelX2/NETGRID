@@ -101,6 +101,7 @@ const ENGINE_KEY_LIST = [
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
   "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",
@@ -850,6 +851,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpEncounterRdExchange !== undefined) {
+    const path = "$cardSpec.engine.corpEncounterRdExchange";
+    const rule = closedObject(engine.corpEncounterRdExchange, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" ||
+        rule.kind !== "reveal_top_and_replace_installed_source_with_rezzed_ice")
+      invalid(path, "Invalid encounter R&D exchange.");
   }
   if (engine.corpFortTrashProtection !== undefined) {
     const path = "$cardSpec.engine.corpFortTrashProtection";

@@ -1,3 +1,4 @@
+import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
 import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
@@ -37,6 +38,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const rdExchange = encounterRdExchangeChronicleText(effect, catalog, t);
+  if (rdExchange) return { title: rdExchange, category: "run" };
   const fortTrashProtection = fortTrashProtectionChronicleText(effect, catalog, t);
   if (fortTrashProtection) return { title: fortTrashProtection, category: "run" };
   const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t);

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "a978a545cee20e0ccc8b72833f20da932d43899b4c03aef8e1eed67687b5e2f0",
+    "artworkManifest": "cb25c1367fa659da17c8411ca089057c059039bbde28c5d48e2c4727f1680c80",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2282,6 +2282,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-en-580568df0ee78d81.webp",
         "sha256": "580568df0ee78d810eb6b42506be3f09a2c898c1dde71a4faa3c77150fc503ed"
+      }
+    },
+    {
+      "cardId": 1311,
+      "printingId": "repeat_intrusion_patterns_rip-c012",
+      "printedSpecSHA256": "66c9d5e73fe2033972e59aef63dfd08ef067a9b32b7438e6a66403a547a1384b",
+      "title": { "de": "Arena", "en": "Arena" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-de-81d41783f05ce20e.webp",
+        "sha256": "81d41783f05ce20ee8cc094187f4632c39bce67d43e9bcedc64ab58ac9fe2804"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-en-294627e52d90f0ac.webp",
+        "sha256": "294627e52d90f0ac84a6808d2cd8a865eecbc14dc260bc756287e53117888f6f"
       }
     }
   ]

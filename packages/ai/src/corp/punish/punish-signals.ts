@@ -1,3 +1,4 @@
+import { encounterRdExchangeSignal } from "./encounter-rd-exchange";
 import { fortTrashProtectionSignal } from "./fort-trash-protection";
 import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
 import { runnerCyberPsychosisPressureSignal } from "./runner-cyber-psychosis-pressure";
@@ -790,6 +791,8 @@ function preparationAndResourceTrashSignals(
     if (fortLastIceLoop) return [fortLastIceLoop];
     const fortTrashProtection = fortTrashProtectionSignal(input, candidate, legalAction);
     if (fortTrashProtection) return [fortTrashProtection];
+    const rdExchange = encounterRdExchangeSignal(input, candidate, legalAction);
+    if (rdExchange) return [rdExchange];
     const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
     if (cyberPsychosis) return [cyberPsychosis];
     const localInstallDie = localInstallDieSignal(input, candidate, legalAction);

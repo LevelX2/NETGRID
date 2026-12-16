@@ -608,6 +608,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.callbacks.finishRun(state, successful, legalAction),
         continueRun: (legalAction) => continueRun(state, legalAction),
         rollDie: (purpose) => host.rng.rollDie(state, purpose),
+        trashIceForRdExchange: (id) => host.zones.trashCorpInstalledCardToArchives(state, id),
       },
     };
   }

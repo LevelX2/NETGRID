@@ -114,7 +114,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 #### RIP-C012 · Arena
 
-**ICE – Sentry** · Rez 4 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 4
+**ICE – Sentry** · Rez 4 · Stärke 0 · Uncommon · [ID 1311](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c012_arena.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 4
 
 **DE** → Beende den Run.<br>
 Wenn der Runner der Arena begegnet, musst du ihm die oberste Karte von F&E zeigen. Ist es ein ICE, ersetze die Arena durch dieses ICE und trashe die Arena. Das Ersatz-ICE kommt kostenlos gerezzt ins Spiel. Lege die Karte andernfalls offen zurück auf F&E.
