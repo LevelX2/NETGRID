@@ -90,6 +90,8 @@ export type RunnerDefenseSignals = {
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
   agendaScoreLicenseInstallActionId?: string;
+  scoreBonusInstallActionId?: string;
+  scoreBonusBinding?: import("./score-bonus-response").ScoreBonusDefenseBinding;
   negotiatedInitiatorActionId?: string;
   negotiatedInitiatorLowPool?: true;
   negotiatedChoiceBinding?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
@@ -168,6 +170,8 @@ export type DefenseState = {
     | "build_hand_buffer"
     | "build_reaction_reserve"
     | "negotiated_response"
+    | "score_bonus_response"
+    | "install_score_bonus_interrupt"
     | "negotiate_offer"
     | "install_agenda_score_license"
     | "discard_window"

@@ -7205,6 +7205,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-de-900a593c9583cb30.webp",
               "sha256": "900a593c9583cb306b8a43fd2f8577cac0e20f5299962e8f12c55f5204223bdc"
             }
+          },
+          {
+            "cardId": 1293,
+            "printingId": "repeat_intrusion_patterns_rip-r058",
+            "title": {
+              "de": "Hohler Sieg",
+              "en": "Hollow Victory"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-8ed3341ea33997e3.webp",
+              "sha256": "8ed3341ea33997e3d25b4f4f32549fb9ecb8b41224a0522c90ab6b8abee1e485"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-6977b50032e46726.webp",
+              "sha256": "6977b50032e467267fd191b07a12b8b5d515a7c68ff8c3a52e45438314e344fa"
+            }
           }
         ]
       }

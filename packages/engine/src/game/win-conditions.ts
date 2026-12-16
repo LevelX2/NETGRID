@@ -27,6 +27,10 @@ export function checkWinConditions(state: GameState): Winner | null {
     delete state.pendingChoice;
     return state.winner;
   }
+  // A scored card is already public during this reaction. Its base value
+  // counts, but the scoring checkpoint cannot decide the game before its
+  // source-bound bonus has either resolved or been prevented.
+  if (state.pendingChoice?.scoredAgendaRunnerResponse) return null;
   const runnerPoints = agendaPoints(state, "runner");
   const corpPoints = agendaPoints(state, "corp");
   const runnerAgendaWin =

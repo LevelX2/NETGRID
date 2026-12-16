@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 131 spielbar · 23 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 132 spielbar · 22 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1410,7 +1410,7 @@ The Corp can trash Hardwired, Ripperdoc by taking an action to spend [4].
 
 #### RIP-R058 · Hohler Sieg / Hollow Victory
 
-**Ressource – Hidden** · Installation 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 2
+**Ressource – Hidden** · Installation 0 · Rare · [ID 1293](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r058_hollow-victory.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 2
 
 **DE** [6], T: Behandle den Bonus der Korp für die gerade gewertete Agenda so, als gäbe es ihn nicht. Nutze diese Fähigkeit nur, wenn eine Agenda gewertet wird.<br>
 Verborgene Ressourcen werden verdeckt installiert, aber offen in die Ablage gelegt.

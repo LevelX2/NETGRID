@@ -304,6 +304,9 @@ function defensePhase(
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
   if (signals.negotiatedChoiceBinding) openPhases.push("negotiated_response");
+  if (signals.scoreBonusBinding) openPhases.push("score_bonus_response");
+  if (signals.scoreBonusInstallActionId)
+    openPhases.push("install_score_bonus_interrupt");
   if (signals.negotiatedInitiatorActionId) openPhases.push("negotiate_offer");
   if (signals.agendaScoreLicenseInstallActionId)
     openPhases.push("install_agenda_score_license");
@@ -511,6 +514,10 @@ function defenseCandidates(
         return signals.agendaScoreLicenseInstallActionId === candidate.actionId;
       if (phase === "negotiate_offer")
         return signals.negotiatedInitiatorActionId === candidate.actionId;
+      if (phase === "score_bonus_response")
+        return signals.scoreBonusBinding?.actionId === candidate.actionId;
+      if (phase === "install_score_bonus_interrupt")
+        return signals.scoreBonusInstallActionId === candidate.actionId;
       if (phase === "negotiated_response")
         return signals.negotiatedChoiceBinding?.actionId === candidate.actionId;
       if (phase === "discard_window")
@@ -813,6 +820,20 @@ function defenseCapability(
         ),
       ],
     };
+  if (phase === "score_bonus_response")
+    return {
+      capabilityId: "resolve_scored_agenda_bonus_response",
+      semanticActionTypes: ["choice.resolve"],
+    };
+  if (phase === "install_score_bonus_interrupt")
+    return {
+      capabilityId: "install_scored_agenda_bonus_response",
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
+    };
   if (phase === "negotiated_response")
     return {
       capabilityId: "resolve_negotiated_response",
@@ -916,6 +937,8 @@ function defensePhaseValue(
   if (phase === "negotiated_response" || phase === "discard_window")
     return 1_000;
   if (phase === "negotiate_offer") return 240;
+  if (phase === "score_bonus_response") return 900;
+  if (phase === "install_score_bonus_interrupt") return 280;
   if (phase === "install_agenda_score_license") return 260;
   if (phase === "prevent_damage") return 100;
   if (phase === "install_defense_support") {
@@ -947,6 +970,7 @@ function defensePriorityClass(
   )
     return "P2";
   if (
+    signals.scoreBonusBinding ||
     signals.negotiatedChoiceBinding ||
     signals.discardChoiceBinding ||
     signals.onPlayTagRemovalBinding
@@ -973,7 +997,11 @@ function defensePriorityClass(
   if (signals.reactionReserveNeed) return "P3";
   if (phase === "negotiate_offer")
     return signals.negotiatedInitiatorLowPool ? "P3" : "P4";
-  if (phase === "install_agenda_score_license") return "P3";
+  if (
+    phase === "install_agenda_score_license" ||
+    phase === "install_score_bonus_interrupt"
+  )
+    return "P3";
   if ((signals.defenseSupportInstallActionIds?.length ?? 0) > 0) return "P4";
   return signals.handBufferPriorityClass;
 }

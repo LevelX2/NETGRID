@@ -440,6 +440,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptNegotiationAmount: "Choose how many credits to offer.",
   choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
+  choicePromptScoreBonusResponse: "Respond to the agenda just scored?",
+  choiceScoreBonusPass: "Let the bonus resolve",
+  choiceScoreBonusPrevent:
+    "{card}: pay {amount} credits and trash to prevent the bonus",
   choicePromptNegotiationResponse: "Accept or decline the offer.",
   choiceNegotiationCredits: "Offer {amount} credits",
   choiceNegotiationHiddenTarget: "Unrevealed installation",
@@ -1338,6 +1342,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
   choicePromptNegotiationTargets:
     "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptScoreBonusResponse: "Auf die gerade gewertete Agenda reagieren?",
+  choiceScoreBonusPass: "Bonus zulassen",
+  choiceScoreBonusPrevent:
+    "{card}: {amount} Credits zahlen und trashen, um den Bonus zu verhindern",
   choicePromptNegotiationResponse: "Nimm das Angebot an oder lehne es ab.",
   choiceNegotiationCredits: "{amount} Credits anbieten",
   choiceNegotiationHiddenTarget: "Verdeckte Installation",
@@ -2257,6 +2265,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
   choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",
+  choicePromptScoreBonusResponse:
+    "Réagir à l’objectif qui vient d’être marqué ?",
+  choiceScoreBonusPass: "Laisser le bonus se résoudre",
+  choiceScoreBonusPrevent:
+    "{card} : payer {amount} crédits et détruire la carte pour annuler le bonus",
   choicePromptNegotiationResponse: "Acceptez ou refusez l’offre.",
   choiceNegotiationCredits: "Proposer {amount} crédits",
   choiceNegotiationHiddenTarget: "Installation non révélée",

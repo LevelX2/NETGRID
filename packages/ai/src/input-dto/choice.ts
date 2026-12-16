@@ -344,6 +344,40 @@ export function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, runnerStartDelayedAgendaPoints };
       }
 
+      if (
+        choice.source === "scored_agenda.runner_bonus_response" &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "pass"
+      ) {
+        const receipt = option.metadata;
+        const resource = ownRig.find(
+          (card) =>
+            card.known &&
+            card.instanceId === value &&
+            card.definitionId === receipt?.sourceDefinitionId,
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          option.id !== `interrupt:${value}` ||
+          !resource ||
+          !receipt ||
+          receipt.amount !== 6 ||
+          !isNonNegativeSafeInteger(receipt.secondaryAmount) ||
+          !isNonNegativeSafeInteger(receipt.creditAmount) ||
+          !isNonNegativeSafeInteger(receipt.scoreBonusOptionalDraw)
+        )
+          throw Error("invalid_scored_agenda_bonus_response_quote");
+        metadata = {
+          ...metadata,
+          sourceDefinitionId: receipt.sourceDefinitionId!,
+          amount: receipt.amount,
+          secondaryAmount: receipt.secondaryAmount,
+          creditAmount: receipt.creditAmount,
+          scoreBonusOptionalDraw: receipt.scoreBonusOptionalDraw,
+        };
+      }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,
