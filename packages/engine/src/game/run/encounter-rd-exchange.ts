@@ -4,7 +4,7 @@ import { isActionQuoteTransition } from "../action-quote-projection";
 import { placeCorpIce } from "../install/corp-ice-placement";
 import { recordCorpRezState } from "../rez/corp-rez-state";
 import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
-import type { EncounterEntryHost } from "./encounter-entry";
+import type { EncounterEntryHost } from "./encounter-entry-host";
 
 /** Work at the encounter entry owner; physical placement never re-enters it or charges a second tax. */
 export function resolveEncounterRdExchange(
