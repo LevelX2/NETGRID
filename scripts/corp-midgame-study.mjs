@@ -17,18 +17,54 @@ function save(dir, key, payload) {
 }
 const sha = (x) => createHash("sha256").update(x).digest("hex");
 const digest = (x) => sha(JSON.stringify(x));
-export function sample(seed, windows) {
+export function contrast(g, pairs) {
+  const index = pairs
+    .filter((k) => k.startsWith(g.corp[0]))
+    .indexOf(g.corp + g.runner);
+  assert(index >= 0 && Number.isSafeInteger(g.round) && g.round > 0);
+  return (g.round + index) % 2 ? "between" : "within";
+}
+export function sample(seed, windows, preferred) {
   const rows = [];
   for (const w of windows) {
     if (w.block !== null) continue;
     const { reference: r, options, bindings } = w.choice;
     assert.equal(r, w.choice.selected);
+    const features = w.x.portfolio
+      ? abilities.vectors(w.x).map((v) => JSON.stringify(v))
+      : undefined;
+    if (features) assert(["between", "within"].includes(preferred));
     for (let j = 0; j < options.length; j++) {
-      if (j === r) continue;
+      if (j === r || (features && features[j] === features[r])) continue;
       assert.notEqual(bindings[r].action, bindings[j].action);
       const duel = [options[r].role, options[j].role].sort().join("/");
       const p = w.x.context.position;
       const priority = [
+        ...(w.x.portfolio
+          ? [
+              Number(
+                (options[r].role === options[j].role) ===
+                  (preferred === "within"),
+              ),
+              Number(
+                [options[r], options[j]].some(
+                  (o) => o.outlook?.unlocked?.length > 0,
+                ),
+              ),
+              Number(
+                [options[r], options[j]].some(
+                  (o) => o.outlook?.steps.length >= 3,
+                ),
+              ),
+              Number(!!options[r].liquidation || !!options[j].liquidation),
+              Number(!!bindings[j].alternativeSite),
+              Number(!!bindings[j].additionalDefense),
+              Number(
+                !!options[j].creditUse?.closes ||
+                  !!options[r].creditUse?.closes,
+              ),
+            ]
+          : []),
         ...(options[r].abilities
           ? [
               Number(
@@ -37,7 +73,7 @@ export function sample(seed, windows) {
               ),
             ]
           : []),
-        Number(options.length === 3),
+        Number(new Set(options.map((o) => o.role)).size >= 3),
         Number(duel === "defense/score"),
         Number(p.visibleBreakers > 0),
         Number(p.clicks === 1),
@@ -64,8 +100,12 @@ export function midgameStudy(dir, mode) {
     has = (f) => existsSync(join(dir, f));
   const { head, starts, sources, featureSet } = data("Serie.json"),
     manifest = sha(bytes("Serie.json"));
+  const outlook = featureSet === "corp-strategy-portfolio-v3";
+  const portfolio = outlook || featureSet === "corp-strategy-portfolio-v2";
   assert(
-    featureSet === undefined || featureSet === "corp-midgame-abilities-v1",
+    featureSet === undefined ||
+      featureSet === "corp-midgame-abilities-v1" ||
+      portfolio,
     "midgame:unknown_features",
   );
   const { train, evaluate, vectors } = featureSet ? abilities : midgame;
@@ -150,6 +190,8 @@ export function midgameStudy(dir, mode) {
       }
       assert.equal(w.x.context.position.turnSerial, w.turn);
       assert.deepEqual(w.x.alternatives, c.options);
+      assert.equal(w.x.portfolio === true, portfolio);
+      assert(w.x.alternatives.every((o) => !!o.outlook === outlook));
       vectors(w.x);
       const values =
         k === "M"
@@ -162,7 +204,15 @@ export function midgameStudy(dir, mode) {
         values[c.reference] === best ? c.reference : values.indexOf(best),
       );
     }
-    if (k === "R") assert.deepEqual(sample(g.seed, v.main), proof.pick);
+    if (k === "R")
+      assert.deepEqual(
+        sample(
+          g.seed,
+          v.main,
+          portfolio ? contrast(g, decks.pairs) : undefined,
+        ),
+        proof.pick,
+      );
     if (k === "A") assert(checked && free.filter((w) => w.change).length === 1);
     return v;
   }

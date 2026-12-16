@@ -218,7 +218,16 @@ function resolveSearchedTurnPlannerCutover(
     return continuedCutover(params.planner, continuation);
   }
   const selection = afterContinuation?.(false);
-  if (selection) params = { ...params, planner: selection };
+  if (selection) {
+    requireCutoverCoverage({ input: params.input, planner: selection });
+    params = {
+      ...params,
+      planner: selection,
+      ...("strategyFrame" in selection && selection.strategyFrame
+        ? { portfolio: selection.strategyFrame.runtimeResult.portfolio }
+        : {}),
+    };
+  }
 
   const created = createCurrentCommitment({
     ...params,

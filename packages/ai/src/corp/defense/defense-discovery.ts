@@ -160,6 +160,7 @@ function hasProtectedHqExit(
 
 export function buildCorpDefenseNeeds({
   input,
+  comparisonSite,
   observeCentral,
   exclusions,
   financedSearch,
@@ -182,6 +183,7 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
+  comparisonSite?: string;
   exclusions?: import("../../plans/corp-strategy-probe").CorpStrategyProbe["exclusions"];
   observeCentral?: import("../../plans/corp-resource-probe").CorpResourceObserver["central"];
   financedSearch: boolean;
@@ -557,21 +559,26 @@ export function buildCorpDefenseNeeds({
               actionId: candidate.actionId,
               reason: "no_install_projection",
             });
+            // In an isolated site comparison, income and other discretionary
+            // projects are competing proposals, not reasons to hide this one.
+            const compareSite =
+              comparisonSite === serverId && !!boundRemoteProtectionParent;
             const layeredRemoteParent = corpLayeredIceStagingParent(
               scoreProtectionProjects,
               remoteProjects,
               serverId,
-              corpScoreProtectionHasMaterialImmediateLiquidityAlternative(
-                input,
-                candidates,
-              ),
-              exactExecutableScoreProjectAvailable,
+              !compareSite &&
+                corpScoreProtectionHasMaterialImmediateLiquidityAlternative(
+                  input,
+                  candidates,
+                ),
+              !compareSite && exactExecutableScoreProjectAvailable,
             );
             const coherentScorePlanPrecedesQualitativeStaging =
               (serverId === "hq" || serverId === "rd") &&
               scorePlanPrecedesRedundantCapacityDefense(serverId);
             const boundScoreProtectionPrecedesQualitativeStaging =
-              selectedScoreProtectionSignals.length > 0;
+              !compareSite && selectedScoreProtectionSignals.length > 0;
             const protectedScoreProjectPrecedesQualitativeStaging =
               layeredRemoteParent === undefined &&
               scoreProjects.some(

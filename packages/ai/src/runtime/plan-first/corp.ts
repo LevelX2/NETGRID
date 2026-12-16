@@ -176,6 +176,8 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
   defenseDomainSignalFacts: CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
 } satisfies CorpActionDispositionContributorFacts;
 
+import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
+
 export function corpContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -184,6 +186,8 @@ export function corpContext(
   strategy?: CorpStrategyProbe,
   orderTrial?: CorpProtectionOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  portfolio = false,
+  alternativeSite?: string,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -211,9 +215,18 @@ export function corpContext(
     resources,
     orderTrial,
     protectionTrial,
+    alternativeSite,
   );
   const discoveredDomain = {
     ...rawDomain,
+    ...(portfolio
+      ? {
+          economyNeeds: [
+            ...rawDomain.economyNeeds,
+            ...iceSalePreparations(input, sourceBoundCandidates, rawDomain),
+          ],
+        }
+      : {}),
     handManagement: [
       ...corpHandArchivePreparationSignals(
         input,
@@ -335,6 +348,26 @@ export function corpContext(
   };
 }
 
+export function withStrategicDefense(
+  context: PlanSchedulerContext,
+  defenseId: string,
+): PlanSchedulerContext {
+  const domain: CorpPlanDomain = {
+    ...(context.domain as CorpPlanDomain),
+    strategicDefenseId: defenseId,
+  };
+  return {
+    ...context,
+    domain,
+    actionDispositions: collectCorpActionDispositions(
+      context.input,
+      context.actionCandidates,
+      domain,
+      CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+    ),
+  };
+}
+
 function corpTransientPlanSignals(
   input: AiDecisionInput,
   domain: CorpPlanDomain,
@@ -407,6 +440,7 @@ function buildCorpDomain(
   resources?: CorpResourceObserver,
   orderTrial?: CorpProtectionOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  alternativeSite?: string,
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -592,6 +626,7 @@ function buildCorpDomain(
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
   );
   const remoteProjects = buildCorpScoringRemoteDiscovery({
+    ...(alternativeSite ? { alternativeSite } : {}),
     ...(strategy
       ? {
           observeSites(value) {
@@ -612,6 +647,7 @@ function buildCorpDomain(
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    ...(alternativeSite ? { comparisonSite: alternativeSite } : {}),
     ...(resources ? { observeCentral: resources.central } : {}),
     ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.financedSearch === true,

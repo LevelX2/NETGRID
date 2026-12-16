@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { vectors, evaluate, train } from "./lib/corp-midgame-model.mjs";
-import { sample } from "./corp-midgame-study.mjs";
+import { contrast, sample } from "./corp-midgame-study.mjs";
 
 import * as skill from "./lib/corp-ability-model.mjs";
 test("ability evidence is required, order independent and excludes identity", () => {
@@ -33,6 +33,79 @@ test("ability evidence is required, order independent and excludes identity", ()
   input.context.deckId = "unused";
   input.alternatives.reverse();
   assert.deepEqual(skill.evaluate(m, input), original.reverse());
+  input.portfolio = true;
+  for (const o of input.alternatives) {
+    o.immediate = { credits: 0, clicks: 1 };
+    o.creditUse = null;
+  }
+  const sale = {
+    ...input.alternatives[1],
+    liquidation: {
+      saleClicks: 1,
+      conditionalCredits: 4,
+      remainingRez: 1,
+      currentProtection: "unknown",
+      recoveryInHand: false,
+    },
+  };
+  input.alternatives.push(sale);
+  const expanded = skill.vectors(input);
+  assert.equal(expanded[0].length, 80);
+  const choice = {
+    reference: 1,
+    selected: 1,
+    options: input.alternatives,
+    bindings: ["a", "b", "c", "d"].map((action) => ({ action })),
+  };
+  const ws = [{ block: null, i: 2, x: input, choice }];
+  assert.equal(sample("seed", ws, "within").chosen.j, 3);
+  assert.notEqual(sample("seed", ws, "between").chosen.j, 3);
+  const group = { corp: "CA", runner: "RA", round: 1 };
+  assert.equal(contrast(group, ["CARA", "C1R1"]), "between");
+  assert.equal(contrast({ ...group, round: 2 }, ["CARA", "C1R1"]), "within");
+  assert.equal(contrast(group, ["C1R1", "CARA"]), "within");
+  assert.notDeepEqual(expanded[1], expanded[3]);
+  const more = skill.train([{ input, left: 1, right: 3, delta: 1 }]);
+  assert.throws(() => skill.evaluate(m, input));
+  const result = skill.evaluate(more, input);
+  assert(result[1] > result[3]);
+  input.alternatives.reverse();
+  assert.deepEqual(skill.evaluate(more, input), result.reverse());
+  const board = {
+    points: 0,
+    runnerPoints: 1,
+    free: 2,
+    clicks: 2,
+    ice: 1,
+    agendas: 0,
+    progress: 0,
+    nextTurn: 0,
+    secondTurn: 0,
+    attack: null,
+  };
+  for (const o of input.alternatives)
+    o.outlook = {
+      before: board,
+      after: board,
+      steps: [],
+      stop: "information_boundary",
+    };
+  input.alternatives[1].outlook = {
+    before: board,
+    after: { ...board, free: 5, clicks: 0 },
+    steps: [{}, { financed: true }],
+    stop: "turn_complete",
+  };
+  const horizon = skill.vectors(input);
+  assert.equal(horizon[0].length, 100);
+  assert.notDeepEqual(horizon[0].slice(80), horizon[1].slice(80));
+  assert.throws(() => skill.evaluate(more, input));
+  const challenger = skill.train([{ input, left: 0, right: 1, delta: 1 }]);
+  const values = skill.evaluate(challenger, input);
+  input.alternatives.reverse();
+  assert.deepEqual(skill.evaluate(challenger, input), values.reverse());
+  delete input.alternatives[0].outlook;
+  assert.throws(() => skill.vectors(input), /mixed_outlook/);
 });
 function example() {
   const opportunities = [
