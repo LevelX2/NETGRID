@@ -394,10 +394,13 @@ export function validateTurnState(errors: string[], state: GameState): void {
     if (!Number.isInteger(obligations) || obligations < 0)
       errors.push("activeObligationDebtCount must be a non-negative integer.");
   }
-  if (state.corpBonusAgendaPoints !== undefined) {
-    const points = state.corpBonusAgendaPoints;
-    if (!Number.isInteger(points) || points < 0)
-      errors.push("corpBonusAgendaPoints must be a non-negative integer.");
+  for (const pool of [
+    "corpBonusAgendaPoints",
+    "runnerBonusAgendaPoints",
+  ] as const) {
+    const points = state[pool];
+    if (points !== undefined && (!Number.isSafeInteger(points) || points < 0))
+      errors.push(`${pool} must be a non-negative integer.`);
   }
   if (
     state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits !== undefined

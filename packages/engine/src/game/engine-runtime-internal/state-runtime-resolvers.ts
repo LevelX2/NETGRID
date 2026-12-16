@@ -488,7 +488,8 @@ export function createStateRuntimeResolvers(
     );
     return side === "corp"
       ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-      : scoredPoints;
+      : scoredPoints +
+          Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
   }
 
   function addVirusCounterWithCounterPrevention(

@@ -4,6 +4,7 @@ import { compactCampaignId } from "../../plans/compact-plan-identity";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import {
   bindNegotiatedOption,
+  bindNegotiatedOptions,
   negotiatedChoiceFacts,
   negotiatedRule,
   requireBoundNegotiatedSelection,
@@ -11,7 +12,7 @@ import {
 } from "../../actions/negotiated-choice-facts";
 import type { CorpPunishCampaignSignal, PunishState } from "./punish-types";
 
-function pressureTarget(input: AiDecisionInput) {
+function pressureTargets(input: AiDecisionInput) {
   return (input.playerView.opponent.rig ?? [])
     .filter((c) => c.known && c.type !== "agenda")
     .map((card) => ({
@@ -22,7 +23,7 @@ function pressureTarget(input: AiDecisionInput) {
     .sort(
       (a, b) =>
         b.value - a.value || a.card.instanceId.localeCompare(b.card.instanceId),
-    )[0];
+    );
 }
 
 export function negotiatedPunishPlaySignal(
@@ -35,15 +36,28 @@ export function negotiatedPunishPlaySignal(
     input.side !== "corp" ||
     action.type !== "play_operation" ||
     definitionId === undefined ||
-    !negotiatedRule(definitionId) ||
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return;
-  const target = pressureTarget(input);
+  const rule = negotiatedRule(definitionId);
+  if (!rule) return;
+  const targets = pressureTargets(input);
+  const target = targets[0];
+  const usingAgendaPoint =
+    rule.transfer === "initiator_agenda_point_to_responder";
+  const value = usingAgendaPoint
+    ? targets
+        .slice(0, rule.maximumTargets)
+        .reduce((sum, item) => sum + item.value, 0)
+    : (target?.value ?? 0);
   if (
     !target ||
-    target.value === 0 ||
-    target.amount > input.playerView.own.credits
+    (usingAgendaPoint
+      ? value < 4 ||
+        input.playerView.own.agendaPoints < 1 ||
+        input.playerView.opponent.agendaPoints + 1 >=
+          input.playerView.agendaPointsToWin
+      : value === 0 || target.amount > input.playerView.own.credits)
   )
     return;
   const identity = {
@@ -61,7 +75,7 @@ export function negotiatedPunishPlaySignal(
     guarantee: "speculative",
     visibleTerminalProjection: false,
     priorityClass: "P4",
-    value: 100 + target.value * 35,
+    value: 100 + value * 35 - (usingAgendaPoint ? 40 : 0),
     evidenceCode: "negotiated_visible_installation_pressure",
   };
 }
@@ -81,7 +95,9 @@ export function negotiatedPunishChoiceSignals(
     )
   )
     throw Error("negotiated_punish_missing_semantic_choice");
-  const target = pressureTarget(input);
+  const target = pressureTargets(input)[0];
+  const rule = negotiatedRule(f.definitionId)!;
+  let multi: string[] | undefined;
   let option: string | undefined;
   if (f.choice.source.endsWith(".amount")) {
     const amount =
@@ -111,7 +127,12 @@ export function negotiatedPunishChoiceSignals(
           : [];
       })
       .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-    option = selected?.id ?? options[0]?.id;
+    if (rule.transfer === "initiator_agenda_point_to_responder")
+      multi = options
+        .filter((item) => item.score > 0)
+        .slice(0, f.choice.maxSelections)
+        .map((item) => item.id);
+    else option = selected?.id ?? options[0]?.id;
   } else {
     // At present the Corp is not offered cards of this template by a Runner.
     throw Error("negotiated_exchange_unowned_corp_response");
@@ -134,7 +155,9 @@ export function negotiatedPunishChoiceSignals(
       priorityClass: "P5",
       value: 1000,
       evidenceCode: "negotiated_corp_bound_offer",
-      negotiatedChoice: bindNegotiatedOption(f, option),
+      negotiatedChoice: multi
+        ? bindNegotiatedOptions(f, multi)
+        : bindNegotiatedOption(f, option),
     },
   ];
 }

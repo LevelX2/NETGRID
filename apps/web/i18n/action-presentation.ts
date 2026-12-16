@@ -445,6 +445,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceNegotiationHiddenTarget: "Unrevealed installation",
   choiceNegotiationAccept: "Accept {amount} credits for the removal",
   choiceNegotiationAcceptKnown: "Accept {amount} credits to remove {card}",
+  choicePromptNegotiationAgendaTargets:
+    "Choose up to two cards to bind to the agenda-point offer.",
+  choiceNegotiationAgendaAccept:
+    "Accept 1 agenda point (cards to remove: {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "Accept 1 agenda point (cards to remove: {count}; known: {cards})",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1307,12 +1313,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
   choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
   choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
-  choicePromptNegotiationTargets: "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptNegotiationTargets:
+    "Wähle die Karte, die an das Angebot gebunden wird.",
   choicePromptNegotiationResponse: "Nimm das Angebot an oder lehne es ab.",
   choiceNegotiationCredits: "{amount} Credits anbieten",
   choiceNegotiationHiddenTarget: "Verdeckte Installation",
   choiceNegotiationAccept: "{amount} Credits für die Entfernung annehmen",
-  choiceNegotiationAcceptKnown: "{amount} Credits annehmen und {card} entfernen",
+  choiceNegotiationAcceptKnown:
+    "{amount} Credits annehmen und {card} entfernen",
+  choicePromptNegotiationAgendaTargets:
+    "Binde bis zu zwei Karten an das Angebot über einen Agendapunkt.",
+  choiceNegotiationAgendaAccept:
+    "1 Agendapunkt annehmen (zu entfernende Karten: {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "1 Agendapunkt annehmen (zu entfernende Karten: {count}; bekannt: {cards})",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -2199,6 +2213,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceNegotiationHiddenTarget: "Installation non révélée",
   choiceNegotiationAccept: "Accepter {amount} crédits pour le retrait",
   choiceNegotiationAcceptKnown: "Accepter {amount} crédits pour retirer {card}",
+  choicePromptNegotiationAgendaTargets:
+    "Liez jusqu’à deux cartes à l’offre de point de projet.",
+  choiceNegotiationAgendaAccept:
+    "Accepter 1 point de projet (cartes à retirer : {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "Accepter 1 point de projet (cartes à retirer : {count} ; connues : {cards})",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:

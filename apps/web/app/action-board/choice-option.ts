@@ -88,21 +88,56 @@ function specificOptionLabel(data: OptionContext): string | undefined {
   } = data;
   switch (choice.presentationKey) {
     case "negotiated_exchange_amount": {
-      if (typeof option.value !== "number" || !Number.isSafeInteger(option.value))
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
         throw Error("negotiation_amount_presentation_unbound");
-      return actionPresentationText(locale, "choiceNegotiationCredits", { amount: option.value });
+      return actionPresentationText(locale, "choiceNegotiationCredits", {
+        amount: option.value,
+      });
     }
+    case "negotiated_exchange_agenda_targets":
     case "negotiated_exchange_targets":
-      return cardTitle ?? actionPresentationText(locale, "choiceNegotiationHiddenTarget");
+      return (
+        cardTitle ??
+        actionPresentationText(locale, "choiceNegotiationHiddenTarget")
+      );
+    case "negotiated_exchange_agenda_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedAgendaOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_agenda_offer_unbound");
+      const knownCards = terms.knownTargets.map(({ definitionId }) =>
+        requirePublicCardTitle(
+          definitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+      );
+      return knownCards.length
+        ? actionPresentationText(locale, "choiceNegotiationAgendaAcceptKnown", {
+            count: terms.targetCount,
+            cards: knownCards.join(", "),
+          })
+        : actionPresentationText(locale, "choiceNegotiationAgendaAccept", {
+            count: terms.targetCount,
+          });
+    }
     case "negotiated_exchange_response": {
-      if (option.value === "decline") return actionPresentationText(locale, "choiceDecline");
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
       if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
         throw Error("negotiation_response_presentation_unbound");
       return cardTitle
         ? actionPresentationText(locale, "choiceNegotiationAcceptKnown", {
-            amount: metadata!.amount!, card: cardTitle,
+            amount: metadata!.amount!,
+            card: cardTitle,
           })
-        : actionPresentationText(locale, "choiceNegotiationAccept", { amount: metadata!.amount! });
+        : actionPresentationText(locale, "choiceNegotiationAccept", {
+            amount: metadata!.amount!,
+          });
     }
     case "runner_license_archives_shuffle":
       return actionPresentationText(

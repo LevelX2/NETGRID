@@ -52,7 +52,8 @@ export function agendaPoints(state: GameState, side: Side): number {
   );
   return side === "corp"
     ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints;
+    : scoredPoints +
+        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
 }
 
 export function agendaPointsForScoredCard(
@@ -77,7 +78,10 @@ function cardCounter(
   return state.cardInstances[cardId]?.counters?.[counterType] ?? 0;
 }
 
-function definitionFor(state: Pick<GameState, "cardInstances">, id: CardInstanceId) {
+function definitionFor(
+  state: Pick<GameState, "cardInstances">,
+  id: CardInstanceId,
+) {
   const instance = state.cardInstances[id];
   if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];

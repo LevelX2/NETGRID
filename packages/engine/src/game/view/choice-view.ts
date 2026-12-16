@@ -1,4 +1,7 @@
-import { NEGOTIATED_EXCHANGE_TARGETS, negotiatedTargetKnownTo } from "../state/negotiated-target-visibility";
+import {
+  NEGOTIATED_EXCHANGE_TARGETS,
+  negotiatedTargetKnownTo,
+} from "../state/negotiated-target-visibility";
 import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
@@ -61,11 +64,34 @@ export function visibleChoice(
     choice.sourceCardDefinitionId !== traceSource.sourceDefinitionId
   )
     throw Error("trace_choice_source_binding_mismatch");
+  const receipt = choice.negotiatedExchange;
+  const agendaOffer =
+    receipt?.stage === "response" && receipt.unit === "agenda_point"
+      ? receipt.targets
+      : undefined;
   return sanitizeChoiceViewForSurface(
     {
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(agendaOffer
+        ? {
+            negotiatedAgendaOffer: {
+              targetCount: agendaOffer.length,
+              knownTargets: agendaOffer.flatMap(({ instanceId }) => {
+                const card = state.cardInstances[instanceId];
+                return card && negotiatedTargetKnownTo(card, actorView.side)
+                  ? [
+                      {
+                        definitionId: card.definitionId,
+                        controller: card.controller,
+                      },
+                    ]
+                  : [];
+              }),
+            },
+          }
+        : {}),
       ...(choice.resolutionKind
         ? { resolutionKind: choice.resolutionKind }
         : {}),
@@ -344,9 +370,13 @@ function visibleChoiceOptionValue(
   option: ChoiceRequest["options"][number],
 ): ChoiceRequest["options"][number]["value"] | undefined {
   if (option.value === undefined || choice.traceCorpPayment) return undefined;
-  if (choice.source === NEGOTIATED_EXCHANGE_TARGETS && typeof option.value === "string") {
+  if (
+    choice.source === NEGOTIATED_EXCHANGE_TARGETS &&
+    typeof option.value === "string"
+  ) {
     const target = state.cardInstances[option.value];
-    if (!target || !negotiatedTargetKnownTo(target, choice.side)) return undefined;
+    if (!target || !negotiatedTargetKnownTo(target, choice.side))
+      return undefined;
   }
   if (
     choice.source.startsWith(

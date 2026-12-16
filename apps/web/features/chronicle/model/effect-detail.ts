@@ -440,9 +440,40 @@ export function chronicleEffectDetail(
       "run",
     );
   if (effect.kind === "negotiated_exchange") {
-    const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
     const amount = effect.amount;
-    if (!source || amount === undefined) throw Error("negotiation_event_unbound");
+    if (!source || amount === undefined)
+      throw Error("negotiation_event_unbound");
+    if (effect.negotiationUnit === "agenda_point") {
+      const count = effect.negotiationTargetCount ?? 0;
+      if (effect.negotiationStage === "offered")
+        return say("negotiationAgendaOffered", { count }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationAgendaDeclined", {}, "card");
+      if (effect.negotiationStage === "unavailable")
+        return say("negotiationAgendaUnavailable", {}, "card");
+      const ids = effect.negotiationExposedDefinitionIds;
+      const corp = effect.negotiationPayerAgendaPointsAfter;
+      const runner = effect.negotiationPayeeAgendaPointsAfter;
+      const cards = ids?.map((id) => publicCardTitle(id, catalog));
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        !cards ||
+        cards.length !== count ||
+        cards.some((card) => !card)
+      )
+        throw Error("negotiation_agenda_result_unbound");
+      return cards.length
+        ? say(
+            "negotiationAgendaAcceptedWithCards",
+            { corp, runner, cards: cards.join(", ") },
+            "card",
+          )
+        : say("negotiationAgendaAccepted", { corp, runner }, "card");
+    }
     if (effect.negotiationStage === "offered")
       return say("negotiationOffered", { amount }, "card");
     if (effect.negotiationStage === "declined")
@@ -450,15 +481,23 @@ export function chronicleEffectDetail(
     if (effect.negotiationStage === "unavailable")
       return say("negotiationUnavailable", {}, "card");
     const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
-    if (effect.negotiationStage !== "accepted" || !target ||
-        effect.negotiationPayerCreditsAfter === undefined ||
-        effect.negotiationPayeeCreditsAfter === undefined)
+    if (
+      effect.negotiationStage !== "accepted" ||
+      !target ||
+      effect.negotiationPayerCreditsAfter === undefined ||
+      effect.negotiationPayeeCreditsAfter === undefined
+    )
       throw Error("negotiation_result_unbound");
-    return say("negotiationAccepted", {
-      amount, card: target,
-      payerCredits: effect.negotiationPayerCreditsAfter,
-      payeeCredits: effect.negotiationPayeeCreditsAfter,
-    }, "card");
+    return say(
+      "negotiationAccepted",
+      {
+        amount,
+        card: target,
+        payerCredits: effect.negotiationPayerCreditsAfter,
+        payeeCredits: effect.negotiationPayeeCreditsAfter,
+      },
+      "card",
+    );
   }
   if (effect.kind === "matched_hand_discard")
     return say(

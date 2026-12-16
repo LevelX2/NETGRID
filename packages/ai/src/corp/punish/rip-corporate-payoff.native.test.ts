@@ -7,25 +7,34 @@ import {
 import { DEMO_DECKS, type GameState, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import {
+  bindExchangeTargets,
   chooseExchangeValue,
+  corporateBribery,
   corporatePayoff,
   payoffFixture,
   playPayoff,
 } from "../../../../../tests/cards/negotiated-exchange/fixture";
-import { apply } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  removeEverywhere,
+  scoreCorpAgendaForTest,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-function take(s: GameState, side: Side, moduleId: string, branch: string) {
+function take(
+  s: GameState,
+  side: Side,
+  moduleId: string | null,
+  branch: string,
+  sourceId = corporatePayoff,
+) {
   const cards =
     side === "corp"
-      ? [
-          ...DEMO_DECKS.demo_corp_001.cards,
-          { id: corporatePayoff, quantity: 1 },
-        ]
+      ? [...DEMO_DECKS.demo_corp_001.cards, { id: sourceId, quantity: 1 }]
       : DEMO_DECKS.demo_runner_001.cards;
   const input = buildAiDecisionInput(s, side, {
     difficulty: "hard",
@@ -41,7 +50,7 @@ function take(s: GameState, side: Side, moduleId: string, branch: string) {
   expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(a).toBeDefined();
   const plan = d.decisionDebug?.planFirstDecision;
-  expect(plan?.selectedPlan?.moduleId).toBe(moduleId);
+  if (moduleId) expect(plan?.selectedPlan?.moduleId).toBe(moduleId);
   expect(plan?.route).toMatchObject({
     actionId: a!.actionId,
     stateVersion: s.stateVersion,
@@ -113,4 +122,87 @@ it("declines the same replacement at one credit and verifies the worse legal acc
   expect(declined.state.runner.credits).toBe(2);
   expect(worse.runner.rig.hardware).not.toContain(f.hardware);
   expect(worse.runner.credits).toBe(3);
+});
+
+function setupBribery() {
+  const f = payoffFixture(corporateBribery);
+  scoreCorpAgendaForTest(f.start, 588);
+  const duplicate = Object.values(f.start.cardInstances).find(
+    (card) => card.definitionId === 668 && card.instanceId !== f.hardware,
+  )!;
+  removeEverywhere(f.start, duplicate.instanceId);
+  f.start.runner.rig.hardware.push(duplicate.instanceId);
+  Object.assign(duplicate, {
+    zone: { side: "runner", zone: "rig" },
+    faceup: true,
+    rezzed: true,
+  });
+  for (const id of f.start.corp.hq.filter((id) => id !== f.source)) {
+    f.start.corp.rd.push(id);
+    f.start.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  f.start.corp.hq = [f.source];
+  return { ...f, duplicate: duplicate.instanceId };
+}
+
+it("plays Bribery to bind two separate Runner installations and decides the offered point natively", () => {
+  const f = setupBribery();
+  const start = take(f.start, "corp", corp, "bribery", corporateBribery);
+  expect(start.action).toMatchObject({
+    type: "play_operation",
+    source: f.source,
+  });
+  const offer = take(start.state, "corp", corp, "bribery", corporateBribery);
+  expect(
+    offer.state.pendingChoice?.negotiatedExchange?.targets
+      ?.map((t) => t.instanceId)
+      .sort(),
+  ).toEqual([f.hardware, f.duplicate].sort());
+  const accepted = take(
+    offer.state,
+    "runner",
+    runner,
+    "bribery",
+    corporateBribery,
+  );
+  expect(accepted.state.runnerBonusAgendaPoints).toBe(1);
+  expect(accepted.state.specialZones?.removedFromGame).toEqual(
+    [f.hardware, f.duplicate].sort(),
+  );
+  const declined = chooseExchangeValue(offer.state, "decline");
+  expect(declined.runnerBonusAgendaPoints).toBeUndefined();
+  expect(declined.runner.rig.hardware).toEqual(f.start.runner.rig.hardware);
+  const alternative = apply(
+    f.start,
+    "corp",
+    (action) => action.type === "gain_credit",
+  );
+  expect(alternative.corp.credits).toBe(7);
+  expect(alternative.runner.rig.hardware).toEqual(f.start.runner.rig.hardware);
+});
+
+it("does not offer an immediate Runner win, but the Runner accepts one if a Corp offers it", () => {
+  const f = setupBribery();
+  f.start.runnerBonusAgendaPoints = f.start.agendaPointsToWin - 1;
+  const alternative = take(
+    f.start,
+    "corp",
+    null,
+    "bribery-avoid",
+    corporateBribery,
+  );
+  expect(alternative.action.source).not.toBe(f.source);
+  expect(alternative.state.winner ?? null).toBeNull();
+  const realOffer = bindExchangeTargets(playPayoff(f), [
+    f.hardware,
+    f.duplicate,
+  ]);
+  const accepted = take(
+    realOffer,
+    "runner",
+    runner,
+    "bribery-win",
+    corporateBribery,
+  );
+  expect(accepted.state.winner).toBe("runner");
 });

@@ -65,6 +65,25 @@ export function sanitizeVisibleChoiceRequest(
     playerViewStateVersion,
     playerViewSide,
   );
+  const agendaOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedAgendaOffer
+      : undefined;
+  if (
+    agendaOffer &&
+    (!Number.isSafeInteger(agendaOffer.targetCount) ||
+      agendaOffer.targetCount < 0 ||
+      agendaOffer.targetCount > 2 ||
+      agendaOffer.knownTargets.length > agendaOffer.targetCount ||
+      agendaOffer.knownTargets.some(
+        (target) =>
+          !isCardDefinitionId(target.definitionId) ||
+          (target.controller !== "corp" && target.controller !== "runner"),
+      ))
+  )
+    throw Error("negotiated_agenda_offer_view_invalid");
   const candidatePayment = choice.traceCorpPayment;
   const iceRezPayment =
     playerViewSide === "corp" &&
@@ -107,6 +126,16 @@ export function sanitizeVisibleChoiceRequest(
     choiceId: choice.choiceId,
     side: choice.side,
     source: choice.source,
+    ...(agendaOffer
+      ? {
+          negotiatedAgendaOffer: {
+            targetCount: agendaOffer.targetCount,
+            knownTargets: agendaOffer.knownTargets.map(
+              ({ definitionId, controller }) => ({ definitionId, controller }),
+            ),
+          },
+        }
+      : {}),
     ...(choice.resolutionKind === "corp_credit_gain_allocation" &&
     playerViewSide === "corp" &&
     choice.side === "corp" &&

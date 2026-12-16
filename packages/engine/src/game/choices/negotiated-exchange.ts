@@ -10,6 +10,11 @@ import type {
 } from "@netgrid/shared";
 import type { NegotiatedExchangeEffectImplementation } from "../../ability-engine/definition-types";
 import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
+import {
+  scoredAgendaPointValue,
+  spendCorpAgendaPoints,
+} from "../state/corp-agenda-point-cost";
+import { agendaPoints } from "../win-conditions";
 import { definitionFor } from "../state/card-server-lookup";
 import {
   isNegotiableInstalledCard,
@@ -35,30 +40,32 @@ function counterparty(side: Side): Side {
 }
 
 function targetOptions(state: GameState, actor: Side): ChoiceOption[] {
-  return Object.values(state.cardInstances).flatMap((card, index) => {
-    const id = card.instanceId;
-    if (!isNegotiableInstalledCard(state, id)) return [];
-    const definition = definitionFor(state, id);
-    if (definition.type === "agenda" || definition.type === "identity")
-      return [];
-    const known = negotiatedTargetKnownTo(card, actor);
-    return [
-      {
-        id: `installed_${index + 1}`,
-        value: id,
-        label: known ? definition.title : "Verdeckte Installation",
-        publicLabel: "Installierte Karte",
-        ...(known
-          ? {
-              metadata: {
-                targetCardInstanceId: id,
-                targetDefinitionId: definition.id,
-              },
-            }
-          : {}),
-      },
-    ];
-  });
+  return Object.values(state.cardInstances)
+    .flatMap((card) => {
+      const id = card.instanceId;
+      if (!isNegotiableInstalledCard(state, id)) return [];
+      const definition = definitionFor(state, id);
+      if (definition.type === "agenda" || definition.type === "identity")
+        return [];
+      const known = negotiatedTargetKnownTo(card, actor);
+      return [
+        {
+          id: "installed",
+          value: id,
+          label: known ? definition.title : "Verdeckte Installation",
+          publicLabel: "Installierte Karte",
+          ...(known
+            ? {
+                metadata: {
+                  targetCardInstanceId: id,
+                  targetDefinitionId: definition.id,
+                },
+              }
+            : {}),
+        },
+      ];
+    })
+    .map((option, index) => ({ ...option, id: `installed_${index + 1}` }));
 }
 
 function open(
@@ -81,7 +88,7 @@ function open(
     source,
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: definitionId,
-    presentationKey: `negotiated_exchange_${stage}`,
+    presentationKey: `negotiated_exchange_${receipt.unit === "agenda_point" ? "agenda_" : ""}${stage}`,
     kind: stage === "targets" ? "select_cards" : "select_option",
     prompt:
       stage === "amount"
@@ -104,7 +111,7 @@ function report(
   sourceDefinitionId: CardDefinitionId,
   receipt: Receipt,
   stage: "offered" | "accepted" | "declined" | "unavailable",
-  targetCardDefinitionId?: CardDefinitionId,
+  exposed?: CardDefinitionId[],
 ): void {
   (action.resolvedEffects ??= []).push({
     effectId: `${family}:${stage}:${action.actionId}`,
@@ -114,8 +121,26 @@ function report(
     amount: receipt.amount ?? 0,
     negotiationStage: stage,
     negotiationTargetCount: receipt.targets?.length ?? 0,
-    ...(targetCardDefinitionId === undefined ? {} : { targetCardDefinitionId }),
-    ...(stage === "accepted"
+    ...(receipt.unit === "agenda_point"
+      ? { negotiationUnit: receipt.unit }
+      : {}),
+    ...(receipt.unit === "credits" && exposed?.[0] !== undefined
+      ? { targetCardDefinitionId: exposed[0] }
+      : {}),
+    ...(stage === "accepted" && receipt.unit === "agenda_point"
+      ? {
+          negotiationExposedDefinitionIds: exposed ?? [],
+          negotiationPayerAgendaPointsAfter: agendaPoints(
+            state,
+            receipt.initiator,
+          ),
+          negotiationPayeeAgendaPointsAfter: agendaPoints(
+            state,
+            counterparty(receipt.initiator),
+          ),
+        }
+      : {}),
+    ...(stage === "accepted" && receipt.unit === "credits"
       ? {
           negotiationPayerCreditsAfter: state[receipt.initiator].credits,
           negotiationPayeeCreditsAfter:
@@ -135,7 +160,9 @@ function exchangeRule(state: GameState, sourceId: CardInstanceId) {
     throw Error("negotiated_exchange_effect_unbound");
   const effect = effects[0]!;
   if (
-    effect.transfer !== "initiator_credits_to_responder" ||
+    (effect.transfer !== "initiator_credits_to_responder" &&
+      (effect.transfer !== "initiator_agenda_point_to_responder" ||
+        definition.side !== "corp")) ||
     effect.consideration !== "remove_installed_non_agenda" ||
     !Number.isSafeInteger(effect.minimumTargets) ||
     !Number.isSafeInteger(effect.maximumTargets) ||
@@ -144,6 +171,113 @@ function exchangeRule(state: GameState, sourceId: CardInstanceId) {
   )
     throw Error("negotiated_exchange_terms_invalid");
   return { definition, binding, effect };
+}
+
+function pointFunding(state: GameState): Receipt["agendaFunding"] {
+  if ((state.corpBonusAgendaPoints ?? 0) >= 1) return { kind: "corp_bonus" };
+  const id = state.corp.scoreArea
+    .filter((id) => scoredAgendaPointValue(state, id) > 0)
+    .sort(
+      (a, b) =>
+        scoredAgendaPointValue(state, a) - scoredAgendaPointValue(state, b) ||
+        a.localeCompare(b),
+    )[0];
+  return id === undefined ? undefined : { kind: "scored_card", instanceId: id };
+}
+
+function openResponse(
+  state: GameState,
+  action: LegalAction,
+  sourceId: CardInstanceId,
+  definitionId: CardDefinitionId,
+  receipt: Receipt,
+  targets: NonNullable<Receipt["targets"]>,
+): void {
+  const offer: Receipt = { ...receipt, stage: "response", targets };
+  const to = counterparty(receipt.initiator);
+  const target = targets.length === 1 ? targets[0] : undefined;
+  const knownTarget =
+    target &&
+    negotiatedTargetKnownTo(state.cardInstances[target.instanceId]!, to)
+      ? {
+          targetCardInstanceId: target.instanceId,
+          targetDefinitionId: target.definitionId,
+        }
+      : {};
+  const amount = receipt.amount!;
+  open(
+    state,
+    sourceId,
+    definitionId,
+    offer,
+    [
+      {
+        id: "accept",
+        value: "accept",
+        label: "Annehmen",
+        metadata: { amount, ...knownTarget },
+      },
+      {
+        id: "decline",
+        value: "decline",
+        label: "Ablehnen",
+        metadata: { amount },
+      },
+    ],
+    1,
+    1,
+  );
+  report(state, action, definitionId, offer, "offered");
+}
+
+function openTargets(
+  state: GameState,
+  action: LegalAction,
+  sourceId: CardInstanceId,
+  definitionId: CardDefinitionId,
+  receipt: Receipt,
+  effect: NegotiatedExchangeEffectImplementation,
+): void {
+  const options = targetOptions(state, receipt.initiator);
+  if (options.length < effect.minimumTargets)
+    throw Error("negotiated_exchange_targets_unavailable");
+  if (options.length === 0) {
+    openResponse(state, action, sourceId, definitionId, receipt, []);
+    return;
+  }
+  open(
+    state,
+    sourceId,
+    definitionId,
+    { ...receipt, stage: "targets" },
+    options,
+    effect.minimumTargets,
+    Math.min(effect.maximumTargets, options.length),
+  );
+}
+
+function removeBoundTargets(
+  state: GameState,
+  action: LegalAction,
+  targets: NonNullable<Receipt["targets"]>,
+): CardDefinitionId[] {
+  const selected = targets
+    .map((target, order) => {
+      const seen = new Set<CardInstanceId>([target.instanceId]);
+      let host = state.cardInstances[target.instanceId]?.hostedOn;
+      while (host !== undefined) {
+        if (seen.has(host)) throw Error("negotiated_exchange_cyclic_hosting");
+        seen.add(host);
+        host = state.cardInstances[host]?.hostedOn;
+      }
+      return { ...target, depth: seen.size, order };
+    })
+    .sort((a, b) => b.depth - a.depth || a.order - b.order);
+  // Remove expressly selected children first, before their host can trash them.
+  return selected.map(({ instanceId, definitionId }) => {
+    removeInstalledCardFromGame(state, instanceId, action);
+    return definitionId;
+  });
 }
 
 export function startNegotiatedExchange(
@@ -160,6 +294,7 @@ export function startNegotiatedExchange(
     action.side !== state.activeSide ||
     (action.type !== "play_operation" && action.type !== "play_event") ||
     action.abilityRef?.sourceAbilityId !== rule.binding.sourceAbilityId ||
+    effect.transfer !== rule.effect.transfer ||
     effect.minimumTargets !== rule.effect.minimumTargets ||
     effect.maximumTargets !== rule.effect.maximumTargets ||
     !Number.isSafeInteger(state.turnSerial)
@@ -171,9 +306,29 @@ export function startNegotiatedExchange(
     sourceAbilityId: rule.binding.sourceAbilityId,
     turnSerial: state.turnSerial!,
     stage: "amount",
+    unit:
+      effect.transfer === "initiator_agenda_point_to_responder"
+        ? "agenda_point"
+        : "credits",
   };
   if (targetOptions(state, receipt.initiator).length < effect.minimumTargets) {
     report(state, action, rule.definition.id, receipt, "unavailable");
+    return;
+  }
+  if (receipt.unit === "agenda_point") {
+    const funding = pointFunding(state);
+    if (!funding) {
+      report(state, action, rule.definition.id, receipt, "unavailable");
+      return;
+    }
+    openTargets(
+      state,
+      action,
+      sourceId,
+      rule.definition.id,
+      { ...receipt, amount: 1, agendaFunding: funding },
+      effect,
+    );
     return;
   }
   const available = state[action.side].credits;
@@ -216,7 +371,9 @@ export function resolveNegotiatedExchange(
   const { binding, definition, effect } = exchangeRule(state, sourceId);
   if (
     definition.id !== choice.sourceCardDefinitionId ||
-    binding.sourceAbilityId !== receipt.sourceAbilityId
+    binding.sourceAbilityId !== receipt.sourceAbilityId ||
+    (receipt.unit === "agenda_point") !==
+      (effect.transfer === "initiator_agenda_point_to_responder")
   )
     throw Error("negotiated_exchange_receipt_unbound");
   const selectedIds = selectedChoiceIds(submission.selectedChoices);
@@ -235,23 +392,20 @@ export function resolveNegotiatedExchange(
   if (receipt.stage === "amount") {
     const amount = values[0];
     if (
+      receipt.unit !== "credits" ||
       typeof amount !== "number" ||
       !Number.isSafeInteger(amount) ||
       amount < 0 ||
       amount > state[receipt.initiator].credits
     )
       throw Error("negotiated_exchange_amount_unavailable");
-    const options = targetOptions(state, receipt.initiator);
-    if (options.length < effect.minimumTargets)
-      throw Error("negotiated_exchange_targets_unavailable");
-    open(
+    openTargets(
       state,
+      action,
       sourceId,
       definition.id,
-      { ...receipt, stage: "targets", amount },
-      options,
-      effect.minimumTargets,
-      Math.min(effect.maximumTargets, options.length),
+      { ...receipt, amount },
+      effect,
     );
     return;
   }
@@ -272,40 +426,7 @@ export function resolveNegotiatedExchange(
         zoneKey: JSON.stringify(card.zone),
       };
     });
-    const offer: Receipt = { ...receipt, stage: "response", targets };
-    const to = counterparty(receipt.initiator);
-    const target = targets.length === 1 ? targets[0] : undefined;
-    const knownTarget =
-      target &&
-      negotiatedTargetKnownTo(state.cardInstances[target.instanceId]!, to)
-        ? {
-            targetCardInstanceId: target.instanceId,
-            targetDefinitionId: target.definitionId,
-          }
-        : {};
-    open(
-      state,
-      sourceId,
-      definition.id,
-      offer,
-      [
-        {
-          id: "accept",
-          value: "accept",
-          label: "Annehmen",
-          metadata: { amount, ...knownTarget },
-        },
-        {
-          id: "decline",
-          value: "decline",
-          label: "Ablehnen",
-          metadata: { amount },
-        },
-      ],
-      1,
-      1,
-    );
-    report(state, action, definition.id, offer, "offered");
+    openResponse(state, action, sourceId, definition.id, receipt, targets);
     return;
   }
   const answer = values[0];
@@ -322,7 +443,12 @@ export function resolveNegotiatedExchange(
       targetOptions(state, receipt.initiator).map((item) => item.value),
     );
     if (
-      amount > state[receipt.initiator].credits ||
+      (receipt.unit === "agenda_point"
+        ? amount !== 1 ||
+          !receipt.agendaFunding ||
+          JSON.stringify(receipt.agendaFunding) !==
+            JSON.stringify(pointFunding(state))
+        : amount > state[receipt.initiator].credits) ||
       targets.some((target) => {
         const current = state.cardInstances[target.instanceId];
         return (
@@ -341,16 +467,13 @@ export function resolveNegotiatedExchange(
     report(state, action, definition.id, receipt, "declined");
     return;
   }
-  state[receipt.initiator].credits -= amount;
-  state[counterparty(receipt.initiator)].credits += amount;
-  for (const target of targets)
-    removeInstalledCardFromGame(state, target.instanceId, action);
-  report(
-    state,
-    action,
-    definition.id,
-    receipt,
-    "accepted",
-    targets[0]?.definitionId,
-  );
+  if (receipt.unit === "agenda_point") {
+    spendCorpAgendaPoints(state, 1);
+    state.runnerBonusAgendaPoints = (state.runnerBonusAgendaPoints ?? 0) + 1;
+  } else {
+    state[receipt.initiator].credits -= amount;
+    state[counterparty(receipt.initiator)].credits += amount;
+  }
+  const exposed = removeBoundTargets(state, action, targets);
+  report(state, action, definition.id, receipt, "accepted", exposed);
 }

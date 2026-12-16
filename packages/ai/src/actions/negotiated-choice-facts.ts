@@ -20,7 +20,7 @@ export type NegotiatedChoiceBinding = {
   actionId: string;
   choiceId: string;
   stateVersion: number;
-  selectedOptionId: string;
+  selectedOptionIds: string[];
   optionsFingerprint: string;
 };
 
@@ -40,22 +40,54 @@ export function negotiatedChoiceFacts(input: AiDecisionInput) {
   return { action, choice, definitionId };
 }
 
-export function bindNegotiatedOption(
+function selectionFits(
+  choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>,
+  ids: string[],
+): boolean {
+  return (
+    ids.length >= choice.minSelections &&
+    ids.length <= choice.maxSelections &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) =>
+      choice.options.some(
+        (option) => option.id === id && option.selectable !== false,
+      ),
+    )
+  );
+}
+
+function choiceFingerprint(
+  choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>,
+): string {
+  return JSON.stringify([
+    choice.minSelections,
+    choice.maxSelections,
+    choice.negotiatedAgendaOffer,
+    choice.options,
+  ]);
+}
+
+export function bindNegotiatedOptions(
   facts: NonNullable<ReturnType<typeof negotiatedChoiceFacts>>,
-  id: string | undefined,
+  ids: string[],
 ): NegotiatedChoiceBinding {
-  if (
-    !id ||
-    !facts.choice.options.some((o) => o.id === id && o.selectable !== false)
-  )
+  if (!selectionFits(facts.choice, ids))
     throw Error("negotiated_exchange_owner_option_unbound");
   return {
     actionId: facts.action.actionId,
     choiceId: facts.choice.choiceId,
     stateVersion: facts.choice.stateVersion,
-    selectedOptionId: id,
-    optionsFingerprint: JSON.stringify(facts.choice.options),
+    selectedOptionIds: [...ids],
+    optionsFingerprint: choiceFingerprint(facts.choice),
   };
+}
+
+export function bindNegotiatedOption(
+  facts: NonNullable<ReturnType<typeof negotiatedChoiceFacts>>,
+  id: string | undefined,
+): NegotiatedChoiceBinding {
+  if (!id) throw Error("negotiated_exchange_owner_option_unbound");
+  return bindNegotiatedOptions(facts, [id]);
 }
 
 export function requireBoundNegotiatedSelection(
@@ -73,17 +105,15 @@ export function requireBoundNegotiatedSelection(
     binding.actionId !== action.actionId ||
     f.action.actionId !== action.actionId ||
     binding.choiceId !== f.choice.choiceId ||
-    binding.optionsFingerprint !== JSON.stringify(f.choice.options) ||
-    !f.choice.options.some(
-      (o) => o.id === binding.selectedOptionId && o.selectable !== false,
-    )
+    binding.optionsFingerprint !== choiceFingerprint(f.choice) ||
+    !selectionFits(f.choice, binding.selectedOptionIds)
   )
     throw unresolvedChoiceFailure(
       input,
       action,
       "Negotiation requires the exact resident owner and current option.",
     );
-  return [binding.selectedOptionId];
+  return [...binding.selectedOptionIds];
 }
 
 /** Observable replacement investment, not a quote for a hidden replacement. */

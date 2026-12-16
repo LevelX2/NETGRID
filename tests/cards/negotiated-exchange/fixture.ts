@@ -5,21 +5,26 @@ import {
   moveCorpCardToHq,
   apply,
   applyChoice,
+  applyChoices,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "../../../packages/shared/src/index";
 
 export const corporatePayoff = 1286;
+export const corporateBribery = 1287;
 
-export function payoffFixture() {
+export function payoffFixture(operationId = corporatePayoff) {
   const state = createMechanicFixtureGameAfterSetup({
-    seed: "negotiated-exchange-payoff",
+    seed:
+      operationId === corporatePayoff
+        ? "negotiated-exchange-payoff"
+        : "negotiated-exchange-bribery",
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
       cards: [
         ...DEMO_DECKS.demo_corp_001.cards.filter(
-          (entry) => ![corporatePayoff, 635, 588].includes(entry.id),
+          (entry) => ![operationId, 635, 588].includes(entry.id),
         ),
-        { id: corporatePayoff, quantity: 1 },
+        { id: operationId, quantity: 1 },
         { id: 635, quantity: 2 },
         { id: 588, quantity: 1 },
       ],
@@ -35,7 +40,7 @@ export function payoffFixture() {
   let start = apply(state, "corp", (a) => a.type === "mandatory_draw");
   start.corp.clicks = 7; // Paid setup actions precede the tested origin.
   start.corp.credits = 30;
-  const source = moveCorpCardToHq(start, corporatePayoff);
+  const source = moveCorpCardToHq(start, operationId);
   const installed = [635, 635, 588].map((definitionId) => {
     const id = [...start.corp.hq, ...start.corp.rd].find(
       (candidate) =>
@@ -79,4 +84,14 @@ export function chooseExchangeValue(state: GameState, value: string | number) {
   const option = choice.options.find((entry) => entry.value === value);
   if (!option) throw Error("negotiated_exchange_test_missing_option");
   return applyChoice(state, choice.side, option.id);
+}
+
+export function bindExchangeTargets(state: GameState, targets: string[]) {
+  const choice = state.pendingChoice!;
+  const selected = targets.map((target) => {
+    const option = choice.options.find((item) => item.value === target);
+    if (!option) throw Error("negotiated_exchange_test_missing_target");
+    return option.id;
+  });
+  return applyChoices(state, choice.side, selected);
 }

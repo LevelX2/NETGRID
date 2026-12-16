@@ -177,8 +177,14 @@ export function choicePromptPresentationLabel(
       });
     case "negotiated_exchange_amount":
       return actionPresentationText(locale, "choicePromptNegotiationAmount");
+    case "negotiated_exchange_agenda_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationAgendaTargets",
+      );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "negotiated_exchange_agenda_response":
     case "negotiated_exchange_response":
       return actionPresentationText(locale, "choicePromptNegotiationResponse");
     case "matched_runner_hand_discard":
