@@ -37,7 +37,7 @@ export function reachMattisonAccess(s: GameState, server = "r1"): GameState {
   for (let i = 0; i < 22; i++) {
     if (getLegalActions(state, "runner").some((a) => a.type === "access_card")) return state;
     const legal = getLegalActions(state, state.activeSide).find((a) =>
-      a.type === "decline_rez" || a.type === "continue_run" || a.type === "declare_successful_run");
+      a.type === "decline_rez" || a.type === "continue_run");
     if (!legal) throw Error(`mattison_access_unreachable at ${state.timingPoint}`);
     state = apply(state, legal.side, (a) => a.actionId === legal.actionId);
   }
