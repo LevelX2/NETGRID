@@ -91,6 +91,7 @@ const FAMILIES = {
   runnerHardwareTrashReplacement: "global",
   runnerProgramRipCounterSink: "global",
   runnerPlayTopOfHeap: "global",
+  corpRunnerDrawDie: "global",
   corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",

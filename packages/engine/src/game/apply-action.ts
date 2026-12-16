@@ -1,3 +1,4 @@
+import { appendResourceControlDrawReceipts } from "./corp/resource-control-draw";
 import { capturePotentialMurphyProgramPayment, recordCompletedMurphyProgramPayment, resumePaidMurphyProgramChecks } from "../mechanics/murphy-program-markers";
 import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
 import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
@@ -13,6 +14,7 @@ import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
 import {
   configureActionQuoteProjector,
   withDamageCaptureForQuote,
+  withActionQuoteTransition,
 } from "./action-quote-projection";
 import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
@@ -117,9 +119,11 @@ export function configureApplyActionCoreHost(
             options?.deferTagDamage
               ? withDeferredTagDamageQuote(next, transition)
               : transition();
-          if (options?.captureDamage)
-            withDamageCaptureForQuote(next, options.captureDamage, project);
-          else project();
+          withActionQuoteTransition(next, () => {
+            if (options?.captureDamage)
+              withDamageCaptureForQuote(next, options.captureDamage, project);
+            else project();
+          });
           return { state: next, action: projectedAction };
         }
       : undefined,
@@ -259,6 +263,7 @@ function performLegalActionTransition(
       if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+      appendResourceControlDrawReceipts(next, legalAction);
     });
   } finally {
     endRunnerDepartureJournal(next);

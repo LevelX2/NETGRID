@@ -1,3 +1,4 @@
+import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
@@ -31,6 +32,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const resourceControl = resourceControlChronicleText(effect, catalog, t);
+  if (resourceControl) return { title: resourceControl, category: "card" };
   const murphy = murphyChronicleText(effect, catalog, t);
   if (murphy) return { title: murphy, category: "card" };
   const ripSink = ripCounterSinkChronicleText(effect, catalog, t);

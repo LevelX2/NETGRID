@@ -27,6 +27,7 @@ export type ResolvedGameEffectKind =
   | "add_bad_publicity"
   | "remove_bad_publicity"
   | "draw_cards"
+  | "discard_cards"
   | "lose_credits"
   | "rez_card"
   | "score_agenda"

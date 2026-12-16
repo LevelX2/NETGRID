@@ -100,6 +100,7 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareTrashReplacement",
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
+  "corpRunnerDrawDie",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
@@ -846,6 +847,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpRunnerDrawDie !== undefined) {
+    const path = "$cardSpec.engine.corpRunnerDrawDie";
+    const rule = closedObject(engine.corpRunnerDrawDie, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "asset" ||
+        rule.kind !== "gain_one_or_tagged_discard_per_runner_draw")
+      invalid(path, "invalid paid response to an actual Runner draw");
   }
   if (engine.corpDamageControl !== undefined) {
     const path = "$cardSpec.engine.corpDamageControl";

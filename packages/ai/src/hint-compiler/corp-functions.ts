@@ -141,6 +141,8 @@ export function corpFunctions(
     add("draw.corp_draw_on_overwrite");
   if (departure && departure.discardPerAdvancementOnRunnerTrash > 0)
     add("risk.hq_discard_on_runner_trash");
+  if (e.corpRunnerDrawDie)
+    add("economy.corp_reacts_to_runner_draw", "tag.payoff", "tag.runner_grip_discard");
   if (e.corpProgramInstallMarker)
     add("rig.software_counter", "tag.payoff", "tag.runner_rig_trash");
   if (e.corpDamageControl?.preventRunnerIceTrashCredits)

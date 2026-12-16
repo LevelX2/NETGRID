@@ -79,6 +79,7 @@ export const RandomPurposeCode = {
   CorpLicenseArchivesShuffle: 69,
   RunnerStackRecallShuffle: 70,
   MurphyProgramDie: 71,
+  ResourceControlDrawDie: 72,
 } as const;
 
 type SideCode = 0 | 1;
@@ -121,6 +122,7 @@ type RandomPurposeArguments = {
   69: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
   70: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
   71: [programId: CardInstanceId, stateVersion: number, counterOrdinal: number];
+  72: [sourceId: CardInstanceId, drawSequenceId: number, drawOrdinal: number];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
@@ -268,6 +270,7 @@ const shapes = {
   69: ["positive", "integer"],
   70: ["positive", "integer"],
   71: ["card", "integer", "integer"],
+  72: ["card", "integer", "integer"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],

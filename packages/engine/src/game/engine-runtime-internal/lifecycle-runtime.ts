@@ -1,3 +1,4 @@
+import { activeResourceControlIds, RESOURCE_CONTROL_DISCARD_SOURCE, resolveResourceControlDiscard, resolveResourceControlForDraw } from "../corp/resource-control-draw";
 import {
   recordRunnerHardwareTrashReplacement,
   runnerHardwareTrashReplacement,
@@ -827,9 +828,11 @@ export function createLifecycleRuntime(
         return summary;
       }
 
+      if (resolveResourceControlForDraw(state, sequence)) return summary;
+
       if (sequence.remainingDrawCount <= 0 || state.runner.stack.length <= 0) {
         const crashSourceId = sequence.crashEverettSourceCardId;
-        const drawnCardIds = sequence.drawnCardIds.slice();
+        const drawnCardIds = sequence.drawnCardIds.filter((id) => state.runner.grip.includes(id));
         const originActionId = sequence.originActionId;
         delete state.runnerDrawSequence;
         if (crashSourceId && drawnCardIds.length > 0) {
@@ -884,6 +887,8 @@ export function createLifecycleRuntime(
         avoidanceDraw.drawnCount = sequence.drawnCardIds.length;
       summary.drawnCount += 1;
       (summary.drawnCardIds ??= []).push(cardId);
+      const resourceControl = activeResourceControlIds(state);
+      if (resourceControl.length) sequence.resourceControlSources = resourceControl;
       sequence.currentDrawTaxSourceIds = deps.drawTaxSourceIds(state);
       sequence.currentDrawTaxSourceIndex = 0;
       sequence.preDrawRezWindowPassed = false;
@@ -979,7 +984,8 @@ export function createLifecycleRuntime(
     if (
       drawAmount > 0 &&
       (deps.drawTaxSourceIds(state).length > 0 ||
-        affordableUnrezzedDrawTaxSourceIds(state).length > 0)
+        affordableUnrezzedDrawTaxSourceIds(state).length > 0 ||
+        activeResourceControlIds(state).length > 0)
     ) {
       state.runnerDrawSequence = {
         sequenceId: state.stateVersion + 1,
@@ -1022,6 +1028,15 @@ export function createLifecycleRuntime(
     const sequence = state.runnerDrawSequence;
     if (!choice || !sequence)
       throw new Error("Es ist keine City-Surveillance-Choice offen.");
+    if (choice.source.startsWith(RESOURCE_CONTROL_DISCARD_SOURCE)) {
+      resolveResourceControlDiscard(state, legalAction, playerAction, sequence);
+      const continuationSummary = continueRunnerDrawSequence(state);
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        ...runnerDrawContinuationPayload(state, continuationSummary),
+      };
+      return;
+    }
     if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
       resolveRunnerDrawTaxRezChoice(state, legalAction, playerAction, choice);
       return;
@@ -1111,6 +1126,23 @@ export function createLifecycleRuntime(
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
       ...runnerDrawContinuationPayload(state, continuationSummary),
+    };
+  }
+
+  function resumeResourceControlAfterCreditReplacement(
+    state: GameState,
+    legalAction: LegalAction,
+  ): void {
+    const sequence = state.runnerDrawSequence;
+    if (!sequence?.resourceControlAwaitingCreditReplacement ||
+        state.pendingChoice || state.eventModificationWindow ||
+        state.pendingCorpCreditGainReplacement)
+      return;
+    delete sequence.resourceControlAwaitingCreditReplacement;
+    const summary = continueRunnerDrawSequence(state);
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      ...runnerDrawContinuationPayload(state, summary),
     };
   }
 
@@ -1336,6 +1368,7 @@ export function createLifecycleRuntime(
     drawRunnerCards,
     resolveCrashEverettDrawChoice,
     resolveRunnerDrawSequenceChoice,
+    resumeResourceControlAfterCreditReplacement,
     resumeRunnerDrawSequenceAfterTagPrevention,
   };
 }

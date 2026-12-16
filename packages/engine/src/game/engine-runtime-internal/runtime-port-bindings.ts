@@ -387,6 +387,7 @@ export let startCrashEverettDrawChoice: RuntimePortGroups["lifecycleRuntime"]["s
 export let drawRunnerCards: RuntimePortGroups["lifecycleRuntime"]["drawRunnerCards"];
 export let resolveCrashEverettDrawChoice: RuntimePortGroups["lifecycleRuntime"]["resolveCrashEverettDrawChoice"];
 export let resolveRunnerDrawSequenceChoice: RuntimePortGroups["lifecycleRuntime"]["resolveRunnerDrawSequenceChoice"];
+export let resumeResourceControlAfterCreditReplacement: RuntimePortGroups["lifecycleRuntime"]["resumeResourceControlAfterCreditReplacement"];
 export let resumeRunnerDrawSequenceAfterTagPrevention: RuntimePortGroups["lifecycleRuntime"]["resumeRunnerDrawSequenceAfterTagPrevention"];
 export let swapCorpHqAndRdTop: RuntimePortGroups["stateCorpRuntimeResolvers"]["swapCorpHqAndRdTop"];
 export let spendRecurringTraceCreditPool: RuntimePortGroups["stateCorpRuntimeResolvers"]["spendRecurringTraceCreditPool"];
@@ -1110,6 +1111,7 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.lifecycleRuntime.resolveCrashEverettDrawChoice;
   resolveRunnerDrawSequenceChoice =
     ports.lifecycleRuntime.resolveRunnerDrawSequenceChoice;
+  resumeResourceControlAfterCreditReplacement = ports.lifecycleRuntime.resumeResourceControlAfterCreditReplacement;
   resumeRunnerDrawSequenceAfterTagPrevention =
     ports.lifecycleRuntime.resumeRunnerDrawSequenceAfterTagPrevention;
   swapCorpHqAndRdTop = ports.stateCorpRuntimeResolvers.swapCorpHqAndRdTop;

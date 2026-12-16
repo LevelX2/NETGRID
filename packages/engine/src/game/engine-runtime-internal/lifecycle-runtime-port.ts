@@ -96,6 +96,7 @@ export type LifecycleRuntimePort = {
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ) => void;
+  resumeResourceControlAfterCreditReplacement: (state: GameState, legalAction: LegalAction) => void;
   resumeRunnerDrawSequenceAfterTagPrevention: (
     state: GameState,
     legalAction: LegalAction,

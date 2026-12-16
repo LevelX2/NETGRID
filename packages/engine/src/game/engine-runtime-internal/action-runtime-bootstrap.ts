@@ -568,6 +568,7 @@ export function configureActionRuntimeBootstrap({
         };
       },
       afterPerformAction: (state, legalAction) => {
+        runtimePorts.resumeResourceControlAfterCreditReplacement(state, legalAction);
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,
           state,
