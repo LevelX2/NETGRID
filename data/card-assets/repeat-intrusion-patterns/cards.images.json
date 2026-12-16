@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "55694fe27a644b8488183b0e1f1556dab1ea333617b97ac4e245b2146b5199cd",
+    "artworkManifest": "bbc5e40c6f7776cbdc911e3a979f060a80393fff4db849fbee8561a694b12960",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -173,6 +173,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-en-697ce36e36b9737b.webp",
         "sha256": "697ce36e36b9737bebf5a3f0eeb73cf394f0de5d21a9c2c5a3254f511b751215"
+      }
+    },
+    {
+      "cardId": 1106,
+      "printingId": "repeat_intrusion_patterns_rip-c006",
+      "printedSpecSHA256": "2690ad6bac209a747704f3e460939d6aaadc1e0ca973b6a1bfdfeac67f246fec",
+      "title": {
+        "de": "Netzmatrix-Technologie",
+        "en": "Net Matrix Technology"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-de-4b1477f8c48978e3.webp",
+        "sha256": "4b1477f8c48978e31c9559ae13947d7e44b894b4844d9a9ede21d8c338d9dceb"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-en-86b880e8dcaf0bdb.webp",
+        "sha256": "86b880e8dcaf0bdbc8805c33eff525d0fb6309cd88189b140924d48923f345ad"
       }
     },
     {

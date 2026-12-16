@@ -239,6 +239,37 @@ function appendEventDetail(
   };
 }
 
+function scoredRunStartTagTollDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const status = facts.s("scoredRunStartTollStatus");
+  if (status !== "offered" && status !== "paid" && status !== "ended") return;
+  const sourceId = facts.d("scoredRunStartTollSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const credits = facts.n("scoredRunStartTollCredits");
+  const tags = facts.n("scoredRunStartTollTags");
+  const remaining = facts.n("scoredRunStartTollOutstanding");
+  if (
+    !sourceId ||
+    !source ||
+    credits === undefined ||
+    tags === undefined ||
+    remaining === undefined
+  )
+    throw Error("chronicle_scored_run_start_tag_toll_unbound");
+  const key =
+    status === "offered"
+      ? "scoredRunStartTagTollOffered"
+      : status === "paid"
+        ? "scoredRunStartTagTollPaid"
+        : "scoredRunStartTagTollEnded";
+  return {
+    ...facts.say(key, { source, credits, tags, remaining }, undefined, "run"),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+  };
+}
+
 export function chronicleEventDetail(
   event: ChoiceEvent,
   side: Side,
@@ -258,5 +289,6 @@ export function chronicleEventDetail(
     baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
   );
-  return appendEventDetail(appendEventDetail(base, measurement), discount);
+  const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
+  return appendEventDetail(appendEventDetail(withToll, measurement), discount);
 }

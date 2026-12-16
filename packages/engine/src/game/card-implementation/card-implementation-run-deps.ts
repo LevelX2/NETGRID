@@ -6,6 +6,7 @@ import type {
   RuntimePublicPayload,
   RuntimeState,
 } from "./card-implementation-runtime-deps-types";
+import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
 import {
   creditGainPublicPayload,
   prepareRunnerRunTemporaryCreditGain,
@@ -146,6 +147,14 @@ export function startRunForCardImplementation(
         });
       })()
     : undefined;
+  const payScoredToll = scoredRunStartTagTollTotal(state) > 0;
+  if (prepaid && payScoredToll)
+    applyRunStartCreditLoss(
+      state,
+      legalAction,
+      serverId,
+      prepaid.runStartCreditLoss,
+    );
   host.run.startRun(
     state,
     serverId,
@@ -357,7 +366,7 @@ export function startRunForCardImplementation(
       paidCredits: legalAction.costs[0]?.credits ?? 0,
     });
   }
-  if (prepaid)
+  if (prepaid && !payScoredToll)
     applyRunStartCreditLoss(
       state,
       legalAction,

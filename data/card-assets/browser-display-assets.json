@@ -5191,6 +5191,22 @@
             }
           },
           {
+            "cardId": 1106,
+            "printingId": "repeat_intrusion_patterns_rip-c006",
+            "title": {
+              "de": "Netzmatrix-Technologie",
+              "en": "Net Matrix Technology"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-en-86b880e8dcaf0bdb.webp",
+              "sha256": "86b880e8dcaf0bdbc8805c33eff525d0fb6309cd88189b140924d48923f345ad"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-de-4b1477f8c48978e3.webp",
+              "sha256": "4b1477f8c48978e31c9559ae13947d7e44b894b4844d9a9ede21d8c338d9dceb"
+            }
+          },
+          {
             "cardId": 1107,
             "printingId": "repeat_intrusion_patterns_rip-c007",
             "title": {

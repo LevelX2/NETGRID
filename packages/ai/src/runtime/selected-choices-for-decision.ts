@@ -576,6 +576,36 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_run_start.scored_tag_toll"
+  ) {
+    const end = selectableOptions.find((o) => o.id === "end");
+    const pay = selectableOptions.find((o) => o.id === "pay");
+    const cost = end?.metadata?.creditCost;
+    const remaining = end?.metadata?.amount;
+    if (
+      !end ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 1 ||
+      typeof remaining !== "number" ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < cost ||
+      (pay &&
+        (pay.metadata?.creditCost !== cost ||
+          pay.metadata?.amount !== remaining))
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Use the exact live scored-Agenda toll and the legal end-run option.",
+      );
+    return resolved(
+      [pay?.metadata?.optionKind === "scored_toll_pay_bound" ? "pay" : "end"],
+      "runner_scored_run_start_tag_toll",
+    );
+  }
   if (input.side === "runner" && choice.source === HQ_OPERATION_REVIEW)
     return resolved(
       selectHqOperationReview(input),

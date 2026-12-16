@@ -247,6 +247,15 @@ export type CardConditionalSubroutineModifierImplementation = {
   visibility: "public";
 };
 
+export type CardScoredRunStartTagTollModifier = {
+  kind: "scored_run_start_tag_toll";
+  operation: "pay_or_end_run";
+  activeWhile: "scored";
+  sourceZone: "corp_scored_agenda";
+  creditsPerTag: 1;
+  visibility: "public";
+};
+
 export type CardHandSizeModifierImplementation = {
   kind: "hand_size";
   operation: "increase" | "decrease";

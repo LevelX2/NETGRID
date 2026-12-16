@@ -214,7 +214,11 @@ export function shouldSuppressChronicleEventItem(
     payload.runStartIceMoveDecision === "declined"
   )
     return false;
-  if (typeof payload.automaticDamagePrevention === "string") return false;
+  if (
+    typeof payload.automaticDamagePrevention === "string" ||
+    typeof payload.scoredRunStartTollStatus === "string"
+  )
+    return false;
   if (
     (payload.imminentEventType === "runner_installed_trash" ||
       (payload.imminentEventType === "damage" &&

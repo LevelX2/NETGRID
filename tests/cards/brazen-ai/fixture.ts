@@ -84,11 +84,12 @@ export function brazenAccess(
     );
   state.runner.credits = options.runnerCredits ?? 0;
   if (options.matchPoint) state.agendaPointsToWin = 2;
+  const beforeRun = state;
   const beforeAccess = apply(
     state,
     "runner",
     (a) => a.type === "start_run" && a.payload?.serverId === server,
   );
   const access = apply(beforeAccess, "runner", (a) => a.type === "access_card");
-  return { id, beforeTurn, beforeAccess, access };
+  return { id, beforeTurn, beforeRun, beforeAccess, access };
 }

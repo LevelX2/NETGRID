@@ -760,6 +760,19 @@ export function applyPublicCardAbilityContext(
       if (value !== undefined) context[key] = value;
     }
   }
+  const scoredToll = legalAction.payload;
+  if (scoredToll?.scoredRunStartTollStatus !== undefined)
+    for (const key of [
+      "scoredRunStartTollStatus",
+      "scoredRunStartTollSourceDefinitionId",
+      "scoredRunStartTollCredits",
+      "scoredRunStartTollCreditsPaid",
+      "scoredRunStartTollTags",
+      "scoredRunStartTollOutstanding",
+      "scoredRunStartTollServer",
+      "scoredRunStartTollNextCredits",
+    ] as const)
+      if (scoredToll[key] !== undefined) context[key] = scoredToll[key];
   if (typeof legalAction.payload?.runStartTaxCredits === "number")
     context.runStartTaxCredits = legalAction.payload.runStartTaxCredits;
   if (typeof legalAction.payload?.runStartTaxSourceDefinitionIds === "string")

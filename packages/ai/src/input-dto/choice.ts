@@ -156,6 +156,26 @@ export function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        choice.source === "runner_run_start.scored_tag_toll" &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id === "pay"
+      ) {
+        const optionKind = option.metadata?.optionKind;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          value !== option.id ||
+          (optionKind !== "scored_toll_pay_bound" &&
+            optionKind !== "scored_toll_pay_insufficient_for_remaining") ||
+          typeof metadata?.creditCost !== "number" ||
+          typeof metadata?.amount !== "number" ||
+          metadata.creditCost <= 0 ||
+          metadata.amount < metadata.creditCost
+        )
+          throw Error("invalid_scored_run_start_toll_pay_quote");
+        metadata = { ...metadata, optionKind };
+      }
+      if (
         (choice.source === "successful_run.return_spare_part" ||
           choice.source === "successful_run.install_stack_hardware") &&
         playerViewSide === "runner" &&

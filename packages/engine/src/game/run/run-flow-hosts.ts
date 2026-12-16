@@ -22,6 +22,7 @@ import {
   type RunAccessTransitionHost,
 } from "./run-access-transition";
 import {
+  continueRunStartAfterScoredToll,
   resumeRunAfterStartEffects,
   startRun as startRunFromRunCore,
   type RunCoreExecutionHost,
@@ -123,7 +124,10 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   }
 
   function resumeRunStart(state: GameState, legalAction?: LegalAction): void {
-    resumeRunAfterStartEffects(runCoreExecutionHost(state), legalAction);
+    const core = runCoreExecutionHost(state);
+    if (state.run?.scoredRunStartToll?.stage === "pending")
+      continueRunStartAfterScoredToll(core, legalAction);
+    else resumeRunAfterStartEffects(core, legalAction);
   }
 
   function runCoreExecutionHost(state: GameState): RunCoreExecutionHost {

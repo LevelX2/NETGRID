@@ -1,3 +1,4 @@
+import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
 import { resolveSuccessfulRunHqOperationReview } from "../run/successful-run-hq-operation-review";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import { discardHandCard } from "../state/zone-mutation";
@@ -1145,6 +1146,17 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveScoredRunStartTagToll: (state, action, player) =>
+          resolveScoredRunStartTagToll(
+            state,
+            action,
+            player,
+            () => deps.resumeRunStart(state, action),
+            () =>
+              deps.runFlow
+                .runContinuationExecutionHost(state)
+                .callbacks.finishRun(false, action),
+          ),
         resolveSuccessfulRunTagToll: (state, action, player) =>
           resolveSuccessfulRunTagToll(
             deps.runAccessTransitionHost(state),
