@@ -469,6 +469,7 @@ export function runnerActionDispositions(
       unconcreteDevelopment &&
       candidate.actionId !== domain.defense.negotiatedInitiatorActionId &&
       candidate.actionId !== domain.defense.agendaScoreLicenseInstallActionId &&
+      candidate.actionId !== domain.defense.scoreBonusInstallActionId &&
       !cardDevelopmentOwnsActionRoute &&
       !delegatedFundingActionIds.has(candidate.actionId) &&
       !coverageOwnedActionIds.has(candidate.actionId) &&
@@ -922,6 +923,9 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
+    ...(domain.defense.scoreBonusInstallActionId
+      ? [domain.defense.scoreBonusInstallActionId]
+      : []),
     ...(domain.defense.agendaScoreLicenseInstallActionId
       ? [domain.defense.agendaScoreLicenseInstallActionId]
       : []),

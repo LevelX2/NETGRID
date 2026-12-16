@@ -114,6 +114,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "scored_agenda_runner_response":
+      return option.id === "pass"
+        ? actionPresentationText(locale, "choiceScoreBonusPass")
+        : actionPresentationText(locale, "choiceScoreBonusPrevent", {
+            card: cardTitle ?? option.label,
+            amount: metadata?.amount ?? 6,
+          });
     case "negotiated_exchange_scored_response": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceDecline");

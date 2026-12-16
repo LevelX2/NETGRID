@@ -157,6 +157,10 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerScoreBonusInterrupt?: {
+    kind: "prevent_scored_agenda_bonus";
+    creditCost: 6;
+  };
   runnerAgendaScoreLicense?: {
     kind: "bad_publicity_on_score_no_runner_agenda_win";
     scoreBadPublicity: 1;
@@ -626,6 +630,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerLicenseCorpTrash"
     | "runnerAgendaSubtypeLicense"
     | "runnerAgendaScoreLicense"
+    | "runnerScoreBonusInterrupt"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"
     | "runnerRunCreditAdvance"

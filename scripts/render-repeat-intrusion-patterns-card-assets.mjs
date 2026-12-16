@@ -91,6 +91,7 @@ const subtypeLabels = {
   tech: ["Tech", "Tech"],
   territory: ["Territorium", "Territory"],
   fixer: ["Fixer", "Fixer"],
+  hidden: ["Verborgen", "Hidden"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],

@@ -823,6 +823,16 @@ export function chronicleEffectDetail(
       ),
       importance: p.gameLost === true ? "critical" : "important",
     };
+  if (effect.kind === "prevent_scored_agenda_bonus") {
+    const agenda = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (!agenda || effect.amount !== 6)
+      throw Error("chronicle_scored_bonus_receipt_invalid");
+    return say(
+      "scoredBonusPrevented",
+      { source, agenda, amount: effect.amount },
+      "agenda",
+    );
+  }
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
   if (

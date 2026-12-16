@@ -48,6 +48,10 @@ import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-contin
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
 import { selectedOptionalTrace } from "../corp/punish/optional-trace";
 import { selectedCorpNegotiatedChoice } from "../corp/punish/negotiated-exchange";
+import {
+  selectedRunnerScoreBonusResponse,
+  scoreBonusResponseSource,
+} from "../runner/defense-recovery/score-bonus-response";
 import { selectedRunnerNegotiatedResponse } from "../runner/defense-recovery/negotiated-response";
 import { isNegotiatedExchangeChoice } from "../actions/negotiated-choice-facts";
 import { selectedCorpStartTagRoll } from "../corp/punish/start-tag-roll";
@@ -948,6 +952,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (input.side === "runner" && choice.source === scoreBonusResponseSource)
+    return resolved(
+      selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
+      "resident_scored_agenda_bonus_response",
     );
   if (isNegotiatedExchangeChoice(choice.source))
     return resolved(

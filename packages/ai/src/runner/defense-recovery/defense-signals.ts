@@ -208,6 +208,10 @@ export function runnerDefenseHandBufferFacts(
 }
 import { runnerAgendaScoreLicenseInstall } from "./agenda-score-license";
 import {
+  runnerScoreBonusInterruptInstall,
+  runnerScoreBonusResponse,
+} from "./score-bonus-response";
+import {
   runnerNegotiatedInitiatingAction,
   runnerNegotiatedResponse,
 } from "./negotiated-response";
@@ -743,6 +747,11 @@ export function buildRunnerDefenseSignals(params: {
       ? currentMaintenancePreventionSelection(input)
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
+  const scoreBonusBinding = runnerScoreBonusResponse(input);
+  const scoreBonusInstallActionId = runnerScoreBonusInterruptInstall(
+    input,
+    candidates,
+  );
   const negotiatedChoiceBinding = runnerNegotiatedResponse(input, candidates);
   const agendaScoreLicenseInstallActionId = runnerAgendaScoreLicenseInstall(
     input,
@@ -753,6 +762,8 @@ export function buildRunnerDefenseSignals(params: {
     candidates,
   );
   const defense: RunnerDefenseSignals = {
+    ...(scoreBonusBinding ? { scoreBonusBinding } : {}),
+    ...(scoreBonusInstallActionId ? { scoreBonusInstallActionId } : {}),
     ...(deferredTagRemovalPreparations.length
       ? { deferredTagRemovalPreparations }
       : {}),

@@ -95,6 +95,7 @@ const ENGINE_KEY_LIST = [
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
   "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -820,6 +821,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerScoreBonusInterrupt !== undefined) {
+    const path = "$cardSpec.engine.runnerScoreBonusInterrupt";
+    const rule = closedObject(
+      engine.runnerScoreBonusInterrupt,
+      new Set(["kind", "creditCost"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "prevent_scored_agenda_bonus" ||
+      rule.creditCost !== 6
+    )
+      invalid(path, "invalid scored agenda reaction");
   }
   if (engine.runnerAgendaScoreLicense !== undefined) {
     const path = "$cardSpec.engine.runnerAgendaScoreLicense";

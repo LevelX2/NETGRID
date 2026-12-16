@@ -3444,6 +3444,7 @@
       "negotiationScoredDeclined": "{source}: L’offre a été refusée. Aucun point de projet transféré, aucune carte détruite.",
       "negotiationScoredAccepted": "{source}: Points de projet reçus par le Corps : {amount}. Cartes détruites de R&D face cachée : {count}. Corps : {corp} ; Runner : {runner}.",
       "licensePublicityRemoved": "{source}: Après la destruction de la licence par le Corps, mauvaise publicité retirée : {amount} ; restante : {total}.",
+      "scoredBonusPrevented": "{source} a été détruite pour {amount} crédits. Le bonus de {agenda} est annulé ; les points d’objectif imprimés sont conservés.",
       "licensePublicityAdded": "{source}: Le Runner a marqué un projet. Mauvaise publicité reçue par le Corps : {amount} ; total : {total}.",
       "matchedHandDiscardDeclined": "{source} : le Runner ne défausse aucune carte.",
       "runnerRunIceRezLock": "{source} : piratage de {server} pour {paid} crédits. La glace {position} ne peut pas être activée pendant ce piratage.",

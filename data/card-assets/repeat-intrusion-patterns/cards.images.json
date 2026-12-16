@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "9cb7c421d3e7ed65265cecca2ecdffda9b11206b1525fc98aa499da46caf2f20",
+    "artworkManifest": "925ecf0dd7c6306e72809103bd41f15642f105bbf6fa48d1594b4f4b8365b3d2",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "eab42df94199f3038c589e30ae2b5e273e11ca6fa955531b0cf73bdca3b63751",
+    "renderer": "10598f50e9248eb7f4f36f0570e0e7da0b1ecf66af345bb137df6ddbcb806c63",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -2018,6 +2018,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-en-62fd27b9e9b91ff1.webp",
         "sha256": "62fd27b9e9b91ff16de24286e239b5dc2f0d40b09485aa4486dae7c54107cf3b"
+      }
+    },
+    {
+      "cardId": 1293,
+      "printingId": "repeat_intrusion_patterns_rip-r058",
+      "printedSpecSHA256": "35232d6b2cd99362ef5557c39ada9c5353c3c63528d7b753d7c150b1da7dfaa1",
+      "title": { "de": "Hohler Sieg", "en": "Hollow Victory" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-6977b50032e46726.webp",
+        "sha256": "6977b50032e467267fd191b07a12b8b5d515a7c68ff8c3a52e45438314e344fa"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-8ed3341ea33997e3.webp",
+        "sha256": "8ed3341ea33997e3d25b4f4f32549fb9ecb8b41224a0522c90ab6b8abee1e485"
       }
     }
   ]

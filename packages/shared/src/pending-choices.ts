@@ -64,6 +64,7 @@ export type ChoicePresentationKey =
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
+  | "scored_agenda_runner_response"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"
@@ -272,6 +273,7 @@ export type ChoiceOption = {
     /** Optional successful-run exchange, both independently Engine-bound. */
     tagAmount?: number;
     creditAmount?: number;
+    scoreBonusOptionalDraw?: number;
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -376,6 +378,14 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Engine-only scoring receipt; views expose only the scored agenda and
+   * the actor's current choices, never any concealed resource instance. */
+  scoredAgendaRunnerResponse?: {
+    agendaBefore: import("./card-zones").CardInstance;
+    requiredDifficulty: number;
+    scoredAgendaSubtypesBefore: string[];
+    scoreAction: LegalAction;
+  };
   /** Server-side only. Counterparty offers carry only explicitly made public terms. */
   negotiatedExchange?: {
     initiator: Side;

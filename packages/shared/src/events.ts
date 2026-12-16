@@ -30,6 +30,7 @@ export type ResolvedGameEffectKind =
   | "lose_credits"
   | "rez_card"
   | "score_agenda"
+  | "prevent_scored_agenda_bonus"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"
