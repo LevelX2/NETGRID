@@ -360,6 +360,8 @@ export function choosePlanFirstLiveAction(
         turnPlanningDebug = planner?.debug;
       }
     } else {
+      if (options.corpStrategyRequest?.followUpOffers)
+        options.corpStrategyRequest.plan!.inspect(context);
       const prepared = prepareCorpTurnPlanner({
         input,
         strategicFrames: () => {
@@ -404,40 +406,41 @@ export function choosePlanFirstLiveAction(
                 contexts.push({ base: alternate, strategy });
             }
           }
-          return contexts.flatMap(({ base, strategy }) =>
-            strategicDefenseInvestments(base, base !== context).flatMap(
-              ({ defenseId, actionId }) => {
-                const variant = withStrategicDefense(base, defenseId);
-                const scheduled = runPlanScheduler({
+          const review = options.corpStrategyRequest?.plan?.installation;
+          return contexts.flatMap(({ base, strategy }) => {
+            return strategicDefenseInvestments(
+              base,
+              base !== context,
+              review,
+            ).flatMap(({ defenseId, actionId, layer }) => {
+              const variant = withStrategicDefense(base, defenseId, layer);
+              const scheduled = runPlanScheduler({
+                context: variant,
+                registry,
+                ...(previous ? { previousPortfolio: previous } : {}),
+                resolveEngineWindow: resolveCurrentEngineWindow,
+              });
+              if (scheduled.lane !== "plan")
+                throw Error("corp_strategy:alternate_window");
+              scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity({
+                input,
+                previous: previous?.campaigns ?? [],
+                descriptors: corpCampaignDescriptors({
+                  domain: variant.domain as CorpPlanDomain,
+                  portfolio: scheduled.portfolio,
+                }),
+              });
+              return [
+                {
                   context: variant,
-                  registry,
-                  ...(previous ? { previousPortfolio: previous } : {}),
-                  resolveEngineWindow: resolveCurrentEngineWindow,
-                });
-                if (scheduled.lane !== "plan")
-                  throw Error("corp_strategy:alternate_window");
-                scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity(
-                  {
-                    input,
-                    previous: previous?.campaigns ?? [],
-                    descriptors: corpCampaignDescriptors({
-                      domain: variant.domain as CorpPlanDomain,
-                      portfolio: scheduled.portfolio,
-                    }),
-                  },
-                );
-                return [
-                  {
-                    context: variant,
-                    runtimeResult: scheduled,
-                    actionId,
-                    strategy,
-                    alternativeSite: base !== context,
-                  },
-                ];
-              },
-            ),
-          );
+                  runtimeResult: scheduled,
+                  actionId,
+                  strategy,
+                  alternativeSite: base !== context,
+                },
+              ];
+            });
+          });
         },
         ...(options.corpStrategyRequest
           ? { strategyRequest: options.corpStrategyRequest }

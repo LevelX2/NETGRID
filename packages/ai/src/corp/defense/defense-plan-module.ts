@@ -1,3 +1,4 @@
+import { reviewIceLayer } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -1165,7 +1166,12 @@ function evaluateDefensePortfolio(
 export function strategicDefenseInvestments(
   context: PlanSchedulerContext,
   remoteOnly: boolean,
-) {
+  review?: import("../../plans/corp-installation-review").InstallationReview,
+): Array<{
+  defenseId: string;
+  actionId: string;
+  layer?: CorpGenericDefenseSignal;
+}> {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
     evaluateDefensePortfolio(
@@ -1182,7 +1188,11 @@ export function strategicDefenseInvestments(
     )
   )
     return [];
-  return signals.flatMap((s) => {
+  const offers: Array<{
+    defenseId: string;
+    actionId: string;
+    layer?: CorpGenericDefenseSignal;
+  }> = signals.flatMap((s) => {
     if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
       return [];
     if (s.kind === "generic") {
@@ -1228,6 +1238,20 @@ export function strategicDefenseInvestments(
       return [{ defenseId: s.defenseId, actionId }];
     });
   });
+  if (
+    review &&
+    !remoteOnly &&
+    !offers.some((x) => x.actionId === review.action)
+  ) {
+    const layer = reviewIceLayer(context, review);
+    if (layer)
+      offers.push({
+        defenseId: layer.defenseId,
+        actionId: review.action,
+        layer,
+      });
+  }
+  return offers;
 }
 
 function exactScoreProtectionParentNeedId(
