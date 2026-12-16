@@ -61,3 +61,7 @@
 ## Gruppenübergreifende Abnahme
 
 Die Kombinationen aus Vorschüssen, mehreren Net-Matrix-Zöllen, frühem Abbruch, installierter Hardware, private Vorschau und Junkyard BBS wurden real ausgeführt. Die 45 bisherigen Motive sind zusätzlich als Gesamtgruppe in kleiner Spielgröße und zwei gemischten titellosen Reihen geprüft; [Bildvergleich und Vollkarten](galerie.md#gruppe-9--runfinanzierung-hardware-und-kartenstapel).
+
+### Korrektur aus der Gruppen-CI
+
+Die Workspace-CI auf dem veröffentlichten Gruppenstand meldete fünf neue Fehler in gewöhnlichen Run-Fortsetzungen: Die AP-Klassifikation wurde auch ohne aktive oder passive Elektroden abgefragt. Die Abfrage prüft zuerst die Schutzquelle und behält danach beide unterschiedlichen Schutzregeln. Reproduktion mit identischem Test: fünf Fehler vor, alle neun Fälle danach grün; zusätzlich sieben native Elektroden-Fälle grün. Der bekannte unabhängige Web-Basisfehler bleibt unverändert.

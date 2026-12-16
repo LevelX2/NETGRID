@@ -33,9 +33,11 @@ export function trodeSetIgnoresSubroutine(
   iceDefinition: CardDefinition,
   subroutine: SubroutineDefinition,
 ): boolean {
+  const active = state.run?.ignoreApSubroutinesAndNetCoreDamage === true;
+  // Without a protection source, an ordinary encounter never needs an AP check.
+  if (!active && !runnerHasTrodeSet(state)) return false;
   if (!isAccessPointIce(iceDefinition)) return false;
-  if (state.run?.ignoreApSubroutinesAndNetCoreDamage) return true;
-  if (!runnerHasTrodeSet(state)) return false;
+  if (active) return true;
   if (subroutine.type === "initiate_trace") return false;
   return !(
     (subroutine.type === "do_damage" || subroutine.type === "random_damage") &&
