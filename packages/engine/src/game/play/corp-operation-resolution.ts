@@ -1,4 +1,12 @@
-import { partitionCounterOperationOffers, partitionCounterTargets, resolvePartitionCounterOperation } from "./corp-operation-partition-counters";
+import {
+  installedIceSwapTargets,
+  openInstalledIceSwap,
+} from "./installed-ice-swap-then-rez";
+import {
+  partitionCounterOperationOffers,
+  partitionCounterTargets,
+  resolvePartitionCounterOperation,
+} from "./corp-operation-partition-counters";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
   canGrantRunnerRunQuota,
@@ -321,6 +329,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "swap_two_installed_ice_then_optional_rez":
+      return installedIceSwapTargets(host.state).length >= utility.targets;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
@@ -419,6 +429,13 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "swap_two_installed_ice_then_optional_rez":
+      openInstalledIceSwap(
+        host.state,
+        sourceCardIdFromAction(legalAction),
+        definition.id,
+      );
+      return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
       return;
@@ -725,7 +742,12 @@ export function resolveCorpUtilityOperation(
       return;
     }
     case "pay_to_add_partition_counters":
-      resolvePartitionCounterOperation(host.state, definition, legalAction, utility);
+      resolvePartitionCounterOperation(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+      );
       return;
     case "installed_hardware_trash_by_counter": {
       host.runner.requireRunnerTagged();
@@ -922,7 +944,13 @@ export function cardImplementationOperationLegalActions(
       utility,
     );
   if (utility?.kind === "pay_to_add_partition_counters")
-    return partitionCounterOperationOffers(host.state, host.actions.buildLegalAction, cardId, definition, utility);
+    return partitionCounterOperationOffers(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
   if (utility?.kind === "x_future_actions_and_credit_forfeit") {
     const maxX = Math.floor(
       corpOperationCreditAvailability(host.state) / utility.costMultiplier,

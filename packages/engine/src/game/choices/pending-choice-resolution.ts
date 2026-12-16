@@ -1,3 +1,7 @@
+import {
+  INSTALLED_ICE_SWAP_SOURCE,
+  SWAPPED_ICE_OPTIONAL_REZ_SOURCE,
+} from "../play/installed-ice-swap-then-rez";
 import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
@@ -141,6 +145,13 @@ export function resolvePendingChoice(
     !host.state.winner
   )
     host.run.resumeRunStart(host.state, legalAction);
+  if (
+    host.state.pendingSwappedIceRez &&
+    !host.state.pendingChoice &&
+    !host.state.eventModificationWindow &&
+    !host.state.winner
+  )
+    host.corp.resumeInstalledIceSwapRez?.(host.state, legalAction);
 }
 
 function resolvePendingChoiceDomain(
@@ -149,6 +160,15 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (
+    state.pendingChoice?.source === INSTALLED_ICE_SWAP_SOURCE ||
+    state.pendingChoice?.source === SWAPPED_ICE_OPTIONAL_REZ_SOURCE
+  ) {
+    if (!host.corp.resolveInstalledIceSwapChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.corp.resolveInstalledIceSwapChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {
     resolveTerritoryUpkeep(
       state,

@@ -353,7 +353,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C032 · Mikromanagement von oben / Top-Down Micromanagement
 
-**Operation** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 2
+**Operation** · Spielkosten 0 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c032_top-down-micromanagement.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Wähle zwei installierte ICE und vertausche sie. Danach darfst du eines davon oder beide rezzen.
 

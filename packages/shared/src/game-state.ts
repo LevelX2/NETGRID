@@ -655,6 +655,11 @@ export type GameState = {
     runner: DeckPublicMetadata;
     corp: DeckPublicMetadata;
   };
+  pendingSwappedIceRez?: {
+    sourceId: CardInstanceId;
+    currentlyResolving?: CardInstanceId;
+    remaining: CardInstanceId[];
+  };
   run?: RunState;
   trace?: TraceState;
   paidScoredFortIceStrength?: Array<{

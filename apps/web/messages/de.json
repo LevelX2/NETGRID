@@ -2997,6 +2997,8 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "installedIceSwap": "{source}: Die Korp vertauscht zwei installierte ICE.",
+      "installedIceSwapRez": "{source} wurde danach für {credits, plural, one {# Credit} other {# Credits}} gerezzt.",
       "printedFortAdvancePaid": "{source}: Die Korp zahlt 1 Credit und legt einen Entwicklungsmarker in diesem Fort.",
       "printedFortAdvanceDeclined": "{source}: Die Korp lehnt die Entwicklung ab.",
       "selectedIceKeyword": "{source} wählt das Schlüsselwort {keyword} von {target}.",

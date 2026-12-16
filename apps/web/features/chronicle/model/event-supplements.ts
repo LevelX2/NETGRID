@@ -65,6 +65,25 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.installedIceSwapSourceDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["installedIceSwapSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(t("details.installedIceSwap", { source }));
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.installedIceSwapRezDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["installedIceSwapRezDefinitionId"]),
+    );
+    const credits = firstNumber(p, ["installedIceSwapRezPaid"]);
+    if (source && credits !== undefined) {
+      outcomes.push(t("details.installedIceSwapRez", { source, credits }));
+      hasCompactOutcomes = true;
+    }
+  }
   if (typeof p.printedFortAdvanceResolved === "boolean") {
     const source = name(
       firstDefinitionId(p, ["printedFortAdvanceSourceDefinitionId"]),

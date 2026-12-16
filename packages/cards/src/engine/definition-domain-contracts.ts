@@ -90,6 +90,12 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "swap_two_installed_ice_then_optional_rez";
+      targets: 2;
+      optionalRez: "swapped_ice_normal_cost";
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "trash_unique_resource_or_remove_heap_then_bad_publicity";
       badPublicity: number;
     }

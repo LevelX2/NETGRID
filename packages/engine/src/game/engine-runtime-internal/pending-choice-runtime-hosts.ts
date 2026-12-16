@@ -1,3 +1,8 @@
+import {
+  resumeSwappedIceRez,
+  resolveInstalledIceSwapChoice,
+} from "../play/installed-ice-swap-then-rez";
+import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
 import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
@@ -1011,6 +1016,29 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resolveInstalledIceSwapChoice: (state, legalAction, playerAction) =>
+          resolveInstalledIceSwapChoice(
+            state,
+            legalAction,
+            playerAction,
+            (id) =>
+              buildCanonicalPaidIceRezActions(
+                deps.runRezWindowHostForState(state),
+                id,
+              ),
+            (id, candidate) =>
+              rezCard(deps.rezCardHost(state), id, false, candidate, {
+                runContinuation: "none",
+                originAction: legalAction,
+              }),
+          ),
+        resumeInstalledIceSwapRez: (state) =>
+          resumeSwappedIceRez(state, (id) =>
+            buildCanonicalPaidIceRezActions(
+              deps.runRezWindowHostForState(state),
+              id,
+            ),
+          ),
         resolveRezSubtypeChoice: (state, legalAction, playerAction) => {
           const continuation = resolveCorpRezSubtypeChoice(
             state,

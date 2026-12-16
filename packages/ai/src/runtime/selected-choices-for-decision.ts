@@ -1871,6 +1871,73 @@ export function selectedChoicesForDecision(
       "corp_printed_subroutine_fort_advance",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.operation_choose_installed_ice_swap_pair"
+  ) {
+    const slots = input.playerView.servers.flatMap((server) => {
+      const root =
+        server.id === "archives"
+          ? (server.archivesInstalledRoot ?? [])
+          : server.root;
+      const weight = root.some((card) => card.type === "agenda")
+        ? 8
+        : server.id === "hq" || server.id === "rd"
+          ? 5
+          : 2;
+      return server.ice.map((card, index) => ({
+        card,
+        priority: weight + index / 10,
+      }));
+    });
+    const scored = selectableOptions.flatMap((option) => {
+      const slot = slots.find((s) => s.card.instanceId === option.value);
+      return slot ? [{ id: option.id, slot }] : [];
+    });
+    const value = (slot: (typeof slots)[number]) =>
+      Number(slot.card.strength ?? 0) + (slot.card.rezzed ? 2 : 0);
+    const pairs = scored
+      .flatMap((first, index) =>
+        scored.slice(index + 1).map((second) => ({
+          ids: [first.id, second.id],
+          delta:
+            (value(second.slot) - value(first.slot)) *
+            (first.slot.priority - second.slot.priority),
+        })),
+      )
+      .sort(
+        (a, b) =>
+          b.delta - a.delta || a.ids.join(":").localeCompare(b.ids.join(":")),
+      );
+    return resolved(
+      pairs[0]?.ids ?? [],
+      "corp_operation_installed_ice_swap_pair",
+    );
+  }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.operation_optional_swapped_ice_rez"
+  ) {
+    const done = selectableOptions.find((option) => option.id === "done");
+    const affordable = selectableOptions
+      .filter(
+        (option) =>
+          option.id !== "done" &&
+          typeof option.metadata?.creditCost === "number" &&
+          option.metadata.creditCost <=
+            Math.max(0, input.playerView.own.credits - 1),
+      )
+      .sort(
+        (a, b) =>
+          a.metadata!.creditCost! - b.metadata!.creditCost! ||
+          a.id.localeCompare(b.id),
+      );
+    const selected = affordable[0] ?? done;
+    return resolved(
+      selected ? [selected.id] : [],
+      "corp_operation_optional_swapped_ice_rez",
+    );
+  }
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(

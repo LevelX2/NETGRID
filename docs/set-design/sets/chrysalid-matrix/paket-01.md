@@ -225,3 +225,16 @@ verdeckten Zielkarte. Die Begegnung läuft nach der Entscheidung
 selbstständig weiter; eine bezahlte Subroutine ist keine
 normale Entwickeln-Aktion.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c030.png).
+
+### CM-C032 · App 1032 · `chrysalid_matrix_cm-c032`
+
+Mikromanagement von oben / Top-Down Micromanagement vertauscht
+genau zwei unterschiedliche aktuell installierte ICE, auch zwischen
+Positionen desselben Forts. Beide behalten Rez-Zustand, Marker und
+ihre Identität. Die Korp darf keine, eine oder beide der tatsächlich
+vertauschten Karten zu den am neuen Platz geltenden Kosten rezzen.
+Nach jeder Entscheidung berechnet die Engine verbleibende legale
+Angebote neu; die Wahl ist freiwillig und kostet keine weitere
+Aktion. Die öffentliche Tauschmeldung enthält Positionen, aber
+keine verdeckten Namen.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c032.png).

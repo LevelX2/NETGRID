@@ -17,6 +17,26 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    isCardDefinitionId(legalAction.payload?.installedIceSwapSourceDefinitionId)
+  ) {
+    for (const key of [
+      "installedIceSwapSourceDefinitionId",
+      "installedIceSwapFromFort",
+      "installedIceSwapSecondFort",
+      "installedIceSwapFromPosition",
+      "installedIceSwapSecondPosition",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (
+    isCardDefinitionId(legalAction.payload?.installedIceSwapRezDefinitionId)
+  ) {
+    context.installedIceSwapRezDefinitionId =
+      legalAction.payload.installedIceSwapRezDefinitionId;
+    context.installedIceSwapRezPaid =
+      legalAction.payload.installedIceSwapRezPaid;
+  }
+  if (
     typeof legalAction.payload?.printedFortAdvanceResolved === "boolean" &&
     isCardDefinitionId(legalAction.payload.printedFortAdvanceSourceDefinitionId)
   ) {
