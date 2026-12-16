@@ -17,6 +17,21 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.runStartSelfIceMoved === true &&
+    isCardDefinitionId(legalAction.payload.runStartSelfIceSourceDefinitionId)
+  ) {
+    for (const key of [
+      "runStartSelfIceMoved",
+      "runStartSelfIceSourceDefinitionId",
+      "runStartSelfIceFromFort",
+      "runStartSelfIceToFort",
+      "runStartSelfIceFromPosition",
+      "runStartSelfIceToPosition",
+      "runStartSelfIceRevealed",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (
     isCardDefinitionId(legalAction.payload?.installedIceSwapSourceDefinitionId)
   ) {
     for (const key of [

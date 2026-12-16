@@ -307,7 +307,7 @@ No Acid counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C028 · Wasserspeier / Gargoyle
 
-**ICE – Sentry / AP / Sword** · Rez 6 · Stärke 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 1
+**ICE – Sentry / AP / Sword** · Rez 6 · Stärke 2 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c028_gargoyle.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 1 · Spalte 1
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>

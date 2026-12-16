@@ -65,6 +65,22 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.runStartSelfIceMoved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runStartSelfIceSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t(
+          p.runStartSelfIceRevealed === true
+            ? "details.runStartSelfIceMovedRevealed"
+            : "details.runStartSelfIceMoved",
+          { source },
+        ),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (typeof p.installedIceSwapSourceDefinitionId === "number") {
     const source = name(
       firstDefinitionId(p, ["installedIceSwapSourceDefinitionId"]),

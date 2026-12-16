@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 16,
+  "setRevision": 17,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -21,6 +21,7 @@
     "chrysalid_matrix_cm-c025",
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
+    "chrysalid_matrix_cm-c028",
     "chrysalid_matrix_cm-c029",
     "chrysalid_matrix_cm-c030",
     "chrysalid_matrix_cm-c032",
@@ -296,6 +297,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 for a sentry. A tiny but bold single blinking red beacon set into the massive face of a shadowed graphite service panel, seen at a low angle. A strong triangular red spill and one concentric cyan diagnostic ripple make the thumb-sized signal the unmistakable subject in miniature. Upper part shows the service-panel seam naturally receding, simple sparse lines, lower main light."
+    },
+    {
+      "id": "cm-c028",
+      "cardId": "card:cm-c028",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c028",
+      "title": {
+        "de": "Wasserspeier",
+        "en": "Gargoyle"
+      },
+      "file": "chrysalid_matrix_cm-c028.png",
+      "sha256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original unlabelled 1.28:1 landscape illustration for the fictional 1990s cyberpunk tabletop card Gargoyle of Chrysalid Matrix. Moody late-1990s German expressionist linocut in pine-black, mineral turquoise, chrome-white rain, a tiny magenta glint: a stylized stone data sentinel with batlike wedge geometry sweeping from one industrial rooftop plinth toward a crenellated server fortress at night, on dramatic black diagonal. The form is a guardian sculpture taking flight, no weapons or combat; rooftops distinguish source and destination. Work of rough carved foreground planes, striking aged paper grain, high contrast and crisp silhouette at card scale. Place the wing shape mainly center and below, leave upper dark skyline open. Original image only, no typography, logos, numerals, signage, cards, frames, overlays, or watermark."
     },
     {
       "id": "cm-c029",

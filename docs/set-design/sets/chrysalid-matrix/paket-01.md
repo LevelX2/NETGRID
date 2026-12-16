@@ -238,3 +238,15 @@ Angebote neu; die Wahl ist freiwillig und kostet keine weitere
 Aktion. Die öffentliche Tauschmeldung enthält Positionen, aber
 keine verdeckten Namen.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c032.png).
+
+### CM-C028 · App 1028 · `chrysalid_matrix_cm-c028`
+
+Wasserspeier / Gargoyle fängt seine freiwillige Bewegung beim
+Runbeginn ein. Für einen Credit wird genau die gebundene installierte
+Quelle an die äußerste Position eines anderen eigenen Forts mit
+einer gerezzten Wall versetzt. Das gewählte Fort muss nicht das
+angegriffene Fort sein; der Run wird nicht umgelenkt und seine erste
+Annäherung wird aus der neuen Reihenfolge bestimmt. Eine ungerezzte
+Quelle wird für diese Installation öffentlich bekannt, aber weder
+gerezzt noch umgedreht; berechtigte Rez-Angebote bleiben normal.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c028.png).

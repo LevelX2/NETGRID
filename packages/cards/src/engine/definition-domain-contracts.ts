@@ -866,6 +866,14 @@ export type CardFortRunWindowImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     })
   | (AddressableCapabilityContract & {
+      kind: "move_source_ice_to_rezzed_wall_fort_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [{ kind: "credit"; amount: 1 }];
+      target: "other_fort_with_rezzed_wall";
+      revealSourceIfUnrezzed: true;
+      visibility: "hidden_info_barrier";
+    })
+  | (AddressableCapabilityContract & {
       kind: "swap_rezzed_ice_between_forts_at_run_start";
       timing: "run_start_before_first_approach";
       costs: readonly [

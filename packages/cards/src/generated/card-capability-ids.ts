@@ -1237,4 +1237,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1043, "icebreaker_abilities_increase_strength"],
   [1030, "corp_optional_paid_same_fort_advancement"],
   [1032, "swap_two_installed_ice_then_optional_rez"],
+  [1028, "move_source_ice_to_rezzed_wall_fort_at_run_start"],
+  [1028, "subroutine_end_the_run"],
+  [1028, "subroutine_net_damage"],
 ];
