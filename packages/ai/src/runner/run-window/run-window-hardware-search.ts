@@ -38,7 +38,10 @@ export function runnerHardwareSearchSelection(
     choice.choiceId !== `${choice.source}:${run.runId}:${stateVersion}` ||
     choice.stateVersion !== stateVersion ||
     choice.side !== "runner" ||
-    choice.kind !== "select_option" ||
+    choice.kind !==
+      (choice.source === "successful_run.search_stack_hardware"
+        ? "select_option"
+        : "select_cards") ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     !choice.options.some((o) => o.id === "decline" && o.value === "decline") ||
@@ -66,7 +69,7 @@ export function runnerHardwareSearchSelection(
   const rig = own.rig ?? [];
   const sell = hasHardwareSale(input);
   const options = choice.options
-    .filter((o) => o.id !== "decline")
+    .filter((o) => o.id !== "decline" && o.selectable !== false)
     .map((o) => {
       const id = o.metadata?.targetDefinitionId;
       const def = id ? planningCardByDefinitionId(id) : undefined;

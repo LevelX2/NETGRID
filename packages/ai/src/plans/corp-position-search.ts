@@ -1,0 +1,234 @@
+import type {
+  CorpTurnForecast,
+  CorpTurnOption,
+  CorpTurnStep,
+} from "@netgrid/engine";
+import type {
+  CorpStrategicContext,
+  CorpStrategySources,
+  describeStrategyLine,
+  Frozen,
+} from "./corp-strategic-offers";
+import {
+  positionBoard,
+  positionDelta,
+  totalPosition,
+  traceIncome,
+  type IncomeUse,
+} from "./corp-position-value";
+
+type Entry = ReturnType<typeof describeStrategyLine>;
+type Position = ReturnType<typeof positionBoard>;
+type Move = Pick<CorpTurnOption, "type" | "clicks" | "credits"> & {
+  cashAfter: number;
+  clicksAfter: number;
+  financed: boolean;
+};
+export type CorpPositionOutlook = {
+  before: Position;
+  after: Position;
+  steps: Move[];
+  unlocked: Move[][];
+  income?: IncomeUse;
+  nodes: number;
+  limited: boolean;
+  stop: string;
+};
+// Never serialize the projection functions, source, target or order into
+// strategic facts. They are private evidence used when a real step is offered.
+export type VerifiedNext = Pick<
+  CorpTurnOption,
+  "matches" | "source" | "server"
+>;
+const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+export function positionContinuation(o: CorpPositionOutlook) {
+  const path = nextSteps.get(o);
+  if (!path || path.length !== o.steps.length - 1)
+    throw Error("corp_position:missing_path");
+  return path;
+}
+type Node = {
+  path: VerifiedNext[];
+  root: number;
+  steps: Move[];
+  move: Pick<CorpTurnOption, "type" | "credits" | "clicks" | "project">;
+  financed: boolean;
+};
+const limit = 24;
+const cache = new WeakMap<
+  CorpTurnForecast,
+  Map<string, CorpPositionOutlook[]>
+>();
+
+// Breadth first, one next branch per head per pass. Only the current owner
+// binding can ever execute. Future options are fresh native projections.
+export function positionOutlooks(
+  forecast: CorpTurnForecast,
+  s: CorpStrategySources,
+  c: Frozen<CorpStrategicContext>,
+  entries: Entry[],
+  purposeCredits = false,
+) {
+  const { input } = s;
+  if (forecast.version !== input.playerView.stateVersion)
+    throw Error("corp_position:stale");
+  const key = JSON.stringify([
+    purposeCredits,
+    entries.map((x) => [x.binding.action, x.binding.candidate]),
+  ]);
+  const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
+  cache.set(forecast, memo);
+  const hit = memo.get(key);
+  if (hit) return hit;
+  const before = positionBoard(input, input.playerView, forecast.wait());
+  const heads = entries.map((e) => {
+    const a = input.legalActions.find((a) => a.actionId === e.binding.action);
+    if (!a) throw Error("corp_position:unbound");
+    return a;
+  });
+  const prepared = new Set(
+    [...s.funding.values()].flatMap((f) =>
+      f.kind === "prepare_operation" ? [f.operation] : [],
+    ),
+  );
+  const best: CorpPositionOutlook[] = entries.map(() => ({
+    before,
+    after: before,
+    steps: [],
+    unlocked: [],
+    nodes: 0,
+    limited: false,
+    stop: "budget",
+  }));
+  const quality = entries.map(() => -Infinity);
+  let budget = limit;
+  const queues: Node[][] = entries.map((e, root) => [
+    {
+      root,
+      steps: [],
+      path: [],
+      financed: false,
+      move: {
+        type: heads[root]!.type,
+        clicks: e.option.immediate.clicks,
+        credits: e.option.immediate.credits,
+        project: () => forecast.start(e.binding.action),
+      },
+    },
+  ]);
+  function visit(n: Node) {
+    const b = best[n.root]!;
+    b.nodes++;
+    budget--;
+    const q: CorpTurnStep = n.move.project();
+    if (!q.known) {
+      if (!b.steps.length) b.stop = q.reason;
+      return;
+    }
+    const { view } = q;
+    const steps = [
+      ...n.steps,
+      {
+        type: n.move.type,
+        clicks: n.move.clicks,
+        credits: n.move.credits,
+        cashAfter: view.own.credits,
+        clicksAfter: view.own.clicks,
+        financed: n.financed,
+      },
+    ];
+    if (n.financed) b.unlocked.push(steps);
+    const options = q.continuations
+      .flatMap((move) => {
+        const { source, type, server } = move;
+        const agenda = view.servers.some((s) =>
+          s.root.some((a) => a.instanceId === source && a.type === "agenda"),
+        );
+        const offered = heads.some(
+          (h) =>
+            h.type === type &&
+            h.source === source &&
+            (h.payload?.serverId ?? null) === server,
+        );
+        const financed =
+          move.credits > input.playerView.own.credits &&
+          view.own.credits >= move.credits;
+        const fundedTarget =
+          type === "install_card" &&
+          [...s.funding.values()].some(
+            (f) =>
+              (f.kind === "defense" && f.ice === source && f.fort === server) ||
+              (f.kind === "score" && f.agenda === source && f.fort === server),
+          );
+        const rank =
+          type === "score_agenda" && agenda
+            ? 0
+            : type === "play_operation" && prepared.has(source) && financed
+              ? 1
+              : type === "advance_card" && agenda
+                ? 2
+                : (offered || fundedTarget) && type !== "gain_credit"
+                  ? 3
+                  : type === "gain_credit"
+                    ? 4
+                    : null;
+        return rank === null ? [] : [{ move, rank, financed }];
+      })
+      .sort((a, b) => a.rank - b.rank);
+    const branches = options
+      .filter((x, i, a) => a.findIndex((y) => y.rank === x.rank) === i)
+      .slice(0, 3);
+    const stop = q.terminal
+      ? "game_over"
+      : !view.own.clicks && !options.some((o) => o.rank === 0)
+        ? "turn_complete"
+        : steps.length === 4
+          ? "depth_limit"
+          : branches.length
+            ? "expanded"
+            : "no_successor";
+    const after = positionBoard(input, view, q.runnerWindow);
+    // A closed turn takes precedence over an unresolved prefix. Never
+    // use paid income as if it still remained in the treasury.
+    const income = purposeCredits
+      ? traceIncome(c, before, after, steps)
+      : undefined;
+    const score =
+      (stop === "game_over" || (stop === "turn_complete" && after.attack)
+        ? 100000
+        : stop === "turn_complete"
+          ? 20000
+          : 0) + totalPosition(positionDelta(c, before, after, income));
+    if (score > quality[n.root]!) {
+      quality[n.root] = score;
+      Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
+      nextSteps.set(b, n.path);
+    }
+    if (stop === "expanded")
+      for (const { move, financed } of branches)
+        queues[n.root]!.push({
+          root: n.root,
+          steps,
+          move,
+          financed,
+          path: [
+            ...n.path,
+            { source: move.source, server: move.server, matches: move.matches },
+          ],
+        });
+  }
+  while (budget > 0 && queues.some((q) => q.length)) {
+    for (const q of queues) {
+      if (!budget) break;
+      const node = q.shift();
+      if (node) visit(node);
+    }
+  }
+  best.forEach((b, i) => {
+    b.limited = queues[i]!.length > 0;
+    if (b.stop === "expanded")
+      b.stop = b.limited ? "budget" : "unresolved_continuation";
+  });
+  memo.set(key, best);
+  return best;
+}

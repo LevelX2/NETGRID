@@ -5,6 +5,7 @@ import {
   closedCurrentRunAdditionalAccess,
   isSimpleBreaker,
   isSelfOnlyIceStrengthModifier,
+  hasScoredRunEndCounterConsumer,
   hintDamageResource,
   usesClosedExtendedMechanicalProfile,
   hasExtendedHintFamily,
@@ -49,17 +50,20 @@ export function deriveRoles(
     roles.add(`${entry.facts.side}_identity`);
     roles.add("setup");
   }
-  if (
-    cardType === "agenda" &&
-    engine.scoredAgenda === undefined &&
-    engine.agendaAccessReplacement === undefined
-  ) {
+
+  if (cardType === "agenda") {
     roles.add("agenda");
     roles.add("score_plan");
     if (entry.facts.agendaPoints !== undefined)
       roles.add(`agenda_${entry.facts.agendaPoints}pt`);
-    if (!engine.lifecycle?.on_score?.length && !engine.abilities?.length)
+    if (
+      Object.keys(engine).every(
+        (key) => key === "schemaVersion" || key === "characteristics",
+      )
+    )
       roles.add("no_ability_agenda");
+    if (engine.scoreRestriction?.kind === "not_installed_this_turn")
+      roles.add("prior_install_agenda");
   }
   if (
     cardType === "hardware" &&
@@ -170,8 +174,10 @@ export function deriveRoles(
     ) {
       roles.add("ice_modifier");
       if (entry.facts.side === "corp") {
-        roles.add("economy_asset");
-        roles.add("remote_support");
+        if (modifier.kind === "rez_cost" && modifier.operation === "reduce")
+          roles.add("rez_discount");
+        if (cardType === "asset" || cardType === "upgrade")
+          roles.add("remote_support");
       } else if (entry.facts.type === "program") {
         roles.add("program");
       }
@@ -259,7 +265,15 @@ export function deriveRoles(
       roles.add("taxing_ice");
   }
   if (entry.facts.subtypes.includes("barrier")) roles.add("barrier_ice");
-  if (entry.facts.subtypes.includes("code_gate")) roles.add("code_gate_ice");
+  if (
+    entry.facts.subtypes.includes("code_gate") ||
+    (cardType === "ice" && entry.facts.subtypes.includes("code gate"))
+  )
+    roles.add("code_gate_ice");
+  if (cardType === "ice" && entry.facts.subtypes.includes("wall"))
+    roles.add("wall_ice");
+  if (cardType === "ice" && entry.facts.subtypes.includes("sentry"))
+    roles.add("sentry_ice");
   if (
     (entry.planning.engine.printedSubroutines !== undefined ||
       engine.relativeIce?.dynamicTraceSubroutines !== undefined) &&
@@ -276,7 +290,7 @@ export function deriveRoles(
       (window) => window.kind === "server_run_start_restriction",
     ) === true
   )
-    for (const role of ["upgrade", "advance", "agenda"]) roles.add(role);
+    roles.add("run_defense");
   if (
     entry.planning.engine.fortRunWindows?.some(
       (window) => window.kind === "discounted_rez_ice_on_this_fort",
@@ -308,7 +322,11 @@ export function deriveRoles(
   if (usesClosedExtendedMechanicalProfile(entry)) {
     if (cardType === "agenda") roles.add("agenda");
     if (engine.scoredAgenda?.kind === "add_counters_on_score")
-      for (const role of ["advanceable", "run_defense", "counter"])
+      for (const role of [
+        "advanceable",
+        "counter",
+        ...(hasScoredRunEndCounterConsumer(engine) ? ["run_defense"] : []),
+      ])
         roles.add(role);
     if (
       engine.scoredAgenda?.kind ===
@@ -452,7 +470,7 @@ export function deriveRoles(
     )
       roles.add("draw_operation");
     if (engine.accessEffects?.some((access) => access.effects.length > 0))
-      for (const role of ["ambush", "upgrade"]) roles.add(role);
+      roles.add("ambush");
     if (
       engine.accessEffects?.some((access) =>
         access.effects.some(
@@ -611,5 +629,14 @@ export function deriveRoles(
     )
       for (const role of ["asset", "economy", "hosting"]) roles.add(role);
   }
+  if (entry.facts.side === "corp" && cardType !== "identity")
+    roles.add(cardType);
+  if (
+    cardType === "ice" &&
+    engine.printedSubroutines?.some(
+      (r) => r.kind === "end_the_run_and_runner_forgoes_next_action",
+    )
+  )
+    roles.add("etr_ice");
   return [...roles];
 }

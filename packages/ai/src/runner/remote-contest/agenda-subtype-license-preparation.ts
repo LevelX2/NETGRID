@@ -31,10 +31,10 @@ export function runnerAgendaSubtypeLicensePreparationSignals(
     if (
       !server ||
       server.ice.length > 0 ||
-      server.root.length !== 1 ||
+      server.root.some((c) => !c.known || (c.type !== "agenda" && !c.rezzed)) ||
       !server.root.some(
         (c) =>
-          c.known === true &&
+          c.type === "agenda" &&
           c.definitionId === q.agendaDefinitionId &&
           (c.agendaPoints ?? 0) + input.playerView.own.agendaPoints + 1 >=
             input.playerView.agendaPointsToWin,

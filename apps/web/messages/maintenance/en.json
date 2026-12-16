@@ -182,7 +182,7 @@
     "m162": "Max. matches per run",
     "m163": "Create backup per auto run",
     "m164": "Delete protected matches with",
-    "m165": "Compress after auto run",
+    "m165": "Compact when needed while no game is running",
     "m166": "active",
     "m167": "interval",
     "m168": "will also be deleted",

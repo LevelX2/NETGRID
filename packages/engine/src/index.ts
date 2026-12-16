@@ -21,6 +21,10 @@ export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-a
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export {
+  createCorpTurnForecast,
+  type CorpTurnForecast,
+  type CorpTurnStep,
+  type CorpTurnOption,
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
 } from "./game/view/corp-action-risk-projection";

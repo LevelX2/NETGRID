@@ -32,6 +32,8 @@ export const USER_ERROR_MESSAGE_KEYS = {
   host_required: "hostRequired",
   invalid_action_receipt: "invalidActionReceipt",
   invalid_token: "invalidToken",
+  invalid_lobby_pin: "invalidLobbyPin",
+  invalid_lobby_options: "invalidLobbyOptions",
   join_corp_deck_missing: "joinDeckMissing",
   join_deck_invalid: "joinDeckInvalid",
   deck_format_invalid: "deckFormatInvalid",

@@ -1,3 +1,9 @@
+import type { LobbyOptions } from "@netgrid/shared";
+import {
+  createLobbyAccess,
+  checkLobbyPin,
+  type LobbyPinVerifier,
+} from "./lobby-access";
 import { historicalActorView } from "./historical-actor-view";
 import {
   DEFAULT_RULES_FORMAT,
@@ -321,6 +327,7 @@ export type MatchRecord = {
   participantIdentities?: Partial<
     Record<SeriesPlayerSlot, Exclude<ApiPlayerIdentityKind, "ai">>
   >;
+  lobbyOptions?: LobbyOptions;
   isPublic: boolean;
   series?: MatchSeriesState;
   retentionProtection?: {
@@ -450,6 +457,7 @@ export type ConnectionPersistenceInput = {
 };
 
 export type StoredMatch = {
+  lobbyPinVerifier?: LobbyPinVerifier;
   match: MatchRecord;
   sessions: SessionRecord[];
   tokens: TokenRecord[];
@@ -863,6 +871,7 @@ export type ReplayIndexEntry = {
 };
 
 export type OpenMatchListEntry = {
+  lobbyOptions?: LobbyOptions;
   matchId: string;
   hostDisplayName: string;
   mode: "human_vs_human";
@@ -1514,6 +1523,8 @@ export class MultiplayerService {
       corpDifficulty?: AiDifficulty;
       aiPacingMode?: AiPacingMode;
       aiTraceMode?: AiDecisionTraceMode;
+      lobbyOptions?: LobbyOptions;
+      lobbyPin?: string;
       isPublic?: boolean;
     } & MatchDeckSelectionInput,
   ): Promise<CreateMatchResult> {
@@ -1522,6 +1533,7 @@ export class MultiplayerService {
 
   private async createAdmittedMatch(
     input: Parameters<MultiplayerService["createMatch"]>[0],
+    inheritedPin?: LobbyPinVerifier,
   ): Promise<CreateMatchResult> {
     const seed = input.seed?.trim() || `match-${randomId("seed")}`;
     const matchId = randomId("match");
@@ -1561,7 +1573,12 @@ export class MultiplayerService {
       : undefined;
     const aiPacingMode = input.aiPacingMode ?? (aiPlayer ? "paced" : undefined);
     const aiTraceMode = normalizeAiDecisionTraceMode(input.aiTraceMode);
-    const isPublic = input.isPublic !== false;
+    const { isPublic, lobbyOptions, lobbyPinVerifier } = createLobbyAccess(
+      input,
+      mode === "human_vs_human",
+      this.tokenSalt,
+      inheritedPin,
+    );
     const now = this.now();
     const hostSessionToken = generateToken();
     const hostReconnectToken = generateToken();
@@ -1618,6 +1635,7 @@ export class MultiplayerService {
         lastSeenAt: now,
       };
       const record: StoredMatch = {
+        ...(lobbyPinVerifier ? { lobbyPinVerifier } : {}),
         match: {
           matchId,
           status: "pending",
@@ -1675,6 +1693,7 @@ export class MultiplayerService {
                 },
               }
             : {}),
+          ...(lobbyOptions ? { lobbyOptions } : {}),
           isPublic,
           createdAt: now,
           updatedAt: now,
@@ -1735,7 +1754,7 @@ export class MultiplayerService {
         hostSide,
         hostSessionToken,
         hostReconnectToken,
-        ...(joinToken
+        ...(joinToken && (!lobbyOptions || lobbyOptions.access === "private")
           ? {
               joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
             }
@@ -1830,6 +1849,7 @@ export class MultiplayerService {
     };
 
     const record: StoredMatch = {
+      ...(lobbyPinVerifier ? { lobbyPinVerifier } : {}),
       match: {
         matchId,
         status: mode === "human_vs_human" ? "pending" : "active",
@@ -1863,6 +1883,7 @@ export class MultiplayerService {
               },
             }
           : {}),
+        ...(lobbyOptions ? { lobbyOptions } : {}),
         isPublic,
         ...(isSeriesMatchFormat(settings.matchFormat)
           ? {
@@ -1941,7 +1962,9 @@ export class MultiplayerService {
       hostSide,
       hostSessionToken,
       hostReconnectToken,
-      ...(joinToken
+      ...(joinToken &&
+      (!record.match.lobbyOptions ||
+        record.match.lobbyOptions.access === "private")
         ? {
             joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
           }
@@ -2064,55 +2087,62 @@ export class MultiplayerService {
             ? requesterPlayer
             : opponentPlayer;
       const participantDecks = participantDeckInputsForRecord(record);
-      const next = await this.createMatch({
-        hostSide: nextHostSide,
-        ...(record.match.participantIdentities
-          ? { participantIdentities: record.match.participantIdentities }
-          : {}),
-        displayName: input.displayName ?? session.displayName,
-        seed: `${record.gameState.seed}:series-game-${nextGameNumber}`,
-        mode: nextMode,
-        ...(nextMode === "human_runner_vs_corp_ai"
-          ? { corpDifficulty: aiDifficulty }
-          : {}),
-        ...(nextMode === "human_corp_vs_runner_ai"
-          ? { runnerDifficulty: aiDifficulty }
-          : {}),
-        ...(nextMode === "ai_vs_ai"
-          ? {
-              runnerDifficulty:
-                (swapsSides
-                  ? record.match.aiControllers?.corp?.difficulty
-                  : record.match.aiControllers?.runner?.difficulty) ?? "normal",
-              corpDifficulty:
-                (swapsSides
-                  ? record.match.aiControllers?.runner?.difficulty
-                  : record.match.aiControllers?.corp?.difficulty) ?? "normal",
-            }
-          : {}),
-        ...(record.match.aiPacingMode
-          ? { aiPacingMode: record.match.aiPacingMode }
-          : {}),
-        ...(record.match.aiTraceMode
-          ? { aiTraceMode: record.match.aiTraceMode }
-          : {}),
-        isPublic: record.match.isPublic,
-        ...(record.match.deckSetup.aiDeckPolicy
-          ? { aiDeckPolicy: record.match.deckSetup.aiDeckPolicy }
-          : {}),
-        settings: record.match.settings,
-        participantADecks: participantDecks.player_a,
-        participantBDecks: participantDecks.player_b,
-        series: {
-          seriesId: series.seriesId,
-          gameNumber: nextGameNumber,
-          gamesPlanned: series.gamesPlanned,
-          runnerPlayer: nextRunnerPlayer,
-          corpPlayer: nextCorpPlayer,
-          previousResults: series.results,
-          previousMatchId: record.match.matchId,
+      const next = await this.createAdmittedMatch(
+        {
+          ...(record.match.lobbyOptions
+            ? { lobbyOptions: record.match.lobbyOptions }
+            : {}),
+          hostSide: nextHostSide,
+          ...(record.match.participantIdentities
+            ? { participantIdentities: record.match.participantIdentities }
+            : {}),
+          displayName: input.displayName ?? session.displayName,
+          seed: `${record.gameState.seed}:series-game-${nextGameNumber}`,
+          mode: nextMode,
+          ...(nextMode === "human_runner_vs_corp_ai"
+            ? { corpDifficulty: aiDifficulty }
+            : {}),
+          ...(nextMode === "human_corp_vs_runner_ai"
+            ? { runnerDifficulty: aiDifficulty }
+            : {}),
+          ...(nextMode === "ai_vs_ai"
+            ? {
+                runnerDifficulty:
+                  (swapsSides
+                    ? record.match.aiControllers?.corp?.difficulty
+                    : record.match.aiControllers?.runner?.difficulty) ??
+                  "normal",
+                corpDifficulty:
+                  (swapsSides
+                    ? record.match.aiControllers?.runner?.difficulty
+                    : record.match.aiControllers?.corp?.difficulty) ?? "normal",
+              }
+            : {}),
+          ...(record.match.aiPacingMode
+            ? { aiPacingMode: record.match.aiPacingMode }
+            : {}),
+          ...(record.match.aiTraceMode
+            ? { aiTraceMode: record.match.aiTraceMode }
+            : {}),
+          isPublic: record.match.isPublic,
+          ...(record.match.deckSetup.aiDeckPolicy
+            ? { aiDeckPolicy: record.match.deckSetup.aiDeckPolicy }
+            : {}),
+          settings: record.match.settings,
+          participantADecks: participantDecks.player_a,
+          participantBDecks: participantDecks.player_b,
+          series: {
+            seriesId: series.seriesId,
+            gameNumber: nextGameNumber,
+            gamesPlanned: series.gamesPlanned,
+            runnerPlayer: nextRunnerPlayer,
+            corpPlayer: nextCorpPlayer,
+            previousResults: series.results,
+            previousMatchId: record.match.matchId,
+          },
         },
-      });
+        record.lobbyPinVerifier,
+      );
       series.nextMatchId = next.matchId;
       record.match.updatedAt = this.now();
       await this.persist(record);
@@ -2225,7 +2255,9 @@ export class MultiplayerService {
       hostSide: side,
       hostSessionToken: sessionToken,
       hostReconnectToken: reconnectToken,
-      ...(joinToken
+      ...(joinToken &&
+      (!record.match.lobbyOptions ||
+        record.match.lobbyOptions.access === "private")
         ? {
             joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(record.match.matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
           }
@@ -2262,6 +2294,7 @@ export class MultiplayerService {
   ): Promise<
     | {
         matchId: string;
+        lobbyOptions?: LobbyOptions;
         status: MatchStatus;
         availableSide?: Side;
         cardPool?: MatchCardPool;
@@ -2278,7 +2311,8 @@ export class MultiplayerService {
       );
     const tokenRecord = this.resolveJoinTokenForJoinInput(record, token);
     if (!tokenRecord) {
-      if (!token?.trim()) return { matchId, status: record.match.status };
+      if (!token?.trim() && record.match.isPublic)
+        return { matchId, status: record.match.status };
       return safeError(
         "invalid_token",
         "Der Join-Link ist nicht gültig oder abgelaufen.",
@@ -2313,6 +2347,9 @@ export class MultiplayerService {
       matchId,
       status: record.match.status,
       availableSide: tokenRecord.allowedSide,
+      ...(record.match.lobbyOptions
+        ? { lobbyOptions: record.match.lobbyOptions }
+        : {}),
       rulesFormatId: record.match.settings.rulesFormatId!,
       rulesFormatRevision: RULES_FORMAT_REVISION,
       cardPool,
@@ -2323,11 +2360,12 @@ export class MultiplayerService {
     matchId: string,
     input: {
       token?: string;
+      lobbyPin?: string;
       displayName?: string;
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
     } & ParticipantDeckPairInput,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
-    return this.updateAdmission.run(() =>
+    return this.withMatchLock(matchId, () =>
       this.joinAdmittedMatch(matchId, input),
     );
   }
@@ -2359,6 +2397,33 @@ export class MultiplayerService {
           "Der Join-Link ist nicht gültig oder abgelaufen.",
         ),
       };
+    if (record.match.lobbyOptions?.access === "pin") {
+      const verifier = record.lobbyPinVerifier;
+      if (!verifier)
+        return {
+          error: {
+            ...safeError(
+              "server_operation_failed",
+              "Die PIN kann nicht geprüft werden.",
+            ),
+            diagnosticCode: "lobby_pin_verifier_missing",
+          },
+        };
+      const result = checkLobbyPin(
+        verifier,
+        input.lobbyPin,
+        this.tokenSalt,
+        Date.parse(this.now()),
+      );
+      if (result === "rate_limited")
+        return {
+          error: safeError(result, "Zu viele Versuche. Bitte warte kurz."),
+        };
+      if (result === "invalid_lobby_pin") {
+        await this.persist(record);
+        return { error: safeError(result, "Die Spiel-PIN stimmt nicht.") };
+      }
+    }
     if (
       record.sessions.some(
         (session) => session.side === tokenRecord.allowedSide,
@@ -3433,7 +3498,10 @@ export class MultiplayerService {
         this.terminalizeLifecycle(record, "cancelled", "cancel", input.side);
       else this.revokeAllTokens(record, this.now());
       await this.persist(record);
-      const newMatch = await this.createMatch(recreateInput);
+      const newMatch = await this.createAdmittedMatch(
+        recreateInput,
+        record.lobbyPinVerifier,
+      );
       return {
         ok: true,
         actorPayload: this.safePayloadFor(record, input.side),
@@ -4786,6 +4854,9 @@ export class MultiplayerService {
             ? Math.max(0, Math.floor((nowMs - createdMs) / 1000))
             : 0;
         return {
+          ...(record.match.lobbyOptions
+            ? { lobbyOptions: record.match.lobbyOptions }
+            : {}),
           matchId: record.match.matchId,
           hostDisplayName,
           mode: "human_vs_human" as const,
@@ -4856,6 +4927,9 @@ export class MultiplayerService {
         }
         const host = record.sessions[0];
         return {
+          ...(record.match.lobbyOptions
+            ? { lobbyOptions: record.match.lobbyOptions }
+            : {}),
           matchId: record.match.matchId,
           status,
           matchMode: record.match.mode,
@@ -5948,6 +6022,9 @@ export class MultiplayerService {
       ...(record.match.aiPacingMode
         ? { aiPacingMode: record.match.aiPacingMode }
         : {}),
+      ...(record.match.lobbyOptions
+        ? { lobbyOptions: record.match.lobbyOptions }
+        : {}),
       isPublic: record.match.isPublic,
       ...(runnerDifficulty ? { runnerDifficulty } : {}),
       ...(corpDifficulty ? { corpDifficulty } : {}),
@@ -6352,6 +6429,10 @@ export class MultiplayerService {
     lobby: MatchStartLobbyState,
   ): MatchStartLobbyPayload {
     return {
+      createdAt: record.match.createdAt,
+      ...(record.match.lobbyOptions
+        ? { lobbyOptions: record.match.lobbyOptions }
+        : {}),
       hostReady: lobby.hostReady,
       joinerReady: lobby.joinerReady,
       countdownSeconds: lobby.countdownSeconds,

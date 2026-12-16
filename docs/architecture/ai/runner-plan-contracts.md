@@ -1199,6 +1199,14 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Eine Installation oder ein Untertypwechsel vor dem Run darf den entscheidenden
+Agendapunkt nur mit einem an Aktion und Zustand gebundenen Engine-Nachweis
+beanspruchen. Das ICE-freie Fort enthält dabei eine bekannte Agenda. Weitere
+Root-Karten müssen bekannt und gerezzt sein. Der Nachweis spielt den Zugriff
+in der tatsächlichen Reihenfolge durch, einschließlich eines möglichen
+Trashverzichts und des gesamten Stehlpreises. Verdeckte Inhalte oder eine
+ungelöste Reaktion lassen den Nachweis offen.
+
 Bei einem reinen Informationsrun auf ein Fort mit offenem Asset und
 unbekannten, unentwickelten Karten vergleicht der Plan die bekannten
 Wegkosten mit dem Preis für das Asset und der verbleibenden Mindestreserve.
@@ -4836,6 +4844,15 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Zusätzlicher Netzwerkschaden je offener Subroutine kann auch einen Teilbruch
+rechtfertigen. Die Engine kennzeichnet den gleichmäßigen Schaden eines
+vollständig angebotenen Pakets mit `encounterUnbrokenNetDamageEach`.
+Eine unabhängige Vollbruchpflicht bleibt unteilbar. Bei einem Bruch mit
+Quellenverlust bestimmen das neu bewertete Rig, die verbleibenden
+Markerbedingungen und `gripSizeAfterBreak` der tatsächlichen Projektion,
+ob der Runner das Paket überlebt und weiterkommt. Die bloße Ankündigung
+einer Rückgabe garantiert keine zusätzliche Handkarte.
+
 Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
 bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,
 wenn die sichtbare Agenda das Spiel beendet, ihr gebundener Stehlpreis
@@ -7717,8 +7734,21 @@ Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
 eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
-Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional.
+Bei einer Suche nach verschiedenen Hardwaretiteln bewertet der Plan
+`runner.develop_board_and_hand` vor dem Ausspielen auch einen zweiten
+möglichen Fund. `strategic-program-search-targets` berücksichtigt fehlende
+Titel, freien Handplatz, Suchpreis, beide Einbaupreise und die Creditreserve.
+Ein zweiter Bedarf oder eine fehlende Hardware auf der Hand kann den Wert
+der Suche um eine Handkarte erhöhen. Ohne vorrangiges Suchziel kommt die
+Beschaffung eines Paars bei fehlendem Verkaufsmaterial oder einer
+Sortierkartusche mit weiterer plausibler Hardware im Stack infrage.
+
+Erst die private Suchauswahl bestätigt die Funde. Sie bewertet die Titel nach
+Bezahlung der Suche neu. Der Plan setzt weder einen weiteren Fund durch die
+Sortierkartusche noch zwei Soforteinbauten voraus. Er bewertet den optionalen
+Einbau anhand der angebotenen Kosten und des aktuellen Brecherguthabenbedarfs.
+`runner/hand-development/spare-parts-catalogue.native.test.ts` prüft die freie
+Aktionswahl, gleiche Titel, Handlimit, Reserve und Folgeentscheidungen.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 

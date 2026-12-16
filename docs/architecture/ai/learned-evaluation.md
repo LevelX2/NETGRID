@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Schutzbedarf im Runner-Zug · Sieben Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
+Stand 16.12.2026 · Planbindung und Creditbedarf · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -19,6 +19,15 @@ Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
+**Aktueller Versuch.** Der [Vergleich zur Planbindung](#planbindung-und-creditbedarf-im-laufenden-spiel)
+umfasst 40 neue Starts mit je fünf freien Partien. Eine bestätigte
+Fortsetzung erhöht den Anteil vollständig ausgeführter Pläne. Die
+Stellungsbewertung mit und ohne Bindung erreicht jeweils 22 Siege.
+Die beste Einzelbilanz hat die neue Creditbewertung ohne Bindung mit
+23 Siegen. Die bisherige Corp bleibt im normalen Spiel aktiv.
+Für den nächsten Versuch sind 30 legale, aber fehlende Installationen
+der kombinierten Variante die wichtigsten Prüfstellungen.
+
 ## Fünf große Entwicklungsschritte
 
 [Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts),
@@ -32,7 +41,9 @@ ICE erprobt. Der [Vergleich vollständiger Eröffnungszüge](#vollständige-erö
 berücksichtigt die Folgekosten und prüft den zusätzlichen Nutzen der
 automatischen Deckanalyse. Der [Schutzbedarf im Runner-Zug](#schutzbedarf-im-runner-zug)
 ergänzt diesen Vergleich um das gemeinsame Verteidigungsbudget gegen
-erreichbare Angriffe. Die bisherigen
+erreichbare Angriffe. Die [Aufgabenwahl im laufenden Spiel](#aufgabenwahl-im-laufenden-spiel)
+prüft erstmals die wiederholte Modellentscheidung zwischen Verteidigung,
+Wertung und Wirtschaft über ganze Partien. Die bisherigen
 Phasennummern dienen als Verweise auf Versuchsaufbau und Befunde.
 Die Detailuntersuchung 2f ist damit abgeschlossen. Ihre Gegenfälle
 prüfen die neue Architektur. Sie bilden keine eigene Warteschlange.
@@ -2415,12 +2426,10 @@ vor dem Run auch mit leerer Kasse Credits verdienen kann.
 
 **Entscheidung.** Die reguläre Corp bleibt aktiv. Das neue Budget
 erkennt mehr bezahlbare Wertungen. Die Prüfung belegt keinen
-Spielstärkegewinn. Der nächste Vergleich sollte im laufenden Spiel
-ansetzen, sobald der Runner Werkzeuge gezeigt hat. Geeignet sind
-Stellungen, in denen eine zusätzliche Verteidigung das Geld für eine
-konkrete Wertung verbraucht. Kosten für Gebote und andere Effekte
-getrennt ausweisen. Vor weiteren Serien mit Paarung 1323 die
-Planlücke der Runner-Begegnung klären.
+Spielstärkegewinn. Der anschließende Vergleich im laufenden Spiel
+trennt Gebote und andere Abflüsse vom Rez. Die Planlücke der
+Runner-Begegnung aus Paarung 1323 bleibt offen. Diese konkrete
+Paarung wird in der folgenden Serie ausgespart.
 
 ### Nachweise und Reproduktion
 
@@ -2448,6 +2457,1194 @@ Der zweite Aufruf verlangt auch die tatsächliche Modellwahl und die
 unabhängigen Engine-Nachweise. Die zusätzliche Diagnose im Recorder
 meldet bei einem Fehllauf nur die Art und Position des Fehlers sowie
 den Replay-Status. Der Lauf bleibt gesperrt.
+
+## Aufgabenwahl im laufenden Spiel
+
+### Bisherige Grenze und Versuchsaufbau
+
+Im früheren Aufgabenversuch gab es im untersuchten Hauptbestand nach
+der Eröffnung 422 freie Zweiervergleiche Wirtschaft gegen Wertung
+und 285 Verteidigung gegen Wirtschaft. Kein Vergleich enthielt
+gleichzeitig Verteidigung und Wertung. Der [neue Versuch](corp-plan-contracts.md#freie-aufgaben-im-laufenden-spiel)
+öffnet im Simulator die Konkurrenz innerhalb P4 bis P6 bei identischen
+Verpflichtungen. Nur ausführbare Aufgaben aus der bestehenden
+Zugplanung mit anderen ersten Befehlen dürfen die bisherige Wahl
+ablösen. Sind nur zwei verfügbar, bleibt es ein Zweiervergleich.
+P1 bis P3, geschützte Wertungen und laufende Bindungen bleiben zu.
+
+In einer nativen Gegenprobe für Rent to Own War Engine bieten sich
+nach dem ersten Runner-Zug beim zweiten Klick drei Wege an. Die
+Verteidigung will nach Material ziehen, die Wirtschaft einen Credit
+nehmen und das Wertungsmodul eine Agenda installieren. Jede der
+drei Wahlen führt über den dazugehörigen Plan zu einem anderen
+Befehl. Die neutrale Bewertung erhält die ursprüngliche Folge. Der
+nächste Klick auf dem Referenzweg hat wieder zwei Angebote mit
+auswertbarem Ausblick auf den Runner-Zug.
+
+Die Engine liefert den Ausblick über zwei verschiedene Verträge
+für den Einbau einer Agenda und für andere aktuelle Aktionen. Bei
+offenen Folgeklicks wird die bereits belegte Zugplanung genutzt.
+Die gesonderte Schutzrechnung greift erst bei einer belegten letzten
+Aktion und bekannter Agenda. Sie erfasst die gemeinsame Reserve
+für erkennbare Zugriffe. Ein fehlender Ausblick bleibt ausdrücklich
+unbekannt. Auch das tatsächliche Gebot der Corp im nächsten Run
+steht vorab nicht fest.
+
+**Korrektur am Gegnerbild.** In einer Kontrollpartie war vor
+Aktion 40 ein Programm mit dem Untertyp `icebreaker` öffentlich
+sichtbar. Die bisherige Schätzung zählte nur Fracter, Decoder und
+Killer. Das [Gegnermodell](../../../packages/ai/src/belief-state.ts)
+zählt jetzt bekannte Programme mit dem allgemeinen oder einem
+spezifischen Untertyp genau einmal. Das korrigiert auch den daraus
+abgeleiteten Druck auf Außenforts. Beide technischen Vorläufe mit
+unvollständiger Projektion beziehungsweise Zählung blieben ohne
+Lernwerte. Alle Seeds wurden für die endgültige Serie neu gestartet.
+
+### Training und durchgehende Prüfung
+
+- 96 neue Entwicklungsstarts mit acht Corp-Decks gegen vier Runner-Decks.
+  Ein neutraler Durchlauf pro Start. Bei freier Konkurrenz eine einzige
+  andere Aufgabe ab derselben Stellung spielen. Danach planen beide
+  Seiten wieder frei. Vorrang bei der Stichprobe haben drei verfügbare
+  Aufgaben, der direkte Konflikt Wertung gegen Verteidigung, sichtbare
+  Icebreaker und der letzte Klick. Gleichstände entscheidet die vorab
+  festgelegte Reihenfolge aus Seed, Stelle und Alternative.
+- Das [lineare Modell](../../../scripts/lib/corp-midgame-model.mjs)
+  bewertet jedes Angebot mit derselben Funktion. Es lernt die
+  Differenz der Corp-Siege aus den Unterschieden der Merkmale. Die
+  symmetrische Darstellung erhält jeden Spielursprung mit gleichem
+  Gewicht. Sie verdoppelt die Zahl der Beobachtungen nicht. Die
+  Skalierung erfolgt allein im Training, das L2-Gewicht beträgt eins.
+  Der Modellwert ist keine Gewinnwahrscheinlichkeit.
+- Erfasst werden verfügbare Mittel, Klicks, geschützte Beträge,
+  Wertungsfortschritt, zugesichertes Einkommen, die Eignung des
+  eigenen Decks, vorhandenes Material, die aktive Strategie sowie
+  sichtbare Programme, Mittel und Angriffsdruck des Runners. Bei
+  belegtem Ausblick kommen erreichbare Punkte, Spielgefahr, Reserve
+  und Zugriff auf das Fort hinzu. Kennungen, Rangfolge und spätere
+  Ereignisse gehören nicht zu den Merkmalen.
+- 40 weitere Starts mit vier getrennten Corp- und zwei getrennten
+  Runner-Decks. Auf jedem Start spielen die neutrale Referenz und das
+  vorher festgelegte Modell bis zum Ende. Das Modell entscheidet bei
+  jeder zugelassenen Konkurrenz erneut. Der erste Wechsel muss bis
+  unmittelbar vor der Aktion dieselben Befehle und dieselbe
+  Entscheidungssituation haben. Jede spätere Modellwahl wird an den
+  tatsächlich erreichten Angeboten nachgerechnet. Bleibt die Auswahl
+  unverändert, muss der gesamte Verlauf übereinstimmen. Auch solche Starts zählen.
+- Unlimited bis sieben Punkte, Hard gegen Hard. Keine Karten aus
+  Maintenance Window. Unveränderte Runner-Strategie. Die bekannte
+  Problemkombination aus Paarung 1323 ist ausgespart. Die für den
+  abschließenden Test reservierten Deckfamilien bleiben unangetastet.
+
+### Was die 88 Trainingspaare zeigen
+
+Die 96 Referenzpartien liefern 669 freie Entscheidungen. Davon betreffen
+430 Wirtschaft und Wertung, 193 Verteidigung und Wirtschaft, zwölf nur
+Verteidigung und Wertung. An 34 Stellen stehen alle drei Aufgaben zur
+Wahl. 458 Stellen haben mindestens einen sichtbaren Icebreaker, 114
+mindestens einen vollständig belegten Ausblick. Acht Starts liefern
+keine Konkurrenz. Auf 13 der 88 übrigen Starts wird ein Paar aus drei
+Angeboten gespielt. Der dritte Weg erhält keinen Zielwert.
+
+| Aufgaben der gespielten Wege | Paare | Nur bisherige Wahl gewinnt | Nur Alternative gewinnt | Gleicher Sieger |
+| --- | ---: | ---: | ---: | ---: |
+| Wertung und Wirtschaft | 50 | 3 | 3 | 44 |
+| Verteidigung und Wirtschaft | 20 | 2 | 0 | 18 |
+| Verteidigung und Wertung | 18 | 5 | 1 | 12 |
+| Gesamt | 88 | 10 | 4 | 74 |
+
+Der Sieger allein unterscheidet nur 14 Wegpaare. Eine zusätzliche
+Auswertung zählt die gewerteten und gestohlenen Agenden ab der
+Abzweigung bis zum Ende des nächsten Corp-Zugs oder bis zum früheren
+Spielende. Diese beiden Anzahlen unterscheiden sich bei 16 der 74 Paare
+mit gleichem Sieger und bei vier der 14 mit anderem Sieger. In Start 5
+der Paarung 1335 wertet die Corp dieselbe Agenda nach sofortigem Einbau
+im dritten eigenen Zug, nach dem Ziehen für die Verteidigung erst im
+fünften. Sie gewinnt beide Spiele mit 7 zu 4 beziehungsweise 7 zu 1.
+Die spätere Wertung allein lässt also noch keinen Schluss auf die
+Qualität des Plans zu. Die Zwischenstände dienen hier nur der Diagnose.
+
+### Kartenwissen und Zusatzversuch
+
+Die [KI-Hinweise](../../../packages/ai/src/ai-hints.ts) fließen bereits
+in die automatische Deckanalyse, die verfügbaren Werkzeuge und die
+Angebote der Planmodule ein. Alle 130 verschiedenen Corp-Karten der
+zwölf Decks mit zusammen 578 Exemplaren haben geprüfte Einträge. 119
+haben Funktionshinweise, 110 Planrollen und 51 Strategieanker. Diese
+Mengen überlappen sich. Die Engine liefert die legalen Aktionen und
+deren Kosten. Ein ICE mit der Funktion Run-Ende garantiert noch keinen
+Stopp gegen die sichtbaren Programme des Runners.
+
+Der vor der Prüfung geplante [Zusatzversuch](../../../scripts/lib/corp-midgame-hints.mjs)
+ergänzt die 25 Merkmale um zwei Anteile pro Aufgabe aus der eigenen
+Deckliste. Pro Funktion zählt jedes Exemplar genau einmal, auch wenn
+mehrere Hinweise passen.
+
+| Aufgabe | Merkmale |
+| --- | --- |
+| Verteidigung | ICE mit Run-Ende, ICE mit Zusatzkosten für den Runner |
+| Wertung | Beschleunigung der Wertung, Planrolle für sofortige oder nächste Wertung |
+| Wirtschaft | kurzfristiger Creditgewinn, installierte Einkommensquellen |
+
+Beide Modelle lernen aus denselben 88 Paaren. Die Zusatzvariante wurde
+vor ihren eigenen Spielen festgeschrieben. Sie misst den Mehrwert der
+sechs Deckanteile gegenüber dem bestehenden Kartenwissen. Sie isoliert
+weder einzelne Schlüsselwörter noch die Wirkung konkreter Karten auf
+der Hand. Bei den vier Prüfdecks ist beispielsweise der Anteil für
+Zusatzkosten nach den beiden ausgewählten Funktionshinweisen durchweg
+null. Aus diesem Versuch lässt sich ihr Nutzen für solche ICE kaum
+abschätzen.
+
+### Von der Kartenfähigkeit zur Deckstrategie
+
+Die Wirksamkeit einer Kartenrolle ist an drei Stellen getrennt zu
+prüfen. Zuerst wird die Fähigkeit der Karte mit ihren Voraussetzungen,
+Kosten und möglichen Zielen den [wirksamen KI-Hinweisen](../../../packages/ai/src/catalog-ai-hint-authority.ts)
+gegenübergestellt. Dann ist nachzuvollziehen, wie die
+[Deckanalyse](../../../packages/ai/src/deck-doctrine-strategy.ts)
+und das [Inventar](../../../packages/ai/src/simulation/corp-deck-tools.ts)
+daraus eine Strategie und passende Werkzeuge ableiten. Schließlich muss
+am konkreten Planangebot sichtbar sein, ob das Werkzeug jetzt verfügbar
+und bezahlbar ist und welche andere Verwendung dafür entfällt.
+
+Die folgenden Stichproben aus den zwölf Decks beziehen sich auf den
+damaligen Zusatzversuch vor der Revision des Deckprofils.
+
+- **Overtime Incentives** gewährt zwei Aktionen. Die Planrolle
+  `corp_action_burst`, die Zuordnung `extra_action_burst` zur schnellen
+  Wertung und das Werkzeug `extraActions` sind vorhanden. Der zusätzliche
+  Deckanteil für schnelle Wertung fragt nur das Funktionssignal
+  `score.fast_advance_support` ab und erfasst diese Hilfe nicht.
+- **Vapor Ops** bietet Geld gegen einen Fortschrittsmarker oder
+  die Übertragung von Markern auf eine andere Karte. Die Hinweise
+  nennen beide Funktionen. Das Inventar erkennt `counterIncome` und
+  `transfer`. Der Deckanteil kann beide Möglichkeiten beschreiben,
+  der Plan muss jeden ausgegebenen Marker von der übertragbaren Menge
+  abziehen.
+- **BBS Whispering Campaign** hat einen endlichen Vorrat, dessen
+  Entnahme Aktionen kostet. Der Bezug zur installierten Wirtschaft
+  ist vorhanden. Der Anteil solcher Karten am Deck sagt weder die
+  verbleibende Auszahlung noch die dafür nötigen Klicks voraus.
+
+#### Revision der Corp-Kartenrollen und der Deckanalyse
+
+Der Abgleich mit den strukturierten Kartenfähigkeiten erfasst alle 349
+Corp-Karten der stabilen Sets. 187 gehören zum Originalset, 77 zu Proteus,
+27 zu Classic, 10 zu Chrysalid Matrix und 48 zu Repeat Intrusion Patterns.
+Maintenance Window und Testkarten bleiben außerhalb der Auswertung.
+Im Vergleich zu `fdf15cb03b` ändern sich 242 Hinweise. 173 Karten
+erhalten geänderte Rollen, 129 geänderte Funktionssignale. Beide Gruppen
+überschneiden sich. Vorher hatten 78 Karten eine leere Rollenliste und 21
+Agenden keine Agenda-Rolle. Jetzt trägt jede Karte ihren tatsächlichen
+Typ. Tycho Extension hat als einzige Karte kein eigenes Funktionssignal.
+Ihre Wertung ist über die Agenda- und Punkterolle belegt.
+
+Das [Deckprofil und das Inventar](corp-plan-contracts.md) unterscheiden
+mit Revision 4 unter anderem Nettoaktionen und Erstattungen, Einnahmen
+und eigenes Guthaben sowie Voraussetzungen für Agendarabatte. Die
+Kombination aus Quelle und Ziel zählt. Research Bunker kann eine
+Research-Agenda im selben Fort unterstützen. Synthetic Intelligence
+behält trotzdem die Installationsfrist. Eine zweite Gegenprobe im
+Checkpoint 978d enthält Artificial Security Directors, aber keine
+Black-Ops-Agenda. Dort trägt die Ermäßigung keine schnelle Wertung.
+
+Bei identischen Listen der 64 stabilen Corp-Standarddecks ändern sich
+59 Teilprofile und bei 55 Decks die Strategiewerte. 19 Decks erhalten
+eine andere Auswahl an Hauptstrategien, drei weitere eine andere
+Reihenfolge. 63 Decks erhalten mindestens eine Hauptstrategie.
+Bei „TRQ 23 – Golden Loop – Corporate Negotiating Center“ passen die
+Untertypen der drei Agenden wechselseitig zu ihren Ermäßigungen. In acht
+Decks rückt die gestaffelte ICE-Verteidigung auf den ersten Rang. Im
+Spielvergleich ist zu prüfen, ob diese Decks günstige Wertungsfenster
+verpassen. Rent-to-Own in der Grundfassung bleibt wegen
+`low_rez_economy` ohne Hauptstrategie. Aufgeschobene Rez-Kosten ersetzen
+kein Einkommen. Die Auswertung pro Karte und Deck liegt lokal unter
+`docs/Berichte/2026-12-15_NETGRID-KI-Kartenrollen-Corporation.html`.
+
+Der Vergleich misst die Deckanalyse. Die folgenden Partieergebnisse
+gehören zur früheren Auswertung. Für eine Aussage über Spielstärke den
+neuen Stand auf identischen Starts gegen den bisherigen spielen und
+getrennt ausweisen, welche Planangebote sich ändern. Die nächste
+Trainingsserie ermittelt die Merkmale aus dem neuen Stand. Eine
+Gegenprobe muss bei gleicher Liste das verfügbare Werkzeug, die fehlende
+Voraussetzung und konkurrierende Verwendungen trennen. Die bisherige
+Serie und ihre trainierten Modelle behalten ihre ursprüngliche Bindung.
+
+### Ergebnisse auf vier getrennten Corp-Decks
+
+| Corp-Deck | Bisherige Wahl | Grundmodell | Mit zusätzlichen Kartenrollen |
+| --- | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 7 | 7 | 5 |
+| Neon Escrow | 7 | 7 | 7 |
+| Original Speed v1.0 | 1 | 2 | 2 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 9 | 9 | 9 |
+| **Siege aus 40 Starts** | **24** | **25** | **23** |
+
+Jede Zeile umfasst zehn Starts. Das Grundmodell wechselt in 26 von
+40 Partien mindestens einmal die Aufgabe. Es gewinnt neu in den Starts
+93 und 95 und verliert dafür Start 57. Bei 37 Starts bleibt der Sieger
+gleich. Die drei unterschiedlichen Sieger reichen für eine Aussage
+über einen allgemeinen Spielstärkegewinn nicht aus.
+
+Die Referenz trifft 339 freie Entscheidungen, das Grundmodell auf
+seinem eigenen Weg 389. Von dessen 135 Abweichungen gegenüber der
+bisherigen Wahl an derselben Stelle führen 108 zur Wirtschaft, 16 zur
+Wertung und elf zur Verteidigung. In 106 Fällen nimmt die Corp für
+die Wirtschaft einen Credit. Bei 104 davon wäre die bereits gedeckte
+Creditreserve auch mit der vom Planer vorgeschlagenen Folge gewahrt
+geblieben. 23 dieser Geldaktionen verdrängen eine Weiterentwicklung.
+Die Rechnung berücksichtigt die dokumentierten Reserven der Strategie
+und des Angebots. Späterer Geldbedarf kann darüber hinausgehen.
+
+**Start 57.** Im siebten und achten eigenen Zug nimmt die Corp sechs
+Credits, obwohl sie die Agenda hätte weiterentwickeln können. Vor dem
+ersten der sechs Klicks hat sie elf Credits. Die angebotene Folge
+kostet drei und lässt acht übrig. Fünf sind reserviert. Die Referenz
+gewinnt 7 zu 0. Das Grundmodell verliert 0 zu 9. Die Partie enthält
+19 abweichende Entscheidungen. Der Einfluss einer einzelnen davon
+ist damit offen.
+
+**Kartenrollen.** Das zweite Modell entscheidet in 30 der 389
+nachgerechneten Stellungen des Grundmodells anders. 18-mal bevorzugt
+es dort die Wertung gegenüber der Wirtschaft. Beim tatsächlichen
+Spielen trennen sich die Wege in 16 der 40 Starts. Zwei Siege gehen
+verloren, keiner kommt hinzu. Beide Verluste betreffen dasselbe Deck.
+In Start 81 hat die Corp im fünften eigenen Zug neun Credits und zwei
+Klicks. Zur Wahl stehen eine Installation für die Verteidigung, die
+Weiterentwicklung einer Agenda und eine Wirtschaftsoperation.
+Das Grundmodell entwickelt weiter und gewinnt 7 zu 2. Das Modell mit
+Kartenrollen wählt die Operation und verliert 5 zu 9.
+
+Auf seinen eigenen Wegen erreicht das Zusatzmodell 516 freie Stellen.
+Es nimmt 205-mal statt des bisherigen Plans einen Credit für die
+Wirtschaft, davon 195-mal bei gedeckter Reserve. 124-mal verdrängt
+es dabei eine Weiterentwicklung. Davon entfallen 108 allein auf die
+Starts 81, 93 und 117 mit Dr. Dreffs letzte Visite. Deshalb sind
+einzelne Klicks auf einem abweichenden Spielweg keine unabhängigen
+Beobachtungen über den Nutzen der Kartenhinweise.
+
+**Folgekosten.** Bei 62 Entscheidungen des Grundmodells mit belegtem
+Ausblick für die gewählte Aktion und anschließendem Runner-Zug
+stehen 110 Credits Schutzreserve 54 beobachteten Credits für ICE-Rez
+gegenüber. Über sämtliche Runner-Züge der 40 Prüfpartien sind es 496
+Credits für ICE-Rez, keine beobachteten Abflüsse durch Gebote und
+19 weitere Credits. Die Messung erfasst sinkende Kassenstände je
+Befehl. Die Reserve deckt mögliche Angriffe ab, die der Runner nicht
+alle spielen muss.
+
+**Entscheidung und nächster Versuch.** Der reguläre Betrieb behält
+den bisherigen Planer. Die Korrektur der sichtbaren Icebreaker gilt
+für das gemeinsame Gegnerbild. Die Modelle bleiben auf den Simulator
+beschränkt. Als Nächstes sollen die Kartenfunktionen für die konkret
+verfügbaren Werkzeuge ausgewertet werden. Welche Aktion finanziert der
+nächste Credit, welchen Zugriff verhindert dieses ICE gegen das sichtbare
+Rig und wie verändert sich die früheste Wertung durch den Aufschub?
+Gepaarte Fortsetzungen sollen neben dem Sieger auch die tatsächliche
+Frist, den Schutz und verlorene Wertungsgelegenheiten erfassen. Eine
+neue Prüfung muss wieder ganze Partien auf getrennten Starts spielen.
+Die Häufung von Geldaktionen trotz gedeckter Reserve ist dabei eine
+eigene Prüfgröße.
+
+### Nachweise und Reproduktion
+
+Die unabhängige Engine-Wiederholung bestätigte am Stand `d45e5d9b1`
+76.560 Befehle in 304 regulär beendeten Verläufen aus 136 Starts.
+184 Verläufe gehören zum Training, 120 zur Prüfung. Es gab in der
+endgültigen Serie keine technischen Ausschlüsse.
+Paarungen 1331 bis 1342 sind unter `corp-spielverlauf-20261215`
+registriert. Der lokale Bericht
+`docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Spielverlauf.html`
+zeigt auch die zwölf Paarungen und die einzelnen Starts. Im Ordner
+`data/local/learned-evaluation/corp-spielverlauf-20261215-c` liegen
+`Corporation-Spielverlauf.zip` mit getrennten Eingaben, Zielen, Gruppen,
+beiden Modellen, Auswertungen und Prüfsummen sowie die vollständigen
+privaten Nachweise. Die beiden älteren Versuchsordner ohne Suffix und
+mit Suffix `-b` gehören nicht zum Datensatz.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-spielverlauf-20261215-c'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+```
+
+Der [Studienlauf](../../../scripts/corp-midgame-study.mjs) prüft
+vorhandene Dateien auf Übereinstimmung. Die erste Festlegung setzt
+einen Stand ohne Prüfspiele voraus. Der Vergleich verlangt die
+Wiederholungen der Engine und prüft die tatsächliche Wahl einschließlich
+Plan und erstem Befehl für jeden freien Vergleich. Der lokale Zusatzlauf
+verwendet `rollen.cjs prepare` für die Deckanteile und `rollen.cjs train`
+für das zweite Modell. Nach den Spielen mit `hinweise.cjs` folgen die
+unabhängige Wiederholung mit `rollenengine.cjs`, `rollen.cjs compare` und
+der Stellungsvergleich mit `vergleich-stellungen.mjs`. Diese Hilfen sind
+an den Simulationsstand und die ursprünglichen Dateien gebunden. Ihre
+Ausgaben werden einmalig im jeweiligen Studienverzeichnis erzeugt.
+
+## Kartenfähigkeiten in der laufenden Aufgabenwahl
+
+**Entscheidung vom 16. Dezember 2026.** Der reguläre Zugplaner bleibt
+aktiv. Die [Aufgabenwahl mit Kartenfähigkeiten](corp-plan-contracts.md#kartenfähigkeiten-in-der-aufgabenwahl)
+bleibt ein Versuch im Simulator. Auf denselben 40 Prüfstarts gewinnt die
+bisherige Corp 32 Partien. Mit den zusätzlichen Merkmalen verbessert sich
+das lineare Modell gegenüber dem gleich trainierten Grundmodell von 22
+auf 25 Siege. Bei vier Paarungen reicht das für eine allgemeine Aussage
+über die Spielstärke nicht aus.
+
+### Was im Spiel ausgewertet wird
+
+Der Abgleich der fünf stabilen Sets umfasst 349 Corp-Karten. Nur Tycho
+Extension ohne Zusatzfähigkeit hat kein besonderes Funktionssignal.
+Sechs weitere Signale beschreiben sieben Agenden. Beispielsweise verliert
+Corporate Retreat ihre wiederholbare Auszahlung nach Installation oder
+Rezzen. Priority Requisition braucht ungerezztes ICE, Ice Transmutation
+hingegen gerezztes. Beide Fälle brauchen unterschiedliche Vorbereitungen.
+Die zwölf Corp-Listen dieses Versuchs decken fünf der sieben Karten ab.
+Encryption Breakthrough und Ice Transmutation fehlen.
+
+Die automatische Analyse verbindet Quelle, Partner und Stückzahlen auch
+für selbst erstellte Decks. Sie erkennt 231 mögliche Verbindungen in elf
+von zwölf Listen, über elf von zwölf unterstützten Arten. Die Angabe
+zählt gerichtete Beziehungen je Deck und Art. Derselbe Partner kann zu
+mehreren Quellen passen. Ob eine Kombination vorliegt und welche Kosten
+noch zu zahlen sind, entscheidet sich erst im aktuellen Angebot.
+
+Von 876 freien Aufgabenvergleichen auf den bisherigen Spielwegen zeigen
+32 mindestens eine vorbereitete Kombination. Keine sofort gebundene
+Kombination und keine kuratierte Transferpräferenz erreicht dort die
+Auswahl. Die Spezialpräferenz für Panzer Division ist durch gezielte
+Prüfungen belegt. Ihre Spielstärke bleibt offen. Eine Folgeaktion innerhalb
+eines gebundenen Plans zählt hier nicht als neue freie Strategiewahl.
+
+**Syds ICE-Pfandhaus.** In den zwölf Referenzpartien war die Installation
+von Syd Meyer Superstores in 89 Corp-Zügen legal. In neun Partien gab es
+insgesamt 32 Züge mit legaler Installation und freier Aufgabenwahl im
+selben Fenster. Kein Angebot enthielt diese Installation. Die einzige
+Installation erfolgte außerhalb der freien Auswahl. In den folgenden
+Hauptaktionsfenstern stand keine Verkaufsaktion bereit. Die bestehende
+Verteidigungsprüfung für den Verkauf eines gerezzten ICE behält ihre
+Aufgabe. Aus einer möglichen späteren Verwertung folgen keine verfügbaren
+Credits im aktuellen Zug.
+
+**Welches Modul filtert Syd?** Im [Wirtschaftsmodul](../../../packages/ai/src/corp/economy/economy-signals.ts)
+wird die Vorbereitung einer laufenden Einnahmequelle geprüft.
+Syd trägt `find_economy` und `economy.own_rezzed_ice_liquidation`.
+Sie bietet weder eine gewöhnliche Einnahmekampagne noch eine Auszahlung
+ohne zusätzlichen Materialverbrauch. Auch die spezielle
+[Installationskalkulation](../../../packages/engine/src/game/view/visible-root-rez-preparation-quote.ts)
+für normale Einkommenskarten erfasst diesen Verkauf nicht. Das bloße
+Ergänzen der Rolle `remote_asset_economy` liefert deshalb weder
+eine passende Rechnung noch eine passende Aktionsfolge.
+Die [Finanzierung](../../../packages/ai/src/corp/economy/economy-routes.ts)
+prüft den eigentlichen Verkauf erst bei einer ausführbaren Aktion
+für einen konkreten übergeordneten Bedarf.
+
+Die 32 Züge enthalten 42 freie Entscheidungen und 89 legale
+Installationsvarianten über alle Quellen und Ziele. In 38 Entscheidungen
+gibt es bereits ein anderes Wirtschaftsangebot. In 39 ist ICE gerezzt,
+in 26 gibt es ein gerezztes ICE an einem Fort mit mindestens einer
+weiteren ICE-Schicht. 16-mal liegt zugleich mit gerezztem ICE auch
+Reclamation Project in HQ. Diese Zahlen überschneiden sich. Eine zweite
+Schicht garantiert keinen ausreichenden Restschutz.
+
+Für 65 Varianten, darunter alle 51 Installationen an einem neuen Fort, ist
+weder eine offene Wirtschaftslinie noch ein anderer passender Plan
+zuständig. Der [Entscheidungsnachweis](../../../packages/ai/src/plans/corp-action-disposition-contributors.ts)
+ordnet sie der Handverwaltung mit
+`corp_card_action_has_no_exact_parent_need` zu. Bei 24 weiteren
+Varianten schützt die [Handverwaltung](../../../packages/ai/src/corp/hand-management/hand-overflow.ts)
+ein reserviertes Wertungsfort. Das ist keine pauschale Ablehnung der
+Karte durch den Wertungsplan. Die einzige tatsächlich ausgeführte
+Installation in Start 20 löst einen Überhang in HQ.
+
+Eine zweite, davon getrennte Verengung betrifft die
+[Aufgabenwahl](../../../packages/ai/src/plans/corp-strategy-choice.ts).
+Sie lässt im laufenden Spiel nur die erste geeignete Linie je Aufgabe
+durch. In 292 von 876 freien Referenzentscheidungen entfallen dadurch
+435 weitere Anfänge mit `same_task`. Die Zahl umfasst auch ähnliche
+Linien. Sie ist keine Schätzung der entgangenen Siege. Die Filterung
+erfolgt vor dem Vergleich der Kartenfähigkeiten.
+
+**Ziel für den nächsten Versuch.** Das Fachmodul soll belegte, strategisch
+unterschiedliche Anfänge pro Aufgabe liefern. Eine sofortige Auszahlung,
+ein verlässlicher späterer Ertrag und eine Verwertung unter Verlust eines
+Schutzes unterscheiden sich bei Zeit, Kosten, Voraussetzungen und Folgen.
+Die Metaebene soll sie anhand derselben Ausgangslage mit Verteidigung
+und Wertung vergleichen. Bleiben Ziel, Folgekosten und Wirkung gleich,
+kann das Fachmodul gleichwertige Ausführungen zusammenfassen. Regelprüfung,
+nachgewiesene Verpflichtungen und Ausführung der gewählten Bindung bleiben
+erhalten. Bei Syd muss der Vergleich neue Forts und reservierte Wertungsforts
+auseinanderhalten. Ein ICE-Verkauf erfordert die [Restschutzprüfung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts).
+Ein nur möglicher Verkauf darf die aktuelle Finanzierung nicht decken.
+Die lokale Diagnose führen `Syd-Planwege.json`, `Syd-Werkzeuge.json`
+und `Angebotsfilter.json`. Die Verteilung je Partie steht im lokalen
+Ergänzungsbericht `docs/Berichte/2026-12-16_NETGRID-Syd-Planangebote.md`.
+
+### Training und Gegenproben
+
+Alle neuen Spiele verwenden Unlimited, sieben Agendapunkte und die
+schwere reguläre KI beider Seiten. Maintenance Window ist ausgeschlossen.
+Das Training umfasst acht Corp- und vier Runner-Listen. In der Prüfung
+spielen vier andere Corp- gegen zwei andere Runner-Listen. Die Gruppen
+enthalten 108 bzw. 57 verschiedene Corp-Karten, davon 38 in beiden.
+Die Prüfung misst den Transfer auf neue Listen und Starts.
+
+Vor dem Training wurden die 40 früheren Referenzpartien aus `d45e5d9b1`
+mit dem integrierten Stand `5418cc1f53` wiederholt. Beide Fassungen
+gewinnen dieselben 24 Partien. 37 Endzustände sind identisch. Bei den
+anderen drei beginnt die Abweichung mit einer Auswahl der Corp.
+Weitere integrierte Änderungen verhindern eine eindeutige Zuordnung
+zur vorherigen Rollenrevision. Diese Wiederholungen bleiben separat.
+
+Von 96 neuen Entwicklungsstarts endeten 95 Referenzpartien regulär.
+Start 127 brach bei Vortex in Version 365 ab. Der Runner hatte die
+legalen Aktionen `pump_breaker` und `continue_run`. Seine Planmodule
+meldeten `missing_plan_module_coverage` bei `run.encounter_ice`.
+Der Abbruch ist reproduziert und ohne Ersatz, Gewinner oder Trainingswert
+ausgeschlossen. Weitere 18 Starts hatten keinen geeigneten Vergleich.
+
+Die 77 Trainingspaare vergleichen jeweils eine abweichende Entscheidung
+aus derselben Stellung mit dem bisherigen Weg. Beide Seiten spielen
+danach frei weiter. 39 Paare unterscheiden sich in den Fähigkeitsmerkmalen.
+Die Gegenwahl bringt sechs Siege hinzu und verliert vier, 67 Sieger bleiben
+gleich. Bei den 39 Kontrasten sind es jeweils drei gewonnene und verlorene
+Partien. Die spiegelbildliche Kodierung der Angebote belässt es bei
+77 unabhängigen Ursprüngen. Beide linearen Modelle wurden vor dem ersten
+Prüfstart mit gleicher Regularisierung auf denselben Paaren festgelegt.
+
+| Corp-Deck, je zehn Starts | Bisher | Regel ohne Zusatz | Regel mit Zusatz | Modell 25 | Modell 45 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 9 | 9 | 9 | 5 | 4 |
+| Neon Escrow | 9 | 9 | 9 | 6 | 7 |
+| Original Speed v1.0 | 4 | 4 | 4 | 2 | 5 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 10 | 9 | 9 | 9 | 9 |
+| **Corp-Siege** | **32** | **31** | **31** | **22** | **25** |
+
+Die deterministische Bewertung wählt in 28 Starts einen anderen Verlauf
+als der bisherige Planer. Ein Sieg kommt hinzu, zwei gehen verloren.
+Bei 39 von 365 freien Entscheidungen verändert der Fähigkeitsbeitrag
+mindestens einen Wert. Nur zweimal ändert er die Wahl gegenüber derselben
+Regel ohne diesen Beitrag. In Start 21 verdrängt eine Data Wall die erst
+später zahlende BBS Whispering Campaign. In Start 33 erhält Shock.r
+durch das folgende ICE den Vorzug vor der Auszahlung. Die Corp gewinnt
+beide Starts mit beiden Varianten. In Start 33 stiehlt der Runner nach der
+Installation eine Agenda. Das Vorhandensein einer Kombination belegt
+keine ausreichende Verteidigung.
+
+Das Modell mit 45 Merkmalen verändert gegenüber der bisherigen Wahl
+37 Verläufe, gewinnt drei Partien hinzu und verliert zehn. Gegenüber dem
+Modell mit 25 Merkmalen trennen sich die Wege in 20 Starts. Fünf Siege
+kommen hinzu, zwei gehen verloren. Die Differenz von 7,5 Prozentpunkten
+hat ein exploratives 95-%-Intervall von −10 bis +27,5 Prozentpunkten
+aus 10.000 gepaarten Ziehungen von Paarungen und darin von Starts.
+Identische Wege sind über alle Entscheidungen geprüft und nur einmal
+als gespielte Partie gezählt. Bei abweichender Wahl wurde die jeweilige
+Gegenpartie vom Beginn an gespielt.
+
+### Wo der nächste Versuch ansetzen soll
+
+In 34 Prüfstarts wechselt das erweiterte Modell trotz gedeckter Reserve
+mindestens einmal von der vorgeschlagenen Aktion auf einen Geldklick.
+Insgesamt passiert das 756-mal in 1.090 freien Vergleichen, beim
+Grundmodell 791-mal in 1.102. Lange Wege enthalten viele Wiederholungen.
+Diese Zahlen sind keine unabhängigen Beispiele. Die bisherige Corp
+wertet 129 Agenden und verliert 62 an den Runner. Mit dem erweiterten
+Modell sind es 110 Wertungen und 82 Diebstähle.
+
+Die nächste Gegenprobe soll den Nutzen des zusätzlichen Credits an die
+konkrete Folgeaktion, ihre Kosten und die früheste erreichbare Wertung
+binden. Für seltene Kombinationen soll zunächst gemessen werden, wo eine
+legale Vorbereitung vor der Angebotsauswahl verschwindet. Ein geeigneter
+erster Fall ist die Installation von Syd. Für die spätere Verwendung des
+ICE sind der Restschutz und die Kosten einer Wiederbeschaffung nötig.
+Die Ausführung und rechtliche Prüfung bleiben bei Planmodulen und Engine.
+
+### Daten und Reproduktion
+
+Der Versuchsstand `781fb7a181` umfasst 172 reguläre Trainingsverläufe
+und 142 reguläre Prüfverläufe. Die unabhängige Engine-Wiederholung
+bestätigte 85.366 Befehle in 314 Verläufen. Beim zusätzlichen Rechenlauf
+von Start 107 des Grundmodells verhinderte der Schreibschutz ein
+Überschreiben. Der geprüfte Verlauf mit 615 Befehlen zählt genau einmal.
+
+Für Archive enthält `root` die abgelegten Karten. Installierte Karten am
+Archiv stehen in `archivesInstalledRoot`. Die erste Diagnose von Syd
+zählte abgelegte Karten als installiert. Maßgeblich ist
+`Pfandhaus-Angebote.json`. Die Korrektur der Partnerprüfung wurde über
+alle 6.426 ausgewerteten Angebote des Versuchs nachgerechnet. Kein
+Fähigkeitsmerkmal änderte sich. Ein gezielter Test prüft den Fall einer
+abgelegten statt einer installierten Agenda.
+
+Die Paarungen 1345 bis 1356 gehören zu `corp-faehigkeiten-20261216`.
+Der lokale Bericht liegt unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Kartenfaehigkeiten.html`.
+Im Ordner `data/local/learned-evaluation/corp-faehigkeiten-20261216`
+enthält `Corporation-Kartenfaehigkeiten-mit-Planwegen.zip` beide Modellstände,
+getrennte Eingaben, Gruppen und Ziele, den festgelegten Versuchsplan,
+Auswertungen und Prüfsummen. Vollständige Spielzustände bleiben lokal.
+
+Am gebundenen Stand und mit den vollständigen lokalen Nachweisen prüft
+der [Studienlauf](../../../scripts/corp-midgame-study.mjs) die primäre
+Festlegung und das Modell. Die lokalen Vergleiche prüfen darüber hinaus
+beide Gegenproben einschließlich der ersten abweichenden Entscheidungen.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-faehigkeiten-20261216'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+node --import tsx "$studie/regelvergleich.cjs"
+node --import tsx "$studie/grundvergleich.cjs"
+```
+
+## Mehrere Wege je Aufgabe
+
+Der [Planvertrag](corp-plan-contracts.md#mehrere-wege-zum-selben-ziel)
+erweitert den bestehenden strategischen Vergleich im Simulator. Die
+[Modulübersicht](corp-plan-decisions.md) trennt Zuständigkeit für den
+Schritt und strategisches Ziel. Das Programm der normalen Partie bleibt
+beim bisherigen Zugplaner. Die folgende Serie prüft die größere Auswahl
+und zwei Bewerter im gemeinsamen Angebotsraum.
+
+### Wo Syd wieder zur Wahl steht
+
+Auf den zwölf bisherigen Starts von Syds ICE-Pfandhaus stimmen bei
+neutraler Wahl alle 3.124 Zustandsübergänge und Endstände mit der
+Referenz überein. In 26 der 42 damals freien Entscheidungen, verteilt
+auf 19 der 32 Züge, liegt die Installation nun zur Wahl vor. Das sind
+genau die 26 Fälle mit gerezztem ICE und einer weiteren Schicht am
+selben Fort. In den übrigen 16 fehlt diese Voraussetzung. Mit den
+zusätzlich möglichen Vergleichen sind es insgesamt 93 Entscheidungen
+in 49 Zügen aus acht der zwölf Partien. Diese Kontrollwiederholungen
+zählen weder als neue Trainingsbeispiele noch als Siege.
+
+### Entwicklung mit neuen Starts
+
+Die acht Entwicklungspaarungen und vier Prüfpaarungen der vorherigen
+Serie bleiben erhalten. Alle Seeds sind neu. Die Corp- und Runner-Decks
+der Prüfung sind jeweils von der Entwicklung getrennt. Es gelten
+Unlimited, sieben Agendapunkte und die schwere KI beider Seiten.
+Maintenance Window ist ausgeschlossen. Die automatische Deckanalyse
+findet 237 Verbindungen, davon sechs für den bedingten Verkauf von ICE.
+
+In den 95 regulären Referenzpartien gab es 1.198 freie Entscheidungen
+mit 3.158 Angeboten. In 658 standen mehrere Wege für dieselbe Aufgabe
+zur Wahl. In 267 war das der einzige Anlass für einen Vergleich.
+Bei fünf Starts gab es keine geeignete Entscheidung. Ein weiterer
+Start (104) brach nach 282 unabhängig nachgespielten Aktionen ab. Bei
+einer temporären Begegnung mit ICE aus HQ über Dr. Dreff meldete die
+Engine korrekt ein bekanntes, ungerezztes ICE. Der Eingabeleser für
+`runnerTrashPreventionQuote` verlangte dort ein gerezztes ICE.
+Es gab weder Ersatzstart noch Trainingsziel für diese Partie.
+
+Die Gegenpartie ändert einen einzigen freien Befehl und spielt danach
+mit der bisherigen Planung weiter. Vorrang haben Vergleiche mit der
+ICE-Verwertung und dann Alternativen derselben Aufgabe. Die
+90 Paare enthalten 49 Vergleiche innerhalb der Wirtschaft, 17 innerhalb
+der Handverwaltung, 16 innerhalb der Wertung, drei innerhalb der
+Verteidigung und einen innerhalb der Bestrafungsplanung. Nur vier
+vergleichen unterschiedliche Aufgaben. Alle 13 Siegerwechsel liegen
+innerhalb derselben Aufgabe. Die alternative Wahl gewinnt achtmal
+zusätzlich und kostet fünf bisherige Siege. 77 Sieger bleiben gleich.
+42 Paare unterscheiden sich in den Kartenmerkmalen. In 14 ist eine
+Kombination vorbereitet oder wirksam.
+
+**Wie weit die Kombination reicht.** In zehn der elf vollständigen
+Referenzpartien des Pfandhauses gibt es zusammen 91 Entscheidungen mit
+einer Vorbereitung. Die gezielte Gegenwahl installiert achtmal und
+rezzt zweimal. Nach der Installation übernimmt wieder die bisherige
+Planung. Nur in den beiden Fällen mit gezieltem Rezzen bot die Engine
+anschließend einen Verkauf an. Die 152 legalen Verkaufsziele stammen
+aus 35 wiederkehrenden Fenstern dieser beiden Partien. Neun hätten die
+letzte Schicht entfernt. Bei 143 konnte die Verteidigung den Restschutz
+nicht bestätigen. Bei 99 davon lag danach noch ungerezztes ICE am Fort,
+bei 118 ICE mit zusätzlicher Mechanik. Die Gruppen überlappen sich.
+In acht Fällen betraf die Einschränkung ausschließlich das zu entfernende
+ICE. Ein Verkauf fand nie statt. Der einzige zusätzliche Sieg nach einer
+Installation kann daher nicht dem Verkaufserlös zugeschrieben werden.
+
+### Getrennte Prüfung
+
+Das symmetrische lineare Modell lernt aus den Differenzen von 65
+Merkmalen mit L2-Gewicht eins. 42 Merkmale unterscheiden sich in
+mindestens einem Trainingspaar. Nur bei 29 kommen zugleich Unterschiede
+und ein Wechsel des Siegers vor. Elf Paare haben identische Vektoren
+und jeweils denselben Sieger. In den 91 gespeicherten
+Entwicklungsentscheidungen mit einer Verkaufsvorbereitung würde die
+feste Bewertung 34-mal und das Modell 84-mal die Vorbereitung wählen.
+Das ist eine Nachrechnung auf Trainingsstellungen. Die Prüfdecks
+enthalten die Kombination nicht.
+
+Die Auswertung vergleicht je Start die bisherige Wahl R, die feste
+Bewertung D und das vor dem ersten Prüfstart festgelegte Modell M.
+D und M entscheiden nach der Eröffnung bei jeder freien Wahl. Von
+40 Starts liegen 39 vollständige Dreiervergleiche vor. Im Modellverlauf
+von Start 33 brach die Runner-Planung nach 153 Befehlen während einer
+eingeschränkten Installationsfolge ab (`missing_plan_module_coverage`).
+Die Wiederholung bestätigt den Abbruch. R und D gewinnen diesen Start.
+
+| Corp-Deck | Gemeinsame Starts | Siege R | Siege D | Siege M |
+| --- | ---: | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 9 | 9 | 8 | 3 |
+| Neon Escrow | 10 | 9 | 8 | 5 |
+| Original Speed v1.0 | 10 | 1 | 5 | 4 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 10 | 8 | 10 | 10 |
+| Gesamt | 39 | 27 | 31 | 22 |
+
+D gewinnt sechs Partien hinzu und verliert zwei bisherige Siege.
+Über alle 40 vollständigen Vergleiche D gegen R steht es 32 zu 28.
+M gewinnt fünf hinzu und verliert zehn bisherige Siege. Auf den
+39 gemeinsamen Starts ergibt sich für D gegenüber R ein Abstand von
++10,3 Prozentpunkten mit explorativem 95-%-Intervall von −12,8 bis
++35,0. Für M sind es −12,8 mit Intervall von −56,4 bis +27,5.
+Die Intervalle beruhen auf 10.000 gepaarten Ziehungen von Paarungen
+und darin von Starts. Die vier Paarungen haben bei dieser Schätzung
+gleiches Gewicht. Der Punktschätzer oben zählt die einzelnen Starts.
+Mit nur vier Paarungen und einem technischen Ausfall ist die
+Übertragbarkeit unsicher.
+
+D ändert 203 von 681 freien Entscheidungen. 52 Wechsel in 22 Partien
+bleiben beim selben Ziel. M ändert 1.370 von 1.528 Entscheidungen,
+davon 395 innerhalb des Ziels. Geänderte Verläufe erzeugen unterschiedlich
+viele Folgeentscheidungen. Die Häufigkeiten liefern keine isolierte
+Schätzung der Spielstärke einzelner Alternativen.
+
+| Auf den 39 gemeinsamen Starts | R | D | M |
+| --- | ---: | ---: | ---: |
+| Wertungen | 119 | 125 | 94 |
+| Diebstähle des Runners | 77 | 67 | 93 |
+| Einfache Geldklicks in freien Fenstern | 31 | 112 | 1.182 |
+| Wechsel zum Geldklick trotz gedeckter Reserve | 0 | 9 | 1.087 |
+
+Die vier zunächst aufgeschobenen Wertungsaktionen in D lagen in
+gebundenen Fenstern der Starts 10, 46 und 119. Alle betroffenen
+Agenden wurden noch im selben Zug gewertet. In M verdrängt der
+Geldklick trotz gedeckter Reserve 52-mal eine Entwicklung. Die Serie
+belegt keine einzelne Ursache für die verlorenen Partien.
+
+### Entscheidung und nächste Gegenprobe
+
+Kein Wechsel im normalen Spiel. D ist der aussichtsreichere Kandidat
+für eine unabhängige Bestätigung. Der Vorsprung konzentriert sich
+auf zwei Paarungen, die Untergrenze ist negativ. Der Vergleich variiert
+die Bewertung im erweiterten Angebot. Er isoliert nicht den Anteil
+der zusätzlichen Optionen am Ergebnis.
+
+Der nächste Trainingsversuch sollte Vergleiche verschiedener Aufgaben
+und Vergleiche innerhalb einer Aufgabe getrennt einplanen. Den Wert
+eines weiteren Credits an der dadurch erreichbaren Handlung, ihrer
+Frist und der entgangenen Alternative messen. Für die Kombination mit
+Syd zuerst den Fortzustand nach der Entfernung durch die Engine
+projizieren und die Restverteidigung daran prüfen. Anschließend die
+Folge von der Installation bis zur Verkaufsentscheidung durchgehend
+testen. Unbekannter Schutz bleibt ein Ausschlussgrund für einen Verkauf.
+
+### Nachweise
+
+Die Paarungen 1357 bis 1368 gehören zu `corp-planangebote-20261216`
+auf `8cfb03d409`. Für 304 reguläre Verläufe bestätigte die unabhängige
+Engine-Wiederholung 82.219 Befehle. Die beiden abgebrochenen Verläufe
+sind getrennt dokumentiert. Der lokale Bericht liegt unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Planangebote.html`.
+Die lokalen Nachweise und `Corporation-Planangebote.zip` liegen im
+unten genannten Studienordner. Die Prüfungen benötigen den gebundenen
+Quellstand und die dort erhaltenen Verläufe.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-planangebote-20261216'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+node --import tsx "$studie/regelvergleich.cjs"
+node --import tsx "$studie/modellpruefung.cjs"
+```
+
+## Fortwahl und Finanzierung im Spiel
+
+### Stand und Versuchsplan
+
+Der [Vertrag für ICE und Standort](corp-plan-contracts.md#auswahl-von-ice-und-wertungsfort)
+öffnet im Simulator weitere Ausführungen für Verteidigung, Wertungsschutz
+und freie Wertungsforts. Er behält Deckanalyse, sichtbare Runner-Lage,
+bereits gebundene Pläne und die Engine als Regelautorität bei. Die
+[Finanzierungsprüfung](corp-plan-contracts.md#nutzen-eines-geldschritts)
+und die [Verkaufsprojektion](corp-plan-contracts.md#bedingter-ice-verkauf)
+trennen sofortige Einnahme, künftige Verwendung und Kosten des Aufbaus.
+Die neue Engine-Projektion verbessert auch die Grundlage der bisherigen
+Restschutzprüfung. Die zusätzlichen Wahlmöglichkeiten und beide neuen
+Bewerter laufen ausschließlich im Experiment.
+
+Die Untersuchung `corp-folgeplaene-20261216` verwendet dieselben zwölf
+Paarungen wie die vorherige Serie, mit neuen Seeds. Je zwölf Starts auf
+acht Entwicklungsdecks der Corp. Die Prüfung umfasst vier andere
+Corp-Decks mit je zehn Starts und getrennten Runner-Decks. Unlimited bis
+sieben Agendapunkte, beide Seiten auf schwer, stabile Sets ohne
+Maintenance Window. Die Runner-KI blieb unverändert. R übernimmt die
+bisherige Entscheidung auf dem gemeinsamen Stand. D und M wählen mit
+festen Regeln beziehungsweise einem trainierten linearen Paarmodell
+in allen freien Fenstern nach der Eröffnung. Ein neutraler Bewerter
+behält bei Gleichstand die bisherige Wahl. Der Vergleich isoliert die
+Auswahl im erweiterten Angebot. Er misst keinen isolierten Effekt der
+gemeinsamen Engine-Änderung.
+
+### 88 Trainingspaare aus 96 Starts
+
+Für A wechselt die bevorzugte Art der Gegenprobe pro Deck und Runde.
+Die [Stichprobe](../../../scripts/corp-midgame-study.mjs) priorisiert
+bei ungerader Summe aus Runde ab eins und Paarungsindex ab null
+unterschiedliche Aufgaben, sonst Varianten derselben Aufgabe. Ohne
+geeigneten Vergleich der bevorzugten Gruppe kommt die andere zum Zug.
+Identische Merkmalsvektoren sind ausgeschlossen. Innerhalb der Gruppe
+haben unter anderem die ICE-Verwertung, andere Standorte und weitere
+Verteidigungswege Vorrang. Die Auswahl kennt den Ausgang nicht.
+
+A weicht einmal ab und spielt danach mit der bisherigen Auswahl weiter.
+Vor der Gegenwahl stimmen Befehle, Zustände, sichtbare Angebote und
+Bindungen überein. Acht Starts hatten kein freies Fenster. Bei den
+verbleibenden 88 Starts erreichten 82 die bevorzugte Vergleichsgruppe.
+Anders als beim letzten Versuch mit vier aufgabenübergreifenden Paaren
+sind jetzt beide Gruppen annähernd gleich groß.
+
+| Vergleich | Paare | Nur A gewinnt | Nur R gewinnt | Gleicher Sieger |
+| --- | ---: | ---: | ---: | ---: |
+| Verschiedene Aufgaben | 46 | 3 | 3 | 40 |
+| Gleiche Aufgabe | 42 | 2 | 2 | 38 |
+
+Das [Modell](../../../scripts/lib/corp-ability-model.mjs) mit dem Schema
+`corp-strategy-portfolio-v2` verwendet 80 Merkmale, symmetrische
+Differenzen und L2-Gewicht eins. Eingaben, Gruppen und Ziele bleiben
+getrennt. Die Prüfstarts begannen nach Festlegung des Modells. Die
+Zahl unabhängiger Beispiele steigt durch Spiegeln eines Vergleichs
+nicht. Nur zehnmal änderte sich der Sieger. 57 Merkmale unterscheiden
+sich in mindestens einem Paar, 37 in mindestens einem Paar mit
+Siegerwechsel. In keinem Paar unterscheiden sich die Merkmale für eine
+rechtzeitig erreichte Finanzierungsschwelle oder einen geschützten
+Verkaufsweg. Die ausgewogenere Aufgabenverteilung allein reicht nicht.
+
+### Fortwahl und Verkauf
+
+Die Referenz hat über alle 136 Starts 1.948 freie Entscheidungen.
+In 518 davon erreichten 1.201 zusätzliche Verteidigungswege die
+Metaebene. Darin enthalten sind 1.021 Angebote für einen anderen
+Standort in 454 Entscheidungen. Die [einzelnen Gegenwahlen](corp-plan-decisions.md#ice-und-standort-vor-der-bindung-vergleichen)
+und die laufenden Bewerter beantworten unterschiedliche Fragen.
+
+Bei Syds ICE-Pfandhaus gab es 53 Angebote im Entwicklungsteil von R.
+In 22 ließ sich die Folge im aktuellen Zug nicht vollständig ausführen.
+Bei 26 reichte der Restschutz nicht aus, bei einem blieb er ungeklärt,
+bei vier gab es mindestens einen geschützten Verkaufsweg. Eine zusätzliche
+Prüfung hat auf Kopien der Stellung alle 97 projizierten Verkaufswege
+mit mindestens einer verbleibenden Schicht tatsächlich ausgeführt.
+Credits, Klicks, verbleibende ICE und wirksame Eigenschaften stimmten
+in allen Fällen überein. Acht Wege erhielten ausreichenden Schutz,
+87 verfehlten ihn und zwei blieben in der Schutzbewertung offen.
+Diese Testzweige zählen nicht als Partien.
+
+Beispiel G092R, Befehlsindex 188. Vier mögliche Verkäufe führen von
+sieben auf elf Credits und von drei auf einen Klick. Nur bei einem der vier Verkäufe
+bleibt das betroffene Fort ausreichend geschützt. Dabei wird eine
+Schicht vor F&E verkauft. Für keinen der vier geschützten Angebotsfälle der
+Serie lag zugleich ein erreichbarer, ausgewiesener Finanzierungsauftrag
+vor. Die sieben von A erzwungenen Installationen führten zu keinem
+Verkauf. Eine Nachrechnung auf den 53 Referenzstellungen ergab keine
+Vorbereitung durch D und 21 durch M. Das sind bekannte Entwicklungsdaten.
+Die getrennten Prüfdecks enthalten diese Kombination nicht.
+
+### 40 vollständige Prüfstarts
+
+| Corp-Deck | R | D | M |
+| --- | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 7 | 3 | 5 |
+| Neon Escrow | 8 | 7 | 3 |
+| Original Speed v1.0 | 7 | 7 | 5 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 9 | 9 | 10 |
+| Siege der Corporation | 31 | 26 | 23 |
+
+D gewann zwei zusätzliche Partien und verlor sieben bisher gewonnene.
+Der Abstand beträgt −12,5 Prozentpunkte. Das explorative 95-%-Intervall
+aus 10.000 Ziehungen von Paarungen und darin von Starts reicht von
+−35 bis +5 Prozentpunkten. M gewann drei zusätzliche Partien und verlor
+elf. Der Abstand beträgt −20 Prozentpunkte mit einem Intervall von
+−47,5 bis +5. Die vier Paarungen erlauben keine allgemeine Rangfolge
+für beliebige Decks. Beide Verfahren verfehlen die Umstellungskriterien.
+
+D änderte 280 von 815 freien Entscheidungen, M 501 von 812. D wählte
+67 zusätzliche Verteidigungswege einschließlich 61 anderer Standorte,
+M 80 einschließlich 67 anderer Standorte. Die Verläufe sind nach dem
+ersten Wechsel verschieden. Weitere Änderungen derselben Partie sind
+keine unabhängigen Versuche.
+
+| Beobachtung im eigenen Verlauf | R | D | M |
+| --- | ---: | ---: | ---: |
+| Einfache Geldklicks in freien Entscheidungen | 148 | 144 | 291 |
+| Wechsel zum Geldklick trotz gedeckter Reserve | 0 | 10 | 214 |
+| Rechtzeitig erreichbare Schwelle gewählt / angeboten | 6 / 7 | 4 / 6 | 0 / 22 |
+| Gewertete Agenden | 121 | 117 | 108 |
+| Gestohlene Agenden | 78 | 77 | 91 |
+
+Die Reserve gilt hier als gedeckt, wenn sie aktuell erfüllt ist und
+auch nach der bisherigen Linie voraussichtlich erfüllt bleibt. Die
+Nachrechnung ohne den zusätzlichen Fähigkeitsbeitrag änderte in elf
+von 815 Entscheidungen die Wahl von D. Sie ersetzt keine eigene Partie.
+
+### Entscheidung und nächster Versuch
+
+Die bisherige Corp-Wahl bleibt aktiv. Das Modell bevorzugt zu häufig
+einfaches Einkommen. Auch der deterministische Bewerter erzielt auf
+diesen Prüfdecks insgesamt weniger Siege. Die
+eigenständige Wirkung einzelner Wechsel ist daraus nicht ableitbar.
+
+Der nächste Versuch sollte dem Finanzierungsauftrag eine konkrete
+Folgeaktion zuordnen, die vor dem Geldschritt noch zu teuer ist. In keinem
+der Verläufe wurde der unmittelbar folgende, erst durch die Einnahme
+bezahlbare Aktionsschritt nachgewiesen. Die heutige Suche sieht vor
+allem Schritte, die schon jetzt legal sind. Die Engine muss die
+Folgeaktion im projizierten Zustand bestätigen. Erst nach realem
+Geldeingang darf die aktuelle LegalAction ausgeführt werden. Für
+das Training gezielt Schwellen knapp unter und über dem Bedarf,
+knappe Klickfristen sowie geschützte und ungeschützte Verkaufswege
+paaren. Zum Vergleich die bisherige Wahl beibehalten, solange kein
+messbarer, auf unabhängigen Decks bestätigter Vorteil vorliegt.
+
+### Reproduktion
+
+Paarungen 1369 bis 1380, Quellstand `bc9427dfeb`. Alle 304 vollständigen
+Verläufe mit 79.949 Befehlen bestanden die unabhängige Engine-Wiederholung.
+Keine technischen Ausschlüsse. Der Bericht liegt lokal unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Folgeplaene.html`.
+Das Archiv `Corporation-Folgeplaene.zip` bündelt Versuchsplan, Eingaben,
+Ziele, Modell, Auswertung und Prüfsummen. Die vollständigen Verläufe
+liegen separat im selben Ordner. Prüfung am gebundenen Quellstand mit
+den erhaltenen lokalen Daten.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-folgeplaene-20261216'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+node --import tsx "$studie/regelvergleich.cjs"
+node --import tsx "$studie/modellpruefung.cjs"
+node --import tsx "$studie/kontrollverkauf.cjs"
+```
+
+## Stellungswert und begrenzte Zugvorschau
+
+**Entscheidung vom 16.12.2026.** Die bisherige Auswahl bleibt im
+normalen Spiel aktiv. Der [Stellungsvergleich](corp-plan-contracts.md#stellungsvergleich-nach-dem-ersten-schritt)
+erweitert die Vorschau deutlich. Weder das neue deterministische
+Verfahren noch das mit den neuen Merkmalen trainierte Modell erreicht
+den vorab geforderten Spielstärkegewinn.
+
+### Von der Geldaktion zur legalen Folge
+
+Die Planmodule liefern die Einstiege. Die Engine ermittelt die
+ausführbaren Fortsetzungen nach jeder projizierten Aktion neu. Die
+[Bewertungsregel](corp-plan-decisions.md#stellung-nach-einer-folge-bewerten)
+vergleicht die Differenz zwischen Ausgangslage und erreichter Stellung.
+Der Planer bindet nur die erste Aktion. Bereits gebundene Wertungen,
+Pflichten und geschützte Aufträge bleiben außerhalb dieses Vergleichs.
+
+Ein Regressionstest mit Syds ICE-Pfandhaus beginnt am betrachteten
+Entscheidungspunkt mit vier Credits. Der Geldklick bringt den fünften
+Credit. Danach ist die Operation für fünf Credits legal und die Corp
+hat nach der Auflösung neun Credits und einen verbleibenden Klick.
+Das Beispiel belegt die Berechnung. Es verpflichtet die KI nicht zur
+Operation, wenn ein anderer Weg eine günstigere Stellung verspricht.
+
+Die 135 vollständigen Referenzpartien liefern 2.064 freie Vergleiche
+mit 6.231 Angeboten und 18.575 geprüften Schritten. Die zusätzliche
+Suche prüft im Mittel neun Schritte pro Vergleich und erreicht bei
+227 Vergleichen die Grenze von 24 mit noch offenen Zweigen.
+
+| Befund in denselben Referenzstellungen | Anzahl |
+| --- | ---: |
+| Alle bisherigen Vorschläge enden nach einer Aktion | 1.339 |
+| Davon mit neu belegter Folge | 863 |
+| Kein mehrschrittiger Weg in der neuen Vorschau | 477 |
+| Vergleiche mit mindestens einem messbaren Runner-Fenster nach einer Aktion | 1.815 |
+| Vollständig vergleichbare Zugenden für alle Einstiege | 926 |
+| Angebote mit zuvor unbezahlbarer Folgeaktion | 30 |
+| Davon mit Finanzierung im bevorzugten Weg | 14 |
+
+Die Vorschauen enthalten 1.403 Wege mit einer, 1.847 mit zwei,
+2.086 mit drei und elf mit vier Aktionen. Für 884 Angebote gibt es
+keine projizierte Folgeposition. 588 enden an einer Informationsgrenze,
+296 an einer hier nicht unterstützten Aktionsart. Auch ein vollständig
+ausgegebener Klickvorrat kann eine offene Abwurfentscheidung hinterlassen.
+Ein unbekanntes Risiko darf keinen Vorteil gegenüber einem gemessenen
+Angriffsfenster bringen. Die Messung beider Suchen erfolgt auf denselben
+Einstiegen. Wege der älteren Suche können außerhalb der engeren
+Engine-Vorschau liegen.
+
+Bei 19 Angeboten öffnet sich eine Operation, bei elf eine Entwicklung
+einer Agenda. Die bisherige KI wählt 16 der 30 Einstiege. Zehnmal folgt
+tatsächlich eine passende Zahlung im erwarteten Ablauf. Das erkennt
+man an Aktionsart und Restmitteln. Gleiche Kosten verschiedener Karten
+oder Ziele sind damit nicht unterscheidbar.
+
+### Entwicklung und getrennte Prüfung
+
+Die Serie verwendet die zwölf Paarungen des vorigen Versuchs mit
+neuen Seeds. Acht Entwicklungspaarungen liefern je zwölf Starts, vier
+weitere Paarungen mit getrennten Corp- und Runner-Decks je zehn.
+Gespielt wurde Unlimited bis sieben Punkte, beidseitig schwer,
+ausschließlich mit stabilen Sets. Die Runner-Logik blieb unverändert.
+
+Die Referenz R hält an ihrer bisherigen Wahl fest. A ändert genau
+einen freien ersten Befehl und spielt danach wieder regulär.
+Vorrang für Vergleiche innerhalb einer Aufgabe und zwischen Aufgaben
+wechselt je Runde und Paarung. Innerhalb der Gruppe bevorzugt die
+Stichprobe neu bezahlbare Aktionen und längere Wege. Die Eingaben
+enthalten weder die spätere Wahl noch den Ausgang der Partie.
+
+- Sechs Entwicklungsstarts bieten keinen geeigneten Vergleich.
+  Start 68 bricht nach 363 unabhängig bestätigten Befehlen ab.
+  Bei einer temporären Begegnung meldet die Engine dem Runner das
+  aktive, bekannte, ungerezzte ICE mit gebundener Projektion. Der
+  Leser für `runnerTrashPreventionQuote` verlangt ein gerezztes ICE.
+  Der Start erhält keinen Ersatz, Sieger oder Trainingswert.
+- 89 vollständige Paare umfassen 46 Vergleiche innerhalb einer Aufgabe
+  und 43 zwischen Aufgaben. Neun enthalten ein Angebot mit neu
+  finanzierter Folge. Drei Gegenwahlen gewinnen zusätzlich, acht
+  verlieren einen bisherigen Sieg und 78 behalten denselben Sieger.
+- Das symmetrische lineare Paarmodell M verwendet 100 Merkmale, davon
+  20 neue zur Zugfolge, Finanzierbarkeit, zeitlichen Reichweite und
+  Runner-Gefahr. 69 Merkmale unterscheiden mindestens ein Paar, 47
+  mindestens eines mit Siegerwechsel. Alle 89 Paare unterscheiden
+  sich im Merkmalsvektor. Modell und Datenaufteilung wurden vor dem
+  ersten Prüfstart festgelegt. Die elf Siegerwechsel erlauben keine
+  belastbare Abstimmung vieler einzelner Gewichte.
+
+In den 40 Prüfstarts wählen D und M fortlaufend an jeder freien Stelle.
+D vergleicht nur vollständige, gemeinsam bewertbare Zugenden. Bei
+unvollständiger Evidenz gibt D allen Angeboten denselben Wert.
+Für M sind die Tiefe und der Wissensstand eigene Eingaben. Seine
+Bewertung ist auch bei unvollständigen Wegen aktiv.
+
+| Corp-Deck | Starts | Siege R | Siege D | Siege M |
+| --- | ---: | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 10 | 9 | 9 | 7 |
+| Neon Escrow | 10 | 9 | 7 | 7 |
+| Original Speed v1.0 | 10 | 3 | 4 | 3 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 10 | 10 | 9 | 10 |
+| Gesamt | 40 | 31 | 29 | 27 |
+
+D gewinnt zwei zuvor verlorene Spiele und verliert vier bisherige
+Siege. Die Differenz beträgt −5 Prozentpunkte mit einem 95-%-Intervall
+von −22,5 bis +10. M gewinnt kein Spiel zusätzlich und verliert vier
+Siege. Der Unterschied beträgt −10 Prozentpunkte mit einem Intervall
+von −25 bis 0. Die 10.000 gepaarten Ziehungen betreffen zuerst
+Paarungen, dann Starts innerhalb der Paarung. Vier Prüfpaarungen
+reichen nur für eine grobe Einschätzung der Übertragbarkeit.
+
+### Entscheidung und tatsächliche Ausführung
+
+D erreicht 717 freie Vergleiche mit 376 vollständig vergleichbaren
+Zugenden. Von 136 anderen Anfangsbefehlen ändern 108 die Aufgabe.
+55-mal wechselt die Wahl von Wertung zu Wirtschaft. M ändert 650 von
+937 freien Anfangsbefehlen, darunter 445 Aufgabenwechsel.
+
+Bei D liefern 83 geänderte Einstiege eine mehrschrittige Vorschau.
+54-mal passt der nächste reale Schritt und 50-mal die gesamte Folge.
+Bei M stimmen 147 von 391 mehrschrittigen Vorschauen nach einem
+geänderten Einstieg vollständig überein. Verglichen werden unmittelbar
+aufeinanderfolgende Aktionsarten, Restklicks und Guthaben im selben
+Zug. Eine abweichende Folge kann sich durch neue Informationen,
+eine notwendige Reaktion oder eine neue Priorisierung erklären.
+Diese Messung trennt die Gründe noch nicht.
+
+- In Prüfstart 36 bewertet D zwei Installationen. Nach der ersten
+  Installation nimmt die Corp einen Credit.
+- In Prüfstart 34 geht D vom Aufbau des Wertungsforts auf drei
+  Geldklicks über und führt alle drei aus. Beide Starts gehen
+  gegenüber der bisherigen Wahl verloren. Der erste Unterschied
+  allein erklärt den Siegerwechsel nicht.
+
+Bei festgehaltenen Wegen auf allen 2.064 freien Referenzstellungen
+würde D 309-mal einen anderen Einstieg wählen. Lässt man jeweils
+einen Beitrag weg, ändert die Finanzierung 165 Entscheidungen,
+das Zugriffsrisiko 49, die Kartenfähigkeiten 31, die Zeit bis zur
+Wertung 25 und die Deckgewichtung 14. Die Zählungen überschneiden
+sich. Diese Gegenrechnung misst den Einfluss auf die Auswahl.
+Sie misst keinen isolierten Spielstärkegewinn.
+
+**Auftrag für den [Folgeversuch](#planbindung-und-creditbedarf-im-laufenden-spiel).** Der gewählte Einstieg soll einen prüfbaren
+Folgeauftrag mit Ziel, Kosten, Mindestreserve und Abbruchgrund
+mitgeben. Beim nächsten echten Klick vergleicht die Metaebene die
+weiterhin legale Fortsetzung mit den neuen Angeboten. Sie muss
+kenntlich machen, welche zusätzliche Aktion durch einen Geldklick
+erreichbar wird. Zuerst gezielt die Wechsel von Wertung zu Wirtschaft,
+gleich teure Ziele und die Fälle mit abweichender Folge untersuchen.
+Ein eigener Vergleich mit gleicher Suchbreite trennt die Wirkung der
+Planbindung von einer Änderung der Bewertungsgewichte.
+
+### Nachweise zum Stellungsvergleich
+
+Paarungen 1381 bis 1392 auf `19e065be8d`. 304 vollständige Verläufe
+mit 75.192 Befehlen bestanden die unabhängige Engine-Wiederholung.
+Der Verlauf bis zum Abbruch von Start 68 zählt separat. Im ersten Anlauf
+auf `9018473448` war eine vorberechnete Risikoprojektion zum Abwarten
+vorausgesetzt. Die Engine berechnet das Zugende jetzt direkt. Der
+gesamte Versuch wurde mit denselben Seeds neu gestartet. Ausschließlich
+der neue Lauf ging in die Auswertung ein.
+
+Der lokale Bericht liegt unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Stellungswert.html`.
+Das Archiv `Corporation-Stellungswert.zip` bündelt Versuchsplan,
+Modell, getrennte Eingaben und Ziele, Prüfskripte, Ergebnis und
+Prüfsummen. Die vollständigen Partien liegen separat im selben Ordner.
+Zur Reproduktion am gebundenen Quellstand mit den lokalen Daten dienen
+folgende Aufrufe.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-stellungswert-20261216-b'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+node --import tsx "$studie/regelvergleich.cjs"
+node --import tsx "$studie/modellpruefung.cjs"
+node --import tsx "$studie/wirkung.cjs"
+python -B -X utf8 "$studie/folgen.py"
+python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/archiv.py"
+```
+
+## Planbindung und Creditbedarf im laufenden Spiel
+
+Im [Stellungsvergleich](#stellungswert-und-begrenzte-zugvorschau)
+war der erste Befehl überprüfbar, seine Fortsetzung blieb eine
+Vorhersage. Jetzt hält die Metaebene nach der bestätigten Ausführung
+einen [Folgeauftrag](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl)
+fest. Im nächsten echten Fenster prüft sie den Auftrag gegen die neue
+Stellung und die Angebote der Planmodule. Eine frei verfügbare
+Geldaktion kann dazu erneut zur Wahl stehen. Prioritäten und
+geschützte Wertungen bleiben erhalten. Bei einer besseren Alternative
+mit mehr als drei Punkten Vorsprung wird neu gewählt. Diese Grenze
+entspricht einem freien Klick im Bewertungsverfahren und ist eine
+Versuchseinstellung.
+
+Die unabhängige [Gegenprobe für Credits](corp-plan-decisions.md#gegenprobe-für-den-nutzen-eines-geldschritts)
+prüft die erste Zahlung, für die das Guthaben ohne den ersten
+Nettozufluss nicht gereicht hätte. Weitere Einnahmen zählen mit.
+Die Bewertung schützt weiterhin konkrete Reserven und berücksichtigt
+die gemeinsame Rez-Rechnung. Ohne Auftrag zählt frei verfügbares Geld
+bis zwei Credits mit je einem Punkt. Ein darüber hinausgehender
+Überschuss erhöht den Stellungswert nicht.
+
+### Vergleich mit gleicher Suchbreite
+
+Am 16.12.2026 liefen acht bekannte Paarungen mit je fünf neuen Seeds
+und fünf Varianten pro Start. Die beiden schweren KIs spielten frei
+im Format Unlimited bis sieben Punkte. Runner, Decklisten aus stabilen
+Sets und Startbedingungen waren innerhalb eines Vergleichs identisch.
+Jede Variante hatte dieselbe Suchgrenze von 24 geprüften Schritten pro
+Fenster und vier Aktionen pro Weg. Es gab kein neues Modelltraining.
+
+| Auswahl der Corp | Siege aus 40 | Vollständige Folgeaufträge | Passende Folgeschritte |
+| --- | ---: | ---: | ---: |
+| R · Reguläre Auswahl | 18 | – | – |
+| D · Stellungswert, Folge nur beobachten | 22 | 85 / 226 | 144 / 276 |
+| B · Stellungswert mit Bindung | 22 | 92 / 182 | 174 / 255 |
+| P · Neuer Creditbedarf, Folge nur beobachten | 23 | 72 / 210 | 125 / 254 |
+| C · Neuer Creditbedarf mit Bindung | 22 | 85 / 171 | 160 / 237 |
+
+Ein Auftrag zählt als vollständig, wenn alle Schritte bis zum
+bewerteten Zugende übereinstimmen. Daneben zählt die erste Tabelle
+jeden tatsächlich geprüften Folgeschritt einzeln. Eine
+Abweichung kann eine neue Planung auslösen. Daher unterscheiden sich
+die Nenner. Die Schritte derselben Partie sind voneinander abhängig.
+
+| Vergleich | Hinzugewonnene Siege | Abgegebene Siege | Differenz in Prozentpunkten | 95-%-Intervall |
+| --- | ---: | ---: | ---: | ---: |
+| D gegen R | 6 | 2 | +10 | −10 bis +30 |
+| B gegen D | 1 | 1 | 0 | −10 bis +10 |
+| C gegen P | 0 | 1 | −2,5 | −10 bis 0 |
+| P gegen D | 3 | 2 | +2,5 | −12,5 bis +17,5 |
+| C gegen B | 2 | 2 | 0 | −12,5 bis +12,5 |
+| C gegen R | 6 | 2 | +10 | −7,5 bis +27,5 |
+
+10.000 gepaarte Ziehungen von Paarungen und darin von Starts liefern
+eine grobe Unsicherheitsschätzung. Alle Intervalle enthalten null.
+Vier Siege Vorsprung von C gegenüber R lassen sich schon mit D erreichen.
+Keine neue Variante erreicht das vorab festgelegte Ziel eines positiven
+unteren Intervallendes bei mindestens zwei Prozentpunkten Gewinn.
+Syds ICE-Pfandhaus verlor gegen R&D Interface Dig in jeder Variante
+alle fünf Partien. Aus einer einzigen Paarung lässt sich die Stärke
+dieses Decks gegen andere Gegner nicht ableiten.
+
+### Welche Entscheidung sich tatsächlich änderte
+
+- **Planbindung.** Bei B gegenüber D trennten sich die Befehlsfolgen
+  auf zwölf Starts. Am ersten Unterschied hatten beide Wege jedes Mal
+  denselben Wert. Fünfmal wurde ein laufender Geldauftrag neu geöffnet.
+  Insgesamt veränderte B die frische Wahl 23-mal, davon 22-mal bei
+  Gleichstand. Die höhere Ausführungsquote von 37,6 auf 50,5 Prozent
+  ging mit einem hinzugewonnenen und einem abgegebenen Sieg einher.
+- **Gleiches Ziel, anderes ICE.** Auf Start 33 beginnen D und P in
+  Zug 2 mit Endloser Korridor vor HQ. B und C wählen wie geplant
+  Fels ist stark. Für den nächsten Klick wäre Endloser Korridor vor
+  HQ für einen Credit weiterhin möglich. Der Planer bietet diese
+  Installation nicht mehr an. Die Corp nimmt einen Credit. B und P
+  gewinnen, D und C verlieren. Die erste Abweichung allein erklärt den
+  Sieger nicht.
+- **Creditbedarf.** Bei acht der elf ersten Unterschiede zwischen P
+  und D installiert P eine Karte anstelle eines Geldklicks. Auf Start
+  26 legt P die Scheinoperationen ins neue Fort und gewinnt 7 zu 0.
+  D verliert 6 zu 7. Auf Start 23 spielt P dieselbe Karte ins bestehende
+  Fort und verliert 4 zu 8. D gewinnt 8 zu 5. Der Wechsel von Wertung
+  zu Wirtschaft gegenüber der regulären Wahl in der jeweils erreichten
+  Stellung trat bei D 33-mal, bei P 28-mal und bei C 34-mal auf.
+- **Zahlungsbonus.** In P und C war nur auf den Starts 11 und 38
+  ein Geldschritt für eine nachfolgende Zahlung nachweislich nötig. Beide
+  Male folgte auf den fünften Credit tatsächlich Forderungseinzug für
+  fünf Credits. Danach blieben neun Credits. Auf Start 11 fehlte ein
+  vergleichbares Zugende, die reguläre Wahl blieb bestehen. Auf Start
+  38 hätte der gewählte Einstieg auch ohne die drei Zusatzpunkte
+  mit acht zu einem Punkt vorn gelegen. Diese Gegenrechnung prüft
+  die vorgelegten Wege. Sie wiederholt keine Suche mit anderen Gewichten.
+
+### Konsequenz für die Planmodule
+
+In C fehlte 30-mal eine weiterhin legale Installation aus der geplanten
+Folge. In 17 Fällen hatte der Planer die Auswahl auf einen Zweck
+beschränkt. In 13 offenen Vergleichen kam achtmal eine andere Karte
+zur Installation infrage und fünfmal überhaupt keine Installation.
+Die fehlenden Schritte stammten aus Wirtschaftsaufträgen (11),
+Wertungsforts (9), Wertungen (8), Verteidigung (1) und Handplanung (1).
+Für B fehlten 34, für D und P jeweils 33 Installationen.
+
+**Nächster Versuch.** Die 30 Stellungen aus C bis zur Entscheidung
+nachstellen. Beim zuständigen Planmodul ermitteln, ob schon der
+Vorschlag fehlt oder ob ein späterer Filter das Angebot entfernt.
+Das Modul soll die angeforderte Karte am konkreten Ziel neu prüfen
+und ein geeignetes Angebot oder einen begründeten Ausschluss liefern.
+Die Metaebene vergleicht es mit den anderen Wegen. Anschließend auf
+neuen Starts bei gleicher Suchbreite den Effekt auf Siege und die
+Abweichungen von der geplanten Folge prüfen. Die Niederlagen von
+Syds ICE-Pfandhaus separat auf ihre erste strategische Ursache untersuchen.
+
+### Nachweise zur Planbindung
+
+Paarungen 1393 bis 1400 auf `52da61e7c6`. Die Engine bestätigte alle
+200 Verläufe mit 48.466 Befehlen und Zustandsprüfung nach jeder Aktion.
+Keine Partie wurde ersetzt oder ausgeschlossen. Vor der ersten
+Abweichung mussten Befehle, Zustandsverlauf und Entscheidungssicht
+übereinstimmen. Bei C gegenüber R änderte sich in 26 Starts die
+Befehlsfolge und in 22 die Endstellung. Die Auswertung trennt beides.
+Die nachträgliche Prüfung erwartet einen Eintrag zur Geldverwendung
+erst ab einem projizierten Schritt. Beide Präzisierungen betreffen
+ausschließlich die Auswertung.
+
+Der lokale Bericht unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Planbindung.html`
+enthält alle 40 Starts. Das Archiv `Corporation-Planbindung.zip`
+enthält Versuchsplan, Deckstände, Auswertungen, Prüfskripte und
+Prüfsummen. Die vollständigen Partien liegen separat im Studienordner.
+Die folgenden Aufrufe prüfen die gespeicherten Daten im
+Wurzelverzeichnis des Worktrees am gebundenen Quellstand.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-planbindung-20261216'
+node --import tsx "$studie/pruefen-v2.cjs"
+python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/befunde.py"
+python -B -X utf8 "$studie/bericht.py"
+python -B -X utf8 "$studie/archiv.py"
+```
 
 ## 5. Beobachtung im Selbstspiel
 
