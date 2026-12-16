@@ -3256,6 +3256,7 @@
       "tagPreventionOpened": "{source}: Der Runner würde {amount} {amount, plural, one {Tag} other {Tags}} erhalten und wählt, ob er Tags vermeidet.",
       "tagPreventionDeclined": "{subject}: Auf Tag-Vermeidung verzichtet; durch {source} {final} {final, select, 1 {Tag} other {Tags}} erhalten.",
       "subroutineDamageWindow": "{source}: Subroutine {number} eröffnet ein Schadensfenster für {amount} {damage}.",
+      "counter_bug": "Bugmarker",
       "counter_ldl": "LDL-Marker",
       "ldlRunStartRezzed": "{source}: Am Runbeginn für {credits} gerezzt.",
       "ldlCounterFromRun": "{source}: Dieser Run bringt {added} LDL-Marker. Vorrat: {remaining}.",

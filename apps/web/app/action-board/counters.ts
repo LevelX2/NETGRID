@@ -109,6 +109,7 @@ const cardCounterMessages: Partial<
   drip: ["badgeDrip", "tooltipDrip"],
   quality: ["badgeQuality", "tooltipQuality"],
   ldl: ["badgeLdl", "tooltipLdl"],
+  bug: ["badgeBug", "tooltipBug"],
   boon: ["badgeBoon", "tooltipBoon"],
   pdca: ["badgePdca", "tooltipPdca"],
   franchise: ["badgeFranchise", "tooltipFranchise"],

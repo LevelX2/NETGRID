@@ -946,7 +946,7 @@ Gain [1] when you install Icepick™ Prototype.
 
 #### RIP-R008 · Heimtückischer Bug / Insidious Bug
 
-**Programm – Virus** · Installation 3 · MU 1 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 4
+**Programm – Virus** · Installation 3 · MU 1 · Uncommon · **Implementiert** (App-ID 1185) · PDF S. 1 · Zeile 2 · Spalte 4
 
 **DE** Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.<br>
 Die Korp darf alle Virus-Counter entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.

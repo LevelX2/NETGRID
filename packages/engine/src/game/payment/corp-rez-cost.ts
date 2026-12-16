@@ -1,3 +1,4 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
 import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/engine";
@@ -1822,7 +1823,9 @@ export function quoteCorpRezCost(
     ],
     modifiers,
     canPay:
-      (definition.type !== "ice" || state.run?.rezLockedIceId !== iceId) &&
+      (definition.type !== "ice" ||
+        (state.run?.rezLockedIceId !== iceId &&
+          !iceIsBugRezLocked(state.cardInstances[iceId]))) &&
       state.corp.credits +
         (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=
         finalCredits &&

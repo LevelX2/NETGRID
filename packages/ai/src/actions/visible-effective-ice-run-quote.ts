@@ -117,6 +117,7 @@ const TRACE_COUNTER_TYPES = {
   drip: true,
   quality: true,
   ldl: true,
+  bug: true,
   strain: true,
   puzzle: true,
   acid: true,

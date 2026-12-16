@@ -1,3 +1,4 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import {
@@ -126,7 +127,11 @@ export function buildCanonicalPaidIceRezActions(
   iceId: CardInstanceId,
   options: CorpRezCostOptions = {},
 ): LegalAction[] {
-  if (host.state.run?.rezLockedIceId === iceId) return [];
+  if (
+    host.state.run?.rezLockedIceId === iceId ||
+    iceIsBugRezLocked(host.state.cardInstances[iceId])
+  )
+    return [];
   const variants: CorpRezCostOptions[] = [options];
   if (!options.derezDiscount)
     for (const route of currentIceRezDerezDiscounts(host.state, iceId))

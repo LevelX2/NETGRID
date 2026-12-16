@@ -1,3 +1,4 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
   canGrantRunnerRunQuota,
   grantRunnerRunQuota,
@@ -1111,6 +1112,7 @@ export function cardImplementationOperationLegalActions(
   if (freeRezEffect) {
     const actions: LegalAction[] = [];
     for (const targetCardId of host.cards.unrezzedInstalledIceIds?.() ?? []) {
+      if (iceIsBugRezLocked(host.state.cardInstances[targetCardId])) continue;
       const targetDefinition = definitionFor(host.state, targetCardId);
       const targetRezCost = host.cards.rezCostForCard?.(targetCardId) ?? 0;
       if (freeRezEffect.counterType === "kludge") {

@@ -623,8 +623,20 @@ function counterDisplaysForKnownCard(
     ...(restrictedPoolCounterDisplays(state, id, definition, instance) ?? []),
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
+    ...bugCounterDisplays(instance),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
   ];
+}
+
+function bugCounterDisplays(instance: CardInstance) {
+  return singleCounterDisplay(instance.counters?.bug, {
+    id: "bug",
+    displayKind: "virus",
+    label: "Bugmarker",
+    ariaLabelName: "Bugmarker",
+    counterType: "bug",
+    usageHint: "status_marker",
+  });
 }
 
 function counterDisplaysForHiddenCorpRootCard(
@@ -1500,7 +1512,12 @@ export function visibleCorpCard(
       advancementCounters: area === "root" ? instance.advancementCounters : 0,
       ...(area === "root"
         ? counterDisplaysField(counterDisplaysForHiddenCorpRootCard(instance))
-        : {}),
+        : area === "ice" && (instance.counters?.bug ?? 0) > 0
+          ? {
+              counters: { bug: instance.counters!.bug! },
+              ...counterDisplaysField(bugCounterDisplays(instance)),
+            }
+          : {}),
     };
   }
   const visibleCard = visibleOwnCard(state, id);
