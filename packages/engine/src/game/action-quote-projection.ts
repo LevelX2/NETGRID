@@ -74,6 +74,7 @@ export function installationQuotePrivateBoundaryCrossed(
     Boolean(after.pendingMurphyProgramChecks?.length) ||
     Boolean(after.corpHqInstallSequence?.localDie) ||
     Boolean(after.run?.cyberPsychosisQuoteBoundary) ||
+    Boolean(after.run?.lastIceLoopQuoteBoundary) ||
     Boolean(after.runnerDrawSequence?.resourceControlSources?.length) ||
     !same(before.runner.stack, after.runner.stack) ||
     !same(before.corp.rd, after.corp.rd) ||

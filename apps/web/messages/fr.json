@@ -3524,6 +3524,8 @@
       "counter_murphy": "marqueur Murphy",
       "murphyAssigned": "Murphy : 1 marqueur placé sur {target} ; total : {total}.",
       "murphyRemoved": "1 marqueur Murphy retiré de {target} pour 1 action et {credits} crédits ; il en reste {total}.",
+      "fortLastIceLoopReturn": "{source} fait {die} : le piratage reprend à la première glace de {fort}. Se déconnecter coûte maintenant {credits} crédits supplémentaires au total.",
+      "fortLastIceLoopMiss": "{source} fait {die} : le piratage continue après la dernière glace de {fort}.",
       "cyberPsychosisGranted": "{source} : le Runner reçoit un marqueur ({total} au total).",
       "cyberPsychosisRemoved": "{source} : le Runner détruit {target} et retire un marqueur ({total} restent).",
       "cyberPsychosisRedirect": "{source} fait {die} : le piratage est redirigé vers {fort}.",

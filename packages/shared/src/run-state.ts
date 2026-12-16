@@ -455,6 +455,8 @@ export type RunState = {
     remainingModifierIds: string[];
   };
   jackOutAdditionalCostForRun?: number;
+  lastIceLoopSurchargeSourceIds?: CardInstanceId[];
+  lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;
   vacuumLinkRewindChoice?: {
     sourceIceId: CardInstanceId;

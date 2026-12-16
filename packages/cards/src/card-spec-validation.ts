@@ -100,6 +100,7 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareTrashReplacement",
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",
   "corpDamageControl",
@@ -848,6 +849,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpFortLastIceLoop !== undefined) {
+    const path = "$cardSpec.engine.corpFortLastIceLoop";
+    const rule = closedObject(engine.corpFortLastIceLoop, new Set(["hit", "extraJackOutCredits"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "upgrade" ||
+        rule.hit !== 1 || rule.extraJackOutCredits !== 4)
+      invalid(path, "The fort loop triggers only on one, with a four-credit jack-out surcharge.");
   }
   if (engine.runnerCentralPileShunt !== undefined) {
     const path = "$cardSpec.engine.runnerCentralPileShunt";

@@ -82,6 +82,7 @@ export const RandomPurposeCode = {
   ResourceControlDrawDie: 72,
   LocalInstallDie: 73,
   CyberPsychosisRunDie: 74,
+  FortLastIceLoopDie: 75,
 } as const;
 
 type SideCode = 0 | 1;
@@ -127,6 +128,7 @@ type RandomPurposeArguments = {
   72: [sourceId: CardInstanceId, drawSequenceId: number, drawOrdinal: number];
   73: [sourceId: CardInstanceId, installedCardId: CardInstanceId, stateVersion: number];
   74: [sourceDefinitionId: CardDefinitionId, runId: number];
+  75: [sourceId: CardInstanceId, runId: number, passageNumber: number];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
@@ -277,6 +279,7 @@ const shapes = {
   72: ["card", "integer", "integer"],
   73: ["card", "card", "integer"],
   74: ["positive", "integer"],
+  75: ["card", "integer", "positive"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],
