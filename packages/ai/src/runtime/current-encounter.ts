@@ -144,6 +144,26 @@ export function currentEncounterNextOnlySubroutineHasNoTarget(
   );
 }
 
+/** A positive aggregate alone never certifies a survivable partial break. */
+export function currentUnbrokenNetDamageEach(input: AiDecisionInput) {
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "continue_run" &&
+      a.payload?.encounterContinue === true &&
+      actionMatchesCurrentDecision(input, a),
+  );
+  const each = action?.payload?.encounterUnbrokenNetDamageEach;
+  if (typeof each !== "number" || !Number.isSafeInteger(each) || each <= 0)
+    return;
+  const indexes = currentEncounterCompleteSubroutineIndexes(input);
+  if (
+    indexes?.size &&
+    indexes.size === action?.payload?.unbrokenSubroutineCount &&
+    each * indexes.size === action.payload.encounterFullBreakDamage
+  )
+    return each;
+}
+
 export function currentEncounterRequiresFullBreak(
   input: AiDecisionInput,
 ): boolean {

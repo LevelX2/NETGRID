@@ -584,6 +584,20 @@ export function buildRunnerEncounterActions(
       break;
   }
   const encounterFullBreakDamage = fatalEncounterDamage + nextBonusDamage;
+  // A per-routine price in net damage is only uniform for a complete,
+  // untouched group. A separate full-break obligation is indivisible.
+  const damageEach = bonusSources.reduce(
+    (sum, source) => sum + source.amount,
+    0,
+  );
+  const divisibleDamage =
+    fatalEncounterDamage === 0 &&
+    damageEach > 0 &&
+    nextSubroutineIndexes.length === remainingSubroutines.length &&
+    nextSubroutineIndexes.length > 0 &&
+    nextBonusDamage === damageEach * nextSubroutineIndexes.length
+      ? { encounterUnbrokenNetDamageEach: damageEach }
+      : {};
   const startedUnresolved = nextSubroutineIndexes.some(
     (index) => (bonusProgress[index] ?? 0) > 0,
   );
@@ -615,6 +629,7 @@ export function buildRunnerEncounterActions(
           encounterSourceWillTrashAtEndOfTurn,
           encounterRemainingSubroutineCount: remainingSubroutines.length,
           encounterFullBreakDamage,
+          ...divisibleDamage,
           payOrEndRunSubroutinePayment: payOrEndRunAmount,
           payOrTrashProgramSubroutinePayment: payOrTrashProgramAmount,
         },
@@ -644,6 +659,7 @@ export function buildRunnerEncounterActions(
         encounterSourceWillTrashAtEndOfTurn,
         encounterRemainingSubroutineCount: remainingSubroutines.length,
         encounterFullBreakDamage,
+        ...divisibleDamage,
       },
       encounterTargets,
     ),
