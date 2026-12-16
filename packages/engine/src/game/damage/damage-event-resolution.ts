@@ -1,3 +1,4 @@
+import { recordRunnerTakenDamagePoint } from "./known-damage-point-order";
 import {
   recordRunnerCorpTrashProhibition,
   runnerCorpTrashProhibition,
@@ -86,6 +87,7 @@ export function doDamage(
       flatline: false,
       ignoredRunDamage: request.amount,
     };
+  recordRunnerTakenDamagePoint(state, request.damageType);
   const runnerGripBefore = state.runner.grip.length;
   const cardsToTrash = Math.min(request.amount, runnerGripBefore);
   const available = state.runner.grip.slice();

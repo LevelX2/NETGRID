@@ -1,3 +1,7 @@
+import {
+  recordRunnerTakenDamagePoint,
+  runnerDamagePointNeedsTracking,
+} from "./known-damage-point-order";
 import type {
   DamageType,
   GameState,
@@ -113,8 +117,16 @@ export function quoteDamagePacketSequence(
       return;
     }
     // Passing is an outcome for optional prevention, after mandatory shields.
+    const afterState =
+      effectiveAmount > 0 &&
+      runnerDamagePointNeedsTracking(branch.state, type, "public_installed")
+        ? cloneGameStateForAction(branch.state)
+        : branch.state;
+    if (afterState !== branch.state)
+      recordRunnerTakenDamagePoint(afterState, type, "public_installed");
     const after: DamagePacketOutcome = {
       ...branch,
+      state: afterState,
       damage: {
         ...branch.damage,
         [type]: branch.damage[type] + effectiveAmount,

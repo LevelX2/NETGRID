@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "fd21431af85b25865760ca75aa05d9ddbf0ca18dd5d53ed982b23f9c90f0c7dc",
+    "artworkManifest": "70db7f9b16c24ccc5647db1829f732ccf1952447ca0f6f4000f260e7c550239c",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2108,6 +2108,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-en-ce7e7ab5a5cae760.webp",
         "sha256": "ce7e7ab5a5cae760e7636bd5f58a1ae80f6bb76686e4cb3b1c3512692bd4f15c"
+      }
+    },
+    {
+      "cardId": 1299,
+      "printingId": "repeat_intrusion_patterns_rip-r062",
+      "printedSpecSHA256": "d4d052c921e7469114a65f31c3614708f102aa4d363c8370b791fc348f96d76a",
+      "title": { "de": "Linc, Sanitäter", "en": "Linc, Patchman" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-de-df2b07d00aacfe96.webp",
+        "sha256": "df2b07d00aacfe96502701136b14f7ed6fb96a2edac0bbaf0bf0c1a3b234ee0d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-en-a2ebf692e688380f.webp",
+        "sha256": "a2ebf692e688380f4309002aeed906a99ba907f56b68c86f00d7421d5aa6d6a9"
       }
     }
   ]

@@ -173,6 +173,8 @@ export type GameState = {
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
   /** First actual damage event, including turns without an active reward source. */
   firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
+  /** Private engine history for cards that distinguish the first point by damage type. */
+  runnerFirstTakenDamagePoints?: { turnSerial: number; types: DamageType[] };
   pendingFirstDamageRewards?: {
     turnSerial: number;
     damageId: string;
