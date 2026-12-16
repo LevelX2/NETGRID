@@ -1,3 +1,4 @@
+import { buildDiscardPriceHqActions } from "./runner-discard-price-hq-inspection";
 import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
 import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
 import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
@@ -431,6 +432,7 @@ export function buildRunnerMainActions(
   const actions: LegalAction[] = [
     ...maintenanceRepairActions(state),
     ...runnerDiscardForRootTrashActions(state, action),
+    ...buildDiscardPriceHqActions(state, action),
   ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;

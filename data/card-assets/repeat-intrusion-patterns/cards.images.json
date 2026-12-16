@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f3657493c187e0e8d86f81590394b528ba66d1de9ff3db36f477e76c56613800",
+    "artworkManifest": "2db5685a66e1c462e3945bfe8eee822528b158b433c805d629c3efe63da7e9d3",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "892e309f9d4eca9cd46723be367e5c5ce05e3ecd9b1e3ca79d162cbb6ac5d87a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1467,6 +1467,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-en-eaac13c220006bfb.webp",
         "sha256": "eaac13c220006bfb40a01324990700c2dc7af80f7685024cc72eb9e8fdb47c01"
+      }
+    },
+    {
+      "cardId": 1266,
+      "printingId": "repeat_intrusion_patterns_rip-r047",
+      "printedSpecSHA256": "eda15aed6055cd0ff269a42597791e92fa0d69acbd6da83233510c3afe69135d",
+      "title": {
+        "de": "Angel Gibson, Polizeichef",
+        "en": "Angel Gibson, Police Chief"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-46a45f1306b66116.webp",
+        "sha256": "46a45f1306b661163774f89b3629b597e115411102fe5ac9431347a06b3236d0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-0440f9cbfed6c237.webp",
+        "sha256": "0440f9cbfed6c237fc2aa7c86c89067152638f83cd70ebb07e390fd6dd369ba3"
       }
     }
   ]

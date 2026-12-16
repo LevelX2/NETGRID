@@ -1,4 +1,8 @@
 import {
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
+} from "@netgrid/shared";
+import {
   selectHqOperationReview,
   HQ_OPERATION_REVIEW,
 } from "../runner/run-window/hq-operation-review";
@@ -575,16 +579,24 @@ export function selectedChoicesForDecision(
       selectHqOperationReview(input),
       "exact_private_hq_operation_targets",
     );
+  if (input.side === "runner" && choice.source === DISCARD_PRICE_HQ_VIEW)
+    return resolved(["done"], "discard_price_hq_acknowledge");
   if (
     input.side === "corp" &&
-    choice.source === "runner_start.private_inspection_hq_select"
+    (choice.source === "runner_start.private_inspection_hq_select" ||
+      choice.source === DISCARD_PRICE_HQ_SELECT)
   ) {
     const hq = input.playerView.own.gripOrHq;
     const entries = selectableOptions.map((option) => {
       const c = hq.find(
         (card) => card.known && card.instanceId === option.value,
       );
-      if (!c || option.id !== `card_${c.instanceId}`)
+      if (
+        !c ||
+        (choice.source === DISCARD_PRICE_HQ_SELECT
+          ? !/^hq_show_[1-9][0-9]*$/.test(option.id)
+          : option.id !== `card_${c.instanceId}`)
+      )
         throw unresolvedChoiceFailure(
           input,
           action,

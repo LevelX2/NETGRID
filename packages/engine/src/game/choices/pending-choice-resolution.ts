@@ -1,3 +1,8 @@
+import { resolveDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
+import {
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
+} from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { isMatchedHandDiscardSource } from "../../ability-engine/matched-hand-discard-window";
 import { resolveMatchedHandDiscard } from "./matched-hand-discard";
@@ -199,6 +204,13 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (
+    state.pendingChoice.source === DISCARD_PRICE_HQ_SELECT ||
+    state.pendingChoice.source === DISCARD_PRICE_HQ_VIEW
+  ) {
+    resolveDiscardPriceHqInspection(state, legalAction, playerAction);
     return;
   }
   if (isMatchedHandDiscardSource(state.pendingChoice.source)) {

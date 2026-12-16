@@ -1,3 +1,4 @@
+import { openDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
 import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
 import { returnRunnerInstalledCardToGrip } from "../damage/damage-runtime-context";
 import { isConcealedRunnerResource } from "../view/card-view";
@@ -128,6 +129,10 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.runnerDiscardPriceInspection === true) {
+    openDiscardPriceHqInspection(state, legalAction, host.actions.spendClick);
+    return handled(legalAction);
+  }
   if (legalAction.payload?.runnerDiscardForRootTrash === true) {
     if (!host.corp.trashInstalledCorpCard)
       throw Error("runner_root_trash_owner_missing");

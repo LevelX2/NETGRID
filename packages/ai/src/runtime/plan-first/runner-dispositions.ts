@@ -1,3 +1,4 @@
+import { discardPriceHqInspectionFacts } from "../../actions/discard-price-hq-inspection-facts";
 import { isRunnerHardwareBundleAction } from "../../runner/hand-development/hardware-install-bundle-development";
 import { isRunnerStealthRefreshAction } from "../../runner/hand-development/stealth-refresh-development";
 import { isInstalledBreakerStrengthCounterAction } from "../../runner/hand-development/installed-breaker-strength-development";
@@ -1014,6 +1015,18 @@ export function runnerActionDispositions(
         actionId,
         "runner.pressure_central",
         `runner_access_payoff_campaign_copy_not_selected:${signal.serverId}`,
+      );
+    }
+  }
+  for (const action of input.legalActions) {
+    const receipt = discardPriceHqInspectionFacts(input, action);
+    if (receipt && !developmentOwnedActionIds.has(action.actionId)) {
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        receipt.count < 2
+          ? "private_hq_inspection_too_few_cards"
+          : "private_hq_inspection_preserve_grip",
       );
     }
   }

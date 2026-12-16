@@ -40,6 +40,8 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const DISCARD_PRICE_HQ_SELECT = "runner.discard_price_hq_select";
+export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
 export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
@@ -73,6 +75,8 @@ export type ChoicePresentationKey =
   | "matched_runner_hand_discard"
   | "matched_corp_hand_discard"
   | "private_hq_operation_review"
+  | "discard_price_hq_select"
+  | "discard_price_hq_view"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -348,6 +352,13 @@ export type AdvancementDistributionParameters = {
 
 export type ChoiceRequest = {
   source: string;
+  discardPriceHqInspection?: {
+    originActionId: string;
+    turnSerial: number;
+    discardedId: CardInstanceId;
+    price: number;
+    count: number;
+  };
   privateHqOperationReview?: {
     runId: RunId;
     hqIds: CardInstanceId[];

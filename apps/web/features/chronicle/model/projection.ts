@@ -123,7 +123,11 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
-  if (isCardDefinitionId(payload.hqOperationReviewSource)) return false;
+  if (
+    isCardDefinitionId(payload.hqOperationReviewSource) ||
+    isCardDefinitionId(payload.discardPriceHqSource)
+  )
+    return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
     resolvedEffectsFromPayload(payload.resolvedEffects).some(

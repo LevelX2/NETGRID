@@ -16,6 +16,32 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.payload?.runnerDiscardPriceInspection === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerDiscardPriceInspection;
+    if (
+      rule?.kind !== "discard_grip_then_corp_reveals_hq" ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_discard_price_hq_capability_invalid");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (i) => i !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Exact paid Grip card reveals a publicly bounded number of HQ cards privately",
+      ],
+    };
+  }
   const paidSourceDisposition = corpSourceResourceTrashProfile(action);
   if (paidSourceDisposition) {
     return {

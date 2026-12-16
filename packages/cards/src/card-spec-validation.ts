@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
@@ -261,6 +262,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
   "printedSubroutines",
   "relativeIce",
@@ -803,6 +805,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerDiscardPriceInspection !== undefined) {
+    const path = "$cardSpec.engine.runnerDiscardPriceInspection";
+    const rule = closedObject(
+      engine.runnerDiscardPriceInspection,
+      new Set(["capabilityKey", "addressability", "kind", "visibility"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "discard_grip_then_corp_reveals_hq" ||
+      rule.visibility !== "hidden_info_barrier"
+    )
+      invalid(path, "invalid discard-priced private inspection");
   }
   if (engine.runnerDiscardPriceRootTrash !== undefined) {
     const path = "$cardSpec.engine.runnerDiscardPriceRootTrash";
