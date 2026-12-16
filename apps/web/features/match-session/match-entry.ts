@@ -1,3 +1,4 @@
+import type { LobbySetup } from "../match-start/LobbyControls";
 import type {
   ApiCreateMatchResponse as CreateMatchResponse,
   ApiJoinMatchResponse as JoinMatchResponse,
@@ -68,6 +69,8 @@ type EntryOptions = {
     matchStart: DerivedMatchStart;
     aiTraceStartMode: AiTraceStartMode;
     isPublic: boolean;
+    practice?: boolean;
+    lobbySetup: LobbySetup;
     effectiveStartMatchFormat: MatchFormatSelection;
     effectiveAgendaTarget: number;
     gameMode: ApiClientGameMode;
@@ -82,6 +85,8 @@ type EntryOptions = {
     refreshOpenLanMatches: (silent: boolean) => Promise<void>;
     joinMatchIdTrimmed: string;
     joinTokenTrimmed: string;
+    lobbyPin?: string;
+    clearPin?: () => void;
     canJoinViaOpenLan: boolean;
   };
 };
@@ -194,7 +199,7 @@ export function matchEntry({
         setNotice(noticeT("standardDecksUnavailable"));
         return;
       }
-      if (accountSession.account) {
+      if (accountSession.account && !host.practice) {
         try {
           const saved = await saveAccountMatchStartPreferences(
             currentAccountMatchStartPreferences,
@@ -240,7 +245,15 @@ export function matchEntry({
           ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
           ...(traceRequested ? { aiTraceMode: aiTraceStartMode } : {}),
           ...(isHumanVsHuman ? { countdownSeconds } : {}),
-          isPublic,
+          ...(isHumanVsHuman
+            ? {
+                isPublic: host.lobbySetup.options.access !== "private",
+                lobbyOptions: host.lobbySetup.options,
+                ...(host.lobbySetup.options.access === "pin"
+                  ? { lobbyPin: host.lobbySetup.pin }
+                  : {}),
+              }
+            : { isPublic }),
           settings: {
             matchFormat: effectiveStartMatchFormat,
             ...(effectiveStartMatchFormat !== "rules_match"
@@ -282,6 +295,7 @@ export function matchEntry({
       // Preference failures stay visible in their owner; the server entry is valid.
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       setSeed(createMatchSeed());
+      if (isHumanVsHuman) host.lobbySetup.setPin("");
       const view = transitions.openHost(created, displayName);
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
@@ -378,6 +392,7 @@ export function matchEntry({
           `/api/matches/${encodeURIComponent(joinMatchIdTrimmed)}/join`,
           {
             token: joinTokenTrimmed,
+            ...(join.lobbyPin !== undefined ? { lobbyPin: join.lobbyPin } : {}),
             displayName,
             ...deckPayload,
           },
@@ -389,7 +404,15 @@ export function matchEntry({
       }
       if (!request.isCurrent()) return;
       if (joined.error) {
-        if (canJoinViaOpenLan) {
+        if (
+          canJoinViaOpenLan &&
+          [
+            "invalid_token",
+            "not_found",
+            "side_taken",
+            "match_terminal",
+          ].includes(joined.error.code)
+        ) {
           setNotice(noticeT("lanMatchClosed"));
           void refreshOpenLanMatches(true);
         } else {
@@ -398,6 +421,7 @@ export function matchEntry({
         return;
       }
       if (displayName.trim()) rememberDisplayName(displayName.trim());
+      join.clearPin?.();
       transitions.openJoined(joined, displayName);
       setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
     } finally {

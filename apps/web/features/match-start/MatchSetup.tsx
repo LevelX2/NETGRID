@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 type StartTab = "host" | "join" | "resume";
 export function MatchSetup({
+  practice = false,
   mode,
   recoverySelected,
   selectStartTab,
@@ -17,6 +18,7 @@ export function MatchSetup({
   resume,
 }: {
   mode: "host" | "join";
+  practice?: boolean;
   recoverySelected: boolean;
   selectStartTab: (tab: StartTab) => void;
   hasRecentSession: boolean;
@@ -44,12 +46,14 @@ export function MatchSetup({
         >
           {gameT("createMatch")}
         </button>
-        <button
-          className={`tab ${activeStartTab === "join" ? "active" : ""}`}
-          onClick={() => selectStartTab("join")}
-        >
-          {gameT("join")}
-        </button>
+        {!practice && (
+          <button
+            className={`tab ${activeStartTab === "join" ? "active" : ""}`}
+            onClick={() => selectStartTab("join")}
+          >
+            {gameT("join")}
+          </button>
+        )}
         {hasRecoveryStartTab ? (
           <button
             className={`tab ${activeStartTab === "resume" ? "active" : ""}`}

@@ -97,6 +97,53 @@ describe("start screen", () => {
     const decks = screen({ entryTab: "decks", lobbyProps: lobby });
     expect(decks).toContain('data-testid="start-lobby"');
     expect(decks).toContain("decks-visible");
+    expect(decks).toContain('aria-expanded="false"');
+    expect(decks).toContain(de.MatchStart.access.expand);
+    expect(waiting).toContain('aria-expanded="true"');
+    expect(waiting).toContain(de.MatchStart.access.collapse);
+    const participant = {
+      runnerDeckReady: true,
+      corpDeckReady: true,
+      ready: false,
+      connected: true,
+      connectionQuality: "online" as const,
+    };
+    const joined = screen({
+      entryTab: "games",
+      lobbyProps: {
+        ...lobby,
+        lobby: {
+          ...lobby.lobby,
+          matchStatus: "ready_check",
+          opponentStatus: {
+            side: "runner",
+            displayName: "Ada",
+            connected: true,
+          },
+          startLobby: {
+            hostReady: false,
+            joinerReady: false,
+            participants: {
+              player_a: { ...participant, displayName: "Host", side: "corp" },
+              player_b: { ...participant, displayName: "Ada", side: "runner" },
+            },
+            sideAssignment: {
+              runnerPlayer: "player_b",
+              corpPlayer: "player_a",
+            },
+            matchFormat: "rules_match",
+            countdownSeconds: 3,
+            cardPool: "originalset",
+            rulesFormatId: "revised_constructed",
+            chatMessages: [],
+            agendaPointsToWin: 7,
+            traceRulesProfile: "modern_open",
+          },
+        },
+      },
+    });
+    expect(joined).toContain("Ada ist beigetreten");
+    expect(joined).toContain("games-visible");
     expect(
       screen({
         lobbyProps: {

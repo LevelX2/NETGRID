@@ -229,6 +229,12 @@ describe("entering a match", () => {
         matchStart: deriveMatchStart(preferences),
         aiTraceStartMode: "off",
         isPublic: false,
+        lobbySetup: {
+          options: { access: "private", tags: [] },
+          pin: "",
+          setPin: vi.fn(),
+          setOptions: vi.fn(),
+        },
         effectiveStartMatchFormat: "rules_match",
         effectiveAgendaTarget: 7,
         gameMode: "human_vs_human",

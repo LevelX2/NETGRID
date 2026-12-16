@@ -1,4 +1,7 @@
 "use client";
+import { LobbyControls, type LobbySetup } from "./LobbyControls";
+import { isLobbyPin } from "@netgrid/shared";
+
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
@@ -87,6 +90,8 @@ export function MatchHostConsole({
   humanSideSelection,
   countdownSeconds,
   isPublic,
+  lobbySetup,
+  practice = false,
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
@@ -169,6 +174,8 @@ export function MatchHostConsole({
   humanSideSelection: HumanSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
+  lobbySetup: LobbySetup;
+  practice?: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
@@ -283,6 +290,7 @@ export function MatchHostConsole({
         </section>
       )}
       <MatchStartChoiceSections
+        practice={practice}
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
         playMode={playMode}
@@ -335,6 +343,7 @@ export function MatchHostConsole({
           </label>
         ) : null}
       </MatchStartChoiceSections>
+      {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
       {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
         <div className="deckSlotGrid matchStartDecks">
           <StandardDeckCatalogStatus
@@ -446,6 +455,9 @@ export function MatchHostConsole({
         aria-busy={entryPending === "create"}
         disabled={
           entryPending !== null ||
+          (isHumanVsHuman &&
+            lobbySetup.options.access === "pin" &&
+            !isLobbyPin(lobbySetup.pin)) ||
           preferencesLoading ||
           preferencesLoadFailed ||
           standardDeckCatalogBlocksStart ||
@@ -473,6 +485,7 @@ export function MatchHostConsole({
               : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
+        practice={practice}
         rulesFormatId={rulesFormatId}
         showAiDeckPair={isHumanVsAi && separate}
         useSecondaryDeckSlots={!isHumanVsAi && separate}
