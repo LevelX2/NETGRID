@@ -45,6 +45,8 @@ import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presen
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
+import { boardTrashActionProps } from "../../app/action-board/trash-targets";
+import { underworldFixture } from "../../../../tests/cards/underworld-resources/fixture";
 
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
@@ -82,7 +84,8 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
     enrichCard: (card: PlayerView["own"]["gripOrHq"][number]) => card,
     discardOptionForCard: () => null,
     toggleDiscardOption: noop,
-    fieldChoiceCardProps: () => ({}),
+    fieldChoiceCardProps: (card: { instanceId: string }) =>
+      boardTrashActionProps(view, { kind: "card", id: source, label: "Source" }, card.instanceId),
     onAction: noop,
     onFocus: noop,
     onActionContextSelect: noop,
@@ -133,6 +136,18 @@ function menuLabels(html: string): string[] {
     ...html.matchAll(/<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs),
   ].map((match) => match[1]!.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
 }
+
+it("offers the operation only for the bound resource, never the heap", () => {
+  const f = underworldFixture();
+  const native = getPlayerView(f.state, "corp");
+  const context = { kind: "card" as const, id: f.op, label: "Source" };
+  for (const view of [native, buildMatchPlayerOffer(native)]) {
+    const action = boardTrashActionProps(view, context, f.unique!).trashAction;
+    expect(action?.payload?.runnerPublicZoneMode).toBe("trash_resource");
+    expect(view.legalActions).toContain(action);
+    expect(boardTrashActionProps(view, context, f.heap!)).toEqual({});
+  }
+});
 
 describe("installed hardware play costs in hand-card menus", () => {
   it.each(APP_LOCALES)(

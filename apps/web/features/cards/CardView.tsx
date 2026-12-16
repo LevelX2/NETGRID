@@ -105,7 +105,7 @@ export type CardChoiceShortcut = {
   onToggle(): void;
   label: string;
   selectedLabel: string;
-  icon?: "add" | "eye" | "rd";
+  icon?: "add" | "eye" | "rd" | "trash";
   selectionOrder?: number;
 };
 
@@ -151,7 +151,7 @@ export function CardView({
   allowTooltipPinOnSelect = false,
   choiceShortcut,
   discardShortcut,
-  playCostAction,
+  trashAction,
   paymentSupportShortcuts = [],
   onFocus,
   onSelect,
@@ -189,7 +189,7 @@ export function CardView({
   allowTooltipPinOnSelect?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   discardShortcut?: { selected: boolean; disabled: boolean; onToggle(): void };
-  playCostAction?: LegalAction;
+  trashAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -1273,20 +1273,20 @@ export function CardView({
           />
         ) : null}
       </button>
-      {playCostAction && onAction ? (
+      {trashAction && onAction ? (
         <button
           className="cardDiscardShortcut"
           type="button"
           data-card-action-surface="true"
           data-testid="play-cost-trash-shortcut"
-          aria-label={resolvedActionLabelForAction(playCostAction)}
-          title={resolvedActionLabelForAction(playCostAction)}
+          aria-label={resolvedActionLabelForAction(trashAction)}
+          title={resolvedActionLabelForAction(trashAction)}
           disabled={actionDisabled}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
             setSuppressCardTooltip(true);
-            onAction(playCostAction);
+            onAction(trashAction);
           }}
         >
           <Trash2 size={11} strokeWidth={2.35} />
@@ -1317,7 +1317,7 @@ export function CardView({
       ) : null}
       {choiceShortcut ? (
         <button
-          className={`cardChoiceShortcut${choiceShortcut.selected ? " active" : ""}`}
+          className={`${choiceShortcut.icon === "trash" ? "cardDiscardShortcut" : "cardChoiceShortcut"}${choiceShortcut.selected ? " active" : ""}`}
           type="button"
           aria-label={
             choiceShortcut.selected
@@ -1350,6 +1350,8 @@ export function CardView({
               kind="rd"
               label={actionPresentationText(locale, "serverRd")}
             />
+          ) : choiceShortcut.icon === "trash" ? (
+            <Trash2 size={11} strokeWidth={2.35} />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (

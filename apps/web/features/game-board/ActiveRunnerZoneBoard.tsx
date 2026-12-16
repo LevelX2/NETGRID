@@ -99,15 +99,6 @@ export function ActiveRunnerZoneBoard({
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
-  const playCosts =
-    selectedActionContext?.kind === "card" && !view.pendingChoice
-      ? view.legalActions.filter(
-          (action) =>
-            action.type === "play_event" &&
-            action.source === selectedActionContext.id &&
-            action.payload?.onPlayTrashCardId !== undefined,
-        )
-      : [];
   const spareParts = attachedSpareParts(view);
 
   return (
@@ -284,12 +275,6 @@ export function ActiveRunnerZoneBoard({
                             spareParts={spareParts}
                             renderCard={(rigCard) => {
                               const displayCard = enrichCard(rigCard);
-                              // Further parameters (e.g. a run target) require the menu.
-                              const variants = playCosts.filter(
-                                (action) =>
-                                  action.payload?.onPlayTrashCardId ===
-                                  rigCard.instanceId,
-                              );
                               return (
                                 <CardView
                                   card={displayCard}
@@ -304,9 +289,6 @@ export function ActiveRunnerZoneBoard({
                                       rigCard.instanceId
                                   }
                                   actions={cardActionsFor(rigCard)}
-                                  {...(variants.length === 1 && variants[0]
-                                    ? { playCostAction: variants[0] }
-                                    : {})}
                                   actionLabelForAction={cardActionLabel}
                                   actionDisabled={actionDisabled}
                                   paymentSupportShortcuts={(
