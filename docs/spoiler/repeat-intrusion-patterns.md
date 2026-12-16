@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 129 spielbar · 25 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 130 spielbar · 24 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1134,7 +1134,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R029 · Insiderverhandlungen / Insider Negotiations
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**Prep** · Spielkosten 0 · Common · [ID 1291](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r029_insider-negotiations.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** Erhalte eine Aktion. Biete einer Korp beliebig viele deiner erzielten Agendapunkte an. Nimmt sie an, übertrage diese Agendapunkte von dir auf die Korp und trashe die obersten 6 Karten von F&E verdeckt.
 

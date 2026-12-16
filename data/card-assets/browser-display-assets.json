@@ -7173,6 +7173,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-de-9955c121311dad89.webp",
               "sha256": "9955c121311dad89d6cda584db9c5b68114db663426031c43827fc014da1b85d"
             }
+          },
+          {
+            "cardId": 1291,
+            "printingId": "repeat_intrusion_patterns_rip-r029",
+            "title": {
+              "de": "Insiderverhandlungen",
+              "en": "Insider Negotiations"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3e763a1887827e4b.webp",
+              "sha256": "3e763a1887827e4b9a616f73a15a39498592f564f6359d810ed7e8574913c574"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-de-9138f43662866a9e.webp",
+              "sha256": "9138f43662866a9e404f69c81c58241e969dddfdef0fe025b40e0dec241942d6"
+            }
           }
         ]
       }

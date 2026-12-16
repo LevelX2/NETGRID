@@ -13,6 +13,7 @@ import {
   publicKnowledge,
   playRunnerNegotiation,
   runnerNegotiationFixture,
+  insiderNegotiationFixture,
   retractionOffer,
 } from "../../../tests/cards/negotiated-exchange/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -493,6 +494,90 @@ it.each([
           .replace(/<[^>]+>/gu, " ")
           .replace(/\s+/gu, " ");
         expect(html).toContain(expected);
+      }
+    }
+  },
+);
+
+it.each([
+  [
+    "de",
+    de,
+    "Erzielte Agendapunkte anbieten: 1",
+    "Agendapunkte annehmen: 1",
+    "Von F&E verdeckt getrasht: 6 Karten",
+    "wurde abgelehnt",
+  ],
+  [
+    "en",
+    en,
+    "Offer scored agenda points: 1",
+    "Accept agenda points: 1",
+    "Cards trashed from R&D face down: 6",
+    "was declined",
+  ],
+  [
+    "fr",
+    fr,
+    "Points de projet marqués proposés : 1",
+    "Accepter les points de projet : 1",
+    "Cartes détruites de R&D face cachée : 6",
+    "a été refusée",
+  ],
+] as const)(
+  "shows Insider Negotiations' direction, bound amount and hidden trash count in %s",
+  (locale, messages, priceText, acceptText, paid, declinedText) => {
+    const f = insiderNegotiationFixture();
+    const pricing = playRunnerNegotiation(f);
+    const offer = chooseExchangeValue(pricing, 1);
+    const accepted = chooseExchangeValue(offer, "accept");
+    const declined = chooseExchangeValue(offer, "decline");
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    for (const [s, side, expected] of [
+      [pricing, "runner", priceText],
+      [offer, "corp", acceptText],
+    ] as const) {
+      const current = getPlayerView(s, side);
+      for (const view of [current, buildMatchPlayerOffer(current)]) {
+        const c = view.pendingChoice!;
+        expect(
+          c.options
+            .map((o) =>
+              choiceOptionPresentationLabel(c, o, locale, cards, view),
+            )
+            .some((label) => label.includes(expected)),
+        ).toBe(true);
+        expect(JSON.stringify(c)).not.toContain("scoredPointShares");
+      }
+    }
+    for (const side of ["corp", "runner"] as const) {
+      for (const [s, expected] of [
+        [accepted, paid],
+        [declined, declinedText],
+      ] as const) {
+        const view = getPlayerView(s, side);
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={view.publicEvents.slice(-1)}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale === "de" ? "de" : "en"}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        )
+          .replace(/<[^>]+>/gu, " ")
+          .replace(/\s+/gu, " ");
+        expect(html.replace(/&amp;/gu, "&")).toContain(expected);
       }
     }
   },

@@ -1,0 +1,13 @@
+# Gruppe 2: Wertung, schlechte Publicity und Kartenzonen
+
+Die Folgegruppe übernimmt die geprüfte erste Gruppe. Der gemeinsame Entwurfs-PR ist [#29](https://github.com/LevelX2/NETGRID/pull/29); der Remote-Stand nach Gruppe 1 ist `38fbf2395bea4d0b5fd6f6878db35b67282a6b94` (Baum `56fa1c53005e3fdb21fe15fa56676adc43029638`).
+
+## RIP-R029 · Insiderverhandlungen / Insider Negotiations
+
+Quelle: RIP-Runner-PDF Seite 4 Zeile 2 Spalte 1. Prep, 0 Credits, Common. App-ID 1291. Die Karte bindet ausschließlich tatsächlich gewertete Punkte aus Karten in der eigenen ScoreArea; separat erhaltene Bonuspunkte, etwa durch C046, sind keine „points you have scored“. Null ist zulässig. Die vorhandenen Karten bleiben in der Wertung; pro Quelle wird der exakt gebundene Punktanteil als abgegeben verbucht. Die Korp erhält übertragene Punkte ohne fingierte Agenda. Danach gehen sechs Karten oder, bei einem kürzeren F&E, alle noch vorhandenen Karten verdeckt ins Archiv. Kein Identitätsbeleg im öffentlichen Protokoll. Die Spielentscheidung wird erst nach dem verdeckten Trash geprüft. Ein leerer Stapel allein ist noch kein verlorener Pflichtzug.
+
+Gegenprobe: Drei, sechs und neun Karten in F&E, Ablehnung, Null, separate Bonuspunkte, verlorene Punktquelle ohne Ersatz, Replay und Agendasieg der Korp nach der Kartenbewegung. Die native Runner-KI bot bei zehn F&E-Karten einen tatsächlich verfügbaren Punkt; die Korp akzeptierte mit vier verbleibenden Karten. Bei nur vier Karten lehnte die Korp denselben Deal ab, außer der Punkt gewann die Partie nach der Abwicklung unmittelbar. Die jeweils legale Gegenentscheidung wurde ausgeführt; ein Klick für einen Credit wurde als Runner-Alternative verglichen. Kein KI-Timeout, kein Fallback.
+
+[Bildoriginal](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r029.png) (unverändertes natives PNG; SHA-256 `0a8b9f4b7dcfd189e2f907e363b120a446892e9a97a9b7993f7dd0781e0af97c`). [DE](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-de-9138f43662866a9e.webp) · [EN](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3e763a1887827e4b.webp). Das Schnittbild zeigt den Punkt und sechs dunkle Blätter auch im Kleinbild ohne wiederholte Hände-Nahaufnahme. Beide Sprachfassungen zeigen 0 Kosten, Prep, Titel und den vollständigen Kartentext.
+
+Lokal geprüft: 10 Engine-Tests inklusive R031-Gegenproben, beide neuen nativen KI-Fälle, 48 Web-/Sprachtests und 248 Katalog-/Deck-/Server-Tests. Der nächste Paketstand enthält 130 statt zuvor 129 CardSpecs.

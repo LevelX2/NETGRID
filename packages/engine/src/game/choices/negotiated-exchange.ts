@@ -26,6 +26,11 @@ import {
   revalidateNegotiatedVirusCounters,
   removeNegotiatedVirusCounters,
 } from "./negotiated-virus-counters";
+import {
+  bindRunnerScoredOffer,
+  scoredRunnerOfferMaximum,
+  settleInsiderNegotiation,
+} from "./negotiated-scored-points";
 import { definitionFor } from "../state/card-server-lookup";
 import {
   isNegotiableInstalledCard,
@@ -60,6 +65,8 @@ function unitFor(
       return "agenda_point";
     case "bank_credits_per_exposure_to_initiator":
       return "exposure";
+    case "initiator_scored_points_to_responder":
+      return "scored_point";
     case "counterparty_credits_to_initiator":
       return rule.consideration === "remove_bound_corp_virus_counters"
         ? "virus"
@@ -112,7 +119,8 @@ function eligibleOptions(
   receipt: Receipt,
   effect: NegotiatedExchangeEffectImplementation,
 ): ChoiceOption[] {
-  if (receipt.unit === "publicity") return [];
+  if (receipt.unit === "publicity" || receipt.unit === "scored_point")
+    return [];
   return receipt.unit === "virus"
     ? negotiatedVirusOptions(state, effect.maximumTargets)
     : targetOptions(state, receipt.initiator, receipt.unit);
@@ -131,6 +139,7 @@ function presentationFor(
   if (stage === "amount") {
     if (unit === "virus") return "negotiated_exchange_virus_amount";
     if (unit === "publicity") return "negotiated_exchange_publicity_amount";
+    if (unit === "scored_point") return "negotiated_exchange_scored_amount";
     if (unit !== "credits")
       throw Error("negotiated_exchange_unexpected_amount_window");
     return "negotiated_exchange_amount";
@@ -144,6 +153,10 @@ function presentationFor(
       return `negotiated_exchange_exposure_${stage}`;
     case "virus":
       return `negotiated_exchange_virus_${stage}`;
+    case "scored_point":
+      if (stage !== "response")
+        throw Error("negotiated_exchange_unexpected_scored_window");
+      return "negotiated_exchange_scored_response";
     case "publicity":
       if (stage !== "response")
         throw Error("negotiated_exchange_unexpected_publicity_window");
@@ -202,6 +215,7 @@ function report(
   stage: "offered" | "accepted" | "declined" | "unavailable",
   exposed?: CardDefinitionId[],
   exposure?: ReturnType<typeof revealBoundInstallations>,
+  facedownTrashCount?: number,
 ): void {
   (action.resolvedEffects ??= []).push({
     effectId: `${family}:${stage}:${action.actionId}`,
@@ -225,6 +239,13 @@ function report(
       : {}),
     ...(receipt.unit === "credits" && exposed?.[0] !== undefined
       ? { targetCardDefinitionId: exposed[0] }
+      : {}),
+    ...(stage === "accepted" && receipt.unit === "scored_point"
+      ? {
+          negotiationFacedownTrashCount: facedownTrashCount ?? 0,
+          negotiationPayerAgendaPointsAfter: agendaPoints(state, "runner"),
+          negotiationPayeeAgendaPointsAfter: agendaPoints(state, "corp"),
+        }
       : {}),
     ...(stage === "accepted" && receipt.unit === "agenda_point"
       ? {
@@ -274,10 +295,15 @@ function exchangeRule(state: GameState, sourceId: CardInstanceId) {
     throw Error("negotiated_exchange_effect_unbound");
   const effect = effects[0]!;
   if (
-    (effect.transfer === "counterparty_credits_to_initiator"
-      ? definition.side !== "runner" || effect.maximumTargets > 3
-      : effect.transfer !== "initiator_credits_to_responder" &&
-        definition.side !== "corp") ||
+    (effect.transfer === "initiator_scored_points_to_responder"
+      ? definition.side !== "runner" ||
+        effect.maximumTargets !== 0 ||
+        !Number.isSafeInteger(effect.maximumTrash) ||
+        effect.maximumTrash < 1
+      : effect.transfer === "counterparty_credits_to_initiator"
+        ? definition.side !== "runner" || effect.maximumTargets > 3
+        : effect.transfer !== "initiator_credits_to_responder" &&
+          definition.side !== "corp") ||
     (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
       (!Number.isSafeInteger(effect.creditsPerExposure) ||
         effect.creditsPerExposure <= 0 ||
@@ -437,6 +463,9 @@ export function startNegotiatedExchange(
     action.abilityRef?.sourceAbilityId !== rule.binding.sourceAbilityId ||
     effect.transfer !== rule.effect.transfer ||
     effect.consideration !== rule.effect.consideration ||
+    (effect.transfer === "initiator_scored_points_to_responder" &&
+      (rule.effect.transfer !== effect.transfer ||
+        rule.effect.maximumTrash !== effect.maximumTrash)) ||
     (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
       (rule.effect.transfer !== effect.transfer ||
         effect.creditsPerExposure !== rule.effect.creditsPerExposure)) ||
@@ -492,11 +521,17 @@ export function startNegotiatedExchange(
     }
     receipt.badPublicityBefore = points;
   }
-  const available = state[creditPayer(receipt)].credits;
+  const available =
+    receipt.unit === "scored_point"
+      ? scoredRunnerOfferMaximum(state)
+      : state[creditPayer(receipt)].credits;
   if (!Number.isSafeInteger(available) || available < 0)
     throw Error("negotiated_exchange_credit_pool_invalid");
   const options = Array.from({ length: available + 1 }, (_, amount) => ({
-    id: `credits_${amount}`,
+    id:
+      receipt.unit === "scored_point"
+        ? `points_${amount}`
+        : `credits_${amount}`,
     value: amount,
     label: String(amount),
     metadata: { amount },
@@ -552,12 +587,27 @@ export function resolveNegotiatedExchange(
   if (receipt.stage === "amount") {
     const amount = values[0];
     if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("negotiated_exchange_amount_unavailable");
+    if (receipt.unit === "scored_point") {
+      const scoredPointShares = bindRunnerScoredOffer(state, amount);
+      openResponse(
+        state,
+        action,
+        sourceId,
+        definition.id,
+        { ...receipt, amount, scoredPointShares },
+        [],
+      );
+      return;
+    }
+    if (
       (receipt.unit !== "credits" &&
         receipt.unit !== "virus" &&
         receipt.unit !== "publicity") ||
-      typeof amount !== "number" ||
-      !Number.isSafeInteger(amount) ||
-      amount < 0 ||
       amount > state[creditPayer(receipt)].credits
     )
       throw Error("negotiated_exchange_amount_unavailable");
@@ -635,7 +685,13 @@ export function resolveNegotiatedExchange(
     targetCount > effect.maximumTargets
   )
     throw Error("negotiated_exchange_response_unbound");
-  if (answer === "accept" && receipt.unit === "publicity") {
+  if (
+    answer === "accept" &&
+    effect.transfer === "initiator_scored_points_to_responder"
+  ) {
+    if (!receipt.scoredPointShares)
+      throw Error("negotiated_exchange_scored_points_unbound");
+  } else if (answer === "accept" && receipt.unit === "publicity") {
     if (
       amount > state[creditPayer(receipt)].credits ||
       !receipt.badPublicityBefore ||
@@ -696,6 +752,27 @@ export function resolveNegotiatedExchange(
   state.activeSide = receipt.initiator;
   if (answer === "decline") {
     report(state, action, definition.id, receipt, "declined");
+    return;
+  }
+  if (effect.transfer === "initiator_scored_points_to_responder") {
+    const count = settleInsiderNegotiation(
+      state,
+      action,
+      definition.id,
+      amount,
+      receipt.scoredPointShares!,
+      effect.maximumTrash,
+    );
+    report(
+      state,
+      action,
+      definition.id,
+      receipt,
+      "accepted",
+      undefined,
+      undefined,
+      count,
+    );
     return;
   }
   if (effect.transfer === "bank_credits_per_exposure_to_initiator") {

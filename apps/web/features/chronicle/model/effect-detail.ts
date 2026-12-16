@@ -445,6 +445,27 @@ export function chronicleEffectDetail(
     const amount = effect.amount;
     if (!source || amount === undefined)
       throw Error("negotiation_event_unbound");
+    if (effect.negotiationUnit === "scored_point") {
+      if (effect.negotiationStage === "offered")
+        return say("negotiationScoredOffered", { amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationScoredDeclined", {}, "card");
+      const corp = effect.negotiationPayeeAgendaPointsAfter;
+      const runner = effect.negotiationPayerAgendaPointsAfter;
+      const count = effect.negotiationFacedownTrashCount;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        count === undefined
+      )
+        throw Error("negotiation_scored_result_unbound");
+      return say(
+        "negotiationScoredAccepted",
+        { amount, count, corp, runner },
+        "card",
+      );
+    }
     if (effect.negotiationUnit === "publicity") {
       if (effect.negotiationStage === "offered")
         return say("negotiationPublicityOffered", { amount }, "card");

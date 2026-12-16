@@ -121,7 +121,9 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
     | "agenda_point"
     | "exposure"
     | "virus"
-    | "publicity";
+    | "publicity"
+    | "scored_point";
+  negotiationFacedownTrashCount?: number;
   negotiationRemovedBadPublicity?: number;
   negotiationRemovedCounterCount?: number;
   negotiationBaseCredits?: number;
