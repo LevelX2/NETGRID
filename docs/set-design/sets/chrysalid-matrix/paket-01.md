@@ -284,3 +284,15 @@ zunächst nur öffentliche Rig-Positionen. Erst das Exponieren
 veröffentlicht die ausgewählte Identität, ohne Aktivieren,
 Deinstallieren oder weitere Kopien aufzudecken.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c007.png).
+
+### CM-C012 · App 1012 · `chrysalid_matrix_cm-c012`
+
+Krumz’ Braut / Bride of Krumz erhält beim Rezzen einen Credit
+aus der Bank. Der Credit ist ausschließlich im regulären
+Trace-Zahlungsdialog verwendbar und wird erst zu Beginn des
+nächsten Korp-Zuges nach Ausgabe ersetzt. Der öffentliche
++1-Stärkebonus prüft laufend die vollständige wirksame
+Subroutinenfolge: mindestens eine Subroutine, alle Traces.
+Eine zusätzlich wirksame Nicht-Trace-Subroutine hebt den
+Bonus sofort auf.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c012.png).

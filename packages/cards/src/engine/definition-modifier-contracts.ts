@@ -182,6 +182,8 @@ export type CardIceStrengthModifierImplementation = {
     sameServerAsSource?: boolean;
     encounteredOnly?: boolean;
     sourceCardOnly?: boolean;
+    /** Requires a nonempty effective sequence consisting entirely of trace subroutines. */
+    subroutineComposition?: "all_trace";
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
     position?: "outermost" | "innermost" | "only";
   };

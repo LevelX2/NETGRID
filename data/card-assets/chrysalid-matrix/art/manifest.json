@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 20,
+  "setRevision": 21,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -10,6 +10,7 @@
     "chrysalid_matrix_cm-c006",
     "chrysalid_matrix_cm-c007",
     "chrysalid_matrix_cm-c009",
+    "chrysalid_matrix_cm-c012",
     "chrysalid_matrix_cm-c013",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
@@ -131,6 +132,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Create one original unlabelled horizontal 1.28:1 art source for the 1990s retro-cyberpunk card game Chrysalid Matrix, Interleaved Data Integrity. Standalone art only, a crisp late-90s isometric scratchboard circuit diagram made physical, aerial closeup of a labyrinth of milled charcoal ceramic tiles with three braided strands of luminous mint-green fiber physically threading several isolated vault housings together; a carbon maintenance prong approaches one vault and a linked gate glows amber. Deep teal drybrush base, etched copper highlights, mint focal lines, spacious upper fifth, interlock focal action centered about 55% down within the middle, distinct from collage, diorama, or woodcut. No people required. No writing, letters, digits, UI, typography, logos, borders, frame or watermark."
+    },
+    {
+      "id": "cm-c012",
+      "cardId": "card:cm-c012",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c012",
+      "title": {
+        "de": "Krumz’ Braut",
+        "en": "Bride of Krumz"
+      },
+      "file": "chrysalid_matrix_cm-c012.png",
+      "sha256": "b92a3eac3c6926236315c6c108004e15581db5026e8a1dfc5d11edc38fde8d6c",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Original unlabelled horizontal 1.28:1 early 1990s cyberpunk trading-card fantasy art for Bride of Krumz, a purely fictional network trace AI. Gouache on rough board with varnished gold details, an art nouveau mechanical bride silhouette shaped from bronze optical rings inside a pale alabaster laboratory alcove, masklike porcelain head and flowing glimmering fiber cables suggesting a ceremonial veil, an isolated single green bead of light suspended in one lower ring. Deep forest green patina, cream and rust orange, angular Deco architecture with printmaker hard contours and tactile paint. No other characters. Focal figure at center and lower half, serene upper region. No horror, type, numbers, notes, text, logos, card framing or border."
     },
     {
       "id": "cm-c013",
