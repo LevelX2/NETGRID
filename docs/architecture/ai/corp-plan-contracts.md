@@ -120,6 +120,49 @@ Ein unerreichbares Angebot oder eine andere ausführende Instanz beendet
 die Probe mit einer Diagnose. Die Probe ändert weder die Prioritäten im
 normalen Spiel noch die gespeicherten Trainingspaare.
 
+### Kartenfähigkeiten in der Aufgabenwahl
+
+Vor der Partie erstellt die [Deckvorbereitung](../../../packages/ai/src/simulation/corp-deck-preparation.ts)
+aus dem Inventar [mögliche Kombinationen](../../../packages/ai/src/simulation/corp-deck-combinations.ts).
+Dazu gehören passende Agendarabatte, zusätzliche Klicks, Markerquellen,
+Ratenverträge für ICE, Effekte bei der Wertung mit passenden Partnern
+und ein vorgeschaltetes ICE, das das Brechen des nächsten ICE verbietet.
+Ein Partner derselben Definition braucht eine zweite Kopie. Für die Kombination
+genügen Fähigkeiten und Kartenliste. Ein Standarddeck kann zusätzlich
+eine geprüfte Präferenz besitzen. In Panzer Division ist das die Übertragung
+vorbereiteter Marker. Eine Kopie unter eigener Kennung behält alle automatisch
+ermittelten Kombinationen. Die Präferenz ist an Quelle und Listenfingerabdruck
+gebunden.
+
+[Die Prüfung im Zug](../../../packages/ai/src/plans/corp-ability-evidence.ts)
+erfolgt im bestehenden Vergleich freier Aufgaben im Simulator. Die
+Kartenbindungen bleiben vor der Übergabe an den Bewerter auf der
+Planerseite. Sie unterscheiden drei Stufen.
+
+- `held` bezeichnet einen vorhandenen Partner in HQ. Aus dieser Information
+  allein folgen weder eine Aktion noch zusätzliche Mittel.
+- `prepared` beschreibt passende Voraussetzungen am beabsichtigten Fort
+  oder auf dem Brett. Für ein zusätzliches Aktionsangebot werden die
+  aktuellen Kosten mit dem prognostizierten Rest nach Reserve verglichen.
+  Ein möglicher späterer Effekt bleibt bis zur erneuten Prüfung offen.
+- `live` bindet eine aktuelle Fähigkeit an den gewählten Befehl oder einen
+  aktuell wirksamen Rabatt an eine installierte Agenda. Bei einer
+  Ratenoperation muss das konkrete ungerezzte ICE im Angebot stehen.
+  Die Planmodule und die Engine behalten die vollständige Ausführung.
+
+Eine Fähigkeit kann auch allein wichtig sein. Der Bewerter sieht etwa
+die konkurrierende Verwendung von Fortschrittsmarkern, den Auszahlungszeitpunkt,
+eine bei Installation oder Rezzen verlorene Einnahme und bedingte Stopps.
+Die Funktion `explainCorpStrategy` weist den zusätzlichen deterministischen
+Beitrag als `components.abilities` aus. Sie begrenzt den Partnerbeitrag
+einmal pro Angebot und berücksichtigt Finanzierung und erkennbare Gefahr.
+Bei Archiven enthält `root` die abgelegten Karten. Als dort installierte
+Partner gelten ausschließlich Karten in `archivesInstalledRoot`.
+Die Merkmale verändern keine Kosten, Aktionen, Zugprognosen oder Verpflichtungen.
+Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
+Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
+benutzt weiterhin den regulären Zugplaner.
+
 ### Dasselbe ICE in der finanzierten Eröffnung
 
 Die Einstufung P3 für einen produktiven Einbau bei materiellem

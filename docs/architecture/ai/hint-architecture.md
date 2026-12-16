@@ -64,6 +64,15 @@ Das gilt auch für selbst gebaute Decks. Die
 über alle Corp-Karten der fünf stabilen Sets und prüft zusätzlich
 Kombinationen mit und ohne ihre Voraussetzung.
 
+Für die laufende [Aufgabenwahl](corp-plan-contracts.md#kartenfähigkeiten-in-der-aufgabenwahl)
+unterscheidet der Compiler sechs weitere Funktionen. Die Zielbedingungen
+für eine Agenda aus HQ, ein bestimmtes installiertes ICE, ein gerezztes
+oder ein ungerezztes ICE und die Verstärkung eines ganzen Forts bleiben
+getrennt. `economy.lost_on_install_or_rez` kennzeichnet die auslaufende
+Einnahme. Sichtbare Fähigkeit, passende Kombination laut eigener Liste,
+vorhandener Partner und tatsächlicher Einsatz sind getrennte Nachweise.
+Eine zusätzliche Deckpräferenz darf keine fehlende Voraussetzung ersetzen.
+
 ## Pflege und Grenzen
 
 Mechanische oder annotierte Fakten werden an ihrer Autorenquelle geändert,

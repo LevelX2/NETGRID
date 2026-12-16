@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { checkGroups } from "./lib/corp-opening-model.mjs";
-import { train, evaluate, vectors } from "./lib/corp-midgame-model.mjs";
+import * as midgame from "./lib/corp-midgame-model.mjs";
+import * as abilities from "./lib/corp-ability-model.mjs";
 import { writeFileSync } from "node:fs";
 function save(dir, key, payload) {
   const path = join(dir, key),
@@ -28,6 +29,14 @@ export function sample(seed, windows) {
       const duel = [options[r].role, options[j].role].sort().join("/");
       const p = w.x.context.position;
       const priority = [
+        ...(options[r].abilities
+          ? [
+              Number(
+                JSON.stringify(options[r].abilities) !==
+                  JSON.stringify(options[j].abilities),
+              ),
+            ]
+          : []),
         Number(options.length === 3),
         Number(duel === "defense/score"),
         Number(p.visibleBreakers > 0),
@@ -53,8 +62,13 @@ export function midgameStudy(dir, mode) {
   const bytes = (f) => readFileSync(join(dir, f)),
     data = (f) => JSON.parse(bytes(f)),
     has = (f) => existsSync(join(dir, f));
-  const { head, starts, sources } = data("Serie.json"),
+  const { head, starts, sources, featureSet } = data("Serie.json"),
     manifest = sha(bytes("Serie.json"));
+  assert(
+    featureSet === undefined || featureSet === "corp-midgame-abilities-v1",
+    "midgame:unknown_features",
+  );
+  const { train, evaluate, vectors } = featureSet ? abilities : midgame;
   const decks = data("Decks.json");
   for (const [f, v] of Object.entries(sources)) assert.equal(sha(bytes(f)), v);
   checkGroups(starts);
@@ -224,6 +238,16 @@ export function midgameStudy(dir, mode) {
     sampleDigest: digest(samples),
     groupDigest: digest(groups),
     exclusions: digest(excluded),
+    ...(featureSet
+      ? {
+          featureSet,
+          features: sha(
+            readFileSync(
+              new URL("./lib/corp-ability-model.mjs", import.meta.url),
+            ),
+          ),
+        }
+      : {}),
     evaluator: sha(
       readFileSync(new URL("./lib/corp-midgame-model.mjs", import.meta.url)),
     ),

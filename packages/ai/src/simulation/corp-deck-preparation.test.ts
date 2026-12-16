@@ -141,6 +141,19 @@ describe("Corp deck preparation before setup", () => {
     const deck = pilot(lists[2]);
     const original = prepare(deck);
     expect(original.reviewed?.opening).toBe("protected_score");
+    expect(corpOfferDeck(original).reviewed?.preferredCombination).toBe(
+      "transfer",
+    );
+    expect(original.automatic.combinations).toContainEqual(
+      expect.objectContaining({ kind: "transfer", source: 559, partner: 406 }),
+    );
+    expect(original.automatic.combinations).toContainEqual(
+      expect.objectContaining({
+        kind: "installment",
+        source: 109,
+        partner: 73,
+      }),
+    );
     for (const n of [1, 13, 14]) {
       const variant = prepare(replace(deck, 109, 105, n));
       expect(variant.reviewed).toBeNull();
