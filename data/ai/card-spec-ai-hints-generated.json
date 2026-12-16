@@ -70610,6 +70610,12 @@
         "roles": ["operation"],
         "planRoles": [],
         "valueHints": {},
+        "functionSignals": [
+          "tag.payoff",
+          "risk.requires_tagged_runner",
+          "tag.runner_rig_trash",
+          "risk.bad_publicity"
+        ],
         "costProfile": { "clicks": 1, "credits": 8 },
         "quality": {
           "hintReviewed": true,
@@ -70643,6 +70649,12 @@
             "capabilityKey": "runner_choose_public_virus_counter",
             "costProfile": { "credits": 2 }
           }
+        ],
+        "functionSignals": [
+          "virus.corp_counter_clear",
+          "tempo.corp_install_burst",
+          "ice.corp_trash_prevention",
+          "bad_publicity.corp_reduction_on_runner_trash"
         ],
         "costProfile": { "clicks": 2, "credits": 4 },
         "riskTags": ["credit_cost"],
