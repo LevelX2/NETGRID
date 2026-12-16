@@ -2324,8 +2324,6 @@
     "preferencesSaveBeforeStartFailed": "Your account presets could not be saved before the start. The match will start anyway.",
     "deckNotReady": "The selected deck is unavailable or invalid. Please check the card pool and deck selection.",
     "matchCreateFailed": "The match could not be created.",
-    "lobbyCreatedRandom": "Lobby created. Sides will be assigned randomly when the match starts.",
-    "lobbyCreatedSide": "Lobby created. You start as {side}.",
     "simulationReady": "Simulation ready. Both AI sides are visible; it starts at the selected pace and can be paused, advanced step by step, or cancelled at any time.{deckInfo}{traceInfo}",
     "matchCreated": "Match created. You start as {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks: {own} versus {opponent}.",

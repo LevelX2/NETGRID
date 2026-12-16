@@ -105,7 +105,7 @@ export function usePracticeHost(
     <>
       <button
         type="button"
-        className="button"
+        className="button primary"
         onClick={open}
         disabled={!online}
         title={t("help")}
