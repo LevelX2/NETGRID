@@ -59,7 +59,7 @@ export type CounterUtilityTriggerExecutionHost = {
     traceCounterEffectDefinitionFor: (counterType: unknown) =>
       | {
           counterType: CounterType;
-          removeCost: number;
+          removeCost?: number;
           sourceDefinitionId: CardDefinitionId;
         }
       | undefined;

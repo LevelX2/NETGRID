@@ -551,6 +551,11 @@ export type CardDamagePreventionSourceImplementation = {
   additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];
   amount: number | "all";
+  /** One persistent penalty on the same installed breaker when that run ends. */
+  onRunEndAfterUse?: {
+    kind: "add_source_breaker_strength_penalty";
+    amount: number;
+  };
   /** A source that says "up to" offers every positive amount through amount. */
   amountMode?: "exact" | "up_to";
   corpMayPayToBypass?: {
@@ -672,7 +677,8 @@ export type CardTrashPreventionSourceImplementation = {
     "program" | "hardware" | "resource"
   >[];
   excludesSelf?: true;
-  activeOnlyDuring?: "corp_turn" | "own_run";
+  activeOnlyDuring?: "corp_turn" | "own_run" | "ice_encounter";
+  protectsProgramSubtype?: "icebreaker";
   eventSourceType?: "ice";
   additionalCost?: { kind: "enter_maintenance"; amount: 1 };
   mode: "one_card" | "one_or_more_simultaneous";

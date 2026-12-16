@@ -14,6 +14,7 @@ Codex-Arbeitspaket. Alle vorhandenen Vollkarten bleiben unverändert.
 | CM-C005      |   1005 | `chrysalid_matrix_cm-c005` | Verstrickung / Tangled Web                   | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c005.png) |
 | CM-C006      |   1006 | `chrysalid_matrix_cm-c006` | Gezielte Obsoleszenz / Targeted Obsolescence | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c006.png) |
 | CM-R001      |   1038 | `chrysalid_matrix_cm-r001` | KI-Vorlage / AI Template                     | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r001.png) |
+| CM-R010      |   1047 | `chrysalid_matrix_cm-r010` | Märtyrer / Martyr                            | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r010.png) |
 
 CM-C004 vergibt einen öffentlich zählbaren Hirnrissmarker auf der
 Runner-Identität, auch bei ungerezzter Installation oder Zugriff aus HQ/F&E.
@@ -51,3 +52,25 @@ Bruch. Der native Run-Window-Owner prüft wirklich angebotene Kosten und
 sichtbare Folgen, statt eine Aktion zu konstruieren. Dessen Wahl wurde
 mit zwei legalen Ressourcen an einem gerezzten ICE ausgeführt; ein
 fehlendes Opfer erzeugt kein Angebot.
+
+
+CM-R010 ist ein Killer. Während des eigenen Runs kann er je Zahlung
+einen Punkt Hirnschaden verhindern. Er bekommt nach tatsächlicher Nutzung
+genau einen bleibenden −1-Stärkemarker pro betroffenem Run, nicht pro
+Zahlung. In einer ICE-Begegnung kann er sich stattdessen für einen anderen
+eigenen Icebreaker opfern. Die Gruppenprobe verhindert C004-Hirnschaden,
+nicht C005-Netzwerkschaden; ein weiterer Test schützt den tatsächlich
+vom ICE ausgewählten anderen Breaker. Die native KI hat die legale
+Schadensverhinderung gewählt; die Pass-Alternative wurde vom selben
+Zustand separat ausgeführt.
+
+### Übergabe der Bildquellen
+
+Die 20 PNG-Originale wurden vollständig dekodiert und gegen die SHA-256-
+Werte im Motivmanifest geprüft. Alle 15 vorherigen Quellen und ihre
+Manifesteinträge sind unverändert. Das weiterhin aktive Vollkartenmanifest
+enthält ebenfalls unverändert nur die 15 bisherigen Printings. Die fünf
+oben verzeichneten Druck-IDs benötigen jeweils erst noch das lokale DE-
+und EN-Vollkartenrendering mit der berechtigten Impact-Installation und
+die anschließend getrennte Aktivierung. Diese Schritte wurden hier weder
+ausgeführt noch durch Platzhalter, Ersatzschrift oder Workflows ersetzt.

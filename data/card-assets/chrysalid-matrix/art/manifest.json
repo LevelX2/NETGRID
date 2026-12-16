@@ -22,6 +22,7 @@
     "chrysalid_matrix_cm-r007",
     "chrysalid_matrix_cm-r008",
     "chrysalid_matrix_cm-r009",
+    "chrysalid_matrix_cm-r010",
     "chrysalid_matrix_cm-r016"
   ],
   "assets": [
@@ -303,6 +304,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. One distinctive articulated cobalt cyber-hand rises palm-forward at the lower center, fingers forming a quiet percussion gesture that sends a single gold semicircular signal rippling across black air. The hand is the solitary protagonist. Cool teal background, vermilion glove seams, spare technological setting that continues upward."
+    },
+    {
+      "id": "cm-r010",
+      "cardId": "card:cm-r010",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r010",
+      "title": {
+        "de": "Märtyrer",
+        "en": "Martyr"
+      },
+      "file": "chrysalid_matrix_cm-r010.png",
+      "sha256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original untitled image for a fictional 1996 cyberpunk trading card called Martyr. One landscape illustration, core in a centered 676:528 picture aperture, clear breathing room at the top. Thick rough gouache and graphite, energetic design from a pre-digital game magazine; monochrome petrol-blue shadows, galvanized steel gray and one chalky coral light. In a cramped analog relay corridor a sturdy middle-aged street electrician, not glamorous, kneels braced with arms up behind a battered hand-held steel fuse panel that absorbs a huge forked luminous electrical arc. Behind the figure, a second distinct little automated circuit breaker module sits intact on one insulated tray, visibly protected from the arc. Body language of deliberate sacrifice, technology framed as a stubborn physical struggle, no visible injury, exposed conduit and 1990s retro-tech connectors. Perspective from below the tray lip makes the protected module and both hands unmistakable at small scale. Contrast with the adjacent cyan low-poly art: organic painted brush, different palette, emotive scene, honest grime. No text, letters, digits, marks resembling type, logos, border, card frame, stats, watermark, or existing design."
     },
     {
       "id": "cm-r016",
