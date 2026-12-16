@@ -33,6 +33,15 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (action.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
+    const target = localizedActionDefinitionTitle(
+      action.payload.cyberPsychosisHardwareDefinitionId, cardPresentationsById,
+    ) ?? actionCard?.title;
+    const position = action.payload.cyberPsychosisHardwarePosition;
+    if (!target || typeof position !== "number")
+      throw Error("cyber_psychosis_hardware_presentation_unbound");
+    return actionPresentationText(locale, "actionRemoveCyberPsychosis", { target: `${target} #${position}` });
+  }
   if (action.payload?.runnerAbility === "remove_runner_run_quota") {
     const target =
       localizedActionDefinitionTitle(

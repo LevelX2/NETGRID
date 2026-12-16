@@ -57,6 +57,16 @@ export function applyRunnerHazardCounterSemantics(
         "survival.runner_run_quota",
       ]),
     };
+  if (action.side === "runner" && action.type === "trigger_ability" &&
+      action.payload?.runnerAbility === "remove_runner_cyber_psychosis" &&
+      Number.isSafeInteger(action.payload.cyberPsychosisMarkers) &&
+      Number.isSafeInteger(action.payload.cyberPsychosisHardwareDefinitionId)) {
+    return {
+      ...candidate, semanticActionType: "counter.remove_runner_hazard", confidence: "high",
+      primaryProjectionStatus: "projected",
+      actionTacticSignals: uniqueStrings([...candidate.actionTacticSignals, "survival.runner_cyber_psychosis"]),
+    };
+  }
   if (!removesPersistentRunnerHazardCounter(action)) return candidate;
   const traceTagCounter = removesPersistentTraceTagCounter(action);
   return {

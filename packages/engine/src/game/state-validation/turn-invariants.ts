@@ -41,6 +41,11 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const cyber = state.runnerCyberPsychosis;
+  if (cyber && (!Number.isSafeInteger(cyber.sourceDefinitionId) || cyber.sourceDefinitionId < 1 ||
+      !Number.isSafeInteger(cyber.markers) || cyber.markers < 1))
+    errors.push("runner_cyber_psychosis_state_invalid");
+
   const quota = state.runnerRunQuota;
   if (
     quota &&

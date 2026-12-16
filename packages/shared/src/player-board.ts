@@ -72,6 +72,7 @@ export type OwnPlayerView = {
   coreDamage?: number;
   tags: number;
   runnerRunQuota?: VisibleRunnerRunQuota;
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   /** Runner-private, currently available free Net/Core prevention. */
   freeNetOrCoreDamagePreventionRemaining?: number;
   /** Corp-private flexible clicks for the next two Corp turns from currently known grants and debt. */
@@ -114,6 +115,7 @@ export type OpponentView = {
   agendaPoints: number;
   tags: number;
   runnerRunQuota?: VisibleRunnerRunQuota;
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   handCount: number;
   maxHandSize: number;
   coreDamage?: number;

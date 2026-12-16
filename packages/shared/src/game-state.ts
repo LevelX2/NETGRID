@@ -885,6 +885,7 @@ export type GameState = {
   >;
   /** Persistent Runner status, independent of the operation's current zone. */
   runnerRunQuota?: { sourceDefinitionId: CardDefinitionId; markers: number };
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   purgeableRunnerVirusCounters?: PurgeableRunnerVirusCounterState;
   corpRunnerVirusCounterPreventionCharges?: number;
   corpActionDebt?: CorpActionDebtState;

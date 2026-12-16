@@ -1,3 +1,4 @@
+import { runnerCyberPsychosisRemovalValues } from "./cyber-psychosis-removal";
 import { runnerMurphyRemovalValues } from "./murphy-removal";
 import { runnerRunQuotaRemovalValues } from "./run-quota-removal";
 import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
@@ -433,6 +434,7 @@ export function buildRunnerDefenseSignals(params: {
   const broadPreserveHandBeforeIncompleteTagClear =
     taggedDamageBufferRequired && !completeTagClearAvailable;
   const runQuotaRemovalValues = runnerRunQuotaRemovalValues(input);
+  const cyberPsychosisRemovalValues = runnerCyberPsychosisRemovalValues(input);
   const murphyRemovalValues = runnerMurphyRemovalValues(input);
   const persistentHazardCounterRemovalAvailable = candidates.some(
     (candidate) =>
@@ -441,7 +443,9 @@ export function buildRunnerDefenseSignals(params: {
         (!candidate.actionTacticSignals.includes("survival.runner_run_quota") ||
           runQuotaRemovalValues[candidate.actionId] !== undefined) &&
         (!candidate.actionTacticSignals.includes("survival.murphy_marked_program") ||
-          murphyRemovalValues[candidate.actionId] !== undefined)),
+          murphyRemovalValues[candidate.actionId] !== undefined) &&
+        (!candidate.actionTacticSignals.includes("survival.runner_cyber_psychosis") ||
+          cyberPsychosisRemovalValues[candidate.actionId] !== undefined)),
   );
   const conditionalNextCorpTurnDamage =
     nextCorpTurn?.conditionalMeatDamage ?? 0;
@@ -810,6 +814,7 @@ export function buildRunnerDefenseSignals(params: {
     visibleTagPunish: input.playerView.own.tags > 0,
     persistentHazardCounterRemovalAvailable,
     ...(Object.keys(murphyRemovalValues).length ? { murphyRemovalValues } : {}),
+    ...(Object.keys(cyberPsychosisRemovalValues).length ? { cyberPsychosisRemovalValues } : {}),
     ...(Object.keys(runQuotaRemovalValues).length
       ? { runQuotaRemovalValues }
       : {}),

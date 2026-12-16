@@ -572,7 +572,7 @@ Expose any card removed from the game.
 
 #### RIP-C048 · Cyberpsychose / Cyber-Psychosis
 
-**Operation – Keywords** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 4
+**Operation – Keywords** · Spielkosten 0 · Rare · [ID 1308](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c048_cyber-psychosis.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 4
 
 **DE** Spiele diese Karte nur, wenn der Runner getaggt ist und kybernetische Hardware installiert hat. Gib ihm einen Cyberpsychosemarker. Hat der Runner einen Cyberpsychosemarker, wirf jedes Mal einen Würfel, wenn er einen Run beginnen will. Bei einer 1 führt der Run auf HQ, bei einer 2 auf F&E. Bei einer 3 stöpselt der Runner noch vor jedem Zugriff und jeder Begegnung aus.<br>
 Der Runner darf eine Aktion ausgeben und eine kybernetische Hardwarekarte trashen, um einen Cyberpsychosemarker zu entfernen.

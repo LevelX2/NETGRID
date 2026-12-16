@@ -1,3 +1,4 @@
+import { runnerCyberPsychosisPressureSignal } from "./runner-cyber-psychosis-pressure";
 import { localInstallDieSignal } from "./local-install-die";
 import { runnerDrawPressureSignal } from "./runner-draw-pressure";
 import { markedProgramTrashSignal } from "./marked-program";
@@ -783,6 +784,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (debit) return [debit];
+    const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
+    if (cyberPsychosis) return [cyberPsychosis];
     const localInstallDie = localInstallDieSignal(input, candidate, legalAction);
     if (localInstallDie) return [localInstallDie];
     const damageControl = damageControlActionSignal(

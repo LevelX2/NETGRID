@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:d0b7d3ccb18c02c0"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:d452454e766bdb42"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -71,7 +71,8 @@
     1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270,
     1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282,
     1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294,
-    1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307
+    1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306,
+    1307, 1308
   ],
   "cards": [
     {
@@ -71095,6 +71096,32 @@
           "runnerCentralPileShunt",
           "runner_made_successful_run_on_server_this_turn"
         ]
+      }
+    },
+    {
+      "cardId": 1308,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f629312f29bd1e23",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:2667f07aaa688566",
+      "hint": {
+        "cardId": 1308,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["operation"],
+        "planRoles": [],
+        "valueHints": {},
+        "strategicRole": ["punish_payoff"],
+        "functionSignals": ["tag.payoff", "risk.requires_tagged_runner"],
+        "costProfile": { "clicks": 1, "credits": 0 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_operation"]
       }
     }
   ]

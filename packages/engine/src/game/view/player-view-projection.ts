@@ -862,6 +862,7 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
           ...(state.runnerRunQuota
             ? {
                 runnerRunQuota: {
@@ -986,6 +987,7 @@ export function buildPlayerViewProjection(
           handCount: state.runner.grip.length,
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
           ...(state.runnerRunQuota
             ? {
                 runnerRunQuota: {

@@ -1,5 +1,6 @@
 "use client";
 
+import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import {
   Award,
   Brain,
@@ -74,6 +75,7 @@ export function ActiveMatchResourceStrip({
         runQuota={
           opponent === "runner" ? view.opponent.runnerRunQuota : undefined
         }
+        cyberPsychosis={opponent === "runner" ? view.opponent.runnerCyberPsychosis?.markers : undefined}
         coreDamage={opponent === "runner" ? (view.opponent.coreDamage ?? 0) : 0}
       />
       <div
@@ -108,6 +110,7 @@ export function ActiveMatchResourceStrip({
         agendaPointsToWin={agendaPointsToWin}
         tags={view.side === "runner" ? view.own.tags : 0}
         runQuota={view.side === "runner" ? view.own.runnerRunQuota : undefined}
+        cyberPsychosis={view.side === "runner" ? view.own.runnerCyberPsychosis?.markers : undefined}
         coreDamage={view.side === "runner" ? (view.own.coreDamage ?? 0) : 0}
       />
     </section>
@@ -124,6 +127,7 @@ function CompactResourceSide({
   tags,
   coreDamage,
   runQuota,
+  cyberPsychosis,
 }: {
   label: string;
   side: Side;
@@ -134,6 +138,7 @@ function CompactResourceSide({
   tags: number;
   coreDamage: number;
   runQuota: VisibleRunnerRunQuota | undefined;
+  cyberPsychosis: number | undefined;
 }) {
   const t = useTranslations("Board.resources");
   return (
@@ -183,6 +188,7 @@ function CompactResourceSide({
         </span>
       ) : null}
       <RunnerRunQuotaBadge status={runQuota} />
+      <RunnerCyberPsychosisBadge markers={cyberPsychosis} />
       {coreDamage > 0 ? (
         <span
           className="resourceStripMetric quiet"

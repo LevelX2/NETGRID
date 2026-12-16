@@ -81,6 +81,7 @@ export const RandomPurposeCode = {
   MurphyProgramDie: 71,
   ResourceControlDrawDie: 72,
   LocalInstallDie: 73,
+  CyberPsychosisRunDie: 74,
 } as const;
 
 type SideCode = 0 | 1;
@@ -125,6 +126,7 @@ type RandomPurposeArguments = {
   71: [programId: CardInstanceId, stateVersion: number, counterOrdinal: number];
   72: [sourceId: CardInstanceId, drawSequenceId: number, drawOrdinal: number];
   73: [sourceId: CardInstanceId, installedCardId: CardInstanceId, stateVersion: number];
+  74: [sourceDefinitionId: CardDefinitionId, runId: number];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
@@ -274,6 +276,7 @@ const shapes = {
   71: ["card", "integer", "integer"],
   72: ["card", "integer", "integer"],
   73: ["card", "card", "integer"],
+  74: ["positive", "integer"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],

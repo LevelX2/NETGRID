@@ -30,6 +30,12 @@ function publicRunnerRunQuota(quota: VisibleRunnerRunQuota | undefined): {
   };
 }
 
+function publicCyberPsychosis(status: PlayerView["own"]["runnerCyberPsychosis"]) {
+  return status && isCardDefinitionId(status.sourceDefinitionId) && isPositiveSafeInteger(status.markers)
+    ? { runnerCyberPsychosis: { sourceDefinitionId: status.sourceDefinitionId, markers: status.markers } }
+    : {};
+}
+
 export function validateRunStartCreditPools(view: PlayerView): void {
   for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
     for (const display of card.counterDisplays ?? []) {
@@ -188,7 +194,7 @@ export function projectPlayers(
         : {}),
       tags: view.own.tags,
       ...(view.side === "runner"
-        ? publicRunnerRunQuota(view.own.runnerRunQuota)
+        ? { ...publicRunnerRunQuota(view.own.runnerRunQuota), ...publicCyberPsychosis(view.own.runnerCyberPsychosis) }
         : {}),
       ...(view.own.freeNetOrCoreDamagePreventionRemaining !== undefined
         ? {
@@ -260,7 +266,7 @@ export function projectPlayers(
       agendaPoints: view.opponent.agendaPoints,
       tags: view.opponent.tags,
       ...(view.side === "corp"
-        ? publicRunnerRunQuota(view.opponent.runnerRunQuota)
+        ? { ...publicRunnerRunQuota(view.opponent.runnerRunQuota), ...publicCyberPsychosis(view.opponent.runnerCyberPsychosis) }
         : {}),
       handCount: view.opponent.handCount,
       maxHandSize: view.opponent.maxHandSize,
