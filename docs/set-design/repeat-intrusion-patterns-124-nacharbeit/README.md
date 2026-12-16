@@ -4,26 +4,25 @@ Basis: `b541ebabf5140e60f848bb38bd730a25c53c104d`. Der Abgleich nach
 Druckkennung und numerischer ID ergibt 124 Karten (63 Korp, 61 Runner).
 Die Arbeit ändert keine Spielregel, Werte, Karten- oder Fähigkeitskennung.
 
-## Drei getrennte Stände
+## Lokal aktivierte Spielfassung
 
-1. **CardSpec und Spoiler:** Elf deutsche Titel und ein englischer Titel
-   sind berichtigt. Deutsche Selbstverweise in R005 und R011 wurden angepasst;
-   die technischen Namen, ursprünglichen englischen Regeltexte und die alten
-   Spoiler-Anker bleiben erhalten.
-2. **Bildquellen:** Genau 15 neue native ImageGen-PNG-Originale sind
-   unverändert übernommen. Die tatsächlichen Prompts und SHA-256 stehen im
-   Illustrationsmanifest. Die übrigen 109 Motive sind unverändert. Die
-   15 neuen Quellen sind noch nicht als Vollkarten aktiviert.
-3. **Vollkarten:** Das bestehende Manifest bindet weiterhin 124 Karten mit
-   248 DE-/EN-WebPs vom Referenzstand. Alle 248 unterschiedlichen Pfade
-   sind im Basisbaum vorhanden; die sechs Originaldateien C002, C008 und
-   C053 wurden lokal gegen SHA-256 und visuell als Titelstreifen/Miniatur
-   geprüft. Eine neue vollständige WebP-Ausgabe ist noch nicht bestätigt.
+Auf dem Quellenstand `fba3f4c` wurden alle 124 Karten jeweils auf Deutsch
+und Englisch vollständig neu gesetzt. Die 248 verlustfreien WebPs mit
+756 × 1056 Pixeln sind im [Manifest](../../../data/card-assets/repeat-intrusion-patterns/cards.images.json)
+und im Browserindex gebunden. Die Ausgabe enthält 15 neue und 109
+unveränderte Motive. R005 und R011 verwenden auch im deutschen Regeltext
+den korrigierten eigenen Namen. Die alten Spoiler-Anker bleiben erhalten.
 
-Kanonischer Titel in App-Daten und Spoiler einerseits und gerasterter
-Altbestand andererseits sind bis zum Vollrender nicht identisch:
+Chromium bestätigte lokal Impact für die Titel einschließlich der
+Sonderzeichen. Die Sichtprüfung vor der Aktivierung umfasste alle 124
+Sprachpaare und Großansichten unter anderem von C002, C015, C016, R005
+und R022. Die titellosen Vorlagen dienten nur zum Abgleich. Nach der
+Aktivierung lieferte die Kartenbildroute für jede Fassung den im Manifest
+angegebenen SHA-256 und bei erneutem Abruf mit passendem ETag HTTP 304.
 
-| Druckkennung | WebP-Sprache | Titel im vorhandenen WebP | Titel aus CardSpec |
+## Geänderte Titel
+
+| Druckkennung | WebP-Sprache | Titel im Referenzbestand | Titel in CardSpec und Vollkarte |
 | --- | --- | --- | --- |
 | RIP-C002 | DE | Beneficial Merger | Vorteilhafte Fusion |
 | RIP-C008 | DE | Research Technology | Forschungstechnologie |
@@ -38,29 +37,9 @@ Altbestand andererseits sind bis zum Vollrender nicht identisch:
 | RIP-R037 | EN | Adaptekt™ 2100 | Adaptek™ 2100 |
 | RIP-R038 | DE | Bio-Status Implants | Bio-Status-Implantate |
 
-Beim Neusatz sind die 112 nicht ausgenommenen Druckkennungen in beiden
-Sprachen zu prüfen. Die zwölf Referenztitel behalten den gewollten
-Schriftschnitt; bei umbenannten Fassungen muss nur der Text neu gesetzt
-werden. C064 bleibt „Microkernal“.
-
-## Blockierte Abnahme
-
-In der isolierten Cloud ist kein lizenziertes Impact installiert. Das
-Chromium-Protokoll meldet bei der Probe mit dem tatsächlich verwendeten
-Mess-Stack **Liberation Sans**; der reine Impact-Probeaufruf fällt in diesem
-Browser auf **Liberation Serif** zurück. Der dedizierte RIP-Renderer lehnt
-die Ersatzglyphen mit `RIP_IMPACT_REQUIRED` ab. Es wurde kein Ersatzsatz
-veröffentlicht und keine Fontdatei übernommen.
-
-Nach lizenzierter Installation: zuerst Agenda, Sentry, Code Gate und
-Runner-Karte groß und klein prüfen. Dann
-`corepack pnpm assets:render repeat-intrusion-patterns` ausführen und
-alle aktiven DE-/EN-Fassungen prüfen, insbesondere die lange R022-DE-Zeile,
-Umlaute, ß, ™, Schriftbreite, Titelfelder, Werte und Bildausschnitte. Der
-Bestandsmodus `node scripts/lib/rip-existing-faces.mjs` benötigt keine
-Titelschrift und bestätigt ausschließlich die bisherigen referenzierten
-Bytehashes. Der strenge Renderer-Check prüft zusätzlich die aktuell
-gebundenen Quellen. `--only-new` ist für diese Nacharbeit kein Vollrender.
+C064 bleibt „Microkernal“. Der Cloud-Renderer lehnt eine fehlende
+Impact-Installation mit `RIP_IMPACT_REQUIRED` ab. Der Vollrender erfolgt
+lokal. Es werden keine Schriftdateien ins Repository übernommen.
 
 Der parallele Auftrag für neue Karten hat keine sich überschneidenden
 CardSpecs oder Motiv-IDs. Überschneidungen sind beim Spoiler, bei der
@@ -115,12 +94,17 @@ nur im Manifest und unter den Bildern der Galerie, nicht im Titelbereich der
 WebPs. Regeltext, Kartentyp, Werte, Symbole, Rahmen und Motive kommen aus der
 normalen Renderstrecke.
 
-**Titel für die Spielfassung ergänzen:** Auf dem Rechner mit der lokal
-lizenzierten, in Chromium tatsächlich aufgelösten Impact-Schrift die aktuelle
-Quellversion verwenden und den normalen Vollrender mit
-`corepack pnpm assets:render repeat-intrusion-patterns` **ohne**
-`--untitled-preview` vollständig ausführen. Die Titel kommen automatisch aus
-den lokalisierten CardSpecs; die Galeriezuordnung dient zur Kontrolle. Die
-Vorschau-WebPs nicht nachträglich beschriften oder aktivieren.
-Erst nach Prüfung der produzierten Vollkarten den regulären Aktivierungsschritt
-ausführen. Keine Schriftdatei einchecken.
+## Vollkarten mit separater Sichtprüfung erzeugen
+
+Im isolierten Checkout mit lokal installiertem Impact zunächst
+`node --import tsx scripts/render-repeat-intrusion-patterns-card-assets.mjs`
+und anschließend denselben Aufruf mit `--check` ausführen. Die Titel
+kommen aus den lokalisierten CardSpecs. Die Vorschau-WebPs bleiben
+unverändert und außerhalb des Spielbestands.
+
+Vor der Aktivierung Agenda, Sentry, Code Gate und Runner-Karte in Groß-
+und Kleinansicht und alle Sprachpaare sichten. Besonders R022-DE, Umlaute,
+ß, ™, Titelfelder, Werte und Bildausschnitte prüfen. Erst danach
+`corepack pnpm assets:activate` und `corepack pnpm check:display-assets`
+ausführen. Der kombinierte Befehl `assets:render` aktiviert direkt und
+eignet sich für diesen getrennten Ablauf nicht.
