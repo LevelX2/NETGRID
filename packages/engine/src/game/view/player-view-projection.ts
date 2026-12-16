@@ -473,6 +473,7 @@ export function buildPlayerViewProjection(
       ? state.run.accessServerOverride
       : undefined;
   const accessServerId =
+    state.run?.breach?.queue[state.run.breach.currentIndex]?.serverId ??
     state.run?.breach?.serverId ??
     accessServerOverride ??
     state.run?.attackedServerId;
@@ -616,6 +617,7 @@ export function buildPlayerViewProjection(
               breach: {
                 breachId: state.run.breach.breachId,
                 serverId: state.run.breach.serverId,
+                ...(state.run.breach.pileServerId ? { pileServerId: state.run.breach.pileServerId } : {}),
                 currentIndex: state.run.breach.currentIndex,
                 remainingCount: state.run.breach.queue.filter(
                   (entry) => entry.status === "pending",

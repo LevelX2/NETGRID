@@ -18,6 +18,7 @@ export function derivedFunctionSignals(
 ): string[] {
   const engine = entry.planning.engine;
   const signals = new Set<string>();
+  if (engine.runnerCentralPileShunt) signals.add(engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq");
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {
     signals.add("economy.corp_credit_burst");

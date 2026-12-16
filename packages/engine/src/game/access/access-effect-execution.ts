@@ -646,8 +646,9 @@ export function executeCardImplementationAccessEffectStep(
           code: "access_fort_binding_missing",
           owner: "executeCardImplementationAccessEffectStep",
         });
+      const accessFort = breach.queue[breach.currentIndex]?.serverId ?? breach.serverId;
       prohibitServerRunsUntilTurnEnd(host.state, {
-        serverId: breach.serverId,
+        serverId: accessFort,
         sourceCardInstanceId: cardId,
         sourceDefinitionId: definition.id,
         sourceAbilityId: `access_effect.${effectIndex}`,
@@ -657,7 +658,7 @@ export function executeCardImplementationAccessEffectStep(
         kind: "prohibit_server_run",
         visibility: "public",
         side: "runner",
-        serverId: breach.serverId,
+        serverId: accessFort,
         reason: "until_turn_end",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,

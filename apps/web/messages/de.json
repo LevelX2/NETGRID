@@ -3523,6 +3523,8 @@
       "counter_murphy": "Murphy-Marker",
       "murphyAssigned": "Murphy: 1 Marker auf {target} gelegt; jetzt {total}.",
       "murphyRemoved": "1 Murphy-Marker von {target} für 1 Aktion und {credits} Credits entfernt; noch {total}.",
+      "centralPileShuntToHq": "{source}: Karten aus dem HQ statt aus F&E; installierte F&E-Upgrades bleiben zugänglich.",
+      "centralPileShuntToRd": "{source}: Karten aus F&E statt aus dem HQ; installierte HQ-Upgrades bleiben zugänglich.",
       "localInstallDieInstalled": "{source}: Eine Karte für {credits} Credits in diesem Fort installiert.",
       "localInstallDieCanAdvance": "{source} würfelt eine {die}: Die neue Karte darf entwickelt werden.",
       "localInstallDieSourceTrashed": "{source} würfelt eine {die}: Diese Region wurde getrasht.",

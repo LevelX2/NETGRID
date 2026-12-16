@@ -100,6 +100,7 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareTrashReplacement",
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
+  "runnerCentralPileShunt",
   "corpRunnerDrawDie",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
@@ -847,6 +848,14 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.runnerCentralPileShunt !== undefined) {
+    const path = "$cardSpec.engine.runnerCentralPileShunt";
+    const rule = closedObject(engine.runnerCentralPileShunt, new Set(["from", "to"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "hardware" ||
+        !((rule.from === "hq" && rule.to === "rd") ||
+          (rule.from === "rd" && rule.to === "hq")))
+      invalid(path, "An access shunt must replace one central pile with the other.");
   }
   if (engine.corpRunnerDrawDie !== undefined) {
     const path = "$cardSpec.engine.corpRunnerDrawDie";

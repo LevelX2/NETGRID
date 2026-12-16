@@ -3523,6 +3523,8 @@
       "counter_murphy": "Murphy counter",
       "murphyAssigned": "Murphy: placed 1 counter on {target}; now {total}.",
       "murphyRemoved": "Removed 1 Murphy counter from {target} for 1 action and {credits} credits; {total} remain.",
+      "centralPileShuntToHq": "{source}: access cards from HQ instead of R&D; installed R&D upgrades remain accessible.",
+      "centralPileShuntToRd": "{source}: access cards from R&D instead of HQ; installed HQ upgrades remain accessible.",
       "localInstallDieInstalled": "{source}: installed a card in this fort for {credits} credits.",
       "localInstallDieCanAdvance": "{source} rolls {die}: can add an advancement counter to the new card.",
       "localInstallDieSourceTrashed": "{source} rolls {die}: this region was trashed.",

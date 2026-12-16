@@ -1,3 +1,4 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { finiteHardwareEvaluation } from "./hardware-demand";
 import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
@@ -1018,6 +1019,8 @@ function roleForCard(
   params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   const text = context.signals.text;
+  if (context.card.definitionId !== undefined && planningCardByDefinitionId(context.card.definitionId)?.engine.runnerCentralPileShunt)
+    return "access_payoff";
   if (hasRunnerTrashCostReduction(context.card.definitionId))
     return "access_payoff";
   if (isPureMaintenanceSupport(context.card.definitionId))

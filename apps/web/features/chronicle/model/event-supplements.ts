@@ -1,3 +1,4 @@
+import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
@@ -679,6 +680,7 @@ export function chronicleEventSupplement(
       murphyChronicleText(effect, context.cardPresentationsById, t) ??
       resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
       localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
+      centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
     if (ripSink) {
       outcomes.push(ripSink);

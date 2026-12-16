@@ -1,0 +1,13 @@
+# Gruppe 5 · Zugriffsumleitungen und Datenforts
+
+Die Gruppe wird erst nach Abschluss aller fünf Karten in Entwurfs-PR #29 übernommen.
+
+## RIP-R040 · Zugriffsumleitung zum HQ / HQ Access Shunt (1306)
+
+Gedruckte Quelle: Runner S. 5, Z. 2, Sp. 4. Hardware, Installation 5, ungewöhnlich. Nur ein erfolgreicher HQ-Run in demselben Zug erlaubt das Angebot. Ein Run, der nur auf HQ-Karten zugreift, gilt für Installationsvoraussetzungen nicht automatisch als HQ-Erfolg. Die Engine verarbeitet drei getrennte Fakten: tatsächlich angegriffenes Fort, erfolgreicher Run und Herkunft der gestapelten Zugriffskarten. Die Wurzel von F&E einschließlich installierter Upgrades bleibt unverändert zugänglich. F&E-Karten werden beim erfolgreichen F&E-Run durch zufällig ausgewählte HQ-Karten ersetzt. Installierte Upgrades im HQ werden dabei nicht zusätzlich angeboten. Doppelte Umleitungen werden nicht rekursiv verkettet. Normale Run-Boni behalten die Bindung an das erfolgreiche Fort; der Kartenstapel wird nicht zum neuen physischen Fort.
+
+[Bildoriginal](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r040.png) (unverändertes natives 16:9-PNG mit Herkunftsmetadaten, SHA-256 `ae05c29dfe0cd88568d54a317eddb8c65ca98e13caef375741121fb1bf143164`). [DE](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-de-a31efea7f3d33f05.webp) · [EN](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-en-775d998353020018.webp). Eine rote Poströhre durchquert eine aufgeschnittene Kartonwand vom kühlen Lager zur warmen Poststelle. Die beiden fertigen Kartenseiten zeigen Titel, Kosten, Hardwaretyp und Text vollständig in Spiel- und Großansicht.
+
+Die native Runner-KI kauft die Umleitung nach überprüftem HQ-Erfolg, wenn das nun bewachte HQ durch das leichtere F&E erreichbar ist. Sie startet danach tatsächlich den F&E-Run. Der legale Kreditklick wurde als Alternative vom selben Zustand ausgeführt. Zufällige HQ-Auswahl, Run-Historie, private Kartenidentität, unveränderte installierte Upgrades und Replay/StateHash sind geprüft. Die öffentliche Chronik nennt Fort und Stapelherkunft in DE/EN/FR auf beiden Seiten, ohne vorzeitig eine HQ-Karte zu verraten.
+
+Lokale Einzelabnahme: 281 Engine-, KI-, Katalog-, Deck- und Servertests sowie 149 Web-Tests und ein gezielter Zehner-Nachlauf liefen durch. Eine isolierte Gegenprobe ohne Stapelersatz scheiterte am erwarteten Konflikt zwischen tatsächlicher und angezeigter Kartenherkunft; der normale Code wurde danach wiederhergestellt.

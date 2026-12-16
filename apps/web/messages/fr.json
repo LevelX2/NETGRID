@@ -3523,6 +3523,8 @@
       "counter_murphy": "marqueur Murphy",
       "murphyAssigned": "Murphy : 1 marqueur placé sur {target} ; total : {total}.",
       "murphyRemoved": "1 marqueur Murphy retiré de {target} pour 1 action et {credits} crédits ; il en reste {total}.",
+      "centralPileShuntToHq": "{source} : accès aux cartes du QG plutôt qu’à celles de R&D ; les extensions installées en R&D restent accessibles.",
+      "centralPileShuntToRd": "{source} : accès aux cartes de R&D plutôt qu’à celles du QG ; les extensions installées au QG restent accessibles.",
       "localInstallDieInstalled": "{source} : une carte installée dans ce fort pour {credits} crédits.",
       "localInstallDieCanAdvance": "{source} fait {die} : la nouvelle carte peut recevoir un marqueur avancement.",
       "localInstallDieSourceTrashed": "{source} fait {die} : cette région a été détruite.",

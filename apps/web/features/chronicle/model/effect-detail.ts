@@ -1,3 +1,4 @@
+import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
@@ -33,6 +34,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const centralPileShunt = centralPileShuntChronicleText(effect, catalog, t);
+  if (centralPileShunt) return { title: centralPileShunt, category: "run" };
   const localInstallDie = localInstallDieChronicleText(effect, catalog, t);
   if (localInstallDie) return { title: localInstallDie, category: "card" };
   const resourceControl = resourceControlChronicleText(effect, catalog, t);

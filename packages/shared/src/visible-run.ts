@@ -50,6 +50,7 @@ export type VisibleRun = {
   breach?: {
     breachId: string;
     serverId: Exclude<ServerId, "new_remote">;
+    pileServerId?: "hq" | "rd";
     currentIndex: number;
     remainingCount: number;
     completed: boolean;
