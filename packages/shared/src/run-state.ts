@@ -539,6 +539,10 @@ export type RunState = {
   fatalDamageSourceDefinitionId?: CardDefinitionId;
   fullyBrokenIceIds?: CardInstanceId[];
   fullyBrokenPassedIcePendingId?: CardInstanceId;
+  fullyBrokenByOneBreakerPending?: {
+    iceId: CardInstanceId;
+    breakerId: CardInstanceId;
+  };
   /** Successful counter activations, independently limited per installed source and run. */
   fullyBrokenPassCounterUsedSourceIdsThisRun?: CardInstanceId[];
   fullyBrokenPassedIceTrashPendingId?: CardInstanceId;

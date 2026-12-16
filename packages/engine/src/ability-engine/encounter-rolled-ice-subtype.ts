@@ -38,3 +38,26 @@ export function filterIceStrengthIncrease(
     ? 0
     : delta;
 }
+
+export function projectedIceSubtypeSet(
+  definition: CardDefinition,
+  instance: CardInstance | undefined,
+  includeExtraNonStrength = true,
+): readonly string[] {
+  const variable = instance?.variableIceState?.selectedSubtypes;
+  const base =
+    encounterRolledIceSubtypes(definition, instance) ??
+    (definition.type === "ice" && instance?.rezzed && variable?.length
+      ? variable
+      : definition.subtypes);
+  if (definition.type !== "ice") return base;
+  const original = includeExtraNonStrength
+    ? [...base, ...extraNonStrengthIceSubtypes(definition)]
+    : base;
+  const changes = instance?.installedIceSubtypeConversions ?? [];
+  return original.map((subtype) =>
+    (subtype === "wall" || subtype === "sentry") && changes.includes(subtype)
+      ? "code_gate"
+      : subtype,
+  );
+}

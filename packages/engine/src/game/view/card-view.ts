@@ -1,6 +1,5 @@
 import {
-  encounterRolledIceSubtypes,
-  extraNonStrengthIceSubtypes,
+  projectedIceSubtypeSet,
   filterIceStrengthIncrease,
 } from "../../ability-engine/encounter-rolled-ice-subtype";
 import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
@@ -1917,21 +1916,9 @@ function effectiveSubtypesForCard(
   cardId: CardInstanceId,
   definition = definitionFor(state, cardId),
 ): string[] {
-  const instance = state.cardInstances[cardId];
-  const rolledSubtypes = encounterRolledIceSubtypes(definition, instance);
-  if (rolledSubtypes) return stableSubtypeList(rolledSubtypes);
-  const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
-  if (
-    definition.type === "ice" &&
-    instance?.rezzed &&
-    selectedSubtypes &&
-    selectedSubtypes.length > 0
-  )
-    return stableSubtypeList(selectedSubtypes);
-  return stableSubtypeList([
-    ...(definition.subtypes ?? []),
-    ...extraNonStrengthIceSubtypes(definition),
-  ]);
+  return stableSubtypeList(
+    projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
+  );
 }
 
 function alternateIceSubtypeIsActive(instance: CardInstance): boolean {

@@ -178,3 +178,16 @@ mit erfolgreichem Passieren, nicht beim bloßen Vorbeilaufen,
 dem Auslösen der Ende-des-Runs-Subroutine oder der Entfernung
 des ICE. Die öffentliche Chronik nennt die tatsächliche Auszahlung.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c022.png).
+
+### CM-R005 · App 1042 · `chrysalid_matrix_cm-r005`
+
+Vom Maulkorb zum Rätsel / Muzzle-to-Puzzle ist ein universeller
+Icebreaker: eine Subroutine kostet zwei Credits, zwei Stärke
+für diese Begegnung kosten drei. Die Sonderfähigkeit wird
+nur nach dem unmittelbar folgenden tatsächlichen Passieren
+angeboten, wenn dieselbe Programm-Instanz alle Subroutinen
+gebrochen hat. Sie kostet drei Credits und das Programm.
+Nur das gewählte Wall- oder Sentry-Schlüsselwort wird zu
+Code Gate. Der Wechsel bleibt bis zum Verlassen der Installation;
+das nächste Passieren braucht erneut echte Breaks.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r005.png).

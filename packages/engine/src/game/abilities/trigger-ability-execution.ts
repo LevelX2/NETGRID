@@ -1,3 +1,4 @@
+import { executePassedIceSubtypeConversion } from "../run/passed-ice-subtype-conversion";
 import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
 import {
   canTrashRdThroughLicense,
@@ -141,6 +142,17 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (
+    legalAction.payload?.runnerUtilityAbility ===
+    "convert_just_passed_ice_subtype"
+  ) {
+    executePassedIceSubtypeConversion(
+      state,
+      legalAction,
+      host.runner.trashInstalledCardToHeap,
+    );
+    return handled(legalAction);
+  }
   if (legalAction.payload?.runnerDiscardHardwareSalvage === true) {
     resolveHardwareSalvage(state, legalAction, host.actions.spendClick);
     return handled(legalAction);

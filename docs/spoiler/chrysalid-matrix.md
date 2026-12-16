@@ -448,7 +448,7 @@ Use credits on Patience only to pay for using Patience. You may spend only credi
 
 #### CM-R005 · Vom Maulkorb zum Rätsel / Muzzle-to-Puzzle
 
-**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 2
+**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r005_muzzle-to-puzzle.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 2 · Spalte 2
 
 **DE** [2]: Brich eine ICE-Subroutine.<br>
 [3]: +2 Stärke.<br>

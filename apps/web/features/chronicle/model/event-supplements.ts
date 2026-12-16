@@ -65,6 +65,31 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.convertedIceSubtypeApplied === true) {
+    const source = name(
+      firstDefinitionId(p, ["convertedIceSubtypeSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["convertedIceSubtypeTargetDefinitionId"]),
+    );
+    const previous =
+      p.convertedIceSubtypeFrom === "wall"
+        ? "Wall"
+        : p.convertedIceSubtypeFrom === "sentry"
+          ? "Sentry"
+          : undefined;
+    if (
+      source &&
+      target &&
+      previous &&
+      p.convertedIceSubtypeTo === "code_gate"
+    ) {
+      outcomes.push(
+        t("details.convertedIceSubtype", { source, target, previous }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (typeof p.fullyBrokenIcePassCreditsGained === "number") {
     const source = name(
       firstDefinitionId(p, ["fullyBrokenIcePassCreditSourceDefinitionId"]),

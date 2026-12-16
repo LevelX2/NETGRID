@@ -1555,6 +1555,40 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const bypass = engine.runnerUtilityLongtail as
     | Record<string, unknown>
     | undefined;
+  if (bypass?.kind === "convert_just_passed_ice_subtype") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    closedObject(
+      bypass,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "from",
+        "to",
+        "credits",
+        "trashSource",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      bypass.timing !== "after_passing_fully_broken_ice" ||
+      bypass.visibility !== "public" ||
+      !Array.isArray(bypass.from) ||
+      bypass.from.join(",") !== "wall,sentry" ||
+      bypass.to !== "code_gate" ||
+      bypass.credits !== 3 ||
+      bypass.trashSource !== true ||
+      !(characteristics.subtypes as readonly unknown[]).includes("icebreaker")
+    )
+      invalid(
+        path,
+        "requires a native Icebreaker, source trash and bound Wall/Sentry conversion",
+      );
+  }
   const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
   if (strengthBoundProgram) {
     const subtype = characteristics.subtypes as readonly unknown[];

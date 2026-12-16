@@ -165,6 +165,7 @@ export function beginEncounter(
   )
     grantRunCrewOccurrencePayout(host.state, "ap_encounter", legalAction);
   delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
   cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];
