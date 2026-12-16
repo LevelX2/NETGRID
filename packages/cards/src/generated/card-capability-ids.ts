@@ -1171,4 +1171,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1192, "stealth_break_code_gate_or_wall"],
   [1192, "stealth_break_sentry"],
   [1196, "make_run_with_chosen_ice_rez_lock"],
+  [1200, "match_runner_discard_from_hq"],
 ];

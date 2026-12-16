@@ -369,6 +369,19 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "matched_hand_discard")
+    return say(
+      effect.reason === "corp_discarded"
+        ? "matchedCorpDiscardDone"
+        : effect.reason === "runner_discarded"
+          ? "matchedRunnerDiscardDone"
+          : "matchedHandDiscardDeclined",
+      {
+        count: known(n("amount")),
+        matched: known(n("requiredMatchingDiscard")),
+      },
+      "card",
+    );
   if (effect.kind === "runner_run_ice_rez_lock")
     return say(
       "runnerRunIceRezLock",

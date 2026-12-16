@@ -6311,6 +6311,22 @@
             }
           },
           {
+            "cardId": 1200,
+            "printingId": "repeat_intrusion_patterns_rip-r023",
+            "title": {
+              "de": "Elektronische Störung",
+              "en": "Electronic Interference"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-en-ededc701439092b1.webp",
+              "sha256": "ededc701439092b1ecc6255b3a48fd35fa68698b1e2f47a60f6db6830c454a58"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-de-9c79d63c69c5bbf7.webp",
+              "sha256": "9c79d63c69c5bbf737ffcd91d70753b54f8ef368b12fec9143182b20cb207fcb"
+            }
+          },
+          {
             "cardId": 1209,
             "printingId": "repeat_intrusion_patterns_rip-r032",
             "title": {

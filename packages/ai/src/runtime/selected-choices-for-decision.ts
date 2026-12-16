@@ -1,3 +1,7 @@
+import {
+  matchedCorpDiscardSource,
+  matchedRunnerDiscardSource,
+} from "../runner/hand-development/matched-discard-assessment";
 import { orderedHqOnRdChoices } from "../corp/hand-management/ordered-hq-on-rd";
 import { cyberpunkSearchSelection } from "../runner/hand-development/cyberpunk-search-development";
 import { selectCorpMaintenance } from "../corp/defense/corp-maintenance-choice";
@@ -657,7 +661,11 @@ export function selectedChoicesForDecision(
       "runner_run_end_hack_counter_decay",
     );
   }
-  if (input.side === "runner" && choice.source === handDiscardChoiceSource)
+  if (
+    input.side === "runner" &&
+    (choice.source === handDiscardChoiceSource ||
+      choice.source === matchedRunnerDiscardSource)
+  )
     return resolved(
       selectedHandDiscard(input, action, currentPortfolio),
       "bound_runner_hand_discard",
@@ -1047,7 +1055,8 @@ export function selectedChoicesForDecision(
     choice.kind === "select_cards" &&
     (choice.source === "discard_phase" ||
       (input.side === "corp" &&
-        choice.source === "corp.root_departure_discard"))
+        (choice.source === "corp.root_departure_discard" ||
+          choice.source === matchedCorpDiscardSource)))
   ) {
     if (input.side === "corp") {
       return resolved(

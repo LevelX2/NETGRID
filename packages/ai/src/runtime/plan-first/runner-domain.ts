@@ -110,6 +110,7 @@ import { buildRunnerCardDevelopmentSignals } from "../../runner/hand-development
 import { runnerUniqueCleanupDevelopments } from "../../runner/hand-development/unique-cleanup";
 import { normalMaintenanceDrawDevelopments } from "../../runner/hand-development/normal-maintenance-draw";
 import { stackInspectionDevelopments } from "../../runner/hand-development/stack-inspection";
+import { matchedDiscardPlayDevelopments } from "../../runner/hand-development/matched-discard-assessment";
 import { handDiscardDevelopments } from "../../runner/hand-development/hand-discard-choice";
 import { buildRunnerRunWindowSignals } from "../../runner/run-window/run-window-discovery";
 import { runnerMaintenanceIncomeRepairSignals } from "../../runner/economy/maintenance-income-repair";
@@ -840,6 +841,7 @@ export function prepareRunnerDomain(
           minimumHandBuffer,
         ),
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
+        ...matchedDiscardPlayDevelopments(input, candidates, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
