@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:6ec5a04396cb3c97"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:b9822044e55cc298"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -71,7 +71,7 @@
     1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270,
     1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282,
     1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294,
-    1295, 1296, 1297, 1298
+    1295, 1296, 1297, 1298, 1299
   ],
   "cards": [
     {
@@ -70753,6 +70753,59 @@
           "runnerHardwareTrashReplacement",
           "runnerLicenseCorpTrash",
           "runner_may_install_hardware_from_grip_free"
+        ]
+      }
+    },
+    {
+      "cardId": 1299,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:8da6bcc1eda6ae9d",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:55111a928beeb55e",
+      "hint": {
+        "cardId": 1299,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource", "damage_prevention"],
+        "planRoles": ["survive_meat_damage"],
+        "valueHints": {},
+        "strategicRole": ["defensive_tool"],
+        "lineSupport": ["runner.survival_defense"],
+        "effects": [
+          {
+            "kind": "damage_prevention",
+            "scope": "runner",
+            "timing": "prevention_window",
+            "resource": "damage",
+            "target": "prevent.meat_damage",
+            "amount": 3,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": [
+          "defense.meat_damage_prevention",
+          "defense.damage_prevention"
+        ],
+        "actionTacticSignals": [
+          "effect:damage_prevention",
+          "effect_scope:runner",
+          "effect_timing:prevention_window"
+        ],
+        "conditions": [{ "kind": "requires_damage" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["damage_window"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "damage_prevention_turn_limit",
+          "install_resource",
+          "subtype_cyberpunk",
+          "subtype_medtech"
         ]
       }
     }

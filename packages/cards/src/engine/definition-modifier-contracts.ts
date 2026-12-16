@@ -547,6 +547,8 @@ export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
   /** A public, free per-turn shield applies before optional prevention. */
   application?: "automatic";
+  /** Reserve the first actual point of the packet’s type before using this shield. */
+  leaveFirstDamagePointEachTurn?: true;
   activeOnlyDuring?: "own_run";
   additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];

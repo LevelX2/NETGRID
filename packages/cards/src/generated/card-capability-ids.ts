@@ -1222,4 +1222,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1295, "runner_choose_public_virus_counter"],
   [1296, "corp_trash_lylewood_source"],
   [1297, "corp_trash_nash_source"],
+  [1299, "corp_trash_linc_source"],
+  [1299, "damage_prevention_sources_automatic_per_turn"],
 ];

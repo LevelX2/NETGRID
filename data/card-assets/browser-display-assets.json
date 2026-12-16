@@ -7301,6 +7301,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-de-13c1a45e05d4f985.webp",
               "sha256": "13c1a45e05d4f9859b4711222c58d331ce4f4590bf4c390a083fdcc32cfdc7c0"
             }
+          },
+          {
+            "cardId": 1299,
+            "printingId": "repeat_intrusion_patterns_rip-r062",
+            "title": {
+              "de": "Linc, Sanitäter",
+              "en": "Linc, Patchman"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-en-a2ebf692e688380f.webp",
+              "sha256": "a2ebf692e688380f4309002aeed906a99ba907f56b68c86f00d7421d5aa6d6a9"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-de-df2b07d00aacfe96.webp",
+              "sha256": "df2b07d00aacfe96502701136b14f7ed6fb96a2edac0bbaf0bf0c1a3b234ee0d"
+            }
           }
         ]
       }
