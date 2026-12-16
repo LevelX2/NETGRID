@@ -156,9 +156,7 @@ it("funds an exact need from one redundant static layer and revalidates the real
     sales.find((a) => a.actionId === funding.headActionId)!,
   );
   expect(after.corp.credits).toBe(4);
-  expect(after.corp.servers.find((s) => s.id === "r1")!.ice).toHaveLength(
-    1,
-  );
+  expect(after.corp.servers.find((s) => s.id === "r1")!.ice).toHaveLength(1);
   const post = inputFor(after);
   const lastSale = post.legalActions.find(
     (a) => a.payload?.gainedCredits === 4,
@@ -184,6 +182,78 @@ it("does not certify stale actions or missing post-removal protection facts", ()
   expect(assessCorpIceLiquidation(input, sale).status).toBe("unknown");
 });
 
+it("quotes installation, rez, the sold layer and the actual remaining path without granting the money", () => {
+  let state = fixture();
+  const remote = state.corp.servers.find((s) => s.id === "r1")!;
+  const id = remote.root.pop()!;
+  const card = state.cardInstances[id]!;
+  card.zone = { side: "corp", zone: "hq" };
+  card.rezzed = false;
+  card.faceup = false;
+  state.corp.hq.push(id);
+  state.corp.credits = 5;
+  const input = inputFor(state);
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === id &&
+      a.payload?.serverId === "r1",
+  )!;
+  const q = install.corpIceSaleQuote;
+  if (!q?.complete) throw Error("missing sale forecast");
+  expect(q.choices).toHaveLength(2);
+  expect(state.corp.credits).toBe(5);
+  const broken = structuredClone(input);
+  broken.legalActions.find((a) => a.actionId === install.actionId)!
+    .corpIceSaleQuote!.stateVersion++;
+  expect(() => buildAiDecisionInputDto(broken)).toThrow(
+    "corp_ice_sale:invalid_projection",
+  );
+  state = apply(state, install);
+  const rez = inputFor(state).legalActions.find(
+    (a) => a.type === "rez_card" && a.source === id,
+  )!;
+  expect(rez.corpIceSaleQuote).toMatchObject({
+    stage: "rez",
+    complete: true,
+    choices: q.choices,
+  });
+  state = apply(state, rez);
+  expect(state.corp.credits).toBe(5 - q.setupCredits);
+  for (const path of q.choices) {
+    const sale = inputFor(state).legalActions.find(
+      (a) => a.source === id && a.payload?.targetCardId === path.ice,
+    )!;
+    expect(sale.corpIceSaleQuote).toMatchObject({
+      stage: "sell",
+      complete: true,
+      choices: [path],
+    });
+    const post = apply(state, sale);
+    expect([post.corp.credits, post.corp.clicks]).toEqual([
+      path.credits,
+      path.clicks,
+    ]);
+    const remaining = inputFor(post).playerView.servers.find(
+      (s) => s.id === path.server,
+    )!.ice;
+    const projected = path.board.servers.find((s) => s.id === path.server)!.ice;
+    expect(projected).toHaveLength(1);
+    expect(projected[0]!.instanceId).toBe(remaining[0]!.instanceId);
+    expect(projected[0]!.effectiveRunQuote).toEqual(
+      remaining[0]!.effectiveRunQuote,
+    );
+  }
+  const last = fixture();
+  last.corp.clicks = 1;
+  const lone =
+    last.cardInstances[last.corp.servers.find((s) => s.id === "r1")!.ice[1]!]!;
+  lone.rezzed = false;
+  lone.faceup = false;
+  const one = inputFor(last);
+  const a = one.legalActions.find((a) => a.payload?.gainedCredits === 4)!;
+  expect(assessCorpIceLiquidation(one, a).status).toBe("blocked");
+});
 it("preserves the Engine income forecast through the side-safe input and rejects malformed values", () => {
   const input = inputFor(fixture());
   input.playerView.runnerNextTurnCreditClicks = -1;

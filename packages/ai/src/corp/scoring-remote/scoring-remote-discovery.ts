@@ -14,8 +14,10 @@ export function buildCorpScoringRemoteDiscovery({
   scoreProjects,
   ambushes,
   availableRemoteRezCredits,
+  alternativeSite,
   observeSites,
 }: {
+  alternativeSite?: string;
   observeSites?: (
     value: import("./scoring-remote-types").CorpRemoteSiteObservation,
   ) => void;
@@ -55,6 +57,7 @@ export function buildCorpScoringRemoteDiscovery({
     ...(previous ? { previous } : {}),
     scoreProjects,
     remoteOccupancyClaims,
+    ...(alternativeSite ? { alternativeSite } : {}),
     ...(observeSites ? { observeSites } : {}),
     assessMaturityForServer: (serverId, targetBand) => {
       const server =

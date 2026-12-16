@@ -160,6 +160,19 @@ function readiness(
     }
     case "convert_agendas":
       return from && target.where === "hq" ? "prepared" : null;
+    case "ice_sale":
+      return from &&
+        offer.liquidation &&
+        target.where === "ice" &&
+        t.rezzed &&
+        rows.some(
+          (r) =>
+            r.where === "ice" &&
+            r.site === target.site &&
+            r.card.instanceId !== t.instanceId,
+        )
+        ? "prepared"
+        : null;
     case "ice_chain": {
       // Only an outer lock directly in front of this rezzed card.
       if (!from || !installing || target.site !== site || !t.rezzed)

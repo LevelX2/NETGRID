@@ -1,6 +1,7 @@
 import {
   applyAction,
   createGame,
+  createCorpTurnForecast,
   getPlayerView,
   hashState,
   replayEvents,
@@ -296,7 +297,8 @@ export function createAiGameSimulator(
         corpProjectTrial ||
         (corpStrategyExperiment.scope !== undefined &&
           corpStrategyExperiment.scope !== "tasks" &&
-          corpStrategyExperiment.scope !== "midgame") ||
+          corpStrategyExperiment.scope !== "midgame" &&
+          corpStrategyExperiment.scope !== "portfolio") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
           corpStrategyExperiment.mode !== "protection" &&
@@ -312,7 +314,9 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          (typeof corpStrategyExperiment.evaluate !== "function" ||
+          ((corpStrategyExperiment.positionPlanning &&
+            corpStrategyExperiment.scope !== "portfolio") ||
+            typeof corpStrategyExperiment.evaluate !== "function" ||
             (corpStrategyExperiment.actionIndex !== undefined &&
               (!Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
                 corpStrategyExperiment.actionIndex < 0 ||
@@ -561,7 +565,16 @@ export function createAiGameSimulator(
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
               ...(strategyRequest
-                ? { corpStrategyRequest: strategyRequest }
+                ? {
+                    corpStrategyRequest:
+                      corpStrategyExperiment?.mode === "evaluate" &&
+                      corpStrategyExperiment.positionPlanning
+                        ? {
+                            ...strategyRequest,
+                            forecast: createCorpTurnForecast(state),
+                          }
+                        : strategyRequest,
+                  }
                 : {}),
               ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
               ...(corpProtectionOrder ? { corpProtectionOrder } : {}),

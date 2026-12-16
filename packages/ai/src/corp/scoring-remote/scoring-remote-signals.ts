@@ -30,6 +30,7 @@ export function buildCorpScoringRemoteProjectSignals(
     input: AiDecisionInput;
     previous?: ResidentPlanPortfolio;
     remoteDoctrine?: RemoteDoctrineProfile;
+    alternativeSite?: string;
     observeSites?: (value: CorpRemoteSiteObservation) => void;
     scoreProjects: readonly ScoreConsumer[];
     remoteOccupancyClaims?: readonly CorpRemoteOccupancyClaim[];
@@ -133,7 +134,25 @@ export function buildCorpScoringRemoteProjectSignals(
     maturityByServer.set(serverId, maturity);
     return maturity;
   };
+  // A new comparison can reconsider an idle site, never a lease,
+  // unresolved placement, or the fort just created by the previous ICE.
+  const site = params.alternativeSite;
+  if (
+    site !== undefined &&
+    (reboundServerId ||
+      scoreLeaseServerId ||
+      previousAvailability === "unknown" ||
+      (site !== "new_remote" &&
+        targetServerAvailability(
+          params.input,
+          site,
+          claims,
+          supportEligibleScoreProjects,
+        ) !== "available"))
+  )
+    return [];
   const targetServerId =
+    site ??
     retainedServerId ??
     scoreLeaseServerId ??
     preferredReusableRemote(
@@ -235,10 +254,12 @@ export function buildCorpScoringRemoteProjectSignals(
               ? "lease"
               : claims.some((c) => c.serverId === server)
                 ? "occupied"
-                : remoteHasEngineCertifiedVisibleAgendaTarget(
+                : targetServerAvailability(
                       params.input,
                       server,
-                    )
+                      claims,
+                      supportEligibleScoreProjects,
+                    ) === "available"
                   ? "reusable"
                   : "uncertified";
         return {

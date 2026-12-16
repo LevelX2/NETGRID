@@ -163,6 +163,155 @@ Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
 Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
 benutzt weiterhin den regulären Zugplaner.
 
+### Stellungsvergleich nach dem ersten Schritt
+
+Der private Simulator kann den Vergleich mit `mode: "evaluate"`,
+`scope: "portfolio"` und `positionPlanning: true` erweitern.
+Angebotsbildung, geschützte Prioritäten, laufende Aufträge und
+Befehlsbindung bleiben gleich. Die Vorschau beginnt erst bei mindestens
+zwei unterscheidbaren, frei wählbaren Einstiegen. Der normale
+Spielbetrieb und die Runner-Planung verwenden diesen Versuch nicht.
+
+1. Die [Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+   bindet die Vorschau an die aktuelle Version. Sie berechnet auch das
+   sofortige Zugende aus derselben Stellung. Eine vorab befüllte
+   Risikoprojektion am Ausführungsbefehl ist dafür nicht erforderlich.
+   Fehlt ein legaler Abschluss, bleibt sein Risiko offen.
+2. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+   prüft die Einstiege reihum. Jeder neue Zweig erhält die aktuell
+   legalen Fortsetzungen aus der Engine nach der vorherigen Aktion.
+   Die Obergrenze liegt bei 24 geprüften Schritten je Vergleich und
+   vier Schritten pro Weg. Zusätzliche Berechnungen des Zugendes und
+   der Runner-Zugriffe zählen separat. Die Grenzen gelten für die
+   Vorschau zusätzlich zur bestehenden Angebotssuche.
+3. Pro Stellung kommen höchstens drei Fortsetzungen verschiedener
+   Priorität weiter. Die Reihenfolge ist Wertung, vorbereitete neu
+   bezahlbare Operation, Entwicklung einer Agenda, bereits angebotene
+   oder durch einen Finanzierungsauftrag belegte Aktion und Geldklick.
+   Bei gleicher Priorität führt die erste passende Engine-Option.
+   Diese Auswahl kann eine bessere Fortsetzung übersehen.
+4. Eine Ziehaktion, neue Karteninformation oder offene Auflösung
+   begrenzt die Aussage. Das Ergebnis unterscheidet fehlende Projektion,
+   ungeklärtes Zugende, vollständigen Weg und Suchgrenze. Ein messbares
+   Zugende hat bei der Wahl der Fortsetzung Vorrang vor offenen Wegen.
+   Jeder zusätzlich bezahlbare Schritt bleibt als Kostennachweis
+   erhalten, auch wenn ein anderer Weg im Vergleich gewinnt.
+5. Die Bewertung erhält aggregierte Vorher- und Nachherwerte,
+   Aktionsarten, Kosten und Restmittel. Der Engine-Zustand, vorläufige
+   Befehle und zukünftige Kennungen bleiben außerhalb der Bewertung.
+   Nur der erste aktuelle Schritt ist gebunden. Im nächsten echten
+   Entscheidungsfenster prüft der Planer die Aufträge neu.
+   Eine Abweichung von der Vorschau ist daher möglich.
+
+### Mehrere Wege zum selben Ziel
+
+Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`
+den [Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+im laufenden Spiel. Die fachlich zulässigen Anfänge stammen aus der
+Zugsuche samt den zusätzlich bewahrten Anfängen je Kandidat. Die
+bisherige Reihenfolge und der bisherige Sieger stehen intern für
+Gleichstand und Kontrolllauf fest. Die [zehn Planmodule](corp-plan-decisions.md)
+melden getrennt, wer den Schritt ausführen soll und welchem Ziel er dient.
+Acht Ziele sind vergleichbar. Bestrafung ausführen und Zug abschließen
+bleiben gebunden. Auch die Bindung an einen laufenden Plan, P1 bis P3,
+sofortiger Wertungsabschluss und bereits zugeteilter Wertungsetat bleiben
+geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
+
+- Für eine andere erste Handlung genügt kein neuer Planname. Ein
+  identischer erster Befehl erzeugt in diesem Versuch kein zweites
+  Trainingsbeispiel. Bei unterschiedlichen Befehlen prüft der Planer
+  die anonymen Folgen einschließlich öffentlich belegtem Runner-Fenster,
+  Kartenfähigkeiten, Anlagekosten, Ertrag und Zeithorizont. Er bündelt
+  nur für den Bewerter ununterscheidbare Beschreibungen. So können auch
+  zwei Verteidigungsvorschläge oder zwei Geldanlagen konkurrieren.
+- Das gewählte Angebot bindet den ausführenden Plan, den Schritt, Karte,
+  Ziel und aktuelle LegalAction. Das Fachmodul darf nach dieser Wahl
+  kein anderes Fort oder einen anderen Geldgeber einsetzen. Ein geänderter
+  Zustand verlangt erneut passende Aufträge und Kosten. Der Bewerter
+  sieht keine IDs, Befehle, Ranglisten oder gegnerischen Geheimnisse.
+- Welche Möglichkeiten die Fachmodule bereits bei der Ermittlung des
+  Bedarfs verwerfen, liegt vor diesem Vergleich. Die Messung unterscheidet
+  Instanzen, Bereitschaft, Routen, konkrete Schritte, Ausführer und Ziel.
+  Eine fehlende eigene Route des Wertungsforts ist erwartbar. Es fordert
+  die tatsächliche Ausführung bei anderen Modulen an.
+
+#### Auswahl von ICE und Wertungsfort
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+stellt für den Versuch weitere einzeln ausführbare Installationen aus
+ihren geprüften Signalen zusammen. Ein Auftrag zum Aufbau eines Forts
+darf auch eine von der Engine bepreiste erste Schicht anbieten. Deren
+Wert als Aufbau und ein bereits finanzierter Schutz sind getrennte
+Eigenschaften. Das [Wertungsfort](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+kann einen ungebundenen Standort mit einem freien, als nutzbar bestätigten
+Fort oder einem Neubau vergleichen. Voraussetzung ist ein offenes
+Investitionsfenster. Ein Ortswechsel ist ausgeschlossen, wenn das Fort
+für eine Agenda reserviert oder nach dem Neubau gerade erst zugeordnet
+worden ist. Auch eine ungeklärte Belegbarkeit sperrt den Wechsel.
+
+Der [Planer](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+prüft jede zusätzliche Variante mit eigener Zuordnung zu Ziel und Bedarf,
+Priorität, Finanzierung, aktueller Aktionsabdeckung und Zugsuche. Der
+ursprüngliche Vorschlag behält sein Suchbudget. Erst wenn die Fortsetzung
+des bisherigen Plans ausscheidet, darf der Bewerter eine andere Variante
+auswählen. Deren Portfolio, Aktionsbindung und Entscheidungsprotokoll
+müssen zusammen übernommen werden. Die Felder `additionalDefense` und
+`alternativeSite` liegen nur im internen Nachweis. Sie kennzeichnen die
+Herkunft eines Angebots und sind keine Merkmale des Bewerters.
+
+#### Nutzen eines Geldschritts
+
+Die [Finanzierungsprüfung](../../../packages/ai/src/plans/corp-credit-use.ts)
+unterscheidet die garantierte Einnahme, die Lücke vor und nach dem
+Schritt, den verbleibenden Klicketat und den Begünstigten. Sie rechnet
+einen bezahlten Folgeschritt nur an, wenn dessen Preis vor dem
+Geldschritt unerreichbar war und anschließend Geld und Klicks reichen.
+Ein gebundener Auftrag zur Finanzierung einer Agenda, einer Verteidigung
+oder einer Operation kann außerdem eine konkrete Schwelle belegen.
+Eine Schwelle mit zu wenig verbleibenden Klicks erhält keinen Bonus für
+die sofortige Umsetzung. Der Beitrag zu einer offenen Reserve bleibt
+getrennt. Eine freie Einnahme ohne Ziel, Reservelücke oder anschließenden
+Einsatz außerhalb der Wirtschaft erhält einen Abschlag.
+
+#### Bedingter ICE-Verkauf
+
+Die [Deckanalyse](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
+verknüpft die Fähigkeit `economy.own_rezzed_ice_liquidation` mit
+ICE aus dem eigenen Deck. Die [Wirtschaft](../../../packages/ai/src/corp/economy/ice-sale-preparation.ts)
+darf im Versuchsmodus die nächste Vorbereitung in P6 anbieten, sobald an
+einem Fort ein gerezztes ICE und eine weitere ICE-Schicht liegen. Sie
+verwendet die tatsächlich definierte Verkaufsaktion, die bekannte eigene
+Quelle und die aktuelle Engine-Aktion. Für eine Installation braucht sie
+ein neues oder leeres, nicht reserviertes Fort sowie die
+[Kostenprojektion](../../../packages/engine/src/game/view/visible-root-rez-preparation-quote.ts)
+der Engine. Bei schon installierter Quelle kommt nur das Rezzen in
+Betracht. Eine gerezzte Quelle braucht keine weitere Vorbereitung.
+
+Die [Suche](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+prüft diese Vorbereitung separat bis zum ersten ausgeführten Schritt.
+Sie beansprucht keinen Suchplatz der Referenz und erscheint auch nicht
+als angenommene Fortsetzung einer anderen Linie. Installation, verbleibende
+Rez-Kosten, späterer Klick, bedingter Erlös, mögliche Rückholung und
+Restschutz sind getrennt. Der garantierte Zufluss bleibt null.
+Die [Engine](../../../packages/engine/src/game/view/visible-corp-ice-sale-quote.ts)
+projiziert die aktuelle Installation, bei Bedarf das Rezzen und für jedes
+zulässige Ziel einen einzelnen Verkauf. Sie verwendet für jeden Schritt
+die tatsächliche Aktion und berechnet danach den Fortzustand einschließlich
+veränderlicher ICE-Wirkungen neu. Die Corp-spezifische Projektion bleibt
+außerhalb des nummerierten Spielerangebots. Ausstehende Entscheidungen,
+fehlende Aktionen oder ungesicherte Sicht lassen die Folge offen.
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts)
+prüft die verbleibenden Schichten gegen die sichtbaren Möglichkeiten des
+Runners. Der Bewerter kennt die Zahl möglicher und geschützter Wege sowie
+Geld und Klicks nach einer geschützten Verwertung. Ein Aufbau erhält nur
+dann einen positiven Vorbereitungswert, wenn ein konkreter, noch offener
+Finanzierungsauftrag im Vergleich erreichbar ist und keine vorrangige
+Gefahr entgegensteht. Der tatsächliche Verkauf verlangt auch im regulären
+Spiel eine frisch gebundene legale Aktion, einen konkreten Finanzierungsbedarf
+und aktualisierten Restschutz. Ein unbekannter oder unzureichender Schutz
+sperrt den Verkauf. Die letzte Schicht wird nie für dieses Angebot verkauft.
+
 ### Dasselbe ICE in der finanzierten Eröffnung
 
 Die Einstufung P3 für einen produktiven Einbau bei materiellem

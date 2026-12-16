@@ -19,6 +19,7 @@ export type CorpCombinationKind =
   | "score_fort"
   | "score_reveal"
   | "convert_agendas"
+  | "ice_sale"
   | "ice_chain";
 
 export type CorpCombination = {
@@ -75,6 +76,7 @@ export function corpDeckCombinations(inventory: Inventory) {
       }
       if (target.type === "ice") {
         if (source.tools.includes("installment")) link("installment");
+        if (has("economy.own_rezzed_ice_liquidation")) link("ice_sale");
         if (has("score.rez_unrezzed_ice")) link("score_rez");
         if (has("score.strengthen_rezzed_ice")) link("score_boost");
         if (has("score.strengthen_fort")) link("score_fort");

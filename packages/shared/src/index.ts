@@ -391,6 +391,7 @@ export type {
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type {
   CorpBoardRunProjection,
+  CorpIceSaleQuote,
   CorpRunStartOptionQuote,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
