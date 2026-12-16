@@ -1,10 +1,8 @@
+import { filterIceStrengthIncrease } from "../../ability-engine/encounter-rolled-ice-subtype";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
-import {
-  definitionFor,
-  mustInstance,
-} from "./card-server-lookup";
+import { definitionFor, mustInstance } from "./card-server-lookup";
 import { cardCounter } from "./turn-flags-counters";
 import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
@@ -38,12 +36,20 @@ export function currentEffectiveIceStrength(
     state,
     iceId,
     base +
-      ice.strengthModifier +
-      scored +
-      cardCounter(state, iceId, "mark") +
+      filterIceStrengthIncrease(state, iceId, ice.strengthModifier) +
+      filterIceStrengthIncrease(state, iceId, scored) +
+      filterIceStrengthIncrease(
+        state,
+        iceId,
+        cardCounter(state, iceId, "mark"),
+      ) +
       iceStrengthModifierBonusFor(state, iceId) +
-      relativeIceStrengthBonusFor(state, iceId) +
-      runBonus -
+      filterIceStrengthIncrease(
+        state,
+        iceId,
+        relativeIceStrengthBonusFor(state, iceId),
+      ) +
+      filterIceStrengthIncrease(state, iceId, runBonus) -
       pattel,
   );
 }

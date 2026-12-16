@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
+      "fullyBrokenIcePassCredits": "{source} : une fois toutes ses routines neutralisées et le passage réussi, la Corpo gagne {credits, plural, one {# crédit} other {# crédits}}.",
       "iceEncounterSubtypeRoll": "{source} : résultat {die}. L’ICE devient {subtype}.",
       "paidFortIceStrength": "{source} : {cost} crédits dépensés. Les ICE de {fort} ont +{amount} en force au prochain tour du Runner.",
       "hardwareActionGrantBought": "{source} : une action supplémentaire réservée à l’installation de matériel.",

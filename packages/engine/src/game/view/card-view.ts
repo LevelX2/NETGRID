@@ -1,4 +1,8 @@
-import { encounterRolledIceSubtypes } from "../../ability-engine/encounter-rolled-ice-subtype";
+import {
+  encounterRolledIceSubtypes,
+  extraNonStrengthIceSubtypes,
+  filterIceStrengthIncrease,
+} from "../../ability-engine/encounter-rolled-ice-subtype";
 import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
@@ -1799,11 +1803,15 @@ function iceStrengthFor(
         : 0;
   const total =
     baseStrength +
-    instance.strengthModifier +
+    filterIceStrengthIncrease(state, iceId, instance.strengthModifier) +
     iceStrengthBonusFor(state, iceId, assumeEncounter, prospectiveRunEffect) +
-    relativeIceStrengthBonusFor(state, iceId) +
-    additionalEncounterStrength +
-    runEncounterBonus -
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      relativeIceStrengthBonusFor(state, iceId),
+    ) +
+    filterIceStrengthIncrease(state, iceId, additionalEncounterStrength) +
+    filterIceStrengthIncrease(state, iceId, runEncounterBonus) -
     pattelsReduction;
   return applyIceCounterStrengthMinimum(state, iceId, total);
 }
@@ -1835,14 +1843,22 @@ function iceStrengthBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceServerId = corpServerIdForInstalledCard(state, iceId);
-  let bonus = scoredFortIceStrengthBonus(state, iceServerId);
+  let bonus = filterIceStrengthIncrease(
+    state,
+    iceId,
+    scoredFortIceStrengthBonus(state, iceServerId),
+  );
   bonus += iceStrengthModifierBonusFor(
     state,
     iceId,
     assumeEncounter ? iceId : state.run?.encounteredIceId,
     prospectiveRunEffect,
   );
-  bonus += cardCounter(state, iceId, "mark");
+  bonus += filterIceStrengthIncrease(
+    state,
+    iceId,
+    cardCounter(state, iceId, "mark"),
+  );
   return bonus;
 }
 
@@ -1912,7 +1928,10 @@ function effectiveSubtypesForCard(
     selectedSubtypes.length > 0
   )
     return stableSubtypeList(selectedSubtypes);
-  return stableSubtypeList(definition.subtypes ?? []);
+  return stableSubtypeList([
+    ...(definition.subtypes ?? []),
+    ...extraNonStrengthIceSubtypes(definition),
+  ]);
 }
 
 function alternateIceSubtypeIsActive(instance: CardInstance): boolean {

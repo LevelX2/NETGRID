@@ -1,3 +1,7 @@
+import {
+  extraNonStrengthIceSubtypes,
+  filterIceStrengthIncrease,
+} from "./encounter-rolled-ice-subtype";
 import { temporaryFortIceStrengthDelta } from "./temporary-fort-ice-strength";
 /**
  * Calculates public ICE strength bonuses from CardImplementation modifiers.
@@ -21,6 +25,7 @@ import {
   activeCardImplementationModifiersForRunnerInstalled,
   activeCardImplementationModifiersForScoredCorpAgendas,
   cardDefinitionForInstance,
+  cardHasNormalizedSubtype,
   cardInstanceFor,
   cardInstanceMatchesModifierAppliesTo,
   isPublicRezzedCorpRootModifier,
@@ -167,6 +172,12 @@ function iceStrengthModifierAppliesToIce(
   )
     return false;
   if (
+    extraNonStrengthIceSubtypes(iceDefinition).length &&
+    modifier.appliesTo.subtype &&
+    !cardHasNormalizedSubtype(iceDefinition, modifier.appliesTo.subtype)
+  )
+    return false;
+  if (
     !cardInstanceMatchesModifierAppliesTo(
       state,
       iceId,
@@ -237,7 +248,7 @@ function currentStrengthContribution(
     cardDefinitionForInstance(state, sourceId).side === "runner" &&
     runnerIceStrengthReductionsIgnored(state, iceId)
     ? 0
-    : amount;
+    : filterIceStrengthIncrease(state, iceId, amount);
 }
 
 function runScopedEncounterStrengthContribution(
@@ -300,7 +311,7 @@ export function iceStrengthModifierBonusFor(
   const fortDelta =
     rawFortDelta && runnerIceStrengthReductionsIgnored(state, iceId)
       ? 0
-      : rawFortDelta;
+      : filterIceStrengthIncrease(state, iceId, rawFortDelta);
   if (!iceInstance.rezzed) {
     let bonus = fortDelta + installedIceCounterStrength(state, iceId);
     if (!isCurrentTemporaryIceEncounter(state, iceId)) return bonus;
@@ -323,7 +334,11 @@ export function iceStrengthModifierBonusFor(
       ) {
         const amount =
           modifier.amount * iceStrengthRepeatCount(state, iceId, modifier);
-        bonus += modifier.operation === "reduce" ? -amount : amount;
+        bonus += filterIceStrengthIncrease(
+          state,
+          iceId,
+          modifier.operation === "reduce" ? -amount : amount,
+        );
       }
     }
     return (
@@ -342,7 +357,11 @@ export function iceStrengthModifierBonusFor(
   let bonus =
     fortDelta +
     encounterIceStrengthBonusFor(state, iceId) +
-    runIceStrengthBonusFor(state, iceId) +
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      runIceStrengthBonusFor(state, iceId),
+    ) +
     installedIceCounterStrength(state, iceId);
   bonus += runScopedEncounterStrengthContribution(
     state,

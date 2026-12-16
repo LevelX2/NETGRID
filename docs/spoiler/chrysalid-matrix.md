@@ -239,7 +239,7 @@ No Puzzle counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C022 · Drehkreuz / Turnstile
 
-**ICE – Code Gate** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**ICE – Code Gate** · Rez 3 · Stärke 0 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c022_turnstile.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** Ignoriere bei Drehkreuz alle Effekte und Marker, die seine Stärke erhöhen. Behandle Drehkreuz für alle anderen Effekte und Marker so, als hätte es zusätzlich die Schlüsselwörter Wall und Sentry. Bricht der Runner alle Subroutinen von Drehkreuz und passiert es erfolgreich, erhalte [1].<br>
 → Beende den Run.
