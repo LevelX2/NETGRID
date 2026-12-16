@@ -233,7 +233,14 @@ bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
 Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
 Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
 ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
-Vollrender erforderlich; `--only-new` bindet vorhandene Vollkarten unverändert.
+Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash jeder
+übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
+Illustrationsbindung ist einmal ein Vollrender nötig. Mit
+`node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne
+Schriftinstallation geprüft werden; der Modus bestätigt keine aktuelle
+Quellenbindung. Der strengere Renderer-Modus `--check` prüft zusätzlich
+Satzquellen, Druckspezifikationen und die aktuellen Illustrationsbindungen.
 Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
 eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
 und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
