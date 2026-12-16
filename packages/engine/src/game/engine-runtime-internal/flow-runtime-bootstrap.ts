@@ -418,6 +418,7 @@ export function configureFlowRuntimeBootstrap() {
         source: `corp.start_of_run_self_ice_move:${run.runId}:${originalServerId}`,
         side: "corp",
         kind: "select_option",
+        presentationKey: "corp_run_start_self_move",
         prompt: "Eigenes ICE beim Runstart verschieben?",
         options: [{ id: "pass", label: "Nicht verschieben" }, ...selfMoves],
         minSelections: 1,

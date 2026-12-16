@@ -3,6 +3,19 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  choicePromptRunnerHardwareReserveRoll:
+    "Roll for hardware installation credits?",
+  choiceHardwareReserveRoll: "Roll the die",
+  choiceHardwareReserveSkip: "Do not roll",
+  choicePromptCorpRunStartSelfMove: "Move your ICE at the start of this run?",
+  choicePromptCorpSwappedIceRez:
+    "Rez one of the swapped pieces of ICE at its normal cost?",
+  choicePromptCorpFortAdvance: "Pay 1 credit to advance a card in this fort?",
+  choicePromptBadPublicityTradeAmount:
+    "Choose how much Bad Publicity to remove",
+  choiceCorpRunStartSelfMove: "Move {card} to {server} ({amount} credits)",
+  choiceCorpFortAdvance: "Pay 1 credit: advance {card}",
+  choiceBadPublicityTradeAmount: "Remove {amount} Bad Publicity",
   actionUpgradeExchange: "Exchange {card} in {server}",
   actionUpgradeExchangeDetails:
     "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
@@ -857,6 +870,21 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choicePromptRunnerHardwareReserveRoll: "Für Hardware-Credits würfeln?",
+  choiceHardwareReserveRoll: "Würfeln",
+  choiceHardwareReserveSkip: "Nicht würfeln",
+  choicePromptCorpRunStartSelfMove:
+    "Eigenes ICE beim Start dieses Runs verschieben?",
+  choicePromptCorpSwappedIceRez:
+    "Eines der vertauschten ICE zu seinen normalen Kosten rezzen?",
+  choicePromptCorpFortAdvance:
+    "1 Credit zahlen, um eine Karte in diesem Fort zu entwickeln?",
+  choicePromptBadPublicityTradeAmount:
+    "Anzahl zu entfernender Punkte schlechter Publicity wählen",
+  choiceCorpRunStartSelfMove:
+    "{card} nach {server} verschieben ({amount} Credit)",
+  choiceCorpFortAdvance: "1 Credit zahlen: {card} entwickeln",
+  choiceBadPublicityTradeAmount: "Schlechte Publicity entfernen: {amount}",
   actionUpgradeExchange: "{card} in {server} austauschen",
   actionUpgradeExchangeDetails:
     "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
@@ -1731,6 +1759,22 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choicePromptRunnerHardwareReserveRoll:
+    "Lancer le dé pour obtenir des crédits d’installation de matériel ?",
+  choiceHardwareReserveRoll: "Lancer le dé",
+  choiceHardwareReserveSkip: "Ne pas lancer le dé",
+  choicePromptCorpRunStartSelfMove:
+    "Déplacer votre glace au début de ce piratage ?",
+  choicePromptCorpSwappedIceRez:
+    "Activer l’une des glaces échangées à son coût normal ?",
+  choicePromptCorpFortAdvance:
+    "Payer 1 crédit pour avancer une carte dans ce fort ?",
+  choicePromptBadPublicityTradeAmount:
+    "Choisir le nombre de points de mauvaise publicité à retirer",
+  choiceCorpRunStartSelfMove: "Déplacer {card} vers {server} ({amount} crédit)",
+  choiceCorpFortAdvance: "Payer 1 crédit : avancer {card}",
+  choiceBadPublicityTradeAmount:
+    "Retirer {amount} point(s) de mauvaise publicité",
   actionUpgradeExchange: "Remplacer {card} dans {server}",
   actionUpgradeExchangeDetails:
     "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",

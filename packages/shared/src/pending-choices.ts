@@ -46,6 +46,11 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
 export type ChoicePresentationKey =
+  | "corp_run_start_self_move"
+  | "corp_swapped_ice_rez"
+  | "corp_printed_fort_advance"
+  | "bad_publicity_trade_amount"
+  | "runner_hardware_reserve_roll"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"

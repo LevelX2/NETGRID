@@ -116,6 +116,63 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "unique_cleanup":
       return uniqueCleanupOption(data);
+    case "runner_hardware_reserve_roll":
+      if (option.value === "roll")
+        return actionPresentationText(locale, "choiceHardwareReserveRoll");
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceHardwareReserveSkip");
+      return undefined;
+    case "bad_publicity_trade_amount":
+      if (
+        Number.isSafeInteger(option.value) &&
+        typeof option.value === "number" &&
+        option.value >= 0
+      )
+        return actionPresentationText(locale, "choiceBadPublicityTradeAmount", {
+          amount: option.value,
+        });
+      return undefined;
+    case "corp_run_start_self_move": {
+      const id = metadata?.sourceDefinitionId;
+      const server = metadata?.targetServerId;
+      const amount = metadata?.creditCost;
+      if (!isCardDefinitionId(id) || !server || amount !== 1) return undefined;
+      return actionPresentationText(locale, "choiceCorpRunStartSelfMove", {
+        card:
+          cardTitle ??
+          requirePublicCardTitle(id, cardPresentationsById, normalizedLocale),
+        server: localizedServerDisplayLabel(server, normalizedLocale),
+        amount,
+      });
+    }
+    case "corp_swapped_ice_rez": {
+      const id = metadata?.targetDefinitionId;
+      const amount = metadata?.creditCost;
+      if (
+        !isCardDefinitionId(id) ||
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 0
+      )
+        return undefined;
+      return actionPresentationText(locale, "choiceRezCardForCredits", {
+        card:
+          cardTitle ??
+          requirePublicCardTitle(id, cardPresentationsById, normalizedLocale),
+        amount,
+        credits: creditLabel(amount),
+      });
+    }
+    case "corp_printed_fort_advance": {
+      const id = metadata?.targetDefinitionId;
+      if (!isCardDefinitionId(id) || metadata?.creditCost !== 1)
+        return undefined;
+      return actionPresentationText(locale, "choiceCorpFortAdvance", {
+        card:
+          cardTitle ??
+          requirePublicCardTitle(id, cardPresentationsById, normalizedLocale),
+      });
+    }
     case "generic_select_option":
       return genericSelectOption(data);
     case "corp_upgrade_exchange":

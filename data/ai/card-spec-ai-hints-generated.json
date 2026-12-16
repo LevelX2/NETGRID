@@ -60280,6 +60280,7 @@
         "roles": ["ice", "sentry_ice"],
         "planRoles": ["protect_remote"],
         "valueHints": {},
+        "functionSignals": ["advance.corp_optional_paid_same_fort"],
         "tacticSignals": ["corp.remote_protection"],
         "actionTacticSignals": ["corp.remote_protection"],
         "conditions": [
@@ -60318,6 +60319,7 @@
         "roles": ["operation"],
         "planRoles": ["protect_remote"],
         "valueHints": {},
+        "functionSignals": ["ice.swap_installed_and_optionally_rez"],
         "tacticSignals": ["corp.remote_protection"],
         "actionTacticSignals": ["corp.remote_protection"],
         "costProfile": { "clicks": 1, "credits": 0 },
@@ -60345,6 +60347,7 @@
         "planRoles": ["protect_remote"],
         "valueHints": {},
         "strategicRole": ["defensive_tool"],
+        "functionSignals": ["defense.conditional_asset_trash_prevention"],
         "tacticSignals": ["corp.remote_protection"],
         "actionTacticSignals": ["corp.remote_protection"],
         "costProfile": { "clicks": 1, "credits": 2 },
@@ -60373,6 +60376,10 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           { "capabilityKey": "play_forgo_action_trade_agenda_for_publicity" }
+        ],
+        "functionSignals": [
+          "economy.corp_action_debt",
+          "bad_publicity.trade_agenda_points"
         ],
         "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {

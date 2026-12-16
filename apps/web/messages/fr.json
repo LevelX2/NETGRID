@@ -2177,6 +2177,7 @@
         "identity": "Identité"
       },
       "subtype": {
+        "x": "X",
         "rockerboy": "Rockerboy",
         "cop": "Policier",
         "netrunner": "Netrunner",
