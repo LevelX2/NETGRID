@@ -229,6 +229,12 @@ describe("entering a match", () => {
         matchStart: deriveMatchStart(preferences),
         aiTraceStartMode: "off",
         isPublic: false,
+        lobbySetup: {
+          options: { access: "private", tags: [] },
+          pin: "",
+          setPin: vi.fn(),
+          setOptions: vi.fn(),
+        },
         effectiveStartMatchFormat: "rules_match",
         effectiveAgendaTarget: 7,
         gameMode: "human_vs_human",
@@ -562,6 +568,92 @@ function deferred<T>() {
   });
   return { promise, resolve };
 }
+
+describe("cancelling the human lobby from the practice tab", () => {
+  function waiting(): ApiLobbyPayload {
+    const participant = {
+      connected: true,
+      connectionQuality: "online" as const,
+      runnerDeckReady: true,
+      corpDeckReady: true,
+      ready: false,
+    };
+    return {
+      ...lobbyView(2),
+      matchStatus: "pending",
+      startLobby: {
+        hostReady: false,
+        joinerReady: false,
+        participants: {
+          player_a: { ...participant, displayName: "Alex" },
+          player_b: { ...participant, displayName: "Ada" },
+        },
+        sideAssignment: { runnerPlayer: "player_a", corpPlayer: "player_b" },
+        matchFormat: "rules_match",
+        countdownSeconds: 3,
+        cardPool: "originalset",
+        rulesFormatId: "unlimited",
+        chatMessages: [],
+        agendaPointsToWin: 7,
+        traceRulesProfile: "modern_open",
+      },
+    };
+  }
+  it.each(["pending", "ready_check"] as const)(
+    "uses only the host session for %s",
+    async (matchStatus) => {
+      const ui = setup();
+      const view = { ...waiting(), matchStatus };
+      ui.sessionState.acceptView(view, ui.sessionState.captureSession());
+      io.postJson.mockResolvedValue({
+        ok: true,
+        actorPayload: { ...view, matchVersion: 3, matchStatus: "cancelled" },
+      });
+      expect(await ui.lifecycle.cancelPracticeLobby(session.matchId, 2)).toBe(
+        true,
+      );
+      expect(io.postJson).toHaveBeenCalledExactlyOnceWith(
+        "/api/matches/example/cancel",
+        { side: session.side, sessionToken: session.sessionToken },
+      );
+      expect(ui.closeSocket).toHaveBeenCalledOnce();
+    },
+  );
+  it("rejects foreign, stale, non-host, countdown and active requests before posting", async () => {
+    const ui = setup();
+    const cancel = ui.lifecycle.cancelPracticeLobby;
+    expect(await cancel(session.matchId, 1)).toBe(false);
+    const binding = ui.sessionState.captureSession();
+    const view = waiting();
+    ui.sessionState.acceptView(view, binding);
+    expect(await cancel("other", 2)).toBe(false);
+    expect(await cancel(session.matchId, 1)).toBe(false);
+    ui.sessionState.acceptView({ ...view, matchStatus: "countdown" }, binding);
+    expect(await cancel(session.matchId, 2)).toBe(false);
+    ui.sessionState.acceptView(
+      {
+        ...view,
+        startLobby: {
+          ...view.startLobby!,
+          sideAssignment: { runnerPlayer: "player_b", corpPlayer: "player_a" },
+        },
+      },
+      binding,
+    );
+    expect(await cancel(session.matchId, 2)).toBe(false);
+    expect(io.postJson).not.toHaveBeenCalled();
+  });
+  it("keeps the host connected on a rejected cancellation", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(waiting(), ui.sessionState.captureSession());
+    io.postJson.mockResolvedValue({ ok: false, error: { code: "rejected" } });
+    expect(await ui.lifecycle.cancelPracticeLobby(session.matchId, 2)).toBe(
+      false,
+    );
+    expect(ui.closeSocket).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().view?.matchStatus).toBe("pending");
+  });
+});
 
 describe("incoming match updates", () => {
   it("keeps the active board and recovery data on delayed lobby and foreign state messages", () => {

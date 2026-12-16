@@ -33,6 +33,7 @@ import { visibleRunnerInstallDiscountQuote } from "./view/runner-install-discoun
 import { visibleRunnerTrashCostReductionQuote } from "./view/runner-trash-cost-reduction-quote";
 import { visibleRunnerPreEncounterInstallQuote } from "./view/runner-pre-encounter-install-quote";
 import { visibleRunnerInitialPoolInstallQuote } from "./view/runner-initial-pool-install-quote";
+import { visibleCorpIceSaleQuote } from "./view/visible-corp-ice-sale-quote";
 import { projectLegalActionForQuote } from "./action-quote-projection";
 import { visibleRunnerPrivateRdOrderQuote } from "./view/runner-private-rd-order-quote";
 import { runnerDrawTaxQuote } from "./view/runner-draw-tax-quote";
@@ -785,6 +786,12 @@ export function buildLegalActions(
     );
     if (maintenanceDraw)
       action.runnerNormalMaintenancePreparationQuote = maintenanceDraw;
+    const sale = visibleCorpIceSaleQuote(host.state, action, (state, id) => {
+      if (!defaultHostFactory)
+        throw Error("corp_ice_sale:missing_projection_host");
+      return buildLegalActionsUnchecked(defaultHostFactory(state), "corp", id);
+    });
+    if (sale) action.corpIceSaleQuote = sale;
     const handPreparation = visibleCorpHandPreparationQuote(
       host.state,
       action,

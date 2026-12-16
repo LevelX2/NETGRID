@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 66 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 68 von 77 Karten spielbar
 
 ### Agenda
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 46 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 66 von 77 Karten spielbar
 
 ### Programm
 
@@ -946,7 +946,7 @@ Gain [1] when you install Icepick™ Prototype.
 
 #### RIP-R008 · Heimtückischer Bug / Insidious Bug
 
-**Programm – Virus** · Installation 3 · MU 1 · Uncommon · **Implementiert** (App-ID 1185) · PDF S. 1 · Zeile 2 · Spalte 4
+**Programm – Virus** · Installation 3 · MU 1 · Uncommon · [ID 1185](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r008_insidious-bug.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 4
 
 **DE** Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.<br>
 Die Korp darf alle Virus-Counter entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.

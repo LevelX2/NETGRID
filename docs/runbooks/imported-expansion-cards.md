@@ -1,10 +1,10 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **124 Karten**:
-**15 aus Chrysalid Matrix und 109 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Von den **139 übernommenen Karten** stammen
+**15 aus Chrysalid Matrix und 124 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,13 +13,13 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 109 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 124 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **107 Karten**
-sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
-noch keine spielbaren Katalogeinträge.
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **89 Karten**
+sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt.
+Davon entfallen 59 auf Chrysalid Matrix und 30 auf Repeat Intrusion Patterns.
 
 ## Übernommene Karten
 
@@ -149,6 +149,21 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R034 |   1211 | [Teamwork](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec.ts)                                         | Prep      | Installierte Cyberpunk-Ressourcen bestimmen die tatsächliche Creditmenge und den gebundenen Finanzierungswert.                                                             | Eigene Vollkarte in DE und EN                   |
 | RIP-R038 |   1215 | [Bio-Status Implants](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts)                   | Hardware  | T: Draw 2 ist Quellen-Trash als Aktivierungskosten plus normaler Draw; keine Aktionskosten hineinlesen.                                                                    | Eigene Vollkarte in DE und EN                   |
 | RIP-R054 |   1258 | [Derek, Street Ronin](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec.ts)                    | Ressource | Trashkosten von Nodes/Upgrades um 1 senken, mindestens 0; mehrere Kopien addieren sich. Korp darf 1 Aktion und 1 Credit für einen verhinderbaren Quellentrash zahlen.      | Eigene Vollkarte in DE und EN                   |
+| RIP-R008 | 1185 | [Insidious Bug](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r008_insidious-bug.card-spec.ts) | Programm – Virus | Marker auf passierten ungerezzten ICE verhindern ab dem zweiten Marker das Rezzen. | Eigene Vollkarte in DE und EN |
+| RIP-R009 | 1186 | [Invalidator](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r009_invalidator.card-spec.ts) | Programm | Erlaubt den Trash einer Agenda, die beim Zugriff nicht gestohlen werden kann. | Eigene Vollkarte in DE und EN |
+| RIP-R020 | 1197 | [Celeritine™ Booster](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r020_celeritine-booster.card-spec.ts) | Prep | Gibt 6 Credits für den Run und fordert danach 6 Credits und 1 unverhinderbaren Fleischschaden. | Eigene Vollkarte in DE und EN |
+| RIP-R025 | 1202 | [Exposure Run](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r025_exposure-run.card-spec.ts) | Prep | Ein AP-ICE oder Hinterhalt beim Run auf ein Nebenfort löst die Auszahlung für Media und Rockerboy aus. | Eigene Vollkarte in DE und EN |
+| RIP-R033 | 1210 | [Status Report Request](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r033_status-report-request.card-spec.ts) | Prep | Erfolgreicher HQ-Run ersetzt den Zugriff durch −2 Stärke für ICE an F&E bis Zugende. | Eigene Vollkarte in DE und EN |
+| RIP-R039 | 1277 | [Celeritine™ Auto-Inject](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec.ts) | Hardware | Gibt zu Runbeginn 3 Credits und verlangt sie am Ende zurück. Ab dem zweiten Run entsteht Fleischschaden. | Eigene Vollkarte in DE und EN |
+| RIP-R041 | 1278 | [Interface Upgrade](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec.ts) | Hardware | Vier erneuerbare Credits für Deckinstallationen. Eigener Trash trifft Deck und nicht kybernetische Hardware. | Eigene Vollkarte in DE und EN |
+| RIP-R043 | 1276 | [Remote Video Interface](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r043_remote-video-interface.card-spec.ts) | Hardware | Erlaubt den Verzicht auf den Diebstahl und eine Creditaktion nach einem Zugriff ohne Diebstahl. | Eigene Vollkarte in DE und EN |
+| RIP-R044 | 1279 | [Skin Inductance 'Trodes](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r044_skin-inductance-trodes.card-spec.ts) | Hardware | Ignoriert AP-Subroutinen, Netzwerk- und Hirnschaden während des Runs. Begegnungen haben +2 ICE-Stärke. | Eigene Vollkarte in DE und EN |
+| RIP-R048 | 1281 | [Arasaka License](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec.ts) | Ressource – License | Beim Run entweder −1 Stärke für alle ICE oder Grundstärke 0 für Code Gates oder Walls. | Eigene Vollkarte in DE und EN |
+| RIP-R053 | 1282 | [Danshi License](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r053_danshi-license.card-spec.ts) | Ressource – License | Entfernt einzelne oder alle Tags und lässt bei Korp-Trash Karten ziehen. | Eigene Vollkarte in DE und EN |
+| RIP-R059 | 1283 | [Infocomp License](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r059_infocomp-license.card-spec.ts) | Ressource – License | Wählbarer Agendatyp mit einem zusätzlichen Punkt bei passender Agenda. | Eigene Vollkarte in DE und EN |
+| RIP-R061 | 1280 | [Life is Good](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec.ts) | Ressource – BBS | Mischt den Stack zur privaten Vorschau der obersten Karte und erlaubt das Mischen des Heaps. | Eigene Vollkarte in DE und EN |
+| RIP-R064 | 1284 | [Microtech License](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r064_microtech-license.card-spec.ts) | Ressource – License | Nach erfolgreichem F&E-Run die oberste Karte verdeckt trashen. Trasht die Korp die Lizenz, darf sie alle Archivkarten in F&E mischen. | Eigene Vollkarte in DE und EN |
+| RIP-R076 | 1285 | [WorldSat License](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec.ts) | Ressource – License | Einmal pro Zug alle Subroutinen gegen die nächste Aktion brechen. | Eigene Vollkarte in DE und EN |
 
 Originaltitel und vorhandene Untertypen bleiben in der kanonischen Untertypen-Schreibweise erhalten. Die CardSpecs führen
 den englischen Regeltext und eine deutsche Fassung. Microkernal behält die
@@ -174,7 +189,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 109 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 124 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -335,7 +350,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 48 offen
+### Repeat Intrusion Patterns: 30 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -353,34 +368,19 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C074 | Roanoke City Grid            | E      | Örtliche Installation mit anschließender Würfel-Entwicklung oder Quellenverlust als eine Sequenz.                             |
 | RIP-C075 | Scalper Mattison             | G      | Runlang fortbestehendes absolutes Trashverbot und Rückgabe entwickelter Root-Karten beim Source-Trash.                        |
 | RIP-C076 | Shanghai City Grid           | E      | Nach Passage des letzten ICE würfeln, Run am ersten ICE fortsetzen und Jack-out-Preis binden.                                 |
-| RIP-R008 | Insidious Bug                | E      | Passage ungerezzter ICE vergibt Virusmarker, die ab zwei Markern Rez blockieren; neue Viruswirkung.                           |
-| RIP-R009 | Invalidator                  | E      | Bei nicht wertbarer Agenda eine optionale Trashroute anbieten statt normalem Steal-/Access-Abschluss.                         |
 | RIP-R014 | Perpetual Access             | G      | Alle RIP-Vergaben auf eine Nichtbreaker-Quelle umleiten, anschließend Schwellen-Selbsttrash am Runende.                       |
 | RIP-R016 | Rifle                        | E      | Stärkegebundener Würfel-Bypass eines Nichtbreakers mit Kernschadenalternative und vollständigem Stealthverlust.               |
-| RIP-R020 | Celeritine Booster           | E      | 6 Credits geben und nach Run volle 6 zurückfordern plus Meat-Schaden; kein bloßer ungenutzter Temporärrest.                   |
-| RIP-R025 | Exposure Run                 | E      | Remote-Run mit Auszahlung pro AP-Begegnung/Ambush-Zugriff nach Media-/Rockerboy-Zahl.                                         |
 | RIP-R026 | Hidden Information           | G      | Korp-Annahme eines konkreten Virusabbau-/Creditangebots als gebundene zweiseitige Wahl.                                       |
 | RIP-R029 | Insider Negotiations         | G      | Runner-Agendapunkte gegen angenommenen verdeckten R&D-Mill tauschen.                                                          |
 | RIP-R031 | Retraction Offer             | G      | Bad-Publicity-Abbau nur gegen vereinbarte Korp-Zahlung und echte Annahme.                                                     |
-| RIP-R033 | Status Report Request        | E      | HQ-Erfolg ohne Zugriff, danach R&D-ICE für den Restzug schwächen; anderer Ziel-/Dauerumfang als Runbonus.                     |
-| RIP-R039 | Celeritine Auto-Inject       | E      | Runstartkredit mit voller späterer Rückzahlung und Schaden ab dem zweiten Run des Zuges.                                      |
 | RIP-R040 | HQ Access Shunt              | G      | Persistente Umleitung zentraler Stapelzugriffe aus installierter Hardware; Mehrfach-Shunts brauchen klare Ersatzreihenfolge.  |
-| RIP-R041 | Interface Upgrade            | E      | Recurring Credits nur für Deckinstallation und selektiver Hardware-Trash beim Trash der Quelle.                               |
 | RIP-R042 | R&D Access Shunt             | G      | Wie HQ Access Shunt in Gegenrichtung; logischer Erfolg, tatsächlicher Stapel und Root-Zugriffe sauber trennen.                |
-| RIP-R043 | Remote Video Interface       | E      | Agenda freiwillig nicht werten und ungewerteten Agenda-Zugriff als Bedingung für Creditaktion festhalten.                     |
-| RIP-R044 | Skin Inductance 'Trodes      | E      | Run mit ignorierten AP-Subroutinen/Net-/Kernschaden und +2 ICE-Stärke; aktueller Event-Stärkedelta ist nur negativ.           |
-| RIP-R048 | Arasaka License              | E      | Lizenzexklusivität, gewählte Basisstärke 0 und Korp-Trashfolge; erster −1-Run wiederverwendet vorhandenen Kern.               |
-| RIP-R053 | Danshi License               | E      | Lizenzexklusivität, alle Tags gegen Aktion plus 4 Credits und Draw nur bei Trash durch Korp; Einzel-Tagabbau vorhanden.       |
 | RIP-R055 | EBM License                  | G      | Hardware-Trash durch Handrückgabe ersetzen; nach gegnerischem Lizenztrash sofort kostenlose Hardwareinstallation.             |
 | RIP-R058 | Hollow Victory               | G      | Korp-Bonus einer gerade gewerteten Agenda unterbrechen/unterdrücken; Umfang des Begriffs Bonus vorab klären.                  |
-| RIP-R059 | Infocomp License             | E      | Lizenzgruppe und wählbarer Agenda-Subtype mit dauerhaftem Steal-Punktebonus.                                                  |
 | RIP-R060 | Inside Information           | G      | Beliebige ICE-Subroutinenwirkung verhindern; weder Bruch noch bloße Schadens-/Programmtrash-Prevention genügt.                |
-| RIP-R061 | Life is Good                 | E      | Stack mischen und nur oberste Karte anschauen sowie Heap gezielt mischen; neue Such-/Shuffle-Effektvarianten.                 |
 | RIP-R062 | Linc, Patchman               | E      | Ersten Meat-Schadenspunkt durchlassen und danach drei pro Zug verhindern; genaue gedruckte Zählregel klären.                  |
 | RIP-R063 | Lylewood, Private Operator   | E      | Absolutes Korp-Trashverbot für Hardware statt freiwilliger bezahlter Prevention.                                              |
-| RIP-R064 | Microtech License            | E      | Lizenzgruppe, bedingter verdeckter R&D-Mill und optionales Archives-Recycling durch Korp beim Lizenztrash.                    |
 | RIP-R065 | Nash, Nomad Scout            | E      | Korp darf andere Ressourcen nicht trashen; Ausnahme für alle Nash-Kopien als Legalitätsregel.                                 |
 | RIP-R067 | Roberto, Obvious Hacker      | E      | −2 Basislink und generelles Tracebruchverbot; Einkommen und Korp-Quellentrash passen bereits.                                 |
 | RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
 | RIP-R075 | WNS License                  | G      | Agenda-Siegbedingung sperren, Steals in Bad Publicity umsetzen und Korp-Trashfolge; neuer Sieg-Eligibility-Owner.             |
-| RIP-R076 | WorldSat License             | E      | Gesamtbruch aus Ressource gegen zukünftige Aktionsschuld, einmal pro Zug; andere Kosten als Überlastung.                      |

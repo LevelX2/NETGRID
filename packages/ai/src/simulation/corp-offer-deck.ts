@@ -85,6 +85,11 @@ export function corpOfferDeck(
           preferFourAdvanceWindow: !!reviewed.preferFourAdvanceWindow,
           raceAfterFreePass: !!reviewed.raceAfterFreePass,
           reuseFinancedFort: !!reviewed.reuseFinancedFort,
+          preferredCombination:
+            reviewed.preferBankedTransfer &&
+            automatic.combinations.some((x) => x.kind === "transfer")
+              ? ("transfer" as const)
+              : null,
         }
       : null,
     external: advice

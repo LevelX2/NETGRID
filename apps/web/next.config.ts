@@ -28,6 +28,14 @@ const releaseCardIndex = process.env.NETGRID_RELEASE_CARD_INDEX;
 if (releaseBuild && !releaseCardIndex)
   throw new Error("release_card_index_required");
 
+// Linux source archives carry Git metadata from the exporting checkout.
+const archiveBuild =
+  releaseBuild &&
+  process.platform === "linux" &&
+  process.env.NETGRID_LINUX_BUILD_INFO
+    ? JSON.parse(process.env.NETGRID_LINUX_BUILD_INFO)
+    : undefined;
+
 const nextConfig: NextConfig = {
   // Leave the bottom edge free for hand and decision controls in development.
   devIndicators: { position: "top-left" },
@@ -58,6 +66,12 @@ const nextConfig: NextConfig = {
       "",
     ),
     NEXT_PUBLIC_NETGRID_BUILD_DIRTY: String(gitStatus.length > 0),
+    ...(archiveBuild && {
+      NEXT_PUBLIC_NETGRID_BUILD_NUMBER: archiveBuild.buildNumber,
+      NEXT_PUBLIC_NETGRID_BUILD_COMMIT: archiveBuild.commit,
+      NEXT_PUBLIC_NETGRID_BUILD_SOURCE_DATE: archiveBuild.sourceDate,
+      NEXT_PUBLIC_NETGRID_BUILD_DIRTY: String(archiveBuild.dirty),
+    }),
   },
   ...(allowedDevOrigins.length > 0 ? { allowedDevOrigins } : {}),
   ...(releaseBuild

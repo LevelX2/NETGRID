@@ -607,6 +607,7 @@ function currentParentFundingActions(
 export function corpEconomyPriorityClass(
   signal: CorpEconomyNeedSignal,
 ): PriorityClass {
+  if (signal.kind === "develop_campaign" && signal.liquidation) return "P6";
   if (signal.kind === "restore_income")
     return signal.reserveDraw && signal.quote.currentCost.credits === 0
       ? "P4"

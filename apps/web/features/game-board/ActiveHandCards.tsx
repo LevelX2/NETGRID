@@ -91,9 +91,9 @@ export function ActiveHandCards({
                 displayCard,
                 corpScoreAreaCards,
               ),
-              ...fieldChoiceCardProps(card),
             }
           : {})}
+        {...fieldChoiceCardProps(card)}
         {...(discardOption
           ? {
               discardShortcut: {

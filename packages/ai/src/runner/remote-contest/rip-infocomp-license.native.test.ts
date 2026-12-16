@@ -1,3 +1,5 @@
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
@@ -139,5 +141,100 @@ it.each(["install_card", "trigger_ability"] as const)(
       }).legalActions.find((a) => a.actionId === correct.actionId)
         ?.runnerAgendaSubtypePreparationQuote,
     ).toBeUndefined();
+  },
+);
+
+it.each(
+  (["research", "gray_ops", "black_ops"] as const).flatMap((subtype) =>
+    [false, true].flatMap((change) =>
+      [false, true].map((reversed) => ({ subtype, change, reversed })),
+    ),
+  ),
+)(
+  "prepares $subtype before the visible steal surcharge (change $change, reversed $reversed)",
+  ({ subtype, change, reversed }) => {
+    for (const credits of [9, 10, 11]) {
+      resetResidentPlanPortfolioMemory();
+      const f = infocompFixture(
+        "lic-test-gray_ops-true-10",
+        change ? (subtype === "research" ? "gray_ops" : "research") : undefined,
+        subtype,
+      );
+      const s = f.state;
+      const fort = s.corp.servers.find((x) => x.id === f.target)!;
+      const tax = addRezzedCorpRootForTest(s, 578, fort.id, "known-tax");
+      if (reversed) fort.root.reverse();
+      s.runner.credits = credits;
+      s.runner.clicks = change ? 3 : 2;
+      s.agendaPointsToWin = 3;
+      s.corp.credits = 0;
+      const branch = `tax-${subtype}-${change}-${reversed}-${credits}`;
+      const d = native(s, branch);
+      const correct = d.input.legalActions.find(
+        (a) => a.source === f.source && a.payload?.selectedSubtype === subtype,
+      )!;
+      if (credits < 10) {
+        expect(correct.runnerAgendaSubtypePreparationQuote).toBeUndefined();
+        const prepared = play(s, correct);
+        const run = native(prepared, branch);
+        expect(
+          finish(
+            play(prepared, run.action, run.decision.selectedChoices),
+            branch,
+          ).winner,
+        ).not.toBe("runner");
+        continue;
+      }
+      expect(correct.runnerAgendaSubtypePreparationQuote).toMatchObject({
+        targetServerId: f.target,
+        subtype,
+        creditsAfterVictory: credits - 10,
+      });
+      expectCurrentPlanBinding(d.input, d.decision, {
+        root: "runner.contest_remote",
+        executor: "runner.contest_remote",
+      });
+      expect(d.action.actionId).toBe(correct.actionId);
+      const prepared = play(s, d.action, d.decision.selectedChoices);
+      const run = native(prepared, branch);
+      expect(run.action).toMatchObject({
+        type: "start_run",
+        payload: { serverId: f.target },
+      });
+      const won = finish(
+        play(prepared, run.action, run.decision.selectedChoices),
+        branch,
+      );
+      expect(won.winner).toBe("runner");
+      const trashed = won.cardInstances[tax]!.zone.zone === "archives";
+      expect(won.runner.credits).toBe(credits - 10 - Number(trashed));
+      expect(won.runner.scoreArea).toContain(f.agenda);
+      expect(
+        replayEvents(s, won.eventLog.slice(s.eventLog.length)),
+      ).toMatchObject({ ok: true, actualFinalStateHash: hashState(won) });
+      const direct = d.input.legalActions.find(
+        (a) => a.type === "start_run" && a.payload?.serverId === f.target,
+      )!;
+      expect(finish(play(s, direct), branch + "-direct").winner).not.toBe(
+        "runner",
+      );
+      const tooLate = structuredClone(s);
+      tooLate.runner.clicks--;
+      expect(
+        buildAiDecisionInput(tooLate, "runner", {
+          ownDeckSnapshot: d.input.ownDeckSnapshot!,
+        }).legalActions.some((a) => a.runnerAgendaSubtypePreparationQuote),
+      ).toBe(false);
+      const hidden = structuredClone(s);
+      Object.assign(hidden.cardInstances[tax]!, {
+        faceup: false,
+        rezzed: false,
+      });
+      expect(
+        buildAiDecisionInput(hidden, "runner", {
+          ownDeckSnapshot: d.input.ownDeckSnapshot!,
+        }).legalActions.some((a) => a.runnerAgendaSubtypePreparationQuote),
+      ).toBe(false);
+    }
   },
 );

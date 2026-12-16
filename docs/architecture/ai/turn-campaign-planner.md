@@ -1036,6 +1036,13 @@ Stellung. Nur der Zugabschluss wird vorab ausgeführt. Die freien
 Runner-Entscheidungen und die tatsächlichen Ausgaben gehören zur
 nachträglichen Prüfung. Die Zugrestsuche bleibt unverändert.
 
+Die [freie Aufgabenwahl nach der Eröffnung](corp-plan-contracts.md#freie-aufgaben-im-laufenden-spiel)
+verwendet ebenfalls die aktuelle Suchfront und die je Anfang belegten
+Linien. Nur im Simulator ist die Grenze zwischen P4, P5 und P6 für
+diese drei Aufgaben durchlässig. Die Prüfung bestehender Bindungen
+findet vor jedem Aufruf statt. Erst die bestätigte Ausführung zählt
+für die [Lernserie](learned-evaluation.md#aufgabenwahl-im-laufenden-spiel).
+
 **Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
 zugelassenen P4-Einbauten aus HQ verbindet
 [`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)

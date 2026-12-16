@@ -69,6 +69,8 @@
     "test:display-assets": "node --test scripts/activate-card-image-manifests.test.mjs",
     "check:release-boundary:selftest": "node scripts/check-release-product-boundary.mjs --self-test",
     "check:release-card-index": "node scripts/check-release-card-index.mjs",
+    "build:linux-release-output": "node scripts/linux/build.mjs",
+    "smoke:linux-release-output": "node scripts/linux/smoke.mjs",
     "build:windows-release-output": "node scripts/build-windows-release-output.mjs && node scripts/check-windows-release-output.mjs",
     "build:windows-installer": "powershell -ExecutionPolicy Bypass -File scripts/build-windows-installer.ps1",
     "test:windows-installer:e2e": "powershell -ExecutionPolicy Bypass -File scripts/run-windows-installer-e2e.ps1 -BaseRoot output/windows-installer-e2e/base -UpdateRoot output/windows-installer",

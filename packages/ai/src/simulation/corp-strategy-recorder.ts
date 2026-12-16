@@ -412,6 +412,7 @@ export function createCorpStrategyRecorder(
           index,
           version: before.stateVersion,
           decisionId: input.decisionId,
+          combinations: preparation.automatic.combinations,
           ...(experiment.scope ? { scope: experiment.scope } : {}),
           ...(experiment.mode === "opening" && experiment.actionIndex === index
             ? {
@@ -453,7 +454,11 @@ export function createCorpStrategyRecorder(
         } satisfies import("../plans/corp-strategy-choice").CorpStrategyRequest;
       }
     },
-    finish(summary: AiSimulationSummary, study: CorpStudyBatch) {
+    finish(
+      summary: AiSimulationSummary,
+      study: CorpStudyBatch,
+      reviews?: readonly import("../plans/corp-position-plan").CorpPlanReview[],
+    ) {
       if (
         closed ||
         study.source.corpDeckHash !== preparation.binding.deckHash ||
@@ -539,6 +544,7 @@ export function createCorpStrategyRecorder(
       }
       return {
         schema: "corp-strategy-v8" as const,
+        ...(reviews ? { positionReviews: structuredClone(reviews) } : {}),
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,
         preparation,

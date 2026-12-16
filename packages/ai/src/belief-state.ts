@@ -3215,10 +3215,11 @@ function parseActor(actor: unknown): Side | "system" {
 
 function hasBreakerSubtype(card: VisibleCard): boolean {
   return (
-    card.subtypes?.some(
-      (subtype) =>
-        subtype === "fracter" || subtype === "decoder" || subtype === "killer",
-    ) ?? false
+    card.known === true &&
+    card.type === "program" &&
+    card.subtypes?.some((subtype) =>
+      ["icebreaker", "fracter", "decoder", "killer"].includes(subtype),
+    ) === true
   );
 }
 

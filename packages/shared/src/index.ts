@@ -399,6 +399,7 @@ export type {
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type {
   CorpBoardRunProjection,
+  CorpIceSaleQuote,
   CorpRunStartOptionQuote,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
@@ -515,6 +516,8 @@ export {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
 } from "./api-contracts";
 export type {
+  ApiAdminInvitation,
+  ApiInvitationAction,
   ApiAccountActivePublicMatchIds,
   ApiAccountMatchHistory,
   ApiAccountMatchHistoryEntry,
@@ -728,3 +731,5 @@ export {
   type AiTurnPlanningDebug,
 } from "./ai-turn-planning-debug";
 export { sanitizeAiDecisionDebug } from "./ai-decision-sanitizer";
+
+export * from "./lobby-options";

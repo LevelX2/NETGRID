@@ -30,6 +30,8 @@ export const API_USER_ERROR_CODES = [
   "host_required",
   "invalid_action_receipt",
   "invalid_token",
+  "invalid_lobby_pin",
+  "invalid_lobby_options",
   "join_corp_deck_missing",
   "join_deck_invalid",
   "deck_format_invalid",

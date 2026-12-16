@@ -55,7 +55,7 @@ function request(state: GameState, version: number): ChoiceRequest {
     : state.runner.stack
         .slice()
         .sort()
-        .flatMap((id) => {
+        .map((id) => {
           const card = state.cardInstances[id],
             def = definitionFor(state, id);
           if (
@@ -66,25 +66,22 @@ function request(state: GameState, version: number): ChoiceRequest {
             card.controller !== "runner"
           )
             throw Error("run_hardware_stack_inconsistent");
-          if (
-            def.type !== "hardware" ||
-            def.installCost == null ||
-            def.installCost > limit ||
-            !runnerInstallCapabilitiesMet(state, def)
-          )
-            return [];
-          return [
-            {
-              id,
-              value: id,
-              label: def.title,
-              metadata: {
-                targetCardInstanceId: id,
-                targetDefinitionId: def.id,
-                targetServerId: run.attackedServerId,
-              },
+          const selectable =
+            def.type === "hardware" &&
+            def.installCost != null &&
+            def.installCost <= limit &&
+            runnerInstallCapabilitiesMet(state, def);
+          return {
+            selectable,
+            id,
+            value: id,
+            label: def.title,
+            metadata: {
+              targetCardInstanceId: id,
+              targetDefinitionId: def.id,
+              targetServerId: run.attackedServerId,
             },
-          ];
+          };
         });
   return {
     choiceId: `${source}:${run.runId}:${version}`,
@@ -92,7 +89,17 @@ function request(state: GameState, version: number): ChoiceRequest {
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: sourceDefinitionId,
     side: "runner",
-    kind: "select_option",
+    kind: search ? "select_option" : "select_cards",
+    ...(!search && {
+      cardSearchPresentation: {
+        sourceZone: "stack" as const,
+        destination: "install_hardware" as const,
+        selectableFilter: "hardware" as const,
+        reveal: "public" as const,
+        shuffleAfter: true,
+        showNonMatchingCards: true,
+      },
+    }),
     stateVersion: version,
     minSelections: 1,
     maxSelections: 1,
@@ -148,7 +155,7 @@ export function resolveRunHardwareSearch(
     player.side !== "runner" ||
     action.payload?.choiceId !== choice.choiceId ||
     ids.length !== 1 ||
-    !choice.options.some((o) => o.id === ids[0]) ||
+    !choice.options.some((o) => o.id === ids[0] && o.selectable !== false) ||
     JSON.stringify(choice) !==
       JSON.stringify(request(state, state.stateVersion))
   )

@@ -207,7 +207,30 @@ export function witnessKnownAgendaVictory(
   if (current.activeSide !== "runner") return;
   const offered = actions(current);
   if (active.accessedCardId) {
-    if (active.accessedCardId !== agendaId) return;
+    if (active.accessedCardId !== agendaId) {
+      // Only a public, already active root may precede the known agenda.
+      // Declining to trash preserves its costs for the actual steal transition.
+      const id = active.accessedCardId;
+      const root = paid.corp.servers.find((s) => s.id === fort)?.root;
+      if (!root?.includes(id) || !paid.cardInstances[id]?.rezzed) return;
+      const card = visibleCorpCard(paid, id, "runner", "root");
+      if (!card.known || card.type === "agenda") return;
+      const decline = offered.find((a) => a.type === "decline_trash");
+      if (!decline) return;
+      return witnessKnownAgendaVictory(
+        paid,
+        projectLegalActionForQuote(current, decline),
+        sourceId,
+        fort,
+        agendaId,
+        actions,
+        budget,
+        depth + 1,
+        strengthAdjustment,
+        optionalLicenseSource,
+        allowNonterminalSteal,
+      );
+    }
     const steal = offered.find(
       (a) => a.type === "steal_agenda" && a.source === agendaId,
     );

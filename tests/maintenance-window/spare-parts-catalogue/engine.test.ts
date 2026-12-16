@@ -149,3 +149,85 @@ it("rejects a different hand instance and a stale choice without paying", () => 
     }).ok,
   ).toBe(false);
 });
+
+it.each(["found", "second", "decline"])(
+  "reveals two distinct titles, can take exactly one paid route (%s)",
+  (mode) => {
+    const initial = fixture(5);
+    add(initial, 668, "second", "stack");
+    add(initial, 668, "copy", "stack");
+    add(initial, 668, "already");
+    const search = play(initial);
+    expect(search.pendingChoice).toMatchObject({
+      minSelections: 0,
+      maxSelections: 2,
+    });
+    expect(getPlayerView(search, "corp").pendingChoice).toBeUndefined();
+    for (const ids of [
+      ["card_second", "card_copy"],
+      ["card_found", "card_second", "card_copy"],
+    ]) {
+      const action = offer(
+        search,
+        "runner",
+        (a) => a.type === "resolve_choice",
+      );
+      const result = applyAction(search, {
+        matchId: search.matchId,
+        side: "runner",
+        actionId: action.actionId,
+        clientKnownStateVersion: search.stateVersion,
+        selectedChoices: {
+          choiceId: search.pendingChoice!.choiceId,
+          selectedOptionIds: ids,
+        },
+      });
+      expect(result.ok).toBe(false);
+    }
+    const result = choose(search, ["card_found", "card_second"]);
+    expect(result.runner.stack).toContain("copy");
+    expect(result.runner.grip).toEqual(
+      expect.arrayContaining(["found", "second", "already"]),
+    );
+    expect(result.pendingChoice!.options.map((o) => o.value).sort()).toEqual([
+      "found",
+      "second",
+    ]);
+    expect(result.pendingChoice!.maxSelections).toBe(1);
+    for (const side of ["runner", "corp"] as const) {
+      const p = getPlayerView(result, side).publicEvents.at(-1)!.publicPayload;
+      expect(p).toMatchObject({
+        publicRevealDefinitionIds: "351,668",
+        movedCardCount: 2,
+        shufflePerformed: true,
+      });
+    }
+    const end = choose(
+      result,
+      mode === "decline" ? [] : [installOption(result, mode)],
+    );
+    expect(end.runner.credits).toBe(
+      mode === "found" ? 0 : mode === "second" ? 2 : 4,
+    );
+    expect(end.runner.clicks).toBe(0);
+    expect(end.pendingChoice).toBeUndefined();
+    expect(end.pendingRunnerDrawInstall).toBeUndefined();
+    for (const id of ["already", "found", "second"])
+      expect(end.runner.grip.includes(id)).toBe(id !== mode);
+    expect(end.randomCounter).toBe(result.randomCounter);
+    assertReplay(initial, end);
+  },
+);
+it("offers only affordable finds and completes the search before Pico inspects", () => {
+  const initial = fixture(2);
+  add(initial, 1236, "pico", "stack");
+  const result = choose(play(initial), ["card_pico", "card_found"]);
+  expect(result.pendingChoice!.options.map((o) => o.value)).toEqual(["pico"]);
+  const next = choose(result, [installOption(result, "pico")]);
+  expect(next.runner.grip).toContain("found");
+  expect(next.pendingChoice?.source).toMatch(
+    /^p3_37.look_top_stack_take_matching:/,
+  );
+  expect(next.runner.credits).toBe(0);
+  assertReplay(initial, next);
+});

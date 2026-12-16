@@ -39,18 +39,27 @@ export function visibleRunnerAgendaSubtypePreparationQuote(
   const beforePoints = agendaPoints(state, "runner");
   const liveForts = state.corp.servers
     .filter(
-      (s) => s.kind === "remote" && s.ice.length === 0 && s.root.length === 1,
+      (s) => s.kind === "remote" && s.ice.length === 0 && s.root.length > 0,
     )
     .flatMap((s) => {
-      const agenda = visibleCorpCard(state, s.root[0]!, "runner", "root");
+      const cards = s.root.map((id) =>
+        visibleCorpCard(state, id, "runner", "root"),
+      );
+      if (
+        cards.some(
+          (card) => !card.known || (card.type !== "agenda" && !card.rezzed),
+        )
+      )
+        return [];
+      const agendas = cards.filter((card) => card.type === "agenda");
+      const agenda = agendas[0];
+      if (!agenda || agendas.length !== 1) return [];
       const points = agenda.agendaPoints ?? 0;
       if (
-        !agenda.known ||
         !agenda.definitionId ||
-        agenda.type !== "agenda" ||
         beforePoints + points + 1 < state.agendaPointsToWin ||
         beforePoints + points >= state.agendaPointsToWin ||
-        runnerAgendaSubtypeBonus(state, definitionFor(state, s.root[0]!))
+        runnerAgendaSubtypeBonus(state, definitionFor(state, agenda.instanceId))
       )
         return [];
       return [{ s, agenda }];

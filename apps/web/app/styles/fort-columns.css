@@ -166,7 +166,10 @@
   flex-direction: column;
   width: 100%;
   align-items: center;
-  gap: 9px;
+  gap: var(--ice-gap);
+  --ice-offset: calc(
+    -151px * 5 / 7 * var(--lane-card-scale) * var(--ice-overlap)
+  );
 }
 .fortColumns .iceLane .iceCardSlot,
 .fortColumns .iceLane .iceCardSlot > .cardSlot {
@@ -176,7 +179,10 @@
   margin: 0;
 }
 .fortColumns .iceLane .iceCardSlot + .iceCardSlot {
-  margin: 0;
+  margin: var(--ice-offset) 0 0;
+}
+.fortColumns[data-viewer="corp"] .iceLane .iceCardSlot + .iceCardSlot {
+  margin: 0 0 var(--ice-offset);
 }
 .fortColumns .iceLane .iceCardSlot > .cardSlot {
   width: 100%;

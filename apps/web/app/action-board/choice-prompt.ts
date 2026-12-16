@@ -33,6 +33,14 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  const search = choice.cardSearchPresentation;
+  if (
+    search?.distinctTitleLimit !== undefined &&
+    search.selectableFilter === "hardware"
+  )
+    return actionPresentationText(locale, "choicePromptDistinctHardware", {
+      amount: search.distinctTitleLimit,
+    });
   if (choice.presentationKey === "trash_cybernetics_before_meat_damage")
     return actionPresentationText(locale, "choiceCyberneticHardwareTrash", {
       count: choice.maxSelections,
@@ -56,14 +64,11 @@ export function choicePromptPresentationLabel(
   }
   if (choice.presentationKey === "runner_territory_upkeep")
     return actionPresentationText(locale, "choiceTerritoryUpkeep");
-  if (
-    choice.cardSearchPresentation?.selectableFilter === "resource" &&
-    choice.cardSearchPresentation.sourceZone === "stack"
-  )
+  if (search?.selectableFilter === "resource" && search.sourceZone === "stack")
     return actionPresentationText(locale, "choiceTerritoryResourceSearch");
   if (
-    choice.cardSearchPresentation?.selectableFilter === "hardware" &&
-    choice.cardSearchPresentation.sourceZone === "stack" &&
+    search?.selectableFilter === "hardware" &&
+    search.sourceZone === "stack" &&
     choice.source.startsWith("p3_37.search_stack_to_grip:")
   )
     return actionPresentationText(locale, "choiceTerritoryHardwareSearch");
