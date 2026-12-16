@@ -279,6 +279,7 @@ function retargetRunProjection(
     redirectedProjection.accessPayoffSignals = [];
     delete redirectedProjection.accessReplacement;
     delete redirectedProjection.accessReplacementCreditLoss;
+    delete redirectedProjection.accessReplacementFortIceStrengthReduction;
     delete redirectedProjection.accessReplacementRequiresCorpCredits;
     delete redirectedProjection.accessReplacementLookCount;
     delete redirectedProjection.conditionalAccessBonus;

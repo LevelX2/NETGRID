@@ -1,3 +1,4 @@
+import { currentTemporaryFortIceStrengthModifiers } from "../../ability-engine/temporary-fort-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardInstanceId,
@@ -31,7 +32,36 @@ export function visibleServerStatuses(
     ...visibleServerIceInstallCostModifierStatuses(state, targetServerId),
     ...visibleStealthPaymentRestrictionStatuses(state, targetServerId),
     ...visibleDuringRunIceRezSupportStatuses(state, targetServerId),
+    ...visibleFortIceStrengthReductionForTurn(state, targetServerId),
   ].sort((left, right) => left.id.localeCompare(right.id));
+}
+
+function visibleFortIceStrengthReductionForTurn(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+): VisibleServerStatus[] {
+  if (serverId !== "rd") return [];
+  const active = currentTemporaryFortIceStrengthModifiers(state, serverId);
+  const amount = active.reduce((sum, modifier) => sum + modifier.amount, 0);
+  if (amount <= 0) return [];
+  const sources = new Set(
+    active.map((modifier) => {
+      const definition = CARD_DEFINITIONS_BY_ID[modifier.sourceDefinitionId];
+      if (!definition) throw Error("temporary_fort_strength_source_missing");
+      return definition.title;
+    }),
+  );
+  return [
+    {
+      id: "server_status:rd:ice_strength_reduction_for_turn",
+      kind: "ice_strength_reduction_for_turn",
+      scope: "target_server",
+      targetServerId: serverId,
+      sourceSide: "runner",
+      sourceTitle: [...sources].sort().join(" + "),
+      amount,
+    },
+  ];
 }
 
 function visibleDuringRunIceRezSupportStatuses(

@@ -1078,6 +1078,7 @@ function runAccessReplacement(
   RunActionProjection,
   | "accessReplacement"
   | "accessReplacementCreditLoss"
+  | "accessReplacementFortIceStrengthReduction"
   | "accessReplacementRequiresCorpCredits"
 > {
   const payloadReplacement = stringPayloadValue(
@@ -1088,6 +1089,19 @@ function runAccessReplacement(
   if (replacement) {
     if (payloadReplacement && payloadReplacement !== replacement) {
       throw new Error("run_access_replacement_source_conflict");
+    }
+    if (replacement === "reduce_fort_ice_strength_for_turn") {
+      const reduction = effect.successfulRunFortIceStrengthReduction;
+      if (
+        reduction?.serverId !== "rd" ||
+        !Number.isSafeInteger(reduction.amount) ||
+        reduction.amount <= 0
+      )
+        throw Error("run_access_replacement_fort_strength_binding_invalid");
+      return {
+        accessReplacement: replacement,
+        accessReplacementFortIceStrengthReduction: reduction,
+      };
     }
     if (replacement !== "corp_lose_credits") {
       return { accessReplacement: replacement };

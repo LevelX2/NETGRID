@@ -770,6 +770,20 @@ export function applyPublicCardAbilityContext(
     context.corpRunStartCounterRezCredits =
       legalAction.payload.corpRunStartCounterRezCredits;
   }
+  if (
+    typeof legalAction.payload?.fortIceStrengthTurnSourceDefinitionId ===
+    "number"
+  )
+    for (const key of [
+      "fortIceStrengthTurnSourceDefinitionId",
+      "fortIceStrengthTurnTargetServerId",
+      "fortIceStrengthTurnAmount",
+      "fortIceStrengthTurnTotal",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (legalAction.payload?.fortIceStrengthTurnExpired === true)
+    context.fortIceStrengthTurnExpired = true;
   const runQuota = legalAction.payload;
   if (
     runQuota?.runnerRunQuotaStage === "granted" ||

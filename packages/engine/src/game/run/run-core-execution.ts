@@ -39,6 +39,7 @@ export type StartRunOptions = Pick<
   | "encounterIceStrengthDelta"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
+  | "successfulRunFortIceStrengthReduction"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
   | "crewOccurrencePayout"
@@ -192,6 +193,13 @@ export function startRun(
       : {}),
     ...(options?.successfulRunServerOverride
       ? { successfulRunServerOverride: options.successfulRunServerOverride }
+      : {}),
+    ...(options?.successfulRunFortIceStrengthReduction
+      ? {
+          successfulRunFortIceStrengthReduction: {
+            ...options.successfulRunFortIceStrengthReduction,
+          },
+        }
       : {}),
     ...(options?.successfulRunAccessReplacement
       ? {

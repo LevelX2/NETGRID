@@ -177,6 +177,12 @@ export function executeRunSequenceEffect(
               successfulRunServerOverride: effect.successfulRunServerOverride,
             }
           : {}),
+        ...(effect.successfulRunFortIceStrengthReduction
+          ? {
+              successfulRunFortIceStrengthReduction:
+                effect.successfulRunFortIceStrengthReduction,
+            }
+          : {}),
         ...(effect.successfulRunAccessReplacement
           ? {
               successfulRunAccessReplacement:

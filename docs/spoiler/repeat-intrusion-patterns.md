@@ -1166,7 +1166,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R033 · Statusbericht anfordern / Status Report Request
 
-**Prep** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 1
+**Prep** · Spielkosten 1 · Common · [ID 1210](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r033_status-report-request.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 1
 
 **DE** Führe einen Run auf HQ durch. Ist er erfolgreich, greife auf keine Karten zu. Senke stattdessen für den Rest des Zuges die Stärke aller ICE an F&E um 2.
 

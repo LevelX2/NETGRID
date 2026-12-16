@@ -212,6 +212,13 @@ export function startRunForCardImplementation(
             successfulRunServerOverride: options.successfulRunServerOverride,
           }
         : {}),
+      ...(options.successfulRunFortIceStrengthReduction
+        ? {
+            successfulRunFortIceStrengthReduction: {
+              ...options.successfulRunFortIceStrengthReduction,
+            },
+          }
+        : {}),
       ...(options.successfulRunAccessReplacement
         ? {
             successfulRunAccessReplacement:

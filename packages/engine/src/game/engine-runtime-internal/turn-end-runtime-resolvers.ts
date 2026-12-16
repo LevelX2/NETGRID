@@ -1,3 +1,4 @@
+import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
 import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
 import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
 import {
@@ -320,6 +321,7 @@ export function createTurnEndRuntimeResolvers(
       ensureRunnerTurnFlags(state).runnerReceivedTagThisTurn = false;
     }
     clearTemporaryIceStrengthModifiersUntilEndOfTurn(state, legalAction);
+    expireTemporaryFortIceStrength(state, legalAction);
     clearTemporaryBreakerStrengthModifiersUntilEndOfTurn(state, legalAction);
     clearTemporaryRunnerMemoryLimitModifiersUntilEndOfTurn(state, legalAction);
     delete state.cancelledDamagePreventionSourceIdsUntilEndOfTurn;

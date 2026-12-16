@@ -105,6 +105,10 @@ export type RunActionProjection = {
   };
   accessReplacement?: string;
   accessReplacementCreditLoss?: number;
+  accessReplacementFortIceStrengthReduction?: {
+    serverId: "rd";
+    amount: number;
+  };
   accessReplacementRequiresCorpCredits?: boolean;
   accessReplacementLookCount?: number;
   constraintSignals: string[];

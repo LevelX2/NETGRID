@@ -352,6 +352,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{source}: The Corp’s cost to install ICE protecting this server is reduced by {amount} {credits}.",
   statusPaymentRestriction:
     "{source}: The Runner cannot use stealth bits as a payment source during runs on this server.",
+  statusLabelIceStrengthReduction: "ICE strength −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source}: Ice protecting this fort has {amount} less strength until end of turn.",
   statusRezSupport:
     "{source}: Once per run and source, the Corp may rez one unrezzed ICE protecting this server during a run for half its rez cost, rounded down.",
   statusLabelRunProhibited: "Run prohibited",
@@ -1185,6 +1188,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{source}: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um {amount} {credits} reduziert.",
   statusPaymentRestriction:
     "{source}: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
+  statusLabelIceStrengthReduction: "ICE-Stärke −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source}: ICE an diesem Fort hat bis zum Zugende {amount} Stärke weniger.",
   statusRezSupport:
     "{source}: Die Korp darf während eines Runs auf diesen Server einmal pro Run und Quelle ein unrezztes ICE dieses Forts für die Hälfte der Rezkosten (abgerundet) rezzen.",
   statusLabelRunProhibited: "Run gesperrt",
@@ -2032,6 +2038,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{source} : le coût d’installation d’une glace devant ce serveur est réduit de {amount} {credits} pour la Corpo.",
   statusPaymentRestriction:
     "{source} : le Runner ne peut pas utiliser de bits furtifs comme source de paiement pendant un piratage de ce serveur.",
+  statusLabelIceStrengthReduction: "Force des glaces −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source} : Les glaces de ce fort perdent {amount} de force jusqu’à la fin du tour.",
   statusRezSupport:
     "{source} : une fois par piratage et par source, la Corpo peut activer une glace inactive de ce serveur pendant un piratage pour la moitié de son coût d’activation, arrondie à l’inférieur.",
   statusLabelRunProhibited: "Piratage interdit",

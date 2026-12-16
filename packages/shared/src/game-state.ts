@@ -646,6 +646,13 @@ export type GameState = {
   };
   run?: RunState;
   trace?: TraceState;
+  temporaryFortIceStrengthModifiersUntilEndOfTurn?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "rd";
+    amount: number;
+    turnSerial: number;
+  }>;
   temporaryIceStrengthModifiersUntilEndOfTurn?: Array<{
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
