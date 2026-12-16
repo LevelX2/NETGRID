@@ -1,3 +1,4 @@
+import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
 import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
@@ -704,6 +705,19 @@ export function buildRunnerMainActions(
       );
     }
   }
+  for (const id of state.runner.rig.resources)
+    if (canTrashRdThroughLicense(state, id))
+      actions.push(
+        action(
+          state,
+          "runner",
+          "trigger_ability",
+          "Oberste F&E-Karte verdeckt trashen",
+          id,
+          [{ clicks: 1 }],
+          { cardId: id, runnerAbility: "license_trash_rd_top" },
+        ),
+      );
   if (state.runner.clicks >= 2)
     for (const id of state.runner.rig.resources) {
       const instance = state.cardInstances[id];

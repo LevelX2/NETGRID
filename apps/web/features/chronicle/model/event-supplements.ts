@@ -147,6 +147,21 @@ export function chronicleEventSupplement(
     );
     hasCompactOutcomes = true;
   }
+  const rdTrashSource = name(
+    firstDefinitionId(p, ["licenseRdTrashSourceDefinitionId"]),
+  );
+  const rdMillCount = n("licenseRdTrashedCount");
+  const rdRemaining = n("licenseRdRemainingCount");
+  if (rdTrashSource && rdMillCount !== undefined && rdRemaining !== undefined) {
+    outcomes.push(
+      t("details.licenseRdTopTrashed", {
+        source: rdTrashSource,
+        count: rdMillCount,
+        remaining: rdRemaining,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
   const agendaLicenseSubtype = s("licenseAgendaSubtype");
   if (
     agendaLicenseSubtype === "black_ops" ||
@@ -216,6 +231,27 @@ export function chronicleEventSupplement(
   const trashedLicense = name(
     firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
   );
+  const archiveShuffle = s("licenseArchivesShuffleStage");
+  const archiveCount = n("licenseArchivesShuffleCount");
+  if (
+    trashedLicense &&
+    archiveCount !== undefined &&
+    (archiveShuffle === "offered" ||
+      archiveShuffle === "declined" ||
+      archiveShuffle === "shuffled")
+  ) {
+    outcomes.push(
+      t(
+        archiveShuffle === "offered"
+          ? "details.licenseArchivesShuffleOffered"
+          : archiveShuffle === "shuffled"
+            ? "details.licenseArchivesShuffled"
+            : "details.licenseArchivesShuffleDeclined",
+        { source: trashedLicense, count: archiveCount },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
   const licenseDrawStage = s("licenseRunnerDrawStage");
   const licenseDrawCount = n("licenseRunnerDrawnCount");
   if (trashedLicense && licenseDrawCount !== undefined) {

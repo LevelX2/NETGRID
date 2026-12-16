@@ -1,4 +1,8 @@
 import {
+  isLicenseArchivesShuffleChoice,
+  resolveLicenseArchivesShuffle,
+} from "../install/runner-rd-trash-license";
+import {
   isRunnerLicenseTrashChoice,
   resolveRunnerLicenseTrashChoice,
 } from "../install/runner-license-trash";
@@ -1064,6 +1068,10 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (isLicenseArchivesShuffleChoice(state.pendingChoice.source)) {
+    resolveLicenseArchivesShuffle(state, legalAction, playerAction);
     return;
   }
   if (isRunnerLicenseTrashChoice(state.pendingChoice.source)) {

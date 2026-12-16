@@ -1,3 +1,4 @@
+import { validateRunnerLicenseRdDeckPressureQuote } from "../actions/runner-license-rd-deck-pressure-facts";
 import { validateRunnerAgendaSubtypePreparationQuote } from "../actions/runner-agenda-subtype-preparation-facts";
 import { validateRunnerTagClearInstallationQuote } from "../actions/runner-tag-clear-installation-facts";
 import { validateRunnerSparePartMemoryQuote } from "../actions/runner-spare-part-memory-facts";
@@ -105,6 +106,7 @@ export function sanitizeAction(
   const protectedRunInstall = validateProtectedRunInstallationQuote(action);
   const tagClearInstall = validateRunnerTagClearInstallationQuote(action);
   const agendaSubtypePrep = validateRunnerAgendaSubtypePreparationQuote(action);
+  const licenseRdPressure = validateRunnerLicenseRdDeckPressureQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -353,6 +355,9 @@ export function sanitizeAction(
       : {}),
     ...(tagClearInstall
       ? { runnerTagClearInstallationQuote: tagClearInstall }
+      : {}),
+    ...(licenseRdPressure
+      ? { runnerLicenseRdDeckPressureQuote: licenseRdPressure }
       : {}),
     ...(agendaSubtypePrep
       ? { runnerAgendaSubtypePreparationQuote: agendaSubtypePrep }

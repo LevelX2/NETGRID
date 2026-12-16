@@ -100,6 +100,11 @@ export function actionButtonLabel(
       { amount },
     );
   }
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "license_trash_rd_top"
+  )
+    return actionPresentationText(locale, "actionLicenseTrashRdTop");
   const licenseSubtype = action.payload?.licenseAgendaSubtype;
   if (
     (action.type === "install_card" || action.type === "trigger_ability") &&

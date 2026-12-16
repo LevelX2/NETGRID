@@ -705,6 +705,14 @@ export function selectedChoicesForDecision(
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
     input.side === "corp" &&
+    choice.source.startsWith("runner_license.archives_shuffle:")
+  ) {
+    const choiceId =
+      input.playerView.own.stackOrRdCount <= 2 ? "shuffle" : "decline";
+    return resolved([choiceId], "corp_license_recycle_when_rd_is_low");
+  }
+  if (
+    input.side === "corp" &&
     choice.source.startsWith("runner_license.corp_trash_breakers:")
   ) {
     const rig = input.playerView.opponent.rig ?? [];

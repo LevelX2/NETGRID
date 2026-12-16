@@ -151,6 +151,7 @@ export type OfferedLegalAction = Omit<
   | "runnerProtectedRunInstallationQuote"
   | "runnerTagClearInstallationQuote"
   | "runnerAgendaSubtypePreparationQuote"
+  | "runnerLicenseRdDeckPressureQuote"
   | "runnerActivatedDrawQuote"
   | "runnerIncomeRunPreparation"
   | "runnerNormalMaintenancePreparationQuote"

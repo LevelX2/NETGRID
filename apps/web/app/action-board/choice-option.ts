@@ -87,6 +87,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
+    case "runner_license_archives_shuffle":
+      return actionPresentationText(
+        locale,
+        option.value === "shuffle"
+          ? "choiceLicenseShuffleArchives"
+          : "choiceLicenseKeepArchives",
+      );
     case "runner_license_breaker_trash": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceLicenseBreakerDecline");

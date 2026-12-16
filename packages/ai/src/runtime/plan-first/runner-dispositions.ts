@@ -1454,6 +1454,21 @@ export function runnerActionDispositions(
       `runner_resource_self_trash_assessment_unknown:${action.payload.cardImplementationAbilityKey}`,
     );
   }
+  const exactLicensedRdPressure = new Set(
+    (domain.terminalWins ?? [])
+      .filter((s) => s.terminalCondition === "licensed_rd_last_card")
+      .flatMap((s) => s.actionIds),
+  );
+  for (const action of input.legalActions)
+    if (
+      action.payload?.runnerAbility === "license_trash_rd_top" &&
+      !exactLicensedRdPressure.has(action.actionId)
+    )
+      add(
+        action.actionId,
+        "runner.secure_terminal_win",
+        "runner_license_mill_without_witnessed_terminal_pressure",
+      );
   const exactAgendaLicensePrep = new Set(
     domain.remoteContests
       .filter(
@@ -1476,6 +1491,7 @@ export function runnerActionDispositions(
   return dispositions.filter(
     (entry) =>
       !exactAgendaLicensePrep.has(entry.actionId) &&
+      !exactLicensedRdPressure.has(entry.actionId) &&
       !optionalBonusRunDeclineActionIds.has(entry.actionId) &&
       (!runWindowActionIds.has(entry.actionId) ||
         entry.ownerModuleId === "runner.convert_run_window"),

@@ -102,6 +102,7 @@ export type ChoicePresentationKey =
   | "installed_breaker_rip_counter"
   | "generic_select_option"
   | "runner_license_breaker_trash"
+  | "runner_license_archives_shuffle"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"

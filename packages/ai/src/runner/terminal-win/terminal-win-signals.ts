@@ -1,3 +1,4 @@
+import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
@@ -35,17 +36,20 @@ export function runnerTerminalWinSignals(
   candidates: readonly ActionSemanticCandidate[],
   immediateAgendaPointTerminalWins: readonly RunnerTerminalWinSignal[],
 ): RunnerTerminalWinSignal[] {
-  const endTurn = input.side === "runner" && input.playerView.opponent.deckCount === 0
-    ? input.legalActions.find(
-        (action) =>
-          actionMatchesCurrentDecision(input, action) &&
-          action.type === "end_turn" &&
-          action.source === "game_rule" &&
-          candidates.some((candidate) =>
-            candidate.actionId === action.actionId && isStandardEndTurnCandidate(candidate),
-          ),
-      )
-    : undefined;
+  const endTurn =
+    input.side === "runner" && input.playerView.opponent.deckCount === 0
+      ? input.legalActions.find(
+          (action) =>
+            actionMatchesCurrentDecision(input, action) &&
+            action.type === "end_turn" &&
+            action.source === "game_rule" &&
+            candidates.some(
+              (candidate) =>
+                candidate.actionId === action.actionId &&
+                isStandardEndTurnCandidate(candidate),
+            ),
+        )
+      : undefined;
   return [
     ...(endTurn
       ? [
@@ -58,6 +62,23 @@ export function runnerTerminalWinSignals(
           },
         ]
       : []),
+    ...candidates.flatMap((candidate) => {
+      const action = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const quote = currentRunnerLicenseRdDeckPressure(input, action);
+      return quote
+        ? [
+            {
+              terminalId: `licensed-rd-pressure:${quote.kind}:${candidate.actionId}`,
+              semanticActionTypes: [candidate.semanticActionType],
+              actionIds: [candidate.actionId],
+              terminalCondition: "licensed_rd_last_card" as const,
+              evidenceCode: `runner_license_current_last_card_rd:${quote.kind}`,
+            },
+          ]
+        : [];
+    }),
     ...immediateAgendaPointTerminalWins,
   ];
 }

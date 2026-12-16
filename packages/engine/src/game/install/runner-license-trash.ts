@@ -1,3 +1,4 @@
+import { offerLicenseArchivesShuffle } from "./runner-rd-trash-license";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -150,6 +151,15 @@ export function resolveQueuedRunnerLicenseTrash(
     )
       return;
     pop();
+    if (rule.kind === "corp_may_shuffle_archives_into_rd") {
+      offerLicenseArchivesShuffle(
+        state,
+        action,
+        record.sourceCardInstanceId,
+        record.sourceDefinitionId,
+      );
+      continue;
+    }
     const targets = eligibleBreakers(state);
     if (!targets.length) continue;
     const pairs =

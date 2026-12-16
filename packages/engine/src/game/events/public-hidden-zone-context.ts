@@ -127,6 +127,31 @@ export function applyPublicHiddenZoneContext(
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
     if (
+      context.hiddenZoneAction === "license_trash_rd_top" ||
+      context.hiddenZoneAction === "license_archives_into_rd"
+    ) {
+      const p = legalAction.payload;
+      const moved = p.hiddenZoneAffectedCardCount;
+      if (
+        !Number.isSafeInteger(moved) ||
+        Number(moved) <= 0 ||
+        p.hiddenZoneContentsChanged !== true ||
+        p.hiddenZoneChangesRd !== true ||
+        (context.hiddenZoneAction === "license_trash_rd_top"
+          ? p.hiddenZoneMutationKind !== "move" || moved !== 1
+          : p.hiddenZoneMutationKind !== "shuffle" ||
+            typeof p.hiddenZoneOrderChanged !== "boolean")
+      )
+        throw Error("public_license_hidden_rd_change_unbound");
+      context.hiddenZoneMutationKind = p.hiddenZoneMutationKind;
+      context.hiddenZoneAffectedCardCount = moved;
+      context.hiddenZoneContentsChanged = true;
+      context.hiddenZoneChangesRd = true;
+      if (typeof p.hiddenZoneOrderChanged === "boolean")
+        context.hiddenZoneOrderChanged = p.hiddenZoneOrderChanged;
+    }
+
+    if (
       legalAction.payload.hiddenZoneAction === "runner_start_private_inspection"
     ) {
       const p = legalAction.payload;

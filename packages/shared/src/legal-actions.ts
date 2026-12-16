@@ -177,6 +177,13 @@ export type LegalAction = EncounterActionTargets & {
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerLicenseRdDeckPressureQuote?: {
+    actionId: string;
+    stateVersion: number;
+    sourceDefinitionId: CardDefinitionId;
+    corpDeckCountBefore: 1;
+    kind: "install" | "mill";
+  };
   runnerAgendaSubtypePreparationQuote?: {
     stateVersion: number;
     preparationActionId: string;
