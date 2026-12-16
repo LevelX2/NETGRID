@@ -1,3 +1,4 @@
+import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
@@ -673,6 +674,7 @@ export function chronicleEventSupplement(
       continue;
     if (effect.visibility !== "public") continue;
     const ripSink = softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
+      murphyChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
     if (ripSink) {
       outcomes.push(ripSink);

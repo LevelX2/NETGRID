@@ -1,4 +1,4 @@
-import { selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
+import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
@@ -1015,6 +1015,8 @@ export function selectedChoicesForDecision(
       selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
       "resident_scored_agenda_bonus_response",
     );
+  const murphy = selectMurphyMarkerTarget(input, action);
+  if (murphy) return resolved(murphy, "bound_murphy_program_target");
   const programMarker = selectProgramInstallMarkerChoice(input, action);
   if (programMarker) return resolved(programMarker, "bound_installed_program_software_marker");
   const damageControl = selectDamageControlChoice(input, action);

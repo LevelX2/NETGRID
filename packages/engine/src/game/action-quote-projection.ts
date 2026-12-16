@@ -57,6 +57,7 @@ export function installationQuotePrivateBoundaryCrossed(
     left.length === right.length && left.every((id, i) => right[i] === id);
   return (
     before.randomCounter !== after.randomCounter ||
+    Boolean(after.pendingMurphyProgramChecks?.length) ||
     !same(before.runner.stack, after.runner.stack) ||
     !same(before.corp.rd, after.corp.rd) ||
     !same(

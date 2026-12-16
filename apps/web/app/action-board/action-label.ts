@@ -228,7 +228,8 @@ export function actionButtonLabel(
       {},
     );
   }
-  if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+  if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter" ||
+      action.payload?.runnerAbility === "remove_program_murphy_counter") {
     const id = action.payload.sourceDefinitionId;
     const target =
       publicCardTitle(
@@ -240,7 +241,8 @@ export function actionButtonLabel(
         ? action.payload.sourceTitle
         : undefined);
     if (!target) throw Error("rip_removal_target_title_missing");
-    return actionPresentationText(locale, "actionRemoveRipCounter", { target });
+    return actionPresentationText(locale, action.payload.runnerAbility === "remove_program_murphy_counter"
+      ? "actionRemoveMurphyCounter" : "actionRemoveRipCounter", { target });
   }
   if (action.payload?.requiredInstallRun === "start") {
     const server = serverTargetIdForAction(action);

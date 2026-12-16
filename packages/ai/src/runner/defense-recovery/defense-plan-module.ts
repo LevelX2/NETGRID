@@ -574,7 +574,9 @@ function defenseCandidates(
               "survival.runner_run_quota",
             ) ||
               signals.runQuotaRemovalValues?.[candidate.actionId] !==
-                undefined))
+                undefined) &&
+            (!candidate.actionTacticSignals.includes("survival.murphy_marked_program") ||
+              signals.murphyRemovalValues?.[candidate.actionId] !== undefined))
         );
       if (phase === "prevent_damage")
         return (
@@ -611,6 +613,7 @@ function defenseCandidates(
                 ? 85
                 : phase === "clear_persistent_hazard_counter"
                   ? (signals.runQuotaRemovalValues?.[candidate.actionId] ??
+                    signals.murphyRemovalValues?.[candidate.actionId] ??
                     90 - Math.min(20, candidate.costProfile.creditCost ?? 0))
                   : phase === "build_reaction_reserve"
                     ? 70
@@ -998,7 +1001,7 @@ function defensePhaseValue(
   if (phase === "fund_tag_clear") return RUNNER_TAG_CLEAR_FUNDING_VALUE;
   if (phase === "fund_persistent_hazard_counter") return 85;
   if (phase === "clear_persistent_hazard_counter")
-    return Math.max(90, ...Object.values(signals.runQuotaRemovalValues ?? {}));
+    return Math.max(90, ...Object.values(signals.runQuotaRemovalValues ?? {}), ...Object.values(signals.murphyRemovalValues ?? {}));
   if (phase === "forgo_unsafe_run") return 60;
   if (phase === "forgo_exhausted_options") return 10;
   if (phase === "forgo_terminal_deck_pressure") return 10;

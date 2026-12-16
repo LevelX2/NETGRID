@@ -1,3 +1,4 @@
+import { runnerMurphyRemovalValues } from "./murphy-removal";
 import { runnerRunQuotaRemovalValues } from "./run-quota-removal";
 import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
@@ -432,12 +433,15 @@ export function buildRunnerDefenseSignals(params: {
   const broadPreserveHandBeforeIncompleteTagClear =
     taggedDamageBufferRequired && !completeTagClearAvailable;
   const runQuotaRemovalValues = runnerRunQuotaRemovalValues(input);
+  const murphyRemovalValues = runnerMurphyRemovalValues(input);
   const persistentHazardCounterRemovalAvailable = candidates.some(
     (candidate) =>
       candidate.semanticActionType === "counter.remove_trace_tag" ||
       (candidate.semanticActionType === "counter.remove_runner_hazard" &&
         (!candidate.actionTacticSignals.includes("survival.runner_run_quota") ||
-          runQuotaRemovalValues[candidate.actionId] !== undefined)),
+          runQuotaRemovalValues[candidate.actionId] !== undefined) &&
+        (!candidate.actionTacticSignals.includes("survival.murphy_marked_program") ||
+          murphyRemovalValues[candidate.actionId] !== undefined)),
   );
   const conditionalNextCorpTurnDamage =
     nextCorpTurn?.conditionalMeatDamage ?? 0;
@@ -805,6 +809,7 @@ export function buildRunnerDefenseSignals(params: {
     activeTags: input.playerView.own.tags,
     visibleTagPunish: input.playerView.own.tags > 0,
     persistentHazardCounterRemovalAvailable,
+    ...(Object.keys(murphyRemovalValues).length ? { murphyRemovalValues } : {}),
     ...(Object.keys(runQuotaRemovalValues).length
       ? { runQuotaRemovalValues }
       : {}),

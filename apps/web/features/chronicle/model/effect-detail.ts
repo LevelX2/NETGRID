@@ -1,3 +1,4 @@
+import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
@@ -30,6 +31,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const murphy = murphyChronicleText(effect, catalog, t);
+  if (murphy) return { title: murphy, category: "card" };
   const ripSink = ripCounterSinkChronicleText(effect, catalog, t);
   if (ripSink) return { title: ripSink, category: "card" };
   if (
