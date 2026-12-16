@@ -736,6 +736,16 @@
     }
   },
   "MatchStart": {
+    "practice": {
+      "open": "Play against AI",
+      "help": "Open a private AI game in a second tab while the lobby stays open.",
+      "blocked": "Allow NETGRID to open a second tab.",
+      "waiting": "AI game · Lobby waiting",
+      "joined": "Someone has joined",
+      "offline": "Checking lobby connection",
+      "closed": "Lobby no longer open",
+      "back": "Back to lobby"
+    },
     "access": {
       "title": "Access",
       "public": "Public",

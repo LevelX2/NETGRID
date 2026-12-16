@@ -63,17 +63,21 @@ type AiTraceStartMode = "off" | "detailed";
 
 /** Owns setup form values and restores the correct guest form after sign-out. */
 export function useMatchSetup({
+  practice = false,
   accountSession,
   hasActiveSession,
 }: {
   accountSession: ReturnType<typeof useAccountSession>;
   hasActiveSession: boolean;
+  practice?: boolean;
 }) {
   const noticeT = useTranslations("Notices");
   const modeSelectedRef = useRef(false);
-  const [mode, setMode] = useState<"host" | "join">("host");
+  const [selectedMode, setMode] = useState<"host" | "join">("host");
+  const mode = practice ? "host" : selectedMode;
   const [recoveryTabSelected, setRecoveryTabSelected] = useState(false);
-  const [playMode, setPlayMode] = useState<PlayMode>("human_vs_human");
+  const [selectedPlayMode, setPlayMode] = useState<PlayMode>("human_vs_human");
+  const playMode = practice ? "human_vs_ai" : selectedPlayMode;
   const [humanSideSelection, setHumanSideSelection] =
     useState<HumanSideSelection>("random");
   const [humanAiSideSelection, setHumanAiSideSelection] =
@@ -356,6 +360,7 @@ export function useMatchSetup({
     selectedParticipantBCorpLocalDeckId,
     setSelectedParticipantBCorpLocalDeckId,
     retryGuestSettings: () => guestPreferences.storageIssues[0]?.retry(),
+    practice,
     mode,
     setMode,
     recoveryTabSelected,
@@ -406,7 +411,7 @@ export function useMatchSetup({
     setJoinMatchId,
     joinToken,
     setJoinToken,
-    isPublic,
+    isPublic: practice ? false : isPublic,
     setIsPublic,
     lobbySetup: { options, setOptions, pin, setPin },
     joinLobbyOptions,

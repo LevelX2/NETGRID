@@ -1,3 +1,4 @@
+import { currentPracticeLobby } from "../features/match-start/practice-context";
 import type {
   ApiMatchMode,
   ApiSeriesResultSummary,
@@ -333,6 +334,7 @@ export function subscribeToRecoverableSessionChanges(
   onChange: (session: SessionInfo | null) => void,
   onError: (issue: SessionStorageIssue) => void,
 ): () => void {
+  if (currentPracticeLobby()) return () => {};
   const onStorage = (event: StorageEvent) => {
     if (event.key !== RECOVERY_STORAGE_KEY) return;
     let session: SessionInfo | null;
@@ -645,7 +647,14 @@ function registerStorageRetry(
 }
 
 function storageForTarget(target: SessionStorageIssue["target"]): Storage {
-  return target === "tab-session" ? window.sessionStorage : window.localStorage;
+  return target === "tab-session" || currentPracticeLobby()
+    ? window.sessionStorage
+    : window.localStorage;
+}
+
+function scopedKey(key: string) {
+  const id = currentPracticeLobby();
+  return id ? "netgrid.practice." + id + "." + key : key;
 }
 
 function readStorage(
@@ -653,7 +662,7 @@ function readStorage(
   key: string,
 ): string | null {
   try {
-    const raw = storageForTarget(target).getItem(key);
+    const raw = storageForTarget(target).getItem(scopedKey(key));
     observeStorage(target, raw);
     return raw;
   } catch (error) {
@@ -679,7 +688,7 @@ function writeStorage(
 ): SessionStorageResult {
   try {
     const raw = serialize();
-    storageForTarget(target).setItem(key, raw);
+    storageForTarget(target).setItem(scopedKey(key), raw);
     observeStorage(target, raw);
     return { ok: true };
   } catch (error) {
@@ -692,7 +701,7 @@ function removeStorageKey(
   key: string,
 ): SessionStorageResult {
   try {
-    storageForTarget(target).removeItem(key);
+    storageForTarget(target).removeItem(scopedKey(key));
     observeStorage(target, null);
     return { ok: true };
   } catch (error) {

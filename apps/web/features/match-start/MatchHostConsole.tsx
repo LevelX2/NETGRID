@@ -91,6 +91,7 @@ export function MatchHostConsole({
   countdownSeconds,
   isPublic,
   lobbySetup,
+  practice = false,
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
@@ -174,6 +175,7 @@ export function MatchHostConsole({
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
   lobbySetup: LobbySetup;
+  practice?: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
@@ -288,6 +290,7 @@ export function MatchHostConsole({
         </section>
       )}
       <MatchStartChoiceSections
+        practice={practice}
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
         playMode={playMode}
@@ -482,6 +485,7 @@ export function MatchHostConsole({
               : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
+        practice={practice}
         rulesFormatId={rulesFormatId}
         showAiDeckPair={isHumanVsAi && separate}
         useSecondaryDeckSlots={!isHumanVsAi && separate}

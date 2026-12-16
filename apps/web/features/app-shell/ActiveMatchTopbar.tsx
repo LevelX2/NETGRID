@@ -33,6 +33,7 @@ type PendingUndoState =
   | undefined;
 
 export function ActiveMatchTopbar({
+  practiceStatus,
   topbarRef,
   appName,
   appStatusLabel,
@@ -72,6 +73,7 @@ export function ActiveMatchTopbar({
   onOpenDeckGuide,
   onCloseHumanAiAdvice,
 }: {
+  practiceStatus?: import("react").ReactNode;
   topbarRef: RefObject<HTMLElement | null>;
   appName: string;
   appStatusLabel: string;
@@ -136,6 +138,7 @@ export function ActiveMatchTopbar({
           <ConnectionBadge text={statusText} state={connection} />
         </div>
       </div>
+      {practiceStatus}
       <ActiveMatchWorkspaceNav
         workspace={workspace}
         onWorkspace={onWorkspace}

@@ -47,6 +47,7 @@ function WaitTime({ createdAt }: { createdAt: string }) {
 }
 
 export function StartLobbyPanel({
+  practiceAction,
   entryTab = "play",
   onRulesFormat,
   lobby,
@@ -64,6 +65,7 @@ export function StartLobbyPanel({
   onSendChat,
   onCopyJoinLink,
 }: {
+  practiceAction?: import("react").ReactNode;
   entryTab?: string;
   onRulesFormat(id: RulesFormatId): void;
   lobby: LobbyClientPayload;
@@ -211,6 +213,7 @@ export function StartLobbyPanel({
             : t("waitingForOpponent")}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
+        {practiceAction}
         {!canUseReadiness && start?.createdAt && (
           <WaitTime createdAt={start.createdAt} />
         )}
@@ -471,6 +474,7 @@ export function StartLobbyPanel({
                   ? t("waitingForParticipantDeck")
                   : t("opponentCanJoin")}
               </span>
+              {practiceAction}
               <button
                 className="button dangerButton"
                 onClick={isHost ? onCancelMatch : onLeaveMatch}
