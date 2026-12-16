@@ -1,7 +1,11 @@
 import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
-import { type PlayerView, type VisibleRunnerRunQuota } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type PlayerView,
+  type VisibleRunnerRunQuota,
+} from "@netgrid/shared";
 import { encounterStrengthStock } from "../actions/encounter-strength-stock";
-import { isNonNegativeSafeInteger } from "./values";
+import { isNonNegativeSafeInteger, isPositiveSafeInteger } from "./values";
 import {
   sanitizeVisibleCard,
   sanitizeVisibleCardWithOptions,
@@ -12,11 +16,9 @@ function publicRunnerRunQuota(quota: VisibleRunnerRunQuota | undefined): {
 } {
   if (
     !quota ||
-    !isNonNegativeSafeInteger(quota.sourceDefinitionId) ||
-    !isNonNegativeSafeInteger(quota.markers) ||
-    !isNonNegativeSafeInteger(quota.runsThisTurn) ||
-    quota.sourceDefinitionId < 1 ||
-    quota.markers < 1
+    !isCardDefinitionId(quota.sourceDefinitionId) ||
+    !isPositiveSafeInteger(quota.markers) ||
+    !isNonNegativeSafeInteger(quota.runsThisTurn)
   )
     return {};
   return {
