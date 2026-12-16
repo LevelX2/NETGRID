@@ -29,6 +29,10 @@ import {
   preflightRipImpact,
   ripTitleSelector,
 } from "./lib/rip-title-font.mjs";
+import {
+  assertRipPartialRenderSafe,
+  verifyExistingRipFaces,
+} from "./lib/rip-existing-faces.mjs";
 
 const setId = "repeat-intrusion-patterns";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -115,6 +119,9 @@ const assetsByPrinting = new Map(
   assets.map((asset) => [asset.printingId, asset]),
 );
 assert.equal(assetsByPrinting.size, assets.length);
+const artworkHashesByPrinting = Object.fromEntries(
+  assets.map(({ printingId, sha256 }) => [printingId, sha256]),
+);
 const authoringCatalog = JSON.parse(
   await readFile(
     new URL(
@@ -133,6 +140,7 @@ const renderPaths = [
   ...authoringCatalog.rendering.dependencies,
   "scripts/lib/corp-card-renderer.mjs",
   "scripts/lib/rip-title-font.mjs",
+  "scripts/lib/rip-existing-faces.mjs",
 ];
 const sourceHashes = {
   artworkManifest: hash(artwork),
@@ -283,6 +291,8 @@ for (const source of catalog) {
 
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const byteCount = await verifyExistingRipFaces(manifest, imageRoot);
+  console.log(`RIP_EXISTING_CARD_BYTES_VERIFIED ${byteCount}`);
   assert.deepEqual(
     manifest.sourceHashes,
     sourceHashes,
@@ -293,25 +303,20 @@ if (checkOnly) {
     cards.map(({ record }) => record),
     "CardSpec or printing changed.",
   );
-  for (const card of manifest.cards) {
-    for (const locale of languages) {
-      const face = card[locale];
-      assert.match(face.sha256, /^[a-f0-9]{64}$/u);
-      assert.equal(
-        face.file,
-        `${imageDirectory}/${card.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
-      );
-      assert.equal(
-        hash(await readFile(path.join(imageRoot, face.file))),
-        face.sha256,
-      );
-    }
-  }
+  assert.deepEqual(
+    manifest.artworkHashesByPrinting,
+    artworkHashesByPrinting,
+    "RIP artwork binding changed.",
+  );
   console.log(`RIP_CARD_FACES_VERIFIED ${cards.length * languages.length}`);
 } else {
   const previous = newOnly
     ? JSON.parse(await readFile(manifestPath, "utf8"))
     : undefined;
+  if (previous) {
+    await verifyExistingRipFaces(previous, imageRoot);
+    assertRipPartialRenderSafe(previous, sourceHashes, artworkHashesByPrinting, cards.map(({ record }) => record));
+  }
   const previousById = new Map(
     (previous?.cards ?? []).map((card) => [card.cardId, card]),
   );
@@ -327,18 +332,8 @@ if (checkOnly) {
       record,
       `Retained printed specification changed: ${record.printingId}`,
     );
-    for (const [locale, face] of Object.entries({ de, en })) {
-      assert.match(face.sha256, /^[a-f0-9]{64}$/u);
-      assert.equal(
-        face.file,
-        `${imageDirectory}/${record.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
-      );
-      assert.equal(
-        hash(await readFile(path.join(imageRoot, face.file))),
-        face.sha256,
-      );
-      record[locale] = face;
-    }
+    record.de = de;
+    record.en = en;
   }
   const browser = await chromium.launch({
     headless: true,
@@ -390,6 +385,7 @@ if (checkOnly) {
       setId,
       imageFormat: "full_card",
       sourceHashes,
+      artworkHashesByPrinting,
       ...(previous
         ? Object.fromEntries(
             Object.entries(previous).filter(
@@ -399,6 +395,7 @@ if (checkOnly) {
                   "setId",
                   "imageFormat",
                   "sourceHashes",
+                  "artworkHashesByPrinting",
                   "cards",
                 ].includes(key),
             ),
