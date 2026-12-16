@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 102 spielbar · 52 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 103 spielbar · 51 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 44 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 45 von 77 Karten spielbar
 
 ### Programm
 
@@ -1568,7 +1568,7 @@ Only one Territory can be in play at a time. If you bring another into play, tra
 
 #### RIP-R073 · Tokio-Chiba / Tokyo-Chiba
 
-**Ressource – Territory** · Installation 4 · Uncommon · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 1
+**Ressource – Territory** · Installation 4 · Uncommon · [ID 1274](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 1
 
 **DE** A: Ziehe drei Karten. Nutze diese Fähigkeit nur einmal pro Zug.<br>
 Es darf nur ein Territorium gleichzeitig im Spiel sein. Bringst du ein weiteres ins Spiel, trashe alle älteren Territorien. Eine Korp kann kein Territorium trashen.

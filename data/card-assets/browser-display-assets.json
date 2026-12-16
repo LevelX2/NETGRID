@@ -6741,6 +6741,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-de-3eabefbe9617af54.webp",
               "sha256": "3eabefbe9617af54c7137ca5f01c444fabe8396c491c27f7dfb01bc795773999"
             }
+          },
+          {
+            "cardId": 1274,
+            "printingId": "repeat_intrusion_patterns_rip-r073",
+            "title": {
+              "de": "Tokio-Chiba",
+              "en": "Tokyo-Chiba"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-en-ce41b01d8609812c.webp",
+              "sha256": "ce41b01d8609812c5813cd68dab7a6fde19c14ba9ab8d74b56f2de8c2c528d22"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-de-6678f666be53f246.webp",
+              "sha256": "6678f666be53f2468dab895e1091bdbe753eeabb16a4da84f505c63b67bd5ece"
+            }
           }
         ]
       }
