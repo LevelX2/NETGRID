@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "2c6fb2925fe238a118bafe17d68ed59a43cbe18767f86ce32f9fef247cc65536",
+    "artworkManifest": "f3657493c187e0e8d86f81590394b528ba66d1de9ff3db36f477e76c56613800",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
+    "renderer": "892e309f9d4eca9cd46723be367e5c5ce05e3ecd9b1e3ca79d162cbb6ac5d87a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1242,6 +1242,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-en-a86d5ce804efb4e1.webp",
         "sha256": "a86d5ce804efb4e1677ab820e15d9bb4f8185fa957fc8bf189efb47dd0f5e203"
+      }
+    },
+    {
+      "cardId": 1207,
+      "printingId": "repeat_intrusion_patterns_rip-r030",
+      "printedSpecSHA256": "4123b76da27541a251f32b46a708b613cfa9f48e43372590afc4ad0a2465415d",
+      "title": { "de": "Raldos Bitte", "en": "Raldo's Request" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-de-dfe2914df5ad1c35.webp",
+        "sha256": "dfe2914df5ad1c35af3eb106ff6ef38a4ab0ddbed3ae61a97ea492e20fb8451c"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-en-0e19788efa900abb.webp",
+        "sha256": "0e19788efa900abbdfe250490737bf2fd256d2c32c7ec4c1a6d5c8dba81b3c16"
       }
     },
     {

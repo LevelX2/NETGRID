@@ -1,3 +1,4 @@
+import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
 import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
 import {
   activeCorpIceReserve,
@@ -359,6 +360,8 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  if (run.successfulRunAccessReplacement === "private_hq_operation_review")
+    return startSuccessfulRunHqOperationReview(host, run, legalAction);
   if (run.successfulRunAccessReplacement === "private_look_top_rd") {
     return startSuccessfulRunPrivateLookChoice(host, run, legalAction);
   }

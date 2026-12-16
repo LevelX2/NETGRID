@@ -1,4 +1,8 @@
 import {
+  selectHqOperationReview,
+  HQ_OPERATION_REVIEW,
+} from "../runner/run-window/hq-operation-review";
+import {
   matchedCorpDiscardSource,
   matchedRunnerDiscardSource,
 } from "../runner/hand-development/matched-discard-assessment";
@@ -565,6 +569,11 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (input.side === "runner" && choice.source === HQ_OPERATION_REVIEW)
+    return resolved(
+      selectHqOperationReview(input),
+      "exact_private_hq_operation_targets",
     );
   if (
     input.side === "corp" &&

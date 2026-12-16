@@ -40,6 +40,9 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
+  "successful_run.hq_operation_review";
+
 export type ChoicePresentationKey =
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
@@ -69,6 +72,7 @@ export type ChoicePresentationKey =
   | "card_effect_discard_from_grip"
   | "matched_runner_hand_discard"
   | "matched_corp_hand_discard"
+  | "private_hq_operation_review"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -344,6 +348,11 @@ export type AdvancementDistributionParameters = {
 
 export type ChoiceRequest = {
   source: string;
+  privateHqOperationReview?: {
+    runId: RunId;
+    hqIds: CardInstanceId[];
+    availableCredits: number;
+  };
   /** Engine-private receipt; the public choice exposes only its bound count. */
   matchedHandDiscard?: {
     sourceAbilityId: CanonicalCapabilityId;

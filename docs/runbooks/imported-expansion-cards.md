@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **108 Karten**:
-**15 aus Chrysalid Matrix und 93 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **109 Karten**:
+**15 aus Chrysalid Matrix und 94 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 93 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 94 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **120 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **119 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -67,6 +67,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R024 | 1201 | [Electronic Registration](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec.ts) | Prep | Dasselbe Programm wirklich zurücknehmen, kostenlos einbauen und erst dann einen Tag geben | Eigene Vollkarte in DE und EN |
 | RIP-R027 | 1204 | [Hit on HQ](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec.ts) | Prep | HQ-Zugriff wächst pro Cop-Cyberpunk; pro Solo ein optionaler Gratis-Trash | Eigene Vollkarte in DE und EN |
 | RIP-R028 | 1205 | [Hit on R&D](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r028_hit-on-rd.card-spec.ts) | Prep | F&E-Zugriff wächst je Tech-Cyberpunk; pro Solo ein optionaler Gratis-Trash | Eigene Vollkarte in DE und EN |
+| RIP-R030 | 1207 | [Raldo's Request](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r030_raldos-request.card-spec.ts) | Prep – Sabotage | Privater HQ-Einblick ersetzt Zugriff; echte Operationen für je einen Credit trashen | Eigene Vollkarte in DE und EN |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
@@ -158,7 +159,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 93 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 94 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -319,7 +320,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 61 offen
+### Repeat Intrusion Patterns: 60 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -350,7 +351,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R025 | Exposure Run                 | E      | Remote-Run mit Auszahlung pro AP-Begegnung/Ambush-Zugriff nach Media-/Rockerboy-Zahl.                                         |
 | RIP-R026 | Hidden Information           | G      | Korp-Annahme eines konkreten Virusabbau-/Creditangebots als gebundene zweiseitige Wahl.                                       |
 | RIP-R029 | Insider Negotiations         | G      | Runner-Agendapunkte gegen angenommenen verdeckten R&D-Mill tauschen.                                                          |
-| RIP-R030 | Raldo's Request              | E      | HQ-Zugriff ersetzen durch Offenlegung und einzeln bezahlte Operations-Trashwahl.                                              |
 | RIP-R031 | Retraction Offer             | G      | Bad-Publicity-Abbau nur gegen vereinbarte Korp-Zahlung und echte Annahme.                                                     |
 | RIP-R033 | Status Report Request        | E      | HQ-Erfolg ohne Zugriff, danach R&D-ICE für den Restzug schwächen; anderer Ziel-/Dauerumfang als Runbonus.                     |
 | RIP-R039 | Celeritine Auto-Inject       | E      | Runstartkredit mit voller späterer Rückzahlung und Schaden ab dem zweiten Run des Zuges.                                      |

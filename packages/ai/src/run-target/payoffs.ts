@@ -539,6 +539,47 @@ export function accessReplacementPayoffForTarget(
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
   if (
+    projection.accessReplacement === "private_hq_operation_review" &&
+    targetServerId === "hq" &&
+    targetKind === "hq"
+  ) {
+    const view = params.input.playerView;
+    const belief = params.beliefState ?? reconstructBeliefState(params.input);
+    const memory = belief.runnerOpponentModel?.hqHandMemory;
+    const unknown = Math.max(
+      0,
+      view.opponent.handCount - (memory?.knownCount ?? 0),
+    );
+    const leavesMatchpointSteal =
+      view.own.agendaPoints >= view.agendaPointsToWin - 2;
+    const accessIsWorthGivingUp =
+      !leavesMatchpointSteal &&
+      unknown >= 2 &&
+      (creditsAfterRun >= 1 || unknown >= 4);
+    return {
+      accessPayoff: accessIsWorthGivingUp ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: accessIsWorthGivingUp
+        ? "known_payoff"
+        : "known_no_current_payoff",
+      accessNoveltyRatio: accessIsWorthGivingUp
+        ? unknown / Math.max(1, view.opponent.handCount)
+        : 0,
+      scoreAdjustment: accessIsWorthGivingUp
+        ? Math.min(260, unknown * 60)
+        : -650,
+      evidence: [
+        "central_access_replacement:private_hq_operation_review",
+        `central_access_replacement_unknown_hq_count:${unknown}`,
+        `central_access_replacement_preserve_potential_matchpoint:${leavesMatchpointSteal}`,
+        "central_access_replacement_normal_access:false",
+      ],
+    };
+  }
+  if (
     projection.accessReplacement === "optional_runner_gain_credits" &&
     !runnerRunProjectionPreservesNormalAccess(params.input, projection)
   ) {

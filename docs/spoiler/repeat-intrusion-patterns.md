@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 93 spielbar · 61 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 94 spielbar · 60 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 35 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 36 von 77 Karten spielbar
 
 ### Programm
 
@@ -1142,7 +1142,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R030 · Raldos Bitte / Raldo's Request
 
-**Prep – Sabotage** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 2
+**Prep – Sabotage** · Spielkosten 0 · Rare · [ID 1207](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r030_raldos-request.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Führe einen Run auf HQ durch. Ist er erfolgreich, greife auf keine Karten zu. Stattdessen muss dir die Korp alle im HQ gespeicherten Karten zeigen. Du darfst beliebige im HQ gespeicherte Operationen für [1] pro Karte trashen.
 

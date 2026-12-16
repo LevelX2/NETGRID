@@ -6375,6 +6375,22 @@
             }
           },
           {
+            "cardId": 1207,
+            "printingId": "repeat_intrusion_patterns_rip-r030",
+            "title": {
+              "de": "Raldos Bitte",
+              "en": "Raldo's Request"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-en-0e19788efa900abb.webp",
+              "sha256": "0e19788efa900abbdfe250490737bf2fd256d2c32c7ec4c1a6d5c8dba81b3c16"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-de-dfe2914df5ad1c35.webp",
+              "sha256": "dfe2914df5ad1c35af3eb106ff6ef38a4ab0ddbed3ae61a97ea492e20fb8451c"
+            }
+          },
+          {
             "cardId": 1209,
             "printingId": "repeat_intrusion_patterns_rip-r032",
             "title": {

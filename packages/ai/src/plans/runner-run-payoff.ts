@@ -63,6 +63,16 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
           (route.unknownUnrezzedIceCount ?? 0))
     );
   }
+  if (
+    route?.runActionProjection.accessReplacement ===
+    "private_hq_operation_review"
+  )
+    return (
+      serverId === "hq" &&
+      route.pathPassability === "reachable" &&
+      route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus"
+    );
   const crew = route?.runActionProjection.cyberpunkBreachProjection;
   if (
     route &&

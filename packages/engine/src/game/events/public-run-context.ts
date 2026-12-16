@@ -186,6 +186,15 @@ export function applyPublicRunStartAndAccessContext(
     if (typeof value === "number") context[key] = value;
   }
   for (const key of [
+    "hqOperationReviewSource",
+    "hqOperationReviewCount",
+    "hqOperationReviewTrashed",
+    "hqOperationReviewPaid",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
+  for (const key of [
     "serverCardOrigin",
     "currentAccessGroup",
     "conditionalAccessBonusKind",

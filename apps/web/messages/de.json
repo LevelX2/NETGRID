@@ -3328,6 +3328,8 @@
       "franchiseFunded": "{source}: {amount} Franchisemarker erhalten. Bestand: {balance}.",
       "franchiseSkipped": "{source}: {amount} Franchisemarker eingesetzt; Pflichtziehen ausgelassen. Noch {balance} Marker.",
       "franchiseKept": "{source}: Pflichtziehen beibehalten; {balance} Franchisemarker bleiben.",
+      "hqOperationReviewOpened": "{source}: Der Runner sieht statt des Zugriffs {count, plural, one {# HQ-Karte} other {# HQ-Karten}} privat ein.",
+      "hqOperationReviewResolved": "{source}: {trashed, plural, one {# Operation} other {# Operationen}} für {cost, plural, one {# Credit} other {# Credits}} getrasht.",
       "cyberpunkBreachStarted": "{source}: {extra, plural, one {# zusätzlicher Zugriff} other {# zusätzliche Zugriffe}}, {remaining, plural, one {# Gratis-Trash} other {# Gratis-Trashs}}.",
       "cyberpunkBreachTrash": "{source}: {target} kostenlos getrasht. Gratis-Trashs übrig: {remaining}.",
       "matchedRunnerDiscardDone": "{source}: Der Runner wirft {count} Handkarten ab. Die Korp muss {matched} abwerfen.",
