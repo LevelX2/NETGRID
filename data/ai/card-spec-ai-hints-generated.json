@@ -70278,7 +70278,11 @@
             "repeatable": false
           }
         ],
-        "functionSignals": ["action.corp_action_refund"],
+        "functionSignals": [
+          "negotiation.requires_counterparty_acceptance",
+          "negotiation.trades_own_value_for_non_agenda_removal",
+          "action.corp_action_refund"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70327,7 +70331,11 @@
             "repeatable": false
           }
         ],
-        "functionSignals": ["action.corp_action_refund"],
+        "functionSignals": [
+          "negotiation.requires_counterparty_acceptance",
+          "negotiation.trades_own_value_for_non_agenda_removal",
+          "action.corp_action_refund"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70376,7 +70384,26 @@
             "repeatable": false
           }
         ],
-        "functionSignals": ["action.corp_action_refund"],
+        "effects": [
+          {
+            "kind": "economy",
+            "timing": "action",
+            "scope": "corp",
+            "resource": "credits",
+            "amountKind": "dynamic",
+            "finite": true,
+            "target": "accepted_offer.expose_installed_corp_cards"
+          }
+        ],
+        "functionSignals": [
+          "negotiation.requires_counterparty_acceptance",
+          "action.corp_action_refund"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70424,6 +70451,23 @@
             "bankable": false,
             "repeatable": false
           }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "timing": "action",
+            "scope": "runner",
+            "resource": "credits",
+            "amountKind": "dynamic",
+            "finite": true,
+            "target": "accepted_offer.remove_bound_corp_virus_counters"
+          }
+        ],
+        "functionSignals": ["negotiation.requires_counterparty_acceptance"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
@@ -70475,6 +70519,23 @@
             "repeatable": false
           }
         ],
+        "effects": [
+          {
+            "kind": "economy",
+            "timing": "action",
+            "scope": "runner",
+            "resource": "credits",
+            "amountKind": "dynamic",
+            "finite": true,
+            "target": "accepted_offer.remove_one_corp_bad_publicity"
+          }
+        ],
+        "functionSignals": ["negotiation.requires_counterparty_acceptance"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70523,6 +70584,10 @@
             "repeatable": false
           }
         ],
+        "functionSignals": [
+          "negotiation.requires_counterparty_acceptance",
+          "negotiation.trades_own_points_for_facedown_rd_trash"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70553,6 +70618,33 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "scored_agenda_action",
+            "timing": "when_scored",
+            "scope": "corp",
+            "target": "gain_bad_publicity_when_runner_scores",
+            "amount": 1
+          },
+          {
+            "kind": "global_modifier",
+            "timing": "persistent",
+            "scope": "runner",
+            "target": "cannot_win_by_agenda_points_while_installed"
+          }
+        ],
+        "functionSignals": [
+          "score.bad_publicity_on_runner_score",
+          "risk.blocks_runner_agenda_win"
+        ],
+        "actionTacticSignals": [
+          "effect:global_modifier",
+          "effect:scored_agenda_action",
+          "effect_scope:corp",
+          "effect_scope:runner",
+          "effect_timing:persistent",
+          "effect_timing:when_scored"
+        ],
         "costProfile": { "clicks": 1, "credits": 5 },
         "quality": {
           "hintReviewed": true,
@@ -70583,6 +70675,22 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "prevention_replacement",
+            "timing": "when_scored",
+            "scope": "score_area",
+            "target": "prevent_just_scored_corp_bonus_only",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["score.prevent_corp_bonus_not_printed_points"],
+        "actionTacticSignals": [
+          "effect:prevention_replacement",
+          "effect_scope:score_area",
+          "effect_timing:when_scored"
+        ],
+        "conditions": [{ "kind": "requires_score_window" }],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -70691,6 +70799,20 @@
         "roles": [],
         "planRoles": ["protect_rig"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "hardware_trash_prevention",
+            "timing": "persistent",
+            "scope": "hardware",
+            "target": "prevent_corp_trashing_installed_hardware"
+          }
+        ],
+        "functionSignals": ["defense.hardware_trash_prevention"],
+        "actionTacticSignals": [
+          "effect:hardware_trash_prevention",
+          "effect_scope:hardware",
+          "effect_timing:persistent"
+        ],
         "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {
           "hintReviewed": true,
@@ -70721,6 +70843,20 @@
         "roles": [],
         "planRoles": ["protect_rig"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "resource_trash_prevention",
+            "timing": "persistent",
+            "scope": "resource",
+            "target": "prevent_corp_trashing_other_installed_resources"
+          }
+        ],
+        "functionSignals": ["defense.resource_trash_prevention"],
+        "actionTacticSignals": [
+          "effect:resource_trash_prevention",
+          "effect_scope:resource",
+          "effect_timing:persistent"
+        ],
         "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {
           "hintReviewed": true,
@@ -70751,6 +70887,32 @@
         "roles": [],
         "planRoles": ["protect_rig"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "prevention_replacement",
+            "timing": "persistent",
+            "scope": "hardware",
+            "target": "return_hardware_to_grip_instead_of_trash"
+          },
+          {
+            "kind": "install",
+            "timing": "on_leave_play",
+            "scope": "hardware",
+            "target": "optional_free_install_from_grip_if_corp_trashes_source",
+            "amount": 1
+          }
+        ],
+        "functionSignals": [
+          "defense.return_hardware_to_grip_instead_of_trash",
+          "setup.free_hardware_install_if_corp_trashes_source"
+        ],
+        "actionTacticSignals": [
+          "effect:install",
+          "effect:prevention_replacement",
+          "effect_scope:hardware",
+          "effect_timing:on_leave_play",
+          "effect_timing:persistent"
+        ],
         "costProfile": { "clicks": 1, "credits": 4 },
         "quality": {
           "hintReviewed": true,
@@ -70796,7 +70958,8 @@
         ],
         "functionSignals": [
           "defense.meat_damage_prevention",
-          "defense.damage_prevention"
+          "defense.damage_prevention",
+          "defense.leaves_first_damage_point_each_turn"
         ],
         "actionTacticSignals": [
           "effect:damage_prevention",
@@ -70834,6 +70997,25 @@
         "roles": [],
         "planRoles": ["build_rig"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "card_recovery",
+            "timing": "action",
+            "scope": "heap",
+            "target": "play_top_as_from_grip_exile_prep",
+            "amount": 1,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": [
+          "setup.play_top_heap_card",
+          "risk.exile_prep_played_from_heap"
+        ],
+        "actionTacticSignals": [
+          "effect:card_recovery",
+          "effect_scope:heap",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 6 },
         "quality": {
           "hintReviewed": true,
@@ -70864,6 +71046,32 @@
         "roles": [],
         "planRoles": ["protect_rig"],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "persistent_counter_effect",
+            "timing": "persistent",
+            "scope": "runner",
+            "resource": "counters",
+            "target": "redirect_program_rip_counters_to_source"
+          },
+          {
+            "kind": "global_modifier",
+            "timing": "persistent",
+            "scope": "installed_program",
+            "target": "trash_source_at_run_end_if_rip_threshold_met"
+          }
+        ],
+        "functionSignals": [
+          "rig.redirect_rip_counters",
+          "risk.rip_counter_threshold_trashes_source"
+        ],
+        "actionTacticSignals": [
+          "effect:global_modifier",
+          "effect:persistent_counter_effect",
+          "effect_scope:installed_program",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
         "costProfile": { "clicks": 1, "credits": 0, "memory": 1 },
         "quality": {
           "hintReviewed": true,
@@ -70927,11 +71135,31 @@
         "roles": ["hidden_zone", "asset"],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["access.rnd_reveal_requirement"],
+        "effects": [
+          {
+            "kind": "persistent_counter_effect",
+            "timing": "on_access",
+            "scope": "installed_program",
+            "resource": "counters",
+            "target": "mark_program_for_random_trash_on_paid_use",
+            "amount": 1
+          }
+        ],
+        "functionSignals": [
+          "access.rnd_reveal_requirement",
+          "access.installed_program_counter",
+          "risk.marked_program_trash_on_paid_use"
+        ],
         "tacticSignals": ["access.rnd_reveal_requirement"],
+        "actionTacticSignals": [
+          "effect:persistent_counter_effect",
+          "effect_scope:installed_program",
+          "effect_timing:on_access"
+        ],
         "conditions": [
           { "kind": "requires_accessed_card" },
-          { "kind": "requires_rnd_top" }
+          { "kind": "requires_rnd_top" },
+          { "kind": "requires_installed_program" }
         ],
         "costProfile": { "credits": 0 },
         "riskTags": [
@@ -70969,10 +71197,35 @@
         "roles": ["asset"],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "timing": "persistent",
+            "scope": "corp",
+            "resource": "credits",
+            "target": "random_credit_on_runner_draw",
+            "amountKind": "dynamic"
+          },
+          {
+            "kind": "discard",
+            "timing": "persistent",
+            "scope": "runner",
+            "target": "random_discard_on_runner_draw_if_tagged",
+            "amountKind": "dynamic"
+          }
+        ],
         "functionSignals": [
+          "economy.random_credit_on_runner_draw",
           "economy.corp_reacts_to_runner_draw",
           "tag.payoff",
           "tag.runner_grip_discard"
+        ],
+        "actionTacticSignals": [
+          "effect:discard",
+          "effect:economy",
+          "effect_scope:corp",
+          "effect_scope:runner",
+          "effect_timing:persistent"
         ],
         "costProfile": { "credits": 1 },
         "quality": {
@@ -71010,7 +71263,25 @@
             "costProfile": { "clicks": 1, "credits": 1 }
           }
         ],
-        "functionSignals": ["score.place_counters"],
+        "effects": [
+          {
+            "kind": "advance",
+            "timing": "action",
+            "scope": "fort",
+            "target": "random_optional_advance_eligible_installed_card",
+            "amountKind": "dynamic"
+          }
+        ],
+        "functionSignals": [
+          "score.random_optional_advance_after_install",
+          "risk.random_source_trash_after_install",
+          "score.place_counters"
+        ],
+        "actionTacticSignals": [
+          "effect:advance",
+          "effect_scope:fort",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 1 },
         "quality": {
           "hintReviewed": true,
@@ -71048,7 +71319,20 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["run.rd"],
+        "effects": [
+          {
+            "kind": "access_replacement",
+            "timing": "after_successful_run",
+            "scope": "rnd",
+            "target": "shunt_access_to_hq"
+          }
+        ],
+        "functionSignals": ["run.rd", "access.shunt_to_hq"],
+        "actionTacticSignals": [
+          "effect:access_replacement",
+          "effect_scope:rnd",
+          "effect_timing:after_successful_run"
+        ],
         "costProfile": { "clicks": 1, "credits": 5 },
         "riskTags": ["install_runner"],
         "quality": {
@@ -71079,7 +71363,20 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["run.hq"],
+        "effects": [
+          {
+            "kind": "access_replacement",
+            "timing": "after_successful_run",
+            "scope": "hq",
+            "target": "shunt_access_to_rnd"
+          }
+        ],
+        "functionSignals": ["run.hq", "access.shunt_to_rnd"],
+        "actionTacticSignals": [
+          "effect:access_replacement",
+          "effect_scope:hq",
+          "effect_timing:after_successful_run"
+        ],
         "costProfile": { "clicks": 1, "credits": 5 },
         "riskTags": ["install_runner"],
         "quality": {
@@ -71111,7 +71408,24 @@
         "planRoles": [],
         "valueHints": {},
         "strategicRole": ["punish_payoff"],
-        "functionSignals": ["tag.payoff", "risk.requires_tagged_runner"],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "timing": "start_of_run",
+            "scope": "run_path",
+            "target": "random_redirect_or_jack_out"
+          }
+        ],
+        "functionSignals": [
+          "run.random_redirect_or_jack_out",
+          "tag.payoff",
+          "risk.requires_tagged_runner"
+        ],
+        "actionTacticSignals": [
+          "effect:future_run_effect",
+          "effect_scope:run_path",
+          "effect_timing:start_of_run"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -71136,7 +71450,32 @@
         "roles": ["upgrade"],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["ice.future_pressure"],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "timing": "during_run",
+            "scope": "fort",
+            "target": "random_return_to_first_ice"
+          },
+          {
+            "kind": "run_tax",
+            "timing": "during_run",
+            "scope": "fort",
+            "target": "jack_out_cost_after_last_ice_loop",
+            "resource": "credits",
+            "amount": 4
+          }
+        ],
+        "functionSignals": [
+          "ice.future_pressure",
+          "run.random_loop_after_last_ice"
+        ],
+        "actionTacticSignals": [
+          "effect:future_run_effect",
+          "effect:run_tax",
+          "effect_scope:fort",
+          "effect_timing:during_run"
+        ],
         "costProfile": { "credits": 2 },
         "quality": {
           "hintReviewed": true,
@@ -71168,7 +71507,33 @@
         "roles": ["upgrade"],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["ice.future_pressure"],
+        "effects": [
+          {
+            "kind": "remote_protection",
+            "timing": "persistent",
+            "scope": "fort",
+            "target": "protect_other_cards_through_source_trash_run"
+          },
+          {
+            "kind": "card_recovery",
+            "timing": "on_leave_play",
+            "scope": "hq",
+            "target": "return_advanced_root_cards_if_runner_trashes_source",
+            "amountKind": "dynamic"
+          }
+        ],
+        "functionSignals": [
+          "ice.future_pressure",
+          "corp.fort_other_cards_trash_protection"
+        ],
+        "actionTacticSignals": [
+          "effect:card_recovery",
+          "effect:remote_protection",
+          "effect_scope:fort",
+          "effect_scope:hq",
+          "effect_timing:on_leave_play",
+          "effect_timing:persistent"
+        ],
         "costProfile": { "credits": 3 },
         "quality": {
           "hintReviewed": true,
@@ -71209,17 +71574,29 @@
             "scope": "run_path",
             "timing": "encounter_resolution",
             "target": "corp_ice.end_run"
+          },
+          {
+            "kind": "future_encounter_effect",
+            "timing": "encounter",
+            "scope": "ice",
+            "target": "reveal_rd_top_and_replace_if_ice",
+            "amountKind": "dynamic"
           }
         ],
         "functionSignals": [
           "corp_ice.end_run",
           "ice.etr",
-          "ice.future_pressure"
+          "ice.future_pressure",
+          "ice.public_rd_reveal_on_encounter",
+          "ice.conditional_free_replacement"
         ],
         "tacticSignals": ["corp_ice.end_run"],
         "actionTacticSignals": [
           "effect:etr",
+          "effect:future_encounter_effect",
+          "effect_scope:ice",
           "effect_scope:run_path",
+          "effect_timing:encounter",
           "effect_timing:encounter_resolution"
         ],
         "conditions": [
@@ -71259,7 +71636,25 @@
         "roles": ["wall_ice", "ice"],
         "planRoles": [],
         "valueHints": {},
-        "functionSignals": ["ice.future_pressure"],
+        "effects": [
+          {
+            "kind": "future_encounter_effect",
+            "timing": "encounter",
+            "scope": "ice",
+            "target": "optional_copy_rezzed_ice_profile_at_half_rez_cost",
+            "amountKind": "dynamic"
+          }
+        ],
+        "functionSignals": ["ice.future_pressure", "ice.copy_rezzed_profile"],
+        "actionTacticSignals": [
+          "effect:future_encounter_effect",
+          "effect_scope:ice",
+          "effect_timing:encounter"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_rezzed_ice" }
+        ],
         "costProfile": { "credits": 3 },
         "quality": {
           "hintReviewed": true,
@@ -71290,6 +71685,36 @@
         "roles": ["program"],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "future_encounter_effect",
+            "timing": "during_ice_encounter",
+            "scope": "run_path",
+            "target": "strength_bound_die_bypass"
+          },
+          {
+            "kind": "damage",
+            "timing": "encounter_resolution",
+            "scope": "runner",
+            "resource": "brain_damage",
+            "target": "failed_strength_bound_die_bypass",
+            "amount": 1
+          }
+        ],
+        "functionSignals": [
+          "run.random_strength_bound_bypass",
+          "risk.failed_bypass_brain_damage",
+          "risk.lose_stealth_credits"
+        ],
+        "actionTacticSignals": [
+          "effect:damage",
+          "effect:future_encounter_effect",
+          "effect_scope:run_path",
+          "effect_scope:runner",
+          "effect_timing:during_ice_encounter",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [{ "kind": "requires_encounter" }],
         "costProfile": { "clicks": 1, "credits": 3, "memory": 1 },
         "quality": {
           "hintReviewed": true,
@@ -71318,6 +71743,27 @@
         "roles": ["resource"],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "prevention_replacement",
+            "timing": "during_ice_encounter",
+            "scope": "ice",
+            "resource": "subroutines",
+            "target": "prevent_one_encountered_subroutine",
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": ["defense.prevent_encountered_subroutine"],
+        "actionTacticSignals": [
+          "effect:prevention_replacement",
+          "effect_scope:ice",
+          "effect_timing:during_ice_encounter"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -71351,12 +71797,33 @@
             "target": "economy.turn_start_credit",
             "amount": 1,
             "repeatable": true
+          },
+          {
+            "kind": "link_penalty",
+            "timing": "persistent",
+            "scope": "runner",
+            "resource": "link",
+            "target": "reduce_base_link",
+            "amount": -2
+          },
+          {
+            "kind": "global_modifier",
+            "timing": "persistent",
+            "scope": "runner",
+            "target": "cannot_break_trace_subroutines"
           }
         ],
-        "functionSignals": ["economy.generic", "economy.turn_start_credit"],
+        "functionSignals": [
+          "economy.generic",
+          "economy.turn_start_credit",
+          "risk.prohibits_breaking_trace_subroutines"
+        ],
         "actionTacticSignals": [
           "effect:economy",
+          "effect:global_modifier",
+          "effect:link_penalty",
           "effect_scope:runner",
+          "effect_timing:persistent",
           "effect_timing:start_of_turn"
         ],
         "conditions": [{ "kind": "requires_start_of_turn" }],
