@@ -225,6 +225,8 @@ export function makeActionId(
     parts.push(String(payload.replacedRootCardId));
   if (payload?.cyberpunkBreachTrashSource !== undefined)
     parts.push("cyberpunk_access", String(payload.cyberpunkBreachTrashSource));
+  if (payload?.agendaTrashProgramId !== undefined)
+    parts.push("agenda_trash_program", String(payload.agendaTrashProgramId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)

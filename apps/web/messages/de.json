@@ -3076,6 +3076,7 @@
       "replacedDecks": "Wegen der Deck-Einzigartigkeit getrasht: {cards}.",
       "rezPaid": "Rez-Kosten bezahlt: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "agendaPoints": "{amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} erhalten.",
+      "unscorableAgendaTrashed": "{source}: Nicht stehlbare Agenda kostenlos getrasht.",
       "agendaInstalledAsProgram": "{subject}: {source} als Programm mit {memory} MU im Rig installiert.",
       "sourceScoredAsAgenda": "{subject}: {source} aus dem Rig als Agenda für {amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} gewertet.",
       "zurich": "Overadvance: {overadvance} zusätzliche Counter; zu Beginn jedes Korp-Zugs {amount} {amount, select, 1 {Credit} other {Credits}}.",

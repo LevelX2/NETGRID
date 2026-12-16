@@ -843,6 +843,17 @@ export function applyPublicCardAbilityContext(
   if (legalAction.payload?.stealBlockedByCost === true)
     context.stealBlockedByCost = true;
   if (
+    legalAction.type === "trash_accessed_card" &&
+    legalAction.payload?.agendaTrashProgramResolved === true &&
+    typeof legalAction.payload.agendaTrashProgramDefinitionId === "number" &&
+    typeof legalAction.payload?.agendaTrashProgramReason === "string"
+  ) {
+    context.agendaTrashProgramDefinitionId =
+      legalAction.payload.agendaTrashProgramDefinitionId;
+    context.agendaTrashProgramReason =
+      legalAction.payload.agendaTrashProgramReason;
+  }
+  if (
     legalAction.payload?.agendaAbility === "v1919_scored_agenda_reveal_rd_top"
   ) {
     context.agendaAbility = "v1919_scored_agenda_reveal_rd_top";

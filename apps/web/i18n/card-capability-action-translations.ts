@@ -17,6 +17,7 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1115: "Nicht stehlbare Agenda trashen",
   1103: "Hardware im Stack suchen",
   1105: "Ziehe drei Karten",
   1102: "Ressource im Stack suchen",
@@ -201,6 +202,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1115: "Trash the unscorable agenda",
   1103: "Search your stack for hardware",
   1105: "Draw three cards",
   1102: "Search your stack for a resource",
@@ -309,6 +311,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1115: "Détruire le projet qui ne peut pas être marqué",
   1103: "Chercher du matériel dans la pile",
   1105: "Piocher trois cartes",
   1102: "Chercher une ressource dans la pile",
@@ -428,7 +431,9 @@ export function cardCapabilityIdForAction(
   action: Pick<LegalAction, "abilityRef" | "payload">,
 ): CanonicalCapabilityId | null {
   const abilityRefId = action.abilityRef?.sourceAbilityId;
-  const payloadId = action.payload?.cardImplementationAbilityId;
+  const payloadId =
+    action.payload?.cardImplementationAbilityId ??
+    action.payload?.agendaTrashProgramCapabilityId;
   if (
     (abilityRefId !== undefined && !isCanonicalCapabilityId(abilityRefId)) ||
     (payloadId !== undefined && !isCanonicalCapabilityId(payloadId))
