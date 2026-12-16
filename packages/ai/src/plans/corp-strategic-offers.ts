@@ -204,6 +204,9 @@ function details(
     target,
     // Preserve the beneficiary across support steps. Kept outside the
     // evaluator DTO and outside serialized action bindings.
+    remoteSlots: site
+      ? site.cadence.maximumActions - site.cadence.actionsUsed
+      : undefined,
     recipient: score?.agendaInstanceId
       ? { agenda: score.agendaInstanceId, site: score.serverId }
       : undefined,
@@ -346,7 +349,7 @@ export function describeStrategyLine(
   const h = entry.head;
   const a = currentStep(s, h);
   const order = s.funding.get(h.candidateId);
-  const { target, facts, recipient } = details(s, h, order);
+  const { target, facts, recipient, remoteSlots } = details(s, h, order);
   const server =
     target ??
     (typeof a.payload?.serverId === "string" ? a.payload.serverId : null);
@@ -378,6 +381,7 @@ export function describeStrategyLine(
     provider = strategicRole(h.moduleId);
   return {
     recipient,
+    remoteSlots,
     binding: {
       candidate: h.candidateId,
       line: line.lineId,
