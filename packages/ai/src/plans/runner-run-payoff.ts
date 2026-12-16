@@ -1,3 +1,4 @@
+import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../run-analysis/runner-run-target-types";
@@ -95,6 +96,13 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       (crew.soloTrashes > 0 && (stored > 0 || server.root.length > 0))
     );
   }
+  if (
+    route &&
+    route.pathPassability === "reachable" &&
+    visibleRunCrewPayoutEstimate(input.playerView, route.runActionProjection) >
+      0
+  )
+    return true;
   if (route && hasHardwareSearchOpportunity(input, route.runActionProjection))
     return true;
   return (candidate.effectTargets ?? []).some((target) => {

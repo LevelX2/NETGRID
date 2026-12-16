@@ -839,6 +839,10 @@ export type MakeRunEffectImplementation = {
     amount: number;
   };
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
+  crewOccurrencePayout?: {
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+  };
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;

@@ -1,3 +1,4 @@
+import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -66,6 +67,7 @@ export function accessCurrentCard(
       },
     };
     revealAccessedCard(host, cardId);
+    applyCrewAmbushAccessPayout(host, cardId, legalAction);
     resolveAmbushOnAccessFoundation(host, cardId, legalAction);
     host.effects.executeAccessEffects(cardId, legalAction);
     if (host.state.winner)
@@ -139,6 +141,7 @@ export function accessCurrentCard(
   );
   host.state.run = { ...run, accessedCardId: cardId };
   revealAccessedCard(host, cardId);
+  applyCrewAmbushAccessPayout(host, cardId, legalAction);
   resolveAmbushOnAccessFoundation(host, cardId, legalAction);
   host.effects.executeAccessEffects(cardId, legalAction);
   if (host.state.winner)
@@ -184,6 +187,16 @@ export function accessCurrentCard(
     resolvedPayload: legalAction.payload,
     stateChanged: true,
   };
+}
+
+function applyCrewAmbushAccessPayout(
+  host: AccessFlowHost,
+  cardId: CardInstanceId,
+  action?: LegalAction,
+): void {
+  if (!host.state.run?.crewOccurrencePayout) return;
+  if (host.cards.cardHasSubtype(host.cards.definitionFor(cardId), "ambush"))
+    grantRunCrewOccurrencePayout(host.state, "ambush_access", action);
 }
 
 export function applyPrearrangedDropAgendaAccess(
@@ -531,6 +544,7 @@ export function advanceArchivesBreachPastNonDecisionCards(
       },
     ];
     autoAccessedCount += 1;
+    applyCrewAmbushAccessPayout(host, current.cardInstanceId, legalAction);
 
     const nextIndex = queue.findIndex(
       (entry, index) => index > currentIndex && entry.status === "pending",

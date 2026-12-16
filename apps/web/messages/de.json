@@ -3076,6 +3076,8 @@
       "replacedDecks": "Wegen der Deck-Einzigartigkeit getrasht: {cards}.",
       "rezPaid": "Rez-Kosten bezahlt: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "agendaPoints": "{amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} erhalten.",
+      "runCrewApEncounterPayout": "{source}: AP-Begegnung. {count} passende Cyberpunk-Ressourcen bringen {amount} Credits.",
+      "runCrewAmbushAccessPayout": "{source}: Hinterhalt-Zugriff. {count} passende Cyberpunk-Ressourcen bringen {amount} Credits.",
       "unscorableAgendaTrashed": "{source}: Nicht stehlbare Agenda kostenlos getrasht.",
       "agendaInstalledAsProgram": "{subject}: {source} als Programm mit {memory} MU im Rig installiert.",
       "sourceScoredAsAgenda": "{subject}: {source} aus dem Rig als Agenda für {amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} gewertet.",

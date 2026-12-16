@@ -226,6 +226,18 @@ export function startRunForCardImplementation(
             },
           }
         : {}),
+      ...(options.crewOccurrencePayout
+        ? {
+            crewOccurrencePayout: {
+              sourceDefinitionId: requireSourceDefinitionId(),
+              creditsPerResource:
+                options.crewOccurrencePayout.creditsPerResource,
+              eligibleResourceSubtypes:
+                options.crewOccurrencePayout.eligibleResourceSubtypes.slice(),
+              gainCount: 0,
+            },
+          }
+        : {}),
       ...(options.corpRezCostSurcharge !== undefined
         ? {
             corpRezCostSurcharge: {

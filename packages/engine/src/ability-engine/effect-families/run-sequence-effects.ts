@@ -186,6 +186,9 @@ export function executeRunSequenceEffect(
         ...(effect.conditionalAccessBonus !== undefined
           ? { conditionalAccessBonus: effect.conditionalAccessBonus }
           : {}),
+        ...(effect.crewOccurrencePayout
+          ? { crewOccurrencePayout: effect.crewOccurrencePayout }
+          : {}),
         ...(effect.corpRezCostSurcharge !== undefined
           ? { corpRezCostSurcharge: effect.corpRezCostSurcharge }
           : {}),

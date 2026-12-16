@@ -41,6 +41,7 @@ export type StartRunOptions = Pick<
   | "successfulRunAccessReplacement"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
+  | "crewOccurrencePayout"
   | "successfulRunCreditLoss"
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
@@ -204,6 +205,9 @@ export function startRun(
             ...options.conditionalAccessBonus,
           },
         }
+      : {}),
+    ...(options?.crewOccurrencePayout
+      ? { crewOccurrencePayout: { ...options.crewOccurrencePayout } }
       : {}),
     ...(options?.corpRezCostSurcharge
       ? {

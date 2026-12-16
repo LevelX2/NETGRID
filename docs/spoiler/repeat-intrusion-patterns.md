@@ -1102,7 +1102,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R025 · Enthüllungsrun / Exposure Run
 
-**Prep** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 1
+**Prep** · Spielkosten 0 · Rare · [ID 1202](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r025_exposure-run.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 1
 
 **DE** Führe einen Run auf ein Neben-Datenfort durch. Wenn du während des Runs einem AP-ICE begegnest oder auf einen Hinterhalt zugreifst, erhalte [2] für jede deiner Cyberpunk-Ressourcen im Spiel mit dem Untertyp Media oder Rockerboy.
 
