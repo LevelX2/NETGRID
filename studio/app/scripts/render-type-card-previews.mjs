@@ -200,6 +200,7 @@ const subtypeLabels = {
   sentry: "Sentry",
   wall: "Wall",
   random: { de: "Zufall", en: "Random" },
+  x: "X",
   ap: "AP",
   ai: { de: "KI", en: "AI" },
   killer: "Killer",

@@ -116,8 +116,14 @@ export function visibleEffectiveIceRunQuote(
     runBreakCost + breakCostQuote.perSubroutineAdditionalCost;
   const encounterTemporaryTraceCredits =
     publicEncounterTemporaryTraceCreditsForIce(state, iceId);
-  const conditionalEncounterEffects =
-    visibleConditionalEncounterEffects(definitionId);
+  const conditionalEncounterEffects = visibleConditionalEncounterEffects(
+    definitionId,
+  ).filter(
+    (effect) =>
+      effect.kind !== "random_encounter_subtype" ||
+      state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== iceId,
+  );
   const conditionalStrength = conditionalIcebreakerStrengthQuote(state, iceId);
 
   return {
@@ -247,6 +253,13 @@ function visibleConditionalEncounterEffects(
     }
   }
   const randomEncounter = implementation.iceEncounter;
+  if (randomEncounter?.kind === "roll_die_set_ice_subtype") {
+    effects.push({
+      kind: "random_encounter_subtype",
+      dieFaces: 6,
+      subtypesByPair: randomEncounter.subtypesByPair,
+    });
+  }
   if (randomEncounter?.kind === "roll_die_strength_or_derez_auto_pass") {
     effects.push({
       kind: "random_strength_or_derez_auto_pass",

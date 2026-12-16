@@ -154,3 +154,15 @@ Credits bezahlbar. Der bezahlte Bonus folgt der aktuellen Fortzuordnung
 der ICE ausschließlich im nächsten Runnerzug. Ein Zugabschluss ohne
 Bezahlung ändert weder Preise noch Stärke.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c001.png).
+
+### CM-C020 · App 1020 · `chrysalid_matrix_cm-c020`
+
+Hekate / Hecate erscheint als ICE – X / Random; vor dem ersten Wurf
+gilt X als Code Gate. Nach dem Eintritt in jede Begegnung bestimmt
+genau ein nachvollziehbarer W6-Wurf den gültigen Typ: 1/2 Sentry,
+3/4 Wall, 5/6 Code Gate. Der Typ ist öffentlich, bleibt bis zum
+nächsten Wurf bestehen und wird beim Verlassen der Installation
+zurückgesetzt. Vor einem künftig möglichen Wurf behandelt die KI
+die sichtbare Run-Quote als bedingt. Die normale Ende-des-Runs-
+Subroutine bleibt vom Würfelergebnis unabhängig.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c020.png).

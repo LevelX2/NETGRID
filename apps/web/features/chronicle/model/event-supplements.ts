@@ -65,6 +65,21 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.iceEncounterSubtypeRolled === "string") {
+    const source = name(
+      firstDefinitionId(p, ["iceEncounterSubtypeSourceDefinitionId"]),
+    );
+    const die = firstNumber(p, ["iceEncounterSubtypeDie"]);
+    const subtype = { sentry: "Sentry", wall: "Wall", code_gate: "Code Gate" }[
+      p.iceEncounterSubtypeRolled as "sentry" | "wall" | "code_gate"
+    ];
+    if (source && die !== undefined && subtype) {
+      outcomes.push(
+        t("details.iceEncounterSubtypeRoll", { source, die, subtype }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (p.paidFortIceStrengthResolved === true) {
     const source = name(
       firstDefinitionId(p, ["paidFortIceStrengthSourceDefinitionId"]),

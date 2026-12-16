@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "iceEncounterSubtypeRoll": "{source}: Wurf {die}. Das ICE ist jetzt {subtype}.",
       "paidFortIceStrength": "{source}: {cost} Credits bezahlt. ICE auf {fort} haben im nächsten Runnerzug +{amount} Stärke.",
       "hardwareActionGrantBought": "Durch {source}: eine zusätzliche Aktion nur für Hardware gekauft.",
       "hardwareActionGrantSpent": "Hardware-Zusatzaktion von {source} genutzt.",
