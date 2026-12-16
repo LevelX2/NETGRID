@@ -238,6 +238,7 @@ export function shouldSuppressChronicleEventItem(
       payload.imminentEventType === "add_tag")
   )
     return false;
+  if (typeof payload.runRepaymentCreditsDue === "number") return false;
   if (payload.accessReplacementDecision === "offered") return true;
   if (
     payload.accessReplacement === "private_look" &&

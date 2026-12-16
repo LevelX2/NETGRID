@@ -115,6 +115,8 @@ export type RunActionProjection = {
   riskSignals: string[];
   temporaryRunCredits?: number;
   postRunSelfDamage?: number;
+  /** Advance is in the liquid pool before the run; full due amount is removed after access. */
+  runRepayment?: { advance: number; due: number; meatDamage: number };
   runTraceLinkBonus?: number;
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition & {
     sourceDefinitionId?: number;

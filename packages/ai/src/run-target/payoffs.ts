@@ -204,6 +204,12 @@ export function runActionPayoffForTarget(
       );
     }
   }
+  if (projection.runRepayment) {
+    values.riskPenalty += 105 * projection.runRepayment.meatDamage;
+    evidence.add(
+      `run_action_payoff:${targetKind}:mandatory_unpreventable_meat:${projection.runRepayment.meatDamage}`,
+    );
+  }
   if ((projection.postRunSelfDamage ?? 0) > 0) {
     values.riskPenalty += 120 * projection.postRunSelfDamage!;
     evidence.add(

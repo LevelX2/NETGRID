@@ -122,7 +122,17 @@ export function executeRunSequenceEffect(
             (serverId === "hq" ? "cop" : "tech"))
       )
         throw Error("cyberpunk_breach_contract_invalid");
+      const repayment = effect.runnerCreditRepaymentAtRunEnd;
+      if (
+        repayment &&
+        (!Number.isSafeInteger(repayment.credits) ||
+          repayment.credits <= 0 ||
+          !Number.isSafeInteger(repayment.unpreventableMeatDamage) ||
+          repayment.unpreventableMeatDamage < 0)
+      )
+        throw Error("run_credit_repayment_contract_invalid");
       const runResult = context.startRun(serverId, {
+        ...(repayment ? { runnerCreditRepaymentAtRunEnd: repayment } : {}),
         ...(effect.cyberpunkBreach
           ? { cyberpunkBreach: effect.cyberpunkBreach }
           : {}),

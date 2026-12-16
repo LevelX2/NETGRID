@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "b875269756b524814f66bc97f42ea9ac03526af4d09dd9b137c1b4f6e04b7024",
+    "artworkManifest": "821f7158542663d382c11fbeede1a3fb2058d7f84464a7aaae9d95011de735d9",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1253,6 +1253,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-en-6dc64088513a9b5b.webp",
         "sha256": "6dc64088513a9b5b8cbaefc1c551a746f3260a79624e7cdec1c3994a98ebab52"
+      }
+    },
+    {
+      "cardId": 1197,
+      "printingId": "repeat_intrusion_patterns_rip-r020",
+      "printedSpecSHA256": "95cfcdfffefcab1ce737717b6d594c9dc2a38ff1c3acf1df35ca7df1bc3b1d44",
+      "title": { "de": "Celeritine™-Booster", "en": "Celeritine™ Booster" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-de-3d54911bc10e8bce.webp",
+        "sha256": "3d54911bc10e8bce0816de80a43a7c2dd89a45ec616b1988dee6f5eee1eb70ba"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-en-6310f589a0fc39f7.webp",
+        "sha256": "6310f589a0fc39f73a102ce35282f5556d5daf94cf2fa9e526d94bf85007158c"
       }
     },
     {

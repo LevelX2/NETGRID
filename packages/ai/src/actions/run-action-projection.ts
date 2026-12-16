@@ -154,6 +154,25 @@ export function projectInternalRunnerRunActions(
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
     const makeRun = boundMakeRunEffect(params.input, action, sourceCardId);
+    const repayment = makeRun?.runnerCreditRepaymentAtRunEnd;
+    const quotedAdvance = numberPayloadValue(action, ["gainCreditsAmount"]);
+    const runRepayment =
+      repayment &&
+      action.type === "play_event" &&
+      Number.isSafeInteger(repayment.credits) &&
+      repayment.credits > 0 &&
+      Number.isSafeInteger(repayment.unpreventableMeatDamage) &&
+      repayment.unpreventableMeatDamage >= 0 &&
+      action.payload?.runnerRunRepaymentDue === repayment.credits &&
+      action.payload.runnerRunRepaymentMeatDamage ===
+        repayment.unpreventableMeatDamage &&
+      quotedAdvance === repayment.credits
+        ? {
+            advance: quotedAdvance,
+            due: repayment.credits,
+            meatDamage: repayment.unpreventableMeatDamage,
+          }
+        : undefined;
     const crew =
       makeRun?.cyberpunkBreach && makeRun.target.kind === "central_server"
         ? {
@@ -240,6 +259,7 @@ export function projectInternalRunnerRunActions(
       ...(successfulRunSelfTags > 0 ? { successfulRunSelfTags } : {}),
       ...(temporaryRunCredits > 0 ? { temporaryRunCredits } : {}),
       ...(postRunSelfDamage > 0 ? { postRunSelfDamage } : {}),
+      ...(runRepayment ? { runRepayment } : {}),
       ...(runTraceLinkBonus !== undefined ? { runTraceLinkBonus } : {}),
       ...(corpRezCostSurcharge ? { corpRezCostSurcharge } : {}),
       ...(runnerCreditGainOnCorpRez !== undefined

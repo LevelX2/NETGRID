@@ -39,6 +39,7 @@ export type StartRunOptions = Pick<
   | "encounterIceStrengthDelta"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
+  | "runnerCreditRepaymentsAtRunEnd"
   | "successfulRunFortIceStrengthReduction"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
@@ -193,6 +194,14 @@ export function startRun(
       : {}),
     ...(options?.successfulRunServerOverride
       ? { successfulRunServerOverride: options.successfulRunServerOverride }
+      : {}),
+    ...(options?.runnerCreditRepaymentsAtRunEnd
+      ? {
+          runnerCreditRepaymentsAtRunEnd:
+            options.runnerCreditRepaymentsAtRunEnd.map((entry) => ({
+              ...entry,
+            })),
+        }
       : {}),
     ...(options?.successfulRunFortIceStrengthReduction
       ? {

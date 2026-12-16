@@ -111,6 +111,12 @@ export type RunEndCleanupHost = {
     gainCorp: (amount: number) => void;
   };
   damage: {
+    dealUnpreventableRunRepaymentMeatDamage?: (
+      run: ActiveRun,
+      sourceDefinitionId: CardDefinitionId,
+      incident: number,
+      amount: number,
+    ) => RunEndDamageSummary;
     dealUnpreventableCoreDamage: (
       run: ActiveRun,
       sourceDefinitionId: CardDefinitionId,

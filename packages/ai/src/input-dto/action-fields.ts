@@ -463,6 +463,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "scoredRunStartTollForecastUnpayable",
   "runStartLossCredits",
   "afterRunUnpreventableCoreDamage",
+  "runnerRunRepaymentDue",
+  "runnerRunRepaymentMeatDamage",
   "conditionalAccessBonusKind",
   "conditionalAccessBonusAmount",
   "runnerConditionalAgendaPointQuoteSchema",

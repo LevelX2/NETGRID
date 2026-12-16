@@ -1062,7 +1062,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R020 · Celeritine™-Booster / Celeritine™ Booster
 
-**Prep** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 4
+**Prep** · Spielkosten 0 · Uncommon · [ID 1197](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r020_celeritine-booster.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 4
 
 **DE** Erhalte [6] und führe einen Run durch. Gib nach Abschluss dieses Runs [6] an die Bank zurück und erleide 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.
 

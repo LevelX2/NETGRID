@@ -370,6 +370,13 @@ export type RunState = {
   hiddenRunnerResourceAccessStartServerId?: Exclude<ServerId, "new_remote">;
   hiddenRunnerResourceAccessStartWindowClosed?: boolean;
   badPublicityCredits?: number;
+  /** Fixed nominal repayments, never limited to the unspent advance. */
+  runnerCreditRepaymentsAtRunEnd?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    credits: number;
+    unpreventableMeatDamage: number;
+  }[];
   runnerRunTemporaryCredits?: {
     sourceDefinitionId: CardDefinitionId;
     remaining: number;
