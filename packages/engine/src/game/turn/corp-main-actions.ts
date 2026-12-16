@@ -14,6 +14,7 @@ import type {
   CounterType,
   GameState,
   LegalAction,
+  ServerId,
   Side,
 } from "@netgrid/shared";
 import type {
