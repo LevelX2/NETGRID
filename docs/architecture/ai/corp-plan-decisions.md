@@ -107,6 +107,32 @@ Die Rechnung garantiert keine Wertung. Ein künftiger Kartenzug,
 Einkommen aus neu gezogenen Karten, Sonderaktionen oder eine
 bestimmte Runner-Reaktion sind nicht vorweggenommen.
 
+### Gegenprobe für den Nutzen eines Geldschritts
+
+Die [Creditbewertung](../../../packages/ai/src/plans/corp-position-value.ts)
+prüft in der Versuchsvariante `purposeCredits: true` jeden berechneten
+Weg für einen Geldklick oder eine gewinnbringende Operation getrennt.
+Sie zieht den ersten Nettozufluss aus dem Guthaben vor den folgenden
+Zahlungen ab. Spätere Einnahmen und Ausgaben bleiben erhalten. Reicht
+der veränderte Betrag erstmals nicht mehr für einen tatsächlich
+bezahlten Schritt, wird genau diese Abhängigkeit vermerkt. Sie erhöht
+den Wert des Wegs einmalig um drei Punkte. Eine bloß mögliche Zahlung
+auf einem anderen Weg begründet diesen Vorteil nicht.
+
+Ein belegter gemeinsamer Rez-Bedarf mindert die verfügbaren freien
+Credits bereits in der Stellung. Er erhält keinen weiteren Zahlungsbonus.
+Die ausdrückliche Reserve aus dem laufenden Auftrag behält ihr Gewicht.
+Ohne Reserve zählt ungebundene Liquidität bis zwei Credits mit je einem
+Punkt. Überschuss darüber bringt keinen weiteren Vorteil. Die Rechnung
+ist eine begrenzte Gegenprobe entlang derselben Aktionen. Sie sagt nicht
+voraus, welche andere Folge der Planer ohne die Einnahme gefunden hätte.
+
+Die [Bindungsprüfung](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl)
+verwendet dieselbe Bewertung auf den frisch angebotenen Schritten.
+Der gemessene Vorsprung vergleicht den aktuell besten Weg mit dem
+besten neu berechneten Weg des angeforderten nächsten Befehls. Die
+alte Bewertung wird nicht als unveränderliche Zusage fortgeschrieben.
+
 ### Deterministische Bewertung im Simulator
 
 Die [Regel](../../../packages/ai/src/plans/corp-strategy-evaluation.ts)
