@@ -39,7 +39,7 @@ export type CorpPositionOutlook = {
 export type VerifiedNext = Pick<
   CorpTurnOption,
   "matches" | "source" | "server"
->;
+> & { buildsFort?: boolean; provider?: Entry["option"]["provider"] };
 const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
 export function positionContinuation(o: CorpPositionOutlook) {
   const path = nextSteps.get(o);
@@ -68,12 +68,14 @@ export function positionOutlooks(
   c: Frozen<CorpStrategicContext>,
   entries: Entry[],
   purposeCredits = false,
+  followUpOffers = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
     throw Error("corp_position:stale");
   const key = JSON.stringify([
     purposeCredits,
+    followUpOffers,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -141,10 +143,24 @@ export function positionOutlooks(
     const options = q.continuations
       .flatMap((move) => {
         const { source, type, server } = move;
+        // A second new_remote opens another fort. The original owner
+        // offered one construction site, not a second background project.
+        if (
+          followUpOffers &&
+          type === "install_card" &&
+          server === "new_remote" &&
+          view.own.gripOrHq.some(
+            (a) => a.instanceId === source && a.type === "ice",
+          ) &&
+          ((heads[n.root]!.payload?.placement === "ice" &&
+            heads[n.root]!.payload?.serverId === "new_remote") ||
+            n.path.some((x) => x.server === "new_remote" && x.buildsFort))
+        )
+          return [];
         const agenda = view.servers.some((s) =>
           s.root.some((a) => a.instanceId === source && a.type === "agenda"),
         );
-        const offered = heads.some(
+        const offered = heads.findIndex(
           (h) =>
             h.type === type &&
             h.source === source &&
@@ -155,7 +171,7 @@ export function positionOutlooks(
           view.own.credits >= move.credits;
         const fundedTarget =
           type === "install_card" &&
-          [...s.funding.values()].some(
+          [...s.funding.values()].find(
             (f) =>
               (f.kind === "defense" && f.ice === source && f.fort === server) ||
               (f.kind === "score" && f.agenda === source && f.fort === server),
@@ -167,12 +183,20 @@ export function positionOutlooks(
               ? 1
               : type === "advance_card" && agenda
                 ? 2
-                : (offered || fundedTarget) && type !== "gain_credit"
+                : (offered >= 0 || fundedTarget) && type !== "gain_credit"
                   ? 3
                   : type === "gain_credit"
                     ? 4
                     : null;
-        return rank === null ? [] : [{ move, rank, financed }];
+        const provider =
+          offered >= 0
+            ? entries[offered]!.option.provider
+            : fundedTarget && fundedTarget.kind === "score"
+              ? ("score" as const)
+              : fundedTarget && fundedTarget.kind === "defense"
+                ? ("defense" as const)
+                : undefined;
+        return rank === null ? [] : [{ move, rank, financed, provider }];
       })
       .sort((a, b) => a.rank - b.rank);
     const branches = options
@@ -205,7 +229,7 @@ export function positionOutlooks(
       nextSteps.set(b, n.path);
     }
     if (stop === "expanded")
-      for (const { move, financed } of branches)
+      for (const { move, financed, provider } of branches)
         queues[n.root]!.push({
           root: n.root,
           steps,
@@ -213,7 +237,19 @@ export function positionOutlooks(
           financed,
           path: [
             ...n.path,
-            { source: move.source, server: move.server, matches: move.matches },
+            {
+              source: move.source,
+              server: move.server,
+              matches: move.matches,
+              ...(provider ? { provider } : {}),
+              ...(move.server === "new_remote" &&
+              move.type === "install_card" &&
+              view.own.gripOrHq.some(
+                (a) => a.instanceId === move.source && a.type === "ice",
+              )
+                ? { buildsFort: true }
+                : {}),
+            },
           ],
         });
   }

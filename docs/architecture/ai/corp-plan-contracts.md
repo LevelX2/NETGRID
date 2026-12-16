@@ -250,6 +250,46 @@ privaten Nachweis der Planprüfung.
   Grund und tatsächliche Übereinstimmung getrennt. Auch ein geschützter
   Plan kann unabhängig zum selben Befehl führen.
 
+### Angeforderte Installation erneut prüfen
+
+Mit `followUpOffers: true` und `continuation: "bind"` merkt sich die
+Vorschau zu jedem Installationsschritt das zuständige Modul. Bei einem
+Wirtschaftsauftrag kann der nächste Schritt beispielsweise zur Wertung
+gehören. Die Zuordnung stammt aus dem konkreten Angebot oder dem
+gebundenen Finanzierungsziel. Sie bleibt im privaten Folgeauftrag.
+Eine weitere ICE-Installation vor `new_remote` würde nach der ersten
+Gründung ein zweites Fort eröffnen. Die Vorschau verfolgt dieses zweite
+Bauvorhaben im selben Weg nicht weiter. Sie ersetzt das Ziel auch nicht
+eigenmächtig durch das soeben gegründete Fort.
+
+Die [Prüfung der Installation](../../../packages/ai/src/plans/corp-installation-review.ts)
+beginnt erst bei passender Version, legaler Aktion, passenden Restmitteln
+und bestätigter Folge. Die aktuellen Signale für Wertung, Wirtschaft,
+Hand und Verteidigung führen. Die Wirtschaft kann den Ertrag der
+angeforderten Kampagne gezielt erneut berechnen. Bei der Wertung
+bleiben die konkrete Agenda und das Fort maßgeblich. Eine andere
+Karte mit gleichen Bewertungsmerkmalen verdrängt den angeforderten
+Befehl bei der Zusammenfassung der Angebote nicht mehr.
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+kann genau eine angeforderte weitere ICE-Schicht auf einem bestehenden
+Fort zur Prüfung stellen. Sie braucht ein passendes Schutzprojekt am
+Außenfort oder eine bekannte, frei verfügbare Zuteilung für HQ oder F&E.
+Bei akuter Sieggefahr bleibt die reguläre Priorisierung maßgeblich.
+Installation und Rez müssen zusammen aus allgemeinen Credits finanzierbar
+sein und den nächsten Finanzierungsbedarf der Wertung wahren. Auch
+dieser Vorschlag durchläuft den Planer mit eigener Bindung. Er belegt
+weder ein erzwungenes Rez noch einen sicheren Stopp des Runners.
+
+`positionReviews[].installation` trennt das zuständige Modul, die
+tatsächliche Aktion, die Stufe und den Grund. Die Stufen unterscheiden
+Bedarf, Planweg, Suche, Angebotsvergleich, vorhandenes Angebot und
+geschützte Entscheidung. Ein vorhandenes Angebot kann im Vergleich
+verlieren. `matched` prüft davon unabhängig die tatsächliche Ausführung
+mit den erwarteten Restmitteln. Diese Daten bleiben lokal und gelangen
+nicht in den Merkmalsvektor. Die [Regel für gleiche Werte](corp-plan-decisions.md#gleiche-stellungswerte-im-versuch)
+ist separat zuschaltbar.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`

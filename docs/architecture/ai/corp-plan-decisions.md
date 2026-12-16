@@ -62,7 +62,7 @@ Finanzierungsdaten bleiben unbekannt. Die Reihenfolge folgt den
 Angebotsmerkmalen. Die Kennungen der Aktionen, Karten, Pläne und die
 bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
 unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
-Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
+Standardmäßig bleibt bei Gleichstand die bisherige Wahl erhalten.
 
 ### Stellung nach einer Folge bewerten
 
@@ -94,8 +94,8 @@ Die Rechnung sortiert Wege eines Einstiegs nach ihrem Stellungswert.
 Beim Vergleich der Einstiege teilt sie zusätzlich den bisherigen
 Fähigkeitsbeitrag durch drei und rundet ihn auf ganze Punkte.
 Bei unvergleichbaren Enden enthält sich die deterministische Regel
-für die ganze Entscheidung. Eine gleiche Bewertung erhält die bisherige
-Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
+für die ganze Entscheidung. Bei gleicher Bewertung gilt im Grundversuch
+die bisherige Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
 entscheiden und erhält eigene Merkmale für die Grenzen des Wissens.
 
 Über den aktuellen Zug hinaus schätzt die KI für jede bereits
@@ -106,6 +106,31 @@ aktuellen sichtbaren Bedarf und die verbleibenden freien Credits an.
 Die Rechnung garantiert keine Wertung. Ein künftiger Kartenzug,
 Einkommen aus neu gezogenen Karten, Sonderaktionen oder eine
 bestimmte Runner-Reaktion sind nicht vorweggenommen.
+
+### Gleiche Stellungswerte im Versuch
+
+`resolveTies: true` setzt [erneut geprüfte Folgeangebote](corp-plan-contracts.md#angeforderte-installation-erneut-prüfen)
+voraus. Die [Entscheidung bei Gleichstand](../../../packages/ai/src/plans/corp-position-tie.ts)
+vergleicht nur Wege mit demselben höchsten Stellungswert. Für die
+Neuwahl müssen alle Zugenden vollständig berechnet sein und ein
+gemessenes Runner-Fenster besitzen. Es gelten der Reihe nach
+
+1. größerer Punkteabstand zugunsten der Corp,
+2. geringere Gefahr eines gegnerischen Siegs, geringerer maximaler
+   Zugriff und geringere Gesamtexposition,
+3. eine erreichbare Wertung im nächsten Zug,
+4. geringere Unterdeckung der Reserve und geringerer Handüberschuss,
+5. bei zwei finanzierten Verteidigungsangeboten mit belegtem Schutz
+   derselben Zentrale die geringere Zugriffsquote, anschließend der
+   kleinere Gesamtbetrag für Installation und Rez.
+
+Geld über der Reserve gibt keinen weiteren Vorteil. Bei vollständigem
+Gleichstand bleibt die bisherige Reihenfolge erhalten. Eine gebundene
+Fortsetzung kann bei identischem Hauptwert gegenüber einem nach diesen
+Kriterien besseren Zugende weichen. Dafür steht im Nachweis
+`safer_tie`. Für unterschiedliche Hauptwerte gilt weiterhin die
+gesonderte Regel zum [Festhalten am Plan](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl).
+Die Regel bewertet die vorgelegten Wege und erweitert die Suche nicht.
 
 ### Gegenprobe für den Nutzen eines Geldschritts
 

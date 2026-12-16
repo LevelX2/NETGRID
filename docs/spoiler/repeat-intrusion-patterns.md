@@ -26,7 +26,9 @@ Hat die Korp mindestens 7 Punkte schlechte Publicity, verliert sie die Partie, s
 **EN** You must expose Admission of Guilt when you install it. If Runner accesses Admission of Guilt, remove all Bad Publicity counters. If you score Admission of Guilt, gain 1 Bad Publicity counter.<br>
 If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.
 
-#### RIP-C002 · Beneficial Merger
+<a id="rip-c002--beneficial-merger"></a>
+
+#### RIP-C002 · Vorteilhafte Fusion / Beneficial Merger
 
 **Agenda – Anlage** · Entwicklungsbedarf 5 · Agendapunkte 2 · Rare · [ID 1102](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 2
 
@@ -78,7 +80,9 @@ Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entf
 **EN** If Runner accesses Pattern Development, give each installed icebreaker a RIP counter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-#### RIP-C008 · Research Technology
+<a id="rip-c008--research-technology"></a>
+
+#### RIP-C008 · Forschungstechnologie / Research Technology
 
 **Agenda – Forschung** · Entwicklungsbedarf 4 · Agendapunkte 3 · Common · [ID 1108](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 4
 
@@ -204,7 +208,9 @@ Disassembler has +1 strength for each RIP counter on Runner's icebreakers.<br>
 If Runner uses an icebreaker on Disassembler, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-#### RIP-C019 · Electric Tripwire
+<a id="rip-c019--electric-tripwire"></a>
+
+#### RIP-C019 · Elektrischer Stolperdraht / Electric Tripwire
 
 **ICE – Sentry / AP / Sword** · Rez 3 · Stärke 1 · Uncommon · [ID 1119](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 3
 
@@ -296,7 +302,9 @@ Runner must pay [1] for each RIP counter on all icebreakers, in addition to the 
 If Runner uses an icebreaker on Labyrinth, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-#### RIP-C026 · Legionnaire
+<a id="rip-c026--legionnaire"></a>
+
+#### RIP-C026 · Legionär / Legionnaire
 
 **ICE – Sentry / AP / Hellbolt** · Rez 6 · Stärke 5 · Rare · [ID 1126](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 2
 
@@ -378,7 +386,9 @@ Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entf
 If Runner uses an icebreaker on Oral Exam, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-#### RIP-C033 · Padlock
+<a id="rip-c033--padlock"></a>
+
+#### RIP-C033 · Vorhängeschloss / Padlock
 
 **ICE – Code Gate** · Rez 7 · Stärke 6 · Common · [ID 1133](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 1 · Spalte 1
 
@@ -456,7 +466,9 @@ Possibility Vortex has +1 strength for each RIP counter on Runner's icebreakers.
 If Runner uses an icebreaker on Possibility Vortex, give that icebreaker a RIP counter after the encounter.<br>
 The Runner may remove a RIP counter by taking an action to pay [1].
 
-#### RIP-C039 · Pretty Boy
+<a id="rip-c039--pretty-boy"></a>
+
+#### RIP-C039 · Schönling / Pretty Boy
 
 **ICE – Sentry / AP / Sword / Killer** · Rez 8 · Stärke 3 · Common · [ID 1139](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 3
 
@@ -614,7 +626,9 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 **EN** Play only if Runner is tagged. Gain 3 Bad Publicity points. Search the Runner's stack, then select a card. Trash all installed copies of the selected card. Place in the Runner's trash all copies of the selected card from the Runner's stack. The Runner must reshuffle the stack afterwards.
 
-#### RIP-C053 · Short Development Cycle
+<a id="rip-c053--short-development-cycle"></a>
+
+#### RIP-C053 · Kurzer Entwicklungszyklus / Short Development Cycle
 
 **Operation – Forschung** · Spielkosten 2 · Common · [ID 1153](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 1
 
@@ -910,17 +924,21 @@ Dieses Programm darf nur Credits aus Quellen mit Tarnung verwenden. Es darf sie 
 [2]: +1 strength.<br>
 Camouflage can only use stealth bits and may use them as if it is an icebreaker.
 
-#### RIP-R005 · Code-Net™ Prototype
+<a id="rip-r005--code-net-prototype"></a>
+
+#### RIP-R005 · Code-Net™-Prototyp / Code-Net™ Prototype
 
 **Programm** · Installation 0 · MU 1 · Common · [ID 1182](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 1
 
-**DE** [0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™ Prototype auf deine Hand zurück.<br><br>
-Wenn du Code-Net™ Prototype installierst, erhältst du [1].
+**DE** [0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.<br><br>
+Wenn du Code-Net™-Prototyp installierst, erhältst du [1].
 
 **EN** [0]: Prevent one of your programs from being trashed, and return Code-Net™ Prototype to your hand.<br><br>
 Gain [1] when you install Code-Net™ Prototype.
 
-#### RIP-R006 · Encryption Algorithm
+<a id="rip-r006--encryption-algorithm"></a>
+
+#### RIP-R006 · Verschlüsselungsalgorithmus / Encryption Algorithm
 
 **Programm – Icebreaker / Basislink** · Installation 3 · MU 1 · Stärke 2 · Basis-Link 2 · Common · [ID 1183](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
@@ -972,11 +990,13 @@ The Corp may remove all virus counters by forgoing its next three actions.
 **EN** T: Break all subroutines on the encountered ice if the strength of Kamikaze is equal to or greater than the encountered ice. Whenever you use this ability, lose all bits from stealth cards.<br>
 [2]: +1 strength.
 
-#### RIP-R011 · Misdirection
+<a id="rip-r011--misdirection"></a>
+
+#### RIP-R011 · Ablenkung / Misdirection
 
 **Programm – Tarnung** · Installation 4 · MU 1 · Common · [ID 1188](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 3
 
-**DE** Lege bei der Installation von Misdirection [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.
+**DE** Lege bei der Installation von Ablenkung [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.
 
 **EN** Put [2] from the bank on Misdirection when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. At the start of each run, place [1] on Misdirection from the bit bank.
 
@@ -1198,7 +1218,9 @@ Redirector can only use stealth bits.
 
 ### Hardware
 
-#### RIP-R037 · Adaptek™ 2100 / Adaptekt™ 2100
+<a id="rip-r037--adaptek-2100--adaptekt-2100"></a>
+
+#### RIP-R037 · Adaptek™ 2100
 
 **Hardware – Deck** · Installation 4 · Rare · [ID 1214](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
@@ -1208,7 +1230,9 @@ Senke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] au
 **EN** +1 MU.<br>
 Reduce the installation cost of any non-cybernetic chip hardware by [3], to a minimum of [0].
 
-#### RIP-R038 · Bio-Status Implants
+<a id="rip-r038--bio-status-implants"></a>
+
+#### RIP-R038 · Bio-Status-Implantate / Bio-Status Implants
 
 **Hardware – Kybernetik** · Installation 0 · Common · [ID 1215](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 2
 
