@@ -7269,6 +7269,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-de-1928925102c42fb5.webp",
               "sha256": "1928925102c42fb534027114890d0527b038493933313354fbdbcdec5d0a279e"
             }
+          },
+          {
+            "cardId": 1297,
+            "printingId": "repeat_intrusion_patterns_rip-r065",
+            "title": {
+              "de": "Nash, Nomadenspäher",
+              "en": "Nash, Nomad Scout"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-en-833f0f318b0b92a9.webp",
+              "sha256": "833f0f318b0b92a9016c7208aa4d3dfe44dc8e8a2b9153fa875a53a9a67cce1c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-de-f251beb53c9b5260.webp",
+              "sha256": "f251beb53c9b5260cc96b23ef362f4fa2611abe57ba30b845f456ba1a37a879a"
+            }
           }
         ]
       }

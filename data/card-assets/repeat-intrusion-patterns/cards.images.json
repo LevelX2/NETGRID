@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "9e7f78d46611f16dc8f0990aee04bdf1c6f691bc51f848e3b98d77790c6afc86",
+    "artworkManifest": "94489fa5259ec4b4d095b85a4143d6870622ba7441b276068729e3949b9965c7",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "861b4e9ff852d10f15c51d4636771f0294aa947c4b1e0b166e226344a077d34b",
+    "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -2080,6 +2080,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-en-43008a9100c83247.webp",
         "sha256": "43008a9100c83247eb2d4b348b1fc0de7a6b6b33f024400c939a58556083bd7e"
+      }
+    },
+    {
+      "cardId": 1297,
+      "printingId": "repeat_intrusion_patterns_rip-r065",
+      "printedSpecSHA256": "f1ef6cd3f2379a3f2429e6db0b9fbbe8826800ee63567dc1714213ddb1a822e2",
+      "title": { "de": "Nash, Nomadenspäher", "en": "Nash, Nomad Scout" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-de-f251beb53c9b5260.webp",
+        "sha256": "f251beb53c9b5260cc96b23ef362f4fa2611abe57ba30b845f456ba1a37a879a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-en-833f0f318b0b92a9.webp",
+        "sha256": "833f0f318b0b92a9016c7208aa4d3dfe44dc8e8a2b9153fa875a53a9a67cce1c"
       }
     }
   ]

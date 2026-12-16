@@ -41,6 +41,17 @@ export function runnerCorpTrashProhibition(
   });
 }
 
+export function corpTrashableInstalledRunnerResourceIds(
+  state: GameState,
+): CardInstanceId[] {
+  return state.runner.rig.resources.filter(
+    (id) =>
+      state.cardInstances[id]?.controller === "runner" &&
+      definitionFor(state, id).type === "resource" &&
+      !runnerCorpTrashProhibition(state, id, "corp"),
+  );
+}
+
 export function recordRunnerCorpTrashProhibition(
   state: GameState,
   action: LegalAction | undefined,
