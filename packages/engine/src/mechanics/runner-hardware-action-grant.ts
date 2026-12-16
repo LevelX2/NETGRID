@@ -9,8 +9,8 @@ import {
   restrictedActionGrant,
   setRestrictedActionGrant,
   clearRestrictedActionGrant,
-} from "../state/restricted-action-grants";
-import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
+} from "../game/state/restricted-action-grants";
+import { ensureRunnerTurnFlags } from "../game/state/turn-flags-counters";
 
 const key = RESTRICTED_ACTION_GRANT_KEYS.runnerHardwareInstall;
 
