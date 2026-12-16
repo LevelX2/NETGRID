@@ -3600,6 +3600,7 @@
       "runnerStrengthBoundIceTrash": "{source} opfert {cost} und trasht {target} mit Stärke {strength} für {paid} Credits.",
       "runnerBreakerStealthDrain": "{source} aktiviert den Gesamtbruch gegen {target}. Verlorene Tarncredits: {amount}.",
       "riflePass": "{source} würfelt {die} und passiert {target}. Kosten: {paid} Credits; {amount} Credits aus Tarnkarten verloren.",
+      "preventIceSubroutine": "{source} verhindert Subroutine {position} von {target}, ohne sie zu brechen. Kosten: {paid} Credits.",
       "rifleBackfire": "{source} würfelt {die}: 1 Hirnschaden droht. {target} wird nicht passiert. Kosten: {paid} Credits; {amount} Credits aus Tarnkarten verloren.",
       "rifleBoost": "{source} verstärkt sich für {paid} Credits auf Stärke {amount}.",
       "runnerStealthPassedIce": "{source} passiert {target} mit Stärke {amount} für {paid} Tarncredits.",

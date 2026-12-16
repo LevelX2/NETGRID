@@ -1679,6 +1679,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "must be a positive integer",
         );
   }
+  if (bypass?.kind === "hidden_resource_prevent_encountered_subroutine" &&
+      (identity.side !== "runner" || identity.cardType !== "resource" ||
+        !(characteristics.subtypes as readonly unknown[]).includes("hidden") || bypass.creditCost !== 2))
+    invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid hidden-resource subroutine prevention.");
   if (bypass?.kind === "strength_bound_die_bypass") {
     const subtype = characteristics.subtypes as readonly unknown[];
     if (identity.side !== "runner" || identity.cardType !== "program" ||

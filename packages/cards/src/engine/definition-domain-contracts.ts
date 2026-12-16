@@ -547,6 +547,11 @@ export type CardRunnerUtilityLongtailImplementation =
       kind: "access_point_subroutine_modifier";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "hidden_resource_prevent_encountered_subroutine";
+      creditCost: 2;
+      visibility: "public";
+    })
   | {
       kind: "hidden_resource_current_access_free_trash";
       cost: { kind: "credit_and_trash_source"; amount: number };

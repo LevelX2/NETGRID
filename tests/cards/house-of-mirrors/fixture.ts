@@ -1,15 +1,15 @@
 import { createGameAfterSetup } from "../../../packages/engine/src/index";
-import { DEMO_DECKS } from "../../../packages/shared/src/index";
+import { DEMO_DECKS, type GameState, type DeckDefinition } from "../../../packages/shared/src/index";
 import { apply, applyChoice, toRunnerTurn } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest, addRezzedCorpIceForTest, addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 
 export const mirrors = 1312;
 export const traceTarget = 440;
 export const wallTarget = 457;
-export function mirrorsFixture(temporary = false, credits = 12) {
+export function mirrorsFixture(temporary = false, credits = 12, setup?: (state: GameState) => GameState, runnerDeck: DeckDefinition = DEMO_DECKS.demo_runner_001) {
   const matchId = `rip-mirrors-${temporary}-${credits}`;
-  const state = toRunnerTurn(createGameAfterSetup({
-    seed: matchId, matchId, corpDeck: DEMO_DECKS.demo_corp_001, runnerDeck: DEMO_DECKS.demo_runner_001,
+  let state = toRunnerTurn(createGameAfterSetup({
+    seed: matchId, matchId, corpDeck: DEMO_DECKS.demo_corp_001, runnerDeck,
   }));
   const source = temporary
     ? addCorpCardToHqForTest(state, mirrors, "mirrors-dreff-source")
@@ -23,6 +23,7 @@ export function mirrorsFixture(temporary = false, credits = 12) {
   Object.assign(state.cardInstances[hidden]!, { rezzed: false, faceup: false });
   state.corp.credits = credits;
   state.runner.credits = 20;
+  if (setup) state = setup(state);
   const approach = apply(state, "runner", (a) => a.type === "start_run" && a.payload?.serverId === "r1");
   const offered = temporary
     ? applyChoice(approach, "corp", approach.pendingChoice!.options.find((o) => o.value === source)!.id)

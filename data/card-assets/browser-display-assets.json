@@ -7541,6 +7541,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-de-618792281aaa59fe.webp",
               "sha256": "618792281aaa59fee4dee7420399b0edd0c37e6dd187b4c256d4c59728ce89b1"
             }
+          },
+          {
+            "cardId": 1314,
+            "printingId": "repeat_intrusion_patterns_rip-r060",
+            "title": {
+              "de": "Interna",
+              "en": "Inside Information"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-en-7996bf3530ad4730.webp",
+              "sha256": "7996bf3530ad4730976877d352b16dc284bd28d980b3258e3fb2378cdb0fc065"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-de-fa38a723af1b79da.webp",
+              "sha256": "fa38a723af1b79da6c555831582853c6342c18456e22a29bed27e40d93bf5af6"
+            }
           }
         ]
       }

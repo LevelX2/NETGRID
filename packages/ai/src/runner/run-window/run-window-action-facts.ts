@@ -87,7 +87,8 @@ export function isRunnerRunWindowCandidate(
         (isRunnerPreEncounterInstallAction(action) ||
           currentPostPassCounterFacts(input, action) !== undefined ||
           (input.playerView.run?.phase === "encounter_ice" && action.type === "trigger_ability" &&
-            (action.payload?.runnerAbility === "paid_strength_bound_die_pass" ||
+            (action.payload?.runnerAbility === "hidden_prevent_encountered_subroutine" ||
+              action.payload?.runnerAbility === "paid_strength_bound_die_pass" ||
               action.payload?.runnerAbility === "paid_strength_bound_die_boost")))
       );
     })() ||

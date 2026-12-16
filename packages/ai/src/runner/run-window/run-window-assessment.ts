@@ -1,6 +1,7 @@
 import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
 import { assessStealthTrash } from "./stealth-trash-assessment";
 import { assessDrainingBreak } from "./draining-break-assessment";
+import { assessHiddenSubroutinePrevention } from "./hidden-subroutine-prevention-assessment";
 import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
   hasVisibleTerminalEncounterPass,
@@ -816,6 +817,8 @@ function runnerRunWindowActionAssessment(
   if (stealthTrash) return stealthTrash;
   const drainingBreak = assessDrainingBreak(input, action);
   if (drainingBreak) return drainingBreak;
+  const prevention = assessHiddenSubroutinePrevention(input, action);
+  if (prevention) return prevention;
   const strengthBypass = assessStrengthBoundBypass(input, action);
   if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
@@ -1864,7 +1867,8 @@ export function runnerExactRunWindowPhaseActionIds(
         const action = actionsById.get(candidate.actionId);
         return (
           action &&
-          (assessStrengthBoundBypass(input, action)?.admissible ||
+          (assessHiddenSubroutinePrevention(input, action)?.admissible ||
+            assessStrengthBoundBypass(input, action)?.admissible ||
             assessDrainingBreak(input, action)?.admissible ||
             assessStealthTrash(input, action)?.admissible)
         );

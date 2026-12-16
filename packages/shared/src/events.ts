@@ -64,6 +64,7 @@ export type ResolvedGameEffectKind =
   | "trash_source"
   | "pay_credits_or_lose_game"
   | "bypass_ice"
+  | "prevent_ice_subroutine"
   | "resolve_subroutine";
 
 export type ResolvedGameEffect<Id extends string | number = string> = {

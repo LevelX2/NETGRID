@@ -647,6 +647,16 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "prevent_ice_subroutine")
+    return say(
+      "preventIceSubroutine",
+      {
+        target: publicCardTitle(d("targetCardDefinitionId"), catalog) ?? t("card.unknown"),
+        position: known((n("subroutineIndex") ?? -1) + 1),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (effect.kind === "runner_strength_bound_ice_trash")
     return say(
       "runnerStrengthBoundIceTrash",
