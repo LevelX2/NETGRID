@@ -22,7 +22,12 @@ function ownMaterial(input: AiDecisionInput) {
   for (const card of v.own.gripOrHq) rows.push({ card, where: "hq" });
   for (const card of v.own.scoreArea) rows.push({ card, where: "scored" });
   for (const server of v.servers) {
-    for (const card of server.root)
+    // Archives exposes the discard pile in root, including former rez flags.
+    const installed =
+      server.id === "archives"
+        ? (server.archivesInstalledRoot ?? [])
+        : server.root;
+    for (const card of installed)
       rows.push({ card, where: "root", site: server.id });
     server.ice.forEach((card, index) =>
       rows.push({ card, index, where: "ice", site: server.id }),
