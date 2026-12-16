@@ -245,6 +245,14 @@ Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
 eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
 und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
 
+Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
+wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
+nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
+früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
+abgelöst.
+
+### Frühere Teilrender
+
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
 und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
 Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
