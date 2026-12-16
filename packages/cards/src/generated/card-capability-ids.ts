@@ -1232,4 +1232,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1311, "subroutine_end_the_run"],
   [1313, "roll_to_pass_ice_or_take_core_damage"],
   [1314, "prevent_encountered_ice_subroutine"],
+  [1315, "corp_trash_roberto_source"],
+  [1315, "restrict_runner_trace_break_and_base_link"],
 ];

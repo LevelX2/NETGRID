@@ -7557,6 +7557,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-de-fa38a723af1b79da.webp",
               "sha256": "fa38a723af1b79da6c555831582853c6342c18456e22a29bed27e40d93bf5af6"
             }
+          },
+          {
+            "cardId": 1315,
+            "printingId": "repeat_intrusion_patterns_rip-r067",
+            "title": {
+              "de": "Roberto, unübersehbarer Hacker",
+              "en": "Roberto, Obvious Hacker"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-en-4ea0d4a222ae2f4e.webp",
+              "sha256": "4ea0d4a222ae2f4eb0009f1b45edca813f36724bc4164aec0ea766fb1288b9bf"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-de-0b1e471cebba1c98.webp",
+              "sha256": "0b1e471cebba1c98173cee709e215a9880637f296d95a0460e9389423a9b1861"
+            }
           }
         ]
       }

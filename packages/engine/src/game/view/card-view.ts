@@ -1,3 +1,4 @@
+import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
 import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
@@ -1899,6 +1900,8 @@ function effectiveSubtypesForCard(
   cardId: CardInstanceId,
   definition = definitionFor(state, cardId),
 ): string[] {
+  const copied = copiedEncounterIceSubtypes(state, cardId);
+  if (copied) return copied;
   const instance = state.cardInstances[cardId];
   const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
   if (

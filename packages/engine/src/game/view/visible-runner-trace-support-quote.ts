@@ -1,3 +1,4 @@
+import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -80,7 +81,7 @@ export function visibleRunnerTraceSupportQuote(
     VisibleRunnerTraceSupportQuote["baseLinkOptions"][number]
   > = [
     {
-      baseLink: coreLink + installedStaticLink,
+      baseLink: runnerBaseLinkAfterResourceRestrictions(state, coreLink + installedStaticLink),
       activationCost: 0,
       safeForAccess: true,
     },
@@ -91,7 +92,7 @@ export function visibleRunnerTraceSupportQuote(
       definition.id,
     )) {
       baseLinkOptions.push({
-        baseLink: coreLink + quote.baseLinkValue,
+        baseLink: runnerBaseLinkAfterResourceRestrictions(state, coreLink + quote.baseLinkValue),
         activationCost: quote.creditCost,
         ...(quote.rewardCreditsOnAvoidTrace
           ? { rewardCreditsOnAvoidTrace: quote.rewardCreditsOnAvoidTrace }

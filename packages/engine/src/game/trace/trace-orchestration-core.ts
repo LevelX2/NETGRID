@@ -1,3 +1,4 @@
+import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import {
   isPositiveSafeInteger,
   type CardDefinition,
@@ -849,8 +850,7 @@ function resolveTraceBaseLinkChoice(
       legalAction,
     );
   const runnerLink =
-    calculateRunnerLinkCore(host) +
-    candidate.baseLinkValue +
+    runnerBaseLinkAfterResourceRestrictions(state, calculateRunnerLinkCore(host) + candidate.baseLinkValue) +
     (state.run?.runTraceLinkBonus ?? 0) +
     traceStartLinkBonus(trace);
   const nextTrace = {
@@ -2040,7 +2040,7 @@ export function calculateRunnerLink(host: TraceOrchestrationHost): number {
             throw new Error("Runner-Link ist ungueltig.");
           return Math.max(best, cardLink);
         }, 0);
-  const link = Math.max(0, coreLink + installedLink + traceBaseLink);
+  const link = runnerBaseLinkAfterResourceRestrictions(state, coreLink + installedLink + traceBaseLink);
   const runTraceLinkBonus = Math.max(
     0,
     Math.floor(state.run?.runTraceLinkBonus ?? 0),

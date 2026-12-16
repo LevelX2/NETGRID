@@ -427,6 +427,8 @@ export function sanitizeVisibleEffectiveSubroutine(
       (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
+    (value.runnerBreakProhibited !== undefined &&
+      (value.type !== "initiate_trace" || value.runnerBreakProhibited !== true)) ||
     (value.additionalBreakCost !== undefined &&
       (value.type !== "initiate_trace" ||
         !isNonNegativeSafeInteger(value.additionalBreakCost) ||
@@ -463,6 +465,7 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
+    ...(value.runnerBreakProhibited === true ? { runnerBreakProhibited: true as const } : {}),
     ...(typeof value.randomEndRunSuccesses === "number"
       ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
       : {}),

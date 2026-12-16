@@ -1,3 +1,4 @@
+import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   type CardDefinition,
@@ -58,6 +59,8 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     cardId: CardInstanceId,
     definition: CardDefinition = definitionFor(state, cardId),
   ): string[] {
+    const copied = copiedEncounterIceSubtypes(state, cardId);
+    if (copied) return copied;
     const instance = state.cardInstances[cardId];
     const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
     if (

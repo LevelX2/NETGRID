@@ -1679,6 +1679,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "must be a positive integer",
         );
   }
+  if (bypass?.kind === "reduce_runner_base_link_and_prohibit_trace_break" &&
+      (identity.side !== "runner" || identity.cardType !== "resource" || bypass.baseLinkReduction !== 2))
+    invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid installed Runner Trace restriction.");
   if (bypass?.kind === "hidden_resource_prevent_encountered_subroutine" &&
       (identity.side !== "runner" || identity.cardType !== "resource" ||
         !(characteristics.subtypes as readonly unknown[]).includes("hidden") || bypass.creditCost !== 2))

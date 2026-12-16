@@ -351,6 +351,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   endRunAfterDamage: false,
   traceLimit: false,
   additionalBreakCost: false,
+  runnerBreakProhibited: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
   deflectorTarget: false,
