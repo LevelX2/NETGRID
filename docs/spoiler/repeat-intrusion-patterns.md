@@ -828,7 +828,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### RIP-C075 · Scalper Mattison
 
-**Upgrade – Sysop / Unique** · Rez 3 · Trashkosten 3 · Rare · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 3
+**Upgrade – Sysop / Unique** · Rez 3 · Trashkosten 3 · Rare · [ID 1310](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c075_scalper-mattison.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 3
 
 **DE** Installiere Scalper Mattison nur in einem Neben-Datenfort. Solange Scalper Mattison gerezzt ist, darf der Runner außer Scalper Mattison keine Karten in oder an diesem Fort trashen. Das gilt auch während des Runs, in dem er Scalper Mattison trasht. Trasht der Runner Scalper Mattison, nimm alle Karten in diesem Datenfort mit Entwicklungsmarkern zurück ins HQ.
 

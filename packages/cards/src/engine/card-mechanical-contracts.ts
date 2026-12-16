@@ -164,6 +164,7 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   corpFortLastIceLoop?: { hit: 1; extraJackOutCredits: 4 };
+  corpFortTrashProtection?: { kind: "other_cards_and_return_advanced_root_on_runner_trash" };
   runnerCentralPileShunt?: { from: "rd"; to: "hq" } | { from: "hq"; to: "rd" };
   corpRunnerDrawDie?: { kind: "gain_one_or_tagged_discard_per_runner_draw" };
   corpDamageControl?: {
@@ -660,6 +661,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerProgramRipCounterSink"
     | "runnerPlayTopOfHeap"
     | "corpFortLastIceLoop"
+    | "corpFortTrashProtection"
     | "runnerCentralPileShunt"
     | "corpRunnerDrawDie"
     | "corpDamageControl"

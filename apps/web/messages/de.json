@@ -3524,6 +3524,8 @@
       "counter_murphy": "Murphy-Marker",
       "murphyAssigned": "Murphy: 1 Marker auf {target} gelegt; jetzt {total}.",
       "murphyRemoved": "1 Murphy-Marker von {target} für 1 Aktion und {credits} Credits entfernt; noch {total}.",
+      "fortTrashProtection": "{source} wurde getrasht. Aus {fort} gehen {count, plural, one {# entwickelte Karte} other {# entwickelte Karten}} zurück ins HQ.",
+      "fortTrashProtectionRun": "{source} wurde getrasht. Aus {fort} gehen {count, plural, one {# entwickelte Karte} other {# entwickelte Karten}} zurück ins HQ. Das Trashverbot für andere Karten gilt bis zum Ende dieses Runs.",
       "fortLastIceLoopReturn": "{source} würfelt eine {die}: Der Run kehrt zum ersten ICE in {fort} zurück. Ausstöpseln kostet jetzt insgesamt {credits} Credits zusätzlich.",
       "fortLastIceLoopMiss": "{source} würfelt eine {die}: Der Run geht hinter dem letzten ICE in {fort} weiter.",
       "cyberPsychosisGranted": "{source}: Der Runner erhält einen Marker (insgesamt {total}).",

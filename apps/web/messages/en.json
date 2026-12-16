@@ -3524,6 +3524,8 @@
       "counter_murphy": "Murphy counter",
       "murphyAssigned": "Murphy: placed 1 counter on {target}; now {total}.",
       "murphyRemoved": "Removed 1 Murphy counter from {target} for 1 action and {credits} credits; {total} remain.",
+      "fortTrashProtection": "{source} was trashed. {count, plural, one {# advanced card returns} other {# advanced cards return}} to HQ from {fort}.",
+      "fortTrashProtectionRun": "{source} was trashed. {count, plural, one {# advanced card returns} other {# advanced cards return}} to HQ from {fort}. Other cards stay protected from trashing until the end of this run.",
       "fortLastIceLoopReturn": "{source} rolls {die}: the run returns to the first ice at {fort}. Jack-out now costs {credits} extra credits in total.",
       "fortLastIceLoopMiss": "{source} rolls {die}: the run continues after the last ice at {fort}.",
       "cyberPsychosisGranted": "{source}: the Runner received a counter ({total} total).",

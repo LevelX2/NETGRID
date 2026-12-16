@@ -37,6 +37,7 @@ export type CardSpecCardImplementation = {
   | "runnerProgramRipCounterSink"
   | "runnerPlayTopOfHeap"
   | "corpFortLastIceLoop"
+  | "corpFortTrashProtection"
   | "runnerCentralPileShunt"
   | "corpRunnerDrawDie"
   | "corpDamageControl"
@@ -244,6 +245,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
+  "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",
   "corpDamageControl",

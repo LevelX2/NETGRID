@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -124,9 +125,9 @@ export function createInstallRezCardImplementationRuntimeDeps(
     installCorpRootFromFaceupArchives:
       host.install.installCorpRootFromFaceupArchives,
     rezzedIceTargetCount: (state) =>
-      host.rez.affordableRezzedInstalledIceIdsForRunner(state).length,
+      host.rez.affordableRezzedInstalledIceIdsForRunner(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     unrezzedIceTargetCount: (state) =>
-      host.rez.unrezzedInstalledIceIds(state).length,
+      host.rez.unrezzedInstalledIceIds(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     rezzedBlackIceTargetCount: (state) =>
       host.rez.rezzedBlackIceIds(state).length,
     runnerValuPakInstallableProgramCount: (state) =>

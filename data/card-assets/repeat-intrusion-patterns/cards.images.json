@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "e3d70cde4dbb817770a74c2506b03bd558e476ece7c5cc5d42f5c841835a615f",
+    "artworkManifest": "a978a545cee20e0ccc8b72833f20da932d43899b4c03aef8e1eed67687b5e2f0",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2268,6 +2268,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-en-d33316822e5de485.webp",
         "sha256": "d33316822e5de485a3ef879390fa3557eb2007b160ba629e4b0869347c34a9b5"
+      }
+    },
+    {
+      "cardId": 1310,
+      "printingId": "repeat_intrusion_patterns_rip-c075",
+      "printedSpecSHA256": "a5eefacb3d11b3e1b2dc296598f6977b0d9a1bc91a643d1d477a85e3f756d66e",
+      "title": { "de": "Scalper Mattison", "en": "Scalper Mattison" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-de-69a7bb38585b9817.webp",
+        "sha256": "69a7bb38585b9817a9f47bec3baedbca7e422e60bd6ef1f4d20a07cb8ece90c0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-en-580568df0ee78d81.webp",
+        "sha256": "580568df0ee78d810eb6b42506be3f09a2c898c1dde71a4faa3c77150fc503ed"
       }
     }
   ]

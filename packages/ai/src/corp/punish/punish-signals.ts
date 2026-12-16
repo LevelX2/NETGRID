@@ -1,3 +1,4 @@
+import { fortTrashProtectionSignal } from "./fort-trash-protection";
 import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
 import { runnerCyberPsychosisPressureSignal } from "./runner-cyber-psychosis-pressure";
 import { localInstallDieSignal } from "./local-install-die";
@@ -787,6 +788,8 @@ function preparationAndResourceTrashSignals(
     if (debit) return [debit];
     const fortLastIceLoop = fortLastIceLoopSignal(input, candidate, legalAction);
     if (fortLastIceLoop) return [fortLastIceLoop];
+    const fortTrashProtection = fortTrashProtectionSignal(input, candidate, legalAction);
+    if (fortTrashProtection) return [fortTrashProtection];
     const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
     if (cyberPsychosis) return [cyberPsychosis];
     const localInstallDie = localInstallDieSignal(input, candidate, legalAction);
