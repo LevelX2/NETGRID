@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 16.12.2026 · Folgeangebote und gleiche Stellungswerte · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
+Stand 16.12.2026 · Aktivierte Kartenfolgen und früher Zentralschutz · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -19,12 +19,12 @@ Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
-**Aktueller Versuch.** Der [Vergleich der Folgeangebote](#folgeangebote-und-gleiche-stellungswerte)
-klärt alle 30 früheren Installationen. Drei davon kommen nach der
-erneuten Prüfung zur Wahl. In 240 freien Partien mit 80 gemeinsamen
-Starts zeigt sich kein belastbarer Gewinn an Spielstärke. Die reguläre
-Corp bleibt aktiv. Bei Syds ICE-Pfandhaus sind die frühe Zuteilung des
-ICE und die Vorschau von Rez und Verkauf getrennte Aufgaben.
+**Aktueller Versuch.** Der [Vergleich der Kartenfolgen](#aktivierte-kartenfolgen-und-früher-zentralschutz)
+zeigt in der Hauptgruppe 36 statt 37 Siege aus 64 Starts. Die
+Corporation nutzt mehr Kartenfähigkeiten und erhält mehr frühe
+Schutzangebote. Ein Zuwachs an Spielstärke ist offen. Die reguläre
+Corp bleibt aktiv. Vor einem Training sollen die Kosten des
+Agendaschutzes bereits bei der Bewertung einer Folge geprüft werden.
 
 ## Fünf große Entwicklungsschritte
 
@@ -3777,7 +3777,7 @@ Die Kette für Syd-Meyer-Megamärkte hat zwei getrennte Engpässe.
    Zustandswechsel in der Wurzel eines Forts. Aufgedeckte Karten
    im Archiv belegen kein Rez.
 
-**Nächster Versuch.** Zuerst eine sichtbare und von der Engine
+**Auftrag für den Folgeversuch.** Zuerst eine sichtbare und von der Engine
 bestätigte Folge aus Rez und aktivierter Fähigkeit für Auszahlungen
 und ICE-Verkäufe bewerten. Der Vergleich muss auch den Weg ohne
 Verkauf, den verbleibenden Schutz des Zielservers und die tatsächlich
@@ -3821,6 +3821,234 @@ python -B -X utf8 "$studie/befunde.py"
 python -B -X utf8 "$studie/bericht.py"
 python -B -X utf8 "$studie/archiv.py"
 ```
+
+## Aktivierte Kartenfolgen und früher Zentralschutz
+
+### Versuchsplan
+
+Auf Stand `8d1f94ddb8` teilen sich 80 neue Starts je drei freie
+Partien. Vor dem ersten Start lagen die drei Varianten, die Paarungen,
+die Trennung der Gruppen und die Erfolgskriterien fest. Alle verwenden
+dieselbe Engine und denselben frei reagierenden Runner. Auch die
+Ausgangsdecks und Zufallsseeds stimmen je Start überein. Beide Seiten
+spielen auf schwer, Unlimited bis sieben Punkte. Die tatsächlichen
+Listen verwenden Originalset, Proteus und Classic. Maintenance Window
+bleibt ausgeschlossen.
+
+| Variante | Freigabe ausschließlich im Simulator |
+| --- | --- |
+| C | Bisheriger Vergleich mit Bindung, Creditbedarf, Folgeangeboten und Gleichstandsprüfung |
+| F | C und [aktivierte Einnahmen](corp-plan-contracts.md#aktivierte-einnahmen-im-zugvergleich) samt Folgekosten |
+| T | F und [früher Schutz von HQ und F&E](corp-plan-decisions.md#wert-einer-auszahlung-und-zusätzlicher-zentralschutz) |
+
+Die acht Paarungen der Hauptgruppe erhalten je acht Starts. Zwei
+weitere Paarungen mit Syds ICE-Pfandhaus dienen als gezielte Kontrolle.
+Der Hauptvergleich T gegen C verlangt mindestens zwei Prozentpunkte
+mehr Corp-Siege und eine positive Untergrenze des gepaarten
+95-Prozent-Intervalls. Für die Schätzung werden 10.000-mal erst
+Paarungen, dann Starts innerhalb der Paarungen mit Zurücklegen gezogen.
+Die Varianten desselben Starts bleiben zusammen. Die wenigen
+Siegerwechsel erlauben keine allgemeine Aussage über die Spielstärke
+gegen unbekannte Decks oder Menschen.
+
+### Ergebnis der freien Serie
+
+| Vergleich | Corp-Siege | Neu gewonnen | Neu verloren | Andere Befehlsfolge |
+| --- | --- | --- | --- | --- |
+| T gegen C, 64 Hauptstarts | 36 zu 37 | 1 | 2 | 15 |
+| F gegen C, 64 Hauptstarts | 36 zu 37 | 1 | 2 | 14 |
+| T gegen F, 64 Hauptstarts | 36 zu 36 | 0 | 0 | 1 |
+| T gegen C, alle 80 Starts | 36 zu 37 | 1 | 2 | 18 |
+
+Das sind in der Hauptgruppe 56,25 gegenüber 57,81 Prozent.
+Die Differenz von −1,56 Prozentpunkten hat ein geschätztes Intervall
+von −10,9 bis +6,2 Prozentpunkten. Die Schwelle für eine Empfehlung
+ist verfehlt. C ist die vorherige **Versuchsvariante**. Ein Vergleich
+mit der regulären KI wäre ein eigener Versuch.
+
+In T führen 1.393 freie Vergleiche zu 771 vollständig bewertbaren
+Entscheidungen. In 69 Vergleichen fehlt mindestens ein Zugende
+wegen des Suchbudgets. Weitere Grenzen entstehen unter anderem durch
+unbekannte Kartenzüge. T berechnet 241 Auszahlungsschritte und einen
+ICE-Verkauf. Die Planung prüft 27 angeforderte Aktivierungen erneut.
+25 werden mit der erwarteten Bilanz ausgeführt. Tatsächlich steigt
+die Zahl der im selben Zug installierten, gerezzten und anschließend
+genutzten Einnahmekarten von sieben in C auf 14 in T. Hier zählen
+auch Aktionen außerhalb freier Wahlfenster.
+
+Alle drei wechselnden Ergebnisse beginnen mit einer anderen Entscheidung
+zur BBS-Flüsterkampagne. Über den späteren Sieger entscheiden
+auch die folgenden Aktionen beider Seiten.
+
+- **Start 15** mit „Dr. Dreffs letzte Visite“. Die Corp erreicht durch
+  zwei Entnahmen 25 statt 23 Credits. C gewinnt 7 zu 6, F und T verlieren
+  bei 3 zu 6 durch leeres Deck.
+- **Start 35** mit demselben Deck. Bei sechs Runner-Punkten bewertet
+  die Corp Installation, Rez und zwei Entnahmen höher als ein neues
+  Außenfort mit ICE. Alle bewerteten Zugenden erlauben weiterhin den
+  Zugriff auf F&E. C gewinnt 7 zu 6, F und T verlieren 0 zu 8.
+- **Start 76** mit Neon Escrow. Die frühere Aktivierung erhöht den
+  Endbestand von zwölf auf 13 Credits. Aus 5 zu 7 wird 8 zu 3.
+
+Mit der zusätzlichen Verteidigungsprüfung steigen die frühen
+freien Vergleiche mit einem ICE-Angebot vor HQ von sechs auf 16
+und vor F&E von zwei auf 26. Die tatsächlichen frühen Installationen
+ändern sich von 71 auf 72 vor HQ und bleiben bei 88 vor F&E.
+In jeweils 30 von 80 Partien stiehlt der Runner in den ersten drei
+Runner-Zügen mindestens eine Agenda aus HQ oder F&E. Nur drei
+Partien unterscheiden sich zwischen F und T. Keine wechselt den Sieger.
+Auf Start 22 bevorzugt die neue Rechnung bei Aktion 16 den Geldklick
+um drei Punkte. Die bestehende Bindung führt dennoch das zweite
+ICE vor HQ aus. Die Toleranz des Folgeauftrags bleibt damit selbst
+bei gleichbleibendem Schutz entscheidend.
+
+### Vier frühere Stellungen als Gegenproben
+
+- **23** Auf den ersten Schutz von HQ folgt in T ein Geldklick. Das
+  zweite ICE hätte die gemessene Zugriffsgefahr nicht gesenkt. Am Ende
+  des Zuges bleiben 15 statt 13 Credits. C verliert 3 zu 9, T gewinnt
+  9 zu 4.
+- **59** Die Wertung und der Effekt der Datenfort-Rückgewinnung
+  bleiben erhalten. Beide Varianten verlieren 6 zu 8.
+- **65** Aus der identischen alten Stellung bei Aktion 180 macht erst
+  der aktivierte Einzug der BBS-Flüsterkampagne den Unterschied von
+  13 zu zwölf Credits sichtbar. Der Wert steigt gegenüber dem Geldklick
+  um einen Punkt. Dies allein hebt einen bestehenden Auftrag innerhalb
+  der Toleranz von drei Punkten nicht auf. Die frei wiederholte Partie
+  ändert sich schon bei Aktion 96. Eine gebundene Installation schiebt
+  die tatsächliche Entnahme bis Aktion 98 auf. Beide Varianten verlieren.
+- **69** Die Corp nimmt bei Aktion 99 erneut einen Credit.
+  Die Corp installiert Oberst Fehlschlag bei Aktion 100 vor HQ.
+  Das Ergebnis bleibt 2 zu 8.
+
+Die neue Engine-Vorschau bindet in den 13 früheren Rez-Stellungen
+alle 55 Verkaufsziele an das konkrete ICE. Die unmittelbar
+vorangehenden Zustands-Hashes stimmen dort mit der Vorserie überein.
+Für andere Zwischenstände der drei früheren Partien gibt es nach
+Engine-Änderungen 62 Hashabweichungen. Der gesonderte Abgleich der
+gespeicherten Befehle mit der aktuellen Engine bestätigt Ereignisse
+ohne Hashfeld, Credits, Klicks und Zufallsziehungen. Diese historischen
+Kontrollen gehören nicht zu den 240 neuen Partien.
+
+### Verkauf und Erhalt des ICE
+
+Bei fünf Credits, zwei gerezzten ICE, jeweils gesichertem Restschutz
+und Syd auf der Hand unterscheiden sich die Wege abhängig vom Bedarf.
+Bei sieben Credits genügen nach der Installation zwei Geldklicks.
+Bei neun kann der Weg über Installation, Rez, Verkauf und einen
+Geldklick zehn Credits erreichen. Drei Geldklicks bringen acht und
+erhalten beide ICE. Beide Zugenden erzielen neun Stellungspunkte.
+Ab zehn Credits verlangt die Wirtschaft mehr als der Verkauf
+unmittelbar deckt. Die nachgeschaltete Einnahme zählt beim Zulassen
+des Verkaufs noch nicht. Diese konstruierte Gegenprobe trennt die
+Kostenrechnung von der Häufigkeit eines Verkaufs im freien Spiel.
+
+Mit Syd verlieren alle Varianten alle 24 Starts. T bietet die
+Installation in 155 von 191 freien Fenstern mit legaler Installation
+an. Es gibt elf direkte Installationen sowie eine per Effekt.
+98 von 99 möglichen Rez-Fenstern enthalten das Angebot. In der
+separaten Gegenprobe nach dem Rez bildet die Vorschau alle 372
+legalen Verkaufsziele über diese Fenster ab. Tatsächlich kommt es
+zu einem Rez über einen Effekt und keinem Verkauf. In dem einen
+freien Fenster mit realer Verkaufsmöglichkeit fehlt für alle sechs
+Ziele ein offener Auftrag.
+
+Von 264 Angeboten zur Verkaufsvorbereitung haben 37 einen bestätigten
+Restschutz. Nur bei einem davon deckt der Verkauf einen offenen Bedarf.
+Auf Start 79 fehlt bei Aktion 137 ein Credit für Forderungseinzug.
+Die Suche prüft auch den Verkauf. Der Verteidigungsweg lässt sich
+nicht vollständig bewerten. Die Metaebene enthält sich wegen der offenen
+Informationsgrenze. Die Corp kommt mit einem gewöhnlichen Geldklick
+von vier auf fünf Credits, spielt die Operation und beendet den Zug mit
+zehn Credits. Die beiden betrachteten ICE bleiben erhalten. Dieser Fall liefert keinen
+Grund, der Kombination einen pauschalen Bonus zu geben.
+
+### Nachprüfung und Konsequenzen
+
+Der Stand `f8cefa47c7` korrigiert die Behandlung der Reserve,
+überspringt den zusätzlichen Rez-Zweig einer nicht finanzierenden
+Verkaufsvorbereitung und prüft nach der Vorbereitung eine unmittelbar
+folgende Auszahlung derselben Karte früher im bestehenden Suchbudget.
+In der alten Stellung 65 erreicht die korrigierte Fassung schon bei
+Aktion 178 alle fünf Zugenden. Die Kampagne mit zwei Auszahlungen
+bekommt −8 Punkte, die übrigen Wege jeweils −4. Bei Aktion 180
+bleibt der Vorteil von 13 gegenüber zwölf Credits sichtbar.
+Auf dem neuen Start 35 bleiben nach neun Credits für ICE nur vier
+für eine Reserve von fünf. Der bisher fälschlich vergebene
+Überschusspunkt entfällt. Der Wert sinkt von −135 auf −136.
+Die beiden anderen Wege haben weiterhin −150 und −145 Punkte.
+
+Für die Nachprüfung wurden sämtliche 66 Partien mit einer berechneten
+Auszahlung oder einem Installationsangebot für eine betroffene Kampagne
+erneut frei gespielt. Dabei wurden 19.914 Befehle auf denselben Starts
+geprüft. In 16 Partien änderte sich die Befehlsfolge.
+Kein Sieger änderte sich. Diese ausgesuchten Kontrollen bilden keine
+zusätzliche unabhängige Stichprobe. Die unveränderte Primärserie
+bleibt für die Entscheidung maßgeblich.
+
+In der Hauptserie werden 428 der 596 von T nachgeprüften Folgeschritte
+mit passendem Befehl und Restbudget ausgeführt. Bei 55 fehlt das
+vorgesehene Angebot, darunter 51 Installationen und vier Entwicklungen.
+18 der 51 scheitern an der Finanzierung des Schutzes einer Agenda.
+Die Nachprüfung auf Start 44 zeigt, wie das den Vergleich verzerrt.
+Bei Aktion 250 bekommt die Installation von Syd den Wert einer Folge
+mit anschließender Agendainstallation und Entwicklung. Bei Aktion 251
+verweigert das Wertungsmodul die Installation wegen der Schutzkosten.
+Der nächste Versuch sollte diese konkrete Prüfung für das Zielfort
+bereits vor der Bewertung der Folge ausführen.
+
+Im Vordergrund steht die Wahl zwischen einem konkret
+geschützten Wertungsfenster, einer bezahlbaren Abwehr des
+entscheidenden Zugriffs und einer tatsächlich dafür notwendigen
+Einnahme maßgeblich. Als Gegenprobe zuerst die drei Siegerwechsel
+und den gebundenen Schutz auf Start 22 prüfen. Festhalten, welche
+Angebote bei einem Punkt vor dem Runner-Sieg überhaupt den Zugriff
+senken, ob die Corp vor dem Ende ihres Decks noch werten kann und
+welche Folge nach dem Geldschritt wirklich erreicht wird.
+Für ein Training bleiben freie, vollständig messbare Alternativen
+und vom Versuch getrennte Prüfstarts nötig. Die Serie hat keine
+neuen Gewichte erzeugt.
+
+### Lokaler Nachweis
+
+Die Paarungen 1411 bis 1420 belegen 80 gemeinsame Starts mit 240
+regulär abgeschlossenen Partien und 59.837 erneut ausgeführten
+Befehlen. Keine Partie wurde ersetzt. Die erneute Ausführung mit der
+Engine bestätigt Zustands-Hashes nach jeder Aktion, Ereignisprotokoll
+und Zufallsziehungen. Die Auswertung prüft zusätzlich die Planbindung,
+die Bewertungswerte und die identische Sicht vor der ersten Abweichung. Pro Start zählt die Registry eine Partie mit zwei
+Vergleichsläufen. Die zusätzlichen Nachprüfungen stehen separat im
+Bericht. Die reguläre KI und die Karten blieben unverändert.
+
+Der lokale Bericht liegt unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Kartenfolgen.html`.
+Das Studienverzeichnis
+`data/local/learned-evaluation/corp-kartenfolgen-20261216/`
+enthält die vollständigen Partien und `Corporation-Kartenfolgen.zip`.
+Die ZIP-Datei enthält die Deckstände, den Versuchsplan, die Skripte,
+Prüfbelege und Summen. Die komprimierten Einzelverläufe bleiben separat.
+Die alten Kontrollstellungen benötigen das Nachbarverzeichnis
+`corp-folgeangebote-20261216`.
+
+Auf dem Stand `8d1f94ddb8` mit installierten Worktree-Abhängigkeiten
+prüfen folgende Befehle die eingefrorene Serie.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-kartenfolgen-20261216'
+node --import tsx "$studie/engine.cjs" trial 0 1
+node --import tsx "$studie/pruefen.cjs"
+node --import tsx "$studie/statistik.cjs" trial
+node --import tsx "$studie/syd.cjs" new
+node --import tsx "$studie/verkauf.cjs"
+node --import tsx "$studie/zustaende.cjs"
+python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/folgeschritte.py"
+```
+
+Auf `f8cefa47c7` gelten für die Kontrollrechnung zusätzlich
+`node --import tsx "$studie/bestaetigen.cjs"` und
+`python -B -X utf8 "$studie/kontrollrechnung.py"`. Die gespeicherten
+Belege bleiben jeweils an den untersuchten Commit gebunden.
 
 ## 5. Beobachtung im Selbstspiel
 

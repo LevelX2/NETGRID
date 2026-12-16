@@ -290,6 +290,67 @@ mit den erwarteten Restmitteln. Diese Daten bleiben lokal und gelangen
 nicht in den Merkmalsvektor. Die [Regel für gleiche Werte](corp-plan-decisions.md#gleiche-stellungswerte-im-versuch)
 ist separat zuschaltbar.
 
+### Aktivierte Einnahmen im Zugvergleich
+
+Die Versuchsoption `incomeActions: true` verlangt im Simulator die
+gebundene Planung mit `purposeCredits`, `followUpOffers` und
+`resolveTies`. Der reguläre Betrieb aktiviert diese Erweiterung nicht.
+Die [Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+führt jede Variante aus der aktuellen LegalAction in einem eigenen
+Zweig aus. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+teilt weiterhin höchstens 24 Übergänge auf alle Angebote auf und
+verfolgt höchstens vier Schritte je Weg. Ein Rez ohne Klickkosten
+verbraucht dabei einen Schritt.
+
+- Zugelassen sind im Corp-Hauptfenster aktuelle Fähigkeiten einer
+  bekannten, gerezzten eigenen Karte in der Serverwurzel mit genau
+  einem positiven Aktionskostenposten. Die Effekte können Credits an
+  den Controller auszahlen, gehostete Credits entnehmen oder ein
+  bestimmtes gerezztes ICE für Credits abgeben. Bei Entnahme darf
+  das automatische Entfernen der leeren Quelle folgen. Die Engine
+  prüft auch den letzten Restbetrag. Offene Choices, Zufall und neue
+  verdeckte Information bleiben Wissensgrenzen.
+- Ein angebotenes Wirtschaftsprojekt mit endlichem Guthaben,
+  wiederholter Aktionsauszahlung oder Verkaufsvorbereitung kann nach
+  der Installation das Rez derselben Quelle untersuchen. Für eine
+  andere Auszahlung braucht die Suche einen eigenen angebotenen
+  Einstieg. Die Suche zieht eine unmittelbar folgende Auszahlung
+  derselben Quelle nach der Vorbereitung innerhalb ihres eigenen
+  Suchanteils vor, wenn keine priorisierte Fortsetzung vor ihr liegt.
+  Bei einer reinen Verkaufsvorbereitung wird die zusätzliche Rez-Variante
+  erst mit gedecktem Zweck untersucht. Die Auswahl der Folgeaktion
+  bleibt an Fähigkeit, Quelle, Fassung, Betrag, Kosten und gegebenenfalls
+  das genaue ICE gebunden.
+  Vor der echten Ausführung sind Planangebot und Freigabe des
+  zuständigen Moduls erneut erforderlich.
+- Für einen Verkauf nach der Vorbereitung prüft die
+  [Verteidigung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts)
+  jede konkrete Schicht anhand der von der Engine berechneten Stellung nach dem Verkauf.
+  Das letzte ICE, unbestätigter Restschutz und fehlende Finanzierung
+  schließen diese Fortsetzung aus. Es muss einen rechtzeitig gedeckten
+  Bedarf aus Wertung, Verteidigung oder vorbereiteter Operation geben.
+  Ein Umweg macht die Prognose für diesen Verkauf ungültig.
+  Ein gewöhnlicher Geldklick bleibt eine Alternative. Bei freiem Platz
+  kann ein zweites geschütztes Ziel in die Suche kommen.
+- `outlook.receipts` zählt besuchte Auszahlungs- und Verkaufsschritte,
+  geschützte Verkaufsziele und die Deckung eines Bedarfs. Die
+  `steps` beschreiben die beste berechnete Folge je Einstieg.
+  Erst das private Ausführungsprotokoll zeigt tatsächlich gespielte
+  Schritte. Die Bewertungsdaten enthalten keine Instanz- oder Aktions-IDs.
+
+Die zusätzliche Variante `earlyDefense: true` setzt diese Vorschau voraus.
+Für die ersten drei Corp-Züge prüft die
+[Verteidigung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+bei bekanntem Zentralschutzbedarf je einen zusätzlichen finanzierbaren
+Stopp vor HQ und F&E. Anlass sind erwarteter Agendaverlust, Mehrfachzugriff
+oder ein jüngerer erfolgreicher Zugriff. Unter geeigneten Kandidaten
+bevorzugt sie die geringeren Installations- und Rez-Kosten. Der Planer
+prüft die konkrete Investition samt Wertungsetat erneut. In Zug 0 ist
+der zusätzliche Vergleich an ein Verteidigungsangebot zur Installation
+vor einer Zentrale gebunden. Harte Verpflichtungen, akute Gefahren,
+geschützte Wertungen und die Engine-Auswahl bei nahezu gleichen
+ICE-Installationen behalten ihren Vorrang.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`
