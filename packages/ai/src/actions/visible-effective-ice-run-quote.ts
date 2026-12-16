@@ -124,6 +124,10 @@ const TRACE_COUNTER_TYPES = {
   acid: true,
   leech: true,
   rebuild: true,
+  yank: true,
+  tangle: true,
+  obsolescence: true,
+  partition: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleIceRunQuoteUnavailable(
