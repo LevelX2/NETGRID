@@ -84,6 +84,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
   "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
   "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",

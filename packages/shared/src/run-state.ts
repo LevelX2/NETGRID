@@ -460,6 +460,12 @@ export type RunState = {
     sourceId: CardInstanceId;
   }[];
   encounterRdExchangeQuoteBoundary?: true;
+  encounterIceProfileCopy?: {
+    sourceIceId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    subtypes: readonly string[];
+    subroutines: readonly SubroutineDefinition[];
+  };
   lastIceLoopSurchargeSourceIds?: CardInstanceId[];
   lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;

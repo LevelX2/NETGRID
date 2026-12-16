@@ -35,6 +35,9 @@ export function effectiveIceRunSubroutines(
   if (definition.type !== "ice") return [];
   if (state.cardInstances[iceId]?.maintenance === true) return [];
   requireInstalledCardEncounterSnapshot(state, iceId);
+  const copy = state.run?.encounterIceProfileCopy;
+  if (copy?.sourceIceId === iceId && state.run?.encounteredIceId === iceId)
+    return copy.subroutines.map((subroutine, index) => ({ ...subroutine, id: index.toString(36) }));
   const printedSubroutines =
     printedSubroutinesForCardImplementation(definition) ??
     definition.subroutines ??

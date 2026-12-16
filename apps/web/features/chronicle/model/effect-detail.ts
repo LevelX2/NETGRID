@@ -715,6 +715,15 @@ export function chronicleEffectDetail(
       },
       "danger",
     );
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_offered")
+    return say("encounterProfileCopyOffered", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_declined")
+    return say("encounterProfileCopyDeclined", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_resolved")
+    return say("encounterProfileCopied", {
+      target: publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+      paid: known(n("paidCredits")),
+    }, "run");
   if (effect.kind === "ice_strength_copy" && effect.reason === "copy_offered")
     return say("encounterStrengthCopyOffered", {}, "run");
   if (effect.kind === "ice_strength_copy" && effect.reason === "copy_declined")

@@ -74,6 +74,9 @@ export function effectiveSubtypesForCard(
   definition = cardDefinitionForInstance(state, cardId),
 ): string[] {
   const instance = cardInstanceFor(state, cardId);
+  const copy = state.run?.encounterIceProfileCopy;
+  if (copy?.sourceIceId === cardId && state.run?.encounteredIceId === cardId)
+    return [...copy.subtypes];
   const selectedSubtypes = instance.variableIceState?.selectedSubtypes;
   const subtypes =
     definition.type === "ice" &&

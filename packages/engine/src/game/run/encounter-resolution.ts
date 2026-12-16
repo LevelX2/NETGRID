@@ -618,6 +618,7 @@ export function cleanupEncounterDurationMarkers(
 ): void {
   const run = mustRun(host.state);
   cleanupEncounterIceStrength(host.state, legalAction);
+  delete run.encounterIceProfileCopy;
   delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(

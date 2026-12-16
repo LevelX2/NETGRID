@@ -45,9 +45,14 @@ export function visibleEncounterAugmentationQuote(
     choice.sourceCardInstanceId !== ice.instanceId
   )
     return;
-  const effect =
-    ice.definitionId &&
-    engineCardByDefinitionId(ice.definitionId)?.engine.iceEncounter;
+  const engine = ice.definitionId && engineCardByDefinitionId(ice.definitionId)?.engine;
+  // Whole-profile copies already carry a public exact target and price in the choice.
+  // A strength-only response would misrepresent their different keywords/subroutines.
+  if (choice.source === ENCOUNTER_STRENGTH_COPY_SOURCE &&
+      choice.presentationKey === "encounter_profile_copy" &&
+      engine && engine.corpEncounterProfileCopy?.kind === "copy_current_rezzed_ice_profile_for_half_rez")
+    return;
+  const effect = engine && engine.iceEncounter;
   const beforeChoice = visibleEffectiveEncounteredIceRunQuote(
     state,
     ice.instanceId,

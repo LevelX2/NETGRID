@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:bdfa769ee2aa03e2"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:becb70852a7c8269"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -72,7 +72,7 @@
     1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282,
     1283, 1284, 1285, 1286, 1287, 1288, 1289, 1290, 1291, 1292, 1293, 1294,
     1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306,
-    1307, 1308, 1309, 1310, 1311
+    1307, 1308, 1309, 1310, 1311, 1312
   ],
   "cards": [
     {
@@ -71244,6 +71244,37 @@
           "reveal_top_and_replace_installed_source_with_rezzed_ice",
           "rez_ice",
           "subtype_sentry"
+        ]
+      }
+    },
+    {
+      "cardId": 1312,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1b5dce0c941d20c8",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "hint": {
+        "cardId": 1312,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["wall_ice", "ice"],
+        "planRoles": [],
+        "valueHints": {},
+        "functionSignals": ["ice.future_pressure"],
+        "costProfile": { "credits": 3 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "copy_current_rezzed_ice_profile_for_half_rez",
+          "corpEncounterProfileCopy",
+          "encounter_ice",
+          "install_ice",
+          "rez_ice"
         ]
       }
     }

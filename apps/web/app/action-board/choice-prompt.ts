@@ -475,6 +475,8 @@ export function choicePromptPresentationLabel(
         "choicePromptNormalMaintenanceDraw",
         { amount: normalMaintenanceDrawAmount(choice) },
       );
+    case "encounter_profile_copy":
+      return actionPresentationText(locale, "choicePromptEncounterProfileCopy");
     case "encounter_strength_copy":
       return actionPresentationText(locale, "choicePromptEncounterCopy");
     case "encounter_strength_counter":
