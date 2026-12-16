@@ -539,6 +539,14 @@ export function resolveActivatedCardImplementationAbility(
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
+      shuffleRunnerPile: (pile) =>
+        deps.shuffleRunnerPile(
+          state,
+          legalAction,
+          match.cardId,
+          match.definition.id,
+          pile,
+        ),
       startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,

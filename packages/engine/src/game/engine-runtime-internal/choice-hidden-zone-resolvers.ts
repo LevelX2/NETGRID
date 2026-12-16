@@ -18,7 +18,7 @@ export function createChoiceHiddenZoneResolvers(
     state: GameState,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinitionId,
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     reason: "ability" | "successful_run" | "post_access",
     legalAction?: LegalAction,
@@ -26,6 +26,11 @@ export function createChoiceHiddenZoneResolvers(
   ): boolean {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
+    if (
+      zone === "runner_stack" &&
+      (count !== 1 || reason !== "ability" || insteadOfAccess)
+    )
+      throw Error("private_runner_stack_top_context_invalid");
     if (insteadOfAccess) {
       const run = state.run;
       if (
@@ -51,7 +56,7 @@ export function createChoiceHiddenZoneResolvers(
     const cardIds = deps.privateLookCardIds(state, zone, count);
     const sourceDefinition = CARD_DEFINITIONS_BY_ID[sourceDefinitionId];
     if (cardIds.length === 0) {
-      if (insteadOfAccess && legalAction) {
+      if ((insteadOfAccess || zone === "runner_stack") && legalAction) {
         legalAction.payload = {
           ...legalAction.payload,
           hiddenZoneBarrier: true,
@@ -61,7 +66,7 @@ export function createChoiceHiddenZoneResolvers(
           sourceDefinitionId,
           ...(sourceDefinition ? { sourceTitle: sourceDefinition.title } : {}),
         };
-        deps.finishRun(state, true, legalAction);
+        if (insteadOfAccess) deps.finishRun(state, true, legalAction);
       }
       return false;
     }
@@ -76,15 +81,20 @@ export function createChoiceHiddenZoneResolvers(
           }
         : {}),
       prompt:
-        zone === "rd"
-          ? `R&D ansehen (${cardIds.length})`
-          : `HQ ansehen (${cardIds.length})`,
+        zone === "runner_stack"
+          ? "Oberste Stack-Karte ansehen"
+          : zone === "rd"
+            ? `R&D ansehen (${cardIds.length})`
+            : `HQ ansehen (${cardIds.length})`,
       kind: "select_cards",
       options: [
         ...cardIds.map((cardId) => ({
           id: `card_${cardId}`,
           label: definitionFor(state, cardId).title,
-          publicLabel: "Verdeckte Korp-Karte",
+          publicLabel:
+            zone === "runner_stack"
+              ? "Verdeckte Runner-Karte"
+              : "Verdeckte Korp-Karte",
           value: cardId,
           selectable: false,
         })),
@@ -117,7 +127,7 @@ export function createChoiceHiddenZoneResolvers(
     if (!choice || !choice.source.startsWith("p3_33.private_look"))
       throw new Error("Es ist keine private Look-Choice offen.");
     const [, reason, sourceCardId, zone] = choice.source.split(":");
-    if (zone !== "rd" && zone !== "hq")
+    if (zone !== "rd" && zone !== "hq" && zone !== "runner_stack")
       throw new Error("Die private Look-Zone ist ungueltig.");
     const privateLookCount = choice.options.filter((option) =>
       option.id.startsWith("card_"),

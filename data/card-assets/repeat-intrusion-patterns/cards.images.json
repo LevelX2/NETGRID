@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "60870e6177fbaabb9c341ee80e122a0459a6d9146adbcc719053cac9c7f2dfa8",
+    "artworkManifest": "b69fe4d695958ed0bb7235cf523b67c1435446056aea35f352481c0f74123c52",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
+    "renderer": "6fca1a249e013e8bb25430c1caa8410de4e9929ad4fbdb7ba0741aad0d6b3ee0",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1833,6 +1833,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-en-5a93b883708bdd44.webp",
         "sha256": "5a93b883708bdd44382eb735413a41cc7fe18cd1ce4b2e031d9807b9283beb82"
+      }
+    },
+    {
+      "cardId": 1280,
+      "printingId": "repeat_intrusion_patterns_rip-r061",
+      "printedSpecSHA256": "2d4be68e2483b15639d59541035be0532d550390bd5cb516f575e8e638603d5d",
+      "title": { "de": "Das Leben ist schön", "en": "Life is Good" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-de-6f22ce55cfb3c064.webp",
+        "sha256": "6f22ce55cfb3c06456035c407ce00ef566aaef4411912a153468b6406147f068"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-en-2f362bdfdd7ec4cc.webp",
+        "sha256": "2f362bdfdd7ec4cc91dc9c94edd7c827000b3cb663028a68ec382694cc32d3b7"
       }
     }
   ]

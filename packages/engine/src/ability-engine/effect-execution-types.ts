@@ -142,8 +142,9 @@ export type CardEffectExecutionContext = {
     temporaryCredit: 1,
   ) => CardEffectHiddenInfoResult;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;
+  shuffleRunnerPile?: (pile: "stack" | "heap") => CardEffectHiddenInfoResult;
   startPrivateLook?: (
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;

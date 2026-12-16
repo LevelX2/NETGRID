@@ -93,6 +93,11 @@ export type CardEffectImplementation =
   | PayCreditsOrLoseGameEffectImplementation
   | UseBaseLinkEffectImplementation
   | IncreaseTraceLinkEffectImplementation
+  | {
+      kind: "shuffle_runner_pile";
+      pile: "stack" | "heap";
+      visibility: "hidden_info_barrier" | "public";
+    }
   | PrivateLookEffectImplementation
   | ExposeInstalledCardEffectImplementation
   | ExposeInstalledCardsEffectImplementation
@@ -970,7 +975,7 @@ export type CorpChoiceDerezLastRezzedBlackIceOrBadPublicityEffectImplementation 
 
 export type PrivateLookEffectImplementation = {
   kind: "private_look";
-  zone: Extract<ServerId, "rd" | "hq">;
+  zone: Extract<ServerId, "rd" | "hq"> | "runner_stack";
   count: number | "all";
   /** Replace the entire successful run breach, only in its access-start window. */
   insteadOfAccess?: true;

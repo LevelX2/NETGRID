@@ -413,6 +413,16 @@ export function appendGenericAbilityEffect(
       repeatable: true,
     });
   }
+  if (effect.kind === "shuffle_runner_pile") {
+    overlay.effects.push({
+      kind: "zone_shuffle",
+      scope: effect.pile,
+      target: "runner_pile_shuffle",
+      timing,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("zone.shuffle");
+  }
   if (effect.kind === "private_look") {
     if (effect.insteadOfAccess) {
       overlay.effects.push({
@@ -433,7 +443,12 @@ export function appendGenericAbilityEffect(
       ability.costs?.some((cost) => cost.kind === "trash_source") === true;
     overlay.effects.push({
       kind: effect.zone === "hq" ? "hq_info" : "topdeck_info",
-      scope: effect.zone === "rd" ? "rnd" : "hq",
+      scope:
+        effect.zone === "runner_stack"
+          ? "stack"
+          : effect.zone === "rd"
+            ? "rnd"
+            : "hq",
       timing,
       resource: "cards",
       target: effect.count === "all" ? "full_reveal" : "top_cards",
