@@ -250,3 +250,14 @@ Annäherung wird aus der neuen Reihenfolge bestimmt. Eine ungerezzte
 Quelle wird für diese Installation öffentlich bekannt, aber weder
 gerezzt noch umgedreht; berechtigte Rez-Angebote bleiben normal.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c028.png).
+
+### CM-R034 · App 1071 · `chrysalid_matrix_cm-r034`
+
+Was du nicht weißt / What You Don’t Know wählt genau ein Fort.
+Es exponiert dort alle noch unbekannten ICE in tatsächlicher
+Reihenfolge, niemals den Fortinhalt oder ICE eines anderen Forts.
+Ein leeres Fort ist eine zulässige Wahl ohne Expose; offene ICE
+erzeugen keine doppelte Enthüllung. Für jedes betroffene ICE bleibt
+die normale Expose-Verhinderung offen. Nur erfolgreich enthüllte
+Karten erscheinen gesammelt in der Auswertung.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r034.png).

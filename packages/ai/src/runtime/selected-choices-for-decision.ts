@@ -559,6 +559,29 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (
+    input.side === "runner" &&
+    choice.source === "scoped_exposure.choose_ice_fort"
+  ) {
+    const rank = (option: (typeof selectableOptions)[number]) => {
+      const fort = input.playerView.servers.find(
+        (server) => server.id === option.value,
+      );
+      return fort?.ice.filter((ice) => ice.known === false).length ?? -1;
+    };
+    const ordered = selectableOptions
+      .slice()
+      .sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id));
+    const picked = ordered[0];
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      picked ? [picked.id] : [],
+      "runner_expose_all_ice_one_fort",
+    );
+  }
   if (choice.source === "corp.ice_rez_payment")
     return selectedDefenseIceRezPayment(
       input,

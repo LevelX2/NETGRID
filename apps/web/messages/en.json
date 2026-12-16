@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source}: trashed {count} cards face down from the top of R&D and gained {credits} credits.",
       "orderedHqOnRdPlaced": "{source}: placed {count} hidden cards from HQ on top of R&D in the chosen order.",
       "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
+      "scopedFortExposure": "{source}: {count, plural, =0 {No cards were exposed} one {# card was exposed} other {# cards were exposed}}.",
       "runStartSelfIceMoved": "{source} moves for 1 credit to the outermost ICE position of another fort.",
       "runStartSelfIceMovedRevealed": "{source} moves for 1 credit to the outermost position of another fort. It is revealed but remains unrezzed.",
       "installedIceSwap": "{source}: The Corp swaps two installed pieces of ICE.",

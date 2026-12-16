@@ -133,7 +133,11 @@ export type CorpZoneRuntimePort = {
     sourceDefinitionId: CardDefinition["id"],
     min: number,
     max: number,
-    scope?: "any_installed" | "inside_data_fort" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "inside_data_fort"
+      | "single_data_fort"
+      | "all_ice_single_fort",
   ) => {
     publicPayload: Record<string, string | number | boolean>;
   };

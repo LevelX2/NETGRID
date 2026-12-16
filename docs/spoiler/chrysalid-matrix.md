@@ -773,7 +773,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R034 · Was du nicht weißt / What You Don’t Know
 
-**Prep – Detection** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 1
+**Prep – Detection** · Spielkosten 1 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r034_what-you-dont-know.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 3 · Spalte 1
 
 **DE** Exponiere alle ICE an einem einzigen Datenfort.
 

@@ -655,6 +655,18 @@ export type GameState = {
     runner: DeckPublicMetadata;
     corp: DeckPublicMetadata;
   };
+  pendingScopedExposure?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: import("./identifiers").CardDefinitionId;
+    remaining: Array<{
+      cardId: CardInstanceId;
+      serverId: ServerId;
+      area: "ice" | "root";
+      index: number;
+    }>;
+    revealed: CardInstanceId[];
+    current?: CardInstanceId;
+  };
   pendingSwappedIceRez?: {
     sourceId: CardInstanceId;
     currentlyResolving?: CardInstanceId;

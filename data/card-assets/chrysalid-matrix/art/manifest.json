@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 17,
+  "setRevision": 18,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -36,7 +36,8 @@
     "chrysalid_matrix_cm-r010",
     "chrysalid_matrix_cm-r016",
     "chrysalid_matrix_cm-r018",
-    "chrysalid_matrix_cm-r023"
+    "chrysalid_matrix_cm-r023",
+    "chrysalid_matrix_cm-r034"
   ],
   "assets": [
     {
@@ -543,6 +544,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original untitled 1.28:1 landscape card illustration for the fictional 1990s cyberpunk tabletop card Pug Underwood, Rogue Mechanic, Chrysalid Matrix. Dramatic retro technical comic in hand-inked crosshatch with restrained Prussian blue, magenta workshop shadows and bright off-white filament sparks; visible scratch-filament and strong diagonal perspective. A stocky human lane mechanic in her early 50s wearing protective round work goggles and rolled work sleeves, deftly sliding a replacement broadband expansion board into a chunky portable computer on a basement bench, holding a simple mechanical lever, self-taught improvisation rather than glossy science lab. The hardware installation and hands read clearly at trading-card scale. Upper fifth mostly open dark workshop; main action centered at 58 percent down. Distinct from paper collage and photographic styles. No weapons, no writing or signage, no numerals, no flags, no UI, no logo, no frame or watermark."
+    },
+    {
+      "id": "cm-r034",
+      "cardId": "card:cm-r034",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r034",
+      "title": {
+        "de": "Was du nicht weißt",
+        "en": "What You Don’t Know"
+      },
+      "file": "chrysalid_matrix_cm-r034.png",
+      "sha256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Original unlabelled horizontal 1.28:1 1990s cyberpunk trading-card illustration for fictional game card What You Don't Know. An uncanny experimental darkroom photograph: imagined electronic infrared contact sheet quality with duotone ink, pitch-black concrete utility corridor and sodium-red shadow, crossing a single transparent band of sharp icy cyan light that reveals three physically different concealed data-vault gateways aligned in depth within ONE corridor, not views of multiple corridors. The nearest revealed gateway shows analog optical interference textures, silhouettes become progressively clearer through the thin light. Visible hand-made photogram grain and specific restrained late 1990s industrial-tech grading, spatially dramatic and distinct from prior linocut and gouache. Central crisp opening in middle-to-lower area, quiet black upper fifth. No visible lettering, code, interface, numerals, logos, watermarks, card framing or border."
     }
   ]
 }
