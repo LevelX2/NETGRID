@@ -16,6 +16,20 @@ export type ActionQuoteProjectionOptions = {
 };
 export type ActionQuoteTransition = { state: GameState; action: LegalAction };
 
+const quoteTransitions = new WeakSet<GameState>();
+export function withActionQuoteTransition(state: GameState, transition: () => void): void {
+  if (quoteTransitions.has(state)) throw Error("action_quote_transition_already_bound");
+  quoteTransitions.add(state);
+  try {
+    transition();
+  } finally {
+    quoteTransitions.delete(state);
+  }
+}
+export function isActionQuoteTransition(state: GameState): boolean {
+  return quoteTransitions.has(state);
+}
+
 const damageCaptures = new WeakMap<
   GameState,
   NonNullable<ActionQuoteProjectionOptions["captureDamage"]>
@@ -58,6 +72,7 @@ export function installationQuotePrivateBoundaryCrossed(
   return (
     before.randomCounter !== after.randomCounter ||
     Boolean(after.pendingMurphyProgramChecks?.length) ||
+    Boolean(after.runnerDrawSequence?.resourceControlSources?.length) ||
     !same(before.runner.stack, after.runner.stack) ||
     !same(before.corp.rd, after.corp.rd) ||
     !same(

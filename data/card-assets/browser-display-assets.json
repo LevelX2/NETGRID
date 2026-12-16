@@ -7381,6 +7381,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-de-30ccd6a7c7f18499.webp",
               "sha256": "30ccd6a7c7f18499292b28702c7aab2d739739064b9865ea4645be65bef95974"
             }
+          },
+          {
+            "cardId": 1304,
+            "printingId": "repeat_intrusion_patterns_rip-c068",
+            "title": {
+              "de": "Ressourcenkontrolle",
+              "en": "Resource Control"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-en-d3303febd4c4ef84.webp",
+              "sha256": "d3303febd4c4ef8466295f96e1fac1bd4a3c19401d0c2cd3d4bc2570f38b6152"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-de-ff5c1b3003ed8dc4.webp",
+              "sha256": "ff5c1b3003ed8dc4a9362dfaf509c75b65be0e97a434882425e33707ac856962"
+            }
           }
         ]
       }

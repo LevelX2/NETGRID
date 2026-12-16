@@ -1,3 +1,4 @@
+import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
@@ -675,6 +676,7 @@ export function chronicleEventSupplement(
     if (effect.visibility !== "public") continue;
     const ripSink = softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
       murphyChronicleText(effect, context.cardPresentationsById, t) ??
+      resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
     if (ripSink) {
       outcomes.push(ripSink);

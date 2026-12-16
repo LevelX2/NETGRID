@@ -1,3 +1,4 @@
+import { isResourceControlDiscardChoice } from "./discard-choice-selection";
 import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
@@ -1394,6 +1395,7 @@ export function selectedChoicesForDecision(
   if (
     choice.kind === "select_cards" &&
     (choice.source === "discard_phase" ||
+      (input.side === "runner" && isResourceControlDiscardChoice(choice.source)) ||
       (input.side === "corp" &&
         (choice.source === "corp.root_departure_discard" ||
           choice.source === matchedCorpDiscardSource)))

@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 142 spielbar · 12 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 143 spielbar · 11 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -758,7 +758,7 @@ If Runner trashes Remote Development Station, discard 1 card for each advancemen
 
 #### RIP-C068 · Ressourcenkontrolle / Resource Control
 
-**Node – Random** · Rez 1 · Trashkosten 2 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 4
+**Node – Random** · Rez 1 · Trashkosten 2 · Uncommon · [ID 1304](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c068_resource-control.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 4
 
 **DE** Wirf jedes Mal einen Würfel, wenn der Runner eine Karte zieht. Bei einer 1 erhältst du [1]. Bei einer 2 muss der Runner eine Karte abwerfen, falls er getaggt ist.
 

@@ -36,6 +36,7 @@ export type CardSpecCardImplementation = {
   | "runnerHardwareTrashReplacement"
   | "runnerProgramRipCounterSink"
   | "runnerPlayTopOfHeap"
+  | "corpRunnerDrawDie"
   | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
@@ -240,6 +241,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerHardwareTrashReplacement",
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
+  "corpRunnerDrawDie",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",

@@ -1,3 +1,4 @@
+import { runnerDrawPressureSignal } from "./runner-draw-pressure";
 import { markedProgramTrashSignal } from "./marked-program";
 import { corpRemovalWouldLeaveSameTrashShield } from "../../runner/defense-recovery/installed-trash-shield";
 import { damageControlActionSignal } from "./damage-control-center";
@@ -789,6 +790,8 @@ function preparationAndResourceTrashSignals(
     if (damageControl) return [damageControl];
     const markedProgram = markedProgramTrashSignal(input, candidate, legalAction);
     if (markedProgram) return [markedProgram];
+    const drawPressure = runnerDrawPressureSignal(input, candidate, legalAction);
+    if (drawPressure) return [drawPressure];
     const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
     if (recall) return [recall];
     const publicZone = runnerPublicZoneDisruptionSignal(

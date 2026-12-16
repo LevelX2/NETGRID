@@ -84,6 +84,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionTrashBreakDrainStealth:
     "Trash this program: break all subroutines ({count}) and lose stealth credits",
   actionRemoveMurphyCounter: "Remove one Murphy counter from {target}",
+  choiceResourceControlDiscard: "Choose one card from your grip to discard.",
   choiceMurphyProgramCounterTarget: "Choose an installed program for a Murphy counter.",
   counterMurphyMarker: "Murphy counter",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
@@ -1005,6 +1006,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashBreakDrainStealth:
     "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
   actionRemoveMurphyCounter: "1 Murphy-Marker von {target} entfernen",
+  choiceResourceControlDiscard: "Wähle eine Handkarte zum Abwerfen.",
   choiceMurphyProgramCounterTarget: "Wähle ein installiertes Programm für einen Murphy-Marker.",
   counterMurphyMarker: "Murphy-Marker",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
@@ -1953,6 +1955,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashBreakDrainStealth:
     "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
   actionRemoveMurphyCounter: "Retirer 1 marqueur Murphy de {target}",
+  choiceResourceControlDiscard: "Choisissez une carte de votre main à défausser.",
   choiceMurphyProgramCounterTarget: "Choisissez un programme installé pour y placer un marqueur Murphy.",
   counterMurphyMarker: "Marqueur Murphy",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",

@@ -638,6 +638,7 @@ export type GameState = {
   pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
   pendingCardEffectDiscardContinuation?: CardEffectDiscardContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
+  resourceControlDrawReceipts?: import("./events").ResolvedGameEffect[];
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
   eventModificationWindow?: EventModificationWindow;

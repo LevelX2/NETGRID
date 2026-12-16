@@ -96,6 +96,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "resource_control_discard":
+      return actionPresentationText(locale, "choiceResourceControlDiscard");
     case "murphy_program_counter_target":
       return actionPresentationText(locale, "choiceMurphyProgramCounterTarget");
     case "corp_program_install_software_marker":

@@ -1,3 +1,4 @@
+import { RESOURCE_CONTROL_DISCARD_SOURCE } from "../corp/resource-control-draw";
 import { CORP_PROGRAM_INSTALL_MARKER, resolveCorpProgramInstallMarker } from "../install/corp-program-install-marker";
 import {
   isLicenseArchivesShuffleChoice,
@@ -733,6 +734,7 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
+    state.pendingChoice.source.startsWith(RESOURCE_CONTROL_DISCARD_SOURCE) ||
     state.pendingChoice.source.startsWith("runner_draw.draw_tax:") ||
     state.pendingChoice.source.startsWith("runner_draw.draw_tax_rez:")
   ) {

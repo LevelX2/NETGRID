@@ -163,6 +163,7 @@ export type CardMechanicalDefinition = {
     trashCost: { clicks: number; credits: number };
     visibility: "public";
   };
+  corpRunnerDrawDie?: { kind: "gain_one_or_tagged_discard_per_runner_draw" };
   corpDamageControl?: {
     preventRunnerIceTrashCredits: 4;
     runnerTrashBadPublicityLimit: 4;
@@ -656,6 +657,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerHardwareTrashReplacement"
     | "runnerProgramRipCounterSink"
     | "runnerPlayTopOfHeap"
+    | "corpRunnerDrawDie"
     | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"

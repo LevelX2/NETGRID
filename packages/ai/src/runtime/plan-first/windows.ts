@@ -1,3 +1,4 @@
+import { isResourceControlDiscardChoice } from "../discard-choice-selection";
 import {
   matchedCorpDiscardSource,
   matchedRunnerDiscardSource,
@@ -154,7 +155,8 @@ export function resolveEngineWindow(
   if (
     context.input.side === "runner" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      isResourceControlDiscardChoice(context.input.playerView.pendingChoice.source))
   ) {
     return undefined;
   }
