@@ -262,7 +262,7 @@ export type GameState = {
       discountAvailable: boolean;
     };
     searchResult?: {
-      targetCardId: CardInstanceId;
+      targetCardIds: CardInstanceId[];
       filter: CardToGripSearchFilter;
     };
     drawSequenceId?: number;

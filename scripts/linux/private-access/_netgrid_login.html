@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NETGRID · Anmeldung</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/access.css" />
+    <script src="/access.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <img src="/access-logo.png" alt="NETGRID" />
+      <section>
+        <p class="label">Privater Spielserver</p>
+        <h1 id="title">Anmelden</h1>
+        <form method="post">
+          <label id="loginField">
+            <span id="loginLabel">Anmeldename</span
+            ><input
+              id="login"
+              name="username"
+              autocapitalize="off"
+              spellcheck="false"
+              autocomplete="username"
+              maxlength="32"
+              required
+          /></label>
+          <small id="nameHint" hidden
+            >Dieser Name wird im Spiel angezeigt. Verwende 3 bis 32 Buchstaben,
+            Ziffern, Punkte, Bindestriche oder Unterstriche.</small
+          >
+          <label id="codeField" hidden
+            ><span>Einladungscode</span
+            ><input
+              id="code"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+              disabled
+          /></label>
+          <label
+            ><span id="passwordLabel">Passwort</span
+            ><input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <label id="repeatField" hidden
+            >Passwort wiederholen<input
+              type="password"
+              id="repeat"
+              autocomplete="new-password"
+              disabled
+          /></label>
+          <small id="hint" hidden
+            >Mindestens 15 Zeichen. Verwende ein eigenes Passwort ohne das Wort
+            NETGRID.</small
+          >
+          <p id="status" role="status" aria-live="polite"></p>
+          <button id="submit" type="submit">Anmelden</button>
+        </form>
+        <nav aria-label="Kontozugang">
+          <button data-mode="login" hidden>Zur Anmeldung</button>
+          <button data-mode="invite">Einladung einlösen</button>
+          <button data-mode="reset">Passwort zurücksetzen</button>
+        </nav>
+        <noscript>Aktiviere JavaScript, um dich anzumelden.</noscript>
+      </section>
+    </main>
+  </body>
+</html>

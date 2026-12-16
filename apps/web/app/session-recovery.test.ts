@@ -31,6 +31,39 @@ const session: SessionInfo = {
 };
 
 describe("session recovery storage", () => {
+  it("isolates practice even if the browser copied the opener's entire session storage", () => {
+    const local = memoryStorage();
+    const tab = memoryStorage();
+    stubWindow(local, tab);
+    const host = {
+      ...session,
+      matchId: "match_wait",
+      mode: "human_vs_human" as const,
+    };
+    expect(persistSession(host).ok).toBe(true);
+    const recovery = local.getItem("netgrid.recovery.v1");
+    const history = local.getItem(RECENT_SESSIONS_KEY);
+    vi.stubGlobal("window", {
+      localStorage: local,
+      sessionStorage: tab,
+      location: { search: "?practiceFor=match_wait" },
+    });
+    expect(loadStoredSession()).toBeNull();
+    expect(loadRecentSessions()).toEqual([]);
+    const practice = {
+      ...session,
+      matchId: "match_ai",
+      mode: "human_runner_vs_corp_ai" as const,
+    };
+    expect(persistSession(practice).ok).toBe(true);
+    expect(loadStoredSession()?.matchId).toBe(practice.matchId);
+    expect(clearStoredSession(practice).ok).toBe(true);
+    expect(loadStoredSession()).toBeNull();
+    expect(local.getItem("netgrid.recovery.v1")).toBe(recovery);
+    expect(local.getItem(RECENT_SESSIONS_KEY)).toBe(history);
+    stubWindow(local, tab);
+    expect(loadStoredSession()?.matchId).toBe(host.matchId);
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
   });

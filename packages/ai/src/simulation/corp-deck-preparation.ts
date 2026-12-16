@@ -6,6 +6,7 @@ import {
   DECK_STRATEGY_PROFILE_ANALYSIS_REVISION,
   type DeckStrategyEvidence,
 } from "../deck-doctrine-strategy";
+import { corpDeckCombinations } from "./corp-deck-combinations";
 import { corpDeckInventory, corpToolGroup } from "./corp-deck-tools";
 import { bindSimulationDecks } from "./simulation-config-helpers";
 
@@ -70,10 +71,22 @@ function opportunities(inventory: Inventory) {
     },
     {
       goal: "accelerated_score",
-      needs: { agenda, acceleration: pool("distribute", "extraActions") },
+      needs: {
+        agenda,
+        acceleration: pool(
+          "distribute",
+          "extraActions",
+          "agendaDiscount",
+          "moveCounters",
+        ),
+      },
       budget: [
         "install",
         "enable_accelerator",
+        "compatible_agenda",
+        "score_source_if_required",
+        "same_fort_if_required",
+        "existing_counters_for_transfer",
         "remaining_advances",
         "reserve_for_centrals",
       ],
@@ -221,6 +234,7 @@ export function prepareBoundCorpDeck(deck: DeckSnapshot) {
       coverage: context.rolesStatus,
       cardRoles: context.v2Diagnostic.cardRoles,
       inventory,
+      combinations: corpDeckCombinations(inventory),
       playbook: { counts, financed, banking },
       opportunities: opportunities(inventory),
     },

@@ -11,6 +11,7 @@ import { currentProgramPreservationQuote } from "../actions/runner-program-prese
 import { validateRunnerProgramSearchPreparationQuote } from "../actions/runner-program-search-preparation-facts";
 import { currentActionExecutionParameters } from "../actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "../actions/runner-tag-credit-exchange-quote";
+import { readIceSaleQuote } from "../actions/corp-ice-sale-quote";
 import { sanitizeCorpRezStateCostQuote } from "../actions/corp-rez-state-cost-facts";
 import { validateRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { validateRunnerDrawTaxQuote } from "../actions/runner-draw-tax-quote";
@@ -78,6 +79,9 @@ export function sanitizeAction(
 ): LegalAction {
   const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
+  const sale = readIceSaleQuote(action, (c) =>
+    sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
+  );
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
   );
@@ -343,6 +347,7 @@ export function sanitizeAction(
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),
     ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(sale ? { corpIceSaleQuote: sale } : {}),
     ...(rezStateCost ? { corpRezStateCostQuote: rezStateCost } : {}),
     ...(runEncounter
       ? {

@@ -179,6 +179,7 @@ export function startSearchStackToGripActivation(
     selectionCount?: number;
     optional?: true;
     installFoundCard?: true;
+    distinctTitleLimit?: number;
   },
 ): HiddenZoneSearchActivationResult {
   if (host.state.pendingChoice)
@@ -195,6 +196,14 @@ export function startSearchStackToGripActivation(
     shuffleAfterwards: input.shuffleAfterwards,
     ...(input.optional ? { optional: true } : {}),
     ...(input.installFoundCard ? { installFoundCard: true } : {}),
+    ...(input.distinctTitleLimit === undefined
+      ? {}
+      : {
+          distinctTitleLimit: input.distinctTitleLimit,
+          availableTitles: new Set(
+            targets.map((id) => host.cards.definitionFor(id).title),
+          ).size,
+        }),
     ...(input.selectionCount !== undefined
       ? { selectionCount: input.selectionCount }
       : {}),

@@ -7734,8 +7734,21 @@ Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
 eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
-Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional.
+Bei einer Suche nach verschiedenen Hardwaretiteln bewertet der Plan
+`runner.develop_board_and_hand` vor dem Ausspielen auch einen zweiten
+möglichen Fund. `strategic-program-search-targets` berücksichtigt fehlende
+Titel, freien Handplatz, Suchpreis, beide Einbaupreise und die Creditreserve.
+Ein zweiter Bedarf oder eine fehlende Hardware auf der Hand kann den Wert
+der Suche um eine Handkarte erhöhen. Ohne vorrangiges Suchziel kommt die
+Beschaffung eines Paars bei fehlendem Verkaufsmaterial oder einer
+Sortierkartusche mit weiterer plausibler Hardware im Stack infrage.
+
+Erst die private Suchauswahl bestätigt die Funde. Sie bewertet die Titel nach
+Bezahlung der Suche neu. Der Plan setzt weder einen weiteren Fund durch die
+Sortierkartusche noch zwei Soforteinbauten voraus. Er bewertet den optionalen
+Einbau anhand der angebotenen Kosten und des aktuellen Brecherguthabenbedarfs.
+`runner/hand-development/spare-parts-catalogue.native.test.ts` prüft die freie
+Aktionswahl, gleiche Titel, Handlimit, Reserve und Folgeentscheidungen.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 

@@ -141,6 +141,7 @@ export function useMatchSetupPreferences({
   >(null);
   useEffect(() => {
     if (
+      setup.practice ||
       !matchStartSettingsLoaded ||
       !localDecksLoaded ||
       accountSession.status !== "guest" ||
@@ -181,6 +182,7 @@ export function useMatchSetupPreferences({
     });
   }, [
     matchStartSettingsLoaded,
+    setup.practice,
     mode,
     playMode,
     humanSideSelection,
@@ -414,6 +416,7 @@ export function useMatchSetupPreferences({
   useEffect(() => {
     const accountId = accountSession.account?.accountId;
     if (
+      setup.practice ||
       accountSession.status !== "authenticated" ||
       !accountId ||
       accountMatchStartPreferencesLoadedFor !== accountId
@@ -454,6 +457,7 @@ export function useMatchSetupPreferences({
     accountMatchStartPreferencesLoadedFor,
     accountSession.account?.accountId,
     accountSession.session?.sessionId,
+    setup.practice,
     accountSession.csrfToken,
     accountSession.status,
     currentAccountMatchStartPreferencesSignature,

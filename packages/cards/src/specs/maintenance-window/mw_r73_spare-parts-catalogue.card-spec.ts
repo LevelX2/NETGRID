@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Search your stack for up to 1 piece of hardware, reveal it, and add it to your hand. Shuffle your stack. Then you may install the hardware found this way, paying the normal installation costs. This installation costs no additional action.",
+      "Search your stack for up to 2 pieces of hardware with different names. Reveal them and add them to your hand. Shuffle your stack. You may install 1 of them at normal cost without spending another action.",
     localizations: {
       de: {
         title: "Ersatzteilkatalog",
         rulesText:
-          "Durchsuche deinen Stack nach bis zu 1 Hardware, zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst anschließend die so gefundene Hardware ohne zusätzliche Aktion zu normalen Kosten installieren.",
+          "Durchsuche deinen Stack nach bis zu 2 Hardwarekarten mit unterschiedlichen Namen. Zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst 1 davon ohne zusätzliche Aktion zu normalen Kosten installieren.",
       },
     },
   },
@@ -60,6 +60,7 @@ export const cardSpec = {
             revealToCorp: true,
             shuffleAfterwards: true,
             installFoundCard: true,
+            distinctTitleLimit: 2,
             visibility: "hidden_info_barrier",
           },
         ],

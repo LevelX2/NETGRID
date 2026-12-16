@@ -17,7 +17,11 @@ Die Hauptseite wählt zwischen Start und laufender Partie. Beide Ansichten
 verwenden dieselben Einstellungen für Kartenbilder, Größe und Tooltips.
 Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
 
-- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer neuen Partie. Die anderen Tabs bleiben erreichbar.
+- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
+- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Join-Link voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
+- Die PIN gehört ausschließlich in das Eingabefeld und den jeweiligen POST-Inhalt. Der Server speichert einen gesalzenen Prüfwert und begrenzt Fehlversuche pro Partie auf fünf je Minute. Die Liste, die Beitrittsauskunft und die Lobby erhalten nur die Zugangsart und bis zu drei feste Spielmerkmale. Pro Gruppe ist eine Auswahl möglich. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
+- Solange ein Platz offen ist, kann der Host im vollständigen und im eingeklappten Panel eine private Partie gegen die KI in einem zweiten Tab starten. Unter „Spiel“ erscheint beim Einklappen ein eigener Bereich „Mensch gegen KI“. In den anderen Tabs bleibt der KI-Start in der Statuszeile. Die Seitenwahl steht in der geöffneten Lobby. Beim Erstellen entfällt eine zusätzliche Erfolgsmeldung. Der Lobby-Tab bleibt verbunden und allein für die Bereitschaft zuständig. `WaitingPractice.tsx` meldet dem KI-Tab über Nachrichten derselben Herkunft nur Lobby-ID, Status und gegebenenfalls den sichtbaren Namen des Gegenübers. Ein Beitritt beendet keine Partie. „Zur Lobby“ fokussiert den ursprünglichen Tab. Die normalen Spieluhren laufen in beiden Partien weiter.
+- Der KI-Tab liest die Startvorgaben, speichert seine Änderungen daran aber nicht zurück. `session-recovery.ts` trennt seine Wiederaufnahmedaten über die Lobby-ID im Sitzungsspeicher des Tabs. Ein Neuladen dieses Tabs erhält die KI-Partie. Nach dem Schließen des Tabs ist die Wiederaufnahme über diesen lokalen Speicher nicht zugesagt.
 - `features/match-start/MatchSetup.tsx` wählt Erstellen, Beitreten oder Fortsetzen. Entfällt die letzte wiederherstellbare Sitzung, wird der vorherige Einrichtungsmodus wieder sichtbar.
 - `features/match-start/LobbyScreen.tsx` bindet die Aktionen des `StartLobbyPanel` an den bestehenden Transport. Der Chatentwurf bleibt beim Tabwechsel erhalten. Ein Partiewechsel oder das Schließen der Lobby beendet den Entwurf. Beim Senden wird er erst geleert, wenn der Transport die Nachricht angenommen hat.
 - `features/game-board/GameScreen.tsx` ordnet Spielbrett, Seitenleisten und mobile Bedienelemente an. `BoardField.tsx` zeigt Forts, Rig und Zonen anhand der aktuellen Spielersicht. Die Bedienung der Karten bleibt an die angebotenen Aktionen gebunden.
@@ -406,6 +410,22 @@ behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
 erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
+
+Das Papierkorbsymbol an einer Karte folgt den Angeboten der aktuellen
+Spielersicht. `action-board/trash-targets.ts` ordnet einer gewählten Quelle
+und dem Zielexemplar genau eine Aktion zu, etwa bei „Hat noch Restwert“.
+Die Korp kann eine eindeutig angebotene Ressourcenaktion direkt am Rig
+auslösen. Gibt es mehrere Zahlungs- oder Zielvarianten, bleibt die Auswahl
+im Menü. Das Symbol gehört zur Aktionsfläche, damit das Menü bis zum Klick
+geöffnet bleibt.
+
+Bei einer Kartenauswahl markiert der Papierkorb die zu trashenden Karten.
+Ein Haken hebt die Markierung auf. Anzahl, Reihenfolge und Bestätigung
+verwenden die gemeinsame Feldauswahl, auch für Handkarten des Runners.
+Bei verdecktem ICE zählen nur das öffentlich angebotene Fort und die Position.
+Smiths Pfandhaus bietet eine einzelne Entscheidung an. Ein Klick auf das
+Ziel bestätigt sie direkt, die Ablehnung bleibt im Aktionsbereich.
+Schützen, Behalten und Zurückholen verwenden eigene Auswahlzeichen.
 
 `apps/web/app/action-board-ui.ts` bündelt die öffentlichen Exporte. Die
 Implementierung liegt in `apps/web/app/action-board/`. Die Module dort
@@ -875,6 +895,13 @@ Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.
 ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
+Die lokal gespeicherte ICE-Überdeckung gilt für Partien und Replays.
+„Fest“ erlaubt 0 bis 60 % der Kartenbreite bzw. auf der Spielmatte der
+Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
+getrennt. Ab drei ICE verteilt die Ansicht die Karten auf 2,6 Kartenlängen.
+Dabei bleiben mindestens 40 % jeder Karte sichtbar. Auf der Spielmatte
+bestimmt der längste Stapel den gemeinsamen Platz, in der klassischen
+Ansicht zählt jedes Fort für sich.
 
 Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
 überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
@@ -1041,6 +1068,13 @@ getrennter Oberflächen- und Kartensprache.
 Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
+
+Bei einer vollständigen Stack-Suche liefert die Engine dem Runner eine private
+`select_cards`-Auswahl mit `cardSearchPresentation`. Das Fenster zeigt alle
+Karten ohne Ziehreihenfolge. „Auswählbar“ blendet Karten mit `selectable: false`
+aus. Bei Materialprobe bleibt die Entscheidung für die Suche öffentlich und
+getrennt. Erst danach zeigt das Fenster die Karten. Für `install_hardware`
+steht „Ohne Einbau mischen“ in der Fußzeile, auch wenn keine Karte passt.
 
 `selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
 geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.

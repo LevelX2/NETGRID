@@ -45,9 +45,17 @@ it("limits the private choice by printed cost, installs for free before access a
   const offer = reachSampleOffer(f);
   const select = applyChoice(offer, "runner", "search");
   expect(select.pendingChoice?.visibility).toBe("hidden_info_barrier");
-  expect(select.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
-    [f.aster, f.pico, "decline"].sort(),
-  );
+  expect(
+    select.pendingChoice?.options
+      .filter((o) => o.id !== "decline")
+      .map((o) => o.id),
+  ).toEqual([...select.runner.stack].sort());
+  expect(
+    select.pendingChoice?.options
+      .filter((o) => o.selectable !== false)
+      .map((o) => o.id)
+      .sort(),
+  ).toEqual([f.aster, f.pico, "decline"].sort());
   expect(
     getPlayerView(select, "corp").pendingChoice?.options ?? [],
   ).toHaveLength(0);
@@ -110,7 +118,9 @@ it.each([true, false])(
     if (!available)
       for (const id of [668, 1236]) moveRunnerCardToGrip(f.state, id);
     const select = applyChoice(reachSampleOffer(f), "runner", "search");
-    expect(select.pendingChoice?.options).toHaveLength(available ? 3 : 1);
+    expect(
+      select.pendingChoice?.options.filter((o) => o.selectable !== false),
+    ).toHaveLength(available ? 3 : 1);
     const done = applyChoice(select, "runner", "decline");
     expect(done.randomCounter).toBeGreaterThan(select.randomCounter);
     expect(done.runner.stack.slice().sort()).toEqual(
