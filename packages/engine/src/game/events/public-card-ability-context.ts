@@ -16,6 +16,24 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (
+    isCardDefinitionId(legalAction.payload?.badPublicityTradeSourceDefinitionId)
+  ) {
+    for (const key of [
+      "badPublicityTradeSourceDefinitionId",
+      "badPublicityTradeMode",
+      "badPublicityTradeResolved",
+      "badPublicityTradeRemoved",
+      "badPublicityTradeAgendaPaid",
+      "badPublicityTradeCreditsGained",
+      "corpBadPublicityAfter",
+      "actionDebtAdded",
+      "corpActionDebtTotalAfter",
+    ] as const) {
+      const value = legalAction.payload?.[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
   for (const key of [
     "runnerConsecutiveProgramInstallGrantSourceDefinitionId",
     "runnerEndProgramReturnSourceDefinitionId",

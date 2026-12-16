@@ -1,3 +1,4 @@
+import { startBadPublicityTrade } from "../game/choices/bad-publicity-trade";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -400,6 +401,8 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startBadPublicityTrade: (mode) =>
+        startBadPublicityTrade(state, legalAction, cardId, definition.id, mode),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>

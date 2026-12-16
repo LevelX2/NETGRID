@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 24,
+  "setRevision": 25,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -28,6 +28,7 @@
     "chrysalid_matrix_cm-c030",
     "chrysalid_matrix_cm-c032",
     "chrysalid_matrix_cm-c033",
+    "chrysalid_matrix_cm-c034",
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r002",
     "chrysalid_matrix_cm-r004",
@@ -410,6 +411,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original untitled 1.28:1 landscape art source for the fictional 1990s cyberpunk tabletop card Isolated Partition Scheme, Chrysalid Matrix. Tactile analog airbrush and gradient silk-screen on aged black paper, not circuit-diagram or scratchboard. Edge-on at laboratory eye level, a single transparent orange monolithic data block is being mechanically divided into separate sealed compartments by exactly two descending knife-like panes of smoked glass; old electromechanical ziggurat machine behind, each compartment has a tiny lavender light, lit dust flecks catch a dramatic diagonal beam. Oxidized violet, amber orange, deep mulberry and graphite. Wide centered readable subject, empty atmospheric upper fifth, primary gesture around 60% down, strong tactile color transitions. No letters, numbers, alphabet-like marks, signage, logos, UI, borders, frame or watermark."
+    },
+    {
+      "id": "cm-c034",
+      "cardId": "card:cm-c034",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c034",
+      "title": {
+        "de": "Freiwilliger Rückruf",
+        "en": "Voluntary Recall"
+      },
+      "file": "chrysalid_matrix_cm-c034.png",
+      "sha256": "8cb4f808e2ecdf04691f82a177deecbf25e2f44de3713068e673e4ef79b0088f",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original 1990s cyberpunk collectible-card image for fictional Voluntary Recall, horizontal 1.28:1. Nighttime dock of a corporate factory, a single robotic claw taking back a defective pristine consumer device into an orange transit crate while a visible accountant’s empty pedestal shows two missing bronze tokens, specific moral tradeoff without writing. Photoreal analog slide-film reportage with cool blue sodium-vapor reflection on wet concrete, bright safety-orange shipping crate light centered low, ordinary workers silhouettes no branding, analog photographic grain, deliberate shadows. No labels, words, numerals, lines resembling text, watermarks or card framing."
     },
     {
       "id": "cm-r001",

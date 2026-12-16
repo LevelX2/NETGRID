@@ -369,7 +369,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C034 · Freiwilliger Rückruf / Voluntary Recall
 
-**Operation** · Spielkosten 2 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 1
+**Operation** · Spielkosten 2 · Rare · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 1
 
 **DE** Verzichte beim Spielen dieser Karte auf deine nächste Aktion. Zahle beliebig viele Agendapunkte, um ebenso viele Punkte schlechte Publicity zu entfernen.
 

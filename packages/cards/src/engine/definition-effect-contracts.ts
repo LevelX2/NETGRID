@@ -67,6 +67,11 @@ export type CardEffectImplementation =
       visibility: "hidden_info_barrier";
     }
   | LoseCreditsEffectImplementation
+  | {
+      kind: "trade_bad_publicity";
+      mode: "corp_agenda_points" | "runner_gain_credits";
+      visibility: "public";
+    }
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation
   | AvoidNextTagEffectImplementation

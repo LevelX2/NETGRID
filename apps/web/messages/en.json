@@ -2997,6 +2997,8 @@
       "operationRdTrashIncome": "{source}: trashed {count} cards face down from the top of R&D and gained {credits} credits.",
       "orderedHqOnRdPlaced": "{source}: placed {count} hidden cards from HQ on top of R&D in the chosen order.",
       "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
+      "corpBadPublicityPointSwap": "{source}: Agenda points paid: {paid}. Bad Publicity removed: {amount}.",
+      "runnerBadPublicityCreditSwap": "{source}: Bad Publicity removed: {amount}. Credits gained: {gained}.",
       "endProgramRoll": "{source}: End-of-turn roll {roll}.",
       "endProgramReturned": "{source}: Returned {target} to hand.",
       "endHiddenProgramReturned": "{source}: Returned a program to hand.",
