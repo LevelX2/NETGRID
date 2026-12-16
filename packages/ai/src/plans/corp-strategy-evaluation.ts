@@ -372,6 +372,7 @@ export function explainCorpStrategy(input: CorpStrategicInput) {
         context,
         before,
         comparable ? after : before,
+        comparable ? o.outlook!.income : undefined,
       );
       if (comparable)
         components.abilities = Math.round(abilityValue(context, o) / 3);

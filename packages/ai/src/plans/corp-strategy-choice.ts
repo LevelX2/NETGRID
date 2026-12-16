@@ -57,6 +57,8 @@ export type CorpStrategyExperiment =
       mode: "evaluate";
       scope?: "tasks" | "midgame" | "portfolio";
       positionPlanning?: true;
+      continuation?: "observe" | "bind";
+      purposeCredits?: true;
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
@@ -69,6 +71,8 @@ export type CorpStrategyRequest = {
   version: number;
   evaluate?: CorpStrategicEvaluator;
   forecast?: import("@netgrid/engine").CorpTurnForecast;
+  plan?: import("./corp-position-plan").CorpPositionPlan;
+  purposeCredits?: true;
   protectionTrial?:
     | import("./corp-protection-allocation").ProtectionTaskTrial
     | import("./corp-opening-choice").OpeningTrial;
@@ -349,7 +353,13 @@ export function compareCorpStrategies(
         : null);
   const outlooks =
     portfolio && !block && request.forecast
-      ? positionOutlooks(request.forecast, s, request.context, entries)
+      ? positionOutlooks(
+          request.forecast,
+          s,
+          request.context,
+          entries,
+          request.purposeCredits,
+        )
       : undefined;
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
@@ -385,6 +395,21 @@ export function compareCorpStrategies(
   if (values) {
     const best = Math.max(...values);
     if (values[referenceIndex] !== best) selected = values.indexOf(best);
+    if (request.plan) {
+      if (!outlooks) throw Error("corp_position:missing_comparison");
+      selected = request.plan.compare(
+        input,
+        entries.map((x, i) => ({
+          action: input.legalActions.find(
+            (a) => a.actionId === x.binding.action,
+          )!,
+          role: x.option.role,
+          outlook: outlooks[i]!,
+        })),
+        values,
+        selected,
+      );
+    }
   }
   const chosen = entries[selected]!;
   const line = selectedLines.get(chosen)!;
