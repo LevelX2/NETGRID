@@ -740,11 +740,18 @@
       "open": "Gegen KI spielen",
       "help": "Öffnet eine private KI-Partie in einem zweiten Tab. Die Lobby bleibt offen.",
       "blocked": "Bitte erlaube einen zweiten Tab für NETGRID.",
-      "waiting": "KI-Partie · Lobby wartet",
+      "waiting": "Wartet auf Gegenüber",
       "joined": "Jemand ist beigetreten",
-      "offline": "Lobby-Verbindung wird geprüft",
+      "offline": "Keine Verbindung zum Lobby-Tab",
       "closed": "Lobby nicht mehr offen",
-      "back": "Zur Lobby"
+      "tab": "NETGRID · Lobby",
+      "cancel": "Lobby abbrechen",
+      "cancelling": "Lobby wird abgebrochen …",
+      "confirm": "Die Lobby für das Spiel gegen einen Menschen abbrechen? Die KI-Partie bleibt davon unberührt.",
+      "failed": "Abbruch nicht bestätigt. Bitte prüfe die Lobby im ersten Tab.",
+      "exit": "KI-Modus verlassen",
+      "manual": "Schließe diesen KI-Tab über die Tab-Leiste deines Browsers.",
+      "instructions": "Für Chat und Bereitschaft wähle oben im Browser den Tab „{tab}“."
     },
     "access": {
       "title": "Zugang",

@@ -740,11 +740,18 @@
       "open": "Play against AI",
       "help": "Open a private AI game in a second tab while the lobby stays open.",
       "blocked": "Allow NETGRID to open a second tab.",
-      "waiting": "AI game · Lobby waiting",
+      "waiting": "Waiting for opponent",
       "joined": "Someone has joined",
-      "offline": "Checking lobby connection",
+      "offline": "Lobby tab disconnected",
       "closed": "Lobby no longer open",
-      "back": "Back to lobby"
+      "tab": "NETGRID · Lobby",
+      "cancel": "Cancel lobby",
+      "cancelling": "Cancelling lobby…",
+      "confirm": "Cancel the lobby for the two-player game? Your AI game will be unaffected.",
+      "failed": "Cancellation was not confirmed. Check the lobby in the first tab.",
+      "exit": "Leave AI mode",
+      "manual": "Close this AI tab using your browser’s tab bar.",
+      "instructions": "For chat and ready checks, select “{tab}” in your browser’s tab bar."
     },
     "access": {
       "title": "Access",
