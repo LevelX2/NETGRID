@@ -224,6 +224,20 @@ mit seinen Untertypen Cyberpunk und Solo.
 alle 248 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
+Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
+Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller
+zu produzierenden Titel vor der Textmessung, einschließlich Umlauten, ß und ™.
+Der sichtbare SVG-Titel nennt nur Impact; seine benutzten Glyphen werden
+vor der WebP-Ausgabe noch einmal geprüft. `RIP_IMPACT_REQUIRED` meldet
+bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
+Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
+Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
+ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
+Vollrender erforderlich; `--only-new` bindet vorhandene Vollkarten unverändert.
+Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
+eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
+und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
+
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
 und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
 Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
