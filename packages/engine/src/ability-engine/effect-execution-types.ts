@@ -138,8 +138,8 @@ export type CardEffectExecutionContext = {
     singleInstallDiscount: number,
   ) => void;
   startRunnerProgramInstallActionBundle?: (
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
   chosenRunIceStrengthSubtype?: () => "code_gate" | "wall" | undefined;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;

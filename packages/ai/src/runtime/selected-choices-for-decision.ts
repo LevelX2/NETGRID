@@ -1,3 +1,4 @@
+import { selectEndProgramReturn } from "./runner-program-install-sequence";
 import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
 import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
@@ -628,6 +629,26 @@ export function selectedChoicesForDecision(
       selectableOptions,
       picked ? [picked.id] : [],
       "runner_expose_all_ice_one_fort",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_end.program_return_roll"
+  ) {
+    const selected = selectEndProgramReturn(input);
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Choose the actual installed program offered by the current end-turn roll.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [selected],
+      "runner_required_end_program_return",
     );
   }
   if (choice.source === "corp.ice_rez_payment")

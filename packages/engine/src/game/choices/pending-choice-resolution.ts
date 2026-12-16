@@ -1,4 +1,8 @@
 import {
+  RUNNER_END_PROGRAM_ROLL_SOURCE,
+  resolveRunnerEndProgramRoll,
+} from "../turn/runner-end-program-roll";
+import {
   RUNNER_HARDWARE_RESERVE_ROLL_SOURCE,
   resolveRunnerHardwareReserveRoll,
 } from "../turn/runner-hardware-reserve-roll";
@@ -176,6 +180,13 @@ function resolvePendingChoiceDomain(
   if (state.pendingChoice?.source === RUNNER_HARDWARE_RESERVE_ROLL_SOURCE) {
     resolveRunnerHardwareReserveRoll(state, legalAction, playerAction);
     host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_END_PROGRAM_ROLL_SOURCE) {
+    resolveRunnerEndProgramRoll(state, legalAction, playerAction);
+    if (!host.turn.resumeRunnerEndTurnAfterDamage)
+      throw new MissingChoiceResolverError(RUNNER_END_PROGRAM_ROLL_SOURCE);
+    host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
     return;
   }
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {

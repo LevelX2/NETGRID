@@ -505,6 +505,13 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      startRunnerProgramInstallActionBundle: (count, reserve) =>
+        deps.startRunnerProgramInstallActionBundle(
+          state,
+          legalAction,
+          count,
+          reserve,
+        ),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, match.cardId, amount),
       drawCards: (side, amount, deckEnd) => {

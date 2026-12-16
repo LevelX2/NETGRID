@@ -47,13 +47,15 @@ export function executeRunSequenceEffect(
         effect.visibility,
       );
       if (
-        effect.actionCount !== 5 ||
-        effect.temporaryCredit !== 1 ||
+        !(
+          (effect.actionCount === 5 && effect.temporaryCredit === 1) ||
+          (effect.actionCount === 3 && effect.temporaryCredit === 0)
+        ) ||
         effect.allowedActionKind !== "install_program" ||
         effect.mayStopEarly !== true
       )
         throw new Error(
-          "start_runner_program_install_action_bundle supports only the Valu-Pak profile.",
+          "start_runner_program_install_action_bundle requires a valid consecutive program-install profile.",
         );
       if (!context.startRunnerProgramInstallActionBundle)
         throw new Error(

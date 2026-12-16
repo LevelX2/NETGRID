@@ -382,12 +382,13 @@ export type StartRunnerHardwareInstallBundleEffectImplementation = {
 
 export type StartRunnerProgramInstallActionBundleEffectImplementation = {
   kind: "start_runner_program_install_action_bundle";
-  actionCount: 5;
-  temporaryCredit: 1;
   allowedActionKind: "install_program";
   mayStopEarly: true;
   visibility: Extract<EventVisibilityClass, "public">;
-};
+} & (
+  | { actionCount: 5; temporaryCredit: 1 }
+  | { actionCount: 3; temporaryCredit: 0 }
+);
 
 export type DistributeAdvancementCountersEffectImplementation =
   AdvancementDistributionParameters & {

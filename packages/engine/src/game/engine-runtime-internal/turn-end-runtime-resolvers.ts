@@ -1,3 +1,4 @@
+import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
 import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
@@ -275,6 +276,12 @@ export function createTurnEndRuntimeResolvers(
     state: GameState,
     legalAction: LegalAction,
   ): void {
+    if (
+      state.runnerTurnFlags?.runnerEndProgramRollResolvedSourceIds !== undefined
+    ) {
+      finishEndTurnAfterTagPrevention(state, "runner", legalAction);
+      return;
+    }
     resolveDelayedEndTurnDamageEffects(state, legalAction);
     if (state.winner) return;
     if (waitForRunnerEndDamageRewards(state)) return;
@@ -293,6 +300,7 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
+      if (advanceRunnerEndProgramRoll(state, legalAction)) return;
       expireRunnerHardwareInstallAction(state);
       expireRunnerHardwareReserve(state, legalAction);
       delete state.paidScoredFortIceStrength;

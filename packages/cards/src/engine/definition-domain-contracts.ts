@@ -525,6 +525,12 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "end_turn_die_return_installed_program";
+      dieFaces: 6;
+      returnOn: 1;
+      visibility: "public";
+    }
+  | {
       kind: "optional_start_turn_hardware_credit_roll";
       dieFaces: 6;
       amountByRoll: readonly [1, 1, 1, 2, 2, 3];

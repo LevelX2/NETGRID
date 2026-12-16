@@ -427,6 +427,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationScoresSourceAsAgenda",
   "cardImplementationPrimitiveKind",
   "cardImplementationEffectKind",
+  "runnerConsecutiveProgramInstallGrantSourceDefinitionId",
   "sparePartMemoryBonus",
   "reserveTradeFromZone",
   "reserveTradeDecline",

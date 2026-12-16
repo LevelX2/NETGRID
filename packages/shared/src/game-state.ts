@@ -812,6 +812,7 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    runnerEndProgramRollResolvedSourceIds?: CardInstanceId[];
     privateRdPreview?: {
       cardIds: CardInstanceId[];
       stateVersion: number;

@@ -65,6 +65,38 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
+    const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
+      sourceDefinitionId?: number;
+      roll?: number;
+    }[];
+    const rendered = rows.flatMap((row) => {
+      const source = name(firstDefinitionId(row, ["sourceDefinitionId"]));
+      return source && Number.isInteger(row.roll)
+        ? [t("details.endProgramRoll", { source, roll: row.roll! })]
+        : [];
+    });
+    if (rendered.length) {
+      outcomes.push(...rendered);
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.runnerEndProgramReturned === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerEndProgramReturnSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["runnerEndProgramReturnedDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        target
+          ? t("details.endProgramReturned", { source, target })
+          : t("details.endHiddenProgramReturned", { source }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (typeof p.traceBaseLinkDieSourceDefinitionId === "number") {
     const source = name(
       firstDefinitionId(p, ["traceBaseLinkDieSourceDefinitionId"]),

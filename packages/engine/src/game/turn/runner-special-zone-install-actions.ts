@@ -29,6 +29,7 @@ export type RunnerDelayedInstallRemoveCounterActionInput = {
 export function buildRunnerValuPakInstallAction(
   install: LegalAction,
   remainingActions: number,
+  sourceDefinitionId?: number,
 ): LegalAction {
   if (!Number.isInteger(remainingActions) || remainingActions <= 0)
     throw new Error(
@@ -45,7 +46,16 @@ export function buildRunnerValuPakInstallAction(
       actionCapacityReliability: "guaranteed",
       actionCapacityExpiresAt: "side_turn_end",
       restrictedActionGrantActionType: "install_card",
-      restrictedActionGrantCostProfile: "temporary_credit_bundle",
+      ...(sourceDefinitionId !== undefined
+        ? {
+            runnerConsecutiveProgramInstallGrantSourceDefinitionId:
+              sourceDefinitionId,
+          }
+        : {}),
+      restrictedActionGrantCostProfile:
+        sourceDefinitionId === undefined
+          ? "temporary_credit_bundle"
+          : "normal_click",
       restrictedActionGrantRemainingActions: remainingActions,
     },
   };
@@ -54,6 +64,7 @@ export function buildRunnerValuPakInstallAction(
 export function buildRunnerValuPakSequenceEndAction(
   state: GameState,
   remainingActions: number,
+  sourceDefinitionId?: number,
 ): LegalAction {
   if (!Number.isInteger(remainingActions) || remainingActions <= 0) {
     throw new Error(
@@ -64,7 +75,9 @@ export function buildRunnerValuPakSequenceEndAction(
     state,
     "runner",
     "stop_restricted_action_sequence",
-    "Valu-Pak-Installationssequenz beenden",
+    sourceDefinitionId === undefined
+      ? "Valu-Pak-Installationssequenz beenden"
+      : "Programm-Installationssequenz beenden",
     "game_rule",
     [],
     {
@@ -75,7 +88,16 @@ export function buildRunnerValuPakSequenceEndAction(
       actionCapacityReliability: "guaranteed",
       actionCapacityExpiresAt: "side_turn_end",
       restrictedActionGrantActionType: "install_card",
-      restrictedActionGrantCostProfile: "temporary_credit_bundle",
+      ...(sourceDefinitionId !== undefined
+        ? {
+            runnerConsecutiveProgramInstallGrantSourceDefinitionId:
+              sourceDefinitionId,
+          }
+        : {}),
+      restrictedActionGrantCostProfile:
+        sourceDefinitionId === undefined
+          ? "temporary_credit_bundle"
+          : "normal_click",
       restrictedActionGrantRemainingActions: remainingActions,
     },
   );

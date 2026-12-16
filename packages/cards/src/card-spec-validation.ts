@@ -1725,12 +1725,51 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires the exact optional six-sided credit table with a finite Hardware-only reserve",
       );
   }
+  if (
+    bypass?.kind === "end_turn_die_return_installed_program" &&
+    (identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      bypass.visibility !== "public" ||
+      bypass.dieFaces !== 6 ||
+      bypass.returnOn !== 1)
+  )
+    invalid(
+      "$cardSpec.engine.runnerUtilityLongtail",
+      "requires a public Runner resource returning one installed program on a 1",
+    );
   for (const candidate of (engine.abilities ?? []) as Array<
     Record<string, unknown>
   >) {
     const effects = candidate.effects as
       | Array<Record<string, unknown>>
       | undefined;
+    const programBundle = effects?.find(
+      (e) =>
+        e.kind === "start_runner_program_install_action_bundle" &&
+        e.actionCount === 3,
+    );
+    if (programBundle) {
+      const costs = candidate.costs as
+        | Array<Record<string, unknown>>
+        | undefined;
+      if (
+        identity.side !== "runner" ||
+        identity.cardType !== "resource" ||
+        candidate.kind !== "activated" ||
+        candidate.timing !== "runner_main" ||
+        costs?.length !== 1 ||
+        costs[0]?.kind !== "action" ||
+        costs[0]?.amount !== 2 ||
+        effects?.length !== 1 ||
+        programBundle.temporaryCredit !== 0 ||
+        programBundle.allowedActionKind !== "install_program" ||
+        programBundle.visibility !== "public"
+      )
+        invalid(
+          "$cardSpec.engine.abilities",
+          "the three-install Runner resource profile spends two actions and contributes no credits",
+        );
+    }
     const random = effects?.find((e) => e.kind === "roll_die_for_base_link");
     if (!random) continue;
     const path = "$cardSpec.engine.abilities";

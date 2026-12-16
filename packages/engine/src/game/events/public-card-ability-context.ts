@@ -16,6 +16,18 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  for (const key of [
+    "runnerConsecutiveProgramInstallGrantSourceDefinitionId",
+    "runnerEndProgramReturnSourceDefinitionId",
+    "runnerEndProgramReturnedDefinitionId",
+  ] as const)
+    if (isCardDefinitionId(legalAction.payload?.[key]))
+      context[key] = legalAction.payload![key];
+  if (typeof legalAction.payload?.runnerEndProgramRollReceiptsJson === "string")
+    context.runnerEndProgramRollReceiptsJson =
+      legalAction.payload.runnerEndProgramRollReceiptsJson;
+  if (legalAction.payload?.runnerEndProgramReturned === true)
+    context.runnerEndProgramReturned = true;
   if (
     legalAction.payload?.traceBidsRevealed === true &&
     isCardDefinitionId(
