@@ -70,8 +70,8 @@ export function traceOn(s: GameState, server: "hq" | "rd") {
     )
       return s;
     const actions = getLegalActions(s, s.activeSide);
-    const next = actions.find((a) =>
-      ["continue_run", "resolve_subroutine", "decline_rez"].includes(a.type),
+    const next = actions.find(
+      (a) => a.type === "continue_run" || a.type === "decline_rez",
     );
     if (!next) throw Error("Could not reach trace: " + s.timingPoint);
     s = apply(s, next);

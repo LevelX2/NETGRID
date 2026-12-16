@@ -62,7 +62,7 @@ export function reachTrace(s: GameState, ice: string) {
     )
       return next;
     const action = getLegalActions(next, next.activeSide).find(
-      (a) => a.type === "continue_run" || a.type === "resolve_subroutine",
+      (a) => a.type === "continue_run",
     );
     if (!action)
       throw Error(
