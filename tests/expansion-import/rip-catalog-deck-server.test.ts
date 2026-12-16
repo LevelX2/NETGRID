@@ -499,6 +499,13 @@ const ripCards = [
     side: "runner",
   },
   {
+    cardId: 1282,
+    printingId: "repeat_intrusion_patterns_rip-r053",
+    collectorNumber: "RIP-R053",
+    type: "resource",
+    side: "runner",
+  },
+  {
     cardId: 1280,
     printingId: "repeat_intrusion_patterns_rip-r061",
     collectorNumber: "RIP-R061",
@@ -904,6 +911,7 @@ const runnerCards = [
   { cardId: 1279, quantity: 1 },
   { cardId: 1280, quantity: 1 },
   { cardId: 1281, quantity: 1 },
+  { cardId: 1282, quantity: 1 },
 ];
 const sides = ["corp", "runner"] as const;
 
@@ -996,7 +1004,7 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
       const entries = side === "corp" ? corpCards : runnerCards;
       expect(snapshot.validation).toMatchObject({
         ok: true,
-        totalCards: side === "corp" ? 55 : 76,
+        totalCards: side === "corp" ? 55 : 77,
       });
       expect(pair.corpDeckSnapshot.validation.agendaPoints).toBe(22);
       expect(snapshot.immutable).toBe(true);

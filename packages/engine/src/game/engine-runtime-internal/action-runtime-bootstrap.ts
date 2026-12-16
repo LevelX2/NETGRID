@@ -7,6 +7,7 @@ import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
+import { resolveQueuedRunnerLicenseTrash } from "../install/runner-license-trash";
 import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-actions";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
@@ -487,6 +488,11 @@ export function configureActionRuntimeBootstrap({
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
       afterRunnerDepartureReactions: (state, legalAction) => {
+        resolveQueuedRunnerLicenseTrash(state, legalAction, {
+          drawRunnerCards: runtimePorts.drawRunnerCards,
+          applyRunnerDrawSummaryPayload:
+            runtimePorts.applyRunnerDrawSummaryPayload,
+        });
         if (
           resumeCorpHardwareTrashDamage(state, legalAction, (id, amount) =>
             cardImplementationRuntimeDeps.unpreventableDamageRunner(

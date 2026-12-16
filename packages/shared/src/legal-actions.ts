@@ -177,6 +177,15 @@ export type LegalAction = EncounterActionTargets & {
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerTagClearInstallationQuote?: {
+    stateVersion: number;
+    installActionId: string;
+    sourceDefinitionId: CardDefinitionId;
+    activationAbilityId: number;
+    removableTags: number;
+    totalClickCost: number;
+    totalCreditCost: number;
+  };
   runnerProtectedRunInstallationQuote?: import("./run-encounter-projection-quote").RunnerProtectedRunInstallationQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerInstallationRewardQuote?: import("./runner-installation-reward-quote").RunnerInstallationRewardQuote;

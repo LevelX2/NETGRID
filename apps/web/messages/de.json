@@ -2801,6 +2801,8 @@
       "licenseRunBaseZero": "{source}: {ice} haben in diesem Run Grundstärke 0.",
       "licenseCorpTrashOffered": "{source}: Die Korp darf {count} Icebreaker kostenlos trashen.",
       "licenseCorpTrashDeclined": "{source}: Die Korp verzichtet auf den Folgetrash.",
+      "licenseCorpTrashDrawPending": "Das Ziehen nach dem Korp-Trash von {source} wurde ausgelöst.",
+      "licenseCorpTrashDrawResult": "{source}: Der Runner hat nach dem Korp-Trash {count} Karten gezogen.",
       "licenseCorpTrashResolved": "{source}: {count} Icebreaker kostenlos getrasht: {targets}.",
       "runCreditAdvance": "{source}: Run {runNumber}, {granted} Credits Vorschuss. Am Runende werden {due} Credits fällig.",
       "runCreditAdvanceDamageDue": "Am Runende ist {amount} Fleischschaden nicht verhinderbar.",

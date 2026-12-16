@@ -13,6 +13,12 @@ import {
   resolveRunnerInstalledTrashImminentEvent,
 } from "../damage/damage-core";
 import { definitionFor } from "../state/card-server-lookup";
+import type { TurnBasicExecutionHost } from "../turn/turn-basic-execution";
+
+type DrawLicense = Pick<
+  TurnBasicExecutionHost["draw"],
+  "drawRunnerCards" | "applyRunnerDrawSummaryPayload"
+>;
 
 const SOURCE = "runner_license.corp_trash_breakers";
 
@@ -55,19 +61,34 @@ function eligibleBreakers(state: GameState) {
     .sort();
 }
 
+function completeLicenseDraw(
+  action: LegalAction,
+  definitionId: NonNullable<
+    GameState["pendingRunnerLicenseCorpTrash"]
+  >[number]["sourceDefinitionId"],
+  stage: "pending" | "drawn",
+  count: number,
+) {
+  action.payload = {
+    ...action.payload,
+    corpTrashedLicenseSourceDefinitionId: definitionId,
+    licenseRunnerDrawStage: stage,
+    licenseRunnerDrawnCount: count,
+  };
+}
+
 export function resolveQueuedRunnerLicenseTrash(
   state: GameState,
   action: LegalAction,
+  draw?: DrawLicense,
 ): void {
-  while (
-    state.pendingRunnerLicenseCorpTrash?.length &&
-    !state.pendingChoice &&
-    !state.eventModificationWindow &&
-    !state.winner
-  ) {
-    const record = state.pendingRunnerLicenseCorpTrash.shift()!;
-    if (!state.pendingRunnerLicenseCorpTrash.length)
+  const pop = () => {
+    state.pendingRunnerLicenseCorpTrash!.shift();
+    if (!state.pendingRunnerLicenseCorpTrash!.length)
       delete state.pendingRunnerLicenseCorpTrash;
+  };
+  while (state.pendingRunnerLicenseCorpTrash?.length && !state.winner) {
+    const record = state.pendingRunnerLicenseCorpTrash[0]!;
     const instance = state.cardInstances[record.sourceCardInstanceId];
     const rule = engineCardByDefinitionId(record.sourceDefinitionId)?.engine
       .runnerLicenseCorpTrash;
@@ -75,9 +96,60 @@ export function resolveQueuedRunnerLicenseTrash(
       !instance ||
       instance.owner !== "runner" ||
       instance.definitionId !== record.sourceDefinitionId ||
-      rule?.kind !== "corp_may_trash_two_icebreakers"
+      !rule
     )
       throw Error("runner_license_trash_source_unbound");
+    if (rule.kind === "runner_draw_cards") {
+      if (!draw) return;
+      if (record.drawSequenceId !== undefined) {
+        if (state.runnerDrawSequence?.sequenceId === record.drawSequenceId)
+          return;
+        completeLicenseDraw(
+          action,
+          record.sourceDefinitionId,
+          "drawn",
+          record.drawnCount ?? 0,
+        );
+        pop();
+        continue;
+      }
+      if (
+        state.pendingChoice ||
+        state.eventModificationWindow ||
+        state.runnerDrawSequence
+      )
+        return;
+      const summary = draw.drawRunnerCards(state, rule.count);
+      draw.applyRunnerDrawSummaryPayload(state, action, summary);
+      const sequence = (state as GameState).runnerDrawSequence;
+      if (sequence) {
+        sequence.originActionId ||= action.actionId;
+        record.drawSequenceId = sequence.sequenceId;
+        record.drawnCount = sequence.drawnCardIds.length;
+        completeLicenseDraw(
+          action,
+          record.sourceDefinitionId,
+          "pending",
+          summary.drawnCount,
+        );
+        return;
+      }
+      completeLicenseDraw(
+        action,
+        record.sourceDefinitionId,
+        "drawn",
+        summary.drawnCount,
+      );
+      pop();
+      continue;
+    }
+    if (
+      state.pendingChoice ||
+      state.eventModificationWindow ||
+      state.runnerDrawSequence
+    )
+      return;
+    pop();
     const targets = eligibleBreakers(state);
     if (!targets.length) continue;
     const pairs =

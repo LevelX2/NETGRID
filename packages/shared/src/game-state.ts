@@ -272,6 +272,8 @@ export type GameState = {
   pendingRunnerLicenseCorpTrash?: Array<{
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
+    drawSequenceId?: number;
+    drawnCount?: number;
   }>;
   pendingRunnerHardwareTrashCollateral?: Array<{
     sourceId: CardInstanceId;

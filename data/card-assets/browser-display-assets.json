@@ -7029,6 +7029,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-de-e561bb4db8cfb58b.webp",
               "sha256": "e561bb4db8cfb58bc043f82ca5070ad96d9c5a3877596fe007b837084a932d39"
             }
+          },
+          {
+            "cardId": 1282,
+            "printingId": "repeat_intrusion_patterns_rip-r053",
+            "title": {
+              "de": "Danshi-Lizenz",
+              "en": "Danshi License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-en-fc7cc540cbb87239.webp",
+              "sha256": "fc7cc540cbb87239872470675be195e821c2288016a1280071a7cf829f215430"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-de-6c47b96e845066f1.webp",
+              "sha256": "6c47b96e845066f1a55c9096c1744f41706df0afadf9942c748e82ae47e61cda"
+            }
           }
         ]
       }

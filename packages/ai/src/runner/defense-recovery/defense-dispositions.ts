@@ -34,7 +34,13 @@ export function runnerDefenseSupportDispositions(
       disposition: "explicitly_nonproductive",
     });
   for (const actionId of defense.defenseSupportRejectedInstallActionIds ?? []) {
-    if (optionalProgramTrashInstallDispositionActionIds.has(actionId)) {
+    if (
+      optionalProgramTrashInstallDispositionActionIds.has(actionId) ||
+      defense.deferredTagRemovalPreparations?.some(
+        (preparation) =>
+          preparation.actionId === actionId && preparation.removableTags > 0,
+      )
+    ) {
       continue;
     }
     add(

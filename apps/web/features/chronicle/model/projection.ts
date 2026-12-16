@@ -272,6 +272,7 @@ export function shouldSuppressChronicleEventItem(
   }
   if (actionType === "resolve_choice") {
     if (typeof payload.licenseBreakerTrashDecision === "string") return false;
+    if (typeof payload.licenseRunnerDrawStage === "string") return false;
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")
       return (

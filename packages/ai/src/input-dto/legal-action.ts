@@ -1,3 +1,4 @@
+import { validateRunnerTagClearInstallationQuote } from "../actions/runner-tag-clear-installation-facts";
 import { validateRunnerSparePartMemoryQuote } from "../actions/runner-spare-part-memory-facts";
 import { validateRunnerStrengthBoostQuote } from "../actions/runner-strength-boost-quote";
 import { validateRunnerInstallationRewardQuote } from "../actions/runner-installation-reward-facts";
@@ -101,6 +102,7 @@ export function sanitizeAction(
     validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
   const protectedRunInstall = validateProtectedRunInstallationQuote(action);
+  const tagClearInstall = validateRunnerTagClearInstallationQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -346,6 +348,9 @@ export function sanitizeAction(
             ),
           },
         }
+      : {}),
+    ...(tagClearInstall
+      ? { runnerTagClearInstallationQuote: tagClearInstall }
       : {}),
     ...(protectedRunInstall
       ? { runnerProtectedRunInstallationQuote: protectedRunInstall }

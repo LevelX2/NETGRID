@@ -821,13 +821,17 @@ export function assertCardSpecContract(spec: CardSpec): void {
     const path = "$cardSpec.engine.runnerLicenseCorpTrash";
     const rule = closedObject(
       engine.runnerLicenseCorpTrash,
-      new Set(["kind"]),
+      new Set(["kind", "count"]),
       path,
     );
     if (
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
-      rule.kind !== "corp_may_trash_two_icebreakers"
+      (rule.kind === "corp_may_trash_two_icebreakers"
+        ? rule.count !== undefined
+        : rule.kind !== "runner_draw_cards" ||
+          !Number.isSafeInteger(rule.count) ||
+          Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
   }
