@@ -1,3 +1,4 @@
+import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
 import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
@@ -147,6 +148,14 @@ export function beginEncounter(
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
   bindEncounterPassageContext(host.state, encounteredIceId);
+  if (
+    run.crewOccurrencePayout &&
+    encounteredDefinition.type === "ice" &&
+    host.cards
+      .effectiveSubtypesForCard(encounteredIceId, encounteredDefinition)
+      .some((subtype) => normalizeSubtypeLabel(subtype) === "ap")
+  )
+    grantRunCrewOccurrencePayout(host.state, "ap_encounter", legalAction);
   delete run.fullyBrokenPassedIcePendingId;
   cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);

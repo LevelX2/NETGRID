@@ -6455,6 +6455,22 @@
             }
           },
           {
+            "cardId": 1202,
+            "printingId": "repeat_intrusion_patterns_rip-r025",
+            "title": {
+              "de": "Enthüllungsrun",
+              "en": "Exposure Run"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-en-ebb798eb2e9fe3df.webp",
+              "sha256": "ebb798eb2e9fe3dff3ba76ee1a8fffcecf289b68a23390e906ae353f3bd3ab2b"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-de-7e1e4ea4957b8c62.webp",
+              "sha256": "7e1e4ea4957b8c6230a45b2fe2c937f8f5de9e33a834ab6162da83fef9862fd7"
+            }
+          },
+          {
             "cardId": 1204,
             "printingId": "repeat_intrusion_patterns_rip-r027",
             "title": {

@@ -3076,6 +3076,8 @@
       "replacedDecks": "Trashed due to deck uniqueness: {cards}.",
       "rezPaid": "Rez cost paid: {amount} {amount, select, 1 {credit} other {credits}}.",
       "agendaPoints": "Gained {amount} agenda {amount, plural, one {point} other {points}}.",
+      "runCrewApEncounterPayout": "{source}: AP encounter. Gained {amount} credits from {count} eligible Cyberpunk resources.",
+      "runCrewAmbushAccessPayout": "{source}: Ambush access. Gained {amount} credits from {count} eligible Cyberpunk resources.",
       "unscorableAgendaTrashed": "{source}: Trashed the unscorable agenda for free.",
       "agendaInstalledAsProgram": "{subject}: installed {source} in the rig as a {memory} MU program.",
       "sourceScoredAsAgenda": "{subject}: scored {source} from the rig as an agenda worth {amount} agenda {amount, plural, one {point} other {points}}.",

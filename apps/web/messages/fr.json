@@ -3076,6 +3076,8 @@
       "replacedDecks": "Effacés en raison de l'unicité du deck : {cards}.",
       "rezPaid": "Coût d'activation payé : {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "agendaPoints": "{amount} {amount, plural, one {point de projet reçu} other {points de projet reçus}}.",
+      "runCrewApEncounterPayout": "{source} : Rencontre d’une glace AP. {count} ressources Cyberpunk admissibles rapportent {amount} crédits.",
+      "runCrewAmbushAccessPayout": "{source} : Accès à une Embuscade. {count} ressources Cyberpunk admissibles rapportent {amount} crédits.",
       "unscorableAgendaTrashed": "{source} : Projet qui ne pouvait pas être marqué détruit gratuitement.",
       "agendaInstalledAsProgram": "{subject} : {source} installé dans la station comme programme de {memory} MU.",
       "sourceScoredAsAgenda": "{subject} : {source} de la station comptabilisé comme projet valant {amount} {amount, plural, one {point de projet} other {points de projet}}.",

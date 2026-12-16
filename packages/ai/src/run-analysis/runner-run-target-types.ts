@@ -116,6 +116,8 @@ export type RunActionProjection = {
     sourceDefinitionId?: number;
   };
   runnerCreditGainOnCorpRez?: number;
+  /** Current crew-based value of a future occurrence, never available run money. */
+  crewOccurrenceCredits?: number;
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;

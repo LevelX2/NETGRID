@@ -37,6 +37,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunAccessReplacement"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
+  | "crewOccurrencePayout"
   | "successfulRunCreditLoss"
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"

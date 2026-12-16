@@ -1,3 +1,4 @@
+import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
 import type { KnownRezzedIcePathAssessment } from "../visible-run-analysis";
 import {
@@ -121,6 +122,17 @@ export function runActionPayoffForTarget(
     values.futureSetupValue += conditionalCorpTaxSetupValue(targetKind);
     evidence.add(
       `run_action_payoff:${targetKind}:conditional_current_rez_tax_future_payment_unknown`,
+    );
+  }
+  const crewIncome = visibleRunCrewPayoutEstimate(
+    input.playerView,
+    projection,
+    bypassedFirstIce,
+  );
+  if (crewIncome > 0) {
+    values.economyValue += Math.min(75, 12 * crewIncome);
+    evidence.add(
+      `run_action_payoff:${targetKind}:crew_occurrence_credits_conditional:${crewIncome}`,
     );
   }
   const expressedMultiaccess = projectionHasAccessSignal(

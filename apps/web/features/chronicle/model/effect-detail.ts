@@ -28,6 +28,37 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   if (
     base.visibility === "public" &&
+    effect.kind === "gain_credits" &&
+    (effect.reason === "run_crew_ap_encounter" ||
+      effect.reason === "run_crew_ambush_access")
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const count = effect.crewResourceCount;
+    const amount = effect.amount;
+    if (
+      !source ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count <= 0 ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_run_crew_payout_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "run_crew_ap_encounter"
+          ? "details.runCrewApEncounterPayout"
+          : "details.runCrewAmbushAccessPayout",
+        { source, count, amount },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
     effect.kind === "counter_change" &&
     effect.counterType === "ldl"
   ) {

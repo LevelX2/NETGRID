@@ -165,6 +165,17 @@ export function projectInternalRunnerRunActions(
             soloTrashes: countVisibleCyberpunkCrew(params.input, "solo"),
           }
         : undefined;
+    const crewPayout = makeRun?.crewOccurrencePayout;
+    const crewOccurrenceCredits =
+      crewPayout &&
+      Number.isSafeInteger(crewPayout.creditsPerResource) &&
+      crewPayout.creditsPerResource > 0
+        ? crewPayout.creditsPerResource *
+          countVisibleCyberpunkCrew(
+            params.input,
+            crewPayout.eligibleResourceSubtypes,
+          )
+        : 0;
     const conditionalAccessBonus =
       conditionalRunAccessBonus(successfulRunEffects);
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
@@ -216,6 +227,7 @@ export function projectInternalRunnerRunActions(
           }
         : {}),
       ...(crew ? { cyberpunkBreachProjection: crew } : {}),
+      ...(crewOccurrenceCredits > 0 ? { crewOccurrenceCredits } : {}),
       ...(accessReplacementLookCount !== undefined
         ? { accessReplacementLookCount }
         : {}),
@@ -983,8 +995,9 @@ function sourceCardType(
 
 function countVisibleCyberpunkCrew(
   input: AiDecisionInput,
-  job: "cop" | "tech" | "solo",
+  job: "cop" | "tech" | "solo" | readonly ("media" | "rockerboy")[],
 ) {
+  const eligibleJobs = typeof job === "string" ? [job] : job;
   return (input.playerView.own.rig ?? []).filter((card) => {
     if (
       !card.known ||
@@ -996,7 +1009,10 @@ function countVisibleCyberpunkCrew(
       return false;
     const subtypes = planningCardByDefinitionId(card.definitionId)?.engine
       .characteristics.subtypes;
-    return subtypes?.includes("cyberpunk") && subtypes.includes(job);
+    return (
+      subtypes?.includes("cyberpunk") &&
+      eligibleJobs.some((job) => subtypes.includes(job))
+    );
   }).length;
 }
 

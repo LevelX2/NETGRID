@@ -224,6 +224,13 @@ export type RunState = {
   /** Frozen at success, before post-success reactions; never inferred from markers. */
   runnerMaintenanceEntryAtSuccess?: boolean;
   corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
+  /** Program-independent payout bound to one played Prep and one run. */
+  crewOccurrencePayout?: {
+    sourceDefinitionId: CardDefinitionId;
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+    gainCount: number;
+  };
   traceAttemptedThisRun?: boolean;
   badPublicityRunAftermath?:
     | {
