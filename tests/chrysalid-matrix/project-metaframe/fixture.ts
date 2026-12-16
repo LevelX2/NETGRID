@@ -20,14 +20,17 @@ export const corpDeck = {
     ...[1001, 98, 446, 99].map((id) => ({ id, quantity: 1 })),
   ],
 };
-export function metaframeFixture(agendaCopies = 1) {
+export function metaframeFixture(agendaCopies = 1, extraIce: number[] = []) {
   let s = createGameAfterSetup({
     seed: "cm-c001",
     corpDeck: {
       ...corpDeck,
-      cards: corpDeck.cards.map((row) =>
-        row.id === 1001 ? { ...row, quantity: agendaCopies } : row,
-      ),
+      cards: [
+        ...corpDeck.cards.map((row) =>
+          row.id === 1001 ? { ...row, quantity: agendaCopies } : row,
+        ),
+        ...extraIce.map((id) => ({ id, quantity: 1 })),
+      ],
     },
   });
   s = apply(
