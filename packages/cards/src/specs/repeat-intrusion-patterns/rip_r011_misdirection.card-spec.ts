@@ -14,9 +14,9 @@ export const cardSpec = {
       "Put [2] from the bank on Misdirection when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. At the start of each run, place [1] on Misdirection from the bit bank.",
     localizations: {
       de: {
-        title: "Misdirection",
+        title: "Ablenkung",
         rulesText:
-          "Lege bei der Installation von Misdirection [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
+          "Lege bei der Installation von Ablenkung [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
       },
     },
   },
