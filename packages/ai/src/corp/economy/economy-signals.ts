@@ -1069,7 +1069,7 @@ export function corpEconomyDevelopmentCampaigns(
   return admitted;
 }
 
-function readEconomyInstallationPrice(
+export function readEconomyInstallationPrice(
   input: AiDecisionInput,
   action: import("@netgrid/shared").LegalAction | undefined,
   candidate: ActionSemanticCandidate,

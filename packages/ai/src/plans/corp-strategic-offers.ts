@@ -227,6 +227,19 @@ function details(
           }
         : null,
       economy: economy?.kind ?? null,
+      ...(economy?.kind === "develop_campaign"
+        ? {
+            campaign: {
+              cadence: economy.cadence.kind,
+              horizonTurns: economy.payback.horizonTurns,
+              projectedNetCredits: economy.payback.projectedNetCredits,
+              setupCost: economy.payback.setupCreditCost,
+            },
+          }
+        : {}),
+      ...(economy?.kind === "develop_campaign" && economy.liquidation
+        ? { liquidation: economy.liquidation }
+        : {}),
       funding: order
         ? {
             kind: order.kind,

@@ -176,6 +176,8 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
   defenseDomainSignalFacts: CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
 } satisfies CorpActionDispositionContributorFacts;
 
+import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
+
 export function corpContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -184,6 +186,7 @@ export function corpContext(
   strategy?: CorpStrategyProbe,
   orderTrial?: CorpProtectionOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  portfolio = false,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -214,6 +217,14 @@ export function corpContext(
   );
   const discoveredDomain = {
     ...rawDomain,
+    ...(portfolio
+      ? {
+          economyNeeds: [
+            ...rawDomain.economyNeeds,
+            ...iceSalePreparations(input, sourceBoundCandidates, rawDomain),
+          ],
+        }
+      : {}),
     handManagement: [
       ...corpHandArchivePreparationSignals(
         input,

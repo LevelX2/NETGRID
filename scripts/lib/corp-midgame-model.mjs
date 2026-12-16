@@ -36,13 +36,19 @@ export function vectors(input) {
   const { alternatives: opts, context: c } = input;
   const p = c.position;
   assert(p.turnSerial > 0 && p.clicks > 0);
+  const portfolio = input.portfolio === true;
   assert(
     opts.length >= 2 &&
-      opts.length <= 3 &&
-      new Set(opts.map((o) => o.role)).size === opts.length,
+      (portfolio ||
+        (opts.length <= 3 &&
+          new Set(opts.map((o) => o.role)).size === opts.length)),
   );
   return opts.map((o) => {
-    assert(roles.includes(o.role));
+    assert(
+      roles.includes(o.role) ||
+        (portfolio &&
+          ["ambush", "hand", "remote", "purge", "punish"].includes(o.role)),
+    );
     const d = Number(o.role === "defense"),
       s = Number(o.role === "score"),
       e = Number(o.role === "economy");
@@ -60,15 +66,18 @@ export function vectors(input) {
           : o.site === "remote" || o.site === "new"
             ? p.remotePressure
             : 0;
-    const goal = d
-      ? o.site === "remote" || o.site === "new"
-        ? "protected_score"
-        : "central_protection"
-      : e
-        ? "fund_setup"
-        : a?.direct
-          ? "accelerated_score"
-          : "protected_score";
+    const goal =
+      o.role === "hand"
+        ? "find_material"
+        : d
+          ? o.site === "remote" || o.site === "new"
+            ? "protected_score"
+            : "central_protection"
+          : e
+            ? "fund_setup"
+            : a?.direct
+              ? "accelerated_score"
+              : "protected_score";
     const deck = c.deck.automatic.opportunities.find((z) => z.goal === goal);
     const stock = c.tools.find((z) => z.goal === goal);
     assert(deck && stock);

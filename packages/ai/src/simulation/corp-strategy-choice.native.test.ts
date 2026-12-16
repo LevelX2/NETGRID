@@ -78,6 +78,92 @@ function run(
 }
 
 describe("Corp strategic offer comparison before commitment", () => {
+  it(
+    "offers a conditional sale separately from ordinary income and binds only the installation",
+    { timeout: 90000 },
+    () => {
+      const seed = "3b082cab8824cd950f25e7b140312270";
+      const decks = {
+        corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+        runner: deck("standard_runner_rnd_interface_dig"),
+      };
+      const original = run(undefined, seed, decks, 96);
+      const neutral = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate(x) {
+            return x.alternatives.map(() => 0);
+          },
+        },
+        seed,
+        decks,
+        96,
+      );
+      // The diagnostic proposal counts grow, but every executed state is unchanged.
+      expect(neutral.game.actionSequence.map((s) => s.stateHashAfter)).toEqual(
+        original.game.actionSequence.map((s) => s.stateHashAfter),
+      );
+      const offer = neutral.choices.find((c) => c.index === 94)!;
+      const slot = offer.options.findIndex((o) => !!o.liquidation);
+      expect(slot).toBeGreaterThanOrEqual(0);
+      expect(offer.options[slot]).toMatchObject({
+        role: "economy",
+        investment: "install_card",
+        funding: null,
+        campaign: { projectedNetCredits: 0 },
+        liquidation: {
+          eligibleLayers: 2,
+          saleClicks: 1,
+          conditionalCredits: 4,
+          currentProtection: "unknown",
+        },
+        abilities: { prepared: ["ice_sale"], live: [] },
+      });
+      expect(offer.options[slot]!.forecast.steps).toHaveLength(1);
+      expect(offer.options[slot]!.forecast.remainingCredits.minimum).toBe(8);
+      expect(offer.reference).not.toBe(slot);
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 94,
+          evaluate(x) {
+            expect(x.portfolio).toBe(true);
+            expect(JSON.stringify(x.alternatives)).not.toMatch(
+              /instanceId|definitionId|Syd Meyer/,
+            );
+            return x.alternatives.map((o) => Number(!!o.liquidation));
+          },
+        },
+        seed,
+        decks,
+        96,
+      );
+      const actual = changed.choices.find((c) => c.index === 94)!;
+      expect(actual.selected).toBe(slot);
+      const bound = actual.bindings[slot]!;
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 94),
+      ).toMatchObject({
+        actionId: bound.action,
+        actionType: "install_card",
+        resolution: {
+          kind: "plan",
+          candidateId: bound.candidate,
+          planId: bound.plan,
+          stateVersion: actual.version,
+        },
+      });
+      expect(
+        changed.game.actionSequence.slice(0, 94).map((s) => s.stateHashAfter),
+      ).toEqual(
+        original.game.actionSequence.slice(0, 94).map((s) => s.stateHashAfter),
+      );
+      expect(changed.choices.filter((c) => c.values)).toHaveLength(1);
+    },
+  );
+
   it("binds the blind R&D cut to its current run, independently of option order", () => {
     const initial = "75a91aa80508e1b9e7eedd78c9d06949";
     let cuts = 0;

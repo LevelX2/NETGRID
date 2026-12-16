@@ -150,8 +150,17 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
       | "hosted_credit_bank_cycle"
       | "hosted_credit_bank_investment"
       | "counter_cashout_development"
-      | "fixed_source_cashout";
+      | "fixed_source_cashout"
+      | "ice_sale_preparation";
     maximumSetupExecutions: 1;
+  };
+  liquidation?: {
+    saleClicks: number;
+    conditionalCredits: number;
+    remainingRez: number;
+    recoveryInHand: boolean;
+    eligibleLayers: number;
+    currentProtection: "preserved" | "unknown" | "blocked";
   };
   payback: {
     projectedCredits: number;

@@ -645,6 +645,50 @@ export function prepareCorpTurnPlanner(params: {
 
   // Compare only after the actual continuation check. The initial result
   // supplies the unmodified lines used to decide whether to retain a plan.
+  // New conditional preparations must not change the incumbent by
+  // consuming its search budget or appearing as a speculative suffix.
+  const optionalSetup = new Set(
+    params.strategyRequest?.scope === "portfolio"
+      ? domain?.economyNeeds.flatMap((n) =>
+          n.kind === "develop_campaign" && n.liquidation ? [n.needId] : [],
+        )
+      : [],
+  );
+  function searchWithPreparations() {
+    const isSetup = (o: (typeof offers)[number]) =>
+      o.head.rootPlanDedupeKey !== undefined &&
+      optionalSetup.has(o.head.rootPlanDedupeKey);
+    const setup = optionalSetup.size ? offers.filter(isSetup) : [];
+    const baseline = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup.length
+        ? offers.filter((o) => !isSetup(o))
+        : offers,
+      ...(params.strategyRequest ? { preserveStrategicStarts: true } : {}),
+    });
+    if (!setup.length) return baseline;
+    // The setup consumes a real installation or rez. No successor can
+    // rely on a future sale, so stop here and require a fresh board.
+    const extra = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup,
+      budget: { maximumDepth: 1 },
+      preserveStrategicStarts: true,
+    });
+    return {
+      ...baseline,
+      strategicStarts: [
+        ...baseline.strategicStarts!,
+        ...extra.strategicStarts!,
+      ],
+      pruneEvents: [...baseline.pruneEvents, ...extra.pruneEvents],
+      rejectedCurrentSteps: [
+        ...baseline.rejectedCurrentSteps,
+        ...extra.rejectedCurrentSteps,
+      ],
+      expandedNodeCount: baseline.expandedNodeCount + extra.expandedNodeCount,
+    };
+  }
   let fullSearch: TurnRemainderSearchResult | undefined;
   let confirmSearch: (() => void) | undefined;
   const prepared = {
@@ -656,13 +700,7 @@ export function prepareCorpTurnPlanner(params: {
       currentStep?: TurnRemainderSearchResult,
       free = false,
     ): CorpTurnPlannerShadowResult {
-      const ranked =
-        currentStep ??
-        (fullSearch ??= searchDeterministicRemainderTurnPlans({
-          entryFrame,
-          offers,
-          ...(params.strategyRequest ? { preserveStrategicStarts: true } : {}),
-        }));
+      const ranked = currentStep ?? (fullSearch ??= searchWithPreparations());
       const scoreSupport =
         !currentStep && domain
           ? compareCorpScoreSupport(
