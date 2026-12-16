@@ -13,7 +13,7 @@ export const cardSpec = {
     rulesText: "→ Trash a program.\n\n→ Do 1 Net damage.\n\n→ End the run.",
     localizations: {
       de: {
-        title: "Pretty Boy",
+        title: "Schönling",
         rulesText:
           "→ Zerstöre ein Programm.\n\n→ Verursache 1 Netzschaden.\n\n→ Beende den Run.",
       },

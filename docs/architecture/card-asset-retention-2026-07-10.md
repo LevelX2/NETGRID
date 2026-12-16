@@ -224,6 +224,35 @@ mit seinen Untertypen Cyberpunk und Solo.
 alle 248 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
+Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
+Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller
+zu produzierenden Titel vor der Textmessung, einschließlich Umlauten, ß und ™.
+Der sichtbare SVG-Titel nennt nur Impact; seine benutzten Glyphen werden
+vor der WebP-Ausgabe noch einmal geprüft. `RIP_IMPACT_REQUIRED` meldet
+bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
+Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
+Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
+ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
+Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash samt Zuschnitt jeder
+übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
+Illustrationsbindung ist einmal ein Vollrender nötig. Mit
+`node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne
+Schriftinstallation geprüft werden; der Modus bestätigt keine aktuelle
+Quellenbindung. Der strengere Renderer-Modus `--check` prüft zusätzlich
+Satzquellen, Druckspezifikationen und die aktuellen Illustrationsbindungen.
+Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
+eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
+und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
+
+Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
+wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
+nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
+früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
+abgelöst.
+
+### Frühere Teilrender
+
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
 und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
 Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die

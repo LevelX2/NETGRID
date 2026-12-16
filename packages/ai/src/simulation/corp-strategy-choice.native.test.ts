@@ -1325,6 +1325,182 @@ describe("Corp strategic offer comparison before commitment", () => {
       values: null,
     });
   });
+  it(
+    "rechecks the requested second HQ layer in Defense and compares both funded orders",
+    { timeout: 120000 },
+    () => {
+      const seed = "e86e2696c85ed065117e3ef82ff5570e";
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      };
+      const experiment = {
+        mode: "evaluate",
+        scope: "portfolio",
+        positionPlanning: true,
+        continuation: "bind",
+        purposeCredits: true,
+        evaluate: evaluateDeterministicCorpStrategy,
+      } as const;
+      const original = run(experiment, seed, decks, 21);
+      const missing = original.batch.positionReviews!.find(
+        (r) =>
+          r.reason === "not_offered" &&
+          r.type === "install_card" &&
+          r.target === "hq",
+      )!;
+      expect(missing).toMatchObject({ matched: false, cost: 1 });
+      const revised = run(
+        { ...experiment, followUpOffers: true },
+        seed,
+        decks,
+        21,
+      );
+      const reviewed = revised.batch.positionReviews!.find(
+        (r) => r.index === missing.index,
+      )!;
+      expect(reviewed).toMatchObject({
+        source: missing.source,
+        target: missing.target,
+        matched: true,
+        installation: { stage: "offered", provider: "defense" },
+      });
+      expect(revised.game.actionSequence.slice(0, missing.index)).toEqual(
+        original.game.actionSequence.slice(0, missing.index),
+      );
+      const choice = revised.choices.find((c) => c.index === reviewed.index)!;
+      const binding = choice.bindings[choice.selected]!;
+      expect(binding.action).toBe(reviewed.installation!.action);
+      expect(choice.options[choice.selected]!.provider).toBe("defense");
+      expect(
+        revised.batch.study.agendaWindows.find(
+          (w) => w.actionIndex === reviewed.index,
+        )?.resolution,
+      ).toMatchObject({
+        kind: "plan",
+        actionId: binding.action,
+        planId: binding.plan,
+        candidateId: binding.candidate,
+        stateVersion: choice.version,
+      });
+      const tied = run(
+        { ...experiment, followUpOffers: true, resolveTies: true },
+        seed,
+        decks,
+        21,
+      );
+      const change = tied.batch.positionReviews!.find(
+        (r) => r.reason === "safer_tie" && r.target === "hq",
+      )!;
+      expect(change).toMatchObject({ matched: false, advantage: 0 });
+      const comparison = tied.choices.find((c) => c.index === change.index)!;
+      const chosen = comparison.options[comparison.selected]!,
+        requested = comparison.options[change.offered!]!;
+      expect(chosen.site).toBe(requested.site);
+      expect(chosen.protection!.access).toEqual(requested.protection!.access);
+      expect(chosen.protection!.rez).toBeLessThan(requested.protection!.rez);
+    },
+  );
+  const followUp = {
+    mode: "evaluate",
+    scope: "portfolio",
+    positionPlanning: true,
+    purposeCredits: true,
+    continuation: "bind",
+    evaluate: evaluateDeterministicCorpStrategy,
+  } as const;
+
+  it(
+    "does not forecast a second new remote after the first fort was built",
+    { timeout: 120000 },
+    () => {
+      const initial = "1b06e82190c5d6523990756e8707fbd3";
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const previous = run(followUp, initial, decks, 47);
+      const revised = run(
+        { ...followUp, followUpOffers: true },
+        initial,
+        decks,
+        47,
+      );
+      const request = previous.batch.positionReviews!.find(
+        (r) => r.index === 46,
+      )!;
+      expect(request).toMatchObject({
+        goal: "remote",
+        reason: "not_offered",
+        type: "install_card",
+        target: "new_remote",
+      });
+      const before = previous.choices.find((c) => c.index === request.origin)!;
+      const after = revised.choices.find((c) => c.index === request.origin)!;
+      expect(before.bindings[before.selected]!.site).toBe("new_remote");
+      expect(revised.game.actionSequence.slice(0, request.origin)).toEqual(
+        previous.game.actionSequence.slice(0, request.origin),
+      );
+      const first = after.bindings.findIndex(
+        (b) => b.action === before.bindings[before.selected]!.action,
+      );
+      expect(first).toBeGreaterThanOrEqual(0);
+      expect(after.options[first]!.outlook!.steps[1]?.type).not.toBe(
+        "install_card",
+      );
+      expect(
+        revised.batch.positionReviews!.some(
+          (r) =>
+            r.index === request.index &&
+            r.source === request.source &&
+            r.target === request.target,
+        ),
+      ).toBe(false);
+    },
+  );
+
+  it(
+    "retains the physical agenda requested after funding even with equivalent strategic features",
+    { timeout: 120000 },
+    () => {
+      const revised = run(
+        { ...followUp, followUpOffers: true },
+        "e9fbe9f400f948262722ce1708a7ed36",
+        {
+          corp: deck("standard_corp_dr_dreffs_letzte_visite"),
+          runner: deck("standard_runner_trq19_a2_1"),
+        },
+        90,
+      );
+      const checked = revised.batch.positionReviews!.find(
+        (r) => r.index === 89,
+      )!;
+      expect(checked).toMatchObject({
+        goal: "economy",
+        matched: true,
+        installation: { provider: "score", stage: "offered" },
+      });
+      const choice = revised.choices.find((c) => c.index === checked.index)!;
+      const plans = choice.bindings.filter(
+        (b, i) =>
+          b.site === checked.target && choice.options[i]!.provider === "score",
+      );
+      expect(new Set(plans.map((b) => b.action)).size).toBeGreaterThan(1);
+      expect(choice.bindings[choice.selected]!.action).toBe(
+        checked.installation!.action,
+      );
+    },
+  );
+
+  it("requires bound follow-up offers for the equal-value comparison", () => {
+    expect(() => run({ ...followUp, resolveTies: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+    expect(() =>
+      run({ ...followUp, continuation: "observe", followUpOffers: true }),
+    ).toThrow("corp_strategy:experiment_config");
+  });
+
   it("rejects trials missing a receipt and refuses to shift a blocked target to another action", () => {
     expect(() =>
       simulateAiGame({ ...setup, corpStrategyExperiment: { mode: "observe" } }),

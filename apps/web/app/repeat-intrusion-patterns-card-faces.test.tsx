@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getPublicCardView } from "@netgrid/cards/server";
 import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
@@ -138,7 +139,7 @@ const cards = [
 ] as const;
 
 describe("Repeat Intrusion Patterns added card faces", () => {
-  it.each(cards)(
+  it.each(cards.filter(({ cardId }) => cardId < 1286))(
     "publishes both full-card faces for $cardId in the deck and game views",
     ({ cardId, kind, number }) => {
       const entry = repeatIntrusionPatternsCardImageData.cards.find(
@@ -165,4 +166,25 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       );
     },
   );
+});
+
+
+describe("Repeat Intrusion Patterns printings pending local title production", () => {
+  it.each(cards.filter(({ cardId }) => cardId >= 1286))(
+    "keeps $cardId playable without activating a draft full-card face",
+    ({ cardId, kind, number }) => {
+      expect(getPublicCardView(cardId)).toMatchObject({
+        cardType: kind,
+        printings: expect.arrayContaining([expect.objectContaining({
+          printingId: `repeat_intrusion_patterns_rip-${number}`,
+        })]),
+      });
+      expect(fullCardImageAsset(cardId, "de")).toBeUndefined();
+      expect(fullCardImageAsset(cardId, "en")).toBeUndefined();
+    },
+  );
+  it("keeps all 124 production printings and separate from the 30 pending ones", () => {
+    expect(repeatIntrusionPatternsCardImageData.cards).toHaveLength(124);
+    expect(cards.filter(({ cardId }) => cardId >= 1286)).toHaveLength(30);
+  });
 });
