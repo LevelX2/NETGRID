@@ -101,6 +101,7 @@ export type ChoicePresentationKey =
   | "installed_breaker_strength_counter"
   | "installed_breaker_rip_counter"
   | "generic_select_option"
+  | "runner_license_breaker_trash"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
@@ -235,6 +236,9 @@ export type ChoiceOption = {
      * Nonadditive: the batch receives the maximum once. Choice/source/version
      * bind these actor-visible facts; an unresolved credit replacement has no number. */
     discardCreditGain?: number;
+    licenseTrashTargetDefinitionIds?: string;
+    licenseTrashPrintedInstallCredits?: number;
+    licenseTrashTargetCount?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */

@@ -120,10 +120,20 @@ export function bindRunnerRemoteRunActionAssessments(
   );
   const evaluatedRunActionAssessments = evaluations.map((evaluation) => {
     const actionCandidate = candidatesByActionId.get(evaluation.actionId);
+    const activatedStrengthRun = input.legalActions.some(
+      (action) =>
+        action.actionId === evaluation.actionId &&
+        action.type === "activated_card_ability" &&
+        (action.runEncounterProjectionQuote
+          ?.encounterIceBaseStrengthZeroSubtype !== undefined ||
+          (action.runEncounterProjectionQuote?.encounterIceStrengthDelta ?? 0) <
+            0),
+    );
     const lacksDifferentialPayoff =
       directlyAvailableBasicRun &&
       actionCandidate !== undefined &&
       (actionCandidate.semanticActionType === "play.runner_event" ||
+        activatedStrengthRun ||
         evaluation.runActionProjection.ignoreApSubroutinesAndNetCoreDamage ===
           true) &&
       !runnerCardRunHasVisibleDifferentialPayoff(

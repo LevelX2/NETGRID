@@ -51,6 +51,7 @@ const families = {
   resource: { de: "Ressource", en: "Resource", cost: "installCost" },
 };
 const subtypeLabels = {
+  license: ["Lizenz", "License"],
   bbs: ["BBS", "BBS"],
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],

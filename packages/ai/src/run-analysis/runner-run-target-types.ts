@@ -141,6 +141,7 @@ export type RunActionProjection = {
   bypassFirstIce: boolean;
   rezLockTargetPosition?: number;
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   projectionStatus: RunnerRunActionProjectionStatus;
   evidence: string[];

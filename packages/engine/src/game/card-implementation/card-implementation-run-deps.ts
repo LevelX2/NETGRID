@@ -116,7 +116,8 @@ export function startRunForCardImplementation(
   }
   const signedActivation =
     legalAction.type === "activated_card_ability" &&
-    options.encounterIceStrengthDelta !== undefined;
+    (options.encounterIceStrengthDelta !== undefined ||
+      options.encounterIceBaseStrengthZeroSubtype !== undefined);
   const signedRunStartLoss = signedActivation
     ? runStartCreditLossForServer(state, serverId).amount
     : undefined;
@@ -147,6 +148,7 @@ export function startRunForCardImplementation(
   };
   if (
     (options.encounterIceStrengthDelta !== undefined ||
+      options.encounterIceBaseStrengthZeroSubtype !== undefined ||
       options.ignoreApSubroutinesAndNetCoreDamage) &&
     (!sourceCardId ||
       !sourceDefinitionId ||
@@ -256,6 +258,12 @@ export function startRunForCardImplementation(
         : {}),
       ...(options.ignoreApSubroutinesAndNetCoreDamage
         ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+        : {}),
+      ...(options.encounterIceBaseStrengthZeroSubtype
+        ? {
+            encounterIceBaseStrengthZeroSubtype:
+              options.encounterIceBaseStrengthZeroSubtype,
+          }
         : {}),
       ...(options.encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }
@@ -477,6 +485,22 @@ export function startRunForCardImplementation(
     applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...(signedActivation &&
+    sourceCardId &&
+    host.cards.definitionFor(state, sourceCardId).subtypes.includes("license")
+      ? {
+          licenseRunSourceDefinitionId: requireSourceDefinitionId(),
+          ...(options.encounterIceBaseStrengthZeroSubtype
+            ? {
+                licenseRunIceBaseStrengthZeroSubtype:
+                  options.encounterIceBaseStrengthZeroSubtype,
+              }
+            : {}),
+          ...(options.encounterIceStrengthDelta !== undefined
+            ? { licenseRunIceStrengthDelta: options.encounterIceStrengthDelta }
+            : {}),
+        }
+      : {}),
     ...(options.ignoreApSubroutinesAndNetCoreDamage
       ? {
           protectedRunSourceDefinitionId: requireSourceDefinitionId(),

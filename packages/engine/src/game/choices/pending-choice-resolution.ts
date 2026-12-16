@@ -1,3 +1,7 @@
+import {
+  isRunnerLicenseTrashChoice,
+  resolveRunnerLicenseTrashChoice,
+} from "../install/runner-license-trash";
 import { CORP_RUN_START_COUNTER_REZ } from "../run/corp-run-start-counter-rez";
 import { SCORED_RUN_START_TAG_TOLL } from "../run/scored-run-start-tag-toll";
 import {
@@ -1060,6 +1064,10 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (isRunnerLicenseTrashChoice(state.pendingChoice.source)) {
+    resolveRunnerLicenseTrashChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source.startsWith("p3_33.private_look")) {

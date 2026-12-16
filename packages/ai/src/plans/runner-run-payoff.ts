@@ -98,6 +98,31 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       )
     );
   }
+  const activatedStrengthQuote = input.legalActions.find(
+    (action) =>
+      action.actionId === candidate.actionId &&
+      action.type === "activated_card_ability",
+  )?.runEncounterProjectionQuote;
+  if (
+    activatedStrengthQuote &&
+    (activatedStrengthQuote.encounterIceBaseStrengthZeroSubtype ||
+      (activatedStrengthQuote.encounterIceStrengthDelta ?? 0) < 0)
+  ) {
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route?.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    return !!(
+      route &&
+      ordinary &&
+      route.routeQuote?.reachability === "guaranteed_access" &&
+      route.pathPassability === "reachable" &&
+      (ordinary.routeQuote?.reachability !== "guaranteed_access" ||
+        route.creditsAfterRun > ordinary.creditsAfterRun)
+    );
+  }
   const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
   if (route && rezLockPosition !== undefined) {
     const locked = server.ice[rezLockPosition - 1];

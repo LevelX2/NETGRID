@@ -92,6 +92,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
+  "runnerLicenseCorpTrash",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -815,6 +816,20 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerLicenseCorpTrash !== undefined) {
+    const path = "$cardSpec.engine.runnerLicenseCorpTrash";
+    const rule = closedObject(
+      engine.runnerLicenseCorpTrash,
+      new Set(["kind"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "corp_may_trash_two_icebreakers"
+    )
+      invalid(path, "invalid Corp trash reaction for a Runner license");
   }
   if (engine.runnerHardwareCollateralOnTrash !== undefined) {
     const path = "$cardSpec.engine.runnerHardwareCollateralOnTrash";

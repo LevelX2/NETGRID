@@ -407,7 +407,8 @@ export function pushActivatedCardImplementationActionsForTiming(
     const signedRun = ability.effects[0];
     if (
       signedRun?.kind === "make_run" &&
-      signedRun.encounterIceStrengthDelta !== undefined
+      (signedRun.encounterIceStrengthDelta !== undefined ||
+        signedRun.setEncounterIceBaseStrengthToZeroForChosenSubtype)
     ) {
       if (
         ability.effects.length !== 1 ||
@@ -432,19 +433,32 @@ export function pushActivatedCardImplementationActionsForTiming(
               )))
         )
           continue;
-        const action = createBoundAction(
-          `${definition.title}: Run auf ${route.serverLabel}`,
-          {
-            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
-            serverId: route.serverId,
-            runServerId: route.serverId,
-            runTargetChoiceRequired: false,
-            runStartTaxCredits: route.taxCredits,
-            runStartLossCredits: route.lossCredits,
-          },
-        );
-        if (route.taxCredits) action.costs.push({ credits: route.taxCredits });
-        actions.push(action);
+        const choices =
+          signedRun.setEncounterIceBaseStrengthToZeroForChosenSubtype
+            ? (["code_gate", "wall"] as const)
+            : [undefined];
+        for (const subtype of choices) {
+          const action = createBoundAction(
+            `${definition.title}: Run auf ${route.serverLabel}${subtype ? ` (${subtype})` : ""}`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              serverId: route.serverId,
+              runServerId: route.serverId,
+              runTargetChoiceRequired: false,
+              runStartTaxCredits: route.taxCredits,
+              runStartLossCredits: route.lossCredits,
+              ...(subtype
+                ? {
+                    selectedSubtype: subtype,
+                    cardImplementationRunBaseStrengthZeroSubtype: subtype,
+                  }
+                : {}),
+            },
+          );
+          if (route.taxCredits)
+            action.costs.push({ credits: route.taxCredits });
+          actions.push(action);
+        }
       }
       continue;
     }

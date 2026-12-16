@@ -91,6 +91,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "runner_license_breaker_trash":
+      return actionPresentationText(locale, "choicePromptLicenseBreakerTrash");
     case "corp_upgrade_exchange":
       return actionPresentationText(locale, "choicePromptUpgradeExchange");
     case "corp_hq_upgrade_install":

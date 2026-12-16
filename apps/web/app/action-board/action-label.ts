@@ -100,6 +100,24 @@ export function actionButtonLabel(
       { amount },
     );
   }
+  const zeroSubtype =
+    action.payload?.cardImplementationRunBaseStrengthZeroSubtype;
+  if (
+    action.type === "activated_card_ability" &&
+    (zeroSubtype === "code_gate" || zeroSubtype === "wall")
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("license_base_strength_run_target_missing");
+    return actionPresentationText(locale, "actionLicenseRunBaseZero", {
+      server: localizedServerDisplayLabel(server, locale),
+      ice: actionPresentationText(
+        locale,
+        zeroSubtype === "code_gate"
+          ? "actionLicenseIceCodeGates"
+          : "actionLicenseIceWalls",
+      ),
+    });
+  }
   if (
     action.type === "activated_card_ability" &&
     typeof action.payload?.protectedRunEncounterStrengthIncrease === "number"

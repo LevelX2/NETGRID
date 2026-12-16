@@ -73,6 +73,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
+  "runnerLicenseCorpTrash",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",

@@ -57,7 +57,17 @@ export function validateRunState(errors: string[], state: GameState): void {
   if (delta !== undefined && (!Number.isSafeInteger(delta) || delta === 0))
     errors.push("Run encounter strength delta must be a nonzero safe integer.");
   const protectedRunProfile = state.run?.ignoreApSubroutinesAndNetCoreDamage;
-  if ((delta ?? 0) > 0 || protectedRunProfile !== undefined) {
+  const zero = state.run?.encounterIceBaseStrengthZeroSubtype;
+  if (
+    zero !== undefined &&
+    ((zero !== "code_gate" && zero !== "wall") || delta !== undefined)
+  )
+    errors.push("The selected ICE base-strength subtype is invalid.");
+  if (
+    (delta ?? 0) > 0 ||
+    protectedRunProfile !== undefined ||
+    zero !== undefined
+  ) {
     const srcId = state.run?.successfulRunSourceCardId;
     const src = srcId ? state.cardInstances[srcId] : undefined;
     const def = src ? engineCardByDefinitionId(src.definitionId) : undefined;
@@ -71,6 +81,10 @@ export function validateRunState(errors: string[], state: GameState): void {
           ability.effects.length === 1 &&
           ability.effects[0]?.kind === "make_run" &&
           ability.effects[0].encounterIceStrengthDelta === delta &&
+          (ability.effects[0]
+            .setEncounterIceBaseStrengthToZeroForChosenSubtype ===
+            true) ===
+            (zero !== undefined) &&
           ability.effects[0].ignoreApSubroutinesAndNetCoreDamage ===
             protectedRunProfile,
       )

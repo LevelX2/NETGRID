@@ -909,6 +909,7 @@ import { cardSpec as cardSpec904 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec905 } from "../specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec";
 import { cardSpec as cardSpec906 } from "../specs/repeat-intrusion-patterns/rip_r044_skin-inductance-trodes.card-spec";
 import { cardSpec as cardSpec907 } from "../specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec";
+import { cardSpec as cardSpec908 } from "../specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1827,6 +1828,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec905,
   cardSpec906,
   cardSpec907,
+  cardSpec908,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6359,6 +6361,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1280,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1281,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

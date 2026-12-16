@@ -271,6 +271,7 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (typeof payload.licenseBreakerTrashDecision === "string") return false;
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")
       return (

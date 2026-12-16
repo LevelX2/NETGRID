@@ -7,7 +7,8 @@ import {
   runnerInstalledProgramMemoryCost,
 } from "../state/runner-program-trash";
 import { recordCorpRootDeparture } from "../install/corp-root-departure";
-import type { RandomHqDiscardContext } from "@netgrid/shared";
+import { recordRunnerLicenseCorpTrash } from "../install/runner-license-trash";
+import type { RandomHqDiscardContext, Side } from "@netgrid/shared";
 import { snapshotPersistentTrashCostModifiersForSource } from "../../ability-engine/trash-cost-lifecycle";
 import type {
   CardDefinitionId,
@@ -72,9 +73,10 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
     if (
-      (legalAction?.side ?? state.activeSide) === "corp" &&
+      (trashController ?? legalAction?.side ?? state.activeSide) === "corp" &&
       isRunnerTerritory(state, cardId)
     )
       return;
@@ -138,6 +140,12 @@ export function createLifecycleRuntime(
     clearDepartedBreakerStrength(state, cardId);
     if (definition.type === "hardware")
       recordRunnerHardwareCollateralAfterTrash(state, cardId, definition.id);
+    if (definition.type === "resource")
+      recordRunnerLicenseCorpTrash(
+        state,
+        cardId,
+        trashController ?? legalAction?.side ?? state.activeSide,
+      );
   }
 
   function recordRunnerHardwareCollateralAfterTrash(
@@ -160,6 +168,7 @@ export function createLifecycleRuntime(
     state: GameState,
     cardIds: readonly CardInstanceId[],
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
     const uniqueIds = [...new Set(cardIds)];
     if (uniqueIds.length !== cardIds.length)
@@ -245,6 +254,13 @@ export function createLifecycleRuntime(
           state.runner.memoryUsed - snapshot.programMemoryCost,
         );
     }
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "resource")
+        recordRunnerLicenseCorpTrash(
+          state,
+          snapshot.cardId,
+          trashController ?? legalAction?.side ?? state.activeSide,
+        );
     for (const snapshot of snapshots)
       if (snapshot.definition.type === "hardware")
         recordRunnerHardwareCollateralAfterTrash(

@@ -216,6 +216,13 @@ export function projectInternalRunnerRunActions(
         : 0;
     const conditionalAccessBonus =
       conditionalRunAccessBonus(successfulRunEffects);
+    const encounterIceBaseStrengthZeroSubtype =
+      action.runEncounterProjectionQuote
+        ?.encounterIceBaseStrengthZeroSubtype !== undefined
+        ? validateRunEncounterProjectionQuote(action)
+            ?.encounterIceBaseStrengthZeroSubtype
+        : undefined;
+
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
       params.input,
       action,
@@ -305,6 +312,9 @@ export function projectInternalRunnerRunActions(
         : {}),
       ...(encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta }
+        : {}),
+      ...(encounterIceBaseStrengthZeroSubtype
+        ? { encounterIceBaseStrengthZeroSubtype }
         : {}),
       ...(encounterIceStrengthDelta !== undefined &&
       action.runEncounterProjectionQuote?.ignoreApSubroutinesAndNetCoreDamage

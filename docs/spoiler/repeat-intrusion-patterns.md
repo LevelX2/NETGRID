@@ -1296,7 +1296,7 @@ The Corp may take an action and pay [6] to return Angel Gibson, Police Chief to 
 
 #### RIP-R048 · Arasaka-Lizenz / Arasaka License
 
-**Ressource – License** · Installation 5 · Uncommon · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 4
+**Ressource – License** · Installation 5 · Uncommon · [ID 1281](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 4
 
 **DE** A, [2]: Führe einen Run durch. Während des Runs haben alle ICE bei der Begegnung −1 Stärke.<br>
 A, A, [2]: Wähle einen ICE-Typ, Code Gate oder Wall. Führe einen Run durch. Während des Runs haben alle ICE des gewählten Typs eine Grundstärke von 0.<br>

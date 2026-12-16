@@ -33,16 +33,19 @@ export function visibleProtectedRunInstallationQuote(
   )
     return;
   const source = state.cardInstances[install.source];
-  const ability =
-    source &&
-    engineCardByDefinitionId(source.definitionId)?.engine.abilities?.find(
-      (entry) =>
-        entry.kind === "activated" &&
-        entry.effects.length === 1 &&
-        entry.effects[0]?.kind === "make_run" &&
-        entry.effects[0].ignoreApSubroutinesAndNetCoreDamage === true,
+  const model = source && engineCardByDefinitionId(source.definitionId);
+  const supportsSetup = model?.engine.abilities?.some((entry) => {
+    const effect = entry.effects[0];
+    return (
+      entry.kind === "activated" &&
+      entry.effects.length === 1 &&
+      effect?.kind === "make_run" &&
+      (effect.ignoreApSubroutinesAndNetCoreDamage === true ||
+        (effect.encounterIceStrengthDelta ?? 0) < 0 ||
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype === true)
     );
-  if (!source || !ability) return;
+  });
+  if (!source || !supportsSetup) return;
   const publicFort = state.corp.servers.filter(
     (server) =>
       server.kind === "remote" &&
@@ -71,7 +74,8 @@ export function visibleProtectedRunInstallationQuote(
   if (!winningFort.length) return;
   const paid = projectLegalActionForQuote(state, install);
   if (
-    !paid.runner.rig.hardware.includes(source.instanceId) ||
+    (!paid.runner.rig.hardware.includes(source.instanceId) &&
+      !paid.runner.rig.resources.includes(source.instanceId)) ||
     paid.activeSide !== "runner" ||
     paid.pendingChoice ||
     paid.winner ||
@@ -82,44 +86,55 @@ export function visibleProtectedRunInstallationQuote(
     return;
   const starts = actions(paid);
   for (const { serverId, agenda } of winningFort) {
-    const start = starts.find(
-      (a) =>
-        a.type === "activated_card_ability" &&
-        a.source === source.instanceId &&
-        a.payload?.serverId === serverId,
-    );
-    if (!start?.abilityRef) continue;
-    bindRunEncounterProjectionQuote(paid, start);
-    const bound = start.runEncounterProjectionQuote;
-    if (
-      !bound?.ignoreApSubroutinesAndNetCoreDamage ||
-      bound.ice.some((ice) => !!ice.effectiveRunQuote?.subroutines.length)
-    )
-      continue;
-    const remainder = projectLegalActionForQuote(paid, start);
-    const victoryCredits = witnessVictory(
-      paid,
-      remainder,
-      source.instanceId,
-      serverId,
-      agenda.instanceId,
-      actions,
-      { remaining: 24 },
-      0,
-    );
-    if (victoryCredits !== undefined)
-      return {
-        schemaVersion: 1,
-        stateVersion: state.stateVersion,
-        installActionId: install.actionId,
-        sourceCardInstanceId: source.instanceId,
-        sourceDefinitionId: source.definitionId,
-        activationAbilityId: bound.sourceAbilityId,
-        targetServerId: serverId,
-        agendaDefinitionId: agenda.definitionId!,
-        installCredits: Math.max(0, state.runner.credits - paid.runner.credits),
-        creditsAfterVictory: victoryCredits,
-      };
+    const choices = starts
+      .filter(
+        (a) =>
+          a.type === "activated_card_ability" &&
+          a.source === source.instanceId &&
+          a.payload?.serverId === serverId,
+      )
+      .slice(0, 4);
+    for (const start of choices) {
+      if (!start.abilityRef) continue;
+      bindRunEncounterProjectionQuote(paid, start);
+      const bound = start.runEncounterProjectionQuote;
+      if (!bound || bound.targetServerId !== serverId) continue;
+      const strengthAdjustment =
+        (bound.encounterIceStrengthDelta ?? 0) < 0 ||
+        bound.encounterIceBaseStrengthZeroSubtype !== undefined;
+      const existingProtection =
+        bound.ignoreApSubroutinesAndNetCoreDamage === true &&
+        !bound.ice.some((ice) => !!ice.effectiveRunQuote?.subroutines.length);
+      if (!existingProtection && !strengthAdjustment) continue;
+      const remainder = projectLegalActionForQuote(paid, start);
+      const victoryCredits = witnessVictory(
+        paid,
+        remainder,
+        source.instanceId,
+        serverId,
+        agenda.instanceId,
+        actions,
+        { remaining: 24 },
+        0,
+        strengthAdjustment,
+      );
+      if (victoryCredits !== undefined)
+        return {
+          schemaVersion: 1,
+          stateVersion: state.stateVersion,
+          installActionId: install.actionId,
+          sourceCardInstanceId: source.instanceId,
+          sourceDefinitionId: source.definitionId,
+          activationAbilityId: bound.sourceAbilityId,
+          targetServerId: serverId,
+          agendaDefinitionId: agenda.definitionId!,
+          installCredits: Math.max(
+            0,
+            state.runner.credits - paid.runner.credits,
+          ),
+          creditsAfterVictory: victoryCredits,
+        };
+    }
   }
 }
 
@@ -132,6 +147,7 @@ function witnessVictory(
   actions: (state: GameState) => LegalAction[],
   budget: { remaining: number },
   depth: number,
+  strengthAdjustment: boolean,
 ): number | undefined {
   const active = current.run;
   if (
@@ -177,6 +193,7 @@ function witnessVictory(
         actions,
         budget,
         depth + 1,
+        strengthAdjustment,
       );
       if (credits === undefined) return;
       minimum = Math.min(minimum, credits);
@@ -200,6 +217,34 @@ function witnessVictory(
       return finish.runner.credits;
     return;
   }
+  if (strengthAdjustment) {
+    // This setup certificate only searches deterministic free breaks.
+    // Other exact routes can still be assessed after the card is installed.
+    const freeBreaks = offered
+      .filter(
+        (a) =>
+          a.type === "break_subroutine" &&
+          a.costs.every((cost) =>
+            Object.values(cost).every((value) => value === 0),
+          ),
+      )
+      .slice(0, 4);
+    for (const edge of freeBreaks) {
+      const next = projectLegalActionForQuote(current, edge);
+      const result = witnessVictory(
+        paid,
+        next,
+        sourceId,
+        fort,
+        agendaId,
+        actions,
+        budget,
+        depth + 1,
+        strengthAdjustment,
+      );
+      if (result !== undefined) return result;
+    }
+  }
   const continuations = offered.filter(
     (a) => a.type === "continue_run" || a.type === "access_card",
   );
@@ -214,5 +259,6 @@ function witnessVictory(
     actions,
     budget,
     depth + 1,
+    strengthAdjustment,
   );
 }

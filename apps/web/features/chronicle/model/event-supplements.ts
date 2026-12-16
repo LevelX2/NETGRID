@@ -147,6 +147,63 @@ export function chronicleEventSupplement(
     );
     hasCompactOutcomes = true;
   }
+  const licenseRunSource = name(
+    firstDefinitionId(p, ["licenseRunSourceDefinitionId"]),
+  );
+  const licenseRunSubtype = s("licenseRunIceBaseStrengthZeroSubtype");
+  if (
+    licenseRunSource &&
+    (licenseRunSubtype === "code_gate" || licenseRunSubtype === "wall")
+  ) {
+    outcomes.push(
+      t("details.licenseRunBaseZero", {
+        source: licenseRunSource,
+        ice: t(
+          licenseRunSubtype === "code_gate"
+            ? "details.licenseCodeGates"
+            : "details.licenseWalls",
+        ),
+      }),
+    );
+    hasCompactOutcomes = true;
+  } else if (licenseRunSource && n("licenseRunIceStrengthDelta") === -1) {
+    outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
+    hasCompactOutcomes = true;
+  }
+  const trashedLicense = name(
+    firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
+  );
+  const offeredLicenseTargets = n("licenseBreakerTrashOfferedCount");
+  const trashedBreakerCount = n("licenseBreakerTrashAppliedCount");
+  if (trashedLicense && offeredLicenseTargets) {
+    outcomes.push(
+      t("details.licenseCorpTrashOffered", {
+        source: trashedLicense,
+        count: offeredLicenseTargets,
+      }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && s("licenseBreakerTrashDecision") === "decline") {
+    outcomes.push(
+      t("details.licenseCorpTrashDeclined", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && trashedBreakerCount !== undefined) {
+    const targets = cardDefinitionIdsFromCsv(
+      p.licenseBreakerTrashedDefinitionIds,
+    )
+      .map((id) => name(id))
+      .filter(Boolean)
+      .join(", ");
+    outcomes.push(
+      t("details.licenseCorpTrashResolved", {
+        source: trashedLicense,
+        count: trashedBreakerCount,
+        targets,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
   const protectedRunSource = firstDefinitionId(p, [
     "protectedRunSourceDefinitionId",
   ]);
