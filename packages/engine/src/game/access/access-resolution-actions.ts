@@ -1,3 +1,7 @@
+import {
+  requireCyberpunkBreachTrash,
+  recordCyberpunkBreachTrash,
+} from "./cyberpunk-breach";
 import { resolveAgendaAccessNoStealGain } from "./optional-agenda-steal";
 import { parseRunIdToken } from "@netgrid/shared";
 import { startCorpAccessRecovery } from "../hidden-zone/corp-hand-archive";
@@ -735,6 +739,10 @@ export function trashAccessedCard(
 ): AccessExecutionResult {
   const run = mustRun(host);
   const targetCardId = cardId as CardInstanceId;
+  const cyberpunk =
+    legalAction?.payload?.cyberpunkBreachTrashSource !== undefined
+      ? requireCyberpunkBreachTrash(host.state, legalAction, targetCardId)
+      : undefined;
   if (!cardId || run.accessedCardId !== targetCardId)
     throw new Error("Diese Karte wird aktuell nicht accessed.");
   attachAccessOriginPayload(legalAction, run);
@@ -833,7 +841,16 @@ export function trashAccessedCard(
   );
   recordAccessTrashConsequences(host, cardId as CardInstanceId, definition);
   resolveAgendaAccessNoStealGain(host.state, definition, legalAction);
-  consumeAccessTrashCounters(host, definition, legalAction);
+  if (cyberpunk && legalAction) {
+    if (!host.state.corp.archives.includes(targetCardId))
+      throw Error("cyberpunk_breach_trash_missing");
+    recordCyberpunkBreachTrash(
+      host.state,
+      legalAction,
+      cyberpunk,
+      definition.id,
+    );
+  } else consumeAccessTrashCounters(host, definition, legalAction);
   if (
     legalAction?.side === "runner" &&
     sourceZone.side === "corp" &&

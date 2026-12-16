@@ -4,6 +4,7 @@ import type { RunnerRunTargetEvaluation } from "../run-analysis/runner-run-targe
 import { visibleRunnerTraceThreatOnServer } from "../runner/visible-runner-threat";
 import {
   hasHardwareSearchOpportunity,
+  runnerBasicCentralAccessCoversStoredCards,
   runnerRunProjectionPreservesNormalAccess,
 } from "../actions/run-action-projection";
 import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/planning";
@@ -60,6 +61,28 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       (route.routeQuote?.reachability === "guaranteed_access" ||
         (basic.unknownUnrezzedIceCount ?? 0) >
           (route.unknownUnrezzedIceCount ?? 0))
+    );
+  }
+  const crew = route?.runActionProjection.cyberpunkBreachProjection;
+  if (
+    route &&
+    crew &&
+    crew.server === serverId &&
+    (serverId === "hq" || serverId === "rd") &&
+    route.accessServerId === serverId &&
+    route.pathPassability === "reachable"
+  ) {
+    const stored =
+      serverId === "hq"
+        ? input.playerView.opponent.handCount
+        : input.playerView.opponent.deckCount;
+    return (
+      (crew.extraAccess > 0 &&
+        !runnerBasicCentralAccessCoversStoredCards(
+          input.playerView,
+          serverId,
+        )) ||
+      (crew.soloTrashes > 0 && (stored > 0 || server.root.length > 0))
     );
   }
   if (route && hasHardwareSearchOpportunity(input, route.runActionProjection))

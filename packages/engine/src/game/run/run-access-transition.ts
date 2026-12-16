@@ -1,3 +1,4 @@
+import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
 import {
   activeCorpIceReserve,
   reservedIceIds,
@@ -460,6 +461,7 @@ export function enterAccessFromSuccessfulRun(
   }
   captureFortAccessLimit(host.state, run, legalAction);
   revealArchivesAtBreachStart(host, run, legalAction);
+  commitCyberpunkBreach(host.state, run, accessServerId, legalAction);
   const breach = buildBreachState(host.breach, run);
   if (breach.queue.length === 0) {
     host.run.finishRun(true, legalAction);

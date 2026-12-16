@@ -29,6 +29,7 @@ import { loadRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits
 export type StartRunOptions = Pick<
   RunState,
   | "freeTrashAccessZones"
+  | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
@@ -176,6 +177,9 @@ export function startRun(
     blinkUsedSubroutinesByBreakerThisEncounter: {},
     successful: false,
     accessCount: effectiveAccessCount,
+    ...(options?.cyberpunkBreach
+      ? { cyberpunkBreach: { ...options.cyberpunkBreach } }
+      : {}),
     ...(options?.freeTrashAccessZones?.length
       ? { freeTrashAccessZones: options.freeTrashAccessZones.slice() }
       : {}),

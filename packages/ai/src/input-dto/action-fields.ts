@@ -426,6 +426,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "successfulRunAccessReplacement",
   "successfulRunPrivateLookCount",
   "runAccessCount",
+  "cyberpunkBreachTrashSource",
+  "cyberpunkBreachFreeTrashes",
   "bypassFirstIce",
   "noNoisyBreakers",
   "runTraceLinkBonus",

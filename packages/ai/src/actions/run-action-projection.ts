@@ -149,6 +149,17 @@ export function projectInternalRunnerRunActions(
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
     const makeRun = boundMakeRunEffect(params.input, action, sourceCardId);
+    const crew =
+      makeRun?.cyberpunkBreach && makeRun.target.kind === "central_server"
+        ? {
+            server: makeRun.target.server,
+            extraAccess: countVisibleCyberpunkCrew(
+              params.input,
+              makeRun.cyberpunkBreach.accessSubtype,
+            ),
+            soloTrashes: countVisibleCyberpunkCrew(params.input, "solo"),
+          }
+        : undefined;
     const conditionalAccessBonus =
       conditionalRunAccessBonus(successfulRunEffects);
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
@@ -179,16 +190,23 @@ export function projectInternalRunnerRunActions(
       sourceKind,
       ...(sourceCardId ? { sourceCardId } : {}),
       structure,
-      accessPayoffSignals: accessPayoffSignalsForRunAction(
-        action,
-        candidate,
-        hint,
-        signals,
-      ),
+      accessPayoffSignals: uniqueStrings([
+        ...accessPayoffSignalsForRunAction(action, candidate, hint, signals),
+        ...(crew && crew.extraAccess > 0
+          ? [`multiaccess:${crew.server}:live_cyberpunk_crew`]
+          : []),
+        ...(crew && crew.soloTrashes > 0
+          ? [`free_trash:${crew.server}:live_cyberpunk_crew`]
+          : []),
+      ]),
       ...accessReplacement,
-      ...(makeRun?.accessCount !== undefined
-        ? { baseAccessDepth: makeRun.accessCount }
+      ...(makeRun?.accessCount !== undefined || (crew?.extraAccess ?? 0) > 0
+        ? {
+            baseAccessDepth:
+              (makeRun?.accessCount ?? 1) + (crew?.extraAccess ?? 0),
+          }
         : {}),
+      ...(crew ? { cyberpunkBreachProjection: crew } : {}),
       ...(accessReplacementLookCount !== undefined
         ? { accessReplacementLookCount }
         : {}),
@@ -952,6 +970,25 @@ function sourceCardType(
   const visible = visibleOwnCardById(input, sourceCardId);
   if (visible?.type) return visible.type;
   return candidate?.sourceKind === "card" ? "card" : undefined;
+}
+
+function countVisibleCyberpunkCrew(
+  input: AiDecisionInput,
+  job: "cop" | "tech" | "solo",
+) {
+  return (input.playerView.own.rig ?? []).filter((card) => {
+    if (
+      !card.known ||
+      card.controller !== "runner" ||
+      card.type !== "resource" ||
+      card.rezzed !== true ||
+      !card.definitionId
+    )
+      return false;
+    const subtypes = planningCardByDefinitionId(card.definitionId)?.engine
+      .characteristics.subtypes;
+    return subtypes?.includes("cyberpunk") && subtypes.includes(job);
+  }).length;
 }
 
 function accessPayoffSignalsForRunAction(

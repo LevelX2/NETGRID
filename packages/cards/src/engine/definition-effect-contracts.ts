@@ -819,6 +819,8 @@ export type MakeRunEffectImplementation = {
   >[];
   encounterIceStrengthDelta?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
+  /** In-play Cyberpunk count at the start of the matching central breach. */
+  cyberpunkBreach?: { accessSubtype: "cop" | "tech" };
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:

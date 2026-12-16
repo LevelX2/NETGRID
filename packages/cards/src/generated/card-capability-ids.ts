@@ -1173,4 +1173,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1196, "make_run_with_chosen_ice_rez_lock"],
   [1200, "match_runner_discard_from_hq"],
   [1201, "reinstall_the_same_program_then_gain_tag"],
+  [1204, "make_hq_run_with_cop_access_and_solo_trash"],
 ];
