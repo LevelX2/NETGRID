@@ -302,7 +302,6 @@ export type CardTrashCostModifierImplementation = {
    * HQ/R&D/Archives origin; the attacked fort is not a substitute. */
   targetScope?: "installed" | "stored_and_installed";
   includeSource?: boolean;
-  persistsUntilRunEndIfSourceTrashed?: boolean;
 } & (
   | {
       operation: "increase";
@@ -310,6 +309,17 @@ export type CardTrashCostModifierImplementation = {
       sourceZone: "corp_root";
       side: "corp";
       sameServerAsSource: true;
+      persistsUntilRunEndIfSourceTrashed?: boolean;
+    }
+  | {
+      operation: "increase";
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      side: "corp";
+      sameServerAsSource: false;
+      appliesTo: { cardType: "asset" };
+      targetScope: "stored_and_installed";
+      persistsUntilRunEndIfSourceTrashed?: never;
     }
   | {
       operation: "decrease";

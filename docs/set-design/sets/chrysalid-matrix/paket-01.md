@@ -74,3 +74,15 @@ oben verzeichneten Druck-IDs benötigen jeweils erst noch das lokale DE-
 und EN-Vollkartenrendering mit der berechtigten Impact-Installation und
 die anschließend getrennte Aktivierung. Diese Schritte wurden hier weder
 ausgeführt noch durch Platzhalter, Ersatzschrift oder Workflows ersetzt.
+
+## Gruppe 2 · Trashkosten, Tags und Ressourcen
+
+### CM-C009 · App 1009 · `chrysalid_matrix_cm-c009`
+
+Verzahnte Datensicherung / Interleaved Data Integrity nutzt den gemeinsamen
+Trashkosten-Quote und dieselbe Preisprüfung beim tatsächlichen Zugriff. Jede
+gerezzte Kopie erhöht die Node-Kosten auch fortübergreifend um eins,
+einschließlich der eigenen Node. Upgrades bleiben unberührt. Mother Hens
+eigener lokaler Bonus kommt im passenden Fort getrennt hinzu. Verlässt C009
+die Installation, hinterlässt sie keinen fortdauernden Zuschlag im Run.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c009.png).

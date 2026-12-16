@@ -7,6 +7,7 @@
     "chrysalid_matrix_cm-c004",
     "chrysalid_matrix_cm-c005",
     "chrysalid_matrix_cm-c006",
+    "chrysalid_matrix_cm-c009",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
@@ -70,6 +71,21 @@
       "width": 1419,
       "height": 1109,
       "prompt": "Native original untitled illustration for fictional 1996-era cyberpunk trading card Targeted Obsolescence. Landscape, 676:528 picture aperture, clear center, mostly quiet scene at the very top. Satirical tabletop diorama, tactile clay puppet construction, matte painted balsa. An exhausted gray-haired corporate customer-service clerk with an absurdly perfect green tie looks straight at a harmless miniature desktop computer being deliberately fitted with a massive physical custom-shaped tapered brick that jams its exposed memory expansion slot. Empty envelopes, waiting-room seat just visible, 1990s beige CRT, labeled areas intentionally blank, worn counter, ginger-and-olive signage shapes with no language. Dry, bureaucratic menace rather than screaming; one absurdly oversized obsolete violet memory board, deadpan yellow fluorescent lighting, bold spaces for readability. Contrast with neighboring woodcut and textile patchwork using theatrical stop-motion sets and heavy clay shapes. Single edge-to-edge scene; no words, digits, symbols resembling writing, credit symbols, frame, template, modern logos, cards, or watermark. No resemblance to existing art."
+    },
+    {
+      "id": "cm-c009",
+      "cardId": "card:cm-c009",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c009",
+      "title": {
+        "de": "Verzahnte Datensicherung",
+        "en": "Interleaved Data Integrity"
+      },
+      "file": "chrysalid_matrix_cm-c009.png",
+      "sha256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Create one original unlabelled horizontal 1.28:1 art source for the 1990s retro-cyberpunk card game Chrysalid Matrix, Interleaved Data Integrity. Standalone art only, a crisp late-90s isometric scratchboard circuit diagram made physical, aerial closeup of a labyrinth of milled charcoal ceramic tiles with three braided strands of luminous mint-green fiber physically threading several isolated vault housings together; a carbon maintenance prong approaches one vault and a linked gate glows amber. Deep teal drybrush base, etched copper highlights, mint focal lines, spacious upper fifth, interlock focal action centered about 55% down within the middle, distinct from collage, diorama, or woodcut. No people required. No writing, letters, digits, UI, typography, logos, borders, frame or watermark."
     },
     {
       "id": "cm-c015",
