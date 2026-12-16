@@ -159,11 +159,10 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Alle 15 übernommenen Karten verwenden eigene Illustrationen
+Alle 45 übernommenen Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
 enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
-Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die fünf nachträglich
-illustrierten Originalimporte sind direkt an ihre registrierte Printing-ID
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 35 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
 und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
@@ -172,11 +171,17 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle 15 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Alle 45 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
-Die englischen Originale sind lokal über die
+Der Vollkartensatz prüft vor der Messung und am sichtbaren SVG-Titel die
+tatsächlich verwendeten Impact-Glyphen. Bei fünf Sprachfassungen von
+CM-R023, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
+zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
+aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
+
+Die englischen Originale der bisherigen 15 Karten sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
 

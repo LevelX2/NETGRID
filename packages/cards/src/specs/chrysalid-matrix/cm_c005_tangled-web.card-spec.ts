@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Verstrickung",
         rulesText:
-          "Greift der Runner auf diese Karte zu, gib ihm einen Verstrickungsmarker, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.\nJeder Verstrickungsmarker verursacht zu Beginn jedes Runs 3 Netzwerkschaden. Entferne am Ende des Zuges alle Verstrickungsmarker.",
+          "Beim Zugriff erhält der Runner 1 Verstrickungsmarker, auch wenn diese Karte nicht installiert ist. Kein Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.\nZu Beginn jedes Runs verursacht jeder Verstrickungsmarker 3 Netzwerkschaden. Entferne alle Verstrickungsmarker am Zugende.",
       },
     },
   },
