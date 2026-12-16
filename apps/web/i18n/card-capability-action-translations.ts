@@ -17,6 +17,8 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1134: "Drei Karten installieren",
+  1135: "Runner einen Virusmarker wählen lassen",
   1123: "Run mit −1 Stärke für begegnetes ICE",
   1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
   1125: "Alle Tags entfernen",
@@ -209,6 +211,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1134: "Install three cards",
+  1135: "Have the Runner choose a virus counter",
   1123: "Run with encountered ICE at −1 strength",
   1124: "Run with chosen ICE type at base strength 0",
   1125: "Remove all tags",
@@ -325,6 +329,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1134: "Installer trois cartes",
+  1135: "Laisser le Runner choisir un marqueur virus",
   1123: "Pirater avec −1 en force pour les glaces rencontrées",
   1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
   1125: "Retirer tous les tags",
