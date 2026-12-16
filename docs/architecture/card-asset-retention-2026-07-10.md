@@ -234,7 +234,7 @@ Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
 Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
 ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
 Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
-unverändert, wenn der Satz, die Druckspezifikation und der Originalhash jeder
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash samt Zuschnitt jeder
 übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
 Illustrationsbindung ist einmal ein Vollrender nötig. Mit
 `node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne

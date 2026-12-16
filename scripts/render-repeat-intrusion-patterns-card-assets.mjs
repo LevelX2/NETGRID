@@ -119,8 +119,9 @@ const assetsByPrinting = new Map(
   assets.map((asset) => [asset.printingId, asset]),
 );
 assert.equal(assetsByPrinting.size, assets.length);
-const artworkHashesByPrinting = Object.fromEntries(
-  assets.map(({ printingId, sha256 }) => [printingId, sha256]),
+const artworkBindingsByPrinting = Object.fromEntries(
+  // Bind the original hash and any per-printing crop or other render input.
+  assets.map((asset) => [asset.printingId, hash(JSON.stringify(asset))]),
 );
 const authoringCatalog = JSON.parse(
   await readFile(
@@ -304,8 +305,8 @@ if (checkOnly) {
     "CardSpec or printing changed.",
   );
   assert.deepEqual(
-    manifest.artworkHashesByPrinting,
-    artworkHashesByPrinting,
+    manifest.artworkBindingsByPrinting,
+    artworkBindingsByPrinting,
     "RIP artwork binding changed.",
   );
   console.log(`RIP_CARD_FACES_VERIFIED ${cards.length * languages.length}`);
@@ -315,7 +316,7 @@ if (checkOnly) {
     : undefined;
   if (previous) {
     await verifyExistingRipFaces(previous, imageRoot);
-    assertRipPartialRenderSafe(previous, sourceHashes, artworkHashesByPrinting, cards.map(({ record }) => record));
+    assertRipPartialRenderSafe(previous, sourceHashes, artworkBindingsByPrinting, cards.map(({ record }) => record));
   }
   const previousById = new Map(
     (previous?.cards ?? []).map((card) => [card.cardId, card]),
@@ -385,7 +386,7 @@ if (checkOnly) {
       setId,
       imageFormat: "full_card",
       sourceHashes,
-      artworkHashesByPrinting,
+      artworkBindingsByPrinting,
       ...(previous
         ? Object.fromEntries(
             Object.entries(previous).filter(
@@ -395,7 +396,7 @@ if (checkOnly) {
                   "setId",
                   "imageFormat",
                   "sourceHashes",
-                  "artworkHashesByPrinting",
+                  "artworkBindingsByPrinting",
                   "cards",
                 ].includes(key),
             ),
