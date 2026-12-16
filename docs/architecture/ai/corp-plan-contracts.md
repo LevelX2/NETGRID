@@ -195,6 +195,44 @@ geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
   Eine fehlende eigene Route des Wertungsforts ist erwartbar. Es fordert
   die tatsächliche Ausführung bei anderen Modulen an.
 
+#### Auswahl von ICE und Wertungsfort
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+stellt für den Versuch weitere einzeln ausführbare Installationen aus
+ihren geprüften Signalen zusammen. Ein Auftrag zum Aufbau eines Forts
+darf auch eine von der Engine bepreiste erste Schicht anbieten. Deren
+Wert als Aufbau und ein bereits finanzierter Schutz sind getrennte
+Eigenschaften. Das [Wertungsfort](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts)
+kann einen ungebundenen Standort mit einem freien, als nutzbar bestätigten
+Fort oder einem Neubau vergleichen. Voraussetzung ist ein offenes
+Investitionsfenster. Ein Ortswechsel ist ausgeschlossen, wenn das Fort
+für eine Agenda reserviert oder nach dem Neubau gerade erst zugeordnet
+worden ist. Auch eine ungeklärte Belegbarkeit sperrt den Wechsel.
+
+Der [Planer](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+prüft jede zusätzliche Variante mit eigener Zuordnung zu Ziel und Bedarf,
+Priorität, Finanzierung, aktueller Aktionsabdeckung und Zugsuche. Der
+ursprüngliche Vorschlag behält sein Suchbudget. Erst wenn die Fortsetzung
+des bisherigen Plans ausscheidet, darf der Bewerter eine andere Variante
+auswählen. Deren Portfolio, Aktionsbindung und Entscheidungsprotokoll
+müssen zusammen übernommen werden. Die Felder `additionalDefense` und
+`alternativeSite` liegen nur im internen Nachweis. Sie kennzeichnen die
+Herkunft eines Angebots und sind keine Merkmale des Bewerters.
+
+#### Nutzen eines Geldschritts
+
+Die [Finanzierungsprüfung](../../../packages/ai/src/plans/corp-credit-use.ts)
+unterscheidet die garantierte Einnahme, die Lücke vor und nach dem
+Schritt, den verbleibenden Klicketat und den Begünstigten. Sie rechnet
+einen bezahlten Folgeschritt nur an, wenn dessen Preis vor dem
+Geldschritt unerreichbar war und anschließend Geld und Klicks reichen.
+Ein gebundener Auftrag zur Finanzierung einer Agenda, einer Verteidigung
+oder einer Operation kann außerdem eine konkrete Schwelle belegen.
+Eine Schwelle mit zu wenig verbleibenden Klicks erhält keinen Bonus für
+die sofortige Umsetzung. Der Beitrag zu einer offenen Reserve bleibt
+getrennt. Eine freie Einnahme ohne Ziel, Reservelücke oder anschließenden
+Einsatz außerhalb der Wirtschaft erhält einen Abschlag.
+
 #### Bedingter ICE-Verkauf
 
 Die [Deckanalyse](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
@@ -215,13 +253,24 @@ Sie beansprucht keinen Suchplatz der Referenz und erscheint auch nicht
 als angenommene Fortsetzung einer anderen Linie. Installation, verbleibende
 Rez-Kosten, späterer Klick, bedingter Erlös, mögliche Rückholung und
 Restschutz sind getrennt. Der garantierte Zufluss bleibt null.
+Die [Engine](../../../packages/engine/src/game/view/visible-corp-ice-sale-quote.ts)
+projiziert die aktuelle Installation, bei Bedarf das Rezzen und für jedes
+zulässige Ziel einen einzelnen Verkauf. Sie verwendet für jeden Schritt
+die tatsächliche Aktion und berechnet danach den Fortzustand einschließlich
+veränderlicher ICE-Wirkungen neu. Die Corp-spezifische Projektion bleibt
+außerhalb des nummerierten Spielerangebots. Ausstehende Entscheidungen,
+fehlende Aktionen oder ungesicherte Sicht lassen die Folge offen.
+
 Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts)
-prüft den Restschutz für den heutigen Stand. Ein unbekannter oder
-unzureichender Schutz senkt den Wert der Vorbereitung. Ein wirklicher
-Verkauf verlangt erneut eine passende legale Aktion, konkreten
-Finanzierungsbedarf und nachgewiesenen Schutz des betroffenen Forts.
-Bei dynamischer Veränderung der übrigen ICE bleibt die Lage ohne
-passende Projektion der Engine offen.
+prüft die verbleibenden Schichten gegen die sichtbaren Möglichkeiten des
+Runners. Der Bewerter kennt die Zahl möglicher und geschützter Wege sowie
+Geld und Klicks nach einer geschützten Verwertung. Ein Aufbau erhält nur
+dann einen positiven Vorbereitungswert, wenn ein konkreter, noch offener
+Finanzierungsauftrag im Vergleich erreichbar ist und keine vorrangige
+Gefahr entgegensteht. Der tatsächliche Verkauf verlangt auch im regulären
+Spiel eine frisch gebundene legale Aktion, einen konkreten Finanzierungsbedarf
+und aktualisierten Restschutz. Ein unbekannter oder unzureichender Schutz
+sperrt den Verkauf. Die letzte Schicht wird nie für dieses Angebot verkauft.
 
 ### Dasselbe ICE in der finanzierten Eröffnung
 
