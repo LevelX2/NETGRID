@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "4e8a587c9b1242d2e0a983d9b9b6f82d782289b8a6eeeb9e46a6082c0839214d",
+    "artworkManifest": "67d9b634efeb41df4ce5ebb8638f69427f52fea2e534546df4865e56dfc2df7f",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1990,6 +1990,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-en-a83993bc0eb68fb0.webp",
         "sha256": "a83993bc0eb68fb04dc6ccdb774faf9a880f30cf187d25341315b5c4f47a891c"
+      }
+    },
+    {
+      "cardId": 1291,
+      "printingId": "repeat_intrusion_patterns_rip-r029",
+      "printedSpecSHA256": "c4cd0e3ed5dbc9b772c94ce3031f75930db521f8e99123d60f820eb965f31f8c",
+      "title": { "de": "Insiderverhandlungen", "en": "Insider Negotiations" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-de-9138f43662866a9e.webp",
+        "sha256": "9138f43662866a9e404f69c81c58241e969dddfdef0fe025b40e0dec241942d6"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3e763a1887827e4b.webp",
+        "sha256": "3e763a1887827e4b9a616f73a15a39498592f564f6359d810ed7e8574913c574"
       }
     }
   ]

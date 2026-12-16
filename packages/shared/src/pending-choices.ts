@@ -59,6 +59,8 @@ export type ChoicePresentationKey =
   | "negotiated_exchange_virus_response"
   | "negotiated_exchange_publicity_amount"
   | "negotiated_exchange_publicity_response"
+  | "negotiated_exchange_scored_amount"
+  | "negotiated_exchange_scored_response"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -382,7 +384,19 @@ export type ChoiceRequest = {
     turnSerial: number;
     stage: "amount" | "targets" | "response";
     amount?: number;
-    unit: "credits" | "agenda_point" | "exposure" | "virus" | "publicity";
+    unit:
+      | "credits"
+      | "agenda_point"
+      | "exposure"
+      | "virus"
+      | "publicity"
+      | "scored_point";
+    scoredPointShares?: {
+      sourceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      before: number;
+      paid: number;
+    }[];
     badPublicityBefore?: number;
     virusCounters?: {
       backingKey: string;

@@ -19,13 +19,7 @@ export function runnerNegotiatedInitiatingAction(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): string | undefined {
-  if (
-    input.side !== "runner" ||
-    input.playerView.pendingChoice ||
-    input.playerView.opponent.credits < 1 ||
-    input.playerView.own.credits >= 8
-  )
-    return;
+  if (input.side !== "runner" || input.playerView.pendingChoice) return;
   const publicVirus = input.playerView.servers.some((server) =>
     server.ice.some(
       (card) =>
@@ -48,11 +42,23 @@ export function runnerNegotiatedInitiatingAction(
       candidate.sourceDefinitionId === undefined
         ? undefined
         : negotiatedRule(candidate.sourceDefinitionId);
+    const useful =
+      rule?.transfer === "initiator_scored_points_to_responder"
+        ? input.playerView.opponent.deckCount >= 9 &&
+          input.playerView.opponent.deckCount <= 11 &&
+          input.playerView.own.agendaPoints >= 1 &&
+          input.playerView.own.agendaPoints <= 4 &&
+          input.playerView.own.scoreArea.length > 0 &&
+          input.playerView.opponent.agendaPoints + 1 <
+            input.playerView.agendaPointsToWin
+        : rule?.transfer === "counterparty_credits_to_initiator" &&
+          input.playerView.opponent.credits >= 1 &&
+          input.playerView.own.credits < 8 &&
+          (rule.consideration === "remove_bound_corp_virus_counters"
+            ? publicVirus
+            : badPublicity > 0 && badPublicity <= 4);
     return (
-      rule?.transfer === "counterparty_credits_to_initiator" &&
-      (rule.consideration === "remove_bound_corp_virus_counters"
-        ? publicVirus
-        : badPublicity > 0 && badPublicity <= 4) &&
+      useful &&
       input.legalActions.some(
         (a) =>
           a.actionId === candidate.actionId &&
@@ -79,6 +85,24 @@ export function runnerNegotiatedResponse(
   )
     throw Error("negotiated_runner_response_unbound");
   const rule = negotiatedRule(f.definitionId);
+  if (rule?.transfer === "initiator_scored_points_to_responder") {
+    if (!f.choice.source.endsWith(".amount"))
+      throw Error("negotiated_runner_scored_offer_unowned");
+    const safePoint =
+      input.playerView.opponent.agendaPoints + 1 <
+      input.playerView.agendaPointsToWin;
+    const wantsPressure =
+      input.playerView.opponent.deckCount > 0 &&
+      input.playerView.opponent.deckCount <= 11;
+    const option =
+      safePoint && wantsPressure
+        ? f.choice.options.find((item) => item.value === 1)
+        : undefined;
+    return bindNegotiatedOption(
+      f,
+      option?.id ?? f.choice.options.find((item) => item.value === 0)?.id,
+    );
+  }
   if (rule?.transfer === "counterparty_credits_to_initiator") {
     if (f.choice.source.endsWith(".amount")) {
       const offer = Math.min(input.playerView.opponent.credits, 2);

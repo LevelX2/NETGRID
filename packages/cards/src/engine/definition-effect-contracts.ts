@@ -57,6 +57,11 @@ export type NegotiatedExchangeEffectImplementation = {
         | "remove_bound_corp_virus_counters"
         | "remove_one_corp_bad_publicity";
     }
+  | {
+      transfer: "initiator_scored_points_to_responder";
+      consideration: "trash_top_corp_rd_facedown";
+      maximumTrash: number;
+    }
 );
 
 export type CardEffectImplementation =

@@ -7,6 +7,7 @@ import {
   applyChoice,
   applyChoices,
   moveRunnerCardCopyToGrip,
+  scoreRunnerAgendaForTest,
   toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "../../../packages/shared/src/index";
@@ -16,6 +17,7 @@ export const corporateBribery = 1287;
 export const publicKnowledge = 1288;
 export const hiddenInformation = 1289;
 export const retractionOffer = 1290;
+export const insiderNegotiations = 1291;
 
 export function payoffFixture(
   operationId = corporatePayoff,
@@ -153,4 +155,10 @@ export function bindCounterOccurrences(state: GameState, keys: string[]) {
     selected.push(option.id);
   }
   return applyChoices(state, choice.side, selected);
+}
+
+export function insiderNegotiationFixture() {
+  const f = runnerNegotiationFixture(insiderNegotiations);
+  scoreRunnerAgendaForTest(f.start, 588);
+  return f;
 }

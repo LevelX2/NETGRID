@@ -12,6 +12,8 @@ import {
   chooseExchangeValue,
   corporateBribery,
   hiddenInformation,
+  insiderNegotiations,
+  insiderNegotiationFixture,
   corporatePayoff,
   payoffFixture,
   playPayoff,
@@ -25,6 +27,7 @@ import {
   removeEverywhere,
   scoreCorpAgendaForTest,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { trashCorpRdTopFacedown } from "../../../../engine/src/game/hidden-zone/corp-rd-trash";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -42,13 +45,17 @@ function take(
     side === "corp"
       ? [
           ...DEMO_DECKS.demo_corp_001.cards,
-          ...(sourceId === hiddenInformation || sourceId === retractionOffer
+          ...(sourceId === hiddenInformation ||
+          sourceId === retractionOffer ||
+          sourceId === insiderNegotiations
             ? []
             : [{ id: sourceId, quantity: 1 }]),
         ]
       : [
           ...DEMO_DECKS.demo_runner_001.cards,
-          ...(sourceId === hiddenInformation || sourceId === retractionOffer
+          ...(sourceId === hiddenInformation ||
+          sourceId === retractionOffer ||
+          sourceId === insiderNegotiations
             ? [{ id: sourceId, quantity: 1 }]
             : []),
         ];
@@ -430,4 +437,71 @@ it("declines the expensive one-point retraction rather than exhausting the Corp 
     corp: { credits: 1, badPublicity: 0 },
     runner: { credits: 7 },
   });
+});
+
+it("plans Insider Negotiations from hand to shorten R&D and offers a physical scored point", () => {
+  const f = insiderNegotiationFixture();
+  f.start.runnerBonusAgendaPoints = 1;
+  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 10);
+  for (const id of f.start.runner.grip.filter((id) => id !== f.source)) {
+    f.start.runner.stack.push(id);
+    f.start.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  f.start.runner.grip = [f.source];
+  const played = take(
+    f.start,
+    "runner",
+    runner,
+    "insider",
+    insiderNegotiations,
+  );
+  expect(played.action).toMatchObject({ type: "play_event", source: f.source });
+  const price = take(
+    played.state,
+    "runner",
+    runner,
+    "insider",
+    insiderNegotiations,
+  );
+  expect(price.state.pendingChoice?.negotiatedExchange).toMatchObject({
+    stage: "response",
+    amount: 1,
+  });
+  const accepted = take(
+    price.state,
+    "corp",
+    corp,
+    "insider",
+    insiderNegotiations,
+  );
+  expect(accepted.state.corp.rd).toHaveLength(4);
+  expect(accepted.state.corpBonusAgendaPoints).toBe(1);
+  expect(accepted.state.runnerBonusAgendaPoints).toBe(1);
+  const decline = chooseExchangeValue(price.state, "decline");
+  expect(decline.corp.rd).toHaveLength(10);
+  const alternative = apply(f.start, "runner", (a) => a.type === "gain_credit");
+  expect(alternative.runner.credits).toBe(3);
+  expect(alternative.corp.rd).toHaveLength(10);
+});
+
+it("declines the same scored point at a deckout threat except when it wins on resolution", () => {
+  const f = insiderNegotiationFixture();
+  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 4);
+  const offer = chooseExchangeValue(playRunnerNegotiation(f), 1);
+  const denied = take(offer, "corp", corp, "insider-deny", insiderNegotiations);
+  expect(denied.state.corp.rd).toHaveLength(4);
+  const lossRisk = chooseExchangeValue(offer, "accept");
+  expect(lossRisk.corp.rd).toHaveLength(0);
+  expect(lossRisk.winner ?? null).toBeNull();
+  f.start.corpBonusAgendaPoints = f.start.agendaPointsToWin - 1;
+  const terminal = chooseExchangeValue(playRunnerNegotiation(f), 1);
+  const accepted = take(
+    terminal,
+    "corp",
+    corp,
+    "insider-win",
+    insiderNegotiations,
+  );
+  expect(accepted.state.winner).toBe("corp");
+  expect(accepted.state.corp.rd).toHaveLength(0);
 });

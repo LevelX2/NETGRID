@@ -177,6 +177,27 @@ export function negotiatedPunishChoiceSignals(
         .slice(0, f.choice.maxSelections)
         .map((candidate) => candidate.id);
     } else option = selected?.id ?? options[0]?.id;
+  } else if (rule.transfer === "initiator_scored_points_to_responder") {
+    const accept = f.choice.options.find((item) => item.value === "accept");
+    const decline = f.choice.options.find((item) => item.value === "decline");
+    const amount = accept?.metadata?.amount;
+    if (
+      !accept ||
+      !decline ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      decline.metadata?.amount !== amount
+    )
+      throw Error("negotiated_exchange_corp_scored_terms_missing");
+    const agendaWin =
+      input.playerView.own.agendaPoints + amount >=
+      input.playerView.agendaPointsToWin;
+    const rdAfter = Math.max(
+      0,
+      input.playerView.own.stackOrRdCount - rule.maximumTrash,
+    );
+    option = amount > 0 && (agendaWin || rdAfter >= 3) ? accept.id : decline.id;
   } else if (
     rule.transfer === "counterparty_credits_to_initiator" &&
     rule.consideration === "remove_one_corp_bad_publicity"

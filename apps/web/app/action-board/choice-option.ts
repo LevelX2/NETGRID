@@ -104,6 +104,25 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         cardTitle ??
         actionPresentationText(locale, "choiceNegotiationHiddenTarget")
       );
+    case "negotiated_exchange_scored_amount": {
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
+        throw Error("negotiation_scored_amount_unbound");
+      return actionPresentationText(locale, "choiceNegotiationScoredOffer", {
+        amount: option.value,
+      });
+    }
+    case "negotiated_exchange_scored_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
+        throw Error("negotiation_scored_offer_unbound");
+      return actionPresentationText(locale, "choiceNegotiationScoredAccept", {
+        amount: metadata!.amount!,
+      });
+    }
     case "negotiated_exchange_publicity_response": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceDecline");
