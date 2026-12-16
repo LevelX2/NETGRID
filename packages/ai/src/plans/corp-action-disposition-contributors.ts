@@ -1,3 +1,4 @@
+import { removingAgendaLockWouldGiveRunnerVictory } from "../corp/punish/agenda-lock-removal";
 import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
 import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
 import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
@@ -239,6 +240,25 @@ export function collectCorpActionDispositions(
     )
     .map((candidate) => candidate.actionId);
   for (const candidate of candidates) {
+    if (
+      (candidate.semanticActionType === "tag.trash_runner_resource" ||
+        candidate.semanticActionType === "tag.return_runner_resource") &&
+      removingAgendaLockWouldGiveRunnerVictory(
+        input,
+        input.legalActions.find(
+          (action) => action.actionId === candidate.actionId,
+        ),
+        facts.candidateTargetIds(candidate)[0],
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "removing_runner_agenda_lock_would_immediately_lose",
+      );
+      continue;
+    }
+
     contributeCorpActionDispositionForCandidate(
       input,
       candidates,

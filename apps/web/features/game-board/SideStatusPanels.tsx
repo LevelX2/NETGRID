@@ -55,6 +55,9 @@ export function OpponentPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.opponent.agendaPoints : undefined}
+            winBlocked={
+              side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
@@ -133,6 +136,9 @@ export function PlayerPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.own.agendaPoints : undefined}
+            winBlocked={
+              view.side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}

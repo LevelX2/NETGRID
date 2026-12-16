@@ -85,6 +85,7 @@ const FAMILIES = {
   runnerHardwareCollateralOnTrash: "global",
   runnerLicenseCorpTrash: "global",
   runnerAgendaSubtypeLicense: "global",
+  runnerAgendaScoreLicense: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",
   runnerRunCreditAdvance: "local",

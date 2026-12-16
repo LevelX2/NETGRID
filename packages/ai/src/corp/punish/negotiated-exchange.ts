@@ -88,8 +88,9 @@ export function negotiatedPunishPlaySignal(
         (usingAgendaPoint
           ? value < 4 ||
             input.playerView.own.agendaPoints < 1 ||
-            input.playerView.opponent.agendaPoints + 1 >=
-              input.playerView.agendaPointsToWin
+            (!input.playerView.runnerAgendaWinBlocked &&
+              input.playerView.opponent.agendaPoints + 1 >=
+                input.playerView.agendaPointsToWin)
           : value === 0 || target.amount > input.playerView.own.credits)
   )
     return;

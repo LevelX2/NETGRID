@@ -163,6 +163,28 @@ export function resolveQueuedRunnerLicenseTrash(
       );
       continue;
     }
+    if (rule.kind === "remove_corp_bad_publicity") {
+      const before = state.corp.badPublicity;
+      const removed = Math.min(before, rule.count);
+      state.corp.badPublicity -= removed;
+      action.payload = {
+        ...action.payload,
+        corpTrashedLicenseSourceDefinitionId: record.sourceDefinitionId,
+        badPublicityBefore: before,
+        badPublicityAfter: state.corp.badPublicity,
+      };
+      (action.resolvedEffects ??= []).push({
+        effectId: `${record.sourceCardInstanceId}:corp_trash_license_publicity:${state.stateVersion}`,
+        kind: "remove_bad_publicity",
+        visibility: "public",
+        side: "corp",
+        amount: removed,
+        corpBadPublicityAfter: state.corp.badPublicity,
+        reason: "corp_trashed_runner_license",
+        sourceDefinitionId: record.sourceDefinitionId,
+      });
+      continue;
+    }
     if (rule.kind === "corp_may_shuffle_archives_into_rd") {
       offerLicenseArchivesShuffle(
         state,

@@ -19,6 +19,7 @@ import {
   playPayoff,
   playRunnerNegotiation,
   runnerNegotiationFixture,
+  wnsLicense,
   retractionOffer,
   publicKnowledge,
 } from "../../../../../tests/cards/negotiated-exchange/fixture";
@@ -26,6 +27,7 @@ import {
   apply,
   removeEverywhere,
   scoreCorpAgendaForTest,
+  toCorpTurnFromRunnerMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { trashCorpRdTopFacedown } from "../../../../engine/src/game/hidden-zone/corp-rd-trash";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -47,7 +49,8 @@ function take(
           ...DEMO_DECKS.demo_corp_001.cards,
           ...(sourceId === hiddenInformation ||
           sourceId === retractionOffer ||
-          sourceId === insiderNegotiations
+          sourceId === insiderNegotiations ||
+          sourceId === wnsLicense
             ? []
             : [{ id: sourceId, quantity: 1 }]),
         ]
@@ -55,7 +58,8 @@ function take(
           ...DEMO_DECKS.demo_runner_001.cards,
           ...(sourceId === hiddenInformation ||
           sourceId === retractionOffer ||
-          sourceId === insiderNegotiations
+          sourceId === insiderNegotiations ||
+          sourceId === wnsLicense
             ? [{ id: sourceId, quantity: 1 }]
             : []),
         ];
@@ -504,4 +508,73 @@ it("declines the same scored point at a deckout threat except when it wins on re
   );
   expect(accepted.state.winner).toBe("corp");
   expect(accepted.state.corp.rd).toHaveLength(0);
+});
+
+it("natively chooses WNS in a bad-publicity race but not instead of a near agenda win", () => {
+  const f = runnerNegotiationFixture(wnsLicense);
+  f.start.runner.credits = 12;
+  f.start.corp.badPublicity = 5;
+  for (const id of f.start.runner.grip.filter((id) => id !== f.source)) {
+    f.start.runner.stack.push(id);
+    f.start.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  f.start.runner.grip = [f.source];
+  const installed = take(
+    f.start,
+    "runner",
+    runner,
+    "wns-publicity-race",
+    wnsLicense,
+  );
+  expect(installed.action).toMatchObject({
+    type: "install_card",
+    source: f.source,
+  });
+  expect(installed.state.runner.rig.resources).toContain(f.source);
+  expect(installed.state.runner.credits).toBe(7);
+  const alternative = apply(f.start, "runner", (a) => a.type === "gain_credit");
+  expect(alternative.runner.credits).toBe(13);
+  f.start.runnerBonusAgendaPoints = f.start.agendaPointsToWin - 1;
+  const keepAgendaWin = take(
+    f.start,
+    "runner",
+    null,
+    "wns-agenda-race",
+    wnsLicense,
+  );
+  expect(keepAgendaWin.state.runner.rig.resources).not.toContain(f.source);
+  const excludedAlternative = apply(
+    f.start,
+    "runner",
+    (a) => a.type === "install_card" && a.source === f.source,
+  );
+  expect(excludedAlternative.runner.rig.resources).toContain(f.source);
+});
+
+it("the Corp does not take a legal WNS trash that immediately hands the Runner the agenda win", () => {
+  const f = runnerNegotiationFixture(wnsLicense);
+  f.start.runner.credits = 12;
+  const installed = apply(
+    f.start,
+    "runner",
+    (a) => a.type === "install_card" && a.source === f.source,
+  );
+  installed.runner.tags = 1;
+  installed.runnerBonusAgendaPoints = installed.agendaPointsToWin;
+  const next = toCorpTurnFromRunnerMain(installed);
+  const main = getLegalActions(next, "corp").some(
+    (a) => a.type === "mandatory_draw",
+  )
+    ? apply(next, "corp", (a) => a.type === "mandatory_draw")
+    : next;
+  const choice = take(main, "corp", null, "wns-avoid-gift", wnsLicense);
+  expect(choice.state.runner.rig.resources).toContain(f.source);
+  expect(choice.state.winner ?? null).toBeNull();
+  const losing = apply(
+    main,
+    "corp",
+    (a) => a.type === "trash_resource" && a.payload?.cardId === f.source,
+  );
+  expect(losing.winner).toBe("runner");
+  expect(losing.gameEndReason).toBe("agenda_points");
 });

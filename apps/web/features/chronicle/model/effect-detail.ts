@@ -845,6 +845,25 @@ export function chronicleEffectDetail(
           : "franchiseKept";
     return say(wording, { balance }, "turn");
   }
+  if (
+    (effect.kind === "remove_bad_publicity" &&
+      effect.reason === "corp_trashed_runner_license") ||
+    (effect.kind === "add_bad_publicity" &&
+      effect.reason === "runner_scored_agenda_license")
+  ) {
+    if (
+      effect.amount === undefined ||
+      effect.corpBadPublicityAfter === undefined
+    )
+      throw Error("agenda_score_license_publicity_result_unbound");
+    return say(
+      effect.kind === "remove_bad_publicity"
+        ? "licensePublicityRemoved"
+        : "licensePublicityAdded",
+      { amount: effect.amount, total: effect.corpBadPublicityAfter },
+      "danger",
+    );
+  }
   if (effect.kind === "remove_bad_publicity")
     return say("badPublicityCleared", {}, "danger");
   if (effect.kind === "bad_publicity" || effect.kind === "add_bad_publicity")

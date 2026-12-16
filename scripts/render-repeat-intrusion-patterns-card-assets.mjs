@@ -240,6 +240,11 @@ for (const source of catalog) {
     // Keep the complete, unabridged loss-condition reminder in the standard
     // agenda window, without shrinking the type below the published minimum.
     if (cardId === 1101) geometry.rules.lineHeight = 1.05;
+    // Keep all three WNS-Lizenz paragraphs in the ordinary Resource window.
+    if (printingId === "repeat_intrusion_patterns_rip-r075") {
+      geometry.rules.lineHeight = 1.09;
+      geometry.rules.paragraphGap = 0.32;
+    }
     return {
       id: `${printingId}-${locale}`,
       locale,

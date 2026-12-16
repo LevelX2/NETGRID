@@ -30,6 +30,7 @@ export type CardSpecCardImplementation = {
   | "runnerHardwareCollateralOnTrash"
   | "runnerLicenseCorpTrash"
   | "runnerAgendaSubtypeLicense"
+  | "runnerAgendaScoreLicense"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
   | "runnerRunCreditAdvance"
@@ -226,6 +227,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",

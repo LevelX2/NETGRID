@@ -157,6 +157,10 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerAgendaScoreLicense?: {
+    kind: "bad_publicity_on_score_no_runner_agenda_win";
+    scoreBadPublicity: 1;
+  };
   runnerAgendaSubtypeLicense?: {
     kind: "bonus_for_stealing_chosen_agenda_subtype";
     choices: readonly ("black_ops" | "gray_ops" | "research")[];
@@ -174,7 +178,8 @@ export type CardMechanicalDefinition = {
     | { kind: "corp_may_trash_two_icebreakers" }
     | { kind: "corp_may_shuffle_archives_into_rd" }
     | { kind: "runner_forgo_actions"; amount: 2 }
-    | { kind: "runner_draw_cards"; count: number };
+    | { kind: "runner_draw_cards"; count: number }
+    | { kind: "remove_corp_bad_publicity"; count: 3 };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
   };
@@ -620,6 +625,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerHardwareCollateralOnTrash"
     | "runnerLicenseCorpTrash"
     | "runnerAgendaSubtypeLicense"
+    | "runnerAgendaScoreLicense"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"
     | "runnerRunCreditAdvance"

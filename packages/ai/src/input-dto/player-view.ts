@@ -59,6 +59,9 @@ export function sanitizePlayerView(
 
     rulesFormatId: view.rulesFormatId,
     rulesFormatRevision: view.rulesFormatRevision,
+    ...(view.runnerAgendaWinBlocked === true
+      ? { runnerAgendaWinBlocked: true as const }
+      : {}),
     ...projectTurnForecasts(view, forecasts),
     traceRulesProfile: view.traceRulesProfile ?? "modern_open",
     ...(view.turnSerial !== undefined ? { turnSerial: view.turnSerial } : {}),

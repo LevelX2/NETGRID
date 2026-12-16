@@ -1,3 +1,4 @@
+import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
@@ -47,7 +48,10 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
-import { negotiatedPunishChoiceSignals, negotiatedPunishPlaySignal } from "./negotiated-exchange";
+import {
+  negotiatedPunishChoiceSignals,
+  negotiatedPunishPlaySignal,
+} from "./negotiated-exchange";
 import { corpStartTagRollSignals } from "./start-tag-roll";
 import { currentCorpSourceResourceTrash } from "../../actions/corp-source-resource-trash-facts";
 
@@ -774,7 +778,11 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (publicZone) return [publicZone];
-    const negotiated = negotiatedPunishPlaySignal(input, candidate, legalAction);
+    const negotiated = negotiatedPunishPlaySignal(
+      input,
+      candidate,
+      legalAction,
+    );
     if (negotiated) return [negotiated];
     const runQuotaPressure = runnerRunQuotaPressureSignal(
       input,
@@ -844,7 +852,11 @@ function preparationAndResourceTrashSignals(
         (typeof legalAction.payload?.targetCardId === "string"
           ? legalAction.payload.targetCardId
           : undefined);
-      if (!targetId) return [];
+      if (
+        !targetId ||
+        removingAgendaLockWouldGiveRunnerVictory(input, legalAction, targetId)
+      )
+        return [];
       const target = input.playerView.opponent.rig?.find(
         (card) => card.instanceId === targetId,
       );

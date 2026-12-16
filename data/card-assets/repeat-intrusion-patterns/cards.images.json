@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "67d9b634efeb41df4ce5ebb8638f69427f52fea2e534546df4865e56dfc2df7f",
+    "artworkManifest": "9cb7c421d3e7ed65265cecca2ecdffda9b11206b1525fc98aa499da46caf2f20",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
+    "renderer": "eab42df94199f3038c589e30ae2b5e273e11ca6fa955531b0cf73bdca3b63751",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -2004,6 +2004,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3e763a1887827e4b.webp",
         "sha256": "3e763a1887827e4b9a616f73a15a39498592f564f6359d810ed7e8574913c574"
+      }
+    },
+    {
+      "cardId": 1292,
+      "printingId": "repeat_intrusion_patterns_rip-r075",
+      "printedSpecSHA256": "60135a3e42cfcd55a900ed3905c8732558c9603dab7d0b47fb87747c95e41677",
+      "title": { "de": "WNS-Lizenz", "en": "WNS License" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-de-900a593c9583cb30.webp",
+        "sha256": "900a593c9583cb306b8a43fd2f8577cac0e20f5299962e8f12c55f5204223bdc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-en-62fd27b9e9b91ff1.webp",
+        "sha256": "62fd27b9e9b91ff16de24286e239b5dc2f0d40b09485aa4486dae7c54107cf3b"
       }
     }
   ]

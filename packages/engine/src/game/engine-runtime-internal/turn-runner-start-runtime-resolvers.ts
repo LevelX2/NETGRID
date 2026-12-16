@@ -1,3 +1,4 @@
+import { runnerScoreLicenseEffects } from "../install/runner-agenda-score-license";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
@@ -447,6 +448,8 @@ export function createTurnRunnerStartRuntimeResolvers(
       rezzed: true,
       zone: { side: "runner", zone: "scoreArea" },
     };
+    const publicity = runnerScoreLicenseEffects(state, agendaId);
+    for (const effect of publicity) effects?.push(effect);
     effects?.push(
       links.automaticScoreAgendaEffect(
         `runner.start.delayed_agenda_access.${agendaId}`,
