@@ -3,7 +3,7 @@ import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 
 export function runnerHardwareTrashReplacement(
-  state: GameState,
+  state: Pick<GameState, "runner" | "cardInstances">,
   id: CardInstanceId,
 ): CardInstanceId | undefined {
   if (
