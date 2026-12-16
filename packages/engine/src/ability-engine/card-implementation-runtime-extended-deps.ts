@@ -134,8 +134,8 @@ export type CardImplementationRuntimeExtendedDependencies = {
   startRunnerProgramInstallActionBundle: (
     state: GameState,
     legalAction: LegalAction,
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
   addCounterToAllInstalledRunnerIcebreakers: (
     state: GameState,

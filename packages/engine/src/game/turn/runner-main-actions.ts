@@ -1,3 +1,7 @@
+import {
+  RESTRICTED_ACTION_GRANT_KEYS,
+  restrictedActionGrant,
+} from "../state/restricted-action-grants";
 import { visibleRezzedIceKeywordChoices } from "../run/visible-rezzed-ice-keyword-choice";
 import {
   availableRunnerHardwareInstallAction,
@@ -582,6 +586,18 @@ export function buildRunnerMainActions(
   const valuPakRestrictedActionsRemaining =
     valuPakProgramInstallActionsRemaining(state);
   if (valuPakRestrictedActionsRemaining > 0) {
+    const programBundle = restrictedActionGrant(
+      state.runnerTurnFlags,
+      RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+    );
+    const normalInstallSource =
+      programBundle?.costProfile === "normal_click"
+        ? programBundle.sourceDefinitionId
+        : undefined;
+    if (normalInstallSource !== undefined)
+      for (let i = actions.length - 1; i >= 0; i--)
+        if (actions[i]!.costs.some((c) => (c.clicks ?? 0) > 0))
+          actions.splice(i, 1);
     for (const id of runnerInstallableProgramIdsForValuPak(state)) {
       const offers = buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
@@ -593,6 +609,7 @@ export function buildRunnerMainActions(
           buildRunnerValuPakInstallAction(
             offer,
             valuPakRestrictedActionsRemaining,
+            normalInstallSource,
           ),
         );
     }
@@ -601,6 +618,7 @@ export function buildRunnerMainActions(
       buildRunnerValuPakSequenceEndAction(
         state,
         valuPakRestrictedActionsRemaining,
+        normalInstallSource,
       ),
     );
     return actions;

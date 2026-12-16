@@ -318,3 +318,15 @@ bindet das Ergebnis an diesen Trace und zahlt genau einen Credit
 nur für dessen erfolgreiche Abwehr. Verdeckte Gebote bleiben im
 jeweiligen Trace-Profil bis zur regulären Offenlegung geschützt.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r026.png).
+
+### CM-R020 · App 1057 · `chrysalid_matrix_cm-r020`
+
+Club der Monatsbeta / Beta-of-the-Month Club gibt gegen zwei
+Aktionen einen zusammenhängenden Block aus drei
+Programminstallationsaktionen. Normale Installationspreise und MU
+gelten unverändert. Ein Abbruch verwirft nur ungenutzte Aktionen
+aus dem Block. Am Zugende würfelt jedes spielbereite Exemplar
+unabhängig von der Nutzung; eine 1 verlangt ein aktuell
+installiertes Programm zurück. Ohne Programme erscheint keine
+leere Wahl.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r020.png).

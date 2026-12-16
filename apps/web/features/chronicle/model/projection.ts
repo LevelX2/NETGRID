@@ -192,6 +192,8 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.iceEncounterSubtypeRolled === "string" ||
     payload.convertedIceSubtypeApplied === true ||
     payload.selectedIceKeywordApplied === true ||
+    typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
+    payload.runnerEndProgramReturned === true ||
     typeof payload.runnerHardwareReserveRollSourceDefinitionId === "number" ||
     payload.concealedRunnerResourceExposed === true ||
     payload.scopedFortExposureResolved === true ||

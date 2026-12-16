@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 23,
+  "setRevision": 24,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -39,6 +39,7 @@
     "chrysalid_matrix_cm-r010",
     "chrysalid_matrix_cm-r016",
     "chrysalid_matrix_cm-r018",
+    "chrysalid_matrix_cm-r020",
     "chrysalid_matrix_cm-r023",
     "chrysalid_matrix_cm-r026",
     "chrysalid_matrix_cm-r034",
@@ -579,6 +580,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original untitled 1.28:1 landscape image for a fictional 1990s cyberpunk tabletop card Private Kelp Tank, Chrysalid Matrix. Detailed handmade aquarium cut-paper assemblage photographed in soft lighting, translucent sea-glass layers and cotton fibers, handmade textured cyan green palette with rusty brass and warm honey light, quietly intimate rather than glossy. A tiny private basement marine cultivation tank on a patched apartment workbench, tall distinct looping kelp fronds in a thick curved transparent tank, one visible sunlit bead of amber on a stem and a plain glass collection jar connected by visible tube outside. Strong clean aperture, clear negative upper fifth, center focal scene at 58% down. In contrast with neighboring neon figurative halftone and scratchboard. No lettering, numbers, UI, logos, borders, card frame or watermark."
+    },
+    {
+      "id": "cm-r020",
+      "cardId": "card:cm-r020",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r020",
+      "title": {
+        "de": "Club der Monatsbeta",
+        "en": "Beta-of-the-Month Club"
+      },
+      "file": "chrysalid_matrix_cm-r020.png",
+      "sha256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original unlabelled horizontal 1.28:1 illustration for 1990s cyberpunk trading-card fictional Beta-of-the-Month Club. Bright late-1990s photocopied zine collage with screen print cyan, black, and sunny yellow: a jovial after-hours software swapping club in a basement, three members around a worktable passing three vivid distinctly shaped blue prototype cartridges one by one into a bulky retro machine, an empty open case waiting on the right. Looser angular cut paper shapes, saturated two-ink halftones with punk print texture, exuberant rather than photoreal, retro electrical cables below, dim upper background. Show people crafting and exchanging, not malicious intrusion. No face detail or text, digits, logos, labels, borders, frame or watermark."
     },
     {
       "id": "cm-r023",

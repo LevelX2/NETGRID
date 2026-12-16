@@ -1247,4 +1247,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1012, "corp_utility_recurring_trace_credit_pool_bit"],
   [1039, "runner_start_hardware_reserve_roll"],
   [1063, "roll_base_link_per_trace"],
+  [1057, "runner_end_roll_return_program"],
+  [1057, "three_consecutive_program_install_actions"],
 ];

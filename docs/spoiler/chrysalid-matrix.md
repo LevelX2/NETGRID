@@ -628,7 +628,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R020 · Club der Monatsbeta / Beta-of-the-Month Club
 
-**Ressource – Position / Random** · Installation 2 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**Ressource – Position / Random** · Installation 2 · Common · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** A, A: Erhalte drei aufeinanderfolgende Aktionen, die du nur zur Installation von Programmen nutzen darfst.<br>
 Wirf am Ende deines Zuges einen Würfel. Nimm bei einer 1 ein installiertes Programm zurück auf die Hand.
