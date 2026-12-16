@@ -104,6 +104,7 @@ const FAMILIES = {
   selfRezAdditionalCosts: "rez_cost",
   selfRezWindows: "local",
   iceEncounter: "local",
+  multiSubtypeIcePass: "local",
   icebreakerAbilities: "local",
   icebreakerCreditSourceRestriction: "local",
   hostedProgramCapacity: "local",

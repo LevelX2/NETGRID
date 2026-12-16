@@ -1,4 +1,7 @@
-import { encounterRolledIceSubtypes } from "./encounter-rolled-ice-subtype";
+import {
+  encounterRolledIceSubtypes,
+  extraNonStrengthIceSubtypes,
+} from "./encounter-rolled-ice-subtype";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 /**
  * Queries active declarative CardImplementation modifiers from the board state.
@@ -86,7 +89,13 @@ export function effectiveSubtypesForCard(
     selectedSubtypes.length > 0
       ? selectedSubtypes
       : definition.subtypes;
-  return [...new Set(subtypes.map(normalizeSubtypeLabel))].sort();
+  return [
+    ...new Set(
+      [...subtypes, ...extraNonStrengthIceSubtypes(definition)].map(
+        normalizeSubtypeLabel,
+      ),
+    ),
+  ].sort();
 }
 
 export function effectiveCardHasNormalizedSubtype(

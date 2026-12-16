@@ -1227,4 +1227,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1001, "score_fort_paid_next_runner_turn_ice_strength"],
   [1020, "roll_six_to_set_encounter_ice_subtype"],
   [1020, "subroutine_end_run"],
+  [1022, "multi_subtype_ice_fully_broken_pass"],
+  [1022, "subroutine_end_run"],
 ];

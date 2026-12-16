@@ -75,6 +75,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   hostedProgramCapacity: "statically_compilable",
   hostedProgramModifiers: "statically_compilable",
   iceEncounter: "requires_engine_quote",
+  multiSubtypeIcePass: "requires_engine_quote",
   icebreakerAbilities: "requires_engine_quote",
   icebreakerCreditSourceRestriction: "statically_compilable",
   icebreakerEncounterStrengthBonus: "statically_compilable",

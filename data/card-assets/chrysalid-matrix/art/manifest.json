@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 11,
+  "setRevision": 12,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -17,6 +17,7 @@
     "chrysalid_matrix_cm-c020",
     "chrysalid_matrix_cm-c023",
     "chrysalid_matrix_cm-c021",
+    "chrysalid_matrix_cm-c022",
     "chrysalid_matrix_cm-c025",
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
@@ -228,6 +229,21 @@
       "width": 1024,
       "height": 1536,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Vertical 2:3 or narrower art for a tall code-gate panel. A bright brass-and-magenta woven finger-trap tube climbs diagonally from the lower left into the middle, cinching around one cyan data filament woven through its open end. Keep the whole silhouette inside the central 65% width. Deep purple technical shaft, a few offset circuit traces; the top quarter is continued shaft structure behind the trap."
+    },
+    {
+      "id": "cm-c022",
+      "cardId": "card:cm-c022",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c022",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "file": "chrysalid_matrix_cm-c022.png",
+      "sha256": "25e53fdfb3b55fec8bf37482d4716a5aa1d82169d3bf7b8e662ae8d1807481ad",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Turnstile from Chrysalid Matrix. Precisely screenprinted constructivist poster, ink bleeds and off-register overprint, mostly dark plum, two fluorescent tangerine inks, white fluorescent rim, matte tar ground. A single imposing three-armed metal mechanical turnstile (all three clearly readable from a low three-quarter view) guarding a stark data center passage, the gate lower-center; angular sentry-like spotlight, solid wall and portal implied by parts of the same doorway, no extra gates. Narrow space, strong staggered diagonal floor shadows and steamy air from underground conduit, not modern slick 3D or photoreal. Upper 20 percent quiet dark passage, lower center clear subject for art-window cropping. No people required, no words, lettering, numerals, logo, card UI, frame or watermark."
     },
     {
       "id": "cm-c025",

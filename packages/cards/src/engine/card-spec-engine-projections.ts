@@ -53,6 +53,7 @@ export type CardSpecCardImplementation = {
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerCreditSourceRestriction"
   | "icebreakerEncounterStrengthBonus"
@@ -249,6 +250,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",

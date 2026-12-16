@@ -166,3 +166,15 @@ zurückgesetzt. Vor einem künftig möglichen Wurf behandelt die KI
 die sichtbare Run-Quote als bedingt. Die normale Ende-des-Runs-
 Subroutine bleibt vom Würfelergebnis unabhängig.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c020.png).
+
+### CM-C022 · App 1022 · `chrysalid_matrix_cm-c022`
+
+Drehkreuz / Turnstile bleibt als Code Gate mit Stärke 0 gedruckt.
+Sentry und Wall zählen für andere Regeln, darunter die normale
+Icebreaker-Auswahl. Positive Stärkeeinflüsse werden einzeln
+ignoriert, nicht gegen negative verrechnet. Die Korp erhält den
+gedruckten Credit erst nach einer echten vollständigen Begegnung
+mit erfolgreichem Passieren, nicht beim bloßen Vorbeilaufen,
+dem Auslösen der Ende-des-Runs-Subroutine oder der Entfernung
+des ICE. Die öffentliche Chronik nennt die tatsächliche Auszahlung.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c022.png).

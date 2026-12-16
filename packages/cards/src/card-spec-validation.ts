@@ -118,6 +118,7 @@ const ENGINE_KEY_LIST = [
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -259,6 +260,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "fortRunWindows",
   "hiddenReplacementLongtail",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerSubtypeChange",
   "installTargetBinding",
@@ -1383,16 +1385,71 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         invalid(path, "requires credit and source maintenance costs");
     }
+  const passProfile = engine.multiSubtypeIcePass;
+  if (passProfile !== undefined) {
+    const path = "$cardSpec.engine.multiSubtypeIcePass";
+    const profile = closedObject(
+      passProfile,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "extraNonStrengthSubtypes",
+        "ignoreStrengthIncreases",
+        "corpCreditsAfterFullyBrokenPass",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      profile.kind !== "multi_subtype_ice_fully_broken_pass" ||
+      profile.visibility !== "public" ||
+      profile.ignoreStrengthIncreases !== true ||
+      profile.corpCreditsAfterFullyBrokenPass !== 1 ||
+      !Array.isArray(profile.extraNonStrengthSubtypes) ||
+      profile.extraNonStrengthSubtypes.join(",") !== "sentry,wall" ||
+      !Array.isArray(characteristics.subtypes) ||
+      characteristics.subtypes.join(",") !== "code_gate"
+    )
+      invalid(
+        path,
+        "requires printed Code Gate and a public bonus after passing completely broken ICE",
+      );
+  }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
   if (encounter?.kind === "roll_die_set_ice_subtype") {
     const path = "$cardSpec.engine.iceEncounter";
-    closedObject(encounter, new Set(["capabilityKey", "abilityKey", "addressability", "kind", "visibility",
-      "dieFaces", "defaultSubtype", "subtypesByPair"]), path);
-    if (identity.cardType !== "ice" || identity.side !== "corp" || encounter.visibility !== "public" ||
-      encounter.dieFaces !== 6 || encounter.defaultSubtype !== "code_gate" ||
-      !Array.isArray(encounter.subtypesByPair) || encounter.subtypesByPair.join(",") !== "sentry,wall,code_gate" ||
-      !Array.isArray(characteristics.subtypes) || !characteristics.subtypes.includes("x"))
-      invalid(path, "requires a six-sided public ICE-subtype roll and printed X");
+    closedObject(
+      encounter,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "kind",
+        "visibility",
+        "dieFaces",
+        "defaultSubtype",
+        "subtypesByPair",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      encounter.visibility !== "public" ||
+      encounter.dieFaces !== 6 ||
+      encounter.defaultSubtype !== "code_gate" ||
+      !Array.isArray(encounter.subtypesByPair) ||
+      encounter.subtypesByPair.join(",") !== "sentry,wall,code_gate" ||
+      !Array.isArray(characteristics.subtypes) ||
+      !characteristics.subtypes.includes("x")
+    )
+      invalid(
+        path,
+        "requires a six-sided public ICE-subtype roll and printed X",
+      );
   }
   if (encounter?.kind === "installed_card_count_strength_and_subroutines") {
     const path = "$cardSpec.engine.iceEncounter";

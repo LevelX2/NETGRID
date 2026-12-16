@@ -17,6 +17,17 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    isCardDefinitionId(
+      legalAction.payload?.fullyBrokenIcePassCreditSourceDefinitionId,
+    ) &&
+    typeof legalAction.payload?.fullyBrokenIcePassCreditsGained === "number"
+  ) {
+    context.fullyBrokenIcePassCreditSourceDefinitionId =
+      legalAction.payload.fullyBrokenIcePassCreditSourceDefinitionId;
+    context.fullyBrokenIcePassCreditsGained =
+      legalAction.payload.fullyBrokenIcePassCreditsGained;
+  }
+  if (
     typeof legalAction.payload?.iceEncounterSubtypeRolled === "string" &&
     isCardDefinitionId(
       legalAction.payload.iceEncounterSubtypeSourceDefinitionId,

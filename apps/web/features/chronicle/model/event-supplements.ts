@@ -65,6 +65,20 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.fullyBrokenIcePassCreditsGained === "number") {
+    const source = name(
+      firstDefinitionId(p, ["fullyBrokenIcePassCreditSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t("details.fullyBrokenIcePassCredits", {
+          source,
+          credits: p.fullyBrokenIcePassCreditsGained,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (typeof p.iceEncounterSubtypeRolled === "string") {
     const source = name(
       firstDefinitionId(p, ["iceEncounterSubtypeSourceDefinitionId"]),

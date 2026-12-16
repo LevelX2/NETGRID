@@ -244,6 +244,13 @@ export type CardMechanicalDefinition = {
   selfRezAdditionalCosts?: readonly CardSelfRezAdditionalCostImplementation[];
   selfRezWindows?: readonly CardSelfRezWindowImplementation[];
   iceEncounter?: CardIceEncounterImplementation;
+  multiSubtypeIcePass?: AddressableCapabilityContract & {
+    kind: "multi_subtype_ice_fully_broken_pass";
+    extraNonStrengthSubtypes: readonly ["sentry", "wall"];
+    ignoreStrengthIncreases: true;
+    corpCreditsAfterFullyBrokenPass: 1;
+    visibility: "public";
+  };
   icebreakerAbilities?: readonly CardIcebreakerAbilityImplementation[];
   /** Applies to the complete price of every use, including pump and break taxes. */
   icebreakerCreditSourceRestriction?: "stealth";
@@ -491,6 +498,7 @@ type AddressableMechanicalFamilyKey =
   | "fortRunWindows"
   | "hiddenReplacementLongtail"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerSubtypeChange"
   | "installTargetBinding"
