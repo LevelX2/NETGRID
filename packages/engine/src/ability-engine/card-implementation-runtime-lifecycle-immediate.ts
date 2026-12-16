@@ -10,20 +10,13 @@ import { recordRunnerInstallation } from "../mechanics/runner-installation-histo
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type { RuntimeEffectCollector } from "./card-implementation-runtime-core-deps";
-import type {
-  CardEffectImplementation,
-  CardLifecycleImplementation,
-} from "./definition-types";
+import type { CardEffectImplementation } from "./definition-types";
 
-export type ImmediateLifecycle = Exclude<
-  keyof CardLifecycleImplementation,
-  | "start_of_corp_turn"
-  | "start_of_runner_turn"
-  | "end_of_runner_turn"
-  | "on_runner_run_start"
-  | "on_other_runner_installation_leaves"
-  | "can_rez_at_start_of_corp_turn"
->;
+export type ImmediateLifecycle =
+  | "on_rez"
+  | "on_install"
+  | "on_score"
+  | "on_leave_play";
 
 export function cardImplementationLifecycleEffects(
   definition: CardDefinition,

@@ -38,6 +38,7 @@ export function openDamageResolutionWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
+  if (typeof event.payload.ignoredRunDamage === "number") return false;
   // Reihenfolge ist regelrelevant: vollständige Replacements gehen vor
   // Prevention/Boosts; PDCA ist der letzte kartenspezifische Ersatzpfad.
   if (openReplacementWindow(state, event, legalAction)) return true;
@@ -83,6 +84,7 @@ export function resolveDamageOperation(
   damageType: DamageType,
   amount: number,
   source: CardDefinitionId,
+  preventionSurcharge?: number,
 ): boolean {
   const request: Parameters<typeof createDamageImminentEvent>[1] = {
     damageId: damageResolutionId(state, source),
@@ -92,6 +94,22 @@ export function resolveDamageOperation(
     randomSource: ["c", source],
   };
   const event = createDamageImminentEvent(state, request);
+  if (preventionSurcharge !== undefined) {
+    if (
+      !Number.isSafeInteger(preventionSurcharge) ||
+      preventionSurcharge <= 0 ||
+      damageType !== "core" ||
+      amount !== 1 ||
+      !state.run?.accessedCardId
+    )
+      throw Error("prevention_surcharge_packet_invalid");
+    event.payload.damagePreventionSurcharge = preventionSurcharge;
+    legalAction.payload = {
+      ...legalAction.payload,
+      damagePreventionSurcharge: preventionSurcharge,
+      publicRevealDefinitionId: source,
+    };
+  }
   bindCardEffectEventSource(state, legalAction, source, event);
   if (captureDamageForQuote(state, event)) return true;
   if (openDamageResolutionWindow(state, event, legalAction)) return true;

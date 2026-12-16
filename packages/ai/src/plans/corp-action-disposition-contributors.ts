@@ -1,3 +1,4 @@
+import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
 import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
 import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
 import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-maintenance-access";
@@ -277,6 +278,23 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  if (
+    (candidate.semanticActionType === "score.agenda" ||
+      candidate.semanticActionType === "score.advance_card") &&
+    candidate.sourceCardInstanceId !== undefined &&
+    currentScoreWouldLoseOnBadPublicity(
+      input,
+      candidate.sourceCardInstanceId,
+    ) &&
+    !facts.corpExactExecutableNonEconomyPlanOwnsAction(domain, candidate)
+  ) {
+    add(
+      candidate.actionId,
+      "corp.score_agenda",
+      "corp_score_loses_on_bad_publicity",
+    );
+    return;
+  }
   const handArchiveDisposition =
     action && corpHandArchiveNoNeedDisposition(input, action);
   if (handArchiveDisposition) {

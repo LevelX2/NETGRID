@@ -1,3 +1,4 @@
+import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
@@ -165,7 +166,10 @@ export function handleRunEndCleanup(
   const spendCapShortfall = run
     ? applyRunCreditSpendCapShortfall(host, run, legalAction)
     : { handled: false, lostCredits: 0, shortfall: 0 };
-  if (run) queueHackCounterDecayForRunEnd(host.state);
+  if (run) {
+    settleRunnerRunCreditRepayments(host, run, legalAction);
+    queueHackCounterDecayForRunEnd(host.state);
+  }
   const runEndTrash = run
     ? applyRunEndTrashUsedBreakers(
         host,

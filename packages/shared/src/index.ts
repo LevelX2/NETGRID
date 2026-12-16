@@ -130,7 +130,10 @@ export type {
   VisibleAgendaStealCostQuote,
   VisibleCard,
 } from "./visible-card";
-export type { VisibleRunnerTraceSupportQuote } from "./player-board";
+export type {
+  VisibleRunnerTraceSupportQuote,
+  VisibleRunnerRunQuota,
+} from "./player-board";
 export {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   type CorpPunishRouteIncompleteReason,
@@ -253,6 +256,11 @@ export type {
   CardEffectDiscardContinuation,
   ChoiceContinuation,
   PendingChoice,
+} from "./pending-choices";
+export {
+  SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
 } from "./pending-choices";
 export type {
   ChoiceRequirement,

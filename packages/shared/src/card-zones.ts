@@ -47,6 +47,8 @@ export type CardInstance = {
   counters?: Partial<Record<CounterType, number>>;
   /** Credits actually paid by this installation, due at its next Runner turn start. */
   hostedCreditsSpentSinceRefresh?: number;
+  /** Replacements owed for actually spent Corp quality counters on this installation. */
+  spentQualityCountersAwaitingRefresh?: number;
   /** Installed finite credit source excluded from automatic payments until released. */
   hostedCreditsReserved?: true;
   /** Public installed state; repair is independent of active card text. */

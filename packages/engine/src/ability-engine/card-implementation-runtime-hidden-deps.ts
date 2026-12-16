@@ -12,12 +12,19 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeHiddenDependencies = {
+  shuffleRunnerPile: (
+    state: GameState,
+    legalAction: LegalAction,
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    pile: "stack" | "heap",
+  ) => CardEffectHiddenInfoResult;
   startPrivateLook: (
     state: GameState,
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;

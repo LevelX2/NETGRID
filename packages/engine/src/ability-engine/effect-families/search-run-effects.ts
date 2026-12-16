@@ -13,6 +13,7 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
       if (
         effect.filter !== "hardware" &&
         effect.filter !== "cyberpunk_resource" &&
+        effect.filter !== "resource" &&
         effect.filter !== "program" &&
         effect.filter !== "any_card" &&
         effect.filter !== "non_icebreaker_program"

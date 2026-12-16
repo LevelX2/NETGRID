@@ -1,3 +1,7 @@
+import {
+  currentCorpRenewableCounterPayout,
+  currentCorpRenewableCounterRez,
+} from "./renewable-source-counter-payout";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -333,6 +337,34 @@ export function corpEconomyDevelopmentCampaigns(
       const action = candidate
         ? actionsById.get(candidate.actionId)
         : undefined;
+      const renewable = currentCorpRenewableCounterRez(input, action);
+      if (candidate && renewable) {
+        signals.push({
+          kind: "develop_campaign",
+          needId: `economy-renewable-counter-rez:${card.instanceId}`,
+          sourceInstanceId: card.instanceId,
+          sourceDefinitionId: card.definitionId,
+          phase,
+          actionIds: [candidate.actionId],
+          cadence: {
+            kind: "renewable_counter_on_rez",
+            maximumSetupExecutions: 1,
+          },
+          payback: {
+            projectedCredits: renewable.deferredCredits,
+            setupCreditCost: 0,
+            projectedNetCredits: renewable.deferredCredits,
+            horizonTurns: 0,
+          },
+          completion: {
+            kind: "source_phase_reached",
+            expectedState: "installed_rezzed",
+          },
+          urgentForScore: false,
+          evidenceCode: "corp_visible_free_rez_prepares_renewable_marker_only",
+        });
+        return;
+      }
       const outcome =
         candidate && action
           ? rootRezCreditOutcomeProjectionStatus(candidate, action)
@@ -1407,6 +1439,7 @@ export function corpVisibleCardEconomyWithdrawals(
             expectedGrossCreditGain: repeatableProfile.credits,
           }
         : undefined;
+    const renewablePayout = currentCorpRenewableCounterPayout(input, action);
     const sourceIsAdmitted =
       sourceZone === "score_area"
         ? sourceCard?.known === true &&
@@ -1415,15 +1448,16 @@ export function corpVisibleCardEconomyWithdrawals(
           sourceCard?.known === true &&
           sourceCard.rezzed === true &&
           visibleKnownCardType(input, sourceCard) === "asset" &&
-          hint?.planRoles?.includes("remote_asset_economy") === true &&
-          hint.quality?.hintReviewed === true &&
-          hint.quality.strategyCovered === true &&
-          hint.quality.needsHumanReview !== true &&
-          sourceDefinitionId !== undefined &&
-          (repeatablePayout !== undefined ||
-            exactCurrentAllHostedCreditPayout ||
-            corpHostedCreditBankProfile(sourceDefinitionId) !== undefined ||
-            corpCounterCashoutProfile(sourceDefinitionId) !== undefined);
+          (renewablePayout !== undefined ||
+            (hint?.planRoles?.includes("remote_asset_economy") === true &&
+              hint.quality?.hintReviewed === true &&
+              hint.quality.strategyCovered === true &&
+              hint.quality.needsHumanReview !== true &&
+              sourceDefinitionId !== undefined &&
+              (repeatablePayout !== undefined ||
+                exactCurrentAllHostedCreditPayout ||
+                corpHostedCreditBankProfile(sourceDefinitionId) !== undefined ||
+                corpCounterCashoutProfile(sourceDefinitionId) !== undefined)));
     const hostedCreditPayout =
       action?.payload?.cardImplementationTakesHostedCredits === true &&
       (hostedCreditTakeMode === "up_to_amount_if_available" ||
@@ -1487,7 +1521,10 @@ export function corpVisibleCardEconomyWithdrawals(
       });
     }
     const admittedPayout =
-      hostedCreditPayout ?? advancementCounterPayout ?? repeatablePayout;
+      renewablePayout ??
+      hostedCreditPayout ??
+      advancementCounterPayout ??
+      repeatablePayout;
     const expectedPayoutMode =
       hostedCreditTakeMode === "all" ? "all_available" : "fixed";
     if (
@@ -1507,7 +1544,7 @@ export function corpVisibleCardEconomyWithdrawals(
       candidate.sourceKind !== "card" ||
       candidate.semanticActionType !== "economy.gain_credit" ||
       candidate.costProfile.costKnownStatus !== "known" ||
-      candidate.costProfile.additionalCosts.length > 0 ||
+      (candidate.costProfile.additionalCosts.length > 0 && !renewablePayout) ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.some(
         (issue) => issue !== "ability_unresolved",
@@ -1525,7 +1562,7 @@ export function corpVisibleCardEconomyWithdrawals(
       projection.netHandDelta !== 0 ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
-      projection.clickCost <= 0 ||
+      (projection.clickCost <= 0 && !renewablePayout) ||
       !Number.isSafeInteger(projection.creditCost) ||
       projection.creditCost !== candidate.costProfile.creditCost ||
       projection.creditCost < 0 ||

@@ -417,6 +417,7 @@ export function AccessRevealModal({
                           {
                             cardType: reveal.card?.type,
                             hasMoreAccesses: reveal.hasMoreAccesses,
+                            locale,
                           },
                         );
                         const displayLabel = accessDecisionDisplayLabel(
@@ -425,6 +426,7 @@ export function AccessRevealModal({
                           {
                             cardType: reveal.card?.type,
                             hasMoreAccesses: reveal.hasMoreAccesses,
+                            locale,
                           },
                         );
                         return (
@@ -463,6 +465,7 @@ export function AccessRevealModal({
                           {
                             cardType: reveal.card?.type,
                             hasMoreAccesses: reveal.hasMoreAccesses,
+                            locale,
                           },
                         )}
                       </span>

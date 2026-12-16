@@ -544,7 +544,12 @@ function defenseCandidates(
       if (phase === "clear_persistent_hazard_counter")
         return (
           candidate.semanticActionType === "counter.remove_trace_tag" ||
-          candidate.semanticActionType === "counter.remove_runner_hazard"
+          (candidate.semanticActionType === "counter.remove_runner_hazard" &&
+            (!candidate.actionTacticSignals.includes(
+              "survival.runner_run_quota",
+            ) ||
+              signals.runQuotaRemovalValues?.[candidate.actionId] !==
+                undefined))
         );
       if (phase === "prevent_damage")
         return (
@@ -580,7 +585,8 @@ function defenseCandidates(
                   phase === "fund_persistent_hazard_counter"
                 ? 85
                 : phase === "clear_persistent_hazard_counter"
-                  ? 90 - Math.min(20, candidate.costProfile.creditCost ?? 0)
+                  ? (signals.runQuotaRemovalValues?.[candidate.actionId] ??
+                    90 - Math.min(20, candidate.costProfile.creditCost ?? 0))
                   : phase === "build_reaction_reserve"
                     ? 70
                     : 20 +
@@ -885,7 +891,8 @@ function defensePhaseValue(
   if (phase === "clear_tags") return 80;
   if (phase === "fund_tag_clear") return RUNNER_TAG_CLEAR_FUNDING_VALUE;
   if (phase === "fund_persistent_hazard_counter") return 85;
-  if (phase === "clear_persistent_hazard_counter") return 90;
+  if (phase === "clear_persistent_hazard_counter")
+    return Math.max(90, ...Object.values(signals.runQuotaRemovalValues ?? {}));
   if (phase === "forgo_unsafe_run") return 60;
   if (phase === "forgo_exhausted_options") return 10;
   if (phase === "forgo_terminal_deck_pressure") return 10;

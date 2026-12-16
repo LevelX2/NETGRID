@@ -1,3 +1,4 @@
+import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
@@ -419,6 +420,7 @@ export function startCardImplementationAccessPaymentChoice(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentAvailable: false,
+      ...(cost.repeat ? { ambushPaymentScaled: true } : {}),
       ambushPaymentAmount: cost.amount,
       ambushPaidCost: 0,
       corpCreditsAfter: host.state.corp.credits,
@@ -444,37 +446,41 @@ export function startCardImplementationAccessPaymentChoice(
     presentationKey: "access_ability",
     kind: "select_option",
     options: [
-      {
-        id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        label:
-          cost.kind === "corp_may_pay_credits"
-            ? `${cost.amount} Credits zahlen`
-            : cost.kind === "trash_source"
-              ? "Fähigkeit nutzen und Quelle trashen"
-              : "Fähigkeit nutzen und Quelle tappen",
-        publicLabel: "Access-Ambush nutzen",
-        value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        metadata:
-          cost.kind === "corp_may_pay_credits"
-            ? {
-                creditCost: cost.amount,
-                optionKind: "pay_credits",
-                accessPaymentNoOpCertified:
-                  effect.effects.length > 0 &&
-                  effect.effects.every(
-                    (step) =>
-                      step.kind ===
-                      "add_counter_to_all_installed_runner_icebreakers",
-                  ) &&
-                  !host.state.runner.rig.programs.some((id) =>
-                    host.cards.cardHasSubtype(
-                      host.cards.definitionFor(id),
-                      "icebreaker",
-                    ),
-                  ),
-              }
-            : { optionKind: cost.kind },
-      },
+      ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+        ? accessDamagePackageOptions(effect, host.state.corp.credits)
+        : [
+            {
+              id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              label:
+                cost.kind === "corp_may_pay_credits"
+                  ? `${cost.amount} Credits zahlen`
+                  : cost.kind === "trash_source"
+                    ? "Fähigkeit nutzen und Quelle trashen"
+                    : "Fähigkeit nutzen und Quelle tappen",
+              publicLabel: "Access-Ambush nutzen",
+              value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              metadata:
+                cost.kind === "corp_may_pay_credits"
+                  ? {
+                      creditCost: cost.amount,
+                      optionKind: "pay_credits",
+                      accessPaymentNoOpCertified:
+                        effect.effects.length > 0 &&
+                        effect.effects.every(
+                          (step) =>
+                            step.kind ===
+                            "add_counter_to_all_installed_runner_icebreakers",
+                        ) &&
+                        !host.state.runner.rig.programs.some((id) =>
+                          host.cards.cardHasSubtype(
+                            host.cards.definitionFor(id),
+                            "icebreaker",
+                          ),
+                        ),
+                    }
+                  : { optionKind: cost.kind },
+            },
+          ]),
       {
         id: "decline",
         label: "Nicht zahlen",
@@ -491,6 +497,9 @@ export function startCardImplementationAccessPaymentChoice(
     ...(legalAction.payload ?? {}),
     ambushPaymentAvailable: true,
     ambushPaymentChoiceOpened: true,
+    ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+      ? { ambushPaymentScaled: true }
+      : {}),
     ...(cost.kind === "corp_may_pay_credits"
       ? { ambushPaymentAmount: cost.amount }
       : {
@@ -608,6 +617,25 @@ export function executeCardImplementationAccessEffectStep(
 ): void {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
+    case "allow_agenda_decline_for_credits":
+      // Setting up the access publishes only the required reveal. The
+      // currently accessed agenda pays when the disposition is resolved.
+      return;
+    case "clear_corp_bad_publicity": {
+      const amount = host.state.corp.badPublicity;
+      host.state.corp.badPublicity = 0;
+      resolvedEffects.push({
+        effectId: accessEffectId(definition, cardId, index, step.kind),
+        kind: "remove_bad_publicity",
+        visibility: step.visibility,
+        side: "corp",
+        amount,
+        corpBadPublicityAfter: 0,
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
     case "prohibit_accessed_fort_runs_until_turn_end": {
       const run = host.state.run;
       const breach = run?.breach;
@@ -634,11 +662,15 @@ export function executeCardImplementationAccessEffectStep(
       });
       return;
     }
+    case "damage_with_runner_prevention_surcharge":
     case "damage": {
       const suspended = host.damage.resolveDamageOperation(
         step.damageType,
         step.amount,
         definition.id,
+        step.kind === "damage_with_runner_prevention_surcharge"
+          ? step.preventionSurcharge
+          : undefined,
       );
       if (suspended) {
         host.state.pendingAccessEffectDamageContinuation = {

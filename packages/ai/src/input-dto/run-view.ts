@@ -337,6 +337,14 @@ export function projectRun(
                   ],
                 }
               : {}),
+            ...(typeof view.run.rezLockedVisibleIceId === "string" &&
+            view.servers.some((server) =>
+              server.ice.some(
+                (ice) => ice.instanceId === view.run?.rezLockedVisibleIceId,
+              ),
+            )
+              ? { rezLockedVisibleIceId: view.run.rezLockedVisibleIceId }
+              : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
               : {}),

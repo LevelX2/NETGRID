@@ -103,7 +103,8 @@ export function damagePreventionOption({
     });
   if (
     kind === "prevent_damage" &&
-    metadata?.preventionSourceIndex !== undefined &&
+    (metadata?.preventionSourceIndex !== undefined ||
+      typeof metadata?.damagePreventionSurcharge === "number") &&
     typeof metadata.creditCost === "number"
   )
     return actionPresentationText(

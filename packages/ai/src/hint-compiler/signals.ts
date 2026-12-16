@@ -35,6 +35,7 @@ export function derivedFunctionSignals(
     for (const effect of access.effects)
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       ) {
         signals.add(accessDamageAmbushSignal(effect.damageType));
@@ -787,6 +788,7 @@ export function derivedTacticSignals(
       }
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       )
         signals.add(accessDamageAmbushSignal(effect.damageType));

@@ -1,3 +1,6 @@
+import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
+import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
+import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
 import {
   activeCorpIceReserve,
   reservedIceIds,
@@ -177,6 +180,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.accessServerOverride;
     delete run.successfulRunServerOverride;
     delete run.successfulRunAccessReplacement;
+    delete run.successfulRunFortIceStrengthReduction;
     delete run.freeTrashAccessZones;
     delete run.conditionalAccessBonus;
     delete run.conditionalAccessBonusApplied;
@@ -282,6 +286,20 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   run = mustRun(host);
+  if (
+    run.successfulRunAccessReplacement === "reduce_fort_ice_strength_for_turn"
+  ) {
+    applySuccessfulRunFortIceStrengthReduction(host.state, legalAction);
+    host.run.finishRun(true, legalAction);
+    return {
+      handled: true,
+      accessSkipped: true,
+      replacementApplied: "reduce_fort_ice_strength_for_turn",
+      runFinished: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  }
   if (run.successfulRunAccessReplacement === "optional_runner_gain_credits") {
     const amount = run.successfulRunRunnerCreditGain;
     if (
@@ -358,6 +376,8 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  if (run.successfulRunAccessReplacement === "private_hq_operation_review")
+    return startSuccessfulRunHqOperationReview(host, run, legalAction);
   if (run.successfulRunAccessReplacement === "private_look_top_rd") {
     return startSuccessfulRunPrivateLookChoice(host, run, legalAction);
   }
@@ -460,6 +480,7 @@ export function enterAccessFromSuccessfulRun(
   }
   captureFortAccessLimit(host.state, run, legalAction);
   revealArchivesAtBreachStart(host, run, legalAction);
+  commitCyberpunkBreach(host.state, run, accessServerId, legalAction);
   const breach = buildBreachState(host.breach, run);
   if (breach.queue.length === 0) {
     host.run.finishRun(true, legalAction);

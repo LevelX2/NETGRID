@@ -340,6 +340,15 @@ export function deterministicOnPlayResourcePayload(
           ...(makeRunEffect.eventApproachIceExposeBeforeRez
             ? { eventApproachIceExposeBeforeRez: true }
             : {}),
+          ...(makeRunEffect.runnerCreditRepaymentAtRunEnd
+            ? {
+                runnerRunRepaymentDue:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd.credits,
+                runnerRunRepaymentMeatDamage:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd
+                    .unpreventableMeatDamage,
+              }
+            : {}),
           ...(makeRunEffect.runTemporaryCredits
             ? { runTemporaryCredits: makeRunEffect.runTemporaryCredits.amount }
             : {}),
@@ -477,6 +486,12 @@ export function cardImplementationConditionMet(
       return deps.runnerTrashedTransactionsThisTurn(state);
     case "runner_installed_resource_last_turn":
       return deps.runnerInstalledResourceLastTurn(state);
+    case "runner_accessed_unscored_agenda_this_turn":
+      return (state.runnerTurnFlags?.accessedAgendaIdsThisTurn ?? []).some(
+        (id) =>
+          !state.runner.scoreArea.includes(id) &&
+          !state.runnerTurnFlags?.stolenAgendaIdsThisTurn?.includes(id),
+      );
     case "runner_installed_program_or_hardware_this_turn":
       return runnerInstalledProgramOrHardwareThisTurn(state);
     case "runner_damaged_during_last_three_actions":

@@ -62,6 +62,7 @@ export type CorpAmbushSignal = {
     selectedOptionIds: string[];
     creditCost: number;
     noOpCertified: boolean;
+    variableDamage?: true;
     targetExpiry?: CorpAccessTargetExpiry;
     damageQuote?: import("@netgrid/shared").CorpAccessDamagePaymentQuote;
   };

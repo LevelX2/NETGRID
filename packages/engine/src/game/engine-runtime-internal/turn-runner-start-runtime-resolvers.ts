@@ -1,3 +1,4 @@
+import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
 import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
@@ -134,6 +135,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.stoleAgendaThisTurn = false;
     flags.stoleAgendaLastTurn = false;
     flags.stolenAgendaIdsThisTurn = [];
+    delete flags.accessedAgendaIdsThisTurn;
     flags.stolenAgendaAdvancementCountersThisTurn = 0;
     flags.stolenAgendaAdvancementCountersLastTurn = 0;
     flags.runnerReceivedTagThisTurn = false;
@@ -160,6 +162,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.delayedInstallStartTurnResolvedSourceIds = [];
     flags.runnerStartOfTurnResolvedSourceIds = [];
     delete flags.privateStackPreview;
+    delete flags.privateRdPreview;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;
@@ -533,6 +536,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       return;
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openTerritoryUpkeep(state, sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
     applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(

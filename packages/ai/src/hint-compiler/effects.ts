@@ -87,7 +87,12 @@ export function deriveHintEffects(
               conditional: true,
               target: "ice.source_installation_selected_subtype",
             }
-          : {}),
+          : modifier.appliesTo.noRezzedIceWithSamePrintedName
+            ? {
+                conditional: true,
+                target: "ice.no_rezzed_copy_with_same_printed_name",
+              }
+            : {}),
       });
     if (
       modifier.kind === "ice_strength" &&
@@ -129,6 +134,7 @@ export function deriveHintEffects(
       }
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       )
         effects.push({
@@ -137,7 +143,9 @@ export function deriveHintEffects(
           timing: "on_access",
           resource: hintDamageResource(effect.damageType),
           amount:
-            effect.kind === "damage" ? effect.amount : effect.minimumAmount,
+            effect.kind === "damage_from_source_advancement_counters"
+              ? effect.minimumAmount
+              : effect.amount,
           target: accessDamageAmbushSignal(effect.damageType),
         });
     }
@@ -1780,6 +1788,8 @@ function restrictedHostedCreditTarget(
       return "upgrade_trash";
     case "install_programs":
       return "program_install";
+    case "install_decks":
+      return "deck_install";
     case "remove_tags":
       return "tag_clear";
     case "play_events":

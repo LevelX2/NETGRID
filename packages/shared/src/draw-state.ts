@@ -58,7 +58,7 @@ export type CorpDrawContinuation =
     }
   | {
       kind: "corp_mandatory_draw";
-      mandatoryCardCount: 1;
+      mandatoryCardCount: 0 | 1;
       additionalCardCount: number;
       totalBaseDrawCount: number;
       mandatoryAgendaCardCount: number;

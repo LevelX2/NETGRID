@@ -27,6 +27,76 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
   if (
+    base.visibility === "public" &&
+    effect.kind === "gain_credits" &&
+    (effect.reason === "run_crew_ap_encounter" ||
+      effect.reason === "run_crew_ambush_access")
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const count = effect.crewResourceCount;
+    const amount = effect.amount;
+    if (
+      !source ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count <= 0 ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_run_crew_payout_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "run_crew_ap_encounter"
+          ? "details.runCrewApEncounterPayout"
+          : "details.runCrewAmbushAccessPayout",
+        { source, count, amount },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "ldl"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_ldl_run_counter_receipt_invalid");
+    return {
+      title: t("details.ldlCounterFromRun", { source, added, remaining }),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "quality"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_quality_counter_supply_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "start_of_turn"
+          ? "details.qualityCounterRefilled"
+          : "details.qualityCounterPlaced",
+        { source, added, remaining },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
     effect.kind === "lose_credits" &&
     effect.reason === "corp_operation_surcharge"
   ) {
@@ -180,7 +250,8 @@ export function chronicleEffectDetail(
   });
   if (
     effect.kind === "counter_change" &&
-    effect.reason === "ice_stealth_source_loss"
+    (effect.reason === "ice_stealth_source_loss" ||
+      effect.reason === "breaker_stealth_source_drain")
   ) {
     const target = publicCardTitle(d("cardDefinitionId"), catalog);
     const mutation = effect.counterMutation;
@@ -368,6 +439,121 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "matched_hand_discard")
+    return say(
+      effect.reason === "corp_discarded"
+        ? "matchedCorpDiscardDone"
+        : effect.reason === "runner_discarded"
+          ? "matchedRunnerDiscardDone"
+          : "matchedHandDiscardDeclined",
+      {
+        count: known(n("amount")),
+        matched: known(n("requiredMatchingDiscard")),
+      },
+      "card",
+    );
+  if (effect.kind === "runner_run_ice_rez_lock")
+    return say(
+      "runnerRunIceRezLock",
+      {
+        server: s("serverLabel") ?? s("serverId") ?? t("card.unknown"),
+        position: known(n("icePosition")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_strength_bound_ice_trash")
+    return say(
+      "runnerStrengthBoundIceTrash",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        cost:
+          publicCardTitle(d("paidCardDefinitionId"), catalog) ??
+          t("card.unknown"),
+        strength: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_breaker_stealth_drain")
+    return say(
+      "runnerBreakerStealthDrain",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_strength_bound_bypass")
+    return say(
+      effect.reason === "stealth_ice_pass"
+        ? "runnerStealthPassedIce"
+        : "runnerStealthBoostedForPass",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "corp_root_departure")
+    return say(
+      effect.reason === "overwrite"
+        ? "corpRootDepartureDraw"
+        : effect.reason === "discard_offered"
+          ? "corpRootDepartureDiscardOffered"
+          : "corpRootDepartureDiscardDone",
+      {
+        markers: known(effect.advancementCounterCount),
+        amount: known(n("amount")),
+      },
+      "run",
+    );
+  if (effect.kind === "run_unbroken_subroutine_damage")
+    return say(
+      effect.reason === "damage_window_opened"
+        ? "unbrokenRoutineDamageOffered"
+        : "unbrokenRoutineDamageApplied",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        number: known(
+          n("subroutineIndex") === undefined
+            ? undefined
+            : n("subroutineIndex")! + 1,
+        ),
+        amount: known(n("amount")),
+        trashed: known(n("cardsTrashed")),
+      },
+      "danger",
+    );
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_offered")
+    return say("encounterStrengthCopyOffered", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_declined")
+    return say("encounterStrengthCopyDeclined", {}, "run");
+  if (effect.kind === "ice_strength_copy")
+    return say(
+      "encounterStrengthCopied",
+      {
+        target: publicCardTitle(d("cardDefinitionId"), catalog) ?? "",
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "damage_prevention_surcharge_paid"
+  )
+    return say(
+      "paidPreventionSurcharge",
+      { total: known(n("paidCredits")) },
+      "danger",
+    );
+  if (effect.kind === "gain_credits" && effect.reason === "agenda_not_stolen")
+    return say("agendaNotStolenCredits", {}, "economy");
   if (
     effect.kind === "gain_credits" &&
     effect.reason === "start_of_turn" &&
@@ -484,7 +670,29 @@ export function chronicleEffectDetail(
     };
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
-  if (effect.kind === "bad_publicity")
+  if (
+    effect.kind === "counter_change" &&
+    effect.counterType === "franchise" &&
+    [
+      "mandatory_draw_skip_funded",
+      "mandatory_draw_skipped",
+      "mandatory_draw_skip_declined",
+    ].includes(effect.reason ?? "")
+  ) {
+    const balance = n("remainingCounters");
+    if (balance === undefined)
+      throw Error("chronicle_franchise_counter_balance_missing");
+    const wording =
+      effect.reason === "mandatory_draw_skip_funded"
+        ? "franchiseFunded"
+        : effect.reason === "mandatory_draw_skipped"
+          ? "franchiseSkipped"
+          : "franchiseKept";
+    return say(wording, { balance }, "turn");
+  }
+  if (effect.kind === "remove_bad_publicity")
+    return say("badPublicityCleared", {}, "danger");
+  if (effect.kind === "bad_publicity" || effect.kind === "add_bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
     effect.kind === "counter_change" &&
@@ -809,6 +1017,8 @@ const SUBROUTINE_OUTCOMES = new Set([
   "initiate_trace",
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
+  "set_run_unbroken_subroutine_damage",
   "set_run_future_end_the_run_subroutine",
   "set_run_active_ice_program_trash",
   "set_run_future_strength_bonus",

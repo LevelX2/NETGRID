@@ -1,3 +1,4 @@
+import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
 import { type OptionContext, optionContext } from "./option-context";
 import {
@@ -86,6 +87,33 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
+    case "runner_license_archives_shuffle":
+      return actionPresentationText(
+        locale,
+        option.value === "shuffle"
+          ? "choiceLicenseShuffleArchives"
+          : "choiceLicenseKeepArchives",
+      );
+    case "runner_license_breaker_trash": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceLicenseBreakerDecline");
+      const targets = String(metadata?.licenseTrashTargetDefinitionIds ?? "")
+        .split(",")
+        .map(Number);
+      if (
+        targets.length < 1 ||
+        targets.length > 2 ||
+        !targets.every(isCardDefinitionId)
+      )
+        throw Error("license_breaker_trash_presentation_unbound");
+      return actionPresentationText(locale, "choiceLicenseBreakerTarget", {
+        targets: targets
+          .map((id) =>
+            requirePublicCardTitle(id, cardPresentationsById, normalizedLocale),
+          )
+          .join(" + "),
+      });
+    }
     case "unique_cleanup":
       return uniqueCleanupOption(data);
     case "generic_select_option":
@@ -206,6 +234,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (option.value === 0 && metadata?.amount === 0)
         return actionPresentationText(locale, "choiceDeclineDraw");
       return extraDrawOption(data);
+    case "franchise_mandatory_draw":
+      return actionPresentationText(
+        locale,
+        option.id === "skip"
+          ? "choiceSkipMandatoryDraw"
+          : "choiceKeepMandatoryDraw",
+      );
     case "extra_draw":
       return extraDrawOption(data);
     case "pdca_damage_replacement":
@@ -387,6 +422,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
       return undefined;
+    case "encounter_strength_copy":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceEncounterCopyDecline");
+      return actionPresentationText(locale, "choiceEncounterCopy", {
+        card: option.label,
+        strength: Number(metadata?.strength),
+        cost: Number(metadata?.creditCost),
+      });
     case "encounter_strength_counter":
       if (optionPresentation(option) === "use")
         return actionPresentationText(locale, "choiceEncounterStrengthAdd", {
@@ -460,11 +503,56 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.presentationKey === "corp_run_start_counter_rez") {
+    if (option.value === "pass")
+      return actionPresentationText(locale, "choiceRunStartCounterDecline");
+    const credits = option.metadata?.creditCost;
+    if (option.value !== "rez" || typeof credits !== "number")
+      throw Error("corp_run_start_counter_rez_display_option_missing");
+    return actionPresentationText(locale, "choiceRunStartCounterPay", {
+      credits,
+    });
+  }
+  if (choice.presentationKey === "corp_shuffle_rd_after_runner_inspection") {
+    if (option.value !== "shuffle" && option.value !== "decline")
+      throw Error("corp_rd_shuffle_presentation_option_missing");
+    return actionPresentationText(
+      locale,
+      option.value === "shuffle"
+        ? "choiceRunnerInspectionShufflePay"
+        : "choiceRunnerInspectionShuffleDecline",
+    );
+  }
+
   if (
     isHqBottomCardChoice(choice) &&
     option.metadata?.optionKind === "overload_without_targets"
   )
     return actionPresentationText(locale, "choiceHqBottomOverloadZero");
+  if (choice.presentationKey === "scored_run_start_tag_toll") {
+    const credits = option.metadata?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("scored_run_toll_presentation_amount_missing");
+    if (option.value !== "pay" && option.value !== "end")
+      throw Error("scored_run_toll_presentation_option_missing");
+    return actionPresentationText(
+      locale,
+      option.value === "pay"
+        ? "choiceScoredRunStartTagTollPay"
+        : "choiceScoredRunStartTagTollEnd",
+      { credits },
+    );
+  }
+  if (choice.presentationKey === "runner_territory_upkeep") {
+    if (option.value === "pay") {
+      const cost = option.metadata?.creditCost;
+      if (typeof cost !== "number")
+        throw Error("territory_upkeep_display_cost_missing");
+      return actionPresentationText(locale, "choiceTerritoryPay", { cost });
+    }
+    if (option.value === "trash")
+      return actionPresentationText(locale, "choiceTerritoryTrash");
+  }
   const data = optionContext(
     choice,
     option,

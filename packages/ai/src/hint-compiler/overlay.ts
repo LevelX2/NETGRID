@@ -644,7 +644,10 @@ export function deriveGenericTypedHintOverlay(
         (modifier.appliesTo.cardType === "program"
           ? modifier.appliesTo.fromZone !== "grip"
           : !modifier.appliesTo.requiredSubtype ||
-            !modifier.appliesTo.excludedSubtype) ||
+            (modifier.appliesTo.excludedSubtype !== undefined &&
+              (!modifier.appliesTo.excludedSubtype ||
+                modifier.appliesTo.excludedSubtype ===
+                  modifier.appliesTo.requiredSubtype))) ||
         !Number.isSafeInteger(modifier.amount) ||
         modifier.amount < 0
       )

@@ -7,9 +7,13 @@ import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
+import { resolveQueuedRunnerLicenseTrash } from "../install/runner-license-trash";
+import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-actions";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
+import { resumeCorpHardwareTrashDamage } from "../play/corp-hardware-trash-damage";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
 import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -483,6 +487,58 @@ export function configureActionRuntimeBootstrap({
       applyAction: applyActionFromGame,
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
+      afterRunnerDepartureReactions: (state, legalAction) => {
+        resolveQueuedRunnerLicenseTrash(state, legalAction, {
+          drawRunnerCards: runtimePorts.drawRunnerCards,
+          applyRunnerDrawSummaryPayload:
+            runtimePorts.applyRunnerDrawSummaryPayload,
+        });
+        if (
+          legalAction.payload?.licenseActionDebtStage === "corp_trash" &&
+          state.activeSide === "runner" &&
+          state.timingPoint === "runner_action.main" &&
+          !state.run &&
+          !state.pendingChoice
+        )
+          runtimePorts.consumeRunnerFutureActionDebt(
+            state,
+            (legalAction.resolvedEffects ??= []),
+          );
+        if (
+          resumeCorpHardwareTrashDamage(state, legalAction, (id, amount) =>
+            cardImplementationRuntimeDeps.unpreventableDamageRunner(
+              state,
+              legalAction,
+              id,
+              "meat",
+              amount,
+            ),
+          )
+        )
+          resumeFirstDamageRewards(state, legalAction);
+        const swap = state.pendingRunnerProgramSwap;
+        if (!swap || swap.returnedProgramId !== swap.programCardId) return;
+        const route = resumeExactFreeProgramReinstall(
+          mainActionHostComposition.runnerMainActionGenerationHost(state),
+        );
+        if (!route) return;
+        installCard(runtimePorts.installCardHost(state), route);
+        if (route.resolvedEffects?.length)
+          (legalAction.resolvedEffects ??= []).push(...route.resolvedEffects);
+        if (state.pendingChoice && state.pendingRunnerProgramSwap)
+          state.choiceContinuationOriginAction = route;
+        legalAction.payload = {
+          ...legalAction.payload,
+          ...Object.fromEntries(
+            ["tagsAdded", "runnerTagsAfter", "preventedTags"].flatMap((key) =>
+              typeof route.payload?.[key] === "number"
+                ? [[key, route.payload[key]]]
+                : [],
+            ),
+          ),
+          programInstallContinuationOpened: !!state.pendingRunnerProgramSwap,
+        };
+      },
       afterPerformAction: (state, legalAction) => {
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,
@@ -606,6 +662,10 @@ export function configureActionRuntimeBootstrap({
       corp: { scoredAgendaFlowHost: runtimePorts.scoredAgendaFlowHost },
       run: {
         startRunActionExecutionHost: runtimePorts.startRunActionExecutionHost,
+        runnerEncounterActionHostForState:
+          runtimePorts.runnerEncounterActionHostForState,
+        trashRunner: runtimePorts.trashRunnerInstalledCardToHeap,
+        trashCorp: runtimePorts.trashCorpInstalledCardToArchives,
         runMovementHostForState: runtimePorts.runMovementHostForState,
         runnerBreakerActionExecutionHost:
           runtimePorts.runnerBreakerActionExecutionHost,

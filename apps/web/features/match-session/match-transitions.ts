@@ -68,6 +68,7 @@ export function matchTransitions({
     const binding = setSession(nextSession);
     showView(view, binding);
     storage.persist(nextSession, sessionState.getSnapshot().view ?? undefined);
+    return view;
   }
   return { showView, openHost, openJoined, setSession, sessionState, storage };
 }

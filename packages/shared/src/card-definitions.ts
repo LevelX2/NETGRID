@@ -84,6 +84,8 @@ export type SubroutineType =
   | "trash_installed_program_unless_runner_pays"
   | "set_run_encounter_tax"
   | "set_run_break_subroutine_cost_modifier"
+  | "set_run_rip_break_subroutine_cost_modifier"
+  | "set_run_unbroken_subroutine_damage"
   | "set_run_future_end_the_run_subroutine"
   | "set_run_active_ice_program_trash"
   | "runner_lose_stealth_credits_from_each_source"

@@ -83,6 +83,151 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (
+    action.type === "install_card" &&
+    action.payload?.runnerDeckInstallPayment === true
+  ) {
+    const amount = action.payload.runnerInstallPaymentHostedCredits;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("deck_install_payment_label_unbound");
+    return actionPresentationText(
+      locale,
+      amount ? "actionInstallDeckWithBits" : "actionInstallDeckWithoutBits",
+      { amount },
+    );
+  }
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "license_trash_rd_top"
+  )
+    return actionPresentationText(locale, "actionLicenseTrashRdTop");
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "license_break_encounter"
+  )
+    return actionPresentationText(locale, "actionLicenseEncounterBreak");
+  const licenseSubtype = action.payload?.licenseAgendaSubtype;
+  if (
+    (action.type === "install_card" || action.type === "trigger_ability") &&
+    (licenseSubtype === "black_ops" ||
+      licenseSubtype === "gray_ops" ||
+      licenseSubtype === "research")
+  ) {
+    const subtypeLabel = actionPresentationText(
+      locale,
+      licenseSubtype === "black_ops"
+        ? "actionLicenseAgendaBlackOps"
+        : licenseSubtype === "gray_ops"
+          ? "actionLicenseAgendaGrayOps"
+          : "actionLicenseAgendaResearch",
+    );
+    return actionPresentationText(
+      locale,
+      action.type === "install_card"
+        ? "actionInstallAgendaLicense"
+        : "actionChangeAgendaLicense",
+      { subtype: subtypeLabel },
+    );
+  }
+  const zeroSubtype =
+    action.payload?.cardImplementationRunBaseStrengthZeroSubtype;
+  if (
+    action.type === "activated_card_ability" &&
+    (zeroSubtype === "code_gate" || zeroSubtype === "wall")
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("license_base_strength_run_target_missing");
+    return actionPresentationText(locale, "actionLicenseRunBaseZero", {
+      server: localizedServerDisplayLabel(server, locale),
+      ice: actionPresentationText(
+        locale,
+        zeroSubtype === "code_gate"
+          ? "actionLicenseIceCodeGates"
+          : "actionLicenseIceWalls",
+      ),
+    });
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    typeof action.payload?.protectedRunEncounterStrengthIncrease === "number"
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("protected_run_target_server_missing");
+    return actionPresentationText(locale, "actionProtectedRun", {
+      server: localizedServerDisplayLabel(server, locale),
+      strength: action.payload.protectedRunEncounterStrengthIncrease,
+    });
+  }
+  if (
+    action.type === "play_event" &&
+    typeof action.payload?.runRezLockTargetPosition === "number"
+  ) {
+    const server = serverTargetIdForAction(action);
+    if (!server) throw Error("run_rez_lock_target_server_missing");
+    return actionPresentationText(locale, "actionRunAndLockIceRez", {
+      server: localizedServerDisplayLabel(server, locale),
+      position: action.payload.runRezLockTargetPosition,
+    });
+  }
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number"
+  ) {
+    const remaining = action.payload.cyberpunkBreachFreeTrashes;
+    if (
+      typeof remaining !== "number" ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < 1
+    )
+      throw Error("action_cyberpunk_trash_budget_invalid");
+    return actionPresentationText(locale, "actionCyberpunkBreachTrash", {
+      remaining,
+    });
+  }
+  if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
+    const language = locale === "de" ? "de" : "en";
+    const cost = publicCardTitle(
+      Number(action.payload.stealthTrashCostDefinitionId),
+      cardPresentationsById,
+      language,
+    );
+    const target = publicCardTitle(
+      Number(action.payload.targetIceDefinitionId),
+      cardPresentationsById,
+      language,
+    );
+    if (!cost || !target) return normalizeVisibleTerms(action.label);
+    return actionPresentationText(locale, "actionTrashStealthToTrashIce", {
+      cost,
+      target,
+      n: String(action.payload.stealthTrashCostOption),
+      total: String(action.payload.stealthTrashCostOptions),
+    });
+  }
+  if (
+    action.type === "break_subroutine" &&
+    action.payload?.breakerDrainsAllStealthOnUse === true
+  ) {
+    return actionPresentationText(locale, "actionTrashBreakDrainStealth", {
+      count: action.subroutineIndexes?.length ?? 0,
+    });
+  }
+  if (
+    action.payload?.runnerAbility === "paid_strength_bound_stealth_pass" ||
+    action.payload?.runnerAbility === "paid_strength_bound_stealth_boost"
+  ) {
+    return actionPresentationText(
+      locale,
+      action.payload.runnerAbility === "paid_strength_bound_stealth_pass"
+        ? "actionStealthStrengthPass"
+        : "actionStealthStrengthBoost",
+      {},
+    );
+  }
   if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
     const id = action.payload.sourceDefinitionId;
     const target =
@@ -207,8 +352,15 @@ export function actionButtonLabel(
       return normalizeVisibleTerms(action.label || "Run fortsetzen");
     case "access_card":
       return "Zugriff auf Karte";
-    case "decline_trash":
-      return "Zugriff abschließen";
+    case "decline_trash": {
+      const gain = action.payload?.accessAgendaDeclineGainCredits;
+      return typeof gain === "number" && Number.isSafeInteger(gain) && gain >= 0
+        ? `Agenda nicht stehlen · ${gain} Credits erhalten`
+        : typeof action.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+            "number"
+          ? "Agenda freiwillig nicht stehlen"
+          : "Zugriff abschließen";
+    }
     case "steal_agenda":
       return stealAgendaActionButtonLabel(action);
     case "advance_card":

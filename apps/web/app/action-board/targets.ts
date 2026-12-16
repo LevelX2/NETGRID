@@ -147,9 +147,11 @@ function programSwapActionTargetDetail(
   cardPresentationsById: PublicCardPresentationsById | undefined,
   locale: AppLocale,
 ): string | null {
+  const kind = action.payload?.cardImplementationEffectKind;
+  const reinstall = kind === "return_and_reinstall_same_program";
   if (
-    action.payload?.cardImplementationEffectKind !==
-    "return_installed_program_then_install_grip_program"
+    !reinstall &&
+    kind !== "return_installed_program_then_install_grip_program"
   )
     return null;
   const cards = visibleActionCards(view);
@@ -175,15 +177,17 @@ function programSwapActionTargetDetail(
       ? title + " · " + (zone.indexOf(card) + 1)
       : title;
   };
-  const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
+  const targets = reinstall
+    ? targetTitle(action.payload?.targetCardId)
+    : `${targetTitle(action.payload?.targetCardId)} → ${targetTitle(action.payload?.secondTargetCardId)}`;
   const routes: string[] = [];
-  if (typeof action.payload.hostOnCardId === "string")
+  if (typeof action.payload?.hostOnCardId === "string")
     routes.push(
       actionPresentationText(locale, "actionInstallIn", {
         target: targetTitle(action.payload.hostOnCardId),
       }),
     );
-  if (action.payload.runnerProgramTrashBeforeInstall === true)
+  if (action.payload?.runnerProgramTrashBeforeInstall === true)
     routes.push(
       actionPresentationText(locale, "actionInstallWithProgramTrash"),
     );

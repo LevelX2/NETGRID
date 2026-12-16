@@ -1,3 +1,7 @@
+import { territorySearchFacts } from "../actions/territory-search-facts";
+import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
+import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
+import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
 import {
   currentRunnerReserveTradePreparation,
   currentRunnerReserveTradeSelection,
@@ -41,7 +45,10 @@ import {
   currentScoredIceInstallSelection,
   scoredIceInstallSource,
 } from "../corp/defense/scored-ice-install";
-import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
+import {
+  currentRunnerProgramSwapFacts,
+  currentRunnerProgramSwapInstallProjection,
+} from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
   currentDefenseIceRezPayment,
@@ -619,7 +626,92 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (
+    territorySearchFacts(input, action) &&
+    quoted.clickCost === 1 &&
+    quoted.creditCost === 0 &&
+    extras.length === 0
+  )
+    return { liquidCreditCost: 0, boundaryKind: "private_observation" };
+  if (action.payload?.runnerDiscardHardwareSalvage === true) {
+    const q = runnerHardwareSalvageFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === 0 &&
+      quoted.clickCost === 1
+    )
+      return {
+        liquidCreditCost: 0,
+        runnerCreditGain: q.credits,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: q.card.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
+  if (action.payload?.runnerCoreDamageRepair === true) {
+    const q = coreDamageRepairFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === q.spec.cost.credits &&
+      quoted.clickCost === q.spec.cost.clicks
+    )
+      return {
+        liquidCreditCost: q.spec.cost.credits,
+        boundaryKind: "engine_continuation",
+        handCapacityDelta: 1,
+      };
+    return undefined;
+  }
+  if (action.payload?.runnerDiscardPriceInspection === true) {
+    const facts = discardPriceHqInspectionFacts(input, action);
+    if (
+      facts &&
+      quoted.clickCost === 1 &&
+      quoted.creditCost === 0 &&
+      extras.length === 0
+    )
+      return {
+        liquidCreditCost: 0,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: facts.discard.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
+    const verified = currentRunnerProgramSwapFacts(input, action);
+    if (verified?.reinstall)
+      return extras.length === 1 &&
+        extras[0] === "returnProgramToGripCardId" &&
+        quoted.clickCost === 1 &&
+        quoted.creditCost === 0
+        ? {
+            liquidCreditCost: 0,
+            boundaryKind: "engine_continuation",
+            // Only the played card is committed. Departure prevention, installation
+            // triggers and the tag must be read from the next real Engine state.
+            knownZoneMoves: [
+              {
+                instanceId: verified.source.instanceId,
+                fromZoneId: "own_hand",
+                toZoneId: "projected_committed",
+              },
+            ],
+          }
+        : undefined;
     const f = currentRunnerProgramSwapInstallProjection(input, action);
     if (
       f &&

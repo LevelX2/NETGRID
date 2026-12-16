@@ -99,6 +99,14 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** A run already counted for the beginning-of-run credit sources. */
+  corpRunStartCounterHandled?: true;
+  /** Private queue for the Corp's one-shot opening rez choices; never projected. */
+  corpRunStartCounterRezWindow?: {
+    options: CardInstanceId[];
+    offeredSourceId?: CardInstanceId;
+  };
+
   nextApproachRezDiscounts?: NextApproachRezDiscount[];
   lastIcePassage?: IcePassageReceipt;
   encounterPassageContext?: {
@@ -177,9 +185,20 @@ export type RunState = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
+  /** One central breach; counts are committed only when that breach opens. */
+  cyberpunkBreach?: {
+    serverId: "hq" | "rd";
+    accessSubtype: "cop" | "tech";
+    sourceDefinitionId: CardDefinitionId;
+    accessBonus?: number;
+    initialFreeTrashes?: number;
+    freeTrashesRemaining?: number;
+  };
   virusAccessTrashCounterUses?: Array<{
     counterType: Extract<PurgeableRunnerVirusCounterType, "garbage">;
     removeAtRunEnd: number;
@@ -191,10 +210,13 @@ export type RunState = {
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"
+    | "private_hq_operation_review"
     | "archives_faceup_to_rd"
     | "trash_rezzed_ice_on_fort_and_tag_runner"
     | "runner_gain_agenda_point"
-    | "reveal_rd_until_agenda_store_in_hq";
+    | "reveal_rd_until_agenda_store_in_hq"
+    | "reduce_fort_ice_strength_for_turn";
+  successfulRunFortIceStrengthReduction?: { serverId: "rd"; amount: number };
   conditionalAccessBonus?: {
     kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
@@ -206,6 +228,13 @@ export type RunState = {
   /** Frozen at success, before post-success reactions; never inferred from markers. */
   runnerMaintenanceEntryAtSuccess?: boolean;
   corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
+  /** Program-independent payout bound to one played Prep and one run. */
+  crewOccurrencePayout?: {
+    sourceDefinitionId: CardDefinitionId;
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+    gainCount: number;
+  };
   traceAttemptedThisRun?: boolean;
   badPublicityRunAftermath?:
     | {
@@ -343,6 +372,13 @@ export type RunState = {
   hiddenRunnerResourceAccessStartServerId?: Exclude<ServerId, "new_remote">;
   hiddenRunnerResourceAccessStartWindowClosed?: boolean;
   badPublicityCredits?: number;
+  /** Fixed nominal repayments, never limited to the unspent advance. */
+  runnerCreditRepaymentsAtRunEnd?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    credits: number;
+    unpreventableMeatDamage: number;
+  }[];
   runnerRunTemporaryCredits?: {
     sourceDefinitionId: CardDefinitionId;
     remaining: number;
@@ -368,6 +404,8 @@ export type RunState = {
   runTraceLinkBonus?: number;
   runTraceLinkBonusSourceDefinitionId?: CardDefinitionId;
   bypassFirstIceRemaining?: boolean;
+  /** This installation alone cannot be rezzed during the current run. */
+  rezLockedIceId?: CardInstanceId;
   /** One next-approach receipt per resolution, scoped to this run and target installation. */
   nextApproachBypasses?: Array<{
     sourceCardInstanceId: CardInstanceId;
@@ -379,6 +417,19 @@ export type RunState = {
   encounterTaxSourceDefinitionId?: CardDefinitionId;
   breakSubroutineAdditionalCost?: number;
   breakSubroutineAdditionalCostSourceDefinitionId?: CardDefinitionId;
+  /** Each resolved subroutine is independently in force until this run ends. */
+  runRipBreakCostModifiers?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+  }>;
+  runUnbrokenSubroutineDamageSources?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    sourceCardInstanceId: CardInstanceId;
+    amount: number;
+  }>;
+  /** Number of the already-started damage packets per subroutine in this encounter. */
+  encounterUnbrokenSubroutineDamageProgress?: Record<number, number>;
   runDurationAdditionalSubroutineModifiers?: Array<{
     modifierId: string;
     sourceCardInstanceId: CardInstanceId;
@@ -547,6 +598,10 @@ export type RunState = {
   iceRepositionUsedSourceIdsThisRun?: CardInstanceId[];
   /** Present only before the first encounter/pass of the current run. */
   startOfRunIceRepositionOpen?: true;
+  scoredRunStartToll?: {
+    stage: "pending" | "settled";
+    paidSourceIds: CardInstanceId[];
+  };
   discountedRezUsedSourceIdsThisRun?: CardInstanceId[];
   temporaryDiscountedRezzedIceIds?: CardInstanceId[];
   successfulRunInterventionUsedSourceIds?: CardInstanceId[];

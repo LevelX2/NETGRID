@@ -1,3 +1,5 @@
+import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
+import { runnerDeckCreditDevelopments } from "./deck-credit-development";
 import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
 import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
@@ -12,6 +14,7 @@ import {
 import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
+import { coreDamageRepairDevelopments } from "./core-damage-repair";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
 import { runnerCentralMultiaccessRepairDevelopments } from "./central-multiaccess-repair";
@@ -859,11 +862,14 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...coreDamageRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
+    ...runnerHeapShuffleRecoveryDevelopments(input, candidates),
     ...runnerHardwareBundleDevelopments(input),
     ...runnerHardwareDiscountDevelopments(input),
     ...runnerFragileHardwareDevelopments(input),
+    ...runnerDeckCreditDevelopments(input),
     ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,

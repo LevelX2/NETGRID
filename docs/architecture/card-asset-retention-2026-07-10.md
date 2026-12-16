@@ -202,7 +202,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die 74 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 124 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,7 +211,7 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die 74 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
+bindet die 124 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
@@ -221,14 +221,14 @@ CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 148 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 248 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
 und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
 Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
 bereits vorliegenden, unveränderten Kartenbilder weiter an ihre verifizierten
-Hashes; der anschließende Familiencheck umfasst alle 42 Fassungen.
+Hashes. Der damalige Familiencheck umfasste 42 Fassungen.
 
 AutoCyph™ Prototype ergänzt eine neue Illustration und zwei nach denselben
 Layouts gerenderte Decoder-Vollkarten, jeweils mit eigenem SHA-256. Der
@@ -245,10 +245,10 @@ Rasteradapter die kanonisch berechnete SVG-Textbreite durch eine gleichwertige
 horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
 Layoutberechnung wird nicht geändert.
 
-Alle neuen Bilder wurden visuell geprüft. Der reguläre Quellen-/Hashcheck
-validiert 84 Fassungen; die gemeinsame Aktivierung prüft alle registrierten
-Familien einschließlich vollständiger Bilddekodierung. Bei der Runner-Ergänzung
-blieben die bisherigen 30 Bilder und der erste Erzeugungsnachweis unverändert.
+Der Quellen- und Hashcheck dieser früheren Ergänzung umfasste 84 Fassungen.
+Die gemeinsame Aktivierung prüft alle registrierten Familien einschließlich
+vollständiger Bilddekodierung. Bei der Runner-Ergänzung blieben die bisherigen
+30 Bilder und der erste Erzeugungsnachweis unverändert.
 
 Gladiator 2.0 verwendet die unveränderte native ImageGen-PNG-Ausgabe (SHA-256 im Illustrationsmanifest) und den gemeinsamen Sentry-Rahmen. Beide Sprachfassungen wurden für Lesbarkeit, Kartenwerte und Motivbeschnitt geprüft.
 

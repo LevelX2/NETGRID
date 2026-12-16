@@ -1,3 +1,5 @@
+import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
+import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
@@ -603,14 +605,50 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
-  if (choice.source === "runner_start.private_inspection_stack_view") {
+  if (choice.source === SUCCESSFUL_RUN_HQ_OPERATION_REVIEW) {
+    const receipt = choice.privateHqOperationReview;
+    const run = state.run;
+    if (
+      !receipt ||
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      run?.runId !== receipt.runId ||
+      !run.successful ||
+      run.breach ||
+      run.successfulRunAccessReplacement !== "private_hq_operation_review" ||
+      run.successfulRunSourceDefinitionId !== choice.sourceCardDefinitionId ||
+      !state.corp.hq.includes(cardId) ||
+      receipt.hqIds[choice.options.indexOf(option)] !== cardId
+    )
+      throw Error("private_hq_operation_review_view_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
+  if (choice.source === DISCARD_PRICE_HQ_VIEW) {
     if (option.value === "done") return undefined;
+    if (
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      !choice.discardPriceHqInspection ||
+      option.selectable !== false ||
+      !state.corp.hq.includes(cardId)
+    )
+      throw Error("discard_price_hq_view_unbound");
+    return visibleOwnCard(state, cardId);
+  }
+  if (
+    choice.source === "runner_start.private_inspection_stack_view" ||
+    choice.source === "runner_start.private_inspection_rd_view"
+  ) {
+    if (option.value === "done") return undefined;
+    const rd = choice.source === "runner_start.private_inspection_rd_view";
+    const pile = rd ? state.corp.rd : state.runner.stack;
     const ordered = choice.options.filter((o) => o.selectable === false);
     if (
       choice.side !== "runner" ||
       option.selectable !== false ||
       option.id !== `card_${cardId}` ||
-      state.runner.stack[ordered.indexOf(option)] !== cardId
+      choice.visibility !== "hidden_info_barrier" ||
+      pile[ordered.indexOf(option)] !== cardId
     )
       throw Error("runner_start_inspection_stack_view_unbound");
     return visibleOwnCard(state, cardId);
@@ -699,7 +737,11 @@ export function visibleChoiceCardForOption(
     return undefined;
   if (isP333PrivateLookChoice) {
     const instance = state.cardInstances[cardId];
-    if (!instance || instance.owner !== "corp") return undefined;
+    if (!instance) return undefined;
+    if (choice.source.includes(":runner_stack:")) {
+      if (instance.owner !== "runner" || state.runner.stack[0] !== cardId)
+        return undefined;
+    } else if (instance.owner !== "corp") return undefined;
     return visibleOwnCard(state, cardId);
   }
   if (isScoredAgendaFreeRezChoice) {

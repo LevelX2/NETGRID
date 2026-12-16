@@ -113,6 +113,8 @@ export type PendingChoiceResolutionHost = {
   };
   run: {
     resolveSuccessfulRunTagToll?: ResolveChoice;
+    resolveScoredRunStartTagToll?: ResolveChoice;
+    resolveCorpRunStartCounterRez?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
     resolveHqIceSwapChoice: ResolveChoice;
     resolveSecretSpendCompareChoiceInRunModule: ResolveChoice;
@@ -145,6 +147,7 @@ export type PendingChoiceResolutionHost = {
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
     resolveSuccessfulRunCreditReplacementChoice: ResolveChoice;
+    resolveSuccessfulRunHqOperationReview?: ResolveChoice;
     resolvePreAccessTopRdReorderChoice: ResolveChoice;
     resolveRevealRdUntilAgendaStoreInHqChoice: ResolveChoice;
   };

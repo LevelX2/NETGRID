@@ -13,6 +13,7 @@ import {
   verifyRequiredInstallRunAction,
 } from "./required-install-run";
 import { assertRunStartEligible } from "./run-start-eligibility";
+import { scoredRunStartTagTollTotal } from "./scored-run-start-tag-toll";
 import { applyRunStartCreditLoss } from "./run-start-cost-facts";
 
 export type StartRunActionExecutionHost = {
@@ -140,19 +141,26 @@ export function executeStartRunAction(
     pendingSequence
       ? { activeSequence: pendingSequence }
       : undefined;
-  host.run.startRun(serverId, legalAction, startRunOptions);
+  const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,
     Math.floor(Number(legalAction.payload?.runStartLossCredits ?? 0)),
   );
-  if (runStartLossCredits > 0) {
+  if (runStartLossCredits > 0 && payScoredToll)
     applyRunStartCreditLoss(
       host.state,
       legalAction,
       serverId,
       runStartLossCredits,
     );
-  }
+  host.run.startRun(serverId, legalAction, startRunOptions);
+  if (runStartLossCredits > 0 && !payScoredToll)
+    applyRunStartCreditLoss(
+      host.state,
+      legalAction,
+      serverId,
+      runStartLossCredits,
+    );
   if (legalAction.payload?.runOnlyAction === true && host.state.run) {
     if (!runOnlyActionSourceCardId)
       throw new Error("Diese Run-Aktion benoetigt eine installierte Quelle.");

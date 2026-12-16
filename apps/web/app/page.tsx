@@ -367,9 +367,6 @@ export default function Page() {
   } = useShellPreferences(session);
   const practiceId = usePracticeTab();
   const practice = Boolean(practiceId);
-  const practiceStatus = practiceId ? (
-    <WaitingPractice matchId={practiceId} />
-  ) : null;
   const setup = useMatchSetup({
     practice,
     accountSession,
@@ -479,7 +476,6 @@ export default function Page() {
     useState<LocalMatchClockAnchor | null>(null);
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
-  const practiceAction = usePracticeHost(lobby, connection === "online");
   const [matchNotice, setMatchNotice] = useState<MatchNotice>({ text: "" });
   const notice = matchNotice.text;
   const setNotice = useCallback((text: string) => setMatchNotice({ text }), []);
@@ -2175,6 +2171,7 @@ export default function Page() {
   const {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
@@ -2209,6 +2206,22 @@ export default function Page() {
     canCancelSimulation,
     isAiVsAiMatch,
   });
+
+  const practiceAction = usePracticeHost(
+    lobby,
+    connection === "online",
+    cancelPracticeLobby,
+  );
+
+  const practiceStatus = practiceId ? (
+    <WaitingPractice
+      matchId={practiceId}
+      canExit={
+        !matchEntryPending &&
+        (!session || Boolean(payload && payload.matchStatus !== "active"))
+      }
+    />
+  ) : null;
 
   function deckPairPayload(
     participant: "participant_a" | "participant_b",

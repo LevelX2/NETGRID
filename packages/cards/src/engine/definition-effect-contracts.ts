@@ -61,6 +61,11 @@ export type CardEffectImplementation =
       amount: number;
       visibility: "hidden_info_barrier";
     }
+  | {
+      kind: "runner_discard_then_corp_match";
+      maximum: number;
+      visibility: "hidden_info_barrier";
+    }
   | LoseCreditsEffectImplementation
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation
@@ -88,6 +93,11 @@ export type CardEffectImplementation =
   | PayCreditsOrLoseGameEffectImplementation
   | UseBaseLinkEffectImplementation
   | IncreaseTraceLinkEffectImplementation
+  | {
+      kind: "shuffle_runner_pile";
+      pile: "stack" | "heap";
+      visibility: "hidden_info_barrier" | "public";
+    }
   | PrivateLookEffectImplementation
   | ExposeInstalledCardEffectImplementation
   | ExposeInstalledCardsEffectImplementation
@@ -565,6 +575,7 @@ export type SearchStackToGripEffectImplementation = {
     | "non_icebreaker_program"
     | "hardware"
     | "cyberpunk_resource"
+    | "resource"
     | "any_card";
   selectionCount?: number;
   optional?: true;
@@ -701,7 +712,7 @@ export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
   counterType: Extract<
     CounterType,
-    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
   >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;
@@ -814,7 +825,11 @@ export type MakeRunEffectImplementation = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  setEncounterIceBaseStrengthToZeroForChosenSubtype?: true;
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
+  /** In-play Cyberpunk count at the start of the matching central breach. */
+  cyberpunkBreach?: { accessSubtype: "cop" | "tech" };
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
@@ -822,15 +837,26 @@ export type MakeRunEffectImplementation = {
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"
+    | "private_hq_operation_review"
     | "archives_faceup_to_rd"
     | "trash_rezzed_ice_on_fort_and_tag_runner"
     | "runner_gain_agenda_point"
-    | "reveal_rd_until_agenda_store_in_hq";
+    | "reveal_rd_until_agenda_store_in_hq"
+    | "reduce_fort_ice_strength_for_turn";
+  runnerCreditRepaymentAtRunEnd?: {
+    credits: number;
+    unpreventableMeatDamage: number;
+  };
+  successfulRunFortIceStrengthReduction?: { serverId: "rd"; amount: number };
   conditionalAccessBonus?: {
     kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
   };
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
+  crewOccurrencePayout?: {
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+  };
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
@@ -846,6 +872,7 @@ export type MakeRunEffectImplementation = {
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;
+  lockChosenIceRezForRun?: true;
   runTraceLinkBonus?: number;
   runTemporaryCredits?: {
     side: "runner";
@@ -950,7 +977,7 @@ export type CorpChoiceDerezLastRezzedBlackIceOrBadPublicityEffectImplementation 
 
 export type PrivateLookEffectImplementation = {
   kind: "private_look";
-  zone: Extract<ServerId, "rd" | "hq">;
+  zone: Extract<ServerId, "rd" | "hq"> | "runner_stack";
   count: number | "all";
   /** Replace the entire successful run breach, only in its access-start window. */
   insteadOfAccess?: true;

@@ -60,6 +60,7 @@ export type ApplyActionHostCompositionHost = {
       options?: ApplyActionOptions,
     ) => EngineRandomizedTraceBidSelectionResult;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterRunnerDepartureReactions?: ApplyActionCoreHost["actions"]["afterRunnerDepartureReactions"];
     quoteRunnerInstallPoolCost?: (
       state: GameState,
       action: LegalAction,
@@ -113,6 +114,12 @@ export function createApplyActionHostComposition(
           ? {
               quoteRunnerInstallPoolCost:
                 host.actions.quoteRunnerInstallPoolCost,
+            }
+          : {}),
+        ...(host.actions?.afterRunnerDepartureReactions
+          ? {
+              afterRunnerDepartureReactions:
+                host.actions.afterRunnerDepartureReactions,
             }
           : {}),
         ...(host.actions?.afterPerformAction

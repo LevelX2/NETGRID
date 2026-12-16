@@ -25,10 +25,67 @@ export function applyPublicCardAbilityContext(
     context.corpOperationSurchargeDefinitionIds =
       legalAction.payload.corpOperationSurchargeDefinitionIds;
   }
+  if (legalAction.payload?.salvageResolved === true) {
+    for (const key of [
+      "sourceDefinitionId",
+      "salvageDiscardDefinitionId",
+      "salvageDiscardPrintedPrice",
+      "salvageDiscardIsHardware",
+      "salvageRewardCredits",
+      "salvageCreditsAfter",
+    ] as const)
+      context[key] = legalAction.payload[key];
+    context.salvageResolved = true;
+  }
+  if (legalAction.payload?.coreRepairResolved === true) {
+    for (const key of [
+      "sourceDefinitionId",
+      "coreRepairBefore",
+      "coreRepairAfter",
+      "coreRepairHandLimitAfter",
+      "coreRepairCreditsPaid",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (typeof value !== "number")
+        throw Error("core_damage_repair_public_receipt_missing");
+      context[key] = value;
+    }
+    context.coreRepairResolved = true;
+  }
+  if (legalAction.payload?.runnerTrashRewardCreditsGained !== undefined) {
+    for (const key of [
+      "runnerTrashRewardSourceDefinitionIds",
+      "runnerTrashRewardCreditsGained",
+      "runnerTrashRewardTrashCount",
+      "runnerTrashRewardTriggerCount",
+      "runnerTrashRewardCreditsAfter",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (legalAction.payload?.territoryUpkeepResult !== undefined) {
+    for (const key of [
+      "sourceDefinitionId",
+      "territoryUpkeepResult",
+      "territoryUpkeepCreditsPaid",
+      "territoryUpkeepPrice",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (typeof legalAction.payload?.territoryReplacedDefinitionIds === "string")
+    context.territoryReplacedDefinitionIds =
+      legalAction.payload.territoryReplacedDefinitionIds;
+  for (const key of [
+    "territoryRunnerHandSizeBefore",
+    "territoryRunnerHandSizeAfter",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [
       "runnerRootTrashResult",
+      "runnerDiscardForBlackIce",
       "runnerRootTrashDiscardDefinitionId",
       "runnerRootTrashTargetDefinitionId",
       "runnerRootTrashDiscardPrice",
@@ -521,7 +578,9 @@ export function applyPublicCardAbilityContext(
   }
   if (
     legalAction.payload?.cardImplementationEffectKind ===
-    "return_installed_program_then_install_grip_program"
+      "return_installed_program_then_install_grip_program" ||
+    legalAction.payload?.cardImplementationEffectKind ===
+      "return_and_reinstall_same_program"
   ) {
     for (const key of [
       "returnedProgramDefinitionId",
@@ -701,6 +760,179 @@ export function applyPublicCardAbilityContext(
       if (value !== undefined) context[key] = value;
     }
   }
+  if (
+    typeof legalAction.payload?.corpRunStartCounterRezzedDefinitionId ===
+      "number" &&
+    typeof legalAction.payload.corpRunStartCounterRezCredits === "number"
+  ) {
+    context.corpRunStartCounterRezzedDefinitionId =
+      legalAction.payload.corpRunStartCounterRezzedDefinitionId;
+    context.corpRunStartCounterRezCredits =
+      legalAction.payload.corpRunStartCounterRezCredits;
+  }
+  if (
+    typeof legalAction.payload?.fortIceStrengthTurnSourceDefinitionId ===
+    "number"
+  )
+    for (const key of [
+      "fortIceStrengthTurnSourceDefinitionId",
+      "fortIceStrengthTurnTargetServerId",
+      "fortIceStrengthTurnAmount",
+      "fortIceStrengthTurnTotal",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (legalAction.payload?.fortIceStrengthTurnExpired === true)
+    context.fortIceStrengthTurnExpired = true;
+  if (
+    legalAction.type === "decline_trash" &&
+    typeof legalAction.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+      "number"
+  )
+    context.agendaVoluntaryDeclineSourceDefinitionId =
+      legalAction.payload.agendaVoluntaryDeclineSourceDefinitionId;
+  if (
+    typeof legalAction.payload?.runStartAdvanceSourceDefinitionIds === "string"
+  )
+    for (const key of [
+      "runStartAdvanceSourceDefinitionIds",
+      "runStartAdvanceGrantedCredits",
+      "runStartAdvanceRepaymentDue",
+      "runStartAdvanceRunNumber",
+      "runStartAdvanceMeatDamageAtEnd",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (
+    typeof legalAction.payload?.corpTrashedLicenseSourceDefinitionId ===
+    "number"
+  )
+    for (const key of [
+      "corpTrashedLicenseSourceDefinitionId",
+      "licenseRunnerDrawStage",
+      "licenseArchivesShuffleStage",
+      "licenseArchivesShuffleCount",
+      "licenseRunnerDrawnCount",
+      "licenseBreakerTrashOfferedCount",
+      "licenseBreakerTrashDecision",
+      "licenseBreakerTrashAppliedCount",
+      "licenseBreakerTrashedDefinitionIds",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (
+    typeof legalAction.payload?.licenseActionDebtSourceDefinitionId === "number"
+  )
+    for (const key of [
+      "licenseActionDebtSourceDefinitionId",
+      "licenseActionDebtStage",
+      "licenseActionDebtAdded",
+      "licenseActionDebtPending",
+      "licenseEncounterBreakSourceDefinitionId",
+      "licenseEncounterBrokenCount",
+      "licenseEncounterBrokenIceDefinitionId",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseRdTrashedCount === "number")
+    for (const key of [
+      "licenseRdTrashSourceDefinitionId",
+      "licenseRdTrashedCount",
+      "licenseRdRemainingCount",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseAgendaSubtype === "string")
+    for (const key of [
+      "licenseAgendaSubtype",
+      "licenseAgendaSubtypeSourceDefinitionId",
+      "licenseAgendaSubtypeStage",
+      "licenseAgendaBonusSourceDefinitionId",
+      "licenseAgendaBonusAmount",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseRunSourceDefinitionId === "number")
+    for (const key of [
+      "licenseRunSourceDefinitionId",
+      "licenseRunIceStrengthDelta",
+      "licenseRunIceBaseStrengthZeroSubtype",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.protectedRunSourceDefinitionId === "number")
+    for (const key of [
+      "protectedRunSourceDefinitionId",
+      "protectedRunEncounterStrengthIncrease",
+      "protectedRunIgnoredApSubroutines",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.runRepaymentSourceDefinitionIds === "string")
+    for (const key of [
+      "runRepaymentSourceDefinitionIds",
+      "runRepaymentCreditsDue",
+      "runRepaymentCreditsPaid",
+      "runRepaymentCreditsShortfall",
+      "runRepaymentMeatDamage",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (
+    typeof legalAction.payload?.runnerHardwareCollateralSourceDefinitionId ===
+      "number" &&
+    typeof legalAction.payload.runnerHardwareCollateralTrashedDefinitionIds ===
+      "string"
+  ) {
+    context.runnerHardwareCollateralSourceDefinitionId =
+      legalAction.payload.runnerHardwareCollateralSourceDefinitionId;
+    context.runnerHardwareCollateralTrashedDefinitionIds =
+      legalAction.payload.runnerHardwareCollateralTrashedDefinitionIds;
+  }
+  const runQuota = legalAction.payload;
+  if (
+    runQuota?.runnerRunQuotaStage === "granted" ||
+    runQuota?.runnerRunQuotaStage === "removed" ||
+    runQuota?.runnerRunQuotaStage === "met" ||
+    runQuota?.runnerRunQuotaStage === "damage"
+  )
+    for (const key of [
+      "runnerRunQuotaStage",
+      "runnerRunQuotaSourceDefinitionId",
+      "runnerRunQuotaRuns",
+      "runnerRunQuotaMarkers",
+      "runnerRunQuotaDamage",
+      "runnerRunQuotaProgramDefinitionId",
+    ] as const)
+      if (runQuota[key] !== undefined) context[key] = runQuota[key];
+  const hardwareDamage = legalAction.payload;
+  if (
+    hardwareDamage?.corpHardwareDamageStage === "choice" ||
+    hardwareDamage?.corpHardwareDamageStage === "resolved"
+  )
+    for (const key of [
+      "corpHardwareDamageStage",
+      "corpHardwareDamageSelectedCount",
+      "corpHardwareDamageTrashedCount",
+      "corpHardwareDamageTrashedDefinitionIds",
+      "sourceDefinitionId",
+      "eligibleHardwareCount",
+      "runnerInstalledMultiTrashMaximumTargets",
+    ] as const)
+      if (hardwareDamage[key] !== undefined) context[key] = hardwareDamage[key];
+  const scoredToll = legalAction.payload;
+  if (scoredToll?.scoredRunStartTollStatus !== undefined)
+    for (const key of [
+      "scoredRunStartTollStatus",
+      "scoredRunStartTollSourceDefinitionId",
+      "scoredRunStartTollCredits",
+      "scoredRunStartTollCreditsPaid",
+      "scoredRunStartTollTags",
+      "scoredRunStartTollOutstanding",
+      "scoredRunStartTollServer",
+      "scoredRunStartTollNextCredits",
+    ] as const)
+      if (scoredToll[key] !== undefined) context[key] = scoredToll[key];
   if (typeof legalAction.payload?.runStartTaxCredits === "number")
     context.runStartTaxCredits = legalAction.payload.runStartTaxCredits;
   if (typeof legalAction.payload?.runStartTaxSourceDefinitionIds === "string")
@@ -729,6 +961,17 @@ export function applyPublicCardAbilityContext(
   }
   if (legalAction.payload?.stealBlockedByCost === true)
     context.stealBlockedByCost = true;
+  if (
+    legalAction.type === "trash_accessed_card" &&
+    legalAction.payload?.agendaTrashProgramResolved === true &&
+    typeof legalAction.payload.agendaTrashProgramDefinitionId === "number" &&
+    typeof legalAction.payload?.agendaTrashProgramReason === "string"
+  ) {
+    context.agendaTrashProgramDefinitionId =
+      legalAction.payload.agendaTrashProgramDefinitionId;
+    context.agendaTrashProgramReason =
+      legalAction.payload.agendaTrashProgramReason;
+  }
   if (
     legalAction.payload?.agendaAbility === "v1919_scored_agenda_reveal_rd_top"
   ) {

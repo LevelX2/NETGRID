@@ -1,6 +1,7 @@
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
+import { addBugCountersAfterUnrezzedIcePass } from "../counters/ice-bug-counters";
 import { recordCompletedIcePassage } from "./ice-passage-history";
 import {
   captureStrengthCounterTransfer,
@@ -526,10 +527,19 @@ function finishDeferredForcedJackOut(
   return true;
 }
 
+/** Advance from the old encounter position, without manufacturing a pass receipt. */
+export function movePastRemovedEncounterIce(
+  host: RunMovementHost,
+  action: LegalAction,
+): MovePastCurrentIceResult {
+  return movePastCurrentIcePosition(host, action, false, true);
+}
+
 function movePastCurrentIcePosition(
   host: RunMovementHost,
   legalAction?: LegalAction,
   deferForcedJackOut = false,
+  removedEncounter = false,
 ): MovePastCurrentIceResult {
   const state = host.state;
   const run = mustRun(state);
@@ -538,10 +548,13 @@ function movePastCurrentIcePosition(
     throw new Error("Runner ist nicht an ICE positioniert.");
   const server = host.servers.mustServer(run.position.serverId);
   const nextIndex = run.position.iceIndex - 1;
-  const passedIceId = run.encounteredIceId ?? run.approachedIceId;
+  const passedIceId = removedEncounter
+    ? undefined
+    : (run.encounteredIceId ?? run.approachedIceId);
   if (passedIceId) {
     expireNextApproachRezDiscounts(state, passedIceId, legalAction);
     recordCompletedIcePassage(state, passedIceId);
+    addBugCountersAfterUnrezzedIcePass(state, server, passedIceId, legalAction);
   }
   if (
     passedIceId &&
@@ -550,7 +563,7 @@ function movePastCurrentIcePosition(
       run.delayedSuccessfulRun?.temporaryIceId === passedIceId)
   )
     run.hasPassedIce = true;
-  if (legalAction) {
+  if (legalAction && !removedEncounter) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       passedIcePosition: run.position.iceIndex + 1,
@@ -558,9 +571,11 @@ function movePastCurrentIcePosition(
   }
   clearEncounterTemporaryTraceCredits(run, legalAction);
   cleanupEncounterIceStrength(state, legalAction);
-  const passedIceFollowups = passedIceFollowupMarkersForCurrentIce(
-    host.encounter.encounterResolutionHost(),
-  );
+  const passedIceFollowups = removedEncounter
+    ? {}
+    : passedIceFollowupMarkersForCurrentIce(
+        host.encounter.encounterResolutionHost(),
+      );
   // Only the just-completed rezzed encounter may supply a pass receipt.
   delete run.fullyBrokenPassedIcePendingId;
   delete run.fullyBrokenPassedIceTrashPendingId;
@@ -609,7 +624,9 @@ function movePastCurrentIcePosition(
       position: { kind: "ice", serverId: server.id, iceIndex: nextIndex },
       approachedIceId,
       ...passedIceFollowups,
-      ...fortPassFollowupsForPassedIce(host, server, passedIceId),
+      ...(removedEncounter
+        ? {}
+        : fortPassFollowupsForPassedIce(host, server, passedIceId)),
       brokenSubroutineIndexes: [],
       resolvedSubroutineIndexes: [],
     };
@@ -624,12 +641,15 @@ function movePastCurrentIcePosition(
     };
   }
   const { encounteredIceId: _encounteredIceId, ...runWithoutEncounter } = run;
+  if (removedEncounter) delete runWithoutEncounter.approachedIceId;
   state.run = {
     ...runWithoutEncounter,
     position: { kind: "server", serverId: server.id },
     phase: "movement",
     ...passedIceFollowups,
-    ...fortPassFollowupsForPassedIce(host, server, passedIceId),
+    ...(removedEncounter
+      ? {}
+      : fortPassFollowupsForPassedIce(host, server, passedIceId)),
   };
   state.timingPoint = "run.jack_out_window";
   state.activeSide = state.run.corpPostPassIceReturnToHq ? "corp" : "runner";

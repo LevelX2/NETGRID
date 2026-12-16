@@ -1,9 +1,11 @@
+import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
 import { captureInstalledCardEncounterSnapshot } from "../../ability-engine/encounter-installed-card-snapshot";
 import { consumePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { openEncounterAugmentation } from "./encounter-augmentation";
+import { openEncounterStrengthCopy } from "./encounter-strength-copy";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -146,6 +148,14 @@ export function beginEncounter(
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
   bindEncounterPassageContext(host.state, encounteredIceId);
+  if (
+    run.crewOccurrencePayout &&
+    encounteredDefinition.type === "ice" &&
+    host.cards
+      .effectiveSubtypesForCard(encounteredIceId, encounteredDefinition)
+      .some((subtype) => normalizeSubtypeLabel(subtype) === "ap")
+  )
+    grantRunCrewOccurrencePayout(host.state, "ap_encounter", legalAction);
   delete run.fullyBrokenPassedIcePendingId;
   cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);
@@ -267,6 +277,7 @@ export function beginEncounter(
   host.state.timingPoint = "run.encounter_ice";
   host.state.activeSide = "runner";
   openEncounterAugmentation(host.state, encounteredIceId, legalAction);
+  openEncounterStrengthCopy(host.state, encounteredIceId, legalAction);
   return {
     handled: true,
     encounterStarted: true,

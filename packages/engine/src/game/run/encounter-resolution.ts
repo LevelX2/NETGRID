@@ -247,6 +247,49 @@ export function resolveRunDurationMarkerSubroutine(
       stateChanged: amount > 0,
     };
   }
+  if (subroutine.type === "set_run_unbroken_subroutine_damage") {
+    if (
+      !run.encounteredIceId ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      (subroutine.amount ?? 0) <= 0 ||
+      subroutine.damageType !== "net"
+    )
+      throw Error("run_unbroken_subroutine_damage_invalid");
+    run.runUnbrokenSubroutineDamageSources = [
+      ...(run.runUnbrokenSubroutineDamageSources ?? []),
+      {
+        sourceDefinitionId: definition.id,
+        sourceCardInstanceId: run.encounteredIceId,
+        amount: subroutine.amount!,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runUnbrokenSubroutineDamageSources"],
+      stateChanged: true,
+    };
+  }
+  if (subroutine.type === "set_run_rip_break_subroutine_cost_modifier") {
+    if (!run.encounteredIceId) throw Error("rip_break_cost_source_missing");
+    const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
+    run.runRipBreakCostModifiers = [
+      ...(run.runRipBreakCostModifiers ?? []),
+      {
+        sourceCardInstanceId: run.encounteredIceId,
+        sourceDefinitionId: definition.id,
+        amount,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runRipBreakCostModifiers"],
+      stateChanged: amount > 0,
+    };
+  }
   if (subroutine.type === "set_run_break_subroutine_cost_modifier") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
     run.breakSubroutineAdditionalCost =
@@ -575,6 +618,7 @@ export function cleanupEncounterDurationMarkers(
 ): void {
   const run = mustRun(host.state);
   cleanupEncounterIceStrength(host.state, legalAction);
+  delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(
       (record) => record.position === "after_all_other",
@@ -1149,7 +1193,9 @@ function encounteredIceDefinition(
   return definition;
 }
 
-function aggregateDamageSummaries(summaries: DamageSummary[]): DamageSummary {
+export function aggregateDamageSummaries(
+  summaries: DamageSummary[],
+): DamageSummary {
   return summaries.reduce<DamageSummary>(
     (aggregate, summary) => ({
       damageType: summary.damageType,

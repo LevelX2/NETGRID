@@ -1,4 +1,7 @@
-import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
+import {
+  totalPublicRunnerIcebreakerCounters,
+  visibleRunnerIcebreaker,
+} from "../../ability-engine/public-runner-icebreaker-counters";
 import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
 import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
@@ -29,6 +32,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
+import { isAccessPointIce } from "../run/trode-set";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { publicEncounterTemporaryTraceCreditsForIce } from "../run/public-ice-run-derivation";
 import {
@@ -61,35 +65,49 @@ export function visibleEffectiveIceRunQuote(
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
   let selectiveTraceCost: number | undefined;
+  const protectedRun =
+    prospectiveRunEffect?.ignoreApSubroutinesAndNetCoreDamage === true ||
+    (encounterState.run?.ignoreApSubroutinesAndNetCoreDamage === true &&
+      (encounterState.run.encounteredIceId === iceId ||
+        iceIsOnCurrentRunServer(encounterState, iceId)));
+
   const subroutines = effectiveIceRunSubroutines(
     encounterState,
     iceId,
     definition,
-  ).map((subroutine) => ({
-    ...visibleEffectiveSubroutine(subroutine, {
-      definitionId,
-      title: definition.title,
-      state,
-      iceId,
-    }),
-    ...(subroutine.type === "initiate_trace" &&
-    (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
-      state,
-      iceId,
-      1,
-      undefined,
-      ["initiate_trace"],
-    ).selectedSubroutineAdditionalCost) > 0
-      ? { additionalBreakCost: selectiveTraceCost }
-      : {}),
-    ...(subroutine.programTarget === "faceup_runner_controlled_programs"
-      ? {
-          programTarget: subroutine.programTarget,
-          eligibleProgramTargetCount:
-            faceupRunnerControlledProgramIds(state).length,
-        }
-      : {}),
-  }));
+  )
+    .filter(() => !protectedRun || !isAccessPointIce(definition))
+    .map((subroutine) => ({
+      ...visibleEffectiveSubroutine(subroutine, {
+        definitionId,
+        title: definition.title,
+        state,
+        iceId,
+      }),
+      ...(protectedRun &&
+      (subroutine.type === "do_damage" ||
+        subroutine.type === "random_damage") &&
+      (subroutine.damageType ?? "net") !== "meat"
+        ? { amount: 0 }
+        : {}),
+      ...(subroutine.type === "initiate_trace" &&
+      (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
+        state,
+        iceId,
+        1,
+        undefined,
+        ["initiate_trace"],
+      ).selectedSubroutineAdditionalCost) > 0
+        ? { additionalBreakCost: selectiveTraceCost }
+        : {}),
+      ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+        ? {
+            programTarget: subroutine.programTarget,
+            eligibleProgramTargetCount:
+              faceupRunnerControlledProgramIds(state).length,
+          }
+        : {}),
+    }));
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))
@@ -264,7 +282,11 @@ function visibleEffectiveSubroutine(
   },
 ): VisibleEffectiveSubroutine {
   const dynamic = dynamicSubroutineAttributionFor(subroutine);
-  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(subroutine);
+  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(
+    subroutine,
+    source.state,
+    source.iceId,
+  );
   const sourceDefinitionId = dynamic?.sourceDefinitionId ?? source.definitionId;
   const sourceTitle = dynamic?.sourceTitle ?? source.title;
   return {
@@ -370,6 +392,8 @@ function visibleEffectiveSubroutine(
 
 function visibleUnbrokenRunEffectForSubroutine(
   subroutine: SubroutineDefinition,
+  state: GameState,
+  iceId: CardInstanceId,
 ): VisibleEffectiveSubroutine["unbrokenRunEffect"] | undefined {
   const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
   const traceSuccessEffect =
@@ -380,6 +404,21 @@ function visibleUnbrokenRunEffectForSubroutine(
   switch (subroutine.type) {
     case "set_run_future_end_the_run_subroutine":
       return { addsFutureEndTheRunSubroutines: 1 };
+    case "set_run_unbroken_subroutine_damage":
+      return amount > 0 ? { causesDamageOrProgramTrash: true } : undefined;
+    case "set_run_rip_break_subroutine_cost_modifier": {
+      // A breaker already used on this ICE will be marked when it passes,
+      // even if the surcharge is not active yet. No hidden rig data is read.
+      const willMark =
+        state.run?.encounteredIceId === iceId &&
+        (state.run.usedIcebreakerIdsThisEncounter ?? []).some((id) =>
+          visibleRunnerIcebreaker(state, id),
+        );
+      return amount > 0 &&
+        (willMark || totalPublicRunnerIcebreakerCounters(state, "rip") > 0)
+        ? { increasesFutureBreakCostPerSubroutine: amount }
+        : undefined;
+    }
     case "set_run_break_subroutine_cost_modifier":
       return amount > 0
         ? { increasesFutureBreakCostPerSubroutine: amount }

@@ -1,3 +1,4 @@
+import { isRunnerTerritory } from "../turn/runner-territory";
 import {
   basicAdvanceQuote,
   requireCorpDevelopment,
@@ -166,6 +167,8 @@ function trashResource(
     !host.state.runner.rig.resources.includes(resolvedCardId)
   )
     throw new Error("Diese Resource ist nicht installiert.");
+  if (isRunnerTerritory(host.state, resolvedCardId))
+    throw Error("corp_trash_runner_territory_forbidden");
   const definition = definitionFor(host.state, resolvedCardId);
   if (definition.type !== "resource")
     throw new Error("Nur installierte Resources koennen getrasht werden.");

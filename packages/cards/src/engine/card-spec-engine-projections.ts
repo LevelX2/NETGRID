@@ -27,6 +27,18 @@ export type CardSpecCardImplementation = {
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerHardwareCollateralOnTrash"
+  | "runnerLicenseCorpTrash"
+  | "runnerAgendaSubtypeLicense"
+  | "runnerRdTopTrashAfterSuccess"
+  | "runnerLicenseEncounterBreak"
+  | "runnerRunCreditAdvance"
+  | "runnerAgendaStealOptional"
+  | "runnerTerritory"
+  | "runnerDiscardHardwareSalvage"
+  | "runnerCorpTrashReward"
+  | "runnerCoreDamageRepair"
+  | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
@@ -211,6 +223,18 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerHardwareCollateralOnTrash",
+  "runnerLicenseCorpTrash",
+  "runnerAgendaSubtypeLicense",
+  "runnerRdTopTrashAfterSuccess",
+  "runnerLicenseEncounterBreak",
+  "runnerRunCreditAdvance",
+  "runnerAgendaStealOptional",
+  "runnerTerritory",
+  "runnerDiscardHardwareSalvage",
+  "runnerCorpTrashReward",
+  "runnerCoreDamageRepair",
+  "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
@@ -525,11 +549,24 @@ export function projectPrintedSubroutines(
       if (subroutine.kind === "run_duration_break_subroutine_cost")
         return {
           id: subroutine.capabilityKey,
-          type: "set_run_break_subroutine_cost_modifier",
+          type: subroutine.whileRunnerIcebreakerHasCounter
+            ? "set_run_rip_break_subroutine_cost_modifier"
+            : "set_run_break_subroutine_cost_modifier",
           amount: requirePositiveSubroutineAmount(
             subroutine.amount,
             subroutine.kind,
           ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_unbroken_subroutine_damage",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          damageType: subroutine.damageType,
           ...projectBreakTags(subroutine.breakTags),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_cannot_jack_out")

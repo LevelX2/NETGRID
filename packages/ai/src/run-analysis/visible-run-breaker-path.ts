@@ -803,6 +803,7 @@ export function structuredBreakerAssessment(params: {
     if (stealthLoss)
       postBreakStealthLosses.push({
         amount: stealthLoss.amount,
+        ...(stealthLoss.fullDrain ? { fullDrain: true as const } : {}),
         occurrences:
           stealthLoss.trigger === "per_ability_use"
             ? paidUses

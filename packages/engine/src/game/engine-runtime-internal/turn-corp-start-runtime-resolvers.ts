@@ -1,6 +1,9 @@
 import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
-import { startTurnIceReserve, dueTurnIceReserve } from "../install/corp-ice-reserve-lifecycle";
+import {
+  startTurnIceReserve,
+  dueTurnIceReserve,
+} from "../install/corp-ice-reserve-lifecycle";
 import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -88,7 +91,7 @@ type TurnCorpStartRuntimeResolvers = Pick<
 >;
 
 type CorpMandatoryDrawSummary = {
-  mandatoryCardCount: 1;
+  mandatoryCardCount: 0 | 1;
   mandatoryAgendaSources: Array<{
     cardId: CardInstanceId;
     definitionId: CardDefinitionId;
@@ -207,13 +210,14 @@ export function createTurnCorpStartRuntimeResolvers(
     );
     const additionalCardCount =
       mandatoryAgendaCardCount + optionalAgendaCardCount + skivvissCardCount;
+    const base = state.corpTurnFlags?.corpMandatoryBaseDrawSkipped ? 0 : 1;
     return {
-      mandatoryCardCount: 1,
+      mandatoryCardCount: base,
       mandatoryAgendaSources,
       optionalAgendaSources,
       skivvissCardCount,
       additionalCardCount,
-      totalBaseDrawCount: 1 + additionalCardCount,
+      totalBaseDrawCount: base + additionalCardCount,
       additionalSourceDefinitionIds: [
         ...mandatoryAgendaSources.map((source) => source.definitionId),
         ...optionalAgendaSources.map((source) => source.definitionId),
@@ -233,7 +237,7 @@ export function createTurnCorpStartRuntimeResolvers(
   ): Extract<CorpDrawContinuation, { kind: "corp_mandatory_draw" }> {
     return {
       kind: "corp_mandatory_draw",
-      mandatoryCardCount: 1,
+      mandatoryCardCount: summary.mandatoryCardCount,
       additionalCardCount: summary.additionalCardCount,
       totalBaseDrawCount: summary.totalBaseDrawCount,
       mandatoryAgendaCardCount: summary.mandatoryAgendaSources.reduce(
@@ -418,6 +422,7 @@ export function createTurnCorpStartRuntimeResolvers(
     ensureRunnerTurnFlags(state).corpRezzedIceThisTurn = 0;
     ensureCorpTurnFlags(state).counterPreventionUsedSourceIdsThisTurn =
       clearAbilityUsageSourceIds();
+    delete ensureCorpTurnFlags(state).corpMandatoryBaseDrawSkipped;
     ensureCorpTurnFlags(state).scoredAgendaStartDrawChoiceResolvedSourceIds =
       [];
     ensureCorpTurnFlags(state).scoredAgendaStartDrawChoiceSelectedSourceIds =
@@ -618,6 +623,31 @@ export function createTurnCorpStartRuntimeResolvers(
         state,
         cardId,
       );
+      if (recurringTracePool?.kind === "recurring_liquid_counter_pool") {
+        const source = state.cardInstances[cardId]!;
+        const due = source.spentQualityCountersAwaitingRefresh ?? 0;
+        if (due > 0) {
+          const remaining =
+            cardCounter(state, cardId, recurringTracePool.counterType) + due;
+          delete source.spentQualityCountersAwaitingRefresh;
+          setCardCounter(
+            state,
+            cardId,
+            recurringTracePool.counterType,
+            remaining,
+          );
+          effects?.push(
+            links.automaticCounterChangeEffect(
+              `corp.start.recurring_liquid_counter.${cardId}`,
+              "corp",
+              definitionId,
+              recurringTracePool.counterType,
+              remaining,
+              due,
+            ),
+          );
+        }
+      }
       if (
         recurringTracePool?.kind === "recurring_trace_credit_pool" &&
         recurringTracePool.counterType === "bit" &&
@@ -878,10 +908,14 @@ export function createTurnCorpStartRuntimeResolvers(
     );
     if (state.pendingChoice) return;
     if (dueTurnIceReserve(state, sourceId)) {
-      startTurnIceReserve({
-        install: deps.installCardHost(state),
-        iceInstallCost: (id, server) => deps.corpIceInstallTotalCost(state, id, server).totalCost,
-      }, sourceId);
+      startTurnIceReserve(
+        {
+          install: deps.installCardHost(state),
+          iceInstallCost: (id, server) =>
+            deps.corpIceInstallTotalCost(state, id, server).totalCost,
+        },
+        sourceId,
+      );
       return;
     }
     const definition = definitionFor(state, sourceId);
@@ -889,7 +923,9 @@ export function createTurnCorpStartRuntimeResolvers(
       deps.scoredAgendaImplementationForDefinition(definition);
     if (
       state.corp.scoreArea.includes(sourceId) &&
-      scoredAgenda?.kind === "corp_start_turn_optional_draw"
+      (scoredAgenda?.kind === "corp_start_turn_optional_draw" ||
+        scoredAgenda?.kind ===
+          "corp_start_turn_spend_counter_to_skip_base_draw")
     ) {
       const result = startScoredAgendaStartDrawChoice(
         deps.scoredAgendaFlowHost(state),
@@ -905,13 +941,26 @@ export function createTurnCorpStartRuntimeResolvers(
           "Die optionale Start-Draw-Vorschau benötigt ihre exakte Agenda-Choice.",
         );
       const summary = corpMandatoryDrawSummary(state);
+      const skipBase =
+        scoredAgenda.kind === "corp_start_turn_spend_counter_to_skip_base_draw";
+      const baseReduction = skipBase ? 1 : 0;
       choice.corpStartDrawQuote = {
         sourceCardInstanceId: sourceId,
         observedAtStateVersion: choice.stateVersion,
-        additionalDrawCount: scoredAgenda.drawCount,
-        committedDrawCount: summary.totalBaseDrawCount,
+        additionalDrawCount: skipBase ? 1 : scoredAgenda.drawCount,
+        committedDrawCount: summary.totalBaseDrawCount - baseReduction,
+        ...(skipBase
+          ? {
+              franchiseCounters: cardCounter(
+                state,
+                sourceId,
+                scoredAgenda.counterType,
+              ),
+            }
+          : {}),
         mandatoryDrawCount:
           summary.totalBaseDrawCount -
+          baseReduction -
           summary.optionalAgendaSources.reduce(
             (sum, source) => sum + source.count,
             0,
@@ -952,6 +1001,14 @@ export function createTurnCorpStartRuntimeResolvers(
     applyCorpStartOfTurnEffects(state, effects, legalAction, 0, true);
     if (!state.pendingChoice)
       openCorpStartTurnRestrictedActionOffers(state, effects);
+    if (
+      legalAction &&
+      !state.pendingChoice &&
+      state.phase === "corp_draw_phase" &&
+      state.corpTurnFlags?.corpMandatoryBaseDrawSkipped &&
+      corpMandatoryDrawSummary(state).totalBaseDrawCount === 0
+    )
+      resolveCorpMandatoryDraw(state, legalAction);
   }
 
   function resolveCorpStartOfTurnOrderChoice(

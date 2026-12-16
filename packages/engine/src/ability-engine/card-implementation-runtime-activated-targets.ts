@@ -398,6 +398,22 @@ export function activatedAbilityPayload(
           advancementCounterMoveTarget: advancementMove.target,
         }
       : {}),
+    ...(() => {
+      const shuffle = ability.effects.find(
+        (effect) => effect.kind === "shuffle_runner_pile",
+      );
+      return shuffle?.kind === "shuffle_runner_pile"
+        ? {
+            cardImplementationEffectKind: "shuffle_runner_pile",
+            runnerPileShuffleTarget: shuffle.pile,
+            runnerPileShufflePrivateTop: ability.effects.some(
+              (effect) =>
+                effect.kind === "private_look" &&
+                effect.zone === "runner_stack",
+            ),
+          }
+        : {};
+    })(),
     ...(makeRunEffect?.kind === "make_run"
       ? makeRunLegalActionProjectionPayload(makeRunEffect)
       : {}),
@@ -497,6 +513,12 @@ function makeRunLegalActionProjectionPayload(
   return {
     cardImplementationEffectKind: "make_run",
     runActionKind: "make_run",
+    ...(effect.encounterIceStrengthDelta !== undefined
+      ? {
+          cardImplementationRunEncounterIceStrengthDelta:
+            effect.encounterIceStrengthDelta,
+        }
+      : {}),
     ...(targetServerId
       ? { serverId: targetServerId, runServerId: targetServerId }
       : { runTargetChoiceRequired: true }),

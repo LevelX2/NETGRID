@@ -166,7 +166,9 @@ export function privateAccessLookDetail(
           ? t("server.rd")
           : s("privateLookZone") === "hq"
             ? "HQ"
-            : detail("privateZone"),
+            : s("privateLookZone") === "runner_stack"
+              ? detail("privateRunnerStack")
+              : detail("privateZone"),
     });
 }
 

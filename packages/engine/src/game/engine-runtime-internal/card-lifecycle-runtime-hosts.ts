@@ -8,7 +8,10 @@ import {
 } from "../install/program-reserve-state";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import { reportRunnerDrawInstall } from "../install/runner-draw-install-state";
-import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
+import {
+  isPaidRunnerProgramSwapInstall,
+  paidFreeRunnerProgramReinstall,
+} from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   programInstallMemoryForSelection,
@@ -169,6 +172,25 @@ export function createCardLifecycleRuntimeHosts(
       },
       runner: {
         ensureTurnFlags: () => ensureRunnerTurnFlags(state),
+        addTagAfterFreeProgramReinstall: (
+          action,
+          sourceDefinitionId,
+          amount,
+        ) => {
+          state.pendingAddTagContinuation = {
+            kind: "terminal",
+            sourceDefinitionId,
+          };
+          if (
+            !addRunnerTagsWithPrevention(
+              state,
+              action,
+              amount,
+              sourceDefinitionId,
+            )
+          )
+            delete state.pendingAddTagContinuation;
+        },
         requiresDataFortInstallTarget: deps.requiresDataFortInstallTarget,
         startRunnerProgramTrashBeforeInstallChoice: (cardId, legalAction) =>
           startRunnerProgramTrashBeforeInstallChoice(
@@ -221,8 +243,8 @@ export function createCardLifecycleRuntimeHosts(
             cardType,
             paymentPayload,
           ),
-        runnerCanPayInstallCost: (amount, cardType) =>
-          deps.runnerCanPayInstallCost(state, amount, cardType),
+        runnerCanPayInstallCost: (amount, cardType, payload) =>
+          deps.runnerCanPayInstallCost(state, amount, cardType, payload),
         openRunnerCostPenaltySupportWindow: (legalAction, amount, cardType) =>
           deps.openRunnerCostPenaltySupportWindow(
             state,
@@ -636,10 +658,10 @@ export function createCardLifecycleRuntimeHosts(
         "Nur Programme koennen vor der Installation Programmtrash oeffnen.",
       );
 
-    if (
-      deps.availableRunnerProgramInstallCredits(state) <
-      runnerInstallCreditCost(state, sourceCardId)
-    )
+    const quotedInstallCost = paidFreeRunnerProgramReinstall(state, legalAction)
+      ? 0
+      : runnerInstallCreditCost(state, sourceCardId);
+    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
     const hostOnCardId = legalAction.payload?.hostOnCardId;
     if (hostOnCardId !== undefined && typeof hostOnCardId !== "string")
@@ -797,10 +819,14 @@ export function createCardLifecycleRuntimeHosts(
         "Nur Programme koennen ueber diese Choice installiert werden.",
       );
 
-    if (
-      deps.availableRunnerProgramInstallCredits(state) <
-      runnerInstallCreditCost(state, sourceCardId)
-    )
+    const waiveSwapInstallCost =
+      swapInstall &&
+      swap &&
+      paidFreeRunnerProgramReinstall(state, swap.installAction);
+    const quotedInstallCost = waiveSwapInstallCost
+      ? 0
+      : runnerInstallCreditCost(state, sourceCardId);
+    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
 
     const trashIds = deps.selectedChoiceCardIds(
@@ -910,7 +936,7 @@ export function createCardLifecycleRuntimeHosts(
     };
     const paymentResult = deps.spendRunnerInstallCredits(
       state,
-      runnerInstallCreditCost(state, sourceCardId),
+      quotedInstallCost,
       definition.type,
       legalAction.payload,
     );

@@ -22,24 +22,40 @@ export function startScoredAgendaStartDrawChoice(
     (cardId) => !onlySourceCardId || cardId === onlySourceCardId,
   );
   if (!sourceCardId) return { handled: false };
+  const definition = host.cards.definitionFor(sourceCardId);
+  const skipBase =
+    host.cards.scoredAgendaForDefinition(definition)?.kind ===
+    "corp_start_turn_spend_counter_to_skip_base_draw";
   host.state.pendingChoice = {
     choiceId: `scored_agenda_start_draw_choice_${sourceCardId}_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `scored_agenda.start_draw_choice:${sourceCardId}:${host.state.stateVersion + 1}`,
-    prompt: "Scored Agenda: zusätzliche Karte ziehen?",
-    presentationKey: "extra_draw",
+    prompt: skipBase
+      ? "Franchisemarker einsetzen, um das Pflichtziehen auszulassen?"
+      : "Scored Agenda: zusätzliche Karte ziehen?",
+    presentationKey: skipBase ? "franchise_mandatory_draw" : "extra_draw",
+    ...(skipBase
+      ? {
+          sourceCardInstanceId: sourceCardId,
+          sourceCardDefinitionId: definition.id,
+        }
+      : {}),
     kind: "select_option",
     options: [
       {
         id: "draw",
-        label: "Zusätzliche Karte ziehen",
-        publicLabel: "Zusätzliche Karte gezogen",
+        label: skipBase ? "Normal ziehen" : "Zusätzliche Karte ziehen",
+        publicLabel: skipBase
+          ? "Pflichtziehen beibehalten"
+          : "Zusätzliche Karte gezogen",
         value: "draw",
       },
       {
         id: "skip",
-        label: "Überspringen",
-        publicLabel: "Übersprungen",
+        label: skipBase
+          ? "1 Franchisemarker: Pflichtziehen auslassen"
+          : "Überspringen",
+        publicLabel: skipBase ? "Pflichtziehen ausgelassen" : "Übersprungen",
         value: "skip",
       },
     ],
@@ -85,7 +101,8 @@ export function resolveScoredAgendaStartDrawChoice(
     !sourceCardId ||
     !sourceDefinition ||
     !host.state.corp.scoreArea.includes(sourceCardId as CardInstanceId) ||
-    scoredAgenda?.kind !== "corp_start_turn_optional_draw"
+    (scoredAgenda?.kind !== "corp_start_turn_optional_draw" &&
+      scoredAgenda?.kind !== "corp_start_turn_spend_counter_to_skip_base_draw")
   )
     throw new Error(
       "Die Start-Draw-Agenda ist nicht mehr in der Korp-ScoreArea.",
@@ -93,6 +110,50 @@ export function resolveScoredAgendaStartDrawChoice(
 
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0];
   const useDraw = selected === "draw";
+  if (selected !== "draw" && selected !== "skip")
+    throw Error("score_start_draw_option_invalid");
+  if (scoredAgenda.kind === "corp_start_turn_spend_counter_to_skip_base_draw") {
+    const id = sourceCardId as CardInstanceId;
+    const before = host.counters.cardCounter(id, scoredAgenda.counterType);
+    if (
+      before < 1 ||
+      host.flags.mandatoryBaseDrawSkipped() ||
+      choice.corpStartDrawQuote?.franchiseCounters !== before
+    )
+      throw Error("score_base_draw_skip_quote_changed");
+    const remaining = useDraw ? before : before - 1;
+    if (!useDraw) {
+      host.counters.setCardCounter(id, scoredAgenda.counterType, remaining);
+      host.flags.skipMandatoryBaseDraw();
+    }
+    host.flags.markScoredAgendaStartDrawChoiceResolved(id);
+    delete host.state.pendingChoice;
+    applySequencePayloadPatch(legalAction, {
+      choiceVisibility: "public",
+      sourceDefinitionId: sourceDefinition.id,
+      cardDefinitionId: sourceDefinition.id,
+      mandatoryDrawSkipChosen: !useDraw,
+    });
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `corp.start.base_draw_skip.${sourceDefinition.id}.${host.state.stateVersion}`,
+        kind: "counter_change",
+        visibility: "public",
+        side: "corp",
+        amount: useDraw ? 0 : 1,
+        counterType: scoredAgenda.counterType,
+        removedCounterAmount: useDraw ? 0 : 1,
+        remainingCounters: remaining,
+        sourceDefinitionId: sourceDefinition.id,
+        sourceTitle: sourceDefinition.title,
+        reason: useDraw
+          ? "mandatory_draw_skip_declined"
+          : "mandatory_draw_skipped",
+      },
+    ];
+    return;
+  }
   host.flags.markScoredAgendaStartDrawChoiceResolved(
     sourceCardId as CardInstanceId,
   );
@@ -120,9 +181,13 @@ function scoredAgendaStartDrawSourceIds(
   return host.state.corp.scoreArea
     .filter((cardId) => {
       const definition = host.cards.definitionFor(cardId);
+      const agenda = host.cards.scoredAgendaForDefinition(definition);
       return (
-        host.cards.scoredAgendaForDefinition(definition)?.kind ===
-          "corp_start_turn_optional_draw" && !resolved.has(cardId)
+        !resolved.has(cardId) &&
+        (agenda?.kind === "corp_start_turn_optional_draw" ||
+          (agenda?.kind === "corp_start_turn_spend_counter_to_skip_base_draw" &&
+            !host.flags.mandatoryBaseDrawSkipped() &&
+            host.counters.cardCounter(cardId, agenda.counterType) > 0))
       );
     })
     .sort();

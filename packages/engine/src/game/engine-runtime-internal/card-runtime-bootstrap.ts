@@ -1,3 +1,4 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -365,7 +366,8 @@ export function configureCardRuntimeBootstrap() {
       target.zone.side !== "corp" ||
       target.zone.zone !== "serverIce" ||
       definition.type !== "ice" ||
-      target.rezzed === true
+      target.rezzed === true ||
+      iceIsBugRezLocked(target)
     )
       throw new Error("Das Rez-Ziel ist nicht legal.");
     const targetRezCost = rezCostForCard(state, targetCardId);

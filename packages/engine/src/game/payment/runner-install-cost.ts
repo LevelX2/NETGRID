@@ -83,13 +83,15 @@ function runnerInstallCreditCostWithSourceFilter(
     } else {
       if (
         !filter.requiredSubtype ||
-        !filter.excludedSubtype ||
-        filter.requiredSubtype === filter.excludedSubtype
+        (filter.excludedSubtype !== undefined &&
+          (!filter.excludedSubtype ||
+            filter.requiredSubtype === filter.excludedSubtype))
       )
         throw Error("RUNNER_INSTALL_COST_SUBTYPE_FILTER_INVALID");
       if (
         !definition.subtypes.includes(filter.requiredSubtype) ||
-        definition.subtypes.includes(filter.excludedSubtype)
+        (filter.excludedSubtype !== undefined &&
+          definition.subtypes.includes(filter.excludedSubtype))
       )
         continue;
     }

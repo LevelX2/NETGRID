@@ -157,15 +157,74 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
-  runnerDiscardPriceRootTrash?: {
-    kind: "discard_grip_then_trash_cheaper_public_root";
+  runnerAgendaSubtypeLicense?: {
+    kind: "bonus_for_stealing_chosen_agenda_subtype";
+    choices: readonly ("black_ops" | "gray_ops" | "research")[];
+    retargetClicks: 2;
+    retargetCredits: 5;
+    bonusAgendaPoints: 1;
+  };
+  runnerLicenseEncounterBreak?: {
+    kind: "break_encounter_all_for_action_debt";
+    debt: 1;
+    oncePerTurn: true;
+  };
+  runnerRdTopTrashAfterSuccess?: { kind: "trash_top_rd_facedown"; amount: 1 };
+  runnerLicenseCorpTrash?:
+    | { kind: "corp_may_trash_two_icebreakers" }
+    | { kind: "corp_may_shuffle_archives_into_rd" }
+    | { kind: "runner_forgo_actions"; amount: 2 }
+    | { kind: "runner_draw_cards"; count: number };
+  runnerHardwareCollateralOnTrash?: {
+    kind: "trash_decks_and_non_cybernetic_hardware";
+  };
+  runnerRunCreditAdvance?: {
+    kind: "advance_and_repay_at_run_end";
+    credits: number;
+    meatDamageAfterFirstRun: number;
+  };
+  runnerAgendaStealOptional?: { kind: "allow_runner_to_decline_agenda_steal" };
+  runnerTerritory?: {
+    kind: "replace_older_territories";
+    immuneToCorpTrash: true;
+    upkeepCredits?: number;
+  };
+  runnerDiscardHardwareSalvage?: {
+    kind: "discard_grip_gain_rounded_half_if_hardware";
     visibility: "public";
   };
-  runnerStartPrivateInspection?: {
-    kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
-    cardsPerSource: number;
+  runnerCorpTrashReward?: {
+    kind: "gain_per_node_or_upgrade_trashed_by_runner";
+    creditsPerCard: number;
+    visibility: "public";
+  };
+  runnerCoreDamageRepair?: {
+    kind: "remove_one_core_damage";
+    cost: { clicks: 1; credits: number };
+    visibility: "public";
+  };
+  runnerDiscardPriceInspection?: {
+    kind: "discard_grip_then_corp_reveals_hq";
     visibility: "hidden_info_barrier";
   };
+  runnerDiscardPriceRootTrash?: {
+    kind:
+      | "discard_grip_then_trash_cheaper_public_root"
+      | "discard_grip_then_trash_public_black_ice";
+    visibility: "public";
+  };
+  runnerStartPrivateInspection?:
+    | {
+        kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
+        cardsPerSource: number;
+        visibility: "hidden_info_barrier";
+      }
+    | {
+        kind: "look_corp_rd_per_source";
+        cardsPerSource: number;
+        visibility: "hidden_info_barrier";
+        corpShuffleCreditCost: 1;
+      };
   runnerStartBoardIncome?: {
     kind: "gain_credits_per_rezzed_corp_root";
     creditsPerCard: number;
@@ -327,6 +386,14 @@ export type CardMechanicalDefinition = {
         installCost: "normal";
         additionalActions: 0;
         visibility: "hidden_info_barrier";
+      }
+    | {
+        kind: "return_and_reinstall_same_program";
+        timing: "owner_main_outside_run";
+        installCost: "free";
+        additionalActions: 0;
+        tagsAfterInstall: 1;
+        visibility: "public";
       };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];
@@ -438,6 +505,10 @@ type AddressableMechanicalFamilyKey =
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerDiscardHardwareSalvage"
+  | "runnerCorpTrashReward"
+  | "runnerCoreDamageRepair"
+  | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
   | "printedSubroutines"
   | "relativeIce"
@@ -501,6 +572,10 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerStartBoardIncome"
     | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
+    | "runnerDiscardHardwareSalvage"
+    | "runnerCorpTrashReward"
+    | "runnerCoreDamageRepair"
+    | "runnerDiscardPriceInspection"
     | "runnerCorpOperationSurcharge"
     | "modifiers"
     | "selfStealCosts"
@@ -542,6 +617,14 @@ type CanonicalMechanicalFamilies = Omit<
     | "uniqueDirectLongtail"
     | "remainingReplacementLongtail"
     | "hardwareDeck"
+    | "runnerHardwareCollateralOnTrash"
+    | "runnerLicenseCorpTrash"
+    | "runnerAgendaSubtypeLicense"
+    | "runnerRdTopTrashAfterSuccess"
+    | "runnerLicenseEncounterBreak"
+    | "runnerRunCreditAdvance"
+    | "runnerAgendaStealOptional"
+    | "runnerTerritory"
     | "unique"
   >,
   AddressableMechanicalFamilyKey | "lifecycle"

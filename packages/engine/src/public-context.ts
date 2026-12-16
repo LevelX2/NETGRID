@@ -175,6 +175,7 @@ export function publicContextForAction(
       "rezCostPaid",
       "rezCostReductionAmount",
       "rezCostReductionSourceDefinitionIds",
+      "rezSameNameDiscountBlockedSourceDefinitionIds",
       "baseRezCost",
       "variableRezKind",
       "variableRezAdditionalCost",

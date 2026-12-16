@@ -28,7 +28,10 @@ export function deriveMechanicalValueHints(
       result.leavePlayPayCost = effect.amount;
   for (const access of engine.accessEffects ?? [])
     for (const effect of access.effects)
-      if (effect.kind === "damage")
+      if (
+        effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge"
+      )
         result.damage = Math.max(result.damage ?? 0, effect.amount);
       else if (effect.kind === "damage_from_source_advancement_counters")
         result.damage = Math.max(result.damage ?? 0, effect.minimumAmount);
@@ -49,6 +52,35 @@ export function deriveBreakerProfile(
     (ability) => ability.kind === "increase_strength",
   );
   if (breaker?.kind !== "break_subroutine") return undefined;
+  const tieredBreaks = abilities.filter((a) => a.kind === "break_subroutine");
+  if (
+    engine.icebreakerCreditSourceRestriction === "stealth" &&
+    tieredBreaks.length > 1 &&
+    new Set(tieredBreaks.map((a) => a.cost.amount)).size > 1 &&
+    tieredBreaks.every(
+      (a) =>
+        a.matches.kind === "ice_subtype" ||
+        a.matches.kind === "ice_subtype_any_of",
+    )
+  ) {
+    // Unequal subtype prices stay in the native quotes, not one scalar hint.
+    const { breakCost: _, ...profile } = breakerProfileWithoutPump(
+      engine,
+      breaker,
+    );
+    return {
+      ...profile,
+      coverage: [
+        ...new Set(
+          tieredBreaks.flatMap((a) => breakerCoverageForMatches(a.matches)),
+        ),
+      ],
+      ...(pump?.kind === "increase_strength"
+        ? { pumpCost: pump.cost.amount, pumpStrengthAmount: pump.amount }
+        : {}),
+    };
+  }
+
   if (
     pump?.kind !== "increase_strength" &&
     breaker.special?.kind === "run_start_random_strength_bonus" &&
@@ -120,7 +152,18 @@ export function deriveBreakerProfile(
       ...(engine.characteristics.strength.kind === "fixed"
         ? { baseStrength: engine.characteristics.strength.value }
         : {}),
-      maxSubroutinesPerBreak: 1,
+      ...(breaker.onUse?.some(
+        (effect) => effect.kind === "drain_all_stealth_credits",
+      )
+        ? { sideEffects: ["stealth_loss"] }
+        : {}),
+      ...(breaker.additionalCost?.kind === "trash_source" &&
+      breaker.breakTarget === "all_matching_subroutines"
+        ? {
+            maxSubroutinesPerBreak: Number.MAX_SAFE_INTEGER,
+            multiSubroutineBreak: true,
+          }
+        : { maxSubroutinesPerBreak: 1 }),
       pumpCost: pump.cost.amount,
       pumpStrengthAmount: pump.amount,
       ...(breaker.special?.kind === "run_end_trash_source_if_used"

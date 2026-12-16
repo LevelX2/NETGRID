@@ -1,3 +1,4 @@
+import { currentCorpAccessDamagePaymentQuote } from "../../actions/corp-access-damage-payment-facts";
 import type { RunId, LegalAction } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { isRunId } from "@netgrid/shared";
@@ -55,6 +56,35 @@ export function currentAccessPaymentChoicePrice(
     !choice?.source.startsWith("p3_35.access_payment:")
   )
     return;
+  if (action.corpAccessDamagePaymentOptionQuotes?.length) {
+    const selected = choice.options.find(
+      (option) =>
+        option.id === selectedOptionIds[0] && option.selectable !== false,
+    );
+    if (
+      selectedOptionIds.length !== 1 ||
+      !selected ||
+      exactCurrentChoiceAction(input, choice) !== action
+    )
+      throw Error("corp_access_payment_step_price_unbound");
+    if (selected.id === "decline") return { credits: 0 };
+    const price = selected.metadata?.creditCost;
+    if (
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price <= 0 ||
+      price > input.playerView.own.credits ||
+      !currentCorpAccessDamagePaymentQuote(
+        input,
+        action,
+        choice,
+        price,
+        selected.id,
+      )
+    )
+      throw Error("corp_access_payment_step_price_unbound");
+    return { credits: price };
+  }
   const pay = choice.options.find((o) => o.id === "pay"),
     price = pay?.metadata?.creditCost;
   if (

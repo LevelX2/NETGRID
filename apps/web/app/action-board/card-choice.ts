@@ -3,6 +3,7 @@ import {
   optionPresentation,
   type SelectionId,
 } from "../../lib/presented-player-view";
+import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
 import { normalizeVisibleTerms } from "./terminology";
 
 export function isHandDiscardChoice(
@@ -82,8 +83,10 @@ export function cardChoiceIsReadonlyPrivateLook(
   if (
     choice.kind !== "select_cards" ||
     !(
+      choice.source === DISCARD_PRICE_HQ_VIEW ||
       choice.source === "runner_start.private_inspection_view" ||
       choice.source === "runner_start.private_inspection_stack_view" ||
+      choice.source === "runner_start.private_inspection_rd_view" ||
       choice.source.startsWith("p3_33.private_look:") ||
       choice.source.startsWith("p3_38.mystery_box_corp_review:") ||
       choice.source.startsWith(

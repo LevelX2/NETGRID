@@ -1,3 +1,17 @@
+import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
+import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
+import {
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
+} from "@netgrid/shared";
+import {
+  selectHqOperationReview,
+  HQ_OPERATION_REVIEW,
+} from "../runner/run-window/hq-operation-review";
+import {
+  matchedCorpDiscardSource,
+  matchedRunnerDiscardSource,
+} from "../runner/hand-development/matched-discard-assessment";
 import { orderedHqOnRdChoices } from "../corp/hand-management/ordered-hq-on-rd";
 import { cyberpunkSearchSelection } from "../runner/hand-development/cyberpunk-search-development";
 import { selectCorpMaintenance } from "../corp/defense/corp-maintenance-choice";
@@ -46,6 +60,7 @@ import { selectedOnPlayTagRemoval } from "../runner/defense-recovery/on-play-tag
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
+import { selectedCorpCyberneticDamageTargets } from "./corp-cybernetic-damage-choice";
 import { selectedCorpResourceTrashOptionIdsFromResidentPunishPlan } from "../corp/punish/resource-trash-choice";
 import { corpResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import {
@@ -562,16 +577,99 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
+  if (input.side === "corp" && choice.source === "corp.run_start_counter_rez") {
+    const rez = selectableOptions.find((o) => o.id === "rez");
+    const pass = selectableOptions.find((o) => o.id === "pass");
+    const cost = rez?.metadata?.creditCost;
+    const card = input.playerView.servers
+      .flatMap((s) => s.root)
+      .find(
+        (c) =>
+          c.instanceId === choice.sourceCardInstanceId &&
+          c.definitionId === choice.sourceCardDefinitionId &&
+          c.known &&
+          !c.rezzed &&
+          c.controller === "corp",
+      );
+    const spec =
+      card?.definitionId === undefined
+        ? undefined
+        : territoryPlanningCard(card.definitionId)?.engine;
+    if (
+      spec?.corpUtility?.kind !== "run_start_liquid_counter_pool" ||
+      choice.visibility !== "private_to_side" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      !rez ||
+      !pass ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 0
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The optional run-opening rez must match its exact private source and cost.",
+      );
+    const owed = input.playerView.own.corpCreditGainDebt ?? 0;
+    return resolved(
+      [cost === 0 || (cost === 1 && owed === 0) ? rez.id : pass.id],
+      "corp_run_start_counter_rez_exact_offer",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_run_start.scored_tag_toll"
+  ) {
+    const end = selectableOptions.find((o) => o.id === "end");
+    const pay = selectableOptions.find((o) => o.id === "pay");
+    const cost = end?.metadata?.creditCost;
+    const remaining = end?.metadata?.amount;
+    if (
+      !end ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 1 ||
+      typeof remaining !== "number" ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < cost ||
+      (pay &&
+        (pay.metadata?.creditCost !== cost ||
+          pay.metadata?.amount !== remaining))
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Use the exact live scored-Agenda toll and the legal end-run option.",
+      );
+    return resolved(
+      [pay?.metadata?.optionKind === "scored_toll_pay_bound" ? "pay" : "end"],
+      "runner_scored_run_start_tag_toll",
+    );
+  }
+  if (input.side === "runner" && choice.source === HQ_OPERATION_REVIEW)
+    return resolved(
+      selectHqOperationReview(input),
+      "exact_private_hq_operation_targets",
+    );
+  if (input.side === "runner" && choice.source === DISCARD_PRICE_HQ_VIEW)
+    return resolved(["done"], "discard_price_hq_acknowledge");
   if (
     input.side === "corp" &&
-    choice.source === "runner_start.private_inspection_hq_select"
+    (choice.source === "runner_start.private_inspection_hq_select" ||
+      choice.source === DISCARD_PRICE_HQ_SELECT)
   ) {
     const hq = input.playerView.own.gripOrHq;
     const entries = selectableOptions.map((option) => {
       const c = hq.find(
         (card) => card.known && card.instanceId === option.value,
       );
-      if (!c || option.id !== `card_${c.instanceId}`)
+      if (
+        !c ||
+        (choice.source === DISCARD_PRICE_HQ_SELECT
+          ? !/^hq_show_[1-9][0-9]*$/.test(option.id)
+          : option.id !== `card_${c.instanceId}`)
+      )
         throw unresolvedChoiceFailure(
           input,
           action,
@@ -601,9 +699,158 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     (choice.source === "runner_start.private_inspection_view" ||
-      choice.source === "runner_start.private_inspection_stack_view")
+      choice.source === "runner_start.private_inspection_stack_view" ||
+      choice.source === "runner_start.private_inspection_rd_view")
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("runner_license.archives_shuffle:")
+  ) {
+    const choiceId =
+      input.playerView.own.stackOrRdCount <= 2 ? "shuffle" : "decline";
+    return resolved([choiceId], "corp_license_recycle_when_rd_is_low");
+  }
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("runner_license.corp_trash_breakers:")
+  ) {
+    const rig = input.playerView.opponent.rig ?? [];
+    const coverage = (id: number) =>
+      new Set(
+        territoryPlanningCard(id)?.engine.icebreakerAbilities?.flatMap((a) =>
+          a.kind === "break_subroutine" && a.matches.kind === "ice_subtype"
+            ? [a.matches.subtype]
+            : [],
+        ) ?? [],
+      );
+    const best = selectableOptions
+      .flatMap((option) => {
+        const meta = option.metadata;
+        if (
+          !meta?.licenseTrashTargetDefinitionIds ||
+          !meta.licenseTrashTargetCount ||
+          meta.licenseTrashPrintedInstallCredits === undefined
+        )
+          return [];
+        const selected = meta.licenseTrashTargetDefinitionIds
+          .split(",")
+          .map(Number);
+        const remaining = rig.flatMap((card) => {
+          if (!card.known || !card.definitionId) return [];
+          const index = selected.indexOf(card.definitionId);
+          if (index !== -1) {
+            selected.splice(index, 1);
+            return [];
+          }
+          return [...coverage(card.definitionId)];
+        });
+        if (selected.length) return [];
+        const totalLost = new Set(
+          meta.licenseTrashTargetDefinitionIds
+            .split(",")
+            .flatMap((id) => [...coverage(Number(id))]),
+        );
+        const lastCopiesLost = [...totalLost].filter(
+          (type) => !remaining.includes(type),
+        ).length;
+        return [
+          {
+            id: option.id,
+            score: 25 * lastCopiesLost + meta.licenseTrashPrintedInstallCredits,
+          },
+        ];
+      })
+      .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))[0];
+    return resolved(
+      [best?.id ?? "decline"],
+      "corp_license_erase_visible_breaker_coverage",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source.startsWith("p3_33.private_look:ability:") &&
+    choice.source.includes(":runner_stack:") &&
+    selectableOptions.length === 1 &&
+    selectableOptions[0]?.id === "done"
+  )
+    return resolved(["done"], "runner_stack_private_top_acknowledged");
+  if (
+    input.side === "corp" &&
+    choice.source === "runner_start.private_inspection_rd_shuffle"
+  ) {
+    const shuffle = selectableOptions.find((o) => o.id === "shuffle");
+    const price = shuffle?.metadata?.creditCost;
+    const count = shuffle?.metadata?.amount;
+    if (
+      !shuffle ||
+      price !== 1 ||
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 1 ||
+      !selectableOptions.some((o) => o.id === "decline")
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Use the live paid R&D shuffle and its public peek count.",
+      );
+    return resolved(
+      [
+        input.playerView.own.credits >= price &&
+        input.playerView.own.stackOrRdCount > 1 &&
+        (count > 1 || input.playerView.own.credits > price)
+          ? "shuffle"
+          : "decline",
+      ],
+      "corp_runner_start_rd_shuffle_or_decline",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_start.territory_upkeep"
+  ) {
+    const price = selectableOptions[0]?.metadata?.creditCost;
+    if (
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price < 1 ||
+      !selectableOptions.some((o) => o.id === "trash")
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Territory upkeep lacks its exact cost or disposal option.",
+      );
+    return resolved(
+      [
+        selectableOptions.some((o) => o.id === "pay") &&
+        input.playerView.own.credits >= price &&
+        input.playerView.own.stackOrRdCount > 1
+          ? "pay"
+          : "trash",
+      ],
+      "runner_territory_upkeep_exact_legal_choice",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.kind === "select_cards" &&
+    choice.source.startsWith("p3_37.search_stack_to_grip:") &&
+    choice.cardSearchPresentation?.sourceZone === "stack" &&
+    (choice.cardSearchPresentation.selectableFilter === "resource" ||
+      choice.cardSearchPresentation.selectableFilter === "hardware") &&
+    choice.sourceCardDefinitionId !== undefined &&
+    territorySearchSourceDefinition(choice.sourceCardDefinitionId)
+  )
+    return resolved(
+      pickTerritorySearch(
+        input,
+        selectableOptions,
+        choice.cardSearchPresentation.selectableFilter,
+      ),
+      "bound_territory_search_selection",
+    );
   if (input.side === "corp" && choice.source === "corp.ordered_hq_on_rd")
     return resolved(
       orderedHqOnRdChoices(input, selectableOptions),
@@ -657,7 +904,11 @@ export function selectedChoicesForDecision(
       "runner_run_end_hack_counter_decay",
     );
   }
-  if (input.side === "runner" && choice.source === handDiscardChoiceSource)
+  if (
+    input.side === "runner" &&
+    (choice.source === handDiscardChoiceSource ||
+      choice.source === matchedRunnerDiscardSource)
+  )
     return resolved(
       selectedHandDiscard(input, action, currentPortfolio),
       "bound_runner_hand_discard",
@@ -733,7 +984,8 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     (choice.source === "ice_encounter.optional_counter_subroutine" ||
-      choice.source === "ice_encounter.optional_strength_counter")
+      choice.source === "ice_encounter.optional_strength_counter" ||
+      choice.source === "ice_encounter.copy_rezzed_strength")
   )
     return resolved(
       selectedDefenseEncounterAugmentation(input, action, currentPortfolio),
@@ -938,6 +1190,15 @@ export function selectedChoicesForDecision(
       "resident_corp_start_rez_economy",
     );
   }
+  const cyberneticDamageTargets = selectedCorpCyberneticDamageTargets(
+    input,
+    action,
+  );
+  if (cyberneticDamageTargets !== undefined)
+    return resolved(
+      cyberneticDamageTargets,
+      "corp_cybernetic_trash_then_damage",
+    );
   if (
     input.side === "corp" &&
     choice.source === "card_implementation.runner_installed_multi_trash" &&
@@ -1042,7 +1303,13 @@ export function selectedChoicesForDecision(
       `resident_${input.side}_unique_cleanup`,
     );
   }
-  if (choice.kind === "select_cards" && choice.source === "discard_phase") {
+  if (
+    choice.kind === "select_cards" &&
+    (choice.source === "discard_phase" ||
+      (input.side === "corp" &&
+        (choice.source === "corp.root_departure_discard" ||
+          choice.source === matchedCorpDiscardSource)))
+  ) {
     if (input.side === "corp") {
       return resolved(
         selectedCorpHandCardChoice(
@@ -3583,4 +3850,8 @@ function choiceCardInstanceId(option: PendingChoiceOptions[number]): string {
   if (typeof option.value === "string" && option.value.length > 0)
     return option.value;
   return option.id.startsWith("card_") ? option.id.slice(5) : option.id;
+}
+
+function territorySearchSourceDefinition(id: number) {
+  return territoryPlanningCard(id)?.engine.runnerTerritory !== undefined;
 }

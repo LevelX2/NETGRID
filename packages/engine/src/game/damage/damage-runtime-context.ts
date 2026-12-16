@@ -1,3 +1,4 @@
+import type { Side } from "@netgrid/shared";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -17,6 +18,7 @@ import {
 } from "../view/card-view";
 
 export type DamageSummary = {
+  ignoredRunDamage?: number;
   damageType: DamageType;
   amount: number;
   cardsTrashed: number;
@@ -49,11 +51,13 @@ export type DamageCoreHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction?: LegalAction,
+      trashController?: Side | "system",
     ) => void;
     trashRunnerInstalledCardsToHeapBatch?: (
       state: GameState,
       cardIds: readonly CardInstanceId[],
       legalAction?: LegalAction,
+      trashController?: Side | "system",
     ) => void;
     returnRunnerInstalledCardToGrip: (
       state: GameState,
@@ -165,11 +169,13 @@ export function trashRunnerInstalledCardToHeap(
   state: GameState,
   cardId: CardInstanceId,
   legalAction?: LegalAction,
+  trashController?: Side | "system",
 ): void {
   requireDamageCoreHost().zones.trashRunnerInstalledCardToHeap(
     state,
     cardId,
     legalAction,
+    trashController,
   );
 }
 
@@ -177,15 +183,16 @@ export function trashRunnerInstalledCardsToHeapBatch(
   state: GameState,
   cardIds: readonly CardInstanceId[],
   legalAction?: LegalAction,
+  trashController?: Side | "system",
 ): void {
   const batch =
     requireDamageCoreHost().zones.trashRunnerInstalledCardsToHeapBatch;
   if (batch) {
-    batch(state, cardIds, legalAction);
+    batch(state, cardIds, legalAction, trashController);
     return;
   }
   for (const cardId of cardIds)
-    trashRunnerInstalledCardToHeap(state, cardId, legalAction);
+    trashRunnerInstalledCardToHeap(state, cardId, legalAction, trashController);
 }
 
 export function returnRunnerInstalledCardToGrip(

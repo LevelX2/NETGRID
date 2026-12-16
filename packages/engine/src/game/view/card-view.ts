@@ -1,3 +1,5 @@
+import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
+import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import { runnerEncounterStrength } from "./runner-encounter-strength";
@@ -622,8 +624,20 @@ function counterDisplaysForKnownCard(
     ...(restrictedPoolCounterDisplays(state, id, definition, instance) ?? []),
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
+    ...bugCounterDisplays(instance),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
   ];
+}
+
+function bugCounterDisplays(instance: CardInstance) {
+  return singleCounterDisplay(instance.counters?.bug, {
+    id: "bug",
+    displayKind: "virus",
+    label: "Bugmarker",
+    ariaLabelName: "Bugmarker",
+    counterType: "bug",
+    usageHint: "status_marker",
+  });
 }
 
 function counterDisplaysForHiddenCorpRootCard(
@@ -832,6 +846,7 @@ function restrictedPoolDisplayLabel(
   uses: readonly RestrictedHostedCreditUse[],
 ): string {
   if (uses.includes("increase_link")) return "Link-Bits";
+  if (uses.includes("install_decks")) return "Deck-Installations-Bits";
   if (uses.includes("install_programs")) return "Installations-Bits";
   if (uses.includes("remove_tags")) return "Tag-Entfernungs-Bits";
   if (uses.includes("normal_maintenance")) return "Wartungs-Bits";
@@ -1047,8 +1062,11 @@ function specialCounterDisplays(
         ["term", "Term-Marker", "status_marker"],
         ["kludge", "Kludge-Marker", "status_marker"],
         ["drip", "Drip-Counter", "status_marker"],
+        ["quality", "Qualitätsmarker", "spendable"],
+        ["ldl", "LDL-Marker", "spendable"],
         ["boon", "Bonusmarker", "spendable"],
         ["pdca", "PDCA-Counter", "spendable"],
+        ["franchise", "Franchisemarker", "spendable"],
         ["rebuild", "Wiederaufbaumarker", "spendable"],
       ] as const
     ).flatMap(([counterType, label, usageHint]) =>
@@ -1496,7 +1514,12 @@ export function visibleCorpCard(
       advancementCounters: area === "root" ? instance.advancementCounters : 0,
       ...(area === "root"
         ? counterDisplaysField(counterDisplaysForHiddenCorpRootCard(instance))
-        : {}),
+        : area === "ice" && (instance.counters?.bug ?? 0) > 0
+          ? {
+              counters: { bug: instance.counters!.bug! },
+              ...counterDisplaysField(bugCounterDisplays(instance)),
+            }
+          : {}),
     };
   }
   const visibleCard = visibleOwnCard(state, id);
@@ -1506,6 +1529,10 @@ export function visibleCorpCard(
     isRemoteServerId(serverId) &&
     !instance.rezzed &&
     (instance.faceup || exposedBySpyCounter);
+  const licenseAgendaBonus =
+    viewer === "runner" && definition.type === "agenda"
+      ? runnerAgendaSubtypeBonus(state, definition)
+      : undefined;
   const printedRequirement = definition.advancementRequirement;
   const effectiveRequirement = visibleCard.advancementRequirement;
   const agendaDifficultyModifier =
@@ -1525,6 +1552,9 @@ export function visibleCorpCard(
       return q ? { corpStartIncomeQuote: q } : {};
     })(),
     ...(publiclyExposedInRoot ? { publiclyExposedInRoot } : {}),
+    ...(licenseAgendaBonus
+      ? { runnerAgendaSubtypeStealBonus: licenseAgendaBonus.amount }
+      : {}),
     ...(agendaDifficultyModifier !== 0 ? { agendaDifficultyModifier } : {}),
     ...visibleAgendaStealCostQuote(state, id, definition, instance, viewer),
   };
@@ -1711,6 +1741,8 @@ function iceStrengthFor(
   additionalEncounterStrength = 0,
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
+  if (!assumeEncounter && !additionalEncounterStrength && !prospectiveRunEffect)
+    return currentEffectiveIceStrength(state, iceId);
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
   const runEncounterBonus =
@@ -1834,6 +1866,12 @@ function icebreakerSubtypeLabel(subtype: string): string {
       return "Sentry";
     case "wall":
       return "Wall";
+    case "black_ops":
+      return "Black Ops";
+    case "gray_ops":
+      return "Gray Ops";
+    case "research":
+      return "Research";
     default:
       return subtype;
   }

@@ -13,6 +13,7 @@ export function searchToGripCardMatches(
   if (filter === "any_card") return true;
   if (filter === "program") return definition.type === "program";
   if (filter === "hardware") return definition.type === "hardware";
+  if (filter === "resource") return definition.type === "resource";
   if (filter === "cyberpunk_resource")
     return (
       definition.type === "resource" &&

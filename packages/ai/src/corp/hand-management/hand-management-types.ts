@@ -142,6 +142,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         routeValues: Readonly<Record<string, number>>;
       }
     | {
-        phase: "develop_card" | "preserve_draw_horizon" | "search_agenda";
+        phase:
+          | "develop_card"
+          | "preserve_draw_horizon"
+          | "search_agenda"
+          | "root_departure_draw";
       }
   );

@@ -413,6 +413,16 @@ export function appendGenericAbilityEffect(
       repeatable: true,
     });
   }
+  if (effect.kind === "shuffle_runner_pile") {
+    overlay.effects.push({
+      kind: "zone_shuffle",
+      scope: effect.pile,
+      target: "runner_pile_shuffle",
+      timing,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("zone.shuffle");
+  }
   if (effect.kind === "private_look") {
     if (effect.insteadOfAccess) {
       overlay.effects.push({
@@ -433,7 +443,12 @@ export function appendGenericAbilityEffect(
       ability.costs?.some((cost) => cost.kind === "trash_source") === true;
     overlay.effects.push({
       kind: effect.zone === "hq" ? "hq_info" : "topdeck_info",
-      scope: effect.zone === "rd" ? "rnd" : "hq",
+      scope:
+        effect.zone === "runner_stack"
+          ? "stack"
+          : effect.zone === "rd"
+            ? "rnd"
+            : "hq",
       timing,
       resource: "cards",
       target: effect.count === "all" ? "full_reveal" : "top_cards",
@@ -859,6 +874,7 @@ export function appendGenericAbilityEffect(
         "non_icebreaker_program",
         "hardware",
         "cyberpunk_resource",
+        "resource",
         "any_card",
       ].includes(effect.filter) ||
       effect.shuffleAfterwards !== true ||
@@ -1368,10 +1384,21 @@ function appendMakeRunProjection(
     });
     overlay.functionSignals.push("access.rnd_topdeck_info");
   }
+  if (effect.setEncounterIceBaseStrengthToZeroForChosenSubtype) {
+    overlay.effects.push({
+      kind: "future_encounter_effect",
+      scope: "ice",
+      timing: "during_run",
+      target: "run.encounter_ice_base_strength_zero_for_subtype",
+      amount: 0,
+      finite: true,
+    });
+    overlay.functionSignals.push("ice.strength_modifier");
+  }
   if (effect.encounterIceStrengthDelta !== undefined) {
     if (
       !Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
-      effect.encounterIceStrengthDelta >= 0
+      effect.encounterIceStrengthDelta === 0
     )
       throw new Error("card_spec_invalid_run_encounter_strength_delta");
     overlay.effects.push({

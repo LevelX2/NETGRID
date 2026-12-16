@@ -1669,10 +1669,15 @@ function validDefenseChoiceResolution(
         ) &&
         r.kind === "encounter_augmentation" &&
         (r.choiceSource === "ice_encounter.optional_counter_subroutine" ||
-          r.choiceSource === "ice_encounter.optional_strength_counter") &&
+          r.choiceSource === "ice_encounter.optional_strength_counter" ||
+          r.choiceSource === "ice_encounter.copy_rezzed_strength") &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&
-        (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
+        (r.selectedOptionId === "decline" ||
+          (r.choiceSource === "ice_encounter.copy_rezzed_strength"
+            ? typeof r.selectedOptionId === "string" &&
+              r.selectedOptionId.startsWith("copy_ice_")
+            : r.selectedOptionId === "use")) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1

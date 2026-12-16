@@ -715,6 +715,16 @@ Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
 
 ## 2. `corp.score_agenda`
 
+
+Ein aktuelles, an Quelle und StateVersion gebundenes Engine-Angebot kann
+trotz erreichter Agendapunkte am Bad-Publicity-Checkpoint verlieren. Der
+Score-Owner führt diese Route weder als unmittelbare Wertung noch als
+`score_ready`-Konversion. Die Action bleibt im Regelangebot und erhält eine
+explizite Score-Disposition; andere tatsächlich spielbare Linien bleiben
+erhalten. Die native Gegenprobe in `rip-admission-of-guilt.native.test.ts`
+führt beide kostenlosen Angebote aus demselben Brettzustand aus und vergleicht
+Punktesieg, Bad-Publicity-Niederlage und Replay.
+
 Für kurze Agendawege vergleicht Score die native Installation mit HQ-Verbleib
 und konkreter ICE-/Creditvorbereitung über das nächste Runnerfenster.
 Wirksamer finanzierter Schutz hängt nicht von einer ICE-Mindestzahl ab.

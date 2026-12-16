@@ -1,3 +1,4 @@
+import { ENCOUNTER_STRENGTH_COPY_SOURCE } from "../run/encounter-strength-copy";
 import type {
   GameState,
   LegalAction,
@@ -27,6 +28,14 @@ export function visibleCorpEncounterDefenseQuotes(
   actions: readonly LegalAction[],
 ): VisibleCorpEncounterDefenseQuote[] {
   const augmentation = actions.flatMap((action) => {
+    const choice = state.pendingChoice;
+    if (choice?.source === ENCOUNTER_STRENGTH_COPY_SOURCE)
+      return choice.options
+        .filter((o) => o.id !== "decline" && o.selectable !== false)
+        .flatMap((o) => {
+          const q = visibleEncounterAugmentationQuote(state, ice, action, o.id);
+          return q ? [q] : [];
+        });
     const quote = visibleEncounterAugmentationQuote(state, ice, action);
     return quote ? [quote] : [];
   });
