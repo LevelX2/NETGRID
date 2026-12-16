@@ -61,7 +61,7 @@ export function positionOutlooks(
   cache.set(forecast, memo);
   const hit = memo.get(key);
   if (hit) return hit;
-  const before = positionBoard(input, input.playerView);
+  const before = positionBoard(input, input.playerView, forecast.wait());
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
     if (!a) throw Error("corp_position:unbound");

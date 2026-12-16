@@ -80,6 +80,33 @@ function run(
 
 describe("Corp strategic offer comparison before commitment", () => {
   it(
+    "prices the native wait even when no current risk payload is attached",
+    { timeout: 90000 },
+    () => {
+      const probe = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          positionPlanning: true,
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        "f0cb3fcae4111531594ca366ae0a5422",
+        {
+          corp: deck("standard_corp_universal_fast_advance"),
+          runner: deck(
+            "standard_classic_runner_prep_economy_pressure_2026_07_01",
+          ),
+        },
+        80,
+      );
+      expect(
+        probe.choices.some((c) =>
+          c.options.some((o) => o.outlook?.before.window === "measured"),
+        ),
+      ).toBe(true);
+    },
+  );
+  it(
     "reopens a financed operation with native costs and leaves neutral commands unchanged",
     { timeout: 120000 },
     () => {

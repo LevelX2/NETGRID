@@ -394,6 +394,7 @@ function singleDiscardRiskWindow(
 // but cannot obtain or dispatch a future command or read the hidden state.
 export type CorpTurnForecast = {
   version: number;
+  wait: () => CorpRunnerWindowRiskProjection;
   start: (id: string) => CorpTurnStep;
 };
 export type CorpTurnOption = {
@@ -417,17 +418,29 @@ export type CorpTurnStep =
 export function createCorpTurnForecast(state: GameState): CorpTurnForecast {
   const version = state.stateVersion;
   let roots: LegalAction[] | undefined;
+  function current() {
+    if (
+      version !== state.stateVersion ||
+      state.activeSide !== "corp" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.pendingChoice
+    )
+      throw Error("corp_turn_forecast:stale_request");
+    return (roots ??= getLegalActions(state, "corp"));
+  }
   return {
     version,
+    wait() {
+      const end = current().find((a) => a.type === "end_turn");
+      if (!end) return { complete: false, reason: "no_native_end_turn" };
+      const q = projectCorpActionRisk(state, end, false);
+      if (!q) throw Error("corp_turn_forecast:timing");
+      return q.complete
+        ? q.runnerWindow
+        : { complete: false, reason: q.reason };
+    },
     start(id) {
-      if (
-        version !== state.stateVersion ||
-        state.activeSide !== "corp" ||
-        state.timingPoint !== "corp_action.main" ||
-        state.pendingChoice
-      )
-        throw Error("corp_turn_forecast:stale_request");
-      roots ??= getLegalActions(state, "corp");
+      const roots = current();
       const action = roots.find((a) => a.actionId === id);
       if (!action) throw Error("corp_turn_forecast:unbound_head");
       return branch(state, action, 1);

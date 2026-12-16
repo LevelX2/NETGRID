@@ -40,18 +40,16 @@ function threats(r: CorpAgendaWindowRisk) {
 export function positionBoard(
   input: AiDecisionInput,
   v: Board,
-  window?: CorpRunnerWindowRiskProjection,
+  window: CorpRunnerWindowRiskProjection,
 ) {
-  const next = window?.complete ? window.projectedView : undefined;
-  const risk = window
-    ? next
-      ? assessCorpAgendaWindowRisk({
-          ...input,
-          playerView: { ...next, legalActions: [], publicEvents: [] },
-          legalActions: [],
-        })
-      : undefined
-    : assessCorpAgendaWindowRisk(input);
+  const next = window.complete ? window.projectedView : undefined;
+  const risk = next
+    ? assessCorpAgendaWindowRisk({
+        ...input,
+        playerView: { ...next, legalActions: [], publicEvents: [] },
+        legalActions: [],
+      })
+    : undefined;
   const attack = risk ? threats(risk) : null;
   const own = v.own;
   const cash = own.credits - (own.installRezOnlyCredits ?? 0);
@@ -99,7 +97,7 @@ export function positionBoard(
     attack,
     window: attack
       ? "measured"
-      : window?.complete === false
+      : window.complete === false
         ? window.reason
         : risk?.knowledge === "unknown"
           ? "unresolved_risk"
