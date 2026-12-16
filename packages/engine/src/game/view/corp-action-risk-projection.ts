@@ -403,6 +403,8 @@ export type CorpTurnOption = {
   server: string | null;
   clicks: number;
   credits: number;
+  /** Validate only a freshly offered command. The speculative ID stays private. */
+  matches: (current: LegalAction) => boolean;
   project: () => CorpTurnStep;
 };
 export type CorpTurnStep =
@@ -505,6 +507,19 @@ function branch(
             typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
           clicks: a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0),
           credits: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+          matches: (current) =>
+            current.side === "corp" &&
+            current.timingPoint === "corp_action.main" &&
+            current.expiresAtStateVersion === a.expiresAtStateVersion &&
+            current.actionId === a.actionId &&
+            current.type === a.type &&
+            current.source === a.source &&
+            current.payload?.serverId === a.payload?.serverId &&
+            current.payload?.placement === a.payload?.placement &&
+            current.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) ===
+              a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
+            current.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) ===
+              a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
           project: () => branch(after, a, depth + 1, known),
         });
       }
