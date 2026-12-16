@@ -2,9 +2,10 @@
 
 Basis: veröffentlichtes `main` bei `b541ebabf5140e60f848bb38bd730a25c53c104d`.
 Kanonische Druckquellen: [kuratiertes Repository-Spoiler](../../../spoiler/chrysalid-matrix.md).
-Die privaten Original-PDFs wurden hier nicht eingesehen. Die Ausgabe der
-Vollkarten einschließlich Impact sowie deren Aktivierung bleibt lokales
-Codex-Arbeitspaket. Alle vorhandenen Vollkarten bleiben unverändert.
+Die privaten Original-PDFs wurden hier nicht eingesehen. Alle 30 Karten haben deutsche und englische Vollkarten mit
+lokal geprüftem Impact. Die bisherigen 15 Karten bleiben bytegleich.
+Für CM-C005, CM-C006, CM-R005 und CM-R010 wurden die Drucktexte
+platzsparend formuliert. Die englischen Quelltexte stehen im Spoiler.
 
 ## Gruppe 1 · Zugriff, Marker und Schutz
 
@@ -67,12 +68,8 @@ Zustand separat ausgeführt.
 
 Die 20 PNG-Originale wurden vollständig dekodiert und gegen die SHA-256-
 Werte im Motivmanifest geprüft. Alle 15 vorherigen Quellen und ihre
-Manifesteinträge sind unverändert. Das weiterhin aktive Vollkartenmanifest
-enthält ebenfalls unverändert nur die 15 bisherigen Printings. Die fünf
-oben verzeichneten Druck-IDs benötigen jeweils erst noch das lokale DE-
-und EN-Vollkartenrendering mit der berechtigten Impact-Installation und
-die anschließend getrennte Aktivierung. Diese Schritte wurden hier weder
-ausgeführt noch durch Platzhalter, Ersatzschrift oder Workflows ersetzt.
+Manifesteinträge sind unverändert. Der lokale Vollrender des gesamten Pakets
+bindet 45 Drucke mit 90 WebP-Dateien. Die Bildquellen bleiben separat.
 
 ## Gruppe 2 · Trashkosten, Tags und Ressourcen
 
