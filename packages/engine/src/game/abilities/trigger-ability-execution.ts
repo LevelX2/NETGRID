@@ -1,3 +1,4 @@
+import { resolveHardwareSalvage } from "../turn/runner-discard-hardware-salvage";
 import { resolveRunnerCoreDamageRepair } from "../turn/runner-core-damage-repair";
 import { openDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
 import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
@@ -130,6 +131,10 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.runnerDiscardHardwareSalvage === true) {
+    resolveHardwareSalvage(state, legalAction, host.actions.spendClick);
+    return handled(legalAction);
+  }
   if (legalAction.payload?.runnerDiscardPriceInspection === true) {
     openDiscardPriceHqInspection(state, legalAction, host.actions.spendClick);
     return handled(legalAction);

@@ -149,6 +149,28 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (b("salvageResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const discard = name(d("salvageDiscardDefinitionId"));
+    const price = n("salvageDiscardPrintedPrice");
+    const gain = n("salvageRewardCredits");
+    const after = n("salvageCreditsAfter");
+    if (
+      !source ||
+      !discard ||
+      price === undefined ||
+      gain === undefined ||
+      after === undefined
+    )
+      throw Error("chronicle_hardware_salvage_unbound");
+    return facts.say("runnerHardwareSalvage", {
+      source,
+      discard,
+      price,
+      gain,
+      after,
+    });
+  }
   if (b("coreRepairResolved")) {
     const source = name(d("sourceDefinitionId"));
     const before = n("coreRepairBefore");

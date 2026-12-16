@@ -6677,6 +6677,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-de-b8ebaea634b8e2a2.webp",
               "sha256": "b8ebaea634b8e2a256b0d5da79a7be42ceaa8ce3dd73e9bc916c9e49828ffb33"
             }
+          },
+          {
+            "cardId": 1270,
+            "printingId": "repeat_intrusion_patterns_rip-r069",
+            "title": {
+              "de": "Thane Kent, leitender Ingenieur",
+              "en": "Thane Kent, Senior Engineer"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-75823cdec6f7ff2e.webp",
+              "sha256": "75823cdec6f7ff2ee549d9a682cdbb2ff7362c8ebedbd18ece2e3b743f5a0645"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-51609e56334e4507.webp",
+              "sha256": "51609e56334e4507607b699efbdee22b262e2283050b3f5013a8159359e71eb0"
+            }
           }
         ]
       }

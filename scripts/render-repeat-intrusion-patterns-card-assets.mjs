@@ -85,6 +85,7 @@ const subtypeLabels = {
   cop: ["Cop", "Cop"],
   netrunner: ["Netrunner", "Netrunner"],
   medtech: ["Medtech", "Medtech"],
+  tech: ["Tech", "Tech"],
   fixer: ["Fixer", "Fixer"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],

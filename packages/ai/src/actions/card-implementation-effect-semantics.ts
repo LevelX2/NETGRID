@@ -68,6 +68,32 @@ export function applyCardImplementationEffectSemantics(
       ],
     };
   }
+  if (
+    action.payload?.runnerDiscardHardwareSalvage === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerDiscardHardwareSalvage;
+    if (
+      !rule ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_hardware_salvage_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (i) => i !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Exact conditional hardware discard yields only the rounded-up printed half",
+      ],
+    };
+  }
   const paidSourceDisposition = corpSourceResourceTrashProfile(action);
   if (paidSourceDisposition) {
     return {

@@ -67,6 +67,27 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "trigger_ability" &&
+    action.payload?.runnerDiscardHardwareSalvage === true
+  ) {
+    const id = action.payload.salvageDiscardDefinitionId;
+    const reward = action.payload.salvageRewardCredits;
+    const discard =
+      typeof id === "number" &&
+      publicCardTitle(id, cardPresentationsById, locale);
+    if (
+      !discard ||
+      typeof reward !== "number" ||
+      !Number.isSafeInteger(reward) ||
+      reward < 0
+    )
+      throw Error("runner_hardware_salvage_menu_unbound");
+    return actionPresentationText(locale, "actionHardwareSalvage", {
+      discard,
+      reward,
+    });
+  }
+  if (
+    action.type === "trigger_ability" &&
     action.payload?.runnerCoreDamageRepair === true
   ) {
     const cost = action.costs[0]?.credits;

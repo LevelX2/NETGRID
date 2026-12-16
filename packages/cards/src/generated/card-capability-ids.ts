@@ -1184,4 +1184,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1268, "pay_to_remove_one_core_damage"],
   [1269, "corp_trash_installed_runner_resource"],
   [1269, "gain_per_runner_node_or_upgrade_trash"],
+  [1270, "corp_return_resource_source"],
+  [1270, "discard_grip_credit_from_printed_hardware"],
 ];

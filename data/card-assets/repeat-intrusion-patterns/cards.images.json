@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f3724b48c17e9bc43e72737997c6aec590f21822e76b9c1885228546170cb7bd",
+    "artworkManifest": "1f15952d09bdc1be4dbd7b545bb456f65c96e17069ddcfd56baf130b1f8c795c",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "598eb6a958a84a2230800530670f5ab1767a69a002d8c0d1827b364567e6c042",
+    "renderer": "394a3ac389ab7855ee55877700d7782a9f5aff359e3d9a9dcd7c733604e106ad",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1532,6 +1532,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-en-9bd0a03dfc167212.webp",
         "sha256": "9bd0a03dfc167212a7e679515a93992fd0982487199cd430b8a3ec9b87d82ce6"
+      }
+    },
+    {
+      "cardId": 1270,
+      "printingId": "repeat_intrusion_patterns_rip-r069",
+      "printedSpecSHA256": "58e06073205d0d23465015c079952580088a05f61df9bb982d7faade1696f35e",
+      "title": {
+        "de": "Thane Kent, leitender Ingenieur",
+        "en": "Thane Kent, Senior Engineer"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-51609e56334e4507.webp",
+        "sha256": "51609e56334e4507607b699efbdee22b262e2283050b3f5013a8159359e71eb0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-75823cdec6f7ff2e.webp",
+        "sha256": "75823cdec6f7ff2ee549d9a682cdbb2ff7362c8ebedbd18ece2e3b743f5a0645"
       }
     }
   ]

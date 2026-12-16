@@ -888,6 +888,7 @@ import { cardSpec as cardSpec883 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec884 } from "../specs/repeat-intrusion-patterns/rip_r050_bootstrap-rogue-sysop.card-spec";
 import { cardSpec as cardSpec885 } from "../specs/repeat-intrusion-patterns/rip_r057_hardwired-ripperdoc.card-spec";
 import { cardSpec as cardSpec886 } from "../specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec";
+import { cardSpec as cardSpec887 } from "../specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1785,6 +1786,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec884,
   cardSpec885,
   cardSpec886,
+  cardSpec887,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6212,6 +6214,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1269,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1270,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

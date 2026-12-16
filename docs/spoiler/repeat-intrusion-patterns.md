@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 98 spielbar · 56 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 99 spielbar · 55 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 40 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 41 von 77 Karten spielbar
 
 ### Programm
 
@@ -1524,7 +1524,7 @@ The Corp may take an action and pay [6] to return Sev Lotrim to the Runner's han
 
 #### RIP-R069 · Thane Kent, leitender Ingenieur / Thane Kent, Senior Engineer
 
-**Ressource – Cyberpunk / Tech / Unique** · Installation 5 · Rare · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 1
+**Ressource – Cyberpunk / Tech / Unique** · Installation 5 · Rare · [ID 1270](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 1
 
 **DE** A, wirf eine Karte ab: Ist die abgeworfene Karte eine Hardwarekarte, erhalte die Hälfte ihrer Spielkosten in Credits, aufgerundet.<br>
 Die Korp darf eine Aktion ausgeben und [5] zahlen, um „Thane Kent, leitender Ingenieur“ auf die Hand des Runners zurückzugeben.
