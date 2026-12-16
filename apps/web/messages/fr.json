@@ -3328,6 +3328,8 @@
       "franchiseFunded": "{source} : {amount} marqueurs de franchise placés. Total : {balance}.",
       "franchiseSkipped": "{source} : {amount} marqueur dépensé ; pioche obligatoire ignorée. {balance} restants.",
       "franchiseKept": "{source} : pioche obligatoire maintenue et {balance} marqueurs conservés.",
+      "cyberpunkBreachStarted": "{source} : {extra} accès supplémentaires et {remaining} effacements gratuits.",
+      "cyberpunkBreachTrash": "{source} : {target} a été effacée gratuitement. Effacements restants : {remaining}.",
       "matchedRunnerDiscardDone": "{source} : le Runner défausse {count} cartes. Le Corps doit en défausser {matched}.",
       "matchedCorpDiscardDone": "{source} : le Corps défausse {count} cartes du QG face cachée.",
       "matchedHandDiscardDeclined": "{source} : le Runner ne défausse aucune carte.",

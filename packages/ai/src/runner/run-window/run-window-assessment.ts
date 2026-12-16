@@ -777,6 +777,28 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number" &&
+    input.legalActions.some(
+      (other) =>
+        other.type === "trash_accessed_card" &&
+        other.source === action.source &&
+        other.actionId !== action.actionId &&
+        other.payload?.cyberpunkBreachTrashSource === undefined &&
+        other.payload?.hiddenResourceCurrentAccessTrash !== true &&
+        other.payload?.proteusRunnerVirusFreeTrashCounterType === undefined &&
+        other.costs.every(
+          (c) =>
+            Object.keys(c).every((k) => k === "credits") &&
+            (c.credits ?? 0) === 0,
+        ),
+    )
+  )
+    return {
+      admissible: false,
+      evidenceCodes: ["preserve_solo_grant_when_current_trash_is_already_free"],
+    };
   const stealthTrash = assessStealthTrash(input, action);
   if (stealthTrash) return stealthTrash;
   const drainingBreak = assessDrainingBreak(input, action);

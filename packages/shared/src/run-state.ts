@@ -180,6 +180,15 @@ export type RunState = {
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
+  /** One central breach; counts are committed only when that breach opens. */
+  cyberpunkBreach?: {
+    serverId: "hq" | "rd";
+    accessSubtype: "cop" | "tech";
+    sourceDefinitionId: CardDefinitionId;
+    accessBonus?: number;
+    initialFreeTrashes?: number;
+    freeTrashesRemaining?: number;
+  };
   virusAccessTrashCounterUses?: Array<{
     counterType: Extract<PurgeableRunnerVirusCounterType, "garbage">;
     removeAtRunEnd: number;

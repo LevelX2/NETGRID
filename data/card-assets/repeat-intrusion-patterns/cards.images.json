@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "3ae81e776c8713b4626acb2dc1f3b6c1e733f834dd26060e3966e23096f14a18",
+    "artworkManifest": "32b37a5161f131ff5cb8010a23bc65dae67aa57db3468e2387943148c0183798",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1214,6 +1214,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-412adcc7ee07b99d.webp",
         "sha256": "412adcc7ee07b99de5cc6776c35a68f2be6489d0bd1dd20f0bc9253fb0523173"
+      }
+    },
+    {
+      "cardId": 1204,
+      "printingId": "repeat_intrusion_patterns_rip-r027",
+      "printedSpecSHA256": "54d9a673546f5c5495fa4a4205775d1411c35b2f3934b887a77404fa76601dff",
+      "title": { "de": "Schlag gegen das HQ", "en": "Hit on HQ" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-de-eae4704064c138f0.webp",
+        "sha256": "eae4704064c138f0c0df386e92795b8cb57786f95b6a7bd010e25791c0d94ed4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-en-d03e251005d6a41b.webp",
+        "sha256": "d03e251005d6a41bdec7b0b9b67b7c7630e287ab9afbc0d4bb51cc1b615b20bc"
       }
     },
     {

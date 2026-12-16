@@ -112,7 +112,20 @@ export function executeRunSequenceEffect(
           effect.successfulRunBeforeAccessCreditGain < 0)
       )
         throw Error("RUN_BEFORE_ACCESS_CREDIT_AMOUNT_INVALID");
+      if (
+        effect.cyberpunkBreach &&
+        (effect.target.kind !== "central_server" ||
+          (serverId !== "hq" && serverId !== "rd") ||
+          effect.accessServerOverride !== undefined ||
+          effect.freeTrashAccessZones !== undefined ||
+          effect.cyberpunkBreach.accessSubtype !==
+            (serverId === "hq" ? "cop" : "tech"))
+      )
+        throw Error("cyberpunk_breach_contract_invalid");
       const runResult = context.startRun(serverId, {
+        ...(effect.cyberpunkBreach
+          ? { cyberpunkBreach: effect.cyberpunkBreach }
+          : {}),
         ...(effect.successfulRunBeforeAccessCreditGain !== undefined
           ? {
               successfulRunBeforeAccessCreditGain:

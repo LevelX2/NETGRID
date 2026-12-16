@@ -6343,6 +6343,22 @@
             }
           },
           {
+            "cardId": 1204,
+            "printingId": "repeat_intrusion_patterns_rip-r027",
+            "title": {
+              "de": "Schlag gegen das HQ",
+              "en": "Hit on HQ"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-en-d03e251005d6a41b.webp",
+              "sha256": "d03e251005d6a41bdec7b0b9b67b7c7630e287ab9afbc0d4bb51cc1b615b20bc"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-de-eae4704064c138f0.webp",
+              "sha256": "eae4704064c138f0c0df386e92795b8cb57786f95b6a7bd010e25791c0d94ed4"
+            }
+          },
+          {
             "cardId": 1209,
             "printingId": "repeat_intrusion_patterns_rip-r032",
             "title": {

@@ -1,3 +1,4 @@
+import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
 import { agendaAccessDeclinePayload } from "./optional-agenda-steal";
 import type {
   CardDefinition,
@@ -93,6 +94,42 @@ export type RunnerAccessActionBuildResult = {
 };
 
 export function buildRunnerAccessActions(
+  host: RunnerAccessActionHost,
+): RunnerAccessActionBuildResult {
+  const base = buildOrdinaryRunnerAccessActions(host);
+  const offer = currentCyberpunkBreachTrash(host.state);
+  if (
+    !offer ||
+    !base.legalActions.some(
+      (action) =>
+        action.type === "decline_trash" ||
+        action.type === "steal_agenda" ||
+        action.type === "trash_accessed_card",
+    )
+  )
+    return base;
+  return {
+    ...base,
+    legalActions: [
+      host.actions.buildLegalAction(
+        "runner",
+        "trash_accessed_card",
+        "Aktuelle Karte mit einem Solo kostenlos trashen",
+        offer.targetId,
+        [],
+        {
+          accessTrashCostOverride: 0,
+          freeAccessTrash: true,
+          cyberpunkBreachTrashSource: offer.sourceDefinitionId,
+          cyberpunkBreachFreeTrashes: offer.freeTrashesRemaining,
+        },
+      ),
+      ...base.legalActions,
+    ],
+  };
+}
+
+function buildOrdinaryRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
   if (!host.state.run) return { handled: false, legalActions: [] };
@@ -558,8 +595,10 @@ export function canFreeTrashCurrentAccessCard(
   run: ActiveRun,
   definition: CardDefinition,
 ): boolean {
-  return freeTrashAccessSourceForCurrentAccessCard(host, run, definition)
-    .enabled;
+  return (
+    currentCyberpunkBreachTrash(host.state) !== undefined ||
+    freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled
+  );
 }
 
 export function freeTrashAccessSourceForCurrentAccessCard(

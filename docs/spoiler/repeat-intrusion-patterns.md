@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 91 spielbar · 63 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 92 spielbar · 62 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 33 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 34 von 77 Karten spielbar
 
 ### Programm
 
@@ -1118,7 +1118,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R027 · Schlag gegen das HQ / Hit on HQ
 
-**Prep** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 0 · Uncommon · [ID 1204](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** Führe einen Run auf HQ durch. Greife für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Cop im Spiel auf eine zusätzliche Karte zu. Für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Solo im Spiel darfst du 1 Karte, auf die du zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann.
 

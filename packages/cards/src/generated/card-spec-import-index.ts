@@ -825,62 +825,63 @@ import { cardSpec as cardSpec820 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec821 } from "../specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec";
 import { cardSpec as cardSpec822 } from "../specs/repeat-intrusion-patterns/rip_r023_electronic-interference.card-spec";
 import { cardSpec as cardSpec823 } from "../specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec";
-import { cardSpec as cardSpec824 } from "../specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec";
-import { cardSpec as cardSpec825 } from "../specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec";
-import { cardSpec as cardSpec826 } from "../specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec";
-import { cardSpec as cardSpec827 } from "../specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec";
-import { cardSpec as cardSpec828 } from "../specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec";
-import { cardSpec as cardSpec829 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
-import { cardSpec as cardSpec830 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
-import { cardSpec as cardSpec831 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
-import { cardSpec as cardSpec832 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
-import { cardSpec as cardSpec833 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
-import { cardSpec as cardSpec834 } from "../specs/maintenance-window/mw_r58_dummy-plug.card-spec";
-import { cardSpec as cardSpec835 } from "../specs/maintenance-window/mw_r59_recovery-thread.card-spec";
-import { cardSpec as cardSpec836 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
-import { cardSpec as cardSpec837 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
-import { cardSpec as cardSpec838 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
-import { cardSpec as cardSpec839 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
-import { cardSpec as cardSpec840 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
-import { cardSpec as cardSpec841 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
-import { cardSpec as cardSpec842 } from "../specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec";
-import { cardSpec as cardSpec843 } from "../specs/maintenance-window/mw_c62_service-bay.card-spec";
-import { cardSpec as cardSpec844 } from "../specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
-import { cardSpec as cardSpec845 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
-import { cardSpec as cardSpec846 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
-import { cardSpec as cardSpec847 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
-import { cardSpec as cardSpec848 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
-import { cardSpec as cardSpec849 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
-import { cardSpec as cardSpec850 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
-import { cardSpec as cardSpec851 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
-import { cardSpec as cardSpec852 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
-import { cardSpec as cardSpec853 } from "../specs/maintenance-window/mw_c67_recall-container.card-spec";
-import { cardSpec as cardSpec854 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
-import { cardSpec as cardSpec855 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
-import { cardSpec as cardSpec856 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
-import { cardSpec as cardSpec857 } from "../specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec";
-import { cardSpec as cardSpec858 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
-import { cardSpec as cardSpec859 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
-import { cardSpec as cardSpec860 } from "../specs/maintenance-window/mw_c71_from-prototype-to-production.card-spec";
-import { cardSpec as cardSpec861 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
-import { cardSpec as cardSpec862 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
-import { cardSpec as cardSpec863 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
-import { cardSpec as cardSpec864 } from "../specs/maintenance-window/mw_c73_auditor.card-spec";
-import { cardSpec as cardSpec865 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
-import { cardSpec as cardSpec866 } from "../specs/maintenance-window/mw_c75_maintenance-reserve.card-spec";
-import { cardSpec as cardSpec867 } from "../specs/maintenance-window/mw_c76_exchange-depot.card-spec";
-import { cardSpec as cardSpec868 } from "../specs/maintenance-window/mw_c77_emergency-mode.card-spec";
-import { cardSpec as cardSpec869 } from "../specs/maintenance-window/mw_r75_diagnostic-chip.card-spec";
-import { cardSpec as cardSpec870 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
-import { cardSpec as cardSpec871 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
-import { cardSpec as cardSpec872 } from "../specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec";
-import { cardSpec as cardSpec873 } from "../specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec";
-import { cardSpec as cardSpec874 } from "../specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec";
-import { cardSpec as cardSpec875 } from "../specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec";
-import { cardSpec as cardSpec876 } from "../specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec";
-import { cardSpec as cardSpec877 } from "../specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec";
-import { cardSpec as cardSpec878 } from "../specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec";
-import { cardSpec as cardSpec879 } from "../specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec";
+import { cardSpec as cardSpec824 } from "../specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec";
+import { cardSpec as cardSpec825 } from "../specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec";
+import { cardSpec as cardSpec826 } from "../specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec";
+import { cardSpec as cardSpec827 } from "../specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec";
+import { cardSpec as cardSpec828 } from "../specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec";
+import { cardSpec as cardSpec829 } from "../specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec";
+import { cardSpec as cardSpec830 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
+import { cardSpec as cardSpec831 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
+import { cardSpec as cardSpec832 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
+import { cardSpec as cardSpec833 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec834 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
+import { cardSpec as cardSpec835 } from "../specs/maintenance-window/mw_r58_dummy-plug.card-spec";
+import { cardSpec as cardSpec836 } from "../specs/maintenance-window/mw_r59_recovery-thread.card-spec";
+import { cardSpec as cardSpec837 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
+import { cardSpec as cardSpec838 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
+import { cardSpec as cardSpec839 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
+import { cardSpec as cardSpec840 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
+import { cardSpec as cardSpec841 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
+import { cardSpec as cardSpec842 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
+import { cardSpec as cardSpec843 } from "../specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec";
+import { cardSpec as cardSpec844 } from "../specs/maintenance-window/mw_c62_service-bay.card-spec";
+import { cardSpec as cardSpec845 } from "../specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
+import { cardSpec as cardSpec846 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
+import { cardSpec as cardSpec847 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
+import { cardSpec as cardSpec848 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
+import { cardSpec as cardSpec849 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
+import { cardSpec as cardSpec850 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
+import { cardSpec as cardSpec851 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+import { cardSpec as cardSpec852 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
+import { cardSpec as cardSpec853 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
+import { cardSpec as cardSpec854 } from "../specs/maintenance-window/mw_c67_recall-container.card-spec";
+import { cardSpec as cardSpec855 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
+import { cardSpec as cardSpec856 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
+import { cardSpec as cardSpec857 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
+import { cardSpec as cardSpec858 } from "../specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec";
+import { cardSpec as cardSpec859 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
+import { cardSpec as cardSpec860 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
+import { cardSpec as cardSpec861 } from "../specs/maintenance-window/mw_c71_from-prototype-to-production.card-spec";
+import { cardSpec as cardSpec862 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
+import { cardSpec as cardSpec863 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
+import { cardSpec as cardSpec864 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
+import { cardSpec as cardSpec865 } from "../specs/maintenance-window/mw_c73_auditor.card-spec";
+import { cardSpec as cardSpec866 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
+import { cardSpec as cardSpec867 } from "../specs/maintenance-window/mw_c75_maintenance-reserve.card-spec";
+import { cardSpec as cardSpec868 } from "../specs/maintenance-window/mw_c76_exchange-depot.card-spec";
+import { cardSpec as cardSpec869 } from "../specs/maintenance-window/mw_c77_emergency-mode.card-spec";
+import { cardSpec as cardSpec870 } from "../specs/maintenance-window/mw_r75_diagnostic-chip.card-spec";
+import { cardSpec as cardSpec871 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
+import { cardSpec as cardSpec872 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
+import { cardSpec as cardSpec873 } from "../specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec";
+import { cardSpec as cardSpec874 } from "../specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec";
+import { cardSpec as cardSpec875 } from "../specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec";
+import { cardSpec as cardSpec876 } from "../specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec";
+import { cardSpec as cardSpec877 } from "../specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec";
+import { cardSpec as cardSpec878 } from "../specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec";
+import { cardSpec as cardSpec879 } from "../specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec";
+import { cardSpec as cardSpec880 } from "../specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1771,6 +1772,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec877,
   cardSpec878,
   cardSpec879,
+  cardSpec880,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5883,6 +5885,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1201,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1204,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec.ts",
   },
   {
     cardDefinitionId: 1209,

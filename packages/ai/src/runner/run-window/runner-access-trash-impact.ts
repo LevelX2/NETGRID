@@ -53,6 +53,10 @@ export function assessRunnerAccessTrashImpact(params: {
     accessed,
     trashCost,
     dedicatedTrashCredits,
+    finiteSoloGrant:
+      typeof trashAction.payload?.cyberpunkBreachTrashSource === "number" &&
+      Number(trashAction.payload.cyberpunkBreachFreeTrashes) > 0 &&
+      trashCost === 0,
     runnerCredits: params.input.playerView.own.credits,
     economyReserve: params.economyReserve,
     ...(params.minimumCreditFloor === undefined

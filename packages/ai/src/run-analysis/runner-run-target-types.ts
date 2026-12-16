@@ -98,6 +98,11 @@ export type RunActionProjection = {
   structure: RunnerRunActionStructure;
   accessPayoffSignals: string[];
   baseAccessDepth?: number;
+  cyberpunkBreachProjection?: {
+    server: string;
+    extraAccess: number;
+    soloTrashes: number;
+  };
   accessReplacement?: string;
   accessReplacementCreditLoss?: number;
   accessReplacementRequiresCorpCredits?: boolean;

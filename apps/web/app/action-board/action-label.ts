@@ -94,6 +94,21 @@ export function actionButtonLabel(
       position: action.payload.runRezLockTargetPosition,
     });
   }
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number"
+  ) {
+    const remaining = action.payload.cyberpunkBreachFreeTrashes;
+    if (
+      typeof remaining !== "number" ||
+      !Number.isSafeInteger(remaining) ||
+      remaining < 1
+    )
+      throw Error("action_cyberpunk_trash_budget_invalid");
+    return actionPresentationText(locale, "actionCyberpunkBreachTrash", {
+      remaining,
+    });
+  }
   if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
     const language = locale === "de" ? "de" : "en";
     const cost = publicCardTitle(

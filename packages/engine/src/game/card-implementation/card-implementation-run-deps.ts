@@ -181,6 +181,15 @@ export function startRunForCardImplementation(
               options.successfulRunEffectTargetServerId,
           }
         : {}),
+      ...(options.cyberpunkBreach && (serverId === "hq" || serverId === "rd")
+        ? {
+            cyberpunkBreach: {
+              ...options.cyberpunkBreach,
+              serverId,
+              sourceDefinitionId: requireSourceDefinitionId(),
+            },
+          }
+        : {}),
       ...(forwardedOptions.freeTrashAccessZones
         ? {
             freeTrashAccessZones: forwardedOptions.freeTrashAccessZones.slice(),

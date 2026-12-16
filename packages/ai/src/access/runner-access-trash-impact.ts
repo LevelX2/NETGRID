@@ -78,6 +78,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     Partial<Pick<VisibleCard, "rezzed" | "instanceId">>;
   trashCost: number;
   dedicatedTrashCredits?: number;
+  finiteSoloGrant?: boolean;
   runnerCredits: number;
   economyReserve: number;
   minimumCreditFloor?: number;
@@ -284,7 +285,31 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
             departure.discardPerAdvancementOnRunnerTrash,
         )
       : 0;
+  // Normally an operation can never be trashed on access. A certified Solo
+  // grant opens that choice; value denial of a profitable printed operation,
+  // but don't spend the finite use on a negligible gain or unknown follow-up.
+  const playCost = planning.engine.characteristics.playCost;
+  const simpleCorpIncome =
+    params.finiteSoloGrant &&
+    planning.cardType === "operation" &&
+    playCost?.kind === "fixed" &&
+    (context?.opponent.credits ?? -1) >= playCost.credits
+      ? planning.engine.abilities?.find(
+          (ability) =>
+            ability.kind === "on_play" &&
+            !ability.condition &&
+            ability.effects.length === 1 &&
+            ability.effects[0]?.kind === "gain_credits",
+        )?.effects[0]
+      : undefined;
+  const deniedOperationProfit =
+    simpleCorpIncome?.kind === "gain_credits" &&
+    simpleCorpIncome.recipient === "controller" &&
+    playCost?.kind === "fixed"
+      ? Math.max(0, simpleCorpIncome.amount - playCost.credits)
+      : 0;
   const visibleImpactValue =
+    (deniedOperationProfit >= 3 ? deniedOperationProfit * 220 : 0) +
     storedEconomyValue +
     prospectiveEconomyValue +
     recurringEconomyValue +
@@ -356,6 +381,11 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     ],
     evidenceCodes: [
       "runner_access_trash_impact:canonical_card_spec",
+      ...(deniedOperationProfit >= 3
+        ? [
+            `runner_access_solo_denied_operation_profit:${deniedOperationProfit}`,
+          ]
+        : []),
       ...(deckRecovery?.evidenceCodes ?? []),
       `runner_access_trash_target:${planning.cardDefinitionId}`,
       `runner_access_trash_cost:${trashCost}`,
