@@ -74,5 +74,12 @@ it.each(
           ? /core damage|brain damage/i
           : /cérébra|noyau/i,
     );
+    expect(html).toMatch(
+      locale === "de"
+        ? /entfernt; 0 übrig/
+        : locale === "en"
+          ? /removed .*; 0 remaining/
+          : /retiré.*reste : 0/,
+    );
   },
 );
