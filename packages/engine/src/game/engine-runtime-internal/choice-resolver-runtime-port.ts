@@ -14,7 +14,7 @@ export type ChoiceResolverRuntimePort = {
     state: GameState,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinitionId,
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     reason: "ability" | "successful_run" | "post_access",
     legalAction?: LegalAction,

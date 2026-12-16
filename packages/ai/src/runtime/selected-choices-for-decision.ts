@@ -704,6 +704,14 @@ export function selectedChoicesForDecision(
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
+    input.side === "runner" &&
+    choice.source.startsWith("p3_33.private_look:ability:") &&
+    choice.source.includes(":runner_stack:") &&
+    selectableOptions.length === 1 &&
+    selectableOptions[0]?.id === "done"
+  )
+    return resolved(["done"], "runner_stack_private_top_acknowledged");
+  if (
     input.side === "corp" &&
     choice.source === "runner_start.private_inspection_rd_shuffle"
   ) {

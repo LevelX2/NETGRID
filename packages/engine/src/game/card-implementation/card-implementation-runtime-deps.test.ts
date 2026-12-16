@@ -422,6 +422,7 @@ describe("game card implementation runtime deps root", () => {
         "grantSourceBoundActions",
         "queueRequiredInstallRun",
         "startPrivateLook",
+        "shuffleRunnerPile",
         "exposeInstalledCorpCardTargets",
         "exposeInstalledCorpCard",
         "startExposeInstalledCorpCardsChoice",

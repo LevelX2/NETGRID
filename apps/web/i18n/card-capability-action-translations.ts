@@ -17,6 +17,8 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1121: "Ablage mischen",
+  1122: "Stack mischen und oberste Karte ansehen",
   1120: "Geschützten Run starten",
   1115: "Nicht stehlbare Agenda trashen",
   1103: "Hardware im Stack suchen",
@@ -203,6 +205,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1121: "Shuffle trash",
+  1122: "Shuffle stack and look at the top card",
   1120: "Make a protected run",
   1115: "Trash the unscorable agenda",
   1103: "Search your stack for hardware",
@@ -313,6 +317,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1121: "Mélanger la défausse",
+  1122: "Mélanger la pile et regarder la carte du dessus",
   1120: "Lancer un piratage protégé",
   1115: "Détruire le projet qui ne peut pas être marqué",
   1103: "Chercher du matériel dans la pile",

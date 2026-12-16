@@ -6997,6 +6997,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-de-2c1a19dc0a267716.webp",
               "sha256": "2c1a19dc0a2677161aa0ed74be9f69925592bff53b27d6b31f1f1fa46c82f2ab"
             }
+          },
+          {
+            "cardId": 1280,
+            "printingId": "repeat_intrusion_patterns_rip-r061",
+            "title": {
+              "de": "Das Leben ist schön",
+              "en": "Life is Good"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-en-2f362bdfdd7ec4cc.webp",
+              "sha256": "2f362bdfdd7ec4cc91dc9c94edd7c827000b3cb663028a68ec382694cc32d3b7"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-de-6f22ce55cfb3c064.webp",
+              "sha256": "6f22ce55cfb3c06456035c407ce00ef566aaef4411912a153468b6406147f068"
+            }
           }
         ]
       }

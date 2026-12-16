@@ -76,6 +76,14 @@ export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const pile = legalAction.payload?.runnerPileShuffled;
+  if (
+    (pile === "stack" || pile === "heap") &&
+    typeof legalAction.payload?.runnerPileShuffleCount === "number"
+  ) {
+    context.runnerPileShuffled = pile;
+    context.runnerPileShuffleCount = legalAction.payload.runnerPileShuffleCount;
+  }
   const p = legalAction.payload;
   if (
     p?.corpRdReorderDrawResolved === true ||

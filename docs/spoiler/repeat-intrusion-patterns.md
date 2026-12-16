@@ -1442,7 +1442,7 @@ Hidden Resources are installed face down, but are put into the trash face up.
 
 #### RIP-R061 · Das Leben ist schön / Life is Good
 
-**Ressource – BBS** · Installation 0 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 1
+**Ressource – BBS** · Installation 0 · Rare · [ID 1280](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 1
 
 **DE** A: Mische deinen Stack. Sieh dir die oberste Karte deines Stacks an.<br>
 A: Mische deine Ablage.

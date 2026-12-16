@@ -1,3 +1,4 @@
+import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
 import { runnerDeckCreditDevelopments } from "./deck-credit-development";
 import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
 import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
@@ -864,6 +865,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...coreDamageRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
+    ...runnerHeapShuffleRecoveryDevelopments(input, candidates),
     ...runnerHardwareBundleDevelopments(input),
     ...runnerHardwareDiscountDevelopments(input),
     ...runnerFragileHardwareDevelopments(input),

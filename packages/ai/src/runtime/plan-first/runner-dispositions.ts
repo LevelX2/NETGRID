@@ -1,3 +1,4 @@
+import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
 import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
 import { territorySearchFacts } from "../../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../../actions/runner-hardware-salvage-facts";
@@ -1212,6 +1213,21 @@ export function runnerActionDispositions(
       disposition: "explicitly_nonproductive",
       evidenceCode:
         "runner_permanent_breaker_strength_has_no_exact_profitable_target",
+    });
+  }
+  for (const action of input.legalActions) {
+    if (
+      !isRunnerPileShuffleAction(input, action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode:
+        "runner_pile_shuffle_has_no_current_advantage_over_direct_development",
     });
   }
   for (const action of input.legalActions) {

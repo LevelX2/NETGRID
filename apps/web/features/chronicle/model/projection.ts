@@ -262,8 +262,14 @@ export function shouldSuppressChronicleEventItem(
   if (
     actionType === "resolve_choice" &&
     stringValue(payload.hiddenZoneAction) === "p3_33_private_look"
-  )
+  ) {
+    if (payload.privateLookZone === "runner_stack")
+      return (
+        cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) ===
+        undefined
+      );
     return payload.accessReplacement !== "private_look";
+  }
   if (actionType === "resolve_choice") {
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")

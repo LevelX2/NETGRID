@@ -737,7 +737,11 @@ export function visibleChoiceCardForOption(
     return undefined;
   if (isP333PrivateLookChoice) {
     const instance = state.cardInstances[cardId];
-    if (!instance || instance.owner !== "corp") return undefined;
+    if (!instance) return undefined;
+    if (choice.source.includes(":runner_stack:")) {
+      if (instance.owner !== "runner" || state.runner.stack[0] !== cardId)
+        return undefined;
+    } else if (instance.owner !== "corp") return undefined;
     return visibleOwnCard(state, cardId);
   }
   if (isScoredAgendaFreeRezChoice) {

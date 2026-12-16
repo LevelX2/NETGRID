@@ -119,6 +119,34 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.runnerHardwareCollateral", { source, targets }));
     hasCompactOutcomes = true;
   }
+  const pile = s("runnerPileShuffled");
+  const shuffleCount = n("runnerPileShuffleCount");
+  const topSeenId =
+    presentation.viewerSide === "runner" && p.privateLookZone === "runner_stack"
+      ? firstDefinitionId(p, ["knownRunnerStackTopDefinitionId"])
+      : undefined;
+  const topSeenTitle = name(topSeenId);
+  if (shuffleCount !== undefined && pile === "stack") {
+    outcomes.push(
+      t(
+        shuffleCount
+          ? "details.runnerStackShuffleAndLook"
+          : "details.runnerStackShuffleEmpty",
+        { count: shuffleCount },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (shuffleCount !== undefined && pile === "heap") {
+    outcomes.push(t("details.runnerHeapShuffle", { count: shuffleCount }));
+    hasCompactOutcomes = true;
+  }
+  if (topSeenTitle) {
+    outcomes.push(
+      t("details.runnerStackPrivatelySeenTop", { card: topSeenTitle }),
+    );
+    hasCompactOutcomes = true;
+  }
   const protectedRunSource = firstDefinitionId(p, [
     "protectedRunSourceDefinitionId",
   ]);
