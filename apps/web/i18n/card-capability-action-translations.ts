@@ -474,14 +474,20 @@ export function localizedCardCapabilityActionLabel(
 ): string | null {
   if (
     action.type === "activated_card_ability" &&
-    action.payload?.cardImplementationSourceCounterType === "quality"
+    (action.payload?.cardImplementationSourceCounterType === "quality" ||
+      action.payload?.cardImplementationSourceCounterType === "ldl")
   ) {
     if (
       action.payload.cardImplementationSourceCounterCost !== 1 ||
       action.payload.gainCreditsAmount !== 1
     )
       throw Error("quality_cashout_action_presentation_invalid");
-    return actionPresentationText(locale, "actionSpendQualityCounter");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationSourceCounterType === "ldl"
+        ? "actionSpendLdlCounter"
+        : "actionSpendQualityCounter",
+    );
   }
   if (
     action.payload?.cardImplementationEffectKind ===

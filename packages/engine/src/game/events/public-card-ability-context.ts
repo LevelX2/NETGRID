@@ -760,6 +760,16 @@ export function applyPublicCardAbilityContext(
       if (value !== undefined) context[key] = value;
     }
   }
+  if (
+    typeof legalAction.payload?.corpRunStartCounterRezzedDefinitionId ===
+      "number" &&
+    typeof legalAction.payload.corpRunStartCounterRezCredits === "number"
+  ) {
+    context.corpRunStartCounterRezzedDefinitionId =
+      legalAction.payload.corpRunStartCounterRezzedDefinitionId;
+    context.corpRunStartCounterRezCredits =
+      legalAction.payload.corpRunStartCounterRezCredits;
+  }
   const runQuota = legalAction.payload;
   if (
     runQuota?.runnerRunQuotaStage === "granted" ||

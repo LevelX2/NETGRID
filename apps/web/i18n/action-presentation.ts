@@ -285,6 +285,14 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeKludge: "Kludge",
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
+  actionSpendLdlCounter: "Spend an LDL counter: gain 1 credit",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "LDL counters: {amount}. Spend each counter for a regular credit.",
+  choiceRunStartCounterRez:
+    "Rez LDL Router at the start of this run for {credits}?",
+  choiceRunStartCounterPay: "Pay {credits} and rez",
+  choiceRunStartCounterDecline: "Do not rez",
   actionSpendQualityCounter: "Spend a quality counter: gain 1 credit",
   badgeQuality: "Quality",
   tooltipQuality:
@@ -1108,6 +1116,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
+  actionSpendLdlCounter: "LDL-Marker ausgeben: 1 Credit erhalten",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "{amount} LDL-Marker. Für jeden ausgegebenen Marker erhältst du einen frei verfügbaren Credit.",
+  choiceRunStartCounterRez: "LDL-Router am Runbeginn für {credits} rezzen?",
+  choiceRunStartCounterPay: "{credits} zahlen und rezzen",
+  choiceRunStartCounterDecline: "Nicht rezzen",
   actionSpendQualityCounter: "Qualitätsmarker ausgeben: 1 Credit erhalten",
   badgeQuality: "Qualität",
   tooltipQuality:
@@ -1943,6 +1958,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+  actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "Marqueurs LDL : {amount}. Chaque marqueur dépensé rapporte un crédit libre.",
+  choiceRunStartCounterRez:
+    "Activer le routeur LDL au début du piratage pour {credits} ?",
+  choiceRunStartCounterPay: "Payer {credits} et activer",
+  choiceRunStartCounterDecline: "Ne pas activer",
   actionSpendQualityCounter: "Dépenser un marqueur qualité : gagner 1 crédit",
   badgeQuality: "Qualité",
   tooltipQuality:

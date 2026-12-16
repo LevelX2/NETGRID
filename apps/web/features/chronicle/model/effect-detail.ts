@@ -29,6 +29,23 @@ export function chronicleEffectDetail(
   if (
     base.visibility === "public" &&
     effect.kind === "counter_change" &&
+    effect.counterType === "ldl"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_ldl_run_counter_receipt_invalid");
+    return {
+      title: t("details.ldlCounterFromRun", { source, added, remaining }),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
     effect.counterType === "quality"
   ) {
     const source =

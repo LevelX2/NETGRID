@@ -204,7 +204,10 @@ export function advancementCounterCostForActivatedAbility(
 export function sourceCounterCostsForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): Array<{
-  counterType: Extract<CounterType, "boon" | "remap" | "rebuild" | "quality">;
+  counterType: Extract<
+    CardAbilityCostImplementation,
+    { kind: "source_counter" }
+  >["counterType"];
   amount: number;
 }> {
   return ability.costs
@@ -418,6 +421,22 @@ export function payActivatedCardImplementationCosts(
       ...(source.counters ?? {}),
       [cost.counterType]: counters - cost.amount,
     };
+    if (cost.counterType === "ldl") {
+      const utility = cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.corpUtility;
+      if (
+        side !== "corp" ||
+        source.controller !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        !source.rezzed ||
+        utility?.kind !== "run_start_liquid_counter_pool"
+      )
+        throw Error("corp_run_start_counter_spend_unbound");
+      publicPayload.counterType = cost.counterType;
+      publicPayload.removedCounterAmount = cost.amount;
+      publicPayload.remainingCounters = counters - cost.amount;
+    }
     if (cost.counterType === "quality") {
       const utility = cardImplementationForDefinitionId(
         source.definitionId,

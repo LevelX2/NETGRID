@@ -1,3 +1,5 @@
+import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
+import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
 import { resolveSuccessfulRunHqOperationReview } from "../run/successful-run-hq-operation-review";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
@@ -1146,6 +1148,19 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveCorpRunStartCounterRez: (state, action, player) =>
+          resolveCorpRunStartCounterRez(
+            state,
+            action,
+            player,
+            () => deps.rezCardHost(state),
+            () => deps.expireScoredAgendaInstallRezCreditAbilities(state),
+            () =>
+              continueRunStartAfterScoredToll(
+                deps.runFlow.runCoreExecutionHost(state),
+                action,
+              ),
+          ),
         resolveScoredRunStartTagToll: (state, action, player) =>
           resolveScoredRunStartTagToll(
             state,

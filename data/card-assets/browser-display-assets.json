@@ -5943,6 +5943,22 @@
             }
           },
           {
+            "cardId": 1162,
+            "printingId": "repeat_intrusion_patterns_rip-c062",
+            "title": {
+              "de": "LDL-Router",
+              "en": "LDL Router"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-en-70d9f9d295162de2.webp",
+              "sha256": "70d9f9d295162de287912c9d12d472df7335d337524ed45c7469cee814ef96e3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-de-3f97508860e5d445.webp",
+              "sha256": "3f97508860e5d445db36a70d83de41b262e35c7d3827be207497c4c1b61b21c5"
+            }
+          },
+          {
             "cardId": 1163,
             "printingId": "repeat_intrusion_patterns_rip-c063",
             "title": {

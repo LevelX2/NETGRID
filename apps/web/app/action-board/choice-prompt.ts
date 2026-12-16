@@ -45,6 +45,15 @@ export function choicePromptPresentationLabel(
       credits,
     });
   }
+  if (choice.presentationKey === "corp_run_start_counter_rez") {
+    const credits = choice.options.find((o) => o.value === "rez")?.metadata
+      ?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("corp_run_start_counter_rez_display_cost_missing");
+    return actionPresentationText(locale, "choiceRunStartCounterRez", {
+      credits,
+    });
+  }
   if (choice.presentationKey === "runner_territory_upkeep")
     return actionPresentationText(locale, "choiceTerritoryUpkeep");
   if (

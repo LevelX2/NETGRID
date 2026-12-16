@@ -474,6 +474,16 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.presentationKey === "corp_run_start_counter_rez") {
+    if (option.value === "pass")
+      return actionPresentationText(locale, "choiceRunStartCounterDecline");
+    const credits = option.metadata?.creditCost;
+    if (option.value !== "rez" || typeof credits !== "number")
+      throw Error("corp_run_start_counter_rez_display_option_missing");
+    return actionPresentationText(locale, "choiceRunStartCounterPay", {
+      credits,
+    });
+  }
   if (choice.presentationKey === "corp_shuffle_rd_after_runner_inspection") {
     if (option.value !== "shuffle" && option.value !== "decline")
       throw Error("corp_rd_shuffle_presentation_option_missing");

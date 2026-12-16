@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f068f0948545954a2eeb2d5c394165136a87afce386d4d6da48b980765a3e1b7",
+    "artworkManifest": "4d44e8cbacd3ef61beff24fbc41ccf0636f11af96f3f6df03d38bac64a350f85",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "6287bf4e622e1af310a230094e85a9dcc37856ff7ee342510b3408fd6489074a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -852,6 +852,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-7aa3f9e1f8f937bf.webp",
         "sha256": "7aa3f9e1f8f937bfbb5a19d1394cee1afd9085f01e12bda824fe60f5f4ba69d4"
+      }
+    },
+    {
+      "cardId": 1162,
+      "printingId": "repeat_intrusion_patterns_rip-c062",
+      "printedSpecSHA256": "5669f55ac551bb86542ba1bbdbb8d3328dcd1dc3d690422d81e00be096a77c44",
+      "title": { "de": "LDL-Router", "en": "LDL Router" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-de-3f97508860e5d445.webp",
+        "sha256": "3f97508860e5d445db36a70d83de41b262e35c7d3827be207497c4c1b61b21c5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-en-70d9f9d295162de2.webp",
+        "sha256": "70d9f9d295162de287912c9d12d472df7335d337524ed45c7469cee814ef96e3"
       }
     },
     {

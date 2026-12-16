@@ -309,10 +309,33 @@ function corpHardwareThenDamageDetail(
   );
 }
 
+function ldlRunStartRezDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const credits = facts.n("corpRunStartCounterRezCredits");
+  if (credits === undefined) return;
+  const id = facts.d("corpRunStartCounterRezzedDefinitionId");
+  const source = facts.name(id);
+  if (id === undefined || !source)
+    throw Error("chronicle_ldl_run_start_rez_receipt_invalid");
+  return {
+    ...facts.say(
+      "ldlRunStartRezzed",
+      { source, credits },
+      undefined,
+      "economy",
+    ),
+    cardDefinitionId: id,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
 function qualityCounterCashoutDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  if (facts.s("counterType") !== "quality") return;
+  const counter = facts.s("counterType");
+  if (counter !== "quality" && counter !== "ldl") return;
   const spent = facts.n("removedCounterAmount");
   if (spent === undefined) return;
   const remaining = facts.n("remainingCounters");
@@ -325,7 +348,7 @@ function qualityCounterCashoutDetail(
   )
     throw Error("chronicle_quality_counter_cashout_receipt_invalid");
   return facts.say(
-    "qualityCounterSpent",
+    counter === "quality" ? "qualityCounterSpent" : "ldlCounterSpent",
     { spent, remaining, gain },
     undefined,
     "economy",
@@ -398,7 +421,8 @@ export function chronicleEventDetail(
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
   const base = appendEventDetail(
-    qualityCounterCashoutDetail(facts) ??
+    ldlRunStartRezDetail(facts) ??
+      qualityCounterCashoutDetail(facts) ??
       runnerRunQuotaDetail(facts) ??
       corpHardwareThenDamageDetail(facts) ??
       baseEventDetail(facts),
