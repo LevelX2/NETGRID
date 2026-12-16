@@ -132,6 +132,45 @@ Kriterien besseren Zugende weichen. Dafür steht im Nachweis
 gesonderte Regel zum [Festhalten am Plan](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl).
 Die Regel bewertet die vorgelegten Wege und erweitert die Suche nicht.
 
+### Wert einer Auszahlung und zusätzlicher Zentralschutz
+
+Im [Versuch mit aktivierten Einnahmen](corp-plan-contracts.md#aktivierte-einnahmen-im-zugvergleich)
+gilt für die Auswahl der Folge und den Vergleich der Einstiege dieselbe
+[Stellungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts).
+Eine Auszahlung nach Installation oder Rez wird anhand des tatsächlichen
+Guthabens unmittelbar davor und danach bewertet. Erst spätere Ausgaben
+können von ihr abhängen. Hat der Weg bereits mit einem Geldklick oder
+einer Operation begonnen, bleibt dieser erste Zufluss für den Nachweis
+einer Folgezahlung maßgeblich.
+
+Bei überschüssiger Liquidität vergleicht der Versuch eine direkt
+beginnende Auszahlung oder die zusammenhängende Vorbereitung und
+Auszahlung mit gewöhnlichen Geldklicks. Jeder nach Abzug der
+Vorbereitungskosten und der eingesetzten Klicks verbleibende zusätzliche
+Credit bringt einen Punkt, höchstens drei. Ein Verkauf erhält diesen
+Vorteil nie. Nach der Aktivierung zählt auch eine erst am Zugende
+messbare Unterdeckung der Reserve. Das gilt selbst bei geringerem
+freiem Guthaben als vor der Entnahme. Der Verlust eines gerezzten ICE
+kostet bereits sechs Punkte
+für die beiden Bestandsänderungen. Dazu kommen mögliche Änderungen von
+Zugriff, Rez-Bedarf, Decknutzen und Wertungsfenster. Eine bloße
+Verkaufsvorbereitung erhält den bisherigen positiven Fähigkeitsbeitrag
+nicht mehr. Erst ein berechneter Verkauf mit gedecktem Zweck und
+nachgewiesenem Zahlungs-, Schutz- oder Reservebedarf hebt den Abschlag
+für die Vorbereitung auf.
+
+Für die ersten drei Corp-Züge verwendet `earlyDefense` die gemessenen
+Zugriffswahrscheinlichkeiten auf dort gefährdete Agenden. Die größere
+der beiden Wahrscheinlichkeiten plus die halbe Summe ergibt das
+Vergleichsmaß. Die Verringerung geht mit dem Faktor sechs gerundet in den
+Verteidigungswert ein. Bei unveränderter oder gestiegener
+Zugriffswahrscheinlichkeit am Ort entfallen für zusätzliche Schichten
+oberhalb der ersten der allgemeine Aufbau- und der Deckbonus.
+Der entbehrliche Installationsklick kostet weitere drei Punkte.
+Die Messung erfasst weder einen Zugriff ohne dort gefährdete Agenda
+noch den Wert einer erst in einem späteren Zug benötigten Schicht.
+Die Zahlen sind Versuchsparameter.
+
 ### Gegenprobe für den Nutzen eines Geldschritts
 
 Die [Creditbewertung](../../../packages/ai/src/plans/corp-position-value.ts)
