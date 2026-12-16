@@ -340,6 +340,19 @@
   }
 }
 
+.workspaceSurface > .waitingPracticeSetup {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(18px, 4vw, 36px);
+  --primary-bg: var(--start-action);
+  --primary-text: var(--start-action-text);
+  --primary-border: var(--start-accent);
+}
+.waitingPracticeSetup :is(h2, p) {
+  margin: 0;
+  max-width: 46ch;
+}
 .startLobbyPanel.lobbyCompact {
   display: flex;
   flex-wrap: wrap;

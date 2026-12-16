@@ -2324,8 +2324,6 @@
     "preferencesSaveBeforeStartFailed": "Deine Account-Vorbelegungen konnten vor dem Start nicht gespeichert werden. Das Match startet trotzdem.",
     "deckNotReady": "Das gewählte Deck ist nicht verfügbar oder ungültig. Bitte prüfe Kartenpool und Deckauswahl.",
     "matchCreateFailed": "Match konnte nicht erstellt werden.",
-    "lobbyCreatedRandom": "Lobby erstellt. Die Seite wird beim Start ausgelost.",
-    "lobbyCreatedSide": "Lobby erstellt. Du startest als {side}.",
     "simulationReady": "Simulation bereit. Beide KI-Seiten sind sichtbar; sie startet getaktet und kann jederzeit pausiert, schrittweise fortgesetzt oder abgebrochen werden.{deckInfo}{traceInfo}",
     "matchCreated": "Match erstellt. Du startest als {side}.{deckInfo}{traceInfo}",
     "deckInfo": " Decks: {own} gegen {opponent}.",
