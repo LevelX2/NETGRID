@@ -36,6 +36,7 @@ const cardPool = matchCardPoolFromSelection({
   "repeat-intrusion-patterns": true,
 });
 const ripCards = [
+  { cardId: 1305, printingId: "repeat_intrusion_patterns_rip-c074", collectorNumber: "RIP-C074", type: "upgrade", side: "corp" },
   { cardId: 1304, printingId: "repeat_intrusion_patterns_rip-c068", collectorNumber: "RIP-C068", type: "asset", side: "corp" },
   { cardId: 1303, printingId: "repeat_intrusion_patterns_rip-c065", collectorNumber: "RIP-C065", type: "asset", side: "corp" },
   { cardId: 1302, printingId: "repeat_intrusion_patterns_rip-c061", collectorNumber: "RIP-C061", type: "asset", side: "corp" },
@@ -975,7 +976,6 @@ const corpCards = [
   { cardId: 1163, quantity: 1 },
   { cardId: 1166, quantity: 1 },
   { cardId: 1167, quantity: 1 },
-  { cardId: 1169, quantity: 1 },
   { cardId: 1170, quantity: 1 },
   { cardId: 1171, quantity: 1 },
   // Keep the 55-card deck in the same agenda-point band. Replaced entries
@@ -988,6 +988,7 @@ const corpCards = [
   { cardId: 1302, quantity: 1 },
   { cardId: 1303, quantity: 1 },
   { cardId: 1304, quantity: 1 },
+  { cardId: 1305, quantity: 1 },
 ];
 const runnerCards = [
   { cardId: 1178, quantity: 1 },

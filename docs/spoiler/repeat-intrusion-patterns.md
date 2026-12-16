@@ -816,7 +816,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### RIP-C074 · Stadtnetz von Roanoke / Roanoke City Grid
 
-**Upgrade – Region / Random** · Rez 1 · Trashkosten 4 · Uncommon · **Nur Quelle** · PDF S. 10 · Zeile 1 · Spalte 2
+**Upgrade – Region / Random** · Rez 1 · Trashkosten 4 · Uncommon · [ID 1305](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 2
 
 **DE** Installiere diese Karte nur in einem Neben-Datenfort.<br>
 A, [1]: Installiere eine Karte zu den normalen Kosten in diesem Neben-Datenfort und wirf dann einen Würfel. Bei einer 1 oder 2 darfst du einen Entwicklungsmarker auf die installierte Karte legen, falls sie entwickelt werden kann. Bei einer 6 trashe das Stadtnetz von Roanoke.<br>

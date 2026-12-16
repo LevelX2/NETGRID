@@ -230,6 +230,10 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptDamageControlPublicity",
       );
+    case "local_install_then_die_install":
+      return actionPresentationText(locale, "choicePromptLocalInstallDie");
+    case "local_install_then_die_advance":
+      return actionPresentationText(locale, "choicePromptLocalDieAdvance");
     case "corp_install_hq_in_sequence":
       return actionPresentationText(
         locale,

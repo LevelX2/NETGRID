@@ -1,3 +1,4 @@
+import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
 import { isResourceControlDiscardChoice } from "./discard-choice-selection";
 import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
@@ -1020,6 +1021,8 @@ export function selectedChoicesForDecision(
   if (murphy) return resolved(murphy, "bound_murphy_program_target");
   const programMarker = selectProgramInstallMarkerChoice(input, action);
   if (programMarker) return resolved(programMarker, "bound_installed_program_software_marker");
+  const localAdvance = selectLocalDieAdvance(input, action);
+  if (localAdvance) return resolved(localAdvance, "bound_local_install_die_advance");
   const damageControl = selectDamageControlChoice(input, action);
   if (damageControl)
     return resolved(damageControl, "bound_damage_control_choice");

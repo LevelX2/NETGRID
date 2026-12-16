@@ -1,3 +1,4 @@
+import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
 import { murphyChronicleText } from "./murphy-receipt";
 import { softwareMarkerChronicleText } from "./software-marker-receipt";
@@ -32,6 +33,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const localInstallDie = localInstallDieChronicleText(effect, catalog, t);
+  if (localInstallDie) return { title: localInstallDie, category: "card" };
   const resourceControl = resourceControlChronicleText(effect, catalog, t);
   if (resourceControl) return { title: resourceControl, category: "card" };
   const murphy = murphyChronicleText(effect, catalog, t);

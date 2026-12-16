@@ -153,6 +153,13 @@ export function selectDamageControlChoice(
     const pass = options.find((option) => option.id === "pass");
     return pass ? [pass.id] : fail();
   }
+  const boundSource = choice.sourceCardDefinitionId === undefined
+    ? undefined : planningCardByDefinitionId(choice.sourceCardDefinitionId);
+  const local = boundSource?.engine.abilities?.some((ability) =>
+    ability.kind === "activated" && ability.effects.some((effect) =>
+      effect.kind === "corp_install_hq_in_sequence" && effect.sameFortThenRoll === true,
+    ),
+  ) === true;
   const installs = options
     .flatMap((o) => {
       const id = o.metadata?.targetDefinitionId;
@@ -168,9 +175,9 @@ export function selectDamageControlChoice(
           id: o.id,
           value:
             (type === "agenda"
-              ? empty
-                ? 30
-                : 14
+              ? local && server?.ice.length
+                ? 45
+                : empty ? 30 : 14
               : type === "ice"
                 ? server?.root.length
                   ? 24

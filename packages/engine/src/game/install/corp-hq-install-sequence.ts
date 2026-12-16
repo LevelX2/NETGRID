@@ -1,5 +1,6 @@
 import type {
   CardInstanceId,
+  ServerId,
   GameState,
   LegalAction,
   PlayerAction,
@@ -54,10 +55,27 @@ function hasEnoughInstalls(state: GameState, count: number): boolean {
   return false;
 }
 
+function activeLocalFort(state: GameState, source: CardInstanceId): Exclude<ServerId, "new_remote"> | undefined {
+  const instance = state.cardInstances[source];
+  if (!instance?.rezzed || instance.maintenance || instance.zone.side !== "corp" || instance.zone.zone !== "serverRoot") return;
+  const serverId = instance.zone.serverId;
+  const fort = state.corp.servers.find((s) => s.id === serverId);
+  return fort?.kind === "remote" && fort.root.includes(source) ? fort.id : undefined;
+}
+
+function installationOptions(state: GameState, serverId?: ServerId): LegalAction[] {
+  return runtimeForSequence().options(state).filter((action) => !serverId || action.payload?.serverId === serverId);
+}
+
 export function canStartCorpHqInstallSequence(
   state: GameState,
   count: number,
+  localSource?: CardInstanceId,
 ): boolean {
+  if (localSource !== undefined) {
+    const fort = activeLocalFort(state, localSource);
+    return count === 1 && !state.corpHqInstallSequence && !!fort && installationOptions(state, fort).length > 0;
+  }
   return (
     count === 3 &&
     !state.corpHqInstallSequence &&
@@ -81,13 +99,16 @@ export function startCorpHqInstallSequence(
   action: LegalAction,
   source: CardInstanceId,
   count: number,
+  sameFortThenRoll?: true,
 ) {
-  if (action.side !== "corp" || !canStartCorpHqInstallSequence(state, count))
+  const localSource = sameFortThenRoll ? source : undefined;
+  if (action.side !== "corp" || !canStartCorpHqInstallSequence(state, count, localSource))
     throw Error("corp_hq_install_sequence_not_legal");
   state.corpHqInstallSequence = {
     sourceId: source,
     installedIds: [],
     remaining: count,
+    ...(localSource ? { localDie: { serverId: activeLocalFort(state, localSource)! } } : {}),
   };
   action.payload = {
     ...action.payload,
@@ -101,11 +122,10 @@ export function resumeCorpHqInstallSequence(state: GameState) {
   const sequence = state.corpHqInstallSequence;
   if (!sequence || state.pendingChoice || state.winner) return;
   if (!sequence.remaining) {
-    delete state.corpHqInstallSequence;
+    if (!sequence.localDie) delete state.corpHqInstallSequence;
     return;
   }
-  const offered = runtimeForSequence()
-    .options(state)
+  const offered = installationOptions(state, sequence.localDie?.serverId)
     .filter((action) => {
       if (sequence.remaining === 1) return true;
       const projected = safeProjection(state, action);
@@ -127,7 +147,7 @@ export function resumeCorpHqInstallSequence(state: GameState) {
     sourceCardInstanceId: sequence.sourceId,
     sourceCardDefinitionId: sourceDef.id,
     kind: "select_option",
-    presentationKey: "corp_install_hq_in_sequence",
+    presentationKey: sequence.localDie ? "local_install_then_die_install" : "corp_install_hq_in_sequence",
     visibility: "hidden_info_barrier",
     stateVersion: version,
     minSelections: 1,
@@ -140,6 +160,9 @@ export function resumeCorpHqInstallSequence(state: GameState) {
       label: `${definitionFor(state, install.source).title} · ${install.label}`,
       metadata: {
         amount: sequence.remaining,
+        ...(sequence.localDie && typeof install.payload?.iceInstallIndex === "number"
+          ? { secondaryAmount: install.payload.iceInstallIndex + 1 }
+          : {}),
         creditCost: install.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
         targetDefinitionId: definitionFor(state, install.source).id,
         targetTitle: install.label,
@@ -178,12 +201,11 @@ export function resolveCorpHqInstallSequence(
   const index = choice.options.findIndex((o) => o.id === selected[0]);
   const prior = receipt.optionActions[index];
   const fresh =
-    prior &&
-    runtimeForSequence()
-      .options(state)
+    prior && installationOptions(state, sequence.localDie?.serverId)
       .find((candidate) => installKey(candidate) === installKey(prior));
   if (
     !fresh ||
+    (sequence.localDie && activeLocalFort(state, sequence.sourceId) !== sequence.localDie.serverId) ||
     !state.corp.hq.includes(fresh.source) ||
     sequence.installedIds.includes(fresh.source)
   )
@@ -210,6 +232,7 @@ export function resolveCorpHqInstallSequence(
   (action.resolvedEffects ??= []).push({
     effectId: `${choice.choiceId}:installed`,
     kind: "corp_hq_install_sequence",
+    ...(sequence.localDie ? { reason: "local_install_then_die_installed", sourceTitle: definitionFor(state, sequence.sourceId).title } : {}),
     visibility: "public",
     side: "corp",
     sourceDefinitionId: definitionFor(state, sequence.sourceId).id,

@@ -160,7 +160,10 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "runner_choose_public_virus_counter")
       return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "corp_install_hq_in_sequence")
-      return deps.canStartCorpHqInstallSequence?.(state, effect.count) === true;
+      return (!effect.sameFortThenRoll || sourceCardId !== undefined) &&
+        deps.canStartCorpHqInstallSequence?.(
+          effectLegalityState, effect.count, effect.sameFortThenRoll ? sourceCardId : undefined,
+        ) === true;
     if (effect.kind === "distribute_advancement_counters")
       return (
         quoteAdvancementDistribution(

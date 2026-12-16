@@ -228,6 +228,7 @@ export function resolveActivatedCardImplementationAbility(
           legalAction,
           initialMatch.cardId,
           effect.count,
+          effect.sameFortThenRoll,
         );
       }
       return true;

@@ -72,6 +72,7 @@ export function installationQuotePrivateBoundaryCrossed(
   return (
     before.randomCounter !== after.randomCounter ||
     Boolean(after.pendingMurphyProgramChecks?.length) ||
+    Boolean(after.corpHqInstallSequence?.localDie) ||
     Boolean(after.runnerDrawSequence?.resourceControlSources?.length) ||
     !same(before.runner.stack, after.runner.stack) ||
     !same(before.corp.rd, after.corp.rd) ||
