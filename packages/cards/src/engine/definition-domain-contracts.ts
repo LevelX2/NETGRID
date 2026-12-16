@@ -184,6 +184,12 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "pay_to_add_partition_counters";
+      maximum: 2;
+      creditsPerCounter: 1;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "installed_hardware_trash_by_counter";
       excludesSubtype: "cybernetics";
       visibility: Extract<EventVisibilityClass, "public">;

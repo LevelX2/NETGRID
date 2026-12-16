@@ -86,3 +86,16 @@ einschließlich der eigenen Node. Upgrades bleiben unberührt. Mother Hens
 eigener lokaler Bonus kommt im passenden Fort getrennt hinzu. Verlässt C009
 die Installation, hinterlässt sie keinen fortdauernden Zuschlag im Run.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c009.png).
+
+### CM-C033 · App 1033 · `chrysalid_matrix_cm-c033`
+
+Isolierte Partitionen / Isolated Partition Scheme bindet die gewählte
+eigene gerezzte Node oder das Upgrade und ein bezahlbares X zwischen null
+und zwei in einem echten Korp-Angebot. Der gedruckte Spielpreis zwei und
+die zusätzlichen Credits für X bleiben getrennt. Mehrere Operationen
+summieren die markergebundenen Zuschläge; C009 und Mother Hen werden von
+denselben Preisregeln separat addiert. Das Ziel muss zum Bezahlen weiter
+gerezzt sein; einmal gelegte Marker bleiben bis zum Verlassen der laufenden
+Installation. Auseinandergehalten werden ein anderes Ziel, Nullmarker,
+ein Credit zu wenig sowie die tatsächliche bezahlte Trashaktion.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c033.png).

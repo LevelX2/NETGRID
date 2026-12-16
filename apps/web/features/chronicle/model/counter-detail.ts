@@ -22,6 +22,7 @@ const COUNTER_TYPES = new Set([
   "yank",
   "tangle",
   "obsolescence",
+  "partition",
   "cerberus",
   "mastiff",
   "crying",

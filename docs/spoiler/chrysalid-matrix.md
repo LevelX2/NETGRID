@@ -361,7 +361,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C033 · Isolierte Partitionen / Isolated Partition Scheme
 
-**Operation** · Spielkosten 2 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 3
+**Operation** · Spielkosten 2 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c033_isolated-partition-scheme.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 3
 
 **DE** Zahle [X], um X Partitionsmarker auf eine gerezzte Node oder ein gerezztes Upgrade zu legen. X darf höchstens 2 sein. Jeder Partitionsmarker auf einer Karte erhöht ihre Trashkosten um [1].
 

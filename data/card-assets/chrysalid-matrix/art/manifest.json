@@ -18,6 +18,7 @@
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
     "chrysalid_matrix_cm-c029",
+    "chrysalid_matrix_cm-c033",
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
     "chrysalid_matrix_cm-r007",
@@ -241,6 +242,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 sentry artwork. A curled teal-black mechanical parasite, visibly a composed machine with a ring of blunt suction pads, grips a bright fiber-optic cable at the lower center and diverts an amber stream into two small amber chambers. Abstract dark violet service tunnel, strong silhouette, contrasting pink conduit and mint rim light, top is uninterrupted tunnel wall. Clean industrial surrealism without gore."
+    },
+    {
+      "id": "cm-c033",
+      "cardId": "card:cm-c033",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c033",
+      "title": {
+        "de": "Isolierte Partitionen",
+        "en": "Isolated Partition Scheme"
+      },
+      "file": "chrysalid_matrix_cm-c033.png",
+      "sha256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the fictional 1990s cyberpunk tabletop card Isolated Partition Scheme, Chrysalid Matrix. Tactile analog airbrush and gradient silk-screen on aged black paper, not circuit-diagram or scratchboard. Edge-on at laboratory eye level, a single transparent orange monolithic data block is being mechanically divided into separate sealed compartments by exactly two descending knife-like panes of smoked glass; old electromechanical ziggurat machine behind, each compartment has a tiny lavender light, lit dust flecks catch a dramatic diagonal beam. Oxidized violet, amber orange, deep mulberry and graphite. Wide centered readable subject, empty atmospheric upper fifth, primary gesture around 60% down, strong tactile color transitions. No letters, numbers, alphabet-like marks, signage, logos, UI, borders, frame or watermark."
     },
     {
       "id": "cm-r001",

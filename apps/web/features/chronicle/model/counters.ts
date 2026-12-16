@@ -15,6 +15,7 @@ export function counterLabel(counterType: unknown): string {
     return "Data-Raven-Counter";
   if (counterType === "cerberus") return "Cerberus-Counter";
   if (counterType === "mastiff") return "Mastiff-Counter";
+  if (counterType === "partition") return "Partitionsmarker";
   if (counterType === "obsolescence") return "Obsoleszenzmarker";
   if (counterType === "tangle") return "Verstrickungsmarker";
   if (counterType === "yank") return "Hirnrissmarker";

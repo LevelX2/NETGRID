@@ -1031,6 +1031,14 @@ function specialCounterDisplays(
       counterType: "power",
       usageHint: "status_marker",
     }),
+    ...singleCounterDisplay(counters.partition, {
+      id: "partition",
+      displayKind: "generic_counter",
+      label: "Partition counter",
+      ariaLabelName: "Partition counter",
+      counterType: "partition",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.obsolescence, {
       id: "obsolescence",
       displayKind: "generic_counter",

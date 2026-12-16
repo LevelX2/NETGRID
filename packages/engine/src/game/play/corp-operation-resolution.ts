@@ -1,3 +1,4 @@
+import { partitionCounterOperationOffers, partitionCounterTargets, resolvePartitionCounterOperation } from "./corp-operation-partition-counters";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
   canGrantRunnerRunQuota,
@@ -390,6 +391,8 @@ export function canPlayCorpUtilityOperation(
           );
         }).length >= utility.min
       );
+    case "pay_to_add_partition_counters":
+      return partitionCounterTargets(host.state).length > 0;
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
       if (playCost.kind !== "variable_x") return false;
@@ -721,6 +724,9 @@ export function resolveCorpUtilityOperation(
       };
       return;
     }
+    case "pay_to_add_partition_counters":
+      resolvePartitionCounterOperation(host.state, definition, legalAction, utility);
+      return;
     case "installed_hardware_trash_by_counter": {
       host.runner.requireRunnerTagged();
       host.operations.resolveHardwareTrashByCounterOperation(legalAction);
@@ -915,6 +921,8 @@ export function cardImplementationOperationLegalActions(
       definition,
       utility,
     );
+  if (utility?.kind === "pay_to_add_partition_counters")
+    return partitionCounterOperationOffers(host.state, host.actions.buildLegalAction, cardId, definition, utility);
   if (utility?.kind === "x_future_actions_and_credit_forfeit") {
     const maxX = Math.floor(
       corpOperationCreditAvailability(host.state) / utility.costMultiplier,
