@@ -612,6 +612,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceKeepTags: "Do not remove any tags",
   actionRunnerDiscardPriceHq:
     "Discard {discard} (printed cost: {price}) to review HQ cards privately",
+  actionRunnerDiscardForBlackIce:
+    "Discard {discard} ({price}) to trash {target} (rez cost {threshold})",
   actionRunnerDiscardForRoot:
     "Discard {discard} ({price}) against {target} (trash cost {threshold})",
   actionPaidReturnRunnerResource: "Pay {amount} credits to return {target}",
@@ -1411,6 +1413,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceKeepTags: "Keine Tags entfernen",
   actionRunnerDiscardPriceHq:
     "{discard} abwerfen (gedruckte Kosten: {price}), um privat HQ-Karten zu sehen",
+  actionRunnerDiscardForBlackIce:
+    "{discard} ({price}) abwerfen, um {target} (Rezkosten {threshold}) zu trashen",
   actionRunnerDiscardForRoot:
     "{discard} ({price}) gegen {target} (Trashkosten {threshold}) abwerfen",
   actionPaidReturnRunnerResource:
@@ -2223,6 +2227,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceKeepTags: "Ne retirer aucun tag",
   actionRunnerDiscardPriceHq:
     "Défausser {discard} (coût imprimé : {price}) pour consulter le QG en privé",
+  actionRunnerDiscardForBlackIce:
+    "Défausser {discard} ({price}) pour effacer {target} (coût d’activation : {threshold})",
   actionRunnerDiscardForRoot:
     "Défausser {discard} ({price}) contre {target} (coût d’effacement {threshold})",
   actionPaidReturnRunnerResource:

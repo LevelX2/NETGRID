@@ -831,7 +831,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
-      rule.kind !== "discard_grip_then_trash_cheaper_public_root" ||
+      (rule.kind !== "discard_grip_then_trash_cheaper_public_root" &&
+        rule.kind !== "discard_grip_then_trash_public_black_ice") ||
       rule.visibility !== "public"
     )
       invalid(path, "invalid public root trash price test");

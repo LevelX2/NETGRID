@@ -133,7 +133,10 @@ export function handleTriggerAbilityExecution(
     openDiscardPriceHqInspection(state, legalAction, host.actions.spendClick);
     return handled(legalAction);
   }
-  if (legalAction.payload?.runnerDiscardForRootTrash === true) {
+  if (
+    legalAction.payload?.runnerDiscardForRootTrash === true ||
+    legalAction.payload?.runnerDiscardForBlackIce === true
+  ) {
     if (!host.corp.trashInstalledCorpCard)
       throw Error("runner_root_trash_owner_missing");
     resolveRunnerDiscardForRootTrash(

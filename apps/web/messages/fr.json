@@ -2089,6 +2089,7 @@
       "subtype": {
         "rockerboy": "Rockerboy",
         "cop": "Policier",
+        "netrunner": "Netrunner",
         "media": "Médias",
         "fixer": "Intermédiaire",
         "access_control": "Contrôle d’accès",
@@ -2837,6 +2838,7 @@
       "orderedHqOnRdDrawing": "{source} : pioche de {drawn} cartes commencée.",
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
+      "runnerDiscardTrashedBlackIce": "{subject} défausse {discard} (coût imprimé : {price}) et efface {target} (coût d’activation : {threshold}).",
       "runnerDiscardTrashedRoot": "{source} : défausse {discard} ({price}) et efface gratuitement {target} (coût {threshold}).",
       "runnerDiscardDidNotTrashRoot": "{source} : défausse {discard} ({price}) ; {target} reste installé, car {price} ne dépasse pas le coût {threshold}.",
       "runnerStartPrivateStackInspection": "{source} : le Runner consulte secrètement {count} cartes au sommet de sa pile sans changer leur ordre.",

@@ -2089,6 +2089,7 @@
       "subtype": {
         "rockerboy": "Rockerboy",
         "cop": "Cop",
+        "netrunner": "Netrunner",
         "media": "Medien",
         "fixer": "Fixer",
         "access_control": "Zugriffsschutz",
@@ -2837,6 +2838,7 @@
       "orderedHqOnRdDrawing": "{source}: Ziehen von {drawn} Karten begonnen.",
       "orderedHqOnRdExhausted": "{source}: {drawn} Karten gezogen; F&E ist erschöpft.",
       "orderedHqOnRdOffered": "{source}: {drawn} Karten gezogen. Zwei HQ-Karten werden privat für die Spitze von F&E gewählt.",
+      "runnerDiscardTrashedBlackIce": "{subject} wirft {discard} (gedruckte Kosten: {price}) ab und trasht {target} (Rezkosten: {threshold}).",
       "runnerDiscardTrashedRoot": "{source}: {discard} ({price}) abgeworfen, {target} (Trashkosten {threshold}) kostenlos getrasht.",
       "runnerDiscardDidNotTrashRoot": "{source}: {discard} ({price}) abgeworfen. {target} bleibt, weil {price} die Trashkosten {threshold} nicht übersteigt.",
       "runnerStartPrivateStackInspection": "{source}: Der Runner sieht {count} oberste Stackkarten privat an. Die Reihenfolge bleibt unverändert.",

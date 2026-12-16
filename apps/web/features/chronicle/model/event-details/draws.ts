@@ -159,7 +159,9 @@ export function drawAndInstallDetail(
       throw Error("chronicle_discard_for_root_trash_unbound");
     return facts.say(
       rootTrash === "trashed"
-        ? "runnerDiscardTrashedRoot"
+        ? b("runnerDiscardForBlackIce")
+          ? "runnerDiscardTrashedBlackIce"
+          : "runnerDiscardTrashedRoot"
         : "runnerDiscardDidNotTrashRoot",
       { discard, target, price, threshold },
     );
