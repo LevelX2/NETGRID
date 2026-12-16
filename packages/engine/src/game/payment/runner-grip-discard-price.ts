@@ -10,6 +10,7 @@ export function runnerGripDiscardPrices(state: GameState) {
       return {
         id,
         definitionId: card.id,
+        cardType: card.type,
         title: card.title,
         price:
           card.type === "event"

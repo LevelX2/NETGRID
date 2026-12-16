@@ -1,3 +1,4 @@
+import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
 import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
 import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
 import {
@@ -624,6 +625,28 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (action.payload?.runnerDiscardHardwareSalvage === true) {
+    const q = runnerHardwareSalvageFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === 0 &&
+      quoted.clickCost === 1
+    )
+      return {
+        liquidCreditCost: 0,
+        runnerCreditGain: q.credits,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: q.card.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
   if (action.payload?.runnerCoreDamageRepair === true) {
     const q = coreDamageRepairFacts(input, action);
     if (

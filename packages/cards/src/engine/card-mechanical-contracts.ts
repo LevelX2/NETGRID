@@ -157,6 +157,10 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerDiscardHardwareSalvage?: {
+    kind: "discard_grip_gain_rounded_half_if_hardware";
+    visibility: "public";
+  };
   runnerCorpTrashReward?: {
     kind: "gain_per_node_or_upgrade_trashed_by_runner";
     creditsPerCard: number;
@@ -462,6 +466,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerDiscardHardwareSalvage"
   | "runnerCorpTrashReward"
   | "runnerCoreDamageRepair"
   | "runnerDiscardPriceInspection"
@@ -528,6 +533,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerStartBoardIncome"
     | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
+    | "runnerDiscardHardwareSalvage"
     | "runnerCorpTrashReward"
     | "runnerCoreDamageRepair"
     | "runnerDiscardPriceInspection"

@@ -1,3 +1,4 @@
+import { runnerHardwareSalvageFacts } from "../../actions/runner-hardware-salvage-facts";
 import { discardPriceHqInspectionFacts } from "../../actions/discard-price-hq-inspection-facts";
 import { isRunnerHardwareBundleAction } from "../../runner/hand-development/hardware-install-bundle-development";
 import { isRunnerStealthRefreshAction } from "../../runner/hand-development/stealth-refresh-development";
@@ -1019,6 +1020,16 @@ export function runnerActionDispositions(
     }
   }
   for (const action of input.legalActions) {
+    const salvage = runnerHardwareSalvageFacts(input, action);
+    if (salvage && !developmentOwnedActionIds.has(action.actionId)) {
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        salvage.credits <= 1
+          ? "hardware_salvage_no_gain_over_basic_credit"
+          : "hardware_salvage_preserve_useful_hand_card",
+      );
+    }
     const receipt = discardPriceHqInspectionFacts(input, action);
     if (receipt && !developmentOwnedActionIds.has(action.actionId)) {
       add(

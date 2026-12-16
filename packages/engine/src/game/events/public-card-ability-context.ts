@@ -25,6 +25,18 @@ export function applyPublicCardAbilityContext(
     context.corpOperationSurchargeDefinitionIds =
       legalAction.payload.corpOperationSurchargeDefinitionIds;
   }
+  if (legalAction.payload?.salvageResolved === true) {
+    for (const key of [
+      "sourceDefinitionId",
+      "salvageDiscardDefinitionId",
+      "salvageDiscardPrintedPrice",
+      "salvageDiscardIsHardware",
+      "salvageRewardCredits",
+      "salvageCreditsAfter",
+    ] as const)
+      context[key] = legalAction.payload[key];
+    context.salvageResolved = true;
+  }
   if (legalAction.payload?.coreRepairResolved === true) {
     for (const key of [
       "sourceDefinitionId",

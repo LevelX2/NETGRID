@@ -612,6 +612,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionHardwareSalvage: "Discard {discard} for {reward} credits",
   actionRepairCoreDamage: "Pay {cost} credits to remove 1 core damage",
   actionRunnerDiscardPriceHq:
     "Discard {discard} (printed cost: {price}) to review HQ cards privately",
@@ -1417,6 +1418,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionHardwareSalvage: "{discard} abwerfen und {reward} Credits erhalten",
   actionRepairCoreDamage: "Für {cost} Credits 1 Kernschaden entfernen",
   actionRunnerDiscardPriceHq:
     "{discard} abwerfen (gedruckte Kosten: {price}), um privat HQ-Karten zu sehen",
@@ -2235,6 +2237,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionHardwareSalvage: "Défausser {discard} pour {reward} crédits",
   actionRepairCoreDamage: "Payer {cost} crédits pour retirer 1 dégât cérébral",
   actionRunnerDiscardPriceHq:
     "Défausser {discard} (coût imprimé : {price}) pour consulter le QG en privé",

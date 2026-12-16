@@ -1,3 +1,4 @@
+import { hardwareSalvageDevelopments } from "../../runner/hand-development/hardware-salvage-development";
 import { discardPriceHqInspectionDevelopments } from "../../runner/hand-development/discard-price-hq-inspection";
 import type { RunnerHandDevelopmentEvaluation } from "../../runner/hand-development/hand-development-evaluation";
 import {
@@ -844,6 +845,7 @@ export function prepareRunnerDomain(
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...matchedDiscardPlayDevelopments(input, candidates, discardKeepScore),
         ...discardPriceHqInspectionDevelopments(input, discardKeepScore),
+        ...hardwareSalvageDevelopments(input, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,

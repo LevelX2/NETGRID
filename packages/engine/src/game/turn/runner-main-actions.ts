@@ -1,3 +1,4 @@
+import { runnerHardwareSalvageActions } from "./runner-discard-hardware-salvage";
 import { runnerCoreDamageRepairActions } from "./runner-core-damage-repair";
 import { buildDiscardPriceHqActions } from "./runner-discard-price-hq-inspection";
 import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
@@ -435,6 +436,7 @@ export function buildRunnerMainActions(
     ...runnerDiscardForRootTrashActions(state, action),
     ...buildDiscardPriceHqActions(state, action),
     ...runnerCoreDamageRepairActions(state, action),
+    ...runnerHardwareSalvageActions(state, action),
   ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;

@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerDiscardHardwareSalvage",
   "runnerCorpTrashReward",
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
@@ -264,6 +265,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerDiscardHardwareSalvage",
   "runnerCorpTrashReward",
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
@@ -809,6 +811,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerDiscardHardwareSalvage !== undefined) {
+    const path = "$cardSpec.engine.runnerDiscardHardwareSalvage";
+    const rule = closedObject(
+      engine.runnerDiscardHardwareSalvage,
+      new Set(["capabilityKey", "addressability", "kind", "visibility"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "discard_grip_gain_rounded_half_if_hardware" ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid hand salvage income rule");
   }
   if (engine.runnerCorpTrashReward !== undefined) {
     const path = "$cardSpec.engine.runnerCorpTrashReward";
