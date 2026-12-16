@@ -741,7 +741,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R030 · Insiderhandel / Insider Trading
 
-**Prep** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 0 · Rare · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r030_insider-trading.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** Spiele diese Karte nur, wenn die Korp in ihrem letzten Zug mindestens eine Agenda mit dem Untertyp Anlage gewertet hat. Erhalte [3] für jeden Agendapunkt, den die Korp in ihrem letzten Zug erzielt hat. Du kannst in jedem deiner Züge höchstens zwei Kopien von Insiderhandel spielen.
 

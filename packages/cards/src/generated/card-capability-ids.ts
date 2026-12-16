@@ -1251,4 +1251,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1057, "three_consecutive_program_install_actions"],
   [1034, "play_forgo_action_trade_agenda_for_publicity"],
   [1069, "play_remove_bad_publicity_for_credits"],
+  [1067, "play_runner_payout_for_last_corp_scored_agenda_points"],
 ];

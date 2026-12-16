@@ -1,3 +1,4 @@
+import { remainingScoredAgendaPoints } from "../state/corp-agenda-point-cost";
 import type {
   CardDefinition,
   CardInstance,
@@ -28,6 +29,7 @@ export function scoreAgenda(
 ): ScoredAgendaFlowResult {
   const state = host.state;
   const legalAction = host.legalAction;
+  const onCorpTurn = state.activeSide === "corp";
   const definition = host.cards.definitionFor(cardId);
   if (definition.type !== "agenda")
     throw new Error("Nur Agendas koennen gescored werden.");
@@ -47,6 +49,8 @@ export function scoreAgenda(
       scoredFromServerId: instanceBefore.zone.serverId,
     };
   }
+  const wasAsset = host.cards.effectiveHasSubtype(cardId, "asset");
+  const bonusPoolBefore = state.corpBonusAgendaPoints ?? 0;
   const scoredAgendaSubtypesBefore = [
     ...new Set(
       state.corp.scoreArea.flatMap((id) => {
@@ -89,6 +93,20 @@ export function scoreAgenda(
     scoredAgenda,
     scoredAgendaSubtypesBefore,
   );
+  if (
+    legalAction?.type === "score_agenda" &&
+    legalAction.side === "corp" &&
+    onCorpTurn
+  )
+    legalAction.payload = {
+      ...legalAction.payload,
+      corpScoredAssetAgenda: wasAsset,
+      corpAgendaPointsAtScore:
+        remainingScoredAgendaPoints(
+          definition.agendaPoints,
+          host.cards.mustInstance(cardId),
+        ) + Math.max(0, (state.corpBonusAgendaPoints ?? 0) - bonusPoolBefore),
+    };
   host.zones.cleanupEmptyRemotes();
   const result: ScoredAgendaFlowResult = {
     handled: true,

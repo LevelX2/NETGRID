@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 26,
+  "setRevision": 27,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -43,6 +43,7 @@
     "chrysalid_matrix_cm-r020",
     "chrysalid_matrix_cm-r023",
     "chrysalid_matrix_cm-r026",
+    "chrysalid_matrix_cm-r030",
     "chrysalid_matrix_cm-r032",
     "chrysalid_matrix_cm-r034",
     "chrysalid_matrix_cm-r035"
@@ -642,6 +643,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Native original horizontal 1.28:1 1990s cyberpunk collectible-card art, Madame Rousseau’s House of Constructs fictional trading-card image. Strongly stylized hand-cut black silhouette and acid green risograph print with a copper second ink: whimsical facade of an eccentric townhouse converted into a secret network atelier, surrounded by distinctly mismatched chimera machines, ceramic animal, old optical shells, all clearly artificial and in one crowded lower street-level display. One elegant woman with umbrella seen in silhouette inside the entrance, no face required. Nighttime rain distilled into diagonal engraved strokes, building a real grand stairway inside. Strong proportions, quiet dark upper sky. No dice pips, symbols that look like letters, labels, digits, logos, text, signage, watermark, borders or cards."
+    },
+    {
+      "id": "cm-r030",
+      "cardId": "card:cm-r030",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r030",
+      "title": {
+        "de": "Insiderhandel",
+        "en": "Insider Trading"
+      },
+      "file": "chrysalid_matrix_cm-r030.png",
+      "sha256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape card art source, fictional 1990s cyberpunk collectible game Chrysalid Matrix, theme of an insider handing out information on a completed corporate project in exchange for funds. Render as deliberate saffron/copper and deep ultramarine woodcut with broad ink gouges and close cropped downtown stock-exchange mezzanine, diagonal night rain along the glass, anonymous pair on split gantries at center low, one lowers a glowing sealed project crystal, the other lifts a battered geometric token purse, sharp silhouettes and distinct large shapes. Add subtle old-paper fiber textures with no recognizable typography, numbers or graphic marks that resemble labels. Not a literal UI; no text, no typography, no logo, no watermark, no border, no frame, no labels, no text-like scribbles."
     },
     {
       "id": "cm-r032",

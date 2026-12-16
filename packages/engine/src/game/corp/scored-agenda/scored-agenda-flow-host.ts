@@ -17,6 +17,7 @@ export type ScoredAgendaFlowHost = {
     GameState,
     | "corp"
     | "cardInstances"
+    | "corpBonusAgendaPoints"
     | "pendingChoice"
     | "purgeableRunnerVirusCounters"
     | "corpRunnerVirusCounterPreventionCharges"

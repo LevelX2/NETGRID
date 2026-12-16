@@ -17,6 +17,28 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.type === "score_agenda" &&
+    legalAction.side === "corp" &&
+    typeof legalAction.payload?.corpAgendaPointsAtScore === "number" &&
+    typeof legalAction.payload.corpScoredAssetAgenda === "boolean"
+  ) {
+    context.corpAgendaPointsAtScore =
+      legalAction.payload.corpAgendaPointsAtScore;
+    context.corpScoredAssetAgenda = legalAction.payload.corpScoredAssetAgenda;
+  }
+  if (
+    legalAction.type === "play_event" &&
+    legalAction.side === "runner" &&
+    legalAction.payload?.runnerLastCorpScorePayout === true
+  ) {
+    context.runnerLastCorpScorePayout = true;
+    context.runnerLastCorpScoredPoints =
+      legalAction.payload.runnerLastCorpScoredPoints;
+    context.runnerLastCorpScorePayoutCredits =
+      legalAction.payload.runnerLastCorpScorePayoutCredits;
+  }
+
+  if (
     isCardDefinitionId(legalAction.payload?.badPublicityTradeSourceDefinitionId)
   ) {
     for (const key of [

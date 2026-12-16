@@ -65,6 +65,20 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.runnerLastCorpScorePayout === true) {
+    const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
+    const points = n("runnerLastCorpScoredPoints");
+    const gained = n("runnerLastCorpScorePayoutCredits");
+    if (source && points !== undefined && gained !== undefined)
+      return {
+        ...item,
+        title: t("details.runnerLastCorpScorePayout", {
+          source,
+          points,
+          gained,
+        }),
+      };
+  }
   if (p.badPublicityTradeResolved === true) {
     const source = name(
       firstDefinitionId(p, ["badPublicityTradeSourceDefinitionId"]),

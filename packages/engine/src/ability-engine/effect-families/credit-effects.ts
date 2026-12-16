@@ -1,4 +1,8 @@
 import {
+  lastCorpTurnScoring,
+  runnerAgendaScorePayoutUses,
+} from "../../game/corp/recent-corp-agenda-score";
+import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,
 } from "../../mechanics/runner-start-credit-refresh";
@@ -58,6 +62,37 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
           }),
         });
       }
+      return true;
+    }
+    case "gain_runner_credits_per_last_corp_score": {
+      runtime.assertPublicVisibility(effect.kind, effect.visibility);
+      const score = lastCorpTurnScoring(state);
+      if (
+        context.controller !== "runner" ||
+        !score.scoredAsset ||
+        runnerAgendaScorePayoutUses(state) >= effect.maxPerRunnerTurn
+      )
+        throw Error("last_corp_score_payout_not_legal");
+      const gain = runtime.gainCredits(
+        state,
+        "runner",
+        score.points * effect.amountPerAgendaPoint,
+      );
+      runtime.mergePublicPayload(publicPayload, gain.publicPayload);
+      publicPayload.runnerLastCorpScorePayout = true;
+      publicPayload.runnerLastCorpScoredPoints = score.points;
+      publicPayload.runnerLastCorpScorePayoutCredits = gain.creditedAmount;
+      resolvedEffects.push({
+        effectId: runtime.publicEffectId(context, index, effect.kind),
+        kind: "gain_credits",
+        visibility: "public",
+        side: "runner",
+        amount: gain.creditedAmount,
+        reason: runtime.effectReason(context),
+        ...(context.sourceDefinitionId
+          ? { sourceDefinitionId: context.sourceDefinitionId }
+          : {}),
+      });
       return true;
     }
     case "gain_credits": {

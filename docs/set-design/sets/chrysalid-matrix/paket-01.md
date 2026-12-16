@@ -348,3 +348,12 @@ oder alle aktuellen Punkte schlechter Publicity der Korp gegen
 jeweils drei frei verfügbare Credits. Ohne Publicity wird die
 Null direkt abgewickelt. Die öffentliche Chronik nennt beide Werte.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r032.png).
+
+### CM-R030 · App 1067 · `chrysalid_matrix_cm-r030`
+
+Insiderhandel / Insider Trading benötigt eine tatsächlich
+gewertete Anlage-Agenda im letzten Korp-Zug. Die Auszahlung
+liest alle damaligen Wertungsbelege, nicht den späteren
+Punktestand oder bezahlte Agendapunkte. Das gemeinsame
+Limit beider Auszahlungen gilt über alle Exemplare pro Runner-Zug.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r030.png).
