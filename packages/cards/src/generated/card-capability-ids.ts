@@ -1176,4 +1176,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1204, "make_hq_run_with_cop_access_and_solo_trash"],
   [1205, "make_rd_run_with_tech_access_and_solo_trash"],
   [1207, "make_hq_run_review_and_trash_operations"],
+  [1266, "corp_return_resource_source"],
+  [1266, "discard_card_for_private_hq_inspection"],
 ];

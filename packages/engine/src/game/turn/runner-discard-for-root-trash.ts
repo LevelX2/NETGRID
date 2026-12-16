@@ -4,7 +4,7 @@ import {
 } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
-import { minimumPlayCostCredits } from "../payment/play-cost";
+import { runnerGripDiscardPrices } from "../payment/runner-grip-discard-price";
 import { definitionFor } from "../state/card-server-lookup";
 import { discardHandCard } from "../state/zone-mutation";
 import type { buildLegalAction } from "./action-builders";
@@ -51,22 +51,6 @@ function eligibleTargets(state: GameState) {
     }),
   );
 }
-function gripCosts(state: GameState) {
-  return state.runner.grip
-    .filter((id) => state.cardInstances[id]?.owner === "runner")
-    .map((id) => {
-      const card = definitionFor(state, id);
-      return {
-        id,
-        definitionId: card.id,
-        title: card.title,
-        price:
-          card.type === "event"
-            ? minimumPlayCostCredits(card)
-            : (card.installCost ?? 0),
-      };
-    });
-}
 export function runnerDiscardForRootTrashActions(
   state: GameState,
   build: typeof buildLegalAction,
@@ -80,7 +64,7 @@ export function runnerDiscardForRootTrashActions(
   const sourceIds = sources(state);
   if (!sourceIds.length) return [];
   const targets = eligibleTargets(state),
-    discards = gripCosts(state);
+    discards = runnerGripDiscardPrices(state);
   return sourceIds.flatMap((id) => {
     const source = definitionFor(state, id);
     const spec = engineCardByDefinitionId(source.id)!.engine
@@ -127,7 +111,7 @@ export function resolveRunnerDiscardForRootTrash(
 ) {
   const p = action.payload;
   const target = eligibleTargets(state).find((x) => x.id === p?.targetCardId);
-  const discard = gripCosts(state).find(
+  const discard = runnerGripDiscardPrices(state).find(
     (x) => x.id === p?.runnerRootTrashDiscardId,
   );
   if (

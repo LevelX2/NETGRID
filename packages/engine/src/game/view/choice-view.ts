@@ -1,3 +1,4 @@
+import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
@@ -620,6 +621,18 @@ export function visibleChoiceCardForOption(
       receipt.hqIds[choice.options.indexOf(option)] !== cardId
     )
       throw Error("private_hq_operation_review_view_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
+  if (choice.source === DISCARD_PRICE_HQ_VIEW) {
+    if (option.value === "done") return undefined;
+    if (
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      !choice.discardPriceHqInspection ||
+      option.selectable !== false ||
+      !state.corp.hq.includes(cardId)
+    )
+      throw Error("discard_price_hq_view_unbound");
     return visibleOwnCard(state, cardId);
   }
   if (choice.source === "runner_start.private_inspection_stack_view") {

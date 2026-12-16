@@ -254,7 +254,11 @@ export type {
   ChoiceContinuation,
   PendingChoice,
 } from "./pending-choices";
-export { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "./pending-choices";
+export {
+  SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
+} from "./pending-choices";
 export type {
   ChoiceRequirement,
   TargetRequirement,

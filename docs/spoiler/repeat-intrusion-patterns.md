@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 94 spielbar · 60 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 95 spielbar · 59 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 36 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 37 von 77 Karten spielbar
 
 ### Programm
 
@@ -1286,7 +1286,7 @@ Gain [1] when you install WuTech Memory Prototype. If any of your programs or ha
 
 #### RIP-R047 · Angel Gibson, Polizeichef / Angel Gibson, Police Chief
 
-**Ressource – Cyberpunk / Cop / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 3
+**Ressource – Cyberpunk / Cop / Unique** · Installation 6 · Rare · [ID 1266](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r047_angel-gibson-police-chief.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 3
 
 **DE** A, wirf eine Karte ab: Die Korp muss dir so viele im HQ gespeicherte Karten zeigen, wie die abgeworfene Karte beim Ausspielen kostet.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Angel Gibson, Polizeichef“ auf die Hand des Runners zurückzugeben.

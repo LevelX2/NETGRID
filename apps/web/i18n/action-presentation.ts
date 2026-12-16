@@ -381,6 +381,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpRootDepartureDiscard: "Discard {amount} cards from HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
+  choicePromptDiscardPriceHqSelect:
+    "Choose exactly {count} HQ cards for the Runner to see privately.",
+  choicePromptDiscardPriceHqView: "Review the shown HQ cards and confirm.",
   choicePromptHqOperationReview:
     "Review HQ. You may trash up to {count} operations for 1 credit each.",
   choicePromptMatchedRunnerDiscard:
@@ -607,6 +610,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionRunnerDiscardPriceHq:
+    "Discard {discard} (printed cost: {price}) to review HQ cards privately",
   actionRunnerDiscardForRoot:
     "Discard {discard} ({price}) against {target} (trash cost {threshold})",
   actionPaidReturnRunnerResource: "Pay {amount} credits to return {target}",
@@ -1169,6 +1174,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Wirf {amount} Karten aus HQ ab",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
+  choicePromptDiscardPriceHqSelect:
+    "Wähle genau {count} HQ-Karten, die nur der Runner sieht.",
+  choicePromptDiscardPriceHqView:
+    "Sieh dir die gezeigten HQ-Karten an und bestätige.",
   choicePromptHqOperationReview:
     "Sieh dir HQ an. Du darfst bis zu {count} Operationen für je 1 Credit trashen.",
   choicePromptMatchedRunnerDiscard:
@@ -1400,6 +1409,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionRunnerDiscardPriceHq:
+    "{discard} abwerfen (gedruckte Kosten: {price}), um privat HQ-Karten zu sehen",
   actionRunnerDiscardForRoot:
     "{discard} ({price}) gegen {target} (Trashkosten {threshold}) abwerfen",
   actionPaidReturnRunnerResource:
@@ -1972,6 +1983,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Défaussez {amount} cartes du QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
+  choicePromptDiscardPriceHqSelect:
+    "Choisissez exactement {count} cartes du QG que seul le Runner verra.",
+  choicePromptDiscardPriceHqView:
+    "Consultez les cartes du QG montrées, puis confirmez.",
   choicePromptHqOperationReview:
     "Consultez le QG. Vous pouvez effacer jusqu’à {count} opérations pour 1 crédit chacune.",
   choicePromptMatchedRunnerDiscard:
@@ -2206,6 +2221,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionRunnerDiscardPriceHq:
+    "Défausser {discard} (coût imprimé : {price}) pour consulter le QG en privé",
   actionRunnerDiscardForRoot:
     "Défausser {discard} ({price}) contre {target} (coût d’effacement {threshold})",
   actionPaidReturnRunnerResource:

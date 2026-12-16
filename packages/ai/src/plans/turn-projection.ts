@@ -1,3 +1,4 @@
+import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
 import {
   currentRunnerReserveTradePreparation,
   currentRunnerReserveTradeSelection,
@@ -622,6 +623,27 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (action.payload?.runnerDiscardPriceInspection === true) {
+    const facts = discardPriceHqInspectionFacts(input, action);
+    if (
+      facts &&
+      quoted.clickCost === 1 &&
+      quoted.creditCost === 0 &&
+      extras.length === 0
+    )
+      return {
+        liquidCreditCost: 0,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: facts.discard.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
     const verified = currentRunnerProgramSwapFacts(input, action);
     if (verified?.reinstall)

@@ -116,6 +116,16 @@ export function choicePromptPresentationLabel(
         "choicePromptCorpRootDepartureDiscard",
         { amount: choice.minSelections },
       );
+    case "discard_price_hq_select":
+      return actionPresentationText(
+        locale,
+        "choicePromptDiscardPriceHqSelect",
+        {
+          count: choice.minSelections,
+        },
+      );
+    case "discard_price_hq_view":
+      return actionPresentationText(locale, "choicePromptDiscardPriceHqView");
     case "private_hq_operation_review":
       return actionPresentationText(locale, "choicePromptHqOperationReview", {
         count: choice.maxSelections,

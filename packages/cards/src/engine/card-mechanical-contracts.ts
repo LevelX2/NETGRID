@@ -157,6 +157,10 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerDiscardPriceInspection?: {
+    kind: "discard_grip_then_corp_reveals_hq";
+    visibility: "hidden_info_barrier";
+  };
   runnerDiscardPriceRootTrash?: {
     kind: "discard_grip_then_trash_cheaper_public_root";
     visibility: "public";
@@ -446,6 +450,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
   | "printedSubroutines"
   | "relativeIce"
@@ -509,6 +514,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerStartBoardIncome"
     | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
+    | "runnerDiscardPriceInspection"
     | "runnerCorpOperationSurcharge"
     | "modifiers"
     | "selfStealCosts"

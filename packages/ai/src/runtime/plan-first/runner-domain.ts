@@ -1,3 +1,4 @@
+import { discardPriceHqInspectionDevelopments } from "../../runner/hand-development/discard-price-hq-inspection";
 import type { RunnerHandDevelopmentEvaluation } from "../../runner/hand-development/hand-development-evaluation";
 import {
   type RunnerEconomyPosture,
@@ -842,6 +843,7 @@ export function prepareRunnerDomain(
         ),
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
         ...matchedDiscardPlayDevelopments(input, candidates, discardKeepScore),
+        ...discardPriceHqInspectionDevelopments(input, discardKeepScore),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
