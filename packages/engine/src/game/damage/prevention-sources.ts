@@ -689,6 +689,11 @@ function trashPreventionMatchesEvent(
     (!state.run || state.phase !== "run")
   )
     return false;
+  if (
+    source.activeOnlyDuring === "ice_encounter" &&
+    (state.run?.phase !== "encounter_ice" || !state.run.encounteredIceId)
+  )
+    return false;
   if (source.eventSourceType === "ice") {
     const id = event.source.instanceId;
     if (
@@ -718,6 +723,12 @@ export function cardImplementationTrashPreventionProtectsTarget(
   )
     return false;
   const targetDefinition = definitionFor(state, targetCardId);
+  if (
+    source.protectsProgramSubtype &&
+    (targetDefinition.type !== "program" ||
+      !cardHasSubtype(targetDefinition, source.protectsProgramSubtype))
+  )
+    return false;
   return source.protectsCardTypes.includes(
     targetDefinition.type as Extract<
       CardType,
@@ -862,7 +873,25 @@ export function applyRuntimeDamagePreventionCost(
       };
     }
     if (implementationSource.cost.kind === "credit") {
+      const afterUse = implementationSource.onRunEndAfterUse;
+      if (
+        afterUse &&
+        (!state.run ||
+          implementationSource.activeOnlyDuring !== "own_run" ||
+          !cardHasSubtype(definition, "icebreaker") ||
+          !Number.isSafeInteger(afterUse.amount) ||
+          afterUse.amount <= 0)
+      )
+        throw Error("run_end_breaker_damage_prevention_cost_invalid");
       spendCredits(state, "runner", implementationSource.cost.amount);
+      if (afterUse && state.run) {
+        const ledger = (state.run.damagePreventionRunEndBreakerPenalties ??=
+          {});
+        const previous = ledger[sourceCardId];
+        if (previous !== undefined && previous !== afterUse.amount)
+          throw Error("run_end_breaker_damage_prevention_cost_conflict");
+        ledger[sourceCardId] = afterUse.amount;
+      }
       return {
         paidCredits: implementationSource.cost.amount,
         runnerCreditsAfter: state.runner.credits,

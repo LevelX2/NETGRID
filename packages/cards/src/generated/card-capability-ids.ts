@@ -1218,4 +1218,8 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1006, "access_add_obsolescence_counter"],
   [1006, "obsolescence_counter_memory_limit_reduction"],
   [1038, "remove_source_and_sacrifice_resource_pass_ice"],
+  [1047, "encounter_sacrifice_protect_other_icebreaker"],
+  [1047, "icebreaker_abilities_break_subroutine"],
+  [1047, "icebreaker_abilities_increase_strength"],
+  [1047, "own_run_paid_core_damage_prevention_penalty"],
 ];

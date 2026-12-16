@@ -116,6 +116,8 @@ export type RunState = {
     previousPassage: IcePassageReceipt | null;
   };
   executedSubroutineCountThisEncounter?: number;
+  /** Private debts recorded only after paying for effective damage prevention. */
+  damagePreventionRunEndBreakerPenalties?: Record<CardInstanceId, number>;
   bypassedCurrentIce?: true;
   /** Installed sources captured at the actual run initiation, never at approach. */
   runStartExposure?: {

@@ -38,6 +38,7 @@ import {
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
+import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
 import { resolveRunEndBreakerCreditAwards } from "./run-end-breaker-credit-awards";
 import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
@@ -85,6 +86,7 @@ export function handleRunEndCleanup(
   if (!resumeAfterTag && run) {
     returnRunScopedHostedCredits(host.state, legalAction);
     resolveRunEndBreakerCreditAwards(host.state, legalAction);
+    settleDamagePreventionRunEndBreakerPenalties(host.state, legalAction);
   }
   const fortBoundBreakerCounterAward =
     !resumeAfterTag && run

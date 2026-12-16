@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 19 spielbar · 55 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 20 spielbar · 54 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 6 von 37 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 7 von 37 Karten spielbar
 
 ### Programm
 
@@ -517,7 +517,7 @@ Use only credits from stealth sources to pay for using One Hand Clapping.
 
 #### CM-R010 · Märtyrer / Martyr
 
-**Programm – Icebreaker / Killer** · Installation 5 · MU 1 · Stärke 1 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 1
+**Programm – Icebreaker / Killer** · Installation 5 · MU 1 · Stärke 1 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r010_martyr.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 2 · Zeile 1 · Spalte 1
 
 **DE** [2]: Brich eine Sentry-Subroutine.<br>
 [1]: +1 Stärke.<br>

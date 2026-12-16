@@ -157,6 +157,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   )
     delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
+    if (state.run?.damagePreventionRunEndBreakerPenalties) {
+      delete state.run.damagePreventionRunEndBreakerPenalties[
+        cardId as CardInstanceId
+      ];
+      if (!Object.keys(state.run.damagePreventionRunEndBreakerPenalties).length)
+        delete state.run.damagePreventionRunEndBreakerPenalties;
+    }
     if (state.run?.usedIcebreakerIdsThisEncounter)
       state.run.usedIcebreakerIdsThisEncounter =
         state.run.usedIcebreakerIdsThisEncounter.filter((id) => id !== cardId);

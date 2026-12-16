@@ -463,7 +463,7 @@ export type GameState = {
     counterCount: number;
     sourceDefinitionId: CardDefinitionId;
     counterType: CounterType;
-    damageType: DamageType;
+    damageType: Extract<DamageType, "net" | "core">;
     amountPerCounter: number;
     totalDamageAmount: number;
     totalCardsTrashed: number;
