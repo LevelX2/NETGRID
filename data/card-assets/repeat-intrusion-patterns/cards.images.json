@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "925ecf0dd7c6306e72809103bd41f15642f105bbf6fa48d1594b4f4b8365b3d2",
+    "artworkManifest": "cf21844fd4647ea95cce2a0fa0eab3777bc0c3df55e00f1732d6a05ab70ea735",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "10598f50e9248eb7f4f36f0570e0e7da0b1ecf66af345bb137df6ddbcb806c63",
+    "renderer": "92f5e41a4bd70cb805cd99a9da4d5a69cdce469f5f92aec258b384d72cb0778d",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -2032,6 +2032,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-8ed3341ea33997e3.webp",
         "sha256": "8ed3341ea33997e3d25b4f4f32549fb9ecb8b41224a0522c90ab6b8abee1e485"
+      }
+    },
+    {
+      "cardId": 1294,
+      "printingId": "repeat_intrusion_patterns_rip-c052",
+      "printedSpecSHA256": "c3856d0653eb3e20860b80b059eb389c169d11df07cadc796f5d6a821d115557",
+      "title": { "de": "Selektiver Rückruf", "en": "Selective Recall" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-de-7722333592674341.webp",
+        "sha256": "7722333592674341799df18646bd4f5c46bb8689a6f1417f717a9b08c91a5cdd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-en-367e56011957dcad.webp",
+        "sha256": "367e56011957dcad402640c196fc246e5677c167996eb34a32695bd3b42955df"
       }
     }
   ]

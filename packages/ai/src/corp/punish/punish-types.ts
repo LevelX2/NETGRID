@@ -59,6 +59,7 @@ export type CorpPunishCampaignSignal = {
     runAttempts: number;
     tagOn: number;
   };
+  stackRecallChoice?: import("./runner-stack-recall").RunnerStackRecallBinding;
   negotiatedChoice?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
   optionalTraceChoice?: {
     actionId: string;

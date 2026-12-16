@@ -378,6 +378,24 @@ export function sanitizeVisibleChoiceRequest(
           scoreBonusOptionalDraw: receipt.scoreBonusOptionalDraw,
         };
       }
+      if (
+        choice.source === "operation.runner_stack_recall" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp"
+      ) {
+        const copied = option.metadata?.amount;
+        const installed = option.metadata?.secondaryAmount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(value) ||
+          option.id !== `recall:${value}` ||
+          !isNonNegativeSafeInteger(copied) ||
+          copied < 1 ||
+          !isNonNegativeSafeInteger(installed)
+        )
+          throw Error("invalid_stack_recall_choice_quote");
+        metadata = { ...metadata, amount: copied, secondaryAmount: installed };
+      }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

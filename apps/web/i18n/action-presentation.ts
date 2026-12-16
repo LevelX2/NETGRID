@@ -440,6 +440,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptNegotiationAmount: "Choose how many credits to offer.",
   choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
+  choicePromptStackRecall:
+    "Privately select a card from the Runner’s stack. The grip is not searched.",
+  choiceStackRecallTarget:
+    "{card} · stack: {stack}, known installed: {installed}",
   choicePromptScoreBonusResponse: "Respond to the agenda just scored?",
   choiceScoreBonusPass: "Let the bonus resolve",
   choiceScoreBonusPrevent:
@@ -1342,6 +1346,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
   choicePromptNegotiationTargets:
     "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptStackRecall:
+    "Wähle privat eine Karte aus dem Runner-Stack. Die Hand wird nicht durchsucht.",
+  choiceStackRecallTarget:
+    "{card} · im Stack: {stack}, bekannt installiert: {installed}",
   choicePromptScoreBonusResponse: "Auf die gerade gewertete Agenda reagieren?",
   choiceScoreBonusPass: "Bonus zulassen",
   choiceScoreBonusPrevent:
@@ -2265,6 +2273,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
   choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",
+  choicePromptStackRecall:
+    "Choisissez secrètement une carte dans la pile du Runner. Sa main n’est pas fouillée.",
+  choiceStackRecallTarget:
+    "{card} · dans la pile : {stack}, installées connues : {installed}",
   choicePromptScoreBonusResponse:
     "Réagir à l’objectif qui vient d’être marqué ?",
   choiceScoreBonusPass: "Laisser le bonus se résoudre",

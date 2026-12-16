@@ -1,4 +1,9 @@
-import { isNegotiatedExchangeSource, resolveNegotiatedExchange } from "./negotiated-exchange";
+import { resolveRunnerStackRecall } from "../play/corp-operation-stack-recall";
+import { RUNNER_STACK_RECALL_CHOICE } from "../state/runner-stack-recall";
+import {
+  isNegotiatedExchangeSource,
+  resolveNegotiatedExchange,
+} from "./negotiated-exchange";
 import type { ChoiceRequest, LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
@@ -9,6 +14,10 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (choice.source === RUNNER_STACK_RECALL_CHOICE) {
+    resolveRunnerStackRecall(state, legalAction, playerAction);
+    return true;
+  }
   if (isNegotiatedExchangeSource(choice.source)) {
     resolveNegotiatedExchange(state, legalAction, playerAction);
     return true;

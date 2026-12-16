@@ -1,3 +1,7 @@
+import {
+  finishRunnerStackRecall,
+  RUNNER_STACK_RECALL_TRASH,
+} from "../state/runner-stack-recall";
 import { runIgnoresNetCoreDamage } from "../run/trode-set";
 import {
   CORP_HARDWARE_THEN_DAMAGE,
@@ -20,7 +24,11 @@ import type {
   Side,
   TimingPointId,
 } from "@netgrid/shared";
-import { isDamageRandomSource, RandomPurposeCode } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isDamageRandomSource,
+  RandomPurposeCode,
+} from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { recordRunnerReceivedTags } from "./tag-receipt";
 import {
@@ -744,6 +752,18 @@ export function resolveRunnerInstalledTrashImminentEvent(
       event.source.instanceId,
       definitionFor(state, target).id,
       trashedCount ? "trashed" : "prevented",
+    );
+  }
+  if (effectKind === RUNNER_STACK_RECALL_TRASH) {
+    const chosen = event.payload.stackRecallTargetDefinitionId;
+    if (!isCardDefinitionId(chosen) || !event.source.instanceId)
+      throw Error("stack_recall_trash_event_unbound");
+    finishRunnerStackRecall(
+      state,
+      legalAction,
+      event.source.instanceId,
+      chosen,
+      targetIds,
     );
   }
   if (effectKind === "runner_hardware_departure" && event.source.definitionId) {

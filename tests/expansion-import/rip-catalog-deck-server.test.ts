@@ -37,6 +37,13 @@ const cardPool = matchCardPoolFromSelection({
 });
 const ripCards = [
   {
+    cardId: 1294,
+    printingId: "repeat_intrusion_patterns_rip-c052",
+    collectorNumber: "RIP-C052",
+    type: "operation",
+    side: "corp",
+  },
+  {
     cardId: 1293,
     printingId: "repeat_intrusion_patterns_rip-r058",
     collectorNumber: "RIP-R058",
@@ -919,7 +926,6 @@ const corpCards = [
   { cardId: 1150, quantity: 1 },
   { cardId: 1154, quantity: 1 },
   { cardId: 1155, quantity: 1 },
-  { cardId: 1156, quantity: 1 },
   { cardId: 1158, quantity: 1 },
   { cardId: 1159, quantity: 1 },
   { cardId: 1160, quantity: 1 },
@@ -935,6 +941,7 @@ const corpCards = [
   { cardId: 1286, quantity: 1 },
   { cardId: 1287, quantity: 1 },
   { cardId: 1288, quantity: 1 },
+  { cardId: 1294, quantity: 1 },
 ];
 const runnerCards = [
   { cardId: 1178, quantity: 1 },

@@ -8,6 +8,7 @@ import type {
 } from "../../plans/plan-scheduler";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { automaticRunIncomeFacts } from "../../corp/economy/automatic-run-income-choice";
+import { runnerStackRecallChoice } from "../../corp/punish/runner-stack-recall";
 import { scoreBonusResponseSource } from "../../runner/defense-recovery/score-bonus-response";
 import { isNegotiatedExchangeChoice } from "../../actions/negotiated-choice-facts";
 import { isCorpHqRetainPaymentChoice } from "../corp-hq-retain-payment-facts";
@@ -42,7 +43,9 @@ export function resolveEngineWindow(
     isNegotiatedExchangeChoice(
       context.input.playerView.pendingChoice?.source,
     ) ||
-    context.input.playerView.pendingChoice?.source === scoreBonusResponseSource
+    context.input.playerView.pendingChoice?.source ===
+      scoreBonusResponseSource ||
+    context.input.playerView.pendingChoice?.source === runnerStackRecallChoice
   )
     return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;

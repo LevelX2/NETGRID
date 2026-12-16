@@ -1,3 +1,4 @@
+import { startRunnerStackRecall } from "./corp-operation-stack-recall";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
   canGrantRunnerRunQuota,
@@ -320,6 +321,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "recall_runner_stack_definition":
+      return host.state.runner.tags > 0;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
@@ -416,6 +419,9 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "recall_runner_stack_definition":
+      startRunnerStackRecall(host.state, legalAction, definition);
+      return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
       return;
@@ -1190,7 +1196,14 @@ export function cardImplementationOperationLegalActions(
       `${definition.title} spielen`,
       cardId,
       [{ clicks: clickCost, credits: totalCost }],
-      { ...onPlayAbilityBindingPayload(binding), cardId, ...actionCapacityLegalActionPayloadForEffects(binding.ability.effects, "corp") },
+      {
+        ...onPlayAbilityBindingPayload(binding),
+        cardId,
+        ...actionCapacityLegalActionPayloadForEffects(
+          binding.ability.effects,
+          "corp",
+        ),
+      },
     );
     action.abilityRef = {
       sourceCardInstanceId: cardId,

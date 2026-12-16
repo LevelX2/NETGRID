@@ -31,6 +31,7 @@ export type ResolvedGameEffectKind =
   | "rez_card"
   | "score_agenda"
   | "prevent_scored_agenda_bonus"
+  | "runner_stack_recall"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"
@@ -66,6 +67,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   visibility: EventVisibilityClass;
   side?: Side;
   amount?: number;
+  runnerRecallInstalledTrashed?: number;
+  runnerRecallInstalledNotTrashed?: number;
   /** Number of runs that funded this public turn-end credit receipt. */
   runCount?: number;
   /** Current matching resources at an AP encounter or Ambush access. */

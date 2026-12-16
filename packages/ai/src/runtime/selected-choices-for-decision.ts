@@ -1,3 +1,4 @@
+import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
 import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
 import {
@@ -53,6 +54,10 @@ import {
   scoreBonusResponseSource,
 } from "../runner/defense-recovery/score-bonus-response";
 import { selectedRunnerNegotiatedResponse } from "../runner/defense-recovery/negotiated-response";
+import {
+  runnerStackRecallChoice,
+  selectedRunnerStackRecallChoice,
+} from "../corp/punish/runner-stack-recall";
 import { isNegotiatedExchangeChoice } from "../actions/negotiated-choice-facts";
 import { selectedCorpStartTagRoll } from "../corp/punish/start-tag-roll";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
@@ -957,6 +962,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
       "resident_scored_agenda_bonus_response",
+    );
+  if (input.side === "corp" && choice.source === runnerStackRecallChoice)
+    return resolved(
+      selectedRunnerStackRecallChoice(input, action, currentPortfolio),
+      "resident_runner_stack_recall",
     );
   if (isNegotiatedExchangeChoice(choice.source))
     return resolved(
@@ -2329,6 +2339,9 @@ export function selectedChoicesForDecision(
     );
   }
   if (input.side === "runner") {
+    const recallProtection = selectedRunnerRecallProtection(input, action);
+    if (recallProtection)
+      return resolved(recallProtection, "runner_bound_stack_recall_protection");
     if (isMaintenancePreventionChoice(input))
       return resolved(
         selectedMaintenancePreventionOption(input, action, currentPortfolio),

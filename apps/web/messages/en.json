@@ -3444,6 +3444,8 @@
       "negotiationScoredDeclined": "{source}: The offer was declined. No agenda points moved and no cards were trashed.",
       "negotiationScoredAccepted": "{source}: The Corp received agenda points: {amount}. Cards trashed from R&D face down: {count}. Corp: {corp}; Runner: {runner}.",
       "licensePublicityRemoved": "{source}: After the Corp trashed the license, Bad Publicity removed: {amount}; remaining: {total}.",
+      "runnerStackRecall": "{target}: {installed} installed copies trashed, {survived} not trashed. {stack} stack copies moved to the heap. The stack was shuffled.",
+      "runnerStackRecallEmpty": "The Runner’s stack was empty. No card was recalled.",
       "scoredBonusPrevented": "{source} was trashed for {amount} credits. The scoring bonus of {agenda} is prevented; the printed agenda points still count.",
       "licensePublicityAdded": "{source}: An agenda was scored by the Runner. Corp Bad Publicity gained: {amount}; total: {total}.",
       "matchedHandDiscardDeclined": "{source}: The Runner discards no cards.",

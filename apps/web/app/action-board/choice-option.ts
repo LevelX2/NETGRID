@@ -114,6 +114,17 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "runner_stack_recall": {
+      const stack = metadata?.amount;
+      const installed = metadata?.secondaryAmount;
+      if (stack === undefined || installed === undefined)
+        throw Error("stack_recall_option_presentation_unbound");
+      return actionPresentationText(locale, "choiceStackRecallTarget", {
+        card: cardTitle ?? option.label,
+        stack,
+        installed,
+      });
+    }
     case "scored_agenda_runner_response":
       return option.id === "pass"
         ? actionPresentationText(locale, "choiceScoreBonusPass")
