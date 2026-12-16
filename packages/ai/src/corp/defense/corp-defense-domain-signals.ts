@@ -405,7 +405,6 @@ export function corpQualitativeIceStagingSignal(
   const extraCentral =
     isCentral &&
     requestedLayer === candidate.actionId &&
-    serverIce.length > 0 &&
     centralAllocation?.status === "known";
   if (
     serverIce.length > 0 &&
@@ -577,7 +576,7 @@ export function corpQualitativeIceStagingSignal(
     ...(centralPressure && centralPressure !== "none"
       ? { centralPressure }
       : {}),
-    // A discretionary second layer does not continue a locked payment sequence.
+    // A discretionary central investment does not continue a locked payment sequence.
     immediateInstallSupport: !extraCentral,
     value: terminalCentralAdditionalLayer
       ? 18

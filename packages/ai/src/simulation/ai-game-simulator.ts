@@ -315,12 +315,19 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          (((corpStrategyExperiment.followUpOffers !== undefined ||
-            corpStrategyExperiment.resolveTies !== undefined) &&
-            (corpStrategyExperiment.continuation !== "bind" ||
-              corpStrategyExperiment.followUpOffers !== true ||
-              (corpStrategyExperiment.resolveTies !== undefined &&
-                corpStrategyExperiment.resolveTies !== true))) ||
+          (((corpStrategyExperiment.incomeActions !== undefined ||
+            corpStrategyExperiment.earlyDefense !== undefined) &&
+            (corpStrategyExperiment.incomeActions !== true ||
+              corpStrategyExperiment.resolveTies !== true ||
+              corpStrategyExperiment.purposeCredits !== true ||
+              (corpStrategyExperiment.earlyDefense !== undefined &&
+                corpStrategyExperiment.earlyDefense !== true))) ||
+            ((corpStrategyExperiment.followUpOffers !== undefined ||
+              corpStrategyExperiment.resolveTies !== undefined) &&
+              (corpStrategyExperiment.continuation !== "bind" ||
+                corpStrategyExperiment.followUpOffers !== true ||
+                (corpStrategyExperiment.resolveTies !== undefined &&
+                  corpStrategyExperiment.resolveTies !== true))) ||
             ((corpStrategyExperiment.continuation !== undefined ||
               corpStrategyExperiment.purposeCredits !== undefined) &&
               (corpStrategyExperiment.positionPlanning !== true ||
@@ -593,7 +600,16 @@ export function createAiGameSimulator(
                       corpStrategyExperiment.positionPlanning
                         ? {
                             ...strategyRequest,
-                            forecast: createCorpTurnForecast(state),
+                            forecast: createCorpTurnForecast(
+                              state,
+                              corpStrategyExperiment.incomeActions === true,
+                            ),
+                            ...(corpStrategyExperiment.incomeActions
+                              ? { incomeActions: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.earlyDefense
+                              ? { earlyDefense: true as const }
+                              : {}),
                             ...(positionPlan ? { plan: positionPlan } : {}),
                             ...(corpStrategyExperiment.followUpOffers
                               ? { followUpOffers: true as const }

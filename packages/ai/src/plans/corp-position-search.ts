@@ -17,9 +17,14 @@ import {
   type IncomeUse,
 } from "./corp-position-value";
 
+import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
+import { creditUse } from "./corp-credit-use";
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Position = ReturnType<typeof positionBoard>;
-type Move = Pick<CorpTurnOption, "type" | "clicks" | "credits"> & {
+type Move = Pick<
+  CorpTurnOption,
+  "type" | "clicks" | "credits" | "activation"
+> & {
   cashAfter: number;
   clicksAfter: number;
   financed: boolean;
@@ -30,6 +35,13 @@ export type CorpPositionOutlook = {
   steps: Move[];
   unlocked: Move[][];
   income?: IncomeUse;
+  earlyDefense?: true;
+  receipts?: {
+    payouts: number;
+    sales: number;
+    protectedSales: number;
+    funded: boolean;
+  };
   nodes: number;
   limited: boolean;
   stop: string;
@@ -69,6 +81,8 @@ export function positionOutlooks(
   entries: Entry[],
   purposeCredits = false,
   followUpOffers = false,
+  incomeActions = false,
+  earlyDefense = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -76,24 +90,50 @@ export function positionOutlooks(
   const key = JSON.stringify([
     purposeCredits,
     followUpOffers,
+    incomeActions,
+    earlyDefense,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
   cache.set(forecast, memo);
   const hit = memo.get(key);
   if (hit) return hit;
-  const before = positionBoard(input, input.playerView, forecast.wait());
+  const opening = earlyDefense && c.position.turnSerial <= 4;
+  const before = positionBoard(
+    input,
+    input.playerView,
+    forecast.wait(),
+    opening,
+  );
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
     if (!a) throw Error("corp_position:unbound");
     return a;
+  });
+  const offers = entries.map((e) => e.option);
+  const sales = offers.map((o, i) => {
+    if (!incomeActions || !o.liquidation) return;
+    const paths = protectedSaleTargets(input, heads[i]!);
+    const use = creditUse(c, o, offers);
+    return { paths, funded: use?.closes === true };
   });
   const prepared = new Set(
     [...s.funding.values()].flatMap((f) =>
       f.kind === "prepare_operation" ? [f.operation] : [],
     ),
   );
-  const best: CorpPositionOutlook[] = entries.map(() => ({
+  const best: CorpPositionOutlook[] = entries.map((_, i) => ({
+    ...(opening ? { earlyDefense: true as const } : {}),
+    ...(incomeActions
+      ? {
+          receipts: {
+            payouts: 0,
+            sales: 0,
+            protectedSales: sales[i]?.paths.length ?? 0,
+            funded: sales[i]?.funded === true,
+          },
+        }
+      : {}),
     before,
     after: before,
     steps: [],
@@ -128,10 +168,16 @@ export function positionOutlooks(
       return;
     }
     const { view } = q;
+    const head = heads[n.root]!;
+    if (q.activation && b.receipts) {
+      if (q.activation === "ice_sale") b.receipts.sales++;
+      else b.receipts.payouts++;
+    }
     const steps = [
       ...n.steps,
       {
         type: n.move.type,
+        ...(q.activation ? { activation: q.activation } : {}),
         clicks: n.move.clicks,
         credits: n.move.credits,
         cashAfter: view.own.credits,
@@ -166,6 +212,34 @@ export function positionOutlooks(
             h.source === source &&
             (h.payload?.serverId ?? null) === server,
         );
+        // Only extend the offered investment. A different payout must
+        // itself have an owner. A sale quote is invalid after any detour.
+        const same =
+          source === head.source && n.path.every((x) => x.source === source);
+        const setup =
+          incomeActions &&
+          same &&
+          type === "rez_card" &&
+          n.move.type === "install_card" &&
+          !!offers[n.root]!.campaign &&
+          [
+            "ice_sale_preparation",
+            "finite_pool",
+            "repeatable_action_income",
+          ].includes(offers[n.root]!.campaign!.cadence);
+        const collect =
+          move.activation === "payout" &&
+          ((same &&
+            (n.move.type === "rez_card" || q.activation === "payout")) ||
+            offered >= 0);
+        const sale = sales[n.root];
+        const sell =
+          move.activation === "ice_sale" &&
+          same &&
+          n.move.type === "rez_card" &&
+          !!sale?.funded &&
+          sale.paths.some((p) => p.ice === move.saleTarget);
+        if (move.activation && !collect && !sell) return [];
         const financed =
           move.credits > input.playerView.own.credits &&
           view.own.credits >= move.credits;
@@ -183,11 +257,13 @@ export function positionOutlooks(
               ? 1
               : type === "advance_card" && agenda
                 ? 2
-                : (offered >= 0 || fundedTarget) && type !== "gain_credit"
-                  ? 3
-                  : type === "gain_credit"
-                    ? 4
-                    : null;
+                : setup || collect || sell
+                  ? 2.5
+                  : (offered >= 0 || fundedTarget) && type !== "gain_credit"
+                    ? 3
+                    : type === "gain_credit"
+                      ? 4
+                      : null;
         const provider =
           offered >= 0
             ? entries[offered]!.option.provider
@@ -202,6 +278,17 @@ export function positionOutlooks(
     const branches = options
       .filter((x, i, a) => a.findIndex((y) => y.rank === x.rank) === i)
       .slice(0, 3);
+    // Reserve room for the no-sale line, then a second protected target
+    // when it fits. The entire comparison still shares 24 transitions.
+    if (branches.some((x) => x.move.activation === "ice_sale")) {
+      const keep = options.find((x) => x.move.type === "gain_credit");
+      if (keep && !branches.includes(keep) && branches.at(-1)!.rank > 2.5)
+        branches[branches.length - 1] = keep;
+      const other = options.find(
+        (x) => x.move.activation === "ice_sale" && !branches.includes(x),
+      );
+      if (other && branches.length < 3) branches.push(other);
+    }
     const stop = q.terminal
       ? "game_over"
       : !view.own.clicks && !options.some((o) => o.rank === 0)
@@ -211,7 +298,7 @@ export function positionOutlooks(
           : branches.length
             ? "expanded"
             : "no_successor";
-    const after = positionBoard(input, view, q.runnerWindow);
+    const after = positionBoard(input, view, q.runnerWindow, opening);
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
     const income = purposeCredits
@@ -222,7 +309,8 @@ export function positionOutlooks(
         ? 100000
         : stop === "turn_complete"
           ? 20000
-          : 0) + totalPosition(positionDelta(c, before, after, income));
+          : 0) +
+      totalPosition(positionDelta(c, before, after, income, opening));
     if (score > quality[n.root]!) {
       quality[n.root] = score;
       Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
