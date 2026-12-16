@@ -1504,7 +1504,7 @@ The Corp can trash Poppy, Concert Rocker by taking an action to spend [1].
 
 #### RIP-R067 · Roberto, unübersehbarer Hacker / Roberto, Obvious Hacker
 
-**Ressource – Cyberpunk / Netrunner** · Installation 2 · Common · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 3
+**Ressource – Cyberpunk / Netrunner** · Installation 2 · Common · [ID 1315](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r067_roberto-obvious-hacker.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 3
 
 **DE** Erhalte zu Beginn jedes deiner Züge [1]. Senke deinen Basis-Link um 2. Du darfst keine Trace-Subroutine brechen.<br>
 Die Korp darf eine Aktion ausgeben und [2] zahlen, um „Roberto, unübersehbarer Hacker“ zu trashen.

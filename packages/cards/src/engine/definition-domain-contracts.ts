@@ -548,6 +548,11 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | (AddressableCapabilityContract & {
+      kind: "reduce_runner_base_link_and_prohibit_trace_break";
+      baseLinkReduction: 2;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "hidden_resource_prevent_encountered_subroutine";
       creditCost: 2;
       visibility: "public";

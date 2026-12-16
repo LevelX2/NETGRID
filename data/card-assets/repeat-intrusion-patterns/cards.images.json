@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "51d3f2e2d4f818c755775419682305b5f2eff3c0a012e1993dd0468b6c0e7051",
+    "artworkManifest": "fd3a7d6a54f35d1f3c84b28abfab23c3be9c05947a4c8f37c0db6114e0b79541",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2329,7 +2329,7 @@
     {
       "cardId": 1314,
       "printingId": "repeat_intrusion_patterns_rip-r060",
-      "printedSpecSHA256": "5ee846a1d245dc876a64dc5bdabbfc5085ff906dd0954cba4837390d0bd42c6f",
+      "printedSpecSHA256": "57bea6fce275f0ce78a8d976b3fd0143d5bdb19f958949332a62f65f30f1b47b",
       "title": { "de": "Interna", "en": "Inside Information" },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-de-fa38a723af1b79da.webp",
@@ -2338,6 +2338,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-en-7996bf3530ad4730.webp",
         "sha256": "7996bf3530ad4730976877d352b16dc284bd28d980b3258e3fb2378cdb0fc065"
+      }
+    },
+    {
+      "cardId": 1315,
+      "printingId": "repeat_intrusion_patterns_rip-r067",
+      "printedSpecSHA256": "85afa7412e182e518ab7d365a0aab060bad37eecf77d87d89f935f19cf1bd048",
+      "title": {
+        "de": "Roberto, unübersehbarer Hacker",
+        "en": "Roberto, Obvious Hacker"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-de-0b1e471cebba1c98.webp",
+        "sha256": "0b1e471cebba1c98173cee709e215a9880637f296d95a0460e9389423a9b1861"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-en-4ea0d4a222ae2f4e.webp",
+        "sha256": "4ea0d4a222ae2f4eb0009f1b45edca813f36724bc4164aec0ea766fb1288b9bf"
       }
     }
   ]

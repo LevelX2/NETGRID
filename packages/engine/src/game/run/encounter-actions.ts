@@ -1,3 +1,4 @@
+import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
 import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
@@ -419,6 +420,7 @@ export function buildRunnerEncounterActions(
             return;
           if (
             !subroutineIsUnavailable(run, index) &&
+            !breakRestrictedByRunnerResources(host.state, subroutine) &&
             !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
           ) {
             const subroutineLabel =
@@ -807,6 +809,7 @@ function nextSentryFreeBreakActions(
   return subroutines.flatMap((subroutine, index) => {
     if (
       subroutineIsUnavailable(run, index) ||
+      breakRestrictedByRunnerResources(host.state, subroutine) ||
       trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
     )
       return [];
@@ -918,9 +921,10 @@ function multiBreakSubroutineActions(
         breakAbilityMatchesSubroutine(
           breakAbility,
           subroutine,
-          iceDefinition.subtypes,
+          host.cards.effectiveSubtypesForCard(encounteredIceId, iceDefinition),
         ) &&
         !subroutineIsUnavailable(run, index) &&
+        !breakRestrictedByRunnerResources(host.state, subroutine) &&
         !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),
     )
     .map(({ index }) => index);

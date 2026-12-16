@@ -3,8 +3,8 @@
 Stand: 2026-12-16
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Von den **139 übernommenen Karten** stammen
-**15 aus Chrysalid Matrix und 124 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Von den **169 in diesem Stand vorhandenen Karten** stammen
+**15 aus Chrysalid Matrix und 154 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,13 +13,14 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 124 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 154 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **89 Karten**
-sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt.
-Davon entfallen 59 auf Chrysalid Matrix und 30 auf Repeat Intrusion Patterns.
+Die Quellen umfassen 74 beziehungsweise 154 Karten. In diesem Branch sind
+alle 154 RIP-Quellen abgedeckt (77 Korp, 77 Runner). Die verbleibenden 59
+Chrysalid-Matrix-Quellen stehen unten im statischen Abgleich; deren
+separater Entwicklungsbranch ist hier nicht mitgezählt.
 
 ## Übernommene Karten
 
@@ -189,8 +190,10 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 124 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
-und vollständige Kartenbilder in Deutsch und Englisch.
+Die 154 RIP-Karten verwenden eigene NETGRID-Illustrationen und 308
+vollständige Kartenbilder in Deutsch und Englisch. Die separaten Vorlagen
+des 30er-Pakets lassen nur die Titelzeile leer und sind nicht als
+Spielbilder registriert.
 
 ## Prüfstand
 
@@ -350,9 +353,15 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 30 offen
+## Umgesetztes RIP-Folgepaket: 30 Karten
 
-| Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
+[Entwurf PR #29](https://github.com/LevelX2/NETGRID/pull/29) ergänzt die 30
+Quellkennungen in sechs Gruppen; die Einzelbelege stehen in der
+[Gruppendokumentation](../set-design/repeat-intrusion-patterns-rest/).
+Der folgende Abgleich dokumentiert die ursprünglich fehlenden Mechaniken,
+nicht mehr ausstehende Karten in diesem Branch.
+
+| Quelle   | Karte                        | Klasse | Mechanik des Folgepakets                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | RIP-C012 | Arena                        | G      | ICE während Begegnungsbeginn aus R&D ersetzen und gratis rezzen; andernfalls oberste Karte offen belassen.                    |
 | RIP-C022 | House of Mirrors             | G      | Begegnungsprofil eines anderen ICE kopieren: Stärke, Keywords und Subroutinen, ohne dessen Nebenfähigkeiten.                  |
@@ -377,10 +386,10 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R042 | R&D Access Shunt             | G      | Wie HQ Access Shunt in Gegenrichtung; logischer Erfolg, tatsächlicher Stapel und Root-Zugriffe sauber trennen.                |
 | RIP-R055 | EBM License                  | G      | Hardware-Trash durch Handrückgabe ersetzen; nach gegnerischem Lizenztrash sofort kostenlose Hardwareinstallation.             |
 | RIP-R058 | Hollow Victory               | G      | Korp-Bonus einer gerade gewerteten Agenda unterbrechen/unterdrücken; Umfang des Begriffs Bonus vorab klären.                  |
-| RIP-R060 | Inside Information           | G      | Beliebige ICE-Subroutinenwirkung verhindern; weder Bruch noch bloße Schadens-/Programmtrash-Prevention genügt.                |
+| RIP-R060 | Inside Information           | G      | Genau eine aktuelle ICE-Subroutine gegen [2] und Selbsttrash verhindern, ohne sie zu brechen.                |
 | RIP-R062 | Linc, Patchman               | E      | Ersten Meat-Schadenspunkt durchlassen und danach drei pro Zug verhindern; genaue gedruckte Zählregel klären.                  |
 | RIP-R063 | Lylewood, Private Operator   | E      | Absolutes Korp-Trashverbot für Hardware statt freiwilliger bezahlter Prevention.                                              |
 | RIP-R065 | Nash, Nomad Scout            | E      | Korp darf andere Ressourcen nicht trashen; Ausnahme für alle Nash-Kopien als Legalitätsregel.                                 |
-| RIP-R067 | Roberto, Obvious Hacker      | E      | −2 Basislink und generelles Tracebruchverbot; Einkommen und Korp-Quellentrash passen bereits.                                 |
+| RIP-R067 | Roberto, Obvious Hacker      | E      | Je Exemplar Startcredit; −2 Basis-Link und Verbot echter Trace-Brüche, aber kein Verbot von Trace oder Verhindern. Korp-Trash für [2] und eine Aktion.                                 |
 | RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
 | RIP-R075 | WNS License                  | G      | Agenda-Siegbedingung sperren, Steals in Bad Publicity umsetzen und Korp-Trashfolge; neuer Sieg-Eligibility-Owner.             |
