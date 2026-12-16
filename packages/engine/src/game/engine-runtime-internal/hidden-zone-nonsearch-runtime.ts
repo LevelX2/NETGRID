@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
@@ -173,7 +174,7 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.affordableRezzedInstalledIceIdsForRunner(state);
+    const targets = deps.affordableRezzedInstalledIceIdsForRunner(state).filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0)
       throw new Error("Keine bezahlbare gerezzte ICE als Ziel.");
     state.pendingChoice = {
@@ -218,7 +219,7 @@ export function createHiddenZoneNonSearchRuntime(
         "Diese Choice benoetigt einen erfolgreichen HQ-Run in diesem Zug.",
       );
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
-    if (!selectedId || !deps.rezzedInstalledIceIds(state).includes(selectedId))
+    if (!selectedId || !deps.rezzedInstalledIceIds(state).includes(selectedId) || runnerTrashBlockedInFort(state, selectedId))
       throw new Error("Das Ziel ist keine gerezzte installierte ICE.");
     const rezCost = deps.rezCostForCard(state, selectedId);
     if (state.runner.credits < rezCost)
@@ -522,7 +523,7 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.unrezzedInstalledIceIds(state);
+    const targets = deps.unrezzedInstalledIceIds(state).filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0) throw new Error("Keine unrezzte ICE als Ziel.");
     state.pendingChoice = {
       choiceId: `card_implementation_trash_unrezzed_ice_${state.stateVersion + 1}`,
@@ -566,7 +567,7 @@ export function createHiddenZoneNonSearchRuntime(
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
     if (
       !selectedId ||
-      !deps.unrezzedInstalledIceIds(state).includes(selectedId)
+      !deps.unrezzedInstalledIceIds(state).includes(selectedId) || runnerTrashBlockedInFort(state, selectedId)
     )
       throw new Error("Das Ziel ist keine unrezzte installierte ICE.");
     const definition = deps.definitionFor(state, selectedId);

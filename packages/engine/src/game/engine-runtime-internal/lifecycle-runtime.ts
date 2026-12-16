@@ -1,3 +1,4 @@
+import { armedFortProtectionTrash, resolveFortProtectionAfterRunnerTrash, runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { activeResourceControlIds, RESOURCE_CONTROL_DISCARD_SOURCE, resolveResourceControlDiscard, resolveResourceControlForDraw } from "../corp/resource-control-draw";
 import {
   recordRunnerHardwareTrashReplacement,
@@ -451,6 +452,9 @@ export function createLifecycleRuntime(
       visibility !== "overwrite" &&
       legalAction?.side === "runner" &&
       !state.corp.archives.includes(cardId);
+    if (actualRunnerTrash && runnerTrashBlockedInFort(state, cardId))
+      throw Error("runner_trash_blocked_in_fort");
+    const fortProtection = actualRunnerTrash ? armedFortProtectionTrash(state, cardId) : undefined;
     if (
       actualRunnerTrash &&
       legalAction &&
@@ -511,6 +515,8 @@ export function createLifecycleRuntime(
     };
     deps.clearCardCounters(state, cardId);
     if (actualRunnerTrash && legalAction) {
+      if (fortProtection)
+        resolveFortProtectionAfterRunnerTrash(state, fortProtection, legalAction);
       awardActualRunnerCorpTrash(state, cardId, definition, legalAction);
       queueDamageControlPublicity(state, cardId);
     }

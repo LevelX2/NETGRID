@@ -455,6 +455,10 @@ export type RunState = {
     remainingModifierIds: string[];
   };
   jackOutAdditionalCostForRun?: number;
+  fortTrashProtectionAfterSourceTrash?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceId: CardInstanceId;
+  }[];
   lastIceLoopSurchargeSourceIds?: CardInstanceId[];
   lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;

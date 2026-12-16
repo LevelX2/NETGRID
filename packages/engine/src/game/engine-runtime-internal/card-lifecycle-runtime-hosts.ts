@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
@@ -479,7 +480,7 @@ export function createCardLifecycleRuntimeHosts(
       const server = mustServer(state, serverId);
       const trashedDefinitionIds: CardDefinitionId[] = [];
       for (const iceId of server.ice.slice()) {
-        if (mustInstance(state.cardInstances, iceId).rezzed !== true) continue;
+        if (mustInstance(state.cardInstances, iceId).rezzed !== true || runnerTrashBlockedInFort(state, iceId)) continue;
         trashedDefinitionIds.push(definitionFor(state, iceId).id);
         deps.trashCorpInstalledCardToArchives(state, iceId, legalAction);
       }

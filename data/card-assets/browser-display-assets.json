@@ -7477,6 +7477,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-7f2dceb3dd839332.webp",
               "sha256": "7f2dceb3dd839332e1a66404da74cdbcfe15ea1c0952e73d85c37ef5435a8e53"
             }
+          },
+          {
+            "cardId": 1310,
+            "printingId": "repeat_intrusion_patterns_rip-c075",
+            "title": {
+              "de": "Scalper Mattison",
+              "en": "Scalper Mattison"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-en-580568df0ee78d81.webp",
+              "sha256": "580568df0ee78d810eb6b42506be3f09a2c898c1dde71a4faa3c77150fc503ed"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-de-69a7bb38585b9817.webp",
+              "sha256": "69a7bb38585b9817a9f47bec3baedbca7e422e60bd6ef1f4d20a07cb8ece90c0"
+            }
           }
         ]
       }

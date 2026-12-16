@@ -19,6 +19,7 @@ export function derivedFunctionSignals(
   const engine = entry.planning.engine;
   const signals = new Set<string>();
   if (engine.corpFortLastIceLoop) signals.add("ice.future_pressure");
+  if (engine.corpFortTrashProtection) signals.add("ice.future_pressure");
   if (engine.runnerCentralPileShunt) signals.add(engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq");
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {

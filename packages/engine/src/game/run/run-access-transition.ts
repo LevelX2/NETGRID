@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { bindCentralPileShunt } from "../access/central-pile-shunt";
 import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
 import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
@@ -1088,7 +1089,7 @@ function applySuccessfulRunAccessReplacement(
   ) {
     const server = host.breach.servers.mustServer(run.attackedServerId);
     for (const iceId of server.ice.slice()) {
-      if (host.cards.cardInstanceFor(iceId).rezzed !== true) continue;
+      if (host.cards.cardInstanceFor(iceId).rezzed !== true || runnerTrashBlockedInFort(host.state, iceId)) continue;
       trashedRezzedIceDefinitionIds.push(host.cards.definitionFor(iceId).id);
       if (!host.trash)
         throw new Error("Successful-run ICE-trash callback fehlt.");

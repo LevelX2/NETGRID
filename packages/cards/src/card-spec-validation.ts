@@ -101,6 +101,7 @@ const ENGINE_KEY_LIST = [
   "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
   "corpFortLastIceLoop",
+  "corpFortTrashProtection",
   "runnerCentralPileShunt",
   "corpRunnerDrawDie",
   "corpDamageControl",
@@ -849,6 +850,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpFortTrashProtection !== undefined) {
+    const path = "$cardSpec.engine.corpFortTrashProtection";
+    const rule = closedObject(engine.corpFortTrashProtection, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "upgrade" ||
+        rule.kind !== "other_cards_and_return_advanced_root_on_runner_trash")
+      invalid(path, "Invalid fort trash protection upgrade.");
   }
   if (engine.corpFortLastIceLoop !== undefined) {
     const path = "$cardSpec.engine.corpFortLastIceLoop";
