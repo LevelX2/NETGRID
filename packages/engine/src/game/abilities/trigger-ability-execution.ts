@@ -1,3 +1,4 @@
+import { resolveRunnerRunQuotaRemoval } from "../turn/runner-run-quota";
 import { resolveHardwareSalvage } from "../turn/runner-discard-hardware-salvage";
 import { resolveRunnerCoreDamageRepair } from "../turn/runner-core-damage-repair";
 import { openDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
@@ -180,6 +181,16 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerAbility === "remove_runner_run_quota") {
+    resolveRunnerRunQuotaRemoval(
+      state,
+      legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (target) =>
+        host.runner.trashInstalledCardToHeap(state, target, legalAction),
+    );
+    return handled(legalAction);
   }
   if (legalAction.payload?.runnerCoreDamageRepair === true) {
     resolveRunnerCoreDamageRepair(

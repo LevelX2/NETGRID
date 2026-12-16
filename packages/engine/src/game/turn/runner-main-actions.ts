@@ -1,3 +1,4 @@
+import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
 import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
 import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { runnerHardwareSalvageActions } from "./runner-discard-hardware-salvage";
@@ -586,6 +587,7 @@ export function buildRunnerMainActions(
     return actions;
   }
   if (hasClicks) {
+    actions.push(...runnerRunQuotaRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(
         state,

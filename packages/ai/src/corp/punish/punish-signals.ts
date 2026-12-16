@@ -1,3 +1,4 @@
+import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
@@ -770,6 +771,12 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (publicZone) return [publicZone];
+    const runQuotaPressure = runnerRunQuotaPressureSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (runQuotaPressure) return [runQuotaPressure];
     const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );

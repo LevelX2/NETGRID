@@ -760,6 +760,22 @@ export function applyPublicCardAbilityContext(
       if (value !== undefined) context[key] = value;
     }
   }
+  const runQuota = legalAction.payload;
+  if (
+    runQuota?.runnerRunQuotaStage === "granted" ||
+    runQuota?.runnerRunQuotaStage === "removed" ||
+    runQuota?.runnerRunQuotaStage === "met" ||
+    runQuota?.runnerRunQuotaStage === "damage"
+  )
+    for (const key of [
+      "runnerRunQuotaStage",
+      "runnerRunQuotaSourceDefinitionId",
+      "runnerRunQuotaRuns",
+      "runnerRunQuotaMarkers",
+      "runnerRunQuotaDamage",
+      "runnerRunQuotaProgramDefinitionId",
+    ] as const)
+      if (runQuota[key] !== undefined) context[key] = runQuota[key];
   const hardwareDamage = legalAction.payload;
   if (
     hardwareDamage?.corpHardwareDamageStage === "choice" ||

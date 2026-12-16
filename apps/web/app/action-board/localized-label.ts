@@ -33,6 +33,19 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (action.payload?.runnerAbility === "remove_runner_run_quota") {
+    const target =
+      localizedActionDefinitionTitle(
+        action.payload.runnerRunQuotaProgramDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
+    const position = action.payload.runnerRunQuotaProgramPosition;
+    if (!target || typeof position !== "number")
+      throw Error("runner_run_quota_target_presentation_unbound");
+    return actionPresentationText(locale, "actionRemoveRunnerRunQuota", {
+      target: `${target} #${position}`,
+    });
+  }
   if (action.payload?.runnerHackStrengthCounterPlacement === 3) {
     const target = localizedActionDefinitionTitle(
       action.payload.targetCardDefinitionId,

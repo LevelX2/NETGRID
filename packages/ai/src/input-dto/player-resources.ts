@@ -1,11 +1,32 @@
 import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
-import { type PlayerView } from "@netgrid/shared";
+import { type PlayerView, type VisibleRunnerRunQuota } from "@netgrid/shared";
 import { encounterStrengthStock } from "../actions/encounter-strength-stock";
 import { isNonNegativeSafeInteger } from "./values";
 import {
   sanitizeVisibleCard,
   sanitizeVisibleCardWithOptions,
 } from "./visible-card";
+
+function publicRunnerRunQuota(quota: VisibleRunnerRunQuota | undefined): {
+  runnerRunQuota?: VisibleRunnerRunQuota;
+} {
+  if (
+    !quota ||
+    !isNonNegativeSafeInteger(quota.sourceDefinitionId) ||
+    !isNonNegativeSafeInteger(quota.markers) ||
+    !isNonNegativeSafeInteger(quota.runsThisTurn) ||
+    quota.sourceDefinitionId < 1 ||
+    quota.markers < 1
+  )
+    return {};
+  return {
+    runnerRunQuota: {
+      sourceDefinitionId: quota.sourceDefinitionId,
+      markers: quota.markers,
+      runsThisTurn: quota.runsThisTurn,
+    },
+  };
+}
 
 export function validateRunStartCreditPools(view: PlayerView): void {
   for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
@@ -164,6 +185,9 @@ export function projectPlayers(
         ? { coreDamage: view.own.coreDamage }
         : {}),
       tags: view.own.tags,
+      ...(view.side === "runner"
+        ? publicRunnerRunQuota(view.own.runnerRunQuota)
+        : {}),
       ...(view.own.freeNetOrCoreDamagePreventionRemaining !== undefined
         ? {
             freeNetOrCoreDamagePreventionRemaining:
@@ -209,6 +233,9 @@ export function projectPlayers(
       clicks: view.opponent.clicks,
       agendaPoints: view.opponent.agendaPoints,
       tags: view.opponent.tags,
+      ...(view.side === "corp"
+        ? publicRunnerRunQuota(view.opponent.runnerRunQuota)
+        : {}),
       handCount: view.opponent.handCount,
       maxHandSize: view.opponent.maxHandSize,
       ...(view.opponent.coreDamage !== undefined
