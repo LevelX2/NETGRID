@@ -1,4 +1,8 @@
 import {
+  isPlayedRunnerPrepSource,
+  runnerHeapTopPlayBinding,
+} from "../play/runner-heap-top-play";
+import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
@@ -55,7 +59,10 @@ export function runnerProgramSwapBinding(
   )
     return undefined;
   if (binding.actionType === "play_event") {
-    if (source.zone.zone !== "grip" || !state.runner.grip.includes(sourceId))
+    if (
+      (source.zone.zone !== "grip" || !state.runner.grip.includes(sourceId)) &&
+      runnerHeapTopPlayBinding(state)?.cardId !== sourceId
+    )
       return undefined;
   } else if (
     !source.faceup ||
@@ -127,7 +134,7 @@ export function isPaidRunnerProgramSwapInstall(
     source.owner !== "runner" ||
     source.controller !== "runner" ||
     (binding.actionType === "play_event" &&
-      !state.runner.heap.includes(paid.sourceCardId)) ||
+      !isPlayedRunnerPrepSource(state, paid.sourceCardId)) ||
     canonicalCapabilityId(source.definitionId, binding.rule.capabilityKey) !==
       paid.capabilityId ||
     action.payload?.cardId !== paid.programCardId ||

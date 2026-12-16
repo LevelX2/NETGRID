@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 138 spielbar · 16 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 139 spielbar · 15 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 70 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 71 von 77 Karten spielbar
 
 ### Programm
 
@@ -1514,7 +1514,7 @@ The Corp may trash Roberto, Obvious Hacker by taking an action to spend [2].
 
 #### RIP-R068 · Sev Lotrim, Gangsterboss / Sev Lotrim, Crime Boss
 
-**Ressource – Cyberpunk / Fixer / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 4
+**Ressource – Cyberpunk / Fixer / Unique** · Installation 6 · Rare · [ID 1300](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r068_sev-lotrim-crime-boss.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 4
 
 **DE** Du darfst die oberste Karte deiner Ablage spielen, als wäre sie auf deiner Hand. Spielst du auf diese Weise eine Prep, entferne sie aus dem Spiel.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um Sev Lotrim auf die Hand des Runners zurückzugeben.

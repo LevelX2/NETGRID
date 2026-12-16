@@ -30,6 +30,8 @@ export type ZoneRef =
     };
 
 export type CardInstance = {
+  /** Public Prep source retained for an already-bound continuation after removal. */
+  playedFromHeapTurnSerial?: number;
   instanceId: CardInstanceId;
   definitionId: CardDefinitionId;
   owner: Side;

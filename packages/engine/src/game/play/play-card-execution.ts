@@ -1,3 +1,7 @@
+import {
+  assertRunnerHeapTopPlay,
+  removeRunnerHeapPlayedPrep,
+} from "./runner-heap-top-play";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
@@ -108,9 +112,14 @@ function executePlayEventAction(
   host: PlayCardExecutionHost,
   legalAction: LegalAction,
 ): void {
+  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  const playedFromHeap = assertRunnerHeapTopPlay(
+    host.state,
+    legalAction,
+    cardId,
+  );
   if (executeRunnerProgramSwap(host.state, legalAction, host.programSwap))
     return;
-  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = definitionFor(host.state, cardId);
   const ability = printedCostOnPlayImplementation(definition);
   const sourceDisposition = ability?.sourceDisposition;
@@ -123,7 +132,8 @@ function executePlayEventAction(
     "return_to_grip_instead_of_trash";
   if (
     legalAction.payload?.onPlaySourceDisposition !== undefined &&
-    (!returnToGripRequested ||
+    (playedFromHeap ||
+      !returnToGripRequested ||
       sourceDisposition?.kind !== "return_to_grip_instead_of_trash" ||
       sourceDisposition.decisionTiming !== "when_played")
   )
@@ -175,7 +185,9 @@ function executePlayEventAction(
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
   host.zones.removeFromAllZones(cardId);
-  if (sourceDisposition?.kind === "remove_from_game_when_played") {
+  if (playedFromHeap)
+    removeRunnerHeapPlayedPrep(host.state, legalAction, cardId);
+  else if (sourceDisposition?.kind === "remove_from_game_when_played") {
     ensureSpecialZones(host.state).removedFromGame.push(cardId);
     host.state.cardInstances[cardId] = {
       ...mustInstance(host.state.cardInstances, cardId),

@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -642,7 +643,7 @@ export function createHiddenZoneNonSearchRuntime(
       : [];
     const selectedOptionId = selectedOptionIds[0] ?? "";
     if (selectedOptionId === "pay_1_return_to_grip") {
-      if (!state.runner.heap.includes(sourceCardId))
+      if (!isPlayedRunnerPrepSource(state, sourceCardId))
         throw new Error("Die Quellkarte liegt nicht im Heap.");
       if (state.runner.credits < 1)
         throw new Error("Der Runner kann die Ruecknahme nicht bezahlen.");
@@ -915,7 +916,7 @@ export function createHiddenZoneNonSearchRuntime(
     const sourceCardId = String(
       legalAction.payload?.cardId ?? "",
     ) as CardInstanceId;
-    if (!sourceCardId || !state.runner.heap.includes(sourceCardId))
+    if (!sourceCardId || !isPlayedRunnerPrepSource(state, sourceCardId))
       throw new Error("Die Runner-Event-Quelle liegt nicht im Heap.");
 
     const eligible = installedRunnerConnectionIds(state).sort();
@@ -1220,7 +1221,7 @@ export function createHiddenZoneNonSearchRuntime(
       parseRunnerInstalledConnectionTrashBadPublicityChoiceSource(
         choice.source,
       );
-    if (!state.runner.heap.includes(sourceCardId))
+    if (!isPlayedRunnerPrepSource(state, sourceCardId))
       throw new Error(
         "Die Runner-Connection-Trash-Choice gehoert nicht zur gespielten Karte.",
       );

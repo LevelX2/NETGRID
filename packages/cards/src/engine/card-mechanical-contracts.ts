@@ -192,6 +192,7 @@ export type CardMechanicalDefinition = {
     | { kind: "runner_draw_cards"; count: number }
     | { kind: "runner_may_install_hardware_from_grip_free" }
     | { kind: "remove_corp_bad_publicity"; count: 3 };
+  runnerPlayTopOfHeap?: { kind: "play_top_as_from_grip_exile_prep" };
   runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
@@ -642,6 +643,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerScoreBonusInterrupt"
     | "runnerInstalledCorpTrashProhibition"
     | "runnerHardwareTrashReplacement"
+  | "runnerPlayTopOfHeap"
     | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"

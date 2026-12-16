@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import {
   NEGOTIATED_EXCHANGE_TARGETS,
   negotiatedTargetKnownTo,
@@ -854,7 +855,7 @@ export function visibleChoiceCardForOption(
   if (
     (cardSearchPresentation?.sourceZone === "heap" ||
       isTemporaryHeapInstallChoice) &&
-    !state.runner.heap.includes(cardId)
+    !isPlayedRunnerPrepSource(state, cardId)
   )
     return undefined;
   const instance = state.cardInstances[cardId];

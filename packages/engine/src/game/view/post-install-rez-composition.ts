@@ -89,6 +89,7 @@ const FAMILIES = {
   runnerScoreBonusInterrupt: "local",
   runnerInstalledCorpTrashProhibition: "local",
   runnerHardwareTrashReplacement: "global",
+  runnerPlayTopOfHeap: "global",
   corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",

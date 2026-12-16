@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -36,7 +37,7 @@ function sourceBinding(state: GameState, run: ActiveRun) {
     run.attackedServerId !== "hq" ||
     run.successfulRunAccessReplacement !== replacement ||
     run.successfulRunEffectTargetServerId !== "hq" ||
-    !state.runner.heap.includes(sourceId)
+    !isPlayedRunnerPrepSource(state, sourceId)
   )
     throw Error("hq_operation_review_source_unbound");
   const definition = definitionFor(state, sourceId);

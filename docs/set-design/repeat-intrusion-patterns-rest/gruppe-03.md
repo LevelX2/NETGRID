@@ -45,3 +45,17 @@ Gegenproben: Scorched Earth lässt bei vollem Schutz einen von vier Punkten durc
 Native KI: Die Korp wählt beim letzten Handkärtchen nach der echten Paketprojektion das tödliche Urban Renewal statt Scorched Earth; die Alternative lässt den Runner am Leben. Der Runner investiert einen Fridge-Counter in genau den verbleibenden Punkt statt zu passen und zu verlieren. In einem weiteren Ausgangszustand installiert er Linc statt ein einzelnes seiner zwei Tags zu entfernen; beide Wege werden von derselben Ausgangslage legal ausgeführt und über Replay kontrolliert.
 
 Lokale Einzelabnahme: 270 fokussierte Engine-/Replay- und Katalog/Deck/Server-Tests, fünf native KI-Tests zusammen mit Das Ödland, 145 Web-Tests für Chronik, Typtext, Vollkarten und Aktionslokalisierung. Aktiviertes Manifest: 889 Karten in zwölf Familien.
+
+## RIP-R068 · Sev Lotrim, Gangsterboss (1300)
+
+Gedruckte Quelle: Runner S. 9, Z. 1, Sp. 4. Nur die oberste Heap-Karte kann wie eine Handkarte gespielt oder installiert werden. Normale Klicks, Credits, Ziele und Einbaubeschränkungen bleiben wirksam. Eine gespielte Prep wird vor ihrer Auflösung aus dem Spiel entfernt, ohne bereits gebundene Folgeauswahlen zu verlieren. Die Korp kann Sev für einen Klick und sechs Credits auf die Hand zurückgeben; das ist kein Trash.
+
+[Bildoriginal](../../../data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r068.png) (unverändertes natives PNG; SHA-256 `1659211c5a0ab09ae714c1c7ea7220ed0c3bb3e3f0841e9e808726dd04b5cf0e`). [DE](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-de-8e2a2a0e42ec27fe.webp) · [EN](../../../data/local-assets/card-images/generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-en-e40d658c74e56fde.webp). Schwarz-pinke Xerografie mit saurem Gelb; der Griff zum obersten Umschlag bleibt in beiden Vollkarten sichtbar. Kosten, Titel, Untertypen und alle Regelabsätze sind groß und in Spielgröße lesbar.
+
+Gegenproben: veraltete Zielbindung, reguläre Installation aller drei Typen, Material Sample mit echter Run-Folgeauswahl, private Suche, Wechsel der obersten Karte und bezahlte Rückgabe. Die Runner-KI spielt Livewire aus dem Heap statt einen Kredit zu nehmen. Die Korp-KI bindet und bezahlt die tatsächliche Rückgabe. Die Chronik zeigt in DE/EN/FR beiden Seiten ausschließlich öffentlich ausgeführte Vorgänge.
+
+Lokale Einzelabnahme: 10 Engine-/Replay-Tests, zwei native KI-Tests, 161 Web-Tests und 890 aktive Karten in zwölf Familien.
+
+## Bildvergleich
+
+Die 15 Motive der ersten drei Gruppen wurden ohne Kartentitel in gemischter Reihenfolge verglichen. Lylewoods tealfarbene Hardwarewerkstatt und Nashs nächtliche Gouache unterscheiden sich in Material, Umgebung und Handlung. EBM ist ein weinrotes Fotogramm, Linc ein Linolschnitt mit einer offenen und drei vernähten Stellen, Sev eine grelle Umschlag-Xerografie. Der eingerissene Rand von Retraction Offer und die grobe Rasterung bei Sev erzeugen keine motivische Doppelung.

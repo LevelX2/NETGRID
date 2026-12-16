@@ -672,6 +672,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      heapTopPlayGrantSourceId?: CardInstanceId;
       hostOnCardId?: CardInstanceId;
       preEncounterInstallOriginActionId?: string;
       programSwapOriginActionId?: string;

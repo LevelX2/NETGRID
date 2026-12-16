@@ -216,6 +216,7 @@ export function shouldSuppressChronicleEventItem(
     return false;
   if (
     typeof payload.automaticDamagePrevention === "string" ||
+    typeof payload.runnerHeapTopPlayGrantDefinitionId === "number" ||
     typeof payload.scoredRunStartTollStatus === "string" ||
     typeof payload.corpHardwareDamageStage === "string" ||
     typeof payload.runnerRunQuotaStage === "string" ||

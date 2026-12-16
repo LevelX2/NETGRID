@@ -7317,6 +7317,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-de-df2b07d00aacfe96.webp",
               "sha256": "df2b07d00aacfe96502701136b14f7ed6fb96a2edac0bbaf0bf0c1a3b234ee0d"
             }
+          },
+          {
+            "cardId": 1300,
+            "printingId": "repeat_intrusion_patterns_rip-r068",
+            "title": {
+              "de": "Sev Lotrim, Gangsterboss",
+              "en": "Sev Lotrim, Crime Boss"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-en-e40d658c74e56fde.webp",
+              "sha256": "e40d658c74e56fde841411c8d443b2899d0a9ab3484bae2b7ce5f0e95e0987fc"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-de-8e2a2a0e42ec27fe.webp",
+              "sha256": "8e2a2a0e42ec27fec60ad7329eee741ff2ff484fb05523dd3670a6becd357598"
+            }
           }
         ]
       }

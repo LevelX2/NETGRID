@@ -1,3 +1,4 @@
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -45,7 +46,7 @@ export function buildRunnerGripHardwareInstallActions(
   host: RunnerHardwareInstallOfferHost,
   id: CardInstanceId,
   spendAction: boolean,
-  from: "grip" | "reserve_trade" = "grip",
+  from: "grip" | "reserve_trade" | "heap_top" = "grip",
   hardwareBundleDiscount = 0,
 ): LegalAction[] {
   const { state } = host;
@@ -62,7 +63,9 @@ export function buildRunnerGripHardwareInstallActions(
     card.controller !== "runner" ||
     (from === "reserve_trade"
       ? spendAction || !reserveTradeInstallReady(state, id)
-      : card.zone.zone !== "grip" || !state.runner.grip.includes(id))
+      : from === "heap_top"
+        ? !spendAction || runnerHeapTopPlayBinding(state)?.cardId !== id
+        : card.zone.zone !== "grip" || !state.runner.grip.includes(id))
   )
     return [];
   const definition = host.cards.definitionFor(state, id);

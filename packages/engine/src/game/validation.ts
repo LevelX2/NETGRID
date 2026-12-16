@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "./play/runner-heap-top-play";
 import {
   isRandomHistory,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -293,7 +294,7 @@ function runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(
   if (
     !sourceCardId ||
     !sourceDefinitionId ||
-    !state.runner.heap.includes(sourceCardId) ||
+    !isPlayedRunnerPrepSource(state, sourceCardId) ||
     state.cardInstances[sourceCardId]?.definitionId !== sourceDefinitionId ||
     cardImplementationForDefinitionId(sourceDefinitionId)?.runnerEventLongtail
       ?.kind !== "trash_grip_search_stack_to_grip_equal_count"
