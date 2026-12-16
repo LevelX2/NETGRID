@@ -14,7 +14,7 @@ export const cardSpec = {
       "When you score Research Technology, you may draw up to 5 cards.",
     localizations: {
       de: {
-        title: "Research Technology",
+        title: "Forschungstechnologie",
         rulesText:
           "Wenn du diese Agenda wertest, darfst du bis zu 5 Karten ziehen.",
       },
