@@ -15,7 +15,20 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 const cards = Object.fromEntries(
   listPublicCardViews().map((c) => [
     c.cardDefinitionId,
-    { title: c.title, type: c.cardType, localizations: c.localizations },
+    {
+      title: c.title,
+      type: c.cardType,
+      ...(c.localizations?.de
+        ? {
+            localizations: {
+              de: {
+                title: c.localizations.de.title ?? c.title,
+                rulesText: c.localizations.de.rulesText,
+              },
+            },
+          }
+        : {}),
+    },
   ]),
 );
 
