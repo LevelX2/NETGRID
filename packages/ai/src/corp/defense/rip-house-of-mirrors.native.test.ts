@@ -21,9 +21,11 @@ it("uses the live public copy decision and pays its actual quoted amount", () =>
   const action = getLegalActions(state, "corp").find((a) => a.actionId === result.actionId)!;
   expect(action.type).toBe("resolve_choice");
   expect(result.fallbackUsed).toBe(false);
+  const selectedChoices = result.selectedChoices;
+  if (!selectedChoices) throw Error("Native copy choice selection missing");
   const submitted = applyAction(state, {
     matchId: state.matchId, side: "corp", actionId: action.actionId, clientKnownStateVersion: state.stateVersion,
-    idempotencyKey: "mirrors-native-paid-choice", selectedChoices: result.selectedChoices,
+    idempotencyKey: "mirrors-native-paid-choice", selectedChoices,
   });
   if (!submitted.ok) throw Error(submitted.error.message);
   const next = submitted.state;
