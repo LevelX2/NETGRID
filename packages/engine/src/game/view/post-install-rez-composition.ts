@@ -221,6 +221,7 @@ const SELF_STRENGTH_TARGET_FIELDS = {
   encounteredOnly: true,
   sourceCardOnly: true,
   position: true,
+  subroutineComposition: true,
 } as const satisfies Record<
   keyof CardIceStrengthModifierImplementation["appliesTo"],
   true
@@ -757,6 +758,7 @@ function fixedSelfStrength(
     modifier.appliesTo.side === "corp" &&
     modifier.appliesTo.cardType === "ice" &&
     modifier.appliesTo.sourceCardOnly === true &&
+    modifier.appliesTo.subroutineComposition === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
