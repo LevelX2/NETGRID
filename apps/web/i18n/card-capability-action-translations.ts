@@ -17,6 +17,9 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1146: "Zum Passieren würfeln oder Stärke erhöhen",
+  1147: "Subroutine verhindern",
+  1148: "Roberto trashen",
   1141: "Programm mit Softwaremarker trashen",
   1143: "In diesem Fort installieren und würfeln",
   1134: "Drei Karten installieren",
@@ -213,6 +216,9 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1146: "Roll to pass the ice, or boost strength",
+  1147: "Prevent a subroutine",
+  1148: "Trash Roberto",
   1141: "Trash a program with a software counter",
   1143: "Install in this fort and roll",
   1134: "Install three cards",
@@ -333,6 +339,9 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1146: "Lancer le dé pour franchir la glace ou augmenter la force",
+  1147: "Neutraliser une sous-routine",
+  1148: "Effacer Roberto",
   1141: "Détruire un programme portant un marqueur logiciel",
   1143: "Installer dans ce fort et lancer le dé",
   1134: "Installer trois cartes",
@@ -510,6 +519,21 @@ export function localizedCardCapabilityActionLabel(
   locale: AppLocale,
   context: "action" | "card" = "action",
 ): string | null {
+  const runnerAbility = action.payload?.runnerAbility;
+  if (action.type === "trigger_ability") {
+    if (runnerAbility === "hidden_prevent_encountered_subroutine") {
+      const index = action.payload?.insideInformationSubroutineIndex;
+      if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0)
+        throw Error("card_action_invalid_prevented_subroutine_index");
+      return actionPresentationText(locale, "actionPreventIceSubroutine", {
+        number: index + 1,
+      });
+    }
+    if (runnerAbility === "paid_strength_bound_die_pass")
+      return actionPresentationText(locale, "actionRifleRollToPass");
+    if (runnerAbility === "paid_strength_bound_die_boost")
+      return actionPresentationText(locale, "actionRifleBoostStrength");
+  }
   if (
     action.type === "activated_card_ability" &&
     (action.payload?.cardImplementationSourceCounterType === "quality" ||

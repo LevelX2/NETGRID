@@ -3,6 +3,9 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  actionPreventIceSubroutine: "Prevent subroutine {number}",
+  actionRifleRollToPass: "Roll to try to pass the ice",
+  actionRifleBoostStrength: "Increase strength by 1",
   actionUpgradeExchange: "Exchange {card} in {server}",
   actionUpgradeExchangeDetails:
     "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
@@ -929,6 +932,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionPreventIceSubroutine: "Subroutine {number} verhindern",
+  actionRifleRollToPass: "Würfeln, um das ICE zu passieren",
+  actionRifleBoostStrength: "Stärke um 1 erhöhen",
   actionUpgradeExchange: "{card} in {server} austauschen",
   actionUpgradeExchangeDetails:
     "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
@@ -1881,6 +1887,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  actionPreventIceSubroutine: "Neutraliser la sous-routine {number}",
+  actionRifleRollToPass: "Lancer le dé pour tenter de franchir la glace",
+  actionRifleBoostStrength: "Augmenter la force de 1",
   actionUpgradeExchange: "Remplacer {card} dans {server}",
   actionUpgradeExchangeDetails:
     "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",
