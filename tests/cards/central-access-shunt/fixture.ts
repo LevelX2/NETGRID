@@ -6,15 +6,16 @@ import { advanceSmokeRunToAccess } from "../../../packages/engine/src/test-fixtu
 import { addRunnerHandCard } from "../electronic-interference/fixture";
 
 export const hqAccessShunt = 1306;
+export const rdAccessShunt = 1307;
 
-export function shuntFixture(seed = "base") {
+export function shuntFixture(seed = "base", definition = hqAccessShunt) {
   const matchId = `central-pile-shunt-${seed}`;
   const state = toRunnerTurn(createGameAfterSetup({
     seed: matchId, matchId, corpDeck: DEMO_DECKS.demo_corp_001, runnerDeck: DEMO_DECKS.demo_runner_001,
   }));
   state.runner.credits = 10;
-  const source = "native-hq-access-shunt";
-  addRunnerHandCard(state, source, hqAccessShunt);
+  const source = `native-access-shunt-${definition}`;
+  addRunnerHandCard(state, source, definition);
   const hqRoot = addRezzedCorpRootForTest(state, 1173, "hq", "shunt-hq-root");
   const rdRoot = addRezzedCorpRootForTest(state, 1173, "rd", "shunt-rd-root");
   return { state, source, hqRoot, rdRoot };
@@ -35,6 +36,13 @@ export function passAllAccess(state: GameState): GameState {
 }
 export function installShuntAfterHq(f: ReturnType<typeof shuntFixture>) {
   const returned = passAllAccess(reachCentralBreach(f.state, "hq"));
+  const installed = apply(returned, "runner", (a) => a.type === "install_card" && a.source === f.source);
+  return { returned, installed };
+}
+
+
+export function installShuntAfterRd(f: ReturnType<typeof shuntFixture>) {
+  const returned = passAllAccess(reachCentralBreach(f.state, "rd"));
   const installed = apply(returned, "runner", (a) => a.type === "install_card" && a.source === f.source);
   return { returned, installed };
 }

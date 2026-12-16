@@ -83,6 +83,18 @@ export function runnerRunProjectionPreservesNormalAccess(
   );
 }
 
+export function runnerCentralPileShuntDestination(
+  input: AiDecisionInput,
+  physicalServerId: string,
+): "hq" | "rd" | undefined {
+  for (const card of input.playerView.own.rig ?? []) {
+    if (card.definitionId === undefined || !card.known || !card.rezzed || card.maintenance) continue;
+    const shunt = planningCardByDefinitionId(card.definitionId)?.engine.runnerCentralPileShunt;
+    if (shunt?.from === physicalServerId) return shunt.to;
+  }
+  return undefined;
+}
+
 export type InternalRunActionProjection = RunActionProjection & {
   action: LegalAction;
 };
@@ -356,15 +368,10 @@ export function projectInternalRunnerRunActions(
       const targetKind = targetKindForServerId(targetServerId);
       if (!targetKind) continue;
       const printedAccessServer = accessServerIdForRunAction(action, signals, targetServerId);
-      const activeShunt = action.type === "start_run" && !action.abilityRef
-        ? (params.input.playerView.own.rig ?? []).find((card) =>
-            card.definitionId !== undefined && card.known && card.rezzed && !card.maintenance &&
-            planningCardByDefinitionId(card.definitionId)?.engine.runnerCentralPileShunt?.from === targetServerId,
-          )
-        : undefined;
-      const accessServerId = printedAccessServer ?? (activeShunt?.definitionId !== undefined
-        ? planningCardByDefinitionId(activeShunt.definitionId)?.engine.runnerCentralPileShunt?.to
-        : undefined);
+      const accessServerId = printedAccessServer ??
+        (action.type === "start_run" && action.source === "basic_action" && !action.abilityRef
+          ? runnerCentralPileShuntDestination(params.input, targetServerId)
+          : undefined);
       const accessKind = accessServerId
         ? targetKindForServerId(accessServerId)
         : undefined;

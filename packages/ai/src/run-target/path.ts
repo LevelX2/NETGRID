@@ -2,6 +2,7 @@ import { visibleBugPreventsRez } from "../runtime/visible-bug-rez-lock";
 import {
   type InternalRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
+  runnerCentralPileShuntDestination,
   publicRunActionProjection,
 } from "../actions/run-action-projection";
 import {
@@ -123,7 +124,7 @@ export function evaluateRunnerRunTarget(
         key,
         evaluateRunnerIceDeflectionPath(
           withCorpRedirectPayment(params, option.costCredits),
-          retargetRunProjection(projection, option.targetServerId, makeRun),
+          retargetRunProjection(projection, option.targetServerId, makeRun, params.input),
           economy,
           riskModel,
         ),
@@ -256,6 +257,7 @@ function retargetRunProjection(
   projection: InternalRunActionProjection,
   destination: string,
   makeRun: ReturnType<typeof boundMakeRunEffect>,
+  input: EvaluateRunnerRunTargetsParams["input"],
 ): InternalRunActionProjection {
   if (destination === projection.targetServerId) return projection;
   const fixedFort =
@@ -273,8 +275,15 @@ function retargetRunProjection(
     targetServerId: destination,
     targetKind,
   };
-  if (fixedFort || projection.accessServerId === projection.targetServerId)
+  if (projection.action.type === "start_run" && projection.action.source === "basic_action" &&
+      !projection.action.abilityRef) {
+    // A public shunt follows the eventual successful central fort, not a bypassed route.
+    const pile = runnerCentralPileShuntDestination(input, destination);
+    if (pile) redirectedProjection.accessServerId = pile;
+    else delete redirectedProjection.accessServerId;
+  } else if (fixedFort || projection.accessServerId === projection.targetServerId) {
     redirectedProjection.accessServerId = destination;
+  }
   if (fixedFort) {
     redirectedProjection.accessPayoffSignals = [];
     delete redirectedProjection.accessReplacement;
@@ -441,7 +450,7 @@ function evaluateRunnerIceDeflectionPath(
         iceDeflectionPrefixCost: prefixCost,
       },
       {
-        ...retargetRunProjection(projection, serverId, makeRun),
+        ...retargetRunProjection(projection, serverId, makeRun, params.input),
         bypassFirstIce: false,
       },
       economy,
