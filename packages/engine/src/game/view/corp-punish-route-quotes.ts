@@ -331,40 +331,56 @@ export function quoteCorpPunishRoute(
   const maximumDamage =
     maximumMeatDamage + maximumNetDamage + maximumCoreDamage;
   const hasTagDamage = reactionSequences.some((packets) => packets.length > 0);
-  const tagDamageBounds = hasTagDamage
-    ? tagOutcomes.map((outcome, i) => {
-        const later = certifiedSteps.flatMap((step) => {
-          if (
-            step.condition &&
-            conditionStatusAfterPriorSteps(
-              step.condition,
-              outcome.runner.tags,
-              outcome.runner.tags,
-              step.quote.order === 0,
-            ) !== "met"
-          )
-            return [];
-          return step.effects.flatMap((effect) =>
-            effect.kind === "damage"
-              ? [
-                  createDamageImminentEvent(outcome, {
-                    damageId: step.quote.stepId,
-                    damageType: effect.damageType,
-                    amount: effect.amount,
-                    source: step.quote.sourceCardInstanceId,
-                    randomSource: ["c", step.quote.sourceCardDefinitionId],
-                  }),
-                ]
-              : [],
+  const hasAutomaticShield =
+    maximumMeatDamage > 0 &&
+    runnerInstalledCardIds(state).some((id) => {
+      const installed = state.cardInstances[id];
+      return (
+        installed?.faceup === true &&
+        cardImplementationForDefinitionId(
+          installed.definitionId,
+        )?.damagePreventionSources?.some(
+          (source) =>
+            source.application === "automatic" &&
+            source.damageTypes.includes("meat"),
+        )
+      );
+    });
+  const tagDamageBounds =
+    hasTagDamage || hasAutomaticShield
+      ? tagOutcomes.map((outcome, i) => {
+          const later = certifiedSteps.flatMap((step) => {
+            if (
+              step.condition &&
+              conditionStatusAfterPriorSteps(
+                step.condition,
+                outcome.runner.tags,
+                outcome.runner.tags,
+                step.quote.order === 0,
+              ) !== "met"
+            )
+              return [];
+            return step.effects.flatMap((effect) => {
+              if (effect.kind !== "damage") return [];
+              const packet = createDamageImminentEvent(outcome, {
+                damageId: step.quote.stepId,
+                damageType: effect.damageType,
+                amount: effect.amount,
+                source: step.quote.sourceCardInstanceId,
+                randomSource: ["c", step.quote.sourceCardDefinitionId],
+              });
+              if (effect.preventable === false)
+                packet.payload.cannotBePrevented = true;
+              return [packet];
+            });
+          });
+          return quoteDamagePacketSequence(
+            outcome,
+            [...reactionSequences[i]!, ...later],
+            "corp",
           );
-        });
-        return quoteDamagePacketSequence(
-          outcome,
-          [...reactionSequences[i]!, ...later],
-          "corp",
-        );
-      })
-    : undefined;
+        })
+      : undefined;
   if (tagDamageBounds?.some((q) => !q.complete))
     return {
       ok: true,
@@ -380,7 +396,10 @@ export function quoteCorpPunishRoute(
         minimumEffectiveDamage: Math.min(...sequenceDamage),
         prevention: {
           knowledge: "bounded_public",
-          maximumPreventableDamage: maximumDamage - Math.min(...sequenceDamage),
+          maximumPreventableDamage: Math.max(
+            0,
+            maximumDamage - Math.min(...sequenceDamage),
+          ),
           creditCost: { minimum: 0, maximum: state.runner.credits },
         },
       }

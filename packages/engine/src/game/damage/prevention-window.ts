@@ -34,7 +34,9 @@ import {
   payDamagePreventionCandidate,
   applyRuntimeTagPreventionCost,
   applyRuntimeTrashPreventionCost,
+  applyAutomaticDamagePrevention,
   collectEventModificationCandidates,
+  collectRuntimeDamagePreventionCandidates,
   damagePreventionSourceForEventCandidate,
   revalidateDamagePreventionCandidateSource,
   revalidateTagPreventionCandidateSource,
@@ -132,7 +134,16 @@ export function openEventModificationWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
-  const candidates = collectEventModificationCandidates(state, event);
+  let candidates = collectEventModificationCandidates(state, event);
+  if (
+    event.eventType === "damage" &&
+    !candidates.some((c) => c.kind === "increase")
+  ) {
+    const original = numberPayload(event, "amount");
+    applyAutomaticDamagePrevention(state, event, legalAction);
+    if (numberPayload(event, "amount") !== original)
+      candidates = collectEventModificationCandidates(state, event);
+  }
   if (candidates.length === 0) return false;
   // Die sortierte Kandidatenfolge ist zugleich die persistierte Fensterfolge;
   // spätere Choices dürfen sie nicht aus Registry-Iteration neu ableiten.
@@ -616,6 +627,11 @@ export function resolveEventModificationChoice(
         : {}),
     };
     clearEventModificationState(state);
+    if (
+      window.kind === "increase" &&
+      finishBoostWithAutomaticPrevention(state, event, legalAction)
+    )
+      return;
     if (openPdcaDamageReplacementChoice(state, event, legalAction)) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);
@@ -1103,6 +1119,8 @@ export function resolveEventModificationChoice(
       remainingCounters: source.advancementCounters,
     };
     clearEventModificationState(state);
+    if (finishBoostWithAutomaticPrevention(state, finalEvent, legalAction))
+      return;
     if (openPdcaDamageReplacementChoice(state, finalEvent, legalAction)) return;
     const summary = resolveDamageImminentEvent(state, finalEvent);
     setDamagePayload(legalAction, summary);
@@ -1183,6 +1201,25 @@ export function resolveEventModificationChoice(
   if (openPdcaDamageReplacementChoice(state, finalEvent, legalAction)) return;
   const summary = resolveDamageImminentEvent(state, finalEvent);
   setDamagePayload(legalAction, summary);
+}
+
+function finishBoostWithAutomaticPrevention(
+  state: GameState,
+  event: ImminentEvent,
+  action: LegalAction,
+): boolean {
+  const original = numberPayload(event, "amount");
+  applyAutomaticDamagePrevention(state, event, action);
+  return (
+    numberPayload(event, "amount") !== original &&
+    continueEventModificationWindow(
+      state,
+      event,
+      collectRuntimeDamagePreventionCandidates(state, event),
+      action,
+      action.payload ?? {},
+    )
+  );
 }
 
 function collectFreshDamagePreventionCandidates(

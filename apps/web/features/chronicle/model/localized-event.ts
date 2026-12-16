@@ -927,6 +927,16 @@ export function formatSemanticChronicleEvent(
       translate("details.territoryReplacement", {
         cards: replacedTerritories.join(", "),
       });
+  if (
+    typeof payload.territoryRunnerHandSizeBefore === "number" &&
+    typeof payload.territoryRunnerHandSizeAfter === "number"
+  )
+    result.title +=
+      " " +
+      translate("details.territoryHandSizeChanged", {
+        before: payload.territoryRunnerHandSizeBefore,
+        after: payload.territoryRunnerHandSizeAfter,
+      });
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
   const paidHqReview = discardPriceHqChronicle(event, context);

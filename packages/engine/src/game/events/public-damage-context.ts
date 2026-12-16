@@ -4,6 +4,8 @@ export function applyPublicDamageContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const passive = legalAction.payload?.automaticDamagePrevention;
+  if (typeof passive === "string") context.automaticDamagePrevention = passive;
   if (legalAction.payload?.damageResolved === true) {
     // Damage summaries are public outcomes only. Hidden-zone card identities are
     // not reconstructed from the state while building public context.

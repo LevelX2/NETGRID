@@ -74,6 +74,13 @@ export function applyPublicCardAbilityContext(
   if (typeof legalAction.payload?.territoryReplacedDefinitionIds === "string")
     context.territoryReplacedDefinitionIds =
       legalAction.payload.territoryReplacedDefinitionIds;
+  for (const key of [
+    "territoryRunnerHandSizeBefore",
+    "territoryRunnerHandSizeAfter",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [
