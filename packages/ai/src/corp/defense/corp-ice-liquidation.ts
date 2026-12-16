@@ -5,9 +5,9 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
 
-/** Defense owns the bounded proof that one sold layer leaves a blocked path.
- * Dynamic/lifecycle ICE requires an Engine post-removal quote, not reuse of a
- * potentially changed current quote. This slice admits only static layers. */
+import { readIceSaleQuote } from "../../actions/corp-ice-sale-quote";
+import type { CorpIceSaleQuote } from "@netgrid/shared";
+
 export function assessCorpIceLiquidation(
   input: AiDecisionInput,
   action: LegalAction,
@@ -16,7 +16,9 @@ export function assessCorpIceLiquidation(
   reason: string;
 } {
   const source = input.playerView.servers
-    .flatMap((s) => s.root)
+    .flatMap((s) =>
+      s.id === "archives" ? (s.archivesInstalledRoot ?? []) : s.root,
+    )
     .find((c) => c.instanceId === action.source);
   const ability = source?.definitionId
     ? planningCardByDefinitionId(source.definitionId)?.engine.abilities?.find(
@@ -46,65 +48,122 @@ export function assessCorpIceLiquidation(
     action.payload?.gainedCredits !== effect.gainCredits
   )
     return { status: "unknown", reason: "missing_current_liquidation_binding" };
-  return residualProtection(input, server, action.payload?.targetCardId);
+  const q = readIceSaleQuote(action, (c) => c);
+  if (
+    !q ||
+    q.stage !== "sell" ||
+    q.sourceDefinitionId !== source?.definitionId ||
+    q.proceeds !== effect.gainCredits ||
+    !source.rezzed ||
+    !input.playerView.servers.some(
+      (s) => s.id === q.targetServerId && s.root.includes(source),
+    )
+  )
+    return { status: "unknown", reason: "unbound_sale_source" };
+  if (!q.complete) return { status: "unknown", reason: q.reason };
+  const path = q.choices[0]!;
+  if (path.credits !== input.playerView.own.credits + effect.gainCredits)
+    return { status: "unknown", reason: "sale_income_not_guaranteed" };
+  return residualProtection(input, q, path);
 }
 
-// A property of the present board, never a permission for a later sale.
-export function inspectIceSaleLayers(input: AiDecisionInput) {
-  const available = input.playerView.servers.flatMap((server) =>
-    server.ice.length < 2
-      ? []
-      : server.ice.flatMap((c) =>
-          c.known && c.rezzed
-            ? [residualProtection(input, server, c.instanceId).status]
-            : [],
-        ),
+// Only a freshly bound sale can fund a plan. The conditional forecast
+// tells the strategy which preparations could still lead to a safe sale.
+export function inspectIceSaleLayers(
+  input: AiDecisionInput,
+  action: LegalAction,
+  definition: number,
+) {
+  const layers = input.playerView.servers.flatMap((s) =>
+    s.ice.length < 2 ? [] : s.ice.filter((c) => c.known && c.rezzed),
   );
-  if (!available.length) return;
-  const currentProtection: "preserved" | "blocked" | "unknown" =
-    available.includes("preserved")
-      ? "preserved"
-      : available.includes("unknown")
-        ? "unknown"
-        : "blocked";
-  return { eligibleLayers: available.length, currentProtection };
+  if (!layers.length) return;
+  const q = readIceSaleQuote(action, (c) => c);
+  if (
+    !q ||
+    q.stage === "sell" ||
+    q.sourceDefinitionId !== definition ||
+    !actionMatchesCurrentDecision(input, action)
+  )
+    throw Error("corp_ice_sale:missing_setup_projection");
+  const paths = q.complete
+    ? q.choices
+        .filter((t) => layers.some((c) => c.instanceId === t.ice))
+        .map((t) => ({ t, result: residualProtection(input, q, t) }))
+    : [];
+  const viable = paths.filter(({ result }) => result.status === "preserved");
+  const currentProtection: "preserved" | "blocked" | "unknown" = viable.length
+    ? "preserved"
+    : !paths.length || paths.some(({ result }) => result.status === "unknown")
+      ? "unknown"
+      : "blocked";
+  return {
+    eligibleLayers: layers.length,
+    currentProtection,
+    projectedSales: paths.length,
+    protectedSales: viable.length,
+    creditsAfterSale: viable.length
+      ? Math.max(...viable.map((x) => x.t.credits))
+      : null,
+    clicksAfterSale: viable.length
+      ? Math.min(...viable.map((x) => x.t.clicks))
+      : null,
+  };
 }
 
+type Complete = Extract<CorpIceSaleQuote, { complete: true }>;
 function residualProtection(
   input: AiDecisionInput,
-  server: AiDecisionInput["playerView"]["servers"][number],
-  target: unknown,
-): { status: "unknown" | "preserved" | "blocked"; reason: string } {
-  const remaining = server.ice.filter((c) => c.instanceId !== target);
-  if (!remaining.length)
-    return { status: "blocked", reason: "last_defense_layer" };
+  q: Complete,
+  t: Complete["choices"][number],
+): { status: "unknown" | "blocked" | "preserved"; reason: string } {
+  const view = input.playerView,
+    server = view.servers.find((s) => s.id === t.server);
+  const unknown = {
+    status: "unknown",
+    reason: "unbound_post_sale_path",
+  } as const;
   if (
-    server.ice.some((c) => {
-      const engine = c.definitionId
-        ? planningCardByDefinitionId(c.definitionId)?.engine
-        : undefined;
-      return (
-        !c.known ||
-        !c.rezzed ||
-        !c.effectiveRunQuote ||
-        !engine ||
-        Object.keys(engine).some(
-          (key) =>
-            ![
-              "schemaVersion",
-              "characteristics",
-              "printedSubroutines",
-            ].includes(key),
-        ) ||
-        engine.characteristics.strength?.kind !== "fixed" ||
-        c.effectiveRunQuote.conditionalEncounterEffects?.length
-      );
-    })
+    !server ||
+    !server.ice.some((c) => c.instanceId === t.ice && c.known && c.rezzed) ||
+    server.ice.some((c) => c.rezzed && !c.effectiveRunQuote) ||
+    t.clicks !== view.own.clicks - q.setupClicks - q.saleClicks
   )
-    return {
-      status: "unknown",
-      reason: "post_removal_dynamic_path_quote_required",
-    };
+    return unknown;
+  if (server.ice.length === 1)
+    return { status: "blocked", reason: "last_defense_layer" };
+  const remaining = t.board.servers.find((s) => s.id === t.server)?.ice;
+  if (!remaining) return unknown;
+  for (const before of view.servers) {
+    const after = t.board.servers.find((s) => s.id === before.id);
+    const expected = before.ice.filter((c) => c.instanceId !== t.ice);
+    if (
+      !after ||
+      after.ice.length !== expected.length ||
+      after.ice.some((c, i) => {
+        const prior = expected[i]!;
+        return (
+          c.instanceId !== prior.instanceId ||
+          c.definitionId !== prior.definitionId ||
+          c.rezzed !== prior.rezzed ||
+          (before.id !== t.server &&
+            c.rezzed &&
+            JSON.stringify(c.effectiveRunQuote) !==
+              JSON.stringify(prior.effectiveRunQuote))
+        );
+      })
+    )
+      return unknown;
+  }
+  if (
+    t.board.runnerRig.length !== view.opponent.rig?.length ||
+    t.board.runnerRig.some(
+      (c, i) =>
+        c.instanceId !== view.opponent.rig?.[i]?.instanceId ||
+        c.definitionId !== view.opponent.rig?.[i]?.definitionId,
+    )
+  )
+    return unknown;
   const opponent = input.playerView.opponent;
   if (
     opponent.rig === undefined ||
@@ -113,7 +172,7 @@ function residualProtection(
     return { status: "unknown", reason: "missing_runner_preparation_facts" };
   const protection = assessCorpScoreProtection({
     serverIce: remaining,
-    runnerRig: opponent.rig,
+    runnerRig: t.board.runnerRig,
     runnerSetAside: input.playerView.specialZones?.setAside ?? [],
     ...(opponent.memoryUsed !== undefined
       ? { runnerMemoryUsed: opponent.memoryUsed }
@@ -131,7 +190,7 @@ function residualProtection(
         }
       : {}),
     runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
-      opponent.rig,
+      t.board.runnerRig,
       input.playerView.runnerNextTurnCreditClicks,
     ),
     maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
@@ -141,7 +200,7 @@ function residualProtection(
     : protection.protectsScore
       ? {
           status: "preserved",
-          reason: "remaining_static_path_blocks_prepared_runner",
+          reason: "remaining_projected_path_blocks_prepared_runner",
         }
       : { status: "blocked", reason: "remaining_path_allows_access" };
 }

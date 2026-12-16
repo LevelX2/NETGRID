@@ -113,6 +113,7 @@ export type CorpAmbushSignal = {
 };
 
 export type CorpTacticalPlanDomain = {
+  strategicDefenseId?: string;
   virusPressure: CorpVirusPressureSignal[];
   punishCampaigns: CorpPunishCampaignSignal[];
   ambushes: CorpAmbushSignal[];

@@ -12,6 +12,37 @@ export type CorpBoardRunProjection = {
   }>;
 };
 
+/** Actor-private. Every branch starts at the same legal offer and ends
+ * after one conditional sale. No future commands are published. */
+export type CorpIceSaleQuote = {
+  schemaVersion: 1;
+  actionId: string;
+  stateVersion: number;
+  sourceId: CardInstanceId;
+  sourceDefinitionId: number;
+  stage: "install" | "rez" | "sell";
+  targetServerId: string;
+  saleClicks: number;
+  proceeds: number;
+} & (
+  | {
+      complete: false;
+      reason: "response" | "setup_unavailable" | "unproven_visibility";
+    }
+  | {
+      complete: true;
+      setupClicks: number;
+      setupCredits: number;
+      choices: Array<{
+        ice: CardInstanceId;
+        server: Exclude<ServerId, "new_remote">;
+        credits: number;
+        clicks: number;
+        board: CorpBoardRunProjection;
+      }>;
+    }
+);
+
 /** Exact current move/swap binding, shared by Engine facts and Defense. */
 export type CorpRunStartIceMoveTarget = {
   sourceCardInstanceId: string;

@@ -6,7 +6,10 @@ import {
   compareCorpStrategies,
   type CorpStrategyRequest,
 } from "./corp-strategy-choice";
-import { strategicOrigins } from "./corp-strategic-offers";
+import {
+  type CorpStrategySources,
+  strategicOrigins,
+} from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import { compareCorpScoreSupport } from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
@@ -148,7 +151,20 @@ type HeadVariant = {
   priorityClass?: PriorityClass;
 };
 
+type DefenseFrame = {
+  context: PlanSchedulerContext;
+  runtimeResult: Extract<PlanSchedulerResult, { lane: "plan" }>;
+  actionId: string;
+  alternativeSite: boolean;
+  strategy: NonNullable<CorpAgendaProbe["strategy"]>;
+};
+type DefenseSearch = {
+  source: CorpStrategySources;
+  search: TurnRemainderSearchResult;
+};
+
 export type CorpTurnPlannerShadowResult = {
+  strategyFrame?: DefenseFrame;
   schemaVersion: typeof CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION;
   debug: AiTurnPlanningDebug;
   coverage: CorpTurnPlanningCoverageReport;
@@ -241,6 +257,8 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  strategicFrames?: () => DefenseFrame[];
+  capture?: (s: DefenseSearch) => void;
   strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
@@ -648,7 +666,7 @@ export function prepareCorpTurnPlanner(params: {
   // New conditional preparations must not change the incumbent by
   // consuming its search budget or appearing as a speculative suffix.
   const optionalSetup = new Set(
-    params.strategyRequest?.scope === "portfolio"
+    params.capture || params.strategyRequest?.scope === "portfolio"
       ? domain?.economyNeeds.flatMap((n) =>
           n.kind === "develop_campaign" && n.liquidation ? [n.needId] : [],
         )
@@ -661,10 +679,10 @@ export function prepareCorpTurnPlanner(params: {
     const setup = optionalSetup.size ? offers.filter(isSetup) : [];
     const baseline = searchDeterministicRemainderTurnPlans({
       entryFrame,
-      offers: setup.length
-        ? offers.filter((o) => !isSetup(o))
-        : offers,
-      ...(params.strategyRequest ? { preserveStrategicStarts: true } : {}),
+      offers: setup.length ? offers.filter((o) => !isSetup(o)) : offers,
+      ...(params.capture || params.strategyRequest
+        ? { preserveStrategicStarts: true }
+        : {}),
     });
     if (!setup.length) return baseline;
     // The setup consumes a real installation or rez. No successor can
@@ -689,6 +707,75 @@ export function prepareCorpTurnPlanner(params: {
       expandedNodeCount: baseline.expandedNodeCount + extra.expandedNodeCount,
     };
   }
+  function alternatives() {
+    return (params.strategicFrames?.() ?? []).flatMap((frame) => {
+      let captured: DefenseSearch | undefined;
+      const probe: CorpAgendaProbe = { strategy: { ...frame.strategy } };
+      const branch = prepareCorpTurnPlanner({
+        agendaProbe: probe,
+        input,
+        actionSet,
+        context: frame.context,
+        registry: params.registry,
+        runtimeResult: frame.runtimeResult,
+        selectedChoicesForDecision: params.selectedChoicesForDecision,
+        authorityMode: "cutover",
+        capture: (value) => {
+          captured = value;
+        },
+      });
+      if (!branch || !captured)
+        throw Error("corp_strategy:missing_defense_frame");
+      const { source, search } = captured;
+      const line = [...search.lines, ...(search.strategicStarts ?? [])].find(
+        (l) =>
+          source.offers.some(
+            (o) =>
+              o.head.moduleId === "corp.defend_servers" &&
+              o.head.currentBinding.actionId === frame.actionId &&
+              o.head.candidateId === l.steps[0]?.candidateId,
+          ),
+      );
+      if (!line) return [];
+      if (branch.coverage.status !== "pass")
+        throw Error("corp_strategy:unclassified_defense_frame");
+      return [
+        {
+          frame,
+          line,
+          source,
+          alternativeSite: frame.alternativeSite,
+          finish: () => {
+            const selected = branch.finish({
+              ...search,
+              selectedLineId: line.lineId,
+              lines: search.lines.includes(line)
+                ? search.lines
+                : [...search.lines, line],
+            });
+            if (selected.shadowActionId !== frame.actionId)
+              throw Error("corp_strategy:wrong_defense_binding");
+            const choice = strategyProbe?.search?.strategicChoice;
+            const trace = probe.strategy;
+            if (
+              !choice ||
+              !trace?.search ||
+              !params.agendaProbe ||
+              !strategyProbe
+            )
+              throw Error("corp_strategy:missing_branch_trace");
+            trace.search.strategicChoice = choice;
+            Object.assign(strategyProbe, trace);
+            Object.assign(params.agendaProbe, probe, {
+              strategy: strategyProbe,
+            });
+            return { ...selected, strategyFrame: frame };
+          },
+        },
+      ];
+    });
+  }
+  let additional: ReturnType<typeof alternatives> | undefined;
   let fullSearch: TurnRemainderSearchResult | undefined;
   let confirmSearch: (() => void) | undefined;
   const prepared = {
@@ -854,6 +941,7 @@ export function prepareCorpTurnPlanner(params: {
               base,
               !!currentStep || !!liveHeadLine,
               free,
+              () => (additional ??= alternatives()),
             )
           : undefined;
       const strategicChange =
@@ -912,6 +1000,10 @@ export function prepareCorpTurnPlanner(params: {
                 }
               : undefined,
           );
+        const branch =
+          strategicChange &&
+          additional?.find((b) => b.line === strategicChange);
+        if (branch) return branch.finish();
         const probe = params.agendaProbe;
         const record = () =>
           observeCorpAgendaSearch({
@@ -1022,6 +1114,11 @@ export function prepareCorpTurnPlanner(params: {
         }
       : {}),
   };
+  if (params.capture && domain)
+    params.capture({
+      source: { input, domain, offers, funding: fundingOrders },
+      search: (fullSearch ??= searchWithPreparations()),
+    });
   return prepared;
 }
 

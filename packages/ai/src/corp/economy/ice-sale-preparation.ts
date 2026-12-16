@@ -37,8 +37,7 @@ export function iceSalePreparations(
   if (inPlay.some((c) => c.rezzed)) return [];
   const cards = inPlay.length ? inPlay : view.own.gripOrHq.filter(source);
   if (!cards.length) return [];
-  const layers = inspectIceSaleLayers(input);
-  if (!layers) return [];
+
   const reserved = corpReservedScoreServerIds(input, domain.scoreProjects);
   const signals: CorpEconomyDevelopmentSignal[] = [];
   for (const card of cards) {
@@ -104,6 +103,8 @@ export function iceSalePreparations(
         if (!quote) continue;
         rezCredits = quote.rezCredits;
       }
+      const layers = inspectIceSaleLayers(input, action, id);
+      if (!layers) continue;
       const setupCreditCost =
         rezCredits + (phase === "install" ? actionCreditCost(action) : 0);
       signals.push({

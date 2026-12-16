@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
 import { runnerBlindRdCut } from "../runner/run-window/run-window-optional-choices";
@@ -116,7 +117,9 @@ describe("Corp strategic offer comparison before commitment", () => {
           eligibleLayers: 2,
           saleClicks: 1,
           conditionalCredits: 4,
-          currentProtection: "unknown",
+          currentProtection: "preserved",
+          protectedSales: 1,
+          projectedSales: 2,
         },
         abilities: { prepared: ["ice_sale"], live: [] },
       });
@@ -161,6 +164,123 @@ describe("Corp strategic offer comparison before commitment", () => {
         original.game.actionSequence.slice(0, 94).map((s) => s.stateHashAfter),
       );
       expect(changed.choices.filter((c) => c.values)).toHaveLength(1);
+    },
+  );
+
+  it(
+    "executes a secondary ICE route with the selected scoring fort and parent",
+    { timeout: 90000 },
+    () => {
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      };
+      const gameSeed = "b44630d7a47d44ec9caf5ee1256338bd";
+      const original = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        gameSeed,
+        decks,
+        71,
+      );
+      const before = original.choices.find((c) => c.index === 68)!;
+      const slot = before.bindings.findIndex((b) => b.additionalDefense);
+      expect(slot).toBeGreaterThanOrEqual(0);
+      const link = before.bindings[slot]!;
+      expect(link.site).toBe("r1");
+      expect(link.need).toBeTruthy();
+      expect(before.options[slot]).toMatchObject({
+        role: "remote",
+        provider: "defense",
+        investment: "install_card",
+      });
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 68,
+          evaluate: (x) => x.alternatives.map((_, j) => Number(j === slot)),
+        },
+        gameSeed,
+        decks,
+        71,
+      );
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 68),
+      ).toMatchObject({
+        actionId: link.action,
+        resolution: { candidateId: link.candidate, planId: link.plan },
+      });
+      expect(
+        changed.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+      ).toEqual(
+        original.game.actionSequence.slice(0, 68).map((x) => x.stateHashAfter),
+      );
+      expect(changed.game.actionSequence[68]!.stateHashAfter).not.toBe(
+        original.game.actionSequence[68]!.stateHashAfter,
+      );
+    },
+  );
+
+  it(
+    "binds a new site instead of the idle fort and keeps the selected layer",
+    { timeout: 90000 },
+    () => {
+      const decks = {
+        corp: deck("standard_corp_trq10_a3_2"),
+        runner: deck("standard_runner_trq25_p2r_1"),
+      };
+      const gameSeed = "319a9c9d89a38696976eeca3e2a58f4e";
+      const original = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          evaluate: (x) => x.alternatives.map(() => 0),
+        },
+        gameSeed,
+        decks,
+        79,
+      );
+      const before = original.choices.find((c) => c.index === 76)!;
+      expect(
+        original.batch.windows.find((w) => w.index === 76)?.domain?.sites,
+      ).toMatchObject({ gate: "open", target: "r1", lease: null });
+      const slots = before.bindings.flatMap((b, i) =>
+        b.alternativeSite ? [i] : [],
+      );
+      expect(slots).toHaveLength(2);
+      const slot = slots[1]!;
+      const link = before.bindings[slot]!;
+      expect(link.site).toBe("new_remote");
+      expect(link.action).not.toBe(before.bindings[slots[0]!]!.action);
+      expect(before.options[slot]).toMatchObject({
+        role: "remote",
+        provider: "defense",
+        installation: { rez: expect.any(Number) },
+      });
+      const changed = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          actionIndex: 76,
+          evaluate: (x) => x.alternatives.map((_, j) => Number(j === slot)),
+        },
+        gameSeed,
+        decks,
+        79,
+      );
+      expect(
+        changed.batch.windows.find((w) => w.index === 76)?.domain?.sites,
+      ).toMatchObject({ target: "new_remote" });
+      expect(
+        changed.batch.study.agendaWindows.find((w) => w.actionIndex === 76),
+      ).toMatchObject({
+        actionId: link.action,
+        resolution: { candidateId: link.candidate, planId: link.plan },
+      });
     },
   );
 
@@ -324,6 +444,90 @@ describe("Corp strategic offer comparison before commitment", () => {
       ),
     ).toThrow("corp_strategy:absent_competition");
   });
+  it("prices the same income by the next affordable action and the remaining click window", () => {
+    const calls: CorpStrategicInput[] = [];
+    run({
+      mode: "evaluate",
+      evaluate(x) {
+        calls.push(x);
+        return x.alternatives.map(() => 0);
+      },
+    });
+    const input = calls[0]!,
+      basis = input.alternatives[0]!;
+    const before = input.context.position.corpCredits;
+    const funding = {
+      kind: "prepare_operation" as const,
+      balance: before + 1,
+      gain: 1,
+      target: before + 1,
+      remaining: 0,
+    };
+    const offer = {
+      ...basis,
+      role: "economy" as const,
+      provider: "economy" as const,
+      score: null,
+      protection: null,
+      immediate: { clicks: 1, credits: 0, agendaPoints: 0 },
+      forecast: {
+        ...basis.forecast,
+        reserve: null,
+        steps: [basis.forecast.steps[0]!],
+      },
+      funding,
+    };
+    const value = (clicks: number) => {
+      const context = {
+        ...input.context,
+        position: { ...input.context.position, clicks },
+      };
+      const use = creditUse(context, offer, [offer]);
+      const row = explainCorpStrategy({
+        ...input,
+        context,
+        alternatives: [{ ...offer, creditUse: use }, input.alternatives[1]!],
+      })[0]!;
+      return { use, funding: row.components.funding };
+    };
+    expect(value(2).use).toMatchObject({
+      closes: true,
+      missingBefore: 1,
+      shortfall: 0,
+      requiredClicks: 1,
+    });
+    expect(value(1).use).toMatchObject({
+      closes: false,
+      shortfall: 0,
+      clicksLeft: 0,
+    });
+    expect(value(2).funding).toBeGreaterThan(value(1).funding);
+    const reserve = {
+      ...input.context.intent.reserve,
+      kind: "credits",
+      required: before,
+      satisfied: true,
+    };
+    const context = {
+      ...input.context,
+      intent: { ...input.context.intent, reserve },
+    };
+    const loose = {
+      ...offer,
+      funding: {
+        ...funding,
+        kind: "income" as const,
+        target: null,
+        remaining: null,
+      },
+    };
+    expect(creditUse(context, loose, [loose])).toMatchObject({
+      beneficiary: null,
+      surplus: true,
+      closes: false,
+    });
+  });
+
   it("explains the cost of a repeat run and prices only an attainable protected window", () => {
     const calls: CorpStrategicInput[] = [];
     run({
