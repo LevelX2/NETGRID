@@ -1,3 +1,4 @@
+import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
@@ -60,14 +61,20 @@ export function createRunnerTerminalWinModule(): PlanModule {
               ? "force_corp_mandatory_draw_deckout"
               : current.signal.terminalCondition === "licensed_rd_last_card"
                 ? "licensed_rd_last_card"
-                : "convert_immediate_runner_agenda_point",
+                : current.signal.terminalCondition ===
+                    "licensed_encounter_victory"
+                  ? "licensed_encounter_victory"
+                  : "convert_immediate_runner_agenda_point",
             semanticActionTypes: current.signal.semanticActionTypes,
           },
           purpose: forcesCorpMandatoryDraw
             ? "End the Runner turn to force the rules-proven empty-R&D mandatory draw."
             : current.signal.terminalCondition === "licensed_rd_last_card"
               ? "Use the exact current license route to exhaust the publicly counted R&D."
-              : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
+              : current.signal.terminalCondition ===
+                  "licensed_encounter_victory"
+                ? "Trade the exact future action for a witnessed current-turn agenda victory."
+                : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
         },
         candidates: terminalWinCandidates(context, current.signal),
         ...(forcesCorpMandatoryDraw
@@ -110,6 +117,13 @@ function terminalWinCandidates(
           candidate.sourceKind === "game_rule"
         );
       }
+      if (signal.terminalCondition === "licensed_encounter_victory")
+        return (
+          currentRunnerLicenseEncounterVictory(
+            context.input,
+            actionsById.get(candidate.actionId),
+          ) !== undefined
+        );
       if (signal.terminalCondition === "licensed_rd_last_card")
         return (
           currentRunnerLicenseRdDeckPressure(
@@ -134,6 +148,8 @@ function terminalWinCandidates(
           ? 10_000
           : signal.terminalCondition === "licensed_rd_last_card"
             ? 9_000
-            : 1,
+            : signal.terminalCondition === "licensed_encounter_victory"
+              ? 9_800
+              : 1,
     }));
 }

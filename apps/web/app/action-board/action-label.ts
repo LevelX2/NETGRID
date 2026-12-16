@@ -105,6 +105,11 @@ export function actionButtonLabel(
     action.payload?.runnerAbility === "license_trash_rd_top"
   )
     return actionPresentationText(locale, "actionLicenseTrashRdTop");
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "license_break_encounter"
+  )
+    return actionPresentationText(locale, "actionLicenseEncounterBreak");
   const licenseSubtype = action.payload?.licenseAgendaSubtype;
   if (
     (action.type === "install_card" || action.type === "trigger_ability") &&

@@ -1,3 +1,4 @@
+import { validateRunnerLicenseEncounterBreakQuote } from "../actions/runner-license-encounter-break-facts";
 import { validateRunnerLicenseRdDeckPressureQuote } from "../actions/runner-license-rd-deck-pressure-facts";
 import { validateRunnerAgendaSubtypePreparationQuote } from "../actions/runner-agenda-subtype-preparation-facts";
 import { validateRunnerTagClearInstallationQuote } from "../actions/runner-tag-clear-installation-facts";
@@ -107,6 +108,8 @@ export function sanitizeAction(
   const tagClearInstall = validateRunnerTagClearInstallationQuote(action);
   const agendaSubtypePrep = validateRunnerAgendaSubtypePreparationQuote(action);
   const licenseRdPressure = validateRunnerLicenseRdDeckPressureQuote(action);
+  const licenseEncounterVictory =
+    validateRunnerLicenseEncounterBreakQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
@@ -355,6 +358,9 @@ export function sanitizeAction(
       : {}),
     ...(tagClearInstall
       ? { runnerTagClearInstallationQuote: tagClearInstall }
+      : {}),
+    ...(licenseEncounterVictory
+      ? { runnerLicenseEncounterBreakQuote: licenseEncounterVictory }
       : {}),
     ...(licenseRdPressure
       ? { runnerLicenseRdDeckPressureQuote: licenseRdPressure }

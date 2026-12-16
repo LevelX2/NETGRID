@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "d1feff2be9bcb2298397889a9158768508976f05451eff1cd9b038e4d464ba9a",
+    "artworkManifest": "978ebb1a4746b247b27e2ae44c524e17d3700fd9654a7e425c38c6839199e57b",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1903,6 +1903,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-en-64ac6b2c919c3bd8.webp",
         "sha256": "64ac6b2c919c3bd8c580a6b9cebd3e6d2b70d215f32548f20de7a858ed9e1969"
+      }
+    },
+    {
+      "cardId": 1285,
+      "printingId": "repeat_intrusion_patterns_rip-r076",
+      "printedSpecSHA256": "02ba721650b84ac7119f7d49080c1b1bcd5b82f5e2916eebbb16638d8583d64b",
+      "title": { "de": "WorldSat-Lizenz", "en": "WorldSat License" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-de-578cfba7e4f67f86.webp",
+        "sha256": "578cfba7e4f67f8666da233f0f4a535b93b9bc31ab745bd89788679b77701aa0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-en-ae713a4b3bd358ae.webp",
+        "sha256": "ae713a4b3bd358ae0723aa3a9541e6907ff374743f5091dddabde42521baff30"
       }
     }
   ]

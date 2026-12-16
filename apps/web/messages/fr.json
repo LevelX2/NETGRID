@@ -2803,6 +2803,8 @@
       "licenseAgendaSubtypeChosen": "{source} : type de projet choisi : {subtype}.",
       "licenseAgendaBonus": "{source} : +{bonus} point de projet pour le vol ({subtype}).",
       "licenseRdTopTrashed": "{source} : {count} carte de R&D détruite face cachée. Il en reste {remaining} dans R&D.",
+      "licenseEncounterBreak": "{source} : {count} sous-routines brisées sur {target}. Actions à abandonner : {pending}.",
+      "licenseCorpTrashActionDebt": "{source} : la destruction par la Corpo ajoute {amount} actions à abandonner. Total : {pending}.",
       "licenseArchivesShuffleOffered": "{source} : la Corpo peut mélanger {count} cartes des Archives dans R&D.",
       "licenseArchivesShuffled": "{source} : {count} cartes des Archives mélangées dans R&D.",
       "licenseArchivesShuffleDeclined": "{source} : la Corpo laisse les Archives intactes.",

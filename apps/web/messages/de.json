@@ -2803,6 +2803,8 @@
       "licenseAgendaSubtypeChosen": "{source}: {subtype} als Agendatyp gewählt.",
       "licenseAgendaBonus": "{source}: +{bonus} Agendapunkt für den Diebstahl ({subtype}).",
       "licenseRdTopTrashed": "{source}: {count} Karte aus F&E verdeckt getrasht. In F&E verbleiben {remaining}.",
+      "licenseEncounterBreak": "{source}: {count} Subroutinen auf {target} gebrochen. Ausstehende Aktionsverzichte: {pending}.",
+      "licenseCorpTrashActionDebt": "{source}: Korp-Trash fügt {amount} Aktionsverzichte hinzu. Insgesamt ausstehend: {pending}.",
       "licenseArchivesShuffleOffered": "{source}: Die Korp kann {count} Karten aus dem Archiv in F&E mischen.",
       "licenseArchivesShuffled": "{source}: {count} Karten aus dem Archiv in F&E gemischt.",
       "licenseArchivesShuffleDeclined": "{source}: Die Korp lässt das Archiv unverändert.",
