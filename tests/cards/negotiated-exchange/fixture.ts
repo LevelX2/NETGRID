@@ -6,14 +6,20 @@ import {
   apply,
   applyChoice,
   applyChoices,
+  moveRunnerCardCopyToGrip,
+  toRunnerTurnFromCorpMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "../../../packages/shared/src/index";
 
 export const corporatePayoff = 1286;
 export const corporateBribery = 1287;
 export const publicKnowledge = 1288;
+export const hiddenInformation = 1289;
 
-export function payoffFixture(operationId = corporatePayoff) {
+export function payoffFixture(
+  operationId = corporatePayoff,
+  runnerExtraId?: number,
+) {
   const state = createMechanicFixtureGameAfterSetup({
     seed:
       operationId === corporatePayoff
@@ -42,6 +48,9 @@ export function payoffFixture(operationId = corporatePayoff) {
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards.filter((entry) => entry.id !== 668),
         { id: 668, quantity: 2 },
+        ...(runnerExtraId !== undefined
+          ? [{ id: runnerExtraId, quantity: 1 }]
+          : []),
       ],
     },
   });
@@ -105,5 +114,42 @@ export function bindExchangeTargets(state: GameState, targets: string[]) {
     if (!option) throw Error("negotiated_exchange_test_missing_target");
     return option.id;
   });
+  return applyChoices(state, choice.side, selected);
+}
+
+export function runnerNegotiationFixture(eventId = hiddenInformation) {
+  const prior = payoffFixture(corporatePayoff, eventId);
+  prior.start.corp.maxHandSize = prior.start.corp.hq.length + 1;
+  const start = toRunnerTurnFromCorpMain(prior.start);
+  const source = moveRunnerCardCopyToGrip(start, eventId);
+  start.corp.credits = 6;
+  start.runner.credits = 2;
+  start.cardInstances[prior.ownUnrezzed]!.counters = { bug: 2, virus: 1 };
+  start.cardInstances[prior.alternate]!.counters = { bug: 2 };
+  start.cardInstances[prior.hardware]!.counters = { virus: 1 };
+  start.purgeableRunnerVirusCounters = { corp: { thought: 2 } };
+  return { ...prior, start, source };
+}
+
+export function playRunnerNegotiation(
+  f: ReturnType<typeof runnerNegotiationFixture>,
+) {
+  return apply(
+    f.start,
+    "runner",
+    (a) => a.type === "play_event" && a.source === f.source,
+  );
+}
+
+export function bindCounterOccurrences(state: GameState, keys: string[]) {
+  const choice = state.pendingChoice!;
+  const selected: string[] = [];
+  for (const key of keys) {
+    const option = choice.options.find(
+      (item) => item.value === key && !selected.includes(item.id),
+    );
+    if (!option) throw Error("negotiated_exchange_test_missing_counter");
+    selected.push(option.id);
+  }
   return applyChoices(state, choice.side, selected);
 }

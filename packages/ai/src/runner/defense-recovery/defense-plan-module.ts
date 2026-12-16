@@ -304,6 +304,7 @@ function defensePhase(
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
   if (signals.negotiatedChoiceBinding) openPhases.push("negotiated_response");
+  if (signals.negotiatedInitiatorActionId) openPhases.push("negotiate_offer");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
   if (
     signals.maintenancePreventionChoice ||
@@ -504,6 +505,8 @@ function defenseCandidates(
           signals.onPlayTagRemovalBinding.stateVersion ===
             candidate.stateVersion
         );
+      if (phase === "negotiate_offer")
+        return signals.negotiatedInitiatorActionId === candidate.actionId;
       if (phase === "negotiated_response")
         return signals.negotiatedChoiceBinding?.actionId === candidate.actionId;
       if (phase === "discard_window")
@@ -788,8 +791,20 @@ function defenseCapability(
       capabilityId: "replace_damage",
       semanticActionTypes: ["choice.resolve"],
     };
+  if (phase === "negotiate_offer")
+    return {
+      capabilityId: "initiate_bound_negotiated_offer",
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
+    };
   if (phase === "negotiated_response")
-    return { capabilityId: "resolve_negotiated_response", semanticActionTypes: ["choice.resolve"] };
+    return {
+      capabilityId: "resolve_negotiated_response",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (phase === "discard_window")
     return {
       capabilityId: "resolve_plan_bound_runner_discard",
@@ -885,7 +900,9 @@ function defensePhaseValue(
   if (phase === "replace_damage") return 10_000;
   if (phase === "choose_tag_removal") return 1_000;
   if (phase === "back_up_trashed_programs") return 1_000;
-  if (phase === "negotiated_response" || phase === "discard_window") return 1_000;
+  if (phase === "negotiated_response" || phase === "discard_window")
+    return 1_000;
+  if (phase === "negotiate_offer") return 240;
   if (phase === "prevent_damage") return 100;
   if (phase === "install_defense_support") {
     return signals.nextCorpTurnTagProtectionActionIds?.length ||
@@ -915,7 +932,11 @@ function defensePriorityClass(
     signals.maintenancePreventionChoice
   )
     return "P2";
-  if (signals.negotiatedChoiceBinding || signals.discardChoiceBinding || signals.onPlayTagRemovalBinding)
+  if (
+    signals.negotiatedChoiceBinding ||
+    signals.discardChoiceBinding ||
+    signals.onPlayTagRemovalBinding
+  )
     return "P2";
   if (
     signals.pendingDamage > 0 ||
@@ -936,6 +957,8 @@ function defensePriorityClass(
     return "P3";
   }
   if (signals.reactionReserveNeed) return "P3";
+  if (phase === "negotiate_offer")
+    return signals.negotiatedInitiatorLowPool ? "P3" : "P4";
   if ((signals.defenseSupportInstallActionIds?.length ?? 0) > 0) return "P4";
   return signals.handBufferPriorityClass;
 }

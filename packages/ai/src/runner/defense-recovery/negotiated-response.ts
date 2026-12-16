@@ -1,14 +1,59 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  CARD_VIRUS_COUNTER_TYPES,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import {
   bindNegotiatedOption,
+  bindNegotiatedOptions,
   negotiatedChoiceFacts,
   negotiatedRule,
   requireBoundNegotiatedSelection,
   visibleNegotiationReplacementCost,
 } from "../../actions/negotiated-choice-facts";
 import type { DefenseState } from "./defense-types";
+
+export function runnerNegotiatedInitiatingAction(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): string | undefined {
+  if (
+    input.side !== "runner" ||
+    input.playerView.pendingChoice ||
+    input.playerView.opponent.credits < 1 ||
+    input.playerView.own.credits >= 8
+  )
+    return;
+  const publicVirus = input.playerView.servers.some((server) =>
+    server.ice.some(
+      (card) =>
+        CARD_VIRUS_COUNTER_TYPES.some(
+          (type) => (card.counters?.[type] ?? 0) > 0,
+        ) ||
+        card.counterDisplays?.some((counter) =>
+          CARD_VIRUS_COUNTER_TYPES.some((type) => type === counter.counterType),
+        ),
+    ),
+  );
+  if (!publicVirus) return;
+  return candidates.find((candidate) => {
+    const rule =
+      candidate.sourceDefinitionId === undefined
+        ? undefined
+        : negotiatedRule(candidate.sourceDefinitionId);
+    return (
+      rule?.transfer === "counterparty_credits_to_initiator" &&
+      input.legalActions.some(
+        (a) =>
+          a.actionId === candidate.actionId &&
+          a.type === "play_event" &&
+          a.expiresAtStateVersion === input.playerView.stateVersion,
+      )
+    );
+  })?.actionId;
+}
 
 export function runnerNegotiatedResponse(
   input: AiDecisionInput,
@@ -18,13 +63,32 @@ export function runnerNegotiatedResponse(
   const f = negotiatedChoiceFacts(input);
   if (!f) return;
   if (
-    !f.choice.source.endsWith(".response") ||
     !candidates.some(
       (a) =>
         a.actionId === f.action.actionId &&
         a.semanticActionType === "choice.resolve",
     )
   )
+    throw Error("negotiated_runner_response_unbound");
+  const rule = negotiatedRule(f.definitionId);
+  if (rule?.transfer === "counterparty_credits_to_initiator") {
+    if (f.choice.source.endsWith(".amount")) {
+      const offer = Math.min(input.playerView.opponent.credits, 2);
+      return bindNegotiatedOption(
+        f,
+        f.choice.options.find((item) => item.value === offer)?.id,
+      );
+    }
+    if (f.choice.source.endsWith(".targets")) {
+      const lowCost = f.choice.options
+        .filter((item) => (item.metadata?.amount ?? 0) === 0)
+        .slice(0, Math.min(2, f.choice.maxSelections))
+        .map((item) => item.id);
+      return bindNegotiatedOptions(f, lowCost);
+    }
+    throw Error("negotiated_runner_offer_unowned");
+  }
+  if (!f.choice.source.endsWith(".response"))
     throw Error("negotiated_runner_response_unbound");
   const accept = f.choice.options.find((item) => item.value === "accept");
   const decline = f.choice.options.find((item) => item.value === "decline");
@@ -38,7 +102,6 @@ export function runnerNegotiatedResponse(
     decline.metadata?.amount !== amount
   )
     throw Error("negotiated_runner_terms_missing");
-  const rule = negotiatedRule(f.definitionId);
   if (rule?.transfer === "bank_credits_per_exposure_to_initiator") {
     const offer = f.choice.negotiatedExposureOffer;
     if (!offer || offer.creditsPerExposure !== amount)

@@ -20,6 +20,12 @@ import {
   negotiableExposurePosition,
   revealBoundInstallations,
 } from "./negotiated-exposure";
+import {
+  bindNegotiatedVirusCounters,
+  negotiatedVirusOptions,
+  revalidateNegotiatedVirusCounters,
+  removeNegotiatedVirusCounters,
+} from "./negotiated-virus-counters";
 import { definitionFor } from "../state/card-server-lookup";
 import {
   isNegotiableInstalledCard,
@@ -54,6 +60,8 @@ function unitFor(
       return "agenda_point";
     case "bank_credits_per_exposure_to_initiator":
       return "exposure";
+    case "counterparty_credits_to_initiator":
+      return "virus";
   }
 }
 
@@ -97,11 +105,28 @@ function targetOptions(
     .map((option, index) => ({ ...option, id: `installed_${index + 1}` }));
 }
 
+function eligibleOptions(
+  state: GameState,
+  receipt: Receipt,
+  effect: NegotiatedExchangeEffectImplementation,
+): ChoiceOption[] {
+  return receipt.unit === "virus"
+    ? negotiatedVirusOptions(state, effect.maximumTargets)
+    : targetOptions(state, receipt.initiator, receipt.unit);
+}
+
+function creditPayer(receipt: Receipt): Side {
+  return receipt.unit === "virus"
+    ? counterparty(receipt.initiator)
+    : receipt.initiator;
+}
+
 function presentationFor(
   unit: Receipt["unit"],
   stage: Stage,
 ): NonNullable<PendingChoice["presentationKey"]> {
   if (stage === "amount") {
+    if (unit === "virus") return "negotiated_exchange_virus_amount";
     if (unit !== "credits")
       throw Error("negotiated_exchange_unexpected_amount_window");
     return "negotiated_exchange_amount";
@@ -113,6 +138,8 @@ function presentationFor(
       return `negotiated_exchange_agenda_${stage}`;
     case "exposure":
       return `negotiated_exchange_exposure_${stage}`;
+    case "virus":
+      return `negotiated_exchange_virus_${stage}`;
   }
 }
 
@@ -140,11 +167,15 @@ function open(
     kind: stage === "targets" ? "select_cards" : "select_option",
     prompt:
       stage === "amount"
-        ? "Wähle die angebotenen Credits."
+        ? receipt.unit === "virus"
+          ? "Wähle den Betrag, den die Korp zahlen soll."
+          : "Wähle die angebotenen Credits."
         : stage === "targets"
           ? receipt.unit === "exposure"
             ? "Binde die zu exponierenden Karten."
-            : "Binde die zu entfernenden Karten."
+            : receipt.unit === "virus"
+              ? "Binde die zu entfernenden Virusmarker."
+              : "Binde die zu entfernenden Karten."
           : "Nimm das Angebot an oder lehne es ab.",
     options,
     minSelections: min,
@@ -171,7 +202,8 @@ function report(
     side: receipt.initiator,
     amount: receipt.amount ?? 0,
     negotiationStage: stage,
-    negotiationTargetCount: receipt.targets?.length ?? 0,
+    negotiationTargetCount:
+      receipt.virusCounters?.length ?? receipt.targets?.length ?? 0,
     ...(receipt.unit !== "credits" ? { negotiationUnit: receipt.unit } : {}),
     ...(exposure
       ? {
@@ -197,11 +229,18 @@ function report(
           ),
         }
       : {}),
-    ...(stage === "accepted" && receipt.unit === "credits"
+    ...(stage === "accepted" &&
+    (receipt.unit === "credits" || receipt.unit === "virus")
       ? {
-          negotiationPayerCreditsAfter: state[receipt.initiator].credits,
+          negotiationPayerCreditsAfter: state[creditPayer(receipt)].credits,
           negotiationPayeeCreditsAfter:
-            state[counterparty(receipt.initiator)].credits,
+            state[counterparty(creditPayer(receipt))].credits,
+          ...(receipt.unit === "virus"
+            ? {
+                negotiationRemovedCounterCount:
+                  receipt.virusCounters?.length ?? 0,
+              }
+            : {}),
         }
       : {}),
     sourceDefinitionId,
@@ -217,8 +256,10 @@ function exchangeRule(state: GameState, sourceId: CardInstanceId) {
     throw Error("negotiated_exchange_effect_unbound");
   const effect = effects[0]!;
   if (
-    (effect.transfer !== "initiator_credits_to_responder" &&
-      definition.side !== "corp") ||
+    (effect.transfer === "counterparty_credits_to_initiator"
+      ? definition.side !== "runner" || effect.maximumTargets > 3
+      : effect.transfer !== "initiator_credits_to_responder" &&
+        definition.side !== "corp") ||
     (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
       (!Number.isSafeInteger(effect.creditsPerExposure) ||
         effect.creditsPerExposure <= 0 ||
@@ -313,11 +354,18 @@ function openTargets(
   receipt: Receipt,
   effect: NegotiatedExchangeEffectImplementation,
 ): void {
-  const options = targetOptions(state, receipt.initiator, receipt.unit);
+  const options = eligibleOptions(state, receipt, effect);
   if (options.length < effect.minimumTargets)
     throw Error("negotiated_exchange_targets_unavailable");
   if (options.length === 0) {
-    openResponse(state, action, sourceId, definitionId, receipt, []);
+    openResponse(
+      state,
+      action,
+      sourceId,
+      definitionId,
+      receipt.unit === "virus" ? { ...receipt, virusCounters: [] } : receipt,
+      [],
+    );
     return;
   }
   open(
@@ -386,10 +434,7 @@ export function startNegotiatedExchange(
     stage: "amount",
     unit: unitFor(effect),
   };
-  if (
-    targetOptions(state, receipt.initiator, receipt.unit).length <
-    effect.minimumTargets
-  ) {
+  if (eligibleOptions(state, receipt, effect).length < effect.minimumTargets) {
     report(state, action, rule.definition.id, receipt, "unavailable");
     return;
   }
@@ -420,7 +465,7 @@ export function startNegotiatedExchange(
     );
     return;
   }
-  const available = state[action.side].credits;
+  const available = state[creditPayer(receipt)].credits;
   if (!Number.isSafeInteger(available) || available < 0)
     throw Error("negotiated_exchange_credit_pool_invalid");
   const options = Array.from({ length: available + 1 }, (_, amount) => ({
@@ -480,11 +525,11 @@ export function resolveNegotiatedExchange(
   if (receipt.stage === "amount") {
     const amount = values[0];
     if (
-      receipt.unit !== "credits" ||
+      (receipt.unit !== "credits" && receipt.unit !== "virus") ||
       typeof amount !== "number" ||
       !Number.isSafeInteger(amount) ||
       amount < 0 ||
-      amount > state[receipt.initiator].credits
+      amount > state[creditPayer(receipt)].credits
     )
       throw Error("negotiated_exchange_amount_unavailable");
     openTargets(
@@ -500,6 +545,23 @@ export function resolveNegotiatedExchange(
   const amount = receipt.amount;
   if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0)
     throw Error("negotiated_exchange_amount_unbound");
+  if (receipt.stage === "targets" && receipt.unit === "virus") {
+    const keys = values.map((value) => {
+      if (typeof value !== "string")
+        throw Error("negotiated_exchange_counter_selection_unbound");
+      return value;
+    });
+    const virusCounters = bindNegotiatedVirusCounters(state, keys);
+    openResponse(
+      state,
+      action,
+      sourceId,
+      definition.id,
+      { ...receipt, virusCounters },
+      [],
+    );
+    return;
+  }
   if (receipt.stage === "targets") {
     const candidates = new Set(
       targetOptions(state, receipt.initiator, receipt.unit).map(
@@ -521,14 +583,21 @@ export function resolveNegotiatedExchange(
   }
   const answer = values[0];
   const targets = receipt.targets;
+  const targetCount =
+    receipt.unit === "virus" ? receipt.virusCounters?.length : targets?.length;
   if (
     (answer !== "accept" && answer !== "decline") ||
     !targets ||
-    targets.length < effect.minimumTargets ||
-    targets.length > effect.maximumTargets
+    targetCount === undefined ||
+    targetCount < effect.minimumTargets ||
+    targetCount > effect.maximumTargets
   )
     throw Error("negotiated_exchange_response_unbound");
-  if (
+  if (answer === "accept" && receipt.unit === "virus") {
+    if (amount > state[creditPayer(receipt)].credits || !receipt.virusCounters)
+      throw Error("negotiated_exchange_offer_stale");
+    revalidateNegotiatedVirusCounters(state, receipt.virusCounters);
+  } else if (
     answer === "accept" &&
     effect.transfer === "bank_credits_per_exposure_to_initiator"
   ) {
@@ -598,6 +667,14 @@ export function resolveNegotiatedExchange(
       undefined,
       exposure,
     );
+    return;
+  }
+  if (receipt.unit === "virus") {
+    const payer = creditPayer(receipt);
+    state[payer].credits -= amount;
+    state[receipt.initiator].credits += amount;
+    removeNegotiatedVirusCounters(state, action, receipt.virusCounters!);
+    report(state, action, definition.id, receipt, "accepted");
     return;
   }
   if (receipt.unit === "agenda_point") {

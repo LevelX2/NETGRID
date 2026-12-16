@@ -10,7 +10,8 @@ import type { VisibleCard } from "./visible-card";
 import type { MaintenanceEntryCostDefinition } from "./card-definitions";
 import type { VisibleEffectiveSubroutine } from "./ice-quotes";
 import type { LegalActionPayload } from "./action-payload";
-import type { Side } from "./game-types";
+import type { CounterType, Side } from "./game-types";
+import type { PublicCounterMutationScope } from "./events";
 
 export const CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION =
   "corp-optional-rez-choice-quote-v2" as const;
@@ -151,6 +152,14 @@ export type VisibleChoiceRequest = Omit<
   "side" | "options" | "negotiatedExchange"
 > & {
   side: Side;
+  negotiatedVirusOffer?: {
+    price: number;
+    counters: {
+      type: CounterType;
+      scope: PublicCounterMutationScope;
+      mandatoryDrawReduction: number;
+    }[];
+  };
   negotiatedExposureOffer?: {
     creditsPerExposure: number;
     positions: {

@@ -51,6 +51,10 @@ export type NegotiatedExchangeEffectImplementation = {
       consideration: "expose_installed_corp_cards";
       creditsPerExposure: number;
     }
+  | {
+      transfer: "counterparty_credits_to_initiator";
+      consideration: "remove_bound_corp_virus_counters";
+    }
 );
 
 export type CardEffectImplementation =

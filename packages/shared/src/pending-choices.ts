@@ -14,6 +14,7 @@ import type {
   VisibleEffectiveSubroutine,
 } from "./ice-quotes";
 import type { LegalAction } from "./legal-actions";
+import type { PublicCounterMutationScope } from "./events";
 import type {
   Cost,
   LegalActionPayload,
@@ -30,7 +31,7 @@ import type {
   TraceCorpPaymentSourceOffer,
   TraceCorpPaymentChoice,
 } from "./trace-state";
-import type { Side } from "./game-types";
+import type { CounterType, Side } from "./game-types";
 import type { EventVisibilityClass } from "./event-windows";
 import type { CardCreditGainContinuation } from "./pending-effects";
 
@@ -53,6 +54,9 @@ export type ChoicePresentationKey =
   | "negotiated_exchange_agenda_response"
   | "negotiated_exchange_exposure_targets"
   | "negotiated_exchange_exposure_response"
+  | "negotiated_exchange_virus_amount"
+  | "negotiated_exchange_virus_targets"
+  | "negotiated_exchange_virus_response"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -376,7 +380,14 @@ export type ChoiceRequest = {
     turnSerial: number;
     stage: "amount" | "targets" | "response";
     amount?: number;
-    unit: "credits" | "agenda_point" | "exposure";
+    unit: "credits" | "agenda_point" | "exposure" | "virus";
+    virusCounters?: {
+      backingKey: string;
+      type: CounterType;
+      scope: PublicCounterMutationScope;
+      mandatoryDrawReduction: number;
+    }[];
+
     exposurePositions?: {
       serverId: ServerId;
       area: "root" | "ice";

@@ -206,7 +206,10 @@ export function runnerDefenseHandBufferFacts(
     minimumHandBuffer,
   };
 }
-import { runnerNegotiatedResponse } from "./negotiated-response";
+import {
+  runnerNegotiatedInitiatingAction,
+  runnerNegotiatedResponse,
+} from "./negotiated-response";
 
 export function buildRunnerDefenseSignals(params: {
   input: AiDecisionInput;
@@ -740,6 +743,10 @@ export function buildRunnerDefenseSignals(params: {
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
   const negotiatedChoiceBinding = runnerNegotiatedResponse(input, candidates);
+  const negotiatedInitiatorActionId = runnerNegotiatedInitiatingAction(
+    input,
+    candidates,
+  );
   const defense: RunnerDefenseSignals = {
     ...(deferredTagRemovalPreparations.length
       ? { deferredTagRemovalPreparations }
@@ -844,6 +851,14 @@ export function buildRunnerDefenseSignals(params: {
     forgoTerminalDeckPressureCapacity,
     ...(discardChoiceBinding ? { discardChoiceBinding } : {}),
     ...(negotiatedChoiceBinding ? { negotiatedChoiceBinding } : {}),
+    ...(negotiatedInitiatorActionId
+      ? {
+          negotiatedInitiatorActionId,
+          ...(input.playerView.own.credits <= 2
+            ? { negotiatedInitiatorLowPool: true as const }
+            : {}),
+        }
+      : {}),
     ...(damageReplacementBinding ? { damageReplacementBinding } : {}),
     ...(tagClearFundingNeed ? { tagClearFundingNeed } : {}),
     ...(persistentHazardCounterFundingNeed
