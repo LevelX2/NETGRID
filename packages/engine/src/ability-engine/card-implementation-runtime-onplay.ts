@@ -1,4 +1,3 @@
-import { startNegotiatedExchange } from "../game/choices/negotiated-exchange";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -154,8 +153,11 @@ export function executeOnPlayCardImplementationAbility(
         Boolean(state.pendingCorpCreditGainReplacement),
       startMatchedHandDiscard: (maximum) =>
         startMatchedHandDiscard(state, legalAction, cardId, maximum),
-      startNegotiatedExchange: (effect) =>
-        startNegotiatedExchange(state, legalAction, cardId, effect),
+      startNegotiatedExchange: (effect) => {
+        if (!deps.startNegotiatedExchange)
+          throw Error("negotiated_exchange_owner_missing");
+        deps.startNegotiatedExchange(state, legalAction, cardId, effect);
+      },
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
       drawCards: (side, amount, deckEnd) => {

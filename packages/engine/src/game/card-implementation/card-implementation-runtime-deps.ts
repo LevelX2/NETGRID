@@ -1,3 +1,5 @@
+import { startNegotiatedExchange } from "../choices/negotiated-exchange";
+import { startDamageControlVirusChoice } from "../corp/damage-control-virus-choice";
 import { queueRequiredInstallRun } from "../run/required-install-run";
 import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -68,6 +70,8 @@ export function createGameCardImplementationRuntimeDeps(
 
   const result: CardImplementationRuntimeDependencies = {
     cloneStateForQuote: cloneGameStateForAction,
+    startNegotiatedExchange,
+    startDamageControlVirusChoice,
     bindCorpDrawZoneQuote: (state, paid, action, amount) => {
       const source = state.cardInstances[action.source];
       if (!source) throw Error("corp_activated_draw_source_missing");
