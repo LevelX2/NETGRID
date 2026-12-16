@@ -374,6 +374,10 @@ export type CardCorpTrashInstalledRunnerSourceImplementation = {
 
 export type CardRunnerUtilityLongtailImplementation =
   | (AddressableCapabilityContract & {
+      kind: "pass_unrezzed_ice_bug_counter";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "strength_bound_stealth_trash";
       visibility: "public";
     })

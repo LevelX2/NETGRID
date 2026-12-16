@@ -1,6 +1,7 @@
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
+import { addBugCountersAfterUnrezzedIcePass } from "../counters/ice-bug-counters";
 import { recordCompletedIcePassage } from "./ice-passage-history";
 import {
   captureStrengthCounterTransfer,
@@ -553,6 +554,7 @@ function movePastCurrentIcePosition(
   if (passedIceId) {
     expireNextApproachRezDiscounts(state, passedIceId, legalAction);
     recordCompletedIcePassage(state, passedIceId);
+    addBugCountersAfterUnrezzedIcePass(state, server, passedIceId, legalAction);
   }
   if (
     passedIceId &&

@@ -122,6 +122,7 @@ export type StateRuntimeResolverPort = {
     legalAction: LegalAction,
   ) => boolean;
   parseVirusCounterPurgePreserveOption: (
+    state: GameState,
     optionId: string,
   ) => VirusCounterPurgePreserveTarget | undefined;
   resolveVirusCounterPurgePreserveChoice: (

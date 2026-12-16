@@ -282,11 +282,13 @@ export function CardView({
     ? {
         ...previewCard,
         counterDisplays:
-          !card.known || forceCardBack || preview
+          forceCardBack || preview
             ? []
-            : previewCard.counterDisplays.map((display) =>
-                localizedCardCounterDisplay(display, locale),
-              ),
+            : previewCard.counterDisplays
+                // Bug markers are public on the installed ICE position;
+                // other counters never come through an unknown card back.
+                .filter((display) => card.known || display.counterType === "bug")
+                .map((display) => localizedCardCounterDisplay(display, locale)),
       }
     : previewCard;
   const lifecycleMarkers =

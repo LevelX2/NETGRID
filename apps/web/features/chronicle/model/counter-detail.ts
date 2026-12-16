@@ -53,6 +53,7 @@ const COUNTER_TYPES = new Set([
   "incubate",
   "quality",
   "ldl",
+  "bug",
 ]);
 
 export function counterTitle(

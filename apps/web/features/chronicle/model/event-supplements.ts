@@ -65,6 +65,22 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  for (const mutation of p.counterMutations ?? []) {
+    if (mutation.counterType !== "bug") continue;
+    outcomes.push(
+      chronicleCounterMutationResult(
+        {
+          effectId: 0,
+          kind: "counter_change",
+          visibility: "public",
+          counterMutation: mutation,
+        },
+        context.cardPresentationsById,
+        t,
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
   const damageDraw = firstDamageDrawPresentation(
     p,
     context.cardPresentationsById,

@@ -286,6 +286,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
   actionSpendLdlCounter: "Spend an LDL counter: gain 1 credit",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Bug counters: {amount}. This ice cannot be rezzed with 2 or more. A virus purge removes them.",
   badgeLdl: "LDL",
   tooltipLdl:
     "LDL counters: {amount}. Spend each counter for a regular credit.",
@@ -1117,6 +1120,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
   actionSpendLdlCounter: "LDL-Marker ausgeben: 1 Credit erhalten",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Bugmarker: {amount}. Ab 2 Markern kann die Korp dieses ICE nicht rezzen. Eine Virusbereinigung entfernt sie.",
   badgeLdl: "LDL",
   tooltipLdl:
     "{amount} LDL-Marker. Für jeden ausgegebenen Marker erhältst du einen frei verfügbaren Credit.",
@@ -1959,6 +1965,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
   actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Marqueurs Bug : {amount}. À partir de 2, la Corpo ne peut pas activer cette glace. Une purge virale les retire.",
   badgeLdl: "LDL",
   tooltipLdl:
     "Marqueurs LDL : {amount}. Chaque marqueur dépensé rapporte un crédit libre.",

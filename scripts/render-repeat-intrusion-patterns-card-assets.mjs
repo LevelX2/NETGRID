@@ -94,6 +94,7 @@ const subtypeLabels = {
   region: ["Region", "Region"],
   noisy: ["Auffällig", "Noisy"],
   rip: ["RIP", "RIP"],
+  virus: ["Virus", "Virus"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));

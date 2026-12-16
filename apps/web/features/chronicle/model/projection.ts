@@ -247,7 +247,9 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   if (actionType === "decline_rez" || actionType === "decline_trash")
-    return true;
+    return !payload.counterMutations?.some(
+      (mutation) => mutation.counterType === "bug",
+    );
   if (actionType === "jack_out")
     return payload.runnerCostPenaltySupportWindowOpened === true;
   if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;

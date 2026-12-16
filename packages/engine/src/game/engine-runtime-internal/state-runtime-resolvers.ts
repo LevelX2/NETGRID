@@ -888,6 +888,7 @@ export function createStateRuntimeResolvers(
     for (const cardId of deps.visibleVirusCounterTargetIds(state).sort()) {
       const title = definitionFor(state, cardId).title;
       for (const counterType of CARD_VIRUS_COUNTER_TYPES) {
+        if (counterType === "bug") continue; // Bug markers use a public positional option below.
         const amount = cardCounter(state, cardId, counterType);
         for (let index = 1; index <= amount; index += 1) {
           targets.push({
@@ -899,6 +900,20 @@ export function createStateRuntimeResolvers(
             publicLabel: `${title} ${counterType === "pattel" ? "Pattel" : "Virus"}-Counter ${index}`,
           });
         }
+      }
+    }
+    for (const server of state.corp.servers) {
+      for (const [position, cardId] of server.ice.entries()) {
+        const amount = cardCounter(state, cardId, "bug");
+        for (let index = 1; index <= amount; index++)
+          targets.push({
+            kind: "card",
+            counterType: "bug",
+            cardId,
+            index,
+            optionId: `bug_ice:${server.id}:${position}:${index}`,
+            publicLabel: `Bugmarker ${index} · ${server.label} · ICE ${position + 1}`,
+          });
       }
     }
     for (const [serverId, rawAmount] of Object.entries(
@@ -977,6 +992,7 @@ export function createStateRuntimeResolvers(
   }
 
   function parseVirusCounterPurgePreserveOption(
+    state: GameState,
     optionId: string,
   ): VirusCounterPurgePreserveTarget | undefined {
     const parts = optionId.split(":");
@@ -1008,6 +1024,22 @@ export function createStateRuntimeResolvers(
         index,
       };
     }
+    if (kind === "bug_ice") {
+      const position = Number(parts[2]);
+      const index = Number(parts[3]);
+      if (
+        !Number.isSafeInteger(position) ||
+        position < 0 ||
+        !Number.isSafeInteger(index) ||
+        index < 1
+      )
+        return undefined;
+      const cardId = state.corp.servers.find((server) => server.id === parts[1])
+        ?.ice[position];
+      return cardId
+        ? { kind: "card", counterType: "bug", cardId, index }
+        : undefined;
+    }
     const counterType = parts[1];
     const id = parts[2];
     const index = Number(parts[3]);
@@ -1032,7 +1064,7 @@ export function createStateRuntimeResolvers(
     maxPreserveCounters: number,
   ): { preserved: number; preservedCardDefinitionIds: CardDefinitionId[] } {
     const selectedTargets = selectedOptionIds
-      .map(parseVirusCounterPurgePreserveOption)
+      .map((id) => parseVirusCounterPurgePreserveOption(state, id))
       .filter((target): target is VirusCounterPurgePreserveTarget =>
         Boolean(target),
       );
@@ -1058,7 +1090,10 @@ export function createStateRuntimeResolvers(
             "Ein zu erhaltender Korp-Virusmarker existiert nicht mehr.",
           );
       } else if (target.kind === "card") {
-        if (!deps.visibleVirusCounterTargetIds(state).includes(target.cardId))
+        if (
+          target.counterType !== "bug" &&
+          !deps.visibleVirusCounterTargetIds(state).includes(target.cardId)
+        )
           throw new Error(
             "Ein Virus-Counter-Erhaltungsziel ist nicht mehr legal.",
           );
@@ -1097,7 +1132,7 @@ export function createStateRuntimeResolvers(
       string,
       {
         cardId: CardInstanceId;
-        counterType: Extract<CounterType, "virus" | "pattel">;
+        counterType: Extract<CounterType, "virus" | "pattel" | "bug">;
         amount: number;
       }
     >();
@@ -1127,7 +1162,8 @@ export function createStateRuntimeResolvers(
     }
     for (const { cardId, counterType, amount } of cardPreserveCounts.values()) {
       setCardCounter(state, cardId, counterType, amount);
-      preservedCardDefinitionIds.push(definitionFor(state, cardId).id);
+      if (counterType !== "bug")
+        preservedCardDefinitionIds.push(definitionFor(state, cardId).id);
     }
     for (const [serverId, amount] of poxPreserveCounts) {
       state.poxCountersByServer = {

@@ -3256,6 +3256,7 @@
       "tagPreventionOpened": "{source} : le Runner va recevoir {amount} {amount, plural, one {marquage} other {marquages}} et choisit de les éviter ou non.",
       "tagPreventionDeclined": "{subject} : évitement refusé ; {final} {final, select, 1 {marquage reçu} other {marquages reçus}} de {source}.",
       "subroutineDamageWindow": "{source} : la routine {number} ouvre une fenêtre pour {amount} {damage}.",
+      "counter_bug": "{amount, plural, one {marqueur Bug} other {marqueurs Bug}}",
       "counter_ldl": "marqueur LDL",
       "ldlRunStartRezzed": "{source} : activé au début du piratage pour {credits}.",
       "ldlCounterFromRun": "{source} : ce piratage ajoute {added} marqueur LDL. Stock : {remaining}.",

@@ -3256,6 +3256,7 @@
       "tagPreventionOpened": "{source}: The Runner is about to receive {amount} {amount, plural, one {tag} other {tags}} and chooses whether to avoid tags.",
       "tagPreventionDeclined": "{subject}: declined tag avoidance; received {final} {final, select, 1 {tag} other {tags}} from {source}.",
       "subroutineDamageWindow": "{source}: subroutine {number} opens a damage window for {amount} {damage}.",
+      "counter_bug": "{amount, plural, one {Bug counter} other {Bug counters}}",
       "counter_ldl": "LDL counter",
       "ldlRunStartRezzed": "{source}: Rezzed at the start of the run for {credits}.",
       "ldlCounterFromRun": "{source}: This run adds {added} LDL {added, plural, one {counter} other {counters}}. Stock: {remaining}.",

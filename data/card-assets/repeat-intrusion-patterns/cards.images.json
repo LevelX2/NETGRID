@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "4d44e8cbacd3ef61beff24fbc41ccf0636f11af96f3f6df03d38bac64a350f85",
+    "artworkManifest": "b6df3a4e1846fb6d7d322c17c9c550bb16c0f127ed194fb7d7ede5c61ebf5ec4",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "6287bf4e622e1af310a230094e85a9dcc37856ff7ee342510b3408fd6489074a",
+    "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1113,6 +1113,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-en-232164723c7fbfad.webp",
         "sha256": "232164723c7fbfad5b2da69adc1f9e62c6be5866d116a0e805623a05f07bf0bd"
+      }
+    },
+    {
+      "cardId": 1185,
+      "printingId": "repeat_intrusion_patterns_rip-r008",
+      "printedSpecSHA256": "4ffd1038db804872ab0a8381f17b72f45271a10325e72a42edc887140a84222d",
+      "title": { "de": "Heimtückischer Bug", "en": "Insidious Bug" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-de-4e1a375f456678ad.webp",
+        "sha256": "4e1a375f456678ad365d6c6cfe601cca3b04595d6cca77a24705f68f8a68904d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-en-2f3bea913f7aa8c0.webp",
+        "sha256": "2f3bea913f7aa8c0978fdb2308ae42c215ebfcb9d51ba66e1ce4accf1ac0c59b"
       }
     },
     {

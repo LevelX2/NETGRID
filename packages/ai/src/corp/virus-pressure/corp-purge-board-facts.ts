@@ -1,3 +1,4 @@
+import { visibleBugPreventsRez } from "../../runtime/visible-bug-rez-lock";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -173,6 +174,7 @@ function visibleCardCounters(
   if (card.known === false) return undefined;
   const counters = card.counters;
   if (!counters) return undefined;
+  const bugLock = card.type === "ice" && visibleBugPreventsRez(card);
   const amount = CARD_VIRUS_COUNTER_TYPES.reduce(
     (total, type) => total + Math.max(0, Math.floor(counters[type] ?? 0)),
     0,
@@ -180,10 +182,12 @@ function visibleCardCounters(
   if (!Number.isFinite(amount) || amount <= 0) return undefined;
   return {
     amount,
-    activeAmount: amount,
+    activeAmount:
+      amount - (counters.bug ?? 0) + (bugLock ? (counters.bug ?? 0) : 0),
     serverId,
     criticalIce:
-      card.type === "ice" && hasQuotedIceHazard(stateVersion, card, serverId),
+      card.type === "ice" &&
+      (bugLock || hasQuotedIceHazard(stateVersion, card, serverId)),
   };
 }
 
