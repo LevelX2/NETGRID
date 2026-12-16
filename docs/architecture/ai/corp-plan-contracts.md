@@ -163,6 +163,46 @@ Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
 Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
 benutzt weiterhin den regulären Zugplaner.
 
+### Stellungsvergleich nach dem ersten Schritt
+
+Der private Simulator kann den Vergleich mit `mode: "evaluate"`,
+`scope: "portfolio"` und `positionPlanning: true` erweitern.
+Angebotsbildung, geschützte Prioritäten, laufende Aufträge und
+Befehlsbindung bleiben gleich. Die Vorschau beginnt erst bei mindestens
+zwei unterscheidbaren, frei wählbaren Einstiegen. Der normale
+Spielbetrieb und die Runner-Planung verwenden diesen Versuch nicht.
+
+1. Die [Engine](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+   bindet die Vorschau an die aktuelle Version. Sie berechnet auch das
+   sofortige Zugende aus derselben Stellung. Eine vorab befüllte
+   Risikoprojektion am Ausführungsbefehl ist dafür nicht erforderlich.
+   Fehlt ein legaler Abschluss, bleibt sein Risiko offen.
+2. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+   prüft die Einstiege reihum. Jeder neue Zweig erhält die aktuell
+   legalen Fortsetzungen aus der Engine nach der vorherigen Aktion.
+   Die Obergrenze liegt bei 24 geprüften Schritten je Vergleich und
+   vier Schritten pro Weg. Zusätzliche Berechnungen des Zugendes und
+   der Runner-Zugriffe zählen separat. Die Grenzen gelten für die
+   Vorschau zusätzlich zur bestehenden Angebotssuche.
+3. Pro Stellung kommen höchstens drei Fortsetzungen verschiedener
+   Priorität weiter. Die Reihenfolge ist Wertung, vorbereitete neu
+   bezahlbare Operation, Entwicklung einer Agenda, bereits angebotene
+   oder durch einen Finanzierungsauftrag belegte Aktion und Geldklick.
+   Bei gleicher Priorität führt die erste passende Engine-Option.
+   Diese Auswahl kann eine bessere Fortsetzung übersehen.
+4. Eine Ziehaktion, neue Karteninformation oder offene Auflösung
+   begrenzt die Aussage. Das Ergebnis unterscheidet fehlende Projektion,
+   ungeklärtes Zugende, vollständigen Weg und Suchgrenze. Ein messbares
+   Zugende hat bei der Wahl der Fortsetzung Vorrang vor offenen Wegen.
+   Jeder zusätzlich bezahlbare Schritt bleibt als Kostennachweis
+   erhalten, auch wenn ein anderer Weg im Vergleich gewinnt.
+5. Die Bewertung erhält aggregierte Vorher- und Nachherwerte,
+   Aktionsarten, Kosten und Restmittel. Der Engine-Zustand, vorläufige
+   Befehle und zukünftige Kennungen bleiben außerhalb der Bewertung.
+   Nur der erste aktuelle Schritt ist gebunden. Im nächsten echten
+   Entscheidungsfenster prüft der Planer die Aufträge neu.
+   Eine Abweichung von der Vorschau ist daher möglich.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`

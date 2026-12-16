@@ -1,6 +1,6 @@
 # Welche Entscheidungen die Corp-Planmodule vorwegnehmen
 
-Stand 15.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
+Stand 16.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
 
 Der [Zugplaner](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
 führt die vor einer Bindung verfügbaren Vorhaben zusammen. Die
@@ -64,14 +64,57 @@ bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
 unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
 Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
 
+### Stellung nach einer Folge bewerten
+
+Im [Stellungsvergleich](corp-plan-contracts.md#stellungsvergleich-nach-dem-ersten-schritt)
+ermittelt die [Bewertung](../../../packages/ai/src/plans/corp-position-value.ts)
+für die Ausgangsstellung und die erreichte Stellung dieselben Beiträge.
+Die Differenz bewertet Punkte, Agendaentwicklung, ICE, gefährdete
+Agenden in HQ, Druck auf einzelne Ziele, finanzierbare Verteidigung,
+verbleibende Klicks und freie Credits. Der Preis des gemeinsamen
+Rez-Bedarfs mindert den verfügbaren Betrag einmal. Ein Credit,
+der bereits in eine Operation geflossen ist, steht nur über deren
+tatsächlichen Rückfluss erneut zur Verfügung.
+
+Die beiden Seiten können unterschiedlich nah am Sieg sein. Bei höchstens
+zwei fehlenden Punkten der Corp wiegt die nächste Wertungsmöglichkeit
+stärker. Bei höchstens zwei fehlenden Runner-Punkten steigen die Kosten
+eines möglichen Zugriffs und ungeschützter Agenden in HQ. Der Druck
+auf HQ, F&E oder Außenforte beeinflusst die Bewertung belegter
+Zugangsmöglichkeiten. Die Verteidigung betrachtet sichtbare Programme,
+Vorbereitung und Wiederholungsangriffe unter einem gemeinsamen
+Runner-Budget. Mögliche Zugriffe sind Obergrenzen. Verdeckte Handkarten,
+Deckreihenfolge und tatsächliche Zielwahl bleiben unbekannt.
+
+Die automatische Deckvorbereitung liefert den Schwerpunkt für schnelles
+Werten. Vollständig auf der Hand verfügbare Werkzeuggruppen für
+beschleunigte Wertung, Zentralschutz und Finanzierung verändern die
+Gewichte. Die aktuelle Credit-Reserve stammt aus dem laufenden Auftrag.
+Die Rechnung sortiert Wege eines Einstiegs nach ihrem Stellungswert.
+Beim Vergleich der Einstiege teilt sie zusätzlich den bisherigen
+Fähigkeitsbeitrag durch drei und rundet ihn auf ganze Punkte.
+Bei unvergleichbaren Enden enthält sich die deterministische Regel
+für die ganze Entscheidung. Eine gleiche Bewertung erhält die bisherige
+Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
+entscheiden und erhält eigene Merkmale für die Grenzen des Wissens.
+
+Über den aktuellen Zug hinaus schätzt die KI für jede bereits
+installierte Agenda getrennt, ob die regulären Entwicklungen und
+erforderlichen Geldklicks in das flexible Aktionsbudget des nächsten
+oder der beiden nächsten Corp-Züge passen. Dafür setzt sie den
+aktuellen sichtbaren Bedarf und die verbleibenden freien Credits an.
+Die Rechnung garantiert keine Wertung. Ein künftiger Kartenzug,
+Einkommen aus neu gezogenen Karten, Sonderaktionen oder eine
+bestimmte Runner-Reaktion sind nicht vorweggenommen.
+
 ### Deterministische Bewertung im Simulator
 
 Die [Regel](../../../packages/ai/src/plans/corp-strategy-evaluation.ts)
-`corp-strategy-deterministic-v1` arbeitet auf den unveränderlichen
+`corp-strategy-deterministic-v2` arbeitet auf den unveränderlichen
 Alternativen. `evaluateDeterministicCorpStrategy` liefert die Werte.
 `explainCorpStrategy` zerlegt dieselbe Rechnung pro Angebot in acht
-Beiträge. Die Summe ist ein relativer Vergleichswert innerhalb dieser
-Entscheidung. Sie ist keine geschätzte Gewinnwahrscheinlichkeit.
+Grundbeiträge und den Beitrag aus Kartenfähigkeiten. Die Summe ist ein
+relativer Vergleichswert innerhalb dieser Entscheidung. Sie ist keine geschätzte Gewinnwahrscheinlichkeit.
 
 | Beitrag | Maßstab |
 | --- | --- |

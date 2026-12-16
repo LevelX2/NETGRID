@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 15.12.2026 · Aufgabenwahl im laufenden Spiel · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
+Stand 16.12.2026 · Stellungsbewertung und Zugvorschau · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -18,6 +18,13 @@ derselben Serie auf derselben KI-Fassung. Er reagiert frei auf die Corp.
 Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
+
+**Aktueller Versuch.** Der [Stellungsvergleich](#stellungswert-und-begrenzte-zugvorschau)
+prüft erstmals im laufenden Spiel auch Aktionen, die erst nach einem
+Geldzufluss legal werden. Auf 40 gemeinsamen Prüfstarts gewinnt die
+bisherige Corp 31-mal, die neue Regel 29-mal und das Paarmodell 27-mal.
+Der nächste Versuch soll messen, wann eine geplante Fortsetzung
+tatsächlich ausgeführt oder mit gutem Grund neu gewählt wird.
 
 ## Fünf große Entwicklungsschritte
 
@@ -3311,6 +3318,187 @@ node scripts/corp-midgame-study.mjs $studie compare
 node --import tsx "$studie/regelvergleich.cjs"
 node --import tsx "$studie/modellpruefung.cjs"
 node --import tsx "$studie/kontrollverkauf.cjs"
+```
+
+## Stellungswert und begrenzte Zugvorschau
+
+**Entscheidung vom 16.12.2026.** Die bisherige Auswahl bleibt im
+normalen Spiel aktiv. Der [Stellungsvergleich](corp-plan-contracts.md#stellungsvergleich-nach-dem-ersten-schritt)
+erweitert die Vorschau deutlich. Weder das neue deterministische
+Verfahren noch das mit den neuen Merkmalen trainierte Modell erreicht
+den vorab geforderten Spielstärkegewinn.
+
+### Von der Geldaktion zur legalen Folge
+
+Die Planmodule liefern die Einstiege. Die Engine ermittelt die
+ausführbaren Fortsetzungen nach jeder projizierten Aktion neu. Die
+[Bewertungsregel](corp-plan-decisions.md#stellung-nach-einer-folge-bewerten)
+vergleicht die Differenz zwischen Ausgangslage und erreichter Stellung.
+Der Planer bindet nur die erste Aktion. Bereits gebundene Wertungen,
+Pflichten und geschützte Aufträge bleiben außerhalb dieses Vergleichs.
+
+Ein Regressionstest mit Syds ICE-Pfandhaus beginnt am betrachteten
+Entscheidungspunkt mit vier Credits. Der Geldklick bringt den fünften
+Credit. Danach ist die Operation für fünf Credits legal und die Corp
+hat nach der Auflösung neun Credits und einen verbleibenden Klick.
+Das Beispiel belegt die Berechnung. Es verpflichtet die KI nicht zur
+Operation, wenn ein anderer Weg eine günstigere Stellung verspricht.
+
+Die 135 vollständigen Referenzpartien liefern 2.064 freie Vergleiche
+mit 6.231 Angeboten und 18.575 geprüften Schritten. Die zusätzliche
+Suche prüft im Mittel neun Schritte pro Vergleich und erreicht bei
+227 Vergleichen die Grenze von 24 mit noch offenen Zweigen.
+
+| Befund in denselben Referenzstellungen | Anzahl |
+| --- | ---: |
+| Alle bisherigen Vorschläge enden nach einer Aktion | 1.339 |
+| Davon mit neu belegter Folge | 863 |
+| Kein mehrschrittiger Weg in der neuen Vorschau | 477 |
+| Vergleiche mit mindestens einem messbaren Runner-Fenster nach einer Aktion | 1.815 |
+| Vollständig vergleichbare Zugenden für alle Einstiege | 926 |
+| Angebote mit zuvor unbezahlbarer Folgeaktion | 30 |
+| Davon mit Finanzierung im bevorzugten Weg | 14 |
+
+Die Vorschauen enthalten 1.403 Wege mit einer, 1.847 mit zwei,
+2.086 mit drei und elf mit vier Aktionen. Für 884 Angebote gibt es
+keine projizierte Folgeposition. 588 enden an einer Informationsgrenze,
+296 an einer hier nicht unterstützten Aktionsart. Auch ein vollständig
+ausgegebener Klickvorrat kann eine offene Abwurfentscheidung hinterlassen.
+Ein unbekanntes Risiko darf keinen Vorteil gegenüber einem gemessenen
+Angriffsfenster bringen. Die Messung beider Suchen erfolgt auf denselben
+Einstiegen. Wege der älteren Suche können außerhalb der engeren
+Engine-Vorschau liegen.
+
+Bei 19 Angeboten öffnet sich eine Operation, bei elf eine Entwicklung
+einer Agenda. Die bisherige KI wählt 16 der 30 Einstiege. Zehnmal folgt
+tatsächlich eine passende Zahlung im erwarteten Ablauf. Das erkennt
+man an Aktionsart und Restmitteln. Gleiche Kosten verschiedener Karten
+oder Ziele sind damit nicht unterscheidbar.
+
+### Entwicklung und getrennte Prüfung
+
+Die Serie verwendet die zwölf Paarungen des vorigen Versuchs mit
+neuen Seeds. Acht Entwicklungspaarungen liefern je zwölf Starts, vier
+weitere Paarungen mit getrennten Corp- und Runner-Decks je zehn.
+Gespielt wurde Unlimited bis sieben Punkte, beidseitig schwer,
+ausschließlich mit stabilen Sets. Die Runner-Logik blieb unverändert.
+
+Die Referenz R hält an ihrer bisherigen Wahl fest. A ändert genau
+einen freien ersten Befehl und spielt danach wieder regulär.
+Vorrang für Vergleiche innerhalb einer Aufgabe und zwischen Aufgaben
+wechselt je Runde und Paarung. Innerhalb der Gruppe bevorzugt die
+Stichprobe neu bezahlbare Aktionen und längere Wege. Die Eingaben
+enthalten weder die spätere Wahl noch den Ausgang der Partie.
+
+- Sechs Entwicklungsstarts bieten keinen geeigneten Vergleich.
+  Start 68 bricht nach 363 unabhängig bestätigten Befehlen ab.
+  Bei einer temporären Begegnung meldet die Engine dem Runner das
+  aktive, bekannte, ungerezzte ICE mit gebundener Projektion. Der
+  Leser für `runnerTrashPreventionQuote` verlangt ein gerezztes ICE.
+  Der Start erhält keinen Ersatz, Sieger oder Trainingswert.
+- 89 vollständige Paare umfassen 46 Vergleiche innerhalb einer Aufgabe
+  und 43 zwischen Aufgaben. Neun enthalten ein Angebot mit neu
+  finanzierter Folge. Drei Gegenwahlen gewinnen zusätzlich, acht
+  verlieren einen bisherigen Sieg und 78 behalten denselben Sieger.
+- Das symmetrische lineare Paarmodell M verwendet 100 Merkmale, davon
+  20 neue zur Zugfolge, Finanzierbarkeit, zeitlichen Reichweite und
+  Runner-Gefahr. 69 Merkmale unterscheiden mindestens ein Paar, 47
+  mindestens eines mit Siegerwechsel. Alle 89 Paare unterscheiden
+  sich im Merkmalsvektor. Modell und Datenaufteilung wurden vor dem
+  ersten Prüfstart festgelegt. Die elf Siegerwechsel erlauben keine
+  belastbare Abstimmung vieler einzelner Gewichte.
+
+In den 40 Prüfstarts wählen D und M fortlaufend an jeder freien Stelle.
+D vergleicht nur vollständige, gemeinsam bewertbare Zugenden. Bei
+unvollständiger Evidenz gibt D allen Angeboten denselben Wert.
+Für M sind die Tiefe und der Wissensstand eigene Eingaben. Seine
+Bewertung ist auch bei unvollständigen Wegen aktiv.
+
+| Corp-Deck | Starts | Siege R | Siege D | Siege M |
+| --- | ---: | ---: | ---: | ---: |
+| Dr. Dreffs letzte Visite | 10 | 9 | 9 | 7 |
+| Neon Escrow | 10 | 9 | 7 | 7 |
+| Original Speed v1.0 | 10 | 3 | 4 | 3 |
+| TRQ 10 – ASD / Corp War – Yves Savonet | 10 | 10 | 9 | 10 |
+| Gesamt | 40 | 31 | 29 | 27 |
+
+D gewinnt zwei zuvor verlorene Spiele und verliert vier bisherige
+Siege. Die Differenz beträgt −5 Prozentpunkte mit einem 95-%-Intervall
+von −22,5 bis +10. M gewinnt kein Spiel zusätzlich und verliert vier
+Siege. Der Unterschied beträgt −10 Prozentpunkte mit einem Intervall
+von −25 bis 0. Die 10.000 gepaarten Ziehungen betreffen zuerst
+Paarungen, dann Starts innerhalb der Paarung. Vier Prüfpaarungen
+reichen nur für eine grobe Einschätzung der Übertragbarkeit.
+
+### Entscheidung und tatsächliche Ausführung
+
+D erreicht 717 freie Vergleiche mit 376 vollständig vergleichbaren
+Zugenden. Von 136 anderen Anfangsbefehlen ändern 108 die Aufgabe.
+55-mal wechselt die Wahl von Wertung zu Wirtschaft. M ändert 650 von
+937 freien Anfangsbefehlen, darunter 445 Aufgabenwechsel.
+
+Bei D liefern 83 geänderte Einstiege eine mehrschrittige Vorschau.
+54-mal passt der nächste reale Schritt und 50-mal die gesamte Folge.
+Bei M stimmen 147 von 391 mehrschrittigen Vorschauen nach einem
+geänderten Einstieg vollständig überein. Verglichen werden unmittelbar
+aufeinanderfolgende Aktionsarten, Restklicks und Guthaben im selben
+Zug. Eine abweichende Folge kann sich durch neue Informationen,
+eine notwendige Reaktion oder eine neue Priorisierung erklären.
+Diese Messung trennt die Gründe noch nicht.
+
+- In Prüfstart 36 bewertet D zwei Installationen. Nach der ersten
+  Installation nimmt die Corp einen Credit.
+- In Prüfstart 34 geht D vom Aufbau des Wertungsforts auf drei
+  Geldklicks über und führt alle drei aus. Beide Starts gehen
+  gegenüber der bisherigen Wahl verloren. Der erste Unterschied
+  allein erklärt den Siegerwechsel nicht.
+
+Bei festgehaltenen Wegen auf allen 2.064 freien Referenzstellungen
+würde D 309-mal einen anderen Einstieg wählen. Lässt man jeweils
+einen Beitrag weg, ändert die Finanzierung 165 Entscheidungen,
+das Zugriffsrisiko 49, die Kartenfähigkeiten 31, die Zeit bis zur
+Wertung 25 und die Deckgewichtung 14. Die Zählungen überschneiden
+sich. Diese Gegenrechnung misst den Einfluss auf die Auswahl.
+Sie misst keinen isolierten Spielstärkegewinn.
+
+**Nächster Versuch.** Der gewählte Einstieg soll einen prüfbaren
+Folgeauftrag mit Ziel, Kosten, Mindestreserve und Abbruchgrund
+mitgeben. Beim nächsten echten Klick vergleicht die Metaebene die
+weiterhin legale Fortsetzung mit den neuen Angeboten. Sie muss
+kenntlich machen, welche zusätzliche Aktion durch einen Geldklick
+erreichbar wird. Zuerst gezielt die Wechsel von Wertung zu Wirtschaft,
+gleich teure Ziele und die Fälle mit abweichender Folge untersuchen.
+Ein eigener Vergleich mit gleicher Suchbreite trennt die Wirkung der
+Planbindung von einer Änderung der Bewertungsgewichte.
+
+### Nachweise zum Stellungsvergleich
+
+Paarungen 1381 bis 1392 auf `19e065be8d`. 304 vollständige Verläufe
+mit 75.192 Befehlen bestanden die unabhängige Engine-Wiederholung.
+Der Verlauf bis zum Abbruch von Start 68 zählt separat. Im ersten Anlauf
+auf `9018473448` war eine vorberechnete Risikoprojektion zum Abwarten
+vorausgesetzt. Die Engine berechnet das Zugende jetzt direkt. Der
+gesamte Versuch wurde mit denselben Seeds neu gestartet. Ausschließlich
+der neue Lauf ging in die Auswertung ein.
+
+Der lokale Bericht liegt unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Stellungswert.html`.
+Das Archiv `Corporation-Stellungswert.zip` bündelt Versuchsplan,
+Modell, getrennte Eingaben und Ziele, Prüfskripte, Ergebnis und
+Prüfsummen. Die vollständigen Partien liegen separat im selben Ordner.
+Zur Reproduktion am gebundenen Quellstand mit den lokalen Daten dienen
+folgende Aufrufe.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-stellungswert-20261216-b'
+node scripts/corp-midgame-study.mjs $studie train
+node scripts/corp-midgame-study.mjs $studie compare
+node --import tsx "$studie/regelvergleich.cjs"
+node --import tsx "$studie/modellpruefung.cjs"
+node --import tsx "$studie/wirkung.cjs"
+python -B -X utf8 "$studie/folgen.py"
+python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/archiv.py"
 ```
 
 ## 5. Beobachtung im Selbstspiel
