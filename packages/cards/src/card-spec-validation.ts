@@ -96,6 +96,7 @@ const ENGINE_KEY_LIST = [
   "runnerAgendaSubtypeLicense",
   "runnerAgendaScoreLicense",
   "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
@@ -837,6 +838,18 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.runnerTrashBadPublicityLimit !== 4
     )
       invalid(path, "invalid corp damage control node");
+  }
+  if (engine.runnerInstalledCorpTrashProhibition !== undefined) {
+    const path = "$cardSpec.engine.runnerInstalledCorpTrashProhibition";
+    const rule = closedObject(
+      engine.runnerInstalledCorpTrashProhibition,
+      new Set(["kind"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" || identity.cardType !== "resource" ||
+      !["protect_installed_runner_hardware", "protect_other_installed_runner_resources"].includes(String(rule.kind))
+    ) invalid(path, "invalid installed runner trash prohibition");
   }
   if (engine.runnerScoreBonusInterrupt !== undefined) {
     const path = "$cardSpec.engine.runnerScoreBonusInterrupt";

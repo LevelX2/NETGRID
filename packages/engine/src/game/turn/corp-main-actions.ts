@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
@@ -752,7 +753,11 @@ export function buildCorpMainActions(
     corpGeneralCreditAvailability(state) >= taggedResourceCost.credits
   ) {
     for (const id of state.runner.rig.resources) {
-      if (isRunnerTerritory(state, id)) continue;
+      if (
+        isRunnerTerritory(state, id) ||
+        runnerCorpTrashProhibition(state, id, "corp")
+      )
+        continue;
       const hiddenResource = isConcealedRunnerResource(state, id);
       const resourceSlotId = hiddenResource
         ? hiddenRunnerResourceSlotId(state, id)
@@ -802,7 +807,9 @@ export function buildCorpMainActions(
       !corpTrashAbility ||
       corpTrashAbility.timing !== "corp_main" ||
       corpTrashAbility.target !== "source" ||
-      corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits
+      corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits ||
+      (corpTrashAbility.kind === "corp_trash_installed_runner_resource" &&
+        runnerCorpTrashProhibition(state, id, "corp"))
     ) {
       continue;
     }

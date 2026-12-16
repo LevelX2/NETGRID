@@ -1,3 +1,4 @@
+import { corpRemovalWouldLeaveSameTrashShield } from "../runner/defense-recovery/installed-trash-shield";
 import { removingAgendaLockWouldGiveRunnerVictory } from "../corp/punish/agenda-lock-removal";
 import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
 import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
@@ -255,6 +256,21 @@ export function collectCorpActionDispositions(
         candidate.actionId,
         "corp.punish_campaign",
         "removing_runner_agenda_lock_would_immediately_lose",
+      );
+      continue;
+    }
+
+    if (
+      candidate.semanticActionType === "tag.trash_runner_resource" &&
+      corpRemovalWouldLeaveSameTrashShield(
+        input,
+        facts.candidateTargetIds(candidate)[0],
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "removing_runner_trash_shield_would_leave_same_protection",
       );
       continue;
     }

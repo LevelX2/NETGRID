@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "3a572047f8ac12b45d5c061be7d8ca415278bf20b96f1edaa9b629e65243a235",
+    "artworkManifest": "9e7f78d46611f16dc8f0990aee04bdf1c6f691bc51f848e3b98d77790c6afc86",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "861b4e9ff852d10f15c51d4636771f0294aa947c4b1e0b166e226344a077d34b",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2063,6 +2063,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-en-e9232e00110e2efc.webp",
         "sha256": "e9232e00110e2efc0c723da840bf24de5c543334738b1902b951c8ac403d84c3"
+      }
+    },
+    {
+      "cardId": 1296,
+      "printingId": "repeat_intrusion_patterns_rip-r063",
+      "printedSpecSHA256": "d303fe36721cd27d9ac5928233fc21bb521d13491708b8ab5d0801fdda0a290b",
+      "title": {
+        "de": "Lylewood, freier Techniker",
+        "en": "Lylewood, Private Operator"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-de-1928925102c42fb5.webp",
+        "sha256": "1928925102c42fb534027114890d0527b038493933313354fbdbcdec5d0a279e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-en-43008a9100c83247.webp",
+        "sha256": "43008a9100c83247eb2d4b348b1fc0de7a6b6b33f024400c939a58556083bd7e"
       }
     }
   ]

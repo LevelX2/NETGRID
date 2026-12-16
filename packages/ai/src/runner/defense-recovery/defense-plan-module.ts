@@ -305,6 +305,8 @@ function defensePhase(
     openPhases.push("back_up_trashed_programs");
   if (signals.negotiatedChoiceBinding) openPhases.push("negotiated_response");
   if (signals.scoreBonusBinding) openPhases.push("score_bonus_response");
+  if (signals.trashShieldInstallActionId)
+    openPhases.push("install_runner_trash_shield");
   if (signals.scoreBonusInstallActionId)
     openPhases.push("install_score_bonus_interrupt");
   if (signals.negotiatedInitiatorActionId) openPhases.push("negotiate_offer");
@@ -514,6 +516,8 @@ function defenseCandidates(
         return signals.agendaScoreLicenseInstallActionId === candidate.actionId;
       if (phase === "negotiate_offer")
         return signals.negotiatedInitiatorActionId === candidate.actionId;
+      if (phase === "install_runner_trash_shield")
+        return signals.trashShieldInstallActionId === candidate.actionId;
       if (phase === "score_bonus_response")
         return signals.scoreBonusBinding?.actionId === candidate.actionId;
       if (phase === "install_score_bonus_interrupt")
@@ -761,26 +765,40 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
     ).map((entry) => entry.candidate.actionId),
   );
   const handBufferActionIds = new Set(params.signals.handBufferActionIds ?? []);
-  // The need remains resident; only its current head is deferred while this
-  // same owner resolves an earlier defense phase. A separate admitted purpose
-  // may still materialize the identical LegalAction.
-  return params.actionCandidates.flatMap((candidate) =>
-    handBufferActionIds.has(candidate.actionId) &&
-    !currentPhaseActionIds.has(candidate.actionId) &&
-    !params.independentlyOwnedActionIds.has(candidate.actionId) &&
-    !params.actionDispositions?.some(
-      (entry) => entry.actionId === candidate.actionId,
-    )
+  const deferredDefenseSupport = new Set(
+    phase === "install_runner_trash_shield"
       ? [
-          {
-            actionId: candidate.actionId,
-            disposition: "explicitly_nonproductive" as const,
-            ownerModuleId: "runner.defense_and_recovery" as const,
-            evidenceCode: `runner_hand_buffer_deferred_for_current_defense_phase:${phase}`,
-          },
+          ...(params.signals.defenseSupportInstallActionIds ?? []),
+          ...(params.signals.nextCorpTurnCapacityInstallActionIds ?? []),
         ]
       : [],
   );
+  // A deferred head stays available to any independent, currently admitted plan.
+  return params.actionCandidates.flatMap(({ actionId }) => {
+    if (
+      currentPhaseActionIds.has(actionId) ||
+      params.independentlyOwnedActionIds.has(actionId) ||
+      params.actionDispositions?.some((entry) => entry.actionId === actionId)
+    )
+      return [];
+    const evidenceCode = handBufferActionIds.has(actionId)
+      ? `runner_hand_buffer_deferred_for_current_defense_phase:${phase}`
+      : deferredDefenseSupport.has(actionId)
+        ? "runner_defense_support_install_deferred_for_current_trash_shield"
+        : actionId === params.signals.trashShieldInstallActionId
+          ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
+          : undefined;
+    return evidenceCode
+      ? [
+          {
+            actionId,
+            disposition: "explicitly_nonproductive" as const,
+            ownerModuleId: "runner.defense_and_recovery" as const,
+            evidenceCode,
+          },
+        ]
+      : [];
+  });
 }
 
 function defenseCapability(
@@ -819,6 +837,11 @@ function defenseCapability(
           candidates.map((entry) => entry.candidate.semanticActionType),
         ),
       ],
+    };
+  if (phase === "install_runner_trash_shield")
+    return {
+      capabilityId: "install_runner_trash_shield",
+      semanticActionTypes: ["install.card"],
     };
   if (phase === "score_bonus_response")
     return {
@@ -938,6 +961,7 @@ function defensePhaseValue(
     return 1_000;
   if (phase === "negotiate_offer") return 240;
   if (phase === "score_bonus_response") return 900;
+  if (phase === "install_runner_trash_shield") return 290;
   if (phase === "install_score_bonus_interrupt") return 280;
   if (phase === "install_agenda_score_license") return 260;
   if (phase === "prevent_damage") return 100;
@@ -999,6 +1023,7 @@ function defensePriorityClass(
     return signals.negotiatedInitiatorLowPool ? "P3" : "P4";
   if (
     phase === "install_agenda_score_license" ||
+    phase === "install_runner_trash_shield" ||
     phase === "install_score_bonus_interrupt"
   )
     return "P3";

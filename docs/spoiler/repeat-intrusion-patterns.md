@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 134 spielbar · 20 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 135 spielbar · 19 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 66 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 67 von 77 Karten spielbar
 
 ### Programm
 
@@ -1462,7 +1462,7 @@ The Corp may trash Linc, Patchman by taking an action to spend [2].
 
 #### RIP-R063 · Lylewood, freier Techniker / Lylewood, Private Operator
 
-**Ressource – Cyberpunk / Tech** · Installation 2 · Common · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 3
+**Ressource – Cyberpunk / Tech** · Installation 2 · Common · [ID 1296](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r063_lylewood-private-operator.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 3
 
 **DE** Solange mindestens eine Kopie von „Lylewood, freier Techniker“ im Spiel ist, kann die Korp keine deiner Hardwarekarten trashen.<br>
 Die Korp darf eine Aktion ausgeben und [2] zahlen, um „Lylewood, freier Techniker“ zu trashen.

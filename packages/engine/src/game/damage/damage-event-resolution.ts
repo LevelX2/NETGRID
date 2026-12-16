@@ -1,4 +1,8 @@
 import {
+  recordRunnerCorpTrashProhibition,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
+import {
   finishRunnerStackRecall,
   RUNNER_STACK_RECALL_TRASH,
 } from "../state/runner-stack-recall";
@@ -698,6 +702,13 @@ export function resolveRunnerInstalledTrashImminentEvent(
     throw new Error("Nur Runner-Trash-ImminentEvents koennen Trash aufloesen.");
   const targetIds = trashTargetIdsFromEvent(event);
   const prevented = new Set(preventedTargetIds);
+  for (const id of targetIds) {
+    const shield = runnerCorpTrashProhibition(state, id, event.controller);
+    if (shield) {
+      prevented.add(id);
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, id);
+    }
+  }
   const trashedDefinitionIds: CardDefinitionId[] = [];
   const resolvedTargetIds = targetIds.filter(
     (targetId) =>
@@ -796,8 +807,8 @@ export function resolveRunnerInstalledTrashImminentEvent(
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    preventedTrashCount: preventedTargetIds.length,
-    preventedPublicCardDefinitionIds: preventedTargetIds
+    preventedTrashCount: prevented.size,
+    preventedPublicCardDefinitionIds: [...prevented]
       .filter((id) => state.cardInstances[id]?.faceup === true)
       .map((id) => definitionFor(state, id).id)
       .join(","),
@@ -855,7 +866,7 @@ export function resolveRunnerInstalledTrashImminentEvent(
   };
   return {
     originalCount: targetIds.length,
-    preventedCount: preventedTargetIds.length,
+    preventedCount: prevented.size,
     trashedCount,
   };
 }

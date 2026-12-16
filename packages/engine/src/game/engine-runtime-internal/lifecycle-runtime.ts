@@ -1,3 +1,7 @@
+import {
+  recordRunnerCorpTrashProhibition,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isRunnerTerritory } from "../turn/runner-territory";
 import {
@@ -79,11 +83,13 @@ export function createLifecycleRuntime(
     legalAction?: LegalAction,
     trashController?: Side | "system",
   ): void {
-    if (
-      (trashController ?? legalAction?.side ?? state.activeSide) === "corp" &&
-      isRunnerTerritory(state, cardId)
-    )
+    const actor = trashController ?? legalAction?.side ?? state.activeSide;
+    if (actor === "corp" && isRunnerTerritory(state, cardId)) return;
+    const shield = runnerCorpTrashProhibition(state, cardId, actor);
+    if (shield) {
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, cardId);
       return;
+    }
     const definition = deps.definitionFor(state, cardId);
     const sourceInstance = deps.mustInstance(state.cardInstances, cardId);
     if (
@@ -177,7 +183,14 @@ export function createLifecycleRuntime(
     const uniqueIds = [...new Set(cardIds)];
     if (uniqueIds.length !== cardIds.length)
       throw new Error("Ein Batch-Trash darf eine Karte nur einmal enthalten.");
-    const snapshots = uniqueIds.map((cardId) => {
+    const actor = trashController ?? legalAction?.side ?? state.activeSide;
+    const allowed = uniqueIds.filter((cardId) => {
+      const shield = runnerCorpTrashProhibition(state, cardId, actor);
+      if (!shield) return true;
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, cardId);
+      return false;
+    });
+    const snapshots = allowed.map((cardId) => {
       const definition = deps.definitionFor(state, cardId);
       if (
         definition.type !== "hardware" &&
@@ -298,7 +311,7 @@ export function createLifecycleRuntime(
       "on_leave_play",
     );
     for (const hostedId of deps.hostedCardsOn(state, cardId))
-      trashRunnerInstalledCardToHeap(state, hostedId, legalAction);
+      trashRunnerInstalledCardToHeap(state, hostedId, legalAction, "system");
     moveRunnerInstalledCardToDestination(state, cardId, "removed_from_game");
   }
 

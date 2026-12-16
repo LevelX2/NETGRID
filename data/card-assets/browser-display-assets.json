@@ -7253,6 +7253,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-de-147254538da57c82.webp",
               "sha256": "147254538da57c82d6ecf407f5b702c8a699edc1b536c56747c5f84089baa317"
             }
+          },
+          {
+            "cardId": 1296,
+            "printingId": "repeat_intrusion_patterns_rip-r063",
+            "title": {
+              "de": "Lylewood, freier Techniker",
+              "en": "Lylewood, Private Operator"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-en-43008a9100c83247.webp",
+              "sha256": "43008a9100c83247eb2d4b348b1fc0de7a6b6b33f024400c939a58556083bd7e"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-de-1928925102c42fb5.webp",
+              "sha256": "1928925102c42fb534027114890d0527b038493933313354fbdbcdec5d0a279e"
+            }
           }
         ]
       }

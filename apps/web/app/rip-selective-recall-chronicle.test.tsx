@@ -1,5 +1,6 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
+import { toCorpTurnFromRunnerMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -8,6 +9,7 @@ import {
   chooseRecallTarget,
   makeStackRecallFixture,
   playSelectiveRecall,
+  prepareLylewood,
 } from "../../../tests/cards/negotiated-exchange/stack-recall-fixture";
 import { choiceOptionPresentationLabel } from "./action-board/choice-option";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -72,6 +74,46 @@ it.each([
         .replace(/\s+/gu, " ");
       expect(html).toContain(installed);
       expect(html).toContain(stack);
+    }
+  },
+);
+
+it.each([
+  ["de", de, "vor Korp-Trash"],
+  ["en", en, "prevents the Corp from trashing"],
+  ["fr", fr, "empêche la Corpo de détruire"],
+] as const)(
+  "shows Lylewood's actual retained hardware in the %s chronicle of both players",
+  (locale, messages, protection) => {
+    const f = prepareLylewood(1);
+    const corp = toCorpTurnFromRunnerMain(f.runner);
+    const after = chooseRecallTarget(
+      playSelectiveRecall(corp, f.source),
+      bufferCore,
+    );
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
+    );
+    for (const side of ["corp", "runner"] as const) {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <ChroniclePanel
+            events={getPlayerView(after, side).publicEvents.slice(-1)}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={cards}
+            displayMode="text-card"
+            detailMode="full"
+            cardLanguage={locale === "de" ? "de" : "en"}
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      )
+        .replace(/<[^>]+>/gu, " ")
+        .replace(/\s+/gu, " ");
+      expect(html).toContain("Lylewood");
+      expect(html).toContain(protection);
+      expect(html).not.toContain(f.installed[0]);
     }
   },
 );

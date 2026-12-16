@@ -3533,6 +3533,8 @@
       "licensePublicityRemoved": "{source}: Nach dem Lizenz-Trash entfernte schlechte Publicity: {amount}; verbleibend: {total}.",
       "damageControlVirusRemoved": "{source}: Die Korp zahlt {paid} Credits und entfernt den gewählten {counter}-Marker. Verbleibend: {remaining}.",
       "damageControlIceSaved": "{source} hat für {amount} Credits verhindert, dass {target} getrasht wurde.",
+      "installedTrashProhibited": "{source} schützt {target} vor Korp-Trash.",
+      "hiddenInstalledTrashProhibited": "{source} schützt eine installierte Karte vor Korp-Trash.",
       "damageControlHiddenIceSaved": "{source} hat für {amount} Credits verhindert, dass ein ICE getrasht wurde.",
       "corpHqInstallSequence": "Installation {index} von 3 aus dem HQ; normale Installationskosten: {credits}.",
       "damageControlPublicityRemoved": "Schlechte Publicity entfernt: {amount}; verbleibend: {remaining}.",
