@@ -1,3 +1,6 @@
+import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
+import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import {
   resumeSwappedIceRez,
   resolveInstalledIceSwapChoice,
@@ -1137,6 +1140,24 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       runner: {
+        resolveRunnerTemporaryConnectionChoice: (state, action, player) =>
+          resolveRunnerTemporaryConnectionChoice(
+            deps.installCardHost(state),
+            action,
+            player,
+          ),
+        resolveRunnerUninstallForStackInstall: (state, action, player) =>
+          resolveRunnerUninstallForStackInstall(state, action, player, {
+            returnInstalledProgramsToGrip: (ids) => {
+              deps.returnRunnerInstalledProgramsToGripForAccess(state, ids);
+            },
+            searchActivationHost: () =>
+              deps.hiddenZoneSearchActivationHandlerHost(state, action),
+          }),
+        resolveRunnerEndProgramRoll: (state, action, player) =>
+          resolveRunnerEndProgramRoll(state, action, player, (ids) =>
+            deps.returnRunnerInstalledProgramsToGripForAccess(state, ids),
+          ),
         resolveRunnerProgramTrashBeforeInstallChoice:
           deps.resolveRunnerProgramTrashBeforeInstallChoice,
         resolveRunnerMemoryCheckpointChoice: (

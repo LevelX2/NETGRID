@@ -1,6 +1,3 @@
-import { startRunnerTemporaryConnectionChoice } from "../game/choices/runner-stack-connection-choice";
-import { startRunnerUninstallForStackInstall } from "../game/choices/runner-uninstall-for-stack-install";
-import { startBadPublicityTrade } from "../game/choices/bad-publicity-trade";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -404,21 +401,27 @@ export function executeOnPlayCardImplementationAbility(
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
       startRunnerTemporaryConnectionChoice: () =>
-        startRunnerTemporaryConnectionChoice(
+        deps.startRunnerTemporaryConnectionChoice(
           state,
           legalAction,
           cardId,
           definition.id,
         ),
       startRunnerUninstallForStackInstall: () =>
-        startRunnerUninstallForStackInstall(
+        deps.startRunnerUninstallForStackInstall(
           state,
           legalAction,
           cardId,
           definition.id,
         ),
       startBadPublicityTrade: (mode) =>
-        startBadPublicityTrade(state, legalAction, cardId, definition.id, mode),
+        deps.startBadPublicityTrade(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          mode,
+        ),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>

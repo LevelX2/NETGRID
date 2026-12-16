@@ -108,6 +108,9 @@ export type PendingChoiceResolutionHost = {
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
   };
   runner: {
+    resolveRunnerTemporaryConnectionChoice: ResolveChoice;
+    resolveRunnerUninstallForStackInstall: ResolveChoice;
+    resolveRunnerEndProgramRoll: ResolveChoice;
     resolveRunnerProgramTrashBeforeInstallChoice: ResolveChoice;
     resolveRunnerMemoryCheckpointChoice: ResolveChoice;
     resolveDelayedInstallStartTurnChoice: ResolveChoice;

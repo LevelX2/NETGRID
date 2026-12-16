@@ -1,3 +1,6 @@
+import { startRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
+import { startRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { startBadPublicityTrade } from "../choices/bad-publicity-trade";
 import { queueRequiredInstallRun } from "../run/required-install-run";
 import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -86,6 +89,9 @@ export function createGameCardImplementationRuntimeDeps(
         ),
       };
     },
+    startRunnerTemporaryConnectionChoice,
+    startRunnerUninstallForStackInstall,
+    startBadPublicityTrade,
     canStartCorpHandArchiveAbility,
     startCorpHandArchiveAbility,
     corpGeneralCreditAvailability,

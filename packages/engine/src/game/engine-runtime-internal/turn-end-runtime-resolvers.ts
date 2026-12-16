@@ -302,7 +302,11 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     if (side === "runner") {
       if (advanceRunnerEndProgramRoll(state, legalAction)) return;
-      resolveTemporaryConnectionReturns(state, legalAction);
+      resolveTemporaryConnectionReturns(
+        state,
+        legalAction,
+        deps.returnRunnerInstalledCardToGrip,
+      );
       expireRunnerHardwareInstallAction(state);
       expireRunnerHardwareReserve(state, legalAction);
       delete state.paidScoredFortIceStrength;

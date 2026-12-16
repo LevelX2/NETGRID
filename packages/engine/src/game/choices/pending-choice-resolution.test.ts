@@ -12,7 +12,46 @@ import {
   type PendingChoiceResolutionHost,
 } from "./pending-choice-resolution";
 
+import { RUNNER_END_PROGRAM_ROLL_SOURCE } from "../turn/runner-end-program-roll";
+import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
+import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
+
 describe("pending choice resolution", () => {
+  it.each([
+    [
+      RUNNER_TEMPORARY_CONNECTION_CHOICE,
+      "resolveRunnerTemporaryConnectionChoice",
+    ],
+    [
+      RUNNER_UNINSTALL_FOR_STACK_INSTALL,
+      "resolveRunnerUninstallForStackInstall",
+    ],
+    [RUNNER_END_PROGRAM_ROLL_SOURCE, "resolveRunnerEndProgramRoll"],
+  ] as const)(
+    "dispatches %s through its explicit Runner host",
+    (source, handler) => {
+      const state = stateWithChoice("runner_domain_choice", source);
+      const resolve = vi.fn();
+      const resume = vi.fn();
+      const action = choiceAction("runner_domain_choice");
+      const player = playerChoice("runner_domain_choice");
+      resolvePendingChoice(
+        pendingChoiceHost(state, {
+          runner: { [handler]: resolve },
+          turn: { resumeRunnerEndTurnAfterDamage: resume },
+        }),
+        action,
+        player,
+      );
+      expect(resolve).toHaveBeenCalledExactlyOnceWith(state, action, player);
+      if (source === RUNNER_END_PROGRAM_ROLL_SOURCE) {
+        expect(resume).toHaveBeenCalledExactlyOnceWith(state, action);
+      } else {
+        expect(resume).not.toHaveBeenCalled();
+      }
+    },
+  );
+
   it("throws the existing error when the choice is not open", () => {
     const state = stateWithChoice("choice_1", "unknown.source");
 
@@ -331,6 +370,7 @@ function pendingChoiceHost(
     setup: Partial<PendingChoiceResolutionHost["setup"]>;
     hiddenZone: Partial<PendingChoiceResolutionHost["hiddenZone"]>;
     runner: Partial<PendingChoiceResolutionHost["runner"]>;
+    turn: Partial<PendingChoiceResolutionHost["turn"]>;
   }> = {},
 ): PendingChoiceResolutionHost {
   const unexpected = (name: string) => () => {
@@ -468,6 +508,13 @@ function pendingChoiceHost(
       handleScoredAgendaFlowChoice: unhandled,
     },
     runner: {
+      resolveRunnerTemporaryConnectionChoice: unexpected(
+        "resolveRunnerTemporaryConnectionChoice",
+      ),
+      resolveRunnerUninstallForStackInstall: unexpected(
+        "resolveRunnerUninstallForStackInstall",
+      ),
+      resolveRunnerEndProgramRoll: unexpected("resolveRunnerEndProgramRoll"),
       resolveRunnerProgramTrashBeforeInstallChoice: unexpected(
         "resolveRunnerProgramTrashBeforeInstallChoice",
       ),
@@ -577,6 +624,7 @@ function pendingChoiceHost(
       ),
     },
     turn: {
+      ...overrides.turn,
       resolveCorpStartOfTurnOrderChoice: unexpected(
         "resolveCorpStartOfTurnOrderChoice",
       ),

@@ -1,4 +1,4 @@
-import { lastCorpTurnScoring } from "../corp/recent-corp-agenda-score";
+import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
   restrictedActionGrant,

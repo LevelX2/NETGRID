@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { apply, assertReplay, offers, paid, ready } from "./fixture";
-import { lastCorpTurnScoring } from "../../../packages/engine/src/game/corp/recent-corp-agenda-score";
+import { lastCorpTurnScoring } from "../../../packages/engine/src/mechanics/recent-corp-agenda-score";
 
 it("does not count a non-Asset or accept C034 point payment as a scoring event", () => {
   const f = ready({ asset: false, pay: true });
