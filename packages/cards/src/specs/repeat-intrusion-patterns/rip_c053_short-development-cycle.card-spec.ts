@@ -13,7 +13,7 @@ export const cardSpec = {
     rulesText: "Gain an action. Draw a card.",
     localizations: {
       de: {
-        title: "Short Development Cycle",
+        title: "Kurzer Entwicklungszyklus",
         rulesText: "Erhalte eine Aktion. Ziehe eine Karte.",
       },
     },
