@@ -427,6 +427,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationEffectKind",
   "damageControlMinCounterImpact",
   "damageControlInstallCount",
+  "localCorpInstallThenDie",
   "sparePartMemoryBonus",
   "reserveTradeFromZone",
   "reserveTradeDecline",

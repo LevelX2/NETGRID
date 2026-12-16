@@ -452,6 +452,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose the virus counter the Corp will remove.",
   choicePromptDamageControlIce: "Prevent the Runner from trashing this ICE?",
   choicePromptDamageControlPublicity: "Remove up to four Bad Publicity points.",
+  choicePromptLocalInstallDie: "Choose a card to install in this fort.",
+  choicePromptLocalDieAdvance: "Place one advancement counter on the card you just installed?",
+  choicePlaceLocalDieAdvance: "Place one advancement counter",
   choicePromptDamageControlInstall:
     "Choose the next HQ installation. Remaining: {remaining}.",
   choiceDamageControlVirus: "{location} · {counter}",
@@ -459,6 +462,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceDamageControlIcePay:
     "{card}: pay {amount} credits to prevent the trash",
   choiceDamageControlPublicity: "Remove {amount} Bad Publicity",
+  choiceLocalInstallDieIce: "{card} → {fort}, ICE position {position} · {cost} credits",
   choiceDamageControlInstall: "{card} → {fort} · {cost} credits",
   choicePromptStackRecall:
     "Privately select a card from the Runner’s stack. The grip is not searched.",
@@ -1386,6 +1390,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Verhindern, dass der Runner dieses ICE trasht?",
   choicePromptDamageControlPublicity:
     "Entferne bis zu vier Punkte schlechte Publicity.",
+  choicePromptLocalInstallDie: "Wähle eine Karte zur Installation in diesem Fort.",
+  choicePromptLocalDieAdvance: "Einen Entwicklungsmarker auf die gerade installierte Karte legen?",
+  choicePlaceLocalDieAdvance: "Einen Entwicklungsmarker legen",
   choicePromptDamageControlInstall:
     "Wähle die nächste Installation aus dem HQ. Verbleibend: {remaining}.",
   choiceDamageControlVirus: "{location} · {counter}",
@@ -1393,6 +1400,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDamageControlIcePay:
     "{card}: {amount} Credits zahlen, um den Trash zu verhindern",
   choiceDamageControlPublicity: "{amount} Punkte schlechte Publicity entfernen",
+  choiceLocalInstallDieIce: "{card} → {fort}, ICE-Position {position} · {cost} Credits",
   choiceDamageControlInstall: "{card} → {fort} · {cost} Credits",
   choicePromptStackRecall:
     "Wähle privat eine Karte aus dem Runner-Stack. Die Hand wird nicht durchsucht.",
@@ -2340,6 +2348,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptDamageControlIce: "Empêcher le Runner de détruire cette glace ?",
   choicePromptDamageControlPublicity:
     "Retirez jusqu’à quatre points de mauvaise publicité.",
+  choicePromptLocalInstallDie: "Choisissez une carte à installer dans ce fort.",
+  choicePromptLocalDieAdvance: "Placer un marqueur avancement sur la carte qui vient d’être installée ?",
+  choicePlaceLocalDieAdvance: "Placer un marqueur avancement",
   choicePromptDamageControlInstall:
     "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
   choiceDamageControlVirus: "{location} · {counter}",
@@ -2347,6 +2358,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDamageControlIcePay:
     "{card} : payer {amount} crédits pour empêcher la destruction",
   choiceDamageControlPublicity: "Retirer {amount} points de mauvaise publicité",
+  choiceLocalInstallDieIce: "{card} → {fort}, position {position} de la glace · {cost} crédits",
   choiceDamageControlInstall: "{card} → {fort} · {cost} crédits",
   choicePromptStackRecall:
     "Choisissez secrètement une carte dans la pile du Runner. Sa main n’est pas fouillée.",

@@ -129,6 +129,8 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "local_install_then_die_advance":
+      return actionPresentationText(locale, option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass");
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choiceDamageControlVirus", {
         location:
@@ -148,8 +150,10 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return actionPresentationText(locale, "choiceDamageControlPublicity", {
         amount: typeof option.value === "number" ? option.value : 0,
       });
+    case "local_install_then_die_install":
     case "corp_install_hq_in_sequence":
-      return actionPresentationText(locale, "choiceDamageControlInstall", {
+      return actionPresentationText(locale, metadata?.secondaryAmount !== undefined ? "choiceLocalInstallDieIce" : "choiceDamageControlInstall", {
+        position: metadata?.secondaryAmount ?? 0,
         card: cardTitle ?? option.label,
         fort: metadata?.targetServerId
           ? localizedServerDisplayLabel(

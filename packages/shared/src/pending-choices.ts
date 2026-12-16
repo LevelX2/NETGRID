@@ -70,6 +70,8 @@ export type ChoicePresentationKey =
   | "damage_control_ice_trash"
   | "damage_control_bad_publicity"
   | "corp_install_hq_in_sequence"
+  | "local_install_then_die_install"
+  | "local_install_then_die_advance"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"

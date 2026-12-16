@@ -57,7 +57,7 @@ export function corpFunctions(
           add("virus.corp_counter_clear");
           break;
         case "corp_install_hq_in_sequence":
-          add("tempo.corp_install_burst");
+          add(f.sameFortThenRoll ? "score.place_counters" : "tempo.corp_install_burst");
           break;
         case "remove_same_fort_advancement_counters_for_run_credits":
           add("economy.corp_run_temporary_credit");

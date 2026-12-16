@@ -1,3 +1,4 @@
+import { LOCAL_INSTALL_DIE_ADVANCE, resolveCorpLocalInstallAdvance } from "../install/corp-local-install-die";
 import {
   CORP_HQ_INSTALL_SEQUENCE,
   resolveCorpHqInstallSequence,
@@ -23,6 +24,10 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (choice.source === LOCAL_INSTALL_DIE_ADVANCE) {
+    resolveCorpLocalInstallAdvance(state, legalAction, playerAction);
+    return true;
+  }
   if (choice.source === CORP_HQ_INSTALL_SEQUENCE) {
     resolveCorpHqInstallSequence(state, legalAction, playerAction);
     return true;

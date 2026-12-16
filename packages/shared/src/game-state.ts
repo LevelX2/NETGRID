@@ -73,6 +73,7 @@ export type GameState = {
     sourceId: CardInstanceId;
     installedIds: CardInstanceId[];
     remaining: number;
+    localDie?: { serverId: Exclude<import("./server-ids").ServerId, "new_remote">; roll?: 1 | 2 };
   };
   damageControlReactions?: import("./damage-control").DamageControlReaction[];
   pendingRunnerHackCounterDecay?: number;

@@ -116,6 +116,13 @@ export type CardEffectImplementation =
   | {
       kind: "corp_install_hq_in_sequence";
       count: 3;
+      sameFortThenRoll?: never;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 1;
+      sameFortThenRoll: true;
       visibility: "hidden_info_barrier";
     }
   | DamageEffectImplementation

@@ -7397,6 +7397,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-de-ff5c1b3003ed8dc4.webp",
               "sha256": "ff5c1b3003ed8dc4a9362dfaf509c75b65be0e97a434882425e33707ac856962"
             }
+          },
+          {
+            "cardId": 1305,
+            "printingId": "repeat_intrusion_patterns_rip-c074",
+            "title": {
+              "de": "Stadtnetz von Roanoke",
+              "en": "Roanoke City Grid"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-en-47641dd6034f0ed6.webp",
+              "sha256": "47641dd6034f0ed6623fac6a11c96c8f57333b546442223a8586d04370c2ee7a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-de-c1d5d8a26cba0f79.webp",
+              "sha256": "c1d5d8a26cba0f7922a772d6eeb3aea1c6003255b4f7720c10d8e2ef350e1911"
+            }
           }
         ]
       }

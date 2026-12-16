@@ -254,12 +254,16 @@ export function pushActivatedCardImplementationActionsForTiming(
                 ),
               ),
             }
-          : { damageControlInstallCount: damageControl.count };
+          : damageControl.sameFortThenRoll
+            ? { localCorpInstallThenDie: true }
+            : { damageControlInstallCount: damageControl.count };
       actions.push(
         createBoundAction(
           damageControl.kind === "runner_choose_public_virus_counter"
             ? "Runner einen Virusmarker wählen lassen"
-            : "Drei Karten installieren",
+            : damageControl.sameFortThenRoll
+              ? "In diesem Fort installieren und würfeln"
+              : "Drei Karten installieren",
           {
             ...payload,
             ...option,

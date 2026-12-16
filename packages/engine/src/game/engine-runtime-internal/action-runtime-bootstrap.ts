@@ -1,3 +1,4 @@
+import { resumeCorpLocalInstallDie } from "../install/corp-local-install-die";
 import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
 import { configureCorpHqInstallSequenceRuntime } from "../install/corp-hq-install-sequence";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -544,6 +545,7 @@ export function configureActionRuntimeBootstrap({
           )
         )
           resumeFirstDamageRewards(state, legalAction);
+        resumeCorpLocalInstallDie(state, legalAction, runtimePorts.trashCorpInstalledCardToArchives);
         const swap = state.pendingRunnerProgramSwap;
         if (!swap || swap.returnedProgramId !== swap.programCardId) return;
         const route = resumeExactFreeProgramReinstall(
