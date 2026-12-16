@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "e36fb4e9f37611a7880535eba76f7697ed8ef750cf6feb8a18b027d087588f6c",
+    "artworkManifest": "65f95b3b03af4b5b46f6b5d2935657f4bd6d1433e110df8e0d1c86fdb3064ab6",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2212,6 +2212,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-en-47641dd6034f0ed6.webp",
         "sha256": "47641dd6034f0ed6623fac6a11c96c8f57333b546442223a8586d04370c2ee7a"
+      }
+    },
+    {
+      "cardId": 1306,
+      "printingId": "repeat_intrusion_patterns_rip-r040",
+      "printedSpecSHA256": "a26e19f5aa940227d25dff6784bc93cd6897852496b92d16b771eaea8969630f",
+      "title": { "de": "Zugriffsumleitung zum HQ", "en": "HQ Access Shunt" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-de-a31efea7f3d33f05.webp",
+        "sha256": "a31efea7f3d33f056914e6218c0a2582e33f96426dee8749535e2376ff969901"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-en-775d998353020018.webp",
+        "sha256": "775d9983530200180ef560cbdfab6cf691bdaaecaa7c27f3083b1a7eaeee2b96"
       }
     }
   ]

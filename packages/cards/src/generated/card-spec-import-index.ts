@@ -934,6 +934,7 @@ import { cardSpec as cardSpec929 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec930 } from "../specs/repeat-intrusion-patterns/rip_c065_murphy.card-spec";
 import { cardSpec as cardSpec931 } from "../specs/repeat-intrusion-patterns/rip_c068_resource-control.card-spec";
 import { cardSpec as cardSpec932 } from "../specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec";
+import { cardSpec as cardSpec933 } from "../specs/repeat-intrusion-patterns/rip_r040_hq-access-shunt.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1877,6 +1878,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec930,
   cardSpec931,
   cardSpec932,
+  cardSpec933,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6534,6 +6536,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1305,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1306,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r040_hq-access-shunt.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

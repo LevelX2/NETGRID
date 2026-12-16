@@ -1226,7 +1226,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R040 · Zugriffsumleitung zum HQ / HQ Access Shunt
 
-**Hardware** · Installation 5 · Uncommon · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 4
+**Hardware** · Installation 5 · Uncommon · [ID 1306](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r040_hq-access-shunt.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 4
 
 **DE** Wenn du einen erfolgreichen Run auf F&E durchführst, greife statt auf Karten aus F&E auf Karten aus dem HQ zu. Du darfst diese Hardware nur installieren, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.
 

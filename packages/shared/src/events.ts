@@ -155,6 +155,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   cardTitle?: string;
   /** Public binding for a run started inside another action or choice. */
   runId?: RunId;
+  /** Physical fort whose defenses the Runner attacked. */
+  attackedServerId?: Exclude<ServerId, "new_remote">;
   /** Actual access destination; serverId remains the attacked server. */
   accessServerId?: Exclude<ServerId, "new_remote">;
   serverId?: ServerId;

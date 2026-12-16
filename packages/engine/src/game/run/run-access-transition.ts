@@ -1,3 +1,4 @@
+import { bindCentralPileShunt } from "../access/central-pile-shunt";
 import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
 import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
 import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
@@ -434,6 +435,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  run = bindCentralPileShunt(host.state, run, legalAction);
   if (openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
     return {
       handled: true,
@@ -450,7 +452,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  const accessServerId = run.accessServerOverride ?? run.attackedServerId;
+  const accessServerId = run.centralPileShunt?.to ?? run.accessServerOverride ?? run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
     host.access.hasHiddenResourceAccessStartActions(
@@ -496,6 +498,7 @@ export function enterAccessFromSuccessfulRun(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       serverId: breach.serverId,
+      ...(breach.pileServerId ? { accessServerId: breach.pileServerId } : {}),
       breachId: breach.breachId,
       ...accessCountPayloadForBreach(host.breach, breach),
     };
@@ -509,7 +512,7 @@ export function enterAccessFromSuccessfulRun(
   };
   if (legalAction) {
     host.access.applyHqAccessExposeInstalledCorpCards(
-      breach.serverId,
+      breach.pileServerId ?? breach.serverId,
       legalAction,
     );
   }

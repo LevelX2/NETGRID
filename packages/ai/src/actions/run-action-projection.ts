@@ -355,11 +355,16 @@ export function projectInternalRunnerRunActions(
     for (const targetServerId of targetServerIds) {
       const targetKind = targetKindForServerId(targetServerId);
       if (!targetKind) continue;
-      const accessServerId = accessServerIdForRunAction(
-        action,
-        signals,
-        targetServerId,
-      );
+      const printedAccessServer = accessServerIdForRunAction(action, signals, targetServerId);
+      const activeShunt = action.type === "start_run" && !action.abilityRef
+        ? (params.input.playerView.own.rig ?? []).find((card) =>
+            card.definitionId !== undefined && card.known && card.rezzed && !card.maintenance &&
+            planningCardByDefinitionId(card.definitionId)?.engine.runnerCentralPileShunt?.from === targetServerId,
+          )
+        : undefined;
+      const accessServerId = printedAccessServer ?? (activeShunt?.definitionId !== undefined
+        ? planningCardByDefinitionId(activeShunt.definitionId)?.engine.runnerCentralPileShunt?.to
+        : undefined);
       const accessKind = accessServerId
         ? targetKindForServerId(accessServerId)
         : undefined;
