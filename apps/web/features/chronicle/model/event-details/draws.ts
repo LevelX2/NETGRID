@@ -149,6 +149,17 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const upkeep = s("territoryUpkeepResult");
+  if (upkeep) {
+    const source = name(d("sourceDefinitionId"));
+    const cost = n("territoryUpkeepCreditsPaid");
+    if (!source || cost === undefined)
+      throw Error("territory_upkeep_chronicle_unbound");
+    return facts.say(
+      upkeep === "paid" ? "territoryUpkeepPaid" : "territoryUpkeepTrashed",
+      { source, cost },
+    );
+  }
   if (b("salvageResolved")) {
     const source = name(d("sourceDefinitionId"));
     const discard = name(d("salvageDiscardDefinitionId"));

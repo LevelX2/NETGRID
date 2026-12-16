@@ -165,9 +165,10 @@ export function applyPublicHiddenZoneContext(
     }
     if (
       legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
-      legalAction.payload.searchFilter === "cyberpunk_resource"
+      (legalAction.payload.searchFilter === "cyberpunk_resource" ||
+        legalAction.payload.searchFilter === "resource")
     ) {
-      context.searchFilter = "cyberpunk_resource";
+      context.searchFilter = legalAction.payload.searchFilter;
       for (const key of [
         "selectedCount",
         "revealedCount",

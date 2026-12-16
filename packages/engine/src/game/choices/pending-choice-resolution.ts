@@ -1,3 +1,7 @@
+import {
+  resolveTerritoryUpkeep,
+  TERRITORY_UPKEEP,
+} from "../turn/runner-territory";
 import { resolveDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
 import {
   DISCARD_PRICE_HQ_SELECT,
@@ -134,6 +138,16 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === TERRITORY_UPKEEP) {
+    resolveTerritoryUpkeep(
+      state,
+      legalAction,
+      playerAction,
+      trashRunnerInstalledCardToHeap,
+    );
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (isRunnerStartInspectionChoice(state.pendingChoice?.source)) {
     if (resolveRunnerStartInspection(state, legalAction, playerAction))
       host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);

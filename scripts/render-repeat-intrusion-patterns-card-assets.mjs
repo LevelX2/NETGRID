@@ -86,6 +86,7 @@ const subtypeLabels = {
   netrunner: ["Netrunner", "Netrunner"],
   medtech: ["Medtech", "Medtech"],
   tech: ["Tech", "Tech"],
+  territory: ["Territorium", "Territory"],
   fixer: ["Fixer", "Fixer"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],

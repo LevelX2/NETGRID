@@ -62,6 +62,18 @@ export function applyPublicCardAbilityContext(
     ] as const)
       context[key] = legalAction.payload[key];
   }
+  if (legalAction.payload?.territoryUpkeepResult !== undefined) {
+    for (const key of [
+      "sourceDefinitionId",
+      "territoryUpkeepResult",
+      "territoryUpkeepCreditsPaid",
+      "territoryUpkeepPrice",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (typeof legalAction.payload?.territoryReplacedDefinitionIds === "string")
+    context.territoryReplacedDefinitionIds =
+      legalAction.payload.territoryReplacedDefinitionIds;
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [

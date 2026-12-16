@@ -909,6 +909,24 @@ export function formatSemanticChronicleEvent(
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
   const privateReview = hqOperationReviewChronicle(event, context);
   if (privateReview) result.title = privateReview;
+  const replacedTerritories =
+    typeof payload.territoryReplacedDefinitionIds === "string"
+      ? payload.territoryReplacedDefinitionIds
+          .split(",")
+          .map((id) =>
+            publicCardTitle(
+              cardDefinitionIdValue(Number(id)),
+              context.cardPresentationsById,
+            ),
+          )
+          .filter(Boolean)
+      : [];
+  if (replacedTerritories.length)
+    result.title +=
+      " " +
+      translate("details.territoryReplacement", {
+        cards: replacedTerritories.join(", "),
+      });
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
   const paidHqReview = discardPriceHqChronicle(event, context);

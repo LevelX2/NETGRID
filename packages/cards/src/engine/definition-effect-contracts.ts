@@ -570,6 +570,7 @@ export type SearchStackToGripEffectImplementation = {
     | "non_icebreaker_program"
     | "hardware"
     | "cyberpunk_resource"
+    | "resource"
     | "any_card";
   selectionCount?: number;
   optional?: true;

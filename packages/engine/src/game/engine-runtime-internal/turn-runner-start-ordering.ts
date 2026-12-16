@@ -1,3 +1,4 @@
+import { territoryUpkeepDue } from "../turn/runner-territory";
 import { runnerStartInspectionRepresentative } from "../turn/runner-start-private-inspection";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { reserveTradeDueTarget } from "../install/reserve-trade-state";
@@ -48,7 +49,11 @@ export function hasAdditionalRunnerStartOfTurnPath(
   sourceId: CardInstanceId,
   isDelayedAgendaSource: boolean,
 ): boolean {
-  if (isDelayedAgendaSource || reserveTradeDueTarget(state, sourceId))
+  if (
+    isDelayedAgendaSource ||
+    reserveTradeDueTarget(state, sourceId) ||
+    territoryUpkeepDue(state, sourceId)
+  )
     return true;
   const runnerUtility = deps.runnerUtilityLongtailImplementationForCard(
     state,

@@ -1,3 +1,4 @@
+import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
 import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
@@ -533,6 +534,7 @@ export function createTurnRunnerStartRuntimeResolvers(
       return;
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openTerritoryUpkeep(state, sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
     applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(

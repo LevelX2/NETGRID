@@ -1,3 +1,4 @@
+import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
 import { corpIceReservePrepareActions } from "../install/corp-ice-reserve";
@@ -551,6 +552,7 @@ export function buildCorpMainActions(
     corpGeneralCreditAvailability(state) >= taggedResourceCost.credits
   ) {
     for (const id of state.runner.rig.resources) {
+      if (isRunnerTerritory(state, id)) continue;
       const hiddenResource = isConcealedRunnerResource(state, id);
       const resourceSlotId = hiddenResource
         ? hiddenRunnerResourceSlotId(state, id)

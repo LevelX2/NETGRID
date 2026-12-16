@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 99 spielbar · 55 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 100 spielbar · 54 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 41 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 42 von 77 Karten spielbar
 
 ### Programm
 
@@ -1534,7 +1534,7 @@ The Corp may take an action and pay [5] to return Thane Kent, Senior Engineer to
 
 #### RIP-R070 · Der europäische Schauplatz / The EuroTheater
 
-**Ressource – Territory** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 2
+**Ressource – Territory** · Installation 3 · Uncommon · [ID 1271](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 2
 
 **DE** A: Durchsuche deinen Stack nach einer Ressource. Zeige sie deinem Gegner und nimm sie dann auf die Hand. Mische danach deinen Stack. Nutze diese Fähigkeit nur einmal pro Zug.<br>
 Zahle zu Beginn deines Zuges [1] oder trashe dieses Territorium.<br>

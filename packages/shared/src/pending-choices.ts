@@ -75,6 +75,7 @@ export type ChoicePresentationKey =
   | "matched_runner_hand_discard"
   | "matched_corp_hand_discard"
   | "private_hq_operation_review"
+  | "runner_territory_upkeep"
   | "discard_price_hq_select"
   | "discard_price_hq_view"
   | "corp_hand_archive_bottom"

@@ -1,4 +1,8 @@
 import {
+  isRunnerTerritory,
+  runnerTerritoryRule,
+} from "../turn/runner-territory";
+import {
   insertCorpIceAtPosition,
   normalHqIceInstallIndex,
   placeCorpIce,
@@ -693,6 +697,19 @@ function installRunnerResource(
   definition: CardDefinition,
   concealedHiddenRunnerResource: boolean,
 ): void {
+  if (runnerTerritoryRule(definition.id)) {
+    const older = host.state.runner.rig.resources.filter(
+      (id) => id !== cardId && isRunnerTerritory(host.state, id),
+    );
+    const definitions = older.map((id) => host.cards.definitionFor(id).id);
+    for (const id of older)
+      host.zones.trashRunnerInstalledCardToHeap(id, legalAction);
+    if (definitions.length)
+      legalAction.payload = {
+        ...legalAction.payload,
+        territoryReplacedDefinitionIds: definitions.join(","),
+      };
+  }
   host.state.runner.rig.resources.push(cardId);
   if (
     host.cards.shouldLoadLegacyRecurringCredits(definition) &&

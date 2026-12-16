@@ -129,6 +129,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
+  if (typeof payload.territoryUpkeepResult === "string") return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
     resolvedEffectsFromPayload(payload.resolvedEffects).some(

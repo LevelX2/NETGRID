@@ -37,6 +37,23 @@ export function stackAndHeapSearchDetail(
       cards: cards.join(", "),
     });
   }
+  if (
+    hidden === "p3_37_search_stack_to_grip" &&
+    s("searchFilter") === "resource"
+  ) {
+    const source = name(d("sourceDefinitionId"));
+    if (!source) throw Error("territory_search_public_source_missing");
+    if (!b("shufflePerformed"))
+      return say("territorySearchStarted", { source });
+    const count = n("selectedCount") ?? 0;
+    const cards = titles("revealedCardDefinitionIds");
+    if (cards.length !== count)
+      throw Error("territory_search_reveal_not_bound");
+    return say(count ? "territorySearchTook" : "territorySearchEmpty", {
+      source,
+      cards: cards.join(", "),
+    });
+  }
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
   if (hidden === "stack_inspection_remainder")

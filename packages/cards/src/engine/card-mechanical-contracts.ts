@@ -157,6 +157,11 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerTerritory?: {
+    kind: "replace_older_territories";
+    immuneToCorpTrash: true;
+    upkeepCredits?: number;
+  };
   runnerDiscardHardwareSalvage?: {
     kind: "discard_grip_gain_rounded_half_if_hardware";
     visibility: "public";
@@ -578,6 +583,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "uniqueDirectLongtail"
     | "remainingReplacementLongtail"
     | "hardwareDeck"
+    | "runnerTerritory"
     | "unique"
   >,
   AddressableMechanicalFamilyKey | "lifecycle"

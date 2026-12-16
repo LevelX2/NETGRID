@@ -46,6 +46,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   rezRestriction: "requires_engine_quote",
   runnerCorpOperationSurcharge: "requires_engine_quote",
   runnerDiscardPriceRootTrash: "requires_engine_quote",
+  runnerTerritory: "requires_engine_quote",
   runnerDiscardHardwareSalvage: "requires_engine_quote",
   runnerCorpTrashReward: "requires_engine_quote",
   runnerCoreDamageRepair: "requires_engine_quote",

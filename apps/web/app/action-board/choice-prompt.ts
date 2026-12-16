@@ -33,6 +33,13 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.presentationKey === "runner_territory_upkeep")
+    return actionPresentationText(locale, "choiceTerritoryUpkeep");
+  if (
+    choice.cardSearchPresentation?.selectableFilter === "resource" &&
+    choice.cardSearchPresentation.sourceZone === "stack"
+  )
+    return actionPresentationText(locale, "choiceTerritoryResourceSearch");
   if (choice.source === "runner_start.private_inspection_hq_select")
     return actionPresentationText(locale, "choiceRunnerInspectionSelectHq");
   if (choice.source === "runner_start.private_inspection_stack_view")

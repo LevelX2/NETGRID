@@ -1350,6 +1350,7 @@ function validateEffects(
           "non_icebreaker_program",
           "hardware",
           "cyberpunk_resource",
+          "resource",
           "any_card",
         ].includes(String(effect.target)) ||
         Object.keys(p).length !== 4 ||
