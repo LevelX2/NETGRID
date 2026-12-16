@@ -850,6 +850,14 @@ export function chronicleEffectDetail(
       "danger",
     );
   }
+  if (effect.kind === "return_installed_hardware_instead_of_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "licenseHardwareReturned" : "licenseHiddenHardwareReturned",
+      { source, ...(target ? { target } : {}) },
+      "economy",
+    );
+  }
   if (effect.kind === "prohibit_installed_runner_trash") {
     const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
     return say(

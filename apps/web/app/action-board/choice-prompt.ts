@@ -101,6 +101,11 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptLicenseArchivesShuffle",
       );
+    case "runner_license_hardware_install":
+      return actionPresentationText(
+        locale,
+        "choicePromptLicenseHardwareInstall",
+      );
     case "runner_license_breaker_trash":
       return actionPresentationText(locale, "choicePromptLicenseBreakerTrash");
     case "corp_upgrade_exchange":

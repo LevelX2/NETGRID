@@ -35,6 +35,7 @@ export type ResolvedGameEffectKind =
   | "prevent_runner_ice_trash"
   | "corp_hq_install_sequence"
   | "prohibit_installed_runner_trash"
+  | "return_installed_hardware_instead_of_trash"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"

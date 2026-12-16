@@ -1,3 +1,4 @@
+import { resolveRunnerLicenseHardwareInstallChoice } from "../install/runner-license-trash";
 import { continueRun as resumeDamageControlEncounter } from "./runtime-port-bindings";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
@@ -1086,6 +1087,12 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       runner: {
+        resolveRunnerLicenseHardwareInstallChoice: (state, action, player) =>
+          resolveRunnerLicenseHardwareInstallChoice(
+            deps.installCardHost(state),
+            action,
+            player,
+          ),
         resolveRunnerProgramTrashBeforeInstallChoice:
           deps.resolveRunnerProgramTrashBeforeInstallChoice,
         resolveRunnerMemoryCheckpointChoice: (

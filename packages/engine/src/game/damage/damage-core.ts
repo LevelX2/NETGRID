@@ -1,3 +1,4 @@
+import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { bindCardEffectEventSource } from "./card-effect-event-source";
 import { captureDamageForQuote } from "../action-quote-projection";
@@ -206,8 +207,10 @@ export function openRunnerInstalledTrashPreventionWindow(
     event.payload.accessTrashRequiresRipCounter = true;
   if (openEventModificationWindow(state, event, legalAction)) return true;
   if (
-    installedTargets.some((id) =>
-      runnerCorpTrashProhibition(state, id, event.controller),
+    installedTargets.some(
+      (id) =>
+        runnerCorpTrashProhibition(state, id, event.controller) ||
+        runnerHardwareTrashReplacement(state, id),
     )
   ) {
     // The existing immediate path assumes every selected card was trashed.

@@ -817,6 +817,8 @@ export function applyPublicCardAbilityContext(
       "licenseBreakerTrashDecision",
       "licenseBreakerTrashAppliedCount",
       "licenseBreakerTrashedDefinitionIds",
+      "licenseFreeHardwareInstallDecision",
+      "licenseFreeHardwareInstalledDefinitionId",
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];

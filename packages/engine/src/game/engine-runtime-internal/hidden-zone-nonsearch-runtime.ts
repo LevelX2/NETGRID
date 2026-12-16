@@ -73,7 +73,7 @@ export function createHiddenZoneNonSearchRuntime(
       zones: {
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
         trashRunnerInstalledCardToHeap: (cardId) =>
-          deps.trashRunnerInstalledCardToHeap(state, cardId),
+          deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
       },
       servers: {
         mustServer: (serverId) => deps.mustServer(state, serverId),

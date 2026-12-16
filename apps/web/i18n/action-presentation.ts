@@ -60,6 +60,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionLicenseRunBaseZero: "Run on {server}: {ice} have base strength 0",
   actionLicenseIceCodeGates: "Code gates",
   actionLicenseIceWalls: "Walls",
+  choicePromptLicenseHardwareInstall:
+    "Install one piece of hardware from your grip at no cost?",
+  choiceLicenseHardwareTarget: "Install {card} for free",
+  choiceLicenseHardwareDecline: "Do not install hardware",
   choicePromptLicenseBreakerTrash:
     "Choose which icebreakers to trash for free, or decline",
   choiceLicenseBreakerTarget: "Trash {targets} for free",
@@ -970,6 +974,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionLicenseRunBaseZero: "Run auf {server}: {ice} mit Grundstärke 0",
   actionLicenseIceCodeGates: "Code Gates",
   actionLicenseIceWalls: "Walls",
+  choicePromptLicenseHardwareInstall:
+    "Eine Hardware von der Hand kostenlos installieren?",
+  choiceLicenseHardwareTarget: "{card} kostenlos installieren",
+  choiceLicenseHardwareDecline: "Keine Hardware installieren",
   choicePromptLicenseBreakerTrash:
     "Wähle Icebreaker zum kostenlosen Trash oder verzichte",
   choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
@@ -1905,6 +1913,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionLicenseRunBaseZero: "Pirater {server} : {ice} à une force de base de 0",
   actionLicenseIceCodeGates: "Les verrous",
   actionLicenseIceWalls: "Les murs",
+  choicePromptLicenseHardwareInstall:
+    "Installer gratuitement un matériel depuis la main ?",
+  choiceLicenseHardwareTarget: "Installer {card} gratuitement",
+  choiceLicenseHardwareDecline: "Ne pas installer de matériel",
   choicePromptLicenseBreakerTrash:
     "Choisissez les brise-glaces à détruire gratuitement ou renoncez",
   choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",

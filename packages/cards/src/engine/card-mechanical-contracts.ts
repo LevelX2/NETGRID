@@ -190,7 +190,9 @@ export type CardMechanicalDefinition = {
     | { kind: "corp_may_shuffle_archives_into_rd" }
     | { kind: "runner_forgo_actions"; amount: 2 }
     | { kind: "runner_draw_cards"; count: number }
+    | { kind: "runner_may_install_hardware_from_grip_free" }
     | { kind: "remove_corp_bad_publicity"; count: 3 };
+  runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
   };
@@ -639,6 +641,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerAgendaScoreLicense"
     | "runnerScoreBonusInterrupt"
     | "runnerInstalledCorpTrashProhibition"
+    | "runnerHardwareTrashReplacement"
     | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"

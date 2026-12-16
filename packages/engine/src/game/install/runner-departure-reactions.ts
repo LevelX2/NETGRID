@@ -179,7 +179,7 @@ export function resolveRunnerDepartureReactions(
       isolated,
       [],
     );
-    removedHardware ||= result.trashedCount > 0;
+    removedHardware ||= result.trashedCount > 0 || result.returnedCount > 0;
     if (isolated.resolvedEffects)
       action.resolvedEffects = isolated.resolvedEffects;
     removedHardware =

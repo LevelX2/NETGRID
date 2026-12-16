@@ -4,6 +4,7 @@ import {
 } from "../install/runner-rd-trash-license";
 import {
   isRunnerLicenseTrashChoice,
+  isRunnerLicenseHardwareInstallChoice,
   resolveRunnerLicenseTrashChoice,
 } from "../install/runner-license-trash";
 import { CORP_RUN_START_COUNTER_REZ } from "../run/corp-run-start-counter-rez";
@@ -1072,6 +1073,16 @@ function resolvePendingChoiceDomain(
   }
   if (isLicenseArchivesShuffleChoice(state.pendingChoice.source)) {
     resolveLicenseArchivesShuffle(state, legalAction, playerAction);
+    return;
+  }
+  if (isRunnerLicenseHardwareInstallChoice(state.pendingChoice.source)) {
+    if (!host.runner.resolveRunnerLicenseHardwareInstallChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.runner.resolveRunnerLicenseHardwareInstallChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (isRunnerLicenseTrashChoice(state.pendingChoice.source)) {

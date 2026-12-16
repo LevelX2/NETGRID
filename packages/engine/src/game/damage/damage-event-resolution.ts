@@ -697,7 +697,12 @@ export function resolveRunnerInstalledTrashImminentEvent(
   event: ImminentEvent,
   legalAction: LegalAction,
   preventedTargetIds: CardInstanceId[],
-): { originalCount: number; preventedCount: number; trashedCount: number } {
+): {
+  originalCount: number;
+  preventedCount: number;
+  trashedCount: number;
+  returnedCount: number;
+} {
   if (event.eventType !== "runner_installed_trash")
     throw new Error("Nur Runner-Trash-ImminentEvents koennen Trash aufloesen.");
   const targetIds = trashTargetIdsFromEvent(event);
@@ -715,9 +720,6 @@ export function resolveRunnerInstalledTrashImminentEvent(
       !prevented.has(targetId) &&
       runnerInstalledCardIds(state).includes(targetId),
   );
-  trashedDefinitionIds.push(
-    ...resolvedTargetIds.map((targetId) => definitionFor(state, targetId).id),
-  );
   if (stringPayload(event, "resolutionMode") === "ordered_batch")
     trashRunnerInstalledCardsToHeapBatch(
       state,
@@ -733,7 +735,17 @@ export function resolveRunnerInstalledTrashImminentEvent(
         legalAction,
         event.controller,
       );
-  const trashedCount = resolvedTargetIds.length;
+  const returnedTargets = new Set(
+    resolvedTargetIds.filter((id) => state.runner.grip.includes(id)),
+  );
+  const trashedTargets = resolvedTargetIds.filter(
+    (id) => !returnedTargets.has(id),
+  );
+  const returnedCount = returnedTargets.size;
+  trashedDefinitionIds.push(
+    ...trashedTargets.map((targetId) => definitionFor(state, targetId).id),
+  );
+  const trashedCount = trashedTargets.length;
   const effectKind = stringPayload(event, "source");
   if (
     effectKind === "runner_license_breaker_trash" &&
@@ -778,7 +790,7 @@ export function resolveRunnerInstalledTrashImminentEvent(
     );
   }
   if (effectKind === "runner_hardware_departure" && event.source.definitionId) {
-    for (const id of resolvedTargetIds) {
+    for (const id of trashedTargets) {
       const target = definitionFor(state, id);
       const cause =
         event.source.instanceId && state.cardInstances[event.source.instanceId];
@@ -868,5 +880,6 @@ export function resolveRunnerInstalledTrashImminentEvent(
     originalCount: targetIds.length,
     preventedCount: prevented.size,
     trashedCount,
+    returnedCount,
   };
 }

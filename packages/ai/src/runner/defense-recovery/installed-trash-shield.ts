@@ -5,17 +5,22 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { visibleNegotiationReplacementCost } from "../../actions/negotiated-choice-facts";
 
 export function installedTrashShieldProfile(card: VisibleCard) {
-  return card.known && card.definitionId !== undefined
-    ? planningCardByDefinitionId(card.definitionId)?.engine
-        .runnerInstalledCorpTrashProhibition
-    : undefined;
+  const engine =
+    card.known && card.definitionId !== undefined
+      ? planningCardByDefinitionId(card.definitionId)?.engine
+      : undefined;
+  return (
+    engine?.runnerInstalledCorpTrashProhibition ??
+    engine?.runnerHardwareTrashReplacement
+  );
 }
 
 function covers(shield: VisibleCard, receiver: VisibleCard) {
   const rule = installedTrashShieldProfile(shield);
   if (!rule || !receiver.known || receiver.controller !== "runner")
     return false;
-  return rule.kind === "protect_installed_runner_hardware"
+  return rule.kind === "protect_installed_runner_hardware" ||
+    rule.kind === "return_hardware_to_grip"
     ? receiver.type === "hardware"
     : receiver.type === "resource" &&
         receiver.definitionId !== shield.definitionId;

@@ -24,6 +24,7 @@ export function makeStackRecallFixture({
   targetDefinition = bufferCore,
   withLylewood = false,
   withPowerGrid = false,
+  additionalRunnerCards = [] as Array<{ id: number; quantity: number }>,
 } = {}) {
   let state = createMechanicFixtureGameAfterSetup({
     seed: "rip-selective-recall-native",
@@ -43,6 +44,7 @@ export function makeStackRecallFixture({
         ),
         { id: targetDefinition, quantity: 5 },
         { id: umbrellaPolicy, quantity: 1 },
+        ...additionalRunnerCards,
         ...(withLylewood
           ? [
               { id: lylewood, quantity: 2 },
@@ -114,6 +116,7 @@ export function prepareLylewood(
   count = 0,
   protection = false,
   withPowerGrid = false,
+  additionalRunnerCards = [] as Array<{ id: number; quantity: number }>,
 ) {
   const f = makeStackRecallFixture({
     withLylewood: true,

@@ -271,7 +271,11 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
-    if (typeof payload.licenseBreakerTrashDecision === "string") return false;
+    if (
+      typeof payload.licenseBreakerTrashDecision === "string" ||
+      typeof payload.licenseFreeHardwareInstallDecision === "string"
+    )
+      return false;
     if (
       typeof payload.licenseRunnerDrawStage === "string" ||
       typeof payload.licenseArchivesShuffleStage === "string"
