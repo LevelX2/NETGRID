@@ -66,6 +66,7 @@ export type CardInstance = {
   };
   /** Bottom-to-top order for cards placed faceup on Microtech Backup Drive. */
   microtechBackupOrder?: number;
+  fortIceStrengthPaidForTurnSerial?: number;
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedCardId?: CardInstanceId;
   selectedSubtype?: string;

@@ -141,3 +141,16 @@ Kreditpreis. Eine weitere Probe bezahlt R001 mit einer anderen Ressource
 neben einem Algentank: Beide Ressourcen verlassen das Spiel aus
 unterschiedlichen Gründen; das ICE wird passiert, aber nicht als vollständig
 gebrochen gewertet.
+
+## Gruppe 3 · Fortstärke und ICE-Schlüsselwörter
+
+### CM-C001 · App 1001 · `chrysalid_matrix_cm-c001`
+
+Projekt Metaframe / Project Metaframe bindet beim Werten ein vorhandenes
+Fort. Das Werten allein gibt keine Stärke. Der optionale Korp-Zugabschluss
+zählt die zu diesem Zeitpunkt am Fort installierten ICE, unabhängig vom
+Rez-Zustand, und quotiert genau diese Creditkosten. Null ICE ist für null
+Credits bezahlbar. Der bezahlte Bonus folgt der aktuellen Fortzuordnung
+der ICE ausschließlich im nächsten Runnerzug. Ein Zugabschluss ohne
+Bezahlung ändert weder Preise noch Stärke.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c001.png).

@@ -18,7 +18,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 #### CM-C001 · Projekt Metaframe / Project Metaframe
 
-**Agenda – Gray Ops** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Agenda – Gray Ops** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c001_project-metaframe.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** Wenn du diese Agenda wertest, wähle ein Fort.<br>
 [X]: Im nächsten Zug des Runners erhalten alle ICE an diesem Fort +1 Stärke. X ist die Anzahl der ICE an diesem Fort. Nutze diese Fähigkeit nur am Ende deines Zuges.

@@ -1,3 +1,4 @@
+import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
@@ -1833,22 +1834,7 @@ function iceStrengthBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceServerId = corpServerIdForInstalledCard(state, iceId);
-  let bonus = 0;
-  for (const agendaId of state.corp.scoreArea) {
-    const agendaDefinition = definitionFor(state, agendaId);
-    const scoredAgenda = cardImplementationForDefinitionId(
-      agendaDefinition.id,
-    )?.scoredAgenda;
-    if (scoredAgenda?.kind === "choose_fort_ice_strength_bonus") {
-      if (
-        iceServerId &&
-        mustInstance(state.cardInstances, agendaId).selectedServerId ===
-          iceServerId
-      )
-        bonus += scoredAgenda.amount;
-      continue;
-    }
-  }
+  let bonus = scoredFortIceStrengthBonus(state, iceServerId);
   bonus += iceStrengthModifierBonusFor(
     state,
     iceId,

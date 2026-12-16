@@ -65,6 +65,25 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.paidFortIceStrengthResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["paidFortIceStrengthSourceDefinitionId"]),
+    );
+    const fort = firstString(p, ["paidFortIceStrengthServerId"]);
+    const cost = firstNumber(p, ["paidFortIceStrengthCost"]);
+    const amount = firstNumber(p, ["paidFortIceStrengthAmount"]);
+    if (source && fort && cost !== undefined && amount !== undefined) {
+      outcomes.push(
+        t("details.paidFortIceStrength", {
+          source,
+          fort: chronicleServerLabel(fort, t),
+          cost,
+          amount,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (
     p.runnerHardwareInstallGrantSpent === true ||
     p.runnerHardwareInstallGrantBought === true

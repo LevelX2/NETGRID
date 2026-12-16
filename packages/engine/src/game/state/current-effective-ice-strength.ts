@@ -1,10 +1,9 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
 import {
   definitionFor,
   mustInstance,
-  scoredCorpAgendaIds,
 } from "./card-server-lookup";
 import { cardCounter } from "./turn-flags-counters";
 import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
@@ -22,18 +21,7 @@ export function currentEffectiveIceStrength(
     ice.zone.side === "corp" && ice.zone.zone === "serverIce"
       ? ice.zone.serverId
       : undefined;
-  let scored = 0;
-  for (const id of scoredCorpAgendaIds(state)) {
-    const agenda = cardImplementationForDefinitionId(
-      definitionFor(state, id).id,
-    )?.scoredAgenda;
-    if (
-      agenda?.kind === "choose_fort_ice_strength_bonus" &&
-      serverId &&
-      state.cardInstances[id]?.selectedServerId === serverId
-    )
-      scored += agenda.amount;
-  }
+  const scored = scoredFortIceStrengthBonus(state, serverId);
   const base =
     ice.variableIceState?.family === "x_strength" &&
     typeof ice.variableIceState.strength === "number"

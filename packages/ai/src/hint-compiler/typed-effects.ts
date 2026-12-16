@@ -2011,7 +2011,9 @@ export function appendScoredAgendaProjection(
       resource: "strength",
       target:
         scored.kind === "choose_fort_ice_strength_bonus"
-          ? "score.fort_ice_strength_modifier"
+          ? scored.timing === "paid_corp_end_of_turn_next_runner_turn"
+            ? "score.paid_fort_ice_strength_next_runner_turn"
+            : "score.fort_ice_strength_modifier"
           : "score.selected_ice_strength_modifier",
       amount:
         scored.kind === "choose_fort_ice_strength_bonus"
