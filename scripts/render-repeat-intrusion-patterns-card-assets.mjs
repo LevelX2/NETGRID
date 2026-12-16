@@ -79,6 +79,7 @@ const subtypeLabels = {
   deck: ["Deck", "Deck"],
   chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  sabotage: ["Sabotage", "Sabotage"],
   rockerboy: ["Rockerboy", "Rockerboy"],
   media: ["Medien", "Media"],
   cop: ["Cop", "Cop"],

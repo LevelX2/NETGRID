@@ -1,3 +1,4 @@
+import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
@@ -603,6 +604,24 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source === SUCCESSFUL_RUN_HQ_OPERATION_REVIEW) {
+    const receipt = choice.privateHqOperationReview;
+    const run = state.run;
+    if (
+      !receipt ||
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      run?.runId !== receipt.runId ||
+      !run.successful ||
+      run.breach ||
+      run.successfulRunAccessReplacement !== "private_hq_operation_review" ||
+      run.successfulRunSourceDefinitionId !== choice.sourceCardDefinitionId ||
+      !state.corp.hq.includes(cardId) ||
+      receipt.hqIds[choice.options.indexOf(option)] !== cardId
+    )
+      throw Error("private_hq_operation_review_view_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source === "runner_start.private_inspection_stack_view") {
     if (option.value === "done") return undefined;
     const ordered = choice.options.filter((o) => o.selectable === false);

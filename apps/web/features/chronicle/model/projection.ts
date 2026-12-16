@@ -120,8 +120,11 @@ export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
 ): boolean {
-  if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
+  // HQ identities stay actor-only, but these dedicated Engine receipts contain
+  // only public counts and the printed event source.
+  if (isCardDefinitionId(payload.hqOperationReviewSource)) return false;
+  if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
     resolvedEffectsFromPayload(payload.resolvedEffects).some(
       (effect) =>

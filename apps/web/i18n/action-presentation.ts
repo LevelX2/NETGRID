@@ -381,6 +381,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpRootDepartureDiscard: "Discard {amount} cards from HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
+  choicePromptHqOperationReview:
+    "Review HQ. You may trash up to {count} operations for 1 credit each.",
   choicePromptMatchedRunnerDiscard:
     "Discard up to {count} cards. The Corp will match the chosen number.",
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
@@ -1167,6 +1169,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Wirf {amount} Karten aus HQ ab",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
+  choicePromptHqOperationReview:
+    "Sieh dir HQ an. Du darfst bis zu {count} Operationen für je 1 Credit trashen.",
   choicePromptMatchedRunnerDiscard:
     "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
   choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
@@ -1968,6 +1972,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Défaussez {amount} cartes du QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
+  choicePromptHqOperationReview:
+    "Consultez le QG. Vous pouvez effacer jusqu’à {count} opérations pour 1 crédit chacune.",
   choicePromptMatchedRunnerDiscard:
     "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",

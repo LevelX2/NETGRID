@@ -28,6 +28,7 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
+import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
@@ -904,6 +905,8 @@ export function formatSemanticChronicleEvent(
   if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
+  const privateReview = hqOperationReviewChronicle(event, context);
+  if (privateReview) result.title = privateReview;
   const supplemented = chronicleEventSupplement(
     event,
     result,

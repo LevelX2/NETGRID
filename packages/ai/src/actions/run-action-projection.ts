@@ -192,6 +192,10 @@ export function projectInternalRunnerRunActions(
       structure,
       accessPayoffSignals: uniqueStrings([
         ...accessPayoffSignalsForRunAction(action, candidate, hint, signals),
+        ...(makeRun?.successfulRunAccessReplacement ===
+        "private_hq_operation_review"
+          ? ["access.hq_info"]
+          : []),
         ...(crew && crew.extraAccess > 0
           ? [`multiaccess:${crew.server}:live_cyberpunk_crew`]
           : []),
@@ -1040,7 +1044,9 @@ function structuredAccessReplacementSignals(action: LegalAction): string[] {
     `access.replacement:${replacement}`,
     ...(replacement === "private_look_top_rd"
       ? ["access.rnd_topdeck_info"]
-      : []),
+      : replacement === "private_hq_operation_review"
+        ? ["access.hq_info"]
+        : []),
   ]);
 }
 

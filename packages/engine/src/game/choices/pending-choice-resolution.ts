@@ -1,3 +1,4 @@
+import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { isMatchedHandDiscardSource } from "../../ability-engine/matched-hand-discard-window";
 import { resolveMatchedHandDiscard } from "./matched-hand-discard";
 import {
@@ -190,6 +191,16 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === SUCCESSFUL_RUN_HQ_OPERATION_REVIEW) {
+    if (!host.access.resolveSuccessfulRunHqOperationReview)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveSuccessfulRunHqOperationReview(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (isMatchedHandDiscardSource(state.pendingChoice.source)) {
     resolveMatchedHandDiscard(state, legalAction, playerAction);
     return;
