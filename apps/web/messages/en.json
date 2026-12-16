@@ -3328,7 +3328,7 @@
       "franchiseFunded": "{source}: placed {amount} franchise counters. Total: {balance}.",
       "franchiseSkipped": "{source}: spent {amount} franchise counter; skipped the mandatory draw. {balance} remaining.",
       "franchiseKept": "{source}: kept the mandatory draw and all {balance} franchise counters.",
-      "cyberpunkBreachStarted": "{source}: {extra} extra accesses and {remaining} free trashes.",
+      "cyberpunkBreachStarted": "{source}: {extra, plural, one {# extra access} other {# extra accesses}} and {remaining, plural, one {# free trash} other {# free trashes}}.",
       "cyberpunkBreachTrash": "{source}: {target} trashed for free. Free trashes left: {remaining}.",
       "matchedRunnerDiscardDone": "{source}: The Runner discards {count} cards. The Corp must discard {matched}.",
       "matchedCorpDiscardDone": "{source}: The Corp discards {count} HQ cards face down.",

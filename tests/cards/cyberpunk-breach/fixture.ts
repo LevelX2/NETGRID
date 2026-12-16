@@ -8,6 +8,7 @@ import {
 import { addRunnerHandCard } from "../electronic-interference/fixture";
 
 export const hitOnHqId = 1204;
+export const hitOnRdId = 1205;
 export const chuckLieId = 1262;
 export const clytonId = 1263;
 export const derekId = 1258;

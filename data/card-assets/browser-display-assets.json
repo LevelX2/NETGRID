@@ -6359,6 +6359,22 @@
             }
           },
           {
+            "cardId": 1205,
+            "printingId": "repeat_intrusion_patterns_rip-r028",
+            "title": {
+              "de": "Schlag gegen F&E",
+              "en": "Hit on R&D"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-en-a86d5ce804efb4e1.webp",
+              "sha256": "a86d5ce804efb4e1677ab820e15d9bb4f8185fa957fc8bf189efb47dd0f5e203"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-de-77db46f2057f2a6b.webp",
+              "sha256": "77db46f2057f2a6b7b945d89d0824695b46e086419f72690ec2cc546f1a40a26"
+            }
+          },
+          {
             "cardId": 1209,
             "printingId": "repeat_intrusion_patterns_rip-r032",
             "title": {
