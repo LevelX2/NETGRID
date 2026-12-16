@@ -1,9 +1,14 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { isRunnerTerritory } from "../turn/runner-territory";
+import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
   trashRunnerInstalledProgram,
   runnerProgramUsesMemory,
   runnerInstalledProgramMemoryCost,
 } from "../state/runner-program-trash";
-import type { RandomHqDiscardContext } from "@netgrid/shared";
+import { recordCorpRootDeparture } from "../install/corp-root-departure";
+import { recordRunnerLicenseCorpTrash } from "../install/runner-license-trash";
+import type { RandomHqDiscardContext, Side } from "@netgrid/shared";
 import { snapshotPersistentTrashCostModifiersForSource } from "../../ability-engine/trash-cost-lifecycle";
 import type {
   CardDefinitionId,
@@ -68,7 +73,13 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
+    if (
+      (trashController ?? legalAction?.side ?? state.activeSide) === "corp" &&
+      isRunnerTerritory(state, cardId)
+    )
+      return;
     const definition = deps.definitionFor(state, cardId);
     const sourceInstance = deps.mustInstance(state.cardInstances, cardId);
     if (
@@ -127,12 +138,37 @@ export function createLifecycleRuntime(
     };
     deps.clearCardCounters(state, cardId);
     clearDepartedBreakerStrength(state, cardId);
+    if (definition.type === "hardware")
+      recordRunnerHardwareCollateralAfterTrash(state, cardId, definition.id);
+    if (definition.type === "resource")
+      recordRunnerLicenseCorpTrash(
+        state,
+        cardId,
+        trashController ?? legalAction?.side ?? state.activeSide,
+      );
+  }
+
+  function recordRunnerHardwareCollateralAfterTrash(
+    state: GameState,
+    sourceId: CardInstanceId,
+    sourceDefinitionId: CardDefinitionId,
+  ): void {
+    const rule =
+      cardImplementationForDefinitionId(
+        sourceDefinitionId,
+      )?.runnerHardwareCollateralOnTrash;
+    if (rule?.kind === "trash_decks_and_non_cybernetic_hardware")
+      (state.pendingRunnerHardwareTrashCollateral ??= []).push({
+        sourceId,
+        sourceDefinitionId,
+      });
   }
 
   function trashRunnerInstalledCardsToHeapBatch(
     state: GameState,
     cardIds: readonly CardInstanceId[],
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
     const uniqueIds = [...new Set(cardIds)];
     if (uniqueIds.length !== cardIds.length)
@@ -218,6 +254,20 @@ export function createLifecycleRuntime(
           state.runner.memoryUsed - snapshot.programMemoryCost,
         );
     }
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "resource")
+        recordRunnerLicenseCorpTrash(
+          state,
+          snapshot.cardId,
+          trashController ?? legalAction?.side ?? state.activeSide,
+        );
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "hardware")
+        recordRunnerHardwareCollateralAfterTrash(
+          state,
+          snapshot.cardId,
+          snapshot.definition.id,
+        );
   }
 
   function returnRunnerInstalledCardToGrip(
@@ -351,8 +401,14 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
-    visibility?: "preserve",
+    visibility?: "preserve" | "overwrite",
+    attribution: "direct" | "rule" = "direct",
   ): void {
+    const actualRunnerTrash =
+      attribution === "direct" &&
+      visibility !== "overwrite" &&
+      legalAction?.side === "runner" &&
+      !state.corp.archives.includes(cardId);
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
@@ -361,7 +417,8 @@ export function createLifecycleRuntime(
           state,
           hostedId,
           legalAction,
-          visibility,
+          visibility === "overwrite" ? "preserve" : visibility,
+          "rule",
         );
     }
     const instance = deps.mustInstance(state.cardInstances, cardId);
@@ -377,7 +434,18 @@ export function createLifecycleRuntime(
           cleanup.kind === "trash_agenda_or_node_if_fort_over_capacity" &&
           cleanup.target === "agenda_or_node_inside_same_fort",
       );
-    const faceup = visibility === "preserve" ? instance.faceup : true;
+    if (
+      legalAction &&
+      sourceServerId &&
+      (visibility === "overwrite" || legalAction.side === "runner")
+    ) {
+      recordCorpRootDeparture(
+        state,
+        cardId,
+        visibility === "overwrite" ? "overwrite" : "runner_trash",
+      );
+    }
+    const faceup = visibility ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
     // Copy only after the canonical departure clears installation-bound receipts.
     const { hostedOn: _hostedOn, ...withoutHost } = deps.mustInstance(
@@ -394,6 +462,8 @@ export function createLifecycleRuntime(
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);
+    if (actualRunnerTrash && legalAction)
+      awardActualRunnerCorpTrash(state, cardId, definition, legalAction);
     if (sourceServerId && leavesFortCapacityModifier) {
       cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay(
         state,
@@ -515,7 +585,13 @@ export function createLifecycleRuntime(
         fortAgendaNodeCountBeforeCleanup: mainCardCount,
       };
     }
-    trashCorpInstalledCardToArchives(state, targetId, legalAction);
+    trashCorpInstalledCardToArchives(
+      state,
+      targetId,
+      legalAction,
+      undefined,
+      "rule",
+    );
   }
 
   function resolveFortCapacityCleanupChoice(
@@ -736,6 +812,9 @@ export function createLifecycleRuntime(
       }
       sequence.remainingDrawCount -= 1;
       sequence.drawnCardIds.push(cardId);
+      const licenseDraw = state.pendingRunnerLicenseCorpTrash?.[0];
+      if (licenseDraw?.drawSequenceId === sequence.sequenceId)
+        licenseDraw.drawnCount = sequence.drawnCardIds.length;
       const drawInstall = state.pendingRunnerDrawInstall;
       if (
         drawInstall?.stage === "drawing" &&

@@ -70,6 +70,9 @@ export function corpFunctions(
   // A payoff at scoring has a specific partner and timing. It is not
   // general liquidity or a promise to execute the optional effect.
   switch (e.scoredAgenda?.kind) {
+    case "corp_start_turn_spend_counter_to_skip_base_draw":
+      add("draw.corp_skip_base_draw_for_counter");
+      break;
     case "shuffle_selected_hq_agendas_into_rd_gain_credits":
       add("score.hq_agenda_conversion");
       break;
@@ -129,7 +132,28 @@ export function corpFunctions(
       add("economy.trace_credit");
       break;
   }
+  const departure = e.lifecycle?.on_corp_root_departure;
+  if (departure && departure.drawPerAdvancementOnOverwrite > 0)
+    add("draw.corp_draw_on_overwrite");
+  if (departure && departure.discardPerAdvancementOnRunnerTrash > 0)
+    add("risk.hq_discard_on_runner_trash");
   switch (e.corpUtility?.kind) {
+    case "trash_cybernetics_then_unpreventable_meat_damage":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "tag.cybernetics_trash",
+        "damage.payoff",
+      );
+      break;
+    case "grant_runner_run_quota":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "run.runner_quota",
+        "damage.on_missed_run_quota",
+      );
+      break;
     case "gain_restricted_install_actions":
       add("tempo.corp_install_burst");
       break;
@@ -221,6 +245,8 @@ export function corpFunctions(
         add("ice.mark_breaker", "access.punish");
     }
   for (const m of e.modifiers ?? []) {
+    if (m.kind === "scored_run_start_tag_toll" && m.creditsPerTag > 0)
+      add("tax.runner_credit", "run.corp_pay_or_end_run", "tag.payoff");
     if (m.kind === "trash_cost" && m.operation === "increase")
       add("access.fort_trash_cost");
     if (
@@ -278,6 +304,7 @@ export function corpFunctions(
       case "trash_program_unless_runner_pays":
         add("corp_ice.conditional_program_trash", "tax.runner_credit");
         break;
+      case "run_duration_damage_per_unbroken_subroutine":
       case "next_encounter_unless_fully_break_damage":
         add("ice.future_pressure", "corp_ice.future_damage");
         break;

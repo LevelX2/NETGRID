@@ -130,7 +130,7 @@ export function revealedStackInstallationDetail(
 export function heapInstallationAndProgramSwapDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { n, s, d, b, sourceId, name, say } = facts;
+  const { n, s, d, b, sourceId, name, say, detail } = facts;
   if (b("heapProgramInstalled")) {
     const program = name(d("installedProgramDefinitionId")),
       cost = n("installCostPaid");
@@ -150,6 +150,25 @@ export function heapInstallationAndProgramSwapDetail(
         (!installed || n("programSwapInstallCredits") === undefined))
     )
       throw Error("chronicle_program_swap_binding_missing");
+    if (b("programSwapSameProgram")) {
+      const tagsAdded = n("tagsAdded");
+      const tagsPrevented = n("programSwapPreventedTags");
+      const tagText = tagsAdded
+        ? detail("programReinstallTagApplied", { tags: tagsAdded })
+        : tagsPrevented
+          ? detail("programReinstallTagPrevented", { tags: tagsPrevented })
+          : undefined;
+      return status === "installation_pending"
+        ? say("programReinstallPending", { program: returned })
+        : say(
+            "programReinstallCompleted",
+            {
+              program: installed!,
+              cost: n("programSwapInstallCredits")!,
+            },
+            tagText,
+          );
+    }
     return status === "installation_pending"
       ? say("programSwapPending", { returned })
       : say(

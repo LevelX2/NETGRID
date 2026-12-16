@@ -46,8 +46,39 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRunnerInspectionViewStack:
     "Look at the top of your stack in its current order",
   choiceRunnerInspectionViewHq: "Look at the HQ cards shown to you",
+  choiceRunnerInspectionViewRd: "View the top cards of R&D in order",
+  choiceRunnerInspectionShuffleRd: "Pay 1 credit to shuffle R&D?",
+  choiceRunnerInspectionShufflePay: "Pay 1 and shuffle R&D",
+  actionRemoveRunnerRunQuota:
+    "Trash {target} to remove 1 Net-Psychosis counter",
+  choiceRunnerInspectionShuffleDecline: "Leave R&D in order",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
+  actionStealthStrengthPass: "Spend stealth credits to pass the ICE",
+  actionStealthStrengthBoost: "Spend stealth credits to boost strength",
+  actionTrashStealthToTrashIce: "Trash {cost} to trash {target} ({n}/{total})",
+  actionLicenseRunBaseZero: "Run on {server}: {ice} have base strength 0",
+  actionLicenseIceCodeGates: "Code gates",
+  actionLicenseIceWalls: "Walls",
+  choicePromptLicenseBreakerTrash:
+    "Choose which icebreakers to trash for free, or decline",
+  choiceLicenseBreakerTarget: "Trash {targets} for free",
+  choiceLicenseBreakerDecline: "Do not trash icebreakers",
+  actionLicenseTrashRdTop: "Trash top card of R&D face down",
+  actionLicenseEncounterBreak:
+    "Break all subroutines and forgo the next action",
+  choicePromptLicenseArchivesShuffle: "Shuffle all Archives into R&D?",
+  choiceLicenseShuffleArchives: "Shuffle Archives into R&D",
+  choiceLicenseKeepArchives: "Leave Archives as is",
+  actionLicenseAgendaBlackOps: "Black Ops",
+  actionLicenseAgendaGrayOps: "Gray Ops",
+  actionLicenseAgendaResearch: "Research",
+  actionInstallAgendaLicense: "Install and choose {subtype}",
+  actionChangeAgendaLicense: "Choose {subtype}",
+  actionProtectedRun: "Trash hardware and run on {server} (ICE +{strength})",
+  actionRunAndLockIceRez: "Run on {server}; block rez of ICE {position}",
+  actionTrashBreakDrainStealth:
+    "Trash this program: break all subroutines ({count}) and lose stealth credits",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -82,6 +113,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassAllowStrength: "{card}: allow +{amount} strength bonus",
   actionAccessCard: "Access card",
   actionFinishAccess: "Finish access",
+  actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
+  actionInstallDeckWithoutBits: "Install deck without deck-install bits",
+  tooltipDeckInstallCredits: "{amount} bits, only for installing a deck.",
+  actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
+  actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
   actionStealAgenda: "Steal agenda",
   actionAdvanceCard: "Advance installation",
   actionPlaceAdvancementOnOneCard:
@@ -147,6 +183,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionAdvanceNamedCard: "Advance {card}",
   actionScoreCard: "Score {card}",
   actionRezCard: "Rez {card}",
+  actionCyberpunkBreachTrash: "Trash for free with a Solo ({remaining} left)",
+  actionAccessTrashReward: "Trash, then gain {reward} credits",
+  actionAccessFreeTrashReward: "Trash for free, then gain {reward} credits",
   actionTrashCard: "Trash {card}",
   actionStealCard: "Steal {card}",
   actionRemoveTag: "Remove tag",
@@ -269,6 +308,21 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeKludge: "Kludge",
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
+  actionSpendLdlCounter: "Spend an LDL counter: gain 1 credit",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Bug counters: {amount}. This ice cannot be rezzed with 2 or more. A virus purge removes them.",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "LDL counters: {amount}. Spend each counter for a regular credit.",
+  choiceRunStartCounterRez:
+    "Rez LDL Router at the start of this run for {credits}?",
+  choiceRunStartCounterPay: "Pay {credits} and rez",
+  choiceRunStartCounterDecline: "Do not rez",
+  actionSpendQualityCounter: "Spend a quality counter: gain 1 credit",
+  badgeQuality: "Quality",
+  tooltipQuality:
+    "Quality counters: {amount}. Spend a counter for a regular credit; replace it at the start of the next Corp turn.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Drip counters: {amount}. At the start of the Runner’s turn, Lucidrine™ Drip Feed adds one counter and grants an action. If there are already two, remove both and take 1 unpreventable brain damage instead.",
@@ -321,6 +375,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{source}: The Corp’s cost to install ICE protecting this server is reduced by {amount} {credits}.",
   statusPaymentRestriction:
     "{source}: The Runner cannot use stealth bits as a payment source during runs on this server.",
+  statusLabelIceStrengthReduction: "ICE strength −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source}: Ice protecting this fort has {amount} less strength until end of turn.",
   statusRezSupport:
     "{source}: Once per run and source, the Corp may rez one unrezzed ICE protecting this server during a run for half its rez cost, rounded down.",
   statusLabelRunProhibited: "Run prohibited",
@@ -370,8 +427,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Draw {draw} {drawCards}, then discard {discard} {discardCards} from HQ",
   actionCorpDiscardIceBonus:
     "; gain {gain} {credits} if any discarded card is ICE",
+  choicePromptCorpRootDepartureDiscard: "Discard {amount} cards from HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
+  choicePromptDiscardPriceHqSelect:
+    "Choose exactly {count} HQ cards for the Runner to see privately.",
+  choicePromptDiscardPriceHqView: "Review the shown HQ cards and confirm.",
+  choicePromptHqOperationReview:
+    "Review HQ. You may trash up to {count} operations for 1 credit each.",
+  choicePromptMatchedRunnerDiscard:
+    "Discard up to {count} cards. The Corp will match the chosen number.",
+  choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -449,6 +515,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptGenericConfirm: "Confirm the decision",
   choicePromptRunnerDrawTaxRez: "Rez {card} immediately before drawing?",
   choicePromptAccessAbility: "Resolve the access ability",
+  choicePromptAccessDamageQuantity: "Choose how much core damage to buy",
+  choiceAccessDamageQuantity: "{cost} {credits} for {amount} core damage",
   choicePromptAardvarkRez: "Rez {card} and trash {target}?",
   choicePromptAdvancementMove: "Move advancement counters",
   choicePromptAdvancementPlacement: "Place advancement counters",
@@ -483,6 +551,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPrepareIceReserveHq: "Place {card} from HQ as a spare part",
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
+  choiceTerritoryUpkeep: "Pay upkeep or trash the Territory",
+  choiceCyberneticHardwareTrash:
+    "Choose up to {count} cybernetic hardware cards to trash",
+  choiceScoredRunStartTagToll: "Pay {credits} credits or end the run",
+  choiceScoredRunStartTagTollPay: "Pay {credits} credits",
+  choiceScoredRunStartTagTollEnd: "End the run",
+  choiceTerritoryHardwareSearch: "Find hardware in your stack, then reveal it.",
+  choiceTerritoryResourceSearch:
+    "Find a resource in your stack, then reveal it.",
+  choiceTerritoryPay: "Pay {cost} credits",
+  choiceTerritoryTrash: "Trash the Territory",
   choicePromptHardwareSearch:
     "Search the stack for hardware costing at most {amount} credits?",
   choicePromptHardwareInstall:
@@ -534,6 +613,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptExposeFort: "Choose a remote server to expose",
   choicePromptExposePrevention: "Prevent the expose effect?",
   choicePromptExtraDraw: "Draw an additional card?",
+  choicePromptEncounterCopy: "Choose rezzed ICE to copy for this encounter",
+  choiceEncounterCopy: "{card} · strength {strength} · {cost} credits",
+  choiceEncounterCopyDecline: "Keep current strength",
+  badgeFranchise: "Franchise",
+  tooltipFranchise: "Spend 1 franchise counter to skip the mandatory draw.",
+  choicePromptFranchise:
+    "Spend 1 franchise counter to skip the mandatory draw?",
+  choiceSkipMandatoryDraw: "Spend 1 franchise counter · skip mandatory draw",
+  choiceKeepMandatoryDraw: "Take the mandatory draw",
   choicePromptFreeRezIce: "{card}: rez ICE at no cost",
   choicePromptGypsyReveal: "{card}: reveal R&D",
   choicePromptHiddenResourceAfterMeatDamage:
@@ -584,6 +672,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptOnPlayTags: "Choose how many tags to remove for free.",
   choiceRemoveTags: "Tags to remove: {amount}",
   choiceKeepTags: "Do not remove any tags",
+  actionHardwareSalvage: "Discard {discard} for {reward} credits",
+  actionRepairCoreDamage: "Pay {cost} credits to remove 1 core damage",
+  actionRunnerDiscardPriceHq:
+    "Discard {discard} (printed cost: {price}) to review HQ cards privately",
+  actionRunnerDiscardForBlackIce:
+    "Discard {discard} ({price}) to trash {target} (rez cost {threshold})",
   actionRunnerDiscardForRoot:
     "Discard {discard} ({price}) against {target} (trash cost {threshold})",
   actionPaidReturnRunnerResource: "Pay {amount} credits to return {target}",
@@ -803,9 +897,42 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunnerInspectionViewStack:
     "Die obersten Stackkarten in ihrer Reihenfolge ansehen",
   choiceRunnerInspectionViewHq: "Die gezeigten HQ-Karten ansehen",
+  choiceRunnerInspectionViewRd:
+    "Oberste F&E-Karten in Stapelreihenfolge ansehen",
+  choiceRunnerInspectionShuffleRd: "1 Credit für das Mischen von F&E zahlen?",
+  choiceRunnerInspectionShufflePay: "1 Credit zahlen und F&E mischen",
+  actionRemoveRunnerRunQuota:
+    "{target} trashen und 1 Netzpsychosemarker entfernen",
+  choiceRunnerInspectionShuffleDecline: "F&E unverändert lassen",
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
   actionAddBreakerStrengthCounter: "Einen +1-Stärkemarker auf {target} legen",
+  actionStealthStrengthPass: "Mit Tarncredits am ICE vorbeigehen",
+  actionStealthStrengthBoost: "Stärke mit Tarncredits erhöhen",
+  actionTrashStealthToTrashIce:
+    "{cost} opfern, um {target} zu trashen ({n}/{total})",
+  actionLicenseRunBaseZero: "Run auf {server}: {ice} mit Grundstärke 0",
+  actionLicenseIceCodeGates: "Code Gates",
+  actionLicenseIceWalls: "Walls",
+  choicePromptLicenseBreakerTrash:
+    "Wähle Icebreaker zum kostenlosen Trash oder verzichte",
+  choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
+  choiceLicenseBreakerDecline: "Keine Icebreaker trashen",
+  actionLicenseTrashRdTop: "Oberste F&E-Karte verdeckt trashen",
+  actionLicenseEncounterBreak:
+    "Alle Subroutinen brechen und auf die nächste Aktion verzichten",
+  choicePromptLicenseArchivesShuffle: "Gesamtes Archiv in F&E mischen?",
+  choiceLicenseShuffleArchives: "Archiv in F&E mischen",
+  choiceLicenseKeepArchives: "Archiv liegen lassen",
+  actionLicenseAgendaBlackOps: "Schwarze Operation",
+  actionLicenseAgendaGrayOps: "Graue Operation",
+  actionLicenseAgendaResearch: "Forschung",
+  actionInstallAgendaLicense: "Installieren und {subtype} wählen",
+  actionChangeAgendaLicense: "{subtype} wählen",
+  actionProtectedRun: "Hardware trashen und Run auf {server} (ICE +{strength})",
+  actionRunAndLockIceRez: "Run auf {server}; Rez von ICE {position} sperren",
+  actionTrashBreakDrainStealth:
+    "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -843,6 +970,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card}: Stärke-Bonus +{amount} zulassen",
   actionAccessCard: "Zugriff auf Karte",
   actionFinishAccess: "Zugriff abschließen",
+  actionInstallDeckWithBits:
+    "Deck mit {amount} Deck-Installations-Bits installieren",
+  actionInstallDeckWithoutBits:
+    "Deck ohne Deck-Installations-Bits installieren",
+  tooltipDeckInstallCredits: "{amount} Bits, nur zum Installieren eines Decks.",
+  actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
+  actionDeclineAgendaForCredits:
+    "Agenda nicht stehlen · {credits} Credits erhalten",
   actionStealAgenda: "Agenda stehlen",
   actionAdvanceCard: "Installation ausbauen",
   actionPlaceAdvancementOnOneCard:
@@ -909,6 +1044,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceNamedCard: "{card} ausbauen",
   actionScoreCard: "{card} scoren",
   actionRezCard: "{card} rezzen",
+  actionCyberpunkBreachTrash: "Mit Solo kostenlos trashen ({remaining} übrig)",
+  actionAccessTrashReward: "Trashen, danach {reward} Credits erhalten",
+  actionAccessFreeTrashReward:
+    "Kostenlos trashen, danach {reward} Credits erhalten",
   actionTrashCard: "{card} trashen",
   actionStealCard: "{card} stehlen",
   actionRemoveTag: "Tag entfernen",
@@ -1033,6 +1172,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
+  actionSpendLdlCounter: "LDL-Marker ausgeben: 1 Credit erhalten",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Bugmarker: {amount}. Ab 2 Markern kann die Korp dieses ICE nicht rezzen. Eine Virusbereinigung entfernt sie.",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "{amount} LDL-Marker. Für jeden ausgegebenen Marker erhältst du einen frei verfügbaren Credit.",
+  choiceRunStartCounterRez: "LDL-Router am Runbeginn für {credits} rezzen?",
+  choiceRunStartCounterPay: "{credits} zahlen und rezzen",
+  choiceRunStartCounterDecline: "Nicht rezzen",
+  actionSpendQualityCounter: "Qualitätsmarker ausgeben: 1 Credit erhalten",
+  badgeQuality: "Qualität",
+  tooltipQuality:
+    "{amount} Qualitätsmarker. Für einen Marker erhältst du einen frei verfügbaren Credit. Der Marker wird zum nächsten Korp-Zug ersetzt.",
   badgeDrip: "Drip",
   tooltipDrip:
     "{amount} Drip-Counter. Zu Beginn des Runnerzugs legt die Lucidrine-Tropfinfusion einen Counter dazu und gewährt eine Aktion. Liegen bereits zwei darauf, verliert sie beide und der Runner erleidet stattdessen 1 unverhinderbaren Hirnschaden.",
@@ -1085,6 +1238,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{source}: Die Kosten der Korp, ICE vor diesem Server zu installieren, sind um {amount} {credits} reduziert.",
   statusPaymentRestriction:
     "{source}: Der Runner kann während Runs auf diesen Server keine Credits aus Quellen mit Tarnung verwenden.",
+  statusLabelIceStrengthReduction: "ICE-Stärke −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source}: ICE an diesem Fort hat bis zum Zugende {amount} Stärke weniger.",
   statusRezSupport:
     "{source}: Die Korp darf während eines Runs auf diesen Server einmal pro Run und Quelle ein unrezztes ICE dieses Forts für die Hälfte der Rezkosten (abgerundet) rezzen.",
   statusLabelRunProhibited: "Run gesperrt",
@@ -1133,8 +1289,18 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionCorpDrawDiscard:
     "{draw} {drawCards} ziehen, dann {discard} {discardCards} aus HQ abwerfen",
   actionCorpDiscardIceBonus: "; bei abgeworfenem ICE {gain} {credits} erhalten",
+  choicePromptCorpRootDepartureDiscard: "Wirf {amount} Karten aus HQ ab",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
+  choicePromptDiscardPriceHqSelect:
+    "Wähle genau {count} HQ-Karten, die nur der Runner sieht.",
+  choicePromptDiscardPriceHqView:
+    "Sieh dir die gezeigten HQ-Karten an und bestätige.",
+  choicePromptHqOperationReview:
+    "Sieh dir HQ an. Du darfst bis zu {count} Operationen für je 1 Credit trashen.",
+  choicePromptMatchedRunnerDiscard:
+    "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
+  choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -1214,6 +1380,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptGenericConfirm: "Entscheidung bestätigen",
   choicePromptRunnerDrawTaxRez: "{card} unmittelbar vor dem Ziehen rezzen?",
   choicePromptAccessAbility: "Zugriffsfähigkeit auflösen",
+  choicePromptAccessDamageQuantity: "Menge des bezahlten Hirnschadens wählen",
+  choiceAccessDamageQuantity: "{cost} {credits} für {amount} Hirnschaden",
   choicePromptAardvarkRez: "{card} rezzen und {target} trashen?",
   choicePromptAdvancementMove: "Entwicklungsmarker bewegen",
   choicePromptAdvancementPlacement: "Entwicklungsmarker legen",
@@ -1250,6 +1418,17 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "{card} aus HQ als Ersatzteil einlagern",
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
+  choiceTerritoryUpkeep: "Unterhalt zahlen oder das Territorium trashen",
+  choiceCyberneticHardwareTrash:
+    "Bis zu {count} kybernetische Hardwarekarten zum Trashen wählen",
+  choiceScoredRunStartTagToll: "{credits} Credits zahlen oder den Run beenden",
+  choiceScoredRunStartTagTollPay: "{credits} Credits zahlen",
+  choiceScoredRunStartTagTollEnd: "Run beenden",
+  choiceTerritoryHardwareSearch: "Suche Hardware im Stack und zeige sie vor.",
+  choiceTerritoryResourceSearch:
+    "Suche eine Ressource im Stack und zeige sie vor.",
+  choiceTerritoryPay: "{cost} Credits zahlen",
+  choiceTerritoryTrash: "Territorium trashen",
   choicePromptHardwareSearch:
     "Den Stack nach Hardware für höchstens {amount} Credits durchsuchen?",
   choicePromptHardwareInstall:
@@ -1299,6 +1478,16 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Fort zum Aufdecken wählen",
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
+  choicePromptEncounterCopy: "Gerezztes ICE für diese Begegnung auswählen",
+  choiceEncounterCopy: "{card} · Stärke {strength} · {cost} Credits",
+  choiceEncounterCopyDecline: "Aktuelle Stärke beibehalten",
+  badgeFranchise: "Franchise",
+  tooltipFranchise:
+    "Setze 1 Franchisemarker ein, um das Pflichtziehen auszulassen.",
+  choicePromptFranchise: "Pflichtziehen mit 1 Franchisemarker auslassen?",
+  choiceSkipMandatoryDraw:
+    "1 Franchisemarker einsetzen · Pflichtziehen auslassen",
+  choiceKeepMandatoryDraw: "Pflichtziehen ausführen",
   choicePromptFreeRezIce: "{card}: ICE kostenlos rezzen",
   choicePromptGypsyReveal: "{card}: F&E aufdecken",
   choicePromptHiddenResourceAfterMeatDamage:
@@ -1351,6 +1540,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
   choiceRemoveTags: "Tags entfernen: {amount}",
   choiceKeepTags: "Keine Tags entfernen",
+  actionHardwareSalvage: "{discard} abwerfen und {reward} Credits erhalten",
+  actionRepairCoreDamage: "Für {cost} Credits 1 Kernschaden entfernen",
+  actionRunnerDiscardPriceHq:
+    "{discard} abwerfen (gedruckte Kosten: {price}), um privat HQ-Karten zu sehen",
+  actionRunnerDiscardForBlackIce:
+    "{discard} ({price}) abwerfen, um {target} (Rezkosten {threshold}) zu trashen",
   actionRunnerDiscardForRoot:
     "{discard} ({price}) gegen {target} (Trashkosten {threshold}) abwerfen",
   actionPaidReturnRunnerResource:
@@ -1572,10 +1767,46 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunnerInspectionViewStack:
     "Consulter les premières cartes de la pile sans changer leur ordre",
   choiceRunnerInspectionViewHq: "Consulter les cartes du QG montrées",
+  choiceRunnerInspectionViewRd:
+    "Regarder les premières cartes de R&D dans l’ordre",
+  choiceRunnerInspectionShuffleRd: "Payer 1 crédit pour mélanger R&D ?",
+  choiceRunnerInspectionShufflePay: "Payer 1 crédit et mélanger R&D",
+  actionRemoveRunnerRunQuota:
+    "Effacer {target} pour retirer 1 marqueur de psychose réseau",
+  choiceRunnerInspectionShuffleDecline: "Laisser R&D dans cet ordre",
   choicePromptRemoveHackCounter:
     "Choisir un programme qui perd un marqueur Hack",
   actionAddBreakerStrengthCounter:
     "Placer un marqueur de force +1 sur {target}",
+  actionStealthStrengthPass:
+    "Dépenser des crédits furtifs pour passer la glace",
+  actionStealthStrengthBoost: "Augmenter la force avec des crédits furtifs",
+  actionTrashStealthToTrashIce:
+    "Effacer {cost} pour effacer {target} ({n}/{total})",
+  actionLicenseRunBaseZero: "Pirater {server} : {ice} à une force de base de 0",
+  actionLicenseIceCodeGates: "Les verrous",
+  actionLicenseIceWalls: "Les murs",
+  choicePromptLicenseBreakerTrash:
+    "Choisissez les brise-glaces à détruire gratuitement ou renoncez",
+  choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",
+  choiceLicenseBreakerDecline: "Ne détruire aucun brise-glace",
+  actionLicenseTrashRdTop: "Détruire face cachée la première carte de R&D",
+  actionLicenseEncounterBreak:
+    "Briser toutes les sous-routines et renoncer à la prochaine action",
+  choicePromptLicenseArchivesShuffle: "Mélanger toutes les Archives dans R&D ?",
+  choiceLicenseShuffleArchives: "Mélanger les Archives dans R&D",
+  choiceLicenseKeepArchives: "Conserver les Archives",
+  actionLicenseAgendaBlackOps: "Opérations noires",
+  actionLicenseAgendaGrayOps: "Opérations grises",
+  actionLicenseAgendaResearch: "Recherche",
+  actionInstallAgendaLicense: "Installer et choisir {subtype}",
+  actionChangeAgendaLicense: "Choisir {subtype}",
+  actionProtectedRun:
+    "Détruire le matériel et pirater {server} (glaces +{strength})",
+  actionRunAndLockIceRez:
+    "Pirater {server} ; bloquer l’activation de la glace {position}",
+  actionTrashBreakDrainStealth:
+    "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
@@ -1613,6 +1844,15 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card} : autoriser le bonus de force +{amount}",
   actionAccessCard: "Accéder à la carte",
   actionFinishAccess: "Terminer l'accès",
+  actionInstallDeckWithBits:
+    "Installer le deck avec {amount} bits d’installation de deck",
+  actionInstallDeckWithoutBits:
+    "Installer le deck sans bits d’installation de deck",
+  tooltipDeckInstallCredits:
+    "{amount} bits réservés à l’installation d’un deck.",
+  actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",
+  actionDeclineAgendaForCredits:
+    "Ne pas voler le projet · gagner {credits} crédits",
   actionStealAgenda: "Voler le projet",
   actionAdvanceCard: "Avancer l'installation",
   actionPlaceAdvancementOnOneCard:
@@ -1679,6 +1919,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceNamedCard: "Avancer {card}",
   actionScoreCard: "Valider {card}",
   actionRezCard: "Activer {card}",
+  actionCyberpunkBreachTrash:
+    "Effacer gratuitement avec un Solo ({remaining} restant)",
+  actionAccessTrashReward: "Effacer, puis gagner {reward} crédits",
+  actionAccessFreeTrashReward:
+    "Effacer gratuitement, puis gagner {reward} crédits",
   actionTrashCard: "Effacer {card}",
   actionStealCard: "Voler {card}",
   actionRemoveTag: "Retirer un tag",
@@ -1804,6 +2049,21 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+  actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
+  badgeBug: "Bug",
+  tooltipBug:
+    "Marqueurs Bug : {amount}. À partir de 2, la Corpo ne peut pas activer cette glace. Une purge virale les retire.",
+  badgeLdl: "LDL",
+  tooltipLdl:
+    "Marqueurs LDL : {amount}. Chaque marqueur dépensé rapporte un crédit libre.",
+  choiceRunStartCounterRez:
+    "Activer le routeur LDL au début du piratage pour {credits} ?",
+  choiceRunStartCounterPay: "Payer {credits} et activer",
+  choiceRunStartCounterDecline: "Ne pas activer",
+  actionSpendQualityCounter: "Dépenser un marqueur qualité : gagner 1 crédit",
+  badgeQuality: "Qualité",
+  tooltipQuality:
+    "Marqueurs qualité : {amount}. Dépensez un marqueur pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Marqueurs Drip : {amount}. Au début du tour du Runner, Lucidrine™ Drip Feed ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
@@ -1857,6 +2117,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{source} : le coût d’installation d’une glace devant ce serveur est réduit de {amount} {credits} pour la Corpo.",
   statusPaymentRestriction:
     "{source} : le Runner ne peut pas utiliser de bits furtifs comme source de paiement pendant un piratage de ce serveur.",
+  statusLabelIceStrengthReduction: "Force des glaces −{amount}",
+  statusIceStrengthReductionForTurn:
+    "{source} : Les glaces de ce fort perdent {amount} de force jusqu’à la fin du tour.",
   statusRezSupport:
     "{source} : une fois par piratage et par source, la Corpo peut activer une glace inactive de ce serveur pendant un piratage pour la moitié de son coût d’activation, arrondie à l’inférieur.",
   statusLabelRunProhibited: "Piratage interdit",
@@ -1907,8 +2170,18 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Piocher {draw} {drawCards}, puis défausser {discard} {discardCards} du QG",
   actionCorpDiscardIceBonus:
     " ; gagner {gain} {credits} si une glace est défaussée",
+  choicePromptCorpRootDepartureDiscard: "Défaussez {amount} cartes du QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
+  choicePromptDiscardPriceHqSelect:
+    "Choisissez exactement {count} cartes du QG que seul le Runner verra.",
+  choicePromptDiscardPriceHqView:
+    "Consultez les cartes du QG montrées, puis confirmez.",
+  choicePromptHqOperationReview:
+    "Consultez le QG. Vous pouvez effacer jusqu’à {count} opérations pour 1 crédit chacune.",
+  choicePromptMatchedRunnerDiscard:
+    "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
+  choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:
@@ -1988,6 +2261,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptGenericConfirm: "Confirmer la décision",
   choicePromptRunnerDrawTaxRez: "Activer {card} juste avant de piocher ?",
   choicePromptAccessAbility: "Résoudre la capacité d'accès",
+  choicePromptAccessDamageQuantity: "Choisir les dégâts cérébraux à payer",
+  choiceAccessDamageQuantity: "{cost} {credits} pour {amount} dégâts cérébraux",
   choicePromptAardvarkRez: "Activer {card} et effacer {target} ?",
   choicePromptAdvancementMove: "Déplacer des pions Avancement",
   choicePromptAdvancementPlacement: "Placer des pions Avancement",
@@ -2024,6 +2299,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "Stocker {card} du QG comme pièce de rechange",
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
+  choiceTerritoryUpkeep: "Payer l’entretien ou effacer le territoire",
+  choiceCyberneticHardwareTrash:
+    "Choisir jusqu’à {count} cartes de matériel cybernétique à effacer",
+  choiceScoredRunStartTagToll:
+    "Payer {credits} crédits ou terminer le piratage",
+  choiceScoredRunStartTagTollPay: "Payer {credits} crédits",
+  choiceScoredRunStartTagTollEnd: "Terminer le piratage",
+  choiceTerritoryHardwareSearch:
+    "Cherchez du matériel dans la pile, puis révélez-le.",
+  choiceTerritoryResourceSearch:
+    "Cherchez une ressource dans la pile, puis révélez-la.",
+  choiceTerritoryPay: "Payer {cost} crédits",
+  choiceTerritoryTrash: "Effacer le territoire",
   choicePromptHardwareSearch:
     "Chercher dans la pile du matériel coûtant au maximum {amount} crédits ?",
   choicePromptHardwareInstall: "Quel matériel installer gratuitement ?",
@@ -2073,6 +2361,17 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Choisir un serveur distant à exposer",
   choicePromptExposePrevention: "Empêcher l'exposition ?",
   choicePromptExtraDraw: "Piocher une carte supplémentaire ?",
+  choicePromptEncounterCopy: "Choisir la glace à copier pour cette rencontre",
+  choiceEncounterCopy: "{card} · force {strength} · {cost} crédits",
+  choiceEncounterCopyDecline: "Conserver la force actuelle",
+  badgeFranchise: "Franchise",
+  tooltipFranchise:
+    "Dépenser un marqueur de franchise pour ignorer la pioche obligatoire.",
+  choicePromptFranchise:
+    "Dépenser un marqueur de franchise pour ignorer la pioche obligatoire ?",
+  choiceSkipMandatoryDraw:
+    "Dépenser un marqueur · ignorer la pioche obligatoire",
+  choiceKeepMandatoryDraw: "Effectuer la pioche obligatoire",
   choicePromptFreeRezIce: "{card} : activer une glace gratuitement",
   choicePromptGypsyReveal: "{card} : révéler R&D",
   choicePromptHiddenResourceAfterMeatDamage:
@@ -2127,6 +2426,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptOnPlayTags: "Choisissez combien de tags retirer gratuitement.",
   choiceRemoveTags: "Tags à retirer : {amount}",
   choiceKeepTags: "Ne retirer aucun tag",
+  actionHardwareSalvage: "Défausser {discard} pour {reward} crédits",
+  actionRepairCoreDamage: "Payer {cost} crédits pour retirer 1 dégât cérébral",
+  actionRunnerDiscardPriceHq:
+    "Défausser {discard} (coût imprimé : {price}) pour consulter le QG en privé",
+  actionRunnerDiscardForBlackIce:
+    "Défausser {discard} ({price}) pour effacer {target} (coût d’activation : {threshold})",
   actionRunnerDiscardForRoot:
     "Défausser {discard} ({price}) contre {target} (coût d’effacement {threshold})",
   actionPaidReturnRunnerResource:

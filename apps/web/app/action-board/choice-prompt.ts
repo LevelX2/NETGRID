@@ -41,10 +41,45 @@ export function choicePromptPresentationLabel(
     return actionPresentationText(locale, "choicePromptDistinctHardware", {
       amount: search.distinctTitleLimit,
     });
+  if (choice.presentationKey === "trash_cybernetics_before_meat_damage")
+    return actionPresentationText(locale, "choiceCyberneticHardwareTrash", {
+      count: choice.maxSelections,
+    });
+  if (choice.presentationKey === "scored_run_start_tag_toll") {
+    const credits = choice.options[0]?.metadata?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("scored_run_toll_presentation_amount_missing");
+    return actionPresentationText(locale, "choiceScoredRunStartTagToll", {
+      credits,
+    });
+  }
+  if (choice.presentationKey === "corp_run_start_counter_rez") {
+    const credits = choice.options.find((o) => o.value === "rez")?.metadata
+      ?.creditCost;
+    if (typeof credits !== "number")
+      throw Error("corp_run_start_counter_rez_display_cost_missing");
+    return actionPresentationText(locale, "choiceRunStartCounterRez", {
+      credits,
+    });
+  }
+  if (choice.presentationKey === "runner_territory_upkeep")
+    return actionPresentationText(locale, "choiceTerritoryUpkeep");
+  if (search?.selectableFilter === "resource" && search.sourceZone === "stack")
+    return actionPresentationText(locale, "choiceTerritoryResourceSearch");
+  if (
+    search?.selectableFilter === "hardware" &&
+    search.sourceZone === "stack" &&
+    choice.source.startsWith("p3_37.search_stack_to_grip:")
+  )
+    return actionPresentationText(locale, "choiceTerritoryHardwareSearch");
   if (choice.source === "runner_start.private_inspection_hq_select")
     return actionPresentationText(locale, "choiceRunnerInspectionSelectHq");
   if (choice.source === "runner_start.private_inspection_stack_view")
     return actionPresentationText(locale, "choiceRunnerInspectionViewStack");
+  if (choice.source === "runner_start.private_inspection_rd_view")
+    return actionPresentationText(locale, "choiceRunnerInspectionViewRd");
+  if (choice.presentationKey === "corp_shuffle_rd_after_runner_inspection")
+    return actionPresentationText(locale, "choiceRunnerInspectionShuffleRd");
   if (choice.source === "runner_start.private_inspection_view")
     return actionPresentationText(locale, "choiceRunnerInspectionViewHq");
   if (choice.source === "run_end.hack_counter_decay")
@@ -61,6 +96,13 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "runner_license_archives_shuffle":
+      return actionPresentationText(
+        locale,
+        "choicePromptLicenseArchivesShuffle",
+      );
+    case "runner_license_breaker_trash":
+      return actionPresentationText(locale, "choicePromptLicenseBreakerTrash");
     case "corp_upgrade_exchange":
       return actionPresentationText(locale, "choicePromptUpgradeExchange");
     case "corp_hq_upgrade_install":
@@ -118,6 +160,36 @@ export function choicePromptPresentationLabel(
       );
     case "card_effect_discard_from_grip":
       return actionPresentationText(locale, "choicePromptHandDiscard");
+    case "corp_root_departure_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpRootDepartureDiscard",
+        { amount: choice.minSelections },
+      );
+    case "discard_price_hq_select":
+      return actionPresentationText(
+        locale,
+        "choicePromptDiscardPriceHqSelect",
+        {
+          count: choice.minSelections,
+        },
+      );
+    case "discard_price_hq_view":
+      return actionPresentationText(locale, "choicePromptDiscardPriceHqView");
+    case "private_hq_operation_review":
+      return actionPresentationText(locale, "choicePromptHqOperationReview", {
+        count: choice.maxSelections,
+      });
+    case "matched_runner_hand_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptMatchedRunnerDiscard",
+        { count: choice.maxSelections },
+      );
+    case "matched_corp_hand_discard":
+      return actionPresentationText(locale, "choicePromptMatchedCorpDiscard", {
+        count: choice.minSelections,
+      });
     case "corp_hand_archive_discard":
       return actionPresentationText(
         locale,
@@ -330,6 +402,8 @@ export function choicePromptPresentationLabel(
         "choicePromptNormalMaintenanceDraw",
         { amount: normalMaintenanceDrawAmount(choice) },
       );
+    case "encounter_strength_copy":
+      return actionPresentationText(locale, "choicePromptEncounterCopy");
     case "encounter_strength_counter":
       return actionPresentationText(locale, "choicePromptEncounterStrength", {
         strength: encounterAugmentationAmount(choice, "strength"),
@@ -355,7 +429,16 @@ export function choicePromptPresentationLabel(
     case "generic_confirm":
       return actionPresentationText(locale, "choicePromptGenericConfirm");
     case "access_ability":
-      return actionPresentationText(locale, "choicePromptAccessAbility");
+      return actionPresentationText(
+        locale,
+        choice.options.some(
+          (option) =>
+            option.metadata?.optionKind === "pay_credits" &&
+            typeof option.metadata.amount === "number",
+        )
+          ? "choicePromptAccessDamageQuantity"
+          : "choicePromptAccessAbility",
+      );
     case "aardvark_rez":
       return actionPresentationText(locale, "choicePromptAardvarkRez", {
         card: titleOf(LEGACY_CHOICE_CARD_IDS.aardvark),
@@ -416,6 +499,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptExposePrevention");
     case "printed_subroutine_draw":
       return actionPresentationText(locale, "choicePromptPrintedDraw");
+    case "franchise_mandatory_draw":
+      return actionPresentationText(locale, "choicePromptFranchise");
     case "extra_draw":
       if (choice.options.every((o) => typeof o.value === "number"))
         return actionPresentationText(locale, "choicePromptDrawAmount");

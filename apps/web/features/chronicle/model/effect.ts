@@ -556,6 +556,12 @@ export function formatChronicleEffect(
       );
       chips.push("Tag entfernt");
       break;
+    case "remove_bad_publicity":
+      category = "danger";
+      importance = "important";
+      title = phrase(subject, `${amount} Bad Publicity${through} entfernt`);
+      break;
+    case "add_bad_publicity":
     case "bad_publicity":
       category = "danger";
       importance = "important";

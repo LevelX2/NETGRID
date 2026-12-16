@@ -1,3 +1,4 @@
+import { visibleInstalledRunnerCreditAdvance } from "./installed-run-advance-facts";
 import { validateRunEncounterProjectionQuote } from "./run-encounter-projection-facts";
 import { boundMakeRunEffect } from "./bound-make-run-effect";
 import {
@@ -104,8 +105,16 @@ export function projectInternalRunnerRunActions(
     ]),
   );
   const projections: InternalRunActionProjection[] = [];
+  const currentInstalledAdvance = visibleInstalledRunnerCreditAdvance(
+    params.input,
+  );
   for (const action of params.input.legalActions) {
-    if (action.side !== "runner") continue;
+    if (
+      action.side !== "runner" ||
+      (action.type === "start_run" &&
+        action.payload?.scoredRunStartTollForecastUnpayable === true)
+    )
+      continue;
     const candidate = candidatesByActionId.get(action.actionId);
     const sourceCardId = sourceCardIdForRunAction(
       params.input,
@@ -149,8 +158,71 @@ export function projectInternalRunnerRunActions(
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
     const makeRun = boundMakeRunEffect(params.input, action, sourceCardId);
+    const repayment = makeRun?.runnerCreditRepaymentAtRunEnd;
+    const quotedAdvance = numberPayloadValue(action, ["gainCreditsAmount"]);
+    const eventRepayment =
+      repayment &&
+      action.type === "play_event" &&
+      Number.isSafeInteger(repayment.credits) &&
+      repayment.credits > 0 &&
+      Number.isSafeInteger(repayment.unpreventableMeatDamage) &&
+      repayment.unpreventableMeatDamage >= 0 &&
+      action.payload?.runnerRunRepaymentDue === repayment.credits &&
+      action.payload.runnerRunRepaymentMeatDamage ===
+        repayment.unpreventableMeatDamage &&
+      quotedAdvance === repayment.credits
+        ? {
+            advance: quotedAdvance,
+            due: repayment.credits,
+            meatDamage: repayment.unpreventableMeatDamage,
+          }
+        : undefined;
+    const installedAdvance =
+      action.type === "start_run" || makeRun
+        ? currentInstalledAdvance
+        : undefined;
+    const runRepayment =
+      eventRepayment || installedAdvance
+        ? {
+            advance:
+              (eventRepayment?.advance ?? 0) + (installedAdvance?.advance ?? 0),
+            due: (eventRepayment?.due ?? 0) + (installedAdvance?.due ?? 0),
+            meatDamage:
+              (eventRepayment?.meatDamage ?? 0) +
+              (installedAdvance?.meatDamage ?? 0),
+          }
+        : undefined;
+    const crew =
+      makeRun?.cyberpunkBreach && makeRun.target.kind === "central_server"
+        ? {
+            server: makeRun.target.server,
+            extraAccess: countVisibleCyberpunkCrew(
+              params.input,
+              makeRun.cyberpunkBreach.accessSubtype,
+            ),
+            soloTrashes: countVisibleCyberpunkCrew(params.input, "solo"),
+          }
+        : undefined;
+    const crewPayout = makeRun?.crewOccurrencePayout;
+    const crewOccurrenceCredits =
+      crewPayout &&
+      Number.isSafeInteger(crewPayout.creditsPerResource) &&
+      crewPayout.creditsPerResource > 0
+        ? crewPayout.creditsPerResource *
+          countVisibleCyberpunkCrew(
+            params.input,
+            crewPayout.eligibleResourceSubtypes,
+          )
+        : 0;
     const conditionalAccessBonus =
       conditionalRunAccessBonus(successfulRunEffects);
+    const encounterIceBaseStrengthZeroSubtype =
+      action.runEncounterProjectionQuote
+        ?.encounterIceBaseStrengthZeroSubtype !== undefined
+        ? validateRunEncounterProjectionQuote(action)
+            ?.encounterIceBaseStrengthZeroSubtype
+        : undefined;
+
     const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
       params.input,
       action,
@@ -179,16 +251,28 @@ export function projectInternalRunnerRunActions(
       sourceKind,
       ...(sourceCardId ? { sourceCardId } : {}),
       structure,
-      accessPayoffSignals: accessPayoffSignalsForRunAction(
-        action,
-        candidate,
-        hint,
-        signals,
-      ),
+      accessPayoffSignals: uniqueStrings([
+        ...accessPayoffSignalsForRunAction(action, candidate, hint, signals),
+        ...(makeRun?.successfulRunAccessReplacement ===
+        "private_hq_operation_review"
+          ? ["access.hq_info"]
+          : []),
+        ...(crew && crew.extraAccess > 0
+          ? [`multiaccess:${crew.server}:live_cyberpunk_crew`]
+          : []),
+        ...(crew && crew.soloTrashes > 0
+          ? [`free_trash:${crew.server}:live_cyberpunk_crew`]
+          : []),
+      ]),
       ...accessReplacement,
-      ...(makeRun?.accessCount !== undefined
-        ? { baseAccessDepth: makeRun.accessCount }
+      ...(makeRun?.accessCount !== undefined || (crew?.extraAccess ?? 0) > 0
+        ? {
+            baseAccessDepth:
+              (makeRun?.accessCount ?? 1) + (crew?.extraAccess ?? 0),
+          }
         : {}),
+      ...(crew ? { cyberpunkBreachProjection: crew } : {}),
+      ...(crewOccurrenceCredits > 0 ? { crewOccurrenceCredits } : {}),
       ...(accessReplacementLookCount !== undefined
         ? { accessReplacementLookCount }
         : {}),
@@ -201,6 +285,8 @@ export function projectInternalRunnerRunActions(
       ...(successfulRunSelfTags > 0 ? { successfulRunSelfTags } : {}),
       ...(temporaryRunCredits > 0 ? { temporaryRunCredits } : {}),
       ...(postRunSelfDamage > 0 ? { postRunSelfDamage } : {}),
+      ...(runRepayment ? { runRepayment } : {}),
+      ...(eventRepayment ? { runRepaymentFromOfferedEvent: true } : {}),
       ...(runTraceLinkBonus !== undefined ? { runTraceLinkBonus } : {}),
       ...(corpRezCostSurcharge ? { corpRezCostSurcharge } : {}),
       ...(runnerCreditGainOnCorpRez !== undefined
@@ -227,6 +313,13 @@ export function projectInternalRunnerRunActions(
       ...(encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta }
         : {}),
+      ...(encounterIceBaseStrengthZeroSubtype
+        ? { encounterIceBaseStrengthZeroSubtype }
+        : {}),
+      ...(encounterIceStrengthDelta !== undefined &&
+      action.runEncounterProjectionQuote?.ignoreApSubroutinesAndNetCoreDamage
+        ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+        : {}),
       ...(damagePreventionPool !== undefined ? { damagePreventionPool } : {}),
       ...(conditionalAccessBonus ? { conditionalAccessBonus } : {}),
       ...(booleanPayloadValue(action, "eventApproachIceExposeBeforeRez")
@@ -235,6 +328,14 @@ export function projectInternalRunnerRunActions(
       ...(spendLimit !== undefined ? { spendLimit } : {}),
       noNoisyBreakers: noNoisyBreakersForRunAction(action),
       bypassFirstIce: bypassFirstIceForRunAction(action),
+      ...(makeRun?.lockChosenIceRezForRun === true &&
+      typeof action.payload?.runRezLockTargetPosition === "number" &&
+      Number.isSafeInteger(action.payload.runRezLockTargetPosition) &&
+      action.payload.runRezLockTargetPosition >= 1 &&
+      action.executionParameters?.targetIceIndex ===
+        action.payload.runRezLockTargetPosition - 1
+        ? { rezLockTargetPosition: action.payload.runRezLockTargetPosition }
+        : {}),
     } satisfies Omit<
       InternalRunActionProjection,
       "targetServerId" | "targetKind" | "projectionStatus" | "evidence"
@@ -946,6 +1047,29 @@ function sourceCardType(
   return candidate?.sourceKind === "card" ? "card" : undefined;
 }
 
+function countVisibleCyberpunkCrew(
+  input: AiDecisionInput,
+  job: "cop" | "tech" | "solo" | readonly ("media" | "rockerboy")[],
+) {
+  const eligibleJobs = typeof job === "string" ? [job] : job;
+  return (input.playerView.own.rig ?? []).filter((card) => {
+    if (
+      !card.known ||
+      card.controller !== "runner" ||
+      card.type !== "resource" ||
+      card.rezzed !== true ||
+      !card.definitionId
+    )
+      return false;
+    const subtypes = planningCardByDefinitionId(card.definitionId)?.engine
+      .characteristics.subtypes;
+    return (
+      subtypes?.includes("cyberpunk") &&
+      eligibleJobs.some((job) => subtypes.includes(job))
+    );
+  }).length;
+}
+
 function accessPayoffSignalsForRunAction(
   action: LegalAction,
   candidate: ActionSemanticCandidate | undefined,
@@ -995,7 +1119,9 @@ function structuredAccessReplacementSignals(action: LegalAction): string[] {
     `access.replacement:${replacement}`,
     ...(replacement === "private_look_top_rd"
       ? ["access.rnd_topdeck_info"]
-      : []),
+      : replacement === "private_hq_operation_review"
+        ? ["access.hq_info"]
+        : []),
   ]);
 }
 
@@ -1006,6 +1132,7 @@ function runAccessReplacement(
   RunActionProjection,
   | "accessReplacement"
   | "accessReplacementCreditLoss"
+  | "accessReplacementFortIceStrengthReduction"
   | "accessReplacementRequiresCorpCredits"
 > {
   const payloadReplacement = stringPayloadValue(
@@ -1016,6 +1143,19 @@ function runAccessReplacement(
   if (replacement) {
     if (payloadReplacement && payloadReplacement !== replacement) {
       throw new Error("run_access_replacement_source_conflict");
+    }
+    if (replacement === "reduce_fort_ice_strength_for_turn") {
+      const reduction = effect.successfulRunFortIceStrengthReduction;
+      if (
+        reduction?.serverId !== "rd" ||
+        !Number.isSafeInteger(reduction.amount) ||
+        reduction.amount <= 0
+      )
+        throw Error("run_access_replacement_fort_strength_binding_invalid");
+      return {
+        accessReplacement: replacement,
+        accessReplacementFortIceStrengthReduction: reduction,
+      };
     }
     if (replacement !== "corp_lose_credits") {
       return { accessReplacement: replacement };
@@ -1260,13 +1400,14 @@ function boundRunEncounterStrengthDelta(
       : planningCardByDefinitionId(sourceDefinitionId);
   const ability = card?.engine.abilities?.find(
     (a) =>
-      a.kind === "on_play" &&
+      a.kind ===
+        (action.type === "activated_card_ability" ? "activated" : "on_play") &&
       canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
         action.abilityRef?.sourceAbilityId,
   );
   const canonical =
     card?.side === "runner" &&
-    ability?.kind === "on_play" &&
+    (ability?.kind === "on_play" || ability?.kind === "activated") &&
     ability.effects.length === 1 &&
     ability.effects[0]?.kind === "make_run" &&
     ability.effects[0].encounterIceStrengthDelta === raw &&
@@ -1278,15 +1419,17 @@ function boundRunEncounterStrengthDelta(
     quote &&
     quote.stateVersion === input.playerView.stateVersion &&
     input.playerView.run === undefined &&
-    action.type === "play_event" &&
-    action.payload?.runnerEventRun === true &&
+    ((action.type === "play_event" &&
+      action.payload?.runnerEventRun === true) ||
+      action.type === "activated_card_ability") &&
     action.expiresAtStateVersion === input.playerView.stateVersion &&
     expected.length === 1 &&
     typeof raw === "number" &&
     Number.isSafeInteger(raw) &&
-    raw < 0 &&
+    raw !== 0 &&
+    (action.type === "activated_card_ability" || raw < 0) &&
     raw === expected[0]!.amount &&
-    action.source === action.payload.cardId &&
+    action.source === action.payload?.cardId &&
     action.abilityRef?.sourceCardInstanceId === action.source
   )
     return raw;

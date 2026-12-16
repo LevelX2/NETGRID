@@ -45,11 +45,15 @@ export function corpOptionalStartDrawSignal(
     quote.observedAtStateVersion !== input.playerView.stateVersion ||
     choice.source !==
       `scored_agenda.start_draw_choice:${quote.sourceCardInstanceId}:${quote.observedAtStateVersion}` ||
-    ![
-      quote.additionalDrawCount,
-      quote.committedDrawCount,
-      quote.mandatoryDrawCount,
-    ].every((n) => Number.isSafeInteger(n) && n > 0) ||
+    !Number.isSafeInteger(quote.additionalDrawCount) ||
+    quote.additionalDrawCount <= 0 ||
+    ![quote.committedDrawCount, quote.mandatoryDrawCount].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) ||
+    (quote.franchiseCounters !== undefined &&
+      (!Number.isSafeInteger(quote.franchiseCounters) ||
+        quote.franchiseCounters < 1 ||
+        quote.additionalDrawCount !== 1)) ||
     quote.committedDrawCount < quote.mandatoryDrawCount ||
     ![own.stackOrRdCount, own.maxHandSize].every(
       (n) => Number.isSafeInteger(n) && n >= 0,
@@ -72,14 +76,14 @@ export function corpOptionalStartDrawSignal(
   // Preserve two further turns at the currently quoted mandatory draw rate.
   const preservesHorizon =
     own.stackOrRdCount - quote.committedDrawCount - quote.additionalDrawCount >=
-    2 * quote.mandatoryDrawCount;
+    2 * Math.max(1, quote.mandatoryDrawCount);
   const searchServerId = corpStartDrawAgendaSearchServerId(input);
   const lowHand = projectedHand <= 2;
   const defenseSearchServerId =
     hasCapacity && preservesHorizon && !lowHand && !searchServerId
       ? corpStartDrawDefenseSearchServerId(input)
       : undefined;
-  const selectedOptionId =
+  const additionalDrawDecision =
     hasCapacity &&
     preservesHorizon &&
     (lowHand ||
@@ -87,7 +91,7 @@ export function corpOptionalStartDrawSignal(
       defenseSearchServerId !== undefined)
       ? "draw"
       : "skip";
-  const reason = !hasCapacity
+  const additionalDrawReason = !hasCapacity
     ? "no_hand_capacity"
     : !preservesHorizon
       ? "preserve_draw_horizon"
@@ -98,6 +102,24 @@ export function corpOptionalStartDrawSignal(
           : defenseSearchServerId
             ? `central_defense_search:${defenseSearchServerId}`
             : "no_concrete_draw_need";
+  const franchise = quote.franchiseCounters;
+  const lethalDraw =
+    own.stackOrRdCount < quote.committedDrawCount + quote.additionalDrawCount &&
+    own.stackOrRdCount >= quote.committedDrawCount;
+  // A finite marker is most valuable when the normal draw would lose.
+  // A full HQ alone does not justify spending one before the Corp can act.
+  const selectedOptionId =
+    franchise === undefined
+      ? additionalDrawDecision
+      : lethalDraw
+        ? "skip"
+        : "draw";
+  const reason =
+    franchise === undefined
+      ? additionalDrawReason
+      : lethalDraw
+        ? "avoid_immediate_deckout"
+        : "preserve_franchise_counter";
   return {
     handPlanId: `optional-start-draw:${choice.choiceId}`,
     phase: "optional_start_draw_window",

@@ -1,11 +1,34 @@
 import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
-import { type PlayerView } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type PlayerView,
+  type VisibleRunnerRunQuota,
+} from "@netgrid/shared";
 import { encounterStrengthStock } from "../actions/encounter-strength-stock";
-import { isNonNegativeSafeInteger } from "./values";
+import { isNonNegativeSafeInteger, isPositiveSafeInteger } from "./values";
 import {
   sanitizeVisibleCard,
   sanitizeVisibleCardWithOptions,
 } from "./visible-card";
+
+function publicRunnerRunQuota(quota: VisibleRunnerRunQuota | undefined): {
+  runnerRunQuota?: VisibleRunnerRunQuota;
+} {
+  if (
+    !quota ||
+    !isCardDefinitionId(quota.sourceDefinitionId) ||
+    !isPositiveSafeInteger(quota.markers) ||
+    !isNonNegativeSafeInteger(quota.runsThisTurn)
+  )
+    return {};
+  return {
+    runnerRunQuota: {
+      sourceDefinitionId: quota.sourceDefinitionId,
+      markers: quota.markers,
+      runsThisTurn: quota.runsThisTurn,
+    },
+  };
+}
 
 export function validateRunStartCreditPools(view: PlayerView): void {
   for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
@@ -164,6 +187,9 @@ export function projectPlayers(
         ? { coreDamage: view.own.coreDamage }
         : {}),
       tags: view.own.tags,
+      ...(view.side === "runner"
+        ? publicRunnerRunQuota(view.own.runnerRunQuota)
+        : {}),
       ...(view.own.freeNetOrCoreDamagePreventionRemaining !== undefined
         ? {
             freeNetOrCoreDamagePreventionRemaining:
@@ -183,10 +209,37 @@ export function projectPlayers(
       view.own.runnerHqAccessBonus >= 0
         ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
         : {}),
+      ...(view.side === "runner" && view.own.runnerRdPreview
+        ? { runnerRdPreview: view.own.runnerRdPreview.map(sanitizeVisibleCard) }
+        : {}),
       ...(view.side === "runner" && view.own.runnerStackPreview
         ? {
             runnerStackPreview:
               view.own.runnerStackPreview.map(sanitizeVisibleCard),
+          }
+        : {}),
+      ...(view.side === "runner" &&
+      view.own.runnerRunAdvanceQuote &&
+      view.own.runnerRunAdvanceQuote.stateVersion === view.stateVersion &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.runNumber) &&
+      Array.isArray(view.own.runnerRunAdvanceQuote.sourceDefinitionIds) &&
+      view.own.runnerRunAdvanceQuote.sourceDefinitionIds.length > 0 &&
+      view.own.runnerRunAdvanceQuote.sourceDefinitionIds.every(
+        isCardDefinitionId,
+      ) &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.advance) &&
+      isPositiveSafeInteger(view.own.runnerRunAdvanceQuote.due) &&
+      isNonNegativeSafeInteger(view.own.runnerRunAdvanceQuote.meatDamage)
+        ? {
+            runnerRunAdvanceQuote: {
+              stateVersion: view.stateVersion,
+              runNumber: view.own.runnerRunAdvanceQuote.runNumber,
+              sourceDefinitionIds:
+                view.own.runnerRunAdvanceQuote.sourceDefinitionIds.slice(),
+              advance: view.own.runnerRunAdvanceQuote.advance,
+              due: view.own.runnerRunAdvanceQuote.due,
+              meatDamage: view.own.runnerRunAdvanceQuote.meatDamage,
+            },
           }
         : {}),
       ...(view.own.availableBadPublicityRunCredits !== undefined
@@ -206,6 +259,9 @@ export function projectPlayers(
       clicks: view.opponent.clicks,
       agendaPoints: view.opponent.agendaPoints,
       tags: view.opponent.tags,
+      ...(view.side === "corp"
+        ? publicRunnerRunQuota(view.opponent.runnerRunQuota)
+        : {}),
       handCount: view.opponent.handCount,
       maxHandSize: view.opponent.maxHandSize,
       ...(view.opponent.coreDamage !== undefined

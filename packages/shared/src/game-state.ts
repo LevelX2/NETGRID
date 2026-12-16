@@ -269,6 +269,16 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
+  pendingRunnerLicenseCorpTrash?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    drawSequenceId?: number;
+    drawnCount?: number;
+  }>;
+  pendingRunnerHardwareTrashCollateral?: Array<{
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+  }>;
   pendingRunnerDepartureReactions?: Array<{
     watcherId: CardInstanceId;
     watcherDefinitionId: CardDefinitionId;
@@ -331,6 +341,14 @@ export type GameState = {
     installAction: LegalAction;
   };
   pendingChoice?: PendingChoice;
+  pendingCorpRootDepartures?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    cause: "overwrite" | "runner_trash";
+    advancement: number;
+    amount: number;
+    resumeSide?: Side;
+  }>;
   pendingAardvarkBreakerContinuation?: {
     aardvarkId: CardInstanceId;
     breakerId: CardInstanceId;
@@ -531,12 +549,20 @@ export type GameState = {
     }>;
     targetIceIds: CardInstanceId[];
   };
+  pendingCorpHardwareTrashThenDamage?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    stage: "selecting" | "trashing" | "damage";
+    selectedTargetIds: CardInstanceId[];
+    trashedDefinitionIds: CardDefinitionId[];
+  };
   pendingRunnerInstalledMultiTrash?: {
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     effectKind:
       | "trash_runner_resources_if_tagged"
       | "trash_runner_resources"
+      | "trash_cybernetics_then_unpreventable_meat_damage"
       | "installed_hardware_trash_by_counter"
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
@@ -553,6 +579,7 @@ export type GameState = {
     maximumTargets: number;
     selectionOrdering: "ordered" | "unordered";
     excludesSubtype?: string;
+    requiresSubtype?: string;
     eligibleTargets: Array<{
       cardInstanceId: CardInstanceId;
       choiceValue: string;
@@ -629,6 +656,13 @@ export type GameState = {
   };
   run?: RunState;
   trace?: TraceState;
+  temporaryFortIceStrengthModifiersUntilEndOfTurn?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "rd";
+    amount: number;
+    turnSerial: number;
+  }>;
   temporaryIceStrengthModifiersUntilEndOfTurn?: Array<{
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -700,6 +734,8 @@ export type GameState = {
     stoleAgendaThisTurn: boolean;
     stoleAgendaLastTurn: boolean;
     stolenAgendaIdsThisTurn?: CardInstanceId[];
+    /** Private identities of agendas truly accessed during this Runner turn. */
+    accessedAgendaIdsThisTurn?: CardInstanceId[];
     stolenAgendaAdvancementCountersThisTurn?: number;
     stolenAgendaAdvancementCountersLastTurn?: number;
     runnerReceivedTagThisTurn?: boolean;
@@ -707,6 +743,7 @@ export type GameState = {
     stoleGrayOpsAgendaThisTurn?: boolean;
     stoleBlackOpsAgendaThisTurn?: boolean;
     runAttemptsThisTurn?: number;
+    runnerRunQuotaResolvedThisTurn?: true;
     runAttemptsLastTurn?: number;
     runAttemptsThisGame?: number;
     trashedNodeThisTurn?: boolean;
@@ -751,6 +788,11 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    privateRdPreview?: {
+      cardIds: CardInstanceId[];
+      stateVersion: number;
+      rngCursor: number;
+    };
     privateStackPreview?: {
       cardIds: CardInstanceId[];
       stateVersion: number;
@@ -793,6 +835,7 @@ export type GameState = {
     restrictedActionGrants?: RestrictedActionGrantBucket;
     edgerunnerTempsInstallActionsRemaining?: number;
     counterPreventionUsedSourceIdsThisTurn?: CardInstanceId[];
+    corpMandatoryBaseDrawSkipped?: true;
     scoredAgendaStartDrawChoiceResolvedSourceIds?: CardInstanceId[];
     scoredAgendaStartDrawChoiceSelectedSourceIds?: CardInstanceId[];
     corpStartOfTurnResolvedSourceIds?: CardInstanceId[];
@@ -814,6 +857,8 @@ export type GameState = {
   spyCountersByServer?: Partial<
     Record<Exclude<ServerId, "new_remote">, number>
   >;
+  /** Persistent Runner status, independent of the operation's current zone. */
+  runnerRunQuota?: { sourceDefinitionId: CardDefinitionId; markers: number };
   purgeableRunnerVirusCounters?: PurgeableRunnerVirusCounterState;
   corpRunnerVirusCounterPreventionCharges?: number;
   corpActionDebt?: CorpActionDebtState;

@@ -194,13 +194,26 @@ export function projectKnownCorpCardAccessEffect(params: {
   let threatValue = 0;
   let unsupported = false;
   for (const effect of accessEffect.effects) {
-    if (effect.kind === "damage") {
+    if (
+      effect.kind === "damage" ||
+      effect.kind === "damage_with_runner_prevention_surcharge"
+    ) {
       damage = damageProjection(
         params.input,
         effect.damageType,
-        effect.amount,
+        accessEffect.cost?.kind === "corp_may_pay_credits" &&
+          accessEffect.cost.repeat
+          ? Math.floor(corpCredits / accessEffect.cost.amount) * effect.amount
+          : effect.amount,
         runnerHandCount,
+        effect.kind === "damage_with_runner_prevention_surcharge"
+          ? effect.preventionSurcharge
+          : 0,
       );
+      if (effect.kind === "damage_with_runner_prevention_surcharge")
+        evidence.push(
+          `known_access_prevention_requires_credits:${effect.preventionSurcharge}`,
+        );
       threatValue += effect.amount * DAMAGE_VALUE_PER_POINT;
       evidence.push(
         `known_access_effect_damage:${effect.damageType}:${effect.amount}`,
@@ -362,9 +375,14 @@ function damageProjection(
   type: "net" | "meat" | "core",
   amount: number,
   runnerHandCount: number,
+  preventionSurcharge = 0,
 ): NonNullable<KnownCorpCardAccessEffectProjection["damage"]> {
   const visiblePrevention =
-    input.side === "runner" && type !== "meat"
+    input.side === "runner" &&
+    type !== "meat" &&
+    input.playerView.own.credits +
+      (input.playerView.run?.badPublicityCredits ?? 0) >=
+      preventionSurcharge
       ? Math.max(
           0,
           input.playerView.own.freeNetOrCoreDamagePreventionRemaining ?? 0,

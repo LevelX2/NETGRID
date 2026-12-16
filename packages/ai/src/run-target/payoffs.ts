@@ -1,3 +1,5 @@
+import { assessRdFortStrengthSetup } from "../run-analysis/rd-fort-strength-setup";
+import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
 import type { KnownRezzedIcePathAssessment } from "../visible-run-analysis";
 import {
@@ -123,6 +125,17 @@ export function runActionPayoffForTarget(
       `run_action_payoff:${targetKind}:conditional_current_rez_tax_future_payment_unknown`,
     );
   }
+  const crewIncome = visibleRunCrewPayoutEstimate(
+    input.playerView,
+    projection,
+    bypassedFirstIce,
+  );
+  if (crewIncome > 0) {
+    values.economyValue += Math.min(75, 12 * crewIncome);
+    evidence.add(
+      `run_action_payoff:${targetKind}:crew_occurrence_credits_conditional:${crewIncome}`,
+    );
+  }
   const expressedMultiaccess = projectionHasAccessSignal(
     projection,
     targetKind,
@@ -190,6 +203,12 @@ export function runActionPayoffForTarget(
         `run_action_payoff:${targetKind}:successful_run_credit_gain_currently_eligible:false`,
       );
     }
+  }
+  if (projection.runRepayment) {
+    values.riskPenalty += 105 * projection.runRepayment.meatDamage;
+    evidence.add(
+      `run_action_payoff:${targetKind}:mandatory_unpreventable_meat:${projection.runRepayment.meatDamage}`,
+    );
   }
   if ((projection.postRunSelfDamage ?? 0) > 0) {
     values.riskPenalty += 120 * projection.postRunSelfDamage!;
@@ -538,6 +557,82 @@ export function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (
+    projection.accessReplacement === "reduce_fort_ice_strength_for_turn" &&
+    targetServerId === "hq" &&
+    targetKind === "hq"
+  ) {
+    const reduction = projection.accessReplacementFortIceStrengthReduction;
+    const setup =
+      reduction &&
+      assessRdFortStrengthSetup(
+        params.input,
+        reduction.amount,
+        creditsAfterRun,
+      );
+    // The HQ run never gains a normal HQ access or speculative agenda.
+    return {
+      accessPayoff: setup ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: setup ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: setup
+        ? setup.opensAccess
+          ? 260
+          : Math.min(240, 100 + 35 * setup.savings)
+        : -650,
+      evidence: [
+        "hq_access_replaced_by_same_turn_rd_ice_strength_reduction",
+        setup
+          ? `rd_setup_visible_followup:opens_access_${setup.opensAccess}:net_liquid_savings_${setup.savings}`
+          : "rd_setup_no_visible_useful_followup",
+      ],
+    };
+  }
+  if (
+    projection.accessReplacement === "private_hq_operation_review" &&
+    targetServerId === "hq" &&
+    targetKind === "hq"
+  ) {
+    const view = params.input.playerView;
+    const belief = params.beliefState ?? reconstructBeliefState(params.input);
+    const memory = belief.runnerOpponentModel?.hqHandMemory;
+    const unknown = Math.max(
+      0,
+      view.opponent.handCount - (memory?.knownCount ?? 0),
+    );
+    const leavesMatchpointSteal =
+      view.own.agendaPoints >= view.agendaPointsToWin - 2;
+    const accessIsWorthGivingUp =
+      !leavesMatchpointSteal &&
+      unknown >= 2 &&
+      (creditsAfterRun >= 1 || unknown >= 4);
+    return {
+      accessPayoff: accessIsWorthGivingUp ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: accessIsWorthGivingUp
+        ? "known_payoff"
+        : "known_no_current_payoff",
+      accessNoveltyRatio: accessIsWorthGivingUp
+        ? unknown / Math.max(1, view.opponent.handCount)
+        : 0,
+      scoreAdjustment: accessIsWorthGivingUp
+        ? Math.min(260, unknown * 60)
+        : -650,
+      evidence: [
+        "central_access_replacement:private_hq_operation_review",
+        `central_access_replacement_unknown_hq_count:${unknown}`,
+        `central_access_replacement_preserve_potential_matchpoint:${leavesMatchpointSteal}`,
+        "central_access_replacement_normal_access:false",
+      ],
+    };
+  }
   if (
     projection.accessReplacement === "optional_runner_gain_credits" &&
     !runnerRunProjectionPreservesNormalAccess(params.input, projection)

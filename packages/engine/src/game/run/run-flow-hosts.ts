@@ -22,6 +22,7 @@ import {
   type RunAccessTransitionHost,
 } from "./run-access-transition";
 import {
+  continueRunStartAfterScoredToll,
   resumeRunAfterStartEffects,
   startRun as startRunFromRunCore,
   type RunCoreExecutionHost,
@@ -123,7 +124,10 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   }
 
   function resumeRunStart(state: GameState, legalAction?: LegalAction): void {
-    resumeRunAfterStartEffects(runCoreExecutionHost(state), legalAction);
+    const core = runCoreExecutionHost(state);
+    if (state.run?.scoredRunStartToll?.stage === "pending")
+      continueRunStartAfterScoredToll(core, legalAction);
+    else resumeRunAfterStartEffects(core, legalAction);
   }
 
   function runCoreExecutionHost(state: GameState): RunCoreExecutionHost {
@@ -1052,6 +1056,19 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         },
       },
       damage: {
+        dealUnpreventableRunRepaymentMeatDamage: (
+          run,
+          sourceDefinitionId,
+          incident,
+          amount,
+        ) =>
+          host.damage.doDamage(state, {
+            damageId: `${run.runId}.${sourceDefinitionId}.${incident}.run_end_repayment_meat`,
+            damageType: "meat",
+            amount,
+            source: `run_end:${sourceDefinitionId}`,
+            randomSource: ["c", sourceDefinitionId],
+          }),
         dealUnpreventableCoreDamage: (run, sourceDefinitionId, amount) =>
           host.damage.doDamage(state, {
             damageId: `${run.runId}.${sourceDefinitionId}.run_end_unpreventable_core`,

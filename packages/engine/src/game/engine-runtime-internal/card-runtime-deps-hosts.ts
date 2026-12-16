@@ -20,6 +20,7 @@ import {
   assertBreakerSourceCost,
   payBreakerSourceCost,
 } from "../run/breaker-source-cost";
+import { resolveStealthLossPerSource } from "../run/stealth-loss-per-source";
 import { publicIceRunSubroutineDerivation } from "../run/public-ice-run-derivation";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { cardCounter } from "../state/turn-flags-counters";
@@ -422,6 +423,26 @@ export function createCardRuntimeDepsHosts(
         (source, action) =>
           deps.trashRunnerInstalledCardToHeap(state, source, action),
       );
+      if (ability.drainAllStealthOnUse) {
+        const amount = resolveStealthLossPerSource(
+          state,
+          breakerId,
+          breakerDefinition,
+          "all",
+          legalAction,
+        );
+        (legalAction.resolvedEffects ??= []).push({
+          effectId: `breaker_stealth_drain:${breakerId}:${state.stateVersion + 1}`,
+          kind: "runner_breaker_stealth_drain",
+          visibility: "public",
+          side: "runner",
+          sourceCardInstanceId: breakerId,
+          sourceDefinitionId: breakerDefinition.id,
+          cardDefinitionId: iceDefinition.id,
+          targetCardInstanceId: iceId,
+          amount,
+        });
+      }
     }
     if (
       !options.skipAardvarkInterception &&

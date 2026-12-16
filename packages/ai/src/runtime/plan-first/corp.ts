@@ -1,3 +1,4 @@
+import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
 import {
   prepareProtectionOrders,
   bindProtectionPairs,
@@ -303,6 +304,12 @@ export function corpContext(
         ],
       }
     : discoveredDomain;
+  const departureDraw = corpRootDepartureDrawSignal(
+    input,
+    sourceBoundCandidates,
+  );
+  if (departureDraw)
+    baseDomain.handManagement = [...baseDomain.handManagement, departureDraw];
   const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
     input,
     sourceBoundCandidates,

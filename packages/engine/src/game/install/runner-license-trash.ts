@@ -1,0 +1,280 @@
+import { recordLicensedActionDebt } from "../run/runner-license-encounter-break";
+import { offerLicenseArchivesShuffle } from "./runner-rd-trash-license";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import type {
+  CardInstanceId,
+  GameState,
+  LegalAction,
+  PlayerAction,
+  Side,
+} from "@netgrid/shared";
+import { selectedChoiceIds } from "../choices/choice-validation";
+import {
+  createRunnerInstalledTrashImminentEvent,
+  openEventModificationWindow,
+  resolveRunnerInstalledTrashImminentEvent,
+} from "../damage/damage-core";
+import { definitionFor } from "../state/card-server-lookup";
+import type { TurnBasicExecutionHost } from "../turn/turn-basic-execution";
+
+type DrawLicense = Pick<
+  TurnBasicExecutionHost["draw"],
+  "drawRunnerCards" | "applyRunnerDrawSummaryPayload"
+>;
+
+const SOURCE = "runner_license.corp_trash_breakers";
+
+export function isRunnerLicenseTrashChoice(source: string): boolean {
+  return source.startsWith(`${SOURCE}:`);
+}
+
+/** This is called only by actual installed-to-heap trash transitions, never
+ * hand discard, returning to hand or removing a card from the game. */
+export function recordRunnerLicenseCorpTrash(
+  state: GameState,
+  id: CardInstanceId,
+  actor: Side | "system",
+): void {
+  if (actor !== "corp") return;
+  const definitionId = state.cardInstances[id]?.definitionId;
+  if (
+    !definitionId ||
+    !engineCardByDefinitionId(definitionId)?.engine.runnerLicenseCorpTrash
+  )
+    return;
+  (state.pendingRunnerLicenseCorpTrash ??= []).push({
+    sourceCardInstanceId: id,
+    sourceDefinitionId: definitionId,
+  });
+}
+
+function eligibleBreakers(state: GameState) {
+  return state.runner.rig.programs
+    .filter((id) => {
+      const source = state.cardInstances[id];
+      const definition = definitionFor(state, id);
+      return (
+        source?.owner === "runner" &&
+        (definition.subtypes.includes("icebreaker") ||
+          !!engineCardByDefinitionId(definition.id)?.engine.icebreakerAbilities
+            ?.length)
+      );
+    })
+    .sort();
+}
+
+function completeLicenseDraw(
+  action: LegalAction,
+  definitionId: NonNullable<
+    GameState["pendingRunnerLicenseCorpTrash"]
+  >[number]["sourceDefinitionId"],
+  stage: "pending" | "drawn",
+  count: number,
+) {
+  action.payload = {
+    ...action.payload,
+    corpTrashedLicenseSourceDefinitionId: definitionId,
+    licenseRunnerDrawStage: stage,
+    licenseRunnerDrawnCount: count,
+  };
+}
+
+export function resolveQueuedRunnerLicenseTrash(
+  state: GameState,
+  action: LegalAction,
+  draw?: DrawLicense,
+): void {
+  const pop = () => {
+    state.pendingRunnerLicenseCorpTrash!.shift();
+    if (!state.pendingRunnerLicenseCorpTrash!.length)
+      delete state.pendingRunnerLicenseCorpTrash;
+  };
+  while (state.pendingRunnerLicenseCorpTrash?.length && !state.winner) {
+    const record = state.pendingRunnerLicenseCorpTrash[0]!;
+    const instance = state.cardInstances[record.sourceCardInstanceId];
+    const rule = engineCardByDefinitionId(record.sourceDefinitionId)?.engine
+      .runnerLicenseCorpTrash;
+    if (
+      !instance ||
+      instance.owner !== "runner" ||
+      instance.definitionId !== record.sourceDefinitionId ||
+      !rule
+    )
+      throw Error("runner_license_trash_source_unbound");
+    if (rule.kind === "runner_draw_cards") {
+      if (!draw) return;
+      if (record.drawSequenceId !== undefined) {
+        if (state.runnerDrawSequence?.sequenceId === record.drawSequenceId)
+          return;
+        completeLicenseDraw(
+          action,
+          record.sourceDefinitionId,
+          "drawn",
+          record.drawnCount ?? 0,
+        );
+        pop();
+        continue;
+      }
+      if (
+        state.pendingChoice ||
+        state.eventModificationWindow ||
+        state.runnerDrawSequence
+      )
+        return;
+      const summary = draw.drawRunnerCards(state, rule.count);
+      draw.applyRunnerDrawSummaryPayload(state, action, summary);
+      const sequence = (state as GameState).runnerDrawSequence;
+      if (sequence) {
+        sequence.originActionId ||= action.actionId;
+        record.drawSequenceId = sequence.sequenceId;
+        record.drawnCount = sequence.drawnCardIds.length;
+        completeLicenseDraw(
+          action,
+          record.sourceDefinitionId,
+          "pending",
+          summary.drawnCount,
+        );
+        return;
+      }
+      completeLicenseDraw(
+        action,
+        record.sourceDefinitionId,
+        "drawn",
+        summary.drawnCount,
+      );
+      pop();
+      continue;
+    }
+    if (
+      state.pendingChoice ||
+      state.eventModificationWindow ||
+      state.runnerDrawSequence
+    )
+      return;
+    pop();
+    if (rule.kind === "runner_forgo_actions") {
+      recordLicensedActionDebt(
+        state,
+        action,
+        record.sourceCardInstanceId,
+        record.sourceDefinitionId,
+        rule.amount,
+        "corp_trash",
+      );
+      continue;
+    }
+    if (rule.kind === "corp_may_shuffle_archives_into_rd") {
+      offerLicenseArchivesShuffle(
+        state,
+        action,
+        record.sourceCardInstanceId,
+        record.sourceDefinitionId,
+      );
+      continue;
+    }
+    const targets = eligibleBreakers(state);
+    if (!targets.length) continue;
+    const pairs =
+      targets.length === 1
+        ? [targets]
+        : targets.flatMap((first, index) =>
+            targets.slice(index + 1).map((second) => [first, second]),
+          );
+    state.pendingChoice = {
+      choiceId: `runner_license_trash_${state.stateVersion + 1}_${record.sourceCardInstanceId}`,
+      source: `${SOURCE}:${state.activeSide}`,
+      sourceCardInstanceId: record.sourceCardInstanceId,
+      sourceCardDefinitionId: record.sourceDefinitionId,
+      side: "corp",
+      kind: "select_option",
+      presentationKey: "runner_license_breaker_trash",
+      prompt: "Optional Icebreaker als Folge des Lizenz-Trashs auswählen.",
+      options: [
+        ...pairs.map((ids, index) => {
+          const definitions = ids.map((id) => definitionFor(state, id));
+          return {
+            id: `breakers_${index}`,
+            label: definitions.map((d) => d.title).join(" + "),
+            value: ids.join(","),
+            metadata: {
+              licenseTrashTargetDefinitionIds: definitions
+                .map((d) => d.id)
+                .join(","),
+              licenseTrashPrintedInstallCredits: definitions.reduce(
+                (sum, d) => sum + (d.installCost ?? 0),
+                0,
+              ),
+              licenseTrashTargetCount: ids.length,
+            },
+          };
+        }),
+        { id: "decline", label: "Keine Icebreaker trashen", value: "decline" },
+      ],
+      minSelections: 1,
+      maxSelections: 1,
+      visibility: "public",
+      stateVersion: state.stateVersion + 1,
+    };
+    state.activeSide = "corp";
+    action.payload = {
+      ...action.payload,
+      corpTrashedLicenseSourceDefinitionId: record.sourceDefinitionId,
+      licenseBreakerTrashOfferedCount: Math.min(2, targets.length),
+    };
+  }
+}
+
+export function resolveRunnerLicenseTrashChoice(
+  state: GameState,
+  action: LegalAction,
+  playerAction: PlayerAction,
+): void {
+  const choice = state.pendingChoice;
+  if (
+    !choice ||
+    !isRunnerLicenseTrashChoice(choice.source) ||
+    choice.side !== "corp" ||
+    action.side !== "corp" ||
+    !choice.sourceCardInstanceId ||
+    !choice.sourceCardDefinitionId ||
+    engineCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
+      .runnerLicenseCorpTrash?.kind !== "corp_may_trash_two_icebreakers"
+  )
+    throw Error("runner_license_trash_choice_unbound");
+  const selected = selectedChoiceIds(playerAction.selectedChoices);
+  const option = choice.options.find((entry) => entry.id === selected[0]);
+  const resume = choice.source.slice(SOURCE.length + 1);
+  if (
+    selected.length !== 1 ||
+    !option ||
+    (resume !== "corp" && resume !== "runner")
+  )
+    throw Error("runner_license_trash_option_unbound");
+  delete state.pendingChoice;
+  state.activeSide = resume;
+  action.payload = {
+    ...action.payload,
+    choiceVisibility: "public",
+    corpTrashedLicenseSourceDefinitionId: choice.sourceCardDefinitionId,
+    licenseBreakerTrashDecision: option.id === "decline" ? "decline" : "trash",
+  };
+  if (option.id === "decline") return;
+  const targets = String(option.value).split(",");
+  const eligible = eligibleBreakers(state);
+  if (
+    targets.length !== Math.min(2, eligible.length) ||
+    new Set(targets).size !== targets.length ||
+    targets.some((id) => !eligible.includes(id))
+  )
+    throw Error("runner_license_trash_targets_changed");
+  const event = createRunnerInstalledTrashImminentEvent(
+    state,
+    targets,
+    "runner_license_breaker_trash",
+    "ordered_batch",
+    choice.sourceCardInstanceId,
+    choice.sourceCardDefinitionId,
+  );
+  if (openEventModificationWindow(state, event, action)) return;
+  resolveRunnerInstalledTrashImminentEvent(state, event, action, []);
+}

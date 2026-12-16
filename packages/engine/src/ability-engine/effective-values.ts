@@ -244,10 +244,11 @@ function cardImplementationHandSizeModifier(
   return [...runnerInstalled, ...scoredCorpAgendas, ...rezzedCorpRoots].reduce(
     (sum, active) =>
       sum +
-      positiveCardImplementationModifierAmount(
-        "hand_size",
-        active.modifier.amount,
-      ),
+      (active.modifier.operation === "decrease" ? -1 : 1) *
+        positiveCardImplementationModifierAmount(
+          "hand_size",
+          active.modifier.amount,
+        ),
     0,
   );
 }

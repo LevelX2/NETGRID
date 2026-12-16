@@ -78,6 +78,11 @@ export function openReplacementWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
+  if (
+    event.eventType === "damage" &&
+    typeof event.payload.ignoredRunDamage === "number"
+  )
+    return false;
   const candidates = collectReplacementCandidates(state, event).sort(
     compareReplacementCandidate,
   );

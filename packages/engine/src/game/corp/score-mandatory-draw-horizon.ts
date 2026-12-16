@@ -20,7 +20,13 @@ export function corpMandatoryBaseDrawQuote(
       cardImplementationForDefinitionId(definition.id)?.scoredAgenda,
   ).reduce((sum, source) => sum + source.count, 0);
   return {
-    baseCount: 1 + mandatoryAgendaDraws + virusDrawCount,
+    baseCount:
+      (state.timingPoint === "corp_draw.mandatory_draw" &&
+      state.corpTurnFlags?.corpMandatoryBaseDrawSkipped
+        ? 0
+        : 1) +
+      mandatoryAgendaDraws +
+      virusDrawCount,
     virusDrawCount,
   };
 }

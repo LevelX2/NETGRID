@@ -223,6 +223,10 @@ export function makeActionId(
     parts.push("position", String(payload.iceInstallIndex));
   if (type === "install_card" && payload?.replacedRootCardId)
     parts.push(String(payload.replacedRootCardId));
+  if (payload?.cyberpunkBreachTrashSource !== undefined)
+    parts.push("cyberpunk_access", String(payload.cyberpunkBreachTrashSource));
+  if (payload?.agendaTrashProgramId !== undefined)
+    parts.push("agenda_trash_program", String(payload.agendaTrashProgramId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)

@@ -1,3 +1,7 @@
+import {
+  matchedCorpDiscardSource,
+  matchedRunnerDiscardSource,
+} from "../../runner/hand-development/matched-discard-assessment";
 import type {
   PlanSchedulerContext,
   EngineWindowResolution,
@@ -157,7 +161,11 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      context.input.playerView.pendingChoice.source ===
+        "corp.root_departure_discard" ||
+      context.input.playerView.pendingChoice.source ===
+        matchedCorpDiscardSource)
   ) {
     return undefined;
   }
@@ -217,7 +225,11 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.copy_rezzed_strength" ||
+    context.input.playerView.pendingChoice?.source ===
       handDiscardChoiceSource ||
+    context.input.playerView.pendingChoice?.source ===
+      matchedRunnerDiscardSource ||
     isStackInspectionChoice(
       context.input.playerView.pendingChoice?.source ?? "",
     ) ||

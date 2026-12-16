@@ -1,4 +1,30 @@
 import {
+  isLicenseArchivesShuffleChoice,
+  resolveLicenseArchivesShuffle,
+} from "../install/runner-rd-trash-license";
+import {
+  isRunnerLicenseTrashChoice,
+  resolveRunnerLicenseTrashChoice,
+} from "../install/runner-license-trash";
+import { CORP_RUN_START_COUNTER_REZ } from "../run/corp-run-start-counter-rez";
+import { SCORED_RUN_START_TAG_TOLL } from "../run/scored-run-start-tag-toll";
+import {
+  resolveTerritoryUpkeep,
+  TERRITORY_UPKEEP,
+} from "../turn/runner-territory";
+import { resolveDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
+import {
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
+} from "@netgrid/shared";
+import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
+import { isMatchedHandDiscardSource } from "../../ability-engine/matched-hand-discard-window";
+import { resolveMatchedHandDiscard } from "./matched-hand-discard";
+import {
+  ENCOUNTER_STRENGTH_COPY_SOURCE,
+  resolveEncounterStrengthCopy,
+} from "../run/encounter-strength-copy";
+import {
   isRunnerStartInspectionChoice,
   resolveRunnerStartInspection,
 } from "../turn/runner-start-private-inspection";
@@ -9,6 +35,10 @@ import {
 import { resolveCorpMaintenanceReward } from "../turn/corp-maintenance-rewards";
 import { HAND_DISCARD_SOURCE } from "../../ability-engine/hand-discard";
 import { resolveCardEffectDiscard } from "./card-effect-discard";
+import {
+  CORP_ROOT_DEPARTURE_DISCARD,
+  resolveCorpRootDepartureDiscard,
+} from "../install/corp-root-departure";
 import {
   PRINTED_DRAW_SOURCE,
   resolvePrintedDrawChoice,
@@ -118,6 +148,16 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === TERRITORY_UPKEEP) {
+    resolveTerritoryUpkeep(
+      state,
+      legalAction,
+      playerAction,
+      trashRunnerInstalledCardToHeap,
+    );
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (isRunnerStartInspectionChoice(state.pendingChoice?.source)) {
     if (resolveRunnerStartInspection(state, legalAction, playerAction))
       host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
@@ -180,6 +220,27 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === SUCCESSFUL_RUN_HQ_OPERATION_REVIEW) {
+    if (!host.access.resolveSuccessfulRunHqOperationReview)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.access.resolveSuccessfulRunHqOperationReview(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
+  if (
+    state.pendingChoice.source === DISCARD_PRICE_HQ_SELECT ||
+    state.pendingChoice.source === DISCARD_PRICE_HQ_VIEW
+  ) {
+    resolveDiscardPriceHqInspection(state, legalAction, playerAction);
+    return;
+  }
+  if (isMatchedHandDiscardSource(state.pendingChoice.source)) {
+    resolveMatchedHandDiscard(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === HACK_COUNTER_DECAY_SOURCE) {
     resolveHackCounterDecayChoice(state, legalAction, playerAction);
     return;
@@ -244,6 +305,10 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
+  if (state.pendingChoice.source === ENCOUNTER_STRENGTH_COPY_SOURCE) {
+    resolveEncounterStrengthCopy(state, legalAction, playerAction);
+    return;
+  }
   if (isEncounterAugmentationSource(state.pendingChoice.source)) {
     resolveEncounterAugmentation(state, legalAction, playerAction);
     return;
@@ -256,6 +321,18 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveRezSubtypeChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_RUN_START_COUNTER_REZ) {
+    if (!host.run.resolveCorpRunStartCounterRez)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveCorpRunStartCounterRez(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === SCORED_RUN_START_TAG_TOLL) {
+    if (!host.run.resolveScoredRunStartTagToll)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveScoredRunStartTagToll(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "successful_run.tag_toll") {
@@ -356,6 +433,10 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === HAND_DISCARD_SOURCE) {
     resolveCardEffectDiscard(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_ROOT_DEPARTURE_DISCARD) {
+    resolveCorpRootDepartureDiscard(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "discard_phase") {
@@ -987,6 +1068,14 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (isLicenseArchivesShuffleChoice(state.pendingChoice.source)) {
+    resolveLicenseArchivesShuffle(state, legalAction, playerAction);
+    return;
+  }
+  if (isRunnerLicenseTrashChoice(state.pendingChoice.source)) {
+    resolveRunnerLicenseTrashChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source.startsWith("p3_33.private_look")) {

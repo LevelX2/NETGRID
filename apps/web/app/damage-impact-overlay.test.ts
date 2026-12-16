@@ -86,13 +86,13 @@ describe("DamageImpactOverlay", () => {
     const css = cssSource();
 
     expect(css).toMatch(
-      /\.damageImpactSegment\.remaining\s*\{[\s\S]*?var\(--ok\)/,
+      /\.damageImpactSegment\.remaining\s*\{[^}]*var\(--ok\)/,
     );
     expect(css).toMatch(
-      /\.damageImpactOverlay\.is-prevented\s*\{[\s\S]*?var\(--ok\)/,
+      /\.damageImpactOverlay\.is-prevented\s*\{[^}]*var\(--ok\)/,
     );
     expect(css).not.toMatch(
-      /\.damageImpactSegment\.remaining\s*\{[\s\S]*?var\(--success\)/,
+      /\.damageImpactSegment\.remaining\s*\{[^}]*var\(--success\)/,
     );
   });
 });

@@ -1,3 +1,4 @@
+import { resolveQueuedRunnerLicenseTrash } from "./runner-license-trash";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { startRunnerMemoryCheckpointChoice } from "../checkpoints/runner-memory-checkpoint";
 import { definitionFor } from "../state/card-server-lookup";
@@ -41,19 +42,100 @@ function stillBound(state: GameState, row: RunnerDepartureReaction) {
   );
 }
 
+function resolveRunnerHardwareTrashCollateral(
+  state: GameState,
+  action: LegalAction,
+  options?: { deterministicInstallQuote: true },
+): boolean {
+  let removed = false;
+  while (
+    state.pendingRunnerHardwareTrashCollateral?.length &&
+    !state.winner &&
+    !state.pendingChoice &&
+    !state.eventModificationWindow
+  ) {
+    const row = state.pendingRunnerHardwareTrashCollateral.shift()!;
+    if (!state.pendingRunnerHardwareTrashCollateral.length)
+      delete state.pendingRunnerHardwareTrashCollateral;
+    const source = state.cardInstances[row.sourceId];
+    if (
+      source?.definitionId !== row.sourceDefinitionId ||
+      source.owner !== "runner"
+    )
+      throw Error("runner_hardware_trash_collateral_source_unbound");
+    const targetIds = state.runner.rig.hardware
+      .slice()
+      .sort()
+      .filter((id) => {
+        const target = definitionFor(state, id);
+        return (
+          state.cardInstances[id]?.owner === "runner" &&
+          (cardImplementationForDefinitionId(target.id)?.hardwareDeck ===
+            true ||
+            !target.subtypes.includes("cybernetics"))
+        );
+      });
+    if (!targetIds.length) continue;
+    const event = createRunnerInstalledTrashImminentEvent(
+      state,
+      targetIds,
+      "runner_hardware_trash_collateral",
+      "ordered_batch",
+      row.sourceId,
+      row.sourceDefinitionId,
+    );
+    event.controller = "runner";
+    if (
+      !options?.deterministicInstallQuote &&
+      openEventModificationWindow(state, event, action)
+    )
+      return removed;
+    const receipt: LegalAction = { ...action, payload: {} };
+    const result = resolveRunnerInstalledTrashImminentEvent(
+      state,
+      event,
+      receipt,
+      [],
+    );
+    if (result.trashedCount > 0) {
+      removed = true;
+      action.payload = {
+        ...action.payload,
+        runnerHardwareCollateralSourceDefinitionId: row.sourceDefinitionId,
+        runnerHardwareCollateralTrashedDefinitionIds: [
+          typeof action.payload
+            ?.runnerHardwareCollateralTrashedDefinitionIds === "string"
+            ? action.payload.runnerHardwareCollateralTrashedDefinitionIds
+            : "",
+          receipt.payload?.runnerHardwareCollateralTrashedDefinitionIds ?? "",
+        ]
+          .filter(Boolean)
+          .join(","),
+      };
+    }
+  }
+  return removed;
+}
+
 /** Move observations preserve physical installed membership and trigger owners.
  * At a normal window boundary resolve identical causes together, using the
  * same prevention and trash/memory processing as other printed trash effects. */
 export function resolveRunnerDepartureReactions(
   state: GameState,
   action: LegalAction,
+  options?: { deterministicInstallQuote: true },
 ) {
   const pending = [
     ...(state.pendingRunnerDepartureReactions ?? []),
     ...takeRunnerDepartureJournal(state),
   ];
   delete state.pendingRunnerDepartureReactions;
-  let removedHardware = false;
+  let removedHardware = resolveRunnerHardwareTrashCollateral(
+    state,
+    action,
+    options,
+  );
+  pending.push(...takeRunnerDepartureJournal(state));
   while (pending.length) {
     const row = pending.shift()!;
     if (!stillBound(state, row)) continue;
@@ -83,7 +165,10 @@ export function resolveRunnerDepartureReactions(
       row.departedDefinitionId,
     );
     event.controller = "runner";
-    if (openEventModificationWindow(state, event, action)) {
+    if (
+      !options?.deterministicInstallQuote &&
+      openEventModificationWindow(state, event, action)
+    ) {
       if (pending.length) state.pendingRunnerDepartureReactions = pending;
       return;
     }
@@ -97,9 +182,14 @@ export function resolveRunnerDepartureReactions(
     removedHardware ||= result.trashedCount > 0;
     if (isolated.resolvedEffects)
       action.resolvedEffects = isolated.resolvedEffects;
+    removedHardware =
+      resolveRunnerHardwareTrashCollateral(state, action, options) ||
+      removedHardware;
     pending.push(...takeRunnerDepartureJournal(state));
   }
-  if (removedHardware)
+  if (!options?.deterministicInstallQuote)
+    resolveQueuedRunnerLicenseTrash(state, action);
+  if (removedHardware && !options?.deterministicInstallQuote)
     startRunnerMemoryCheckpointChoice({
       state,
       runnerMemoryLimit: () => runnerMemoryLimit(state),

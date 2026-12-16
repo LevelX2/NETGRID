@@ -184,7 +184,7 @@ export type CardImplementationRuntimeExtendedDependencies = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
     >,
     amount: number,
   ) => CardEffectCounterResult;

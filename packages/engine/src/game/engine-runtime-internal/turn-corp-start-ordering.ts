@@ -14,7 +14,15 @@ export function hasAdditionalCorpStartOfTurnPath(
   state: GameState,
   sourceId: CardInstanceId,
 ): boolean {
+  const agenda = state.corp.scoreArea.includes(sourceId)
+    ? deps.scoredAgendaImplementationForDefinition(
+        definitionFor(state, sourceId),
+      )
+    : undefined;
   return (
+    (agenda?.kind === "corp_start_turn_spend_counter_to_skip_base_draw" &&
+      !state.corpTurnFlags?.corpMandatoryBaseDrawSkipped &&
+      cardCounter(state, sourceId, agenda.counterType) > 0) ||
     dueTurnIceReserve(state, sourceId) ||
     (deps.isCorpInstalledEconomyCreditSource(state, sourceId) &&
       cardCounter(state, sourceId, "recurring_credit") > 0) ||

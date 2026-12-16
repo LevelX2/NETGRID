@@ -1,3 +1,5 @@
+import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
+import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
 import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
 import {
   type CardDefinitionId,
@@ -252,16 +254,23 @@ export function createTurnEndRuntimeResolvers(
     finishEndTurnAfterTagPrevention(state, side, legalAction);
   }
 
+  function waitForRunnerEndDamageRewards(state: GameState): boolean {
+    const pending = state.pendingFirstDamageRewards;
+    if (!pending) return false;
+    pending.resumeTurn = "runner_end";
+    return true;
+  }
+
   function resumeRunnerEndTurnAfterDamage(
     state: GameState,
     legalAction: LegalAction,
   ): void {
     resolveDelayedEndTurnDamageEffects(state, legalAction);
     if (state.winner) return;
-    if (state.pendingFirstDamageRewards) {
-      state.pendingFirstDamageRewards.resumeTurn = "runner_end";
-      return;
-    }
+    if (waitForRunnerEndDamageRewards(state)) return;
+    resolveRunnerRunQuotaAtEndOfTurn(state, legalAction);
+    if (state.winner) return;
+    if (waitForRunnerEndDamageRewards(state)) return;
     resolveDelayedCorpInstalledTrashAtEndOfRunnerTurn(state, legalAction);
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     resolveTemporaryProgramInstallReturns(state, legalAction);
@@ -281,6 +290,7 @@ export function createTurnEndRuntimeResolvers(
         flags.stolenAgendaAdvancementCountersThisTurn ?? 0;
       flags.stoleAgendaThisTurn = false;
       flags.stolenAgendaIdsThisTurn = [];
+      delete flags.accessedAgendaIdsThisTurn;
       flags.stolenAgendaAdvancementCountersThisTurn = 0;
       flags.runnerReceivedTagThisTurn = false;
       flags.stoleResearchAgendaThisTurn = false;
@@ -288,6 +298,7 @@ export function createTurnEndRuntimeResolvers(
       flags.stoleBlackOpsAgendaThisTurn = false;
       flags.runAttemptsLastTurn = flags.runAttemptsThisTurn ?? 0;
       flags.runAttemptsThisTurn = 0;
+      delete flags.runnerRunQuotaResolvedThisTurn;
       flags.trashedNodeLastTurn = flags.trashedNodeThisTurn === true;
       flags.trashedNodeThisTurn = false;
       flags.trashedAdvertisementThisTurn = false;
@@ -311,6 +322,7 @@ export function createTurnEndRuntimeResolvers(
       ensureRunnerTurnFlags(state).runnerReceivedTagThisTurn = false;
     }
     clearTemporaryIceStrengthModifiersUntilEndOfTurn(state, legalAction);
+    expireTemporaryFortIceStrength(state, legalAction);
     clearTemporaryBreakerStrengthModifiersUntilEndOfTurn(state, legalAction);
     clearTemporaryRunnerMemoryLimitModifiersUntilEndOfTurn(state, legalAction);
     delete state.cancelledDamagePreventionSourceIdsUntilEndOfTurn;

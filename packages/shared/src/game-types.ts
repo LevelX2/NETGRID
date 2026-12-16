@@ -145,6 +145,7 @@ export type CounterType =
   | "boon"
   | "rebuild"
   | "pdca"
+  | "franchise"
   | "remap"
   | "kludge"
   | "term"
@@ -153,12 +154,16 @@ export type CounterType =
   | "puzzle"
   | "acid"
   | "leech"
-  | "drip";
+  | "drip"
+  | "quality"
+  | "ldl"
+  | "bug";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
 export const CARD_VIRUS_COUNTER_TYPES = [
   "virus",
   "pattel",
+  "bug",
 ] as const satisfies readonly CounterType[];
 
 export type TraceRulesProfile =

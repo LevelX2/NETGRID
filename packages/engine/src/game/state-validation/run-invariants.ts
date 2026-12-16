@@ -1,3 +1,4 @@
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   isRunId,
   isSubroutineProvenance,
@@ -9,8 +10,29 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const corpRunCounterWindow = state.run?.corpRunStartCounterRezWindow;
+  if (
+    corpRunCounterWindow &&
+    (state.run?.corpRunStartCounterHandled !== true ||
+      state.run.phase !== "approach_ice" ||
+      state.run.successful ||
+      state.pendingChoice?.source !== "corp.run_start_counter_rez" ||
+      state.pendingChoice.side !== "corp" ||
+      state.pendingChoice.visibility !== "private_to_side" ||
+      !corpRunCounterWindow.offeredSourceId ||
+      state.pendingChoice.sourceCardInstanceId !==
+        corpRunCounterWindow.offeredSourceId ||
+      new Set(corpRunCounterWindow.options).size !==
+        corpRunCounterWindow.options.length ||
+      corpRunCounterWindow.options.includes(
+        corpRunCounterWindow.offeredSourceId,
+      ))
+  )
+    errors.push("corp_run_start_counter_rez_window_invalid");
+
   for (const key of [
     "hasPassedIce",
+    "corpRunStartCounterHandled",
     "runnerMaintenanceEntryThisRun",
     "successfulRunCounterTriggersApplied",
     "successfulRunCounterPreventionPending",
@@ -32,10 +54,45 @@ export function validateRunState(errors: string[], state: GameState): void {
   )
     errors.push("Run overload success snapshot has no valid event binding.");
   const delta = state.run?.encounterIceStrengthDelta;
-  if (delta !== undefined && (!Number.isSafeInteger(delta) || delta >= 0))
-    errors.push(
-      "Run encounter strength delta must be a negative safe integer.",
-    );
+  if (delta !== undefined && (!Number.isSafeInteger(delta) || delta === 0))
+    errors.push("Run encounter strength delta must be a nonzero safe integer.");
+  const protectedRunProfile = state.run?.ignoreApSubroutinesAndNetCoreDamage;
+  const zero = state.run?.encounterIceBaseStrengthZeroSubtype;
+  if (
+    zero !== undefined &&
+    ((zero !== "code_gate" && zero !== "wall") || delta !== undefined)
+  )
+    errors.push("The selected ICE base-strength subtype is invalid.");
+  if (
+    (delta ?? 0) > 0 ||
+    protectedRunProfile !== undefined ||
+    zero !== undefined
+  ) {
+    const srcId = state.run?.successfulRunSourceCardId;
+    const src = srcId ? state.cardInstances[srcId] : undefined;
+    const def = src ? engineCardByDefinitionId(src.definitionId) : undefined;
+    if (
+      src?.owner !== "runner" ||
+      src.controller !== "runner" ||
+      src.definitionId !== state.run?.successfulRunSourceDefinitionId ||
+      !def?.engine.abilities?.some(
+        (ability) =>
+          ability.kind === "activated" &&
+          ability.effects.length === 1 &&
+          ability.effects[0]?.kind === "make_run" &&
+          ability.effects[0].encounterIceStrengthDelta === delta &&
+          (ability.effects[0]
+            .setEncounterIceBaseStrengthToZeroForChosenSubtype ===
+            true) ===
+            (zero !== undefined) &&
+          ability.effects[0].ignoreApSubroutinesAndNetCoreDamage ===
+            protectedRunProfile,
+      )
+    )
+      errors.push(
+        "Run protection and positive encounter strength must keep their exact activated source.",
+      );
+  }
   const allowed = state.run?.successfulRunAllowedServers;
   if (
     allowed !== undefined &&

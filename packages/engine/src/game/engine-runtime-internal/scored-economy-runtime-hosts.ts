@@ -1,3 +1,4 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { startScoredIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
 import { drawCorpCardsForAction } from "../hidden-zone/corp-draw-public-result";
@@ -188,6 +189,11 @@ export function createScoredEconomyRuntimeHosts(
       };
     };
     const availableEffectDrivenRezVariants = (cardId: CardInstanceId) => {
+      if (
+        state.run?.rezLockedIceId === cardId ||
+        iceIsBugRezLocked(state.cardInstances[cardId])
+      )
+        return [];
       const definition = definitionFor(state, cardId);
       const agendaPointCost = effectDrivenCorpIceRezAgendaPointCost(definition);
       if (deps.corpAgendaPointTotal(state) < agendaPointCost) return [];
@@ -781,6 +787,11 @@ export function createScoredEconomyRuntimeHosts(
       flags: {
         markScoredBlackOpsAgendaThisTurn: () => {
           ensureCorpTurnFlags(state).scoredBlackOpsAgendaThisTurn = true;
+        },
+        mandatoryBaseDrawSkipped: () =>
+          state.corpTurnFlags?.corpMandatoryBaseDrawSkipped === true,
+        skipMandatoryBaseDraw: () => {
+          ensureCorpTurnFlags(state).corpMandatoryBaseDrawSkipped = true;
         },
         scoredAgendaStartDrawChoiceResolvedSourceIds: () =>
           ensureCorpTurnFlags(state)

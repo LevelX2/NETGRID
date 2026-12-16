@@ -1,3 +1,7 @@
+import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
+import { assessStealthTrash } from "./stealth-trash-assessment";
+import { assessDrainingBreak } from "./draining-break-assessment";
+import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
   hasVisibleTerminalEncounterPass,
   oneShotBreakWastesTerminalAccess,
@@ -774,6 +778,46 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number" &&
+    input.legalActions.some(
+      (other) =>
+        other.type === "trash_accessed_card" &&
+        other.source === action.source &&
+        other.actionId !== action.actionId &&
+        other.payload?.cyberpunkBreachTrashSource === undefined &&
+        other.payload?.hiddenResourceCurrentAccessTrash !== true &&
+        other.payload?.proteusRunnerVirusFreeTrashCounterType === undefined &&
+        other.costs.every(
+          (c) =>
+            Object.keys(c).every((k) => k === "credits") &&
+            (c.credits ?? 0) === 0,
+        ),
+    )
+  )
+    return {
+      admissible: false,
+      evidenceCodes: ["preserve_solo_grant_when_current_trash_is_already_free"],
+    };
+  if (action.payload?.runnerAbility === "license_break_encounter") {
+    const quote = currentRunnerLicenseEncounterEffect(input, action);
+    if (quote && !quote.terminal)
+      return {
+        admissible: true,
+        value: 520,
+        binding: "current_window",
+        evidenceCodes: [
+          "runner_license_break_debt_for_witnessed_agenda_progress",
+        ],
+      };
+  }
+  const stealthTrash = assessStealthTrash(input, action);
+  if (stealthTrash) return stealthTrash;
+  const drainingBreak = assessDrainingBreak(input, action);
+  if (drainingBreak) return drainingBreak;
+  const strengthBypass = assessStrengthBoundBypass(input, action);
+  if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
     input,
     action,
@@ -1813,6 +1857,31 @@ export function runnerExactRunWindowPhaseActionIds(
     );
   if (exactPayOrEndRunRouteActionIds.length > 0) {
     return exactPayOrEndRunRouteActionIds;
+  }
+  if (run.phase === "encounter_ice") {
+    const boundEncounterHeads = admissibleRunWindowCandidates.filter(
+      (candidate) => {
+        const action = actionsById.get(candidate.actionId);
+        return (
+          action &&
+          (assessStrengthBoundBypass(input, action)?.admissible ||
+            assessDrainingBreak(input, action)?.admissible ||
+            assessStealthTrash(input, action)?.admissible)
+        );
+      },
+    );
+    if (boundEncounterHeads.length > 0) {
+      // Admit special funded routes next to already valid alternatives.
+      return admissibleRunWindowCandidates
+        .filter(
+          (candidate) =>
+            boundEncounterHeads.includes(candidate) ||
+            candidate.actionType === "pump_breaker" ||
+            candidate.actionType === "break_subroutine" ||
+            candidate.actionType === "continue_run",
+        )
+        .map((candidate) => candidate.actionId);
+    }
   }
   if (encounterRequiresTargetPreservingBreak) {
     // Keep paid preparation already assessed for this mandatory break.

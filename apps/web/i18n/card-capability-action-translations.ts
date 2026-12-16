@@ -17,6 +17,17 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1123: "Run mit −1 Stärke für begegnetes ICE",
+  1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
+  1125: "Alle Tags entfernen",
+  1126: "Einen Tag entfernen",
+  1121: "Ablage mischen",
+  1122: "Stack mischen und oberste Karte ansehen",
+  1120: "Geschützten Run starten",
+  1115: "Nicht stehlbare Agenda trashen",
+  1103: "Hardware im Stack suchen",
+  1105: "Ziehe drei Karten",
+  1102: "Ressource im Stack suchen",
   4: "Run beenden",
   8: "Als Agenda werten",
   36: "ICE-Stärke verdoppeln",
@@ -189,9 +200,26 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Einen Virusmarker entfernen",
   1044: "Lege einen +1-Stärkemarker",
   1045: "Entferne einen RIP-Marker",
+  1078: "Mit Tarnung passieren oder verstärken",
+  1079: "+1 Stärke",
+  1080: "Programm trashen und alle Subroutinen brechen",
+  1081: "+1 Stärke",
+  1082: "Tarnkarte opfern und aktuelles ICE trashen",
+  1088: "Dasselbe Programm kostenlos neu installieren, danach einen Tag erhalten",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1123: "Run with encountered ICE at −1 strength",
+  1124: "Run with chosen ICE type at base strength 0",
+  1125: "Remove all tags",
+  1126: "Remove one tag",
+  1121: "Shuffle trash",
+  1122: "Shuffle stack and look at the top card",
+  1120: "Make a protected run",
+  1115: "Trash the unscorable agenda",
+  1103: "Search your stack for hardware",
+  1105: "Draw three cards",
+  1102: "Search your stack for a resource",
   4: "Data Fort Remapping: End the run",
   36: "Sterdroid: double ICE strength",
   37: "Sterdroid: double ICE strength",
@@ -288,9 +316,26 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Remove one virus counter",
   1044: "Place one +1 strength counter",
   1045: "Remove one RIP counter",
+  1078: "Use stealth to pass or boost",
+  1079: "+1 strength",
+  1080: "Trash this program and break all subroutines",
+  1081: "+1 strength",
+  1082: "Trash a stealth card to trash the encountered ICE",
+  1088: "Reinstall the same program for free, then take a tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1123: "Pirater avec −1 en force pour les glaces rencontrées",
+  1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
+  1125: "Retirer tous les tags",
+  1126: "Retirer un tag",
+  1121: "Mélanger la défausse",
+  1122: "Mélanger la pile et regarder la carte du dessus",
+  1120: "Lancer un piratage protégé",
+  1115: "Détruire le projet qui ne peut pas être marqué",
+  1103: "Chercher du matériel dans la pile",
+  1105: "Piocher trois cartes",
+  1102: "Chercher une ressource dans la pile",
   4: "Data Fort Remapping : Mettre fin au piratage",
   36: "Sterdroid : doubler la force de la glace",
   37: "Sterdroid : doubler la force de la glace",
@@ -387,6 +432,12 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Retirer un marqueur virus",
   1044: "Placer un marqueur de force +1",
   1045: "Retirer un marqueur RIP",
+  1078: "Passer ou augmenter la force avec des crédits furtifs",
+  1079: "+1 force",
+  1080: "Effacer ce programme et briser toutes les routines",
+  1081: "+1 force",
+  1082: "Effacer une carte furtive pour effacer la glace rencontrée",
+  1088: "Réinstaller gratuitement le même programme, puis recevoir un tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
@@ -401,7 +452,9 @@ export function cardCapabilityIdForAction(
   action: Pick<LegalAction, "abilityRef" | "payload">,
 ): CanonicalCapabilityId | null {
   const abilityRefId = action.abilityRef?.sourceAbilityId;
-  const payloadId = action.payload?.cardImplementationAbilityId;
+  const payloadId =
+    action.payload?.cardImplementationAbilityId ??
+    action.payload?.agendaTrashProgramCapabilityId;
   if (
     (abilityRefId !== undefined && !isCanonicalCapabilityId(abilityRefId)) ||
     (payloadId !== undefined && !isCanonicalCapabilityId(payloadId))
@@ -445,6 +498,23 @@ export function localizedCardCapabilityActionLabel(
   locale: AppLocale,
   context: "action" | "card" = "action",
 ): string | null {
+  if (
+    action.type === "activated_card_ability" &&
+    (action.payload?.cardImplementationSourceCounterType === "quality" ||
+      action.payload?.cardImplementationSourceCounterType === "ldl")
+  ) {
+    if (
+      action.payload.cardImplementationSourceCounterCost !== 1 ||
+      action.payload.gainCreditsAmount !== 1
+    )
+      throw Error("quality_cashout_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationSourceCounterType === "ldl"
+        ? "actionSpendLdlCounter"
+        : "actionSpendQualityCounter",
+    );
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "prepare_next_turn_reserve_trade"

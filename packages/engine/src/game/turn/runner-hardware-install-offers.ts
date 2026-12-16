@@ -8,6 +8,10 @@ import {
   reserveTradeInstallReady,
   reserveTradeInstallPayload,
 } from "../install/reserve-trade-state";
+import {
+  expandRunnerDeckInstallPaymentActions,
+  runnerDeckInstallCreditTotal,
+} from "../install/runner-program-install-payment";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import type { RunnerProgramInstallOfferHost } from "./runner-program-install-offers";
@@ -66,12 +70,14 @@ export function buildRunnerGripHardwareInstallActions(
   const printedAndOngoingPrice = runnerInstallCreditCost(state, id, definition);
   const price = Math.max(0, printedAndOngoingPrice - hardwareBundleDiscount);
   if (hardwareBundleDiscount > 0 && price === printedAndOngoingPrice) return [];
+  const normalCreditCapacity =
+    state.runner.credits +
+    host.runner.runnerCostPenaltySupportCreditCapacity(state);
+  const deckCreditCapacity = runnerDeckInstallCreditTotal(state, definition);
   if (
     (spendAction && state.runner.clicks < 1) ||
     !runnerInstallCapabilitiesMet(state, definition) ||
-    state.runner.credits +
-      host.runner.runnerCostPenaltySupportCreditCapacity(state) <
-      price
+    normalCreditCapacity + deckCreditCapacity < price
   )
     return [];
   const points =
@@ -104,5 +110,11 @@ export function buildRunnerGripHardwareInstallActions(
     action.actionId += ":hardware_bundle_discount";
     action.payload = { ...action.payload, hardwareBundleUseDiscount: true };
   }
-  return [action];
+  return expandRunnerDeckInstallPaymentActions(
+    state,
+    action,
+    definition,
+    price,
+    normalCreditCapacity,
+  );
 }

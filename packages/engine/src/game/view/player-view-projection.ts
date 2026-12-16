@@ -1,3 +1,4 @@
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
@@ -595,6 +596,16 @@ export function buildPlayerViewProjection(
               ],
             }
           : {}),
+        ...(state.run.rezLockedIceId
+          ? {
+              rezLockedVisibleIceId: visibleCorpCard(
+                state,
+                state.run.rezLockedIceId,
+                side,
+                "ice",
+              ).instanceId,
+            }
+          : {}),
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
@@ -845,6 +856,14 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           tags: state.runner.tags,
           freeNetOrCoreDamagePreventionRemaining:
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
@@ -868,6 +887,26 @@ export function buildPlayerViewProjection(
                 visibleOwnCard(state, id),
               ),
             };
+          })(),
+          ...(() => {
+            const preview = state.runnerTurnFlags?.privateRdPreview;
+            if (
+              !preview ||
+              preview.stateVersion > state.stateVersion ||
+              preview.rngCursor !== state.randomCounter ||
+              !preview.cardIds.every((id, index) => state.corp.rd[index] === id)
+            )
+              return {};
+            return {
+              runnerRdPreview: preview.cardIds.map((id) =>
+                visibleOwnCard(state, id),
+              ),
+            };
+          })(),
+          ...(() => {
+            const runnerRunAdvanceQuote =
+              quoteInstalledRunnerCreditAdvances(state);
+            return runnerRunAdvanceQuote ? { runnerRunAdvanceQuote } : {};
           })(),
           availableBadPublicityRunCredits: Math.max(
             0,
@@ -941,6 +980,14 @@ export function buildPlayerViewProjection(
           handCount: state.runner.grip.length,
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           deckCount: state.runner.stack.length,
           discardCount: state.runner.heap.length,
           discardCards: state.runner.heap.map((id) =>

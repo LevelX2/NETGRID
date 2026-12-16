@@ -1,3 +1,4 @@
+import { currentScoreWouldLoseOnBadPublicity } from "../../actions/corp-score-bad-publicity-outcome";
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -1086,6 +1087,7 @@ export function scoreProjectForCandidate(
       // overadvance payoff can still enter through its quoted conversion.
       return [];
     }
+    if (currentScoreWouldLoseOnBadPublicity(input, target)) return [];
     const serverId = serverForInstalledCard(input, target);
     const projectId = corpScoreProjectId(
       target,

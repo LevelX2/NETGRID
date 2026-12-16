@@ -40,6 +40,11 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const DISCARD_PRICE_HQ_SELECT = "runner.discard_price_hq_select";
+export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
+export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
+  "successful_run.hq_operation_review";
+
 export type ChoicePresentationKey =
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
@@ -65,7 +70,18 @@ export type ChoicePresentationKey =
   | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
+  | "matched_runner_hand_discard"
+  | "matched_corp_hand_discard"
+  | "private_hq_operation_review"
+  | "runner_territory_upkeep"
+  | "corp_shuffle_rd_after_runner_inspection"
+  | "scored_run_start_tag_toll"
+  | "corp_run_start_counter_rez"
+  | "trash_cybernetics_before_meat_damage"
+  | "discard_price_hq_select"
+  | "discard_price_hq_view"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -85,6 +101,8 @@ export type ChoicePresentationKey =
   | "installed_breaker_strength_counter"
   | "installed_breaker_rip_counter"
   | "generic_select_option"
+  | "runner_license_breaker_trash"
+  | "runner_license_archives_shuffle"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
@@ -112,6 +130,8 @@ export type ChoicePresentationKey =
   | "expose_fort"
   | "expose_prevention"
   | "extra_draw"
+  | "franchise_mandatory_draw"
+  | "encounter_strength_copy"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"
@@ -217,6 +237,9 @@ export type ChoiceOption = {
      * Nonadditive: the batch receives the maximum once. Choice/source/version
      * bind these actor-visible facts; an unresolved credit replacement has no number. */
     discardCreditGain?: number;
+    licenseTrashTargetDefinitionIds?: string;
+    licenseTrashPrintedInstallCredits?: number;
+    licenseTrashTargetCount?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
@@ -226,6 +249,7 @@ export type ChoiceOption = {
     preventionSourceIndex?: number;
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
+    damagePreventionSurcharge?: number;
     tagAvoidanceDrawAmount?: number;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
@@ -343,6 +367,26 @@ export type AdvancementDistributionParameters = {
 
 export type ChoiceRequest = {
   source: string;
+  discardPriceHqInspection?: {
+    originActionId: string;
+    turnSerial: number;
+    discardedId: CardInstanceId;
+    price: number;
+    count: number;
+  };
+  privateHqOperationReview?: {
+    runId: RunId;
+    hqIds: CardInstanceId[];
+    availableCredits: number;
+  };
+  /** Engine-private receipt; the public choice exposes only its bound count. */
+  matchedHandDiscard?: {
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "runner" | "corp";
+    maximum: number;
+    runnerDiscarded?: number;
+  };
   runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   /** Exact actor receipt for the temporary Runner purge-preservation window. */
   virusPurgePreservation?: {
@@ -415,6 +459,7 @@ export type ChoiceRequest = {
     additionalDrawCount: number;
     committedDrawCount: number;
     mandatoryDrawCount: number;
+    franchiseCounters?: number;
   };
 };
 

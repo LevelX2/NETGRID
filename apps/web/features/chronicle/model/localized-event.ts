@@ -1,3 +1,4 @@
+import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
 import type {
   ChronicleCategory,
@@ -28,6 +29,9 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
+import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
+import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
+import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
@@ -476,7 +480,23 @@ export function formatSemanticChronicleEvent(
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
-    if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+    if (installPlacement === "root") {
+      if (
+        payload.corpRootExposedOnInstall === true &&
+        cardDefinitionId !== undefined
+      ) {
+        explicitTitle = translate("event.corpRootInstalledExposed", {
+          subject: titleSubject,
+          card:
+            publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
+            stringValue(payload.title) ??
+            cardTitle,
+          server,
+        });
+      } else {
+        titleKey = "event.corpRootInstalled";
+      }
+    }
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&
@@ -885,6 +905,42 @@ export function formatSemanticChronicleEvent(
   if (tracePayment) result.title = `${result.title} ${tracePayment}`;
   const runRezSurcharge = runRezSurchargeChronicle(event, context);
   if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
+  const cyberpunk = cyberpunkBreachChronicle(event, context);
+  if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
+  const privateReview = hqOperationReviewChronicle(event, context);
+  if (privateReview) result.title = privateReview;
+  const replacedTerritories =
+    typeof payload.territoryReplacedDefinitionIds === "string"
+      ? payload.territoryReplacedDefinitionIds
+          .split(",")
+          .map((id) =>
+            publicCardTitle(
+              cardDefinitionIdValue(Number(id)),
+              context.cardPresentationsById,
+            ),
+          )
+          .filter(Boolean)
+      : [];
+  if (replacedTerritories.length)
+    result.title +=
+      " " +
+      translate("details.territoryReplacement", {
+        cards: replacedTerritories.join(", "),
+      });
+  if (
+    typeof payload.territoryRunnerHandSizeBefore === "number" &&
+    typeof payload.territoryRunnerHandSizeAfter === "number"
+  )
+    result.title +=
+      " " +
+      translate("details.territoryHandSizeChanged", {
+        before: payload.territoryRunnerHandSizeBefore,
+        after: payload.territoryRunnerHandSizeAfter,
+      });
+  const trashReward = runnerTrashRewardChronicle(event, context);
+  if (trashReward) result.title = `${result.title} ${trashReward}`;
+  const paidHqReview = discardPriceHqChronicle(event, context);
+  if (paidHqReview) result.title = paidHqReview;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -917,6 +973,16 @@ export function formatSemanticChronicleEvent(
     );
     if (reduction && sources.length)
       supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+    const blocked =
+      stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
+        ?.split(",")
+        .flatMap((raw) => {
+          const id = cardDefinitionIdValue(Number(raw));
+          const title = publicCardTitle(id, context.cardPresentationsById);
+          return title ? [title] : [];
+        }) ?? [];
+    if (blocked.length)
+      supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
   }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

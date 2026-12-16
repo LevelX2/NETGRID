@@ -175,6 +175,26 @@ export function quoteBreakSubroutineCostModifiers(
         });
     }
   }
+  const run = state.run;
+  if (
+    run?.runRipBreakCostModifiers?.length &&
+    (run.encounteredIceId === iceId ||
+      run.attackedServerId === corpServerIdForInstalledCard(state, iceId)) &&
+    totalPublicRunnerIcebreakerCounters(state, "rip") > 0
+  ) {
+    for (const modifier of run.runRipBreakCostModifiers) {
+      const source = cardDefinitionForInstance(
+        state,
+        modifier.sourceCardInstanceId,
+      );
+      if (source.id !== modifier.sourceDefinitionId)
+        throw Error("rip_break_cost_source_changed");
+      modifiers.push({
+        ...modifier,
+        sourceTitle: source.title,
+      });
+    }
+  }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "break_ability_use_cost",

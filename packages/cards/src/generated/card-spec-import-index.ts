@@ -748,122 +748,172 @@ import { cardSpec as cardSpec743 } from "../specs/chrysalid-matrix/cm_r007_snowb
 import { cardSpec as cardSpec744 } from "../specs/chrysalid-matrix/cm_r008_looking-glass.card-spec";
 import { cardSpec as cardSpec745 } from "../specs/chrysalid-matrix/cm_r009_one-hand-clapping.card-spec";
 import { cardSpec as cardSpec746 } from "../specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec";
-import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
-import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec";
-import { cardSpec as cardSpec749 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
-import { cardSpec as cardSpec750 } from "../specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec";
-import { cardSpec as cardSpec751 } from "../specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec";
-import { cardSpec as cardSpec752 } from "../specs/repeat-intrusion-patterns/rip_c013_arena-champion.card-spec";
-import { cardSpec as cardSpec753 } from "../specs/repeat-intrusion-patterns/rip_c014_barbed-wire-fence.card-spec";
-import { cardSpec as cardSpec754 } from "../specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec";
-import { cardSpec as cardSpec755 } from "../specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec";
-import { cardSpec as cardSpec756 } from "../specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec";
-import { cardSpec as cardSpec757 } from "../specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec";
-import { cardSpec as cardSpec758 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
-import { cardSpec as cardSpec759 } from "../specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec";
-import { cardSpec as cardSpec760 } from "../specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec";
-import { cardSpec as cardSpec761 } from "../specs/repeat-intrusion-patterns/rip_c024_jack-the-ripper.card-spec";
-import { cardSpec as cardSpec762 } from "../specs/repeat-intrusion-patterns/rip_c025_labyrinth.card-spec";
-import { cardSpec as cardSpec763 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
-import { cardSpec as cardSpec764 } from "../specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec";
-import { cardSpec as cardSpec765 } from "../specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec";
-import { cardSpec as cardSpec766 } from "../specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec";
-import { cardSpec as cardSpec767 } from "../specs/repeat-intrusion-patterns/rip_c032_oral-exam.card-spec";
-import { cardSpec as cardSpec768 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
-import { cardSpec as cardSpec769 } from "../specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec";
-import { cardSpec as cardSpec770 } from "../specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec";
-import { cardSpec as cardSpec771 } from "../specs/repeat-intrusion-patterns/rip_c036_poodle.card-spec";
-import { cardSpec as cardSpec772 } from "../specs/repeat-intrusion-patterns/rip_c037_pop-quiz.card-spec";
-import { cardSpec as cardSpec773 } from "../specs/repeat-intrusion-patterns/rip_c038_possibility-vortex.card-spec";
-import { cardSpec as cardSpec774 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
-import { cardSpec as cardSpec775 } from "../specs/repeat-intrusion-patterns/rip_c040_signal-lock.card-spec";
-import { cardSpec as cardSpec776 } from "../specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec";
-import { cardSpec as cardSpec777 } from "../specs/repeat-intrusion-patterns/rip_c042_variable-access-code.card-spec";
-import { cardSpec as cardSpec778 } from "../specs/repeat-intrusion-patterns/rip_c043_virtual-firestorm.card-spec";
-import { cardSpec as cardSpec779 } from "../specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec";
-import { cardSpec as cardSpec780 } from "../specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec";
-import { cardSpec as cardSpec781 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
-import { cardSpec as cardSpec782 } from "../specs/repeat-intrusion-patterns/rip_c054_statistical-analysis.card-spec";
-import { cardSpec as cardSpec783 } from "../specs/repeat-intrusion-patterns/rip_c055_technology-sell-off.card-spec";
-import { cardSpec as cardSpec784 } from "../specs/repeat-intrusion-patterns/rip_c056_underworld-resources.card-spec";
-import { cardSpec as cardSpec785 } from "../specs/repeat-intrusion-patterns/rip_c059_falsified-debit.card-spec";
-import { cardSpec as cardSpec786 } from "../specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec";
-import { cardSpec as cardSpec787 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
-import { cardSpec as cardSpec788 } from "../specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec";
-import { cardSpec as cardSpec789 } from "../specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec";
-import { cardSpec as cardSpec790 } from "../specs/repeat-intrusion-patterns/rip_c070_bender-harlow.card-spec";
-import { cardSpec as cardSpec791 } from "../specs/repeat-intrusion-patterns/rip_c071_ghost.card-spec";
-import { cardSpec as cardSpec792 } from "../specs/repeat-intrusion-patterns/rip_c072_ji3.card-spec";
-import { cardSpec as cardSpec793 } from "../specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec";
-import { cardSpec as cardSpec794 } from "../specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec";
-import { cardSpec as cardSpec795 } from "../specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec";
-import { cardSpec as cardSpec796 } from "../specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec";
-import { cardSpec as cardSpec797 } from "../specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec";
-import { cardSpec as cardSpec798 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
-import { cardSpec as cardSpec799 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
-import { cardSpec as cardSpec800 } from "../specs/repeat-intrusion-patterns/rip_r007_icepick-prototype.card-spec";
-import { cardSpec as cardSpec801 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
-import { cardSpec as cardSpec802 } from "../specs/repeat-intrusion-patterns/rip_r013_programmers-toolkit.card-spec";
-import { cardSpec as cardSpec803 } from "../specs/repeat-intrusion-patterns/rip_r017_surveillance.card-spec";
-import { cardSpec as cardSpec804 } from "../specs/repeat-intrusion-patterns/rip_r018_amateur-hack.card-spec";
-import { cardSpec as cardSpec805 } from "../specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec";
-import { cardSpec as cardSpec806 } from "../specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec";
-import { cardSpec as cardSpec807 } from "../specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec";
-import { cardSpec as cardSpec808 } from "../specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec";
-import { cardSpec as cardSpec809 } from "../specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec";
-import { cardSpec as cardSpec810 } from "../specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec";
-import { cardSpec as cardSpec811 } from "../specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec";
-import { cardSpec as cardSpec812 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
-import { cardSpec as cardSpec813 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
-import { cardSpec as cardSpec814 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
-import { cardSpec as cardSpec815 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
-import { cardSpec as cardSpec816 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
-import { cardSpec as cardSpec817 } from "../specs/maintenance-window/mw_r58_dummy-plug.card-spec";
-import { cardSpec as cardSpec818 } from "../specs/maintenance-window/mw_r59_recovery-thread.card-spec";
-import { cardSpec as cardSpec819 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
-import { cardSpec as cardSpec820 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
-import { cardSpec as cardSpec821 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
-import { cardSpec as cardSpec822 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
-import { cardSpec as cardSpec823 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
-import { cardSpec as cardSpec824 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
-import { cardSpec as cardSpec825 } from "../specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec";
-import { cardSpec as cardSpec826 } from "../specs/maintenance-window/mw_c62_service-bay.card-spec";
-import { cardSpec as cardSpec827 } from "../specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
-import { cardSpec as cardSpec828 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
-import { cardSpec as cardSpec829 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
-import { cardSpec as cardSpec830 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
-import { cardSpec as cardSpec831 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
-import { cardSpec as cardSpec832 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
-import { cardSpec as cardSpec833 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
-import { cardSpec as cardSpec834 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
-import { cardSpec as cardSpec835 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
-import { cardSpec as cardSpec836 } from "../specs/maintenance-window/mw_c67_recall-container.card-spec";
-import { cardSpec as cardSpec837 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
-import { cardSpec as cardSpec838 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
-import { cardSpec as cardSpec839 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
-import { cardSpec as cardSpec840 } from "../specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec";
-import { cardSpec as cardSpec841 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
-import { cardSpec as cardSpec842 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
-import { cardSpec as cardSpec843 } from "../specs/maintenance-window/mw_c71_from-prototype-to-production.card-spec";
-import { cardSpec as cardSpec844 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
-import { cardSpec as cardSpec845 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
-import { cardSpec as cardSpec846 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
-import { cardSpec as cardSpec847 } from "../specs/maintenance-window/mw_c73_auditor.card-spec";
-import { cardSpec as cardSpec848 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
-import { cardSpec as cardSpec849 } from "../specs/maintenance-window/mw_c75_maintenance-reserve.card-spec";
-import { cardSpec as cardSpec850 } from "../specs/maintenance-window/mw_c76_exchange-depot.card-spec";
-import { cardSpec as cardSpec851 } from "../specs/maintenance-window/mw_c77_emergency-mode.card-spec";
-import { cardSpec as cardSpec852 } from "../specs/maintenance-window/mw_r75_diagnostic-chip.card-spec";
-import { cardSpec as cardSpec853 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
-import { cardSpec as cardSpec854 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
-import { cardSpec as cardSpec855 } from "../specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec";
-import { cardSpec as cardSpec856 } from "../specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec";
-import { cardSpec as cardSpec857 } from "../specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec";
-import { cardSpec as cardSpec858 } from "../specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec";
-import { cardSpec as cardSpec859 } from "../specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec";
-import { cardSpec as cardSpec860 } from "../specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec";
-import { cardSpec as cardSpec861 } from "../specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec";
-import { cardSpec as cardSpec862 } from "../specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec";
+import { cardSpec as cardSpec747 } from "../specs/repeat-intrusion-patterns/rip_c001_admission-of-guilt.card-spec";
+import { cardSpec as cardSpec748 } from "../specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec";
+import { cardSpec as cardSpec749 } from "../specs/repeat-intrusion-patterns/rip_c003_brazen-ai.card-spec";
+import { cardSpec as cardSpec750 } from "../specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec";
+import { cardSpec as cardSpec751 } from "../specs/repeat-intrusion-patterns/rip_c005_malicious-ai.card-spec";
+import { cardSpec as cardSpec752 } from "../specs/repeat-intrusion-patterns/rip_c006_net-matrix-technology.card-spec";
+import { cardSpec as cardSpec753 } from "../specs/repeat-intrusion-patterns/rip_c007_pattern-development.card-spec";
+import { cardSpec as cardSpec754 } from "../specs/repeat-intrusion-patterns/rip_c008_research-technology.card-spec";
+import { cardSpec as cardSpec755 } from "../specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec";
+import { cardSpec as cardSpec756 } from "../specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec";
+import { cardSpec as cardSpec757 } from "../specs/repeat-intrusion-patterns/rip_c011_think-outside-the-box.card-spec";
+import { cardSpec as cardSpec758 } from "../specs/repeat-intrusion-patterns/rip_c013_arena-champion.card-spec";
+import { cardSpec as cardSpec759 } from "../specs/repeat-intrusion-patterns/rip_c014_barbed-wire-fence.card-spec";
+import { cardSpec as cardSpec760 } from "../specs/repeat-intrusion-patterns/rip_c015_beagle.card-spec";
+import { cardSpec as cardSpec761 } from "../specs/repeat-intrusion-patterns/rip_c016_combination-lock.card-spec";
+import { cardSpec as cardSpec762 } from "../specs/repeat-intrusion-patterns/rip_c017_concentric-walls.card-spec";
+import { cardSpec as cardSpec763 } from "../specs/repeat-intrusion-patterns/rip_c018_disassembler.card-spec";
+import { cardSpec as cardSpec764 } from "../specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec";
+import { cardSpec as cardSpec765 } from "../specs/repeat-intrusion-patterns/rip_c020_gladiator.card-spec";
+import { cardSpec as cardSpec766 } from "../specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec";
+import { cardSpec as cardSpec767 } from "../specs/repeat-intrusion-patterns/rip_c023_house-of-wax.card-spec";
+import { cardSpec as cardSpec768 } from "../specs/repeat-intrusion-patterns/rip_c024_jack-the-ripper.card-spec";
+import { cardSpec as cardSpec769 } from "../specs/repeat-intrusion-patterns/rip_c025_labyrinth.card-spec";
+import { cardSpec as cardSpec770 } from "../specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec";
+import { cardSpec as cardSpec771 } from "../specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec";
+import { cardSpec as cardSpec772 } from "../specs/repeat-intrusion-patterns/rip_c028_maze-of-contortions.card-spec";
+import { cardSpec as cardSpec773 } from "../specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec";
+import { cardSpec as cardSpec774 } from "../specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec";
+import { cardSpec as cardSpec775 } from "../specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec";
+import { cardSpec as cardSpec776 } from "../specs/repeat-intrusion-patterns/rip_c032_oral-exam.card-spec";
+import { cardSpec as cardSpec777 } from "../specs/repeat-intrusion-patterns/rip_c033_padlock.card-spec";
+import { cardSpec as cardSpec778 } from "../specs/repeat-intrusion-patterns/rip_c034_palisade.card-spec";
+import { cardSpec as cardSpec779 } from "../specs/repeat-intrusion-patterns/rip_c035_picket-fence.card-spec";
+import { cardSpec as cardSpec780 } from "../specs/repeat-intrusion-patterns/rip_c036_poodle.card-spec";
+import { cardSpec as cardSpec781 } from "../specs/repeat-intrusion-patterns/rip_c037_pop-quiz.card-spec";
+import { cardSpec as cardSpec782 } from "../specs/repeat-intrusion-patterns/rip_c038_possibility-vortex.card-spec";
+import { cardSpec as cardSpec783 } from "../specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec";
+import { cardSpec as cardSpec784 } from "../specs/repeat-intrusion-patterns/rip_c040_signal-lock.card-spec";
+import { cardSpec as cardSpec785 } from "../specs/repeat-intrusion-patterns/rip_c041_sparticus.card-spec";
+import { cardSpec as cardSpec786 } from "../specs/repeat-intrusion-patterns/rip_c042_variable-access-code.card-spec";
+import { cardSpec as cardSpec787 } from "../specs/repeat-intrusion-patterns/rip_c043_virtual-firestorm.card-spec";
+import { cardSpec as cardSpec788 } from "../specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec";
+import { cardSpec as cardSpec789 } from "../specs/repeat-intrusion-patterns/rip_c045_bio-feedback.card-spec";
+import { cardSpec as cardSpec790 } from "../specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec";
+import { cardSpec as cardSpec791 } from "../specs/repeat-intrusion-patterns/rip_c050_net-psychosis.card-spec";
+import { cardSpec as cardSpec792 } from "../specs/repeat-intrusion-patterns/rip_c053_short-development-cycle.card-spec";
+import { cardSpec as cardSpec793 } from "../specs/repeat-intrusion-patterns/rip_c054_statistical-analysis.card-spec";
+import { cardSpec as cardSpec794 } from "../specs/repeat-intrusion-patterns/rip_c055_technology-sell-off.card-spec";
+import { cardSpec as cardSpec795 } from "../specs/repeat-intrusion-patterns/rip_c056_underworld-resources.card-spec";
+import { cardSpec as cardSpec796 } from "../specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec";
+import { cardSpec as cardSpec797 } from "../specs/repeat-intrusion-patterns/rip_c059_falsified-debit.card-spec";
+import { cardSpec as cardSpec798 } from "../specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec";
+import { cardSpec as cardSpec799 } from "../specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec";
+import { cardSpec as cardSpec800 } from "../specs/repeat-intrusion-patterns/rip_c063_lingering-brain-death.card-spec";
+import { cardSpec as cardSpec801 } from "../specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec";
+import { cardSpec as cardSpec802 } from "../specs/repeat-intrusion-patterns/rip_c066_remote-development-station.card-spec";
+import { cardSpec as cardSpec803 } from "../specs/repeat-intrusion-patterns/rip_c067_remote-research-center.card-spec";
+import { cardSpec as cardSpec804 } from "../specs/repeat-intrusion-patterns/rip_c069_rip-database.card-spec";
+import { cardSpec as cardSpec805 } from "../specs/repeat-intrusion-patterns/rip_c070_bender-harlow.card-spec";
+import { cardSpec as cardSpec806 } from "../specs/repeat-intrusion-patterns/rip_c071_ghost.card-spec";
+import { cardSpec as cardSpec807 } from "../specs/repeat-intrusion-patterns/rip_c072_ji3.card-spec";
+import { cardSpec as cardSpec808 } from "../specs/repeat-intrusion-patterns/rip_c073_long-island-city-grid.card-spec";
+import { cardSpec as cardSpec809 } from "../specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec";
+import { cardSpec as cardSpec810 } from "../specs/repeat-intrusion-patterns/rip_r001_autocyph-prototype.card-spec";
+import { cardSpec as cardSpec811 } from "../specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec";
+import { cardSpec as cardSpec812 } from "../specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec";
+import { cardSpec as cardSpec813 } from "../specs/repeat-intrusion-patterns/rip_r004_camouflage.card-spec";
+import { cardSpec as cardSpec814 } from "../specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec";
+import { cardSpec as cardSpec815 } from "../specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec";
+import { cardSpec as cardSpec816 } from "../specs/repeat-intrusion-patterns/rip_r007_icepick-prototype.card-spec";
+import { cardSpec as cardSpec817 } from "../specs/repeat-intrusion-patterns/rip_r008_insidious-bug.card-spec";
+import { cardSpec as cardSpec818 } from "../specs/repeat-intrusion-patterns/rip_r009_invalidator.card-spec";
+import { cardSpec as cardSpec819 } from "../specs/repeat-intrusion-patterns/rip_r010_kamikaze.card-spec";
+import { cardSpec as cardSpec820 } from "../specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec";
+import { cardSpec as cardSpec821 } from "../specs/repeat-intrusion-patterns/rip_r012_ninja.card-spec";
+import { cardSpec as cardSpec822 } from "../specs/repeat-intrusion-patterns/rip_r013_programmers-toolkit.card-spec";
+import { cardSpec as cardSpec823 } from "../specs/repeat-intrusion-patterns/rip_r015_redirector.card-spec";
+import { cardSpec as cardSpec824 } from "../specs/repeat-intrusion-patterns/rip_r017_surveillance.card-spec";
+import { cardSpec as cardSpec825 } from "../specs/repeat-intrusion-patterns/rip_r018_amateur-hack.card-spec";
+import { cardSpec as cardSpec826 } from "../specs/repeat-intrusion-patterns/rip_r019_bypass-code.card-spec";
+import { cardSpec as cardSpec827 } from "../specs/repeat-intrusion-patterns/rip_r020_celeritine-booster.card-spec";
+import { cardSpec as cardSpec828 } from "../specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec";
+import { cardSpec as cardSpec829 } from "../specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec";
+import { cardSpec as cardSpec830 } from "../specs/repeat-intrusion-patterns/rip_r023_electronic-interference.card-spec";
+import { cardSpec as cardSpec831 } from "../specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec";
+import { cardSpec as cardSpec832 } from "../specs/repeat-intrusion-patterns/rip_r025_exposure-run.card-spec";
+import { cardSpec as cardSpec833 } from "../specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec";
+import { cardSpec as cardSpec834 } from "../specs/repeat-intrusion-patterns/rip_r028_hit-on-rd.card-spec";
+import { cardSpec as cardSpec835 } from "../specs/repeat-intrusion-patterns/rip_r030_raldos-request.card-spec";
+import { cardSpec as cardSpec836 } from "../specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec";
+import { cardSpec as cardSpec837 } from "../specs/repeat-intrusion-patterns/rip_r033_status-report-request.card-spec";
+import { cardSpec as cardSpec838 } from "../specs/repeat-intrusion-patterns/rip_r034_teamwork.card-spec";
+import { cardSpec as cardSpec839 } from "../specs/repeat-intrusion-patterns/rip_r035_true-value-hardware-bundle.card-spec";
+import { cardSpec as cardSpec840 } from "../specs/repeat-intrusion-patterns/rip_r036_word-on-the-street.card-spec";
+import { cardSpec as cardSpec841 } from "../specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec";
+import { cardSpec as cardSpec842 } from "../specs/repeat-intrusion-patterns/rip_r038_bio-status-implants.card-spec";
+import { cardSpec as cardSpec843 } from "../specs/maintenance-window/mw_r55_return-channel.card-spec";
+import { cardSpec as cardSpec844 } from "../specs/maintenance-window/mw_r56_one-step-ahead.card-spec";
+import { cardSpec as cardSpec845 } from "../specs/maintenance-window/mw_c59_hot-wire.card-spec";
+import { cardSpec as cardSpec846 } from "../specs/maintenance-window/mw_r57_ventriloquist.card-spec";
+import { cardSpec as cardSpec847 } from "../specs/maintenance-window/mw_r58_dummy-plug.card-spec";
+import { cardSpec as cardSpec848 } from "../specs/maintenance-window/mw_r59_recovery-thread.card-spec";
+import { cardSpec as cardSpec849 } from "../specs/maintenance-window/mw_r60_workers-fund.card-spec";
+import { cardSpec as cardSpec850 } from "../specs/maintenance-window/mw_c60_spot-check.card-spec";
+import { cardSpec as cardSpec851 } from "../specs/maintenance-window/mw_r61_still-worth-something.card-spec";
+import { cardSpec as cardSpec852 } from "../specs/maintenance-window/mw_r62_spindle-s-2.card-spec";
+import { cardSpec as cardSpec853 } from "../specs/maintenance-window/mw_r63_not-my-address.card-spec";
+import { cardSpec as cardSpec854 } from "../specs/maintenance-window/mw_c61_north-quay-leasing.card-spec";
+import { cardSpec as cardSpec855 } from "../specs/maintenance-window/mw_r64_oskar-lehn-parts-expert.card-spec";
+import { cardSpec as cardSpec856 } from "../specs/maintenance-window/mw_c62_service-bay.card-spec";
+import { cardSpec as cardSpec857 } from "../specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
+import { cardSpec as cardSpec858 } from "../specs/maintenance-window/mw_r65_k-2-socket-adapter.card-spec";
+import { cardSpec as cardSpec859 } from "../specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
+import { cardSpec as cardSpec860 } from "../specs/maintenance-window/mw_c64_anika-pell-security-officer.card-spec";
+import { cardSpec as cardSpec861 } from "../specs/maintenance-window/mw_c65_one-at-a-time.card-spec";
+import { cardSpec as cardSpec862 } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
+import { cardSpec as cardSpec863 } from "../specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+import { cardSpec as cardSpec864 } from "../specs/maintenance-window/mw_r68_uncalibrated-test-adapter.card-spec";
+import { cardSpec as cardSpec865 } from "../specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec";
+import { cardSpec as cardSpec866 } from "../specs/maintenance-window/mw_c67_recall-container.card-spec";
+import { cardSpec as cardSpec867 } from "../specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
+import { cardSpec as cardSpec868 } from "../specs/maintenance-window/mw_c68_night-operations-concession.card-spec";
+import { cardSpec as cardSpec869 } from "../specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec";
+import { cardSpec as cardSpec870 } from "../specs/maintenance-window/mw_c69_delta-reserve-hall.card-spec";
+import { cardSpec as cardSpec871 } from "../specs/maintenance-window/mw_r72_nuri-fenn-parts-inspector.card-spec";
+import { cardSpec as cardSpec872 } from "../specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
+import { cardSpec as cardSpec873 } from "../specs/maintenance-window/mw_c71_from-prototype-to-production.card-spec";
+import { cardSpec as cardSpec874 } from "../specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec";
+import { cardSpec as cardSpec875 } from "../specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
+import { cardSpec as cardSpec876 } from "../specs/maintenance-window/mw_c72_prestage-relay.card-spec";
+import { cardSpec as cardSpec877 } from "../specs/maintenance-window/mw_c73_auditor.card-spec";
+import { cardSpec as cardSpec878 } from "../specs/maintenance-window/mw_c74_emergency-footbridge.card-spec";
+import { cardSpec as cardSpec879 } from "../specs/maintenance-window/mw_c75_maintenance-reserve.card-spec";
+import { cardSpec as cardSpec880 } from "../specs/maintenance-window/mw_c76_exchange-depot.card-spec";
+import { cardSpec as cardSpec881 } from "../specs/maintenance-window/mw_c77_emergency-mode.card-spec";
+import { cardSpec as cardSpec882 } from "../specs/maintenance-window/mw_r75_diagnostic-chip.card-spec";
+import { cardSpec as cardSpec883 } from "../specs/maintenance-window/mw_r76_material-sample.card-spec";
+import { cardSpec as cardSpec884 } from "../specs/maintenance-window/mw_r77_third-party-maintenance.card-spec";
+import { cardSpec as cardSpec885 } from "../specs/repeat-intrusion-patterns/rip_r054_derek-street-ronin.card-spec";
+import { cardSpec as cardSpec886 } from "../specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec";
+import { cardSpec as cardSpec887 } from "../specs/repeat-intrusion-patterns/rip_r046_zz37-speed-chip-prototype.card-spec";
+import { cardSpec as cardSpec888 } from "../specs/repeat-intrusion-patterns/rip_r049_blackball-major-rocker.card-spec";
+import { cardSpec as cardSpec889 } from "../specs/repeat-intrusion-patterns/rip_r051_chuck-lie-police-detective.card-spec";
+import { cardSpec as cardSpec890 } from "../specs/repeat-intrusion-patterns/rip_r052_clyton-elite-solo.card-spec";
+import { cardSpec as cardSpec891 } from "../specs/repeat-intrusion-patterns/rip_r056_gwen-pyro-media-personality.card-spec";
+import { cardSpec as cardSpec892 } from "../specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec";
+import { cardSpec as cardSpec893 } from "../specs/repeat-intrusion-patterns/rip_r047_angel-gibson-police-chief.card-spec";
+import { cardSpec as cardSpec894 } from "../specs/repeat-intrusion-patterns/rip_r050_bootstrap-rogue-sysop.card-spec";
+import { cardSpec as cardSpec895 } from "../specs/repeat-intrusion-patterns/rip_r057_hardwired-ripperdoc.card-spec";
+import { cardSpec as cardSpec896 } from "../specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec";
+import { cardSpec as cardSpec897 } from "../specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec";
+import { cardSpec as cardSpec898 } from "../specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec";
+import { cardSpec as cardSpec899 } from "../specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec";
+import { cardSpec as cardSpec900 } from "../specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec";
+import { cardSpec as cardSpec901 } from "../specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec";
+import { cardSpec as cardSpec902 } from "../specs/repeat-intrusion-patterns/rip_r077_wu-staff-reporter.card-spec";
+import { cardSpec as cardSpec903 } from "../specs/repeat-intrusion-patterns/rip_r043_remote-video-interface.card-spec";
+import { cardSpec as cardSpec904 } from "../specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec";
+import { cardSpec as cardSpec905 } from "../specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec";
+import { cardSpec as cardSpec906 } from "../specs/repeat-intrusion-patterns/rip_r044_skin-inductance-trodes.card-spec";
+import { cardSpec as cardSpec907 } from "../specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec";
+import { cardSpec as cardSpec908 } from "../specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec";
+import { cardSpec as cardSpec909 } from "../specs/repeat-intrusion-patterns/rip_r053_danshi-license.card-spec";
+import { cardSpec as cardSpec910 } from "../specs/repeat-intrusion-patterns/rip_r059_infocomp-license.card-spec";
+import { cardSpec as cardSpec911 } from "../specs/repeat-intrusion-patterns/rip_r064_microtech-license.card-spec";
+import { cardSpec as cardSpec912 } from "../specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1737,6 +1787,56 @@ export const GENERATED_CARD_SPECS = [
   cardSpec860,
   cardSpec861,
   cardSpec862,
+  cardSpec863,
+  cardSpec864,
+  cardSpec865,
+  cardSpec866,
+  cardSpec867,
+  cardSpec868,
+  cardSpec869,
+  cardSpec870,
+  cardSpec871,
+  cardSpec872,
+  cardSpec873,
+  cardSpec874,
+  cardSpec875,
+  cardSpec876,
+  cardSpec877,
+  cardSpec878,
+  cardSpec879,
+  cardSpec880,
+  cardSpec881,
+  cardSpec882,
+  cardSpec883,
+  cardSpec884,
+  cardSpec885,
+  cardSpec886,
+  cardSpec887,
+  cardSpec888,
+  cardSpec889,
+  cardSpec890,
+  cardSpec891,
+  cardSpec892,
+  cardSpec893,
+  cardSpec894,
+  cardSpec895,
+  cardSpec896,
+  cardSpec897,
+  cardSpec898,
+  cardSpec899,
+  cardSpec900,
+  cardSpec901,
+  cardSpec902,
+  cardSpec903,
+  cardSpec904,
+  cardSpec905,
+  cardSpec906,
+  cardSpec907,
+  cardSpec908,
+  cardSpec909,
+  cardSpec910,
+  cardSpec911,
+  cardSpec912,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -5466,9 +5566,34 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/chrysalid-matrix/cm_r016_tenebrum-runabout.card-spec.ts",
   },
   {
+    cardDefinitionId: 1101,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c001_admission-of-guilt.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1102,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c002_beneficial-merger.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1103,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c003_brazen-ai.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1104,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1105,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c005_malicious-ai.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1106,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c006_net-matrix-technology.card-spec.ts",
   },
   {
     cardDefinitionId: 1107,
@@ -5489,6 +5614,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1110,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1111,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c011_think-outside-the-box.card-spec.ts",
   },
   {
     cardDefinitionId: 1113,
@@ -5536,6 +5666,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c021_gladiator-2-0.card-spec.ts",
   },
   {
+    cardDefinitionId: 1123,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c023_house-of-wax.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1124,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c024_jack-the-ripper.card-spec.ts",
@@ -5556,9 +5691,19 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c027_magnetic-grapple.card-spec.ts",
   },
   {
+    cardDefinitionId: 1128,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c028_maze-of-contortions.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1129,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c029_maze-of-deceptions.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1130,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts",
   },
   {
     cardDefinitionId: 1131,
@@ -5631,9 +5776,19 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c044_wall-of-electrons.card-spec.ts",
   },
   {
+    cardDefinitionId: 1145,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c045_bio-feedback.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1149,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c049_fortress-restructuring.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1150,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c050_net-psychosis.card-spec.ts",
   },
   {
     cardDefinitionId: 1153,
@@ -5656,6 +5811,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c056_underworld-resources.card-spec.ts",
   },
   {
+    cardDefinitionId: 1158,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1159,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c059_falsified-debit.card-spec.ts",
@@ -5666,9 +5826,24 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c060_gravekeeper.card-spec.ts",
   },
   {
+    cardDefinitionId: 1162,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1163,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c063_lingering-brain-death.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1164,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_c064_microkernal.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1166,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c066_remote-development-station.card-spec.ts",
   },
   {
     cardDefinitionId: 1167,
@@ -5721,6 +5896,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r003_autoping-prototype.card-spec.ts",
   },
   {
+    cardDefinitionId: 1181,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r004_camouflage.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1182,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts",
@@ -5736,14 +5916,39 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r007_icepick-prototype.card-spec.ts",
   },
   {
+    cardDefinitionId: 1185,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r008_insidious-bug.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1186,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r009_invalidator.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1187,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r010_kamikaze.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1188,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r011_misdirection.card-spec.ts",
   },
   {
+    cardDefinitionId: 1189,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r012_ninja.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1190,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r013_programmers-toolkit.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1192,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r015_redirector.card-spec.ts",
   },
   {
     cardDefinitionId: 1194,
@@ -5756,6 +5961,16 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r018_amateur-hack.card-spec.ts",
   },
   {
+    cardDefinitionId: 1196,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r019_bypass-code.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1197,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r020_celeritine-booster.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1198,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r021_charity-work.card-spec.ts",
@@ -5766,9 +5981,44 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r022_data-fort-technical-readouts.card-spec.ts",
   },
   {
+    cardDefinitionId: 1200,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r023_electronic-interference.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1201,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1202,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r025_exposure-run.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1204,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r027_hit-on-hq.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1205,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r028_hit-on-rd.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1207,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r030_raldos-request.card-spec.ts",
+  },
+  {
     cardDefinitionId: 1209,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r032_soft-reset.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1210,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r033_status-report-request.card-spec.ts",
   },
   {
     cardDefinitionId: 1211,
@@ -6044,6 +6294,106 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1265,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r074_weasel-street-punk.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1266,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r047_angel-gibson-police-chief.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1267,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r050_bootstrap-rogue-sysop.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1268,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r057_hardwired-ripperdoc.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1269,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1270,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1271,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1272,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1273,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1274,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1275,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r077_wu-staff-reporter.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1276,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r043_remote-video-interface.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1277,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1278,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1279,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r044_skin-inductance-trodes.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1280,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r061_life-is-good.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1281,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r048_arasaka-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1282,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r053_danshi-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1283,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r059_infocomp-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1284,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r064_microtech-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1285,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

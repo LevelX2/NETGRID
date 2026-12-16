@@ -111,7 +111,26 @@ export function sanitizeEventMetadata(
       amount <= 0
     )
       throw new Error("invalid_runner_damage_prevention_amount");
-    metadata = { ...metadata, optionKind, amount };
+    const surcharge = option.metadata?.damagePreventionSurcharge;
+    const total = option.metadata?.creditCost;
+    if (
+      surcharge !== undefined &&
+      (choice.stateVersion !== playerViewStateVersion ||
+        !Number.isSafeInteger(surcharge) ||
+        surcharge <= 0 ||
+        typeof total !== "number" ||
+        !Number.isSafeInteger(total) ||
+        total < surcharge)
+    )
+      throw Error("invalid_bound_damage_prevention_surcharge");
+    metadata = {
+      ...metadata,
+      optionKind,
+      amount,
+      ...(surcharge !== undefined
+        ? { damagePreventionSurcharge: surcharge, creditCost: total! }
+        : {}),
+    };
   }
   if (
     playerViewSide === "runner" &&

@@ -132,6 +132,12 @@ export function buildEventWithHost(
     if (!source || !returned || !installed)
       throw Error("public_program_swap_binding_missing");
     actionContext.programSwapSourceDefinitionId = source.definitionId;
+    if (exchange.returnedProgramId === exchange.programCardId) {
+      actionContext.programSwapSameProgram = true;
+      if (typeof legalAction.payload?.preventedTags === "number")
+        actionContext.programSwapPreventedTags =
+          legalAction.payload.preventedTags;
+    }
     actionContext.returnedProgramDefinitionId = returned.definitionId;
     actionContext.programSwapStatus = state.pendingRunnerProgramSwap
       ? "installation_pending"
@@ -663,6 +669,24 @@ function revealForPublicEvent(
     if (cardId && state.cardInstances[cardId]) {
       const definition = definitionForEvent(state, cardId);
       return { cardDefinitionId: definition.id, title: definition.title };
+    }
+  }
+  if (legalAction.type === "install_card" && legalAction.side === "corp") {
+    const id = legalAction.payload?.cardId ?? legalAction.source;
+    const card = typeof id === "string" ? state.cardInstances[id] : undefined;
+    if (
+      card?.zone.side === "corp" &&
+      card.zone.zone === "serverRoot" &&
+      card.faceup &&
+      !card.rezzed
+    ) {
+      const definition = CARD_DEFINITIONS_BY_ID[card.definitionId];
+      if (definition)
+        return {
+          cardDefinitionId: definition.id,
+          title: definition.title,
+          corpRootExposedOnInstall: true,
+        };
     }
   }
   const revealsCard =

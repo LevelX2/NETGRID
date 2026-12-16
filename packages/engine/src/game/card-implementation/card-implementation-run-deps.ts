@@ -1,3 +1,7 @@
+import {
+  assertRunStartEligible,
+  evaluateRunStartEligibility,
+} from "../run/run-start-eligibility";
 import type { CardInstanceId, ServerId } from "@netgrid/shared";
 import type { CardEffectMakeRunOptions } from "../../ability-engine/effect-execution-types";
 import type {
@@ -6,18 +10,69 @@ import type {
   RuntimePublicPayload,
   RuntimeState,
 } from "./card-implementation-runtime-deps-types";
+import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
 import {
   creditGainPublicPayload,
   prepareRunnerRunTemporaryCreditGain,
 } from "../economy/credit-gain";
 import {
+  availableRunnerRunStartCredits,
   payRunnerRunStartCreditAmount,
   runDurationPaymentHost,
 } from "../run/run-duration-payment";
 import {
   applyRunStartCreditLoss,
   runStartTaxForCorpRootAssets,
+  runStartCreditLossForServer,
 } from "../run/run-start-cost-facts";
+
+export function signedActivatedRunRoutes(state: RuntimeState) {
+  const tax = runStartTaxForCorpRootAssets(state);
+  if (
+    tax.amount > availableRunnerRunStartCredits(runDurationPaymentHost(state))
+  )
+    return [];
+  return state.corp.servers.flatMap((server) =>
+    evaluateRunStartEligibility(state, server.id).allowed
+      ? [
+          {
+            serverId: server.id,
+            serverLabel: server.label,
+            serverKind: server.kind,
+            taxCredits: tax.amount,
+            lossCredits: runStartCreditLossForServer(state, server.id).amount,
+          },
+        ]
+      : [],
+  );
+}
+
+export function fundSignedActivatedRun(
+  state: RuntimeState,
+  action: RuntimeLegalAction,
+): "paid" | "waiting" {
+  const target = state.corp.servers.find(
+    (server) => server.id === action.payload?.serverId,
+  );
+  if (!target) throw Error("activated_signed_run_target_unbound");
+  assertRunStartEligible(state, target.id);
+  const tax = runStartTaxForCorpRootAssets(state).amount;
+  if (action.payload?.runStartTaxCredits !== tax)
+    throw Error("activated_signed_run_start_cost_unbound");
+  if (tax === 0) return "paid";
+  // Give the ordinary payment window its exact original offer; the hardware
+  // stays installed and the click is still unpaid until it can be resumed.
+  const payment = payRunnerRunStartCreditAmount(
+    runDurationPaymentHost(state),
+    tax,
+    action,
+  );
+  if (payment.handled && payment.paid === false) return "waiting";
+  if (!payment.handled || !payment.paid)
+    throw Error("activated_signed_run_start_tax_failed");
+  action.payload = { ...action.payload, runStartTaxPaid: tax };
+  return "paid";
+}
 
 export function startRunForCardImplementation(
   host: GameCardImplementationRuntimeDepsHost,
@@ -59,6 +114,22 @@ export function startRunForCardImplementation(
       runStartTaxPaid: prepaid.runStartCreditCost,
     };
   }
+  const signedActivation =
+    legalAction.type === "activated_card_ability" &&
+    (options.encounterIceStrengthDelta !== undefined ||
+      options.encounterIceBaseStrengthZeroSubtype !== undefined);
+  const signedRunStartLoss = signedActivation
+    ? runStartCreditLossForServer(state, serverId).amount
+    : undefined;
+  if (signedActivation) {
+    const tax = runStartTaxForCorpRootAssets(state).amount;
+    if (
+      tax !== legalAction.payload?.runStartTaxCredits ||
+      (tax > 0 && legalAction.payload?.runStartTaxPaid !== tax) ||
+      signedRunStartLoss !== legalAction.payload?.runStartLossCredits
+    )
+      throw Error("activated_signed_run_start_cost_unbound");
+  }
   const sourceCardId =
     typeof legalAction.source === "string" &&
     state.cardInstances[legalAction.source]
@@ -76,7 +147,9 @@ export function startRunForCardImplementation(
     return sourceDefinitionId;
   };
   if (
-    options.encounterIceStrengthDelta !== undefined &&
+    (options.encounterIceStrengthDelta !== undefined ||
+      options.encounterIceBaseStrengthZeroSubtype !== undefined ||
+      options.ignoreApSubroutinesAndNetCoreDamage) &&
     (!sourceCardId ||
       !sourceDefinitionId ||
       legalAction.source !== sourceCardId ||
@@ -86,6 +159,42 @@ export function startRunForCardImplementation(
       state.cardInstances[sourceCardId]?.controller !== "runner")
   )
     throw Error("RUN_ENCOUNTER_STRENGTH_SOURCE_UNBOUND");
+  if (
+    options.runnerCreditRepaymentAtRunEnd &&
+    (!sourceCardId ||
+      legalAction.abilityRef?.sourceCardInstanceId !== sourceCardId ||
+      state.cardInstances[sourceCardId]?.owner !== "runner")
+  )
+    throw Error("run_credit_repayment_source_unbound");
+  let rezLockedIceId: CardInstanceId | undefined;
+  if (options.lockChosenIceRezForRun) {
+    const p = legalAction.payload;
+    const index = p?.targetIceIndex;
+    if (
+      legalAction.type !== "play_event" ||
+      legalAction.side !== "runner" ||
+      !sourceCardId ||
+      legalAction.abilityRef?.sourceCardInstanceId !== sourceCardId ||
+      p?.cardId !== sourceCardId ||
+      p?.serverId !== serverId ||
+      typeof index !== "number" ||
+      !Number.isSafeInteger(index) ||
+      index < 0 ||
+      p.runRezLockTargetPosition !== index + 1
+    )
+      throw Error("run_rez_lock_target_unbound");
+    rezLockedIceId = state.corp.servers.find((server) => server.id === serverId)
+      ?.ice[index];
+    const ice = rezLockedIceId && state.cardInstances[rezLockedIceId];
+    if (
+      !ice ||
+      ice.zone.side !== "corp" ||
+      ice.zone.zone !== "serverIce" ||
+      ice.zone.serverId !== serverId ||
+      ice.controller !== "corp"
+    )
+      throw Error("run_rez_lock_target_not_installed");
+  }
   const ordinarySuccessBonusCredits =
     options.successfulRunAccessReplacement === undefined
       ? options.successfulRunRunnerCreditGain
@@ -117,6 +226,10 @@ export function startRunForCardImplementation(
         });
       })()
     : undefined;
+  const payScoredToll = scoredRunStartTagTollTotal(state) > 0;
+  const startLoss = prepaid?.runStartCreditLoss ?? signedRunStartLoss;
+  if (startLoss !== undefined && payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
   host.run.startRun(
     state,
     serverId,
@@ -143,6 +256,15 @@ export function startRunForCardImplementation(
       ...(options.successfulRunAllowedServers
         ? { successfulRunAllowedServers: options.successfulRunAllowedServers }
         : {}),
+      ...(options.ignoreApSubroutinesAndNetCoreDamage
+        ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+        : {}),
+      ...(options.encounterIceBaseStrengthZeroSubtype
+        ? {
+            encounterIceBaseStrengthZeroSubtype:
+              options.encounterIceBaseStrengthZeroSubtype,
+          }
+        : {}),
       ...(options.encounterIceStrengthDelta !== undefined
         ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }
         : {}),
@@ -150,6 +272,15 @@ export function startRunForCardImplementation(
         ? {
             successfulRunEffectTargetServerId:
               options.successfulRunEffectTargetServerId,
+          }
+        : {}),
+      ...(options.cyberpunkBreach && (serverId === "hq" || serverId === "rd")
+        ? {
+            cyberpunkBreach: {
+              ...options.cyberpunkBreach,
+              serverId,
+              sourceDefinitionId: requireSourceDefinitionId(),
+            },
           }
         : {}),
       ...(forwardedOptions.freeTrashAccessZones
@@ -165,6 +296,24 @@ export function startRunForCardImplementation(
             successfulRunServerOverride: options.successfulRunServerOverride,
           }
         : {}),
+      ...(options.runnerCreditRepaymentAtRunEnd
+        ? {
+            runnerCreditRepaymentsAtRunEnd: [
+              {
+                ...options.runnerCreditRepaymentAtRunEnd,
+                sourceCardInstanceId: sourceCardId!,
+                sourceDefinitionId: requireSourceDefinitionId(),
+              },
+            ],
+          }
+        : {}),
+      ...(options.successfulRunFortIceStrengthReduction
+        ? {
+            successfulRunFortIceStrengthReduction: {
+              ...options.successfulRunFortIceStrengthReduction,
+            },
+          }
+        : {}),
       ...(options.successfulRunAccessReplacement
         ? {
             successfulRunAccessReplacement:
@@ -176,6 +325,18 @@ export function startRunForCardImplementation(
             conditionalAccessBonus: {
               ...options.conditionalAccessBonus,
               sourceDefinitionId: requireSourceDefinitionId(),
+            },
+          }
+        : {}),
+      ...(options.crewOccurrencePayout
+        ? {
+            crewOccurrencePayout: {
+              sourceDefinitionId: requireSourceDefinitionId(),
+              creditsPerResource:
+                options.crewOccurrencePayout.creditsPerResource,
+              eligibleResourceSubtypes:
+                options.crewOccurrencePayout.eligibleResourceSubtypes.slice(),
+              gainCount: 0,
             },
           }
         : {}),
@@ -223,9 +384,11 @@ export function startRunForCardImplementation(
               options.successfulRunArchivesMoveCount,
           }
         : {}),
+
       ...(options.followupRunOnEnd === "optional"
         ? { grantBonusRunOnFinish: true }
         : {}),
+      ...(rezLockedIceId ? { rezLockedIceId } : {}),
       ...(options.bypassFirstIce ? { bypassFirstIceRemaining: true } : {}),
       ...(options.runTraceLinkBonus !== undefined
         ? { runTraceLinkBonus: options.runTraceLinkBonus }
@@ -300,15 +463,51 @@ export function startRunForCardImplementation(
     ordinarySuccessBonusCredits,
     legalAction,
   );
-  if (prepaid)
-    applyRunStartCreditLoss(
-      state,
-      legalAction,
+  if (rezLockedIceId) {
+    const icePosition = legalAction.payload?.runRezLockTargetPosition;
+    if (typeof icePosition !== "number")
+      throw Error("run_rez_lock_public_position_missing");
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `run_rez_lock:${state.stateVersion + 1}:${icePosition}`,
+      kind: "runner_run_ice_rez_lock",
+      visibility: "public",
+      side: "runner",
+      sourceDefinitionId: requireSourceDefinitionId(),
       serverId,
-      prepaid.runStartCreditLoss,
-    );
+      serverLabel:
+        state.corp.servers.find((server) => server.id === serverId)?.label ??
+        serverId,
+      icePosition,
+      paidCredits: legalAction.costs[0]?.credits ?? 0,
+    });
+  }
+  if (startLoss !== undefined && !payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
+    ...(signedActivation &&
+    sourceCardId &&
+    host.cards.definitionFor(state, sourceCardId).subtypes.includes("license")
+      ? {
+          licenseRunSourceDefinitionId: requireSourceDefinitionId(),
+          ...(options.encounterIceBaseStrengthZeroSubtype
+            ? {
+                licenseRunIceBaseStrengthZeroSubtype:
+                  options.encounterIceBaseStrengthZeroSubtype,
+              }
+            : {}),
+          ...(options.encounterIceStrengthDelta !== undefined
+            ? { licenseRunIceStrengthDelta: options.encounterIceStrengthDelta }
+            : {}),
+        }
+      : {}),
+    ...(options.ignoreApSubroutinesAndNetCoreDamage
+      ? {
+          protectedRunSourceDefinitionId: requireSourceDefinitionId(),
+          protectedRunEncounterStrengthIncrease:
+            options.encounterIceStrengthDelta,
+        }
+      : {}),
     ...(options.followupRunOnEnd === "optional"
       ? { bonusRunOnFinish: true }
       : {}),

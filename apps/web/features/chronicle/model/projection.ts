@@ -120,8 +120,17 @@ export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
 ): boolean {
-  if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
+  // HQ identities stay actor-only, but these dedicated Engine receipts contain
+  // only public counts and the printed event source.
+  if (
+    isCardDefinitionId(payload.hqOperationReviewSource) ||
+    isCardDefinitionId(payload.discardPriceHqSource)
+  )
+    return false;
+  if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
+  if (typeof payload.territoryUpkeepResult === "string") return false;
+  if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
     resolvedEffectsFromPayload(payload.resolvedEffects).some(
       (effect) =>
@@ -206,6 +215,14 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    typeof payload.automaticDamagePrevention === "string" ||
+    typeof payload.scoredRunStartTollStatus === "string" ||
+    typeof payload.corpHardwareDamageStage === "string" ||
+    typeof payload.runnerRunQuotaStage === "string" ||
+    typeof payload.corpRunStartCounterRezCredits === "number"
+  )
+    return false;
+  if (
     (payload.imminentEventType === "runner_installed_trash" ||
       (payload.imminentEventType === "damage" &&
         typeof payload.damagePreventionSourceDefinitionIds === "string" &&
@@ -221,6 +238,7 @@ export function shouldSuppressChronicleEventItem(
       payload.imminentEventType === "add_tag")
   )
     return false;
+  if (typeof payload.runRepaymentCreditsDue === "number") return false;
   if (payload.accessReplacementDecision === "offered") return true;
   if (
     payload.accessReplacement === "private_look" &&
@@ -229,20 +247,41 @@ export function shouldSuppressChronicleEventItem(
     positiveIntegerValue(payload.privateLookCount) !== undefined
   )
     return true;
+  if (
+    actionType === "decline_trash" &&
+    typeof payload.agendaVoluntaryDeclineSourceDefinitionId === "number"
+  )
+    return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
-    return true;
+    return !payload.counterMutations?.some(
+      (mutation) => mutation.counterType === "bug",
+    );
   if (actionType === "jack_out")
     return payload.runnerCostPenaltySupportWindowOpened === true;
   if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;
   if (
     actionType === "resolve_choice" &&
     stringValue(payload.hiddenZoneAction) === "p3_33_private_look"
-  )
+  ) {
+    if (payload.privateLookZone === "runner_stack")
+      return (
+        cardDefinitionIdValue(payload.knownRunnerStackTopDefinitionId) ===
+        undefined
+      );
     return payload.accessReplacement !== "private_look";
+  }
   if (actionType === "resolve_choice") {
+    if (typeof payload.licenseBreakerTrashDecision === "string") return false;
+    if (
+      typeof payload.licenseRunnerDrawStage === "string" ||
+      typeof payload.licenseArchivesShuffleStage === "string"
+    )
+      return false;
+    if (typeof payload.runnerRdInspectionDecision === "string") return false;
     if (payload.hiddenZoneAction === "runner_start_private_inspection")
       return (
         payload.runnerInspectionZone !== "stack" &&
+        payload.runnerInspectionZone !== "rd" &&
         payload.runnerInspectionStatus !== "shown"
       );
     if (corpDrawPublicProgress(payload)) return false;

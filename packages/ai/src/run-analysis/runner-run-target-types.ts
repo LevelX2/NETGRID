@@ -98,19 +98,33 @@ export type RunActionProjection = {
   structure: RunnerRunActionStructure;
   accessPayoffSignals: string[];
   baseAccessDepth?: number;
+  cyberpunkBreachProjection?: {
+    server: string;
+    extraAccess: number;
+    soloTrashes: number;
+  };
   accessReplacement?: string;
   accessReplacementCreditLoss?: number;
+  accessReplacementFortIceStrengthReduction?: {
+    serverId: "rd";
+    amount: number;
+  };
   accessReplacementRequiresCorpCredits?: boolean;
   accessReplacementLookCount?: number;
   constraintSignals: string[];
   riskSignals: string[];
   temporaryRunCredits?: number;
   postRunSelfDamage?: number;
+  /** Advance is in the liquid pool before the run; full due amount is removed after access. */
+  runRepayment?: { advance: number; due: number; meatDamage: number };
+  runRepaymentFromOfferedEvent?: true;
   runTraceLinkBonus?: number;
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition & {
     sourceDefinitionId?: number;
   };
   runnerCreditGainOnCorpRez?: number;
+  /** Current crew-based value of a future occurrence, never available run money. */
+  crewOccurrenceCredits?: number;
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
@@ -125,7 +139,10 @@ export type RunActionProjection = {
   spendLimit?: number;
   noNoisyBreakers: boolean;
   bypassFirstIce: boolean;
+  rezLockTargetPosition?: number;
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   projectionStatus: RunnerRunActionProjectionStatus;
   evidence: string[];
 };

@@ -430,7 +430,10 @@ export function resolveSuccessfulRunFortCounterExpose(
 }
 
 export function trashTemporaryEncounterIce(
-  host: SuccessfulRunInterventionHost,
+  host: {
+    state: GameState;
+    zones: Pick<SuccessfulRunInterventionHost["zones"], "removeFromAllZones">;
+  },
   temporaryIceId: CardInstanceId,
   legalAction?: LegalAction,
 ): boolean {

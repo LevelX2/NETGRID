@@ -1468,7 +1468,9 @@ function deriveClosedExtendedTargetProfile(
       timing: "on_play",
       targetType:
         engine.runnerEventTargetedEffect.kind ===
-        "return_installed_program_then_install_grip_program"
+          "return_installed_program_then_install_grip_program" ||
+        engine.runnerEventTargetedEffect.kind ===
+          "return_and_reinstall_same_program"
           ? "program"
           : "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",

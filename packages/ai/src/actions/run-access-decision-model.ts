@@ -21,6 +21,30 @@ export function applyRunAccessDecisionModel(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.type === "start_run" &&
+    action.payload?.scoredRunStartTollForecastUnpayable === true &&
+    typeof action.payload.scoredRunStartTollForecastCredits === "number" &&
+    Number.isSafeInteger(action.payload.scoredRunStartTollForecastCredits) &&
+    action.payload.scoredRunStartTollForecastCredits > 0
+  ) {
+    candidate = {
+      ...candidate,
+      hardGates: [
+        ...candidate.hardGates.filter((g) => g.gateId !== "cost_known"),
+        {
+          gateId: "cost_known",
+          status: "block",
+          severity: "error",
+          reason:
+            "The public scored-Agenda start toll exceeds every currently available run payment pool.",
+          evidence: [
+            `scored_run_start_toll_unpayable:${action.payload.scoredRunStartTollForecastCredits}`,
+          ],
+        },
+      ],
+    };
+  }
   const accessReplacementCandidate = isSuccessfulRunCounterAccessReplacement(
     candidate,
     action,

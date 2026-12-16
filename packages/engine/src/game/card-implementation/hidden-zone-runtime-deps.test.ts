@@ -197,6 +197,7 @@ describe("hidden-zone card implementation runtime deps", () => {
       "startLookTopStackTakeMatchingChoice",
       "startLookTopStackTakeOneArrangeRestChoice",
       "startPrivateLook",
+      "shuffleRunnerPile",
       "startSearchStackInstallChoice",
       "startSearchStackToGripChoice",
       "startSearchTrashToGripChoice",

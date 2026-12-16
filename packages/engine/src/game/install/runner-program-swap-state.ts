@@ -27,7 +27,9 @@ export function runnerProgramSwapRule(
   }
   if (
     engine.runnerEventTargetedEffect?.kind ===
-    "return_installed_program_then_install_grip_program"
+      "return_installed_program_then_install_grip_program" ||
+    engine.runnerEventTargetedEffect?.kind ===
+      "return_and_reinstall_same_program"
   )
     return {
       rule: engine.runnerEventTargetedEffect,
@@ -88,6 +90,17 @@ export function canReturnProgramForSwap(
   );
 }
 
+export function paidFreeRunnerProgramReinstall(
+  state: GameState,
+  action: LegalAction,
+): boolean {
+  return (
+    isPaidRunnerProgramSwapInstall(state, action) &&
+    state.pendingRunnerProgramSwap!.returnedProgramId ===
+      state.pendingRunnerProgramSwap!.programCardId
+  );
+}
+
 /** Only the exact already-paid exchange waives the ordinary install action. */
 export function isPaidRunnerProgramSwapInstall(
   state: GameState,
@@ -122,7 +135,10 @@ export function isPaidRunnerProgramSwapInstall(
     target.controller !== "runner" ||
     target.zone.zone !== "grip" ||
     !state.runner.grip.includes(paid.programCardId) ||
-    paid.returnedProgramId === paid.programCardId ||
+    (paid.returnedProgramId === paid.programCardId) !==
+      (binding.rule.kind === "return_and_reinstall_same_program") ||
+    (binding.rule.kind === "return_and_reinstall_same_program" &&
+      paid.installAction.costs.some((cost) => (cost.credits ?? 0) !== 0)) ||
     (action.type === "install_card" &&
       action.actionId !== paid.installAction.actionId)
   )

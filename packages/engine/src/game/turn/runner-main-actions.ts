@@ -1,3 +1,12 @@
+import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
+import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
+import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
+import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
+import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
+import { runnerHardwareSalvageActions } from "./runner-discard-hardware-salvage";
+import { runnerCoreDamageRepairActions } from "./runner-core-damage-repair";
+import { buildDiscardPriceHqActions } from "./runner-discard-price-hq-inspection";
 import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
 import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
 import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
@@ -431,6 +440,9 @@ export function buildRunnerMainActions(
   const actions: LegalAction[] = [
     ...maintenanceRepairActions(state),
     ...runnerDiscardForRootTrashActions(state, action),
+    ...buildDiscardPriceHqActions(state, action),
+    ...runnerCoreDamageRepairActions(state, action),
+    ...runnerHardwareSalvageActions(state, action),
   ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
@@ -578,6 +590,7 @@ export function buildRunnerMainActions(
     return actions;
   }
   if (hasClicks) {
+    actions.push(...runnerRunQuotaRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(
         state,
@@ -692,6 +705,53 @@ export function buildRunnerMainActions(
       );
     }
   }
+  for (const id of state.runner.rig.resources)
+    if (canTrashRdThroughLicense(state, id))
+      actions.push(
+        action(
+          state,
+          "runner",
+          "trigger_ability",
+          "Oberste F&E-Karte verdeckt trashen",
+          id,
+          [{ clicks: 1 }],
+          { cardId: id, runnerAbility: "license_trash_rd_top" },
+        ),
+      );
+  if (state.runner.clicks >= 2)
+    for (const id of state.runner.rig.resources) {
+      const instance = state.cardInstances[id];
+      if (
+        !instance?.faceup ||
+        instance.maintenance ||
+        instance.controller !== "runner"
+      )
+        continue;
+      const rule = runnerAgendaSubtypeLicense(instance.definitionId);
+      if (
+        !rule ||
+        state.runner.clicks < rule.retargetClicks ||
+        state.runner.credits < rule.retargetCredits
+      )
+        continue;
+      for (const subtype of rule.choices)
+        actions.push(
+          action(
+            state,
+            "runner",
+            "trigger_ability",
+            "Agenda-Typ ändern",
+            id,
+            [{ clicks: rule.retargetClicks, credits: rule.retargetCredits }],
+            {
+              cardId: id,
+              selectedSubtype: subtype,
+              licenseAgendaSubtype: subtype,
+              runnerAbility: "change_license_agenda_subtype",
+            },
+          ),
+        );
+    }
   for (const id of state.runner.grip) {
     const definition = definitionFor(state, id);
     actions.push(
@@ -739,7 +799,15 @@ export function buildRunnerMainActions(
         }
         continue;
       }
-      actions.push(buildRunnerResourceInstallAction(state, id, definition));
+      const typeLicense = runnerAgendaSubtypeLicense(definition.id);
+      if (typeLicense)
+        for (const subtype of typeLicense.choices) {
+          actions.push(
+            buildRunnerResourceInstallAction(state, id, definition, subtype),
+          );
+        }
+      else
+        actions.push(buildRunnerResourceInstallAction(state, id, definition));
     }
     const eventPlayCost =
       definition.type === "event"
@@ -832,7 +900,8 @@ export function buildRunnerMainActions(
       )?.runnerEventTargetedEffect;
       if (
         targetedEvent?.kind ===
-        "return_installed_program_then_install_grip_program"
+          "return_installed_program_then_install_grip_program" ||
+        targetedEvent?.kind === "return_and_reinstall_same_program"
       ) {
         actions.push(...buildRunnerProgramSwapActions(host, id, definition));
         continue;
@@ -992,6 +1061,43 @@ export function buildRunnerMainActions(
               continue;
             if (!evaluateRunStartEligibility(state, server.id).allowed)
               continue;
+            if (makeRunEffect.lockChosenIceRezForRun) {
+              for (const [targetIceIndex, iceId] of server.ice.entries()) {
+                const ice = state.cardInstances[iceId];
+                if (
+                  !ice ||
+                  ice.zone.side !== "corp" ||
+                  ice.zone.zone !== "serverIce" ||
+                  ice.zone.serverId !== server.id ||
+                  ice.controller !== "corp"
+                )
+                  continue;
+                actions.push(
+                  action(
+                    state,
+                    "runner",
+                    "play_event",
+                    `${definition.title}: ICE ${targetIceIndex + 1} an ${server.label}`,
+                    id,
+                    [{ clicks: playEventClickCost, credits: eventPlayCost }],
+                    {
+                      cardId: id,
+                      serverId: server.id,
+                      runnerEventRun: true,
+                      targetIceIndex,
+                      runRezLockTargetPosition: targetIceIndex + 1,
+                      ...deterministicResourcePayload,
+                      ...eventCapabilityBinding?.payload,
+                    },
+                    {
+                      ...eventAbilityMetadata,
+                      executionParameters: { targetIceIndex },
+                    },
+                  ),
+                );
+              }
+              continue;
+            }
             actions.push(
               action(
                 state,
@@ -1204,6 +1310,24 @@ export function buildRunnerMainActions(
     amount: runStartTaxCredits,
     sourceDefinitionIds: runStartTaxSources,
   } = runStartTaxForCorpRootAssets(state);
+  const scoredToll = scoredRunStartTagTollTotal(state);
+  // A safe upper bound, not a payment quote: count even restricted refresh pools
+  // and ignore any later credit loss. An impossibility remains conclusive.
+  const scoredTollFundingUpperBound =
+    scoredToll > 0
+      ? Math.max(0, availableRunCredits() - runStartTaxCredits) +
+        Math.max(0, state.corp.badPublicity) +
+        (quoteInstalledRunnerCreditAdvances(state)?.advance ?? 0) +
+        [
+          ...state.runner.rig.hardware,
+          ...state.runner.rig.programs,
+          ...state.runner.rig.resources,
+        ].reduce(
+          (sum, id) =>
+            sum + (quoteRunStartHostedCredits(state, id)?.amount ?? 0),
+          0,
+        )
+      : 0;
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1219,6 +1343,13 @@ export function buildRunnerMainActions(
     ];
     const runPayload = {
       serverId: server.id,
+      ...(scoredToll > 0
+        ? {
+            scoredRunStartTollForecastCredits: scoredToll,
+            scoredRunStartTollForecastUnpayable:
+              scoredTollFundingUpperBound < scoredToll,
+          }
+        : {}),
       ...(runStartTaxCredits > 0
         ? {
             runStartTaxCredits,

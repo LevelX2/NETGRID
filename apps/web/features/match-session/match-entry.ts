@@ -296,7 +296,7 @@ export function matchEntry({
       setSeed(createMatchSeed());
       if (isHumanVsHuman) host.lobbySetup.setPin("");
       const view = transitions.openHost(created, displayName);
-      if (!("playerView" in view)) return;
+      if (!("playerView" in view) || (host.practice && !traceRequested)) return;
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
         ? noticeT("deckInfo", {
@@ -412,8 +412,9 @@ export function matchEntry({
       }
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       join.clearPin?.();
-      transitions.openJoined(joined, displayName);
-      setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
+      const view = transitions.openJoined(joined, displayName);
+      if ("playerView" in view)
+        setNotice(noticeT("joined", { side: gameT(`side.${joined.side}`) }));
     } finally {
       request.finish();
     }

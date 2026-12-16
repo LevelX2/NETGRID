@@ -63,7 +63,16 @@ export type VisibleServerStatus =
   | VisibleServerRunProhibitedStatus
   | VisibleServerCostModifierStatus
   | VisibleServerRunPaymentRestrictionStatus
-  | VisibleServerDuringRunIceRezSupportStatus;
+  | VisibleServerDuringRunIceRezSupportStatus
+  | {
+      id: string;
+      kind: "ice_strength_reduction_for_turn";
+      scope: "target_server";
+      targetServerId: "rd";
+      amount: number;
+      sourceTitle: string;
+      sourceSide: "runner";
+    };
 
 /** Corp-private agenda placement fact independent of the current action window. */
 export type VisibleCorpAgendaRootPlacement = Readonly<{

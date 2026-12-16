@@ -25,6 +25,7 @@ export type ResolvedGameEffectKind =
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"
+  | "remove_bad_publicity"
   | "draw_cards"
   | "lose_credits"
   | "rez_card"
@@ -34,6 +35,14 @@ export type ResolvedGameEffectKind =
   | "purge_counters"
   | "counter_change"
   | "icebreaker_strength_change"
+  | "ice_strength_copy"
+  | "run_unbroken_subroutine_damage"
+  | "corp_root_departure"
+  | "runner_strength_bound_bypass"
+  | "runner_breaker_stealth_drain"
+  | "runner_strength_bound_ice_trash"
+  | "runner_run_ice_rez_lock"
+  | "matched_hand_discard"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -57,9 +66,12 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   amount?: number;
   /** Number of runs that funded this public turn-end credit receipt. */
   runCount?: number;
+  /** Current matching resources at an AP encounter or Ambush access. */
+  crewResourceCount?: number;
   reason?: string;
   counterType?: CounterType;
   removedCounterAmount?: number;
+  advancementCounterCount?: number;
   remainingCounters?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
@@ -99,6 +111,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   flatline?: boolean;
   endedRun?: boolean;
   paidCredits?: number;
+  paidCardDefinitionId?: CardDefinitionId;
+  requiredMatchingDiscard?: number;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;
@@ -383,6 +397,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Actor-safe canonical location of an installed Corp card. */
   serverId?: ServerId;
   installPlacement?: "ice" | "root";
+  /** The installed root card identity was exposed, rather than merely installed. */
+  corpRootExposedOnInstall?: true;
   /** Opaque stable anchor; never a CardInstanceId or card definition. */
   installedPositionKey?: string;
   runnerCostPenaltySupportWindowOpened?: boolean;

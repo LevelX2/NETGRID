@@ -141,10 +141,12 @@ export function validateRunnerRunActionQuote(action: LegalAction) {
             ![
               "iceInstanceId",
               "remainingSubroutineIds",
+              "gripSizeAfterBreak",
               "temporaryIceRunQuote",
             ].includes(k),
         ) ||
         q.encounterAfter.iceInstanceId !== action.payload?.iceId ||
+        !count(q.encounterAfter.gripSizeAfterBreak) ||
         !Array.isArray(q.encounterAfter.remainingSubroutineIds) ||
         q.encounterAfter.remainingSubroutineIds.some(
           (id) => typeof id !== "string" || !id,
@@ -247,6 +249,14 @@ export function inputAfterRunnerRunAction(
   const after = inputWithRunContinuationBoard(input, q.after);
   after.playerView.run = { ...before, ...q.runAfter };
   if (q.encounterAfter) {
+    const gained =
+      q.encounterAfter.gripSizeAfterBreak -
+      input.playerView.own.gripOrHq.length;
+    if (
+      gained !== 0 &&
+      !(gained === 1 && action.payload?.breakerReturnsToGripOnBreak === true)
+    )
+      throw Error("runner_breaker_source_quote_grip_invalid");
     const temporary = q.encounterAfter.temporaryIceRunQuote;
     const current = before.encounteredIce;
     if (

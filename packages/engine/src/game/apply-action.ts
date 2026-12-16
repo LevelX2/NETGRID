@@ -1,3 +1,4 @@
+import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
   beginRunnerDepartureJournal,
   endRunnerDepartureJournal,
@@ -56,6 +57,10 @@ export type ApplyActionCoreHost = {
       playerAction: PlayerAction,
     ) => void;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterRunnerDepartureReactions?: (
+      state: GameState,
+      legalAction: LegalAction,
+    ) => void;
     quoteRunnerInstallPoolCost?: (
       state: GameState,
       action: LegalAction,
@@ -244,12 +249,14 @@ function performLegalActionTransition(
       finishPreEncounterInstallation(next);
       resolveRunEndCreditRewards(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
+      host.actions.afterRunnerDepartureReactions?.(next, legalAction);
     });
   } finally {
     endRunnerDepartureJournal(next);
   }
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
+  advanceCorpRootDepartures(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

@@ -16,6 +16,7 @@ import type {
   CardBreakAbilityUseCostModifierImplementation,
   CardBreakSubroutineCostModifierImplementation,
   CardHandSizeModifierImplementation,
+  CardScoredRunStartTagTollModifier,
   CardIceStrengthModifierImplementation,
   CardIcebreakerStrengthModifierImplementation,
   CardInstallCostModifierImplementation,
@@ -42,6 +43,7 @@ export type CardModifierImplementation =
   | CardAdditionalSubroutineModifierImplementation
   | CardConditionalSubroutineModifierImplementation
   | CardHandSizeModifierImplementation
+  | CardScoredRunStartTagTollModifier
   | CardMemoryUnitsModifierImplementation
   | CardAgendaDifficultyModifierImplementation
   | CardTrashCostModifierImplementation

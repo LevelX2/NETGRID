@@ -711,7 +711,9 @@ function applyPostBreakStealthLosses(
 ): boolean {
   for (const loss of breakAssessment.postBreakStealthLosses ?? []) {
     for (let occurrence = 0; occurrence < loss.occurrences; occurrence += 1) {
-      const amount = normalizeCreditAmount(loss.amount);
+      const amount = loss.fullDrain
+        ? totalStealthCredits(budget.stealthCreditsBySourceId)
+        : normalizeCreditAmount(loss.amount);
       if (loss.sourceMode === "single_stealth_card") {
         const source = Object.keys(budget.stealthCreditsBySourceId)
           .sort()

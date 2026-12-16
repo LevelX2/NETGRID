@@ -46,6 +46,7 @@ export type CardRezCostModifierImplementation = {
         subtype?: string;
         selectedSubtypeAsSource?: true;
         sameServerAsSource?: boolean;
+        noRezzedIceWithSamePrintedName?: never;
       };
     }
   | {
@@ -53,10 +54,12 @@ export type CardRezCostModifierImplementation = {
       sourceZone: "corp_scored_agenda";
       appliesTo: {
         cardType: "ice";
-        subtype: string;
         selectedSubtypeAsSource?: never;
         sameServerAsSource?: never;
-      };
+      } & (
+        | { subtype: string; noRezzedIceWithSamePrintedName?: true }
+        | { subtype?: never; noRezzedIceWithSamePrintedName: true }
+      );
     }
 );
 
@@ -71,7 +74,7 @@ export type CardRunnerInstallCostModifierImplementation = {
     | {
         cardType: "hardware";
         requiredSubtype: string;
-        excludedSubtype: string;
+        excludedSubtype?: string;
       };
   visibility: Extract<EventVisibilityClass, "public">;
 };
@@ -244,9 +247,18 @@ export type CardConditionalSubroutineModifierImplementation = {
   visibility: "public";
 };
 
+export type CardScoredRunStartTagTollModifier = {
+  kind: "scored_run_start_tag_toll";
+  operation: "pay_or_end_run";
+  activeWhile: "scored";
+  sourceZone: "corp_scored_agenda";
+  creditsPerTag: 1;
+  visibility: "public";
+};
+
 export type CardHandSizeModifierImplementation = {
   kind: "hand_size";
-  operation: "increase";
+  operation: "increase" | "decrease";
   amount: number;
   activeWhile: "installed" | "scored" | "rezzed";
   sourceZone: "runner_installed" | "corp_scored_agenda" | "corp_root";
@@ -393,7 +405,10 @@ export type CardIcebreakerAbilityImplementation =
       strengthRequirement?: "ignore" | "equal";
       onSuccessfulBreak?: readonly CardIcebreakerBreakSideEffectImplementation[];
       special?: CardIcebreakerBreakSpecialImplementation;
-      onUse?: readonly CardIcebreakerUseSideEffectImplementation[];
+      onUse?: readonly (
+        | CardIcebreakerUseSideEffectImplementation
+        | { kind: "drain_all_stealth_credits" }
+      )[];
       visibility: Extract<EventVisibilityClass, "public">;
     } & CardIcebreakerBreakMultiplicity)
   | {
@@ -471,6 +486,7 @@ export type RestrictedHostedCreditUse =
   | "trash_nodes"
   | "trash_upgrades"
   | "install_programs"
+  | "install_decks"
   | "remove_tags"
   | "play_events"
   | "normal_maintenance"
@@ -529,6 +545,8 @@ export type CardInstallAdditionalCostImplementation = {
 
 export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
+  /** A public, free per-turn shield applies before optional prevention. */
+  application?: "automatic";
   activeOnlyDuring?: "own_run";
   additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];
@@ -814,7 +832,14 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "run_duration_break_subroutine_cost";
       amount: number;
+      whileRunnerIcebreakerHasCounter?: "rip";
       text: string;
+      breakTags?: readonly string[];
+    }
+  | {
+      kind: "run_duration_damage_per_unbroken_subroutine";
+      damageType: "net";
+      amount: number;
       breakTags?: readonly string[];
     }
   | {
@@ -916,6 +941,11 @@ export type CardPrintedSubroutineImplementation =
     };
 
 export type CardIceEncounterImplementation =
+  | {
+      kind: "copy_current_rezzed_ice_strength";
+      credits: number;
+      visibility: "public";
+    }
   | {
       /** Freeze floor(installed matching Runner cards / divisor) at each entry.
        * The same value adds strength and repeats the declared subroutine.

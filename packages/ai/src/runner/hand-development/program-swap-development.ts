@@ -21,21 +21,27 @@ export function runnerProgramSwapDevelopments(
   return input.legalActions.flatMap((action) => {
     const f = currentRunnerProgramSwapFacts(input, action);
     if (!f) return [];
-    const assessment = assessExchange(input, action, f);
+    const assessment = f.reinstall
+      ? assessReinstall(action, f)
+      : assessExchange(input, action, f);
     return [
       {
         developmentId: `program_swap:${action.actionId}`,
         definitionId: f.source.definitionId!,
         targetKind: "capability" as const,
         phase: "execute" as const,
-        purposeCode: "preserve_program_and_prepare_funded_run",
+        purposeCode: f.reinstall
+          ? "refresh_program_without_endangering_rig"
+          : "preserve_program_and_prepare_funded_run",
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: assessment.admitted,
         semanticActionTypes: ["install.card"],
         actionIds: [action.actionId],
-        priorityClass: assessment.admitted ? ("P4" as const) : ("P6" as const),
-        value: assessment.admitted ? 160 + assessment.savings : -1,
+        priorityClass: assessment.admitted ? (f.reinstall ? "P3" : "P4") : "P6",
+        value: assessment.admitted
+          ? (f.reinstall ? 940 : 160) + assessment.savings
+          : -1,
         evidenceCode: assessment.reason,
         evidenceCodes: [
           `return_program:${f.returned.instanceId}`,
@@ -47,6 +53,35 @@ export function runnerProgramSwapDevelopments(
       } satisfies RunnerDevelopmentSignal,
     ];
   });
+}
+
+function assessReinstall(
+  action: LegalAction,
+  facts: NonNullable<ReturnType<typeof currentRunnerProgramSwapFacts>>,
+) {
+  // Never infer a beneficial rig refresh from the old program's printed price.
+  // Guard the known hardware/host departures and proof of a positive reset.
+  const benefit =
+    facts.targetCard?.engine.lifecycle?.on_install?.reduce(
+      (sum, e) =>
+        e.kind === "gain_credits" && e.recipient === "controller"
+          ? sum + e.amount
+          : sum,
+      0,
+    ) ?? 0;
+  const adverseMarker = Math.max(0, facts.target.counters?.rip ?? 0);
+  const safe =
+    facts.quote.reinstallGuaranteedTagAvoidance === 1 &&
+    facts.quote.removedInstalledCardIds.length === 1 &&
+    action.payload?.runnerProgramTrashBeforeInstall !== true;
+  return {
+    admitted: safe && (benefit >= 2 || (benefit >= 1 && adverseMarker > 0)),
+    savings: benefit,
+    serverId: undefined,
+    reason: !safe
+      ? "free_reinstall_would_risk_tag_or_other_installed_cards"
+      : "free_reinstall_resets_public_breaker_marker_and_repeats_install_income",
+  };
 }
 
 function assessExchange(

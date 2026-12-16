@@ -61,6 +61,7 @@ export type CardToGripSearchFilter =
   | "program"
   | "non_icebreaker_program"
   | "cyberpunk_resource"
+  | "resource"
   | "faceup_program"
   | "any_card";
 

@@ -149,6 +149,62 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const upkeep = s("territoryUpkeepResult");
+  if (upkeep) {
+    const source = name(d("sourceDefinitionId"));
+    const cost = n("territoryUpkeepCreditsPaid");
+    if (!source || cost === undefined)
+      throw Error("territory_upkeep_chronicle_unbound");
+    return facts.say(
+      upkeep === "paid" ? "territoryUpkeepPaid" : "territoryUpkeepTrashed",
+      { source, cost },
+    );
+  }
+  if (b("salvageResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const discard = name(d("salvageDiscardDefinitionId"));
+    const price = n("salvageDiscardPrintedPrice");
+    const gain = n("salvageRewardCredits");
+    const after = n("salvageCreditsAfter");
+    if (
+      !source ||
+      !discard ||
+      price === undefined ||
+      gain === undefined ||
+      after === undefined
+    )
+      throw Error("chronicle_hardware_salvage_unbound");
+    return facts.say("runnerHardwareSalvage", {
+      source,
+      discard,
+      price,
+      gain,
+      after,
+    });
+  }
+  if (b("coreRepairResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const before = n("coreRepairBefore");
+    const remaining = n("coreRepairAfter");
+    const limit = n("coreRepairHandLimitAfter");
+    const cost = n("coreRepairCreditsPaid");
+    if (
+      !source ||
+      before === undefined ||
+      remaining === undefined ||
+      limit === undefined ||
+      cost === undefined ||
+      before - remaining !== 1
+    )
+      throw Error("chronicle_core_damage_repair_unbound");
+    return facts.say("runnerCoreDamageRepair", {
+      source,
+      before,
+      remaining,
+      limit,
+      cost,
+    });
+  }
   const rootTrash = s("runnerRootTrashResult");
   if (rootTrash) {
     const discard = name(d("runnerRootTrashDiscardDefinitionId"));
@@ -159,9 +215,24 @@ export function drawAndInstallDetail(
       throw Error("chronicle_discard_for_root_trash_unbound");
     return facts.say(
       rootTrash === "trashed"
-        ? "runnerDiscardTrashedRoot"
+        ? b("runnerDiscardForBlackIce")
+          ? "runnerDiscardTrashedBlackIce"
+          : "runnerDiscardTrashedRoot"
         : "runnerDiscardDidNotTrashRoot",
       { discard, target, price, threshold },
+    );
+  }
+  const rdDecision = s("runnerRdInspectionDecision");
+  if (rdDecision === "shuffled" || rdDecision === "declined") {
+    const credits = n("runnerRdShuffleCreditsPaid");
+    const deck = n("runnerRdShuffleDeckCount");
+    if (credits === undefined || deck === undefined)
+      throw Error("chronicle_runner_rd_inspection_shuffle_unbound");
+    return facts.say(
+      rdDecision === "shuffled"
+        ? "runnerPrivateRdShuffled"
+        : "runnerPrivateRdShuffleDeclined",
+      { credits, deck },
     );
   }
   if (s("hiddenZoneAction") === "runner_start_private_inspection") {
@@ -171,7 +242,9 @@ export function drawAndInstallDetail(
     return facts.say(
       s("runnerInspectionZone") === "stack"
         ? "runnerStartPrivateStackInspection"
-        : "runnerStartPrivateHqInspection",
+        : s("runnerInspectionZone") === "rd"
+          ? "runnerStartPrivateRdInspection"
+          : "runnerStartPrivateHqInspection",
       { count },
     );
   }

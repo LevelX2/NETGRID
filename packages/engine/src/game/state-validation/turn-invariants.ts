@@ -41,6 +41,16 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const quota = state.runnerRunQuota;
+  if (
+    quota &&
+    (!Number.isSafeInteger(quota.sourceDefinitionId) ||
+      quota.sourceDefinitionId < 1 ||
+      !Number.isSafeInteger(quota.markers) ||
+      quota.markers < 1)
+  )
+    errors.push("runner_run_quota_state_invalid");
+
   validateNormalAdvanceState(errors, state);
   validateFirstDamageRewards(errors, state);
   const installations = state.runnerInstalledCardTypesThisTurn;
@@ -241,7 +251,9 @@ export function validateTurnState(errors: string[], state: GameState): void {
     (!Number.isSafeInteger(state.pendingRunnerHackCounterDecay) ||
       state.pendingRunnerHackCounterDecay <= 0)
   )
-    errors.push("pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.");
+    errors.push(
+      "pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.",
+    );
   const runRewards = state.pendingRunEndCreditRewards;
   if (
     runRewards &&

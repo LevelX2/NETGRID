@@ -51,9 +51,12 @@ const families = {
   resource: { de: "Ressource", en: "Resource", cost: "installCost" },
 };
 const subtypeLabels = {
+  license: ["Lizenz", "License"],
+  bbs: ["BBS", "BBS"],
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
   gray_ops: ["Gray Ops", "Gray Ops"],
+  "black ops": ["Black Ops", "Black Ops"],
   transactions: ["Transaktionen", "Transactions"],
   bad_publicity: ["Schlechte Publicity", "Bad Publicity"],
   sysop: ["Sysop", "Sysop"],
@@ -79,15 +82,21 @@ const subtypeLabels = {
   deck: ["Deck", "Deck"],
   chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  sabotage: ["Sabotage", "Sabotage"],
   rockerboy: ["Rockerboy", "Rockerboy"],
   media: ["Medien", "Media"],
   cop: ["Cop", "Cop"],
+  netrunner: ["Netrunner", "Netrunner"],
+  medtech: ["Medtech", "Medtech"],
+  tech: ["Tech", "Tech"],
+  territory: ["Territorium", "Territory"],
   fixer: ["Fixer", "Fixer"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
   region: ["Region", "Region"],
   noisy: ["Auffällig", "Noisy"],
   rip: ["RIP", "RIP"],
+  virus: ["Virus", "Virus"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));
@@ -227,6 +236,10 @@ for (const source of catalog) {
       (isProgram ? ` – ${numeric.memoryCost} MU` : "");
     const paragraphs = text.rulesText.split(/\n\s*\n/u);
     record.title[locale] = text.title;
+    const geometry = normalCardGeometry(cardId, family, iceKind);
+    // Keep the complete, unabridged loss-condition reminder in the standard
+    // agenda window, without shrinking the type below the published minimum.
+    if (cardId === 1101) geometry.rules.lineHeight = 1.05;
     return {
       id: `${printingId}-${locale}`,
       locale,
@@ -255,7 +268,7 @@ for (const source of catalog) {
       pointsLabel: locale === "de" ? "PUNKTE" : "POINTS",
       trash: numeric.trashCost,
       footer: `REPEAT INTRUSION PATTERNS / ${source.collectorNumber}`,
-      geometry: normalCardGeometry(cardId, family, iceKind),
+      geometry,
     };
   });
   cards.push({ record, art, faces });

@@ -43,6 +43,7 @@ export function buildRunnerResourceInstallAction(
   state: GameState,
   cardId: CardInstanceId,
   definition: CardDefinition,
+  selectedAgendaSubtype?: "black_ops" | "gray_ops" | "research",
 ): LegalAction {
   return buildLegalAction(
     state,
@@ -54,6 +55,12 @@ export function buildRunnerResourceInstallAction(
     {
       cardId,
       ...deterministicOnInstallResourcePayload(definition, "runner"),
+      ...(selectedAgendaSubtype
+        ? {
+            selectedSubtype: selectedAgendaSubtype,
+            licenseAgendaSubtype: selectedAgendaSubtype,
+          }
+        : {}),
     },
     {
       targetRequirements: [

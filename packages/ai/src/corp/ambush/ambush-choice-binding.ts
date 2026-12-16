@@ -1,3 +1,4 @@
+import { currentVariableAccessDamageOption } from "./variable-access-damage-choice";
 import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
 import { visibleAccessTrashTargetCards } from "./corp-access-installed-trash-choice";
 import {
@@ -30,6 +31,35 @@ export function selectedCorpAccessPaymentOptionsFromAmbushPlan(
     | { kind?: unknown; signal?: CorpAmbushSignal }
     | undefined;
   const binding = moduleState?.signal?.accessPaymentChoiceBinding;
+  if (binding?.variableDamage) {
+    const current = currentVariableAccessDamageOption(input, action, choice);
+    if (
+      current &&
+      portfolio?.side === "corp" &&
+      portfolio.stateVersion === input.playerView.stateVersion &&
+      executor?.moduleId === "corp.ambush_and_bluff" &&
+      executor.executionState === "executor" &&
+      moduleState?.kind === "ambush" &&
+      moduleState.signal?.phase === "trigger" &&
+      moduleState.signal.sourceDefinitionId === choice.sourceCardDefinitionId &&
+      moduleState.signal.sourceInstanceId === choice.sourceCardInstanceId &&
+      binding.actionId === action.actionId &&
+      binding.choiceId === choice.choiceId &&
+      binding.choiceSource === choice.source &&
+      binding.observedAtStateVersion === input.playerView.stateVersion &&
+      binding.selectedOptionIds.length === 1 &&
+      current.id === binding.selectedOptionIds[0] &&
+      current.cost === binding.creditCost &&
+      JSON.stringify(current.quote) === JSON.stringify(binding.damageQuote) &&
+      selectableOptions.some((option) => option.id === current.id)
+    )
+      return [current.id];
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "The variable access payment plan lost its bound public outcome.",
+    );
+  }
   const pay = selectableOptions.find(
     (option) => option.id === "pay" && option.value === "pay",
   );

@@ -1,3 +1,8 @@
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import {
+  canGrantRunnerRunQuota,
+  grantRunnerRunQuota,
+} from "../turn/runner-run-quota";
 import {
   resolveTrashUpToFromRd,
   trashUpToFromRdActions,
@@ -206,7 +211,10 @@ export type CorpOperationResolutionHost = {
       minimumTargets: number,
       maximumTargets: number,
       selectionOrdering: "ordered" | "unordered",
-      effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
+      effectKind:
+        | "trash_runner_resources"
+        | "trash_runner_resources_if_tagged"
+        | "trash_cybernetics_then_unpreventable_meat_damage",
     ) => void;
   };
   cardImplementation: {
@@ -359,6 +367,14 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
+    case "grant_runner_run_quota":
+      return canGrantRunnerRunQuota(
+        host.state,
+        utility.minimumRunnerTags,
+        utility.minimumRunsLastTurn,
+      );
+    case "trash_cybernetics_then_unpreventable_meat_damage":
+      return host.state.runner.tags >= utility.minimumRunnerTags;
     case "trash_runner_resources_if_tagged":
       return host.state.runner.tags > 0;
     case "trash_runner_resources":
@@ -661,6 +677,30 @@ export function resolveCorpUtilityOperation(
         stolenAgendaAdvancementCountersLastTurn: advancementCounters,
         gainedCredits,
         corpCreditsAfter: host.state.corp.credits,
+      };
+      return;
+    }
+    case "grant_runner_run_quota": {
+      const sourceDefinitionId = definitionFor(
+        host.state,
+        legalAction.source,
+      ).id;
+      grantRunnerRunQuota(host.state, legalAction, sourceDefinitionId);
+      return;
+    }
+    case "trash_cybernetics_then_unpreventable_meat_damage": {
+      if (host.state.runner.tags < utility.minimumRunnerTags)
+        throw Error("corp_hardware_then_damage_tags_unmet");
+      host.operations.resolveRunnerResourceMultiTrashOperation(
+        legalAction,
+        0,
+        utility.maximumTargets,
+        "ordered",
+        utility.kind,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        v1951CorpUtilityAbility: utility.kind,
       };
       return;
     }
@@ -1072,6 +1112,7 @@ export function cardImplementationOperationLegalActions(
   if (freeRezEffect) {
     const actions: LegalAction[] = [];
     for (const targetCardId of host.cards.unrezzedInstalledIceIds?.() ?? []) {
+      if (iceIsBugRezLocked(host.state.cardInstances[targetCardId])) continue;
       const targetDefinition = definitionFor(host.state, targetCardId);
       const targetRezCost = host.cards.rezCostForCard?.(targetCardId) ?? 0;
       if (freeRezEffect.counterType === "kludge") {

@@ -78,6 +78,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     Partial<Pick<VisibleCard, "rezzed" | "instanceId">>;
   trashCost: number;
   dedicatedTrashCredits?: number;
+  finiteSoloGrant?: boolean;
+  creditedAfterActualTrash?: number;
   runnerCredits: number;
   economyReserve: number;
   minimumCreditFloor?: number;
@@ -101,7 +103,11 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     nonNegativeInteger(params.dedicatedTrashCredits ?? 0),
   );
   const generalCreditCost = Math.max(0, trashCost - dedicatedTrashCredits);
-  const creditsAfterTrash = params.runnerCredits - generalCreditCost;
+  const creditsBeforeAward = params.runnerCredits - generalCreditCost;
+  const creditedAfterActualTrash = nonNegativeInteger(
+    params.creditedAfterActualTrash ?? 0,
+  );
+  const creditsAfterTrash = creditsBeforeAward + creditedAfterActualTrash;
   const facts = canonicalVisibleImpactFacts(
     params.planningCard,
     params.accessed,
@@ -252,7 +258,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   const steal = params.agendaStealImpact;
   const remainingSteal = steal?.currentRun;
   const creditsAfterDenial =
-    params.runnerCredits - (params.scorePrevention?.cost ?? generalCreditCost);
+    params.runnerCredits -
+    (params.scorePrevention?.cost ?? generalCreditCost) +
+    creditedAfterActualTrash;
   const blocksCurrentSteal =
     remainingSteal != null &&
     remainingSteal.before <= params.runnerCredits &&
@@ -262,7 +270,54 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     remainingSteal.before > params.runnerCredits &&
     remainingSteal.after <= creditsAfterTrash;
   const stealSavings = (steal?.futureRunCostReduction ?? 0) * 180;
+  const departure = planning.engine.lifecycle?.on_corp_root_departure;
+  const visibleDepartingRoot =
+    departure &&
+    params.accessed.rezzed === true &&
+    context?.servers.some((server) =>
+      server.root.some(
+        (card) =>
+          card.known &&
+          card.rezzed &&
+          !card.maintenance &&
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId,
+      ),
+    );
+  const forcedCorpDiscard =
+    departure && visibleDepartingRoot
+      ? Math.min(
+          context?.opponent.handCount ?? 0,
+          nonNegativeInteger(params.accessed.advancementCounters ?? 0) *
+            departure.discardPerAdvancementOnRunnerTrash,
+        )
+      : 0;
+  // Normally an operation can never be trashed on access. A certified Solo
+  // grant opens that choice; value denial of a profitable printed operation,
+  // but don't spend the finite use on a negligible gain or unknown follow-up.
+  const playCost = planning.engine.characteristics.playCost;
+  const simpleCorpIncome =
+    params.finiteSoloGrant &&
+    planning.cardType === "operation" &&
+    playCost?.kind === "fixed" &&
+    (context?.opponent.credits ?? -1) >= playCost.credits
+      ? planning.engine.abilities?.find(
+          (ability) =>
+            ability.kind === "on_play" &&
+            !ability.condition &&
+            ability.effects.length === 1 &&
+            ability.effects[0]?.kind === "gain_credits",
+        )?.effects[0]
+      : undefined;
+  const deniedOperationProfit =
+    simpleCorpIncome?.kind === "gain_credits" &&
+    simpleCorpIncome.recipient === "controller" &&
+    playCost?.kind === "fixed"
+      ? Math.max(0, simpleCorpIncome.amount - playCost.credits)
+      : 0;
   const visibleImpactValue =
+    creditedAfterActualTrash * 180 +
+    (deniedOperationProfit >= 3 ? deniedOperationProfit * 220 : 0) +
     storedEconomyValue +
     prospectiveEconomyValue +
     recurringEconomyValue +
@@ -270,6 +325,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     strategicImpactValue +
     hazardImpactValue +
     storedScoreSupportValue +
+    forcedCorpDiscard * 350 +
     stealSavings;
   if ((limit || toll) && !facts.impactClasses.includes("defense_or_tax"))
     facts.impactClasses.push("defense_or_tax");
@@ -303,7 +359,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
   const recommendation =
-    creditsAfterTrash >= 0 && margin > 0 && !protectedEconomyReserve
+    creditsBeforeAward >= 0 && margin > 0 && !protectedEconomyReserve
       ? "trash"
       : "decline";
 
@@ -329,15 +385,24 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     impactClasses: [
       ...facts.impactClasses,
       ...(deckRecovery ? ["deck_preservation" as const] : []),
+      ...(forcedCorpDiscard ? ["other_visible_impact" as const] : []),
     ],
     evidenceCodes: [
       "runner_access_trash_impact:canonical_card_spec",
+      ...(deniedOperationProfit >= 3
+        ? [
+            `runner_access_solo_denied_operation_profit:${deniedOperationProfit}`,
+          ]
+        : []),
       ...(deckRecovery?.evidenceCodes ?? []),
       `runner_access_trash_target:${planning.cardDefinitionId}`,
       `runner_access_trash_cost:${trashCost}`,
       `runner_access_trash_dedicated_credits:${dedicatedTrashCredits}`,
       `runner_access_trash_general_credit_cost:${generalCreditCost}`,
       `runner_access_trash_credits_after:${creditsAfterTrash}`,
+      ...(creditedAfterActualTrash > 0
+        ? [`runner_access_trash_post_trash_reward:${creditedAfterActualTrash}`]
+        : []),
       `runner_access_trash_economy_reserve:${economyReserve}`,
       `runner_access_trash_parent_reserved_credits:${parentReservedCredits}`,
       `runner_access_trash_required_reserve:${requiredReserve}`,
@@ -352,6 +417,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
         : []),
       ...(protectedEconomyReserve
         ? ["runner_access_trash_protected_credit_reserve"]
+        : []),
+      ...(forcedCorpDiscard
+        ? [`runner_access_trash_bound_corp_discard:${forcedCorpDiscard}`]
         : []),
       `runner_access_trash_visible_impact:${visibleImpactValue}`,
       `runner_access_trash_impact_classes:${facts.impactClasses.join(",") || "none"}`,

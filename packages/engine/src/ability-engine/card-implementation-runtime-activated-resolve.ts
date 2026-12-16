@@ -75,6 +75,37 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const effect = initialMatch.ability.effects[0];
+    if (
+      effect?.kind === "make_run" &&
+      (effect.encounterIceStrengthDelta !== undefined ||
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype)
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = state.corp.servers.find(
+        (server) => server.id === legalAction.payload?.serverId,
+      );
+      if (
+        !target ||
+        legalAction.runEncounterProjectionQuote?.targetServerId !== target.id ||
+        legalAction.runEncounterProjectionQuote.encounterIceStrengthDelta !==
+          effect.encounterIceStrengthDelta ||
+        (effect.setEncounterIceBaseStrengthToZeroForChosenSubtype &&
+          legalAction.runEncounterProjectionQuote
+            .encounterIceBaseStrengthZeroSubtype !==
+            legalAction.payload?.selectedSubtype)
+      )
+        throw Error("activated_signed_run_target_unbound");
+      if (!deps.fundSignedActivatedRun)
+        throw Error("activated_signed_run_payment_owner_missing");
+      if (deps.fundSignedActivatedRun(state, legalAction) === "waiting")
+        return true;
+    }
     const breakerCounter = activatedRunnerIcebreakerCounterEffect(
       initialMatch.ability,
     );
@@ -511,8 +542,21 @@ export function resolveActivatedCardImplementationAbility(
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
+      chosenRunIceStrengthSubtype: () =>
+        effectPayload.selectedSubtype === "code_gate" ||
+        effectPayload.selectedSubtype === "wall"
+          ? effectPayload.selectedSubtype
+          : undefined,
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
+      shuffleRunnerPile: (pile) =>
+        deps.shuffleRunnerPile(
+          state,
+          legalAction,
+          match.cardId,
+          match.definition.id,
+          pile,
+        ),
       startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,

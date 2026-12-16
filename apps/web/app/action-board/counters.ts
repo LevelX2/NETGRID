@@ -107,8 +107,12 @@ const cardCounterMessages: Partial<
   term: ["badgeTerm", "tooltipTerm"],
   kludge: ["badgeKludge", "tooltipKludge"],
   drip: ["badgeDrip", "tooltipDrip"],
+  quality: ["badgeQuality", "tooltipQuality"],
+  ldl: ["badgeLdl", "tooltipLdl"],
+  bug: ["badgeBug", "tooltipBug"],
   boon: ["badgeBoon", "tooltipBoon"],
   pdca: ["badgePdca", "tooltipPdca"],
+  franchise: ["badgeFranchise", "tooltipFranchise"],
   rebuild: ["badgeRebuild", "tooltipRebuild"],
   trace_bit_counter_pool_asset: ["badgeTraceCredits", "tooltipTraceCredits"],
 };
@@ -147,6 +151,13 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipHostedCreditsReserved", {
       amount,
       credits: actionPresentationNoun(locale, "credit", amount),
+    });
+  if (
+    display.creditPool?.uses?.length === 1 &&
+    display.creditPool.uses[0] === "install_decks"
+  )
+    return actionPresentationText(locale, "tooltipDeckInstallCredits", {
+      amount,
     });
   if (
     display.creditPool?.uses?.length === 1 &&
