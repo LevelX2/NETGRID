@@ -1,3 +1,6 @@
+import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
+import { configureCorpHqInstallSequenceRuntime } from "../install/corp-hq-install-sequence";
+import { cloneGameStateForAction } from "../apply-action-state";
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
@@ -481,6 +484,31 @@ export function configureActionRuntimeBootstrap({
       runnerAccessActionHost: runtimePorts.runnerAccessActionHost,
     },
   } satisfies LegalActionHostCompositionHost);
+  configureCorpHqInstallSequenceRuntime({
+    options: (state) =>
+      buildCorpHqInstallActions(
+        mainActionHostComposition.corpMainActionGenerationHost(state),
+        undefined,
+        true,
+      ),
+    clone: cloneGameStateForAction,
+    installWithoutClick: (state, action) => {
+      const host = runtimePorts.installCardHost(state);
+      installCard(
+        {
+          ...host,
+          payment: {
+            ...host.payment,
+            spendClick: (side) => {
+              if (side !== "corp")
+                throw Error("corp_hq_install_sequence_wrong_actor");
+            },
+          },
+        },
+        action,
+      );
+    },
+  });
 
   const applyActionHostComposition: ApplyActionHostCompositionHost = {
     actions: {

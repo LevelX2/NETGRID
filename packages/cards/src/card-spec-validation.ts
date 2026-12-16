@@ -96,6 +96,7 @@ const ENGINE_KEY_LIST = [
   "runnerAgendaSubtypeLicense",
   "runnerAgendaScoreLicense",
   "runnerScoreBonusInterrupt",
+  "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -821,6 +822,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.corpDamageControl !== undefined) {
+    const path = "$cardSpec.engine.corpDamageControl";
+    const rule = closedObject(
+      engine.corpDamageControl,
+      new Set(["preventRunnerIceTrashCredits", "runnerTrashBadPublicityLimit"]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      identity.cardType !== "asset" ||
+      rule.preventRunnerIceTrashCredits !== 4 ||
+      rule.runnerTrashBadPublicityLimit !== 4
+    )
+      invalid(path, "invalid corp damage control node");
   }
   if (engine.runnerScoreBonusInterrupt !== undefined) {
     const path = "$cardSpec.engine.runnerScoreBonusInterrupt";

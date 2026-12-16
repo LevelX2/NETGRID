@@ -112,6 +112,12 @@ export type CardEffectImplementation =
     }
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
   | { kind: "remove_one_public_virus_counter"; visibility: "public" }
+  | { kind: "runner_choose_public_virus_counter"; visibility: "public" }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 3;
+      visibility: "hidden_info_barrier";
+    }
   | DamageEffectImplementation
   | TraceEffectImplementation
   | MakeRunEffectImplementation

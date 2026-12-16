@@ -205,6 +205,23 @@ export function choicePromptPresentationLabel(
       );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "damage_control_virus_choice":
+      return actionPresentationText(locale, "choicePromptDamageControlVirus");
+    case "damage_control_ice_trash":
+      return actionPresentationText(locale, "choicePromptDamageControlIce");
+    case "damage_control_bad_publicity":
+      return actionPresentationText(
+        locale,
+        "choicePromptDamageControlPublicity",
+      );
+    case "corp_install_hq_in_sequence":
+      return actionPresentationText(
+        locale,
+        "choicePromptDamageControlInstall",
+        {
+          remaining: choice.options[0]?.metadata?.amount ?? 0,
+        },
+      );
     case "runner_stack_recall":
       return actionPresentationText(locale, "choicePromptStackRecall");
     case "scored_agenda_runner_response":

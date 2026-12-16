@@ -1,3 +1,5 @@
+import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
+import { openNextDamageControlReaction } from "./corp/damage-control-reactions";
 import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
   beginRunnerDepartureJournal,
@@ -257,6 +259,8 @@ function performLegalActionTransition(
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
+  openNextDamageControlReaction(next);
+  resumeCorpHqInstallSequence(next);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

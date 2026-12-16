@@ -1,3 +1,4 @@
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -152,6 +153,13 @@ export function resolveStrengthBoundStealthTrash(
   callbacks.trashRunner(id, action);
   if (!state.runner.heap.includes(id))
     throw Error("strength_bound_stealth_trash_cost_not_paid");
+  if (
+    queueDamageControlIceTrash(state, f.iceId, action, undefined, {
+      temporary: f.temporary,
+      continueEncounterAfterTrash: true,
+    })
+  )
+    return true;
   if (f.temporary) {
     if (
       !trashTemporaryEncounterIce(

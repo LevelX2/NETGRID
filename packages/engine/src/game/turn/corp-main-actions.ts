@@ -257,6 +257,226 @@ function corpOperationCapabilityBinding(
 
 import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 
+/** Shared HQ install destinations and prices. The appropriate caller pays any action cost. */
+export function buildCorpHqInstallActions(
+  host: CorpMainActionGenerationHost,
+  onlySource?: CardInstanceId,
+  forGrantedInstall = false,
+): LegalAction[] {
+  const { definitionFor } = host.cards;
+  const state = host.state;
+  const buildCorpNewRemoteIceInstallAction =
+    host.actions.buildNewRemoteIceInstallAction;
+  const buildCorpServerIceInstallAction =
+    host.actions.buildServerIceInstallAction;
+  const buildCorpNewRemoteRootInstallAction =
+    host.actions.buildNewRemoteRootInstallAction;
+  const buildCorpServerRootInstallAction =
+    host.actions.buildServerRootInstallAction;
+  const corpIceInstallTotalCost = host.install.corpIceInstallTotalCost;
+  const canInstallCorpRootCardInServer =
+    host.install.canInstallCorpRootCardInServer;
+  const isRegionUpgrade = host.install.isRegionUpgrade;
+  const corpRegionUpgradeIdsInServer =
+    host.install.corpRegionUpgradeIdsInServer;
+  const corpRootAgendaOrNodeCapacityInServer =
+    host.install.corpRootAgendaOrNodeCapacityInServer;
+  const corpRootAssetIdsInServer = host.install.corpRootAssetIdsInServer;
+  const corpRootMainCardIdsInServer = host.install.corpRootMainCardIdsInServer;
+  const rootInstallRezzesOnInstall = host.rez.rootInstallRezzesOnInstall;
+  const newDataFortCreationLocked =
+    host.install.corpNewDataFortCreationLocked(state);
+  const actions: LegalAction[] = [];
+  // A granted install is a private choice, not a strategic normal-action
+  // quote. Use the same legality/price checks without recursively projecting
+  // every destination's future run and scoring line.
+  const grant = (
+    id: CardInstanceId,
+    serverId: ServerId,
+    placement: "ice" | "root",
+    label: string,
+    credits: number,
+    placementPayload: LegalAction["payload"] = {},
+  ) =>
+    host.actions.buildLegalAction(
+      state,
+      "corp",
+      "install_card",
+      label,
+      id,
+      [credits > 0 ? { credits } : {}],
+      { cardId: id, serverId, placement, ...placementPayload },
+    );
+  for (const id of onlySource === undefined
+    ? state.corp.hq
+    : state.corp.hq.includes(onlySource)
+      ? [onlySource]
+      : []) {
+    const definition = definitionFor(state, id);
+    if (definition.type === "ice") {
+      if (
+        !newDataFortCreationLocked &&
+        canInstallCorpIceInServer(definition, {
+          id: "new_remote",
+          kind: "remote",
+        })
+      )
+        actions.push(
+          forGrantedInstall
+            ? grant(
+                id,
+                "new_remote",
+                "ice",
+                "ICE vor neuem Remote installieren",
+                0,
+              )
+            : buildCorpNewRemoteIceInstallAction(state, id),
+        );
+      for (const server of state.corp.servers) {
+        if (!canInstallCorpIceInServer(definition, server)) continue;
+        const {
+          baseCost,
+          additionalCost,
+          reduction,
+          reductionSourceDefinitionIds,
+          increaseSourceDefinitionIds,
+          totalCost,
+        } = corpIceInstallTotalCost(state, id, server);
+        if (state.corp.credits < totalCost) continue;
+        const indexes = normalHqIceInstallIndexes(state, id, server.ice.length);
+        for (const index of indexes)
+          actions.push(
+            forGrantedInstall
+              ? grant(
+                  id,
+                  server.id,
+                  "ice",
+                  `ICE vor ${server.label} installieren`,
+                  totalCost,
+                  indexes.length > 1 ? { iceInstallIndex: index } : {},
+                )
+              : buildCorpServerIceInstallAction(
+                  state,
+                  id,
+                  server,
+                  {
+                    baseCost,
+                    additionalCost,
+                    reduction,
+                    ...(reductionSourceDefinitionIds
+                      ? { reductionSourceDefinitionIds }
+                      : {}),
+                    ...(increaseSourceDefinitionIds
+                      ? { increaseSourceDefinitionIds }
+                      : {}),
+                    totalCost,
+                  },
+                  indexes.length > 1 ? index : undefined,
+                ),
+          );
+      }
+    }
+    if (
+      definition.type === "agenda" ||
+      definition.type === "asset" ||
+      definition.type === "upgrade"
+    ) {
+      const rootRezOnInstall = rootInstallRezzesOnInstall(definition);
+      const regionInstallCost = rootRezOnInstall
+        ? quoteCorpRootInstallRezCredits(state, id, "new_remote")
+        : 0;
+      if (
+        state.corp.credits >= regionInstallCost &&
+        !newDataFortCreationLocked &&
+        host.install.canInstallCorpRootCardInNewRemote(definition)
+      ) {
+        actions.push(
+          forGrantedInstall
+            ? grant(
+                id,
+                "new_remote",
+                "root",
+                "Karte in neuem Remote installieren",
+                regionInstallCost,
+              )
+            : buildCorpNewRemoteRootInstallAction(state, id, regionInstallCost),
+        );
+      }
+      for (const server of state.corp.servers) {
+        const regionInstallCost = rootRezOnInstall
+          ? quoteCorpRootInstallRezCredits(state, id, server.id)
+          : 0;
+        if (state.corp.credits < regionInstallCost) continue;
+        const rootFull =
+          server.kind === "remote" &&
+          definition.type !== "upgrade" &&
+          corpRootMainCardIdsInServer(state, server).length >=
+            corpRootAgendaOrNodeCapacityInServer(state, server);
+        const nodeInstallTargets =
+          definition.type === "asset" && rootFull
+            ? corpRootAssetIdsInServer(state, server)
+            : [undefined];
+        for (const nodeToReplace of nodeInstallTargets) {
+          if (
+            !canInstallCorpRootCardInServer(
+              state,
+              definition,
+              server,
+              nodeToReplace,
+            )
+          )
+            continue;
+          actions.push(
+            forGrantedInstall
+              ? grant(
+                  id,
+                  server.id,
+                  "root",
+                  `Karte in ${server.label} installieren`,
+                  regionInstallCost,
+                  {
+                    ...(definition.type === "agenda" && rootFull
+                      ? { rootReplacement: "asset_to_agenda" }
+                      : {}),
+                    ...(nodeToReplace
+                      ? {
+                          rootReplacement: "asset_to_asset",
+                          replacedRootCardId: nodeToReplace,
+                        }
+                      : {}),
+                  },
+                )
+              : buildCorpServerRootInstallAction(
+                  state,
+                  id,
+                  server,
+                  regionInstallCost,
+                  {
+                    replacesRootAsset: definition.type === "agenda" && rootFull,
+                    replacesRegion:
+                      isRegionUpgrade(definition) &&
+                      corpRegionUpgradeIdsInServer(state, server).length > 0,
+                    ...(nodeToReplace
+                      ? {
+                          nodeToReplace,
+                          ...(nodeInstallTargets.length > 1
+                            ? {
+                                replacementPosition:
+                                  server.root.indexOf(nodeToReplace) + 1,
+                              }
+                            : {}),
+                        }
+                      : {}),
+                  },
+                ),
+          );
+        }
+      }
+    }
+  }
+  return actions;
+}
+
 export function buildCorpMainActions(
   host: CorpMainActionGenerationHost,
   onlyRootRezSourceId?: CardInstanceId,
@@ -274,14 +494,6 @@ export function buildCorpMainActions(
   const buildCorpDrawAction = host.actions.buildDrawAction;
   const buildCorpTrashNewDataFortCreationLockActions =
     host.actions.buildTrashNewDataFortCreationLockActions;
-  const buildCorpNewRemoteIceInstallAction =
-    host.actions.buildNewRemoteIceInstallAction;
-  const buildCorpServerIceInstallAction =
-    host.actions.buildServerIceInstallAction;
-  const buildCorpNewRemoteRootInstallAction =
-    host.actions.buildNewRemoteRootInstallAction;
-  const buildCorpServerRootInstallAction =
-    host.actions.buildServerRootInstallAction;
   const definitionFor = host.cards.definitionFor;
   const mustInstance = host.cards.mustInstance;
   const isUniqueCard = host.cards.isUniqueCard;
@@ -310,21 +522,8 @@ export function buildCorpMainActions(
     host.corp.hardwareTrashByCounterLegalActions;
   const isConcealedRunnerResource = host.runner.isConcealedRunnerResource;
   const hiddenRunnerResourceSlotId = host.runner.hiddenRunnerResourceSlotId;
-  const corpNewDataFortCreationLocked =
-    host.install.corpNewDataFortCreationLocked;
-  const corpIceInstallTotalCost = host.install.corpIceInstallTotalCost;
-  const canInstallCorpRootCardInServer =
-    host.install.canInstallCorpRootCardInServer;
-  const isRegionUpgrade = host.install.isRegionUpgrade;
-  const corpRegionUpgradeIdsInServer =
-    host.install.corpRegionUpgradeIdsInServer;
-  const corpRootAgendaOrNodeCapacityInServer =
-    host.install.corpRootAgendaOrNodeCapacityInServer;
-  const corpRootAssetIdsInServer = host.install.corpRootAssetIdsInServer;
-  const corpRootMainCardIdsInServer = host.install.corpRootMainCardIdsInServer;
   const isInstalledCorpCardAdvanceable =
     host.install.isInstalledCorpCardAdvanceable;
-  const rootInstallRezzesOnInstall = host.rez.rootInstallRezzesOnInstall;
   const quoteCorpRootRezCost = host.rez.quoteCorpRootRezCost;
   const specialZoneHarnessActions = host.specialZones.specialZoneHarnessActions;
   const edgerunnerTempsInstallActionsRemaining =
@@ -655,7 +854,6 @@ export function buildCorpMainActions(
     );
   }
   actions.push(...buildCorpTrashNewDataFortCreationLockActions(state));
-  const newDataFortCreationLocked = corpNewDataFortCreationLocked(state);
   for (const id of state.corp.hq) {
     const definition = definitionFor(state, id);
     const operationMinimumPlayCost =
@@ -743,120 +941,7 @@ export function buildCorpMainActions(
         operationAction.corpScoreRecoveryQuote = scoreRecoveryQuote;
       actions.push(operationAction);
     }
-    if (definition.type === "ice") {
-      if (
-        !newDataFortCreationLocked &&
-        canInstallCorpIceInServer(definition, {
-          id: "new_remote",
-          kind: "remote",
-        })
-      )
-        actions.push(buildCorpNewRemoteIceInstallAction(state, id));
-      for (const server of state.corp.servers) {
-        if (!canInstallCorpIceInServer(definition, server)) continue;
-        const {
-          baseCost,
-          additionalCost,
-          reduction,
-          reductionSourceDefinitionIds,
-          increaseSourceDefinitionIds,
-          totalCost,
-        } = corpIceInstallTotalCost(state, id, server);
-        if (state.corp.credits < totalCost) continue;
-        const indexes = normalHqIceInstallIndexes(state, id, server.ice.length);
-        for (const index of indexes)
-          actions.push(
-            buildCorpServerIceInstallAction(
-              state,
-              id,
-              server,
-              {
-                baseCost,
-                additionalCost,
-                reduction,
-                ...(reductionSourceDefinitionIds
-                  ? { reductionSourceDefinitionIds }
-                  : {}),
-                ...(increaseSourceDefinitionIds
-                  ? { increaseSourceDefinitionIds }
-                  : {}),
-                totalCost,
-              },
-              indexes.length > 1 ? index : undefined,
-            ),
-          );
-      }
-    }
-    if (
-      definition.type === "agenda" ||
-      definition.type === "asset" ||
-      definition.type === "upgrade"
-    ) {
-      const rootRezOnInstall = rootInstallRezzesOnInstall(definition);
-      const regionInstallCost = rootRezOnInstall
-        ? quoteCorpRootInstallRezCredits(state, id, "new_remote")
-        : 0;
-      if (
-        state.corp.credits >= regionInstallCost &&
-        !newDataFortCreationLocked &&
-        host.install.canInstallCorpRootCardInNewRemote(definition)
-      ) {
-        actions.push(
-          buildCorpNewRemoteRootInstallAction(state, id, regionInstallCost),
-        );
-      }
-      for (const server of state.corp.servers) {
-        const regionInstallCost = rootRezOnInstall
-          ? quoteCorpRootInstallRezCredits(state, id, server.id)
-          : 0;
-        if (state.corp.credits < regionInstallCost) continue;
-        const rootFull =
-          server.kind === "remote" &&
-          definition.type !== "upgrade" &&
-          corpRootMainCardIdsInServer(state, server).length >=
-            corpRootAgendaOrNodeCapacityInServer(state, server);
-        const nodeInstallTargets =
-          definition.type === "asset" && rootFull
-            ? corpRootAssetIdsInServer(state, server)
-            : [undefined];
-        for (const nodeToReplace of nodeInstallTargets) {
-          if (
-            !canInstallCorpRootCardInServer(
-              state,
-              definition,
-              server,
-              nodeToReplace,
-            )
-          )
-            continue;
-          actions.push(
-            buildCorpServerRootInstallAction(
-              state,
-              id,
-              server,
-              regionInstallCost,
-              {
-                replacesRootAsset: definition.type === "agenda" && rootFull,
-                replacesRegion:
-                  isRegionUpgrade(definition) &&
-                  corpRegionUpgradeIdsInServer(state, server).length > 0,
-                ...(nodeToReplace
-                  ? {
-                      nodeToReplace,
-                      ...(nodeInstallTargets.length > 1
-                        ? {
-                            replacementPosition:
-                              server.root.indexOf(nodeToReplace) + 1,
-                          }
-                        : {}),
-                    }
-                  : {}),
-              },
-            ),
-          );
-        }
-      }
-    }
+    actions.push(...buildCorpHqInstallActions(host, id));
   }
   const advanceQuote = basicAdvanceQuote(state);
   for (const server of state.corp.servers) {

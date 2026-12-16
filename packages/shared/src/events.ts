@@ -32,6 +32,8 @@ export type ResolvedGameEffectKind =
   | "score_agenda"
   | "prevent_scored_agenda_bonus"
   | "runner_stack_recall"
+  | "prevent_runner_ice_trash"
+  | "corp_hq_install_sequence"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"

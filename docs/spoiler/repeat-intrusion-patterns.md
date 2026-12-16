@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 133 spielbar · 21 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 134 spielbar · 20 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -650,7 +650,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C057 · Zentrale für Schadensbegrenzung / Damage Control Center
 
-**Node – AI** · Rez 4 · Trashkosten 1 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 1
+**Node – AI** · Rez 4 · Trashkosten 1 · Rare · [ID 1295](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c057_damage-control-center.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 1
 
 **DE** [2]: Entferne einen Virus-Counter nach Wahl des Runners.<br>
 [4]: Verhindere, dass der Runner ein ICE trasht.<br>

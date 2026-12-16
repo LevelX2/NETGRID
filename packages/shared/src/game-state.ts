@@ -68,6 +68,13 @@ import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
 export type GameState = {
+  /** Engine-private reactions ordered by the actual Runner trash events. */
+  corpHqInstallSequence?: {
+    sourceId: CardInstanceId;
+    installedIds: CardInstanceId[];
+    remaining: number;
+  };
+  damageControlReactions?: import("./damage-control").DamageControlReaction[];
   pendingRunnerHackCounterDecay?: number;
   /** Captured pass effect: source departure never cancels its pending result. */
   strengthCounterTransfer?: {

@@ -1,3 +1,4 @@
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -797,7 +798,12 @@ export function resolveFullyBrokenPassedIceDerez(
   const amount = cost.kind === "credit" ? cost.amount : 0;
   if (cost.kind === "credit" && legalAction.payload?.paymentAmount !== amount)
     throw new Error("post_pass_maintenance_cost_invalid");
-  applyContinuingPostPassDerezTransition(host, sourceCardId, targetIceId, legalAction);
+  applyContinuingPostPassDerezTransition(
+    host,
+    sourceCardId,
+    targetIceId,
+    legalAction,
+  );
   // Keep the historical pass receipt for other eligible sources. Derez
   // abilities independently require a still-rezzed target.
   legalAction.payload = {
@@ -838,19 +844,28 @@ export function applyContinuingPostPassDerezTransition(
   legalAction?: LegalAction,
 ): void {
   const state = host.state;
-  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(state, sourceCardId);
-  if (!state.runner.rig.programs.includes(sourceCardId) || !rule ||
-      state.cardInstances[sourceCardId]?.maintenance ||
-      !rezzedInstalledIceIds(state).includes(targetIceId))
+  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(
+    state,
+    sourceCardId,
+  );
+  if (
+    !state.runner.rig.programs.includes(sourceCardId) ||
+    !rule ||
+    state.cardInstances[sourceCardId]?.maintenance ||
+    !rezzedInstalledIceIds(state).includes(targetIceId)
+  )
     throw Error("post_pass_derez_board_binding_invalid");
   if (!host.callbacks?.derezCorpInstalledCard)
     throw Error("post_pass_derez_callback_missing");
   const cost = rule.cost;
   if (cost.kind === "credit") {
-    if (!Number.isSafeInteger(cost.amount) || cost.amount < 0 ||
-        state.runner.credits < cost.amount ||
-        !canPayMaintenanceEntryCost(state, sourceCardId) ||
-        (cost.amount > 0 && !host.callbacks.spendCredits))
+    if (
+      !Number.isSafeInteger(cost.amount) ||
+      cost.amount < 0 ||
+      state.runner.credits < cost.amount ||
+      !canPayMaintenanceEntryCost(state, sourceCardId) ||
+      (cost.amount > 0 && !host.callbacks.spendCredits)
+    )
       throw Error("post_pass_maintenance_cost_invalid");
   } else if (!host.callbacks.trashRunnerInstalledCardToHeap) {
     throw Error("post_pass_trash_callback_missing");
@@ -913,7 +928,13 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceCardId as CardInstanceId,
     legalAction,
   );
-  host.callbacks.trashCorpInstalledCard(targetIceId as CardInstanceId);
+  const deferred = queueDamageControlIceTrash(
+    state,
+    targetIceId as CardInstanceId,
+    legalAction,
+  );
+  if (!deferred)
+    host.callbacks.trashCorpInstalledCard(targetIceId as CardInstanceId);
   const {
     fullyBrokenPassedIceTrashPendingId: _fullyBrokenPassedIceTrashPending,
     ...runWithoutFullyBrokenPassedIceTrashPending
@@ -927,8 +948,8 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceDefinitionId: definitionFor(state, sourceCardId as CardInstanceId).id,
     targetIceDefinitionId: targetDefinitionId,
     rezCostPaid: rezCost,
-    trashedCount: 1,
-    trashedCardDefinitionId: targetDefinitionId,
+    trashedCount: deferred ? 0 : 1,
+    ...(!deferred ? { trashedCardDefinitionId: targetDefinitionId } : {}),
     runnerCreditsAfter: state.runner.credits,
     sourceTrashed: true,
     cardImplementationTrashSourceCost: true,
@@ -940,7 +961,7 @@ export function resolveFullyBrokenPassedIceTrash(
     iceId: targetIceId as CardInstanceId,
     paymentAmount: rezCost,
     paid: rezCost > 0,
-    iceTrashed: true,
+    iceTrashed: !deferred,
     stateChanged: true,
   };
 }

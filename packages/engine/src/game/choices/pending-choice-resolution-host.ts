@@ -25,8 +25,13 @@ export type PendingChoiceResolutionHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction: LegalAction,
+      visibility?: "preserve" | "overwrite",
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
+    resumeDamageControlEncounter?: (
+      state: GameState,
+      action: LegalAction,
+    ) => void;
   };
   setup: {
     resolveSetupMulliganChoice: ResolveChoice;

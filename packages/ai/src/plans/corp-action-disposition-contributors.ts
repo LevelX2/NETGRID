@@ -747,6 +747,26 @@ function contributeCorpActionDispositionForCandidate(
     candidate.actionType === "activated_card_ability" ||
     candidate.semanticActionType === "card_ability.trigger"
   ) {
+    const action = input.legalActions.find(
+      (entry) => entry.actionId === candidate.actionId,
+    );
+    if (
+      action?.type === "activated_card_ability" &&
+      [
+        "runner_choose_public_virus_counter",
+        "corp_install_hq_in_sequence",
+      ].includes(String(action.payload?.cardImplementationEffectKind)) &&
+      !domain.punishCampaigns.some((signal) =>
+        corpPunishCampaignOwnsCandidate(signal, candidate),
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "corp_damage_control_no_qualified_current_benefit",
+      );
+      return;
+    }
     const scoredAgendaRevealDisposition =
       facts.corpScoredAgendaRevealWithoutPurposeDispositionEvidence(
         input,

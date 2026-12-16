@@ -1,3 +1,4 @@
+import { startDamageControlVirusChoice } from "../game/corp/damage-control-virus-choice";
 import {
   activatedRunnerIcebreakerCounterEffect,
   bindRunnerIcebreakerCounterTarget,
@@ -182,6 +183,48 @@ export function resolveActivatedCardImplementationAbility(
         singleVirusCounterRemoved: 1,
         singleVirusCounterCreditsPaid: legalAction.costs[0]?.credits ?? 0,
       };
+      return true;
+    }
+    if (
+      effect?.kind === "runner_choose_public_virus_counter" ||
+      effect?.kind === "corp_install_hq_in_sequence"
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      if (
+        legalAction.side !== "corp" ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("damage_control_activation_unbound");
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        "corp",
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+      };
+      if (effect.kind === "runner_choose_public_virus_counter") {
+        startDamageControlVirusChoice(state, legalAction, initialMatch.cardId);
+      } else {
+        if (!deps.startCorpHqInstallSequence)
+          throw Error("corp_hq_install_sequence_owner_missing");
+        deps.startCorpHqInstallSequence(
+          state,
+          legalAction,
+          initialMatch.cardId,
+          effect.count,
+        );
+      }
       return true;
     }
     const heap = initialMatch.ability.effects.find(

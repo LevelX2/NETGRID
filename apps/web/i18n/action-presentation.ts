@@ -440,6 +440,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptNegotiationAmount: "Choose how many credits to offer.",
   choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
+  choicePromptDamageControlVirus:
+    "Choose the virus counter the Corp will remove.",
+  choicePromptDamageControlIce: "Prevent the Runner from trashing this ICE?",
+  choicePromptDamageControlPublicity: "Remove up to four Bad Publicity points.",
+  choicePromptDamageControlInstall:
+    "Choose the next HQ installation. Remaining: {remaining}.",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Let the Runner trash the ICE",
+  choiceDamageControlIcePay:
+    "{card}: pay {amount} credits to prevent the trash",
+  choiceDamageControlPublicity: "Remove {amount} Bad Publicity",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} credits",
   choicePromptStackRecall:
     "Privately select a card from the Runner’s stack. The grip is not searched.",
   choiceStackRecallTarget:
@@ -1346,6 +1358,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
   choicePromptNegotiationTargets:
     "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptDamageControlVirus:
+    "Wähle den Virusmarker, den die Korp entfernen muss.",
+  choicePromptDamageControlIce:
+    "Verhindern, dass der Runner dieses ICE trasht?",
+  choicePromptDamageControlPublicity:
+    "Entferne bis zu vier Punkte schlechte Publicity.",
+  choicePromptDamageControlInstall:
+    "Wähle die nächste Installation aus dem HQ. Verbleibend: {remaining}.",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Runner das ICE trashen lassen",
+  choiceDamageControlIcePay:
+    "{card}: {amount} Credits zahlen, um den Trash zu verhindern",
+  choiceDamageControlPublicity: "{amount} Punkte schlechte Publicity entfernen",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} Credits",
   choicePromptStackRecall:
     "Wähle privat eine Karte aus dem Runner-Stack. Die Hand wird nicht durchsucht.",
   choiceStackRecallTarget:
@@ -2273,6 +2299,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
   choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",
+  choicePromptDamageControlVirus:
+    "Choisissez le marqueur virus que le Corps doit retirer.",
+  choicePromptDamageControlIce: "Empêcher le Runner de détruire cette glace ?",
+  choicePromptDamageControlPublicity:
+    "Retirez jusqu’à quatre points de mauvaise publicité.",
+  choicePromptDamageControlInstall:
+    "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Laisser le Runner détruire la glace",
+  choiceDamageControlIcePay:
+    "{card} : payer {amount} crédits pour empêcher la destruction",
+  choiceDamageControlPublicity: "Retirer {amount} points de mauvaise publicité",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} crédits",
   choicePromptStackRecall:
     "Choisissez secrètement une carte dans la pile du Runner. Sa main n’est pas fouillée.",
   choiceStackRecallTarget:

@@ -13,6 +13,8 @@ import {
 export type InstallRezRuntimeDepsKey =
   | "heapProgramOffers"
   | "installHeapProgram"
+  | "canStartCorpHqInstallSequence"
+  | "startCorpHqInstallSequence"
   | "canStartHqUpgradeInstall"
   | "startHqUpgradeInstall"
   | "corpArchivesRootInstallOptions"
@@ -50,6 +52,8 @@ export type InstallRezRuntimeDepsHost = {
   install: {
     heapProgramOffers?: InstallRezCardImplementationRuntimeDeps["heapProgramOffers"];
     installHeapProgram?: InstallRezCardImplementationRuntimeDeps["installHeapProgram"];
+    canStartCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["canStartCorpHqInstallSequence"];
+    startCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["startCorpHqInstallSequence"];
     canStartHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["canStartHqUpgradeInstall"];
     startHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["startHqUpgradeInstall"];
     corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
@@ -98,6 +102,15 @@ export function createInstallRezCardImplementationRuntimeDeps(
       : {}),
     ...(host.install.installHeapProgram
       ? { installHeapProgram: host.install.installHeapProgram }
+      : {}),
+    ...(host.install.canStartCorpHqInstallSequence
+      ? {
+          canStartCorpHqInstallSequence:
+            host.install.canStartCorpHqInstallSequence,
+        }
+      : {}),
+    ...(host.install.startCorpHqInstallSequence
+      ? { startCorpHqInstallSequence: host.install.startCorpHqInstallSequence }
       : {}),
     ...(host.install.canStartHqUpgradeInstall
       ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall }

@@ -823,6 +823,53 @@ export function chronicleEffectDetail(
       ),
       importance: p.gameLost === true ? "critical" : "important",
     };
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "damage_control_virus_counter_removed"
+  ) {
+    return say(
+      "damageControlVirusRemoved",
+      {
+        source,
+        counter: effect.counterType ?? "virus",
+        paid: effect.paidCredits ?? 2,
+        remaining: effect.remainingCounters ?? 0,
+      },
+      "turn",
+    );
+  }
+  if (effect.kind === "prevent_runner_ice_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "damageControlIceSaved" : "damageControlHiddenIceSaved",
+      {
+        source,
+        ...(target ? { target } : {}),
+        amount: effect.amount ?? 4,
+      },
+      "danger",
+    );
+  }
+  if (effect.kind === "corp_hq_install_sequence") {
+    return say(
+      "corpHqInstallSequence",
+      { index: effect.amount ?? 0, credits: effect.paidCredits ?? 0 },
+      "economy",
+    );
+  }
+  if (
+    effect.kind === "remove_bad_publicity" &&
+    effect.reason === "runner_trashed_damage_control"
+  ) {
+    return say(
+      "damageControlPublicityRemoved",
+      {
+        amount: effect.amount ?? 0,
+        remaining: effect.corpBadPublicityAfter ?? 0,
+      },
+      "danger",
+    );
+  }
   if (effect.kind === "runner_stack_recall") {
     const stack = effect.amount;
     const installed = effect.runnerRecallInstalledTrashed;
