@@ -1,3 +1,4 @@
+import { canGrantRunnerCyberPsychosis, grantRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
 import {
   corpTrashableInstalledRunnerResourceIds,
   runnerCorpTrashProhibition,
@@ -374,6 +375,8 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
+    case "grant_runner_cyber_psychosis":
+      return canGrantRunnerCyberPsychosis(host.state, utility.minimumRunnerTags);
     case "grant_runner_run_quota":
       return canGrantRunnerRunQuota(
         host.state,
@@ -683,6 +686,10 @@ export function resolveCorpUtilityOperation(
         gainedCredits,
         corpCreditsAfter: host.state.corp.credits,
       };
+      return;
+    }
+    case "grant_runner_cyber_psychosis": {
+      grantRunnerCyberPsychosis(host.state, legalAction, definitionFor(host.state, legalAction.source).id);
       return;
     }
     case "grant_runner_run_quota": {

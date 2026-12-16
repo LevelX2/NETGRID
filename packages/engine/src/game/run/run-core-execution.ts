@@ -1,3 +1,4 @@
+import { rollRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
 import { applyInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
 import { beginCorpRunStartCounterRez } from "./corp-run-start-counter-rez";
 import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
@@ -135,7 +136,8 @@ export function startRun(
   assertRequiredHostGroups(host);
   const { state } = host;
   assertRunStartEligible(state, serverId);
-  const server = host.servers.mustServer(serverId);
+  const cyber = rollRunnerCyberPsychosis(state, serverId, legalAction);
+  const server = host.servers.mustServer(cyber.actualServerId);
   const flags = host.turn.ensureRunnerTurnFlags();
   flags.runAttemptsThisTurn = (flags.runAttemptsThisTurn ?? 0) + 1;
   flags.runAttemptsThisGame = (flags.runAttemptsThisGame ?? 0) + 1;
@@ -160,6 +162,7 @@ export function startRun(
       ? { runnerActionOrdinal: flags.currentRunnerActionOrdinal }
       : {}),
     attackedServerId: server.id,
+    ...(cyber.quoteBoundary ? { cyberPsychosisQuoteBoundary: true as const } : {}),
     ...(options?.successfulRunAllowedServers
       ? {
           successfulRunAllowedServers:
@@ -376,7 +379,8 @@ export function startRun(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      serverId,
+      serverId: server.id,
+      ...(cyber.abort ? { runnerJackedOut: true } : {}),
       baseAccessCount,
       installedAccessBonus,
       effectiveAccessCount,
@@ -389,6 +393,11 @@ export function startRun(
     };
   }
 
+  if (cyber.abort || cyber.quoteBoundary) {
+    state.timingPoint = "run.approach_ice";
+    if (cyber.abort) host.run.movementHost().cleanup.finishRun(false, legalAction);
+    return;
+  }
   applyInstalledRunnerCreditAdvances(
     state,
     flags.runAttemptsThisTurn,

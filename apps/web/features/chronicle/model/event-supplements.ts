@@ -1,3 +1,4 @@
+import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
 import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
@@ -681,6 +682,7 @@ export function chronicleEventSupplement(
       resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
       localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
       centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
+      cyberPsychosisChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
     if (ripSink) {
       outcomes.push(ripSink);

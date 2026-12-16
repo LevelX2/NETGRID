@@ -166,6 +166,9 @@ export function corpFunctions(
         "damage.payoff",
       );
       break;
+    case "grant_runner_cyber_psychosis":
+      add("tag.payoff", "risk.requires_tagged_runner");
+      break;
     case "grant_runner_run_quota":
       add(
         "tag.payoff",

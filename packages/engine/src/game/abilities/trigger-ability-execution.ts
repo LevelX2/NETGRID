@@ -1,3 +1,4 @@
+import { resolveRunnerCyberPsychosisRemoval } from "../turn/runner-cyber-psychosis";
 import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
@@ -232,6 +233,11 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
+    resolveRunnerCyberPsychosisRemoval(state, legalAction, () => host.actions.spendClick(state, "runner"),
+      (target) => host.runner.trashInstalledCardToHeap(state, target, legalAction));
+    return handled(legalAction);
   }
   if (legalAction.payload?.runnerAbility === "remove_runner_run_quota") {
     resolveRunnerRunQuotaRemoval(

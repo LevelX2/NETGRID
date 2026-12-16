@@ -188,6 +188,7 @@ export type RunState = {
   encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
+  cyberPsychosisQuoteBoundary?: true;
   /** A pile-only replacement never changes run success or the installed root. */
   centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;

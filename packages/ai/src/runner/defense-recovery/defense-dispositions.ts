@@ -190,6 +190,13 @@ export function runnerDefenseSafetyDispositions(params: {
       "runner_confirmed_damage_draw_tax_tag_unsafe",
     );
   }
+  for (const candidate of candidates) {
+    if (!candidate.actionTacticSignals.includes("survival.runner_cyber_psychosis") ||
+        signals.cyberPsychosisRemovalValues?.[candidate.actionId] !== undefined ||
+        alreadyClassifiedActionIds.has(candidate.actionId)) continue;
+    add(candidate.actionId, "runner.defense_and_recovery",
+      "runner_cyber_psychosis_removal_would_sacrifice_necessary_hardware");
+  }
   if (
     signals.activeTags > 0 &&
     (signals.tagClearFundingNeed !== undefined ||

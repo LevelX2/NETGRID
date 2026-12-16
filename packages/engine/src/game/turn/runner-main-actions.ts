@@ -1,3 +1,4 @@
+import { runnerCyberPsychosisRemovalActions } from "./runner-cyber-psychosis";
 import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
 import {
   runnerHeapTopPlayBinding,
@@ -596,6 +597,7 @@ export function buildRunnerMainActions(
   }
   if (hasClicks) {
     actions.push(...runnerRunQuotaRemovalActions(state, action));
+    actions.push(...runnerCyberPsychosisRemovalActions(state, action));
     actions.push(...murphyCounterRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(

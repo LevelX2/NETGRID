@@ -1,3 +1,4 @@
+import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
 import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
@@ -34,6 +35,8 @@ export function chronicleEffectDetail(
 ): Partial<ChronicleItem> | undefined {
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
+  const cyberPsychosis = cyberPsychosisChronicleText(effect, catalog, t);
+  if (cyberPsychosis) return { title: cyberPsychosis, category: "run" };
   const centralPileShunt = centralPileShuntChronicleText(effect, catalog, t);
   if (centralPileShunt) return { title: centralPileShunt, category: "run" };
   const localInstallDie = localInstallDieChronicleText(effect, catalog, t);

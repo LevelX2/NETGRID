@@ -1,3 +1,4 @@
+import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Side, VisibleCard } from "@netgrid/shared";
@@ -74,6 +75,9 @@ export function OpponentPanel({
           ) : null}
           {showResourceStats && side === "runner" ? (
             <RunnerRunQuotaBadge status={view.opponent.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.opponent.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && side === "runner" ? (
             <Stat
@@ -155,6 +159,9 @@ export function PlayerPanel({
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <RunnerRunQuotaBadge status={view.own.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && view.side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.own.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <Stat

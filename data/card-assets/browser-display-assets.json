@@ -7445,6 +7445,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-de-9ea9a536640962f2.webp",
               "sha256": "9ea9a536640962f2d491f33f5f95da5cb4883c4a7f145042337cb59f4062ebf5"
             }
+          },
+          {
+            "cardId": 1308,
+            "printingId": "repeat_intrusion_patterns_rip-c048",
+            "title": {
+              "de": "Cyberpsychose",
+              "en": "Cyber-Psychosis"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-en-5d9bdf38be8fd40a.webp",
+              "sha256": "5d9bdf38be8fd40aee089c5a6e735b28861b62ea341b1c0583847099a71cf13e"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-9eb5fc192837112e.webp",
+              "sha256": "9eb5fc192837112e343f8414aef11078970776efcb2e5867a035ebe9cf5828cb"
+            }
           }
         ]
       }

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "e5ecc3532888c2d04ffc8a0a6982ffe54898634c72dbeb0fac7027b22d233b1f",
+    "artworkManifest": "541a3534d2e2b9f92247a4cb1950509be64af9f2d50e5e45854f95d131486c65",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2240,6 +2240,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-en-b411f957fcef84d5.webp",
         "sha256": "b411f957fcef84d553f1545fb4d31a3d2d96a7a05660dcf4bdbfde8fe415a7bc"
+      }
+    },
+    {
+      "cardId": 1308,
+      "printingId": "repeat_intrusion_patterns_rip-c048",
+      "printedSpecSHA256": "b0f50233a9ba104c0904105172a2fdabee67acaaee62c9f89a2339e496a9d700",
+      "title": { "de": "Cyberpsychose", "en": "Cyber-Psychosis" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-9eb5fc192837112e.webp",
+        "sha256": "9eb5fc192837112e343f8414aef11078970776efcb2e5867a035ebe9cf5828cb"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-en-5d9bdf38be8fd40a.webp",
+        "sha256": "5d9bdf38be8fd40aee089c5a6e735b28861b62ea341b1c0583847099a71cf13e"
       }
     }
   ]
