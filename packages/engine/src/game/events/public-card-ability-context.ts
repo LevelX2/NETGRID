@@ -810,11 +810,21 @@ export function applyPublicCardAbilityContext(
     for (const key of [
       "corpTrashedLicenseSourceDefinitionId",
       "licenseRunnerDrawStage",
+      "licenseArchivesShuffleStage",
+      "licenseArchivesShuffleCount",
       "licenseRunnerDrawnCount",
       "licenseBreakerTrashOfferedCount",
       "licenseBreakerTrashDecision",
       "licenseBreakerTrashAppliedCount",
       "licenseBreakerTrashedDefinitionIds",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseRdTrashedCount === "number")
+    for (const key of [
+      "licenseRdTrashSourceDefinitionId",
+      "licenseRdTrashedCount",
+      "licenseRdRemainingCount",
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];

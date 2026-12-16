@@ -1,3 +1,4 @@
+import { visibleRunnerLicenseRdDeckPressureQuote } from "./view/runner-license-rd-deck-pressure-quote";
 import { visibleRunnerAgendaSubtypePreparationQuote } from "./view/runner-agenda-subtype-preparation-quote";
 import { visibleRunnerTagClearInstallationQuote } from "./view/runner-tag-clear-installation-quote";
 import { visibleProtectedRunInstallationQuote } from "./view/protected-run-installation-quote";
@@ -688,6 +689,17 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const licenseRdPressure = visibleRunnerLicenseRdDeckPressureQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("license_rd_deck_pressure_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (licenseRdPressure)
+      action.runnerLicenseRdDeckPressureQuote = licenseRdPressure;
     const agendaSubtypePrep = visibleRunnerAgendaSubtypePreparationQuote(
       host.state,
       action,

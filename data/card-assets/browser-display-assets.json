@@ -7061,6 +7061,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-de-1fffc269441f7ac1.webp",
               "sha256": "1fffc269441f7ac1f9e92cff3e237784d44b77c524b1fb723d71b0f8a7b15542"
             }
+          },
+          {
+            "cardId": 1284,
+            "printingId": "repeat_intrusion_patterns_rip-r064",
+            "title": {
+              "de": "Microtech-Lizenz",
+              "en": "Microtech License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-en-64ac6b2c919c3bd8.webp",
+              "sha256": "64ac6b2c919c3bd8c580a6b9cebd3e6d2b70d215f32548f20de7a858ed9e1969"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-de-8e40d4397bb19c0f.webp",
+              "sha256": "8e40d4397bb19c0fee25e056ca4e81da0c721f4d2d07b3660e24b020009972d6"
+            }
           }
         ]
       }

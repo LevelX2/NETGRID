@@ -1,4 +1,8 @@
 import {
+  canTrashRdThroughLicense,
+  resolveLicensedRdTrash,
+} from "../install/runner-rd-trash-license";
+import {
   agendaSubtypeLicenseChoice,
   runnerAgendaSubtypeLicense,
 } from "../install/runner-agenda-subtype-license";
@@ -454,6 +458,16 @@ export function handleTriggerAbilityExecution(
       actionDebtAdded: 1,
       forgoNextActionsPending: flags.forgoNextActionsPending,
     };
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "license_trash_rd_top") {
+    if (
+      legalAction.side !== "runner" ||
+      !canTrashRdThroughLicense(state, legalAction.source)
+    )
+      throw Error("licensed_rd_trash_action_unbound");
+    host.actions.spendClick(state, "runner");
+    resolveLicensedRdTrash(state, legalAction);
     return handled(legalAction);
   }
   if (legalAction.payload?.runnerAbility === "change_license_agenda_subtype") {

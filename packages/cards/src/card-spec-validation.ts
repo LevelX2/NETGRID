@@ -94,6 +94,7 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerRdTopTrashAfterSuccess",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -843,6 +844,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
     )
       invalid(path, "invalid agenda subtype license");
   }
+  if (engine.runnerRdTopTrashAfterSuccess !== undefined) {
+    const path = "$cardSpec.engine.runnerRdTopTrashAfterSuccess";
+    const rule = closedObject(
+      engine.runnerRdTopTrashAfterSuccess,
+      new Set(["kind", "amount"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "trash_top_rd_facedown" ||
+      rule.amount !== 1
+    )
+      invalid(path, "invalid licensed facedown R&D trash");
+  }
   if (engine.runnerLicenseCorpTrash !== undefined) {
     const path = "$cardSpec.engine.runnerLicenseCorpTrash";
     const rule = closedObject(
@@ -853,7 +869,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
     if (
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
-      (rule.kind === "corp_may_trash_two_icebreakers"
+      (rule.kind === "corp_may_trash_two_icebreakers" ||
+      rule.kind === "corp_may_shuffle_archives_into_rd"
         ? rule.count !== undefined
         : rule.kind !== "runner_draw_cards" ||
           !Number.isSafeInteger(rule.count) ||

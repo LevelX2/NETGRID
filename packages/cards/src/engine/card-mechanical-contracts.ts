@@ -164,8 +164,10 @@ export type CardMechanicalDefinition = {
     retargetCredits: 5;
     bonusAgendaPoints: 1;
   };
+  runnerRdTopTrashAfterSuccess?: { kind: "trash_top_rd_facedown"; amount: 1 };
   runnerLicenseCorpTrash?:
     | { kind: "corp_may_trash_two_icebreakers" }
+    | { kind: "corp_may_shuffle_archives_into_rd" }
     | { kind: "runner_draw_cards"; count: number };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
@@ -612,6 +614,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerHardwareCollateralOnTrash"
     | "runnerLicenseCorpTrash"
     | "runnerAgendaSubtypeLicense"
+    | "runnerRdTopTrashAfterSuccess"
     | "runnerRunCreditAdvance"
     | "runnerAgendaStealOptional"
     | "runnerTerritory"

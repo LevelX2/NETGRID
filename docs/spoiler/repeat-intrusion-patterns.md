@@ -1472,7 +1472,7 @@ The Corp may trash a Lylewood, Private Operator by taking an action to spend [2]
 
 #### RIP-R064 · Microtech-Lizenz / Microtech License
 
-**Ressource – License** · Installation 4 · Rare · **Nur Quelle** · PDF S. 8 · Zeile 2 · Spalte 4
+**Ressource – License** · Installation 4 · Rare · [ID 1284](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r064_microtech-license.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 4
 
 **DE** A: Die Korp muss die oberste Karte von F&E verdeckt trashen. Nutze diese Fähigkeit nur, wenn du in diesem Zug einen erfolgreichen Run auf F&E durchgeführt hast.<br>
 Trasht eine Korp die Microtech-Lizenz, darf sie alle im Archiv gespeicherten Karten in F&E mischen.<br>

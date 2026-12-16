@@ -1,3 +1,4 @@
+import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
 import type {
@@ -57,12 +58,16 @@ export function createRunnerTerminalWinModule(): PlanModule {
           capability: {
             capabilityId: forcesCorpMandatoryDraw
               ? "force_corp_mandatory_draw_deckout"
-              : "convert_immediate_runner_agenda_point",
+              : current.signal.terminalCondition === "licensed_rd_last_card"
+                ? "licensed_rd_last_card"
+                : "convert_immediate_runner_agenda_point",
             semanticActionTypes: current.signal.semanticActionTypes,
           },
           purpose: forcesCorpMandatoryDraw
             ? "End the Runner turn to force the rules-proven empty-R&D mandatory draw."
-            : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
+            : current.signal.terminalCondition === "licensed_rd_last_card"
+              ? "Use the exact current license route to exhaust the publicly counted R&D."
+              : "Resolve the exact legal action that immediately reaches the Runner agenda-point threshold.",
         },
         candidates: terminalWinCandidates(context, current.signal),
         ...(forcesCorpMandatoryDraw
@@ -105,6 +110,13 @@ function terminalWinCandidates(
           candidate.sourceKind === "game_rule"
         );
       }
+      if (signal.terminalCondition === "licensed_rd_last_card")
+        return (
+          currentRunnerLicenseRdDeckPressure(
+            context.input,
+            actionsById.get(candidate.actionId),
+          ) !== undefined
+        );
       if (signal.terminalCondition !== "runner_immediate_agenda_point")
         return false;
       const gain = runnerImmediateAgendaPointGain(candidate, context.input);
@@ -120,6 +132,8 @@ function terminalWinCandidates(
       stepValue:
         signal.terminalCondition === "runner_immediate_agenda_point"
           ? 10_000
-          : 1,
+          : signal.terminalCondition === "licensed_rd_last_card"
+            ? 9_000
+            : 1,
     }));
 }
