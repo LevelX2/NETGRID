@@ -92,6 +92,17 @@ export function derivedFunctionSignals(
         signals.add("economy.runner_credit_burst");
         signals.add("condition.corp_scored_asset_agenda_last_turn");
       }
+      if (
+        effect.kind === "trade_bad_publicity" &&
+        effect.mode === "runner_gain_credits"
+      )
+        signals.add("economy.runner_credit_burst");
+      if (effect.kind === "uninstall_programs_search_stack_install") {
+        signals.add("setup.search");
+        signals.add("setup.program_search");
+      }
+      if (effect.kind === "install_temporary_stack_connection")
+        signals.add("setup.search");
       if (effect.kind === "gain_credits") {
         signals.add(`economy.${effect.recipient}_credit_burst`);
         signals.add("economy.generic");

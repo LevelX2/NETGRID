@@ -59326,7 +59326,7 @@
         "strategyAnchors": ["corp.tag_trace_punish"],
         "effects": [
           {
-            "kind": "run_tax",
+            "kind": "global_modifier",
             "scope": "runner",
             "timing": "persistent",
             "resource": "credits",
@@ -59338,7 +59338,7 @@
         "functionSignals": ["tag.payoff"],
         "tacticSignals": ["tag.payoff"],
         "actionTacticSignals": [
-          "effect:run_tax",
+          "effect:global_modifier",
           "effect_scope:runner",
           "effect_timing:persistent",
           "tag.payoff"
@@ -61375,6 +61375,22 @@
             "capabilityKey": "play_uninstall_two_programs_search_install_reserved_credits"
           }
         ],
+        "effects": [
+          {
+            "kind": "search",
+            "scope": "stack",
+            "timing": "action",
+            "resource": "cards",
+            "target": "program",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["setup.program_search", "setup.search"],
+        "actionTacticSignals": [
+          "effect:search",
+          "effect_scope:stack",
+          "effect_timing:action"
+        ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
           "hintReviewed": true,
@@ -61406,6 +61422,23 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           { "capabilityKey": "play_remove_bad_publicity_for_credits" }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amountKind": "dynamic",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["economy.runner_credit_burst"],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect_scope:runner",
+          "effect_timing:action"
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
         "quality": {
@@ -61507,6 +61540,22 @@
         "valueHints": {},
         "actionCapabilitySemantics": [
           { "capabilityKey": "play_search_stack_install_temporary_connection" }
+        ],
+        "effects": [
+          {
+            "kind": "search",
+            "scope": "stack",
+            "timing": "action",
+            "resource": "cards",
+            "target": "connection",
+            "finite": true
+          }
+        ],
+        "functionSignals": ["setup.search"],
+        "actionTacticSignals": [
+          "effect:search",
+          "effect_scope:stack",
+          "effect_timing:action"
         ],
         "costProfile": { "clicks": 1, "credits": 3 },
         "quality": {
