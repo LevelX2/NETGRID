@@ -1871,14 +1871,25 @@ export function runnerExactRunWindowPhaseActionIds(
       },
     );
     if (boundEncounterHeads.length > 0) {
-      // Admit special funded routes next to already valid alternatives.
+      const hasUncertainBoundHead = boundEncounterHeads.some((candidate) =>
+        String(actionsById.get(candidate.actionId)?.payload?.runnerAbility ?? "")
+          .startsWith("paid_strength_bound_die_"),
+      );
+      const visibleAgendaContest = hasUncertainBoundHead && input.playerView.servers
+        .find((server) => server.id === run.attackedServerId)
+        ?.root.some((card) => card.known && card.type === "agenda") === true;
+      // A gamble never displaces the safe jack-out alternative. In a visible
+      // agenda contest, do not rank certain failure as an access route.
       return admissibleRunWindowCandidates
         .filter(
           (candidate) =>
             boundEncounterHeads.includes(candidate) ||
             candidate.actionType === "pump_breaker" ||
             candidate.actionType === "break_subroutine" ||
-            candidate.actionType === "continue_run",
+            (candidate.actionType === "continue_run" &&
+              (!visibleAgendaContest ||
+                actionsById.get(candidate.actionId)?.payload?.encounterWillEndRun !== true)) ||
+            (hasUncertainBoundHead && candidate.actionType === "jack_out"),
         )
         .map((candidate) => candidate.actionId);
     }

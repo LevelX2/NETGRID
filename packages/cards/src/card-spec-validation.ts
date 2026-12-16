@@ -1679,6 +1679,15 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "must be a positive integer",
         );
   }
+  if (bypass?.kind === "strength_bound_die_bypass") {
+    const subtype = characteristics.subtypes as readonly unknown[];
+    if (identity.side !== "runner" || identity.cardType !== "program" ||
+        !subtype.includes("random") || !subtype.includes("noisy") ||
+        subtype.includes("icebreaker") || engine.icebreakerCreditSourceRestriction !== undefined ||
+        bypass.passCost !== 2 || bypass.strengthCost !== 3 || bypass.strengthGain !== 1 ||
+        bypass.passOnOrBelow !== 4 || bypass.failureCoreDamage !== 1)
+      invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid paid non-icebreaker dice bypass.");
+  }
   if (bypass?.kind === "strength_bound_stealth_trash") {
     const path = "$cardSpec.engine.runnerUtilityLongtail";
     if (
@@ -1709,7 +1718,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     identity.cardType,
     characteristics,
     numeric,
-    strengthBoundProgram,
+    strengthBoundProgram || bypass?.kind === "strength_bound_die_bypass",
   );
   assertCreditPoolConditions(engine, "$cardSpec.engine");
   assertPostPassIceMoveWindows(engine);

@@ -85,7 +85,10 @@ export function isRunnerRunWindowCandidate(
       return (
         action !== undefined &&
         (isRunnerPreEncounterInstallAction(action) ||
-          currentPostPassCounterFacts(input, action) !== undefined)
+          currentPostPassCounterFacts(input, action) !== undefined ||
+          (input.playerView.run?.phase === "encounter_ice" && action.type === "trigger_ability" &&
+            (action.payload?.runnerAbility === "paid_strength_bound_die_pass" ||
+              action.payload?.runnerAbility === "paid_strength_bound_die_boost")))
       );
     })() ||
     (input.playerView.run !== undefined &&

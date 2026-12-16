@@ -1026,7 +1026,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R016 · Gewehr / Rifle
 
-**Programm – Random / Noisy** · Installation 3 · MU 1 · Stärke 3 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 4
+**Programm – Random / Noisy** · Installation 3 · MU 1 · Stärke 3 · Uncommon · [ID 1313](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r016_rifle.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 4
 
 **DE** [2]: Wirf einen Würfel. Bei 1, 2, 3 oder 4 passiere das ICE, dem du gerade begegnest. Bei 5 oder 6 erleide 1 Hirnschaden. Nutze diese Fähigkeit nur, wenn die Stärke dieses Programms mindestens so hoch ist wie die des ICE. Verliere bei jeder Nutzung dieser Fähigkeit alle Credits auf Karten mit Tarnung.<br>
 [3]: +1 Stärke.

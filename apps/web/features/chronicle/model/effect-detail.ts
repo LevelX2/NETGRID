@@ -671,6 +671,20 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "runner_strength_bound_bypass" &&
+      (effect.reason === "rifle_die_pass" || effect.reason === "rifle_die_backfire" ||
+        effect.reason === "rifle_strength_boost"))
+    return say(
+      effect.reason === "rifle_die_pass" ? "riflePass"
+        : effect.reason === "rifle_die_backfire" ? "rifleBackfire" : "rifleBoost",
+      {
+        target: publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        die: known(n("dieRoll")),
+        amount: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
   if (effect.kind === "runner_strength_bound_bypass")
     return say(
       effect.reason === "stealth_ice_pass"
