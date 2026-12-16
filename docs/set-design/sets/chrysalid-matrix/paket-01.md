@@ -307,3 +307,14 @@ Hardware-Installationszahlungen verfügbar. Sie bezahlen kein
 Programm und ersetzen keine beschränkte Aktion. Am Ende des
 Runner-Zuges geht der unverbrauchte Rest an die Bank.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r002.png).
+
+### CM-R026 · App 1063 · `chrysalid_matrix_cm-r026`
+
+Madame Rousseaus Haus der Konstrukte / Madame Rousseau’s House
+of Constructs würfelt erst, wenn es als einzige Base-Link-Karte
+des konkreten Trace gewählt wird. Vor der Wahl gibt es keinen
+festen Linkwert. Die Engine entnimmt genau einen Zufallswert,
+bindet das Ergebnis an diesen Trace und zahlt genau einen Credit
+nur für dessen erfolgreiche Abwehr. Verdeckte Gebote bleiben im
+jeweiligen Trace-Profil bis zur regulären Offenlegung geschützt.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r026.png).

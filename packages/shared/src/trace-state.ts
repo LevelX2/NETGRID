@@ -128,6 +128,7 @@ export type TraceState = {
   runnerLink?: number;
   baseLinkSourceId?: CardInstanceId;
   baseLinkValue?: number;
+  baseLinkDieRoll?: number;
   baseLinkCostPaid?: number;
   traceAvoidRewardUsages?: Array<{
     sourceCardInstanceId: CardInstanceId;

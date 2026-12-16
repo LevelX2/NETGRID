@@ -1,3 +1,4 @@
+import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import type {
   AiDecisionInput,
@@ -265,6 +266,7 @@ export function choosePlanFirstLiveAction(
         schedulerContext,
         previous,
       ) ??
+      resolveTraceBaseLinkDieWindow(schedulerContext) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,

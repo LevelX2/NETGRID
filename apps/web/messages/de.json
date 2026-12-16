@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "traceBaseLinkDieResult": "{source}: Wurf {roll}, Basis-Link {roll}.",
       "hardwareReserveRoll": "{source}: Wurf {roll}, {amount} reservierte Hardware-Credits.",
       "hardwareReserveRollDeclined": "{source}: Auf den Würfelwurf verzichtet.",
       "concealedRunnerResourceExposed": "{source}: Die verborgene Ressource {target} wurde exponiert.",

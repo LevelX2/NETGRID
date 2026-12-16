@@ -1725,6 +1725,37 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires the exact optional six-sided credit table with a finite Hardware-only reserve",
       );
   }
+  for (const candidate of (engine.abilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    const effects = candidate.effects as
+      | Array<Record<string, unknown>>
+      | undefined;
+    const random = effects?.find((e) => e.kind === "roll_die_for_base_link");
+    if (!random) continue;
+    const path = "$cardSpec.engine.abilities";
+    const costs = candidate.costs as Array<Record<string, unknown>> | undefined;
+    const limit = candidate.limit as Record<string, unknown> | undefined;
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      candidate.kind !== "activated" ||
+      candidate.timing !== "trace_base_link_window" ||
+      costs?.length !== 1 ||
+      costs[0]?.kind !== "credit" ||
+      costs[0]?.amount !== 0 ||
+      effects?.length !== 1 ||
+      random.dieFaces !== 6 ||
+      random.visibility !== "public" ||
+      random.rewardCreditsOnAvoidTrace !== 1 ||
+      limit?.kind !== "one_base_link_card_per_trace_attempt" ||
+      limit.scope !== "trace_attempt"
+    )
+      invalid(
+        path,
+        "a six-sided Base-Link roll requires its free once-per-trace Runner resource and one-credit avoid-only reward",
+      );
+  }
   const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
   if (strengthBoundProgram) {
     const subtype = characteristics.subtypes as readonly unknown[];
