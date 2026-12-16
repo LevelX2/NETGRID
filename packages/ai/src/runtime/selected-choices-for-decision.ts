@@ -561,6 +561,28 @@ export function selectedChoicesForDecision(
   const selectableOptions = selectableChoiceOptions(choice.options);
   if (
     input.side === "runner" &&
+    choice.source === "runner_start.hardware_reserve_roll"
+  ) {
+    const valid =
+      selectableOptions.some((o) => o.id === "roll") &&
+      selectableOptions.some((o) => o.id === "decline");
+    if (!valid)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Missing the native optional hardware reserve roll.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      ["roll"],
+      "runner_optional_hardware_reserve_roll",
+    );
+  }
+  if (
+    input.side === "runner" &&
     choice.source === "scoped_exposure.choose_one_per_fort"
   ) {
     const picked = new Map<string, string>();

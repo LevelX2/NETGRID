@@ -1703,6 +1703,28 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a free once-per-installation choice from public ICE using non-primary keywords",
       );
   }
+  if (bypass?.kind === "optional_start_turn_hardware_credit_roll") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    const reserve = engine.restrictedHostedCreditSource as
+      | Record<string, unknown>
+      | undefined;
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      bypass.dieFaces !== 6 ||
+      bypass.expiry !== "end_of_runner_turn" ||
+      bypass.visibility !== "public" ||
+      JSON.stringify(bypass.amountByRoll) !== "[1,1,1,2,2,3]" ||
+      reserve?.counterType !== "bit" ||
+      reserve.availability !== "runner_installed" ||
+      reserve.onEmpty !== "retain" ||
+      JSON.stringify(reserve.usableFor) !== '["install_hardware"]'
+    )
+      invalid(
+        path,
+        "requires the exact optional six-sided credit table with a finite Hardware-only reserve",
+      );
+  }
   const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
   if (strengthBoundProgram) {
     const subtype = characteristics.subtypes as readonly unknown[];

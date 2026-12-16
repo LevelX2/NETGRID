@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 21,
+  "setRevision": 22,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -29,6 +29,7 @@
     "chrysalid_matrix_cm-c032",
     "chrysalid_matrix_cm-c033",
     "chrysalid_matrix_cm-r001",
+    "chrysalid_matrix_cm-r002",
     "chrysalid_matrix_cm-r004",
     "chrysalid_matrix_cm-r005",
     "chrysalid_matrix_cm-r006",
@@ -422,6 +423,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Native original untitled image for a fictional 1996 cyberpunk trading card called AI Template. Landscape, compose the core within the center of the normal 676:528 picture aperture, with expendable atmosphere at the top. Early 3D computer graphics rendered like coarse indexed-color workstation output mixed with dry transparent ink airbrush. In a cavernous angular ultramarine vault, a cyan translucent person-shaped stencil (not a humanoid robot, no detailed face, a precisely shaped negative-space object) dissolves itself into pixels while dragging one single bright amber physical kiosk/crate with it out of an aperture. Through the gap, a narrow brilliant path around an intact enormous faceted black security slab bends into the distance. The slab remains visibly whole, not shattered or shot. Dramatic 3/4 isometric angle, short saturated palette turquoise and cobalt against charcoal, hard square sediment and soft fog where art blends, spare readable silhouette. No letters, words, numbers, modern brand, text mocks, cards, outlines of a card, border, watermark, or known artwork."
+    },
+    {
+      "id": "cm-r002",
+      "cardId": "card:cm-r002",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r002",
+      "title": {
+        "de": "Diagnoseagent",
+        "en": "Diagnostic Agent"
+      },
+      "file": "chrysalid_matrix_cm-r002.png",
+      "sha256": "ec51943b7c83094f353189d7691b06b8b85c1a7bb96bd11606ad5b4cff3c83d2",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original horizontal 1.28:1 hand-drawn early 1990s cyberpunk collectible-card art, fictional Diagnostic Agent. Neo-Expressionist dry pastel comic illustration: a tiny stylized white-blue electronic diagnostic daemon made of angular geometric light, perched at a large opened consumer hardware board, inspecting three differently stacked clear amber conductive pellets along the lower foreground. Rich magenta dry paper accents, textured black hatching and deep indigo, home-lab clutter mostly subdued, main focal daemon and hardware clear against negative space. Distinct playful suspense and asymmetric composition. Unlabelled; absolutely no lettering, numbers, logos, watermark, interface text, frame or card border."
     },
     {
       "id": "cm-r004",

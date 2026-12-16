@@ -509,6 +509,7 @@ export type RestrictedHostedCreditUse =
   | "trash_upgrades"
   | "install_programs"
   | "install_decks"
+  | "install_hardware"
   | "remove_tags"
   | "play_events"
   | "normal_maintenance"

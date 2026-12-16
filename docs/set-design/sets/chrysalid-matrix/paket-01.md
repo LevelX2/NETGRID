@@ -296,3 +296,14 @@ Subroutinenfolge: mindestens eine Subroutine, alle Traces.
 Eine zusätzlich wirksame Nicht-Trace-Subroutine hebt den
 Bonus sofort auf.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c012.png).
+
+### CM-R002 · App 1039 · `chrysalid_matrix_cm-r002`
+
+Diagnoseagent / Diagnostic Agent bietet je installiertem Exemplar
+einen freiwilligen Startwurf. 1–3 ergeben einen Credit, 4–5 zwei
+Credits und 6 drei Credits; Ablehnen zieht keinen Zufallswert.
+Die im Rig verwahrten Credits sind ausschließlich für reguläre
+Hardware-Installationszahlungen verfügbar. Sie bezahlen kein
+Programm und ersetzen keine beschränkte Aktion. Am Ende des
+Runner-Zuges geht der unverbrauchte Rest an die Bank.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r002.png).

@@ -525,6 +525,13 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "optional_start_turn_hardware_credit_roll";
+      dieFaces: 6;
+      amountByRoll: readonly [1, 1, 1, 2, 2, 3];
+      expiry: "end_of_runner_turn";
+      visibility: "public";
+    }
+  | {
       kind: "start_turn_random_effect_table";
       dieFaces: number;
       randomPurpose: "runner_start_turn_source";

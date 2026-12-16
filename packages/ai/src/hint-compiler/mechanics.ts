@@ -649,6 +649,10 @@ function deriveExtendedRequiredMechanics(
       mechanics.add(token);
   if (runnerUtilityKind === "start_turn_random_effect_table")
     mechanics.add("random_start_turn_damage");
+  if (runnerUtilityKind === "optional_start_turn_hardware_credit_roll") {
+    mechanics.add("random_start_turn_hardware_credit");
+    mechanics.add("restricted_hardware_install_credit");
+  }
   if (runnerUtilityKind === "first_prep_credit_gain_bonus")
     mechanics.add("prep_credit_gain_bonus");
 

@@ -65,6 +65,23 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.runnerHardwareReserveRollSourceDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["runnerHardwareReserveRollSourceDefinitionId"]),
+    );
+    const roll = n("runnerHardwareReserveRollDie"),
+      amount = n("runnerHardwareReserveCreditsLoaded");
+    if (source && p.runnerHardwareReserveRollDeclined === true)
+      return {
+        ...item,
+        title: t("details.hardwareReserveRollDeclined", { source }),
+      };
+    if (source && roll !== undefined && amount !== undefined)
+      return {
+        ...item,
+        title: t("details.hardwareReserveRoll", { source, roll, amount }),
+      };
+  }
   if (p.concealedRunnerResourceExposed === true) {
     const source = name(
       firstDefinitionId(p, [
