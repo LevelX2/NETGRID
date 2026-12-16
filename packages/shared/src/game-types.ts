@@ -118,6 +118,7 @@ export type CounterType =
   | "pipe"
   | "spy"
   | "doppelganger"
+  | "yank"
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"

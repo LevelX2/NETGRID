@@ -1016,27 +1016,28 @@ function deriveClosedExtendedHintEffects(
           repeatable: true,
         });
       }
-      effects.push({
-        kind: "persistent_counter_effect",
-        scope: "runner",
-        timing: "action",
-        resource: "counters",
-        target: `runner_counter_${counter.counterType}_remove_for_${requiredFiniteNumber(
-          counter.removeCost,
-          "runner_counter_effect.remove_cost",
-        )}_credits`,
-        counterRemoval: {
-          counterType: counter.counterType,
-          credits: requiredFiniteNumber(
+      if (counter.removeCost !== undefined)
+        effects.push({
+          kind: "persistent_counter_effect",
+          scope: "runner",
+          timing: "action",
+          resource: "counters",
+          target: `runner_counter_${counter.counterType}_remove_for_${requiredFiniteNumber(
             counter.removeCost,
             "runner_counter_effect.remove_cost",
-          ),
-          clicks: 1,
+          )}_credits`,
+          counterRemoval: {
+            counterType: counter.counterType,
+            credits: requiredFiniteNumber(
+              counter.removeCost,
+              "runner_counter_effect.remove_cost",
+            ),
+            clicks: 1,
+            amount: 1,
+          },
           amount: 1,
-        },
-        amount: 1,
-        repeatable: true,
-      });
+          repeatable: true,
+        });
     }
   }
   for (const window of engine.fortRunWindows ?? [])

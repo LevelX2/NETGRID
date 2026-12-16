@@ -1010,8 +1010,8 @@ export type RunnerTraceCounterEffectImplementation = {
     | "crying"
     | "doppelganger"
     | "link_reduction_counter"
+    | "yank"
   >;
-  removeCost: number;
   startOfRunnerTurn?:
     | {
         kind: "add_tags";
@@ -1030,7 +1030,10 @@ export type RunnerTraceCounterEffectImplementation = {
     preventable: true;
     visibility: EventVisibilityClass;
   };
-};
+} & (
+  | { removeCost: number; expiresAtTurnEnd?: true }
+  | { removeCost?: never; expiresAtTurnEnd: true }
+);
 
 export type CardSelfRezCostModifierImplementation = {
   kind: "self_rez_cost_reduction_during_run_after_noisy_icebreaker";

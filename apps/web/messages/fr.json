@@ -3674,6 +3674,7 @@
       "counter_pipe": "pions Pipe",
       "counter_spy": "pions Spy",
       "counter_bit": "pions Bit",
+      "counter_yank": "pions Yank",
       "counter_doppelganger": "pions Doppelganger",
       "counter_data_raven": "pions Data-Raven",
       "optionalTraceOffered": "{subject} : {source} propose une traque facultative de force {strength} contre le Runner.",

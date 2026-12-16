@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 15 spielbar · 59 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 16 spielbar · 58 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 10 von 37 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 11 von 37 Karten spielbar
 
 ### Agenda
 
@@ -46,7 +46,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 #### CM-C004 · Hirnriss / Lobe Yank
 
-**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 1
+**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c004_lobe-yank.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 2 · Spalte 1
 
 **DE** Greift der Runner auf diese Karte zu, gib ihm einen Hirnrissmarker, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.<br>
 Jeder Hirnrissmarker verursacht zu Beginn jedes Runs 1 Hirnschaden. Entferne am Ende des Zuges alle Hirnrissmarker.

@@ -630,7 +630,11 @@ export function buildRunnerMainActions(
       );
     }
     for (const counterEffect of runnerTraceCounterEffectDefinitions()) {
-      if (counterEffect.counterType === "crying") continue;
+      if (
+        counterEffect.counterType === "crying" ||
+        counterEffect.removeCost === undefined
+      )
+        continue;
       if (
         cardCounter(state, state.runner.identity, counterEffect.counterType) <=
         0
