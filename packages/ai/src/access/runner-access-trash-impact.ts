@@ -79,6 +79,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   trashCost: number;
   dedicatedTrashCredits?: number;
   finiteSoloGrant?: boolean;
+  creditedAfterActualTrash?: number;
   runnerCredits: number;
   economyReserve: number;
   minimumCreditFloor?: number;
@@ -102,7 +103,11 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     nonNegativeInteger(params.dedicatedTrashCredits ?? 0),
   );
   const generalCreditCost = Math.max(0, trashCost - dedicatedTrashCredits);
-  const creditsAfterTrash = params.runnerCredits - generalCreditCost;
+  const creditsBeforeAward = params.runnerCredits - generalCreditCost;
+  const creditedAfterActualTrash = nonNegativeInteger(
+    params.creditedAfterActualTrash ?? 0,
+  );
+  const creditsAfterTrash = creditsBeforeAward + creditedAfterActualTrash;
   const facts = canonicalVisibleImpactFacts(
     params.planningCard,
     params.accessed,
@@ -253,7 +258,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   const steal = params.agendaStealImpact;
   const remainingSteal = steal?.currentRun;
   const creditsAfterDenial =
-    params.runnerCredits - (params.scorePrevention?.cost ?? generalCreditCost);
+    params.runnerCredits -
+    (params.scorePrevention?.cost ?? generalCreditCost) +
+    creditedAfterActualTrash;
   const blocksCurrentSteal =
     remainingSteal != null &&
     remainingSteal.before <= params.runnerCredits &&
@@ -309,6 +316,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       ? Math.max(0, simpleCorpIncome.amount - playCost.credits)
       : 0;
   const visibleImpactValue =
+    creditedAfterActualTrash * 180 +
     (deniedOperationProfit >= 3 ? deniedOperationProfit * 220 : 0) +
     storedEconomyValue +
     prospectiveEconomyValue +
@@ -351,7 +359,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
   const recommendation =
-    creditsAfterTrash >= 0 && margin > 0 && !protectedEconomyReserve
+    creditsBeforeAward >= 0 && margin > 0 && !protectedEconomyReserve
       ? "trash"
       : "decline";
 
@@ -392,6 +400,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_dedicated_credits:${dedicatedTrashCredits}`,
       `runner_access_trash_general_credit_cost:${generalCreditCost}`,
       `runner_access_trash_credits_after:${creditsAfterTrash}`,
+      ...(creditedAfterActualTrash > 0
+        ? [`runner_access_trash_post_trash_reward:${creditedAfterActualTrash}`]
+        : []),
       `runner_access_trash_economy_reserve:${economyReserve}`,
       `runner_access_trash_parent_reserved_credits:${parentReservedCredits}`,
       `runner_access_trash_required_reserve:${requiredReserve}`,

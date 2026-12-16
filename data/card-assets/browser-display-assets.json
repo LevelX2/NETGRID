@@ -6661,6 +6661,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-de-18e302f8673d3bc0.webp",
               "sha256": "18e302f8673d3bc0e8614405afbeb3fabfbae367ece92f597a7e59fc837d8fdd"
             }
+          },
+          {
+            "cardId": 1269,
+            "printingId": "repeat_intrusion_patterns_rip-r066",
+            "title": {
+              "de": "Poppy, Konzertrockerin",
+              "en": "Poppy, Concert Rocker"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-en-9bd0a03dfc167212.webp",
+              "sha256": "9bd0a03dfc167212a7e679515a93992fd0982487199cd430b8a3ec9b87d82ce6"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-de-b8ebaea634b8e2a2.webp",
+              "sha256": "b8ebaea634b8e2a256b0d5da79a7be42ceaa8ce3dd73e9bc916c9e49828ffb33"
+            }
           }
         ]
       }

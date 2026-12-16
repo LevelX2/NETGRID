@@ -1182,4 +1182,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1267, "discard_grip_then_trash_public_black_ice"],
   [1268, "corp_trash_installed_runner_resource"],
   [1268, "pay_to_remove_one_core_damage"],
+  [1269, "corp_trash_installed_runner_resource"],
+  [1269, "gain_per_runner_node_or_upgrade_trash"],
 ];

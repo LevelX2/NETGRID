@@ -40,6 +40,16 @@ export function applyPublicCardAbilityContext(
     }
     context.coreRepairResolved = true;
   }
+  if (legalAction.payload?.runnerTrashRewardCreditsGained !== undefined) {
+    for (const key of [
+      "runnerTrashRewardSourceDefinitionIds",
+      "runnerTrashRewardCreditsGained",
+      "runnerTrashRewardTrashCount",
+      "runnerTrashRewardTriggerCount",
+      "runnerTrashRewardCreditsAfter",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [

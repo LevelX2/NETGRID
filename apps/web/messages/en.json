@@ -2839,6 +2839,7 @@
       "orderedHqOnRdDrawing": "{source}: began drawing {drawn} cards.",
       "orderedHqOnRdExhausted": "{source}: drew {drawn} cards; R&D ran out.",
       "orderedHqOnRdOffered": "{source}: drew {drawn} cards. Privately choose two cards from HQ to place on top of R&D.",
+      "runnerTrashReward": "{source}: {credits} credits for trashing {count, plural, one {# card} other {# cards}} ({triggers, plural, one {# trigger} other {# triggers}}); the Runner now has {remaining} credits.",
       "runnerCoreDamageRepair": "{subject} pays {cost} credits with {source} and removes 1 core damage ({before} → {remaining}); the hand size limit is now {limit}.",
       "runnerDiscardTrashedBlackIce": "{subject} discards {discard} (printed cost: {price}) and trashes {target} (rez cost: {threshold}).",
       "runnerDiscardTrashedRoot": "{source}: discarded {discard} ({price}) and trashed {target} (trash cost {threshold}) for free.",

@@ -1,3 +1,4 @@
+import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
 import type {
   ChronicleCategory,
@@ -908,6 +909,8 @@ export function formatSemanticChronicleEvent(
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
   const privateReview = hqOperationReviewChronicle(event, context);
   if (privateReview) result.title = privateReview;
+  const trashReward = runnerTrashRewardChronicle(event, context);
+  if (trashReward) result.title = `${result.title} ${trashReward}`;
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;
   const supplemented = chronicleEventSupplement(

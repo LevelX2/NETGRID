@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 97 spielbar · 57 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 98 spielbar · 56 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 39 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 40 von 77 Karten spielbar
 
 ### Programm
 
@@ -1494,7 +1494,7 @@ The Corp may trash Nash, Nomad Scout by taking an action to spend [2].
 
 #### RIP-R066 · Poppy, Konzertrockerin / Poppy, Concert Rocker
 
-**Ressource – Cyberpunk / Rockerboy** · Installation 1 · Common · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 2
+**Ressource – Cyberpunk / Rockerboy** · Installation 1 · Common · [ID 1269](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 2
 
 **DE** Erhalte [2], wenn du eine Node oder ein Upgrade trashst.<br>
 Die Korp darf eine Aktion ausgeben und [1] zahlen, um „Poppy, Konzertrockerin“ zu trashen.

@@ -157,6 +157,11 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerCorpTrashReward?: {
+    kind: "gain_per_node_or_upgrade_trashed_by_runner";
+    creditsPerCard: number;
+    visibility: "public";
+  };
   runnerCoreDamageRepair?: {
     kind: "remove_one_core_damage";
     cost: { clicks: 1; credits: number };
@@ -457,6 +462,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerStartBoardIncome"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
+  | "runnerCorpTrashReward"
   | "runnerCoreDamageRepair"
   | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
@@ -522,6 +528,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerStartBoardIncome"
     | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
+    | "runnerCorpTrashReward"
     | "runnerCoreDamageRepair"
     | "runnerDiscardPriceInspection"
     | "runnerCorpOperationSurcharge"
