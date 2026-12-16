@@ -1,7 +1,7 @@
 import {
   availableRunnerHardwareInstallAction,
   bindRunnerHardwareInstallAction,
-} from "../install/runner-hardware-action-grant";
+} from "../../mechanics/runner-hardware-action-grant";
 import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
 import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";

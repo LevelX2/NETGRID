@@ -1,4 +1,4 @@
-import { grantRunnerHardwareInstallAction } from "../../game/install/runner-hardware-action-grant";
+import { grantRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import type { CardEffectFamilyInput } from "./family-runtime";
 
 export function executeResourceCostLinkEffect(

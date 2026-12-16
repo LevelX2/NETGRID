@@ -1,7 +1,7 @@
 import {
   assertRunnerHardwareInstallAction,
   consumeRunnerHardwareInstallAction,
-} from "./runner-hardware-action-grant";
+} from "../../mechanics/runner-hardware-action-grant";
 import {
   agendaSubtypeLicenseChoice,
   runnerAgendaSubtypeLicense,

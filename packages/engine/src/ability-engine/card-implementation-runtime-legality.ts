@@ -1,4 +1,4 @@
-import { canAcquireRunnerHardwareInstallAction } from "../game/install/runner-hardware-action-grant";
+import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,

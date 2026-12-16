@@ -1,4 +1,4 @@
-import { expireRunnerHardwareInstallAction } from "../install/runner-hardware-action-grant";
+import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
 import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
 import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
