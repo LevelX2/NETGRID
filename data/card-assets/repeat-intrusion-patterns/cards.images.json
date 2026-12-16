@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "da7c3c85cfc4ed67b40d3c37a903089dc55129c9672d1dee02d9473eaee165dc",
+    "artworkManifest": "f068f0948545954a2eeb2d5c394165136a87afce386d4d6da48b980765a3e1b7",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "6287bf4e622e1af310a230094e85a9dcc37856ff7ee342510b3408fd6489074a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -807,6 +807,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-en-d3bd128f6f75bd70.webp",
         "sha256": "d3bd128f6f75bd70e0f48a30733d5ef2dfcccb334cce2d10ec3c0e2f6effffee"
+      }
+    },
+    {
+      "cardId": 1158,
+      "printingId": "repeat_intrusion_patterns_rip-c058",
+      "printedSpecSHA256": "56384f640ba53ab620486def72bfc34c09695957050a1777429b135d01291c03",
+      "title": {
+        "de": "ESA-Qualitätsorganisation",
+        "en": "ESA Quality Organization"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-de-fc199565e74c3cdb.webp",
+        "sha256": "fc199565e74c3cdb52c7980f16fc336ceb78d6fa843bee345ba24cdd8259f9cb"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-en-039ab7fb75bf64dc.webp",
+        "sha256": "039ab7fb75bf64dca599e44deb59bb2922f250bf4872af2348df9fd89c471041"
       }
     },
     {

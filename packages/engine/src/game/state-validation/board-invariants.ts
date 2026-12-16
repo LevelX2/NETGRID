@@ -108,6 +108,16 @@ export function validateCardPlacement(
       }
     }
     if (
+      instance.spentQualityCountersAwaitingRefresh !== undefined &&
+      (!Number.isSafeInteger(instance.spentQualityCountersAwaitingRefresh) ||
+        instance.spentQualityCountersAwaitingRefresh < 1 ||
+        instance.zone.side !== "corp" ||
+        instance.zone.zone !== "serverRoot" ||
+        cardImplementationForDefinitionId(instance.definitionId)?.corpUtility
+          ?.kind !== "recurring_liquid_counter_pool")
+    )
+      errors.push("corp_liquid_counter_refill_state_invalid");
+    if (
       instance.hostedCreditsSpentSinceRefresh !== undefined &&
       (!Number.isSafeInteger(instance.hostedCreditsSpentSinceRefresh) ||
         instance.hostedCreditsSpentSinceRefresh < 0 ||

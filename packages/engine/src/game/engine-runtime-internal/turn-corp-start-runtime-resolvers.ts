@@ -623,6 +623,31 @@ export function createTurnCorpStartRuntimeResolvers(
         state,
         cardId,
       );
+      if (recurringTracePool?.kind === "recurring_liquid_counter_pool") {
+        const source = state.cardInstances[cardId]!;
+        const due = source.spentQualityCountersAwaitingRefresh ?? 0;
+        if (due > 0) {
+          const remaining =
+            cardCounter(state, cardId, recurringTracePool.counterType) + due;
+          delete source.spentQualityCountersAwaitingRefresh;
+          setCardCounter(
+            state,
+            cardId,
+            recurringTracePool.counterType,
+            remaining,
+          );
+          effects?.push(
+            links.automaticCounterChangeEffect(
+              `corp.start.recurring_liquid_counter.${cardId}`,
+              "corp",
+              definitionId,
+              recurringTracePool.counterType,
+              remaining,
+              due,
+            ),
+          );
+        }
+      }
       if (
         recurringTracePool?.kind === "recurring_trace_credit_pool" &&
         recurringTracePool.counterType === "bit" &&

@@ -5895,6 +5895,22 @@
             }
           },
           {
+            "cardId": 1158,
+            "printingId": "repeat_intrusion_patterns_rip-c058",
+            "title": {
+              "de": "ESA-Qualitätsorganisation",
+              "en": "ESA Quality Organization"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-en-039ab7fb75bf64dc.webp",
+              "sha256": "039ab7fb75bf64dca599e44deb59bb2922f250bf4872af2348df9fd89c471041"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-de-fc199565e74c3cdb.webp",
+              "sha256": "fc199565e74c3cdb52c7980f16fc336ceb78d6fa843bee345ba24cdd8259f9cb"
+            }
+          },
+          {
             "cardId": 1159,
             "printingId": "repeat_intrusion_patterns_rip-c059",
             "title": {

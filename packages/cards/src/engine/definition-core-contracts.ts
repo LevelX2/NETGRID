@@ -105,7 +105,10 @@ export type CardAbilityCostImplementation =
     }
   | {
       kind: "source_counter";
-      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
+      counterType: Extract<
+        CounterType,
+        "boon" | "remap" | "rebuild" | "quality"
+      >;
       amount: number;
       source: "source";
     }

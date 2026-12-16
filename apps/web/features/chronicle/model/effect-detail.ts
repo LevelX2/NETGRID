@@ -27,6 +27,28 @@ export function chronicleEffectDetail(
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
   if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "quality"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_quality_counter_supply_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "start_of_turn"
+          ? "details.qualityCounterRefilled"
+          : "details.qualityCounterPlaced",
+        { source, added, remaining },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
     effect.kind === "lose_credits" &&
     effect.reason === "corp_operation_surcharge"
   ) {

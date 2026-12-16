@@ -173,6 +173,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       delete instanceBeforeMove.installedAtTurnSerial;
       delete instanceBeforeMove.hostedCreditsReserved;
       delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
+      delete instanceBeforeMove.spentQualityCountersAwaitingRefresh;
     }
     clearCardCounters(state, cardId);
     if (state.run?.pendingBreakerHostedCredits) {

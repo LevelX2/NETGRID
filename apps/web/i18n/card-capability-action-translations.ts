@@ -473,6 +473,17 @@ export function localizedCardCapabilityActionLabel(
   context: "action" | "card" = "action",
 ): string | null {
   if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationSourceCounterType === "quality"
+  ) {
+    if (
+      action.payload.cardImplementationSourceCounterCost !== 1 ||
+      action.payload.gainCreditsAmount !== 1
+    )
+      throw Error("quality_cashout_action_presentation_invalid");
+    return actionPresentationText(locale, "actionSpendQualityCounter");
+  }
+  if (
     action.payload?.cardImplementationEffectKind ===
     "prepare_next_turn_reserve_trade"
   )

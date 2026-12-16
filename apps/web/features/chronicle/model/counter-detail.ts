@@ -51,6 +51,7 @@ const COUNTER_TYPES = new Set([
   "thought",
   "gremlin",
   "incubate",
+  "quality",
 ]);
 
 export function counterTitle(
