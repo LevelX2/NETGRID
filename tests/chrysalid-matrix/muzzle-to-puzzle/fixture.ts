@@ -25,9 +25,10 @@ export function puzzle(
   iceDefinitionId = 449,
   withOther = false,
   runnerCredits = 20,
+  seed = "cm-r005",
 ) {
   let s = createGameAfterSetup({
-    seed: "cm-r005",
+    seed,
     runnerDeck,
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,

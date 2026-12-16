@@ -23,20 +23,26 @@ export const deck = {
     ...resources.map((id) => ({ id, quantity: 1 })),
   ],
 };
-export function encounterFixture(installResources: boolean) {
+export function encounterFixture(
+  installResources: boolean,
+  iceDefinitionId = 98,
+) {
   let s = createGameAfterSetup({
     seed: "cm-r001",
     runnerDeck: deck,
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
-      cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 98, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        { id: iceDefinitionId, quantity: 1 },
+      ],
     },
   });
   s = apply(
     s,
     offer(s, "corp", (a) => a.type === "mandatory_draw"),
   );
-  const ice = putCorpIceOnServer(s, "hq", 98);
+  const ice = putCorpIceOnServer(s, "hq", iceDefinitionId);
   s = toRunnerTurnFromCorpMain(s);
   s.corp.credits = 20;
   const program = moveRunnerCardToGrip(s, 1038);

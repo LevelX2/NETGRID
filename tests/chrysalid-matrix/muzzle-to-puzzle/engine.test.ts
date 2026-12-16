@@ -1,3 +1,4 @@
+import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
 import { effectiveSubtypesForCard } from "../../../packages/engine/src/ability-engine/card-implementation-modifiers";
 import { uninstallCorpInstalledCardToHq } from "../../../packages/engine/src/game/state/zone-mutation";
@@ -29,6 +30,9 @@ it("charges all costs, leaves no temporary window or extra click, and persists t
     copy.cardInstances[ice]?.installedIceSubtypeConversions,
   ).toBeUndefined();
   expect(effectiveSubtypesForCard(copy, ice)).toEqual(["wall"]);
+  const reinstalled = putCorpIceOnServer(copy, "rd", 449);
+  expect(reinstalled).toBe(ice);
+  expect(effectiveSubtypesForCard(copy, reinstalled)).toEqual(["wall"]);
 });
 
 it("uses the true pump and does not allow the other breaker's pass or an already closed window", () => {
