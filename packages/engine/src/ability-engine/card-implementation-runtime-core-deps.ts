@@ -80,7 +80,7 @@ export type CardImplementationRuntimeCoreDependencies = {
   runnerWasDamagedDuringLastThreeActions: (state: GameState) => boolean;
   runnerMadeSuccessfulRunOnServerThisTurn: (
     state: GameState,
-    server: Extract<ServerId, "hq" | "rd"> | "any_data_fort",
+    server: Extract<ServerId, "hq" | "rd" | "archives"> | "any_data_fort",
   ) => boolean;
   runnerLiberatedAgendaSubtypeThisTurn: (
     state: GameState,

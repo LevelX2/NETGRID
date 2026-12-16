@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 18,
+  "setRevision": 19,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -37,7 +37,8 @@
     "chrysalid_matrix_cm-r016",
     "chrysalid_matrix_cm-r018",
     "chrysalid_matrix_cm-r023",
-    "chrysalid_matrix_cm-r034"
+    "chrysalid_matrix_cm-r034",
+    "chrysalid_matrix_cm-r035"
   ],
   "assets": [
     {
@@ -559,6 +560,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Original unlabelled horizontal 1.28:1 1990s cyberpunk trading-card illustration for fictional game card What You Don't Know. An uncanny experimental darkroom photograph: imagined electronic infrared contact sheet quality with duotone ink, pitch-black concrete utility corridor and sodium-red shadow, crossing a single transparent band of sharp icy cyan light that reveals three physically different concealed data-vault gateways aligned in depth within ONE corridor, not views of multiple corridors. The nearest revealed gateway shows analog optical interference textures, silhouettes become progressively clearer through the thin light. Visible hand-made photogram grain and specific restrained late 1990s industrial-tech grading, spatially dramatic and distinct from prior linocut and gouache. Central crisp opening in middle-to-lower area, quiet black upper fifth. No visible lettering, code, interface, numerals, logos, watermarks, card framing or border."
+    },
+    {
+      "id": "cm-r035",
+      "cardId": "card:cm-r035",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r035",
+      "title": {
+        "de": "Rekonstruiertes Anforderungsformular",
+        "en": "Requisition Form Rebuild"
+      },
+      "file": "chrysalid_matrix_cm-r035.png",
+      "sha256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
+      "width": 1418,
+      "height": 1109,
+      "prompt": "One original unlabelled 1.28:1 landscape card illustration for the fictional 1990s tabletop cyberpunk card Requisition Form Rebuild. A dramatic near-future paper archive and mechanical restitution scanner in a green-gray filing vault, viewed from above at a shallow angle. A single damaged blank translucent dossier is reconstructed from five visibly different perforated pieces transported along five thin beams, converging at an angled center area; no writing or glyphs on any fragment, only punched geometry. Style: hand-cut underground zine collage in muted phosphor moss, vivid salmon highlights, warm kraft paper and grainy charcoal, matte texture, compelling silhouette and restrained clutter, top fifth quiet. Make the focal dossier low enough for a card cropping window. No text, numbers, labels, brand, code, documents with real data, screen UI, borders or watermark."
     }
   ]
 }

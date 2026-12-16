@@ -51,7 +51,8 @@ export type CardImplementationRuntimeHiddenDependencies = {
       | "any_installed"
       | "inside_data_fort"
       | "single_data_fort"
-      | "all_ice_single_fort",
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachDataFort: (
     state: GameState,

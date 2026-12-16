@@ -781,7 +781,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R035 · Rekonstruiertes Anforderungsformular / Requisition Form Rebuild
 
-**Prep – Detection** · Spielkosten 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 2
+**Prep – Detection** · Spielkosten 2 · Common · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 2
 
 **DE** Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf das Archiv durchgeführt hast. Wähle bis zu fünf verschiedene Datenforts und exponiere an oder in jedem dieser Forts eine Karte.
 

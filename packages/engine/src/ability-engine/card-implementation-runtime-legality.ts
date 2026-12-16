@@ -51,7 +51,8 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
-      return effect.scope === "all_ice_single_fort"
+      return effect.scope === "all_ice_single_fort" ||
+        effect.scope === "one_card_each_of_distinct_forts"
         ? state.corp.servers.length > 0
         : deps.exposeInstalledCorpCardTargets(state, "any_installed").length >
             0;

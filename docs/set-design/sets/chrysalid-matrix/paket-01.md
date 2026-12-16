@@ -261,3 +261,15 @@ erzeugen keine doppelte Enthüllung. Für jedes betroffene ICE bleibt
 die normale Expose-Verhinderung offen. Nur erfolgreich enthüllte
 Karten erscheinen gesammelt in der Auswertung.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r034.png).
+
+### CM-R035 · App 1072 · `chrysalid_matrix_cm-r035`
+
+Rekonstruiertes Anforderungsformular / Requisition Form Rebuild
+erfordert einen erfolgreichen Archiv-Run im laufenden Runner-Zug.
+Wählbar sind bis zu fünf verschiedene Forts mit höchstens einem
+noch unbekannten installierten Inhalt oder ICE je Fort. Das
+Spiel bindet die Auswahl an die aktuellen Fortplätze; verlagerte
+oder bereits bekannte Karten werden nicht erneut offengelegt.
+Leere Auswahl ist zulässig. Normale Expose-Verhinderung bleibt
+wirksam, und erst erfolgreich exponierte Karten werden öffentlich.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r035.png).

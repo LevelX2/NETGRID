@@ -676,6 +676,7 @@ function resolvePendingChoiceDomain(
   }
   if (
     state.pendingChoice.source === "scoped_exposure.choose_ice_fort" ||
+    state.pendingChoice.source === "scoped_exposure.choose_one_per_fort" ||
     state.pendingChoice.source.startsWith(
       "p3_36.expose_installed_cards_review:",
     ) ||
