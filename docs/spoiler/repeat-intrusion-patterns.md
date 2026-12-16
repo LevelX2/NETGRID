@@ -1242,7 +1242,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R042 · Zugriffsumleitung zu F&E / R&D Access Shunt
 
-**Hardware** · Installation 5 · Uncommon · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 2
+**Hardware** · Installation 5 · Uncommon · [ID 1307](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r042_rd-access-shunt.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 2
 
 **DE** Wenn du einen erfolgreichen Run auf HQ durchführst, greife statt auf Karten aus dem HQ auf Karten aus F&E zu. Du darfst diese Hardware nur installieren, wenn du in diesem Zug einen erfolgreichen Run auf F&E durchgeführt hast.
 

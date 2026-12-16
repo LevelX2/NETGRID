@@ -7429,6 +7429,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-de-a31efea7f3d33f05.webp",
               "sha256": "a31efea7f3d33f056914e6218c0a2582e33f96426dee8749535e2376ff969901"
             }
+          },
+          {
+            "cardId": 1307,
+            "printingId": "repeat_intrusion_patterns_rip-r042",
+            "title": {
+              "de": "Zugriffsumleitung zu F&E",
+              "en": "R&D Access Shunt"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-en-b411f957fcef84d5.webp",
+              "sha256": "b411f957fcef84d553f1545fb4d31a3d2d96a7a05660dcf4bdbfde8fe415a7bc"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-de-9ea9a536640962f2.webp",
+              "sha256": "9ea9a536640962f2d491f33f5f95da5cb4883c4a7f145042337cb59f4062ebf5"
+            }
           }
         ]
       }
