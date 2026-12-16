@@ -69,6 +69,8 @@ export type RunnerProgramSwapQuote = {
   memoryUsedAfterReturn: number;
   memoryLimitAfterReturn: number;
   installCredits: number;
+  /** Present only for a free return-and-reinstall; this actor-only receipt does not expose hidden cards. */
+  reinstallGuaranteedTagAvoidance?: 0 | 1;
 };
 
 export type CorpInstalledCardCostQuote = {

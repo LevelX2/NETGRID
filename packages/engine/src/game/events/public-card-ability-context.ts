@@ -521,7 +521,9 @@ export function applyPublicCardAbilityContext(
   }
   if (
     legalAction.payload?.cardImplementationEffectKind ===
-    "return_installed_program_then_install_grip_program"
+      "return_installed_program_then_install_grip_program" ||
+    legalAction.payload?.cardImplementationEffectKind ===
+      "return_and_reinstall_same_program"
   ) {
     for (const key of [
       "returnedProgramDefinitionId",

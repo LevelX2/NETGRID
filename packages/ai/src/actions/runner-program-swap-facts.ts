@@ -18,15 +18,22 @@ const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 /** Binding facts only; Development decides whether the exchange is useful. */
 export function validateRunnerProgramSwapQuote(action: LegalAction) {
   const q = action.runnerProgramSwapQuote;
+  const kind = action.payload?.cardImplementationEffectKind;
+  const reinstall = kind === "return_and_reinstall_same_program";
   if (
     q === undefined &&
-    action.payload?.cardImplementationEffectKind !==
-      "return_installed_program_then_install_grip_program"
+    !reinstall &&
+    kind !== "return_installed_program_then_install_grip_program"
   )
     return undefined;
   if (
     !q ||
-    Object.keys(q).length !== 11 ||
+    Object.keys(q).length !== (reinstall ? 12 : 11) ||
+    (reinstall &&
+      (action.type !== "play_event" ||
+        q.installCredits !== 0 ||
+        (q.reinstallGuaranteedTagAvoidance !== 0 &&
+          q.reinstallGuaranteedTagAvoidance !== 1))) ||
     q.schemaVersion !== "runner-program-swap-v1" ||
     !text(q.actionId) ||
     q.actionId !== action.actionId ||
@@ -42,7 +49,7 @@ export function validateRunnerProgramSwapQuote(action: LegalAction) {
     q.returnedProgramId !== action.payload?.targetCardId ||
     !text(q.programCardId) ||
     q.programCardId !== action.payload?.secondTargetCardId ||
-    q.returnedProgramId === q.programCardId ||
+    (q.returnedProgramId === q.programCardId) !== reinstall ||
     !text(q.normalInstallActionId) ||
     !Array.isArray(q.removedInstalledCardIds) ||
     q.removedInstalledCardIds.some((id) => !text(id)) ||
@@ -103,9 +110,12 @@ export function currentRunnerProgramSwapFacts(
   const returned = input.playerView.own.rig?.find(
     (c) => c.instanceId === q.returnedProgramId,
   );
-  const target = input.playerView.own.gripOrHq.find(
-    (c) => c.instanceId === q.programCardId,
-  );
+  const reinstall = q.reinstallGuaranteedTagAvoidance !== undefined;
+  const target = reinstall
+    ? returned
+    : input.playerView.own.gripOrHq.find(
+        (c) => c.instanceId === q.programCardId,
+      );
   const card =
     source?.definitionId === undefined
       ? undefined
@@ -131,7 +141,10 @@ export function currentRunnerProgramSwapFacts(
     target.type !== "program" ||
     target.definitionId === undefined ||
     !card ||
-    rule?.kind !== "return_installed_program_then_install_grip_program" ||
+    (reinstall
+      ? rule?.kind !== "return_and_reinstall_same_program"
+      : rule?.kind !== "return_installed_program_then_install_grip_program") ||
+    !rule ||
     action.abilityRef?.sourceCardInstanceId !== source.instanceId ||
     action.abilityRef.sourceAbilityId !==
       canonicalCapabilityId(card.cardDefinitionId, rule.capabilityKey) ||
@@ -150,6 +163,7 @@ export function currentRunnerProgramSwapFacts(
     return undefined;
   return {
     quote: q,
+    reinstall,
     source,
     returned,
     target,
@@ -166,6 +180,7 @@ export function currentRunnerProgramSwapInstallProjection(
   const e = f?.targetCard?.engine;
   if (
     !f ||
+    f.reinstall ||
     !e ||
     action.payload?.runnerProgramTrashBeforeInstall === true ||
     action.payload?.selectedSubtype !== undefined ||
@@ -249,7 +264,10 @@ export function applyRunnerProgramSwapSemantics(
       : card?.engine.runnerProgramSwap;
   if (
     !card ||
-    rule?.kind !== "return_installed_program_then_install_grip_program" ||
+    (q.reinstallGuaranteedTagAvoidance !== undefined
+      ? rule?.kind !== "return_and_reinstall_same_program"
+      : rule?.kind !== "return_installed_program_then_install_grip_program") ||
+    !rule ||
     action.abilityRef?.sourceCardInstanceId !== q.sourceCardId ||
     action.abilityRef.sourceAbilityId !==
       canonicalCapabilityId(card.cardDefinitionId, rule.capabilityKey)
@@ -265,7 +283,9 @@ export function applyRunnerProgramSwapSemantics(
     ),
     evidence: [
       ...candidate.evidence,
-      "Current Engine-bound exchange installs the exact other hand program after its paid return cost",
+      q.reinstallGuaranteedTagAvoidance !== undefined
+        ? "Current Engine-bound reinstall reuses only the public returned program, then incurs a tag"
+        : "Current Engine-bound exchange installs the exact other hand program after its paid return cost",
     ],
   };
 }

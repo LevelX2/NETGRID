@@ -327,6 +327,14 @@ export type CardMechanicalDefinition = {
         installCost: "normal";
         additionalActions: 0;
         visibility: "hidden_info_barrier";
+      }
+    | {
+        kind: "return_and_reinstall_same_program";
+        timing: "owner_main_outside_run";
+        installCost: "free";
+        additionalActions: 0;
+        tagsAfterInstall: 1;
+        visibility: "public";
       };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];

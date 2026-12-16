@@ -63,6 +63,8 @@ export function buildRunnerGripProgramInstallActions(
   id: CardInstanceId,
   options: {
     spendAction: boolean;
+    /** Only set by an Engine-bound incoming free installation. */
+    freeInstall?: boolean;
     from?: "grip" | "program_reserve" | "heap";
     heapDiscount?: number;
     availableProgramCredits?: number;
@@ -96,11 +98,13 @@ export function buildRunnerGripProgramInstallActions(
   )
     return [];
   const price = () =>
-    Math.max(
-      0,
-      runnerInstallCreditCost(state, id, definition) -
-        (options.heapDiscount ?? 0),
-    );
+    options.freeInstall
+      ? 0
+      : Math.max(
+          0,
+          runnerInstallCreditCost(state, id, definition) -
+            (options.heapDiscount ?? 0),
+        );
   const hasClicks = !options.spendAction || state.runner.clicks > 0;
   const availableProgramCredits = () =>
     options.availableProgramCredits ??

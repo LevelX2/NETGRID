@@ -21,7 +21,10 @@ import {
 } from "./runner-draw-install-state";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
-import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
+import {
+  isPaidRunnerProgramSwapInstall,
+  runnerProgramSwapRule,
+} from "./runner-program-swap-state";
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import {
   runnerInstallCreditCost,
@@ -123,6 +126,11 @@ export type InstallCardHost = {
   };
   runner: {
     ensureTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>;
+    addTagAfterFreeProgramReinstall?: (
+      action: LegalAction,
+      sourceDefinitionId: CardDefinitionId,
+      amount: number,
+    ) => void;
     requiresDataFortInstallTarget: (definition: CardDefinition) => boolean;
     startRunnerProgramTrashBeforeInstallChoice: (
       cardId: CardInstanceId,
@@ -219,6 +227,15 @@ export function installCard(
     host.state,
     legalAction,
   );
+  const swap = programSwapInstall
+    ? host.state.pendingRunnerProgramSwap
+    : undefined;
+  const swapRule =
+    swap && runnerProgramSwapRule(host.state, swap.sourceCardId)?.rule;
+  const reinstall =
+    swapRule?.kind === "return_and_reinstall_same_program"
+      ? swapRule
+      : undefined;
   const grantedTradeInstall = isGrantedReserveTradeInstall(
     host.state,
     legalAction,
@@ -281,12 +298,14 @@ export function installCard(
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
   if (legalAction.side === "runner" && !runnerInstallCostsPrepaid) {
-    const installCost = Math.max(
-      0,
-      runnerInstallCreditCost(host.state, cardId, definition) -
-        (heapDiscount ?? 0) -
-        hardwareBundleDiscount,
-    );
+    const installCost = reinstall
+      ? 0
+      : Math.max(
+          0,
+          runnerInstallCreditCost(host.state, cardId, definition) -
+            (heapDiscount ?? 0) -
+            hardwareBundleDiscount,
+        );
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
         legalAction,
@@ -313,10 +332,21 @@ export function installCard(
       cardId,
       definition,
       paidOrigin,
-      (heapDiscount ?? 0) + hardwareBundleDiscount,
+      reinstall
+        ? runnerInstallCreditCost(host.state, cardId, definition)
+        : (heapDiscount ?? 0) + hardwareBundleDiscount,
     );
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
+    if (reinstall && swap) {
+      if (!host.runner.addTagAfterFreeProgramReinstall)
+        throw Error("free_program_reinstall_tag_handler_missing");
+      host.runner.addTagAfterFreeProgramReinstall(
+        legalAction,
+        swap.sourceDefinitionId,
+        reinstall.tagsAfterInstall,
+      );
+    }
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;
