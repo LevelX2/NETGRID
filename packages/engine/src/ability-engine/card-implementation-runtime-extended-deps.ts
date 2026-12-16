@@ -1,4 +1,7 @@
-import type { DistributeAdvancementCountersEffectImplementation } from "./definition-types";
+import type {
+  DistributeAdvancementCountersEffectImplementation,
+  NegotiatedExchangeEffectImplementation,
+} from "./definition-types";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -36,6 +39,17 @@ export type CardImplementationRuntimeExtendedDependencies = {
     state: GameState,
     install: LegalAction,
     discount: number,
+  ) => void;
+  startNegotiatedExchange?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    effect: NegotiatedExchangeEffectImplementation,
+  ) => void;
+  startDamageControlVirusChoice?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
   ) => void;
   canStartCorpHqInstallSequence?: (state: GameState, count: number) => boolean;
   startCorpHqInstallSequence?: (
