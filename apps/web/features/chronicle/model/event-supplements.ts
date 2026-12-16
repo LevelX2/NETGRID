@@ -66,6 +66,25 @@ export function chronicleEventSupplement(
   }
   let hasCompactOutcomes = false;
   if (
+    p.runnerHardwareInstallGrantSpent === true ||
+    p.runnerHardwareInstallGrantBought === true
+  ) {
+    const source = name(
+      firstDefinitionId(p, ["runnerHardwareInstallGrantSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t(
+          p.runnerHardwareInstallGrantSpent === true
+            ? "details.hardwareActionGrantSpent"
+            : "details.hardwareActionGrantBought",
+          { source },
+        ),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (
     typeof p.runnerResourceInstallSurchargeAmount === "number" &&
     typeof p.runnerResourceInstallSurchargeSourceDefinitionIds === "string"
   ) {
@@ -656,6 +675,11 @@ export function chronicleEventSupplement(
     )
       continue;
     if (effect.visibility !== "public") continue;
+    if (
+      effect.kind === "gain_actions" &&
+      effect.reason === "runner_hardware_install_only"
+    )
+      continue;
     if (effect.kind === "counter_change" && effect.counterMutation) {
       outcomes.push(
         chronicleCounterMutationResult(

@@ -206,6 +206,7 @@ export type ActionCapacityRestriction =
   | "unrestricted"
   | "install_only"
   | "program_install_only"
+  | "hardware_install_only"
   | "run_only"
   | "unknown";
 

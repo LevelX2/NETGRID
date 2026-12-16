@@ -1,3 +1,4 @@
+import { grantRunnerHardwareInstallAction } from "../../game/install/runner-hardware-action-grant";
 import type { CardEffectFamilyInput } from "./family-runtime";
 
 export function executeResourceCostLinkEffect(
@@ -122,6 +123,37 @@ export function executeResourceCostLinkEffect(
         ...trash.publicPayload,
         ...gain.publicPayload,
         serverId,
+      });
+      return true;
+    }
+    case "grant_runner_hardware_install_action": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (
+        context.controller !== "runner" ||
+        context.sourceDefinitionId === undefined
+      )
+        throw Error("runner_hardware_install_action_source_unbound");
+      grantRunnerHardwareInstallAction(
+        state,
+        context.sourceCardId,
+        context.sourceDefinitionId,
+      );
+      publicPayload.runnerHardwareInstallGrantBought = true;
+      publicPayload.runnerHardwareInstallGrantSourceDefinitionId =
+        context.sourceDefinitionId;
+      resolvedEffects.push({
+        effectId: publicEffectId(
+          context,
+          index,
+          "runner_hardware_install_grant",
+        ),
+        kind: "gain_actions",
+        visibility: "public",
+        side: "runner",
+        amount: 1,
+        reason: "runner_hardware_install_only",
+        sourceDefinitionId: context.sourceDefinitionId,
+        ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
       });
       return true;
     }

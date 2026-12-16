@@ -1,4 +1,8 @@
 import {
+  assertRunnerHardwareInstallAction,
+  consumeRunnerHardwareInstallAction,
+} from "./runner-hardware-action-grant";
+import {
   agendaSubtypeLicenseChoice,
   runnerAgendaSubtypeLicense,
 } from "./runner-agenda-subtype-license";
@@ -274,7 +278,14 @@ export function installCard(
       heapDiscount < 0)
   )
     throw Error("heap_install_grant_invalid");
+  const grantedHardwareInstall = assertRunnerHardwareInstallAction(
+    host.state,
+    legalAction,
+    cardId,
+    definition,
+  );
   const noAdditionalAction =
+    grantedHardwareInstall ||
     heapDiscount !== undefined ||
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
@@ -372,6 +383,8 @@ export function installCard(
         reinstall.tagsAfterInstall,
       );
     }
+    if (grantedHardwareInstall)
+      consumeRunnerHardwareInstallAction(host.state, legalAction);
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;

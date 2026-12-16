@@ -27,7 +27,8 @@
     "chrysalid_matrix_cm-r009",
     "chrysalid_matrix_cm-r010",
     "chrysalid_matrix_cm-r016",
-    "chrysalid_matrix_cm-r018"
+    "chrysalid_matrix_cm-r018",
+    "chrysalid_matrix_cm-r023"
   ],
   "assets": [
     {
@@ -399,6 +400,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original untitled 1.28:1 landscape image for a fictional 1990s cyberpunk tabletop card Private Kelp Tank, Chrysalid Matrix. Detailed handmade aquarium cut-paper assemblage photographed in soft lighting, translucent sea-glass layers and cotton fibers, handmade textured cyan green palette with rusty brass and warm honey light, quietly intimate rather than glossy. A tiny private basement marine cultivation tank on a patched apartment workbench, tall distinct looping kelp fronds in a thick curved transparent tank, one visible sunlit bead of amber on a stem and a plain glass collection jar connected by visible tube outside. Strong clean aperture, clear negative upper fifth, center focal scene at 58% down. In contrast with neighboring neon figurative halftone and scratchboard. No lettering, numbers, UI, logos, borders, card frame or watermark."
+    },
+    {
+      "id": "cm-r023",
+      "cardId": "card:cm-r023",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r023",
+      "title": {
+        "de": "Pug Underwood, Mechaniker auf eigene Faust",
+        "en": "Pug Underwood, Rogue Mechanic"
+      },
+      "file": "chrysalid_matrix_cm-r023.png",
+      "sha256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape card illustration for the fictional 1990s cyberpunk tabletop card Pug Underwood, Rogue Mechanic, Chrysalid Matrix. Dramatic retro technical comic in hand-inked crosshatch with restrained Prussian blue, magenta workshop shadows and bright off-white filament sparks; visible scratch-filament and strong diagonal perspective. A stocky human lane mechanic in her early 50s wearing protective round work goggles and rolled work sleeves, deftly sliding a replacement broadband expansion board into a chunky portable computer on a basement bench, holding a simple mechanical lever, self-taught improvisation rather than glossy science lab. The hardware installation and hands read clearly at trading-card scale. Upper fifth mostly open dark workshop; main action centered at 58 percent down. Distinct from paper collage and photographic styles. No weapons, no writing or signage, no numerals, no flags, no UI, no logo, no frame or watermark."
     }
   ]
 }
