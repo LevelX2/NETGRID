@@ -3520,7 +3520,7 @@
       "negotiationAgendaAccepted": "{source}: 1 Agendapunkt übertragen. Korp: {corp}; Runner: {runner}. Keine Karten entfernt.",
       "negotiationAgendaAcceptedWithCards": "{source}: 1 Agendapunkt übertragen. Entfernt und exponiert: {cards}. Korp: {corp}; Runner: {runner}.",
       "negotiationExposureOffered": "{source}: Exponierung von {count} Karten angeboten, mit {amount} Credits pro Exponierung für die Korp.",
-      "negotiationExposureDeclined": "{source}: Das Expose-Angebot wurde abgelehnt. Keine Karten exponiert und keine Credits erhalten.",
+      "negotiationExposureDeclined": "{source}: Das Angebot zum Exponieren wurde abgelehnt. Keine Karten exponiert und keine Credits erhalten.",
       "negotiationExposureAccepted": "{source}: Exponiert: {cards}. Gedruckter Ertrag: {base} Credits; dem Korp-Vorrat gutgeschrieben: {gained}. Korp-Vorrat: {credits}.",
       "negotiationExposureAcceptedNone": "{source}: Angenommen. Keine Karten exponiert, also erhält die Korp keine Credits.",
       "negotiationVirusOffered": "{source}: {amount} Credits für die Entfernung von {count} Virusmarkern von der Korp verlangt.",

@@ -1403,7 +1403,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceNegotiationAgendaAcceptKnown:
     "1 Agendapunkt annehmen (zu entfernende Karten: {count}; bekannt: {cards})",
   choicePromptNegotiationExposureTargets:
-    "Binde bis zu fünf installierte Karten an das Expose-Angebot.",
+    "Wähle für dieses Angebot bis zu fünf installierte Karten zum Exponieren.",
   choiceNegotiationExposureAcceptNone:
     "Ohne Exponierung und ohne Credits annehmen",
   choiceNegotiationExposureIce: "{server} ICE {position}",
