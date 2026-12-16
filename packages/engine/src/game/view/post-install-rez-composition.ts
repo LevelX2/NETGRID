@@ -94,6 +94,8 @@ const FAMILIES = {
   corpRunnerDrawDie: "global",
   runnerCentralPileShunt: "global",
   corpFortLastIceLoop: "local",
+  // This protection governs a Runner trash, not the rez of another card.
+  corpFortTrashProtection: "static",
   corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",
@@ -838,6 +840,10 @@ function implementationRefusal(
               controller: true,
             }) ||
               implementation.unique!.kind !== "unique_by_title")) ||
+          (key === "corpFortTrashProtection" &&
+            (!onlyKnownFields(implementation.corpFortTrashProtection!, { kind: true }) ||
+              implementation.corpFortTrashProtection!.kind !==
+                "other_cards_and_return_advanced_root_on_runner_trash")) ||
           (key === "hardwareDeck" && value !== true)
         )
           return "unmodeled_card_mechanics";
