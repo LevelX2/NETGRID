@@ -23,6 +23,7 @@ type Preferences = {
   preferFourAdvanceWindow?: true;
   raceAfterFreePass?: true;
   reuseFinancedFort?: true;
+  preferBankedTransfer?: true;
 };
 const reviewed: Readonly<Record<string, Preferences>> = {
   standard_corp_geplanter_verschleiss: {
@@ -39,6 +40,7 @@ const reviewed: Readonly<Record<string, Preferences>> = {
     sourceHash: "standard-deck:bc253f75",
     opening: "protected_score",
     raceAfterFreePass: true,
+    preferBankedTransfer: true,
     reuseFinancedFort: true,
     economyAgendaFirst: true,
     exposedBankLimit: 2,
@@ -240,6 +242,10 @@ export function buildCorpDeckPlaybook(
       financed && preference?.opening === "protected_score"
         ? ("protected_score" as const)
         : ("balanced" as const),
+    preferBankedTransfer:
+      !!preference?.preferBankedTransfer &&
+      counts.transferSources > 0 &&
+      counts.shortAgendas > 0,
     economyAgendaFirst: !!preference?.economyAgendaFirst && financed,
     exposedBankLimit: banking && preference ? preference.exposedBankLimit : 0,
     avoidUnfundedDiscard:

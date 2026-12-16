@@ -2,7 +2,7 @@ import type { CorpStrategicInput } from "./corp-strategy-choice";
 import type { CorpOfferGoal } from "../simulation/corp-offer-deck";
 import { validateCorpPositionFeatures } from "../simulation/corp-position-features";
 
-export const CORP_STRATEGY_RULE = "corp-strategy-deterministic-v1" as const;
+export const CORP_STRATEGY_RULE = "corp-strategy-deterministic-v2" as const;
 type Context = CorpStrategicInput["context"];
 type Offer = CorpStrategicInput["alternatives"][number];
 const cap = (n: number, limit: number) => Math.min(limit, Math.max(0, n));
@@ -277,6 +277,36 @@ function assess(c: Context, o: Offer) {
   return { parts, slack };
 }
 
+// Narrow marginal value. A prepared pair earns no credit, damage, stop or
+// advancement quote. Only a choice already on the table can gain priority.
+function abilityValue(c: Context, o: Offer) {
+  const a = o.abilities;
+  if (!a) return 0;
+  const saving = o.forecast.reserve?.requiredCredits ?? 0;
+  const backed = o.forecast.remainingCredits.minimum >= saving;
+  const threatened =
+    o.runnerWindow?.known && o.runnerWindow.profile.defenseFirst.terminal;
+  const creditNeed =
+    c.intent.reserve.kind === "credits" && !c.intent.reserve.satisfied;
+  const scoreThreat = o.score?.runnerMatchPoint && !o.protection?.protectsScore;
+  const use = a.live.length ? 6 : a.prepared.length ? 3 : 0;
+  const partner =
+    backed && !threatened && !scoreThreat
+      ? use + (use && a.reviewed ? 2 : 0)
+      : 0;
+  const cash = a.clickPayout && creditNeed ? 3 : 0;
+  const delay = a.laterPayout && creditNeed ? -4 : 0;
+  const sacrifice =
+    (a.sharedCounter && !creditNeed ? -8 : 0) +
+    (a.expiresIncome && !creditNeed ? -3 : 0);
+  const score =
+    a.scoreIncome && backed && o.role === "score" && !scoreThreat && !threatened
+      ? 2
+      : 0;
+  const tempo = a.surplusClicks && o.forecast.steps.length > 1 ? 3 : 0;
+  return partner + cash + delay + sacrifice + score + tempo;
+}
+
 export function explainCorpStrategy(input: CorpStrategicInput) {
   const { context, alternatives } = input;
   if (
@@ -302,7 +332,11 @@ export function explainCorpStrategy(input: CorpStrategicInput) {
           .slice(1)
           .some((s) => s.role === alternatives[i]!.role),
     );
-    const components = { ...parts, opportunity: displaces ? -12 : 0 };
+    const components = {
+      ...parts,
+      opportunity: displaces ? -12 : 0,
+      abilities: abilityValue(context, o),
+    };
     const value = Object.values(components).reduce((a, b) => a + b, 0);
     if (!Number.isFinite(value)) throw Error("corp_strategy:invalid_utility");
     return { value, components };

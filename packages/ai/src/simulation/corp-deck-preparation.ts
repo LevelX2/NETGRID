@@ -6,6 +6,7 @@ import {
   DECK_STRATEGY_PROFILE_ANALYSIS_REVISION,
   type DeckStrategyEvidence,
 } from "../deck-doctrine-strategy";
+import { corpDeckCombinations } from "./corp-deck-combinations";
 import { corpDeckInventory, corpToolGroup } from "./corp-deck-tools";
 import { bindSimulationDecks } from "./simulation-config-helpers";
 
@@ -233,6 +234,7 @@ export function prepareBoundCorpDeck(deck: DeckSnapshot) {
       coverage: context.rolesStatus,
       cardRoles: context.v2Diagnostic.cardRoles,
       inventory,
+      combinations: corpDeckCombinations(inventory),
       playbook: { counts, financed, banking },
       opportunities: opportunities(inventory),
     },

@@ -123,6 +123,8 @@ import { matchTimerDecisionKey, matchTimerScopeLabel } from "./match-timer-ui";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
 
 import { isCardActionSurfaceTarget } from "./card-action-menu-ui";
+import { boardTrashActionProps, isTrashChoice, resourceTrashOption } from "./action-board/trash-targets";
+import { actionPresentationText } from "../i18n/action-presentation";
 
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
 import {
@@ -1033,11 +1035,12 @@ export default function Page() {
     activeMatchWorkspace,
   });
 
-  const activeFieldCardChoiceAction = activeFieldCardChoice
+  const boardChoice = activeView?.pendingChoice;
+  const activeFieldCardChoiceAction = boardChoice
     ? payload?.playerView.legalActions.find(
         (action) =>
           action.type === "resolve_choice" &&
-          action.payload?.choiceId === activeFieldCardChoice.choiceId,
+          action.payload?.choiceId === boardChoice.choiceId,
       )
     : undefined;
   const iceCounterRepairSelection = useIceCounterRepairSelection({
@@ -1343,6 +1346,22 @@ export default function Page() {
   const fieldChoiceCardProps = (card: VisibleCard): FieldChoiceCardProps => {
     if (iceCounterRepairSelection.active)
       return iceCounterRepairSelection.cardProps(card);
+    if (!boardChoice && activeView)
+      return boardTrashActionProps(activeView, selectedActionContext, card.instanceId);
+    if (boardChoice?.presentationKey === "resource_trash_for_credits") {
+      const target = resourceTrashOption(boardChoice, card.instanceId);
+      if (!target || !activeFieldCardChoiceAction) return {};
+      return {
+        choiceShortcut: {
+          icon: "trash",
+          selected: false,
+          disabled: actionInputDisabled,
+          label: actionPresentationText(locale, "actionTrash"),
+          selectedLabel: gameT("removeSelection"),
+          onToggle: () => submitChoiceOption(activeFieldCardChoiceAction, boardChoice.choiceId, target.id),
+        },
+      };
+    }
     const options = fieldChoiceOptionsForCard(card);
     const option = options[0] ?? null;
     if (!option) return {};
@@ -1394,13 +1413,17 @@ export default function Page() {
     ).length;
     const selected = selectedCount > 0;
     const multiOptionCard = optionIds.length > 1;
+    const trash = activeFieldCardChoice && isTrashChoice(activeFieldCardChoice);
     return {
       choiceSelected: selected,
       choiceShortcut: {
         selected,
         disabled: actionInputDisabled,
         onToggle: () => toggleFieldCardChoiceCardOptions(optionIds),
-        label: multiOptionCard
+        ...(trash ? { icon: "trash" as const } : {}),
+        label: trash
+          ? actionPresentationText(locale, "actionTrash")
+          : multiOptionCard
           ? gameT("markSelectionCount", {
               selected: selectedCount,
               total: optionIds.length,
