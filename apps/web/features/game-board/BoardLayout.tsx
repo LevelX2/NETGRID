@@ -1,28 +1,11 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
+import { createContext, useContext, type RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 
 import type { IceOverlap } from "./ice-overlap";
 
-const portraitQuery = "(max-width: 600px) and (orientation: portrait)";
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(portraitQuery);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-export function usePhoneBoard() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(portraitQuery).matches,
-    () => false,
-  );
-}
+export { usePhonePortrait as usePhoneBoard } from "../usePhonePortrait";
 
 export const BoardLayoutContext = createContext<{
   columns: boolean;

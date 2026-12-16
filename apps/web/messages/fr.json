@@ -1481,6 +1481,14 @@
     "cardTypes": "Types de cartes",
     "noResults": "Aucun résultat.",
     "loadingResults": "Chargement des cartes…",
+    "sheet": {
+      "details": "Détails de la carte",
+      "previous": "Carte précédente",
+      "next": "Carte suivante",
+      "expand": "Agrandir la carte",
+      "collapse": "Afficher l’aperçu",
+      "close": "Fermer les détails"
+    },
     "loadingDetail": "Chargement des détails de la carte…",
     "loadFailed": "Impossible de charger les cartes.",
     "yes": "oui",
