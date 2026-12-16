@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { raceValue } from "../plans/corp-position-value";
 import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
@@ -1556,6 +1557,68 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(keep.after.attack).toEqual(second.after.attack);
       expect(keep.after.cash - second.after.cash).toBe(2);
       expect(keep.steps[0]!.type).toBe("gain_credit");
+    },
+  );
+  it("requires an owner review before using the scoring horizon", () => {
+    expect(() =>
+      run({ ...receipts, earlyDefense: true, goalPressure: true }),
+    ).toThrow("corp_strategy:experiment_config");
+    expect(() => run({ ...receipts, planReview: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+  });
+  it(
+    "rechecks the actual agenda site before crediting a last-click install",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "8d16680c719d25e36c40bdf3095a77fa",
+        {
+          corp: deck("standard_corp_neon_escrow"),
+          runner: deck("standard_runner_trq25_p2r_1"),
+        },
+        34,
+      );
+      const c = r.choices.find((x) => x.index === 32)!;
+      const offer = c.options.find(
+        (o) => o.outlook?.steps[0]?.type === "gain_credit",
+      )!.outlook!;
+      expect(offer.review!.refused).toContainEqual({
+        type: "install_card",
+        provider: "score",
+        depth: 2,
+        reason: "corp_last_click_score_install_deferred",
+      });
+      expect(offer.steps.map((s) => s.type)).toEqual([
+        "gain_credit",
+        "gain_credit",
+      ]);
+      const b = offer.after;
+      expect(b.horizon!.draws).toBe(offer.before.horizon!.draws);
+      const race = (
+        draws: number,
+        nextPoints: number,
+        secondPoints: number,
+        terminal = false,
+      ) =>
+        raceValue(7, {
+          ...b,
+          points: 5,
+          runnerPoints: 6,
+          horizon: { draws, nextPoints, secondPoints },
+          attack: { ...b.attack!, terminal },
+        });
+      expect(race(0, 2, 0)).toEqual(race(0, 0, 0));
+      expect(race(1, 0, 2)).toEqual(race(1, 0, 0));
+      expect(race(1, 2, 0)).toBeGreaterThan(race(1, 0, 2));
+      expect(race(2, 0, 2)).toBeGreaterThan(race(2, 0, 1));
+      expect(race(2, 2, 0, true)).toBeLessThan(race(2, 0, 0));
     },
   );
   it("requires bound follow-up offers for the equal-value comparison", () => {

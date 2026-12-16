@@ -29,7 +29,23 @@ type Move = Pick<
   clicksAfter: number;
   financed: boolean;
 };
+type ReviewStep = Pick<CorpTurnOption, "matches">;
+export type PlanCheck = (
+  head: string,
+  path: readonly ReviewStep[],
+  view: Extract<CorpTurnStep, { known: true }>["view"],
+) => (step: ReviewStep, provider: Entry["option"]["provider"]) => string | null;
 export type CorpPositionOutlook = {
+  review?: {
+    checked: number;
+    refused: {
+      depth: number;
+      type: string;
+      provider: Entry["option"]["provider"];
+      reason: string;
+    }[];
+  };
+  goalPressure?: true;
   before: Position;
   after: Position;
   steps: Move[];
@@ -83,6 +99,8 @@ export function positionOutlooks(
   followUpOffers = false,
   incomeActions = false,
   earlyDefense = false,
+  planCheck?: PlanCheck,
+  goalPressure = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -92,6 +110,8 @@ export function positionOutlooks(
     followUpOffers,
     incomeActions,
     earlyDefense,
+    !!planCheck,
+    goalPressure,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -104,6 +124,7 @@ export function positionOutlooks(
     input.playerView,
     forecast.wait(),
     opening,
+    goalPressure,
   );
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
@@ -123,6 +144,8 @@ export function positionOutlooks(
     ),
   );
   const best: CorpPositionOutlook[] = entries.map((_, i) => ({
+    ...(planCheck ? { review: { checked: 0, refused: [] } } : {}),
+    ...(goalPressure ? { goalPressure: true as const } : {}),
     ...(opening ? { earlyDefense: true as const } : {}),
     ...(incomeActions
       ? {
@@ -276,9 +299,49 @@ export function positionOutlooks(
         return rank === null ? [] : [{ move, rank, financed, provider }];
       })
       .sort((a, b) => a.rank - b.rank);
-    const branches = options
-      .filter((x, i, a) => a.findIndex((y) => y.rank === x.rank) === i)
-      .slice(0, 3);
+    // A refused sibling cannot occupy the only branch of its class.
+    const branches: typeof options = [];
+    let inspect: ReturnType<PlanCheck> | undefined;
+    for (const option of options) {
+      if (branches.length === 3) break;
+      if (branches.some((x) => x.rank === option.rank)) continue;
+      const { move } = option;
+      if (
+        planCheck &&
+        (move.type === "install_card" || move.type === "advance_card")
+      ) {
+        const provider =
+          option.provider ??
+          (move.type === "advance_card" ? "score" : undefined);
+        if (!provider || !b.review)
+          throw Error("corp_position:missing_provider");
+        inspect ??= planCheck(head.actionId, n.path, view);
+        const recipient = entries[n.root]!.recipient;
+        // A funding or protection head cannot claim the progress of a
+        // different score project. The next live decision may replan.
+        const switched =
+          recipient &&
+          provider === "score" &&
+          (move.source !== recipient.agenda ||
+            (move.type === "install_card" &&
+              recipient.site !== undefined &&
+              move.server !== recipient.site));
+        const reason =
+          inspect(move, provider) ??
+          (switched ? "score_recipient_changed" : null);
+        b.review.checked++;
+        if (reason !== null) {
+          b.review.refused.push({
+            type: move.type,
+            depth: steps.length + 1,
+            provider,
+            reason: reason.split(":", 1)[0]!,
+          });
+          continue;
+        }
+      }
+      branches.push(option);
+    }
     // Reserve room for the no-sale line, then a second protected target
     // when it fits. The entire comparison still shares 24 transitions.
     if (branches.some((x) => x.move.activation === "ice_sale")) {
@@ -299,7 +362,13 @@ export function positionOutlooks(
           : branches.length
             ? "expanded"
             : "no_successor";
-    const after = positionBoard(input, view, q.runnerWindow, opening);
+    const after = positionBoard(
+      input,
+      view,
+      q.runnerWindow,
+      opening,
+      goalPressure,
+    );
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
     const income = purposeCredits
@@ -311,7 +380,9 @@ export function positionOutlooks(
         : stop === "turn_complete"
           ? 20000
           : 0) +
-      totalPosition(positionDelta(c, before, after, income, opening));
+      totalPosition(
+        positionDelta(c, before, after, income, opening, goalPressure),
+      );
     if (score > quality[n.root]!) {
       quality[n.root] = score;
       Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
