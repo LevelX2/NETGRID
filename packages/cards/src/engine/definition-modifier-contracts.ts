@@ -74,7 +74,7 @@ export type CardRunnerInstallCostModifierImplementation = {
     | {
         cardType: "hardware";
         requiredSubtype: string;
-        excludedSubtype: string;
+        excludedSubtype?: string;
       };
   visibility: Extract<EventVisibilityClass, "public">;
 };

@@ -25,6 +25,21 @@ export function applyPublicCardAbilityContext(
     context.corpOperationSurchargeDefinitionIds =
       legalAction.payload.corpOperationSurchargeDefinitionIds;
   }
+  if (legalAction.payload?.coreRepairResolved === true) {
+    for (const key of [
+      "sourceDefinitionId",
+      "coreRepairBefore",
+      "coreRepairAfter",
+      "coreRepairHandLimitAfter",
+      "coreRepairCreditsPaid",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (typeof value !== "number")
+        throw Error("core_damage_repair_public_receipt_missing");
+      context[key] = value;
+    }
+    context.coreRepairResolved = true;
+  }
   const costTrash = legalAction.payload;
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [

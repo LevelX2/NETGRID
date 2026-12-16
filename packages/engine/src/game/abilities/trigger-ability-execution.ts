@@ -1,3 +1,4 @@
+import { resolveRunnerCoreDamageRepair } from "../turn/runner-core-damage-repair";
 import { openDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
 import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
 import { returnRunnerInstalledCardToGrip } from "../damage/damage-runtime-context";
@@ -174,6 +175,15 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerCoreDamageRepair === true) {
+    resolveRunnerCoreDamageRepair(
+      state,
+      legalAction,
+      host.actions.spendClick,
+      host.credits.spend,
+    );
+    return handled(legalAction);
   }
   if (legalAction.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
     resolveRipCounterRemoval(

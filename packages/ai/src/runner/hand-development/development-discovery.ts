@@ -12,6 +12,7 @@ import {
 import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
+import { coreDamageRepairDevelopments } from "./core-damage-repair";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
 import { runnerCentralMultiaccessRepairDevelopments } from "./central-multiaccess-repair";
@@ -859,6 +860,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...coreDamageRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
     ...runnerHardwareBundleDevelopments(input),

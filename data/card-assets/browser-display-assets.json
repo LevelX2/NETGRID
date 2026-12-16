@@ -6645,6 +6645,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-de-2d071cb456cedd18.webp",
               "sha256": "2d071cb456cedd18cba301bccdf571521ec58156dbf740ccd917af60bb94b157"
             }
+          },
+          {
+            "cardId": 1268,
+            "printingId": "repeat_intrusion_patterns_rip-r057",
+            "title": {
+              "de": "Hardwired, Ripperdoc",
+              "en": "Hardwired, Ripperdoc"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-en-9378ac7592676158.webp",
+              "sha256": "9378ac7592676158ccbef842dff0cb3949082d2c183d63145d9d996b683b711a"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-de-18e302f8673d3bc0.webp",
+              "sha256": "18e302f8673d3bc0e8614405afbeb3fabfbae367ece92f597a7e59fc837d8fdd"
+            }
           }
         ]
       }

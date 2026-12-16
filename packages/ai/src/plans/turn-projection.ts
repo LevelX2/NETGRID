@@ -1,3 +1,4 @@
+import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
 import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
 import {
   currentRunnerReserveTradePreparation,
@@ -623,6 +624,21 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (action.payload?.runnerCoreDamageRepair === true) {
+    const q = coreDamageRepairFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === q.spec.cost.credits &&
+      quoted.clickCost === q.spec.cost.clicks
+    )
+      return {
+        liquidCreditCost: q.spec.cost.credits,
+        boundaryKind: "engine_continuation",
+        handCapacityDelta: 1,
+      };
+    return undefined;
+  }
   if (action.payload?.runnerDiscardPriceInspection === true) {
     const facts = discardPriceHqInspectionFacts(input, action);
     if (

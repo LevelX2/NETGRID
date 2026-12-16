@@ -84,6 +84,7 @@ const subtypeLabels = {
   media: ["Medien", "Media"],
   cop: ["Cop", "Cop"],
   netrunner: ["Netrunner", "Netrunner"],
+  medtech: ["Medtech", "Medtech"],
   fixer: ["Fixer", "Fixer"],
   unique: ["Einzigartig", "Unique"],
   solo: ["Solo", "Solo"],
