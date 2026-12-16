@@ -474,13 +474,16 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
-  if (choice.source === "runner_start.private_inspection_rd_shuffle")
+  if (choice.presentationKey === "corp_shuffle_rd_after_runner_inspection") {
+    if (option.value !== "shuffle" && option.value !== "decline")
+      throw Error("corp_rd_shuffle_presentation_option_missing");
     return actionPresentationText(
       locale,
-      option.id === "shuffle"
+      option.value === "shuffle"
         ? "choiceRunnerInspectionShufflePay"
         : "choiceRunnerInspectionShuffleDecline",
     );
+  }
 
   if (
     isHqBottomCardChoice(choice) &&
@@ -491,9 +494,11 @@ export function choiceOptionPresentationLabel(
     const credits = option.metadata?.creditCost;
     if (typeof credits !== "number")
       throw Error("scored_run_toll_presentation_amount_missing");
+    if (option.value !== "pay" && option.value !== "end")
+      throw Error("scored_run_toll_presentation_option_missing");
     return actionPresentationText(
       locale,
-      option.id === "pay"
+      option.value === "pay"
         ? "choiceScoredRunStartTagTollPay"
         : "choiceScoredRunStartTagTollEnd",
       { credits },

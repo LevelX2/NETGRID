@@ -87,6 +87,7 @@ it("splits the private review from the Corp shuffle, actually spends exactly one
   expect(reaction.pendingChoice).toMatchObject({
     side: "corp",
     source: RUNNER_START_RD_SHUFFLE,
+    presentationKey: "corp_shuffle_rd_after_runner_inspection",
   });
   const options = visibleChoices(reaction, "corp")!;
   expect(options.map((o) => o.id)).toEqual(["shuffle", "decline"]);
