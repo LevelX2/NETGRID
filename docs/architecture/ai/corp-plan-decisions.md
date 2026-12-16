@@ -151,6 +151,57 @@ Bestrafungsfolge und Fallen traten in diesen Starts nicht als eigene
 Angebote auf. Für sie prüfen Modultests die Verarbeitung. Eine Aussage
 über ihre Spielstärke lässt sich daraus nicht ableiten.
 
+### Mehrere Angebote derselben Aufgabe am 16.12.2026
+
+Der [Versuch mit mehreren Wegen je Aufgabe](learned-evaluation.md#mehrere-wege-je-aufgabe)
+erfasst die zehn aktiven Module über 135 reguläre Referenzpartien.
+Bei 1.003 von 1.871 freien Entscheidungen konkurrieren mindestens zwei
+Wege derselben Aufgabe. In 385 davon gibt es nur diese eine Aufgabe.
+Insgesamt bleiben 4.987 Angebote, davon 1.400 über den ersten Vertreter
+je Aufgabe hinaus. Das ist eine Zählung innerhalb der neuen Fenster.
+Die frühere Erhebung von `same_task` verwendete andere Starts und
+eine engere Auswahl.
+
+| Modul | Bereite Instanzen | Ausführbare Einstiege als Ausführer | Als Ziel | Freie Fenster als Ziel | Davon mit mehreren Wegen | Gewählt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wertung | 5.437 | 2.583 | 5.271 | 837 | 186 | 763 |
+| Wertungsfort | 4.562 | 0 | 143 | 121 | 0 | 77 |
+| Verteidigung | 3.161 | 2.938 | 2.538 | 423 | 12 | 175 |
+| Wirtschaft | 12.729 | 11.438 | 9.039 | 1.730 | 670 | 582 |
+| Virusdruck | 9 | 9 | 9 | 2 | 0 | 2 |
+| Bestrafung | 65 | 66 | 69 | 19 | 1 | 19 |
+| Gebundene Ausführung | 3 | 3 | 0 | 0 | 0 | 0 |
+| Fallen und Bluff | 412 | 394 | 409 | 74 | 3 | 36 |
+| Hand und Agenden | 724 | 1.499 | 1.452 | 381 | 225 | 217 |
+| Zugabschluss | 2.331 | 2.331 | 2.331 | 0 | 0 | 0 |
+
+Die ersten drei Zahlenspalten umfassen die Planung einschließlich
+gebundener Fenster. Ein Auftrag kann mehrere ausführbare Anfänge haben.
+Mehrere Ziele können im selben freien Fenster vorkommen. Eine
+Wirtschaftsaktion für eine Wertung zählt als Ausführung der Wirtschaft
+und als Ziel der Wertung. Die letzte Spalte zählt die bisherige Wahl in
+freien Fenstern. Ausführungsfolgen und Zugabschluss sind korrekt von
+der freien Zielwahl ausgeschlossen.
+
+**Welche Vorauswahl bleibt?** Der Vergleich in `scope: "portfolio"`
+behebt die Beschränkung auf eine Linie je Aufgabe in der gemeinsamen
+Auswahl. Er holt keinen schon zuvor verworfenen Bedarf zurück.
+
+- Wertung, Wirtschaft und Handverwaltung liefern regelmäßig Alternativen.
+  Die [Vorbereitung des ICE-Verkaufs](corp-plan-contracts.md#bedingter-ice-verkauf)
+  schließt eine konkret belegte Lücke in der Wirtschaft. Sie verlangt eine
+  andere Berechnung als wiederkehrendes Einkommen.
+- Das Wertungsfort liefert weiterhin höchstens ein eigenes Aufbauziel.
+  Der erste Ansatzpunkt für unterschiedliche freie Orte ist
+  `buildCorpScoringRemoteProjectSignals`. Die Verteidigung liefert trotz
+  423 freien Fenstern mit diesem Ziel nur zwölfmal mehrere Ausführungen.
+  Vor der Übergabe an die Suche sind insbesondere die Reihenfolge der
+  Schutzaufträge und die Wahl von `selectedBand` zu prüfen.
+- Virusdruck, Bestrafung und Fallen kommen als freie Ziele vor. Die
+  Fallzahlen reichen nicht aus, um aus seltenen Mehrfachangeboten einen
+  bestimmten fehlenden Plan abzuleiten. Bei der Bestrafung liegt die
+  freie Wahl in der Kampagne. Die Ausführung bleibt an diese Wahl gebunden.
+
 ## Umfang und Maßstab
 
 Die [Live-Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts)
