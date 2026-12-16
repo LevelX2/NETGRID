@@ -89,6 +89,11 @@ function projectCorpActionRisk(
   action: LegalAction,
   includeAgendaContinuations?: boolean,
   sourceKnowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
+  collect?: (
+    after: GameState,
+    actions: readonly LegalAction[],
+    known: ReadonlyMap<string, VisibleCard["definitionId"]>,
+  ) => void,
 ): CorpActionRiskProjection | undefined {
   if (action.side !== "corp" || action.timingPoint !== "corp_action.main")
     return undefined;
@@ -246,6 +251,7 @@ function projectCorpActionRisk(
       );
     }
   }
+  collect?.(after, _actions, knownAfter);
   return {
     ...binding,
     complete: true,
@@ -381,6 +387,124 @@ function singleDiscardRiskWindow(
     additionalActions: 2,
     projectedView: representative,
     equivalentNonAgendaDiscards: [...state.corp.hq],
+  };
+}
+
+// Branches stay inside the engine. A caller can inspect known consequences,
+// but cannot obtain or dispatch a future command or read the hidden state.
+export type CorpTurnForecast = {
+  version: number;
+  start: (id: string) => CorpTurnStep;
+};
+export type CorpTurnOption = {
+  type: LegalAction["type"];
+  source: string;
+  server: string | null;
+  clicks: number;
+  credits: number;
+  project: () => CorpTurnStep;
+};
+export type CorpTurnStep =
+  | { known: false; reason: string }
+  | {
+      known: true;
+      view: Omit<PlayerView, "legalActions" | "publicEvents">;
+      runnerWindow: CorpRunnerWindowRiskProjection;
+      continuations: readonly CorpTurnOption[];
+      terminal: boolean;
+    };
+
+export function createCorpTurnForecast(state: GameState): CorpTurnForecast {
+  const version = state.stateVersion;
+  let roots: LegalAction[] | undefined;
+  return {
+    version,
+    start(id) {
+      if (
+        version !== state.stateVersion ||
+        state.activeSide !== "corp" ||
+        state.timingPoint !== "corp_action.main" ||
+        state.pendingChoice
+      )
+        throw Error("corp_turn_forecast:stale_request");
+      roots ??= getLegalActions(state, "corp");
+      const action = roots.find((a) => a.actionId === id);
+      if (!action) throw Error("corp_turn_forecast:unbound_head");
+      return branch(state, action, 1);
+    },
+  };
+}
+
+function branch(
+  state: GameState,
+  action: LegalAction,
+  depth: number,
+  knowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
+): CorpTurnStep {
+  if (action.type === "draw_card")
+    return { known: false, reason: "information_boundary" };
+  if (
+    ![
+      "gain_credit",
+      "advance_card",
+      "score_agenda",
+      "install_card",
+      "play_operation",
+      "rez_card",
+    ].includes(action.type)
+  )
+    return { known: false, reason: "outside_forecast" };
+  const continuations: CorpTurnOption[] = [];
+  let terminal = false;
+  const q = projectCorpActionRisk(
+    state,
+    action,
+    false,
+    knowledge,
+    (after, actions, known) => {
+      terminal = after.winner !== null;
+      if (
+        terminal ||
+        depth >= 4 ||
+        after.activeSide !== "corp" ||
+        after.timingPoint !== "corp_action.main"
+      )
+        return;
+      for (const a of actions) {
+        if (
+          a.side !== "corp" ||
+          a.timingPoint !== "corp_action.main" ||
+          (a.type !== "gain_credit" && !known.has(a.source)) ||
+          ![
+            "gain_credit",
+            "advance_card",
+            "score_agenda",
+            "install_card",
+            "play_operation",
+            "rez_card",
+          ].includes(a.type)
+        )
+          continue;
+        continuations.push({
+          type: a.type,
+          source: a.source,
+          server:
+            typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
+          clicks: a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0),
+          credits: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+          project: () => branch(after, a, depth + 1, known),
+        });
+      }
+    },
+  );
+  if (!q) throw Error("corp_turn_forecast:timing");
+  if (!q.complete) return { known: false, reason: q.reason };
+  return {
+    known: true,
+    view: q.projectedView,
+    runnerWindow: q.runnerWindow,
+    continuations,
+    terminal,
   };
 }
 

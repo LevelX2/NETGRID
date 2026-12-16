@@ -80,6 +80,62 @@ function run(
 
 describe("Corp strategic offer comparison before commitment", () => {
   it(
+    "reopens a financed operation with native costs and leaves neutral commands unchanged",
+    { timeout: 120000 },
+    () => {
+      const initial = "954ee87c80a0f6f9531f43a9f8692292";
+      const decks = {
+        corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+        runner: deck("standard_runner_rnd_interface_dig"),
+      };
+      const original = run(undefined, initial, decks, 40);
+      const traced = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          positionPlanning: true,
+          evaluate(x) {
+            const o = x.alternatives.map((t) => t.outlook!);
+            expect(o.reduce((n, t) => n + t.nodes, 0)).toBeLessThanOrEqual(24);
+            expect(o.every((t) => t.steps.length <= 4)).toBe(true);
+            expect(JSON.stringify(o)).not.toMatch(
+              /actionId|instanceId|definitionId|serverId|randomCounter|matchId/,
+            );
+            const scores = evaluateDeterministicCorpStrategy(x);
+            expect(
+              evaluateDeterministicCorpStrategy({
+                ...x,
+                alternatives: [...x.alternatives].reverse(),
+              }),
+            ).toEqual([...scores].reverse());
+            return scores.map(() => 0);
+          },
+        },
+        initial,
+        decks,
+        40,
+      );
+      expect(traced.game.actionSequence.map((s) => s.stateHashAfter)).toEqual(
+        original.game.actionSequence.map((s) => s.stateHashAfter),
+      );
+      const o = traced.choices
+        .find((c) => c.index === 36)!
+        .options.find((x) => x.investment === "prepare_operation")!.outlook!;
+      expect(o.before.cash).toBe(4);
+      expect(o.steps[0]).toMatchObject({ type: "gain_credit", cashAfter: 5 });
+      const financed = o.unlocked.find(
+        (line) => line.length === 2 && line[1]?.type === "play_operation",
+      );
+      expect(financed?.[1]).toMatchObject({
+        type: "play_operation",
+        credits: 5,
+        clicks: 1,
+        financed: true,
+      });
+      expect(financed?.[1]?.cashAfter).toBe(9);
+    },
+  );
+  it(
     "offers a conditional sale separately from ordinary income and binds only the installation",
     { timeout: 90000 },
     () => {

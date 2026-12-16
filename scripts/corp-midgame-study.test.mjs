@@ -71,6 +71,41 @@ test("ability evidence is required, order independent and excludes identity", ()
   assert(result[1] > result[3]);
   input.alternatives.reverse();
   assert.deepEqual(skill.evaluate(more, input), result.reverse());
+  const board = {
+    points: 0,
+    runnerPoints: 1,
+    free: 2,
+    clicks: 2,
+    ice: 1,
+    agendas: 0,
+    progress: 0,
+    nextTurn: 0,
+    secondTurn: 0,
+    attack: null,
+  };
+  for (const o of input.alternatives)
+    o.outlook = {
+      before: board,
+      after: board,
+      steps: [],
+      stop: "information_boundary",
+    };
+  input.alternatives[1].outlook = {
+    before: board,
+    after: { ...board, free: 5, clicks: 0 },
+    steps: [{}, { financed: true }],
+    stop: "turn_complete",
+  };
+  const horizon = skill.vectors(input);
+  assert.equal(horizon[0].length, 100);
+  assert.notDeepEqual(horizon[0].slice(80), horizon[1].slice(80));
+  assert.throws(() => skill.evaluate(more, input));
+  const challenger = skill.train([{ input, left: 0, right: 1, delta: 1 }]);
+  const values = skill.evaluate(challenger, input);
+  input.alternatives.reverse();
+  assert.deepEqual(skill.evaluate(challenger, input), values.reverse());
+  delete input.alternatives[0].outlook;
+  assert.throws(() => skill.vectors(input), /mixed_outlook/);
 });
 function example() {
   const opportunities = [
