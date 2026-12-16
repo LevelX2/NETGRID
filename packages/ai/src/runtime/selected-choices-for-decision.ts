@@ -651,6 +651,32 @@ export function selectedChoicesForDecision(
       "runner_required_end_program_return",
     );
   }
+  if (choice.source === "card_effect.bad_publicity_trade") {
+    const amounts = selectableOptions
+      .filter(
+        (o) =>
+          typeof o.value === "number" &&
+          Number.isSafeInteger(o.value) &&
+          o.value >= 0 &&
+          o.id === `amount_${o.value}`,
+      )
+      .sort((a, b) => Number(b.value) - Number(a.value));
+    const selected = amounts[0];
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The visible Bad Publicity exchange must offer a current payable amount.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [selected.id],
+      "current_bad_publicity_trade",
+    );
+  }
   if (choice.source === "corp.ice_rez_payment")
     return selectedDefenseIceRezPayment(
       input,

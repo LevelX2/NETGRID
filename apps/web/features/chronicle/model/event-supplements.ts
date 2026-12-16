@@ -65,6 +65,31 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.badPublicityTradeResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["badPublicityTradeSourceDefinitionId"]),
+    );
+    const amount = n("badPublicityTradeRemoved"),
+      paid = n("badPublicityTradeAgendaPaid"),
+      gained = n("badPublicityTradeCreditsGained");
+    if (
+      source &&
+      amount !== undefined &&
+      paid !== undefined &&
+      gained !== undefined
+    )
+      return {
+        ...item,
+        title:
+          p.badPublicityTradeMode === "corp_agenda_points"
+            ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
+            : t("details.runnerBadPublicityCreditSwap", {
+                source,
+                amount,
+                gained,
+              }),
+      };
+  }
   if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
     const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
       sourceDefinitionId?: number;

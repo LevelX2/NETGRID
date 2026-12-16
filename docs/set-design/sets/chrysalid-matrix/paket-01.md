@@ -330,3 +330,13 @@ unabhängig von der Nutzung; eine 1 verlangt ein aktuell
 installiertes Programm zurück. Ohne Programme erscheint keine
 leere Wahl.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r020.png).
+
+### CM-C034 · App 1034 · `chrysalid_matrix_cm-c034`
+
+Freiwilliger Rückruf / Voluntary Recall kostet zwei Credits und
+verschiebt einen tatsächlichen Aktionsverzicht auch über den
+Zugwechsel hinweg. Die öffentliche Wahl erlaubt nur tatsächlich
+bezahlbare Agendapunkte bis zur vorhandenen schlechten Publicity,
+einschließlich null. Zahlung und entfernte Publicity werden
+getrennt in der Chronik ausgewiesen.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c034.png).

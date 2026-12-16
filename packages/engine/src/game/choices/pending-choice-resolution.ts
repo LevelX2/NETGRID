@@ -1,4 +1,8 @@
 import {
+  BAD_PUBLICITY_TRADE_SOURCE,
+  resolveBadPublicityTrade,
+} from "./bad-publicity-trade";
+import {
   RUNNER_END_PROGRAM_ROLL_SOURCE,
   resolveRunnerEndProgramRoll,
 } from "../turn/runner-end-program-roll";
@@ -187,6 +191,10 @@ function resolvePendingChoiceDomain(
     if (!host.turn.resumeRunnerEndTurnAfterDamage)
       throw new MissingChoiceResolverError(RUNNER_END_PROGRAM_ROLL_SOURCE);
     host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === BAD_PUBLICITY_TRADE_SOURCE) {
+    resolveBadPublicityTrade(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {

@@ -149,6 +149,9 @@ export type CardEffectExecutionContext = {
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  startBadPublicityTrade?: (
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
   exposeConcealedRunnerResource?: () => CardEffectHiddenInfoResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",
