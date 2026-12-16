@@ -51,6 +51,8 @@ export type ChoicePresentationKey =
   | "corp_printed_fort_advance"
   | "bad_publicity_trade_amount"
   | "runner_hardware_reserve_roll"
+  | "runner_uninstall_two_programs"
+  | "runner_reserved_program_search"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"

@@ -2999,6 +2999,8 @@
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
       "corpBadPublicityPointSwap": "{source} : points de projet payés : {paid}. Mauvaise publicité retirée : {amount}.",
+      "runnerRecombinedInstalled": "{source} : {card} installé. Crédits réservés utilisés : {used}. Rendus à la banque : {returned}.",
+      "runnerRecombinedNotInstalled": "{source} : aucun programme installé. Stack mélangé.",
       "runnerLastCorpScorePayout": "{source} : points de projet marqués au dernier tour de la Corpo : {points}. Crédits gagnés : {gained}.",
       "runnerBadPublicityCreditSwap": "{source} : mauvaise publicité retirée : {amount}. Crédits gagnés : {gained}.",
       "endProgramRoll": "{source} : jet de fin de tour {roll}.",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 27,
+  "setRevision": 28,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -44,6 +44,7 @@
     "chrysalid_matrix_cm-r023",
     "chrysalid_matrix_cm-r026",
     "chrysalid_matrix_cm-r030",
+    "chrysalid_matrix_cm-r031",
     "chrysalid_matrix_cm-r032",
     "chrysalid_matrix_cm-r034",
     "chrysalid_matrix_cm-r035"
@@ -658,6 +659,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original untitled 1.28:1 landscape card art source, fictional 1990s cyberpunk collectible game Chrysalid Matrix, theme of an insider handing out information on a completed corporate project in exchange for funds. Render as deliberate saffron/copper and deep ultramarine woodcut with broad ink gouges and close cropped downtown stock-exchange mezzanine, diagonal night rain along the glass, anonymous pair on split gantries at center low, one lowers a glowing sealed project crystal, the other lifts a battered geometric token purse, sharp silhouettes and distinct large shapes. Add subtle old-paper fiber textures with no recognizable typography, numbers or graphic marks that resemble labels. Not a literal UI; no text, no typography, no logo, no watermark, no border, no frame, no labels, no text-like scribbles."
+    },
+    {
+      "id": "cm-r031",
+      "cardId": "card:cm-r031",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r031",
+      "title": {
+        "de": "Rekombinanter Quellcode",
+        "en": "Recombinant Source Code"
+      },
+      "file": "chrysalid_matrix_cm-r031.png",
+      "sha256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape Chrysalid Matrix 1990s cyberpunk trading-card illustration. Recombinant Source Code rendered as miniature photographic stop-motion craft: tactile cut and stitched celluloid ribbons, clear etched acrylic, copper contact pads and chunky slate tools on a dark espresso workbench. Two dramatically different physical old program strips visibly feed a hand-operated amber splice-jig, from which a single luminous yellow-green memory wafer emerges into a waiting shallow cassette; fingertip shadows at lower edge, close macro angled view, wide deep black upper fifth. Distinct from woodcut, poster, cinematic loading dock or vector graphics. No title, no lettering, symbols resembling lettering, numbers, readouts, interface, labels, watermarks, border, frames or logos."
     },
     {
       "id": "cm-r032",

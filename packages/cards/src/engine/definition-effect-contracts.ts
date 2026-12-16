@@ -134,6 +134,12 @@ export type CardEffectImplementation =
   | MoveTopTrashToGripEffectImplementation
   | MoveTopHostedProgramToGripEffectImplementation
   | SearchStackInstallEffectImplementation
+  | {
+      kind: "uninstall_programs_search_stack_install";
+      uninstallCount: 2;
+      installCreditsRestrictedToSelectedProgram: 2;
+      visibility: "hidden_info_barrier";
+    }
   | ChooseStackOrTrashProgramInstallEffectImplementation
   | LookTopStackShowToCorpThenInstallMatchingEffectImplementation
   | LookTopStackTakeMatchingEffectImplementation

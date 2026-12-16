@@ -15,7 +15,7 @@ export type HiddenZoneSearchRuntimePort = {
     state: GameState,
     cardId: CardInstanceId,
     zone: "heap" | "stack",
-    installCost: "normal" | "free",
+    installCost: "normal" | "free" | "two_reserved_credits",
   ) => boolean;
   hiddenZoneSearchActivationHandlerHost: (
     state: GameState,
@@ -33,7 +33,7 @@ export type HiddenZoneSearchRuntimePort = {
       canInstallRunnerProgramFromZone: (
         cardId: CardInstanceId,
         sourceZone: "heap" | "stack",
-        installCost: "normal" | "free",
+        installCost: "normal" | "free" | "two_reserved_credits",
       ) => boolean;
     };
     runnerMemoryLimit: () => number;
@@ -67,7 +67,7 @@ export type HiddenZoneSearchRuntimePort = {
     state: GameState,
     cardId: CardInstanceId,
     zone: "heap" | "stack",
-    installCost: "normal" | "free",
+    installCost: "normal" | "free" | "two_reserved_credits",
     legalAction: LegalAction,
   ) => boolean;
   revealCorpRdTop: (state: GameState, legalAction: LegalAction) => void;

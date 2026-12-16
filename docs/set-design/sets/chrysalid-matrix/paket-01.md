@@ -357,3 +357,14 @@ liest alle damaligen Wertungsbelege, nicht den späteren
 Punktestand oder bezahlte Agendapunkte. Das gemeinsame
 Limit beider Auszahlungen gilt über alle Exemplare pro Runner-Zug.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r030.png).
+
+### CM-R031 · App 1068 · `chrysalid_matrix_cm-r031`
+
+Rekombinanter Quellcode / Recombinant Source Code verlangt
+genau zwei eigene installierte Programme. Die Instanzen werden
+deinstalliert und in den Stack gemischt; es folgt eine private
+Programmsuche mit der normalen MU-Fortsetzung. Die zwei Credits
+werden direkt auf den Preis der gewählten Installation verrechnet,
+nie in den allgemeinen Vorrat gebucht. Bei einem nicht
+installierbaren Treffer bleibt dessen Identität geheim.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r031.png).

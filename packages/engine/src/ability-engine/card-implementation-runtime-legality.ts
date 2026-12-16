@@ -1,3 +1,4 @@
+import { ownUninstallablePrograms } from "../game/choices/runner-uninstall-for-stack-install";
 import {
   lastCorpTurnScoring,
   runnerAgendaScorePayoutUses,
@@ -51,6 +52,11 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "uninstall_programs_search_stack_install")
+      return (
+        state.activeSide === "runner" &&
+        ownUninstallablePrograms(state).length >= effect.uninstallCount
+      );
     if (effect.kind === "gain_runner_credits_per_last_corp_score")
       return (
         state.activeSide === "runner" &&

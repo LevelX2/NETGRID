@@ -651,6 +651,51 @@ export function selectedChoicesForDecision(
       "runner_required_end_program_return",
     );
   }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_effect.uninstall_two_programs_for_stack_install"
+  ) {
+    const installed = new Set(
+      input.playerView.own.rig?.filter((c) => c.known).map((c) => c.instanceId),
+    );
+    const targets = selectableOptions
+      .filter(
+        (o) =>
+          typeof o.value === "string" &&
+          installed.has(o.value) &&
+          o.id === `card_${o.value}`,
+      )
+      .slice(0, 2);
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      targets.map((o) => o.id),
+      "runner_recombine_two_installed_programs",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source.startsWith("p3_38.search_stack_install:") &&
+    choice.source.includes(":two_reserved_credits:")
+  ) {
+    const candidates = selectableOptions
+      .filter((o) => o.card?.known)
+      .sort((a, b) => {
+        const rank = (o: typeof a) =>
+          o.metadata?.optionKind === "installable_with_reserve" ? 0 : 1;
+        return rank(a) - rank(b) || a.id.localeCompare(b.id);
+      });
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      candidates.slice(0, 1).map((o) => o.id),
+      "runner_recombine_selected_stack_program",
+    );
+  }
   if (choice.source === "card_effect.bad_publicity_trade") {
     const amounts = selectableOptions
       .filter(

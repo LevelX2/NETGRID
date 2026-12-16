@@ -39,6 +39,21 @@ export function applyPublicCardAbilityContext(
   }
 
   if (
+    isCardDefinitionId(legalAction.payload?.runnerRecombinedSourceDefinitionId)
+  ) {
+    for (const key of [
+      "runnerRecombinedSourceDefinitionId",
+      "runnerRecombinedUninstalledDefinitionIds",
+      "runnerRecombinedUninstalledCount",
+      "runnerRecombinedInstallResolved",
+      "runnerRecombinedInstalled",
+      "runnerRecombinedReserveSpent",
+      "runnerRecombinedReserveReturned",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
     isCardDefinitionId(legalAction.payload?.badPublicityTradeSourceDefinitionId)
   ) {
     for (const key of [

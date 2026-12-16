@@ -149,6 +149,7 @@ export type CardEffectExecutionContext = {
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  startRunnerUninstallForStackInstall?: () => CardEffectHiddenInfoResult;
   startBadPublicityTrade?: (
     mode: "corp_agenda_points" | "runner_gain_credits",
   ) => CardEffectHiddenInfoResult;

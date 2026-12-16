@@ -1,4 +1,8 @@
 import {
+  RUNNER_UNINSTALL_FOR_STACK_INSTALL,
+  resolveRunnerUninstallForStackInstall,
+} from "./runner-uninstall-for-stack-install";
+import {
   BAD_PUBLICITY_TRADE_SOURCE,
   resolveBadPublicityTrade,
 } from "./bad-publicity-trade";
@@ -191,6 +195,10 @@ function resolvePendingChoiceDomain(
     if (!host.turn.resumeRunnerEndTurnAfterDamage)
       throw new MissingChoiceResolverError(RUNNER_END_PROGRAM_ROLL_SOURCE);
     host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_UNINSTALL_FOR_STACK_INSTALL) {
+    resolveRunnerUninstallForStackInstall(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === BAD_PUBLICITY_TRADE_SOURCE) {

@@ -65,6 +65,29 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.runnerRecombinedInstallResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerRecombinedSourceDefinitionId"]),
+    );
+    const card = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
+    const used = n("runnerRecombinedReserveSpent");
+    const returned = n("runnerRecombinedReserveReturned");
+    if (source && p.runnerRecombinedInstalled === false)
+      return {
+        ...item,
+        title: t("details.runnerRecombinedNotInstalled", { source }),
+      };
+    if (source && card && used !== undefined && returned !== undefined)
+      return {
+        ...item,
+        title: t("details.runnerRecombinedInstalled", {
+          source,
+          card,
+          used,
+          returned,
+        }),
+      };
+  }
   if (p.runnerLastCorpScorePayout === true) {
     const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
     const points = n("runnerLastCorpScoredPoints");
