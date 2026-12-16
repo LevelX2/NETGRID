@@ -1,4 +1,8 @@
 import {
+  RUNNER_TEMPORARY_CONNECTION_CHOICE,
+  resolveRunnerTemporaryConnectionChoice,
+} from "./runner-stack-connection-choice";
+import {
   RUNNER_UNINSTALL_FOR_STACK_INSTALL,
   resolveRunnerUninstallForStackInstall,
 } from "./runner-uninstall-for-stack-install";
@@ -195,6 +199,10 @@ function resolvePendingChoiceDomain(
     if (!host.turn.resumeRunnerEndTurnAfterDamage)
       throw new MissingChoiceResolverError(RUNNER_END_PROGRAM_ROLL_SOURCE);
     host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_TEMPORARY_CONNECTION_CHOICE) {
+    resolveRunnerTemporaryConnectionChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === RUNNER_UNINSTALL_FOR_STACK_INSTALL) {

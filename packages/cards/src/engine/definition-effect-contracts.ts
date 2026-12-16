@@ -135,6 +135,12 @@ export type CardEffectImplementation =
   | MoveTopHostedProgramToGripEffectImplementation
   | SearchStackInstallEffectImplementation
   | {
+      kind: "install_temporary_stack_connection";
+      installCost: "free";
+      shuffleAfterwards: true;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "uninstall_programs_search_stack_install";
       uninstallCount: 2;
       installCreditsRestrictedToSelectedProgram: 2;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 28,
+  "setRevision": 29,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -47,7 +47,8 @@
     "chrysalid_matrix_cm-r031",
     "chrysalid_matrix_cm-r032",
     "chrysalid_matrix_cm-r034",
-    "chrysalid_matrix_cm-r035"
+    "chrysalid_matrix_cm-r035",
+    "chrysalid_matrix_cm-r036"
   ],
   "assets": [
     {
@@ -719,6 +720,21 @@
       "width": 1418,
       "height": 1109,
       "prompt": "One original unlabelled 1.28:1 landscape card illustration for the fictional 1990s tabletop cyberpunk card Requisition Form Rebuild. A dramatic near-future paper archive and mechanical restitution scanner in a green-gray filing vault, viewed from above at a shallow angle. A single damaged blank translucent dossier is reconstructed from five visibly different perforated pieces transported along five thin beams, converging at an angled center area; no writing or glyphs on any fragment, only punched geometry. Style: hand-cut underground zine collage in muted phosphor moss, vivid salmon highlights, warm kraft paper and grainy charcoal, matte texture, compelling silhouette and restrained clutter, top fifth quiet. Make the focal dossier low enough for a card cropping window. No text, numbers, labels, brand, code, documents with real data, screen UI, borders or watermark."
+    },
+    {
+      "id": "cm-r036",
+      "cardId": "card:cm-r036",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r036",
+      "title": {
+        "de": "Ein Freund eines Freundes eines Freundes",
+        "en": "Friend of a Friend of a Friend"
+      },
+      "file": "chrysalid_matrix_cm-r036.png",
+      "sha256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original unlettered 1.28:1 landscape illustration for a fictional 1990s cyberpunk card game. Friend of a Friend of a Friend: moody large-format staged photograph with heavy imperfect silver-grain black-and-white shadows, a little lime sodium light and faded violet highlights. Nighttime noodle bar inside an elevated rail station, an anonymous contact in a worn pale coat briefly steps out of a passing train, two separate intermediaries visible through successive window frames leave quietly in opposite directions; one discreetly slides a small metal data token under a saucer toward a waiting hand. The coat, hand and token are clear hero shapes, low in central 70% of picture, top fifth dark awning. No signage or lettering, no words, dates, symbols resembling text, logo, watermark, UI, black outer border or framing."
     }
   ]
 }

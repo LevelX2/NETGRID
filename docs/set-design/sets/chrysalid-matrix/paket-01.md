@@ -274,6 +274,8 @@ Leere Auswahl ist zulässig. Normale Expose-Verhinderung bleibt
 wirksam, und erst erfolgreich exponierte Karten werden öffentlich.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r035.png).
 
+## Gruppe 5 · Spuren, Hardware und Programminstallation
+
 ### CM-C007 · App 1007 · `chrysalid_matrix_cm-c007`
 
 Hintergrundanalyse / Background Profiler prüft Tags getrennt beim
@@ -331,6 +333,8 @@ installiertes Programm zurück. Ohne Programme erscheint keine
 leere Wahl.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r020.png).
 
+## Gruppe 6 · Publicity, Wirtschaft und Kontakte
+
 ### CM-C034 · App 1034 · `chrysalid_matrix_cm-c034`
 
 Freiwilliger Rückruf / Voluntary Recall kostet zwei Credits und
@@ -368,3 +372,14 @@ werden direkt auf den Preis der gewählten Installation verrechnet,
 nie in den allgemeinen Vorrat gebucht. Bei einem nicht
 installierbaren Treffer bleibt dessen Identität geheim.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r031.png).
+
+### CM-R036 · App 1073 · `chrysalid_matrix_cm-r036`
+
+Ein Freund eines Freundes eines Freundes / Friend of a Friend of
+a Friend installiert genau den gewählten Kontakt aus dem Stack
+kostenlos und mischt danach. Die Rückkehr am Zugende gilt nur für
+dieselbe laufende Installation: Der erste Abgang löscht die
+Bindung, auch wenn die physische Karte erneut installiert wird.
+Eine unaufgedeckte verborgene Ressource bleibt auch bei ihrer
+Rückkehr namentlich geschützt.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r036.png).

@@ -80,6 +80,20 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
       mergePublicPayload(publicPayload, moveResult.publicPayload);
       return true;
     }
+    case "install_temporary_stack_connection": {
+      if (
+        effect.installCost !== "free" ||
+        effect.shuffleAfterwards !== true ||
+        effect.visibility !== "hidden_info_barrier" ||
+        !context.startRunnerTemporaryConnectionChoice
+      )
+        throw Error("runner_temporary_stack_connection_effect_invalid");
+      mergePublicPayload(
+        publicPayload,
+        context.startRunnerTemporaryConnectionChoice().publicPayload,
+      );
+      return true;
+    }
     case "uninstall_programs_search_stack_install": {
       if (
         effect.uninstallCount !== 2 ||

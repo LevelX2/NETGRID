@@ -1,3 +1,4 @@
+import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
 import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
 import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
@@ -301,6 +302,7 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     if (side === "runner") {
       if (advanceRunnerEndProgramRoll(state, legalAction)) return;
+      resolveTemporaryConnectionReturns(state, legalAction);
       expireRunnerHardwareInstallAction(state);
       expireRunnerHardwareReserve(state, legalAction);
       delete state.paidScoredFortIceStrength;

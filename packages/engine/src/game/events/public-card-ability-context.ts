@@ -17,6 +17,27 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    isCardDefinitionId(
+      legalAction.payload?.runnerTemporaryConnectionSourceDefinitionId,
+    )
+  ) {
+    for (const key of [
+      "runnerTemporaryConnectionSourceDefinitionId",
+      "runnerTemporaryConnectionInstallResolved",
+      "runnerTemporaryConnectionInstalled",
+      "runnerTemporaryConnectionDefinitionId",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    typeof legalAction.payload?.runnerTemporaryConnectionReturnsJson ===
+    "string"
+  )
+    context.runnerTemporaryConnectionReturnsJson =
+      legalAction.payload.runnerTemporaryConnectionReturnsJson;
+
+  if (
     legalAction.type === "score_agenda" &&
     legalAction.side === "corp" &&
     typeof legalAction.payload?.corpAgendaPointsAtScore === "number" &&

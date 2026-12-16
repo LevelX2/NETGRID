@@ -97,6 +97,18 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
+  if (
+    state.temporaryRunnerConnectionReturns?.some(
+      (entry) => entry.cardId === cardId,
+    )
+  ) {
+    state.temporaryRunnerConnectionReturns =
+      state.temporaryRunnerConnectionReturns.filter(
+        (entry) => entry.cardId !== cardId,
+      );
+    if (!state.temporaryRunnerConnectionReturns.length)
+      delete state.temporaryRunnerConnectionReturns;
+  }
   removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
   if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;

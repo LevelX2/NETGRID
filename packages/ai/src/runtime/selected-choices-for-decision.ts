@@ -653,6 +653,25 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "runner" &&
+    choice.source === "runner_effect.stack_temporary_connection"
+  ) {
+    const options = selectableOptions.filter(
+      (o) =>
+        o.card?.known &&
+        typeof o.value === "string" &&
+        o.id === `card_${o.value}`,
+    );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      options.slice(0, 1).map((o) => o.id),
+      "runner_install_exact_temporary_connection",
+    );
+  }
+  if (
+    input.side === "runner" &&
     choice.source === "runner_effect.uninstall_two_programs_for_stack_install"
   ) {
     const installed = new Set(

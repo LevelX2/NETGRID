@@ -619,6 +619,11 @@ export type GameState = {
   runnerDrawSequence?: RunnerDrawSequence;
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
+  /** Cancelled on the first departure, even if the same physical card is installed again. */
+  temporaryRunnerConnectionReturns?: {
+    cardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+  }[];
   eventModificationWindow?: EventModificationWindow;
   replacementWindow?: ReplacementWindow;
   runnerTagAvoidanceCredits?: number;

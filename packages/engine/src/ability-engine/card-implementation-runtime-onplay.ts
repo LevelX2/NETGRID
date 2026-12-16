@@ -1,3 +1,4 @@
+import { startRunnerTemporaryConnectionChoice } from "../game/choices/runner-stack-connection-choice";
 import { startRunnerUninstallForStackInstall } from "../game/choices/runner-uninstall-for-stack-install";
 import { startBadPublicityTrade } from "../game/choices/bad-publicity-trade";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
@@ -402,6 +403,13 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startRunnerTemporaryConnectionChoice: () =>
+        startRunnerTemporaryConnectionChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
       startRunnerUninstallForStackInstall: () =>
         startRunnerUninstallForStackInstall(
           state,

@@ -795,6 +795,8 @@ function cardChoiceEffectHint(
     return t("effect.sneakFreeMu");
   }
   const heapPositionHint = cardChoiceHeapPositionHint(choice);
+  if (presentation?.destination === "install_resource")
+    return t("effect.installTemporaryConnection");
   if (resolution?.destination === "install_program") {
     return t("effect.installProgram", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",
