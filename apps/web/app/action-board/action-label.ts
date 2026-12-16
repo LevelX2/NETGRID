@@ -85,6 +85,25 @@ export function actionButtonLabel(
 ): string {
   if (
     action.type === "install_card" &&
+    action.payload?.runnerHardwareInstallReservePayment === true
+  ) {
+    const amount = action.payload.runnerInstallPaymentHostedCredits;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("hardware_install_reserve_payment_label_unbound");
+    return actionPresentationText(
+      locale,
+      amount
+        ? "actionInstallHardwareWithBits"
+        : "actionInstallHardwareWithoutBits",
+      { amount },
+    );
+  }
+  if (
+    action.type === "install_card" &&
     action.payload?.runnerDeckInstallPayment === true
   ) {
     const amount = action.payload.runnerInstallPaymentHostedCredits;

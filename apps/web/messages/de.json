@@ -2997,6 +2997,8 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "hardwareReserveRoll": "{source}: Wurf {roll}, {amount} reservierte Hardware-Credits.",
+      "hardwareReserveRollDeclined": "{source}: Auf den Würfelwurf verzichtet.",
       "concealedRunnerResourceExposed": "{source}: Die verborgene Ressource {target} wurde exponiert.",
       "scopedFortExposure": "{source}: {count, plural, =0 {Keine Karte wurde exponiert} one {# Karte wurde exponiert} other {# Karten wurden exponiert}}.",
       "runStartSelfIceMoved": "{source} rückt für 1 Credit an die äußerste ICE-Position eines anderen Forts.",

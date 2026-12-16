@@ -1,3 +1,4 @@
+import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
 import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
@@ -293,6 +294,7 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     if (side === "runner") {
       expireRunnerHardwareInstallAction(state);
+      expireRunnerHardwareReserve(state, legalAction);
       delete state.paidScoredFortIceStrength;
       const flags = ensureRunnerTurnFlags(state);
       resolveRunnerRunHistoryEndTurnIncome(state, legalAction);

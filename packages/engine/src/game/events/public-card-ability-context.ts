@@ -17,6 +17,27 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    isCardDefinitionId(
+      legalAction.payload?.runnerHardwareReserveRollSourceDefinitionId,
+    )
+  ) {
+    for (const key of [
+      "runnerHardwareReserveRollSourceDefinitionId",
+      "runnerHardwareReserveRollDeclined",
+      "runnerHardwareReserveRollDie",
+      "runnerHardwareReserveCreditsLoaded",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    typeof legalAction.payload?.runnerHardwareReserveCreditsExpiredJson ===
+    "string"
+  )
+    context.runnerHardwareReserveCreditsExpiredJson =
+      legalAction.payload.runnerHardwareReserveCreditsExpiredJson;
+
+  if (
     legalAction.payload?.concealedRunnerResourceExposed === true &&
     isCardDefinitionId(legalAction.payload.sourceDefinitionId) &&
     isCardDefinitionId(legalAction.payload.publicRevealDefinitionId)

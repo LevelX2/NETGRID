@@ -1,3 +1,4 @@
+import { openRunnerHardwareReserveRoll } from "../turn/runner-hardware-reserve-roll";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
@@ -550,6 +551,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyStartTurnRandomEffectTables(state, effects, sourceId);
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openRunnerHardwareReserveRoll(state, sourceId)) return;
     if (openReserveTrade(state, sourceId, deps)) return;
     const implementation = cardImplementationForDefinitionId(
       definitionFor(state, sourceId).id,

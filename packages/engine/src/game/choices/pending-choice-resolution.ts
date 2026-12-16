@@ -1,4 +1,8 @@
 import {
+  RUNNER_HARDWARE_RESERVE_ROLL_SOURCE,
+  resolveRunnerHardwareReserveRoll,
+} from "../turn/runner-hardware-reserve-roll";
+import {
   INSTALLED_ICE_SWAP_SOURCE,
   SWAPPED_ICE_OPTIONAL_REZ_SOURCE,
 } from "../play/installed-ice-swap-then-rez";
@@ -167,6 +171,11 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveInstalledIceSwapChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveInstalledIceSwapChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_HARDWARE_RESERVE_ROLL_SOURCE) {
+    resolveRunnerHardwareReserveRoll(state, legalAction, playerAction);
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
     return;
   }
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {

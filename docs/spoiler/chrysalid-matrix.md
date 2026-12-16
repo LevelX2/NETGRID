@@ -417,7 +417,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 #### CM-R002 · Diagnoseagent / Diagnostic Agent
 
-**Programm – AI / Random** · Installation 0 · MU 1 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 2
+**Programm – AI / Random** · Installation 0 · MU 1 · Common · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 2
 
 **DE** Zu Beginn jedes deiner Züge darfst du einen Würfel werfen. Lege bei 1, 2 oder 3 [1] aus der Bank auf den Diagnoseagenten, bei 4 oder 5 [2] und bei 6 [3]. Verwende diese Credits nur zur Installation von Hardware. Gib am Ende deines Zuges alle ungenutzten Credits davon an die Bank zurück.
 

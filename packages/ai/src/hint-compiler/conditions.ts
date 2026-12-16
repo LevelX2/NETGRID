@@ -260,7 +260,11 @@ export function deriveConditions(
       conditions.push({ kind: "requires_damage" });
     if (engine.tagPreventionSources !== undefined)
       conditions.push({ kind: "requires_prevention_window" });
-    if (engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table")
+    if (
+      engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table" ||
+      engine.runnerUtilityLongtail?.kind ===
+        "optional_start_turn_hardware_credit_roll"
+    )
       conditions.push({ kind: "requires_start_of_turn" });
   }
   return uniqueConditions(conditions);

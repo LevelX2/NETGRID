@@ -115,6 +115,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionFinishAccess: "Finish access",
   actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
   actionInstallDeckWithoutBits: "Install deck without deck-install bits",
+  actionInstallHardwareWithBits:
+    "Install hardware using {amount} reserved bits",
+  actionInstallHardwareWithoutBits: "Install hardware without reserve",
+  tooltipHardwareInstallCredits: "{amount} bits, only for installing hardware.",
   tooltipDeckInstallCredits: "{amount} bits, only for installing a deck.",
   actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
   actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
@@ -974,6 +978,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Deck mit {amount} Deck-Installations-Bits installieren",
   actionInstallDeckWithoutBits:
     "Deck ohne Deck-Installations-Bits installieren",
+  actionInstallHardwareWithBits:
+    "Hardware mit {amount} reservierten Bits installieren",
+  actionInstallHardwareWithoutBits: "Hardware ohne Reserve installieren",
+  tooltipHardwareInstallCredits:
+    "{amount} Bits, nur zum Installieren von Hardware.",
   tooltipDeckInstallCredits: "{amount} Bits, nur zum Installieren eines Decks.",
   actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
   actionDeclineAgendaForCredits:
@@ -1848,6 +1857,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer le deck avec {amount} bits d’installation de deck",
   actionInstallDeckWithoutBits:
     "Installer le deck sans bits d’installation de deck",
+  actionInstallHardwareWithBits:
+    "Installer le matériel avec {amount} bits réservés",
+  actionInstallHardwareWithoutBits: "Installer le matériel sans réserve",
+  tooltipHardwareInstallCredits:
+    "{amount} bits réservés à l’installation de matériel.",
   tooltipDeckInstallCredits:
     "{amount} bits réservés à l’installation d’un deck.",
   actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",
