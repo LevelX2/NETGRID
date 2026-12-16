@@ -236,6 +236,11 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {
+      kind: "recurring_liquid_counter_pool";
+      counterType: Extract<CounterType, "quality">;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "recurring_trace_credit_pool";
       amount: 1;
       counterType: Extract<CounterType, "bit">;

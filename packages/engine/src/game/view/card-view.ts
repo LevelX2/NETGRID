@@ -1048,6 +1048,7 @@ function specialCounterDisplays(
         ["term", "Term-Marker", "status_marker"],
         ["kludge", "Kludge-Marker", "status_marker"],
         ["drip", "Drip-Counter", "status_marker"],
+        ["quality", "Qualitätsmarker", "spendable"],
         ["boon", "Bonusmarker", "spendable"],
         ["pdca", "PDCA-Counter", "spendable"],
         ["franchise", "Franchisemarker", "spendable"],

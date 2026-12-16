@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 107 spielbar · 47 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 108 spielbar · 46 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 61 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 62 von 77 Karten spielbar
 
 ### Agenda
 
@@ -664,7 +664,7 @@ If a Runner trashes Damage Control Center, remove up to 4 Bad Publicity points.
 
 #### RIP-C058 · ESA-Qualitätsorganisation / ESA Quality Organization
 
-**Node** · Rez 0 · Trashkosten 2 · Common · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 2
+**Node** · Rez 0 · Trashkosten 2 · Common · [ID 1158](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 2
 
 **DE** Lege beim Rezzen dieser Node einen Qualitätsmarker darauf. Verwendest du den Marker, ersetze ihn zu Beginn deines nächsten Zuges.<br>
 Qualitätsmarker: Erhalte [1].

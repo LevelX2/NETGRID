@@ -1194,4 +1194,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1275, "look_corp_rd_per_copy_then_offer_shuffle"],
   [1145, "corp_utility_trash_cybernetics_then_damage"],
   [1150, "corp_utility_grant_runner_run_quota"],
+  [1158, "abilities_activated_corp_quality_counter_credit"],
+  [1158, "corp_utility_recurring_liquid_counter_pool"],
 ];

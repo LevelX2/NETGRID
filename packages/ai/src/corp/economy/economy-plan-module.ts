@@ -672,6 +672,7 @@ export function corpEconomyPriorityClass(
     signal.kind === "develop_campaign" &&
     signal.phase === "rez" &&
     (signal.cadence.kind === "counter_cashout_development" ||
+      signal.cadence.kind === "renewable_counter_on_rez" ||
       signal.cadence.kind === "fixed_source_cashout")
   )
     return "P4";

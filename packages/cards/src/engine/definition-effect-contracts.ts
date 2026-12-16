@@ -706,7 +706,7 @@ export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
   counterType: Extract<
     CounterType,
-    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
   >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;

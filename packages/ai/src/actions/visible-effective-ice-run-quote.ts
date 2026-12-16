@@ -115,6 +115,7 @@ const TRACE_COUNTER_TYPES = {
   kludge: true,
   term: true,
   drip: true,
+  quality: true,
   strain: true,
   puzzle: true,
   acid: true,

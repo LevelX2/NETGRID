@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import type {
   CardInstanceId,
   CounterType,
@@ -203,7 +204,7 @@ export function advancementCounterCostForActivatedAbility(
 export function sourceCounterCostsForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): Array<{
-  counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
+  counterType: Extract<CounterType, "boon" | "remap" | "rebuild" | "quality">;
   amount: number;
 }> {
   return ability.costs
@@ -417,6 +418,28 @@ export function payActivatedCardImplementationCosts(
       ...(source.counters ?? {}),
       [cost.counterType]: counters - cost.amount,
     };
+    if (cost.counterType === "quality") {
+      const utility = cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.corpUtility;
+      if (
+        side !== "corp" ||
+        source.controller !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        !source.rezzed ||
+        utility?.kind !== "recurring_liquid_counter_pool" ||
+        utility.counterType !== cost.counterType
+      )
+        throw Error("corp_liquid_counter_spend_unbound");
+      const due =
+        (source.spentQualityCountersAwaitingRefresh ?? 0) + cost.amount;
+      if (!Number.isSafeInteger(due) || due <= 0)
+        throw Error("corp_liquid_counter_refill_amount_invalid");
+      source.spentQualityCountersAwaitingRefresh = due;
+      publicPayload.counterType = cost.counterType;
+      publicPayload.removedCounterAmount = cost.amount;
+      publicPayload.remainingCounters = counters - cost.amount;
+    }
   }
   if (sacrifice) {
     const targetDefinition = deps.definitionFor(state, sacrifice);

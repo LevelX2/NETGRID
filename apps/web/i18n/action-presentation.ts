@@ -285,6 +285,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeKludge: "Kludge",
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
+  actionSpendQualityCounter: "Spend a quality counter: gain 1 credit",
+  badgeQuality: "Quality",
+  tooltipQuality:
+    "Quality counters: {amount}. Spend a counter for a regular credit; replace it at the start of the next Corp turn.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Drip counters: {amount}. At the start of the Runner’s turn, Lucidrine™ Drip Feed adds one counter and grants an action. If there are already two, remove both and take 1 unpreventable brain damage instead.",
@@ -1104,6 +1108,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
+  actionSpendQualityCounter: "Qualitätsmarker ausgeben: 1 Credit erhalten",
+  badgeQuality: "Qualität",
+  tooltipQuality:
+    "{amount} Qualitätsmarker. Für einen Marker erhältst du einen frei verfügbaren Credit. Der Marker wird zum nächsten Korp-Zug ersetzt.",
   badgeDrip: "Drip",
   tooltipDrip:
     "{amount} Drip-Counter. Zu Beginn des Runnerzugs legt die Lucidrine-Tropfinfusion einen Counter dazu und gewährt eine Aktion. Liegen bereits zwei darauf, verliert sie beide und der Runner erleidet stattdessen 1 unverhinderbaren Hirnschaden.",
@@ -1935,6 +1943,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+  actionSpendQualityCounter: "Dépenser un marqueur qualité : gagner 1 crédit",
+  badgeQuality: "Qualité",
+  tooltipQuality:
+    "Marqueurs qualité : {amount}. Dépensez un marqueur pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Marqueurs Drip : {amount}. Au début du tour du Runner, Lucidrine™ Drip Feed ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",

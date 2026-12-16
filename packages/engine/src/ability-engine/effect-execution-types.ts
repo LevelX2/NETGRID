@@ -73,7 +73,7 @@ export type CardEffectExecutionContext = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
     >,
     amount: number,
   ) => CardEffectCounterResult;
@@ -304,6 +304,7 @@ export type CardEffectCounterResult = {
     | "puzzle"
     | "acid"
     | "leech"
+    | "quality"
     | "pipe"
   >;
   countersAfter: number;

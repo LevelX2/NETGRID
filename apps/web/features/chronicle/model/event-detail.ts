@@ -309,6 +309,29 @@ function corpHardwareThenDamageDetail(
   );
 }
 
+function qualityCounterCashoutDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  if (facts.s("counterType") !== "quality") return;
+  const spent = facts.n("removedCounterAmount");
+  if (spent === undefined) return;
+  const remaining = facts.n("remainingCounters");
+  const gain = facts.n("gainedCredits");
+  if (
+    remaining === undefined ||
+    gain === undefined ||
+    !facts.sourceId ||
+    !facts.name(facts.sourceId)
+  )
+    throw Error("chronicle_quality_counter_cashout_receipt_invalid");
+  return facts.say(
+    "qualityCounterSpent",
+    { spent, remaining, gain },
+    undefined,
+    "economy",
+  );
+}
+
 function runnerRunQuotaDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -375,7 +398,8 @@ export function chronicleEventDetail(
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
   const base = appendEventDetail(
-    runnerRunQuotaDetail(facts) ??
+    qualityCounterCashoutDetail(facts) ??
+      runnerRunQuotaDetail(facts) ??
       corpHardwareThenDamageDetail(facts) ??
       baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
