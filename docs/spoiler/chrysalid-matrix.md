@@ -749,7 +749,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R031 · Rekombinanter Quellcode / Recombinant Source Code
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**Prep** · Spielkosten 0 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r031_recombinant-source-code.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** Deinstalliere zwei deiner installierten Programme und mische sie in deinen Stack. Durchsuche dann deinen Stack nach einem Programm und erhalte [2], die du nur zur Installation dieses Programms verwenden darfst. Installiere es, falls möglich. Mische es andernfalls in deinen Stack. Mische anschließend deinen Stack. Gib den ungenutzten Anteil der [2] an die Bank zurück.
 

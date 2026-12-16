@@ -3,6 +3,10 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  choiceRunnerReservedProgramSearch:
+    "Choose a program from the stack. Up to 2 credits are reserved for its installation only.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Uninstall two different programs and shuffle them into the stack",
   choicePromptRunnerHardwareReserveRoll:
     "Roll for hardware installation credits?",
   choiceHardwareReserveRoll: "Roll the die",
@@ -870,6 +874,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choiceRunnerReservedProgramSearch:
+    "Wähle ein Programm aus dem Stack. Bis zu 2 Credits sind nur für seine Installation reserviert.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Zwei verschiedene Programme deinstallieren und in den Stack mischen",
   choicePromptRunnerHardwareReserveRoll: "Für Hardware-Credits würfeln?",
   choiceHardwareReserveRoll: "Würfeln",
   choiceHardwareReserveSkip: "Nicht würfeln",
@@ -1759,6 +1767,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choiceRunnerReservedProgramSearch:
+    "Choisir un programme dans le Stack. Jusqu’à 2 crédits sont réservés uniquement à son installation.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Désinstaller deux programmes différents et les mélanger dans le Stack",
   choicePromptRunnerHardwareReserveRoll:
     "Lancer le dé pour obtenir des crédits d’installation de matériel ?",
   choiceHardwareReserveRoll: "Lancer le dé",

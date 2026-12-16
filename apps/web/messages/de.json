@@ -2999,6 +2999,8 @@
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
       "corpBadPublicityPointSwap": "{source}: Agendapunkte bezahlt: {paid}. Schlechte Publicity entfernt: {amount}.",
+      "runnerRecombinedInstalled": "{source}: {card} installiert. Reservierte Credits genutzt: {used}. Zurück an die Bank: {returned}.",
+      "runnerRecombinedNotInstalled": "{source}: Kein Programm installiert. Stack gemischt.",
       "runnerLastCorpScorePayout": "{source}: Im letzten Korp-Zug erzielte Agendapunkte: {points}. Erhaltene Credits: {gained}.",
       "runnerBadPublicityCreditSwap": "{source}: Schlechte Publicity entfernt: {amount}. Erhaltene Credits: {gained}.",
       "endProgramRoll": "{source}: Zugendwurf {roll}.",
