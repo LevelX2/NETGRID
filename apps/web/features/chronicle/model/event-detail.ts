@@ -103,7 +103,10 @@ import {
   breakerOutcomeDetail,
 } from "./event-details/encounters";
 import { repairDetail } from "./event-details/maintenance";
-import { preventionDetail } from "./event-details/prevention";
+import {
+  automaticDamagePreventionDetail,
+  preventionDetail,
+} from "./event-details/prevention";
 import {
   stackAndHeapSearchDetail,
   exposeDetail,
@@ -250,8 +253,10 @@ export function chronicleEventDetail(
   // payload fields. Display order is base, measurement, then next-rez discount.
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
-  const base = baseEventDetail(
-    createEventDetailContext(event, side, context, subject, server),
+  const facts = createEventDetailContext(event, side, context, subject, server);
+  const base = appendEventDetail(
+    baseEventDetail(facts),
+    automaticDamagePreventionDetail(facts),
   );
   return appendEventDetail(appendEventDetail(base, measurement), discount);
 }

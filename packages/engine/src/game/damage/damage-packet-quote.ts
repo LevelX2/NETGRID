@@ -7,6 +7,8 @@ import type {
 import { cloneGameStateForAction } from "../apply-action-state";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
+  applyAutomaticDamagePrevention,
+  hasAutomaticDamagePrevention,
   collectEventModificationCandidates,
   payDamagePreventionCandidate,
   cardImplementationDamagePreventionSourceForCandidate,
@@ -64,12 +66,12 @@ export function quoteDamagePacketSequence(
       outcomes.push(branch);
       return;
     }
-    const packet = event ?? structuredClone(packets[index]!);
-    const amount = Number(packet.payload.amount),
+    const packet = structuredClone(event ?? packets[index]!);
+    const originalAmount = Number(packet.payload.amount),
       type = damageTypePayload(packet);
     if (
-      !Number.isSafeInteger(amount) ||
-      amount < 0 ||
+      !Number.isSafeInteger(originalAmount) ||
+      originalAmount < 0 ||
       packet.eventType !== "damage"
     )
       throw Error("damage_packet_quote_invalid_packet");
@@ -88,15 +90,27 @@ export function quoteDamagePacketSequence(
         cardImplementationForDefinitionId(definitionFor(branch.state, id).id)
           ?.flatlineReplacementSources?.length,
     );
-    const effectiveAmount =
-      type === "meat" && branch.state.runnerPermanentMeatDamagePrevention
-        ? 0
-        : amount;
+    const permanent =
+      type === "meat" && branch.state.runnerPermanentMeatDamagePrevention;
+    if (!permanent && hasAutomaticDamagePrevention(branch.state, packet)) {
+      if (
+        collectEventModificationCandidates(branch.state, packet).some(
+          (c) => c.kind === "increase",
+        )
+      ) {
+        reason = "damage_response_required";
+        return;
+      }
+      branch = { ...branch, state: cloneGameStateForAction(branch.state) };
+      applyAutomaticDamagePrevention(branch.state, packet);
+    }
+    const amount = Number(packet.payload.amount);
+    const effectiveAmount = permanent ? 0 : amount;
     if (effectiveAmount > branch.handCount && replacements) {
       reason = "damage_response_required";
       return;
     }
-    // Passing is always an outcome. Prevention is never assumed to be mandatory.
+    // Passing is an outcome for optional prevention, after mandatory shields.
     const after: DamagePacketOutcome = {
       ...branch,
       damage: {

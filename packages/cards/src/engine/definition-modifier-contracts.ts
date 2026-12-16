@@ -249,7 +249,7 @@ export type CardConditionalSubroutineModifierImplementation = {
 
 export type CardHandSizeModifierImplementation = {
   kind: "hand_size";
-  operation: "increase";
+  operation: "increase" | "decrease";
   amount: number;
   activeWhile: "installed" | "scored" | "rezzed";
   sourceZone: "runner_installed" | "corp_scored_agenda" | "corp_root";
@@ -535,6 +535,8 @@ export type CardInstallAdditionalCostImplementation = {
 
 export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
+  /** A public, free per-turn shield applies before optional prevention. */
+  application?: "automatic";
   activeOnlyDuring?: "own_run";
   additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];

@@ -6725,6 +6725,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-de-373782ae901b8a7e.webp",
               "sha256": "373782ae901b8a7ef57aa803999e33d49402baaf5a5c7ab42fda57f302a33aee"
             }
+          },
+          {
+            "cardId": 1273,
+            "printingId": "repeat_intrusion_patterns_rip-r072",
+            "title": {
+              "de": "Das Ödland",
+              "en": "The Wasteland"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-en-d120295f578a0b59.webp",
+              "sha256": "d120295f578a0b59ed6f76a89f04c578337cd6903e0da1bf155e16af09fd78c5"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-de-3eabefbe9617af54.webp",
+              "sha256": "3eabefbe9617af54c7137ca5f01c444fabe8396c491c27f7dfb01bc795773999"
+            }
           }
         ]
       }

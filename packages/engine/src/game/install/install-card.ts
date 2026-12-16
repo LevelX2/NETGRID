@@ -1,3 +1,4 @@
+import { maxHandSize } from "../../ability-engine/effective-values";
 import {
   isRunnerTerritory,
   runnerTerritoryRule,
@@ -697,7 +698,12 @@ function installRunnerResource(
   definition: CardDefinition,
   concealedHiddenRunnerResource: boolean,
 ): void {
-  if (runnerTerritoryRule(definition.id)) {
+  const territory = runnerTerritoryRule(definition.id);
+  const handSizeBefore =
+    territory && !concealedHiddenRunnerResource
+      ? maxHandSize(host.state, "runner")
+      : undefined;
+  if (territory) {
     const older = host.state.runner.rig.resources.filter(
       (id) => id !== cardId && isRunnerTerritory(host.state, id),
     );
@@ -711,6 +717,15 @@ function installRunnerResource(
       };
   }
   host.state.runner.rig.resources.push(cardId);
+  if (handSizeBefore !== undefined) {
+    const handSizeAfter = maxHandSize(host.state, "runner");
+    if (handSizeAfter !== handSizeBefore)
+      legalAction.payload = {
+        ...legalAction.payload,
+        territoryRunnerHandSizeBefore: handSizeBefore,
+        territoryRunnerHandSizeAfter: handSizeAfter,
+      };
+  }
   if (
     host.cards.shouldLoadLegacyRecurringCredits(definition) &&
     !concealedHiddenRunnerResource

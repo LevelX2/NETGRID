@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "c148fbf557d8243efdcfb83084acda5039cdfa8e0523c373d3bcdc8d8d0fde4d",
+    "artworkManifest": "f6bfea8e66de402f9060357a919cd480ac00cf2a4bd0f28a0113fa94a064c7fe",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1577,6 +1577,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-en-77300c73423d5579.webp",
         "sha256": "77300c73423d5579b8e3f40326e03d05dda0e2d11135a43163b2a233d8c720c3"
+      }
+    },
+    {
+      "cardId": 1273,
+      "printingId": "repeat_intrusion_patterns_rip-r072",
+      "printedSpecSHA256": "7054fea127976db33c2e5721659f2943139dac84758bbf46227ad8e9738785dd",
+      "title": { "de": "Das Ödland", "en": "The Wasteland" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-de-3eabefbe9617af54.webp",
+        "sha256": "3eabefbe9617af54c7137ca5f01c444fabe8396c491c27f7dfb01bc795773999"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-en-d120295f578a0b59.webp",
+        "sha256": "d120295f578a0b59ed6f76a89f04c578337cd6903e0da1bf155e16af09fd78c5"
       }
     }
   ]

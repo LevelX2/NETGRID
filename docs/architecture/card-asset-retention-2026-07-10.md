@@ -202,7 +202,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die 101 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 102 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -221,7 +221,7 @@ CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 202 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 204 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
 
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid

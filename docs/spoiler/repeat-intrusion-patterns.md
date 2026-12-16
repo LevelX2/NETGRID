@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 101 spielbar · 53 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 102 spielbar · 52 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 43 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 44 von 77 Karten spielbar
 
 ### Programm
 
@@ -1558,7 +1558,7 @@ Only one Territory can be in play at a time. If you bring another into play, tra
 
 #### RIP-R072 · Das Ödland / The Wasteland
 
-**Ressource – Territory** · Installation 0 · Common · **Nur Quelle** · PDF S. 9 · Zeile 2 · Spalte 4
+**Ressource – Territory** · Installation 0 · Common · [ID 1273](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 2 · Spalte 4
 
 **DE** Dein Handkartenlimit sinkt um eins. Die ersten 2 Punkte Fleischschaden, die du in jedem Zug erleidest, haben keine Wirkung.<br>
 Es darf nur ein Territorium gleichzeitig im Spiel sein. Bringst du ein weiteres ins Spiel, trashe alle älteren Territorien. Eine Korp kann kein Territorium trashen.
