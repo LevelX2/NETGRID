@@ -157,14 +157,16 @@ export function MatchStartAdvancedOptions({
         <ChevronDown aria-hidden="true" size={18} />
       </summary>
       <div className="matchStartSwitches">
-        <label className="matchStartSwitch">
-          <input
-            checked={isPublic}
-            onChange={(event) => onIsPublic(event.target.checked)}
-            type="checkbox"
-          />
-          {t("publicGame")}
-        </label>
+        {!isHumanVsHuman && (
+          <label className="matchStartSwitch">
+            <input
+              checked={isPublic}
+              onChange={(event) => onIsPublic(event.target.checked)}
+              type="checkbox"
+            />
+            {t("publicGame")}
+          </label>
+        )}
         {hasAiOpponent && canStartAiTrace ? (
           <label className="matchStartSwitch">
             <input

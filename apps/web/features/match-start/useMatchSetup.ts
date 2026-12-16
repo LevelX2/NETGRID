@@ -1,5 +1,9 @@
 "use client";
-import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
+import {
+  DEFAULT_RULES_FORMAT,
+  type RulesFormatId,
+  type LobbyOptions,
+} from "@netgrid/shared";
 import { guestMatchSetupSettings } from "./match-setup-form";
 
 import { useEffect, useRef, useState } from "react";
@@ -138,6 +142,24 @@ export function useMatchSetup({
       ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
+  const [options, setOptions] = useState<LobbyOptions>({
+    access: "public",
+    tags: [],
+  });
+  const [pin, setPin] = useState("");
+  const [joinPin, setJoinPin] = useState("");
+  const joinLobbyOptions =
+    joinCardPool !== undefined &&
+    joinCardPoolState &&
+    "cardPool" in joinCardPoolState
+      ? joinCardPoolState.lobbyOptions
+      : undefined;
+  useEffect(() => {
+    setJoinPin("");
+  }, [mode, joinMatchId, joinToken, accountSession.account?.accountId]);
+  useEffect(() => {
+    setPin("");
+  }, [mode, playMode, accountSession.account?.accountId]);
 
   const [runnerDeckSource, setRunnerDeckSource] =
     useState<DeckSlotSource>("snapshot");
@@ -386,6 +408,10 @@ export function useMatchSetup({
     setJoinToken,
     isPublic,
     setIsPublic,
+    lobbySetup: { options, setOptions, pin, setPin },
+    joinLobbyOptions,
+    joinPin,
+    setJoinPin,
     runnerDeckSource,
     setRunnerDeckSource,
     corpDeckSource,
