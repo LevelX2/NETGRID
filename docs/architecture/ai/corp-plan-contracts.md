@@ -163,6 +163,66 @@ Das trainierte Modell verarbeitet dieselben Beobachtungen, ohne die vom
 Regelverfahren gewählten Gewichte zu übernehmen. Die normale Partie
 benutzt weiterhin den regulären Zugplaner.
 
+### Mehrere Wege zum selben Ziel
+
+Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`
+den [Vergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+im laufenden Spiel. Die fachlich zulässigen Anfänge stammen aus der
+Zugsuche samt den zusätzlich bewahrten Anfängen je Kandidat. Die
+bisherige Reihenfolge und der bisherige Sieger stehen intern für
+Gleichstand und Kontrolllauf fest. Die [zehn Planmodule](corp-plan-decisions.md)
+melden getrennt, wer den Schritt ausführen soll und welchem Ziel er dient.
+Acht Ziele sind vergleichbar. Bestrafung ausführen und Zug abschließen
+bleiben gebunden. Auch die Bindung an einen laufenden Plan, P1 bis P3,
+sofortiger Wertungsabschluss und bereits zugeteilter Wertungsetat bleiben
+geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
+
+- Für eine andere erste Handlung genügt kein neuer Planname. Ein
+  identischer erster Befehl erzeugt in diesem Versuch kein zweites
+  Trainingsbeispiel. Bei unterschiedlichen Befehlen prüft der Planer
+  die anonymen Folgen einschließlich öffentlich belegtem Runner-Fenster,
+  Kartenfähigkeiten, Anlagekosten, Ertrag und Zeithorizont. Er bündelt
+  nur für den Bewerter ununterscheidbare Beschreibungen. So können auch
+  zwei Verteidigungsvorschläge oder zwei Geldanlagen konkurrieren.
+- Das gewählte Angebot bindet den ausführenden Plan, den Schritt, Karte,
+  Ziel und aktuelle LegalAction. Das Fachmodul darf nach dieser Wahl
+  kein anderes Fort oder einen anderen Geldgeber einsetzen. Ein geänderter
+  Zustand verlangt erneut passende Aufträge und Kosten. Der Bewerter
+  sieht keine IDs, Befehle, Ranglisten oder gegnerischen Geheimnisse.
+- Welche Möglichkeiten die Fachmodule bereits bei der Ermittlung des
+  Bedarfs verwerfen, liegt vor diesem Vergleich. Die Messung unterscheidet
+  Instanzen, Bereitschaft, Routen, konkrete Schritte, Ausführer und Ziel.
+  Eine fehlende eigene Route des Wertungsforts ist erwartbar. Es fordert
+  die tatsächliche Ausführung bei anderen Modulen an.
+
+#### Bedingter ICE-Verkauf
+
+Die [Deckanalyse](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
+verknüpft die Fähigkeit `economy.own_rezzed_ice_liquidation` mit
+ICE aus dem eigenen Deck. Die [Wirtschaft](../../../packages/ai/src/corp/economy/ice-sale-preparation.ts)
+darf im Versuchsmodus die nächste Vorbereitung in P6 anbieten, sobald an
+einem Fort ein gerezztes ICE und eine weitere ICE-Schicht liegen. Sie
+verwendet die tatsächlich definierte Verkaufsaktion, die bekannte eigene
+Quelle und die aktuelle Engine-Aktion. Für eine Installation braucht sie
+ein neues oder leeres, nicht reserviertes Fort sowie die
+[Kostenprojektion](../../../packages/engine/src/game/view/visible-root-rez-preparation-quote.ts)
+der Engine. Bei schon installierter Quelle kommt nur das Rezzen in
+Betracht. Eine gerezzte Quelle braucht keine weitere Vorbereitung.
+
+Die [Suche](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+prüft diese Vorbereitung separat bis zum ersten ausgeführten Schritt.
+Sie beansprucht keinen Suchplatz der Referenz und erscheint auch nicht
+als angenommene Fortsetzung einer anderen Linie. Installation, verbleibende
+Rez-Kosten, späterer Klick, bedingter Erlös, mögliche Rückholung und
+Restschutz sind getrennt. Der garantierte Zufluss bleibt null.
+Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts)
+prüft den Restschutz für den heutigen Stand. Ein unbekannter oder
+unzureichender Schutz senkt den Wert der Vorbereitung. Ein wirklicher
+Verkauf verlangt erneut eine passende legale Aktion, konkreten
+Finanzierungsbedarf und nachgewiesenen Schutz des betroffenen Forts.
+Bei dynamischer Veränderung der übrigen ICE bleibt die Lage ohne
+passende Projektion der Engine offen.
+
 ### Dasselbe ICE in der finanzierten Eröffnung
 
 Die Einstufung P3 für einen produktiven Einbau bei materiellem
