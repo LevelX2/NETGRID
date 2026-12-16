@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 16.12.2026 · Stellungsbewertung und Zugvorschau · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
+Stand 16.12.2026 · Planbindung und Creditbedarf · Acht Corp-Decks im Training und vier in der Prüfung · Bisherige Corp bleibt Referenz
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -19,12 +19,14 @@ Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
-**Aktueller Versuch.** Der [Stellungsvergleich](#stellungswert-und-begrenzte-zugvorschau)
-prüft erstmals im laufenden Spiel auch Aktionen, die erst nach einem
-Geldzufluss legal werden. Auf 40 gemeinsamen Prüfstarts gewinnt die
-bisherige Corp 31-mal, die neue Regel 29-mal und das Paarmodell 27-mal.
-Der nächste Versuch soll messen, wann eine geplante Fortsetzung
-tatsächlich ausgeführt oder mit gutem Grund neu gewählt wird.
+**Aktueller Versuch.** Der [Vergleich zur Planbindung](#planbindung-und-creditbedarf-im-laufenden-spiel)
+umfasst 40 neue Starts mit je fünf freien Partien. Eine bestätigte
+Fortsetzung erhöht den Anteil vollständig ausgeführter Pläne. Die
+Stellungsbewertung mit und ohne Bindung erreicht jeweils 22 Siege.
+Die beste Einzelbilanz hat die neue Creditbewertung ohne Bindung mit
+23 Siegen. Die bisherige Corp bleibt im normalen Spiel aktiv.
+Für den nächsten Versuch sind 30 legale, aber fehlende Installationen
+der kombinierten Variante die wichtigsten Prüfstellungen.
 
 ## Fünf große Entwicklungsschritte
 
@@ -3461,7 +3463,7 @@ Wertung 25 und die Deckgewichtung 14. Die Zählungen überschneiden
 sich. Diese Gegenrechnung misst den Einfluss auf die Auswahl.
 Sie misst keinen isolierten Spielstärkegewinn.
 
-**Nächster Versuch.** Der gewählte Einstieg soll einen prüfbaren
+**Auftrag für den [Folgeversuch](#planbindung-und-creditbedarf-im-laufenden-spiel).** Der gewählte Einstieg soll einen prüfbaren
 Folgeauftrag mit Ziel, Kosten, Mindestreserve und Abbruchgrund
 mitgeben. Beim nächsten echten Klick vergleicht die Metaebene die
 weiterhin legale Fortsetzung mit den neuen Angeboten. Sie muss
@@ -3498,6 +3500,149 @@ node --import tsx "$studie/modellpruefung.cjs"
 node --import tsx "$studie/wirkung.cjs"
 python -B -X utf8 "$studie/folgen.py"
 python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/archiv.py"
+```
+
+## Planbindung und Creditbedarf im laufenden Spiel
+
+Im [Stellungsvergleich](#stellungswert-und-begrenzte-zugvorschau)
+war der erste Befehl überprüfbar, seine Fortsetzung blieb eine
+Vorhersage. Jetzt hält die Metaebene nach der bestätigten Ausführung
+einen [Folgeauftrag](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl)
+fest. Im nächsten echten Fenster prüft sie den Auftrag gegen die neue
+Stellung und die Angebote der Planmodule. Eine frei verfügbare
+Geldaktion kann dazu erneut zur Wahl stehen. Prioritäten und
+geschützte Wertungen bleiben erhalten. Bei einer besseren Alternative
+mit mehr als drei Punkten Vorsprung wird neu gewählt. Diese Grenze
+entspricht einem freien Klick im Bewertungsverfahren und ist eine
+Versuchseinstellung.
+
+Die unabhängige [Gegenprobe für Credits](corp-plan-decisions.md#gegenprobe-für-den-nutzen-eines-geldschritts)
+prüft die erste Zahlung, für die das Guthaben ohne den ersten
+Nettozufluss nicht gereicht hätte. Weitere Einnahmen zählen mit.
+Die Bewertung schützt weiterhin konkrete Reserven und berücksichtigt
+die gemeinsame Rez-Rechnung. Ohne Auftrag zählt frei verfügbares Geld
+bis zwei Credits mit je einem Punkt. Ein darüber hinausgehender
+Überschuss erhöht den Stellungswert nicht.
+
+### Vergleich mit gleicher Suchbreite
+
+Am 16.12.2026 liefen acht bekannte Paarungen mit je fünf neuen Seeds
+und fünf Varianten pro Start. Die beiden schweren KIs spielten frei
+im Format Unlimited bis sieben Punkte. Runner, Decklisten aus stabilen
+Sets und Startbedingungen waren innerhalb eines Vergleichs identisch.
+Jede Variante hatte dieselbe Suchgrenze von 24 geprüften Schritten pro
+Fenster und vier Aktionen pro Weg. Es gab kein neues Modelltraining.
+
+| Auswahl der Corp | Siege aus 40 | Vollständige Folgeaufträge | Passende Folgeschritte |
+| --- | ---: | ---: | ---: |
+| R · Reguläre Auswahl | 18 | – | – |
+| D · Stellungswert, Folge nur beobachten | 22 | 85 / 226 | 144 / 276 |
+| B · Stellungswert mit Bindung | 22 | 92 / 182 | 174 / 255 |
+| P · Neuer Creditbedarf, Folge nur beobachten | 23 | 72 / 210 | 125 / 254 |
+| C · Neuer Creditbedarf mit Bindung | 22 | 85 / 171 | 160 / 237 |
+
+Ein Auftrag zählt als vollständig, wenn alle Schritte bis zum
+bewerteten Zugende übereinstimmen. Daneben zählt die erste Tabelle
+jeden tatsächlich geprüften Folgeschritt einzeln. Eine
+Abweichung kann eine neue Planung auslösen. Daher unterscheiden sich
+die Nenner. Die Schritte derselben Partie sind voneinander abhängig.
+
+| Vergleich | Hinzugewonnene Siege | Abgegebene Siege | Differenz in Prozentpunkten | 95-%-Intervall |
+| --- | ---: | ---: | ---: | ---: |
+| D gegen R | 6 | 2 | +10 | −10 bis +30 |
+| B gegen D | 1 | 1 | 0 | −10 bis +10 |
+| C gegen P | 0 | 1 | −2,5 | −10 bis 0 |
+| P gegen D | 3 | 2 | +2,5 | −12,5 bis +17,5 |
+| C gegen B | 2 | 2 | 0 | −12,5 bis +12,5 |
+| C gegen R | 6 | 2 | +10 | −7,5 bis +27,5 |
+
+10.000 gepaarte Ziehungen von Paarungen und darin von Starts liefern
+eine grobe Unsicherheitsschätzung. Alle Intervalle enthalten null.
+Vier Siege Vorsprung von C gegenüber R lassen sich schon mit D erreichen.
+Keine neue Variante erreicht das vorab festgelegte Ziel eines positiven
+unteren Intervallendes bei mindestens zwei Prozentpunkten Gewinn.
+Syds ICE-Pfandhaus verlor gegen R&D Interface Dig in jeder Variante
+alle fünf Partien. Aus einer einzigen Paarung lässt sich die Stärke
+dieses Decks gegen andere Gegner nicht ableiten.
+
+### Welche Entscheidung sich tatsächlich änderte
+
+- **Planbindung.** Bei B gegenüber D trennten sich die Befehlsfolgen
+  auf zwölf Starts. Am ersten Unterschied hatten beide Wege jedes Mal
+  denselben Wert. Fünfmal wurde ein laufender Geldauftrag neu geöffnet.
+  Insgesamt veränderte B die frische Wahl 23-mal, davon 22-mal bei
+  Gleichstand. Die höhere Ausführungsquote von 37,6 auf 50,5 Prozent
+  ging mit einem hinzugewonnenen und einem abgegebenen Sieg einher.
+- **Gleiches Ziel, anderes ICE.** Auf Start 33 beginnen D und P in
+  Zug 2 mit Endloser Korridor vor HQ. B und C wählen wie geplant
+  Fels ist stark. Für den nächsten Klick wäre Endloser Korridor vor
+  HQ für einen Credit weiterhin möglich. Der Planer bietet diese
+  Installation nicht mehr an. Die Corp nimmt einen Credit. B und P
+  gewinnen, D und C verlieren. Die erste Abweichung allein erklärt den
+  Sieger nicht.
+- **Creditbedarf.** Bei acht der elf ersten Unterschiede zwischen P
+  und D installiert P eine Karte anstelle eines Geldklicks. Auf Start
+  26 legt P die Scheinoperationen ins neue Fort und gewinnt 7 zu 0.
+  D verliert 6 zu 7. Auf Start 23 spielt P dieselbe Karte ins bestehende
+  Fort und verliert 4 zu 8. D gewinnt 8 zu 5. Der Wechsel von Wertung
+  zu Wirtschaft gegenüber der regulären Wahl in der jeweils erreichten
+  Stellung trat bei D 33-mal, bei P 28-mal und bei C 34-mal auf.
+- **Zahlungsbonus.** In P und C war nur auf den Starts 11 und 38
+  ein Geldschritt für eine nachfolgende Zahlung nachweislich nötig. Beide
+  Male folgte auf den fünften Credit tatsächlich Forderungseinzug für
+  fünf Credits. Danach blieben neun Credits. Auf Start 11 fehlte ein
+  vergleichbares Zugende, die reguläre Wahl blieb bestehen. Auf Start
+  38 hätte der gewählte Einstieg auch ohne die drei Zusatzpunkte
+  mit acht zu einem Punkt vorn gelegen. Diese Gegenrechnung prüft
+  die vorgelegten Wege. Sie wiederholt keine Suche mit anderen Gewichten.
+
+### Konsequenz für die Planmodule
+
+In C fehlte 30-mal eine weiterhin legale Installation aus der geplanten
+Folge. In 17 Fällen hatte der Planer die Auswahl auf einen Zweck
+beschränkt. In 13 offenen Vergleichen kam achtmal eine andere Karte
+zur Installation infrage und fünfmal überhaupt keine Installation.
+Die fehlenden Schritte stammten aus Wirtschaftsaufträgen (11),
+Wertungsforts (9), Wertungen (8), Verteidigung (1) und Handplanung (1).
+Für B fehlten 34, für D und P jeweils 33 Installationen.
+
+**Nächster Versuch.** Die 30 Stellungen aus C bis zur Entscheidung
+nachstellen. Beim zuständigen Planmodul ermitteln, ob schon der
+Vorschlag fehlt oder ob ein späterer Filter das Angebot entfernt.
+Das Modul soll die angeforderte Karte am konkreten Ziel neu prüfen
+und ein geeignetes Angebot oder einen begründeten Ausschluss liefern.
+Die Metaebene vergleicht es mit den anderen Wegen. Anschließend auf
+neuen Starts bei gleicher Suchbreite den Effekt auf Siege und die
+Abweichungen von der geplanten Folge prüfen. Die Niederlagen von
+Syds ICE-Pfandhaus separat auf ihre erste strategische Ursache untersuchen.
+
+### Nachweise zur Planbindung
+
+Paarungen 1393 bis 1400 auf `52da61e7c6`. Die Engine bestätigte alle
+200 Verläufe mit 48.466 Befehlen und Zustandsprüfung nach jeder Aktion.
+Keine Partie wurde ersetzt oder ausgeschlossen. Vor der ersten
+Abweichung mussten Befehle, Zustandsverlauf und Entscheidungssicht
+übereinstimmen. Bei C gegenüber R änderte sich in 26 Starts die
+Befehlsfolge und in 22 die Endstellung. Die Auswertung trennt beides.
+Die nachträgliche Prüfung erwartet einen Eintrag zur Geldverwendung
+erst ab einem projizierten Schritt. Beide Präzisierungen betreffen
+ausschließlich die Auswertung.
+
+Der lokale Bericht unter
+`docs/Berichte/2026-12-16_NETGRID-Corporation-Planbindung.html`
+enthält alle 40 Starts. Das Archiv `Corporation-Planbindung.zip`
+enthält Versuchsplan, Deckstände, Auswertungen, Prüfskripte und
+Prüfsummen. Die vollständigen Partien liegen separat im Studienordner.
+Die folgenden Aufrufe prüfen die gespeicherten Daten im
+Wurzelverzeichnis des Worktrees am gebundenen Quellstand.
+
+```powershell
+$studie = 'C:/Projekte/NETGRID/data/local/learned-evaluation/corp-planbindung-20261216'
+node --import tsx "$studie/pruefen-v2.cjs"
+python -B -X utf8 "$studie/daten.py"
+python -B -X utf8 "$studie/befunde.py"
+python -B -X utf8 "$studie/bericht.py"
 python -B -X utf8 "$studie/archiv.py"
 ```
 

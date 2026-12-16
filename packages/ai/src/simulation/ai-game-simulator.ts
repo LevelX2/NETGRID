@@ -1,3 +1,4 @@
+import { CorpPositionPlan } from "../plans/corp-position-plan";
 import {
   applyAction,
   createGame,
@@ -314,8 +315,18 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          ((corpStrategyExperiment.positionPlanning &&
-            corpStrategyExperiment.scope !== "portfolio") ||
+          (((corpStrategyExperiment.continuation !== undefined ||
+            corpStrategyExperiment.purposeCredits !== undefined) &&
+            (corpStrategyExperiment.positionPlanning !== true ||
+              corpStrategyExperiment.actionIndex !== undefined ||
+              (corpStrategyExperiment.continuation !== undefined &&
+                !["observe", "bind"].includes(
+                  corpStrategyExperiment.continuation,
+                )) ||
+              (corpStrategyExperiment.purposeCredits !== undefined &&
+                corpStrategyExperiment.purposeCredits !== true))) ||
+            (corpStrategyExperiment.positionPlanning &&
+              corpStrategyExperiment.scope !== "portfolio") ||
             typeof corpStrategyExperiment.evaluate !== "function" ||
             (corpStrategyExperiment.actionIndex !== undefined &&
               (!Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
@@ -374,6 +385,11 @@ export function createAiGameSimulator(
     const preparation =
       (corpDeckPreparationCapture || corpStrategyCapture) && source
         ? prepareBoundCorpDeck(source)
+        : undefined;
+    const positionPlan =
+      corpStrategyExperiment?.mode === "evaluate" &&
+      corpStrategyExperiment.continuation
+        ? new CorpPositionPlan(corpStrategyExperiment.continuation === "bind")
         : undefined;
     const strategy =
       corpStrategyCapture && preparation
@@ -572,6 +588,10 @@ export function createAiGameSimulator(
                         ? {
                             ...strategyRequest,
                             forecast: createCorpTurnForecast(state),
+                            ...(positionPlan ? { plan: positionPlan } : {}),
+                            ...(corpStrategyExperiment.purposeCredits
+                              ? { purposeCredits: true as const }
+                              : {}),
                           }
                         : strategyRequest,
                   }
@@ -680,6 +700,14 @@ export function createAiGameSimulator(
         decision.selectionKind ?? "direct",
         result.event.stateVersionBefore,
         result.stateHash,
+      );
+      positionPlan?.applied(
+        input,
+        action,
+        result.state.corp.credits,
+        result.state.corp.clicks,
+        (decision.selectionKind ?? "direct") === "direct",
+        measurement?.probe.strategy?.search?.strategicChoice?.block,
       );
       // Only a confirmed delegation can open the immediately following comparison.
       followUp = measurement?.probe.strategy?.search?.projectTrial?.handoff;
@@ -974,7 +1002,9 @@ export function createAiGameSimulator(
           maxActions,
         });
         if (corpStrategyCapture && strategy)
-          corpStrategyCapture(strategy.finish(summary, study));
+          corpStrategyCapture(
+            strategy.finish(summary, study, positionPlan?.reviews),
+          );
         else agendaCapture?.(study);
       } else corpPositionCapture?.(batch);
     }
