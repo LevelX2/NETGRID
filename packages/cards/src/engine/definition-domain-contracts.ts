@@ -403,6 +403,15 @@ export type CardRunnerUtilityLongtailImplementation =
       strengthGain: number;
       visibility: "public";
     })
+  | (AddressableCapabilityContract & {
+      kind: "strength_bound_die_bypass";
+      passCost: 2;
+      strengthCost: 3;
+      strengthGain: 1;
+      passOnOrBelow: 4;
+      failureCoreDamage: 1;
+      visibility: "public";
+    })
   | {
       kind: "replace_installed_program_trash_with_host_on_source";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

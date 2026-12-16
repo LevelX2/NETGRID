@@ -11,7 +11,7 @@
       "id": "repeat-intrusion-patterns",
       "exportName": "repeatIntrusionPatternsCardImageData",
       "schemaVersion": "generated-set-card-images-v1",
-      "cardCount": 151,
+      "cardCount": 152,
       "languages": ["de", "en"],
       "renderer": "scripts/render-repeat-intrusion-patterns-card-assets.mjs"
     },

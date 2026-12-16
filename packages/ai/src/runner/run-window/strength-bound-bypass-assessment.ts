@@ -11,11 +11,9 @@ export function assessStrengthBoundBypass(
   action: LegalAction,
 ): RunnerRunWindowActionAssessment | undefined {
   const kind = action.payload?.runnerAbility;
-  if (
-    kind !== "paid_strength_bound_stealth_pass" &&
-    kind !== "paid_strength_bound_stealth_boost"
-  )
-    return;
+  const dice = kind === "paid_strength_bound_die_pass" || kind === "paid_strength_bound_die_boost";
+  const passing = kind === "paid_strength_bound_stealth_pass" || kind === "paid_strength_bound_die_pass";
+  if (!dice && !passing && kind !== "paid_strength_bound_stealth_boost") return;
   const a = action.payload!,
     run = input.playerView.run,
     ice = run?.encounteredIce;
@@ -31,7 +29,9 @@ export function assessStrengthBoundBypass(
     need = a.strengthBoundBypassNeed,
     total = a.strengthBoundBypassTotalCredits,
     budget = a.strengthBoundBypassAvailable;
-  const evidenceCodes = ["runner_strength_bound_bypass_exact_stealth_route"];
+  const evidenceCodes = [dice
+    ? "runner_strength_bound_pass_public_four_of_six_risk"
+    : "runner_strength_bound_bypass_exact_stealth_route"];
   if (
     input.side !== "runner" ||
     action.side !== "runner" ||
@@ -41,7 +41,11 @@ export function assessStrengthBoundBypass(
     !ice?.known ||
     ice.instanceId !== a.strengthBoundBypassIceId ||
     ice.definitionId !== a.strengthBoundBypassIceDefinitionId ||
-    rule?.kind !== "strength_bound_stealth_bypass" ||
+    (rule?.kind !== "strength_bound_stealth_bypass" && rule?.kind !== "strength_bound_die_bypass") ||
+    dice !== (rule.kind === "strength_bound_die_bypass") ||
+    (dice && (a.strengthBoundBypassSuccessFaces !== 4 ||
+      typeof a.strengthBoundBypassStealthLoss !== "number" ||
+      !Number.isSafeInteger(a.strengthBoundBypassStealthLoss) || a.strengthBoundBypassStealthLoss < 0)) ||
     typeof strength !== "number" ||
     typeof required !== "number" ||
     typeof need !== "number" ||
@@ -53,9 +57,7 @@ export function assessStrengthBoundBypass(
     total !== need * rule.strengthCost + rule.passCost ||
     total > budget ||
     action.costs[0]?.credits !==
-      (kind === "paid_strength_bound_stealth_pass"
-        ? rule.passCost
-        : rule.strengthCost)
+      (passing ? rule.passCost : rule.strengthCost)
   )
     return {
       admissible: false,
@@ -89,13 +91,18 @@ export function assessStrengthBoundBypass(
         "runner_strength_bound_bypass_no_visible_cost_to_continue",
       ],
     };
-  const admissible =
-    kind === "paid_strength_bound_stealth_pass" ? need === 0 : need > 0;
+  if (dice && input.playerView.own.gripOrHq.length <= 1)
+    return {
+      admissible: false,
+      evidenceCodes: [...evidenceCodes, "runner_preserve_grip_against_possible_core_damage"],
+    };
+  const admissible = passing ? need === 0 : need > 0;
   return {
     admissible,
     binding: "current_window",
     value:
-      650 - total * 12 + (kind === "paid_strength_bound_stealth_pass" ? 60 : 0),
+      dice ? 490 - total * 12 - 22 * Number(a.strengthBoundBypassStealthLoss) + (passing ? 34 : 0)
+        : 650 - total * 12 + (passing ? 60 : 0),
     evidenceCodes,
   };
 }

@@ -460,6 +460,7 @@ export type RunState = {
     sourceId: CardInstanceId;
   }[];
   encounterRdExchangeQuoteBoundary?: true;
+  strengthBoundPassQuoteBoundary?: true;
   encounterIceProfileCopy?: {
     sourceIceId: CardInstanceId;
     targetDefinitionId: CardDefinitionId;

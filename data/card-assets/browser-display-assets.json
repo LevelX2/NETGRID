@@ -7525,6 +7525,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-de-9459c26bdd61f851.webp",
               "sha256": "9459c26bdd61f8519db26880933968126c79d4c4f2dac4db8009808c941d0eaa"
             }
+          },
+          {
+            "cardId": 1313,
+            "printingId": "repeat_intrusion_patterns_rip-r016",
+            "title": {
+              "de": "Gewehr",
+              "en": "Rifle"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-en-defede2ce6549c2b.webp",
+              "sha256": "defede2ce6549c2b84cee14c722a3740bf25e4a84e0500e0f2e4281ebe117b97"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-de-618792281aaa59fe.webp",
+              "sha256": "618792281aaa59fee4dee7420399b0edd0c37e6dd187b4c256d4c59728ce89b1"
+            }
           }
         ]
       }
