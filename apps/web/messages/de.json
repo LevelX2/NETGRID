@@ -2785,6 +2785,7 @@
       "fortIceSwapDeclined": "{subject}: verzichtet mit {source} auf den ICE-Tausch auf {destination}; keine Zahlung oder Positionsänderung.",
       "fortIceStrengthPaid": "{subject}: {source} überlastet; alle {count} anderen ICE auf {destination} (Positionen {positions}) erhalten für diesen Run +{amount} Stärke. Die Quelle hat keine aktiven Subroutinen.",
       "fortIceStrengthDeclined": "{subject}: auf die Runbeginn-Überlastung von {source} auf {destination} verzichtet; keine Abschaltung und kein Stärkebonus.",
+      "runnerHardwareCollateral": "{source}: Als Folge werden diese Hardwarekarten getrasht: {targets}.",
       "runCreditAdvance": "{source}: Run {runNumber}, {granted} Credits Vorschuss. Am Runende werden {due} Credits fällig.",
       "runCreditAdvanceDamageDue": "Am Runende ist {amount} Fleischschaden nicht verhinderbar.",
       "runCreditRepayment": "{source}: {paid} von {due} fälligen Credits zurückgezahlt.",

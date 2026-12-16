@@ -737,6 +737,14 @@ export function resolveRunnerInstalledTrashImminentEvent(
     trashedCount,
     trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
     trashedCardDefinitionIds: trashedDefinitionIds.join(","),
+    ...(effectKind === "runner_hardware_trash_collateral" &&
+    event.source.definitionId
+      ? {
+          runnerHardwareCollateralSourceDefinitionId: event.source.definitionId,
+          runnerHardwareCollateralTrashedDefinitionIds:
+            trashedDefinitionIds.join(","),
+        }
+      : {}),
     ...(stringPayload(event, "resolutionMode") === "ordered_batch"
       ? {
           runnerInstalledMultiTrashTargetCount: targetIds.length,

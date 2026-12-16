@@ -813,6 +813,17 @@ export function applyPublicCardAbilityContext(
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
+  if (
+    typeof legalAction.payload?.runnerHardwareCollateralSourceDefinitionId ===
+      "number" &&
+    typeof legalAction.payload.runnerHardwareCollateralTrashedDefinitionIds ===
+      "string"
+  ) {
+    context.runnerHardwareCollateralSourceDefinitionId =
+      legalAction.payload.runnerHardwareCollateralSourceDefinitionId;
+    context.runnerHardwareCollateralTrashedDefinitionIds =
+      legalAction.payload.runnerHardwareCollateralTrashedDefinitionIds;
+  }
   const runQuota = legalAction.payload;
   if (
     runQuota?.runnerRunQuotaStage === "granted" ||

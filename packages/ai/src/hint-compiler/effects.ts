@@ -1788,6 +1788,8 @@ function restrictedHostedCreditTarget(
       return "upgrade_trash";
     case "install_programs":
       return "program_install";
+    case "install_decks":
+      return "deck_install";
     case "remove_tags":
       return "tag_clear";
     case "play_events":

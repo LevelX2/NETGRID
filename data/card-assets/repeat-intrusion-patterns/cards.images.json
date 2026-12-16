@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "093048213e540d4c8eca9a679edb8cfa469c10877d15a5ae5e918b142cf5cc03",
+    "artworkManifest": "4391968ba1c2629392a908e944ed416d44f5e999c8a20a8d8ba1f3aebd2b272e",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "80281179485d86be600153212fa761b1bfc31a1aea270b8f415883c6d6e06583",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1802,6 +1802,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-en-4915cadbf9cab9b6.webp",
         "sha256": "4915cadbf9cab9b6c5d42c92c1d294a2042c421d1f8b0bb16778830c0bf149b6"
+      }
+    },
+    {
+      "cardId": 1278,
+      "printingId": "repeat_intrusion_patterns_rip-r041",
+      "printedSpecSHA256": "09d83d8addccc0c24886db72dc6a37f7a309d9cb514cb2d50f40ed7236fe24f9",
+      "title": { "de": "Schnittstellenerweiterung", "en": "Interface Upgrade" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-de-9cbd7444b5dbe743.webp",
+        "sha256": "9cbd7444b5dbe74366c265c54662347d4e7fe237320f79e5bf0b7cf2fd9686ea"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-en-40707c7e8439686f.webp",
+        "sha256": "40707c7e8439686f89bf44c2cddc8c4d0a606d35af79908afeb872b373660b86"
       }
     }
   ]

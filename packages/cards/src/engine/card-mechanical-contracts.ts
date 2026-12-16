@@ -157,6 +157,9 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerHardwareCollateralOnTrash?: {
+    kind: "trash_decks_and_non_cybernetic_hardware";
+  };
   runnerRunCreditAdvance?: {
     kind: "advance_and_repay_at_run_end";
     credits: number;
@@ -596,6 +599,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "uniqueDirectLongtail"
     | "remainingReplacementLongtail"
     | "hardwareDeck"
+    | "runnerHardwareCollateralOnTrash"
     | "runnerRunCreditAdvance"
     | "runnerAgendaStealOptional"
     | "runnerTerritory"

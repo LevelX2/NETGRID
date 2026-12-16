@@ -845,6 +845,7 @@ function restrictedPoolDisplayLabel(
   uses: readonly RestrictedHostedCreditUse[],
 ): string {
   if (uses.includes("increase_link")) return "Link-Bits";
+  if (uses.includes("install_decks")) return "Deck-Installations-Bits";
   if (uses.includes("install_programs")) return "Installations-Bits";
   if (uses.includes("remove_tags")) return "Tag-Entfernungs-Bits";
   if (uses.includes("normal_maintenance")) return "Wartungs-Bits";

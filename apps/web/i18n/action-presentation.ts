@@ -94,6 +94,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPostPassAllowStrength: "{card}: allow +{amount} strength bonus",
   actionAccessCard: "Access card",
   actionFinishAccess: "Finish access",
+  actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
+  actionInstallDeckWithoutBits: "Install deck without deck-install bits",
+  tooltipDeckInstallCredits: "{amount} bits, only for installing a deck.",
   actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
   actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
   actionStealAgenda: "Steal agenda",
@@ -927,6 +930,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card}: Stärke-Bonus +{amount} zulassen",
   actionAccessCard: "Zugriff auf Karte",
   actionFinishAccess: "Zugriff abschließen",
+  actionInstallDeckWithBits:
+    "Deck mit {amount} Deck-Installations-Bits installieren",
+  actionInstallDeckWithoutBits:
+    "Deck ohne Deck-Installations-Bits installieren",
+  tooltipDeckInstallCredits: "{amount} Bits, nur zum Installieren eines Decks.",
   actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
   actionDeclineAgendaForCredits:
     "Agenda nicht stehlen · {credits} Credits erhalten",
@@ -1774,6 +1782,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassAllowStrength: "{card} : autoriser le bonus de force +{amount}",
   actionAccessCard: "Accéder à la carte",
   actionFinishAccess: "Terminer l'accès",
+  actionInstallDeckWithBits:
+    "Installer le deck avec {amount} bits d’installation de deck",
+  actionInstallDeckWithoutBits:
+    "Installer le deck sans bits d’installation de deck",
+  tooltipDeckInstallCredits:
+    "{amount} bits réservés à l’installation d’un deck.",
   actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",
   actionDeclineAgendaForCredits:
     "Ne pas voler le projet · gagner {credits} crédits",

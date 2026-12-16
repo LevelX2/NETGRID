@@ -84,6 +84,23 @@ export function actionButtonLabel(
   actionCard?: VisibleCard,
 ): string {
   if (
+    action.type === "install_card" &&
+    action.payload?.runnerDeckInstallPayment === true
+  ) {
+    const amount = action.payload.runnerInstallPaymentHostedCredits;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("deck_install_payment_label_unbound");
+    return actionPresentationText(
+      locale,
+      amount ? "actionInstallDeckWithBits" : "actionInstallDeckWithoutBits",
+      { amount },
+    );
+  }
+  if (
     action.type === "play_event" &&
     typeof action.payload?.runRezLockTargetPosition === "number"
   ) {

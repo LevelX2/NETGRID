@@ -105,6 +105,20 @@ export function chronicleEventSupplement(
       );
     hasCompactOutcomes = true;
   }
+  const collateralSourceDefinitionId = firstDefinitionId(p, [
+    "runnerHardwareCollateralSourceDefinitionId",
+  ]);
+  const collateralIds = cardDefinitionIdsFromCsv(
+    p.runnerHardwareCollateralTrashedDefinitionIds,
+  );
+  if (collateralSourceDefinitionId !== undefined && collateralIds.length > 0) {
+    const source = name(collateralSourceDefinitionId);
+    const targets = collateralIds.map((id) => name(id)).join(", ");
+    if (!source || !targets)
+      throw Error("chronicle_hardware_collateral_receipt_invalid");
+    outcomes.push(t("details.runnerHardwareCollateral", { source, targets }));
+    hasCompactOutcomes = true;
+  }
   const repaymentSources = s("runRepaymentSourceDefinitionIds");
   if (repaymentSources) {
     const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);

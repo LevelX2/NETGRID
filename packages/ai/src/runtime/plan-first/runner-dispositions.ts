@@ -1,3 +1,4 @@
+import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
 import { territorySearchFacts } from "../../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../../actions/runner-hardware-salvage-facts";
 import { discardPriceHqInspectionFacts } from "../../actions/discard-price-hq-inspection-facts";
@@ -1127,6 +1128,16 @@ export function runnerActionDispositions(
     if (
       evaluation.deferReason === "no_current_need" &&
       developmentOwnedActionIds.has(evaluation.legalActionId)
+    )
+      continue;
+    if (
+      evaluation.deferReason === "preserve_credit_floor" &&
+      developmentOwnedActionIds.has(evaluation.legalActionId) &&
+      input.legalActions.some(
+        (action) =>
+          action.actionId === evaluation.legalActionId &&
+          fullyHostedKnownDeckInstall(input, action),
+      )
     )
       continue;
     if (!runnerHandDevelopmentExplicitlyRejected(evaluation)) continue;

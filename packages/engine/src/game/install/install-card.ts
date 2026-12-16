@@ -174,6 +174,7 @@ export type InstallCardHost = {
     runnerCanPayInstallCost: (
       amount: number,
       cardType: CardDefinition["type"],
+      payload?: LegalAction["payload"],
     ) => boolean;
     openRunnerCostPenaltySupportWindow: (
       legalAction: LegalAction,
@@ -319,7 +320,13 @@ export function installCard(
       )
     )
       return;
-    if (!host.payment.runnerCanPayInstallCost(installCost, definition.type)) {
+    if (
+      !host.payment.runnerCanPayInstallCost(
+        installCost,
+        definition.type,
+        legalAction.payload,
+      )
+    ) {
       throw new Error(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );

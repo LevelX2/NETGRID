@@ -486,6 +486,7 @@ export type RestrictedHostedCreditUse =
   | "trash_nodes"
   | "trash_upgrades"
   | "install_programs"
+  | "install_decks"
   | "remove_tags"
   | "play_events"
   | "normal_maintenance"
