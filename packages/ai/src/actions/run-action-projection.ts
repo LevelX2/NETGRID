@@ -1,3 +1,4 @@
+import { visibleInstalledRunnerCreditAdvance } from "./installed-run-advance-facts";
 import { validateRunEncounterProjectionQuote } from "./run-encounter-projection-facts";
 import { boundMakeRunEffect } from "./bound-make-run-effect";
 import {
@@ -104,6 +105,9 @@ export function projectInternalRunnerRunActions(
     ]),
   );
   const projections: InternalRunActionProjection[] = [];
+  const currentInstalledAdvance = visibleInstalledRunnerCreditAdvance(
+    params.input,
+  );
   for (const action of params.input.legalActions) {
     if (
       action.side !== "runner" ||
@@ -156,7 +160,7 @@ export function projectInternalRunnerRunActions(
     const makeRun = boundMakeRunEffect(params.input, action, sourceCardId);
     const repayment = makeRun?.runnerCreditRepaymentAtRunEnd;
     const quotedAdvance = numberPayloadValue(action, ["gainCreditsAmount"]);
-    const runRepayment =
+    const eventRepayment =
       repayment &&
       action.type === "play_event" &&
       Number.isSafeInteger(repayment.credits) &&
@@ -171,6 +175,21 @@ export function projectInternalRunnerRunActions(
             advance: quotedAdvance,
             due: repayment.credits,
             meatDamage: repayment.unpreventableMeatDamage,
+          }
+        : undefined;
+    const installedAdvance =
+      action.type === "start_run" || makeRun
+        ? currentInstalledAdvance
+        : undefined;
+    const runRepayment =
+      eventRepayment || installedAdvance
+        ? {
+            advance:
+              (eventRepayment?.advance ?? 0) + (installedAdvance?.advance ?? 0),
+            due: (eventRepayment?.due ?? 0) + (installedAdvance?.due ?? 0),
+            meatDamage:
+              (eventRepayment?.meatDamage ?? 0) +
+              (installedAdvance?.meatDamage ?? 0),
           }
         : undefined;
     const crew =
@@ -260,6 +279,7 @@ export function projectInternalRunnerRunActions(
       ...(temporaryRunCredits > 0 ? { temporaryRunCredits } : {}),
       ...(postRunSelfDamage > 0 ? { postRunSelfDamage } : {}),
       ...(runRepayment ? { runRepayment } : {}),
+      ...(eventRepayment ? { runRepaymentFromOfferedEvent: true } : {}),
       ...(runTraceLinkBonus !== undefined ? { runTraceLinkBonus } : {}),
       ...(corpRezCostSurcharge ? { corpRezCostSurcharge } : {}),
       ...(runnerCreditGainOnCorpRez !== undefined

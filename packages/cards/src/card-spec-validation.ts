@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
   "runnerDiscardHardwareSalvage",
@@ -813,6 +814,26 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerRunCreditAdvance !== undefined) {
+    const path = "$cardSpec.engine.runnerRunCreditAdvance";
+    const rule = closedObject(
+      engine.runnerRunCreditAdvance,
+      new Set(["kind", "credits", "meatDamageAfterFirstRun"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "hardware" ||
+      rule.kind !== "advance_and_repay_at_run_end" ||
+      typeof rule.credits !== "number" ||
+      !Number.isSafeInteger(rule.credits) ||
+      rule.credits <= 0 ||
+      typeof rule.meatDamageAfterFirstRun !== "number" ||
+      !Number.isSafeInteger(rule.meatDamageAfterFirstRun) ||
+      rule.meatDamageAfterFirstRun < 0
+    )
+      invalid(path, "invalid installed run advance rule");
   }
   if (engine.runnerAgendaStealOptional !== undefined) {
     const path = "$cardSpec.engine.runnerAgendaStealOptional";

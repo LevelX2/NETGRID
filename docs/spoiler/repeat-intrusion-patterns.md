@@ -1218,7 +1218,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R039 · Celeritine™-Autoinjektor / Celeritine™ Auto-Inject
 
-**Hardware** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 5 · Zeile 2 · Spalte 3
+**Hardware** · Installation 3 · Uncommon · [ID 1277](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 3
 
 **DE** Erhalte zu Beginn jedes Runs [3]. Zahle am Ende jedes Runs [3]. Erleide bei Abschluss jedes Runs nach dem ersten Run eines Zuges 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.
 

@@ -75,6 +75,36 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.agendaDeclinedVoluntarily", { source }));
     hasCompactOutcomes = true;
   }
+  const advanceSources = s("runStartAdvanceSourceDefinitionIds");
+  if (advanceSources) {
+    const ids = cardDefinitionIdsFromCsv(advanceSources);
+    const source = [...new Set(ids.map((id) => name(id)))].join(" + ");
+    const granted = n("runStartAdvanceGrantedCredits");
+    const due = n("runStartAdvanceRepaymentDue");
+    const runNumber = n("runStartAdvanceRunNumber");
+    const scheduledDamage = n("runStartAdvanceMeatDamageAtEnd");
+    if (
+      !source ||
+      granted === undefined ||
+      due === undefined ||
+      runNumber === undefined ||
+      scheduledDamage === undefined ||
+      [granted, due, runNumber, scheduledDamage].some(
+        (value) => !Number.isSafeInteger(value) || value < 0,
+      ) ||
+      runNumber < 1 ||
+      due <= 0
+    )
+      throw Error("chronicle_run_advance_receipt_invalid");
+    outcomes.push(
+      t("details.runCreditAdvance", { source, granted, due, runNumber }),
+    );
+    if (scheduledDamage > 0)
+      outcomes.push(
+        t("details.runCreditAdvanceDamageDue", { amount: scheduledDamage }),
+      );
+    hasCompactOutcomes = true;
+  }
   const repaymentSources = s("runRepaymentSourceDefinitionIds");
   if (repaymentSources) {
     const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);

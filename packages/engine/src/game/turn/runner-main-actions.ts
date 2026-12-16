@@ -1,3 +1,4 @@
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
 import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
 import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
@@ -1259,6 +1260,7 @@ export function buildRunnerMainActions(
     scoredToll > 0
       ? Math.max(0, availableRunCredits() - runStartTaxCredits) +
         Math.max(0, state.corp.badPublicity) +
+        (quoteInstalledRunnerCreditAdvances(state)?.advance ?? 0) +
         [
           ...state.runner.rig.hardware,
           ...state.runner.rig.programs,
