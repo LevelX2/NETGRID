@@ -1,3 +1,4 @@
+import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,
@@ -555,6 +556,30 @@ export function pushActivatedCardImplementationActionsForTiming(
             }),
           );
         }
+      }
+      continue;
+    }
+    if (
+      ability.effects.some(
+        (effect) => effect.kind === "expose_concealed_runner_resource",
+      )
+    ) {
+      if (side !== "corp" || ability.timing !== "corp_main")
+        throw Error("concealed_runner_resource_expose_timing_invalid");
+      for (const { slot, position } of concealedRunnerResourceExposureSlots(
+        state,
+      )) {
+        actions.push(
+          createBoundAction(
+            `${definition.title}: Verborgene Ressource ${position + 1} exponieren`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              cardImplementationEffectKind: "expose_concealed_runner_resource",
+              hiddenRunnerResource: true,
+              hiddenResourceSlotId: slot,
+            },
+          ),
+        );
       }
       continue;
     }

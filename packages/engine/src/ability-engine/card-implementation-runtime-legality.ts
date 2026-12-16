@@ -1,3 +1,4 @@
+import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
   activatedRunnerIcebreakerCounterEffect,
@@ -160,6 +161,8 @@ export function canResolveActivatedCardImplementationAbility(
   if (breakerCounter)
     return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
+    if (effect.kind === "expose_concealed_runner_resource")
+      return concealedRunnerResourceExposureSlots(state).length > 0;
     if (effect.kind === "grant_runner_hardware_install_action")
       return canAcquireRunnerHardwareInstallAction(state);
     if (effect.kind === "distribute_advancement_counters")

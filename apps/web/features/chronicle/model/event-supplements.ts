@@ -65,6 +65,19 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.concealedRunnerResourceExposed === true) {
+    const source = name(
+      firstDefinitionId(p, [
+        "concealedRunnerResourceExposureSourceDefinitionId",
+      ]),
+    );
+    const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
+    if (source && target)
+      return {
+        ...item,
+        title: t("details.concealedRunnerResourceExposed", { source, target }),
+      };
+  }
   if (p.scopedFortExposureResolved === true) {
     const source = name(
       firstDefinitionId(p, ["scopedFortExposureSourceDefinitionId"]),
