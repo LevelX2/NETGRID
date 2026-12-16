@@ -64,7 +64,7 @@ export function choicePromptPresentationLabel(
     return actionPresentationText(locale, "choiceRunnerInspectionViewStack");
   if (choice.source === "runner_start.private_inspection_rd_view")
     return actionPresentationText(locale, "choiceRunnerInspectionViewRd");
-  if (choice.source === "runner_start.private_inspection_rd_shuffle")
+  if (choice.presentationKey === "corp_shuffle_rd_after_runner_inspection")
     return actionPresentationText(locale, "choiceRunnerInspectionShuffleRd");
   if (choice.source === "runner_start.private_inspection_view")
     return actionPresentationText(locale, "choiceRunnerInspectionViewHq");

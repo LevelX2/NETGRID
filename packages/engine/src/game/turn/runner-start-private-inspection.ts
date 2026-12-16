@@ -290,6 +290,7 @@ export function resolveRunnerStartInspection(
         choiceId: `corp_rd_shuffle_after_inspection_${state.stateVersion + 1}`,
         side: "corp",
         kind: "select_option",
+        presentationKey: "corp_shuffle_rd_after_runner_inspection",
         prompt: "1 Credit ausgeben und F&E mischen?",
         sourceCardDefinitionId: data.definitionId,
         sourceCardInstanceId: source,

@@ -1,5 +1,9 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getLegalActions, getPlayerView } from "@netgrid/engine";
+import {
+  buildMatchPlayerOffer,
+  getLegalActions,
+  getPlayerView,
+} from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -21,6 +25,7 @@ it.each([
     "Oberste F&E-Karten",
     "1 Credit für das Mischen",
     "1 Credit zahlen",
+    "F&E unverändert lassen",
     "2 oberste F&E-Karten",
     "zahlt 1 und mischt",
     "lässt F&E unverändert",
@@ -31,6 +36,7 @@ it.each([
     "top cards of R&D",
     "Pay 1 credit to shuffle",
     "Pay 1 and shuffle",
+    "Leave R&D in order",
     "top 2 cards of R&D",
     "pays 1 and shuffles",
     "leaves R&D in order",
@@ -41,13 +47,24 @@ it.each([
     "premières cartes de R&D",
     "Payer 1 crédit pour mélanger",
     "Payer 1 crédit et mélanger",
+    "Laisser R&D dans cet ordre",
     "2 premières cartes de R&D",
     "paie 1 et mélange",
     "ne mélange pas R&D",
   ],
 ] as const)(
   "shows private preview and public preview count/shuffle outcome in %s without exposing R&D contents",
-  (locale, messages, viewLabel, shuffleLabel, payLabel, peek, paid, passed) => {
+  (
+    locale,
+    messages,
+    viewLabel,
+    shuffleLabel,
+    payLabel,
+    declineLabel,
+    peek,
+    paid,
+    passed,
+  ) => {
     const f = wuFixture({ corpCredits: 1 });
     const trash = getLegalActions(f.state, "corp").find(
       (a) => a.type === "trigger_ability" && a.source === f.wuIds[0],
@@ -61,13 +78,23 @@ it.each([
     );
     expect(getPlayerView(viewed, "corp").pendingChoice).toBeUndefined();
     const response = applyChoice(viewed, "runner", "done");
-    const choice = getPlayerView(response, "corp").pendingChoice!;
-    expect(choicePromptPresentationLabel(choice, locale)).toContain(
-      shuffleLabel,
-    );
-    expect(
-      choiceOptionPresentationLabel(choice, choice.options[0]!, locale),
-    ).toContain(payLabel);
+    const corpView = getPlayerView(response, "corp");
+    for (const choice of [
+      corpView.pendingChoice!,
+      buildMatchPlayerOffer(corpView).pendingChoice!,
+    ]) {
+      expect(choice.presentationKey).toBe(
+        "corp_shuffle_rd_after_runner_inspection",
+      );
+      expect(choicePromptPresentationLabel(choice, locale)).toContain(
+        shuffleLabel,
+      );
+      const [pay, decline] = choice.options.map((option) =>
+        choiceOptionPresentationLabel(choice, option, locale),
+      );
+      expect(pay).toContain(payLabel);
+      expect(decline).toContain(declineLabel);
+    }
     const yes = applyChoice(response, "corp", "shuffle");
     const no = applyChoice(response, "corp", "decline");
     const cards = Object.fromEntries(

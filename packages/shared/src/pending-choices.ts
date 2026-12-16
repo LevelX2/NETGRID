@@ -76,6 +76,7 @@ export type ChoicePresentationKey =
   | "matched_corp_hand_discard"
   | "private_hq_operation_review"
   | "runner_territory_upkeep"
+  | "corp_shuffle_rd_after_runner_inspection"
   | "scored_run_start_tag_toll"
   | "trash_cybernetics_before_meat_damage"
   | "discard_price_hq_select"
