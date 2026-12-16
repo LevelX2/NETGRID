@@ -40,6 +40,7 @@ import {
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import {
   runnerInstallCreditCost,
+  runnerResourceInstallSurcharge,
   runnerHardwareInstallCreditQuote,
 } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -554,6 +555,10 @@ function installRunnerCard(
           (hardware?.price ??
             runnerInstallCreditCost(state, cardId, definition)) - heapDiscount,
         );
+    const resourceSurcharge =
+      definition.type === "resource"
+        ? runnerResourceInstallSurcharge(state)
+        : undefined;
     const paymentResult = host.payment.spendRunnerInstallCredits(
       cost,
       definition.type,
@@ -562,6 +567,15 @@ function installRunnerCard(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
+      ...(resourceSurcharge && resourceSurcharge.amount > 0
+        ? {
+            runnerResourceInstallSurchargeAmount: resourceSurcharge.amount,
+            runnerResourceInstallSurchargeSourceDefinitionIds:
+              resourceSurcharge.sources
+                .map(({ definitionId }) => definitionId)
+                .join(","),
+          }
+        : {}),
       ...(hardware && hardware.reduction > 0
         ? {
             hardwareInstallDiscountSourceDefinitionIds:

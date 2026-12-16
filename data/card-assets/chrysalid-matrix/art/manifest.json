@@ -8,6 +8,7 @@
     "chrysalid_matrix_cm-c005",
     "chrysalid_matrix_cm-c006",
     "chrysalid_matrix_cm-c009",
+    "chrysalid_matrix_cm-c013",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
@@ -87,6 +88,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Create one original unlabelled horizontal 1.28:1 art source for the 1990s retro-cyberpunk card game Chrysalid Matrix, Interleaved Data Integrity. Standalone art only, a crisp late-90s isometric scratchboard circuit diagram made physical, aerial closeup of a labyrinth of milled charcoal ceramic tiles with three braided strands of luminous mint-green fiber physically threading several isolated vault housings together; a carbon maintenance prong approaches one vault and a linked gate glows amber. Deep teal drybrush base, etched copper highlights, mint focal lines, spacious upper fifth, interlock focal action centered about 55% down within the middle, distinct from collage, diorama, or woodcut. No people required. No writing, letters, digits, UI, typography, logos, borders, frame or watermark."
+    },
+    {
+      "id": "cm-c013",
+      "cardId": "card:cm-c013",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c013",
+      "title": {
+        "de": "Stadtgespräch",
+        "en": "Word on the Street"
+      },
+      "file": "chrysalid_matrix_cm-c013.png",
+      "sha256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape artwork for a fictional 1990s cyberpunk tabletop card, Word on the Street, set Chrysalid Matrix. Underground street-photography look but unambiguously illustrated: expressive colored screenprint with coarse punk-zine halftone, cream paper, ultramarine, sharp tomato red, acid yellow, hand-marked ink shadows. Three ordinary anonymous inhabitants trading a hurried whisper at the mouth of a covered walkway, the central person discreetly handing over a small plain brass token, divergent wary gaze, dense night-market silhouettes behind; chunky out-of-focus streetlamp cast across wet pavement. Unlawful rumor without literal words. Mid-shot with main hands near center 58% down, upper fifth open lamplight, subject anatomy clear at small size. No violence or weapons. No captions, signs, numbers, alphabet-like marks, watermark, UI, logos, frame or border."
     },
     {
       "id": "cm-c015",

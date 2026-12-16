@@ -65,6 +65,28 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (
+    typeof p.runnerResourceInstallSurchargeAmount === "number" &&
+    typeof p.runnerResourceInstallSurchargeSourceDefinitionIds === "string"
+  ) {
+    const sources = [
+      ...new Set(
+        p.runnerResourceInstallSurchargeSourceDefinitionIds
+          .split(",")
+          .map((id) => name(Number(id)))
+          .filter(Boolean),
+      ),
+    ].join(", ");
+    if (sources) {
+      outcomes.push(
+        t("details.taggedResourceInstallSurcharge", {
+          sources,
+          amount: p.runnerResourceInstallSurchargeAmount,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   const voluntaryAgendaDeclineSource = firstDefinitionId(p, [
     "agendaVoluntaryDeclineSourceDefinitionId",
   ]);

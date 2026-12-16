@@ -63,21 +63,31 @@ export type CardRezCostModifierImplementation = {
     }
 );
 
-export type CardRunnerInstallCostModifierImplementation = {
-  kind: "runner_install_cost";
-  operation: "reduce";
-  amount: number;
-  activeWhile: "installed";
-  sourceZone: "runner_installed";
-  appliesTo:
-    | { cardType: "program"; fromZone: "grip" }
-    | {
-        cardType: "hardware";
-        requiredSubtype: string;
-        excludedSubtype?: string;
-      };
-  visibility: Extract<EventVisibilityClass, "public">;
-};
+export type CardRunnerInstallCostModifierImplementation =
+  | {
+      kind: "runner_install_cost";
+      operation: "reduce";
+      amount: number;
+      activeWhile: "installed";
+      sourceZone: "runner_installed";
+      appliesTo:
+        | { cardType: "program"; fromZone: "grip" }
+        | {
+            cardType: "hardware";
+            requiredSubtype: string;
+            excludedSubtype?: string;
+          };
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "runner_install_cost";
+      operation: "increase";
+      amount: number;
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      appliesTo: { cardType: "resource"; runnerTagged: true };
+      visibility: Extract<EventVisibilityClass, "public">;
+    };
 
 export type CardBasicAdvanceCostModifierImplementation = {
   kind: "basic_advance_cost";
