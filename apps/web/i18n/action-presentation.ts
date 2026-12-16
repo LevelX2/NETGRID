@@ -467,6 +467,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceNegotiationVirusAccept: "Pay {amount} credits to remove {counters}",
   choiceNegotiationVirusAcceptNone:
     "Pay {amount} credits without removing any counters",
+  choiceNegotiationPublicityAccept:
+    "Pay {amount} credits to remove 1 Bad Publicity point",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1362,6 +1364,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Credits zahlen, um diese Marker zu entfernen: {counters}",
   choiceNegotiationVirusAcceptNone:
     "{amount} Credits zahlen, ohne Marker zu entfernen",
+  choiceNegotiationPublicityAccept:
+    "{amount} Credits zahlen, um 1 Punkt schlechte Publicity zu entfernen",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -2271,6 +2275,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Payer {amount} crédits pour retirer {counters}",
   choiceNegotiationVirusAcceptNone:
     "Payer {amount} crédits sans retirer de compteur",
+  choiceNegotiationPublicityAccept:
+    "Payer {amount} crédits pour retirer 1 point de mauvaise publicité",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:

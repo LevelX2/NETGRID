@@ -177,6 +177,7 @@ export function choicePromptPresentationLabel(
       });
     case "negotiated_exchange_amount":
       return actionPresentationText(locale, "choicePromptNegotiationAmount");
+    case "negotiated_exchange_publicity_amount":
     case "negotiated_exchange_virus_amount":
       return actionPresentationText(
         locale,
@@ -199,6 +200,7 @@ export function choicePromptPresentationLabel(
       );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "negotiated_exchange_publicity_response":
     case "negotiated_exchange_virus_response":
     case "negotiated_exchange_exposure_response":
     case "negotiated_exchange_agenda_response":

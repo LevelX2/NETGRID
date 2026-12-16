@@ -53,7 +53,9 @@ export type NegotiatedExchangeEffectImplementation = {
     }
   | {
       transfer: "counterparty_credits_to_initiator";
-      consideration: "remove_bound_corp_virus_counters";
+      consideration:
+        | "remove_bound_corp_virus_counters"
+        | "remove_one_corp_bad_publicity";
     }
 );
 

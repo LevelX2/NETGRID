@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 128 spielbar · 26 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 129 spielbar · 25 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1150,7 +1150,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R031 · Angebot zum Widerruf / Retraction Offer
 
-**Prep** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 3
+**Prep** · Spielkosten 0 · Rare · [ID 1290](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r031_retraction-offer.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 3
 
 **DE** Erhalte eine Aktion. Biete an, gegen eine bestimmte Anzahl Credits aus dem Vorrat einer Korp einen Punkt schlechte Publicity von ihr zu entfernen. Nimmt sie an, übertrage die vereinbarten Credits aus ihrem Vorrat in deinen und entferne einen Punkt schlechte Publicity von der Korp.
 

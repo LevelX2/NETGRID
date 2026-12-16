@@ -445,6 +445,30 @@ export function chronicleEffectDetail(
     const amount = effect.amount;
     if (!source || amount === undefined)
       throw Error("negotiation_event_unbound");
+    if (effect.negotiationUnit === "publicity") {
+      if (effect.negotiationStage === "offered")
+        return say("negotiationPublicityOffered", { amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationPublicityDeclined", {}, "card");
+      if (effect.negotiationStage === "unavailable")
+        return say("negotiationPublicityUnavailable", {}, "card");
+      const corp = effect.negotiationPayerCreditsAfter;
+      const runner = effect.negotiationPayeeCreditsAfter;
+      const publicity = effect.corpBadPublicityAfter;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        publicity === undefined ||
+        effect.negotiationRemovedBadPublicity !== 1
+      )
+        throw Error("negotiation_publicity_result_unbound");
+      return say(
+        "negotiationPublicityAccepted",
+        { amount, publicity, corp, runner },
+        "card",
+      );
+    }
     if (effect.negotiationUnit === "virus") {
       const count = effect.negotiationTargetCount ?? 0;
       if (effect.negotiationStage === "offered")

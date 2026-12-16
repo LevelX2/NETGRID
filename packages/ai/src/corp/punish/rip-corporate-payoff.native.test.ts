@@ -17,6 +17,7 @@ import {
   playPayoff,
   playRunnerNegotiation,
   runnerNegotiationFixture,
+  retractionOffer,
   publicKnowledge,
 } from "../../../../../tests/cards/negotiated-exchange/fixture";
 import {
@@ -41,14 +42,14 @@ function take(
     side === "corp"
       ? [
           ...DEMO_DECKS.demo_corp_001.cards,
-          ...(sourceId === hiddenInformation
+          ...(sourceId === hiddenInformation || sourceId === retractionOffer
             ? []
             : [{ id: sourceId, quantity: 1 }]),
         ]
       : [
           ...DEMO_DECKS.demo_runner_001.cards,
-          ...(sourceId === hiddenInformation
-            ? [{ id: hiddenInformation, quantity: 1 }]
+          ...(sourceId === hiddenInformation || sourceId === retractionOffer
+            ? [{ id: sourceId, quantity: 1 }]
             : []),
         ];
   const input = buildAiDecisionInput(s, side, {
@@ -364,4 +365,69 @@ it("declines overpaying for one public virus counter although acceptance could r
   const accepted = chooseExchangeValue(offer, "accept");
   expect(accepted.corp.credits).toBe(2);
   expect(accepted.cardInstances[f.ownUnrezzed]?.counters?.bug).toBe(1);
+});
+
+it("plans Retraction Offer from the grip and buys exactly one point if the price is tolerable", () => {
+  const f = runnerNegotiationFixture(retractionOffer);
+  f.start.corp.badPublicity = 3;
+  for (const id of f.start.runner.grip.filter((id) => id !== f.source)) {
+    f.start.runner.stack.push(id);
+    f.start.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  f.start.runner.grip = [f.source];
+  const played = take(f.start, "runner", runner, "retraction", retractionOffer);
+  expect(played.action).toMatchObject({ type: "play_event", source: f.source });
+  const price = take(
+    played.state,
+    "runner",
+    runner,
+    "retraction",
+    retractionOffer,
+  );
+  expect(price.state.pendingChoice?.negotiatedExchange).toMatchObject({
+    stage: "response",
+    amount: 2,
+    badPublicityBefore: 3,
+  });
+  const accepted = take(
+    price.state,
+    "corp",
+    corp,
+    "retraction",
+    retractionOffer,
+  );
+  expect(accepted.state).toMatchObject({
+    corp: { credits: 4, badPublicity: 2 },
+    runner: { credits: 4 },
+  });
+  const decline = chooseExchangeValue(price.state, "decline");
+  expect(decline).toMatchObject({
+    corp: { credits: 6, badPublicity: 3 },
+    runner: { credits: 2 },
+  });
+  const alternative = apply(f.start, "runner", (a) => a.type === "gain_credit");
+  expect(alternative.runner.credits).toBe(3);
+  expect(alternative.corp.badPublicity).toBe(3);
+});
+
+it("declines the expensive one-point retraction rather than exhausting the Corp pool", () => {
+  const f = runnerNegotiationFixture(retractionOffer);
+  f.start.corp.badPublicity = 1;
+  const offer = chooseExchangeValue(playRunnerNegotiation(f), 5);
+  const choice = take(
+    offer,
+    "corp",
+    corp,
+    "retraction-decline",
+    retractionOffer,
+  );
+  expect(choice.state).toMatchObject({
+    corp: { credits: 6, badPublicity: 1 },
+    runner: { credits: 2 },
+  });
+  const costlier = chooseExchangeValue(offer, "accept");
+  expect(costlier).toMatchObject({
+    corp: { credits: 1, badPublicity: 0 },
+    runner: { credits: 7 },
+  });
 });

@@ -13,6 +13,7 @@ import {
   publicKnowledge,
   playRunnerNegotiation,
   runnerNegotiationFixture,
+  retractionOffer,
 } from "../../../tests/cards/negotiated-exchange/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
@@ -412,6 +413,86 @@ it.each([
           .replace(/\s+/gu, " ");
         expect(html).toContain(expected);
         expect(html).not.toContain(cards[635]!.title);
+      }
+    }
+  },
+);
+
+it.each([
+  [
+    "de",
+    de,
+    "2 Credits zahlen",
+    "1 Punkt schlechte Publicity entfernt",
+    "wurde abgelehnt",
+    "keinen Punkt schlechte Publicity",
+  ],
+  [
+    "en",
+    en,
+    "Pay 2 credits",
+    "Removed 1 Bad Publicity point",
+    "was declined",
+    "no Bad Publicity point",
+  ],
+  [
+    "fr",
+    fr,
+    "Payer 2 crédits",
+    "1 point de mauvaise publicité retiré",
+    "a été refusée",
+    "aucun point de mauvaise publicité",
+  ],
+] as const)(
+  "shows Retraction Offer and its actual payment and publicity change in %s",
+  (locale, messages, acceptText, paid, declinedText, zeroText) => {
+    const f = runnerNegotiationFixture(retractionOffer);
+    const zero = playRunnerNegotiation(f);
+    f.start.corp.badPublicity = 3;
+    const offer = chooseExchangeValue(playRunnerNegotiation(f), 2);
+    const accepted = chooseExchangeValue(offer, "accept");
+    const declined = chooseExchangeValue(offer, "decline");
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const corp = getPlayerView(offer, "corp");
+    for (const view of [corp, buildMatchPlayerOffer(corp)]) {
+      const current = view.pendingChoice!;
+      expect(
+        current.options
+          .map((o) =>
+            choiceOptionPresentationLabel(current, o, locale, cards, view),
+          )
+          .some((label) => label.includes(acceptText)),
+      ).toBe(true);
+    }
+    for (const side of ["corp", "runner"] as const) {
+      for (const [s, expected] of [
+        [accepted, paid],
+        [declined, declinedText],
+        [zero, zeroText],
+      ] as const) {
+        const view = getPlayerView(s, side);
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={view.publicEvents.slice(-1)}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale === "de" ? "de" : "en"}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        )
+          .replace(/<[^>]+>/gu, " ")
+          .replace(/\s+/gu, " ");
+        expect(html).toContain(expected);
       }
     }
   },
