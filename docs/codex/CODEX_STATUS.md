@@ -126,14 +126,14 @@ Regeln, Originalquellen und aktuelle Schnittstellen führt der
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
-der gemeinsamen Set-Auswahl registriert. 15 beziehungsweise 18 Karten sind
-nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
+der gemeinsamen Set-Auswahl registriert. Die [Spoilerübersicht](../spoiler/README.md)
+führt die Zahl der spielbaren Karten je Set. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
-KI-Fachowner. Alle 33 übernommenen Karten besitzen eigene Illustrationen und
+KI-Fachowner. Alle übernommenen Karten besitzen eigene Illustrationen und
 NETGRID-Vollkarten auf Deutsch und Englisch. Die 15 Matrix-Karten besitzen
 zusätzlich persönliche englische Originalbilder.
-Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
-33 übernommenen und 195 noch offenen Karten.
+Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt die übernommenen und
+noch offenen Karten mit ihren Quellkennungen.
 
 Die drei ergänzten RIP-Karten (1110, 1113, 1127) führen eine generische
 Wertungssperre im Installationszug und unverhinderbaren gedruckten Schaden
