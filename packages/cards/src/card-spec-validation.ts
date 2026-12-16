@@ -98,6 +98,7 @@ const ENGINE_KEY_LIST = [
   "runnerScoreBonusInterrupt",
   "runnerInstalledCorpTrashProhibition",
   "runnerHardwareTrashReplacement",
+  "runnerPlayTopOfHeap",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
@@ -962,6 +963,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
               Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
+  }
+  if (engine.runnerPlayTopOfHeap !== undefined) {
+    const path = "$cardSpec.engine.runnerPlayTopOfHeap";
+    const rule = closedObject(engine.runnerPlayTopOfHeap, new Set(["kind"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.kind !== "play_top_as_from_grip_exile_prep")
+      invalid(path, "invalid top-of-heap play capability");
   }
   if (engine.runnerHardwareTrashReplacement !== undefined) {
     const path = "$cardSpec.engine.runnerHardwareTrashReplacement";

@@ -261,6 +261,20 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
     hasCompactOutcomes = true;
   }
+  const heapSource = name(
+    firstDefinitionId(p, ["runnerHeapTopPlayGrantDefinitionId"]),
+  );
+  if (heapSource) {
+    outcomes.push(
+      t(
+        p.runnerHeapTopPrepRemoved === true
+          ? "details.heapTopPrepPlayedAndRemoved"
+          : "details.heapTopCardPlayed",
+        { source: heapSource },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
   const trashedLicense = name(
     firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
   );

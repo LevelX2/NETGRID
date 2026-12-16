@@ -2882,6 +2882,8 @@
       "protectedRunIgnoredNet": "Dégâts réseau ignorés : {amount}.",
       "runnerStackShuffleEmpty": "La pile était vide. Aucune carte n’a été regardée.",
       "runnerStackShuffleAndLook": "Pile mélangée : {count} cartes. Seul le Runner voit la carte du dessus.",
+      "heapTopCardPlayed": "La première carte du tas a été jouée grâce à {source}.",
+      "heapTopPrepPlayedAndRemoved": "La première préparation du tas a été jouée grâce à {source}, puis retirée du jeu.",
       "runnerHeapShuffle": "Défausse mélangée : {count} cartes.",
       "runnerStackPrivatelySeenTop": "Carte vue en privé : {card}.",
       "licenseCodeGates": "Les verrous",

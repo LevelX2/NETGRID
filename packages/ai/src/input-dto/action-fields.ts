@@ -3,6 +3,8 @@ import { ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS } from "@netgrid/shared";
 // Nested AI-input payloads are positive allowlists. New engine/public payload
 // shapes must be added here deliberately instead of being deep-copied.
 export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
+  "runnerHeapTopPlayGrantSourceId",
+  "runnerHeapTopPlayGrantDefinitionId",
   "cardImplementationRunBaseStrengthZeroSubtype",
   "runnerPileShuffleTarget",
   "runnerPileShufflePrivateTop",

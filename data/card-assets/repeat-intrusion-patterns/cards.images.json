@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "70db7f9b16c24ccc5647db1829f732ccf1952447ca0f6f4000f260e7c550239c",
+    "artworkManifest": "f2f0dcdbf8626bfb187d92a32dc4dcdf976a40c50d9322452994d9c5f72e4018",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "d2fb412fd6c4445e9e6ee7cb8f4b2cb48deab663a188b9ec2c00d452f262d73f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -2122,6 +2122,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-en-a2ebf692e688380f.webp",
         "sha256": "a2ebf692e688380f4309002aeed906a99ba907f56b68c86f00d7421d5aa6d6a9"
+      }
+    },
+    {
+      "cardId": 1300,
+      "printingId": "repeat_intrusion_patterns_rip-r068",
+      "printedSpecSHA256": "263d9299985fc3625c28d914ace4f460de12d950854ca4055a906117c26316fd",
+      "title": {
+        "de": "Sev Lotrim, Gangsterboss",
+        "en": "Sev Lotrim, Crime Boss"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-de-8e2a2a0e42ec27fe.webp",
+        "sha256": "8e2a2a0e42ec27fec60ad7329eee741ff2ff484fb05523dd3670a6becd357598"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-en-e40d658c74e56fde.webp",
+        "sha256": "e40d658c74e56fde841411c8d443b2899d0a9ab3484bae2b7ce5f0e95e0987fc"
       }
     }
   ]

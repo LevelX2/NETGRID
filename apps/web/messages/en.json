@@ -2882,6 +2882,8 @@
       "protectedRunIgnoredNet": "Ignored Net damage: {amount}.",
       "runnerStackShuffleEmpty": "The stack was empty. No card was seen.",
       "runnerStackShuffleAndLook": "Stack shuffled: {count} cards. Only the Runner sees the top card.",
+      "heapTopCardPlayed": "Played the top card of the heap through {source}.",
+      "heapTopPrepPlayedAndRemoved": "Played the top prep of the heap through {source} and removed it from the game.",
       "runnerHeapShuffle": "Trash shuffled: {count} cards.",
       "runnerStackPrivatelySeenTop": "Seen privately: {card}.",
       "licenseCodeGates": "Code gates",

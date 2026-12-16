@@ -928,6 +928,7 @@ import { cardSpec as cardSpec923 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec924 } from "../specs/repeat-intrusion-patterns/rip_r065_nash-nomad-scout.card-spec";
 import { cardSpec as cardSpec925 } from "../specs/repeat-intrusion-patterns/rip_r055_ebm-license.card-spec";
 import { cardSpec as cardSpec926 } from "../specs/repeat-intrusion-patterns/rip_r062_linc-patchman.card-spec";
+import { cardSpec as cardSpec927 } from "../specs/repeat-intrusion-patterns/rip_r068_sev-lotrim-crime-boss.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1865,6 +1866,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec924,
   cardSpec925,
   cardSpec926,
+  cardSpec927,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6492,6 +6494,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1299,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r062_linc-patchman.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1300,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r068_sev-lotrim-crime-boss.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

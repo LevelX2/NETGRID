@@ -1,3 +1,4 @@
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -703,6 +704,13 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(typeof legalAction.payload?.runnerHeapTopPlayGrantSourceId ===
+        "string"
+          ? {
+              heapTopPlayGrantSourceId:
+                legalAction.payload.runnerHeapTopPlayGrantSourceId,
+            }
+          : {}),
         ...(hostOnCardId ? { hostOnCardId } : {}),
         ...(programReserveBinding(state, sourceCardId)
           ? { programReserve: programReserveBinding(state, sourceCardId)! }
@@ -761,10 +769,20 @@ export function createCardLifecycleRuntimeHosts(
         "Die Programmtrash-Installationsfortsetzung ist ungültig.",
       );
     const sourceCardId = continuation.sourceCardInstanceId;
+    const heapPlay = continuation.heapTopPlayGrantSourceId
+      ? runnerHeapTopPlayBinding(state)
+      : undefined;
+    if (
+      continuation.heapTopPlayGrantSourceId &&
+      (heapPlay?.source.instanceId !== continuation.heapTopPlayGrantSourceId ||
+        heapPlay.cardId !== sourceCardId)
+    )
+      throw Error("runner_heap_top_memory_install_binding_changed");
     if (
       !sourceCardId ||
       (!state.runner.grip.includes(sourceCardId) &&
-        !programReserveReady(state, sourceCardId))
+        !programReserveReady(state, sourceCardId) &&
+        !heapPlay)
     )
       throw new Error(
         "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
@@ -901,6 +919,12 @@ export function createCardLifecycleRuntimeHosts(
         ? { v1922ValuPakInstallAction: true }
         : {}),
       cardId: sourceCardId,
+      ...(heapPlay
+        ? {
+            runnerHeapTopPlayGrantSourceId: heapPlay.source.instanceId,
+            runnerHeapTopPlayGrantDefinitionId: heapPlay.source.definitionId,
+          }
+        : {}),
       ...(hostOnCardId ? { hostOnCardId } : {}),
       ...(continuation.selectedCardId
         ? { selectedCardId: continuation.selectedCardId }

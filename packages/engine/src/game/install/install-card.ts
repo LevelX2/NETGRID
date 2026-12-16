@@ -1,3 +1,4 @@
+import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
   agendaSubtypeLicenseChoice,
   runnerAgendaSubtypeLicense,
@@ -224,6 +225,8 @@ export function installCard(
   heapDiscount?: number,
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  if (legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true)
+    assertRunnerHeapTopPlay(host.state, legalAction, cardId);
   const definition = host.cards.definitionFor(cardId);
   if (
     legalAction.side === "runner" &&

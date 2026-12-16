@@ -803,6 +803,11 @@ export function applyPublicCardAbilityContext(
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.runnerHeapTopPlayGrantDefinitionId === "number") {
+    context.runnerHeapTopPlayGrantDefinitionId = legalAction.payload.runnerHeapTopPlayGrantDefinitionId;
+    if (legalAction.payload.runnerHeapTopPrepRemoved === true)
+      context.runnerHeapTopPrepRemoved = true;
+  }
   if (
     typeof legalAction.payload?.corpTrashedLicenseSourceDefinitionId ===
     "number"

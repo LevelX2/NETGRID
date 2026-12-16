@@ -2882,6 +2882,8 @@
       "protectedRunIgnoredNet": "Ignorierter Netzwerkschaden: {amount}.",
       "runnerStackShuffleEmpty": "Der Stack war leer. Es wurde keine Karte angesehen.",
       "runnerStackShuffleAndLook": "Stack gemischt: {count} Karten. Nur der Runner sieht die oberste Karte.",
+      "heapTopCardPlayed": "Über {source} wurde die oberste Heap-Karte gespielt.",
+      "heapTopPrepPlayedAndRemoved": "Über {source} wurde die oberste Prep aus dem Heap gespielt und aus dem Spiel entfernt.",
       "runnerHeapShuffle": "Ablage gemischt: {count} Karten.",
       "runnerStackPrivatelySeenTop": "Privat angesehen: {card}.",
       "licenseCodeGates": "Code Gates",

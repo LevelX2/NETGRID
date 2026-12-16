@@ -34,6 +34,7 @@ export type CardSpecCardImplementation = {
   | "runnerScoreBonusInterrupt"
   | "runnerInstalledCorpTrashProhibition"
   | "runnerHardwareTrashReplacement"
+  | "runnerPlayTopOfHeap"
   | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
@@ -235,6 +236,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerScoreBonusInterrupt",
   "runnerInstalledCorpTrashProhibition",
   "runnerHardwareTrashReplacement",
+  "runnerPlayTopOfHeap",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
