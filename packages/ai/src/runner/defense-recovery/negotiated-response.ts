@@ -4,6 +4,7 @@ import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio"
 import {
   bindNegotiatedOption,
   negotiatedChoiceFacts,
+  negotiatedRule,
   requireBoundNegotiatedSelection,
   visibleNegotiationReplacementCost,
 } from "../../actions/negotiated-choice-facts";
@@ -37,6 +38,40 @@ export function runnerNegotiatedResponse(
     decline.metadata?.amount !== amount
   )
     throw Error("negotiated_runner_terms_missing");
+  if (
+    negotiatedRule(f.definitionId)?.transfer ===
+    "initiator_agenda_point_to_responder"
+  ) {
+    const offer = f.choice.negotiatedAgendaOffer;
+    if (!offer || amount !== 1)
+      throw Error("negotiated_runner_agenda_terms_missing");
+    const own = input.playerView.own;
+    const pointsToWin = input.playerView.agendaPointsToWin - own.agendaPoints;
+    if (pointsToWin <= 1) return bindNegotiatedOption(f, accept.id);
+    // Duplicate definitions are consumed separately, and unknown targets never
+    // gain card identity in this computation. They may hit the remaining rig.
+    const rig = (own.rig ?? [])
+      .filter((c) => c.known)
+      .map((card) => ({
+        definitionId: card.definitionId,
+        value: visibleNegotiationReplacementCost(card),
+      }));
+    let risk = 0;
+    for (const known of offer.knownTargets) {
+      if (known.controller !== "runner") continue;
+      const i = rig.findIndex(
+        (card) => card.definitionId === known.definitionId,
+      );
+      if (i >= 0) risk += rig.splice(i, 1)[0]!.value;
+    }
+    const hidden = offer.targetCount - offer.knownTargets.length;
+    risk += rig
+      .sort((a, b) => b.value - a.value)
+      .slice(0, hidden)
+      .reduce((sum, card) => sum + card.value, 0);
+    const pointValue = pointsToWin === 2 ? 7 : 4;
+    return bindNegotiatedOption(f, pointValue >= risk ? accept.id : decline.id);
+  }
   const target = accept.card;
   const risk = target?.known
     ? target.controller === "runner"

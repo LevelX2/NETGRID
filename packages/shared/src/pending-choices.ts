@@ -372,7 +372,15 @@ export type ChoiceRequest = {
     turnSerial: number;
     stage: "amount" | "targets" | "response";
     amount?: number;
-    targets?: { instanceId: CardInstanceId; definitionId: CardDefinitionId; zoneKey: string }[];
+    unit: "credits" | "agenda_point";
+    agendaFunding?:
+      | { kind: "corp_bonus" }
+      | { kind: "scored_card"; instanceId: CardInstanceId };
+    targets?: {
+      instanceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      zoneKey: string;
+    }[];
   };
   source: string;
   discardPriceHqInspection?: {

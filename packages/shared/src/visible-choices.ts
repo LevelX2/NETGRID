@@ -146,8 +146,15 @@ export function programInstallMemoryForSelection(
   return { ...destination, selectedMemoryFreed };
 }
 
-export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
+export type VisibleChoiceRequest = Omit<
+  ChoiceRequest,
+  "side" | "options" | "negotiatedExchange"
+> & {
   side: Side;
+  negotiatedAgendaOffer?: {
+    targetCount: number;
+    knownTargets: { definitionId: CardDefinitionId; controller: Side }[];
+  };
   programInstallMemory?: ProgramInstallMemoryTarget & {
     daemonTargets?: (ProgramInstallMemoryTarget & {
       hostOnCardId: CardInstanceId;

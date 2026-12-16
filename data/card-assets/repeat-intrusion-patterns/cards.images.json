@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "83e56d3f8dc45247efa1cf65608568cb0e821f65e762811ccc956160f1973a20",
+    "artworkManifest": "69cea596c5dec42b073be1f430b17a7dacc287b626f19e3ebf5e4f7b2a63d6e7",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1922,7 +1922,7 @@
     {
       "cardId": 1286,
       "printingId": "repeat_intrusion_patterns_rip-c047",
-      "printedSpecSHA256": "f187de974ac72c6a12b00d6867b147ce4acca8dbc1ffe4ef7aaff5d0760aa577",
+      "printedSpecSHA256": "0769ec18a0607635e72b62c2c6e144f89a0b6c3100d67a8e5e166c80650d125d",
       "title": { "de": "Schmiergeld", "en": "Corporate Payoff" },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-de-96b1eb0480db2b6f.webp",
@@ -1931,6 +1931,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-en-2eb27f74f2e6c362.webp",
         "sha256": "2eb27f74f2e6c3620c0db4b67a543e54d619b301354945d0f8465d78cd18bd4a"
+      }
+    },
+    {
+      "cardId": 1287,
+      "printingId": "repeat_intrusion_patterns_rip-c046",
+      "printedSpecSHA256": "af604b90f78e0f4a2f921a11a7bb5eb41907ed401402c2a873b2ed31c9b73dba",
+      "title": {
+        "de": "Bestechung durch den Konzern",
+        "en": "Corporate Bribery"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-de-cd6e8e95e6d241e6.webp",
+        "sha256": "cd6e8e95e6d241e6dadc46e394229d4af79253ce663881b159d1ee524cf8c3b4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-en-a220ae16da7e2cfd.webp",
+        "sha256": "a220ae16da7e2cfd24de6b2bd74e24d2b49aa440384a773a5b9251be88dd8f41"
       }
     }
   ]

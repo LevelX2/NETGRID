@@ -7109,6 +7109,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-de-96b1eb0480db2b6f.webp",
               "sha256": "96b1eb0480db2b6f5fe653e48dcd92b8ea872f64dd1bab4c3ff6fd644cebb5cc"
             }
+          },
+          {
+            "cardId": 1287,
+            "printingId": "repeat_intrusion_patterns_rip-c046",
+            "title": {
+              "de": "Bestechung durch den Konzern",
+              "en": "Corporate Bribery"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-en-a220ae16da7e2cfd.webp",
+              "sha256": "a220ae16da7e2cfd24de6b2bd74e24d2b49aa440384a773a5b9251be88dd8f41"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-de-cd6e8e95e6d241e6.webp",
+              "sha256": "cd6e8e95e6d241e6dadc46e394229d4af79253ce663881b159d1ee524cf8c3b4"
+            }
           }
         ]
       }

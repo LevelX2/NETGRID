@@ -724,6 +724,8 @@ export type GameState = {
     createdAtStateVersion: number;
   };
   corpBonusAgendaPoints?: number;
+  /** Agenda points received by transfer, not attached to any scored card. */
+  runnerBonusAgendaPoints?: number;
   identityAbilityUsage?: Partial<
     Record<
       Side,
