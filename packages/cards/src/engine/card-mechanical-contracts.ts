@@ -157,6 +157,13 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  runnerAgendaSubtypeLicense?: {
+    kind: "bonus_for_stealing_chosen_agenda_subtype";
+    choices: readonly ("black_ops" | "gray_ops" | "research")[];
+    retargetClicks: 2;
+    retargetCredits: 5;
+    bonusAgendaPoints: 1;
+  };
   runnerLicenseCorpTrash?:
     | { kind: "corp_may_trash_two_icebreakers" }
     | { kind: "runner_draw_cards"; count: number };
@@ -604,6 +611,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "hardwareDeck"
     | "runnerHardwareCollateralOnTrash"
     | "runnerLicenseCorpTrash"
+    | "runnerAgendaSubtypeLicense"
     | "runnerRunCreditAdvance"
     | "runnerAgendaStealOptional"
     | "runnerTerritory"

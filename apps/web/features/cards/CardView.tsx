@@ -287,7 +287,9 @@ export function CardView({
             : previewCard.counterDisplays
                 // Bug markers are public on the installed ICE position;
                 // other counters never come through an unknown card back.
-                .filter((display) => card.known || display.counterType === "bug")
+                .filter(
+                  (display) => card.known || display.counterType === "bug",
+                )
                 .map((display) => localizedCardCounterDisplay(display, locale)),
       }
     : previewCard;
@@ -309,9 +311,15 @@ export function CardView({
     locale === "de" &&
     setId === "maintenance-window";
   const selectedSubtypeLabel =
+    (card.selectedSubtype === "black_ops" ||
+    card.selectedSubtype === "gray_ops" ||
+    card.selectedSubtype === "research"
+      ? translateClassification(`subtype.${card.selectedSubtype}`)
+      : undefined) ??
     (germanMaintenanceCard && card.selectedSubtype
       ? maintenanceWindowGermanCardTerms.subtype[card.selectedSubtype]
-      : undefined) ?? card.selectedSubtypeLabel;
+      : undefined) ??
+    card.selectedSubtypeLabel;
   const typeLine =
     germanMaintenanceCard && detailCard.type
       ? formatCardTypeLine(

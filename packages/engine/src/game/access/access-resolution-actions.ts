@@ -1,3 +1,4 @@
+import { applyAgendaSubtypeLicenseOnSteal } from "../install/runner-agenda-subtype-license";
 import {
   requireCyberpunkBreachTrash,
   recordCyberpunkBreachTrash,
@@ -413,6 +414,11 @@ export function stealAgenda(
   host.zones.removeFromAllZones(cardId as CardInstanceId);
   applyPendingAgendaPointBonusToStolenAgenda(
     host,
+    cardId as CardInstanceId,
+    legalAction,
+  );
+  applyAgendaSubtypeLicenseOnSteal(
+    host.state,
     cardId as CardInstanceId,
     legalAction,
   );

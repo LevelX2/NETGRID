@@ -1,3 +1,4 @@
+import { visibleRunnerAgendaSubtypePreparationQuote } from "./view/runner-agenda-subtype-preparation-quote";
 import { visibleRunnerTagClearInstallationQuote } from "./view/runner-tag-clear-installation-quote";
 import { visibleProtectedRunInstallationQuote } from "./view/protected-run-installation-quote";
 import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
@@ -687,6 +688,20 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const agendaSubtypePrep = visibleRunnerAgendaSubtypePreparationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("agenda_subtype_preparation_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (agendaSubtypePrep)
+      action.runnerAgendaSubtypePreparationQuote = agendaSubtypePrep;
     const tagClearInstallation = visibleRunnerTagClearInstallationQuote(
       host.state,
       action,

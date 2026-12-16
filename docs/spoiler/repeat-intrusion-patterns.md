@@ -1420,7 +1420,7 @@ Hidden Resources are installed face down, but are put into the trash face up.
 
 #### RIP-R059 · Infocomp-Lizenz / Infocomp License
 
-**Ressource – License** · Installation 5 · Uncommon · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 3
+**Ressource – License** · Installation 5 · Uncommon · [ID 1283](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r059_infocomp-license.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 3
 
 **DE** A, A, [5]: Wähle einen Agendatyp aus Schwarze Operation, Graue Operation und Forschung.<br>
 Wenn du eine Agenda des gewählten Typs stiehlst, erhältst du einen zusätzlichen Agendapunkt. Wähle beim Installieren der Infocomp-Lizenz einen Agendatyp aus Schwarze Operation, Graue Operation und Forschung.<br>

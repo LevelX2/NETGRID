@@ -124,6 +124,7 @@ export type RunnerRemoteContestSignal = {
   knownAgendaThreat: boolean;
   expiringAgendaAccessPayoff?: boolean;
   terminalPatternThreat?: boolean;
+  certifiedAgendaSubtypeVictory?: true;
   reachable: boolean;
   marginalValue: number;
   constrainedActionCapacity?: boolean;

@@ -139,6 +139,7 @@ export type VisibleCard = {
   /** Explicit run-scoped state for breakers with a run-start random strength. */
   randomRunStrengthState?: VisibleRunStartRandomStrengthState;
   agendaPoints?: number;
+  runnerAgendaSubtypeStealBonus?: 1;
   trashCost?: number;
   counters?: Partial<Record<CounterType, number>>;
   counterDisplays?: CounterDisplay[];

@@ -1,3 +1,7 @@
+import {
+  agendaSubtypeLicenseChoice,
+  runnerAgendaSubtypeLicense,
+} from "./runner-agenda-subtype-license";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import {
   isRunnerTerritory,
@@ -487,6 +491,13 @@ function installRunnerCard(
       );
   }
   validateRunnerInstallCapabilities(host, definition);
+  const agendaLicense = runnerAgendaSubtypeLicense(definition.id);
+  const agendaSubtype = agendaSubtypeLicenseChoice(
+    definition.id,
+    selectedSubtype,
+  );
+  if (agendaLicense && !agendaSubtype)
+    throw Error("agenda_subtype_license_install_target_missing");
   const restrictiveTargetServerId =
     selectedServerId && selectedServerId !== "new_remote"
       ? (selectedServerId as Exclude<ServerId, "new_remote">)
@@ -610,10 +621,18 @@ function installRunnerCard(
       faceup: !concealedHiddenRunnerResource,
       rezzed: !concealedHiddenRunnerResource,
       zone: { side: "runner", zone: "rig" },
+      ...(agendaSubtype ? { selectedSubtype: agendaSubtype } : {}),
       ...(host.runner.requiresDataFortInstallTarget(definition) &&
       restrictiveTargetServerId
         ? { selectedServerId: restrictiveTargetServerId }
         : {}),
+    };
+  if (agendaSubtype)
+    legalAction.payload = {
+      ...legalAction.payload,
+      licenseAgendaSubtype: agendaSubtype,
+      licenseAgendaSubtypeSourceDefinitionId: definition.id,
+      licenseAgendaSubtypeStage: "installed",
     };
   host.runner.consumeValuPakProgramInstallAction(legalAction);
   if (host.cards.shouldLoadLegacyRecurringCredits(definition)) {

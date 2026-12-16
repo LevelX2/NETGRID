@@ -818,6 +818,16 @@ export function applyPublicCardAbilityContext(
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
+  if (typeof legalAction.payload?.licenseAgendaSubtype === "string")
+    for (const key of [
+      "licenseAgendaSubtype",
+      "licenseAgendaSubtypeSourceDefinitionId",
+      "licenseAgendaSubtypeStage",
+      "licenseAgendaBonusSourceDefinitionId",
+      "licenseAgendaBonusAmount",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
   if (typeof legalAction.payload?.licenseRunSourceDefinitionId === "number")
     for (const key of [
       "licenseRunSourceDefinitionId",

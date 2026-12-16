@@ -7045,6 +7045,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-de-6c47b96e845066f1.webp",
               "sha256": "6c47b96e845066f1a55c9096c1744f41706df0afadf9942c748e82ae47e61cda"
             }
+          },
+          {
+            "cardId": 1283,
+            "printingId": "repeat_intrusion_patterns_rip-r059",
+            "title": {
+              "de": "Infocomp-Lizenz",
+              "en": "Infocomp License"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-en-166258ceeb0e800c.webp",
+              "sha256": "166258ceeb0e800ce1db469dbbe06e7af9c12d8e8e14af8cae2f019ff2270be6"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-de-1fffc269441f7ac1.webp",
+              "sha256": "1fffc269441f7ac1f9e92cff3e237784d44b77c524b1fb723d71b0f8a7b15542"
+            }
           }
         ]
       }

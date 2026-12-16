@@ -177,6 +177,15 @@ export type LegalAction = EncounterActionTargets & {
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerAgendaSubtypePreparationQuote?: {
+    stateVersion: number;
+    preparationActionId: string;
+    sourceDefinitionId: CardDefinitionId;
+    subtype: "black_ops" | "gray_ops" | "research";
+    targetServerId: Exclude<ServerId, "new_remote">;
+    agendaDefinitionId: CardDefinitionId;
+    creditsAfterVictory: number;
+  };
   runnerTagClearInstallationQuote?: {
     stateVersion: number;
     installActionId: string;

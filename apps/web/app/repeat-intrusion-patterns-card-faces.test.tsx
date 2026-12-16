@@ -7,6 +7,7 @@ import { localCardImageUrl } from "../features/cards/card-image-service";
 const cards = [
   { cardId: 1281, kind: "resource", number: "r048" },
   { cardId: 1282, kind: "resource", number: "r053" },
+  { cardId: 1283, kind: "resource", number: "r059" },
   { cardId: 1280, kind: "resource", number: "r061" },
   { cardId: 1279, kind: "hardware", number: "r044" },
   { cardId: 1278, kind: "hardware", number: "r041" },

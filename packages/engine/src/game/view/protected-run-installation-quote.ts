@@ -107,7 +107,7 @@ export function visibleProtectedRunInstallationQuote(
         !bound.ice.some((ice) => !!ice.effectiveRunQuote?.subroutines.length);
       if (!existingProtection && !strengthAdjustment) continue;
       const remainder = projectLegalActionForQuote(paid, start);
-      const victoryCredits = witnessVictory(
+      const victoryCredits = witnessKnownAgendaVictory(
         paid,
         remainder,
         source.instanceId,
@@ -138,7 +138,7 @@ export function visibleProtectedRunInstallationQuote(
   }
 }
 
-function witnessVictory(
+export function witnessKnownAgendaVictory(
   paid: GameState,
   current: GameState,
   sourceId: CardInstanceId,
@@ -184,7 +184,7 @@ function witnessVictory(
         choiceId: choice.choiceId,
         selectedOptionIds: [option.id],
       });
-      const credits = witnessVictory(
+      const credits = witnessKnownAgendaVictory(
         paid,
         next,
         sourceId,
@@ -231,7 +231,7 @@ function witnessVictory(
       .slice(0, 4);
     for (const edge of freeBreaks) {
       const next = projectLegalActionForQuote(current, edge);
-      const result = witnessVictory(
+      const result = witnessKnownAgendaVictory(
         paid,
         next,
         sourceId,
@@ -250,7 +250,7 @@ function witnessVictory(
   );
   if (continuations.length !== 1) return;
   const next = projectLegalActionForQuote(current, continuations[0]!);
-  return witnessVictory(
+  return witnessKnownAgendaVictory(
     paid,
     next,
     sourceId,
