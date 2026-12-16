@@ -7493,6 +7493,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-de-69a7bb38585b9817.webp",
               "sha256": "69a7bb38585b9817a9f47bec3baedbca7e422e60bd6ef1f4d20a07cb8ece90c0"
             }
+          },
+          {
+            "cardId": 1311,
+            "printingId": "repeat_intrusion_patterns_rip-c012",
+            "title": {
+              "de": "Arena",
+              "en": "Arena"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-en-294627e52d90f0ac.webp",
+              "sha256": "294627e52d90f0ac84a6808d2cd8a865eecbc14dc260bc756287e53117888f6f"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-de-81d41783f05ce20e.webp",
+              "sha256": "81d41783f05ce20ee8cc094187f4632c39bce67d43e9bcedc64ab58ac9fe2804"
+            }
           }
         ]
       }

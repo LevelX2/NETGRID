@@ -1229,4 +1229,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1303, "choose_installed_runner_program_murphy_counter"],
   [1305, "roanoke_install_and_roll"],
   [1308, "corp_utility_grant_runner_cyber_psychosis"],
+  [1311, "subroutine_end_the_run"],
 ];

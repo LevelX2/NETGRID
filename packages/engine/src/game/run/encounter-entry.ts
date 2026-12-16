@@ -1,3 +1,4 @@
+import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
 import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
@@ -61,6 +62,7 @@ export type EncounterEntryHost = {
     finishRun: (successful: boolean, legalAction?: LegalAction) => void;
     continueRun?: (legalAction?: LegalAction) => void;
     rollDie?: (purpose: RandomPurpose) => number;
+    trashIceForRdExchange?: (cardId: CardInstanceId) => void;
   };
 };
 
@@ -93,7 +95,7 @@ export function beginEncounter(
   if (openPreEncounterInstallWindow(host.state, encounteredIceId))
     return { handled: true, iceId: encounteredIceId, stateChanged: true };
   delete run.startOfRunIceRepositionOpen;
-  const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
+  const entryDefinition = host.cards.definitionFor(encounteredIceId);
   // Closing a Corp rez window can enter the next encounter. Its tax is a
   // Runner payment, so any optional bank support resumes a Runner action,
   // never the already completed Corp rez/decline action.
@@ -117,7 +119,7 @@ export function beginEncounter(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...(paymentAction?.payload ?? {}),
-      targetIceDefinitionId: encounteredDefinition.id,
+      targetIceDefinitionId: entryDefinition.id,
     };
   }
   if (
@@ -144,6 +146,8 @@ export function beginEncounter(
       resolvedPayload: legalAction?.payload,
     };
   }
+  encounteredIceId = resolveEncounterRdExchange(host, encounteredIceId, legalAction);
+  const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;

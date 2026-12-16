@@ -459,6 +459,7 @@ export type RunState = {
     serverId: Exclude<ServerId, "new_remote">;
     sourceId: CardInstanceId;
   }[];
+  encounterRdExchangeQuoteBoundary?: true;
   lastIceLoopSurchargeSourceIds?: CardInstanceId[];
   lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;

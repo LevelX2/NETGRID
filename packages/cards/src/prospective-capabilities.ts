@@ -55,6 +55,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerProgramRipCounterSink: "requires_engine_quote",
   runnerPlayTopOfHeap: "requires_engine_quote",
   corpFortLastIceLoop: "requires_engine_quote",
+  corpEncounterRdExchange: "requires_engine_quote",
   corpFortTrashProtection: "requires_engine_quote",
   runnerCentralPileShunt: "requires_engine_quote",
   corpRunnerDrawDie: "requires_engine_quote",
