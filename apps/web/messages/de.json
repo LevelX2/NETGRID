@@ -3078,6 +3078,7 @@
       "agendaPoints": "{amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} erhalten.",
       "runCrewApEncounterPayout": "{source}: AP-Begegnung. {count} passende Cyberpunk-Ressourcen bringen {amount} Credits.",
       "runCrewAmbushAccessPayout": "{source}: Hinterhalt-Zugriff. {count} passende Cyberpunk-Ressourcen bringen {amount} Credits.",
+      "fortStrengthTurnReduction": "{source}: Kein Zugriff. ICE an {fort} verliert bis zum Zugende {amount} Stärke (insgesamt −{total}).",
       "unscorableAgendaTrashed": "{source}: Nicht stehlbare Agenda kostenlos getrasht.",
       "agendaInstalledAsProgram": "{subject}: {source} als Programm mit {memory} MU im Rig installiert.",
       "sourceScoredAsAgenda": "{subject}: {source} aus dem Rig als Agenda für {amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} gewertet.",

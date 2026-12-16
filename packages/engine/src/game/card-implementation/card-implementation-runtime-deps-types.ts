@@ -35,6 +35,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "encounterIceStrengthDelta"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
+  | "successfulRunFortIceStrengthReduction"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
   | "crewOccurrencePayout"

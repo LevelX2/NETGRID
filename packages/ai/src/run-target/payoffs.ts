@@ -1,3 +1,4 @@
+import { assessRdFortStrengthSetup } from "../run-analysis/rd-fort-strength-setup";
 import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
 import type { KnownRezzedIcePathAssessment } from "../visible-run-analysis";
@@ -550,6 +551,41 @@ export function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (
+    projection.accessReplacement === "reduce_fort_ice_strength_for_turn" &&
+    targetServerId === "hq" &&
+    targetKind === "hq"
+  ) {
+    const reduction = projection.accessReplacementFortIceStrengthReduction;
+    const setup =
+      reduction &&
+      assessRdFortStrengthSetup(
+        params.input,
+        reduction.amount,
+        creditsAfterRun,
+      );
+    // The HQ run never gains a normal HQ access or speculative agenda.
+    return {
+      accessPayoff: setup ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: setup ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: setup
+        ? setup.opensAccess
+          ? 260
+          : Math.min(240, 100 + 35 * setup.savings)
+        : -650,
+      evidence: [
+        "hq_access_replaced_by_same_turn_rd_ice_strength_reduction",
+        setup
+          ? `rd_setup_visible_followup:opens_access_${setup.opensAccess}:net_liquid_savings_${setup.savings}`
+          : "rd_setup_no_visible_useful_followup",
+      ],
+    };
+  }
   if (
     projection.accessReplacement === "private_hq_operation_review" &&
     targetServerId === "hq" &&

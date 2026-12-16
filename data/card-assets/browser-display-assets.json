@@ -6535,6 +6535,22 @@
             }
           },
           {
+            "cardId": 1210,
+            "printingId": "repeat_intrusion_patterns_rip-r033",
+            "title": {
+              "de": "Statusbericht anfordern",
+              "en": "Status Report Request"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-en-0b2885e45f8f9a30.webp",
+              "sha256": "0b2885e45f8f9a30f47797573e8a3043aea6828dc8a817e35b0e426455c88286"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-de-2e0279e349c005f8.webp",
+              "sha256": "2e0279e349c005f8d34aff089903f360a06b1c014ffb70a7b3277877285cd977"
+            }
+          },
+          {
             "cardId": 1211,
             "printingId": "repeat_intrusion_patterns_rip-r034",
             "title": {

@@ -1,3 +1,4 @@
+import { temporaryFortIceStrengthDelta } from "./temporary-fort-ice-strength";
 /**
  * Calculates public ICE strength bonuses from CardImplementation modifiers.
  *
@@ -246,8 +247,13 @@ export function iceStrengthModifierBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
+  const rawFortDelta = temporaryFortIceStrengthDelta(state, iceId);
+  const fortDelta =
+    rawFortDelta && runnerIceStrengthReductionsIgnored(state, iceId)
+      ? 0
+      : rawFortDelta;
   if (!iceInstance.rezzed) {
-    let bonus = installedIceCounterStrength(state, iceId);
+    let bonus = fortDelta + installedIceCounterStrength(state, iceId);
     if (!isCurrentTemporaryIceEncounter(state, iceId)) return bonus;
     bonus += encounterIceStrengthBonusFor(state, iceId);
     const definition = cardDefinitionForInstance(state, iceId);
@@ -277,6 +283,7 @@ export function iceStrengthModifierBonusFor(
   if (iceDefinition.type !== "ice") return 0;
   requireInstalledCardEncounterSnapshot(state, iceId);
   let bonus =
+    fortDelta +
     encounterIceStrengthBonusFor(state, iceId) +
     runIceStrengthBonusFor(state, iceId) +
     installedIceCounterStrength(state, iceId);

@@ -66,6 +66,16 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
   }
   if (
     route?.runActionProjection.accessReplacement ===
+    "reduce_fort_ice_strength_for_turn"
+  )
+    return (
+      serverId === "hq" &&
+      route.pathPassability === "reachable" &&
+      route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus"
+    );
+  if (
+    route?.runActionProjection.accessReplacement ===
     "private_hq_operation_review"
   )
     return (

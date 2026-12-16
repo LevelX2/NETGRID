@@ -65,6 +65,35 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  const fortDebuffSource = firstDefinitionId(p, [
+    "fortIceStrengthTurnSourceDefinitionId",
+  ]);
+  if (fortDebuffSource !== undefined) {
+    const source = name(fortDebuffSource);
+    const fort = s("fortIceStrengthTurnTargetServerId");
+    const amount = n("fortIceStrengthTurnAmount");
+    const total = n("fortIceStrengthTurnTotal");
+    if (
+      !source ||
+      fort !== "rd" ||
+      amount === undefined ||
+      total === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !Number.isSafeInteger(total) ||
+      total < amount
+    )
+      throw Error("chronicle_fort_strength_reduction_receipt_invalid");
+    outcomes.push(
+      t("details.fortStrengthTurnReduction", {
+        source,
+        fort: chronicleServerLabel(fort, t),
+        amount,
+        total,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
   const agendaTrashProgram = firstDefinitionId(p, [
     "agendaTrashProgramDefinitionId",
   ]);
