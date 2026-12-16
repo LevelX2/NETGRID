@@ -6327,6 +6327,22 @@
             }
           },
           {
+            "cardId": 1201,
+            "printingId": "repeat_intrusion_patterns_rip-r024",
+            "title": {
+              "de": "Elektronische Registrierung",
+              "en": "Electronic Registration"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-412adcc7ee07b99d.webp",
+              "sha256": "412adcc7ee07b99de5cc6776c35a68f2be6489d0bd1dd20f0bc9253fb0523173"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-194fc6629d5b3911.webp",
+              "sha256": "194fc6629d5b39114117a80ee7d7b19c679991ffa679750197e33dbe38bd8e97"
+            }
+          },
+          {
             "cardId": 1209,
             "printingId": "repeat_intrusion_patterns_rip-r032",
             "title": {

@@ -194,6 +194,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1080: "Programm trashen und alle Subroutinen brechen",
   1081: "+1 Stärke",
   1082: "Tarnkarte opfern und aktuelles ICE trashen",
+  1088: "Dasselbe Programm kostenlos neu installieren, danach einen Tag erhalten",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -298,6 +299,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1080: "Trash this program and break all subroutines",
   1081: "+1 strength",
   1082: "Trash a stealth card to trash the encountered ICE",
+  1088: "Reinstall the same program for free, then take a tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -402,6 +404,7 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1080: "Effacer ce programme et briser toutes les routines",
   1081: "+1 force",
   1082: "Effacer une carte furtive pour effacer la glace rencontrée",
+  1088: "Réinstaller gratuitement le même programme, puis recevoir un tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<

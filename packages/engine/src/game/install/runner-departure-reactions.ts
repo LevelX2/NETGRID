@@ -47,6 +47,7 @@ function stillBound(state: GameState, row: RunnerDepartureReaction) {
 export function resolveRunnerDepartureReactions(
   state: GameState,
   action: LegalAction,
+  options?: { deterministicInstallQuote: true },
 ) {
   const pending = [
     ...(state.pendingRunnerDepartureReactions ?? []),
@@ -83,7 +84,10 @@ export function resolveRunnerDepartureReactions(
       row.departedDefinitionId,
     );
     event.controller = "runner";
-    if (openEventModificationWindow(state, event, action)) {
+    if (
+      !options?.deterministicInstallQuote &&
+      openEventModificationWindow(state, event, action)
+    ) {
       if (pending.length) state.pendingRunnerDepartureReactions = pending;
       return;
     }
@@ -99,7 +103,7 @@ export function resolveRunnerDepartureReactions(
       action.resolvedEffects = isolated.resolvedEffects;
     pending.push(...takeRunnerDepartureJournal(state));
   }
-  if (removedHardware)
+  if (removedHardware && !options?.deterministicInstallQuote)
     startRunnerMemoryCheckpointChoice({
       state,
       runnerMemoryLimit: () => runnerMemoryLimit(state),

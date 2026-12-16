@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 90 spielbar · 64 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 91 spielbar · 63 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 32 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 33 von 77 Karten spielbar
 
 ### Programm
 
@@ -1094,7 +1094,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R024 · Elektronische Registrierung / Electronic Registration
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 4
+**Prep** · Spielkosten 0 · Common · [ID 1201](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r024_electronic-registration.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 4
 
 **DE** Nimm ein installiertes Programm zurück auf die Hand und installiere es sofort kostenlos erneut. Die Korp gibt dir einen Tag.
 

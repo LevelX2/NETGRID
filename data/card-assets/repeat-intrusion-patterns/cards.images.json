@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "144c9c8d32be6a470b7712aa799efa71a852237ca4f435a12a4905eac1ba43ef",
+    "artworkManifest": "3ae81e776c8713b4626acb2dc1f3b6c1e733f834dd26060e3966e23096f14a18",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "5ea50b55a61f99e4b283d88601a9e040b623b6cea49d5f7388c12004def00469",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1197,6 +1197,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-en-ededc701439092b1.webp",
         "sha256": "ededc701439092b1ecc6255b3a48fd35fa68698b1e2f47a60f6db6830c454a58"
+      }
+    },
+    {
+      "cardId": 1201,
+      "printingId": "repeat_intrusion_patterns_rip-r024",
+      "printedSpecSHA256": "efe601e1aa6dce90a1d9c30789c7287da7c258485b14a6456c2b052333a149a6",
+      "title": {
+        "de": "Elektronische Registrierung",
+        "en": "Electronic Registration"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-194fc6629d5b3911.webp",
+        "sha256": "194fc6629d5b39114117a80ee7d7b19c679991ffa679750197e33dbe38bd8e97"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-412adcc7ee07b99d.webp",
+        "sha256": "412adcc7ee07b99de5cc6776c35a68f2be6489d0bd1dd20f0bc9253fb0523173"
       }
     },
     {

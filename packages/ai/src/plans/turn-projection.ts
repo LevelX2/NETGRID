@@ -41,7 +41,10 @@ import {
   currentScoredIceInstallSelection,
   scoredIceInstallSource,
 } from "../corp/defense/scored-ice-install";
-import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
+import {
+  currentRunnerProgramSwapFacts,
+  currentRunnerProgramSwapInstallProjection,
+} from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
   currentDefenseIceRezPayment,
@@ -620,6 +623,26 @@ export function boundCurrentStepProjection(
     };
 
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
+    const verified = currentRunnerProgramSwapFacts(input, action);
+    if (verified?.reinstall)
+      return extras.length === 1 &&
+        extras[0] === "returnProgramToGripCardId" &&
+        quoted.clickCost === 1 &&
+        quoted.creditCost === 0
+        ? {
+            liquidCreditCost: 0,
+            boundaryKind: "engine_continuation",
+            // Only the played card is committed. Departure prevention, installation
+            // triggers and the tag must be read from the next real Engine state.
+            knownZoneMoves: [
+              {
+                instanceId: verified.source.instanceId,
+                fromZoneId: "own_hand",
+                toZoneId: "projected_committed",
+              },
+            ],
+          }
+        : undefined;
     const f = currentRunnerProgramSwapInstallProjection(input, action);
     if (
       f &&

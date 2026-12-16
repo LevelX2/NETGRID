@@ -7,6 +7,7 @@ import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
+import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-actions";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
@@ -483,6 +484,30 @@ export function configureActionRuntimeBootstrap({
       applyAction: applyActionFromGame,
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
+      afterRunnerDepartureReactions: (state, legalAction) => {
+        const swap = state.pendingRunnerProgramSwap;
+        if (!swap || swap.returnedProgramId !== swap.programCardId) return;
+        const route = resumeExactFreeProgramReinstall(
+          mainActionHostComposition.runnerMainActionGenerationHost(state),
+        );
+        if (!route) return;
+        installCard(runtimePorts.installCardHost(state), route);
+        if (route.resolvedEffects?.length)
+          (legalAction.resolvedEffects ??= []).push(...route.resolvedEffects);
+        if (state.pendingChoice && state.pendingRunnerProgramSwap)
+          state.choiceContinuationOriginAction = route;
+        legalAction.payload = {
+          ...legalAction.payload,
+          ...Object.fromEntries(
+            ["tagsAdded", "runnerTagsAfter", "preventedTags"].flatMap((key) =>
+              typeof route.payload?.[key] === "number"
+                ? [[key, route.payload[key]]]
+                : [],
+            ),
+          ),
+          programInstallContinuationOpened: !!state.pendingRunnerProgramSwap,
+        };
+      },
       afterPerformAction: (state, legalAction) => {
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,

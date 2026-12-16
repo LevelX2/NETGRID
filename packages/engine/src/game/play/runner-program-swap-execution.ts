@@ -29,6 +29,7 @@ export function executeRunnerProgramSwap(
     return false;
   const binding = runnerProgramSwapBinding(state, action.payload.cardId);
   if (!binding) return false;
+  const reinstall = binding.rule.kind === "return_and_reinstall_same_program";
   const returnId = action.payload.targetCardId;
   const programId = action.payload.secondTargetCardId;
   const q = action.runnerProgramSwapQuote;
@@ -48,8 +49,9 @@ export function executeRunnerProgramSwap(
     typeof returnId !== "string" ||
     !canReturnProgramForSwap(state, returnId) ||
     typeof programId !== "string" ||
-    returnId === programId ||
-    !state.runner.grip.includes(programId) ||
+    (returnId === programId) !== reinstall ||
+    (!reinstall && !state.runner.grip.includes(programId)) ||
+    (reinstall && q?.installCredits !== 0) ||
     state.cardInstances[programId]?.owner !== "runner" ||
     state.cardInstances[programId]?.controller !== "runner" ||
     definitionFor(state, programId).type !== "program" ||
@@ -118,7 +120,7 @@ export function executeRunnerProgramSwap(
     normalInstallActionId: q.normalInstallActionId,
     installAction: structuredClone(install),
   };
-  services.installProgram(install);
+  if (!reinstall) services.installProgram(install);
   action.payload = {
     ...action.payload,
     returnedToGrip: true,

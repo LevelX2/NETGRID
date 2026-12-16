@@ -832,7 +832,8 @@ export function buildRunnerMainActions(
       )?.runnerEventTargetedEffect;
       if (
         targetedEvent?.kind ===
-        "return_installed_program_then_install_grip_program"
+          "return_installed_program_then_install_grip_program" ||
+        targetedEvent?.kind === "return_and_reinstall_same_program"
       ) {
         actions.push(...buildRunnerProgramSwapActions(host, id, definition));
         continue;
