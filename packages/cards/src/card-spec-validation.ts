@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCorpTrashReward",
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
@@ -263,6 +264,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCorpTrashReward",
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
@@ -807,6 +809,30 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerCorpTrashReward !== undefined) {
+    const path = "$cardSpec.engine.runnerCorpTrashReward";
+    const rule = closedObject(
+      engine.runnerCorpTrashReward,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "creditsPerCard",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "gain_per_node_or_upgrade_trashed_by_runner" ||
+      rule.visibility !== "public" ||
+      typeof rule.creditsPerCard !== "number" ||
+      !Number.isSafeInteger(rule.creditsPerCard) ||
+      rule.creditsPerCard <= 0
+    )
+      invalid(path, "invalid paid Runner trash reward");
   }
   if (engine.runnerCoreDamageRepair !== undefined) {
     const path = "$cardSpec.engine.runnerCoreDamageRepair";

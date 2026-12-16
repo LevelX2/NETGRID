@@ -1,3 +1,4 @@
+import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
 import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
 import { agendaAccessDeclinePayload } from "./optional-agenda-steal";
 import type {
@@ -97,6 +98,28 @@ export function buildRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
   const base = buildOrdinaryRunnerAccessActions(host);
+  const targetId = host.state.run?.accessedCardId;
+  const reward = targetId
+    ? currentRunnerCorpTrashReward(
+        host.state,
+        host.cards.definitionFor(targetId),
+      )
+    : undefined;
+  const withReward = (action: LegalAction) =>
+    reward &&
+    action.type === "trash_accessed_card" &&
+    action.source === targetId
+      ? {
+          ...action,
+          payload: {
+            ...action.payload,
+            runnerTrashRewardOfferCredits: reward.credits,
+            runnerTrashRewardOfferSourceDefinitionIds: reward.sources
+              .map((c) => c.definitionId)
+              .join(","),
+          },
+        }
+      : action;
   const offer = currentCyberpunkBreachTrash(host.state);
   if (
     !offer ||
@@ -107,7 +130,9 @@ export function buildRunnerAccessActions(
         action.type === "trash_accessed_card",
     )
   )
-    return base;
+    return reward
+      ? { ...base, legalActions: base.legalActions.map(withReward) }
+      : base;
   return {
     ...base,
     legalActions: [
@@ -125,7 +150,7 @@ export function buildRunnerAccessActions(
         },
       ),
       ...base.legalActions,
-    ],
+    ].map(withReward),
   };
 }
 

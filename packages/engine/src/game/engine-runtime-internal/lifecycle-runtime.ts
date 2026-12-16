@@ -1,3 +1,4 @@
+import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
   trashRunnerInstalledProgram,
   runnerProgramUsesMemory,
@@ -353,7 +354,13 @@ export function createLifecycleRuntime(
     cardId: CardInstanceId,
     legalAction?: LegalAction,
     visibility?: "preserve" | "overwrite",
+    attribution: "direct" | "rule" = "direct",
   ): void {
+    const actualRunnerTrash =
+      attribution === "direct" &&
+      visibility !== "overwrite" &&
+      legalAction?.side === "runner" &&
+      !state.corp.archives.includes(cardId);
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
@@ -363,6 +370,7 @@ export function createLifecycleRuntime(
           hostedId,
           legalAction,
           visibility === "overwrite" ? "preserve" : visibility,
+          "rule",
         );
     }
     const instance = deps.mustInstance(state.cardInstances, cardId);
@@ -406,6 +414,8 @@ export function createLifecycleRuntime(
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);
+    if (actualRunnerTrash && legalAction)
+      awardActualRunnerCorpTrash(state, cardId, definition, legalAction);
     if (sourceServerId && leavesFortCapacityModifier) {
       cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay(
         state,
@@ -527,7 +537,13 @@ export function createLifecycleRuntime(
         fortAgendaNodeCountBeforeCleanup: mainCardCount,
       };
     }
-    trashCorpInstalledCardToArchives(state, targetId, legalAction);
+    trashCorpInstalledCardToArchives(
+      state,
+      targetId,
+      legalAction,
+      undefined,
+      "rule",
+    );
   }
 
   function resolveFortCapacityCleanupChoice(

@@ -155,6 +155,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionScoreCard: "Score {card}",
   actionRezCard: "Rez {card}",
   actionCyberpunkBreachTrash: "Trash for free with a Solo ({remaining} left)",
+  actionAccessTrashReward: "Trash, then gain {reward} credits",
+  actionAccessFreeTrashReward: "Trash for free, then gain {reward} credits",
   actionTrashCard: "Trash {card}",
   actionStealCard: "Steal {card}",
   actionRemoveTag: "Remove tag",
@@ -950,6 +952,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionScoreCard: "{card} scoren",
   actionRezCard: "{card} rezzen",
   actionCyberpunkBreachTrash: "Mit Solo kostenlos trashen ({remaining} übrig)",
+  actionAccessTrashReward: "Trashen, danach {reward} Credits erhalten",
+  actionAccessFreeTrashReward:
+    "Kostenlos trashen, danach {reward} Credits erhalten",
   actionTrashCard: "{card} trashen",
   actionStealCard: "{card} stehlen",
   actionRemoveTag: "Tag entfernen",
@@ -1758,6 +1763,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRezCard: "Activer {card}",
   actionCyberpunkBreachTrash:
     "Effacer gratuitement avec un Solo ({remaining} restant)",
+  actionAccessTrashReward: "Effacer, puis gagner {reward} crédits",
+  actionAccessFreeTrashReward:
+    "Effacer gratuitement, puis gagner {reward} crédits",
   actionTrashCard: "Effacer {card}",
   actionStealCard: "Voler {card}",
   actionRemoveTag: "Retirer un tag",

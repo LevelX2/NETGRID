@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **112 Karten**:
-**15 aus Chrysalid Matrix und 97 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **113 Karten**:
+**15 aus Chrysalid Matrix und 98 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 97 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 98 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **116 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **115 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -71,6 +71,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R047 | 1266 | [Angel Gibson, Police Chief](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r047_angel-gibson-police-chief.card-spec.ts) | Ressource – Cyberpunk / Cop / Unique | Gedruckter Preis der abgeworfenen Karte bestimmt die private HQ-Einsicht; bezahlte Korp-Rückgabe. | Eigene Vollkarte in DE und EN |
 | RIP-R050 | 1267 | [Bootstrap, Rogue Sysop](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r050_bootstrap-rogue-sysop.card-spec.ts) | Ressource – Cyberpunk / Netrunner / Unique | Entfernt sichtbares Black ICE bis zum gedruckten Kostenwert des Abwurfs; bezahlte Korp-Rückgabe. | Eigene Vollkarte in DE und EN |
 | RIP-R057 | 1268 | [Hardwired, Ripperdoc](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r057_hardwired-ripperdoc.card-spec.ts) | Ressource – Cyberpunk / Medtech / Unique | Bezahlte Entfernung eines Kernschadens, Rabatt auf kybernetische Hardware und bezahlter Korp-Trash. | Eigene Vollkarte in DE und EN |
+| RIP-R066 | 1269 | [Poppy, Concert Rocker](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec.ts) | Ressource – Cyberpunk / Rockerboy | Je tatsächlichem Runner-Trash einer Node oder eines Upgrades 2 Credits pro Exemplar; bezahlter Korp-Trash. | Eigene Vollkarte in DE und EN |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
@@ -162,7 +163,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 97 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 98 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -323,7 +324,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 57 offen
+### Repeat Intrusion Patterns: 56 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -373,7 +374,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R063 | Lylewood, Private Operator   | E      | Absolutes Korp-Trashverbot für Hardware statt freiwilliger bezahlter Prevention.                                              |
 | RIP-R064 | Microtech License            | E      | Lizenzgruppe, bedingter verdeckter R&D-Mill und optionales Archives-Recycling durch Korp beim Lizenztrash.                    |
 | RIP-R065 | Nash, Nomad Scout            | E      | Korp darf andere Ressourcen nicht trashen; Ausnahme für alle Nash-Kopien als Legalitätsregel.                                 |
-| RIP-R066 | Poppy, Concert Rocker        | E      | Sofortiger Runner-Gewinn nach tatsächlichem Node-/Upgrade-Trash; eigener Ereignishook.                                        |
 | RIP-R067 | Roberto, Obvious Hacker      | E      | −2 Basislink und generelles Tracebruchverbot; Einkommen und Korp-Quellentrash passen bereits.                                 |
 | RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
 | RIP-R069 | Thane Kent, Senior Engineer  | E      | Hardware-Discard als Preis mit halbem aufgerundetem Kostenwert als Einkommen; Korp-Bounce ergänzen.                           |

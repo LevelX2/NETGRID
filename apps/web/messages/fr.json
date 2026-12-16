@@ -2839,6 +2839,7 @@
       "orderedHqOnRdDrawing": "{source} : pioche de {drawn} cartes commencée.",
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
+      "runnerTrashReward": "{source} : {credits} crédits pour {count, plural, one {# carte réellement effacée} other {# cartes réellement effacées}} ({triggers, plural, one {# déclenchement} other {# déclenchements}}) ; le Runner dispose ensuite de {remaining} crédits.",
       "runnerCoreDamageRepair": "{subject} paie {cost} crédits avec {source} et retire 1 dégât cérébral ({before} → {remaining}) ; la limite de main est maintenant de {limit}.",
       "runnerDiscardTrashedBlackIce": "{subject} défausse {discard} (coût imprimé : {price}) et efface {target} (coût d’activation : {threshold}).",
       "runnerDiscardTrashedRoot": "{source} : défausse {discard} ({price}) et efface gratuitement {target} (coût {threshold}).",

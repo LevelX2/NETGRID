@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "437e900d8f4a17307a746ae6728dd652d51953950688860b327168cbe699b3ac",
+    "artworkManifest": "f3724b48c17e9bc43e72737997c6aec590f21822e76b9c1885228546170cb7bd",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "598eb6a958a84a2230800530670f5ab1767a69a002d8c0d1827b364567e6c042",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1515,6 +1515,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-en-9378ac7592676158.webp",
         "sha256": "9378ac7592676158ccbef842dff0cb3949082d2c183d63145d9d996b683b711a"
+      }
+    },
+    {
+      "cardId": 1269,
+      "printingId": "repeat_intrusion_patterns_rip-r066",
+      "printedSpecSHA256": "a8b700cdc47c9d80b527062265cab8edf8daff614dd47de669b4960a916210f3",
+      "title": {
+        "de": "Poppy, Konzertrockerin",
+        "en": "Poppy, Concert Rocker"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-de-b8ebaea634b8e2a2.webp",
+        "sha256": "b8ebaea634b8e2a256b0d5da79a7be42ceaa8ce3dd73e9bc916c9e49828ffb33"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-en-9bd0a03dfc167212.webp",
+        "sha256": "9bd0a03dfc167212a7e679515a93992fd0982487199cd430b8a3ec9b87d82ce6"
       }
     }
   ]
