@@ -119,6 +119,7 @@ export type CounterType =
   | "spy"
   | "doppelganger"
   | "yank"
+  | "tangle"
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"

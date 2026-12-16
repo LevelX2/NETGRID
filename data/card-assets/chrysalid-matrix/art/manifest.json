@@ -5,6 +5,7 @@
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c004",
+    "chrysalid_matrix_cm-c005",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
@@ -36,6 +37,21 @@
       "width": 1419,
       "height": 1109,
       "prompt": "Native illustration only for a fictional 1996-era cyberpunk trading card called Lobe Yank, no labels. Landscape composition designed for a centered 676:528 picture window; keep all important action inside middle 65% width and middle 65% height, with quiet dark header space; the top region can be obscured. Anatomical woodcut / coarse linocut, two inks aged bone and black with a restrained bruise-red spot color. A detached-looking yet whole psychological side-profile diagram of an angular adult human head, no open wounds, rendered in carved contours, joined by one prominent thick capstan cable tethering an abstract transparent brain-shaped silhouette toward a cramped vintage rack of enormous unmarked electronic sockets on the right. Visual metaphor: memory physically tugged free in a network, non-graphic, not photo-realistic, no visible surgery. Bold silhouette, credible print gouges, sparse and deliberate staging. One complete borderless illustration, no card frames, no letters, words, numbers, credit symbols, values, watermark, UI or logos. No existing artwork or known character. Educational plate gone sinister, as viewed from the 1990s future."
+    },
+    {
+      "id": "cm-c005",
+      "cardId": "card:cm-c005",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c005",
+      "title": {
+        "de": "Verstrickung",
+        "en": "Tangled Web"
+      },
+      "file": "chrysalid_matrix_cm-c005.png",
+      "sha256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original illustration only for a fictional 1996 cyberpunk trading card called Tangled Web, no lettering. Landscape with a centered 676:528 card picture aperture; all significant detail in the central area, and a quiet upper strip. Handmade textile collage photographed head-on: rough felt, embroidered jalapeño-green and mustard circuitry on swamp-blue cloth, a tightly crowded listening station represented by eight actual knitted toggle banks and tactile strands, no labels. A thick crimson braided knot snags exactly three white porcelain connector ends at the visual center, obscuring all routes; an empty padded chair tucked into the lower right emphasizes the lonely operator was driven away. Deliberately contrast with a human anatomical black woodcut: no bodies, no outlines in woodcut style, broad clashing fabric patches and many striking loose fibers. Retro offline room full of improvised copper relay connectors, tactile analog detail, no glossy modern-punk neon. No human figure necessary, diagram labels, words, numbers, border, logos, frame, decorative marking, watermark, or existing card art. Small-size readability: the physical knot and the three ends are the hero."
     },
     {
       "id": "cm-c015",

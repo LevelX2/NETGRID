@@ -3674,6 +3674,7 @@
       "counter_pipe": "Pipe counters",
       "counter_spy": "Spy counters",
       "counter_bit": "Bit counters",
+      "counter_tangle": "Tangle counters",
       "counter_yank": "Yank counters",
       "counter_doppelganger": "Doppelganger counters",
       "counter_data_raven": "Data-Raven counters",
