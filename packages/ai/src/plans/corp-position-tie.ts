@@ -4,11 +4,7 @@ import type { CorpPositionOutlook } from "./corp-position-search";
 // A high bank balance above the reserve is deliberately not a tiebreaker.
 type Entry = {
   outlook: CorpPositionOutlook;
-  cover?: {
-    central: string;
-    access: number;
-    cost: number;
-  };
+  cover?: ReturnType<typeof centralCover>;
 };
 export function centralCover(
   o: import("./corp-strategic-offers").CorpStrategicOffer,
