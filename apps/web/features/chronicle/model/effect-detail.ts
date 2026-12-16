@@ -445,6 +445,35 @@ export function chronicleEffectDetail(
     const amount = effect.amount;
     if (!source || amount === undefined)
       throw Error("negotiation_event_unbound");
+    if (effect.negotiationUnit === "exposure") {
+      const count = effect.negotiationTargetCount ?? 0;
+      if (effect.negotiationStage === "offered")
+        return say("negotiationExposureOffered", { count, amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationExposureDeclined", {}, "card");
+      const cards = effect.negotiationExposedDefinitionIds?.map((id) =>
+        publicCardTitle(id, catalog),
+      );
+      const gained = effect.negotiationCreditsGained;
+      const base = effect.negotiationBaseCredits;
+      const credits = effect.negotiationCreditsAfter;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        !cards ||
+        cards.some((card) => !card) ||
+        gained === undefined ||
+        base === undefined ||
+        credits === undefined
+      )
+        throw Error("negotiation_exposure_result_unbound");
+      return cards.length
+        ? say(
+            "negotiationExposureAccepted",
+            { cards: cards.join(", "), base, gained, credits },
+            "card",
+          )
+        : say("negotiationExposureAcceptedNone", {}, "card");
+    }
     if (effect.negotiationUnit === "agenda_point") {
       const count = effect.negotiationTargetCount ?? 0;
       if (effect.negotiationStage === "offered")

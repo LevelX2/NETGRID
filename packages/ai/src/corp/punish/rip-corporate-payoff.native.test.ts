@@ -13,6 +13,7 @@ import {
   corporatePayoff,
   payoffFixture,
   playPayoff,
+  publicKnowledge,
 } from "../../../../../tests/cards/negotiated-exchange/fixture";
 import {
   apply,
@@ -205,4 +206,90 @@ it("does not offer an immediate Runner win, but the Runner accepts one if a Corp
     corporateBribery,
   );
   expect(accepted.state.winner).toBe("runner");
+});
+
+it("plans Public Knowledge from hand, preserves agendas, and accepts useful unknown fort information", () => {
+  const f = payoffFixture(publicKnowledge);
+  for (const id of f.start.corp.hq.filter((id) => id !== f.source)) {
+    f.start.corp.rd.push(id);
+    f.start.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  f.start.corp.hq = [f.source];
+  const riskBoard = structuredClone(f);
+  // A separate positive control keeps both hidden agendas in the actual choice.
+  const riskGuard = take(
+    playPayoff(riskBoard),
+    "corp",
+    corp,
+    "knowledge-protect",
+    publicKnowledge,
+  );
+  expect(
+    riskGuard.state.pendingChoice?.negotiatedExchange?.targets?.map(
+      (t) => t.definitionId,
+    ),
+  ).not.toContain(588);
+  // Initial route comparison: no naked agenda in need of immediate fort defense.
+  for (const id of f.installed.filter(
+    (id) => f.start.cardInstances[id]?.definitionId === 588,
+  )) {
+    removeEverywhere(f.start, id);
+    f.start.corp.rd.push(id);
+    f.start.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  const played = take(f.start, "corp", corp, "knowledge", publicKnowledge);
+  expect(played.action).toMatchObject({
+    type: "play_operation",
+    source: f.source,
+  });
+  const choice = take(played.state, "corp", corp, "knowledge", publicKnowledge);
+  const sealed = choice.state.pendingChoice?.negotiatedExchange;
+  expect(sealed?.targets?.length).toBeGreaterThanOrEqual(2);
+  expect(sealed?.targets?.map((t) => t.definitionId)).not.toContain(588);
+  expect(sealed?.targets?.map((t) => t.definitionId)).toContain(1162);
+  const accepted = take(
+    choice.state,
+    "runner",
+    runner,
+    "knowledge",
+    publicKnowledge,
+  );
+  expect(accepted.state.corp.credits).toBe(
+    6 + (sealed?.targets?.length ?? 0) * 2,
+  );
+  const decline = chooseExchangeValue(choice.state, "decline");
+  expect(decline.corp.credits).toBe(6);
+  const gainInstead = apply(
+    f.start,
+    "corp",
+    (action) => action.type === "gain_credit",
+  );
+  expect(gainInstead.corp.credits).toBe(7);
+  expect(
+    gainInstead.eventLog.at(-1)?.publicPayload.publicRevealDefinitionIds,
+  ).toBeUndefined();
+});
+
+it("declines an ICE-only Public Knowledge deal instead of paying the Corp for equally valuable public information", () => {
+  const f = payoffFixture(publicKnowledge);
+  const ice = f.installed.find(
+    (id) => f.start.cardInstances[id]?.zone.zone === "serverIce",
+  )!;
+  const offer = bindExchangeTargets(playPayoff(f), [ice]);
+  const declined = take(
+    offer,
+    "runner",
+    runner,
+    "knowledge-decline",
+    publicKnowledge,
+  );
+  expect(declined.state.corp.credits).toBe(6);
+  expect(
+    declined.state.eventLog.at(-1)?.publicPayload.publicRevealDefinitionIds,
+  ).toBeUndefined();
+  const accepted = chooseExchangeValue(offer, "accept");
+  expect(accepted.corp.credits).toBe(8);
+  expect(
+    accepted.eventLog.at(-1)?.publicPayload.publicRevealDefinitionIds,
+  ).toBeTruthy();
 });

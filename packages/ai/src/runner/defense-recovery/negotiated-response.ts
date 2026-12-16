@@ -38,6 +38,27 @@ export function runnerNegotiatedResponse(
     decline.metadata?.amount !== amount
   )
     throw Error("negotiated_runner_terms_missing");
+  const rule = negotiatedRule(f.definitionId);
+  if (rule?.transfer === "bank_credits_per_exposure_to_initiator") {
+    const offer = f.choice.negotiatedExposureOffer;
+    if (!offer || offer.creditsPerExposure !== amount)
+      throw Error("negotiated_runner_exposure_terms_missing");
+    const value = offer.positions.reduce((sum, pos) => {
+      if (pos.known) return sum;
+      const server = input.playerView.servers.find(
+        (candidate) => candidate.id === pos.serverId,
+      );
+      const root =
+        server?.id === "archives" ? server.archivesInstalledRoot : server?.root;
+      const card = (pos.area === "ice" ? server?.ice : root)?.[pos.index];
+      // Only public positions and counters enter this information-value model.
+      return (
+        sum + (pos.area === "root" ? 3 : 2) + (card?.advancementCounters ?? 0)
+      );
+    }, 0);
+    const subsidy = amount * offer.positions.length;
+    return bindNegotiatedOption(f, value > subsidy ? accept.id : decline.id);
+  }
   if (
     negotiatedRule(f.definitionId)?.transfer ===
     "initiator_agenda_point_to_responder"

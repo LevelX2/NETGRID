@@ -49,6 +49,10 @@ export type ChoicePresentationKey =
   | "negotiated_exchange_amount"
   | "negotiated_exchange_targets"
   | "negotiated_exchange_response"
+  | "negotiated_exchange_agenda_targets"
+  | "negotiated_exchange_agenda_response"
+  | "negotiated_exchange_exposure_targets"
+  | "negotiated_exchange_exposure_response"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -372,7 +376,12 @@ export type ChoiceRequest = {
     turnSerial: number;
     stage: "amount" | "targets" | "response";
     amount?: number;
-    unit: "credits" | "agenda_point";
+    unit: "credits" | "agenda_point" | "exposure";
+    exposurePositions?: {
+      serverId: ServerId;
+      area: "root" | "ice";
+      index: number;
+    }[];
     agendaFunding?:
       | { kind: "corp_bonus" }
       | { kind: "scored_card"; instanceId: CardInstanceId };

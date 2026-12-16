@@ -1213,4 +1213,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1282, "license_remove_one_tag"],
   [1286, "negotiate_credit_transfer_for_nonagenda_exile"],
   [1287, "negotiate_agenda_point_for_nonagenda_exile"],
+  [1288, "negotiate_exposures_for_per_card_credit_gain"],
 ];

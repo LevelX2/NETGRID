@@ -97,12 +97,43 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         amount: option.value,
       });
     }
+    case "negotiated_exchange_exposure_targets":
     case "negotiated_exchange_agenda_targets":
     case "negotiated_exchange_targets":
       return (
         cardTitle ??
         actionPresentationText(locale, "choiceNegotiationHiddenTarget")
       );
+    case "negotiated_exchange_exposure_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedExposureOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_exposure_offer_unbound");
+      if (terms.positions.length === 0)
+        return actionPresentationText(
+          locale,
+          "choiceNegotiationExposureAcceptNone",
+        );
+      const positions = terms.positions
+        .map((pos) =>
+          actionPresentationText(
+            locale,
+            pos.area === "ice"
+              ? "choiceNegotiationExposureIce"
+              : "choiceNegotiationExposureRoot",
+            {
+              server: localizedServerDisplayLabel(pos.serverId, locale),
+              position: pos.index + 1,
+            },
+          ),
+        )
+        .join(", ");
+      return actionPresentationText(locale, "choiceNegotiationExposureAccept", {
+        positions,
+        amount: terms.creditsPerExposure,
+      });
+    }
     case "negotiated_exchange_agenda_response": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceDecline");

@@ -451,6 +451,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Accept 1 agenda point (cards to remove: {count})",
   choiceNegotiationAgendaAcceptKnown:
     "Accept 1 agenda point (cards to remove: {count}; known: {cards})",
+  choicePromptNegotiationExposureTargets:
+    "Bind up to five installed cards to the exposure offer.",
+  choiceNegotiationExposureAcceptNone: "Accept without exposures or credits",
+  choiceNegotiationExposureIce: "{server} ICE {position}",
+  choiceNegotiationExposureRoot: "{server} root {position}",
+  choiceNegotiationExposureAccept:
+    "Expose {positions}; Corp gains {amount} credits per exposure",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1327,6 +1334,14 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "1 Agendapunkt annehmen (zu entfernende Karten: {count})",
   choiceNegotiationAgendaAcceptKnown:
     "1 Agendapunkt annehmen (zu entfernende Karten: {count}; bekannt: {cards})",
+  choicePromptNegotiationExposureTargets:
+    "Binde bis zu fünf installierte Karten an das Expose-Angebot.",
+  choiceNegotiationExposureAcceptNone:
+    "Ohne Exponierung und ohne Credits annehmen",
+  choiceNegotiationExposureIce: "{server} ICE {position}",
+  choiceNegotiationExposureRoot: "{server} Root {position}",
+  choiceNegotiationExposureAccept:
+    "{positions} exponieren; die Korp erhält {amount} Credits je Exponierung",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -2219,6 +2234,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Accepter 1 point de projet (cartes à retirer : {count})",
   choiceNegotiationAgendaAcceptKnown:
     "Accepter 1 point de projet (cartes à retirer : {count} ; connues : {cards})",
+  choicePromptNegotiationExposureTargets:
+    "Liez jusqu’à cinq cartes installées à l’offre de révélation.",
+  choiceNegotiationExposureAcceptNone: "Accepter sans révélation ni crédits",
+  choiceNegotiationExposureIce: "{server} GLACE {position}",
+  choiceNegotiationExposureRoot: "{server} racine {position}",
+  choiceNegotiationExposureAccept:
+    "Révéler {positions} ; le Corps gagne {amount} crédits par révélation",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:

@@ -11,6 +11,7 @@ import type { GameState } from "../../../packages/shared/src/index";
 
 export const corporatePayoff = 1286;
 export const corporateBribery = 1287;
+export const publicKnowledge = 1288;
 
 export function payoffFixture(operationId = corporatePayoff) {
   const state = createMechanicFixtureGameAfterSetup({
@@ -22,11 +23,18 @@ export function payoffFixture(operationId = corporatePayoff) {
       ...DEMO_DECKS.demo_corp_001,
       cards: [
         ...DEMO_DECKS.demo_corp_001.cards.filter(
-          (entry) => ![operationId, 635, 588].includes(entry.id),
+          (entry) =>
+            ![
+              operationId,
+              635,
+              588,
+              ...(operationId === publicKnowledge ? [1162] : []),
+            ].includes(entry.id),
         ),
         { id: operationId, quantity: 1 },
-        { id: 635, quantity: 2 },
-        { id: 588, quantity: 1 },
+        { id: 635, quantity: operationId === publicKnowledge ? 1 : 2 },
+        ...(operationId === publicKnowledge ? [{ id: 1162, quantity: 2 }] : []),
+        { id: 588, quantity: operationId === publicKnowledge ? 2 : 1 },
       ],
     },
     runnerDeck: {
@@ -41,7 +49,11 @@ export function payoffFixture(operationId = corporatePayoff) {
   start.corp.clicks = 7; // Paid setup actions precede the tested origin.
   start.corp.credits = 30;
   const source = moveCorpCardToHq(start, operationId);
-  const installed = [635, 635, 588].map((definitionId) => {
+  const installed = (
+    operationId === publicKnowledge
+      ? [1162, 1162, 588, 588, 635]
+      : [635, 635, 588]
+  ).map((definitionId) => {
     const id = [...start.corp.hq, ...start.corp.rd].find(
       (candidate) =>
         start.cardInstances[candidate]?.definitionId === definitionId,
@@ -68,7 +80,7 @@ export function payoffFixture(operationId = corporatePayoff) {
   const hardware = installRunnerHardwareForTest(start, 668);
   start.corp.credits = 6;
   start.runner.credits = 2;
-  return { start, source, ownUnrezzed, alternate, hardware, agenda };
+  return { start, source, ownUnrezzed, alternate, hardware, agenda, installed };
 }
 
 export function playPayoff(f: ReturnType<typeof payoffFixture>) {

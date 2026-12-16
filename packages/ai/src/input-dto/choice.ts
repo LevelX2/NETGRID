@@ -84,6 +84,27 @@ export function sanitizeVisibleChoiceRequest(
       ))
   )
     throw Error("negotiated_agenda_offer_view_invalid");
+  const exposureOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedExposureOffer
+      : undefined;
+  if (
+    exposureOffer &&
+    (!Number.isSafeInteger(exposureOffer.creditsPerExposure) ||
+      exposureOffer.creditsPerExposure <= 0 ||
+      exposureOffer.positions.length > 5 ||
+      exposureOffer.positions.some(
+        (pos) =>
+          (pos.area !== "root" && pos.area !== "ice") ||
+          !Number.isSafeInteger(pos.index) ||
+          pos.index < 0 ||
+          typeof pos.known !== "boolean" ||
+          !servers.some((server) => server.id === pos.serverId),
+      ))
+  )
+    throw Error("negotiated_exposure_offer_view_invalid");
   const candidatePayment = choice.traceCorpPayment;
   const iceRezPayment =
     playerViewSide === "corp" &&
@@ -126,6 +147,21 @@ export function sanitizeVisibleChoiceRequest(
     choiceId: choice.choiceId,
     side: choice.side,
     source: choice.source,
+    ...(exposureOffer
+      ? {
+          negotiatedExposureOffer: {
+            creditsPerExposure: exposureOffer.creditsPerExposure,
+            positions: exposureOffer.positions.map(
+              ({ serverId, area, index, known }) => ({
+                serverId,
+                area,
+                index,
+                known,
+              }),
+            ),
+          },
+        }
+      : {}),
     ...(agendaOffer
       ? {
           negotiatedAgendaOffer: {

@@ -9,6 +9,7 @@ import {
   corporateBribery,
   payoffFixture,
   playPayoff,
+  publicKnowledge,
 } from "../../../tests/cards/negotiated-exchange/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
@@ -220,6 +221,105 @@ it.each([
           expect(html).toContain(cards[635]!.title);
           expect(html).toContain(cards[668]!.title);
         } else expect(html).not.toContain(cards[635]!.title);
+      }
+    }
+  },
+);
+
+it.each([
+  [
+    "de",
+    de,
+    "Exponierung von 2 Karten angeboten",
+    "Exponiert:",
+    "keine Credits",
+    "wurde abgelehnt",
+  ],
+  [
+    "en",
+    en,
+    "Offered to expose 2 cards",
+    "Exposed:",
+    "no credits",
+    "was declined",
+  ],
+  [
+    "fr",
+    fr,
+    "Proposé de révéler 2 cartes",
+    "Cartes révélées",
+    "aucun crédit",
+    "a été refusée",
+  ],
+] as const)(
+  "presents exposed cards and earned credits only on actual Public Knowledge acceptance in %s",
+  (locale, messages, offered, paid, zero, decline) => {
+    const f = payoffFixture(publicKnowledge);
+    const opened = playPayoff(f);
+    const offer = bindExchangeTargets(opened, [f.ownUnrezzed, f.alternate]);
+    const accepted = chooseExchangeValue(offer, "accept");
+    const declined = chooseExchangeValue(offer, "decline");
+    const zeroTerms = chooseExchangeValue(
+      bindExchangeTargets(opened, []),
+      "accept",
+    );
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const displayedTitle =
+      locale === "de"
+        ? cards[1162]!.title
+        : listPublicCardViews().find((card) => card.cardDefinitionId === 1162)!
+            .title;
+    for (const actor of [
+      getPlayerView(offer, "runner"),
+      buildMatchPlayerOffer(getPlayerView(offer, "runner")),
+    ]) {
+      const current = actor.pendingChoice!;
+      const option = current.options.find((item) => item.value === "accept")!;
+      const label = choiceOptionPresentationLabel(
+        current,
+        option,
+        locale,
+        cards,
+        actor,
+      );
+      expect(label).toContain("1");
+      expect(label).toContain("2");
+      expect(label).not.toContain(cards[1162]!.title);
+    }
+    for (const side of ["corp", "runner"] as const) {
+      for (const [s, expected] of [
+        [offer, offered],
+        [accepted, paid],
+        [declined, decline],
+        [zeroTerms, zero],
+      ] as const) {
+        const view = getPlayerView(s, side);
+        const html = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={view.publicEvents.slice(-1)}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale === "de" ? "de" : "en"}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        )
+          .replace(/<[^>]+>/gu, " ")
+          .replace(/\s+/gu, " ");
+        expect(html).toContain(
+          expected.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),
+        );
+        if (s === accepted) expect(html).toContain(displayedTitle);
+        else expect(html).not.toContain(displayedTitle);
       }
     }
   },

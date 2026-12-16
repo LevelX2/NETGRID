@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 126 spielbar · 28 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 127 spielbar · 27 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 65 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 66 von 77 Karten spielbar
 
 ### Agenda
 
@@ -600,7 +600,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C051 · Allgemein bekannt / Public Knowledge
 
-**Operation – Asset** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 3
+**Operation – Asset** · Spielkosten 0 · Uncommon · [ID 1288](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c051_public-knowledge.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 3
 
 **DE** Erhalte eine Aktion. Biete an, bis zu 5 bestimmte Karten zu exponieren. Nimmt der Runner an, exponiere die genannten Karten und erhalte [2] für jede so exponierte Karte.
 
