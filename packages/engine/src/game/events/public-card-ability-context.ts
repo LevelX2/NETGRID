@@ -29,6 +29,7 @@ export function applyPublicCardAbilityContext(
   if (costTrash?.runnerRootTrashResult !== undefined) {
     for (const key of [
       "runnerRootTrashResult",
+      "runnerDiscardForBlackIce",
       "runnerRootTrashDiscardDefinitionId",
       "runnerRootTrashTargetDefinitionId",
       "runnerRootTrashDiscardPrice",

@@ -6629,6 +6629,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-46a45f1306b66116.webp",
               "sha256": "46a45f1306b661163774f89b3629b597e115411102fe5ac9431347a06b3236d0"
             }
+          },
+          {
+            "cardId": 1267,
+            "printingId": "repeat_intrusion_patterns_rip-r050",
+            "title": {
+              "de": "Bootstrap, abtrünniger Sysop",
+              "en": "Bootstrap, Rogue Sysop"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-en-99e83f1bd2bf6cfc.webp",
+              "sha256": "99e83f1bd2bf6cfc4250c1c638d72c1ce453968af4a5b2a1ab49dd90625ab487"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-de-2d071cb456cedd18.webp",
+              "sha256": "2d071cb456cedd18cba301bccdf571521ec58156dbf740ccd917af60bb94b157"
+            }
           }
         ]
       }

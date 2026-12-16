@@ -45,6 +45,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerDiscardPriceInspectionTargetDefinitionId",
   "runnerDiscardPriceInspectionQuote",
   "runnerDiscardForRootTrash",
+  "runnerDiscardForBlackIce",
   "runnerRootTrashDiscardId",
   "runnerRootTrashDiscardDefinitionId",
   "runnerRootTrashTargetDefinitionId",

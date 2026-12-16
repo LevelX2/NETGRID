@@ -1178,4 +1178,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1207, "make_hq_run_review_and_trash_operations"],
   [1266, "corp_return_resource_source"],
   [1266, "discard_card_for_private_hq_inspection"],
+  [1267, "corp_return_resource_source"],
+  [1267, "discard_grip_then_trash_public_black_ice"],
 ];

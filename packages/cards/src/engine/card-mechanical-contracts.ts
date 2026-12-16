@@ -162,7 +162,9 @@ export type CardMechanicalDefinition = {
     visibility: "hidden_info_barrier";
   };
   runnerDiscardPriceRootTrash?: {
-    kind: "discard_grip_then_trash_cheaper_public_root";
+    kind:
+      | "discard_grip_then_trash_cheaper_public_root"
+      | "discard_grip_then_trash_public_black_ice";
     visibility: "public";
   };
   runnerStartPrivateInspection?: {

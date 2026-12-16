@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "2db5685a66e1c462e3945bfe8eee822528b158b433c805d629c3efe63da7e9d3",
+    "artworkManifest": "a5e23b97056422739946f3ff50f3b1f1b5b7fa991e0c8cecbb4c5e8da1711183",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "892e309f9d4eca9cd46723be367e5c5ce05e3ecd9b1e3ca79d162cbb6ac5d87a",
+    "renderer": "c2bd6af48f16823c5bbf7e33998aba6db9fb9adb1f8b6c588d2e1f1057904cf9",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1484,6 +1484,23 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-0440f9cbfed6c237.webp",
         "sha256": "0440f9cbfed6c237fc2aa7c86c89067152638f83cd70ebb07e390fd6dd369ba3"
+      }
+    },
+    {
+      "cardId": 1267,
+      "printingId": "repeat_intrusion_patterns_rip-r050",
+      "printedSpecSHA256": "5a021dfd9739063efa2d5d2a4f5d8fab78649750eac62d58f53e58869d47f828",
+      "title": {
+        "de": "Bootstrap, abtrünniger Sysop",
+        "en": "Bootstrap, Rogue Sysop"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-de-2d071cb456cedd18.webp",
+        "sha256": "2d071cb456cedd18cba301bccdf571521ec58156dbf740ccd917af60bb94b157"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-en-99e83f1bd2bf6cfc.webp",
+        "sha256": "99e83f1bd2bf6cfc4250c1c638d72c1ce453968af4a5b2a1ab49dd90625ab487"
       }
     }
   ]

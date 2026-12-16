@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 95 spielbar · 59 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 96 spielbar · 58 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 37 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 38 von 77 Karten spielbar
 
 ### Programm
 
@@ -1322,7 +1322,7 @@ The Corp may take an action and pay [5] to return Blackball, Major Rocker to the
 
 #### RIP-R050 · Bootstrap, abtrünniger Sysop / Bootstrap, Rogue Sysop
 
-**Ressource – Cyberpunk / Netrunner / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 2
+**Ressource – Cyberpunk / Netrunner / Unique** · Installation 6 · Rare · [ID 1267](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r050_bootstrap-rogue-sysop.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 2
 
 **DE** A, wirf eine Karte ab: Trashe ein Black ICE, dessen Rezkosten höchstens so hoch sind wie die Spielkosten der abgeworfenen Karte.<br>
 Die Korp darf eine Aktion ausgeben und [6] zahlen, um „Bootstrap, abtrünniger Sysop“ auf die Hand des Runners zurückzugeben.
