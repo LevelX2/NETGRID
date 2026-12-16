@@ -106,6 +106,7 @@ export type RestrictedActionGrantState = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   actionType: ActionType;
+  allowedCardType?: "hardware";
   remainingActions: number;
   costProfile:
     | "normal_click"

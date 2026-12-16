@@ -89,6 +89,7 @@ export type CardEffectImplementation =
   | TakeHostedCreditsEffectImplementation
   | TransferHostedCreditsEffectImplementation
   | TrashSourceWhenEmptyEffectImplementation
+  | GrantRunnerHardwareInstallActionEffectImplementation
   | GainActionsEffectImplementation
   | TrashSourceEffectImplementation
   | PayCreditsOrLoseGameEffectImplementation
@@ -1025,6 +1026,11 @@ export type TrashSourceWhenEmptyEffectImplementation = {
   kind: "trash_source_when_empty";
   source: "source";
   visibility: EventVisibilityClass;
+};
+
+export type GrantRunnerHardwareInstallActionEffectImplementation = {
+  kind: "grant_runner_hardware_install_action";
+  visibility: Extract<EventVisibilityClass, "public">;
 };
 
 export type GainActionsEffectImplementation = {

@@ -1,3 +1,4 @@
+import { expireRunnerHardwareInstallAction } from "../install/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
 import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
 import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
@@ -284,6 +285,7 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
+      expireRunnerHardwareInstallAction(state);
       const flags = ensureRunnerTurnFlags(state);
       resolveRunnerRunHistoryEndTurnIncome(state, legalAction);
       flags.stoleAgendaLastTurn = flags.stoleAgendaThisTurn;

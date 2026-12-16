@@ -124,3 +124,20 @@ auch beim Rücksprung auf die Hand statt beim Trash. Der Abgang eines
 Tanks löst keine Selbstreaktion derselben Instanz aus. Bei einem
 verdeckten Auslöser zeigt die Folgemeldung ausschließlich den Tank.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r018.png).
+
+### CM-R023 · App 1060 · `chrysalid_matrix_cm-r023`
+
+Pug Underwood, Mechaniker auf eigene Faust / Rogue Mechanic kauft für
+einen Credit eine getrennte Zusatzaktion im Runner-Zug. Normale Aktionen
+werden nicht erhöht. Nur ein gebundenes Hardware-Angebot kann den
+Vorrat nutzen; die normalen Kredit- und Zusatzkosten bleiben bestehen.
+Verbrauch und Ablaufen am Zugende sind getrennt. Auch ein Austausch einer
+Unique-Kopie eröffnet keinen zweiten Kauf im selben Zug.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r023.png).
+
+Die kombinierte Gruppenprobe setzt C013 bei Pugs Ressourceninstallation
+mit und ohne Tag ein und installiert die Hardware danach zum normalen
+Kreditpreis. Eine weitere Probe bezahlt R001 mit einer anderen Ressource
+neben einem Algentank: Beide Ressourcen verlassen das Spiel aus
+unterschiedlichen Gründen; das ICE wird passiert, aber nicht als vollständig
+gebrochen gewertet.

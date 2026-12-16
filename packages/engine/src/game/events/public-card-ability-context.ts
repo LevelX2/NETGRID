@@ -16,6 +16,17 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (legalAction.payload?.runnerHardwareInstallGrantBought === true) {
+    if (
+      !isCardDefinitionId(
+        legalAction.payload.runnerHardwareInstallGrantSourceDefinitionId,
+      )
+    )
+      throw Error("public_runner_hardware_install_grant_source_unbound");
+    context.runnerHardwareInstallGrantBought = true;
+    context.runnerHardwareInstallGrantSourceDefinitionId =
+      legalAction.payload.runnerHardwareInstallGrantSourceDefinitionId;
+  }
   if (
     legalAction.type === "play_operation" &&
     typeof legalAction.payload?.corpOperationSurchargePaid === "number"

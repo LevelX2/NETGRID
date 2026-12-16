@@ -1,3 +1,4 @@
+import { canAcquireRunnerHardwareInstallAction } from "../game/install/runner-hardware-action-grant";
 import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,
@@ -157,6 +158,8 @@ export function canResolveActivatedCardImplementationAbility(
   if (breakerCounter)
     return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
+    if (effect.kind === "grant_runner_hardware_install_action")
+      return canAcquireRunnerHardwareInstallAction(state);
     if (effect.kind === "distribute_advancement_counters")
       return (
         quoteAdvancementDistribution(

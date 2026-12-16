@@ -213,6 +213,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_RESTRICTIONS = [
   "unrestricted",
   "install_only",
   "program_install_only",
+  "hardware_install_only",
   "run_only",
   "purge_only",
   "random_action",
@@ -1234,6 +1235,7 @@ function validateActionCapacityProfiles(
       [
         "install_only",
         "program_install_only",
+        "hardware_install_only",
         "run_only",
         "purge_only",
       ].includes(String(profile.restriction)) &&

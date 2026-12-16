@@ -660,7 +660,7 @@ Lege einen −1-Stärkemarker auf einen installierten Icebreaker: Erhalte eine A
 
 #### CM-R023 · Pug Underwood, Mechaniker auf eigene Faust / Pug Underwood, Rogue Mechanic
 
-**Ressource – Connection / Unique** · Installation 3 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 2
+**Ressource – Connection / Unique** · Installation 3 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r023_pug-underwood-rogue-mechanic.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 3 · Zeile 2 · Spalte 2
 
 **DE** [1]: Erhalte eine Aktion, die du nur zur Installation von Hardware nutzen darfst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.

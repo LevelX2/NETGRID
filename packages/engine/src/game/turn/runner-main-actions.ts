@@ -1,3 +1,7 @@
+import {
+  availableRunnerHardwareInstallAction,
+  bindRunnerHardwareInstallAction,
+} from "../install/runner-hardware-action-grant";
 import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
 import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
@@ -553,6 +557,17 @@ export function buildRunnerMainActions(
       definitionFor(state, cardId),
       { canStartRun },
     );
+  }
+  if (
+    !valuPakProgramInstallActionsRemaining(state) &&
+    availableRunnerHardwareInstallAction(state)
+  ) {
+    for (const id of state.runner.grip)
+      actions.push(
+        ...buildRunnerGripHardwareInstallActions(host, id, false).map((offer) =>
+          bindRunnerHardwareInstallAction(state, offer),
+        ),
+      );
   }
   if (
     !hasClicks &&
