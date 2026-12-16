@@ -648,7 +648,7 @@ export function deriveGenericTypedHintOverlay(
         )
           throw Error("card_spec_unknown_runner_resource_install_surcharge");
         overlay.effects.push({
-          kind: "run_tax",
+          kind: "global_modifier",
           scope: "runner",
           timing: "persistent",
           resource: "credits",
