@@ -361,12 +361,14 @@ if (checkOnly) {
     record.de = de;
     record.en = en;
   }
-  const browser = await chromium.launch({
-    headless: true,
-    ...(process.env.NETGRID_CARD_CHROMIUM_PATH
-      ? { executablePath: process.env.NETGRID_CARD_CHROMIUM_PATH }
-      : {}),
-  });
+  const launch = () =>
+    chromium.launch({
+      headless: true,
+      ...(process.env.NETGRID_CARD_CHROMIUM_PATH
+        ? { executablePath: process.env.NETGRID_CARD_CHROMIUM_PATH }
+        : {}),
+    });
+  let browser = await launch();
   try {
     let page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
@@ -397,14 +399,25 @@ if (checkOnly) {
       : imageRoot;
     const directory = preview ? "cards" : imageDirectory;
     await mkdir(path.join(destination, directory), { recursive: true });
+    let previewPrintings = 0;
+    const reopenPreviewBrowser = async () => {
+      await browser.close();
+      browser = await launch();
+      page = await browser.newPage({
+        viewport: { width: WIDTH, height: HEIGHT },
+      });
+    };
     for (const { art, artPath, artSHA256, faces, record } of renderBatch) {
       // Cap long-run Chromium state at one printing while keeping one worker.
       // PNG data is read one printing at a time in this offline export.
       if (preview) {
-        await page.close();
-        page = await browser.newPage({
-          viewport: { width: WIDTH, height: HEIGHT },
-        });
+        if (previewPrintings++ % 8 === 0) await reopenPreviewBrowser();
+        else {
+          await page.close();
+          page = await browser.newPage({
+            viewport: { width: WIDTH, height: HEIGHT },
+          });
+        }
       }
       const artBytes = preview ? await readFile(artPath) : art;
       if (preview)
@@ -421,14 +434,35 @@ if (checkOnly) {
           artDataUrl,
         });
         const svg = preview ? frame : bindRipImpactTitle(frame, face, layout);
-        const png = await writeCardFace(page, {
-          svg,
-          width: WIDTH,
-          height: HEIGHT,
-        });
-        if (preview) await assertRipPreviewFields(page, face, layout);
-        else
-          await assertRipImpactGlyphs(cdp, ripTitleSelector(face.id), face.id);
+        let png;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            png = await writeCardFace(page, {
+              svg,
+              width: WIDTH,
+              height: HEIGHT,
+            });
+            if (preview) await assertRipPreviewFields(page, face, layout);
+            else
+              await assertRipImpactGlyphs(
+                cdp,
+                ripTitleSelector(face.id),
+                face.id,
+              );
+            break;
+          } catch (error) {
+            if (
+              !preview ||
+              attempt >= 2 ||
+              !/Page crashed|Target page, context or browser has been closed/u.test(
+                error.message,
+              )
+            )
+              throw error;
+            console.warn(`RIP_PREVIEW_BROWSER_RETRY ${face.id} ${attempt + 1}`);
+            await reopenPreviewBrowser();
+          }
+        }
         const webp = await encodeFullCardImage(png);
         const sha256 = hash(webp);
         const file = preview
@@ -450,7 +484,9 @@ if (checkOnly) {
               },
             }
           : { file, sha256 };
-        console.log(`${face.id}: ${layout.ruleFont}px`);
+        console.log(
+          `${face.id}: ${layout.ruleFont}px${preview ? " " + sha256 : ""}`,
+        );
       }
     }
     const manifest = {
