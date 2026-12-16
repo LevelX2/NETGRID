@@ -340,3 +340,11 @@ bezahlbare Agendapunkte bis zur vorhandenen schlechten Publicity,
 einschließlich null. Zahlung und entfernte Publicity werden
 getrennt in der Chronik ausgewiesen.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c034.png).
+
+### CM-R032 · App 1069 · `chrysalid_matrix_cm-r032`
+
+Videorechte / Vid Rights tauscht ohne Spielkosten null, einige
+oder alle aktuellen Punkte schlechter Publicity der Korp gegen
+jeweils drei frei verfügbare Credits. Ohne Publicity wird die
+Null direkt abgewickelt. Die öffentliche Chronik nennt beide Werte.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r032.png).
