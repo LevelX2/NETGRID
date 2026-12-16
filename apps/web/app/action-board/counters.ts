@@ -259,6 +259,8 @@ export function counterDisplayTooltipText(
       return "I Spy: Solange der Spy-Counter auf diesem Fort liegt, bleiben alle installierten Korp-Karten in oder auf diesem Fort für den Runner sichtbar. Die Korp kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Spy-Counter zu entfernen.";
     case "trace_tag_counter":
       return `Data Raven: Zu Beginn jedes Runner-Zugs erhält der Runner pro Data-Raven-Counter 1 Tag. Der Runner kann 1 Aktion nehmen und 1 Credit zahlen, um 1 Data-Raven-Counter zu entfernen.`;
+    case "obsolescence":
+      return "Gezielte Obsoleszenz: Je zwei Marker verringern die MU um 1. Für 1 Aktion und 4 Credits lässt sich ein Marker entfernen.";
     case "tangle":
       return "Verstrickung: Jeder Marker verursacht zu Beginn jedes Runs 3 Netzwerkschaden. Alle Marker verfallen am Zugende.";
     case "yank":

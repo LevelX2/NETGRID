@@ -120,6 +120,7 @@ export type CounterType =
   | "doppelganger"
   | "yank"
   | "tangle"
+  | "obsolescence"
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"

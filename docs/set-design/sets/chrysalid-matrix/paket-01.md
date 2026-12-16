@@ -8,10 +8,11 @@ Codex-Arbeitspaket. Alle vorhandenen Vollkarten bleiben unverändert.
 
 ## Gruppe 1 · Zugriff, Marker und Schutz
 
-| Quellkennung | App-ID | Printing-ID                | Titel                      | Illustrationsquelle                                                                                |
-| ------------ | -----: | -------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| CM-C004      |   1004 | `chrysalid_matrix_cm-c004` | Hirnriss / Lobe Yank       | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c004.png) |
-| CM-C005      |   1005 | `chrysalid_matrix_cm-c005` | Verstrickung / Tangled Web | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c005.png) |
+| Quellkennung | App-ID | Printing-ID                | Titel                                        | Illustrationsquelle                                                                                |
+| ------------ | -----: | -------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| CM-C004      |   1004 | `chrysalid_matrix_cm-c004` | Hirnriss / Lobe Yank                         | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c004.png) |
+| CM-C005      |   1005 | `chrysalid_matrix_cm-c005` | Verstrickung / Tangled Web                   | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c005.png) |
+| CM-C006      |   1006 | `chrysalid_matrix_cm-c006` | Gezielte Obsoleszenz / Targeted Obsolescence | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c006.png) |
 
 CM-C004 vergibt einen öffentlich zählbaren Hirnrissmarker auf der
 Runner-Identität, auch bei ungerezzter Installation oder Zugriff aus HQ/F&E.
@@ -34,3 +35,9 @@ Die nativen KI-Fortsetzungsnachweise für beide Karten verwenden den ersten
 bereits legalen F&E-Zugriff über `buildAiDecisionInput` und `chooseAiAction`,
 wenden die Wahl an und prüfen das Resultat samt Replay. Sie belegen keine
 freie Planwahl für einen noch nicht gestarteten Run.
+
+CM-C006 verzweigt beim tatsächlichen Zugriff für zwei Credits oder ohne
+Zahlung. Je zwei Marker reduzieren die effektive MU um eins. Der allgemeine
+MU-Checkpoint öffnet bei Überhang die reguläre Programmauswahl. Ein
+entfernter Marker kostet eine Runner-Aktion plus vier Credits; anders als
+die beiden vorherigen Marker verfallen diese am Zugende nicht.

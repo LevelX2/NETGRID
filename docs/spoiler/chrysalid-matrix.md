@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 17 spielbar · 57 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 18 spielbar · 56 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 12 von 37 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 13 von 37 Karten spielbar
 
 ### Agenda
 
@@ -64,7 +64,7 @@ Jeder Verstrickungsmarker verursacht zu Beginn jedes Runs 3 Netzwerkschaden. Ent
 
 #### CM-C006 · Gezielte Obsoleszenz / Targeted Obsolescence
 
-**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c006_targeted-obsolescence.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** Greift der Runner auf diese Karte zu, darfst du [2] zahlen, um ihm einen Obsoleszenzmarker zu geben, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.<br>
 Je zwei Obsoleszenzmarker verringern die MU des Runners um 1. Der Runner darf eine Aktion ausgeben und [4] zahlen, um einen Obsoleszenzmarker zu entfernen.

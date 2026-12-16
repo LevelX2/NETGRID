@@ -39,6 +39,7 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     if (counterType === "baskerville") return "Baskerville-Counter";
     if (counterType === "cerberus") return "Cerberus-Counter";
     if (counterType === "mastiff") return "Mastiff-Counter";
+    if (counterType === "obsolescence") return "Obsoleszenzmarker";
     if (counterType === "doppelganger") return "Doppelganger-Counter";
     return "Counter";
   }

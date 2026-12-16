@@ -629,7 +629,12 @@ export type CardAccessEffectStepImplementation =
       kind: "add_runner_counter";
       counterType: Extract<
         CounterType,
-        "crying" | "doppelganger" | "link_reduction_counter" | "yank" | "tangle"
+        | "crying"
+        | "doppelganger"
+        | "link_reduction_counter"
+        | "yank"
+        | "tangle"
+        | "obsolescence"
       >;
       amount: number;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

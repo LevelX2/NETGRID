@@ -1012,7 +1012,9 @@ export type RunnerTraceCounterEffectImplementation = {
     | "link_reduction_counter"
     | "yank"
     | "tangle"
+    | "obsolescence"
   >;
+  memoryLimitReduction?: { countersPerGroup: number; amountPerGroup: number };
   startOfRunnerTurn?:
     | {
         kind: "add_tags";

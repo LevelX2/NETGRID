@@ -3674,6 +3674,7 @@
       "counter_pipe": "Pipe-Counter",
       "counter_spy": "Spy-Counter",
       "counter_bit": "Bit-Counter",
+      "counter_obsolescence": "Obsoleszenzmarker",
       "counter_tangle": "Verstrickungsmarker",
       "counter_yank": "Hirnrissmarker",
       "counter_doppelganger": "Doppelganger-Counter",
