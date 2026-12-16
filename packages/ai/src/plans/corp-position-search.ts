@@ -13,6 +13,8 @@ import {
   positionBoard,
   positionDelta,
   totalPosition,
+  traceIncome,
+  type IncomeUse,
 } from "./corp-position-value";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
@@ -27,11 +29,26 @@ export type CorpPositionOutlook = {
   after: Position;
   steps: Move[];
   unlocked: Move[][];
+  income?: IncomeUse;
   nodes: number;
   limited: boolean;
   stop: string;
 };
+// Never serialize the projection functions, source, target or order into
+// strategic facts. They are private evidence used when a real step is offered.
+export type VerifiedNext = Pick<
+  CorpTurnOption,
+  "matches" | "source" | "server"
+>;
+const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+export function positionContinuation(o: CorpPositionOutlook) {
+  const path = nextSteps.get(o);
+  if (!path || path.length !== o.steps.length - 1)
+    throw Error("corp_position:missing_path");
+  return path;
+}
 type Node = {
+  path: VerifiedNext[];
   root: number;
   steps: Move[];
   move: Pick<CorpTurnOption, "type" | "credits" | "clicks" | "project">;
@@ -50,13 +67,15 @@ export function positionOutlooks(
   s: CorpStrategySources,
   c: Frozen<CorpStrategicContext>,
   entries: Entry[],
+  purposeCredits = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
     throw Error("corp_position:stale");
-  const key = JSON.stringify(
+  const key = JSON.stringify([
+    purposeCredits,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
-  );
+  ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
   cache.set(forecast, memo);
   const hit = memo.get(key);
@@ -87,6 +106,7 @@ export function positionOutlooks(
     {
       root,
       steps: [],
+      path: [],
       financed: false,
       move: {
         type: heads[root]!.type,
@@ -170,19 +190,32 @@ export function positionOutlooks(
     const after = positionBoard(input, view, q.runnerWindow);
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
+    const income = purposeCredits
+      ? traceIncome(c, before, after, steps)
+      : undefined;
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
         : stop === "turn_complete"
           ? 20000
-          : 0) + totalPosition(positionDelta(c, before, after));
+          : 0) + totalPosition(positionDelta(c, before, after, income));
     if (score > quality[n.root]!) {
       quality[n.root] = score;
-      Object.assign(b, { steps, after, stop });
+      Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
+      nextSteps.set(b, n.path);
     }
     if (stop === "expanded")
       for (const { move, financed } of branches)
-        queues[n.root]!.push({ root: n.root, steps, move, financed });
+        queues[n.root]!.push({
+          root: n.root,
+          steps,
+          move,
+          financed,
+          path: [
+            ...n.path,
+            { source: move.source, server: move.server, matches: move.matches },
+          ],
+        });
   }
   while (budget > 0 && queues.some((q) => q.length)) {
     for (const q of queues) {

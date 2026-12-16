@@ -106,9 +106,63 @@ export function positionBoard(
 }
 type Position = Frozen<ReturnType<typeof positionBoard>>;
 
+type ReceiptStep = { type: string; cashAfter: number; credits: number };
+export type IncomeUse = {
+  kind: "no_income" | "payment" | "defense" | "reserve" | "buffer" | "surplus";
+  amount: number;
+  required: number;
+  payment: string | null;
+  at: number | null;
+};
+
+// Remove just the first receipt. Track the observed chain including all
+// other receipts and costs. Credit a dependency only at its first shortfall.
+export function traceIncome(
+  c: Context,
+  before: Position,
+  after: Position,
+  steps: readonly ReceiptStep[],
+): IncomeUse {
+  const first = steps[0];
+  if (!first) throw Error("corp_position:missing_receipt");
+  const amount =
+    first.type === "gain_credit" || first.type === "play_operation"
+      ? Math.max(0, first.cashAfter - c.position.corpCredits)
+      : 0;
+  const use = (
+    kind: IncomeUse["kind"],
+    required = 0,
+    at: number | null = null,
+    payment: string | null = null,
+  ): IncomeUse => ({ kind, amount, required, at, payment });
+  if (!amount) return use("no_income");
+  for (let i = 1; i < steps.length; i++) {
+    const prev = steps[i - 1]!,
+      step = steps[i]!;
+    if (
+      step.credits > 0 &&
+      step.credits <= prev.cashAfter &&
+      step.credits > prev.cashAfter - amount
+    )
+      return use("payment", step.credits, i, step.type);
+  }
+  const reserve =
+    c.intent.reserve.kind === "credits" ? c.intent.reserve.required : 0;
+  if (
+    after.attack &&
+    after.attack.rez > 0 &&
+    after.free >= 0 &&
+    after.free < amount
+  )
+    return use("defense", after.attack.rez);
+  if (reserve > 0 && after.free - amount < reserve && after.free > before.free)
+    return use("reserve", reserve);
+  return use(after.free - amount < 2 ? "buffer" : "surplus");
+}
+
 // Identical utility on the present position and every reachable successor.
 // The public opponent history weights sites, without adding three budgets.
-export function positionComponents(c: Context, b: Position) {
+export function positionComponents(c: Context, b: Position, purpose = false) {
   const p = c.position,
     r = b.attack;
   const matchPoint = c.pointsToWin - b.runnerPoints <= 2;
@@ -127,7 +181,9 @@ export function positionComponents(c: Context, b: Position) {
   const focused = r
     ? Math.max(r.hq * weights[0]!, r.rd * weights[1]!, r.remote * weights[2]!)
     : 0;
-  const liquidity = Math.min(b.free, Math.max(4, reserve));
+  // In the purpose trial only an explicit reserve supports the high
+  // marginal value. A small general float has no value above two credits.
+  const liquidity = Math.min(b.free, purpose ? reserve : Math.max(4, reserve));
   const opportunities = b.nextTurn > 0 ? 1 : b.secondTurn > 0 ? 0.4 : 0;
   const development = b.agendas + Math.min(6, b.progress);
   return {
@@ -145,7 +201,10 @@ export function positionComponents(c: Context, b: Position) {
       : 0,
     funding: 3 * liquidity - 3 * Math.max(0, reserve - b.free),
     resources:
-      Math.min(10, Math.max(0, b.free - liquidity)) +
+      Math.min(
+        purpose ? Math.max(0, 2 - reserve) : 10,
+        Math.max(0, b.free - liquidity),
+      ) +
       3 * b.clicks -
       5 * b.overload,
     deck:
@@ -156,10 +215,18 @@ export function positionComponents(c: Context, b: Position) {
     abilities: 0,
   };
 }
-export function positionDelta(c: Context, before: Position, after: Position) {
-  const a = positionComponents(c, before),
-    b = positionComponents(c, after);
+export function positionDelta(
+  c: Context,
+  before: Position,
+  after: Position,
+  income?: IncomeUse,
+) {
+  const a = positionComponents(c, before, !!income),
+    b = positionComponents(c, after, !!income);
   for (const key of Object.keys(b) as (keyof typeof b)[]) b[key] -= a[key];
+  // A demonstrated payment earns one click of tempo, never a second
+  // credit for the receipt or the rez already present on the final board.
+  if (income?.kind === "payment") b.funding += 3;
   return b;
 }
 export function totalPosition(parts: ReturnType<typeof positionComponents>) {

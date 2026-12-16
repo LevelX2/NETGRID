@@ -48,6 +48,30 @@ describe("Corp forecast", () => {
       const head = createCorpTurnForecast(state).start(a.actionId);
       if (!head.known) throw Error(head.reason);
       const next = head.continuations.find((o) => o.type === "gain_credit")!;
+      const real = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: a.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!real.ok) throw Error("fixture");
+      const fresh = getLegalActions(real.state, "corp").find(
+        (o) => o.type === "gain_credit",
+      )!;
+      expect(next.matches(fresh)).toBe(true);
+      expect(next.matches(a)).toBe(false);
+      expect(
+        next.matches({
+          ...fresh,
+          payload: { ...fresh.payload, serverId: "rd" },
+        }),
+      ).toBe(false);
+      expect(
+        next.matches({
+          ...fresh,
+          costs: [...fresh.costs, { ...fresh.costs[0]!, credits: 2 }],
+        }),
+      ).toBe(false);
       const step = next.project();
       if (!step.known) throw Error(step.reason);
       expect(step.view.own.credits).toBe(state.corp.credits + 2);

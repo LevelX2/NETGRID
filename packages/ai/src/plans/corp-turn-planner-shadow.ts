@@ -1102,6 +1102,36 @@ export function prepareCorpTurnPlanner(params: {
     },
     ...(params.strategyRequest
       ? {
+          reviewIncome(head: TurnPlanningHeadCandidate, compared: boolean) {
+            const planned = params.strategyRequest?.plan?.requested(input);
+            if (
+              !planned ||
+              head.currentBinding.actionId === planned ||
+              head.rootPlanModuleId !== "corp.economy" ||
+              head.executorParentNeedId
+            )
+              return false;
+            const old = fundingOrders.get(head.candidateId);
+            if (
+              !old ||
+              !(
+                old.kind === "liquidity" ||
+                old.kind === "remaining_capacity" ||
+                old.kind === "income"
+              )
+            )
+              return false;
+            if (!compared)
+              return heads.some((h) => h.currentBinding.actionId === planned);
+            const c = strategyProbe?.search?.strategicChoice;
+            const reopen =
+              !!c &&
+              !c.block &&
+              c.bindings[c.reference]?.candidate === head.candidateId &&
+              c.bindings.some((b) => b.action === planned);
+            if (reopen) params.strategyRequest!.plan!.markReopened();
+            return reopen;
+          },
           afterContinuation(continued: boolean) {
             const receipt = strategyProbe?.search?.strategicChoice;
             if (!receipt) throw Error("corp_strategy:missing_comparison");

@@ -80,6 +80,99 @@ function run(
 
 describe("Corp strategic offer comparison before commitment", () => {
   it(
+    "reconsiders a soft money continuation and checks the exact installation after the first command",
+    { timeout: 120000 },
+    () => {
+      const initial = "584927bb3a5882735384f02fa87d1f61";
+      const decks = {
+        corp: deck("standard_corp_trq10_a3_2"),
+        runner: deck("standard_runner_trq25_p2r_1"),
+      };
+      const experiment = {
+        mode: "evaluate",
+        scope: "portfolio",
+        positionPlanning: true,
+        evaluate: evaluateDeterministicCorpStrategy,
+      } as const;
+      const watch = run(
+        { ...experiment, continuation: "observe" },
+        initial,
+        decks,
+        79,
+      );
+      const bind = run(
+        { ...experiment, continuation: "bind" },
+        initial,
+        decks,
+        79,
+      );
+      const before = watch.batch.positionReviews!.find(
+        (r) => r.origin === 74 && r.offset === 1,
+      )!;
+      const changed = bind.batch.positionReviews!.find(
+        (r) => r.origin === 74 && r.offset === 1,
+      )!;
+      expect(before).toMatchObject({
+        reason: "protected",
+        matched: false,
+        type: "install_card",
+      });
+      expect(changed).toMatchObject({
+        reason: "continued",
+        reopened: true,
+        matched: true,
+        type: "install_card",
+        source: before.source,
+        target: before.target,
+      });
+      expect(changed.offered).toBe(changed.selected);
+      expect(changed.selected).not.toBe(changed.fresh);
+      const hashes = (g: typeof bind) =>
+        g.game.actionSequence.map((s) => s.stateHashAfter);
+      expect(hashes(watch).slice(0, changed.index)).toEqual(
+        hashes(bind).slice(0, changed.index),
+      );
+      expect(hashes(watch)[changed.index]).not.toBe(
+        hashes(bind)[changed.index],
+      );
+    },
+  );
+  it(
+    "keeps all reviews out of the evaluator and values the use of credits on the selected path",
+    { timeout: 90000 },
+    () => {
+      const result = run(
+        {
+          mode: "evaluate",
+          scope: "portfolio",
+          positionPlanning: true,
+          purposeCredits: true,
+          continuation: "bind",
+          evaluate: (x) => {
+            expect(
+              JSON.stringify(x.alternatives.map((t) => t.outlook)),
+            ).not.toMatch(/actionId|instanceId|origin|source|target|matches/);
+            return evaluateDeterministicCorpStrategy(x);
+          },
+        },
+        "5be93db97762fa1751f60ee6ad87f688",
+        {
+          corp: deck("standard_corp_neon_escrow"),
+          runner: deck("standard_runner_trq25_p2r_1"),
+        },
+        64,
+      );
+      expect(
+        result.choices.some((c) =>
+          c.options.some((o) => o.outlook?.income?.kind === "surplus"),
+        ),
+      ).toBe(true);
+      expect(
+        result.batch.positionReviews?.some((r) => r.reason === "incomplete"),
+      ).toBe(true);
+    },
+  );
+  it(
     "prices the native wait even when no current risk payload is attached",
     { timeout: 90000 },
     () => {
