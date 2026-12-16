@@ -3533,6 +3533,8 @@
       "licensePublicityRemoved": "{source}: After the Corp trashed the license, Bad Publicity removed: {amount}; remaining: {total}.",
       "damageControlVirusRemoved": "{source}: The Corp pays {paid} credits and removes the selected {counter} counter. Remaining: {remaining}.",
       "damageControlIceSaved": "{source} paid {amount} credits to prevent {target} from being trashed.",
+      "installedTrashProhibited": "{source} prevents the Corp from trashing {target}.",
+      "hiddenInstalledTrashProhibited": "{source} prevents the Corp from trashing an installed card.",
       "damageControlHiddenIceSaved": "{source} paid {amount} credits to prevent an ICE from being trashed.",
       "corpHqInstallSequence": "HQ installation {index} of 3; regular installation cost: {credits}.",
       "damageControlPublicityRemoved": "Bad Publicity removed: {amount}; remaining: {remaining}.",

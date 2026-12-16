@@ -3533,6 +3533,8 @@
       "licensePublicityRemoved": "{source}: Après la destruction de la licence par le Corps, mauvaise publicité retirée : {amount} ; restante : {total}.",
       "damageControlVirusRemoved": "{source} : le Corps paie {paid} crédits et retire le marqueur {counter} choisi. Restants : {remaining}.",
       "damageControlIceSaved": "{source} a payé {amount} crédits pour empêcher la destruction de {target}.",
+      "installedTrashProhibited": "{source} empêche la Corpo de détruire {target}.",
+      "hiddenInstalledTrashProhibited": "{source} empêche la Corpo de détruire une carte installée.",
       "damageControlHiddenIceSaved": "{source} a payé {amount} crédits pour empêcher la destruction d’une glace.",
       "corpHqInstallSequence": "Installation {index} sur 3 depuis le QG ; coût normal : {credits}.",
       "damageControlPublicityRemoved": "Mauvaise publicité retirée : {amount} ; restante : {remaining}.",

@@ -2,21 +2,28 @@ import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
   apply,
   applyChoice,
+  applyChoices,
   createMechanicFixtureGameAfterSetup,
   installRunnerResourceForTest,
   moveCorpCardToHq,
+  moveRunnerCardCopyToGrip,
   removeEverywhere,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 export const selectiveRecall = 1294;
 export const bufferCore = 668;
 export const umbrellaPolicy = 398;
+export const lylewood = 1296;
+export const miscForSale = 312;
+export const powerGridOverload = 511;
 
 export function makeStackRecallFixture({
   publicity = 0,
   tagged = true,
   protection = false,
   targetDefinition = bufferCore,
+  withLylewood = false,
+  withPowerGrid = false,
 } = {}) {
   let state = createMechanicFixtureGameAfterSetup({
     seed: "rip-selective-recall-native",
@@ -25,6 +32,7 @@ export function makeStackRecallFixture({
       cards: [
         ...DEMO_DECKS.demo_corp_001.cards,
         { id: selectiveRecall, quantity: 1 },
+        ...(withPowerGrid ? [{ id: powerGridOverload, quantity: 1 }] : []),
       ],
     },
     runnerDeck: {
@@ -35,6 +43,12 @@ export function makeStackRecallFixture({
         ),
         { id: targetDefinition, quantity: 5 },
         { id: umbrellaPolicy, quantity: 1 },
+        ...(withLylewood
+          ? [
+              { id: lylewood, quantity: 2 },
+              { id: miscForSale, quantity: 1 },
+            ]
+          : []),
       ],
     },
   });
@@ -94,4 +108,47 @@ export function playSelectiveRecall(state: GameState, source: string) {
 
 export function chooseRecallTarget(state: GameState, definitionId: number) {
   return applyChoice(state, "corp", `recall:${definitionId}`);
+}
+
+export function prepareLylewood(
+  count = 0,
+  protection = false,
+  withPowerGrid = false,
+) {
+  const f = makeStackRecallFixture({
+    withLylewood: true,
+    protection,
+    withPowerGrid,
+  });
+  let runner = apply(f.state, "corp", (a) => a.type === "end_turn");
+  if (runner.pendingChoice?.source === "discard_phase") {
+    const discard = runner.pendingChoice;
+    runner = applyChoices(
+      runner,
+      "corp",
+      discard.options
+        .filter((option) => option.value !== f.source)
+        .slice(0, discard.minSelections)
+        .map((option) => option.id),
+    );
+  }
+  runner.runner.credits = 8;
+  const copies: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const id = moveRunnerCardCopyToGrip(runner, lylewood);
+    const before = runner;
+    runner = apply(
+      runner,
+      "runner",
+      (a) => a.type === "install_card" && a.source === id,
+    );
+    if (runner.runner.credits !== before.runner.credits - 2)
+      throw new Error("Lylewood install did not pay two credits");
+    if (runner.runner.clicks !== before.runner.clicks - 1)
+      throw new Error("Lylewood install did not pay a click");
+    if (!runner.runner.rig.resources.includes(id))
+      throw new Error("Lylewood was not installed");
+    copies.push(id);
+  }
+  return { ...f, runner, copies };
 }

@@ -50,6 +50,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerAgendaSubtypeLicense: "requires_engine_quote",
   runnerAgendaScoreLicense: "requires_engine_quote",
   runnerScoreBonusInterrupt: "requires_engine_quote",
+  runnerInstalledCorpTrashProhibition: "requires_engine_quote",
   corpDamageControl: "requires_engine_quote",
   runnerRdTopTrashAfterSuccess: "requires_engine_quote",
   runnerLicenseEncounterBreak: "requires_engine_quote",

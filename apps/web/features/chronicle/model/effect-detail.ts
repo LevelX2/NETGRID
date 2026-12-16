@@ -850,6 +850,14 @@ export function chronicleEffectDetail(
       "danger",
     );
   }
+  if (effect.kind === "prohibit_installed_runner_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "installedTrashProhibited" : "hiddenInstalledTrashProhibited",
+      { source, ...(target ? { target } : {}) },
+      "danger",
+    );
+  }
   if (effect.kind === "corp_hq_install_sequence") {
     return say(
       "corpHqInstallSequence",

@@ -1,3 +1,4 @@
+import { corpRemovalWouldLeaveSameTrashShield } from "../../runner/defense-recovery/installed-trash-shield";
 import { damageControlActionSignal } from "./damage-control-center";
 import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
@@ -869,7 +870,13 @@ function preparationAndResourceTrashSignals(
           : undefined);
       if (
         !targetId ||
-        removingAgendaLockWouldGiveRunnerVictory(input, legalAction, targetId)
+        removingAgendaLockWouldGiveRunnerVictory(
+          input,
+          legalAction,
+          targetId,
+        ) ||
+        (candidate.semanticActionType === "tag.trash_runner_resource" &&
+          corpRemovalWouldLeaveSameTrashShield(input, targetId))
       )
         return [];
       const target = input.playerView.opponent.rig?.find(

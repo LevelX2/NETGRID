@@ -1220,4 +1220,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1294, "recall_selected_runner_stack_definition"],
   [1295, "corp_install_three_hq_cards"],
   [1295, "runner_choose_public_virus_counter"],
+  [1296, "corp_trash_lylewood_source"],
 ];

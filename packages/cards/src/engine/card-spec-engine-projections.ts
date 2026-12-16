@@ -32,6 +32,7 @@ export type CardSpecCardImplementation = {
   | "runnerAgendaSubtypeLicense"
   | "runnerAgendaScoreLicense"
   | "runnerScoreBonusInterrupt"
+  | "runnerInstalledCorpTrashProhibition"
   | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
@@ -231,6 +232,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerAgendaSubtypeLicense",
   "runnerAgendaScoreLicense",
   "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",

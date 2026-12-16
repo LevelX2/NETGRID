@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { cloneGameStateForAction } from "../apply-action-state";
 import type {
   CardDefinition,
@@ -546,7 +547,9 @@ export function collectRuntimeTrashPreventionCandidates(
   state: GameState,
   event: ImminentEvent,
 ): EventModificationCandidate[] {
-  const targetIds = trashTargetIdsFromEvent(event);
+  const targetIds = trashTargetIdsFromEvent(event).filter(
+    (id) => !runnerCorpTrashProhibition(state, id, event.controller),
+  );
   if (targetIds.length === 0 || event.affectedSide !== "runner") return [];
   const candidates: EventModificationCandidate[] = [];
   const programTargets = targetIds.filter(
@@ -854,7 +857,7 @@ export function applyRuntimeDamagePreventionCost(
         state,
         sourceCardId,
       );
-      trashRunnerInstalledCardToHeap(state, sourceCardId);
+      trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
       return {
         ...hiddenRevealPayload,
         sourceTrashed: true,
@@ -911,7 +914,8 @@ export function applyRuntimeDamagePreventionCost(
     const remainingCounters = cardCounter(state, sourceCardId, counterType);
     const sourceTrashed =
       trashSourceWhenEmpty === true && remainingCounters <= 0;
-    if (sourceTrashed) trashRunnerInstalledCardToHeap(state, sourceCardId);
+    if (sourceTrashed)
+      trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       counterType,
       removedCounterAmount: amount,
@@ -992,7 +996,7 @@ export function applyRuntimeTagPreventionCost(
       state,
       sourceCardId,
     );
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       sourceTrashed: true,
@@ -1005,7 +1009,7 @@ export function applyRuntimeTagPreventionCost(
       sourceCardId,
     );
     spendCredits(state, "runner", source.cost.amount);
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       paidCredits: source.cost.amount,
@@ -1105,7 +1109,7 @@ export function applyRuntimeTrashPreventionCost(
       state,
       sourceCardId,
     );
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       sourceTrashed: true,

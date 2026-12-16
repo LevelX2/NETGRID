@@ -161,6 +161,9 @@ export type CardMechanicalDefinition = {
     preventRunnerIceTrashCredits: 4;
     runnerTrashBadPublicityLimit: 4;
   };
+  runnerInstalledCorpTrashProhibition?: {
+    kind: "protect_installed_runner_hardware" | "protect_other_installed_runner_resources";
+  };
   runnerScoreBonusInterrupt?: {
     kind: "prevent_scored_agenda_bonus";
     creditCost: 6;
@@ -635,6 +638,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerAgendaSubtypeLicense"
     | "runnerAgendaScoreLicense"
     | "runnerScoreBonusInterrupt"
+    | "runnerInstalledCorpTrashProhibition"
     | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"

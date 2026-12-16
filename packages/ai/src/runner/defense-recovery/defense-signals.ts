@@ -207,6 +207,7 @@ export function runnerDefenseHandBufferFacts(
   };
 }
 import { runnerAgendaScoreLicenseInstall } from "./agenda-score-license";
+import { installsUsefulTrashShield } from "./installed-trash-shield";
 import {
   runnerScoreBonusInterruptInstall,
   runnerScoreBonusResponse,
@@ -747,6 +748,10 @@ export function buildRunnerDefenseSignals(params: {
       ? currentMaintenancePreventionSelection(input)
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
+  const trashShieldInstallActionId = installsUsefulTrashShield(
+    input,
+    candidates,
+  );
   const scoreBonusBinding = runnerScoreBonusResponse(input);
   const scoreBonusInstallActionId = runnerScoreBonusInterruptInstall(
     input,
@@ -762,6 +767,7 @@ export function buildRunnerDefenseSignals(params: {
     candidates,
   );
   const defense: RunnerDefenseSignals = {
+    ...(trashShieldInstallActionId ? { trashShieldInstallActionId } : {}),
     ...(scoreBonusBinding ? { scoreBonusBinding } : {}),
     ...(scoreBonusInstallActionId ? { scoreBonusInstallActionId } : {}),
     ...(deferredTagRemovalPreparations.length
