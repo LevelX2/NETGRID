@@ -42,6 +42,7 @@ export function positionBoard(
   v: Board,
   window: CorpRunnerWindowRiskProjection,
   earlyDefense = false,
+  goalPressure = false,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const risk = next
@@ -62,6 +63,7 @@ export function positionBoard(
   const agendas = v.servers.flatMap((s) =>
     s.root.filter((a) => a.known && a.type === "agenda"),
   );
+  const horizon = { draws: own.stackOrRdCount, nextPoints: 0, secondPoints: 0 };
   let progress = 0,
     nextTurn = 0,
     secondTurn = 0;
@@ -76,8 +78,18 @@ export function positionBoard(
     // Ordinary one-credit advances only. Excludes unobserved future draws
     // and income. Alternatives compete for the same clicks and reserve.
     const effort = missing + Math.max(0, missing - free);
-    if (effort <= budget[0]) nextTurn++;
-    else if (effort <= budget[0] + budget[1]) secondTurn++;
+    if (effort <= budget[0] && (!goalPressure || horizon.draws >= 1)) {
+      nextTurn++;
+      if (a.agendaPoints !== undefined)
+        horizon.nextPoints = Math.max(horizon.nextPoints, a.agendaPoints);
+    } else if (
+      effort <= budget[0] + budget[1] &&
+      (!goalPressure || horizon.draws >= 2)
+    ) {
+      secondTurn++;
+      if (a.agendaPoints !== undefined)
+        horizon.secondPoints = Math.max(horizon.secondPoints, a.agendaPoints);
+    }
   }
   const ice = v.servers.flatMap((s) => s.ice);
   return {
@@ -90,6 +102,7 @@ export function positionBoard(
     progress,
     nextTurn,
     secondTurn,
+    ...(goalPressure ? { horizon } : {}),
     futureBudget: !!budget,
     ice: ice.length,
     ...(earlyDefense
@@ -285,18 +298,46 @@ export function positionComponents(c: Context, b: Position, purpose = false) {
     abilities: 0,
   };
 }
+// One ordinary scoring window, never the sum of competing agendas.
+// A possible winning access is a risk, not an observed runner win.
+export function raceValue(target: number, b: Position) {
+  if (!b.horizon) throw Error("corp_position:missing_horizon");
+  if (b.points >= target || b.runnerPoints >= target) return 0;
+  const { draws, nextPoints, secondPoints } = b.horizon;
+  const needed = target - b.points;
+  const threat = b.attack?.terminal === true;
+  const deadline = draws <= 2;
+  const window =
+    draws >= 1 && nextPoints >= needed
+      ? deadline
+        ? 94
+        : 52
+      : draws >= 2 && secondPoints >= needed
+        ? deadline
+          ? 48
+          : 24
+        : 0;
+  const clock = draws === 0 ? -180 : draws <= 3 ? -12 * (4 - draws) : 0;
+  return (
+    clock + (threat ? -148 : 0) + (threat ? Math.round(window / 4) : window)
+  );
+}
 export function positionDelta(
   c: Context,
   before: Position,
   after: Position,
   income?: IncomeUse,
   earlyDefense = false,
+  goalPressure = false,
 ) {
   const a = positionComponents(c, before, !!income),
     b = positionComponents(c, after, !!income);
   for (const key of Object.keys(b) as (keyof typeof b)[]) b[key] -= a[key];
   // A demonstrated payment earns one click of tempo, never a second
   // credit for the receipt or the rez already present on the final board.
+  if (goalPressure)
+    b.opportunity =
+      raceValue(c.pointsToWin, after) - raceValue(c.pointsToWin, before);
   if (income?.kind === "payment") b.funding += 3;
   b.resources += income?.tempo ?? 0;
   if (earlyDefense && before.attack && after.attack) {

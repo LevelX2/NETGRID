@@ -64,6 +64,8 @@ export type CorpStrategyExperiment =
       resolveTies?: true;
       incomeActions?: true;
       earlyDefense?: true;
+      planReview?: true;
+      goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
@@ -82,6 +84,8 @@ export type CorpStrategyRequest = {
   resolveTies?: true;
   incomeActions?: true;
   earlyDefense?: true;
+  planCheck?: import("./corp-position-search").PlanCheck;
+  goalPressure?: true;
   protectionTrial?:
     | import("./corp-protection-allocation").ProtectionTaskTrial
     | import("./corp-opening-choice").OpeningTrial;
@@ -408,6 +412,8 @@ export function compareCorpStrategies(
           request.followUpOffers,
           request.incomeActions,
           request.earlyDefense,
+          request.planCheck,
+          request.goalPressure,
         )
       : undefined;
   const facts: CorpStrategicInput = {
