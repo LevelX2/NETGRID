@@ -2842,6 +2842,7 @@
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",
       "orderedHqOnRdOffered": "{source} : {drawn} cartes piochées. Deux cartes du QG sont choisies secrètement pour le dessus de R&D.",
       "runnerTrashReward": "{source} : {credits} crédits pour {count, plural, one {# carte réellement effacée} other {# cartes réellement effacées}} ({triggers, plural, one {# déclenchement} other {# déclenchements}}) ; le Runner dispose ensuite de {remaining} crédits.",
+      "territoryHardwareSearchStarted": "{subject} utilise {source} pour chercher du matériel dans la pile.",
       "territorySearchStarted": "{subject} utilise {source} pour chercher une ressource dans la pile.",
       "territorySearchTook": "{subject} révèle {cards} avec {source}, met la carte en main et mélange la pile.",
       "territorySearchEmpty": "{subject} ne prend aucune carte avec {source} et mélange la pile.",

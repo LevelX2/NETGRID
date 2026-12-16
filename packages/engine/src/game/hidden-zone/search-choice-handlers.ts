@@ -779,10 +779,12 @@ function handleCardImplementationSearchToGripChoice(
     )
       throw Error("bounded_stack_search_source_changed");
   }
+  let territorySearch = false;
   if (selection.sourceZone === "stack") {
     const source = state.cardInstances[selection.sourceCardId];
     const model =
       source && cardImplementationForDefinitionId(source.definitionId);
+    territorySearch = model?.runnerTerritory !== undefined;
     if (
       model?.runnerTerritory &&
       (!source ||
@@ -825,7 +827,8 @@ function handleCardImplementationSearchToGripChoice(
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
     ...(selection.filter === "cyberpunk_resource" ||
-    selection.filter === "resource"
+    selection.filter === "resource" ||
+    (territorySearch && selection.filter === "hardware")
       ? { searchFilter: selection.filter }
       : {}),
   };

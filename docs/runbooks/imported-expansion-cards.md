@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **115 Karten**:
-**15 aus Chrysalid Matrix und 100 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **116 Karten**:
+**15 aus Chrysalid Matrix und 101 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,11 +13,11 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 100 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 101 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **113 Karten**
+Die Quellen umfassen 74 beziehungsweise 154 Karten. Die übrigen **112 Karten**
 sind unten mit dem Ergebnis des statischen Mechanikabgleichs aufgeführt; sie sind
 noch keine spielbaren Katalogeinträge.
 
@@ -74,6 +74,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-R066 | 1269 | [Poppy, Concert Rocker](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r066_poppy-concert-rocker.card-spec.ts) | Ressource – Cyberpunk / Rockerboy | Je tatsächlichem Runner-Trash einer Node oder eines Upgrades 2 Credits pro Exemplar; bezahlter Korp-Trash. | Eigene Vollkarte in DE und EN |
 | RIP-R069 | 1270 | [Thane Kent, Senior Engineer](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r069_thane-kent-senior-engineer.card-spec.ts) | Ressource – Cyberpunk / Tech / Unique | Nur abgeworfene Hardware zahlt den aufgerundeten halben Druckpreis; bezahlte Korp-Rückgabe. | Eigene Vollkarte in DE und EN |
 | RIP-R070 | 1271 | [The EuroTheater](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec.ts) | Ressource – Territory | Sucht eine Ressource einmal pro Zug; Unterhalt und gemeinsamer Territoriumswechsel. | Eigene Vollkarte in DE und EN |
+| RIP-R071 | 1272 | [The Rustbelt](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec.ts) | Ressource – Territory | Sucht Hardware einmal pro Zug; Unterhalt und gemeinsamer Territoriumswechsel. | Eigene Vollkarte in DE und EN |
 | RIP-R002 |   1179 | [AutoGrynd™ Prototype](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r002_autogrynd-prototype.card-spec.ts)                  | Programm  | Kostenloser Einbau, verpflichtender Run; Wall-Bruch kostet 1 und verliert danach 1 verfügbaren Tarnungscredit je gebrochener Subroutine.                                   | Eigene Vollkarte in DE und EN                   |
 | RIP-C030 | 1130 | [Maze of Thorns](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c030_maze-of-thorns.card-spec.ts) | ICE | Verhinderbares Netzschadenspaket je späterer aufzulösender ungebrochener Subroutine im selben Run | Eigene Vollkarte in DE und EN |
 | RIP-C031 |   1131 | [Observed Doorway](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c031_observed-doorway.card-spec.ts)                         | ICE       | Beendet den Run nur bei RIP-Marker auf einem Icebreaker. Markiert benutzte Icebreaker nach der Begegnung; einzelne Marker sind gegen Aktion und Credit entfernbar.         | Eigene Vollkarte in DE und EN                   |
@@ -165,7 +166,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 100 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 101 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -326,7 +327,7 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R036 | Friend of a Friend of a Friend        | E      | Vorhandene temporäre Programmsuche auf Connection-Ressource erweitern: gratis installieren, am Zugende zurück.           |
 | CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
-### Repeat Intrusion Patterns: 54 offen
+### Repeat Intrusion Patterns: 53 offen
 
 | Quelle   | Karte                        | Klasse | Fehlender Anschluss                                                                                                           |
 | -------- | ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -378,7 +379,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-R065 | Nash, Nomad Scout            | E      | Korp darf andere Ressourcen nicht trashen; Ausnahme für alle Nash-Kopien als Legalitätsregel.                                 |
 | RIP-R067 | Roberto, Obvious Hacker      | E      | −2 Basislink und generelles Tracebruchverbot; Einkommen und Korp-Quellentrash passen bereits.                                 |
 | RIP-R068 | Sev Lotrim, Crime Boss       | G      | Oberste Heap-Karte direkt wie aus der Hand spielen; Prep danach entfernen statt trashen.                                      |
-| RIP-R071 | The Rustbelt                 | E      | Wie EuroTheater mit Hardware-Suchfilter statt Ressourcen.                                                                     |
 | RIP-R072 | The Wasteland                | E      | Territory-Ersetzung und absolute Korp-Trashimmunität; erste zwei Meat-Schadenspunkte pro Zug verhindern.                      |
 | RIP-R073 | Tokyo-Chiba                  | E      | Draw 3 einmal pro Zug passt; Territory-Exklusivität mit Ersetzung und Korp-Trashimmunität fehlt.                              |
 | RIP-R075 | WNS License                  | G      | Agenda-Siegbedingung sperren, Steals in Bad Publicity umsetzen und Korp-Trashfolge; neuer Sieg-Eligibility-Owner.             |

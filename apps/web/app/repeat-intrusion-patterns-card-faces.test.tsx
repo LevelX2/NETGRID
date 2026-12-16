@@ -5,6 +5,7 @@ import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
 
 const cards = [
+  { cardId: 1272, kind: "resource", number: "r071" },
   { cardId: 1271, kind: "resource", number: "r070" },
   { cardId: 1270, kind: "resource", number: "r069" },
   { cardId: 1269, kind: "resource", number: "r066" },

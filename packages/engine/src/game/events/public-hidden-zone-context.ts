@@ -1,3 +1,4 @@
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 
 export function applyPublicHandArchiveChoiceContext(
@@ -166,7 +167,11 @@ export function applyPublicHiddenZoneContext(
     if (
       legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
       (legalAction.payload.searchFilter === "cyberpunk_resource" ||
-        legalAction.payload.searchFilter === "resource")
+        legalAction.payload.searchFilter === "resource" ||
+        (legalAction.payload.searchFilter === "hardware" &&
+          typeof legalAction.payload.sourceDefinitionId === "number" &&
+          engineCardByDefinitionId(legalAction.payload.sourceDefinitionId)
+            ?.engine.runnerTerritory))
     ) {
       context.searchFilter = legalAction.payload.searchFilter;
       for (const key of [

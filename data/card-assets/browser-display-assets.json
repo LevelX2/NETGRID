@@ -6709,6 +6709,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-de-6ac384642f3ce1b1.webp",
               "sha256": "6ac384642f3ce1b1b95fbf63c62c224063b146dbfbed3df51eb4a0a56b1c133a"
             }
+          },
+          {
+            "cardId": 1272,
+            "printingId": "repeat_intrusion_patterns_rip-r071",
+            "title": {
+              "de": "Der Rostgürtel",
+              "en": "The Rustbelt"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-en-77300c73423d5579.webp",
+              "sha256": "77300c73423d5579b8e3f40326e03d05dda0e2d11135a43163b2a233d8c720c3"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-de-373782ae901b8a7e.webp",
+              "sha256": "373782ae901b8a7ef57aa803999e33d49402baaf5a5c7ab42fda57f302a33aee"
+            }
           }
         ]
       }

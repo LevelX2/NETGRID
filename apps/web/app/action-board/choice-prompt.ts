@@ -40,6 +40,12 @@ export function choicePromptPresentationLabel(
     choice.cardSearchPresentation.sourceZone === "stack"
   )
     return actionPresentationText(locale, "choiceTerritoryResourceSearch");
+  if (
+    choice.cardSearchPresentation?.selectableFilter === "hardware" &&
+    choice.cardSearchPresentation.sourceZone === "stack" &&
+    choice.source.startsWith("p3_37.search_stack_to_grip:")
+  )
+    return actionPresentationText(locale, "choiceTerritoryHardwareSearch");
   if (choice.source === "runner_start.private_inspection_hq_select")
     return actionPresentationText(locale, "choiceRunnerInspectionSelectHq");
   if (choice.source === "runner_start.private_inspection_stack_view")
