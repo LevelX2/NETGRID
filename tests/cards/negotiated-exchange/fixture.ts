@@ -15,6 +15,7 @@ export const corporatePayoff = 1286;
 export const corporateBribery = 1287;
 export const publicKnowledge = 1288;
 export const hiddenInformation = 1289;
+export const retractionOffer = 1290;
 
 export function payoffFixture(
   operationId = corporatePayoff,

@@ -37,7 +37,12 @@ export function runnerNegotiatedInitiatingAction(
         ),
     ),
   );
-  if (!publicVirus) return;
+  const badPublicity =
+    input.playerView.opponent.identity.counterDisplays?.find(
+      (counter) => counter.counterType === "bad_publicity",
+    )?.amount ??
+    input.playerView.runnerNextRunBadPublicityCredits ??
+    0;
   return candidates.find((candidate) => {
     const rule =
       candidate.sourceDefinitionId === undefined
@@ -45,6 +50,9 @@ export function runnerNegotiatedInitiatingAction(
         : negotiatedRule(candidate.sourceDefinitionId);
     return (
       rule?.transfer === "counterparty_credits_to_initiator" &&
+      (rule.consideration === "remove_bound_corp_virus_counters"
+        ? publicVirus
+        : badPublicity > 0 && badPublicity <= 4) &&
       input.legalActions.some(
         (a) =>
           a.actionId === candidate.actionId &&
@@ -79,7 +87,10 @@ export function runnerNegotiatedResponse(
         f.choice.options.find((item) => item.value === offer)?.id,
       );
     }
-    if (f.choice.source.endsWith(".targets")) {
+    if (
+      rule.consideration === "remove_bound_corp_virus_counters" &&
+      f.choice.source.endsWith(".targets")
+    ) {
       const lowCost = f.choice.options
         .filter((item) => (item.metadata?.amount ?? 0) === 0)
         .slice(0, Math.min(2, f.choice.maxSelections))

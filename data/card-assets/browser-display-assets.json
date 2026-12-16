@@ -7157,6 +7157,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-de-f05da34dec2ce9e8.webp",
               "sha256": "f05da34dec2ce9e85204cc7195bdc4406fe4188f52b95c0226c8064954689305"
             }
+          },
+          {
+            "cardId": 1290,
+            "printingId": "repeat_intrusion_patterns_rip-r031",
+            "title": {
+              "de": "Angebot zum Widerruf",
+              "en": "Retraction Offer"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-en-a83993bc0eb68fb0.webp",
+              "sha256": "a83993bc0eb68fb04dc6ccdb774faf9a880f30cf187d25341315b5c4f47a891c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-de-9955c121311dad89.webp",
+              "sha256": "9955c121311dad89d6cda584db9c5b68114db663426031c43827fc014da1b85d"
+            }
           }
         ]
       }

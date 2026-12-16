@@ -61,7 +61,9 @@ function unitFor(
     case "bank_credits_per_exposure_to_initiator":
       return "exposure";
     case "counterparty_credits_to_initiator":
-      return "virus";
+      return rule.consideration === "remove_bound_corp_virus_counters"
+        ? "virus"
+        : "publicity";
   }
 }
 
@@ -110,13 +112,14 @@ function eligibleOptions(
   receipt: Receipt,
   effect: NegotiatedExchangeEffectImplementation,
 ): ChoiceOption[] {
+  if (receipt.unit === "publicity") return [];
   return receipt.unit === "virus"
     ? negotiatedVirusOptions(state, effect.maximumTargets)
     : targetOptions(state, receipt.initiator, receipt.unit);
 }
 
 function creditPayer(receipt: Receipt): Side {
-  return receipt.unit === "virus"
+  return receipt.unit === "virus" || receipt.unit === "publicity"
     ? counterparty(receipt.initiator)
     : receipt.initiator;
 }
@@ -127,6 +130,7 @@ function presentationFor(
 ): NonNullable<PendingChoice["presentationKey"]> {
   if (stage === "amount") {
     if (unit === "virus") return "negotiated_exchange_virus_amount";
+    if (unit === "publicity") return "negotiated_exchange_publicity_amount";
     if (unit !== "credits")
       throw Error("negotiated_exchange_unexpected_amount_window");
     return "negotiated_exchange_amount";
@@ -140,6 +144,10 @@ function presentationFor(
       return `negotiated_exchange_exposure_${stage}`;
     case "virus":
       return `negotiated_exchange_virus_${stage}`;
+    case "publicity":
+      if (stage !== "response")
+        throw Error("negotiated_exchange_unexpected_publicity_window");
+      return "negotiated_exchange_publicity_response";
   }
 }
 
@@ -203,7 +211,9 @@ function report(
     amount: receipt.amount ?? 0,
     negotiationStage: stage,
     negotiationTargetCount:
-      receipt.virusCounters?.length ?? receipt.targets?.length ?? 0,
+      receipt.unit === "publicity" && receipt.badPublicityBefore !== undefined
+        ? 1
+        : (receipt.virusCounters?.length ?? receipt.targets?.length ?? 0),
     ...(receipt.unit !== "credits" ? { negotiationUnit: receipt.unit } : {}),
     ...(exposure
       ? {
@@ -230,11 +240,19 @@ function report(
         }
       : {}),
     ...(stage === "accepted" &&
-    (receipt.unit === "credits" || receipt.unit === "virus")
+    (receipt.unit === "credits" ||
+      receipt.unit === "virus" ||
+      receipt.unit === "publicity")
       ? {
           negotiationPayerCreditsAfter: state[creditPayer(receipt)].credits,
           negotiationPayeeCreditsAfter:
             state[counterparty(creditPayer(receipt))].credits,
+          ...(receipt.unit === "publicity"
+            ? {
+                negotiationRemovedBadPublicity: 1,
+                corpBadPublicityAfter: state.corp.badPublicity,
+              }
+            : {}),
           ...(receipt.unit === "virus"
             ? {
                 negotiationRemovedCounterCount:
@@ -418,6 +436,7 @@ export function startNegotiatedExchange(
     (action.type !== "play_operation" && action.type !== "play_event") ||
     action.abilityRef?.sourceAbilityId !== rule.binding.sourceAbilityId ||
     effect.transfer !== rule.effect.transfer ||
+    effect.consideration !== rule.effect.consideration ||
     (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
       (rule.effect.transfer !== effect.transfer ||
         effect.creditsPerExposure !== rule.effect.creditsPerExposure)) ||
@@ -464,6 +483,14 @@ export function startNegotiatedExchange(
       effect,
     );
     return;
+  }
+  if (receipt.unit === "publicity") {
+    const points = state.corp.badPublicity;
+    if (!Number.isSafeInteger(points) || points < 1) {
+      report(state, action, rule.definition.id, receipt, "unavailable");
+      return;
+    }
+    receipt.badPublicityBefore = points;
   }
   const available = state[creditPayer(receipt)].credits;
   if (!Number.isSafeInteger(available) || available < 0)
@@ -525,13 +552,28 @@ export function resolveNegotiatedExchange(
   if (receipt.stage === "amount") {
     const amount = values[0];
     if (
-      (receipt.unit !== "credits" && receipt.unit !== "virus") ||
+      (receipt.unit !== "credits" &&
+        receipt.unit !== "virus" &&
+        receipt.unit !== "publicity") ||
       typeof amount !== "number" ||
       !Number.isSafeInteger(amount) ||
       amount < 0 ||
       amount > state[creditPayer(receipt)].credits
     )
       throw Error("negotiated_exchange_amount_unavailable");
+    if (receipt.unit === "publicity") {
+      if (state.corp.badPublicity !== receipt.badPublicityBefore)
+        throw Error("negotiated_exchange_publicity_stale");
+      openResponse(
+        state,
+        action,
+        sourceId,
+        definition.id,
+        { ...receipt, amount },
+        [],
+      );
+      return;
+    }
     openTargets(
       state,
       action,
@@ -593,7 +635,14 @@ export function resolveNegotiatedExchange(
     targetCount > effect.maximumTargets
   )
     throw Error("negotiated_exchange_response_unbound");
-  if (answer === "accept" && receipt.unit === "virus") {
+  if (answer === "accept" && receipt.unit === "publicity") {
+    if (
+      amount > state[creditPayer(receipt)].credits ||
+      !receipt.badPublicityBefore ||
+      state.corp.badPublicity !== receipt.badPublicityBefore
+    )
+      throw Error("negotiated_exchange_publicity_stale");
+  } else if (answer === "accept" && receipt.unit === "virus") {
     if (amount > state[creditPayer(receipt)].credits || !receipt.virusCounters)
       throw Error("negotiated_exchange_offer_stale");
     revalidateNegotiatedVirusCounters(state, receipt.virusCounters);
@@ -667,6 +716,19 @@ export function resolveNegotiatedExchange(
       undefined,
       exposure,
     );
+    return;
+  }
+  if (receipt.unit === "publicity") {
+    const payer = creditPayer(receipt);
+    state[payer].credits -= amount;
+    state[receipt.initiator].credits += amount;
+    state.corp.badPublicity -= 1;
+    action.payload = {
+      ...action.payload,
+      badPublicityBefore: receipt.badPublicityBefore!,
+      badPublicityAfter: state.corp.badPublicity,
+    };
+    report(state, action, definition.id, receipt, "accepted");
     return;
   }
   if (receipt.unit === "virus") {

@@ -177,6 +177,32 @@ export function negotiatedPunishChoiceSignals(
         .slice(0, f.choice.maxSelections)
         .map((candidate) => candidate.id);
     } else option = selected?.id ?? options[0]?.id;
+  } else if (
+    rule.transfer === "counterparty_credits_to_initiator" &&
+    rule.consideration === "remove_one_corp_bad_publicity"
+  ) {
+    const accept = f.choice.options.find((item) => item.value === "accept");
+    const decline = f.choice.options.find((item) => item.value === "decline");
+    const amount = accept?.metadata?.amount;
+    const points =
+      input.playerView.own.identity.counterDisplays?.find(
+        (counter) => counter.counterType === "bad_publicity",
+      )?.amount ?? 0;
+    if (
+      !accept ||
+      !decline ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      points < 1 ||
+      decline.metadata?.amount !== amount
+    )
+      throw Error("negotiated_exchange_corp_publicity_terms_missing");
+    const safetyValue = points >= 5 ? 5 : points >= 3 ? 3 : 1;
+    option =
+      amount <= safetyValue && amount <= input.playerView.own.credits
+        ? accept.id
+        : decline.id;
   } else if (rule.transfer === "counterparty_credits_to_initiator") {
     const offer = f.choice.negotiatedVirusOffer;
     const accept = f.choice.options.find((o) => o.value === "accept");

@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "9a07c5525bfd04d2e08994ea4e61d1fd2983de5f578b5087d8734cb70291d649",
+    "artworkManifest": "4e8a587c9b1242d2e0a983d9b9b6f82d782289b8a6eeeb9e46a6082c0839214d",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1976,6 +1976,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-en-7fea0c19b5d65c4a.webp",
         "sha256": "7fea0c19b5d65c4a386ca6068f2f1c394d90737f17ddc517346c779e1d477067"
+      }
+    },
+    {
+      "cardId": 1290,
+      "printingId": "repeat_intrusion_patterns_rip-r031",
+      "printedSpecSHA256": "9c8bceafca1ccf9a4a5dab3343122e43b7d0e7451abbad896ecfbeab1cf76f59",
+      "title": { "de": "Angebot zum Widerruf", "en": "Retraction Offer" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-de-9955c121311dad89.webp",
+        "sha256": "9955c121311dad89d6cda584db9c5b68114db663426031c43827fc014da1b85d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-en-a83993bc0eb68fb0.webp",
+        "sha256": "a83993bc0eb68fb04dc6ccdb774faf9a880f30cf187d25341315b5c4f47a891c"
       }
     }
   ]
