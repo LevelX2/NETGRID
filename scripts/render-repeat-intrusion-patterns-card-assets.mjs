@@ -187,7 +187,8 @@ for (const source of catalog) {
     `Artwork binding: ${printingId}`,
   );
   assert.ok(asset.prompt?.trim(), `Artwork prompt missing: ${printingId}`);
-  const art = await readFile(path.join(assetRoot, "art", asset.file));
+  const artPath = path.join(assetRoot, "art", asset.file);
+  const art = await readFile(artPath);
   assert.equal(hash(art), asset.sha256, `Artwork changed: ${printingId}`);
   assert.equal(
     art.readUInt32BE(0),
@@ -302,7 +303,11 @@ for (const source of catalog) {
       geometry,
     };
   });
-  cards.push({ record, art, faces });
+  cards.push(
+    preview
+      ? { record, artPath, artSHA256: asset.sha256, faces }
+      : { record, art, faces },
+  );
 }
 
 if (checkOnly) {
@@ -363,7 +368,7 @@ if (checkOnly) {
       : {}),
   });
   try {
-    const page = await browser.newPage({
+    let page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
     });
     const cdp = preview ? null : await page.context().newCDPSession(page);
@@ -392,8 +397,23 @@ if (checkOnly) {
       : imageRoot;
     const directory = preview ? "cards" : imageDirectory;
     await mkdir(path.join(destination, directory), { recursive: true });
-    for (const { art, faces, record } of renderBatch) {
-      const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
+    for (const { art, artPath, artSHA256, faces, record } of renderBatch) {
+      // Cap long-run Chromium state at one printing while keeping one worker.
+      // PNG data is read one printing at a time in this offline export.
+      if (preview) {
+        await page.close();
+        page = await browser.newPage({
+          viewport: { width: WIDTH, height: HEIGHT },
+        });
+      }
+      const artBytes = preview ? await readFile(artPath) : art;
+      if (preview)
+        assert.equal(
+          hash(artBytes),
+          artSHA256,
+          `Artwork changed: ${record.printingId}`,
+        );
+      const artDataUrl = `data:image/png;base64,${artBytes.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
         const frame = cardSvg(preview ? { ...face, title: "" } : face, layout, {
