@@ -135,7 +135,9 @@ it("uses exactly one real Fridge counter on the residual point when the alternat
   const decision = choose(offered, "runner", "prevent residual");
   const ids = decision.result.selectedChoices?.selectedOptionIds;
   expect(
-    offered.pendingChoice!.options.find((o) => o.id === ids?.[0])?.label,
+    offered.pendingChoice!.options.find(
+      (o) => o.id === (Array.isArray(ids) ? ids[0] : undefined),
+    )?.label,
   ).toContain("Armored Fridge");
   const saved = execute(
     offered,
