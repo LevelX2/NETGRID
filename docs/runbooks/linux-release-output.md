@@ -142,12 +142,25 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11793` aus `251a2c038` mit
-`/opt/netgrid/private-access-11793`. Die vorherige Kombination aus Build
-`11726` und `private-access-11726` bleibt verfügbar. Dort fehlen
-Wartungszugang und stündliche Prüfung auf dem VPS. Build `11723` kann unbefristete Links mit
-`expires_at IS NULL` nicht einlösen. Bei Problemen mit der Verwaltung
-eine korrigierte Version einsetzen und die Kontodatenbank erhalten.
+Der öffentliche Stand ist Build `11807` aus `ac574aa18`. Anmeldeseite und
+nginx-Konfiguration entsprechen weiterhin `/opt/netgrid/private-access-11793`.
+Das vorherige Paket `11793` aus `251a2c038` liegt als Rückkehrversion bereit.
+Beide Pakete verwenden SQLite-Schema 13. Vor einer Rückkehr unbedingt alle
+offenen Lobbys schließen lassen. Build `11793` kennt die PIN-Prüfung für
+sichtbare Partien noch nicht.
+
+Bei Updates neben der Anmeldeprüfung die drei Beitrittswege mit zwei
+Testkonten prüfen. Während eine PIN-Lobby offen ist, mit demselben Konto
+eine private KI-Partie starten. Die Lobby bleibt gelistet, die KI-Partie
+bleibt unsichtbar. Eine falsche PIN lässt den Platz frei. Mit der richtigen
+PIN gelangen beide Spieler zur Bereitschaftsabfrage. Bei einer privaten
+Lobby nur den Link akzeptieren, bei einer öffentlichen den Listenbeitritt.
+
+Nach erfolgreichem Wechsel den eigens für dieses Update angelegten
+temporären Build- und Testordner auf dem VPS nach Pfad-, Inhalts- und
+Prozessprüfung entfernen. Die dauerhafte Freigabe vom 16.12.2026 gilt
+ausschließlich für diesen jeweiligen Ordner. Installierte Versionen,
+Paketarchive, Sicherungen und Laufzeitdaten bleiben erhalten.
 
 Zur Rückkehr zum Tunnelbetrieb mit
 Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
