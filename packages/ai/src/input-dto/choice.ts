@@ -105,6 +105,28 @@ export function sanitizeVisibleChoiceRequest(
       ))
   )
     throw Error("negotiated_exposure_offer_view_invalid");
+  const virusOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedVirusOffer
+      : undefined;
+  if (
+    virusOffer &&
+    (!Number.isSafeInteger(virusOffer.price) ||
+      virusOffer.price < 0 ||
+      virusOffer.counters.length > 3 ||
+      virusOffer.counters.some(
+        (counter) =>
+          !Number.isSafeInteger(counter.mandatoryDrawReduction) ||
+          counter.mandatoryDrawReduction < 0 ||
+          (counter.scope.kind === "side"
+            ? counter.scope.side !== "corp"
+            : counter.scope.kind !== "server" &&
+              counter.scope.kind !== "installed_corp_card"),
+      ))
+  )
+    throw Error("negotiated_virus_offer_view_invalid");
   const candidatePayment = choice.traceCorpPayment;
   const iceRezPayment =
     playerViewSide === "corp" &&
@@ -147,6 +169,20 @@ export function sanitizeVisibleChoiceRequest(
     choiceId: choice.choiceId,
     side: choice.side,
     source: choice.source,
+    ...(virusOffer
+      ? {
+          negotiatedVirusOffer: {
+            price: virusOffer.price,
+            counters: virusOffer.counters.map(
+              ({ type, scope, mandatoryDrawReduction }) => ({
+                type,
+                scope: { ...scope },
+                mandatoryDrawReduction,
+              }),
+            ),
+          },
+        }
+      : {}),
     ...(exposureOffer
       ? {
           negotiatedExposureOffer: {

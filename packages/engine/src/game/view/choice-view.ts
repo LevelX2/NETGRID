@@ -85,11 +85,27 @@ export function visibleChoice(
           }),
         }
       : undefined;
+  const virusOffer =
+    receipt?.stage === "response" &&
+    receipt.unit === "virus" &&
+    receipt.amount !== undefined
+      ? {
+          price: receipt.amount,
+          counters: (receipt.virusCounters ?? []).map(
+            ({ type, scope, mandatoryDrawReduction }) => ({
+              type,
+              scope,
+              mandatoryDrawReduction,
+            }),
+          ),
+        }
+      : undefined;
   return sanitizeChoiceViewForSurface(
     {
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(virusOffer ? { negotiatedVirusOffer: virusOffer } : {}),
       ...(exposureOffer ? { negotiatedExposureOffer: exposureOffer } : {}),
       ...(agendaOffer
         ? {
@@ -386,7 +402,13 @@ function visibleChoiceOptionValue(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): ChoiceRequest["options"][number]["value"] | undefined {
-  if (option.value === undefined || choice.traceCorpPayment) return undefined;
+  if (
+    option.value === undefined ||
+    choice.traceCorpPayment ||
+    (choice.negotiatedExchange?.unit === "virus" &&
+      choice.negotiatedExchange.stage === "targets")
+  )
+    return undefined;
   if (
     choice.source === NEGOTIATED_EXCHANGE_TARGETS &&
     typeof option.value === "string"

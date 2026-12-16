@@ -458,6 +458,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceNegotiationExposureRoot: "{server} root {position}",
   choiceNegotiationExposureAccept:
     "Expose {positions}; Corp gains {amount} credits per exposure",
+  choicePromptNegotiationVirusPrice: "Set the amount the Corp would pay.",
+  choicePromptNegotiationVirusTargets:
+    "Bind up to three virus counters on the Corp.",
+  choiceNegotiationLocationCorp: "Corp",
+  choiceNegotiationVirusPrice: "Request {amount} credits from the Corp",
+  choiceNegotiationVirusTarget: "{location}: {counter} counter {ordinal}",
+  choiceNegotiationVirusAccept: "Pay {amount} credits to remove {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "Pay {amount} credits without removing any counters",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1342,6 +1351,17 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceNegotiationExposureRoot: "{server} Root {position}",
   choiceNegotiationExposureAccept:
     "{positions} exponieren; die Korp erhält {amount} Credits je Exponierung",
+  choicePromptNegotiationVirusPrice:
+    "Lege den Betrag fest, den die Korp zahlen würde.",
+  choicePromptNegotiationVirusTargets:
+    "Binde bis zu drei Virusmarker bei der Korp.",
+  choiceNegotiationLocationCorp: "Korp",
+  choiceNegotiationVirusPrice: "{amount} Credits von der Korp verlangen",
+  choiceNegotiationVirusTarget: "{location}: {counter}-Marker {ordinal}",
+  choiceNegotiationVirusAccept:
+    "{amount} Credits zahlen, um diese Marker zu entfernen: {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "{amount} Credits zahlen, ohne Marker zu entfernen",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -2241,6 +2261,16 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceNegotiationExposureRoot: "{server} racine {position}",
   choiceNegotiationExposureAccept:
     "Révéler {positions} ; le Corps gagne {amount} crédits par révélation",
+  choicePromptNegotiationVirusPrice: "Fixez la somme que le Corps paierait.",
+  choicePromptNegotiationVirusTargets:
+    "Liez jusqu’à trois compteurs virus sur le Corps.",
+  choiceNegotiationLocationCorp: "Corps",
+  choiceNegotiationVirusPrice: "Demander {amount} crédits au Corps",
+  choiceNegotiationVirusTarget: "{location} : compteur {counter} {ordinal}",
+  choiceNegotiationVirusAccept:
+    "Payer {amount} crédits pour retirer {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "Payer {amount} crédits sans retirer de compteur",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:

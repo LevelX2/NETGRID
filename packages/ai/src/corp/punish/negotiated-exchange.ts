@@ -177,10 +177,28 @@ export function negotiatedPunishChoiceSignals(
         .slice(0, f.choice.maxSelections)
         .map((candidate) => candidate.id);
     } else option = selected?.id ?? options[0]?.id;
-  } else {
-    // At present the Corp is not offered cards of this template by a Runner.
-    throw Error("negotiated_exchange_unowned_corp_response");
-  }
+  } else if (rule.transfer === "counterparty_credits_to_initiator") {
+    const offer = f.choice.negotiatedVirusOffer;
+    const accept = f.choice.options.find((o) => o.value === "accept");
+    const decline = f.choice.options.find((o) => o.value === "decline");
+    if (
+      !offer ||
+      !accept ||
+      !decline ||
+      accept.metadata?.amount !== offer.price
+    )
+      throw Error("negotiated_exchange_corp_terms_missing");
+    const urgency = input.playerView.own.stackOrRdCount <= 2 ? 3 : 1;
+    const benefit = offer.counters.reduce(
+      (sum, counter) => sum + 1 + counter.mandatoryDrawReduction * urgency,
+      0,
+    );
+    option =
+      offer.price <= benefit && offer.price <= input.playerView.own.credits
+        ? accept.id
+        : decline.id;
+  } else throw Error("negotiated_exchange_unowned_corp_response");
+
   const identity = {
     ownerModuleId: "corp.punish_campaign" as const,
     objectiveKey: `negotiate-public-board-removal:${f.choice.sourceCardInstanceId}`,

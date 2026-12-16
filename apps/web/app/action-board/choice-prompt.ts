@@ -177,6 +177,16 @@ export function choicePromptPresentationLabel(
       });
     case "negotiated_exchange_amount":
       return actionPresentationText(locale, "choicePromptNegotiationAmount");
+    case "negotiated_exchange_virus_amount":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationVirusPrice",
+      );
+    case "negotiated_exchange_virus_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationVirusTargets",
+      );
     case "negotiated_exchange_exposure_targets":
       return actionPresentationText(
         locale,
@@ -189,6 +199,7 @@ export function choicePromptPresentationLabel(
       );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "negotiated_exchange_virus_response":
     case "negotiated_exchange_exposure_response":
     case "negotiated_exchange_agenda_response":
     case "negotiated_exchange_response":

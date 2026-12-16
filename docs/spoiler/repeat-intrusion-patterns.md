@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 127 spielbar · 27 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 128 spielbar · 26 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -1110,7 +1110,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R026 · Verborgene Informationen / Hidden Information
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 2
+**Prep** · Spielkosten 0 · Common · [ID 1289](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r026_hidden-information.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 2
 
 **DE** Erhalte eine Aktion. Biete an, gegen eine bestimmte Anzahl Credits aus dem Vorrat der Korp bis zu 3 bestimmte Virus-Counter von der Korp zu entfernen. Nimmt sie an, übertrage die vereinbarten Credits aus ihrem Vorrat in deinen und entferne dann die genannten Virus-Counter von der Korp.
 

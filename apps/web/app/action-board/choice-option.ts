@@ -104,6 +104,63 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         cardTitle ??
         actionPresentationText(locale, "choiceNegotiationHiddenTarget")
       );
+    case "negotiated_exchange_virus_amount": {
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
+        throw Error("negotiation_virus_price_unbound");
+      return actionPresentationText(locale, "choiceNegotiationVirusPrice", {
+        amount: option.value,
+      });
+    }
+    case "negotiated_exchange_virus_targets": {
+      if (!metadata?.optionKind || !metadata.secondaryAmount)
+        return option.label;
+      const location = metadata.targetServerId
+        ? metadata.targetIcePosition
+          ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
+              server: localizedServerDisplayLabel(
+                metadata.targetServerId,
+                locale,
+              ),
+              position: metadata.targetIcePosition,
+            })
+          : localizedServerDisplayLabel(metadata.targetServerId, locale)
+        : actionPresentationText(locale, "choiceNegotiationLocationCorp");
+      return actionPresentationText(locale, "choiceNegotiationVirusTarget", {
+        location,
+        counter: metadata.optionKind,
+        ordinal: metadata.secondaryAmount,
+      });
+    }
+    case "negotiated_exchange_virus_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedVirusOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_virus_offer_unbound");
+      const places = terms.counters.map(({ type, scope }) => {
+        const location =
+          scope.kind === "installed_corp_card"
+            ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
+                server: localizedServerDisplayLabel(scope.serverId, locale),
+                position: Number(scope.positionKey.split(":")[1]) + 1,
+              })
+            : scope.kind === "server"
+              ? localizedServerDisplayLabel(scope.serverId, locale)
+              : actionPresentationText(locale, "choiceNegotiationLocationCorp");
+        return `${location}: ${type}`;
+      });
+      return places.length
+        ? actionPresentationText(locale, "choiceNegotiationVirusAccept", {
+            amount: terms.price,
+            counters: places.join(", "),
+          })
+        : actionPresentationText(locale, "choiceNegotiationVirusAcceptNone", {
+            amount: terms.price,
+          });
+    }
     case "negotiated_exchange_exposure_response": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceDecline");

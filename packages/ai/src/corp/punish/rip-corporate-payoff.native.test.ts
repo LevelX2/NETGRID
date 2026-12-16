@@ -7,12 +7,16 @@ import {
 import { DEMO_DECKS, type GameState, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import {
+  bindCounterOccurrences,
   bindExchangeTargets,
   chooseExchangeValue,
   corporateBribery,
+  hiddenInformation,
   corporatePayoff,
   payoffFixture,
   playPayoff,
+  playRunnerNegotiation,
+  runnerNegotiationFixture,
   publicKnowledge,
 } from "../../../../../tests/cards/negotiated-exchange/fixture";
 import {
@@ -35,8 +39,18 @@ function take(
 ) {
   const cards =
     side === "corp"
-      ? [...DEMO_DECKS.demo_corp_001.cards, { id: sourceId, quantity: 1 }]
-      : DEMO_DECKS.demo_runner_001.cards;
+      ? [
+          ...DEMO_DECKS.demo_corp_001.cards,
+          ...(sourceId === hiddenInformation
+            ? []
+            : [{ id: sourceId, quantity: 1 }]),
+        ]
+      : [
+          ...DEMO_DECKS.demo_runner_001.cards,
+          ...(sourceId === hiddenInformation
+            ? [{ id: hiddenInformation, quantity: 1 }]
+            : []),
+        ];
   const input = buildAiDecisionInput(s, side, {
     difficulty: "hard",
     profileId: `payoff-${branch}-${side}`,
@@ -292,4 +306,62 @@ it("declines an ICE-only Public Knowledge deal instead of paying the Corp for eq
   expect(
     accepted.eventLog.at(-1)?.publicPayload.publicRevealDefinitionIds,
   ).toBeTruthy();
+});
+
+it("plans Hidden Information as Runner, requests a price, binds separate counters and lets the Corp choose natively", () => {
+  const f = runnerNegotiationFixture();
+  for (const id of f.start.runner.grip.filter((id) => id !== f.source)) {
+    f.start.runner.stack.push(id);
+    f.start.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  f.start.runner.grip = [f.source];
+  const played = take(f.start, "runner", runner, "hidden", hiddenInformation);
+  expect(played.action).toMatchObject({ type: "play_event", source: f.source });
+  const price = take(
+    played.state,
+    "runner",
+    runner,
+    "hidden",
+    hiddenInformation,
+  );
+  expect(price.state.pendingChoice?.negotiatedExchange?.amount).toBe(2);
+  const bound = take(
+    price.state,
+    "runner",
+    runner,
+    "hidden",
+    hiddenInformation,
+  );
+  expect(
+    bound.state.pendingChoice?.negotiatedExchange?.virusCounters,
+  ).toHaveLength(2);
+  const accept = take(bound.state, "corp", corp, "hidden", hiddenInformation);
+  expect(accept.state.corp.credits).toBe(4);
+  expect(accept.state.runner.credits).toBe(4);
+  const decline = chooseExchangeValue(bound.state, "decline");
+  expect(decline.corp.credits).toBe(6);
+  expect(decline.runner.credits).toBe(2);
+  const alternative = apply(f.start, "runner", (a) => a.type === "gain_credit");
+  expect(alternative.runner.credits).toBe(3);
+  expect(alternative.corp.credits).toBe(6);
+});
+
+it("declines overpaying for one public virus counter although acceptance could remove it", () => {
+  const f = runnerNegotiationFixture();
+  const offer = bindCounterOccurrences(
+    chooseExchangeValue(playRunnerNegotiation(f), 4),
+    [`ice:${f.ownUnrezzed}:bug`],
+  );
+  const decision = take(
+    offer,
+    "corp",
+    corp,
+    "hidden-expensive",
+    hiddenInformation,
+  );
+  expect(decision.state.corp.credits).toBe(6);
+  expect(decision.state.cardInstances[f.ownUnrezzed]?.counters?.bug).toBe(2);
+  const accepted = chooseExchangeValue(offer, "accept");
+  expect(accepted.corp.credits).toBe(2);
+  expect(accepted.cardInstances[f.ownUnrezzed]?.counters?.bug).toBe(1);
 });

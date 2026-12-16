@@ -7141,6 +7141,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-de-58d27eb322ed3328.webp",
               "sha256": "58d27eb322ed3328111f868ef20c563ff40a06b8b91b439374da6586ee50866b"
             }
+          },
+          {
+            "cardId": 1289,
+            "printingId": "repeat_intrusion_patterns_rip-r026",
+            "title": {
+              "de": "Verborgene Informationen",
+              "en": "Hidden Information"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-en-7fea0c19b5d65c4a.webp",
+              "sha256": "7fea0c19b5d65c4a386ca6068f2f1c394d90737f17ddc517346c779e1d477067"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-de-f05da34dec2ce9e8.webp",
+              "sha256": "f05da34dec2ce9e85204cc7195bdc4406fe4188f52b95c0226c8064954689305"
+            }
           }
         ]
       }
