@@ -65,6 +65,31 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.selectedIceKeywordApplied === true) {
+    const source = name(
+      firstDefinitionId(p, ["selectedIceKeywordSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["selectedIceKeywordTargetDefinitionId"]),
+    );
+    const key =
+      typeof p.selectedIceKeyword === "string"
+        ? p.selectedIceKeyword
+        : undefined;
+    if (source && target && key) {
+      const keyword =
+        key === "ap"
+          ? "AP"
+          : key
+              .split("_")
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(" ");
+      outcomes.push(
+        t("details.selectedIceKeyword", { source, target, keyword }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   if (p.convertedIceSubtypeApplied === true) {
     const source = name(
       firstDefinitionId(p, ["convertedIceSubtypeSourceDefinitionId"]),

@@ -191,3 +191,21 @@ Nur das gewählte Wall- oder Sentry-Schlüsselwort wird zu
 Code Gate. Der Wechsel bleibt bis zum Verlassen der Installation;
 das nächste Passieren braucht erneut echte Breaks.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r005.png).
+
+### CM-R006 · App 1043 · `chrysalid_matrix_cm-r006`
+
+Regenmacher / Rainmaker wählt einmal je Installation ohne Kosten
+ein Nebenmerkmal eines sichtbaren gerezzten ICE, auch während einer
+laufenden Begegnung. ICE, Code Gate, Wall und Sentry sind ausgeschlossen.
+Danach kostet eine Subroutine eines ICE mit demselben Merkmal null
+Credits; die Wahl ist weder an sein ursprüngliches ICE noch an
+die erste Begegnung gebunden. Die gedruckte Stärke-Erhöhung um zwei
+kostet weiterhin vier Credits.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r006.png).
+
+Die kombinierte Gruppenprobe benutzt die echten Angebote: Metaframe
+bezahlt drei installierte ICE am Fort, kann Drehkreuz aber nicht
+verstärken; die R001-Passage liefert dafür nicht den Credit eines
+vollständigen Bruchs. R005 arbeitet mit Hekates tatsächlich gewürfelter
+Wall sowie einer stabilen Wall und erhält bei Hekate das Merkmal Random.
+R006 verwendet Killer auf einem anderen ICE als auf der Quelle der Wahl.

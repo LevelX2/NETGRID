@@ -1,3 +1,4 @@
+import { visibleRezzedIceKeywordChoices } from "./visible-rezzed-ice-keyword-choice";
 import { passedIceSubtypeConversionActions } from "./passed-ice-subtype-conversion";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
@@ -249,6 +250,8 @@ export function buildRunnerEncounterActions(
         );
       }
     }
+    if (subtypeChange?.timing === "runner_main_or_encounter")
+      actions.push(...visibleRezzedIceKeywordChoices(host.state, breakerId));
     const breakerStrength = runnerCurrentEncounterBreakerStrength(
       host,
       breakerId,

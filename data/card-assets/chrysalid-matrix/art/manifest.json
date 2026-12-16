@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 13,
+  "setRevision": 14,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -26,6 +26,7 @@
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
     "chrysalid_matrix_cm-r005",
+    "chrysalid_matrix_cm-r006",
     "chrysalid_matrix_cm-r007",
     "chrysalid_matrix_cm-r008",
     "chrysalid_matrix_cm-r009",
@@ -370,6 +371,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Muzzle-to-Puzzle, Chrysalid Matrix. Hand-built stop-motion puppet miniature photographed with grainy tungsten light, tactile scratched pewter parts and oil-painted midnight teal and red clay. One main object: a mechanical canine-shaped security avatar's hinged restraint face transforming at its boundary into an intricate mechanical puzzle lock with clear chunky interlocking brass and verdigris plates, mouth closed, no anguish, animal figurine only, not a real dog. One anonymous hacker glove sliding a single wedge-shaped puzzle piece into the machine lock with a decisive gesture; clear silhouette and readable puzzle seam. The upper fifth recedes to low-detail dark analog workshop void. Central low main action with robust card-crop safe margins. No numbers, lettering, signage, logos, code, UI, frame or watermark."
+    },
+    {
+      "id": "cm-r006",
+      "cardId": "card:cm-r006",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r006",
+      "title": {
+        "de": "Regenmacher",
+        "en": "Rainmaker"
+      },
+      "file": "chrysalid_matrix_cm-r006.png",
+      "sha256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Rainmaker, Chrysalid Matrix. Imagine a 1996 technical photo-composite made from blueprint cyanotype and scratched translucent acetate film: cobalt blue-black, cool cyan rainfall, pale cream lightning edge, a narrow signal-yellow accent. Subject: a small asymmetric prism-like illegal software object suspended in a virtual street canyon, spraying digital rain. The newest raindrop splits into a single clearly distinguishable angular motif as a nearby massive firewall silhouette is scanned; the chosen signal is visually emphatic but no actual text or familiar icon. Almost abstract rain made of brushed trails, telephoto dimensional layer compression, glossy drops against matte grain, contemporary 1990s concept-art feel. Dark fairly open upper 20 percent, main prism brief and recognizable slightly below center. No letters, words, numbers, logos, code, screens, UI, borders or watermark."
     },
     {
       "id": "cm-r007",

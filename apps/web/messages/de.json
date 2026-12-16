@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
+      "selectedIceKeyword": "{source} wählt das Schlüsselwort {keyword} von {target}.",
       "convertedIceSubtype": "{source} wurde getrasht: {target} hat jetzt Code Gate statt {previous}.",
       "fullyBrokenIcePassCredits": "{source}: Nach dem vollständigen Brechen und Passieren erhält die Korp {credits, plural, one {# Credit} other {# Credits}}.",
       "iceEncounterSubtypeRoll": "{source}: Wurf {die}. Das ICE ist jetzt {subtype}.",

@@ -1589,6 +1589,61 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a native Icebreaker, source trash and bound Wall/Sentry conversion",
       );
   }
+  const chooser = engine.icebreakerSubtypeChange as
+    | Record<string, unknown>
+    | undefined;
+  if (
+    chooser?.fromRezzedIce !== undefined ||
+    chooser?.timing === "runner_main_or_encounter"
+  ) {
+    const path = "$cardSpec.engine.icebreakerSubtypeChange";
+    const contract = closedObject(
+      chooser,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "limit",
+        "cost",
+        "choices",
+        "fromRezzedIce",
+        "visibility",
+      ]),
+      path,
+    );
+    const target = closedObject(
+      contract.fromRezzedIce,
+      new Set(["excludedKeywords", "resetOnLeave"]),
+      path + ".fromRezzedIce",
+    );
+    const costs = closedObject(
+      contract.cost,
+      new Set(["credits", "clicks"]),
+      path + ".cost",
+    );
+    if (
+      identity.cardType !== "program" ||
+      identity.side !== "runner" ||
+      !(characteristics.subtypes as readonly unknown[]).includes(
+        "icebreaker",
+      ) ||
+      contract.timing !== "runner_main_or_encounter" ||
+      contract.limit !== "once_until_selected" ||
+      contract.visibility !== "public" ||
+      !Array.isArray(contract.choices) ||
+      contract.choices.length ||
+      costs.clicks !== 0 ||
+      costs.credits !== 0 ||
+      target.resetOnLeave !== true ||
+      !Array.isArray(target.excludedKeywords) ||
+      target.excludedKeywords.join(",") !== "ice,code_gate,wall,sentry"
+    )
+      invalid(
+        path,
+        "requires a free once-per-installation choice from public ICE using non-primary keywords",
+      );
+  }
   const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
   if (strengthBoundProgram) {
     const subtype = characteristics.subtypes as readonly unknown[];

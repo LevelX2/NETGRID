@@ -1,3 +1,4 @@
+import { executeVisibleRezzedIceKeywordChoice } from "../run/visible-rezzed-ice-keyword-choice";
 import { executePassedIceSubtypeConversion } from "../run/passed-ice-subtype-conversion";
 import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
 import {
@@ -535,6 +536,10 @@ export function handleTriggerAbilityExecution(
     const change = host.cards.cardImplementationForDefinitionId?.(
       definition.id,
     )?.icebreakerSubtypeChange;
+    if (change?.timing === "runner_main_or_encounter") {
+      executeVisibleRezzedIceKeywordChoice(state, legalAction);
+      return handled(legalAction);
+    }
     const selectedSubtype = String(legalAction.payload?.selectedSubtype ?? "");
     if (!change || !change.choices.includes(selectedSubtype))
       throw new Error("Der gewählte Icebreaker-Typ ist nicht gültig.");

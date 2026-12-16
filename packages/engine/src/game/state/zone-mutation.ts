@@ -180,6 +180,11 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       delete instanceBeforeMove.installedAtTurnSerial;
       delete instanceBeforeMove.encounterRolledIceSubtype;
       delete instanceBeforeMove.installedIceSubtypeConversions;
+      if (
+        cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
+          ?.icebreakerSubtypeChange?.fromRezzedIce?.resetOnLeave
+      )
+        delete instanceBeforeMove.selectedSubtype;
       delete instanceBeforeMove.hostedCreditsReserved;
       delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
       delete instanceBeforeMove.spentQualityCountersAwaitingRefresh;

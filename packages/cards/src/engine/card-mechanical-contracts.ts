@@ -280,14 +280,19 @@ export type CardMechanicalDefinition = {
         iceSubtype: string;
         visibility: "public";
       };
-  icebreakerSubtypeChange?: {
+  icebreakerSubtypeChange?: Partial<AddressableCapabilityContract> & {
     timing:
       | "runner_main"
       | "during_run"
       | "runner_cost_penalty_support"
-      | "access_start";
+      | "access_start"
+      | "runner_main_or_encounter";
     cost: { clicks: 0 | 1; credits: number };
     choices: readonly ("code_gate" | "sentry" | "wall")[];
+    fromRezzedIce?: {
+      excludedKeywords: readonly ["ice", "code_gate", "wall", "sentry"];
+      resetOnLeave: true;
+    };
     limit?: "once_until_selected";
     visibility: "public";
   };
