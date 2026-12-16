@@ -53,7 +53,6 @@ sichtbare Folgen, statt eine Aktion zu konstruieren. Dessen Wahl wurde
 mit zwei legalen Ressourcen an einem gerezzten ICE ausgeführt; ein
 fehlendes Opfer erzeugt kein Angebot.
 
-
 CM-R010 ist ein Killer. Während des eigenen Runs kann er je Zahlung
 einen Punkt Hirnschaden verhindern. Er bekommt nach tatsächlicher Nutzung
 genau einen bleibenden −1-Stärkemarker pro betroffenem Run, nicht pro
@@ -383,3 +382,26 @@ Bindung, auch wenn die physische Karte erneut installiert wird.
 Eine unaufgedeckte verborgene Ressource bleibt auch bei ihrer
 Rückkehr namentlich geschützt.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r036.png).
+
+### Gruppenprüfung und Produktionsübergabe
+
+Die Kombinationsprobe führt den Korp-Aktionsverzicht von C034
+tatsächlich aus. R032 kann anschließend nur die verbliebene
+schlechte Publicity eintauschen; R030 liest die historischen
+Wertungsbuchungen auch nach der Punktzahlung. Ein temporär über
+R036 installierter Pug vergibt genau eine Hardware-Zusatzaktion
+nach R023 und kehrt danach auf die Hand zurück; dieser Abgang
+löst R018 aus. Beide Sequenzen haben eine Replay-Prüfung.
+
+Die älteren Einzelchroniken für C006, R001 und R010 sind nun
+zusätzlich jeweils in DE/EN/FR aus Runner- und Korp-Sicht
+belegt. C006 liefert die öffentlich zählbare Markeränderung,
+R001 die tatsächlich geopferte Ressource ohne Fortpflicht und
+R010 den dauerhaften Stärkemarker nach verhinderter Hirnschädigung.
+
+Das abgeschlossene Paket enthält genau 30 neue CardSpecs und
+30 native Illustrationsoriginale. Die 15 vorhandenen
+Manifestobjekte sowie ihre PNG-Dateien sind unverändert. Die
+Registry für aktive Vollkarten, die Vollkarten selbst und die
+Titelschrift bleiben ausschließlich der späteren lokalen
+Codex-Produktion vorbehalten.

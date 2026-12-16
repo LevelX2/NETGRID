@@ -3401,6 +3401,7 @@
       "tagPrevention": "{subject} : prévention de tags avec {source} – {decision} ; {prevented} {prevented, select, 1 {tag} other {tags}} évités et {final} {final, select, 1 {tag} other {tags}} reçus.",
       "used": "utilisée",
       "declined": "refusée",
+      "installedRunnerResourceSacrificePaid": "{source} : {card} effacé comme coût{amount, plural, =0 {.} one { et # crédit payé.} other { et # crédits payés.}}",
       "installedCardSacrificePaid": "{source} : {card} effacé dans {server} comme coût et {amount, plural, one {# crédit payé} other {# crédits payés}}.",
       "breakerRemovedOnLeavingPlay": "{source} a été retiré de la partie en quittant le jeu.",
       "breakerReturnedToGrip": "{source} est retourné dans la main.",

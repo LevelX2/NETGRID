@@ -409,13 +409,15 @@ export function chronicleEffectDetail(
     const price = n("paidCredits")!;
     const card =
       publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
-    if (
-      !sourceId ||
-      !card ||
-      !Number.isSafeInteger(price) ||
-      price < 0 ||
-      !effect.serverId
-    )
+    if (!sourceId || !card || !Number.isSafeInteger(price) || price < 0)
+      throw Error("chronicle_installed_card_cost_binding_missing");
+    if (effect.side === "runner" && !effect.serverId)
+      return say(
+        "installedRunnerResourceSacrificePaid",
+        { card, amount: price },
+        "card",
+      );
+    if (!effect.serverId)
       throw Error("chronicle_installed_card_cost_binding_missing");
     return say(
       "installedCardSacrificePaid",
