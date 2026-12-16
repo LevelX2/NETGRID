@@ -158,6 +158,7 @@ export function runnerBreakerSourceCostQuote(
     encounterAfter: {
       iceInstanceId: run.encounteredIceId,
       ...(temporary ? { temporaryIceRunQuote: iceQuote } : {}),
+      gripSizeAfterBreak: after.runner.grip.length,
       remainingSubroutineIds: iceQuote.subroutines
         .filter((_, i) => !resolved.has(i))
         .map((s) => s.id),

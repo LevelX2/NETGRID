@@ -338,6 +338,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "unbrokenSubroutineCount",
   "encounterRemainingSubroutineCount",
   "encounterFullBreakDamage",
+  "encounterUnbrokenNetDamageEach",
   "delayedInstallAbility",
   "encounterWillEndRun",
   "encounterSourceWillTrashAtEndOfTurn",
