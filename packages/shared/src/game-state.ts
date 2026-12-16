@@ -269,6 +269,10 @@ export type GameState = {
     normalInstallActionId?: string;
     installAction?: LegalAction;
   };
+  pendingRunnerHardwareTrashCollateral?: Array<{
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+  }>;
   pendingRunnerDepartureReactions?: Array<{
     watcherId: CardInstanceId;
     watcherDefinitionId: CardDefinitionId;

@@ -906,6 +906,7 @@ import { cardSpec as cardSpec901 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec902 } from "../specs/repeat-intrusion-patterns/rip_r077_wu-staff-reporter.card-spec";
 import { cardSpec as cardSpec903 } from "../specs/repeat-intrusion-patterns/rip_r043_remote-video-interface.card-spec";
 import { cardSpec as cardSpec904 } from "../specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec";
+import { cardSpec as cardSpec905 } from "../specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1821,6 +1822,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec902,
   cardSpec903,
   cardSpec904,
+  cardSpec905,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6338,6 +6340,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1277,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r039_celeritine-auto-inject.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1278,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

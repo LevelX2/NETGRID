@@ -243,8 +243,8 @@ export function createCardLifecycleRuntimeHosts(
             cardType,
             paymentPayload,
           ),
-        runnerCanPayInstallCost: (amount, cardType) =>
-          deps.runnerCanPayInstallCost(state, amount, cardType),
+        runnerCanPayInstallCost: (amount, cardType, payload) =>
+          deps.runnerCanPayInstallCost(state, amount, cardType, payload),
         openRunnerCostPenaltySupportWindow: (legalAction, amount, cardType) =>
           deps.openRunnerCostPenaltySupportWindow(
             state,

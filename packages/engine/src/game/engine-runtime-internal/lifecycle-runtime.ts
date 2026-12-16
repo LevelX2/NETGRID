@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isRunnerTerritory } from "../turn/runner-territory";
 import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
@@ -135,6 +136,24 @@ export function createLifecycleRuntime(
     };
     deps.clearCardCounters(state, cardId);
     clearDepartedBreakerStrength(state, cardId);
+    if (definition.type === "hardware")
+      recordRunnerHardwareCollateralAfterTrash(state, cardId, definition.id);
+  }
+
+  function recordRunnerHardwareCollateralAfterTrash(
+    state: GameState,
+    sourceId: CardInstanceId,
+    sourceDefinitionId: CardDefinitionId,
+  ): void {
+    const rule =
+      cardImplementationForDefinitionId(
+        sourceDefinitionId,
+      )?.runnerHardwareCollateralOnTrash;
+    if (rule?.kind === "trash_decks_and_non_cybernetic_hardware")
+      (state.pendingRunnerHardwareTrashCollateral ??= []).push({
+        sourceId,
+        sourceDefinitionId,
+      });
   }
 
   function trashRunnerInstalledCardsToHeapBatch(
@@ -226,6 +245,13 @@ export function createLifecycleRuntime(
           state.runner.memoryUsed - snapshot.programMemoryCost,
         );
     }
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "hardware")
+        recordRunnerHardwareCollateralAfterTrash(
+          state,
+          snapshot.cardId,
+          snapshot.definition.id,
+        );
   }
 
   function returnRunnerInstalledCardToGrip(

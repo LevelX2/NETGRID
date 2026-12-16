@@ -81,6 +81,7 @@ import {
 } from "../run/run-duration-payment";
 import {
   runnerInstallPaymentSourcePaymentsFromPayload,
+  declaredDeckInstallCreditPayments,
   runnerProgramInstallOptionalCreditSourceIds,
   type RunnerInstallCreditSpendResult,
 } from "../install/runner-program-install-payment";
@@ -1250,11 +1251,20 @@ export function createStateRuntimeResolvers(
     state: GameState,
     amount: number,
     cardType: CardDefinition["type"],
+    paymentPayload?: LegalAction["payload"],
   ): boolean {
     if (amount <= 0) return true;
     if (cardType === "program")
       return availableRunnerProgramInstallCredits(state) >= amount;
-    return state.runner.credits >= amount;
+    const deckCredit =
+      cardType === "hardware"
+        ? declaredDeckInstallCreditPayments(
+            state,
+            paymentPayload,
+            amount,
+          ).reduce((sum, payment) => sum + payment.amount, 0)
+        : 0;
+    return state.runner.credits + deckCredit >= amount;
   }
 
   function runnerCostPenaltySupportCreditCapacity(state: GameState): number {
@@ -1272,7 +1282,14 @@ export function createStateRuntimeResolvers(
       availableWithoutSupport:
         cardType === "program"
           ? availableRunnerProgramInstallCredits(state)
-          : state.runner.credits,
+          : state.runner.credits +
+            (cardType === "hardware"
+              ? declaredDeckInstallCreditPayments(
+                  state,
+                  legalAction.payload,
+                  amount,
+                ).reduce((sum, payment) => sum + payment.amount, 0)
+              : 0),
       context:
         cardType === "program" ? "runner_program_install" : "runner_install",
     });
@@ -1307,8 +1324,29 @@ export function createStateRuntimeResolvers(
     };
     if (amount <= 0) return result;
     if (cardType !== "program") {
-      spendCredits(state, "runner", amount);
-      result.normalCreditsSpent = amount;
+      const deckPayments =
+        cardType === "hardware"
+          ? declaredDeckInstallCreditPayments(state, paymentPayload, amount)
+          : [];
+      const hosted = deckPayments.reduce(
+        (sum, payment) => sum + payment.amount,
+        0,
+      );
+      // Debit the general balance only after binding every hosted offer to this deck target.
+      spendCredits(state, "runner", amount - hosted);
+      for (const payment of deckPayments) {
+        if (!payment.amount) continue;
+        spendHostedPaymentCredits(state, payment.sourceCardId, payment.amount);
+      }
+      result.hostedCreditsSpent = hosted;
+      result.sourceDefinitionIds = [
+        ...new Set(
+          deckPayments
+            .filter((payment) => payment.amount > 0)
+            .map((payment) => definitionFor(state, payment.sourceCardId).id),
+        ),
+      ].sort((a, b) => a - b);
+      result.normalCreditsSpent = amount - hosted;
       result.runnerCreditsAfter = state.runner.credits;
       return result;
     }

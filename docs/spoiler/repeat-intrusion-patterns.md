@@ -1234,7 +1234,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 #### RIP-R041 · Schnittstellenerweiterung / Interface Upgrade
 
-**Hardware** · Installation 1 · Common · **Nur Quelle** · PDF S. 6 · Zeile 1 · Spalte 1
+**Hardware** · Installation 1 · Common · [ID 1278](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r041_interface-upgrade.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 1
 
 **DE** Lege bei der Installation [4] aus der Bank auf diese Hardware. Bezahle mit diesen Credits nur die Installation eines Decks. Ersetze verbrauchte Credits zu Beginn deines nächsten Zuges aus der Bank. Wird diese Hardware getrasht, trashe dein Deck und deine gesamte nicht kybernetische Hardware.
 

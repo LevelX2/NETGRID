@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerHardwareCollateralOnTrash",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -814,6 +815,20 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerHardwareCollateralOnTrash !== undefined) {
+    const path = "$cardSpec.engine.runnerHardwareCollateralOnTrash";
+    const rule = closedObject(
+      engine.runnerHardwareCollateralOnTrash,
+      new Set(["kind"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "hardware" ||
+      rule.kind !== "trash_decks_and_non_cybernetic_hardware"
+    )
+      invalid(path, "invalid runner hardware trash collateral rule");
   }
   if (engine.runnerRunCreditAdvance !== undefined) {
     const path = "$cardSpec.engine.runnerRunCreditAdvance";

@@ -154,6 +154,13 @@ export function counterDisplayTooltipText(
     });
   if (
     display.creditPool?.uses?.length === 1 &&
+    display.creditPool.uses[0] === "install_decks"
+  )
+    return actionPresentationText(locale, "tooltipDeckInstallCredits", {
+      amount,
+    });
+  if (
+    display.creditPool?.uses?.length === 1 &&
     display.creditPool.uses[0] === "normal_maintenance"
   )
     return actionPresentationText(locale, "tooltipNormalMaintenanceCredits", {

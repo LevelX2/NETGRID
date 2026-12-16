@@ -26,6 +26,7 @@ type RestrictedHostedCreditPaymentOptions = {
   breakerId?: CardInstanceId | undefined;
   accessedCardId?: CardInstanceId | undefined;
   installCardType?: CardDefinition["type"] | undefined;
+  installTargetDefinition?: CardDefinition | undefined;
 };
 
 export type RunDurationPaymentHost = {
@@ -974,6 +975,12 @@ function restrictedHostedCreditSourceMatchesUse(
       state.activeSide === "runner"
     );
   if (use === "install_programs") return options.installCardType === "program";
+  if (use === "install_decks")
+    return (
+      options.installTargetDefinition?.type === "hardware" &&
+      cardImplementationForDefinitionId(options.installTargetDefinition.id)
+        ?.hardwareDeck === true
+    );
   return (
     use === "increase_link" || use === "remove_tags" || use === "play_events"
   );

@@ -6965,6 +6965,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-de-97aa66727e2f5abe.webp",
               "sha256": "97aa66727e2f5abee42c0051d1d44d42a53d731f9327a8594c21482f8fdbc9a0"
             }
+          },
+          {
+            "cardId": 1278,
+            "printingId": "repeat_intrusion_patterns_rip-r041",
+            "title": {
+              "de": "Schnittstellenerweiterung",
+              "en": "Interface Upgrade"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-en-40707c7e8439686f.webp",
+              "sha256": "40707c7e8439686f89bf44c2cddc8c4d0a606d35af79908afeb872b373660b86"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-de-9cbd7444b5dbe743.webp",
+              "sha256": "9cbd7444b5dbe74366c265c54662347d4e7fe237320f79e5bf0b7cf2fd9686ea"
+            }
           }
         ]
       }

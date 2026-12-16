@@ -135,6 +135,7 @@ export type StateRuntimeResolverPort = {
     state: GameState,
     amount: number,
     cardType: CardDefinition["type"],
+    payload?: LegalAction["payload"],
   ) => boolean;
   runnerCostPenaltySupportCreditCapacity: (state: GameState) => number;
   openRunnerCostPenaltySupportWindow: (
