@@ -438,6 +438,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptMatchedRunnerDiscard:
     "Discard up to {count} cards. The Corp will match the chosen number.",
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
+  choicePromptNegotiationAmount: "Choose how many credits to offer.",
+  choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
+  choicePromptNegotiationResponse: "Accept or decline the offer.",
+  choiceNegotiationCredits: "Offer {amount} credits",
+  choiceNegotiationHiddenTarget: "Unrevealed installation",
+  choiceNegotiationAccept: "Accept {amount} credits for the removal",
+  choiceNegotiationAcceptKnown: "Accept {amount} credits to remove {card}",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1299,6 +1306,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedRunnerDiscard:
     "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
   choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
+  choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
+  choicePromptNegotiationTargets: "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptNegotiationResponse: "Nimm das Angebot an oder lehne es ab.",
+  choiceNegotiationCredits: "{amount} Credits anbieten",
+  choiceNegotiationHiddenTarget: "Verdeckte Installation",
+  choiceNegotiationAccept: "{amount} Credits für die Entfernung annehmen",
+  choiceNegotiationAcceptKnown: "{amount} Credits annehmen und {card} entfernen",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -2178,6 +2192,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedRunnerDiscard:
     "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
+  choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
+  choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",
+  choicePromptNegotiationResponse: "Acceptez ou refusez l’offre.",
+  choiceNegotiationCredits: "Proposer {amount} crédits",
+  choiceNegotiationHiddenTarget: "Installation non révélée",
+  choiceNegotiationAccept: "Accepter {amount} crédits pour le retrait",
+  choiceNegotiationAcceptKnown: "Accepter {amount} crédits pour retirer {card}",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:

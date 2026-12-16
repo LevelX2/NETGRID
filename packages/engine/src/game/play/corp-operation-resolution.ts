@@ -1176,6 +1176,28 @@ export function cardImplementationOperationLegalActions(
     throw new Error(
       `${definition.id}: Feste Operation-Kosten fehlen fuer die LegalAction-Projektion.`,
     );
+  if (
+    onPlayCardImplementationEffects(definition).some(
+      (effect) => effect.kind === "negotiated_exchange",
+    )
+  ) {
+    const binding = onPlayAbilityBindingForDefinition(definition);
+    if (!binding) throw Error("negotiated_exchange_capability_missing");
+    const action = host.actions.buildLegalAction(
+      host.state,
+      "corp",
+      "play_operation",
+      `${definition.title} spielen`,
+      cardId,
+      [{ clicks: clickCost, credits: totalCost }],
+      { ...onPlayAbilityBindingPayload(binding), cardId, ...actionCapacityLegalActionPayloadForEffects(binding.ability.effects, "corp") },
+    );
+    action.abilityRef = {
+      sourceCardInstanceId: cardId,
+      sourceAbilityId: binding.sourceAbilityId,
+    };
+    return [action];
+  }
   const needsResourceTarget =
     onPlayCardImplementationNeedsLastTurnResourceTarget(definition);
   const advancementDistribution = onPlayCardImplementationEffects(

@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:d8680ad55d1509c9"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:19aced723dfa8ece"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -70,7 +70,7 @@
     1247, 1248, 1249, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258,
     1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1267, 1268, 1269, 1270,
     1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282,
-    1283, 1284, 1285
+    1283, 1284, 1285, 1286
   ],
   "cards": [
     {
@@ -69931,6 +69931,54 @@
           "runnerLicenseCorpTrash",
           "runnerLicenseEncounterBreak",
           "runner_forgo_actions"
+        ]
+      }
+    },
+    {
+      "cardId": 1286,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3e8453e734d0ace3",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c2087448eeee61e4",
+      "hint": {
+        "cardId": 1286,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["hardware_pressure"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          { "capabilityKey": "negotiate_credit_transfer_for_nonagenda_exile" }
+        ],
+        "actionCapacityProfiles": [
+          {
+            "class": "immediate_gain",
+            "timing": "immediate",
+            "recipient": "corp",
+            "restriction": "unrestricted",
+            "reliability": "guaranteed",
+            "sourceResource": "source_card",
+            "expiresAt": "side_turn_end",
+            "amount": 1,
+            "amountKind": "fixed",
+            "bankable": false,
+            "repeatable": false
+          }
+        ],
+        "costProfile": { "clicks": 1, "credits": 0 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "abilities",
+          "gain_actions",
+          "negotiated_exchange",
+          "on_play",
+          "play_operation"
         ]
       }
     }

@@ -46,6 +46,9 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
 export type ChoicePresentationKey =
+  | "negotiated_exchange_amount"
+  | "negotiated_exchange_targets"
+  | "negotiated_exchange_response"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -361,6 +364,16 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Server-side only. Counterparty offers carry only explicitly made public terms. */
+  negotiatedExchange?: {
+    initiator: Side;
+    originActionId: string;
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "amount" | "targets" | "response";
+    amount?: number;
+    targets?: { instanceId: CardInstanceId; definitionId: CardDefinitionId; zoneKey: string }[];
+  };
   source: string;
   discardPriceHqInspection?: {
     originActionId: string;

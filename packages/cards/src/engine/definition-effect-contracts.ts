@@ -33,7 +33,18 @@ export type InstallHqUpgradesThenDrawEffectImplementation = {
   visibility: "hidden_info_barrier";
 };
 
+/** An offer binds its exact consideration before the other side responds. */
+export type NegotiatedExchangeEffectImplementation = {
+  kind: "negotiated_exchange";
+  transfer: "initiator_credits_to_responder";
+  consideration: "remove_installed_non_agenda";
+  minimumTargets: number;
+  maximumTargets: number;
+  visibility: "hidden_info_barrier";
+};
+
 export type CardEffectImplementation =
+  | NegotiatedExchangeEffectImplementation
   | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation

@@ -303,6 +303,7 @@ function defensePhase(
   if (signals.onPlayTagRemovalBinding) openPhases.push("choose_tag_removal");
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
+  if (signals.negotiatedChoiceBinding) openPhases.push("negotiated_response");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
   if (
     signals.maintenancePreventionChoice ||
@@ -503,6 +504,8 @@ function defenseCandidates(
           signals.onPlayTagRemovalBinding.stateVersion ===
             candidate.stateVersion
         );
+      if (phase === "negotiated_response")
+        return signals.negotiatedChoiceBinding?.actionId === candidate.actionId;
       if (phase === "discard_window")
         return signals.discardChoiceBinding?.actionId === candidate.actionId;
       if (phase === "back_up_trashed_programs")
@@ -785,6 +788,8 @@ function defenseCapability(
       capabilityId: "replace_damage",
       semanticActionTypes: ["choice.resolve"],
     };
+  if (phase === "negotiated_response")
+    return { capabilityId: "resolve_negotiated_response", semanticActionTypes: ["choice.resolve"] };
   if (phase === "discard_window")
     return {
       capabilityId: "resolve_plan_bound_runner_discard",
@@ -880,7 +885,7 @@ function defensePhaseValue(
   if (phase === "replace_damage") return 10_000;
   if (phase === "choose_tag_removal") return 1_000;
   if (phase === "back_up_trashed_programs") return 1_000;
-  if (phase === "discard_window") return 1_000;
+  if (phase === "negotiated_response" || phase === "discard_window") return 1_000;
   if (phase === "prevent_damage") return 100;
   if (phase === "install_defense_support") {
     return signals.nextCorpTurnTagProtectionActionIds?.length ||
@@ -910,7 +915,7 @@ function defensePriorityClass(
     signals.maintenancePreventionChoice
   )
     return "P2";
-  if (signals.discardChoiceBinding || signals.onPlayTagRemovalBinding)
+  if (signals.negotiatedChoiceBinding || signals.discardChoiceBinding || signals.onPlayTagRemovalBinding)
     return "P2";
   if (
     signals.pendingDamage > 0 ||

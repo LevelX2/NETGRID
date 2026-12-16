@@ -43,6 +43,7 @@ export type ResolvedGameEffectKind =
   | "runner_strength_bound_ice_trash"
   | "runner_run_ice_rez_lock"
   | "matched_hand_discard"
+  | "negotiated_exchange"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -113,6 +114,10 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   paidCredits?: number;
   paidCardDefinitionId?: CardDefinitionId;
   requiredMatchingDiscard?: number;
+  negotiationStage?: "offered" | "accepted" | "declined" | "unavailable";
+  negotiationTargetCount?: number;
+  negotiationPayerCreditsAfter?: number;
+  negotiationPayeeCreditsAfter?: number;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;

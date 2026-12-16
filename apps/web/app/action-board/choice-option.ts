@@ -87,6 +87,23 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
+    case "negotiated_exchange_amount": {
+      if (typeof option.value !== "number" || !Number.isSafeInteger(option.value))
+        throw Error("negotiation_amount_presentation_unbound");
+      return actionPresentationText(locale, "choiceNegotiationCredits", { amount: option.value });
+    }
+    case "negotiated_exchange_targets":
+      return cardTitle ?? actionPresentationText(locale, "choiceNegotiationHiddenTarget");
+    case "negotiated_exchange_response": {
+      if (option.value === "decline") return actionPresentationText(locale, "choiceDecline");
+      if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
+        throw Error("negotiation_response_presentation_unbound");
+      return cardTitle
+        ? actionPresentationText(locale, "choiceNegotiationAcceptKnown", {
+            amount: metadata!.amount!, card: cardTitle,
+          })
+        : actionPresentationText(locale, "choiceNegotiationAccept", { amount: metadata!.amount! });
+    }
     case "runner_license_archives_shuffle":
       return actionPresentationText(
         locale,

@@ -1,3 +1,4 @@
+import { isNegotiatedExchangeSource, resolveNegotiatedExchange } from "./negotiated-exchange";
 import type { ChoiceRequest, LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
@@ -8,6 +9,10 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (isNegotiatedExchangeSource(choice.source)) {
+    resolveNegotiatedExchange(state, legalAction, playerAction);
+    return true;
+  }
   const hiddenZoneArrangeChoice = host.hiddenZone.handleHiddenZoneArrangeChoice(
     state,
     legalAction,

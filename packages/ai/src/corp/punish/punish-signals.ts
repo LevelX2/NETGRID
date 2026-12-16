@@ -47,6 +47,7 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
+import { negotiatedPunishChoiceSignals, negotiatedPunishPlaySignal } from "./negotiated-exchange";
 import { corpStartTagRollSignals } from "./start-tag-roll";
 import { currentCorpSourceResourceTrash } from "../../actions/corp-source-resource-trash-facts";
 
@@ -57,6 +58,8 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const negotiated = negotiatedPunishChoiceSignals(input, candidates);
+  if (negotiated.length) return negotiated;
   const startTagRoll = corpStartTagRollSignals(input, candidates);
   if (startTagRoll.length > 0) return startTagRoll;
   const optionalTrace = optionalTraceSignals(input, candidates);
@@ -771,6 +774,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (publicZone) return [publicZone];
+    const negotiated = negotiatedPunishPlaySignal(input, candidate, legalAction);
+    if (negotiated) return [negotiated];
     const runQuotaPressure = runnerRunQuotaPressureSignal(
       input,
       candidate,

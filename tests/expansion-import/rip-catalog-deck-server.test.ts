@@ -37,6 +37,13 @@ const cardPool = matchCardPoolFromSelection({
 });
 const ripCards = [
   {
+    cardId: 1286,
+    printingId: "repeat_intrusion_patterns_rip-c047",
+    collectorNumber: "RIP-C047",
+    type: "operation",
+    side: "corp",
+  },
+  {
     cardId: 1162,
     printingId: "repeat_intrusion_patterns_rip-c062",
     collectorNumber: "RIP-C062",
@@ -876,7 +883,9 @@ const corpCards = [
   { cardId: 1171, quantity: 1 },
   { cardId: 1172, quantity: 1 },
   { cardId: 1173, quantity: 1 },
-  { cardId: 1177, quantity: 1 },
+  // Keep the 55-card deck in the same agenda-point band. The upgrade remains
+  // covered by the catalog, pool inclusion, and wrong-side cases above.
+  { cardId: 1286, quantity: 1 },
 ];
 const runnerCards = [
   { cardId: 1178, quantity: 1 },

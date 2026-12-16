@@ -324,6 +324,7 @@ function runnerTransientPlanSignals(
     defense.handSize < defense.minimumHandBuffer ||
     defense.forgoUnsafeRunCapacity ||
     defense.discardChoiceBinding !== undefined ||
+    defense.negotiatedChoiceBinding !== undefined ||
     defense.damageReplacementBinding !== undefined ||
     defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||

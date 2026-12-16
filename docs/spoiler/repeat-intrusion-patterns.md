@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 109 spielbar · 45 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 125 spielbar · 29 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 63 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 64 von 77 Karten spielbar
 
 ### Agenda
 
@@ -562,7 +562,7 @@ Expose any card removed from the game.
 
 #### RIP-C047 · Schmiergeld / Corporate Payoff
 
-**Operation – Gray Ops** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 6 · Zeile 2 · Spalte 3
+**Operation – Gray Ops** · Spielkosten 0 · Uncommon · [ID 1286](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c047_corporate-payoff.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 3
 
 **DE** Erhalte eine Aktion. Biete einem Runner beliebig viele Credits aus deinem Vorrat an. Nimmt er an, übertrage diese Credits aus deinem Vorrat in seinen und entferne 1 beliebige Karte, die keine Agenda ist, aus dem Spiel.<br>
 Exponiere jede so aus dem Spiel entfernte Karte.
