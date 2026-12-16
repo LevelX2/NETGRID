@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "bbc5e40c6f7776cbdc911e3a979f060a80393fff4db849fbee8561a694b12960",
+    "artworkManifest": "82044db448959df9ecee5682c297c5715a4f9f9cebb0ca93173a12a118b71dce",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
+    "renderer": "6287bf4e622e1af310a230094e85a9dcc37856ff7ee342510b3408fd6489074a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -703,6 +703,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-en-33fd2c348e7ad64d.webp",
         "sha256": "33fd2c348e7ad64d898e20b211a15915ddaab5df094827cd8030166af6c80fa3"
+      }
+    },
+    {
+      "cardId": 1145,
+      "printingId": "repeat_intrusion_patterns_rip-c045",
+      "printedSpecSHA256": "328d3c23ae5dbc403ced099d889d086354d32c8454af241dbe5c90e3a885919f",
+      "title": { "de": "Biofeedback", "en": "Bio-Feedback" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-de-4f93b97d0abefb59.webp",
+        "sha256": "4f93b97d0abefb590509cde5e75e4115fc8472fd5edbd2f65628234948385c58"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-en-1e10048ab8853006.webp",
+        "sha256": "1e10048ab8853006831344b1e28fcba940cf32610f321465c9217fdd0b52d65f"
       }
     },
     {

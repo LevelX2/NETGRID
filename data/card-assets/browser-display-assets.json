@@ -5783,6 +5783,22 @@
             }
           },
           {
+            "cardId": 1145,
+            "printingId": "repeat_intrusion_patterns_rip-c045",
+            "title": {
+              "de": "Biofeedback",
+              "en": "Bio-Feedback"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-en-1e10048ab8853006.webp",
+              "sha256": "1e10048ab8853006831344b1e28fcba940cf32610f321465c9217fdd0b52d65f"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-de-4f93b97d0abefb59.webp",
+              "sha256": "4f93b97d0abefb590509cde5e75e4115fc8472fd5edbd2f65628234948385c58"
+            }
+          },
+          {
             "cardId": 1149,
             "printingId": "repeat_intrusion_patterns_rip-c049",
             "title": {

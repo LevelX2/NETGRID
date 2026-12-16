@@ -11,6 +11,8 @@ import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-act
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
+import { resumeCorpHardwareTrashDamage } from "../play/corp-hardware-trash-damage";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
 import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -485,6 +487,18 @@ export function configureActionRuntimeBootstrap({
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
       afterRunnerDepartureReactions: (state, legalAction) => {
+        if (
+          resumeCorpHardwareTrashDamage(state, legalAction, (id, amount) =>
+            cardImplementationRuntimeDeps.unpreventableDamageRunner(
+              state,
+              legalAction,
+              id,
+              "meat",
+              amount,
+            ),
+          )
+        )
+          resumeFirstDamageRewards(state, legalAction);
         const swap = state.pendingRunnerProgramSwap;
         if (!swap || swap.returnedProgramId !== swap.programCardId) return;
         const route = resumeExactFreeProgramReinstall(

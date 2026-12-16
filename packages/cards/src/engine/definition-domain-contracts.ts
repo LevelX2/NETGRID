@@ -169,6 +169,13 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "trash_cybernetics_then_unpreventable_meat_damage";
+      minimumRunnerTags: 2;
+      maximumTargets: 2;
+      damageAmount: 2;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "installed_hardware_trash_by_counter";
       excludesSubtype: "cybernetics";
       visibility: Extract<EventVisibilityClass, "public">;

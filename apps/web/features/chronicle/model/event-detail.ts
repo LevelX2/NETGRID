@@ -270,6 +270,45 @@ function scoredRunStartTagTollDetail(
   };
 }
 
+function corpHardwareThenDamageDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("corpHardwareDamageStage");
+  if (stage !== "choice" && stage !== "resolved") return;
+  if (!facts.sourceId || !facts.name(facts.sourceId))
+    throw Error("chronicle_corp_hardware_then_damage_source_missing");
+  if (stage === "choice") {
+    const limit = facts.n("runnerInstalledMultiTrashMaximumTargets");
+    if (limit === undefined)
+      throw Error("chronicle_corp_hardware_then_damage_limit_missing");
+    return facts.say(
+      "corpHardwareThenDamageOpened",
+      { limit },
+      undefined,
+      "danger",
+    );
+  }
+  const selected = facts.n("corpHardwareDamageSelectedCount");
+  const trashed = facts.n("corpHardwareDamageTrashedCount");
+  const damage = facts.n("damageAmount");
+  const names = facts.titles("corpHardwareDamageTrashedDefinitionIds");
+  if (
+    selected === undefined ||
+    trashed === undefined ||
+    damage === undefined ||
+    facts.b("unpreventableDamage") !== true
+  )
+    throw Error("chronicle_corp_hardware_then_damage_receipt_unbound");
+  return facts.say(
+    names.length
+      ? "corpHardwareThenDamageResolvedNamed"
+      : "corpHardwareThenDamageResolved",
+    { selected, trashed, damage, cards: names.join(", ") },
+    undefined,
+    "danger",
+  );
+}
+
 export function chronicleEventDetail(
   event: ChoiceEvent,
   side: Side,
@@ -286,7 +325,7 @@ export function chronicleEventDetail(
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
   const base = appendEventDetail(
-    baseEventDetail(facts),
+    corpHardwareThenDamageDetail(facts) ?? baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
   );
   const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));

@@ -539,12 +539,20 @@ export type GameState = {
     }>;
     targetIceIds: CardInstanceId[];
   };
+  pendingCorpHardwareTrashThenDamage?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    stage: "selecting" | "trashing" | "damage";
+    selectedTargetIds: CardInstanceId[];
+    trashedDefinitionIds: CardDefinitionId[];
+  };
   pendingRunnerInstalledMultiTrash?: {
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     effectKind:
       | "trash_runner_resources_if_tagged"
       | "trash_runner_resources"
+      | "trash_cybernetics_then_unpreventable_meat_damage"
       | "installed_hardware_trash_by_counter"
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
@@ -561,6 +569,7 @@ export type GameState = {
     maximumTargets: number;
     selectionOrdering: "ordered" | "unordered";
     excludesSubtype?: string;
+    requiresSubtype?: string;
     eligibleTargets: Array<{
       cardInstanceId: CardInstanceId;
       choiceValue: string;

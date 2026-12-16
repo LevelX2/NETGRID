@@ -507,6 +507,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
   choiceTerritoryUpkeep: "Pay upkeep or trash the Territory",
+  choiceCyberneticHardwareTrash:
+    "Choose up to {count} cybernetic hardware cards to trash",
   choiceScoredRunStartTagToll: "Pay {credits} credits or end the run",
   choiceScoredRunStartTagTollPay: "Pay {credits} credits",
   choiceScoredRunStartTagTollEnd: "End the run",
@@ -1326,6 +1328,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
   choiceTerritoryUpkeep: "Unterhalt zahlen oder das Territorium trashen",
+  choiceCyberneticHardwareTrash:
+    "Bis zu {count} kybernetische Hardwarekarten zum Trashen wählen",
   choiceScoredRunStartTagToll: "{credits} Credits zahlen oder den Run beenden",
   choiceScoredRunStartTagTollPay: "{credits} Credits zahlen",
   choiceScoredRunStartTagTollEnd: "Run beenden",
@@ -2156,6 +2160,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
   choiceTerritoryUpkeep: "Payer l’entretien ou effacer le territoire",
+  choiceCyberneticHardwareTrash:
+    "Choisir jusqu’à {count} cartes de matériel cybernétique à effacer",
   choiceScoredRunStartTagToll:
     "Payer {credits} crédits ou terminer le piratage",
   choiceScoredRunStartTagTollPay: "Payer {credits} crédits",

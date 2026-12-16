@@ -91,7 +91,9 @@ export function quoteDamagePacketSequence(
           ?.flatlineReplacementSources?.length,
     );
     const permanent =
-      type === "meat" && branch.state.runnerPermanentMeatDamagePrevention;
+      type === "meat" &&
+      branch.state.runnerPermanentMeatDamagePrevention &&
+      packet.payload.cannotBePrevented !== true;
     if (!permanent && hasAutomaticDamagePrevention(branch.state, packet)) {
       if (
         collectEventModificationCandidates(branch.state, packet).some(

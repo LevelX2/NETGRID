@@ -1,4 +1,8 @@
 import {
+  CORP_HARDWARE_THEN_DAMAGE,
+  completeHardwareTrashForDamage,
+} from "../play/corp-hardware-trash-damage";
+import {
   finishRunnerPublicZoneDisruption,
   RUNNER_PUBLIC_ZONE_RESOURCE_TRASH,
 } from "../state/runner-public-zone-operation";
@@ -676,6 +680,13 @@ export function resolveRunnerInstalledTrashImminentEvent(
       trashRunnerInstalledCardToHeap(state, targetId, legalAction);
   const trashedCount = resolvedTargetIds.length;
   const effectKind = stringPayload(event, "source");
+  if (effectKind === CORP_HARDWARE_THEN_DAMAGE)
+    completeHardwareTrashForDamage(
+      state,
+      targetIds,
+      trashedDefinitionIds,
+      event.source.instanceId,
+    );
   if (effectKind === RUNNER_PUBLIC_ZONE_RESOURCE_TRASH) {
     const target = targetIds[0];
     if (!event.source.instanceId || targetIds.length !== 1 || !target)
@@ -732,7 +743,8 @@ export function resolveRunnerInstalledTrashImminentEvent(
           runnerInstalledMultiTrashOrdering: "ordered",
         }
       : {}),
-    ...(effectKind === "installed_hardware_trash_by_counter"
+    ...(effectKind === "installed_hardware_trash_by_counter" ||
+    effectKind === CORP_HARDWARE_THEN_DAMAGE
       ? {
           trashedHardwareCount: trashedCount,
           trashedHardwareDefinitionIds: trashedDefinitionIds.join(","),

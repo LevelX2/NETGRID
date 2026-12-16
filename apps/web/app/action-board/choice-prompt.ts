@@ -33,6 +33,10 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.presentationKey === "trash_cybernetics_before_meat_damage")
+    return actionPresentationText(locale, "choiceCyberneticHardwareTrash", {
+      count: choice.maxSelections,
+    });
   if (choice.presentationKey === "scored_run_start_tag_toll") {
     const credits = choice.options[0]?.metadata?.creditCost;
     if (typeof credits !== "number")

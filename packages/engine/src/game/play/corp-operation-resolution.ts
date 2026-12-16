@@ -206,7 +206,10 @@ export type CorpOperationResolutionHost = {
       minimumTargets: number,
       maximumTargets: number,
       selectionOrdering: "ordered" | "unordered",
-      effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
+      effectKind:
+        | "trash_runner_resources"
+        | "trash_runner_resources_if_tagged"
+        | "trash_cybernetics_then_unpreventable_meat_damage",
     ) => void;
   };
   cardImplementation: {
@@ -359,6 +362,8 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
+    case "trash_cybernetics_then_unpreventable_meat_damage":
+      return host.state.runner.tags >= utility.minimumRunnerTags;
     case "trash_runner_resources_if_tagged":
       return host.state.runner.tags > 0;
     case "trash_runner_resources":
@@ -661,6 +666,22 @@ export function resolveCorpUtilityOperation(
         stolenAgendaAdvancementCountersLastTurn: advancementCounters,
         gainedCredits,
         corpCreditsAfter: host.state.corp.credits,
+      };
+      return;
+    }
+    case "trash_cybernetics_then_unpreventable_meat_damage": {
+      if (host.state.runner.tags < utility.minimumRunnerTags)
+        throw Error("corp_hardware_then_damage_tags_unmet");
+      host.operations.resolveRunnerResourceMultiTrashOperation(
+        legalAction,
+        0,
+        utility.maximumTargets,
+        "ordered",
+        utility.kind,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        v1951CorpUtilityAbility: utility.kind,
       };
       return;
     }

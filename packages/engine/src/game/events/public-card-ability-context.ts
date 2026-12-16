@@ -760,6 +760,21 @@ export function applyPublicCardAbilityContext(
       if (value !== undefined) context[key] = value;
     }
   }
+  const hardwareDamage = legalAction.payload;
+  if (
+    hardwareDamage?.corpHardwareDamageStage === "choice" ||
+    hardwareDamage?.corpHardwareDamageStage === "resolved"
+  )
+    for (const key of [
+      "corpHardwareDamageStage",
+      "corpHardwareDamageSelectedCount",
+      "corpHardwareDamageTrashedCount",
+      "corpHardwareDamageTrashedDefinitionIds",
+      "sourceDefinitionId",
+      "eligibleHardwareCount",
+      "runnerInstalledMultiTrashMaximumTargets",
+    ] as const)
+      if (hardwareDamage[key] !== undefined) context[key] = hardwareDamage[key];
   const scoredToll = legalAction.payload;
   if (scoredToll?.scoredRunStartTollStatus !== undefined)
     for (const key of [
