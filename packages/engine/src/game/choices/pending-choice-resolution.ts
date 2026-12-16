@@ -500,7 +500,10 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
-  if (state.pendingChoice.source.startsWith("corp.start_of_run_redirect")) {
+  if (
+    state.pendingChoice.source.startsWith("corp.start_of_run_redirect") ||
+    state.pendingChoice.source.startsWith("corp.start_of_run_self_ice_move:")
+  ) {
     host.run.resolveStartOfRunFortUtilityChoice(
       state,
       legalAction,

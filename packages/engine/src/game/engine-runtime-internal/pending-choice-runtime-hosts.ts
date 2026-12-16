@@ -310,6 +310,29 @@ export function createPendingChoiceRuntimeHosts(
       continueRunAfterStartOfRunFortUtility(state, legalAction);
       return;
     }
+    if (choice?.source.startsWith("corp.start_of_run_self_ice_move:") && run) {
+      const selected =
+        deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected === "pass") {
+        const selfIds = new Set(
+          choice.options.flatMap((option) =>
+            option.metadata?.sourceCardInstanceId
+              ? [option.metadata.sourceCardInstanceId]
+              : [],
+          ),
+        );
+        if (run.runStartIceMoveWindow)
+          run.runStartIceMoveWindow.sources =
+            run.runStartIceMoveWindow.sources.filter(
+              (binding) => !selfIds.has(binding.sourceCardInstanceId),
+            );
+        delete state.pendingChoice;
+      } else resolveRunStartOtherFortIceMove(state, legalAction, selected);
+      const host = deps.runFlow.runCoreExecutionHost(state);
+      if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+        enterRunStartApproach(host, legalAction);
+      return;
+    }
     if (
       choice?.source.startsWith("corp.start_of_run_redirect") &&
       !choice.source.startsWith("corp.start_of_run_redirect.herman_reorder") &&

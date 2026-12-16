@@ -2823,6 +2823,46 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
   ).entries()) {
     if (
       (entry as Record<string, unknown>).kind ===
+      "move_source_ice_to_rezzed_wall_fort_at_run_start"
+    ) {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "costs",
+          "target",
+          "revealSourceIfUnrezzed",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
+      const costs = denseArray(rule.costs, path + ".costs");
+      const cost = closedObject(
+        costs[0],
+        new Set(["kind", "amount"]),
+        path + ".costs[0]",
+      );
+      if (
+        costs.length !== 1 ||
+        cost.kind !== "credit" ||
+        cost.amount !== 1 ||
+        rule.timing !== "run_start_before_first_approach" ||
+        rule.target !== "other_fort_with_rezzed_wall" ||
+        rule.revealSourceIfUnrezzed !== true ||
+        rule.visibility !== "hidden_info_barrier"
+      )
+        invalid(
+          path,
+          "requires an exact one-credit run-start self move to another Fort with rezzed Wall",
+        );
+      continue;
+    }
+    if (
+      (entry as Record<string, unknown>).kind ===
       "gain_credits_after_unsuccessful_run_on_same_fort"
     ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;

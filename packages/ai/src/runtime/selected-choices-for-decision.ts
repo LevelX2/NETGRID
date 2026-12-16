@@ -1713,6 +1713,31 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
+    choice.source.startsWith("corp.start_of_run_self_ice_move:")
+  ) {
+    const moves = selectableOptions.filter((o) =>
+      o.id.startsWith("ice_self_move_"),
+    );
+    if (moves.length) {
+      const attacked = input.playerView.run?.attackedServerId;
+      const useful = moves.find(
+        (o) =>
+          o.metadata?.targetServerId === attacked &&
+          o.metadata?.sourceServerId !== attacked,
+      );
+      if (useful) return resolved([useful.id], "corp_run_start_self_ice_move");
+      if (
+        selectableOptions.every(
+          (o) => o.id === "pass" || o.id.startsWith("ice_self_move_"),
+        )
+      ) {
+        const pass = selectableOptions.find((o) => o.id === "pass");
+        return resolved(pass ? [pass.id] : [], "corp_run_start_self_ice_move");
+      }
+    }
+  }
+  if (
+    input.side === "corp" &&
     choice.source.startsWith("corp.start_of_run_redirect:")
   ) {
     const executor = currentPortfolio?.instances.find(

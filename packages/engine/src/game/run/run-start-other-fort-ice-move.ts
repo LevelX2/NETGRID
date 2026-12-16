@@ -1,3 +1,8 @@
+import {
+  captureRunStartSelfMoves,
+  runStartSelfMoveOptions,
+  resolveRunStartSelfMove,
+} from "./run-start-self-ice-move";
 import { relocateRezzedCorpIce } from "./rezzed-ice-relocation";
 import type { ChoiceOption, GameState, LegalAction } from "@netgrid/shared";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
@@ -118,6 +123,7 @@ export function captureRunStartOtherFortIceMoves(state: GameState): void {
           capabilityKey: window.capabilityKey,
         }));
     });
+  sources.push(...captureRunStartSelfMoves(state));
   if (sources.length)
     run.runStartIceMoveWindow = { serverId: server.id, sources };
 }
@@ -140,76 +146,79 @@ export function runStartOtherFortIceMoveOptions(
     return [];
   const target = mustServer(state, event.serverId);
   const available = corpGeneralCreditAvailability(state);
-  return event.sources.flatMap((binding) => {
-    const source = state.cardInstances[binding.sourceCardInstanceId];
-    const window =
-      source &&
-      cardImplementationForDefinitionId(
-        source.definitionId,
-      )?.fortRunWindows?.find(
-        (candidate) =>
-          (candidate.kind === KIND || candidate.kind === SWAP_KIND) &&
-          candidate.capabilityKey === binding.capabilityKey,
+  return [
+    ...runStartSelfMoveOptions(state),
+    ...event.sources.flatMap((binding) => {
+      const source = state.cardInstances[binding.sourceCardInstanceId];
+      const window =
+        source &&
+        cardImplementationForDefinitionId(
+          source.definitionId,
+        )?.fortRunWindows?.find(
+          (candidate) =>
+            (candidate.kind === KIND || candidate.kind === SWAP_KIND) &&
+            candidate.capabilityKey === binding.capabilityKey,
+        );
+      if (
+        !source ||
+        source.definitionId !== binding.sourceDefinitionId ||
+        source.controller !== "corp" ||
+        !source.rezzed ||
+        source.maintenance ||
+        source.zone.side !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        source.zone.serverId !== target.id ||
+        !target.root.includes(binding.sourceCardInstanceId) ||
+        (window?.kind !== KIND && window?.kind !== SWAP_KIND) ||
+        available < window.costs[0].amount
+      )
+        return [];
+      return runStartOtherFortIceMoveGeometry(state, target.id).flatMap(
+        (geometry) => {
+          const iceId = geometry.cardInstanceId,
+            sourceIcePosition = geometry.icePosition;
+          const ice = state.cardInstances[iceId]!;
+          const origin = mustServer(state, geometry.serverId);
+          const exchanges =
+            window.kind === SWAP_KIND
+              ? runStartOtherFortIceMoveGeometry(state, target.id, "same")
+              : [undefined];
+          return exchanges.map((exchanged) => {
+            const label = exchanged
+              ? `Swap ${origin.label} ICE ${sourceIcePosition + 1} with ${target.label} ICE ${exchanged.icePosition + 1} (${window.costs[0].amount} credits)`
+              : `${definitionFor(state, binding.sourceCardInstanceId).title}: ${definitionFor(state, iceId).title} aus ${origin.label} nach ${target.label} verschieben (${window.costs[0].amount} Credits)`;
+            return {
+              id: `ice_move_${binding.sourceCardInstanceId}_${binding.capabilityKey}_${iceId}${exchanged ? `_${exchanged.cardInstanceId}` : ""}`,
+              label,
+              publicLabel: label,
+              value: binding.sourceCardInstanceId,
+              metadata: {
+                optionKind: window.kind,
+                sourceCardInstanceId: binding.sourceCardInstanceId,
+                targetCardInstanceId: iceId,
+                targetDefinitionId: ice.definitionId,
+                sourceServerId: origin.id,
+                sourceIcePosition,
+                targetServerId: target.id,
+                targetIcePosition: exchanged?.icePosition ?? target.ice.length,
+                creditCost: window.costs[0].amount,
+                ...(exchanged
+                  ? {
+                      sourceDefinitionId: binding.sourceDefinitionId,
+                      sourceRootPosition: target.root.indexOf(
+                        binding.sourceCardInstanceId,
+                      ),
+                      exchangedCardInstanceId: exchanged.cardInstanceId,
+                      exchangedDefinitionId: exchanged.definitionId,
+                    }
+                  : {}),
+              },
+            };
+          });
+        },
       );
-    if (
-      !source ||
-      source.definitionId !== binding.sourceDefinitionId ||
-      source.controller !== "corp" ||
-      !source.rezzed ||
-      source.maintenance ||
-      source.zone.side !== "corp" ||
-      source.zone.zone !== "serverRoot" ||
-      source.zone.serverId !== target.id ||
-      !target.root.includes(binding.sourceCardInstanceId) ||
-      (window?.kind !== KIND && window?.kind !== SWAP_KIND) ||
-      available < window.costs[0].amount
-    )
-      return [];
-    return runStartOtherFortIceMoveGeometry(state, target.id).flatMap(
-      (geometry) => {
-        const iceId = geometry.cardInstanceId,
-          sourceIcePosition = geometry.icePosition;
-        const ice = state.cardInstances[iceId]!;
-        const origin = mustServer(state, geometry.serverId);
-        const exchanges =
-          window.kind === SWAP_KIND
-            ? runStartOtherFortIceMoveGeometry(state, target.id, "same")
-            : [undefined];
-        return exchanges.map((exchanged) => {
-          const label = exchanged
-            ? `Swap ${origin.label} ICE ${sourceIcePosition + 1} with ${target.label} ICE ${exchanged.icePosition + 1} (${window.costs[0].amount} credits)`
-            : `${definitionFor(state, binding.sourceCardInstanceId).title}: ${definitionFor(state, iceId).title} aus ${origin.label} nach ${target.label} verschieben (${window.costs[0].amount} Credits)`;
-          return {
-            id: `ice_move_${binding.sourceCardInstanceId}_${binding.capabilityKey}_${iceId}${exchanged ? `_${exchanged.cardInstanceId}` : ""}`,
-            label,
-            publicLabel: label,
-            value: binding.sourceCardInstanceId,
-            metadata: {
-              optionKind: window.kind,
-              sourceCardInstanceId: binding.sourceCardInstanceId,
-              targetCardInstanceId: iceId,
-              targetDefinitionId: ice.definitionId,
-              sourceServerId: origin.id,
-              sourceIcePosition,
-              targetServerId: target.id,
-              targetIcePosition: exchanged?.icePosition ?? target.ice.length,
-              creditCost: window.costs[0].amount,
-              ...(exchanged
-                ? {
-                    sourceDefinitionId: binding.sourceDefinitionId,
-                    sourceRootPosition: target.root.indexOf(
-                      binding.sourceCardInstanceId,
-                    ),
-                    exchangedCardInstanceId: exchanged.cardInstanceId,
-                    exchangedDefinitionId: exchanged.definitionId,
-                  }
-                : {}),
-            },
-          };
-        });
-      },
-    );
-  });
+    }),
+  ];
 }
 
 /** Revalidate the exact current event/option/cost before the first mutation. */
@@ -227,7 +236,7 @@ export function resolveRunStartOtherFortIceMove(
     !choice ||
     choice.side !== "corp" ||
     choice.source !==
-      `corp.start_of_run_redirect:${run.runId}:${event.serverId}` ||
+      `corp.${selectedOptionId.startsWith("ice_self_move_") ? "start_of_run_self_ice_move" : "start_of_run_redirect"}:${run.runId}:${event.serverId}` ||
     choice.stateVersion !== state.stateVersion ||
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||
@@ -252,6 +261,10 @@ export function resolveRunStartOtherFortIceMove(
     offered.value !== current.value
   )
     throw Error("run_start_ice_move_source_target_or_cost_drift");
+  if (current.id.startsWith("ice_self_move_")) {
+    resolveRunStartSelfMove(state, action, current);
+    return;
+  }
   const sourceId = current.metadata!.sourceCardInstanceId!;
   const iceId = current.metadata!.targetCardInstanceId!;
   const exchangedId = current.metadata.exchangedCardInstanceId;
