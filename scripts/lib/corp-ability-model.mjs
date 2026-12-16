@@ -68,7 +68,38 @@ const extra = [
 ];
 const portfolioNames = [...names, ...extra];
 const portfolioSchema = "corp-strategy-portfolio-v2";
+const outlookSchema = "corp-strategy-portfolio-v3";
+const outlookNames = [
+  ...portfolioNames,
+  "resolved",
+  "nativeSteps",
+  "financedFollowup",
+  "pointsDelta",
+  "freeDelta",
+  "clicksSpent",
+  "layersDelta",
+  "agendaDelta",
+  "advancesDelta",
+  "nextTurn",
+  "secondTurn",
+  "measuredRisk",
+  "exposed",
+  "terminalAttack",
+  "hqAccess",
+  "rdAccess",
+  "remoteAccess",
+  "jointRez",
+  "closingOpportunity",
+  "lateExposure",
+];
+const position = (x) => x.alternatives.some((o) => o.outlook !== undefined);
 export function vectors(input) {
+  const withPosition = position(input);
+  if (withPosition)
+    assert(
+      input.portfolio && input.alternatives.every((o) => o.outlook),
+      "ability:mixed_outlook",
+    );
   const base = baseVectors(input);
   return base.map((v, i) => {
     const o = input.alternatives[i],
@@ -169,9 +200,39 @@ export function vectors(input) {
         o.installation?.shortfall ?? 0,
       );
     }
+    if (withPosition) {
+      const { steps, before: b, after: t, stop } = o.outlook,
+        r = t.attack;
+      assert(Array.isArray(steps) && steps.length <= 4);
+      out.push(
+        Number(stop === "turn_complete" || stop === "game_over"),
+        steps.length,
+        Number(o.outlook.unlocked?.length > 0),
+        t.points - b.points,
+        t.free - b.free,
+        b.clicks - t.clicks,
+        t.ice - b.ice,
+        t.agendas - b.agendas,
+        t.progress - b.progress,
+        t.nextTurn,
+        t.secondTurn,
+        Number(!!r),
+        r?.exposure ?? 0,
+        Number(!!r?.terminal),
+        r?.hq ?? 0,
+        r?.rd ?? 0,
+        r?.remote ?? 0,
+        r?.rez ?? 0,
+        input.context.pointsToWin - t.points <= 2 ? t.nextTurn : 0,
+        input.context.pointsToWin - t.runnerPoints <= 2
+          ? (r?.exposure ?? 0)
+          : 0,
+      );
+    }
     assert(
-      out.length === (input.portfolio ? portfolioNames : names).length &&
-        out.every(Number.isFinite),
+      out.length ===
+        (withPosition ? outlookNames : input.portfolio ? portfolioNames : names)
+          .length && out.every(Number.isFinite),
       "ability:invalid_vector",
     );
     return out;
@@ -188,15 +249,20 @@ export function train(samples) {
     ];
   });
   const portfolio = samples[0]?.input.portfolio === true;
+  const outlook = samples.length > 0 && position(samples[0].input);
+  assert(
+    samples.every((s) => position(s.input) === outlook),
+    "ability:mixed_outlook",
+  );
   assert(
     samples.every((s) => (s.input.portfolio === true) === portfolio),
     "ability:mixed_scope",
   );
   const model = fitPaired(
     rows,
-    portfolio ? portfolioNames : names,
+    outlook ? outlookNames : portfolio ? portfolioNames : names,
     (x) => x,
-    portfolio ? portfolioSchema : schema,
+    outlook ? outlookSchema : portfolio ? portfolioSchema : schema,
   );
   assert(model.intercept === 0 && model.means.every((x) => x === 0));
   return { ...model, pairs: samples.length };
@@ -206,9 +272,13 @@ export function evaluate(model, input) {
     predictPaired(
       model,
       v,
-      input.portfolio ? portfolioNames : names,
+      position(input) ? outlookNames : input.portfolio ? portfolioNames : names,
       (x) => x,
-      input.portfolio ? portfolioSchema : schema,
+      position(input)
+        ? outlookSchema
+        : input.portfolio
+          ? portfolioSchema
+          : schema,
     ),
   );
 }

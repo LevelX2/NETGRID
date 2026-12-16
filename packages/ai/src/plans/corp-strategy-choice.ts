@@ -1,4 +1,8 @@
 import {
+  positionOutlooks,
+  type CorpPositionOutlook,
+} from "./corp-position-search";
+import {
   corpAbilityEvidence,
   type CorpAbilityEvidence,
 } from "./corp-ability-evidence";
@@ -26,6 +30,7 @@ export type CorpStrategicInput = Frozen<{
     runnerWindow?: ReturnType<typeof midgameWindow>;
     abilities?: CorpAbilityEvidence;
     creditUse?: ReturnType<typeof creditUse>;
+    outlook?: CorpPositionOutlook;
   })[];
 }>;
 
@@ -51,6 +56,7 @@ export type CorpStrategyExperiment =
   | {
       mode: "evaluate";
       scope?: "tasks" | "midgame" | "portfolio";
+      positionPlanning?: true;
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
@@ -62,6 +68,7 @@ export type CorpStrategyRequest = {
   index: number;
   version: number;
   evaluate?: CorpStrategicEvaluator;
+  forecast?: import("@netgrid/engine").CorpTurnForecast;
   protectionTrial?:
     | import("./corp-protection-allocation").ProtectionTaskTrial
     | import("./corp-opening-choice").OpeningTrial;
@@ -340,14 +347,19 @@ export function compareCorpStrategies(
       : entries.length < 2
         ? "single_purpose"
         : null);
+  const outlooks =
+    portfolio && !block && request.forecast
+      ? positionOutlooks(request.forecast, s, request.context, entries)
+      : undefined;
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
     ...(portfolio ? { portfolio: true as const } : {}),
     context: request.context,
-    alternatives: entries.map((x) =>
+    alternatives: entries.map((x, index) =>
       mid && !block
         ? {
             ...x.option,
+            ...(outlooks ? { outlook: outlooks[index]! } : {}),
             ...(portfolio
               ? {
                   creditUse: creditUse(

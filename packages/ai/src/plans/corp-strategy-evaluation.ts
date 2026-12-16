@@ -1,3 +1,4 @@
+import { positionDelta, totalPosition } from "./corp-position-value";
 import type { CorpStrategicInput } from "./corp-strategy-choice";
 import type { CorpOfferGoal } from "../simulation/corp-offer-deck";
 import { validateCorpPositionFeatures } from "../simulation/corp-position-features";
@@ -355,6 +356,28 @@ export function explainCorpStrategy(input: CorpStrategicInput) {
   )
     throw Error("corp_strategy:invalid_input");
   validateCorpPositionFeatures(context.position);
+  if (alternatives.some((o) => o.outlook)) {
+    if (!input.portfolio || alternatives.some((o) => !o.outlook))
+      throw Error("corp_position:incomplete_comparison");
+    // Open information boundaries have no commensurate leaf. In that case
+    // abstain across this comparison, never give a free pass to an unknown.
+    const comparable = alternatives.every(
+      ({ outlook: o }) =>
+        o!.stop === "game_over" ||
+        (o!.stop === "turn_complete" && o!.after.attack),
+    );
+    return alternatives.map((o) => {
+      const { before, after } = o.outlook!;
+      const components = positionDelta(
+        context,
+        before,
+        comparable ? after : before,
+      );
+      if (comparable)
+        components.abilities = Math.round(abilityValue(context, o) / 3);
+      return { value: totalPosition(components), components };
+    });
+  }
   const rows = alternatives.map((o) => assess(context, o));
   return rows.map(({ parts, slack }, index) => {
     const o = alternatives[index]!;

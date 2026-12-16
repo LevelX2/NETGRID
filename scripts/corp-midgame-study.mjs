@@ -46,6 +46,16 @@ export function sample(seed, windows, preferred) {
                 (options[r].role === options[j].role) ===
                   (preferred === "within"),
               ),
+              Number(
+                [options[r], options[j]].some(
+                  (o) => o.outlook?.unlocked?.length > 0,
+                ),
+              ),
+              Number(
+                [options[r], options[j]].some(
+                  (o) => o.outlook?.steps.length >= 3,
+                ),
+              ),
               Number(!!options[r].liquidation || !!options[j].liquidation),
               Number(!!bindings[j].alternativeSite),
               Number(!!bindings[j].additionalDefense),
@@ -90,10 +100,12 @@ export function midgameStudy(dir, mode) {
     has = (f) => existsSync(join(dir, f));
   const { head, starts, sources, featureSet } = data("Serie.json"),
     manifest = sha(bytes("Serie.json"));
+  const outlook = featureSet === "corp-strategy-portfolio-v3";
+  const portfolio = outlook || featureSet === "corp-strategy-portfolio-v2";
   assert(
     featureSet === undefined ||
       featureSet === "corp-midgame-abilities-v1" ||
-      featureSet === "corp-strategy-portfolio-v2",
+      portfolio,
     "midgame:unknown_features",
   );
   const { train, evaluate, vectors } = featureSet ? abilities : midgame;
@@ -178,10 +190,8 @@ export function midgameStudy(dir, mode) {
       }
       assert.equal(w.x.context.position.turnSerial, w.turn);
       assert.deepEqual(w.x.alternatives, c.options);
-      assert.equal(
-        w.x.portfolio === true,
-        featureSet === "corp-strategy-portfolio-v2",
-      );
+      assert.equal(w.x.portfolio === true, portfolio);
+      assert(w.x.alternatives.every((o) => !!o.outlook === outlook));
       vectors(w.x);
       const values =
         k === "M"
@@ -199,9 +209,7 @@ export function midgameStudy(dir, mode) {
         sample(
           g.seed,
           v.main,
-          featureSet === "corp-strategy-portfolio-v2"
-            ? contrast(g, decks.pairs)
-            : undefined,
+          portfolio ? contrast(g, decks.pairs) : undefined,
         ),
         proof.pick,
       );
