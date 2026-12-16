@@ -17,6 +17,19 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.scopedFortExposureResolved === true &&
+    isCardDefinitionId(legalAction.payload.sourceDefinitionId)
+  ) {
+    context.scopedFortExposureResolved = true;
+    context.scopedFortExposureSourceDefinitionId =
+      legalAction.payload.sourceDefinitionId;
+    context.scopedFortExposureCount = legalAction.payload.revealedCount;
+    context.publicRevealDefinitionIds =
+      legalAction.payload.publicRevealDefinitionIds;
+    context.exposedServerIds = legalAction.payload.exposedServerIds;
+    context.exposedPositionKeys = legalAction.payload.exposedPositionKeys;
+  }
+  if (
     legalAction.payload?.runStartSelfIceMoved === true &&
     isCardDefinitionId(legalAction.payload.runStartSelfIceSourceDefinitionId)
   ) {

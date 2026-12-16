@@ -1240,4 +1240,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1028, "move_source_ice_to_rezzed_wall_fort_at_run_start"],
   [1028, "subroutine_end_the_run"],
   [1028, "subroutine_net_damage"],
+  [1071, "abilities_on_play_expose_all_ice_one_fort"],
 ];

@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
+      "scopedFortExposure": "{source} : {count, plural, =0 {Aucune carte n’est exposée} one {# carte est exposée} other {# cartes sont exposées}}.",
       "runStartSelfIceMoved": "{source} se déplace pour 1 crédit à la position extérieure d’un autre fort.",
       "runStartSelfIceMovedRevealed": "{source} se déplace pour 1 crédit à l’extérieur d’un autre fort. Il est révélé mais reste non activé.",
       "installedIceSwap": "{source} : la Corpo échange deux ICE installés.",

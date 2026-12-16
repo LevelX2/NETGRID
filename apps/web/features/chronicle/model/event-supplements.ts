@@ -65,6 +65,16 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (p.scopedFortExposureResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["scopedFortExposureSourceDefinitionId"]),
+    );
+    const count = firstNumber(p, ["scopedFortExposureCount"]);
+    if (source && count !== undefined) {
+      outcomes.push(t("details.scopedFortExposure", { source, count }));
+      hasCompactOutcomes = true;
+    }
+  }
   if (p.runStartSelfIceMoved === true) {
     const source = name(
       firstDefinitionId(p, ["runStartSelfIceSourceDefinitionId"]),

@@ -547,7 +547,7 @@ export type ExposeInstalledCardEffectImplementation = {
 export type ExposeInstalledCardsEffectImplementation = {
   kind: "expose_installed_cards";
   targets: "chosen_installed_corp_cards";
-  scope?: "any_installed" | "single_data_fort";
+  scope?: "any_installed" | "single_data_fort" | "all_ice_single_fort";
   min: number;
   max: number;
   visibility: Extract<EventVisibilityClass, "public">;

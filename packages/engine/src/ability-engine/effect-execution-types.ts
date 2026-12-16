@@ -155,7 +155,7 @@ export type CardEffectExecutionContext = {
   startExposeInstalledCards?: (
     min: number,
     max: number,
-    scope?: "any_installed" | "single_data_fort",
+    scope?: "any_installed" | "single_data_fort" | "all_ice_single_fort",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachFort?: () => CardEffectHiddenInfoResult;
   startShowHqAgendasForCredits?: (

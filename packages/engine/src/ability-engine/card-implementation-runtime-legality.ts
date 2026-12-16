@@ -51,9 +51,10 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
-      return (
-        deps.exposeInstalledCorpCardTargets(state, "any_installed").length > 0
-      );
+      return effect.scope === "all_ice_single_fort"
+        ? state.corp.servers.length > 0
+        : deps.exposeInstalledCorpCardTargets(state, "any_installed").length >
+            0;
     if (effect.kind === "expose_outermost_ice_each_fort")
       return deps.outermostIceEachDataFortExposeCount(state) > 0;
     if (effect.kind === "search_trash_to_grip")
