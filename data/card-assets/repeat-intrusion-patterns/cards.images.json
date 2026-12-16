@@ -3,9 +3,9 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "1f15952d09bdc1be4dbd7b545bb456f65c96e17069ddcfd56baf130b1f8c795c",
+    "artworkManifest": "3111e6b811961de840a5c3b7488aef5ce027fa63fee9607c003fe444976b49f5",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "394a3ac389ab7855ee55877700d7782a9f5aff359e3d9a9dcd7c733604e106ad",
+    "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
   },
   "renderProvenance": {
@@ -1549,6 +1549,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-75823cdec6f7ff2e.webp",
         "sha256": "75823cdec6f7ff2ee549d9a682cdbb2ff7362c8ebedbd18ece2e3b743f5a0645"
+      }
+    },
+    {
+      "cardId": 1271,
+      "printingId": "repeat_intrusion_patterns_rip-r070",
+      "printedSpecSHA256": "0340a576484caeb813b729d2403cd7dab19c43aaa7748e6cd0de7fa00d459e79",
+      "title": { "de": "Der europäische Schauplatz", "en": "The EuroTheater" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-de-6ac384642f3ce1b1.webp",
+        "sha256": "6ac384642f3ce1b1b95fbf63c62c224063b146dbfbed3df51eb4a0a56b1c133a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-en-fde9ade8323a14a5.webp",
+        "sha256": "fde9ade8323a14a5be2144295a3bf68ae386777ed6c27dbbc1f0a19feb0199f6"
       }
     }
   ]

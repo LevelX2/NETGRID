@@ -1,3 +1,4 @@
+import { territorySearchFacts } from "../../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../../actions/runner-hardware-salvage-facts";
 import { discardPriceHqInspectionFacts } from "../../actions/discard-price-hq-inspection-facts";
 import { isRunnerHardwareBundleAction } from "../../runner/hand-development/hardware-install-bundle-development";
@@ -1020,6 +1021,13 @@ export function runnerActionDispositions(
     }
   }
   for (const action of input.legalActions) {
+    const territorySearch = territorySearchFacts(input, action);
+    if (territorySearch && !developmentOwnedActionIds.has(action.actionId))
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        "runner_territory_search_no_plausible_targets",
+      );
     const salvage = runnerHardwareSalvageFacts(input, action);
     if (salvage && !developmentOwnedActionIds.has(action.actionId)) {
       add(

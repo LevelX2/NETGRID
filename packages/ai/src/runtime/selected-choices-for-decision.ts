@@ -1,3 +1,5 @@
+import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
+import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
 import {
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
@@ -629,6 +631,51 @@ export function selectedChoicesForDecision(
       choice.source === "runner_start.private_inspection_stack_view")
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_start.territory_upkeep"
+  ) {
+    const price = selectableOptions[0]?.metadata?.creditCost;
+    if (
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price < 1 ||
+      !selectableOptions.some((o) => o.id === "trash")
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Territory upkeep lacks its exact cost or disposal option.",
+      );
+    return resolved(
+      [
+        selectableOptions.some((o) => o.id === "pay") &&
+        input.playerView.own.credits >= price &&
+        input.playerView.own.stackOrRdCount > 1
+          ? "pay"
+          : "trash",
+      ],
+      "runner_territory_upkeep_exact_legal_choice",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.kind === "select_cards" &&
+    choice.source.startsWith("p3_37.search_stack_to_grip:") &&
+    choice.cardSearchPresentation?.sourceZone === "stack" &&
+    (choice.cardSearchPresentation.selectableFilter === "resource" ||
+      choice.cardSearchPresentation.selectableFilter === "hardware") &&
+    choice.sourceCardDefinitionId !== undefined &&
+    territorySearchSourceDefinition(choice.sourceCardDefinitionId)
+  )
+    return resolved(
+      pickTerritorySearch(
+        input,
+        selectableOptions,
+        choice.cardSearchPresentation.selectableFilter,
+      ),
+      "bound_territory_search_selection",
+    );
   if (input.side === "corp" && choice.source === "corp.ordered_hq_on_rd")
     return resolved(
       orderedHqOnRdChoices(input, selectableOptions),
@@ -3619,4 +3666,8 @@ function choiceCardInstanceId(option: PendingChoiceOptions[number]): string {
   if (typeof option.value === "string" && option.value.length > 0)
     return option.value;
   return option.id.startsWith("card_") ? option.id.slice(5) : option.id;
+}
+
+function territorySearchSourceDefinition(id: number) {
+  return territoryPlanningCard(id)?.engine.runnerTerritory !== undefined;
 }

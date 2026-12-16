@@ -94,6 +94,48 @@ export function applyCardImplementationEffectSemantics(
       ],
     };
   }
+  const territorySearchFilter = action.payload?.cardImplementationSearchFilter;
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "search_stack_to_grip" &&
+    (territorySearchFilter === "resource" ||
+      territorySearchFilter === "hardware") &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const def = planningCardByDefinitionId(candidate.sourceDefinitionId);
+    const ability = def?.engine.abilities?.find(
+      (a) =>
+        a.kind === "activated" &&
+        canonicalCapabilityId(
+          candidate.sourceDefinitionId!,
+          a.capabilityKey,
+        ) === action.abilityRef?.sourceAbilityId,
+    );
+    if (
+      def?.engine.runnerTerritory &&
+      ability?.effects.some(
+        (effect) =>
+          effect.kind === "search_stack_to_grip" &&
+          effect.filter === territorySearchFilter &&
+          effect.revealToCorp,
+      )
+    ) {
+      return {
+        ...candidate,
+        semanticActionType: "card_ability.trigger",
+        primaryProjectionStatus: "projected",
+        confidence: "high",
+        projectionIssues: candidate.projectionIssues.filter(
+          (i) =>
+            i !== "ability_unresolved" && i !== "target_context_unavailable",
+        ),
+        evidence: [
+          ...candidate.evidence,
+          "A legal Territory activation opens a private filtered stack search",
+        ],
+      };
+    }
+  }
   const paidSourceDisposition = corpSourceResourceTrashProfile(action);
   if (paidSourceDisposition) {
     return {

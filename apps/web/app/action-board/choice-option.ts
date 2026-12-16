@@ -479,6 +479,16 @@ export function choiceOptionPresentationLabel(
     option.metadata?.optionKind === "overload_without_targets"
   )
     return actionPresentationText(locale, "choiceHqBottomOverloadZero");
+  if (choice.presentationKey === "runner_territory_upkeep") {
+    if (option.value === "pay") {
+      const cost = option.metadata?.creditCost;
+      if (typeof cost !== "number")
+        throw Error("territory_upkeep_display_cost_missing");
+      return actionPresentationText(locale, "choiceTerritoryPay", { cost });
+    }
+    if (option.value === "trash")
+      return actionPresentationText(locale, "choiceTerritoryTrash");
+  }
   const data = optionContext(
     choice,
     option,

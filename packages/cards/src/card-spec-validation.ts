@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerTerritory",
   "runnerDiscardHardwareSalvage",
   "runnerCorpTrashReward",
   "runnerCoreDamageRepair",
@@ -811,6 +812,25 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerTerritory !== undefined) {
+    const path = "$cardSpec.engine.runnerTerritory";
+    const rule = closedObject(
+      engine.runnerTerritory,
+      new Set(["kind", "immuneToCorpTrash", "upkeepCredits"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "replace_older_territories" ||
+      rule.immuneToCorpTrash !== true ||
+      (rule.upkeepCredits !== undefined &&
+        (typeof rule.upkeepCredits !== "number" ||
+          !Number.isSafeInteger(rule.upkeepCredits) ||
+          rule.upkeepCredits < 1))
+    )
+      invalid(path, "invalid public Runner Territory family");
   }
   if (engine.runnerDiscardHardwareSalvage !== undefined) {
     const path = "$cardSpec.engine.runnerDiscardHardwareSalvage";

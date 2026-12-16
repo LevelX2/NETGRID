@@ -779,6 +779,32 @@ function handleCardImplementationSearchToGripChoice(
     )
       throw Error("bounded_stack_search_source_changed");
   }
+  if (selection.sourceZone === "stack") {
+    const source = state.cardInstances[selection.sourceCardId];
+    const model =
+      source && cardImplementationForDefinitionId(source.definitionId);
+    if (
+      model?.runnerTerritory &&
+      (!source ||
+        !state.runner.rig.resources.includes(source.instanceId) ||
+        choice.sourceCardInstanceId !== source.instanceId ||
+        choice.sourceCardDefinitionId !== source.definitionId ||
+        !model.abilities?.some(
+          (a) =>
+            a.kind === "activated" &&
+            a.effects.some(
+              (e) =>
+                e.kind === "search_stack_to_grip" &&
+                e.filter === selection.filter &&
+                e.revealToCorp &&
+                e.shuffleAfterwards,
+            ),
+        ) ||
+        !selection.revealToCorp ||
+        !selection.shuffleNeeded)
+    )
+      throw Error("territory_stack_search_source_unbound");
+  }
   const move = applyResolvedSearchToGripMoves({
     selection,
     sourceCardIds:
@@ -798,7 +824,8 @@ function handleCardImplementationSearchToGripChoice(
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
-    ...(selection.filter === "cyberpunk_resource"
+    ...(selection.filter === "cyberpunk_resource" ||
+    selection.filter === "resource"
       ? { searchFilter: selection.filter }
       : {}),
   };

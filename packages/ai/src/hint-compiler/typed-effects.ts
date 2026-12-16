@@ -859,6 +859,7 @@ export function appendGenericAbilityEffect(
         "non_icebreaker_program",
         "hardware",
         "cyberpunk_resource",
+        "resource",
         "any_card",
       ].includes(effect.filter) ||
       effect.shuffleAfterwards !== true ||

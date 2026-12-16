@@ -1,3 +1,4 @@
+import { territorySearchFacts } from "../actions/territory-search-facts";
 import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
 import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
 import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
@@ -625,6 +626,13 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (
+    territorySearchFacts(input, action) &&
+    quoted.clickCost === 1 &&
+    quoted.creditCost === 0 &&
+    extras.length === 0
+  )
+    return { liquidCreditCost: 0, boundaryKind: "private_observation" };
   if (action.payload?.runnerDiscardHardwareSalvage === true) {
     const q = runnerHardwareSalvageFacts(input, action);
     if (

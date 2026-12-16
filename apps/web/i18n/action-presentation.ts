@@ -502,6 +502,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPrepareIceReserveHq: "Place {card} from HQ as a spare part",
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
+  choiceTerritoryUpkeep: "Pay upkeep or trash the Territory",
+  choiceTerritoryResourceSearch:
+    "Find a resource in your stack, then reveal it.",
+  choiceTerritoryPay: "Pay {cost} credits",
+  choiceTerritoryTrash: "Trash the Territory",
   choicePromptHardwareSearch:
     "Search the stack for hardware costing at most {amount} credits?",
   choicePromptHardwareInstall:
@@ -1307,6 +1312,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "{card} aus HQ als Ersatzteil einlagern",
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
+  choiceTerritoryUpkeep: "Unterhalt zahlen oder das Territorium trashen",
+  choiceTerritoryResourceSearch:
+    "Suche eine Ressource im Stack und zeige sie vor.",
+  choiceTerritoryPay: "{cost} Credits zahlen",
+  choiceTerritoryTrash: "Territorium trashen",
   choicePromptHardwareSearch:
     "Den Stack nach Hardware für höchstens {amount} Credits durchsuchen?",
   choicePromptHardwareInstall:
@@ -2123,6 +2133,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPrepareIceReserveHq: "Stocker {card} du QG comme pièce de rechange",
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
+  choiceTerritoryUpkeep: "Payer l’entretien ou effacer le territoire",
+  choiceTerritoryResourceSearch:
+    "Cherchez une ressource dans la pile, puis révélez-la.",
+  choiceTerritoryPay: "Payer {cost} crédits",
+  choiceTerritoryTrash: "Effacer le territoire",
   choicePromptHardwareSearch:
     "Chercher dans la pile du matériel coûtant au maximum {amount} crédits ?",
   choicePromptHardwareInstall: "Quel matériel installer gratuitement ?",

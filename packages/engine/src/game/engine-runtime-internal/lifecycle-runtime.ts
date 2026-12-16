@@ -1,3 +1,4 @@
+import { isRunnerTerritory } from "../turn/runner-territory";
 import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
   trashRunnerInstalledProgram,
@@ -71,6 +72,11 @@ export function createLifecycleRuntime(
     cardId: CardInstanceId,
     legalAction?: LegalAction,
   ): void {
+    if (
+      (legalAction?.side ?? state.activeSide) === "corp" &&
+      isRunnerTerritory(state, cardId)
+    )
+      return;
     const definition = deps.definitionFor(state, cardId);
     const sourceInstance = deps.mustInstance(state.cardInstances, cardId);
     if (

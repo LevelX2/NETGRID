@@ -17,6 +17,7 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1102: "Ressource im Stack suchen",
   4: "Run beenden",
   8: "Als Agenda werten",
   36: "ICE-Stärke verdoppeln",
@@ -198,6 +199,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1102: "Search your stack for a resource",
   4: "Data Fort Remapping: End the run",
   36: "Sterdroid: double ICE strength",
   37: "Sterdroid: double ICE strength",
@@ -303,6 +305,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1102: "Chercher une ressource dans la pile",
   4: "Data Fort Remapping : Mettre fin au piratage",
   36: "Sterdroid : doubler la force de la glace",
   37: "Sterdroid : doubler la force de la glace",
