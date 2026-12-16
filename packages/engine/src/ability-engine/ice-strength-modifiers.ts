@@ -1,3 +1,4 @@
+import { effectiveIceRunSubroutines } from "../game/run/effective-ice-run-subroutines";
 import {
   extraNonStrengthIceSubtypes,
   filterIceStrengthIncrease,
@@ -71,6 +72,7 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
         modifier.appliesTo.sameServerAsSource === true ||
         modifier.appliesTo.sourceCardOnly === true ||
         modifier.appliesTo.position !== undefined ||
+        modifier.appliesTo.subroutineComposition !== undefined ||
         modifier.repeat !== undefined ||
         modifier.appliesTo.side !== "corp" ||
         modifier.appliesTo.cardType !== "ice" ||
@@ -186,6 +188,14 @@ function iceStrengthModifierAppliesToIce(
     )
   )
     return false;
+  if (modifier.appliesTo.subroutineComposition === "all_trace") {
+    const subroutines = effectiveIceRunSubroutines(state, iceId, iceDefinition);
+    if (
+      subroutines.length === 0 ||
+      subroutines.some((subroutine) => subroutine.type !== "initiate_trace")
+    )
+      return false;
+  }
   return sameServerAsSourceApplies(
     state,
     sourceCardInstanceId,

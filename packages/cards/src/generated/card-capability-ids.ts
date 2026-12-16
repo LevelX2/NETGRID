@@ -1244,4 +1244,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1072, "abilities_on_play_expose_one_per_distinct_fort"],
   [1007, "action_expose_concealed_runner_resource"],
   [1007, "pay_five_tag_tagged_runner"],
+  [1012, "corp_utility_recurring_trace_credit_pool_bit"],
 ];

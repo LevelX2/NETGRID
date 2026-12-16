@@ -3903,6 +3903,7 @@ function assertIceStrengthModifierBindings(value: unknown): void {
         "encounteredOnly",
         "sourceCardOnly",
         "position",
+        "subroutineComposition",
       ]),
       `${path}.appliesTo`,
     );
@@ -3933,6 +3934,24 @@ function assertIceStrengthModifierBindings(value: unknown): void {
         appliesTo.position,
         ["outermost", "innermost", "only"],
         `${path}.appliesTo.position`,
+      );
+    if (
+      appliesTo.subroutineComposition !== undefined &&
+      (appliesTo.subroutineComposition !== "all_trace" ||
+        modifier.operation !== "increase" ||
+        modifier.activeWhile !== "rezzed" ||
+        modifier.sourceZone !== "corp_root" ||
+        modifier.visibility !== "public" ||
+        appliesTo.side !== "corp" ||
+        appliesTo.cardType !== "ice" ||
+        !Number.isSafeInteger(modifier.amount) ||
+        Number(modifier.amount) <= 0 ||
+        modifier.repeat !== undefined ||
+        modifier.duringBoundTemporaryEncounter !== undefined)
+    )
+      invalid(
+        path,
+        "trace-only strength requires a public positive bonus from a rezzed Corp root",
       );
     if (modifier.repeat !== undefined) {
       const repeat = closedObject(

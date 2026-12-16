@@ -125,7 +125,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-C012 · Krumz’ Braut / Bride of Krumz
 
-**Node – AI** · Rez 2 · Trashkosten 3 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 3
+**Node – AI** · Rez 2 · Trashkosten 3 · Common · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 3
 
 **DE** Lege beim Rezzen dieser Karte [1] aus der Bank darauf. Verwende diesen Credit nur für Traces. Wenn du ihn ausgibst, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank.<br>
 Alle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.
