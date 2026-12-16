@@ -87,6 +87,13 @@ export function startRunForCardImplementation(
       state.cardInstances[sourceCardId]?.controller !== "runner")
   )
     throw Error("RUN_ENCOUNTER_STRENGTH_SOURCE_UNBOUND");
+  if (
+    options.runnerCreditRepaymentAtRunEnd &&
+    (!sourceCardId ||
+      legalAction.abilityRef?.sourceCardInstanceId !== sourceCardId ||
+      state.cardInstances[sourceCardId]?.owner !== "runner")
+  )
+    throw Error("run_credit_repayment_source_unbound");
   let rezLockedIceId: CardInstanceId | undefined;
   if (options.lockChosenIceRezForRun) {
     const p = legalAction.payload;
@@ -210,6 +217,17 @@ export function startRunForCardImplementation(
       ...(options.successfulRunServerOverride
         ? {
             successfulRunServerOverride: options.successfulRunServerOverride,
+          }
+        : {}),
+      ...(options.runnerCreditRepaymentAtRunEnd
+        ? {
+            runnerCreditRepaymentsAtRunEnd: [
+              {
+                ...options.runnerCreditRepaymentAtRunEnd,
+                sourceCardInstanceId: sourceCardId!,
+                sourceDefinitionId: requireSourceDefinitionId(),
+              },
+            ],
           }
         : {}),
       ...(options.successfulRunFortIceStrengthReduction

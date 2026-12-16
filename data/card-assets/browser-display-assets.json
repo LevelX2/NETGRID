@@ -6391,6 +6391,22 @@
             }
           },
           {
+            "cardId": 1197,
+            "printingId": "repeat_intrusion_patterns_rip-r020",
+            "title": {
+              "de": "Celeritine™-Booster",
+              "en": "Celeritine™ Booster"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-en-6310f589a0fc39f7.webp",
+              "sha256": "6310f589a0fc39f73a102ce35282f5556d5daf94cf2fa9e526d94bf85007158c"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-de-3d54911bc10e8bce.webp",
+              "sha256": "3d54911bc10e8bce0816de80a43a7c2dd89a45ec616b1988dee6f5eee1eb70ba"
+            }
+          },
+          {
             "cardId": 1198,
             "printingId": "repeat_intrusion_patterns_rip-r021",
             "title": {

@@ -340,6 +340,15 @@ export function deterministicOnPlayResourcePayload(
           ...(makeRunEffect.eventApproachIceExposeBeforeRez
             ? { eventApproachIceExposeBeforeRez: true }
             : {}),
+          ...(makeRunEffect.runnerCreditRepaymentAtRunEnd
+            ? {
+                runnerRunRepaymentDue:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd.credits,
+                runnerRunRepaymentMeatDamage:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd
+                    .unpreventableMeatDamage,
+              }
+            : {}),
           ...(makeRunEffect.runTemporaryCredits
             ? { runTemporaryCredits: makeRunEffect.runTemporaryCredits.amount }
             : {}),

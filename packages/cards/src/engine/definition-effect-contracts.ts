@@ -835,6 +835,10 @@ export type MakeRunEffectImplementation = {
     | "runner_gain_agenda_point"
     | "reveal_rd_until_agenda_store_in_hq"
     | "reduce_fort_ice_strength_for_turn";
+  runnerCreditRepaymentAtRunEnd?: {
+    credits: number;
+    unpreventableMeatDamage: number;
+  };
   successfulRunFortIceStrengthReduction?: { serverId: "rd"; amount: number };
   conditionalAccessBonus?: {
     kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";

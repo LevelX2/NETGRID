@@ -26,6 +26,13 @@ export function actionHasImmediateCreditGain(action: LegalAction): boolean {
 export function exactImmediateCreditGainAmount(
   action: LegalAction,
 ): number | undefined {
+  // A pre-run credit advance can fund that run but is not permanent income.
+  if (
+    typeof action.payload?.runnerRunRepaymentDue === "number" &&
+    Number.isSafeInteger(action.payload.runnerRunRepaymentDue) &&
+    action.payload.runnerRunRepaymentDue > 0
+  )
+    return undefined;
   const quoted = action.payload?.gainCreditsAmount;
   const resolved = action.payload?.gainedCredits;
   if (

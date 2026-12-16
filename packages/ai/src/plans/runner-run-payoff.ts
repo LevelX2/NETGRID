@@ -43,6 +43,24 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       evaluation.actionId === candidate.actionId &&
       evaluation.targetServerId === serverId,
   );
+  if (route?.runActionProjection.runRepayment) {
+    const advance = route.runActionProjection.runRepayment;
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    return (
+      input.playerView.own.gripOrHq.length > advance.meatDamage &&
+      route.pathPassability === "reachable" &&
+      route.routeQuote?.reachability === "guaranteed_access" &&
+      ordinary !== undefined &&
+      (ordinary.pathPassability !== "reachable" ||
+        ordinary.routeQuote?.reachability !== "guaranteed_access") &&
+      (route.accessPayoff === "agenda" || route.accessPayoff === "score_threat")
+    );
+  }
   const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
   if (route && rezLockPosition !== undefined) {
     const locked = server.ice[rezLockPosition - 1];

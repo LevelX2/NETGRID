@@ -75,6 +75,32 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.agendaDeclinedVoluntarily", { source }));
     hasCompactOutcomes = true;
   }
+  const repaymentSources = s("runRepaymentSourceDefinitionIds");
+  if (repaymentSources) {
+    const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);
+    const source = sourceIds.map((id) => name(id)).join(" + ");
+    const due = n("runRepaymentCreditsDue");
+    const paid = n("runRepaymentCreditsPaid");
+    const short = n("runRepaymentCreditsShortfall");
+    const meat = n("runRepaymentMeatDamage");
+    if (
+      !source ||
+      due === undefined ||
+      paid === undefined ||
+      short === undefined ||
+      meat === undefined ||
+      [due, paid, short, meat].some((x) => !Number.isSafeInteger(x) || x < 0) ||
+      due <= 0 ||
+      paid + short !== due
+    )
+      throw Error("chronicle_run_repayment_receipt_invalid");
+    outcomes.push(t("details.runCreditRepayment", { source, due, paid }));
+    if (short > 0)
+      outcomes.push(t("details.runCreditRepaymentShort", { amount: short }));
+    if (meat > 0)
+      outcomes.push(t("details.runCreditRepaymentDamage", { amount: meat }));
+    hasCompactOutcomes = true;
+  }
   const fortDebuffSource = firstDefinitionId(p, [
     "fortIceStrengthTurnSourceDefinitionId",
   ]);
