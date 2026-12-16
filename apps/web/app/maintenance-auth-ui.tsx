@@ -27,6 +27,10 @@ export type MaintenanceAuthStatus =
   | "error";
 
 export type MaintenanceAuthController = {
+  accountAdmin?: boolean;
+  internet?: boolean;
+  loginName?: string;
+  csrfToken?: string;
   status: MaintenanceAuthStatus;
   message: string;
   request(path: string, init?: RequestInit): Promise<Response>;
@@ -38,6 +42,9 @@ export type MaintenanceAuthController = {
 };
 
 type AuthPayload = {
+  accountAdmin?: boolean;
+  internet?: boolean;
+  loginName?: string;
   csrfToken?: string;
   error?: { code?: string; message?: string };
 };
@@ -81,6 +88,7 @@ export function useMaintenanceAuth(
   const [status, setStatus] = useState<MaintenanceAuthStatus>("checking");
   const [message, setMessage] = useState("");
   const [csrfToken, setCsrfToken] = useState("");
+  const [identity, setIdentity] = useState<AuthPayload>({});
   const [checkVersion, setCheckVersion] = useState(0);
 
   useEffect(() => {
@@ -98,6 +106,11 @@ export function useMaintenanceAuth(
       .then(({ response, payload }) => {
         if (closed) return;
         if (response.ok && payload.csrfToken) {
+          setIdentity({
+            accountAdmin: payload.accountAdmin === true,
+            internet: payload.internet === true,
+            loginName: payload.loginName ?? "",
+          });
           setCsrfToken(payload.csrfToken);
           setStatus("authenticated");
           return;
@@ -142,7 +155,13 @@ export function useMaintenanceAuth(
       headers,
       credentials: "include",
     });
-    if (response.status === 401) {
+    if (
+      response.status === 401 &&
+      identity.accountAdmin &&
+      !path.startsWith("/api/account/")
+    )
+      window.location.replace("/");
+    if (response.status === 401 && !identity.accountAdmin) {
       setCsrfToken("");
       setStatus("unauthenticated");
     }
@@ -170,15 +189,21 @@ export function useMaintenanceAuth(
   };
 
   const logout = async () => {
-    const response = await request("/api/storage/maintenance/auth/logout", {
-      method: "POST",
-    });
+    const response = await request(
+      identity.accountAdmin
+        ? "/api/account/logout"
+        : "/api/storage/maintenance/auth/logout",
+      {
+        method: "POST",
+      },
+    );
     if (!response.ok) {
       const payload = (await response.json()) as AuthPayload;
       throw new Error(
         localizedAuthError(payload.error?.code, t("errors.signOutFailed")),
       );
     }
+    if (identity.accountAdmin) window.location.replace("/");
     setCsrfToken("");
     setStatus("unauthenticated");
   };
@@ -187,16 +212,22 @@ export function useMaintenanceAuth(
     currentPassword: string,
     newPassword: string,
   ) => {
-    const response = await request("/api/storage/maintenance/auth/password", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
+    const response = await request(
+      identity.accountAdmin
+        ? "/api/account/password"
+        : "/api/storage/maintenance/auth/password",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      },
+    );
     const payload = (await response.json()) as AuthPayload;
     if (!response.ok)
       throw new Error(
         localizedAuthError(payload.error?.code, t("errors.changeFailed")),
       );
+    if (identity.accountAdmin) window.location.replace("/");
     setCsrfToken("");
     setStatus("unauthenticated");
   };
@@ -218,6 +249,8 @@ export function useMaintenanceAuth(
   };
 
   return {
+    ...identity,
+    csrfToken,
     status,
     message,
     request,
@@ -410,49 +443,55 @@ export function MaintenanceSecurityControls({
     <div style={securityControls}>
       <LocaleSelect className="maintenanceLocaleSelect" />
       {children}
-      <details style={securityDetails}>
-        <summary style={securitySummary}>
-          <KeyRound size={15} aria-hidden="true" /> {t("changePassword")}
-        </summary>
-        <form
-          style={securityForm}
-          onSubmit={(event) => void changePassword(event)}
-        >
-          <input
-            type="text"
-            autoComplete="username"
-            value="maintenance-admin"
-            readOnly
-            hidden
-          />
-          <MaintenancePasswordInput
-            aria-label={t("currentPassword")}
-            disabled={busy}
-            autoComplete="current-password"
-            placeholder={t("currentPassword")}
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-            style={securityInput}
-          />
-          <MaintenancePasswordInput
-            aria-label={t("newPassword")}
-            disabled={busy}
-            autoComplete="new-password"
-            placeholder={t("newPassword")}
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            style={securityInput}
-          />
-          {message ? <small style={securityMessage}>{message}</small> : null}
-          <button
-            type="submit"
-            style={authButton}
-            disabled={busy || !currentPassword || !newPassword}
+      {auth.accountAdmin ? (
+        <a href="/" style={authButton}>
+          {t("backToGame")}
+        </a>
+      ) : (
+        <details style={securityDetails}>
+          <summary style={securitySummary}>
+            <KeyRound size={15} aria-hidden="true" /> {t("changePassword")}
+          </summary>
+          <form
+            style={securityForm}
+            onSubmit={(event) => void changePassword(event)}
           >
-            {busy ? t("changing") : t("changePassword")}
-          </button>
-        </form>
-      </details>
+            <input
+              type="text"
+              autoComplete="username"
+              value="maintenance-admin"
+              readOnly
+              hidden
+            />
+            <MaintenancePasswordInput
+              aria-label={t("currentPassword")}
+              disabled={busy}
+              autoComplete="current-password"
+              placeholder={t("currentPassword")}
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              style={securityInput}
+            />
+            <MaintenancePasswordInput
+              aria-label={t("newPassword")}
+              disabled={busy}
+              autoComplete="new-password"
+              placeholder={t("newPassword")}
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              style={securityInput}
+            />
+            {message ? <small style={securityMessage}>{message}</small> : null}
+            <button
+              type="submit"
+              style={authButton}
+              disabled={busy || !currentPassword || !newPassword}
+            >
+              {busy ? t("changing") : t("changePassword")}
+            </button>
+          </form>
+        </details>
+      )}
       <button
         type="button"
         style={authButton}
@@ -473,6 +512,7 @@ export function MaintenanceReauthenticationDialog({
   onCancel: () => void;
   onConfirm: (password: string) => Promise<void>;
 }) {
+  const identity = useContext(MaintenanceSessionContext);
   const t = useTranslations("Maintenance.auth");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -513,14 +553,18 @@ export function MaintenanceReauthenticationDialog({
         </button>
         <KeyRound size={26} aria-hidden="true" />
         <h2 id="maintenance-reauth-title" style={authTitle}>
-          {t("confirmPassword")}
+          {t(
+            identity?.accountAdmin
+              ? "confirmAccountPassword"
+              : "confirmPassword",
+          )}
         </h2>
         <p style={authText}>{label}</p>
         <form style={authForm} onSubmit={(event) => void submit(event)}>
           <input
             type="text"
             autoComplete="username"
-            value="maintenance-admin"
+            value={identity?.loginName ?? "maintenance-admin"}
             readOnly
             hidden
           />
@@ -528,7 +572,11 @@ export function MaintenanceReauthenticationDialog({
             autoFocus
             disabled={busy}
             autoComplete="current-password"
-            aria-label={t("confirmPassword")}
+            aria-label={t(
+              identity?.accountAdmin
+                ? "confirmAccountPassword"
+                : "confirmPassword",
+            )}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             style={authInput}

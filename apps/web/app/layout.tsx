@@ -1,3 +1,4 @@
+import { PrivateAccess } from "../features/account/PrivateAccess";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
@@ -26,6 +27,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const privateAccess =
+    process.env.NETGRID_DEPLOYMENT_PROFILE === "private_internet";
   const cookieStore = await cookies();
   const locale = normalizeAppLocale(
     cookieStore.get(APP_LOCALE_COOKIE_NAME)?.value,
@@ -37,6 +40,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      data-netgrid-account-required={privateAccess ? "true" : undefined}
       data-netgrid-server-origin={configuredServerHttp()}
       data-netgrid-build={`${NETGRID_BUILD_INFO.productVersion}/${NETGRID_BUILD_INFO.buildNumber}/${NETGRID_BUILD_INFO.commit}`}
     >
@@ -45,7 +49,11 @@ export default async function RootLayout({
           <CardImageCollectionRevisionProvider
             revision={cardImageCollectionRevision}
           >
-            {children}
+            {privateAccess ? (
+              <PrivateAccess>{children}</PrivateAccess>
+            ) : (
+              children
+            )}
           </CardImageCollectionRevisionProvider>
         </AppIntlProvider>
       </body>

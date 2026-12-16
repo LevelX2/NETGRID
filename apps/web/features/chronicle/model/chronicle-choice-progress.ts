@@ -66,6 +66,31 @@ export function chronicleChoiceProgressProjection(
       eventOverridesById[previous.eventId] = { ...current, publicPayload };
     };
 
+    const step = progress.maintenanceCompletionChanges?.[0];
+    const next = outcome.maintenanceCompletionChanges?.[0];
+    if (
+      progress.maintenanceCompletionChanges?.length === 1 &&
+      step?.serverId &&
+      step.serverId === next?.serverId &&
+      step.sourceDefinitionId === next.sourceDefinitionId &&
+      (outcome.actionType ?? result.type) === "resolve_choice"
+    ) {
+      if (
+        step.status === "hardware_opened" &&
+        (next.status === "hardware_searching" ||
+          next.status === "hardware_declined")
+      ) {
+        // The offer may share the paid run start. Only remove the prompt.
+        removePrompt("maintenanceCompletionChanges");
+      } else if (
+        step.status === "hardware_searching" &&
+        (next.status === "hardware_installed" ||
+          next.status === "hardware_not_found")
+      ) {
+        supersededByEventId[previous.eventId] = result.eventId;
+      }
+    }
+
     // A successful run can open the replacement window on the paid run
     // action itself. Carry its ordinal through the hidden steps to the result.
     if (

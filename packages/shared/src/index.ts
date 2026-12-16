@@ -507,6 +507,8 @@ export {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
 } from "./api-contracts";
 export type {
+  ApiAdminInvitation,
+  ApiInvitationAction,
   ApiAccountActivePublicMatchIds,
   ApiAccountMatchHistory,
   ApiAccountMatchHistoryEntry,

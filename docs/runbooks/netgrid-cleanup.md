@@ -9,9 +9,20 @@ gespeicherte Einstellung geliefert hat. Eine beschädigte Richtlinie stoppt
 die Bereinigung mit `storage_config_invalid`. Ein fehlender Aktivierungsstatus
 im Speicherauftrag führt zu `cleanup_policy_invalid`.
 
-Im lokalen und privaten LAN-Betrieb prüft der Server beim Start und stündlich
-die gespeicherte Richtlinie. Im Profil `private_internet` läuft dieser Timer
-nicht. Bei einer Prüfung sind der aktuelle Datenbankpfad, der gespeicherte
+Der Server prüft in `local`, `private_lan` und `private_internet` beim Start
+und stündlich die gespeicherte Richtlinie. Die Aufbewahrung zählt ab
+`matches.updated_at` in vollen 24-Stunden-Zeiträumen. Erst nach Filterung
+nach Zustand, Alter und Schutz gilt das eingestellte Limit, älteste zuerst.
+Automatisch sind nur `cancelled`, `abandoned`, `forfeited` und `finished`
+zulässig. Die zugehörigen Replays, Spieljournale und Snapshots entfallen.
+Persönliche Statistiken bleiben erhalten.
+
+Die optionale automatische Komprimierung prüft auch ohne neue Löschungen
+erneut, ob alle Partien beendet sind. SQLite führt `VACUUM` ab 1 MiB
+freien Seiten aus, wenn mindestens 10 Prozent der Seiten oder 64 MiB frei
+sind. Während der Komprimierung kann ein neuer Spielstart warten. Kleinere
+freie Bereiche kann SQLite direkt wiederverwenden. Bei einer Prüfung sind
+der aktuelle Datenbankpfad, der gespeicherte
 Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trägt
 `no_matches` ein. Die Spielbereinigung erfasst keine Git-Worktrees.
 

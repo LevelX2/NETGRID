@@ -28,6 +28,7 @@ import {
 import {
   actionButtonLabel,
   boardCardActionLabel,
+  groupRunnerRigCards,
   runAwareActionButtonLabel,
 } from "../../app/action-board-ui";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
@@ -44,6 +45,8 @@ import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presen
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { ActiveServerGrid } from "./ActiveServerGrid";
 import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
+import { boardTrashActionProps } from "../../app/action-board/trash-targets";
+import { underworldFixture } from "../../../../tests/cards/underworld-resources/fixture";
 
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
@@ -81,7 +84,8 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
     enrichCard: (card: PlayerView["own"]["gripOrHq"][number]) => card,
     discardOptionForCard: () => null,
     toggleDiscardOption: noop,
-    fieldChoiceCardProps: () => ({}),
+    fieldChoiceCardProps: (card: { instanceId: string }) =>
+      boardTrashActionProps(view, { kind: "card", id: source, label: "Source" }, card.instanceId),
     onAction: noop,
     onFocus: noop,
     onActionContextSelect: noop,
@@ -115,7 +119,7 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
           ) : (
             <ActiveRunnerZoneBoard
               {...shared}
-              ownRigGroups={[]}
+              ownRigGroups={groupRunnerRigCards(view.own.rig ?? [])}
               ownRigCardsStyle={{}}
               paymentSupportPreselection={null}
               onTogglePaymentSupportAbility={noop}
@@ -132,6 +136,18 @@ function menuLabels(html: string): string[] {
     ...html.matchAll(/<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs),
   ].map((match) => match[1]!.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
 }
+
+it("offers the operation only for the bound resource, never the heap", () => {
+  const f = underworldFixture();
+  const native = getPlayerView(f.state, "corp");
+  const context = { kind: "card" as const, id: f.op, label: "Source" };
+  for (const view of [native, buildMatchPlayerOffer(native)]) {
+    const action = boardTrashActionProps(view, context, f.unique!).trashAction;
+    expect(action?.payload?.runnerPublicZoneMode).toBe("trash_resource");
+    expect(view.legalActions).toContain(action);
+    expect(boardTrashActionProps(view, context, f.heap!)).toEqual({});
+  }
+});
 
 describe("installed hardware play costs in hand-card menus", () => {
   it.each(APP_LOCALES)(
@@ -152,12 +168,20 @@ describe("installed hardware play costs in hand-card menus", () => {
         );
         expect(actions).toHaveLength(2);
         const html = renderHand(view, locale, f.source);
+        const shortcuts =
+          html.match(/<button[^>]*data-testid="play-cost-trash-shortcut"[^>]*>/g) ?? [];
+        expect(shortcuts).toHaveLength(2);
+        expect(renderHand(view, locale, f.target)).not.toContain(
+          "play-cost-trash-shortcut",
+        );
         const labels = actions.map((a) =>
           boardCardActionLabel(view, a, presentations, locale),
         );
         expect(new Set(labels).size).toBe(2);
         actions.forEach((action, index) => {
           expect(labels[index]).toContain("Aster B-3");
+          expect(shortcuts[index]).toContain('data-card-action-surface="true"');
+          expect(shortcuts[index]).toContain(`aria-label="${labels[index]}"`);
           expect(labels[index]).toContain(String(index + 1));
           expect(labels[index]).not.toContain("Still Worth Something");
           expect(labels[index]).not.toContain("Hat noch Restwert");
@@ -191,6 +215,7 @@ describe("installed hardware play costs in hand-card menus", () => {
             : runNative;
         const runActions = runView.legalActions;
         const runHtml = renderHand(runView, locale, f.source);
+        expect(runHtml).not.toContain("play-cost-trash-shortcut");
         const runLabels = runActions.map((action) =>
           boardCardActionLabel(runView, action, presentations, locale),
         );

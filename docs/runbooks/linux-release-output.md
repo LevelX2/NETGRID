@@ -1,0 +1,321 @@
+# Linux-Paket für den NETGRID-Spielserver
+
+Das Archiv enthält den Next.js-Webclient, den Spielserver mit KI-Worker,
+die Konten- und SQLite-Werkzeuge und native Bildbibliotheken für Linux x64
+mit glibc. Es benötigt Node 24. Zum Betrieb sind weder pnpm noch Git oder
+ein Checkout erforderlich. Der Windows-Start über `scripts/start-netgrid.ps1`
+und der Windows-Release verwenden weiter ihre eigenen Befehle.
+
+## Aus einem Commit bauen
+
+Der Export verwendet ausschließlich Dateien aus dem aktuellen Commit und
+benötigt die vollständige lokale Git-Historie für die Buildnummer.
+Änderungen vor dem Export prüfen und im Arbeitszweig committen. Unter
+PowerShell ab 7.4 die Binärausgabe direkt in eine neue Datei umleiten.
+
+```powershell
+node --test scripts/linux/runtime.test.mjs
+corepack pnpm check:release-boundary
+corepack pnpm check:release-card-index
+corepack pnpm check:windows-release-output:selftest
+New-Item -ItemType Directory -Force -Path output | Out-Null
+node scripts/linux/export.mjs > output/netgrid-source.tar.gz
+```
+
+Das Quellarchiv enthält die erforderlichen Programme, Webdateien und
+versionierten JSON-Eingaben. Es gehört in einen privaten Buildordner.
+Git-Historie, lokale Daten, persönliche Bilder und Zugangsdaten bleiben auf
+dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
+Der Release-Kartenindex und die Release-Deckdaten ersetzen die
+Entwicklungsbestände. Die KI-Simulation wertet für ihre Statistik nur die
+Holdout-Liste aus. Der Serverbuild prüft die tatsächlichen Eingabedateien.
+
+Auf Linux als unprivilegierter Benutzer in einem neuen privaten Verzeichnis
+mit Node 24, Corepack, GNU tar und dem Quellarchiv arbeiten. Corepack liest
+die pnpm-Version aus `package.json`. Nur für den Build werden die Pakete aus
+dem Lockfile benötigt.
+
+```bash
+set -euo pipefail
+umask 077
+mkdir src probe
+tar -xzf netgrid-source.tar.gz -C src
+cd src
+corepack pnpm install --frozen-lockfile
+NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=6200 corepack pnpm build:linux-release-output
+(cd output && sha256sum netgrid-*.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+tar -xzf output/netgrid-*.tar.gz -C ../probe
+node ../probe/netgrid-*/runtime.mjs check
+corepack pnpm smoke:linux-release-output ../probe/netgrid-*
+```
+
+Den Testordner außerhalb des Quellbaums halten, damit Node fehlende
+Bibliotheken nicht aus dem Buildverzeichnis laden kann. Der Test verwendet
+freie Loopback-Ports, eine neue temporäre Datenbank und eine synthetische
+Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
+mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
+StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
+Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
+Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
+Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
+den Wechsel der Sitzung und die Abmeldung mit anderen aktiven Konten.
+Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
+Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.
+
+## Laufzeit
+
+Das Archiv als unprivilegierter Nutzer mit intakten relativen Linux-Links
+entpacken. Im entpackten Verzeichnis zuerst `node runtime.mjs check` ausführen.
+Die Startbefehle lesen ihre Konfiguration aus der Prozessumgebung.
+
+| Aufruf                                                          | Benötigte Eingaben                                                |
+| --------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `node runtime.mjs web`                                          | `PORT` für Next.js                                                |
+| `node runtime.mjs server`                                       | `NETGRID_SERVER_PORT` und `NETGRID_TOKEN_SALT`                    |
+| `node runtime.mjs storage-admin inspect`                        | wie Spielserver                                                   |
+| `node runtime.mjs account-auth bootstrap <Login> <Anzeigename>` | wie Spielserver und einmalig `NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD` |
+
+Alle vier Aufrufe benötigen die gemeinsame, kanonische HTTPS-Origin in
+`NETGRID_WEB_BASE_URL` ohne Pfad oder abschließenden Schrägstrich und ein
+existierendes, absolutes `NETGRID_DATA_ROOT` außerhalb des Programms.
+Web und Spielserver erhalten unterschiedliche Ports über 1023 und binden an
+`127.0.0.1`. Beide laufen mit `release` und `private_internet`. Das Linux-Paket aktiviert
+die Wartung auf der Spiel-Origin über HTTPS mit dem vertrauenswürdigen
+Proxy `127.0.0.1`. Einen eigenen zufälligen, dauerhaften Token-Salt mit mindestens
+32 Zeichen nur für die benötigten Prozesse bereitstellen. Geheimnisse
+gehören weder in Befehlsargumente noch ins Archiv oder Git.
+
+Die gemeinsame SQLite-Datei für Konten und Spiele liegt unter
+`runtime/multiplayer/netgrid.sqlite` im Datenverzeichnis. Für ein Backup
+`node runtime.mjs storage-admin backup` verwenden. Eine Wiederherstellung
+mit `node runtime.mjs storage-admin restore <Backupverzeichnis>` nur offline
+in ein geprüftes Ziel durchführen. Weitere Inhalte des Datenverzeichnisses
+separat sichern. Bilddateien sind ein eigener Bestand. Die Paketprüfung
+setzt keine persönlichen Kartenbilder voraus. Freigegebene Bilder liegen
+unter `card-images/` und lokalisierte deutsche Bilder unter
+`card-assets/localized/de/` im Datenverzeichnis.
+
+## Dauerbetrieb auf dem Ubuntu-VPS
+
+Die gemeinsame Adresse für Administrator und Spieler lautet
+[https://vmd216724.contaboserver.net/](https://vmd216724.contaboserver.net/).
+Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
+Der frühere Windows-Starter und der lokale Vertrauenseintrag für
+`127.0.0.1` wurden entfernt. Die Spielersicherung verwendet den SSH-Agent
+unabhängig vom Browser.
+Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
+
+| Dienst | Bindung auf dem VPS | Aufgabe |
+| --- | --- | --- |
+| nginx | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
+| nginx | 127.0.0.1:18443 | VPS-interner Healthcheck und Weiterleitung |
+| netgrid-web | 127.0.0.1:19124 | Next.js, Kartenkatalog, Kartenbilder und Deckeditor |
+| netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
+
+Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
+für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://vmd216724.contaboserver.net`.
+Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
+Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
+Die Firewall erlaubt SSH, HTTP und HTTPS.
+
+Für den öffentlichen Zugang `scripts/linux/private-access/contabo.conf`
+als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
+Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
+liegen unter `/opt/netgrid/private-access/`. Die Startseite und die
+Codeeinlösung sind öffentlich. Die Spieloberfläche braucht eine Anmeldung.
+
+Certbot nutzt den Webroot `/var/www/netgrid-acme` und `certbot.timer`.
+Der ausführbare Hook `/etc/letsencrypt/renewal-hooks/deploy/50-netgrid-nginx`
+aus `renew-nginx.sh` (LF) prüft die Konfiguration und lädt nginx nach
+einer Erneuerung neu. Für die Funktionsprüfung
+`sudo certbot renew --dry-run --run-deploy-hooks` verwenden.
+
+Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
+Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
+schreibgeschützt in `images-11717` und für Maintenance Window und Repeat
+Intrusion Patterns in `images-11793`. Die Laufzeitdaten unter
+`/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
+erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
+`/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
+diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
+Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
+
+### Versionswechsel
+
+Der öffentliche Stand ist Build `11793` aus `251a2c038` mit
+`/opt/netgrid/private-access-11793`. Die vorherige Kombination aus Build
+`11726` und `private-access-11726` bleibt verfügbar. Dort fehlen
+Wartungszugang und stündliche Prüfung auf dem VPS. Build `11723` kann unbefristete Links mit
+`expires_at IS NULL` nicht einlösen. Bei Problemen mit der Verwaltung
+eine korrigierte Version einsetzen und die Kontodatenbank erhalten.
+
+Zur Rückkehr zum Tunnelbetrieb mit
+Build `11721` beide Dienst-Origins auf `https://127.0.0.1:18443` setzen,
+`systemctl daemon-reload` ausführen und die Zugangsschicht
+`private-access-11721` mit `with-acme.conf` aktivieren. Dann ist die
+Anmeldung für externe Spieler nicht erreichbar. Für Browserzugriffe im
+Tunnelbetrieb müssten die lokale Weiterleitung und das Vertrauen in das
+geprüfte Loopback-Zertifikat erneut eingerichtet werden.
+Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
+`/home/ubuntu/netgrid-packages/`.
+
+Vor einem Wechsel den Abschluss aller offenen Partien und das Ende
+aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
+der Zielversion installieren, die nginx-Konfiguration prüfen und
+`current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste
+neu starten und nginx neu laden. Anschließend die Buildkennung beider
+Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler vor der Rückkehr
+die Datenverträglichkeit der älteren Version prüfen und Anwendung und
+Zugangsschicht immer gemeinsam wechseln.
+Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
+
+### Spielerdaten beim Versionswechsel
+
+- Vorab SQLite-Schema und Änderungen an Tabellen, Datenformaten sowie
+  Spielerexport und Wiederherstellung abgleichen. Auch bei unveränderter
+  Schemanummer auf neue Spalten und Constraints achten. Der Wechsel von
+  11726 auf 11793 ändert keine Tabellen.
+- Im isolierten Testverzeichnis mit dem alten Paket ein Testkonto anlegen,
+  ein Standarddeck kopieren, Anzeigeeinstellungen speichern und eine
+  Einladung erzeugen. Das neue Paket auf derselben Testdatenbank starten.
+  Anmeldung und Daten vergleichen, `integrity_check` und `foreign_key_check`
+  prüfen. Gespeicherte Betriebsregeln müssen den Neustart überstehen.
+- Vor einer Schemaänderung den integrierten SQLite-Sicherungspfad und die
+  Wiederherstellung in ein separates Ziel prüfen. Den Migrationslauf zuerst
+  auf einer isolierten Datenbank testen. Eine neue Spalte im Spielerbestand
+  auch im selektiven OneDrive-Export und im Restore prüfen. Dieser Export
+  enthält weder Einladungen noch die vollständige Spiel-Datenbank.
+- Vor der Umschaltung den Stand der Spielersicherung prüfen. Im ruhenden
+  Betrieb serverintern Konten, Decks, Einstellungen und Einladungen mit
+  dem Zustand nach dem Start vergleichen. Bei Abweichungen die Ursache
+  klären und keine älteren Daten über den aktuellen Bestand schreiben.
+
+### Betrieb prüfen
+
+```bash
+systemctl is-enabled nginx netgrid-web netgrid-server
+systemctl is-active nginx netgrid-web netgrid-server
+sudo nginx -t -c /etc/netgrid/nginx.conf
+sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
+curl -fsS https://vmd216724.contaboserver.net/ -o /dev/null
+sudo certbot certificates
+ss -ltn
+```
+
+Der Healthcheck muss `private_internet`, die erwartete Buildkennung
+und einen betriebsbereiten SQLite-Speicher melden. Nach einem Update
+die öffentliche Anmeldung und Sperre der Spiel-API ohne Sitzung prüfen.
+Im isolierten Testbetrieb zusätzlich Kontotrennung, Deckformate und
+WebSocket-Verbindungen testen. Läuft ein separater nginx-Testprozess als
+anderer Benutzer, braucht er für große Deckanfragen einen eigenen
+beschreibbaren `client_body_temp_path`.
+
+### Anmeldung und Einladungen
+
+Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen
+eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
+auf dem VPS lokal erreichbar. nginx prüft die Sitzung über
+`/api/account/session` vor der Spieloberfläche, den Spieldaten und dem
+WebSocket-Upgrade. Die Anwendung prüft weiterhin Rollen, CSRF und
+Matchberechtigungen. Die gemeinsame Gastbibliothek und
+`ai-decision-debug` bleiben am Proxy gesperrt. nginx verlangt für
+`/maintenance` und `/health` einen positiven Admin-Nachweis. Die
+Wartungs-API prüft jede Anfrage erneut. Bei Änderungen sind Origin und
+CSRF erforderlich. Für sensible Vorgänge das Passwort des angemeldeten
+Admin-Kontos bestätigen. Die Bestätigung gilt einmalig für maximal 60 Sekunden.
+
+Unter **Profil → Administration → Backend öffnen → Status → Cleanup**
+die Aufbewahrung einstellen. Auf diesem VPS setzt
+`/etc/systemd/system/netgrid-server.service.d/40-cleanup.conf` bei fehlender
+Richtlinie `NETGRID_INITIAL_CLEANUP_RETENTION_DAYS=5` und
+`NETGRID_INITIAL_CLEANUP_VACUUM=true`. Der gespeicherte Wert hat Vorrang,
+auch bei deaktivierter Automatik. Die [Bereinigung](netgrid-cleanup.md)
+läuft unabhängig von der Anmeldung. Die Anmeldung lädt das
+NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
+
+Ab Build `11721` ersetzt eine erfolgreiche Passwortanmeldung im Profil
+`private_internet` die bisherigen Sitzungen desselben Spielerkontos.
+Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
+Browserprofil teilen sich das Cookie. Die Abmeldung im Profil führt zur
+Anmeldeseite und benachrichtigt andere Tabs. Offene Seiten prüfen die
+Sitzung auch bei Fokus und alle 15 Sekunden. Hintergrundtabs können
+durch den Browser verzögert werden.
+
+Der Spielserver bindet WebSockets beim Aufbau an eine Kontositzung.
+Er prüft diese vor eingehenden Nachrichten, bei einem Widerruf und alle
+15 Sekunden. Ein Widerruf schließt betroffene Verbindungen mit Code 4001.
+Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Der lokale
+Windows-Start behält seinen bisherigen Kontomodus.
+
+Unter **Profil → Administration** bei Bedarf eine private Notiz mit bis zu
+160 Zeichen eintragen und **Einladungslink erstellen** wählen. Es gibt
+kein festes Kontingent. Jeden neuen Link mit **Link kopieren** vor dem
+Verlassen der Ansicht sichern und nur der vorgesehenen Person übermitteln.
+Die Übersicht enthält keine kopierbaren Zugangsdaten. Wer den Link hat,
+kann bis zur ersten erfolgreichen Registrierung Namen und Passwort wählen.
+Ein belegter Name verbraucht den Link nicht.
+
+Ab Build `11726` haben diese Links kein Ablaufdatum. Beim Wechsel behalten
+noch gültige, offene Einladungen ihren bisherigen Code und verlieren die
+Zeitgrenze. Abgelaufene, widerrufene und verbrauchte Codes bleiben ungültig.
+
+**Einladungen** zeigt die eigenen Einladungen mit Notiz, Status und
+Erstellungszeit. Nach Einlösung stehen dort auch Zeitpunkt und Anmeldename.
+Die Ansicht aktualisiert sich bei Fensterfokus, alle 20 Sekunden und auf
+Anforderung. Die Zuordnung zum Konto wird ab Build `11726` gespeichert.
+
+- Eine offene Einladung lässt sich sperren, wieder freigeben oder nach
+  Bestätigung endgültig löschen. Löschen macht den Link ungültig.
+- Nach Einlösung betrifft eine Sperre das Spielerkonto. Sie beendet
+  Sitzungen und Spielverbindungen. Freigeben erlaubt die erneute Anmeldung
+  und lässt den Einladungslink verbraucht.
+- **Konto löschen** entfernt nach Bestätigung auch die Einladung,
+  persönliche Decks, Einstellungen und Kontostatistiken. Bereits erstellte
+  Sicherungen bleiben erhalten.
+
+### Spielerdaten sichern und zurückspielen
+
+Die Windows-Aufgabe **NETGRID - Spielerdaten in privates OneDrive** läuft um
+20 Uhr und zwei Minuten nach der Benutzeranmeldung. Sie benötigt das
+angemeldete Windows-Konto mit SSH-Agent, eine Verbindung zum VPS und den
+privaten OneDrive-Client. Der Browser und der Spieltunnel müssen nicht
+laufen. Nach einem Fehler versucht die Aufgabe es bis zu fünfmal im
+Abstand von 20 Minuten erneut. Beim ersten erfolgreichen Lauf eines Tages
+entsteht eine Datei. Weitere Läufe prüfen die jüngste Sicherung des Tages.
+Mit `Spielersicherung.ps1 -Jetzt` entsteht eine zusätzliche Sicherung mit
+Uhrzeit im Dateinamen. Es gibt keine automatische Löschung. Eine versäumte Sicherung kann nur
+den Stand zum nächsten erfolgreichen Abruf enthalten.
+
+- Ziel ist `%OneDriveConsumer%\Backups\NETGRID\VPS-Spieler\Spieler-JJJJ-MM-TT.ngbak`.
+- Die Windows-Dateien liegen unter `%LOCALAPPDATA%\NETGRID\VPS`.
+  `Spielersicherung.ps1` ruft `spielerbackup.py` mit Python 3.11 und
+  `cryptography` auf. `Spielersicherung.status` und die Aufgabenplanung
+  zeigen das letzte lokale Ergebnis. Den OneDrive-Synchronisierungsstatus
+  getrennt prüfen.
+- Der Export liest das SQLite-Schema 13 in einer Transaktion und baut im
+  Arbeitsspeicher eine neue Datenbank aus fünf Tabellen auf. Sie enthält
+  bestehende Passwortkonten samt Rollen, Passwortprüfwerten, persönlichen
+  Decks, Start- und Oberflächeneinstellungen. Ausstehende Einladungen,
+  gelöschte Datensätze, Sitzungen, Reset-Codes, Gastdecks, Spielergebnisse,
+  Partien, Replays und Debugdaten sind ausgeschlossen.
+- Die Dateien verwenden AES-256-GCM. Der zufällige Schlüssel liegt lokal in
+  `Spielerbackup.dpapi`, geschützt für das Windows-Benutzerkonto. Für einen
+  neuen PC den separat im Passwortmanager gesicherten Schlüssel verwenden.
+  Weder der Schlüssel noch eine entschlüsselte Datenbank gehören in OneDrive.
+
+Das Werkzeug [spielerbackup.py](../../scripts/linux/player-backup/spielerbackup.py)
+liest den Wiederherstellungsschlüssel bei `verify` und `restore` verdeckt
+vom Terminal. Zum Prüfen genügt die Sicherungsdatei. `verify` prüft auch
+die referenzielle Integrität und vergleicht eine Rücksicherung im Speicher
+mit allen gesicherten Zeilen.
+
+```powershell
+python -I -B .\spielerbackup.py verify "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak"
+python -I -B .\spielerbackup.py restore "D:\Sicherung\Spieler-JJJJ-MM-TT.ngbak" --target "D:\Offline\netgrid.sqlite"
+```
+
+Eine echte Rücksicherung ausschließlich offline in eine frisch durch den
+passenden NETGRID-Build initialisierte leere Datenbank vornehmen. Das
+Werkzeug verweigert ein belegtes Ziel. Vor Inbetriebnahme Kontoanmeldung,
+Decks und Einstellungen prüfen. Eine neue Anmeldung ist erforderlich.
+Der Spielerdatenexport ersetzt keine Systemsicherung des VPS.

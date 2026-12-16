@@ -39,6 +39,7 @@ const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 
 export type FieldChoiceCardProps = {
+  trashAction?: LegalAction;
   choiceSelected?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   onSelect?: (card: DisplayVisibleCard, hiddenSide?: Side) => void;

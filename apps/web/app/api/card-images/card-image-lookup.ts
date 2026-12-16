@@ -1,5 +1,6 @@
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import path from "node:path";
+import { resolveNetgridDataRoot } from "@netgrid/card-images/paths";
 import {
   CardImageStore,
   type CardImageMediaType,
@@ -20,7 +21,6 @@ import {
 } from "../../card-image-manifest";
 import { PERSONAL_CARD_IMAGE_STORE } from "../../../server/card-image-runtime";
 
-const REPO_ROOT = resolveNetgridRepositoryRoot();
 // Catalog identity is fixed for this runtime; personal bindings remain live below.
 const PRINTING_IDS_BY_CARD_ID = new Map(
   Object.values(createRuntimeCardsById()).map((card) => [
@@ -28,10 +28,11 @@ const PRINTING_IDS_BY_CARD_ID = new Map(
     card.printingId,
   ]),
 );
-const IMAGE_DIR = resolveNetgridCardImageRoot({ repositoryRoot: REPO_ROOT });
+const IMAGE_DIR = resolveNetgridCardImageRoot();
 const LOCALIZED_DE_IMAGE_DIR = path.join(
-  REPO_ROOT,
-  "data",
+  process.env.NETGRID_RUNTIME_PROFILE === "release"
+    ? resolveNetgridDataRoot()
+    : path.join(resolveNetgridRepositoryRoot(), "data"),
   "card-assets",
   "localized",
   "de",
