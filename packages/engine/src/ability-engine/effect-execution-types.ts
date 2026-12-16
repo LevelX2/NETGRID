@@ -149,6 +149,7 @@ export type CardEffectExecutionContext = {
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  exposeConcealedRunnerResource?: () => CardEffectHiddenInfoResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",
   ) => CardEffectHiddenInfoResult;

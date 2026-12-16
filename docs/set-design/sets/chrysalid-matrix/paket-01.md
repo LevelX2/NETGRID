@@ -273,3 +273,14 @@ oder bereits bekannte Karten werden nicht erneut offengelegt.
 Leere Auswahl ist zulässig. Normale Expose-Verhinderung bleibt
 wirksam, und erst erfolgreich exponierte Karten werden öffentlich.
 [Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r035.png).
+
+### CM-C007 · App 1007 · `chrysalid_matrix_cm-c007`
+
+Hintergrundanalyse / Background Profiler prüft Tags getrennt beim
+Rezzen und beim Einsatz der 5-Credit-Fähigkeit. Das mögliche neue
+Tag folgt der gewöhnlichen Tag-Vermeidung. Eine andere Fähigkeit
+kostet genau eine Aktion, verlangt keinen Runner-Tag und zeigt
+zunächst nur öffentliche Rig-Positionen. Erst das Exponieren
+veröffentlicht die ausgewählte Identität, ohne Aktivieren,
+Deinstallieren oder weitere Kopien aufzudecken.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c007.png).

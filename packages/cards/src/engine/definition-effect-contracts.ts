@@ -101,6 +101,7 @@ export type CardEffectImplementation =
       visibility: "hidden_info_barrier" | "public";
     }
   | PrivateLookEffectImplementation
+  | { kind: "expose_concealed_runner_resource"; visibility: "public" }
   | ExposeInstalledCardEffectImplementation
   | ExposeInstalledCardsEffectImplementation
   | ExposeOutermostIceEachFortEffectImplementation

@@ -1,3 +1,4 @@
+import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
 import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
 import {
   prepareProtectionOrders,
@@ -835,6 +836,7 @@ function buildCorpDomain(
     ],
     handManagement: [
       ...handManagement,
+      ...corpResourceIntelligenceSignals(input),
       ...corpPunishHandDrawSignals(input, punishCampaigns),
     ],
   };

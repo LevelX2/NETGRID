@@ -73,7 +73,7 @@ Je zwei Obsoleszenzmarker verringern die MU des Runners um 1. Der Runner darf ei
 
 #### CM-C007 · Hintergrundanalyse / Background Profiler
 
-**Node – Gray Ops** · Rez 0 · Trashkosten 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 3 · Spalte 1
+**Node – Gray Ops** · Rez 0 · Trashkosten 2 · Uncommon · **Spielbar** · PDF S. 1 · Zeile 3 · Spalte 1
 
 **DE** Du kannst diese Karte nur rezzen, wenn der Runner getaggt ist.<br>
 [5]: Gib dem Runner einen Tag. Nutze diese Fähigkeit nur, wenn der Runner getaggt ist.<br>

@@ -1,13 +1,14 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 19,
+  "setRevision": 20,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
     "chrysalid_matrix_cm-c004",
     "chrysalid_matrix_cm-c005",
     "chrysalid_matrix_cm-c006",
+    "chrysalid_matrix_cm-c007",
     "chrysalid_matrix_cm-c009",
     "chrysalid_matrix_cm-c013",
     "chrysalid_matrix_cm-c015",
@@ -100,6 +101,21 @@
       "width": 1419,
       "height": 1109,
       "prompt": "Native original untitled illustration for fictional 1996-era cyberpunk trading card Targeted Obsolescence. Landscape, 676:528 picture aperture, clear center, mostly quiet scene at the very top. Satirical tabletop diorama, tactile clay puppet construction, matte painted balsa. An exhausted gray-haired corporate customer-service clerk with an absurdly perfect green tie looks straight at a harmless miniature desktop computer being deliberately fitted with a massive physical custom-shaped tapered brick that jams its exposed memory expansion slot. Empty envelopes, waiting-room seat just visible, 1990s beige CRT, labeled areas intentionally blank, worn counter, ginger-and-olive signage shapes with no language. Dry, bureaucratic menace rather than screaming; one absurdly oversized obsolete violet memory board, deadpan yellow fluorescent lighting, bold spaces for readability. Contrast with neighboring woodcut and textile patchwork using theatrical stop-motion sets and heavy clay shapes. Single edge-to-edge scene; no words, digits, symbols resembling writing, credit symbols, frame, template, modern logos, cards, or watermark. No resemblance to existing art."
+    },
+    {
+      "id": "cm-c007",
+      "cardId": "card:cm-c007",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c007",
+      "title": {
+        "de": "Hintergrundanalyse",
+        "en": "Background Profiler"
+      },
+      "file": "chrysalid_matrix_cm-c007.png",
+      "sha256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original unlabelled horizontal 1.28:1 1990s cyberpunk trading-card image for fictional Background Profiler. Electric blue wax-pencil technical noir drawing on black paper, two indistinguishable hooded figures facing away in an urban transit queue beside a single skewed monochrome terminal; only a crosshatched translucent amber spotlight singles out one exact faint item in a coat pocket, the other coat remains an indistinct silhouette. Hands and screen are abstract, no letters or legible marks. Dark unassuming top fifth; physical wax scumble and paper tooth. Distinct composition and medium, one clear focal area in middle, no logos, no writing, no numerals, no watermark, no border, no card framing."
     },
     {
       "id": "cm-c009",
