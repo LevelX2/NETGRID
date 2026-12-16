@@ -1621,6 +1621,33 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a native Icebreaker, source trash and bound Wall/Sentry conversion",
       );
   }
+  const swap = engine.corpUtility as Record<string, unknown> | undefined;
+  if (swap?.kind === "swap_two_installed_ice_then_optional_rez") {
+    const path = "$cardSpec.engine.corpUtility";
+    closedObject(
+      swap,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "targets",
+        "optionalRez",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "operation" ||
+      identity.side !== "corp" ||
+      swap.targets !== 2 ||
+      swap.optionalRez !== "swapped_ice_normal_cost" ||
+      swap.visibility !== "hidden_info_barrier"
+    )
+      invalid(
+        path,
+        "requires two distinct installed ICE and optional normal-cost rezzes",
+      );
+  }
   const chooser = engine.icebreakerSubtypeChange as
     | Record<string, unknown>
     | undefined;

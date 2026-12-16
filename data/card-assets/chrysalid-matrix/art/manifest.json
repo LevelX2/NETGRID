@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 15,
+  "setRevision": 16,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -23,6 +23,7 @@
     "chrysalid_matrix_cm-c027",
     "chrysalid_matrix_cm-c029",
     "chrysalid_matrix_cm-c030",
+    "chrysalid_matrix_cm-c032",
     "chrysalid_matrix_cm-c033",
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
@@ -326,6 +327,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Perpetual Motion Machine, Chrysalid Matrix. A tall geometric self-recirculating mechanical automaton in a vaulted analog computer-model workshop, one central bronze flywheel and two visibly connected loops driving it back into itself, with one control gate tipping a tiny glowing brass token into the loop of an adjacent module to imply progress. Entirely fictional metaphor, no functional engineering schematic. Style: gouache on rough black watercolor paper, distressed Victorian scientific imagination welded to 1990s industrial cyberpunk, muted sage/steel blue, rust orange and luminous chartreuse accents. Low viewpoint, central wheel slightly below center, restrained dark upper fifth. Clearly distinguishable from stained glass, photoreal puppetry and poster style. No typography, symbols, numbers, written instructions, insignia, UI, card border, or watermark."
+    },
+    {
+      "id": "cm-c032",
+      "cardId": "card:cm-c032",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c032",
+      "title": {
+        "de": "Mikromanagement von oben",
+        "en": "Top-Down Micromanagement"
+      },
+      "file": "chrysalid_matrix_cm-c032.png",
+      "sha256": "b6c0e3346baa021ac39f671b1722089f3da89a0978cfe34d66a2a104579dc448",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Top-Down Micromanagement from Chrysalid Matrix. Dramatic bird's-eye late-1990s high-contrast cut-paper and painted-acetate editorial illustration, hard cut shadows, graphite-black structures, dusty magenta, pale peach and exactly two striking mint lights. Looking straight down a miniature corporate data fortress as an enormous disembodied stylized glove (not a portrait) swaps two clearly distinct block-shaped isolated server towers between two slots, one square ribbed cooler, the other striped wedge with a circular fan, captured mid-transfer. Distinct from realism, visible paper strata, simple graphic and one strong downward action. Critical towers centered just below half, upper fifth quiet charcoal city grid. No writing or signage, no numerals, no logo, no code, no interface, no frame or watermark."
     },
     {
       "id": "cm-c033",

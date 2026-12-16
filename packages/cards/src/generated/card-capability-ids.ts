@@ -1236,4 +1236,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1043, "choose_keyword_from_rezzed_ice_once"],
   [1043, "icebreaker_abilities_increase_strength"],
   [1030, "corp_optional_paid_same_fort_advancement"],
+  [1032, "swap_two_installed_ice_then_optional_rez"],
 ];
