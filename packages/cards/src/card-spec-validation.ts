@@ -98,6 +98,7 @@ const ENGINE_KEY_LIST = [
   "runnerScoreBonusInterrupt",
   "runnerInstalledCorpTrashProhibition",
   "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
   "runnerPlayTopOfHeap",
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
@@ -963,6 +964,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
               Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
+  }
+  if (engine.runnerProgramRipCounterSink !== undefined) {
+    const path = "$cardSpec.engine.runnerProgramRipCounterSink";
+    const rule = closedObject(
+      engine.runnerProgramRipCounterSink,
+      new Set(["kind", "trashThreshold"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      rule.kind !== "redirect_rip_counter_then_trash_at_run_end" ||
+      !Number.isSafeInteger(rule.trashThreshold) ||
+      Number(rule.trashThreshold) <= 0
+    )
+      invalid(path, "invalid installed program RIP placement replacement");
   }
   if (engine.runnerPlayTopOfHeap !== undefined) {
     const path = "$cardSpec.engine.runnerPlayTopOfHeap";

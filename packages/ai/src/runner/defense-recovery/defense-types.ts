@@ -92,6 +92,7 @@ export type RunnerDefenseSignals = {
   agendaScoreLicenseInstallActionId?: string;
   scoreBonusInstallActionId?: string;
   trashShieldInstallActionId?: string;
+  ripCounterShieldInstallActionId?: string;
   scoreBonusBinding?: import("./score-bonus-response").ScoreBonusDefenseBinding;
   negotiatedInitiatorActionId?: string;
   negotiatedInitiatorLowPool?: true;
@@ -174,6 +175,7 @@ export type DefenseState = {
     | "score_bonus_response"
     | "install_score_bonus_interrupt"
     | "install_runner_trash_shield"
+    | "install_runner_rip_counter_shield"
     | "negotiate_offer"
     | "install_agenda_score_license"
     | "discard_window"

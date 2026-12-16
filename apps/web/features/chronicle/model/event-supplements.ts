@@ -1,3 +1,4 @@
+import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
@@ -670,6 +671,12 @@ export function chronicleEventSupplement(
     )
       continue;
     if (effect.visibility !== "public") continue;
+    const ripSink = ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
+    if (ripSink) {
+      outcomes.push(ripSink);
+      hasCompactOutcomes = true;
+      continue;
+    }
     if (effect.kind === "counter_change" && effect.counterMutation) {
       outcomes.push(
         chronicleCounterMutationResult(

@@ -52,6 +52,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerScoreBonusInterrupt: "requires_engine_quote",
   runnerInstalledCorpTrashProhibition: "requires_engine_quote",
   runnerHardwareTrashReplacement: "requires_engine_quote",
+  runnerProgramRipCounterSink: "requires_engine_quote",
   runnerPlayTopOfHeap: "requires_engine_quote",
   corpDamageControl: "requires_engine_quote",
   runnerRdTopTrashAfterSuccess: "requires_engine_quote",
