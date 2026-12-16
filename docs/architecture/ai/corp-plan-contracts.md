@@ -351,6 +351,44 @@ vor einer Zentrale gebunden. Harte Verpflichtungen, akute Gefahren,
 geschützte Wertungen und die Engine-Auswahl bei nahezu gleichen
 ICE-Installationen behalten ihren Vorrang.
 
+### Folgeangebote vor der Wahl prüfen
+
+Der Simulator schaltet `planReview` nur mit `earlyDefense` und der
+gebundenen Folgeprüfung frei. Erst nach einem von der Engine als bekannt
+bestätigten Präfix erstellt `simulation/corp-projected-plan-check.ts`
+für eine Installation, Entwicklung oder Operation den Corp-Input neu. Die
+Simulation prüft Version, Geld, Klicks und Seitenwissen. Die Projektion
+muss den Befehl einschließlich Quelle, Ziel und Kosten genau einmal
+wiederfinden. Die Zustandskopie bleibt im Simulator.
+
+`corpContext` berechnet die Bedarfe der Planmodule aus dieser Stellung
+und dem bisherigen Portfoliostand. Die Vorschau wählt keinen Befehl und
+schreibt keine neue Planbindung. Die gemeinsame Installationsprüfung
+berücksichtigt etwa Schutzkosten, Handdruck und Kampagnenertrag. Für
+ICE gelten weiterhin die Prüfung durch Defense, die freigegebenen
+frühen Zentralen und die vom Modul zugelassenen alternativen
+Wertungsforts. Bei einer Agendaentwicklung muss das Wertungsprojekt
+genau diese Aktion tragen. Der interne Verweis des ursprünglichen
+Wertungsprojekts bindet finanzierende und schützende Schritte an die
+Agenda und bei der Installation an ihr Fort. Eine konkurrierende Agenda
+braucht ein eigenes Angebot. Für den Ausbau eines Außenforts übernimmt
+die Vorschau das offene Aktionsbudget des gemeinsamen Projekts. Jeder
+gebundene Unterstützungsschritt verbraucht einen Platz. Ein Wechsel des
+Forts eröffnet kein weiteres Budget. Bei Operationen muss das Modul die
+konkrete Variante einschließlich Ziel in der neuen Stellung tragen.
+Gleiche Quelle, Kosten und Fort reichen dafür nicht aus.
+
+Ein abgelehnter Schritt verbraucht keinen der drei Folgeplätze. Die
+Suche prüft weitere Kandidaten derselben Priorität. Sie bleibt auf
+24 projizierte Knoten und vier Schritte je Pfad begrenzt. Die erneute
+Ausführung bekannter Präfixe für die Prüfung kostet zusätzliche Zeit.
+Die Diagnose zählt geprüfte und abgelehnte Zweige einschließlich
+Mehrfachprüfungen. Der Bewertungsfunktion stehen weder Befehle noch
+die internen Agenda- und Fortbindungen zur Verfügung. Am echten
+Folgepunkt gelten erneut alle aktuellen Prioritäten und Bindungen.
+Die Prognose kann insbesondere eine künftig neu gebildete
+Planbindung oder einen Vorrang noch verfehlen.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`

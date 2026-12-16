@@ -171,6 +171,38 @@ Die Messung erfasst weder einen Zugriff ohne dort gefährdete Agenda
 noch den Wert einer erst in einem späteren Zug benötigten Schicht.
 Die Zahlen sind Versuchsparameter.
 
+### Restzeit, Punktestand und unmittelbare Gefahr
+
+Im Simulator baut `goalPressure` auf der Prüfung der Folgeangebote auf.
+Der Vergleich von Pfaden desselben Einstiegs und der Vergleich der
+Einstiege verwenden beide `positionDelta`. Für jede bekannte installierte
+Agenda zählt der Bedarf an gewöhnlichen Entwicklungen einschließlich
+zusätzlicher Geldklicks nach der gemeinsamen Rez-Reserve. Bei leerem
+F&E entfällt der nächste Wertungszug. Bei einer übrigen Karte entfällt
+der übernächste. Pro Zeitfenster zählt höchstens eine Agenda. Das ist
+eine Schätzung unter den heutigen Bedingungen. Weder künftige Karten
+noch eine unveränderte Lage nach dem Runner-Zug sind zugesichert.
+
+Ein potenziell siegbringender Zugriff kostet zusätzlich 148 Punkte.
+Eine erreichbare eigene Schlusswertung im nächsten oder übernächsten
+Zug erhält 52 oder 24 Punkte, bei höchstens zwei verbleibenden Karten
+94 oder 48. Bei unmittelbarer Gefahr bleibt ein Viertel davon. Die
+Deckknappheit selbst hebt sich beim Vergleich gleicher Restbestände
+auf. Entscheidend ist, ob der Weg die Frist einhält. Ein bereits
+entschiedenes Spiel behält den regulären Endwert. Diese Gewichte
+sind Versuchsparameter.
+
+`scripts/lib/corp-terminal-value.mjs` trainiert offline eine
+Wahrscheinlichkeit für einen Corp-Sieg. Ein gemeinsamer Start hat
+unabhängig von der Zahl seiner Beispiele das gleiche Gewicht.
+`hybrid` darf nur bei durchgehend gemessenen Zugenden mit
+bestätigtem Zeithorizont bis zu zwölf Punkte gegenüber dem höchsten
+Modellwert im selben Vergleich abziehen. Ein Sieg, eine offene
+Projektion oder eine unvollständige Messung sperrt diesen Zusatz
+für den gesamten Vergleich. Die Planbindung und ihre Toleranz
+bleiben bestehen. Gewichte und Auswertungsfunktion gelangen
+ausschließlich über das lokale Versuchsskript in den Simulator.
+
 ### Gegenprobe für den Nutzen eines Geldschritts
 
 Die [Creditbewertung](../../../packages/ai/src/plans/corp-position-value.ts)
