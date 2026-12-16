@@ -142,13 +142,16 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11815` aus `e4964a14c`. Anmeldeseite und
+Der öffentliche Stand ist Build `11821` aus `3c3ffed61`. Anmeldeseite und
 nginx-Konfiguration entsprechen weiterhin `/opt/netgrid/private-access-11793`.
-Das vorherige Paket `11807` aus `ac574aa18` liegt als Rückkehrversion bereit.
+Das vorherige Paket `11815` aus `e4964a14c` liegt als Rückkehrversion bereit.
 Beide Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
 Im isolierten Test als Gastgeber unter „Spiel“ die Lobby einklappen.
-Der Bereich „Mensch gegen KI“ muss sichtbar bleiben. Die Angabe zur
-Seitenwahl erscheint nur in der aufgeklappten Lobby.
+Die kompakte Zeile enthält „Gegen KI spielen“. Die Angabe zur Seitenwahl
+erscheint nur in der aufgeklappten Lobby. Im KI-Tab „Lobby öffnen“ und
+„Lobby abbrechen“ beim Spielstart und während einer KI-Partie prüfen.
+Nach dem Abbruch einer wartenden Lobby oder einer Lobby in der
+Bereitschaftsabfrage muss die private KI-Partie weiter spielbar sein.
 
 Bei Updates neben der Anmeldeprüfung die drei Beitrittswege mit zwei
 Testkonten prüfen. Während eine PIN-Lobby offen ist, mit demselben Konto
