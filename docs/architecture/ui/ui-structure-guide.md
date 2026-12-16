@@ -1490,8 +1490,15 @@ Filter behalten ihren Platz; Trefferliste und Kartendetails scrollen
 unabhängig. Die Kartenvorschau wächst mit der Fensterhöhe bis auf 360 Pixel
 Breite. Die Höhe der ausgewählten Karte bestimmt nicht mehr die Listenhöhe.
 Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
-Auf schmaleren Displays bleiben Liste und Details untereinander und die
-gesamte Seite scrollbar.
+Auf schmaleren Displays stehen Liste und Details untereinander. Im Hochformat
+bis einschließlich 600 CSS-Pixel nutzt der Katalog dieselbe Geräteabfrage wie
+das Spielbrett. Zunächst ist nur die Liste mit Suche und Filtern sichtbar.
+Ein Tipp öffnet die Vorschau am unteren Rand auf 45 Prozent der sichtbaren
+Höhe. Weitere Treffer bleiben auswählbar. Das Bild oder der Griff öffnet die
+Vollansicht. Dort wechseln horizontale Wischgesten die Karte innerhalb der
+gefilterten Treffer. Die Pfeile funktionieren in beiden Ansichten.
+Herunterziehen am Griff führt stufenweise zurück, das Schließsymbol direkt
+zur Liste. Nur die Vollansicht sperrt die Seite im Hintergrund.
 
 Die Detailfläche ordnet ab 720 Pixel eigener Inhaltsbreite die Kartenvorschau
 links und Überschrift, Regeltext sowie Kennzahlen rechts an. Auf schmaleren

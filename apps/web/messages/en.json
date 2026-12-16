@@ -1481,6 +1481,14 @@
     "cardTypes": "Card types",
     "noResults": "No results.",
     "loadingResults": "Loading cards…",
+    "sheet": {
+      "details": "Card details",
+      "previous": "Previous card",
+      "next": "Next card",
+      "expand": "Expand card",
+      "collapse": "Show preview",
+      "close": "Close card details"
+    },
     "loadingDetail": "Loading card details…",
     "loadFailed": "Could not load cards.",
     "yes": "yes",
