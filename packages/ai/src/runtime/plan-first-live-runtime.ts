@@ -291,6 +291,8 @@ export function choosePlanFirstLiveAction(
           options.corpAgendaProbe?.strategy,
           options.corpProtectionOrder,
           options.corpStrategyRequest?.protectionTrial,
+          options.corpStrategyRequest?.scope === "portfolio" &&
+            options.corpStrategyRequest.context.position.turnSerial > 0,
         );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;

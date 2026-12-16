@@ -296,7 +296,8 @@ export function createAiGameSimulator(
         corpProjectTrial ||
         (corpStrategyExperiment.scope !== undefined &&
           corpStrategyExperiment.scope !== "tasks" &&
-          corpStrategyExperiment.scope !== "midgame") ||
+          corpStrategyExperiment.scope !== "midgame" &&
+          corpStrategyExperiment.scope !== "portfolio") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
           corpStrategyExperiment.mode !== "protection" &&

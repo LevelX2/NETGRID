@@ -46,9 +46,36 @@ export function assessCorpIceLiquidation(
     action.payload?.gainedCredits !== effect.gainCredits
   )
     return { status: "unknown", reason: "missing_current_liquidation_binding" };
-  const remaining = server.ice.filter(
-    (c) => c.instanceId !== action.payload?.targetCardId,
+  return residualProtection(input, server, action.payload?.targetCardId);
+}
+
+// A property of the present board, never a permission for a later sale.
+export function inspectIceSaleLayers(input: AiDecisionInput) {
+  const available = input.playerView.servers.flatMap((server) =>
+    server.ice.length < 2
+      ? []
+      : server.ice.flatMap((c) =>
+          c.known && c.rezzed
+            ? [residualProtection(input, server, c.instanceId).status]
+            : [],
+        ),
   );
+  if (!available.length) return;
+  const currentProtection: "preserved" | "blocked" | "unknown" =
+    available.includes("preserved")
+      ? "preserved"
+      : available.includes("unknown")
+        ? "unknown"
+        : "blocked";
+  return { eligibleLayers: available.length, currentProtection };
+}
+
+function residualProtection(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  target: unknown,
+): { status: "unknown" | "preserved" | "blocked"; reason: string } {
+  const remaining = server.ice.filter((c) => c.instanceId !== target);
   if (!remaining.length)
     return { status: "blocked", reason: "last_defense_layer" };
   if (

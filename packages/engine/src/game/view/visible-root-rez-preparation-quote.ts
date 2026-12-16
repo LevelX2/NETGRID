@@ -439,7 +439,10 @@ export function visibleEconomyRootInstallationPrice(
   if (
     !runIncome &&
     !incomeEffects.some(
-      (e) => e.kind === "gain_credits" || e.kind === "take_hosted_credits",
+      (e) =>
+        e.kind === "gain_credits" ||
+        e.kind === "take_hosted_credits" ||
+        e.kind === "trash_own_rezzed_ice_for_credits",
     )
   )
     return;

@@ -29,6 +29,12 @@ export function sample(seed, windows) {
       const duel = [options[r].role, options[j].role].sort().join("/");
       const p = w.x.context.position;
       const priority = [
+        ...(w.x.portfolio
+          ? [
+              Number(!!options[r].liquidation || !!options[j].liquidation),
+              Number(options[r].role === options[j].role),
+            ]
+          : []),
         ...(options[r].abilities
           ? [
               Number(
@@ -37,7 +43,7 @@ export function sample(seed, windows) {
               ),
             ]
           : []),
-        Number(options.length === 3),
+        Number(new Set(options.map((o) => o.role)).size >= 3),
         Number(duel === "defense/score"),
         Number(p.visibleBreakers > 0),
         Number(p.clicks === 1),
@@ -65,7 +71,9 @@ export function midgameStudy(dir, mode) {
   const { head, starts, sources, featureSet } = data("Serie.json"),
     manifest = sha(bytes("Serie.json"));
   assert(
-    featureSet === undefined || featureSet === "corp-midgame-abilities-v1",
+    featureSet === undefined ||
+      featureSet === "corp-midgame-abilities-v1" ||
+      featureSet === "corp-strategy-portfolio-v1",
     "midgame:unknown_features",
   );
   const { train, evaluate, vectors } = featureSet ? abilities : midgame;
@@ -150,6 +158,10 @@ export function midgameStudy(dir, mode) {
       }
       assert.equal(w.x.context.position.turnSerial, w.turn);
       assert.deepEqual(w.x.alternatives, c.options);
+      assert.equal(
+        w.x.portfolio === true,
+        featureSet === "corp-strategy-portfolio-v1",
+      );
       vectors(w.x);
       const values =
         k === "M"

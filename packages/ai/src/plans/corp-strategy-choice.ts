@@ -45,6 +45,7 @@ export type CorpStrategicContext = {
 
 export type CorpStrategicInput = Frozen<{
   schema: "corp-strategy-options-v2";
+  portfolio?: true;
   context: CorpStrategicContext;
   alternatives: (CorpStrategicOffer & {
     runnerWindow?: ReturnType<typeof midgameWindow>;
@@ -58,7 +59,7 @@ export type CorpStrategicEvaluator = (
   input: CorpStrategicInput,
 ) => readonly number[];
 export type CorpStrategyExperiment =
-  | { mode: "observe"; scope?: "tasks" | "midgame" }
+  | { mode: "observe"; scope?: "tasks" | "midgame" | "portfolio" }
   | {
       mode: "opening";
       scope: "tasks";
@@ -73,14 +74,14 @@ export type CorpStrategyExperiment =
     }
   | {
       mode: "evaluate";
-      scope?: "tasks" | "midgame";
+      scope?: "tasks" | "midgame" | "portfolio";
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
 export type CorpStrategyRequest = {
   combinations: readonly CorpCombination[];
   context: CorpStrategicContext;
-  scope?: "tasks" | "midgame";
+  scope?: "tasks" | "midgame" | "portfolio";
   decisionId: string;
   index: number;
   version: number;
@@ -191,10 +192,13 @@ export function compareCorpStrategies(
     throw Error("corp_strategy:decision_binding");
   const reference = describeStrategyLine(s, first);
   const main = reference.option;
-  const mid = request.scope === "midgame";
+  const portfolio = request.scope === "portfolio";
+  const mid = request.scope === "midgame" || portfolio;
   const task = request.scope !== undefined;
   const core = (role: typeof main.role) =>
-    role === "score" || role === "defense" || role === "economy";
+    portfolio
+      ? role !== "completion" && role !== "execution"
+      : role === "score" || role === "defense" || role === "economy";
   const unavailable =
     mid && (!request.context.position.turnSerial || !core(main.role));
   const restriction = unavailable
@@ -251,14 +255,21 @@ export function compareCorpStrategies(
       rejected.push({ candidate: id, reason: why });
       continue;
     }
-    // The incumbent comes first, then the planner's ordered front and
-    // finally its ordered per-start witnesses. A task evaluator cannot
-    // substitute a different ICE, server or payment within that task.
-    const goal = task ? item.option.role : strategicPurpose(item);
+    // A counterfactual needs a distinct executable command. Compare
+    // economics and card interactions before merging equivalent routes.
+    const goal = portfolio
+      ? item.binding.action
+      : task
+        ? item.option.role
+        : strategicPurpose(item);
     if (alternatives.has(goal)) {
       rejected.push({
         candidate: id,
-        reason: task ? "same_task" : "same_purpose",
+        reason: portfolio
+          ? "same_command"
+          : task
+            ? "same_task"
+            : "same_purpose",
       });
       continue;
     }
@@ -280,9 +291,34 @@ export function compareCorpStrategies(
   }
   // Deliberately omit the incumbent, rank, line, action, card and deck IDs.
   // Collapse proposals indistinguishable to the evaluator before sorting.
+  const evidence = (item: typeof reference) =>
+    corpAbilityEvidence(
+      input,
+      request.combinations,
+      item.binding,
+      item.option,
+      request.context.deck.reviewed?.preferredCombination ?? null,
+    );
+  const known = new Map<
+    typeof reference,
+    {
+      abilities: CorpAbilityEvidence;
+      runnerWindow: ReturnType<typeof midgameWindow>;
+    }
+  >();
   const distinct = new Map<string, typeof reference>();
   for (const item of alternatives.values()) {
-    const key = JSON.stringify(item.option);
+    let key = JSON.stringify(item.option);
+    if (portfolio && !restriction && alternatives.size > 1) {
+      const abilities = evidence(item);
+      // The visible runner window can distinguish otherwise equal targets.
+      const extra = {
+        abilities,
+        runnerWindow: midgameWindow(input, item.binding.action, item.option),
+      };
+      known.set(item, extra);
+      key = JSON.stringify({ ...item.option, ...extra });
+    }
     if (distinct.has(key))
       rejected.push({
         candidate: item.binding.candidate,
@@ -308,19 +344,16 @@ export function compareCorpStrategies(
         : null);
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
+    ...(portfolio ? { portfolio: true as const } : {}),
     context: request.context,
     alternatives: entries.map((x) =>
       mid && !block
         ? {
             ...x.option,
-            runnerWindow: midgameWindow(input, x.binding.action, x.option),
-            abilities: corpAbilityEvidence(
-              input,
-              request.combinations,
-              x.binding,
-              x.option,
-              request.context.deck.reviewed?.preferredCombination ?? null,
-            ),
+            ...(known.get(x) ?? {
+              runnerWindow: midgameWindow(input, x.binding.action, x.option),
+              abilities: evidence(x),
+            }),
           }
         : x.option,
     ),

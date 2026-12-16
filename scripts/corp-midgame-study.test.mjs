@@ -33,6 +33,28 @@ test("ability evidence is required, order independent and excludes identity", ()
   input.context.deckId = "unused";
   input.alternatives.reverse();
   assert.deepEqual(skill.evaluate(m, input), original.reverse());
+  input.portfolio = true;
+  for (const o of input.alternatives) o.immediate = { credits: 0, clicks: 1 };
+  const sale = {
+    ...input.alternatives[1],
+    liquidation: {
+      saleClicks: 1,
+      conditionalCredits: 4,
+      remainingRez: 1,
+      currentProtection: "unknown",
+      recoveryInHand: false,
+    },
+  };
+  input.alternatives.push(sale);
+  const expanded = skill.vectors(input);
+  assert.equal(expanded[0].length, 65);
+  assert.notDeepEqual(expanded[1], expanded[3]);
+  const more = skill.train([{ input, left: 1, right: 3, delta: 1 }]);
+  assert.throws(() => skill.evaluate(m, input));
+  const result = skill.evaluate(more, input);
+  assert(result[1] > result[3]);
+  input.alternatives.reverse();
+  assert.deepEqual(skill.evaluate(more, input), result.reverse());
 });
 function example() {
   const opportunities = [

@@ -289,7 +289,11 @@ function abilityValue(c: Context, o: Offer) {
   const creditNeed =
     c.intent.reserve.kind === "credits" && !c.intent.reserve.satisfied;
   const scoreThreat = o.score?.runnerMatchPoint && !o.protection?.protectsScore;
-  const use = a.live.length ? 6 : a.prepared.length ? 3 : 0;
+  const use = a.live.length
+    ? 6
+    : a.prepared.some((k) => k !== "ice_sale")
+      ? 3
+      : 0;
   const partner =
     backed && !threatened && !scoreThreat
       ? use + (use && a.reviewed ? 2 : 0)
@@ -304,7 +308,18 @@ function abilityValue(c: Context, o: Offer) {
       ? 2
       : 0;
   const tempo = a.surplusClicks && o.forecast.steps.length > 1 ? 3 : 0;
-  return partner + cash + delay + sacrifice + score + tempo;
+  const sale = o.liquidation;
+  // The sale amount is conditional. No increase to cash or score budget.
+  const preparation = sale
+    ? (sale.currentProtection === "preserved" && backed && !threatened
+        ? sale.recoveryInHand
+          ? 6
+          : 3
+        : -8) -
+      3 * sale.remainingRez -
+      2 * sale.saleClicks
+    : 0;
+  return partner + cash + delay + sacrifice + score + tempo + preparation;
 }
 
 export function explainCorpStrategy(input: CorpStrategicInput) {
