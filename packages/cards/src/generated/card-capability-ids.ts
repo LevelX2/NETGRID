@@ -1217,4 +1217,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1005, "tangle_counter_run_start_damage"],
   [1006, "access_add_obsolescence_counter"],
   [1006, "obsolescence_counter_memory_limit_reduction"],
+  [1038, "remove_source_and_sacrifice_resource_pass_ice"],
 ];

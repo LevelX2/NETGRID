@@ -201,6 +201,7 @@ const subtypeLabels = {
   wall: "Wall",
   random: { de: "Zufall", en: "Random" },
   ap: "AP",
+  ai: { de: "KI", en: "AI" },
   killer: "Killer",
   bloodhound: "Bloodhound",
   worm: "Worm",

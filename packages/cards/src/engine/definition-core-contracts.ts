@@ -114,10 +114,10 @@ export type CardAbilityCostImplementation =
       source: "source";
     }
   | {
-      /** One owned installed root or ICE card, including the source itself. */
+      /** One eligible installed card, bound to the exact approved instance. */
       kind: "trash_installed_card";
       amount: 1;
-      scope: "source_fort";
+      scope: "source_fort" | "runner_rig_resource";
     }
   | {
       kind: "trash_source";

@@ -13,6 +13,7 @@ Codex-Arbeitspaket. Alle vorhandenen Vollkarten bleiben unverändert.
 | CM-C004      |   1004 | `chrysalid_matrix_cm-c004` | Hirnriss / Lobe Yank                         | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c004.png) |
 | CM-C005      |   1005 | `chrysalid_matrix_cm-c005` | Verstrickung / Tangled Web                   | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c005.png) |
 | CM-C006      |   1006 | `chrysalid_matrix_cm-c006` | Gezielte Obsoleszenz / Targeted Obsolescence | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c006.png) |
+| CM-R001      |   1038 | `chrysalid_matrix_cm-r001` | KI-Vorlage / AI Template                     | [Natives Original](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r001.png) |
 
 CM-C004 vergibt einen öffentlich zählbaren Hirnrissmarker auf der
 Runner-Identität, auch bei ungerezzter Installation oder Zugriff aus HQ/F&E.
@@ -41,3 +42,12 @@ Zahlung. Je zwei Marker reduzieren die effektive MU um eins. Der allgemeine
 MU-Checkpoint öffnet bei Überhang die reguläre Programmauswahl. Ein
 entfernter Marker kostet eine Runner-Aktion plus vier Credits; anders als
 die beiden vorherigen Marker verfallen diese am Zugende nicht.
+
+CM-R001 bindet während der echten Begegnung das aktuelle ICE und genau
+eine gewählte installierte Runner-Ressource. Der allgemeine
+Aktivierungspreis trasht die gebundene Ressource und entfernt die Quelle
+aus dem Spiel. Die bestehende ICE-Passage ergibt keinen vollständigen
+Bruch. Der native Run-Window-Owner prüft wirklich angebotene Kosten und
+sichtbare Folgen, statt eine Aktion zu konstruieren. Dessen Wahl wurde
+mit zwei legalen Ressourcen an einem gerezzten ICE ausgeführt; ein
+fehlendes Opfer erzeugt kein Angebot.
