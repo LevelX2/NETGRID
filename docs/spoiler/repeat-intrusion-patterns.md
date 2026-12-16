@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 96 spielbar · 58 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 97 spielbar · 57 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 38 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 39 von 77 Karten spielbar
 
 ### Programm
 
@@ -1398,7 +1398,7 @@ The Corp may take an action and pay [6] to return Gwen Pyro, Media Personality t
 
 #### RIP-R057 · Hardwired, Ripperdoc
 
-**Ressource – Cyberpunk / Medtech / Unique** · Installation 4 · Uncommon · **Nur Quelle** · PDF S. 8 · Zeile 1 · Spalte 1
+**Ressource – Cyberpunk / Medtech / Unique** · Installation 4 · Uncommon · [ID 1268](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r057_hardwired-ripperdoc.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 1
 
 **DE** A, [6]: Entferne 1 Hirnschaden.<br>
 Senke die Installationskosten kybernetischer Hardware um [2] auf mindestens [0].<br>

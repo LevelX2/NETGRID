@@ -42,6 +42,32 @@ export function applyCardImplementationEffectSemantics(
       ],
     };
   }
+  if (
+    action.payload?.runnerCoreDamageRepair === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerCoreDamageRepair;
+    if (
+      !rule ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_core_damage_repair_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Paid action removes one core damage unit without drawing cards",
+      ],
+    };
+  }
   const paidSourceDisposition = corpSourceResourceTrashProfile(action);
   if (paidSourceDisposition) {
     return {

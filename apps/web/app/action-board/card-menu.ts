@@ -67,6 +67,15 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "trigger_ability" &&
+    action.payload?.runnerCoreDamageRepair === true
+  ) {
+    const cost = action.costs[0]?.credits;
+    if (typeof cost !== "number" || !Number.isSafeInteger(cost) || cost < 0)
+      throw Error("runner_core_damage_repair_menu_unbound");
+    return actionPresentationText(locale, "actionRepairCoreDamage", { cost });
+  }
+  if (
+    action.type === "trigger_ability" &&
     action.payload?.runnerDiscardPriceInspection === true
   ) {
     const id = action.payload.runnerDiscardPriceInspectionTargetDefinitionId;

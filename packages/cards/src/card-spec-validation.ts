@@ -91,6 +91,7 @@ const ENGINE_KEY_LIST = [
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
   "agendaAccessReplacement",
@@ -262,6 +263,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
+  "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
   "printedSubroutines",
@@ -805,6 +807,36 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerCoreDamageRepair !== undefined) {
+    const path = "$cardSpec.engine.runnerCoreDamageRepair";
+    const rule = closedObject(
+      engine.runnerCoreDamageRepair,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "cost",
+        "visibility",
+      ]),
+      path,
+    );
+    const cost = closedObject(
+      rule.cost,
+      new Set(["clicks", "credits"]),
+      path + ".cost",
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "remove_one_core_damage" ||
+      rule.visibility !== "public" ||
+      cost.clicks !== 1 ||
+      typeof cost.credits !== "number" ||
+      !Number.isSafeInteger(cost.credits) ||
+      cost.credits < 0
+    )
+      invalid(path, "invalid paid core damage recovery");
   }
   if (engine.runnerDiscardPriceInspection !== undefined) {
     const path = "$cardSpec.engine.runnerDiscardPriceInspection";

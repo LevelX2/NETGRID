@@ -149,6 +149,29 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  if (b("coreRepairResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const before = n("coreRepairBefore");
+    const remaining = n("coreRepairAfter");
+    const limit = n("coreRepairHandLimitAfter");
+    const cost = n("coreRepairCreditsPaid");
+    if (
+      !source ||
+      before === undefined ||
+      remaining === undefined ||
+      limit === undefined ||
+      cost === undefined ||
+      before - remaining !== 1
+    )
+      throw Error("chronicle_core_damage_repair_unbound");
+    return facts.say("runnerCoreDamageRepair", {
+      source,
+      before,
+      remaining,
+      limit,
+      cost,
+    });
+  }
   const rootTrash = s("runnerRootTrashResult");
   if (rootTrash) {
     const discard = name(d("runnerRootTrashDiscardDefinitionId"));
