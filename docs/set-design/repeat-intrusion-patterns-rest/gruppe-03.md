@@ -59,3 +59,9 @@ Lokale Einzelabnahme: 10 Engine-/Replay-Tests, zwei native KI-Tests, 161 Web-Tes
 ## Bildvergleich
 
 Die 15 Motive der ersten drei Gruppen wurden ohne Kartentitel in gemischter Reihenfolge verglichen. Lylewoods tealfarbene Hardwarewerkstatt und Nashs nächtliche Gouache unterscheiden sich in Material, Umgebung und Handlung. EBM ist ein weinrotes Fotogramm, Linc ein Linolschnitt mit einer offenen und drei vernähten Stellen, Sev eine grelle Umschlag-Xerografie. Der eingerissene Rand von Retraction Offer und die grobe Rasterung bei Sev erzeugen keine motivische Doppelung.
+
+## Gemeinsame Prüfung
+
+333 Spiel-, KI-, Replay- und Katalog/Deck/Server-Tests liefen gemeinsam erfolgreich. Die Prüfung umfasst die fünf nativen Kartenmechaniken und den gemeinsamen Katalogpfad. Die letzte Web-Prüfung zählt 161 Tests; der Bildrenderer bestätigt 278 RIP-Vollkarten für 139 spielbare Quellen. Struktur, Paketgrenzen, KI-Metadaten, Fähigkeitskennungen und ICE-Breaker-Regeln wurden geprüft.
+
+Die Nachprüfung von CI #179 zeigte keine Altlast aus Main: Das neue private, inhaltsleere Hollow-Victory-Antwortfenster fehlt in zwei historischen Zustandsfolgen. Die Tests führen den gültigen Pass jetzt aus, statt die Antwort zu überspringen, und prüfen die ursprünglichen Folgen unverändert. Zusätzlich leitet der KI-Hinweisgenerator die strategischen Funktionen von Selective Recall und Damage Control Center aus ihren vorhandenen Regeln ab. Diese Korrekturen verändern nicht die Sichtbarkeit oder Regeln von Hollow Victory.
