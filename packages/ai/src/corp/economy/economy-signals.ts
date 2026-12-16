@@ -242,6 +242,7 @@ export function corpEconomyDevelopmentCampaigns(
   scoreProjects: readonly CorpScoreProjectSignal[],
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
   centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
+  review?: { action: string; reason: string },
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
   const actionsById = new Map(
@@ -732,7 +733,12 @@ export function corpEconomyDevelopmentCampaigns(
               targetServerId,
             )
           : undefined;
-      if (phase === "install" && !installation) continue;
+      const requested =
+        review && candidate?.actionId === review.action ? review : undefined;
+      if (phase === "install" && !installation) {
+        if (requested) requested.reason = "campaign_price_unavailable";
+        continue;
+      }
       const setupCreditCost =
         (startRezChoiceBinding
           ? (startRezOption!.metadata!.creditCost as number)
@@ -756,8 +762,10 @@ export function corpEconomyDevelopmentCampaigns(
       if (
         creditsAfterSetup <
         (centralReserve ??= corpFundedCentralProtectionReserve(input))
-      )
+      ) {
+        if (requested) requested.reason = "campaign_consumes_rez_reserve";
         continue;
+      }
       const paybackInput = {
         ...(conditionalIncome?.currentStartPayoutCredits !== undefined
           ? {
@@ -801,6 +809,15 @@ export function corpEconomyDevelopmentCampaigns(
       )
         continue;
       let payback = assessCorpEconomyAssetPayback(paybackInput);
+      if (requested && phase === "install") {
+        requested.reason = !payback
+          ? "campaign_horizon_unknown"
+          : payback.projectedNetCredits === 0
+            ? "campaign_break_even"
+            : payback.projectedNetCredits < 0
+              ? "campaign_net_loss"
+              : "campaign_reserve_or_site";
+      }
       if (!payback || payback.projectedNetCredits < 0) continue;
       // Break-even is useful only for an already installed, reusable source
       // that can repay the entire rez before the next opposing action.

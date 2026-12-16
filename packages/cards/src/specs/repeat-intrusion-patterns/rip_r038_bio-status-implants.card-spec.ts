@@ -13,7 +13,7 @@ export const cardSpec = {
     rulesText: "[T]: Draw two cards.",
     localizations: {
       de: {
-        title: "Bio-Status Implants",
+        title: "Bio-Status-Implantate",
         rulesText: "[T]: Ziehe 2 Karten.",
         capabilityText: [
           {
