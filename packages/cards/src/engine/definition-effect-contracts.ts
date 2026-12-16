@@ -40,6 +40,13 @@ export type CardEffectImplementation =
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | {
+      kind: "gain_runner_credits_per_last_corp_score";
+      requiresSubtype: "asset";
+      amountPerAgendaPoint: 3;
+      maxPerRunnerTurn: 2;
+      visibility: "public";
+    }
+  | {
       kind: "refresh_runner_stealth_credits_as_turn_start";
       visibility: "public";
     }

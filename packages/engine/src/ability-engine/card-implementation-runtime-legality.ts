@@ -1,3 +1,7 @@
+import {
+  lastCorpTurnScoring,
+  runnerAgendaScorePayoutUses,
+} from "../game/corp/recent-corp-agenda-score";
 import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
@@ -47,6 +51,13 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "gain_runner_credits_per_last_corp_score")
+      return (
+        state.activeSide === "runner" &&
+        lastCorpTurnScoring(state).scoredAsset &&
+        runnerAgendaScorePayoutUses(state) < effect.maxPerRunnerTurn
+      );
+
     if (effect.kind === "remove_one_public_virus_counter")
       return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")

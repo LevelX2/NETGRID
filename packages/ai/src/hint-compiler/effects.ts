@@ -28,6 +28,16 @@ export function deriveHintEffects(
     });
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score")
+        effects.push({
+          kind: "economy",
+          scope: "runner",
+          timing: "action",
+          resource: "credits",
+          target: "economy.burst_credit",
+          conditional: true,
+          finite: true,
+        });
       if (effect.kind === "gain_credits")
         effects.push({
           kind: "economy",
