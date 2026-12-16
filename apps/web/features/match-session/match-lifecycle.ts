@@ -143,12 +143,15 @@ export function matchLifecycle({
         setNotice(localizedUserError(next.error));
         return;
       }
-      openHost(next, session.displayName);
+      const view = openHost(next, session.displayName);
       storage.removeRecent(session);
       setDismissedResultKey(null);
-      setNotice(
-        noticeT(next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated"),
-      );
+      if ("playerView" in view)
+        setNotice(
+          noticeT(
+            next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated",
+          ),
+        );
     } catch {
       if (isCurrentSession()) setNotice(noticeT("nextSeriesFailed"));
     } finally {
@@ -184,6 +187,26 @@ export function matchLifecycle({
       noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
     );
   };
+
+  // The host tab alone owns the session. Recheck the live snapshot before
+  // sending a request from the other tab, even between React renders.
+  async function cancelPracticeLobby(matchId: string, version: number) {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !isCurrentSession() ||
+      !view ||
+      "playerView" in view ||
+      view.matchId !== matchId ||
+      view.matchVersion !== version ||
+      (view.matchStatus !== "pending" && view.matchStatus !== "ready_check") ||
+      !view.startLobby ||
+      playerSlotForSide(view.startLobby, view.side) !== "player_a"
+    )
+      return false;
+    await cancelMatchLifecycle();
+    const current = sessionState.getSnapshot().view;
+    return current?.matchId === matchId && current.matchStatus === "cancelled";
+  }
 
   const leaveMatchLifecycle = async () => {
     if (!session) {
@@ -298,10 +321,14 @@ export function matchLifecycle({
       setNotice(noticeT("recreateUnavailable"));
       return;
     }
-    openHost(recreated, session.displayName);
+    const view = openHost(recreated, session.displayName);
     setDismissedResultKey(null);
     setEntryTab("play");
-    setNotice(noticeT(recreated.joinUrl ? "recreatedShare" : "recreated"));
+    setNotice(
+      "playerView" in view
+        ? noticeT(recreated.joinUrl ? "recreatedShare" : "recreated")
+        : "",
+    );
   };
 
   const returnToSetupFromLobby = () => {
@@ -377,6 +404,7 @@ export function matchLifecycle({
   return {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
