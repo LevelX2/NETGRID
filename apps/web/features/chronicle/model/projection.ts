@@ -192,6 +192,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.iceEncounterSubtypeRolled === "string" ||
     payload.convertedIceSubtypeApplied === true ||
     payload.selectedIceKeywordApplied === true ||
+    typeof payload.printedFortAdvanceResolved === "boolean" ||
     typeof payload.fullyBrokenIcePassCreditsGained === "number" ||
     payload.paidFortIceStrengthResolved === true ||
     payload.runnerHardwareInstallGrantBought === true ||

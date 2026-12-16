@@ -1839,6 +1839,38 @@ export function selectedChoicesForDecision(
       ),
       "corp_scored_ice_install",
     );
+  if (
+    input.side === "corp" &&
+    choice.source === "printed_subroutine.same_fort_advance"
+  ) {
+    const placed = input.playerView.servers.flatMap((server) =>
+      server.id === "archives"
+        ? (server.archivesInstalledRoot ?? [])
+        : server.root,
+    );
+    const options = selectableOptions.filter(
+      (option) => option.id !== "decline",
+    );
+    const rank = (option: (typeof options)[number]) => {
+      const known = placed.find((card) => card.instanceId === option.value);
+      return known?.type === "agenda"
+        ? 4
+        : known?.type === "asset" || known?.type === "upgrade"
+          ? 2
+          : 0;
+    };
+    options.sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id));
+    const decline = selectableOptions.find((o) => o.id === "decline");
+    const preferred = options[0];
+    const chosen =
+      preferred && rank(preferred) >= (input.playerView.own.credits > 1 ? 2 : 4)
+        ? preferred
+        : decline;
+    return resolved(
+      chosen ? [chosen.id] : [],
+      "corp_printed_subroutine_fort_advance",
+    );
+  }
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(

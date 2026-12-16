@@ -335,7 +335,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C030 · Perpetuum mobile / Perpetual Motion Machine
 
-**ICE – Sentry / AI** · Rez 5 · Stärke 5 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**ICE – Sentry / AI** · Rez 5 · Stärke 5 · Rare · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c030_perpetual-motion-machine.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** → Du darfst [1] zahlen, um einen Entwicklungsmarker auf eine in diesem Fort installierte Karte zu legen, die entwickelt werden kann.
 

@@ -396,6 +396,12 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  printedFortAdvance?: {
+    runId: RunId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    fortId: ServerId;
+  };
   /** Private receipt for the already paid, exactly bound distribution effect. */
   advancementDistribution?: {
     originActionId: string;

@@ -17,6 +17,15 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    typeof legalAction.payload?.printedFortAdvanceResolved === "boolean" &&
+    isCardDefinitionId(legalAction.payload.printedFortAdvanceSourceDefinitionId)
+  ) {
+    context.printedFortAdvanceResolved =
+      legalAction.payload.printedFortAdvanceResolved;
+    context.printedFortAdvanceSourceDefinitionId =
+      legalAction.payload.printedFortAdvanceSourceDefinitionId;
+  }
+  if (
     legalAction.payload?.selectedIceKeywordApplied === true &&
     isCardDefinitionId(
       legalAction.payload.selectedIceKeywordSourceDefinitionId,

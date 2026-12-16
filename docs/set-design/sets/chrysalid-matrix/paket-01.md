@@ -209,3 +209,19 @@ verstärken; die R001-Passage liefert dafür nicht den Credit eines
 vollständigen Bruchs. R005 arbeitet mit Hekates tatsächlich gewürfelter
 Wall sowie einer stabilen Wall und erhält bei Hekate das Merkmal Random.
 R006 verwendet Killer auf einem anderen ICE als auf der Quelle der Wahl.
+
+## Gruppe 4 · ICE-Position, Zielwahl und Aufdeckung
+
+### CM-C030 · App 1030 · `chrysalid_matrix_cm-c030`
+
+Perpetuum mobile / Perpetual Motion Machine öffnet während der
+eigenen Subroutine eine freiwillige Korp-Wahl, wenn am selben Fort
+ein nach dem normalen Entwicklungsvertrag entwickelbares Ziel
+liegt und ein Credit bezahlbar ist. Die Korp zahlt erst bei der
+Wahl genau eines Ziels. Ablehnen, fehlendes Ziel und fehlender
+Credit verursachen weder Zahlung noch Marker. Der Runner sieht
+den öffentlichen Marker am Fort, nicht die Identität einer
+verdeckten Zielkarte. Die Begegnung läuft nach der Entscheidung
+selbstständig weiter; eine bezahlte Subroutine ist keine
+normale Entwickeln-Aktion.
+[Native Illustrationsquelle](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c030.png).

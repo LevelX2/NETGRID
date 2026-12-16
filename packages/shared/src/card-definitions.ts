@@ -103,7 +103,8 @@ export type SubroutineType =
   | "reveal_corp_rd_top"
   | "reorder_corp_rd_top2"
   | "deflect_run"
-  | "rewind_run_to_rezzed_ice_by_die";
+  | "rewind_run_to_rezzed_ice_by_die"
+  | "corp_optional_paid_same_fort_advancement";
 
 export type SubroutineDefinition = {
   runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };

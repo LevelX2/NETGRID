@@ -56,6 +56,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   reorder_corp_rd_top2: true,
   deflect_run: true,
   rewind_run_to_rezzed_ice_by_die: true,
+  corp_optional_paid_same_fort_advancement: true,
 } satisfies Record<SubroutineType, true>;
 
 const TRACE_COUNTER_TYPES = {
