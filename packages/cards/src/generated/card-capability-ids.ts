@@ -1213,4 +1213,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1282, "license_remove_one_tag"],
   [1004, "access_add_yank_counter"],
   [1004, "yank_counter_run_start_damage"],
+  [1005, "access_add_tangle_counter"],
+  [1005, "tangle_counter_run_start_damage"],
 ];

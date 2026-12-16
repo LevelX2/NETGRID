@@ -1031,6 +1031,14 @@ function specialCounterDisplays(
       counterType: "power",
       usageHint: "status_marker",
     }),
+    ...singleCounterDisplay(counters.tangle, {
+      id: "tangle",
+      displayKind: "generic_counter",
+      label: "Tangle counter",
+      ariaLabelName: "Tangle counter",
+      counterType: "tangle",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.yank, {
       id: "yank",
       displayKind: "generic_counter",

@@ -1011,6 +1011,7 @@ export type RunnerTraceCounterEffectImplementation = {
     | "doppelganger"
     | "link_reduction_counter"
     | "yank"
+    | "tangle"
   >;
   startOfRunnerTurn?:
     | {
