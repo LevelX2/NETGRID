@@ -29,6 +29,7 @@ function inspect(
   other: VisibleCard,
   options: {
     second?: boolean;
+    archived?: boolean;
     scored?: boolean;
     held?: boolean;
     preferred?: boolean;
@@ -82,7 +83,7 @@ function inspect(
       timingPoint: "corp_action.main",
       servers: [
         {
-          id: options.second ? "q" : "s",
+          id: options.archived ? "archives" : options.second ? "q" : "s",
           ice: board.filter((r) => r.type === "ice"),
           root: board.filter((r) => r.type !== "ice"),
         },
@@ -181,6 +182,11 @@ describe("Corp combination requirements at the bound offer", () => {
     expect(() => inspect(1110, bunker, { stale: true })).toThrow(
       "action_binding",
     );
+  });
+  it("does not mistake the Archives discard pile for installed partners", () => {
+    const agenda = card(424);
+    expect(inspect(449, agenda).prepared).toEqual(["score_rez"]);
+    expect(inspect(449, agenda, { archived: true }).prepared).toEqual([]);
   });
   it("only credits a reviewed transfer when the bank and action both exist", () => {
     const bank = card(559, { rezzed: true, advancementCounters: 2 });
