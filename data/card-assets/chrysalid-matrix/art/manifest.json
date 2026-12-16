@@ -17,6 +17,7 @@
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
     "chrysalid_matrix_cm-c029",
+    "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
     "chrysalid_matrix_cm-r007",
     "chrysalid_matrix_cm-r008",
@@ -223,6 +224,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 sentry artwork. A curled teal-black mechanical parasite, visibly a composed machine with a ring of blunt suction pads, grips a bright fiber-optic cable at the lower center and diverts an amber stream into two small amber chambers. Abstract dark violet service tunnel, strong silhouette, contrasting pink conduit and mint rim light, top is uninterrupted tunnel wall. Clean industrial surrealism without gore."
+    },
+    {
+      "id": "cm-r001",
+      "cardId": "card:cm-r001",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r001",
+      "title": {
+        "de": "KI-Vorlage",
+        "en": "AI Template"
+      },
+      "file": "chrysalid_matrix_cm-r001.png",
+      "sha256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original untitled image for a fictional 1996 cyberpunk trading card called AI Template. Landscape, compose the core within the center of the normal 676:528 picture aperture, with expendable atmosphere at the top. Early 3D computer graphics rendered like coarse indexed-color workstation output mixed with dry transparent ink airbrush. In a cavernous angular ultramarine vault, a cyan translucent person-shaped stencil (not a humanoid robot, no detailed face, a precisely shaped negative-space object) dissolves itself into pixels while dragging one single bright amber physical kiosk/crate with it out of an aperture. Through the gap, a narrow brilliant path around an intact enormous faceted black security slab bends into the distance. The slab remains visibly whole, not shattered or shot. Dramatic 3/4 isometric angle, short saturated palette turquoise and cobalt against charcoal, hard square sediment and soft fog where art blends, spare readable silhouette. No letters, words, numbers, modern brand, text mocks, cards, outlines of a card, border, watermark, or known artwork."
     },
     {
       "id": "cm-r004",

@@ -299,9 +299,11 @@ export function canPayActivatedCardImplementationCosts(
   cardId: CardInstanceId,
   ability: ActivatedCardAbilityImplementation,
 ): boolean {
+  const sacrifice = installedCardSacrificeCost(ability);
   if (
-    installedCardSacrificeCost(ability) &&
-    (side !== "corp" || !installedCardSacrificeTargets(state, cardId).length)
+    sacrifice &&
+    (side !== (sacrifice.scope === "source_fort" ? "corp" : "runner") ||
+      !installedCardSacrificeTargets(state, cardId, sacrifice.scope).length)
   )
     return false;
   const legalCosts = activatedAbilityLegalActionCosts(ability, cardId);
@@ -395,6 +397,18 @@ export function payActivatedCardImplementationCosts(
     legalAction,
   );
   if (
+    sacrifice &&
+    installedCardSacrificeCost(ability)?.scope === "runner_rig_resource" &&
+    ability.effects.some(
+      (effect) => effect.kind === "pass_current_encountered_ice",
+    ) &&
+    (!state.run?.encounteredIceId ||
+      legalAction.payload?.targetIceId !== state.run.encounteredIceId ||
+      legalAction.payload.targetIceDefinitionId !==
+        deps.definitionFor(state, state.run.encounteredIceId).id)
+  )
+    throw Error("resource_sacrifice_pass_ice_unbound");
+  if (
     hasMaintenanceSourceCostForActivatedAbility(ability) &&
     !canPayActivatedCardImplementationCosts(state, side, cardId, ability)
   )
@@ -478,25 +492,44 @@ export function payActivatedCardImplementationCosts(
   if (sacrifice) {
     const targetDefinition = deps.definitionFor(state, sacrifice);
     const sourceDefinition = deps.definitionFor(state, cardId);
-    const server = state.corp.servers.find(
-      (s) => s.root.includes(sacrifice) || s.ice.includes(sacrifice),
-    )!;
-    deps.trashCorpInstalledCardToArchives(state, legalAction, sacrifice);
+    const scope = installedCardSacrificeCost(ability)?.scope;
+    if (side !== (scope === "runner_rig_resource" ? "runner" : "corp"))
+      throw Error("installed_card_sacrifice_actor_invalid");
+    const server =
+      side === "corp"
+        ? state.corp.servers.find(
+            (s) => s.root.includes(sacrifice) || s.ice.includes(sacrifice),
+          )
+        : undefined;
+    if (side === "corp") {
+      if (!server)
+        throw Error("installed_card_sacrifice_current_server_missing");
+      deps.trashCorpInstalledCardToArchives(state, legalAction, sacrifice);
+    } else {
+      const { sourceTrashed, publicPayload: trashPayload } = deps.trashSource(
+        state,
+        sacrifice,
+        legalAction,
+      );
+      if (!sourceTrashed) throw Error("installed_card_sacrifice_trash_failed");
+      const { sourceTrashed: _sourceTrashed, ...targetReceipt } =
+        trashPayload ?? {};
+      Object.assign(publicPayload, targetReceipt);
+    }
     legalAction.resolvedEffects = [
       ...(legalAction.resolvedEffects ?? []),
       {
         effectId: `${sourceDefinition.id}.cost.trash_installed_card`,
         kind: "trash_card",
         visibility: "public",
-        side: "corp",
+        side,
         reason: "card_resolver",
         sourceDefinitionId: sourceDefinition.id,
         sourceTitle: sourceDefinition.title,
         cardDefinitionId: targetDefinition.id,
         cardTitle: targetDefinition.title,
         paidCredits: creditCost,
-        serverId: server.id,
-        serverLabel: server.label,
+        ...(server ? { serverId: server.id, serverLabel: server.label } : {}),
       },
     ];
     publicPayload.sacrificedCardDefinitionId = targetDefinition.id;

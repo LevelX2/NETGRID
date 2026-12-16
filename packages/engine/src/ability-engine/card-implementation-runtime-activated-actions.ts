@@ -303,11 +303,53 @@ export function pushActivatedCardImplementationActionsForTiming(
       }
       continue;
     }
-    if (installedCardSacrificeCost(ability)) {
+    const sacrifice = installedCardSacrificeCost(ability);
+    if (sacrifice) {
       for (const sacrificeCardId of installedCardSacrificeTargets(
         state,
         sourceCardId,
+        sacrifice.scope,
       )) {
+        if (sacrifice.scope === "runner_rig_resource") {
+          const pass = ability.effects.some(
+            (effect) => effect.kind === "pass_current_encountered_ice",
+          );
+          const targetIceId = pass ? state.run?.encounteredIceId : undefined;
+          if (pass && !targetIceId)
+            throw Error("resource_sacrifice_pass_ice_missing");
+          const resource = deps.definitionFor(state, sacrificeCardId);
+          const position =
+            state.runner.rig.resources.indexOf(sacrificeCardId) + 1;
+          const action = createBoundAction(
+            `${definition.title}: ${resource.title} #${position} trashen`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              sacrificeCardId,
+              targetCardId: sacrificeCardId,
+              targetDefinitionId: resource.id,
+              targetResourcePosition: position,
+              sourceDefinitionId: definition.id,
+              ...(targetIceId
+                ? {
+                    cardImplementationEffectKind:
+                      "pass_current_encountered_ice",
+                    targetIceId,
+                    targetIceDefinitionId: deps.definitionFor(
+                      state,
+                      targetIceId,
+                    ).id,
+                  }
+                : {}),
+            },
+          );
+          action.costs = activatedAbilityLegalActionCosts(
+            ability,
+            sourceCardId,
+            sacrificeCardId,
+          );
+          actions.push(action);
+          continue;
+        }
         const card = state.cardInstances[sacrificeCardId]!;
         const zone = card.zone;
         const server = state.corp.servers.find(

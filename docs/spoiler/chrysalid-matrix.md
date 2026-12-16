@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 18 spielbar · 56 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 19 spielbar · 55 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,13 +403,13 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 5 von 37 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 6 von 37 Karten spielbar
 
 ### Programm
 
 #### CM-R001 · KI-Vorlage / AI Template
 
-**Programm – AI** · Installation 0 · MU 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Programm – AI** · Installation 0 · MU 2 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r001_ai-template.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** Entferne diese Karte aus dem Spiel, trashe eine installierte Ressource: Passiere ein ICE. Nutze diese Fähigkeit nur während einer Begegnung mit einem ICE.
 
