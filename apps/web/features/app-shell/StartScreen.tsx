@@ -113,12 +113,14 @@ export function StartScreen({
             connection={connection}
           />
         ) : null}
-        <div
-          className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
-        >
-          {notice ? <p className="notice entryNotice">{notice}</p> : null}
-          {blocked ? null : panels[entryTab]}
-        </div>
+        {(!blocked || notice) && (
+          <div
+            className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
+          >
+            {notice ? <p className="notice entryNotice">{notice}</p> : null}
+            {blocked ? null : panels[entryTab]}
+          </div>
+        )}
       </div>
     </main>
   );

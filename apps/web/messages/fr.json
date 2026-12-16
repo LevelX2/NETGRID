@@ -2324,8 +2324,6 @@
     "preferencesSaveBeforeStartFailed": "Les préréglages de votre compte n'ont pas pu être enregistrés avant le démarrage. Le match commencera de toute façon.",
     "deckNotReady": "Le deck choisi est indisponible ou invalide. Vérifiez le pool de cartes et le choix du deck.",
     "matchCreateFailed": "Le match n’a pas pu être créé.",
-    "lobbyCreatedRandom": "Lobby créé. Les équipes seront attribuées au hasard au début du match.",
-    "lobbyCreatedSide": "Lobby créé. Vous commencez sous le nom de {side}.",
     "simulationReady": "Prêt pour la simulation. Les deux côtés de l’IA sont visibles ; il démarre au rythme sélectionné et peut être mis en pause, avancé étape par étape ou annulé à tout moment.{deckInfo}{traceInfo}",
     "matchCreated": "Match créée. Vous commencez sous le nom {side}.{deckInfo}{traceInfo}",
     "deckInfo": "Decks : {own} contre {opponent}.",

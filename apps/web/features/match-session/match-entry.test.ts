@@ -236,6 +236,13 @@ beforeEach(() => {
 });
 
 describe("lobby access requests", () => {
+  it("leaves the host's side announcement to the lobby", async () => {
+    const { options, setNotice } = setup();
+    io.postJson.mockResolvedValue(created);
+    await matchEntry(options).createMatch();
+    expect(io.persistSession).toHaveBeenCalled();
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+  });
   it("starts a private human vs AI match without saving over the waiting player's preferences", async () => {
     const { options } = setup(true);
     options.host.practice = true;

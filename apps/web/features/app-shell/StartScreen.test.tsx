@@ -90,6 +90,22 @@ describe("start screen", () => {
       );
     },
   );
+  it("keeps practice in the compact row on other tabs and preserves real notices", () => {
+    const lobbyProps = {
+      ...lobby,
+      practiceAction: <button>practice-start</button>,
+    };
+    const decks = screen({ entryTab: "decks", lobbyProps });
+    expect(decks.match(/practice-start/g)).toHaveLength(1);
+    expect(decks).not.toContain(de.MatchStart.practice.help);
+    expect(decks).toContain("decks-visible");
+
+    const waiting = screen({ lobbyProps: lobby });
+    expect(waiting).not.toContain("entryContent");
+    const warning = screen({ lobbyProps: lobby, notice: "save-error" });
+    expect(warning).toContain("save-error");
+    expect(warning).not.toContain("setup-visible");
+  });
   it("keeps the lobby while browsing decks and only blocks setup until the lobby ends", () => {
     const waiting = screen({ lobbyProps: lobby });
     expect(waiting).toContain('data-testid="start-lobby"');
