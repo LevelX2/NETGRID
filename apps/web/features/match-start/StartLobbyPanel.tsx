@@ -29,7 +29,7 @@ import {
 type LobbyClientPayload = ApiLobbyPayload;
 type LobbyParticipant = ApiLobbyParticipantPayload;
 
-function WaitTime({ createdAt }: { createdAt: string }) {
+export function WaitTime({ createdAt }: { createdAt: string }) {
   const t = useTranslations("MatchStart.access");
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -164,7 +164,6 @@ export function StartLobbyPanel({
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
   const [collapsed, setCollapsed] = useState(entryTab !== "play");
   const accessT = useTranslations("MatchStart.access");
-  const startT = useTranslations("MatchStart");
   const formatLabel = start
     ? start.matchFormat === "two_game_side_swap"
       ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
@@ -194,7 +193,7 @@ export function StartLobbyPanel({
     return () => window.clearInterval(handle);
   }, [countdownActive, start?.countdownEndsAt]);
   if (collapsed && !terminal && !countdownActive) {
-    const compact = (
+    return (
       <section
         className={`startLobbyPanel lobbyCompact${canUseReadiness ? " lobbyJoined" : ""}`}
         data-testid="start-lobby"
@@ -214,7 +213,7 @@ export function StartLobbyPanel({
             : t("waitingForOpponent")}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
-        {entryTab !== "play" && practiceAction}
+        {practiceAction}
         {!canUseReadiness && start?.createdAt && (
           <WaitTime createdAt={start.createdAt} />
         )}
@@ -234,19 +233,6 @@ export function StartLobbyPanel({
           {isHost ? t("cancelMatch") : t("leaveLobby")}
         </button>
       </section>
-    );
-    if (entryTab !== "play" || !practiceAction) return compact;
-    return (
-      <>
-        {compact}
-        <div className="entryContent workspaceSurface">
-          <section className="setupPanel waitingPracticeSetup">
-            <h2>{startT("choices.playMode.human_vs_ai.title")}</h2>
-            <p>{startT("practice.help")}</p>
-            {practiceAction}
-          </section>
-        </div>
-      </>
     );
   }
   return (

@@ -40,6 +40,10 @@ describe("practice tab", () => {
       status: "joined",
       name: "Ada",
     });
+    expect(
+      practiceStatus({ ...lobby, matchStatus: "cancelled" }, false, matchId)
+        .status,
+    ).toBe("closed");
     expect(practiceStatus(lobby, true, "match_other").status).toBe("closed");
     expect(practiceStatus(null, true, matchId).status).toBe("closed");
   });

@@ -243,8 +243,15 @@ describe("lobby access requests", () => {
     expect(io.persistSession).toHaveBeenCalled();
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });
+  it("leaves the joining side announcement inside the lobby", async () => {
+    const { options, setNotice, sessionState } = setup();
+    io.postJson.mockResolvedValue(joined);
+    await matchEntry(options).joinMatch();
+    expect(sessionState.getSnapshot().view?.matchId).toBe(joined.matchId);
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+  });
   it("starts a private human vs AI match without saving over the waiting player's preferences", async () => {
-    const { options } = setup(true);
+    const { options, setNotice, sessionState } = setup(true);
     options.host.practice = true;
     options.host.playMode = "human_vs_ai";
     options.host.matchStart = deriveMatchStart({
@@ -252,8 +259,19 @@ describe("lobby access requests", () => {
       playMode: "human_vs_ai",
     });
     options.host.gameMode = "human_runner_vs_corp_ai";
-    io.postJson.mockResolvedValue(created);
+    const playerView = buildMatchPlayerOffer(
+      getPlayerView(createGameAfterSetup({ seed: "practice-start" }), "runner"),
+    );
+    io.postJson.mockResolvedValue({
+      ...created,
+      hostSide: "runner",
+      mode: "human_runner_vs_corp_ai",
+      matchStatus: "active",
+      playerView,
+    });
     await matchEntry(options).createMatch();
+    expect(sessionState.getSnapshot().view?.matchStatus).toBe("active");
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
     expect(io.savePreferences).not.toHaveBeenCalled();
     const body = io.postJson.mock.calls[0]?.[1];
     expect(body).toMatchObject({ isPublic: false, playMode: "human_vs_ai" });

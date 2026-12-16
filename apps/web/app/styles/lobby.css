@@ -340,19 +340,6 @@
   }
 }
 
-.workspaceSurface > .waitingPracticeSetup {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-  padding: clamp(18px, 4vw, 36px);
-  --primary-bg: var(--start-action);
-  --primary-text: var(--start-action-text);
-  --primary-border: var(--start-accent);
-}
-.waitingPracticeSetup :is(h2, p) {
-  margin: 0;
-  max-width: 46ch;
-}
 .startLobbyPanel.lobbyCompact {
   display: flex;
   flex-wrap: wrap;
@@ -386,8 +373,10 @@
 
 .practiceStatus {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   max-width: 100%;
   padding: 5px 8px 5px 14px;
   font-size: 13px;
@@ -397,6 +386,23 @@
   color: var(--text);
   box-shadow: 0 6px 24px #0003;
 }
+.practiceStatus.expanded {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .topbar:has(> .practiceStatus) {
+    flex-wrap: nowrap;
+  }
+}
+.practiceDetails {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
 .practiceStatus strong {
   overflow-wrap: anywhere;
 }
@@ -404,7 +410,7 @@
   min-height: 30px;
   font-size: 13px;
   padding: 4px 10px;
-  flex-shrink: 0;
+  max-width: 100%;
 }
 .practiceStatus.joined {
   border-color: var(--success);

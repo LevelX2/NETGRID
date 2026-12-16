@@ -740,11 +740,18 @@
       "open": "Jouer contre l’IA",
       "help": "Ouvrir une partie privée contre l’IA dans un autre onglet en gardant le salon ouvert.",
       "blocked": "Autorisez NETGRID à ouvrir un deuxième onglet.",
-      "waiting": "Partie contre l’IA · Salon en attente",
+      "waiting": "En attente d’un adversaire",
       "joined": "Un joueur a rejoint la partie",
-      "offline": "Vérification de la connexion au salon",
+      "offline": "Onglet du salon déconnecté",
       "closed": "Salon fermé",
-      "back": "Retour au salon"
+      "tab": "NETGRID · Salon",
+      "cancel": "Fermer le salon",
+      "cancelling": "Fermeture du salon…",
+      "confirm": "Fermer le salon multijoueur ? Votre partie contre l’IA ne sera pas affectée.",
+      "failed": "Fermeture non confirmée. Vérifiez le salon dans le premier onglet.",
+      "exit": "Quitter le mode IA",
+      "manual": "Fermez cet onglet depuis la barre d’onglets du navigateur.",
+      "instructions": "Pour discuter et confirmer votre disponibilité, sélectionnez l’onglet « {tab} » dans votre navigateur."
     },
     "access": {
       "title": "Accès",
