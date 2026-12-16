@@ -203,6 +203,53 @@ Spielbetrieb und die Runner-Planung verwenden diesen Versuch nicht.
    Entscheidungsfenster prüft der Planer die Aufträge neu.
    Eine Abweichung von der Vorschau ist daher möglich.
 
+### Folgeauftrag nach der tatsächlichen Wahl
+
+Im Simulator ergänzt `continuation: "observe"` oder `"bind"` die
+Stellungsvorschau für die gesamte Partie. Die Option setzt einen freien
+Vergleich mit `positionPlanning: true`, `mode: "evaluate"` und
+`scope: "portfolio"` voraus. `purposeCredits: true` kann unabhängig
+davon die Creditbewertung im selben Stellungsvergleich verändern.
+Einzelne vorgegebene Aktionsindizes sind mit diesen Versuchen unvereinbar.
+
+Der [Folgeauftrag](../../../packages/ai/src/plans/corp-position-plan.ts)
+gehört zur Metaentscheidung der Corp. Die Engine liefert für jede
+projizierte Folgeaktion eine Prüffunktion. Sie erkennt an einer aktuell
+gebundenen LegalAction, ob Version, Aktionskennung, Seite, Zeitpunkt,
+Karte, Ziel, Platzierung und Zahlungsbedarf passen. Die künftige
+Aktionskennung wird nicht übertragen. Der Spielzustand und die Prüffunktion
+bleiben außerhalb der Bewertungsdaten. Quelle und Ziel erscheinen erst im
+privaten Nachweis der Planprüfung.
+
+- Die Metaebene merkt sich eine Folge nur nach einem vollständigen
+  Vergleich mit einer mehrschrittigen, bis zum Runner-Fenster bewertbaren
+  Auswahl. Sie berechnet Mindestguthaben und Klickbedarf vom Ende her
+  einschließlich des gemeinsamen Rez-Bedarfs. Erst die bestätigte direkte
+  Ausführung mit der erwarteten Bilanz eröffnet den Folgeauftrag.
+- Im nächsten Fenster werden die echte Stellung, das verfügbare Budget
+  und die aktuelle Angebotsliste geprüft. Eine gültige Fortsetzung kann
+  in der gebundenen Variante bei höchstens drei Punkten Vorsprung einer
+  anderen Alternative bestehen bleiben. Das entspricht dem bisherigen
+  Gegenwert eines freien Klicks und ist eine Versuchseinstellung.
+  Bei größerem Vorsprung oder unvollständigem Vergleich zählt der neue
+  Entscheid. Eine legale, aber nicht angebotene Aktion kann die
+  Metaebene nicht selbst an den Planmodulen vorbei ausführen.
+- Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+  öffnet eine bisher fortgeführte, frei verfügbare Einnahme erneut,
+  wenn der Folgeauftrag ein anderes zulässiges Angebot verlangt.
+  Das gilt für eigenständigen Geldaufbau, gewöhnlichen Zufluss oder
+  Restklicks ohne übergeordneten Auftrag und ohne harte Bindung.
+  Die vollständige Auswahl muss die bisherige Einnahme als Referenz
+  und den angeforderten Schritt als Alternative enthalten. Eine
+  vorrangige Aufgabe oder geschützte Wertung bleibt geschützt.
+- Nach jedem Schritt bestätigt der Simulator den aktuellen Befehl und
+  die tatsächlichen Restmittel. Bei passender Fortsetzung bleibt die
+  ursprüngliche Folge erhalten. Bei Abweichung kann der neue Vergleich
+  einen eigenen Auftrag begründen. Ein Auftrag überquert weder eine
+  Runner-Aktion noch den Zugwechsel. `positionReviews` protokolliert
+  Grund und tatsächliche Übereinstimmung getrennt. Auch ein geschützter
+  Plan kann unabhängig zum selben Befehl führen.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`
