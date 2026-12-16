@@ -1,3 +1,4 @@
+import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
   resolveLicenseArchivesShuffle,
@@ -402,6 +403,12 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {
     host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === PRINTED_FORT_ADVANCE_CHOICE) {
+    if (!host.run.resolvePrintedFortAdvanceChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolvePrintedFortAdvanceChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source.startsWith(PRINTED_DRAW_SOURCE + ":")) {

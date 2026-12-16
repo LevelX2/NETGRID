@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 14,
+  "setRevision": 15,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -22,6 +22,7 @@
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
     "chrysalid_matrix_cm-c029",
+    "chrysalid_matrix_cm-c030",
     "chrysalid_matrix_cm-c033",
     "chrysalid_matrix_cm-r001",
     "chrysalid_matrix_cm-r004",
@@ -310,6 +311,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 sentry artwork. A curled teal-black mechanical parasite, visibly a composed machine with a ring of blunt suction pads, grips a bright fiber-optic cable at the lower center and diverts an amber stream into two small amber chambers. Abstract dark violet service tunnel, strong silhouette, contrasting pink conduit and mint rim light, top is uninterrupted tunnel wall. Clean industrial surrealism without gore."
+    },
+    {
+      "id": "cm-c030",
+      "cardId": "card:cm-c030",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c030",
+      "title": {
+        "de": "Perpetuum mobile",
+        "en": "Perpetual Motion Machine"
+      },
+      "file": "chrysalid_matrix_cm-c030.png",
+      "sha256": "92d9457a26c67c24bfd507bf2be2148d7500cf026410e151ccedd11e7c1cbfd8",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Perpetual Motion Machine, Chrysalid Matrix. A tall geometric self-recirculating mechanical automaton in a vaulted analog computer-model workshop, one central bronze flywheel and two visibly connected loops driving it back into itself, with one control gate tipping a tiny glowing brass token into the loop of an adjacent module to imply progress. Entirely fictional metaphor, no functional engineering schematic. Style: gouache on rough black watercolor paper, distressed Victorian scientific imagination welded to 1990s industrial cyberpunk, muted sage/steel blue, rust orange and luminous chartreuse accents. Low viewpoint, central wheel slightly below center, restrained dark upper fifth. Clearly distinguishable from stained glass, photoreal puppetry and poster style. No typography, symbols, numbers, written instructions, insignia, UI, card border, or watermark."
     },
     {
       "id": "cm-c033",

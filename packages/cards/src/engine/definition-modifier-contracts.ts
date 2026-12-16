@@ -721,6 +721,13 @@ export type CardTrashPreventionSourceImplementation = {
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
   | {
+      kind: "corp_optional_paid_same_fort_advancement";
+      creditCost: 1;
+      counterAmount: 1;
+      target: "installed_advanceable_same_fort";
+      visibility: "public";
+    }
+  | {
       kind: "roll_below_runner_icebreaker_counter_to_end_run";
       dieFaces: 6;
       counterType: "rip";

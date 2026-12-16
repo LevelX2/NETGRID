@@ -1196,6 +1196,7 @@ export function encounterSubroutineIndexesForNextContinue(
       subroutine.endRunAfterDamage === true ||
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
+      subroutine.type === "corp_optional_paid_same_fort_advancement" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"

@@ -1,3 +1,4 @@
+import { openPrintedFortAdvance } from "./printed-fort-advance";
 import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -106,12 +107,14 @@ export type RunContinuationExecutionHost = {
 export function continueRun(
   host: RunContinuationExecutionHost,
   legalAction?: LegalAction,
+  resumePrintedFortAdvance = false,
 ): void {
   assertRequiredHostGroups(host);
   const { state } = host;
   const run = mustRun(state);
   if (
     legalAction?.side === "corp" &&
+    !resumePrintedFortAdvance &&
     state.timingPoint === "run.encounter_ice"
   ) {
     if (
@@ -306,6 +309,10 @@ export function continueRun(
       );
       if (resolvedEffect)
         resolvedEffect.runnerForgoneActionOrdinal = runnerForgoneActionOrdinal;
+    }
+    if (subroutine.type === "corp_optional_paid_same_fort_advancement") {
+      if (!legalAction) throw Error("printed_fort_advance_action_missing");
+      if (openPrintedFortAdvance(state, subroutine, index, legalAction)) return;
     }
     if (subroutine.type === "corp_optional_draw") {
       if (!legalAction) throw Error("printed_optional_draw_action_missing");

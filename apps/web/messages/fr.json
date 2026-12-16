@@ -2997,6 +2997,8 @@
       "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
+      "printedFortAdvancePaid": "{source} : la Corpo paie 1 crédit et place un marqueur d’avancement dans ce fort.",
+      "printedFortAdvanceDeclined": "{source} : la Corpo refuse d’avancer une carte.",
       "selectedIceKeyword": "{source} choisit le mot-clé {keyword} sur {target}.",
       "convertedIceSubtype": "{source} a été détruit : sur {target}, Code Gate remplace {previous}.",
       "fullyBrokenIcePassCredits": "{source} : une fois toutes ses routines neutralisées et le passage réussi, la Corpo gagne {credits, plural, one {# crédit} other {# crédits}}.",

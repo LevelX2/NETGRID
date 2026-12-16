@@ -1,3 +1,5 @@
+import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
+import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
@@ -1179,6 +1181,14 @@ export function createPendingChoiceRuntimeHosts(
             player,
             corpHandArchiveResumeHost(state, action).beforeAccess,
           ),
+        resolvePrintedFortAdvanceChoice: (state, legalAction, playerAction) => {
+          resolvePrintedFortAdvance(state, legalAction, playerAction);
+          resumeRunAfterPrintedFortAdvance(
+            deps.runFlow.runContinuationExecutionHost(state),
+            legalAction,
+            true,
+          );
+        },
         resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolvePrintedSubroutineChoice(

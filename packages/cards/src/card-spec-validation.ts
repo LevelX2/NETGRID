@@ -1385,6 +1385,38 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         invalid(path, "requires credit and source maintenance costs");
     }
+  if (Array.isArray(engine.printedSubroutines))
+    for (const candidate of engine.printedSubroutines) {
+      if (typeof candidate !== "object" || candidate === null) continue;
+      const sub = candidate as Record<string, unknown>;
+      if (sub.kind !== "corp_optional_paid_same_fort_advancement") continue;
+      const path = "$cardSpec.engine.printedSubroutines";
+      closedObject(
+        sub,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "creditCost",
+          "counterAmount",
+          "target",
+          "visibility",
+        ]),
+        path,
+      );
+      if (
+        identity.cardType !== "ice" ||
+        identity.side !== "corp" ||
+        sub.target !== "installed_advanceable_same_fort" ||
+        sub.visibility !== "public" ||
+        sub.creditCost !== 1 ||
+        sub.counterAmount !== 1
+      )
+        invalid(
+          path,
+          "requires a public optional one-credit one-counter advancement at this Fort",
+        );
+    }
   const passProfile = engine.multiSubtypeIcePass;
   if (passProfile !== undefined) {
     const path = "$cardSpec.engine.multiSubtypeIcePass";
