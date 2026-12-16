@@ -48,19 +48,30 @@ export function expireRunnerCountersAtTurnEnd(
     );
     if (!before) continue;
     setCardCounter(state, state.runner.identity, effect.counterType, 0);
-    appendPublicCounterMutation(
-      legalAction,
-      publicCounterMutation({
-        operation: "remove",
-        counterType: effect.counterType,
-        scope: {
-          kind: "public_card",
-          side: "runner",
-          cardInstanceId: state.runner.identity,
-        },
-        before,
-        after: 0,
-      }),
-    );
+    const mutation = publicCounterMutation({
+      operation: "remove",
+      counterType: effect.counterType,
+      scope: {
+        kind: "public_card",
+        side: "runner",
+        cardInstanceId: state.runner.identity,
+      },
+      before,
+      after: 0,
+    });
+    appendPublicCounterMutation(legalAction, mutation);
+    const resolved = (legalAction.resolvedEffects ??= []);
+    resolved.push({
+      effectId: `${effect.counterType}:turn_end_expiry:${resolved.length}`,
+      kind: "counter_change",
+      reason: "runner_counter_turn_end_expiry",
+      visibility: "public",
+      sourceDefinitionId: effect.sourceDefinitionId,
+      side: "runner",
+      counterType: effect.counterType,
+      removedCounterAmount: before,
+      remainingCounters: 0,
+      counterMutation: mutation,
+    });
   }
 }
