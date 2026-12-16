@@ -1,3 +1,4 @@
+import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
 import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
@@ -17,7 +18,7 @@ import {
   type EndTurnTagContinuationHost,
 } from "../turn/end-turn-tag-continuation";
 import { definitionFor } from "../state/card-server-lookup";
-import { credits } from "../state/economy-mutation";
+import { credits, spendCredits } from "../state/economy-mutation";
 import {
   cardInstanceWithoutCounters,
   ensureCorpTurnFlags,
@@ -252,6 +253,12 @@ export function createTurnEndRuntimeResolvers(
       resumeRunnerEndTurnAfterDamage(state, legalAction);
       return;
     }
+    if (
+      resolvePaidFortIceStrengthEndTurn(state, legalAction, (cost) =>
+        spendCredits(state, "corp", cost),
+      )
+    )
+      return;
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     finishEndTurnAfterTagPrevention(state, side, legalAction);
   }
@@ -286,6 +293,7 @@ export function createTurnEndRuntimeResolvers(
   ): void {
     if (side === "runner") {
       expireRunnerHardwareInstallAction(state);
+      delete state.paidScoredFortIceStrength;
       const flags = ensureRunnerTurnFlags(state);
       resolveRunnerRunHistoryEndTurnIncome(state, legalAction);
       flags.stoleAgendaLastTurn = flags.stoleAgendaThisTurn;

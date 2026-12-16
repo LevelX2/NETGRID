@@ -1491,6 +1491,7 @@ export type CardScoredAgendaImplementation =
   | {
       kind: "choose_fort_ice_strength_bonus";
       amount: number;
+      timing?: "paid_corp_end_of_turn_next_runner_turn";
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

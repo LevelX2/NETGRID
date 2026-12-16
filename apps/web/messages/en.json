@@ -2997,6 +2997,7 @@
       "operationRdTrashIncome": "{source}: trashed {count} cards face down from the top of R&D and gained {credits} credits.",
       "orderedHqOnRdPlaced": "{source}: placed {count} hidden cards from HQ on top of R&D in the chosen order.",
       "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
+      "paidFortIceStrength": "{source}: paid {cost} credits. ICE on {fort} have +{amount} strength on the next Runner turn.",
       "hardwareActionGrantBought": "Bought one hardware-only install action with {source}.",
       "hardwareActionGrantSpent": "Used the hardware-only install action from {source}.",
       "taggedResourceInstallSurcharge": "{sources} added {amount} credits to the resource installation.",

@@ -657,6 +657,12 @@ export type GameState = {
   };
   run?: RunState;
   trace?: TraceState;
+  paidScoredFortIceStrength?: Array<{
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    turnSerial: number;
+  }>;
   temporaryFortIceStrengthModifiersUntilEndOfTurn?: Array<{
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -827,6 +833,7 @@ export type GameState = {
     runOnlyActionUsedSourceIdsThisTurn?: CardInstanceId[];
   };
   corpTurnFlags?: {
+    paidFortIceStrengthEndWindow?: true;
     /** Completed ICE installations during the Corp turn, irrespective of later zone changes. */
     installedIceThisTurn: boolean;
     /** Snapshot of the last completed Corp turn; false before the first one. */

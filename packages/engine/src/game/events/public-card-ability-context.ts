@@ -16,6 +16,17 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (legalAction.payload?.paidFortIceStrengthResolved === true) {
+    for (const key of [
+      "paidFortIceStrengthResolved",
+      "paidFortIceStrengthSourceDefinitionId",
+      "paidFortIceStrengthServerId",
+      "paidFortIceStrengthCost",
+      "paidFortIceStrengthAmount",
+      "paidFortIceStrengthRunnerTurnSerial",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
   if (legalAction.payload?.runnerHardwareInstallGrantBought === true) {
     if (
       !isCardDefinitionId(

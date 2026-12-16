@@ -4,6 +4,7 @@
   "setRevision": 10,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
+    "chrysalid_matrix_cm-c001",
     "chrysalid_matrix_cm-c004",
     "chrysalid_matrix_cm-c005",
     "chrysalid_matrix_cm-c006",
@@ -31,6 +32,21 @@
     "chrysalid_matrix_cm-r023"
   ],
   "assets": [
+    {
+      "id": "cm-c001",
+      "cardId": "card:cm-c001",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c001",
+      "title": {
+        "de": "Projekt Metaframe",
+        "en": "Project Metaframe"
+      },
+      "file": "chrysalid_matrix_cm-c001.png",
+      "sha256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the fictional 1990s cyberpunk tabletop card Project Metaframe, Chrysalid Matrix. Graphic architectural architectural-drafting illustration on dark indigo blueprint paper with ghost cyan ruled perspective, thin chalk-white tracing lines, accents of phosphorescent icy lime. In a cavernous planning chamber, several suspended concentric metal frames project an illuminated structural lattice onto a miniature fortified data center below; the same aligned framing visibly braces its three existing towers. A stylized pale tech drawing without diagram labels, mid-distance low diagonal viewpoint, visually robust silhouettes, sparse atmosphere in upper fifth, focal light slightly below center. Distinct from scratchboard, silkscreen, cut-paper and figurative crosshatch. No typography, letters, lines imitating labels, numbers, UI, logos, borders, frame around the image, watermark."
+    },
     {
       "id": "cm-c004",
       "cardId": "card:cm-c004",
