@@ -3,6 +3,8 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  choiceRunnerTemporaryConnectionSearch:
+    "Choose a Connection from your stack to install for this turn.",
   choiceRunnerReservedProgramSearch:
     "Choose a program from the stack. Up to 2 credits are reserved for its installation only.",
   choicePromptRunnerUninstallTwoPrograms:
@@ -874,6 +876,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choiceRunnerTemporaryConnectionSearch:
+    "Wähle einen Kontakt aus dem Stack zur Installation für diesen Zug.",
   choiceRunnerReservedProgramSearch:
     "Wähle ein Programm aus dem Stack. Bis zu 2 Credits sind nur für seine Installation reserviert.",
   choicePromptRunnerUninstallTwoPrograms:
@@ -1767,6 +1771,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  choiceRunnerTemporaryConnectionSearch:
+    "Choisir un Contact dans le Stack à installer pour ce tour.",
   choiceRunnerReservedProgramSearch:
     "Choisir un programme dans le Stack. Jusqu’à 2 crédits sont réservés uniquement à son installation.",
   choicePromptRunnerUninstallTwoPrograms:

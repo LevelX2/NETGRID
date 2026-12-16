@@ -426,6 +426,34 @@ export function installFreeStackHardware(
   );
 }
 
+/** Actor-validated Stack choice supplies one temporary Connection and no click/credit payment. */
+export function installFreeStackConnection(
+  host: InstallCardHost,
+  action: LegalAction,
+  cardId: CardInstanceId,
+  shuffleRemainder: () => void,
+) {
+  const { state } = host;
+  const definition = host.cards.definitionFor(cardId);
+  if (
+    action.side !== "runner" ||
+    action.type !== "resolve_choice" ||
+    !state.runner.stack.includes(cardId) ||
+    definition.type !== "resource" ||
+    !host.cards.cardHasSubtype(definition, "connection")
+  )
+    throw Error("free_stack_connection_install_unbound");
+  installRunnerCard(
+    host,
+    action,
+    cardId,
+    definition,
+    undefined,
+    0,
+    shuffleRemainder,
+  );
+}
+
 function installRunnerCard(
   host: InstallCardHost,
   legalAction: LegalAction,

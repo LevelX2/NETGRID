@@ -757,7 +757,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R032 · Videorechte / Vid Rights
 
-**Prep** · Spielkosten 0 · Uncommon · **Regel- und quellbereit** · PDF S. 4 · Zeile 2 · Spalte 2
+**Prep** · Spielkosten 0 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r032_vid-rights.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Entferne beliebig viele Punkte schlechte Publicity von der Korp. Erhalte [3] für jeden so entfernten Punkt.
 
@@ -789,7 +789,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R036 · Ein Freund eines Freundes eines Freundes / Friend of a Friend of a Friend
 
-**Prep** · Spielkosten 3 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 3
+**Prep** · Spielkosten 3 · Uncommon · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r036_friend-of-a-friend-of-a-friend.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 4 · Zeile 3 · Spalte 3
 
 **DE** Durchsuche deinen Stack nach einem Kontakt und installiere ihn kostenlos. Mische anschließend deinen Stack. Ist der Kontakt am Ende des Zuges noch im Spiel, deinstalliere ihn und nimm ihn auf die Hand.
 

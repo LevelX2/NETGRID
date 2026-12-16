@@ -53,6 +53,7 @@ export type ChoicePresentationKey =
   | "runner_hardware_reserve_roll"
   | "runner_uninstall_two_programs"
   | "runner_reserved_program_search"
+  | "runner_temporary_connection_search"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -334,7 +335,10 @@ export type CardSearchPresentation = Omit<
   StackSearchResolution,
   "destination"
 > & {
-  destination: StackSearchResolution["destination"] | "install_hardware";
+  destination:
+    | StackSearchResolution["destination"]
+    | "install_hardware"
+    | "install_resource";
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
   distinctTitleLimit?: number;
@@ -343,6 +347,7 @@ export type CardSearchPresentation = Omit<
     | "program"
     | "non_icebreaker_program"
     | "cyberpunk_resource"
+    | "connection"
     | "faceup_program"
     | "any_card"
     | "event"

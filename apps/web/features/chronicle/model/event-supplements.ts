@@ -7,6 +7,7 @@ import {
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
+  isCardDefinitionId,
   type CardDefinitionId,
   type PublicResolvedGameEffect,
   type Side,
@@ -65,6 +66,46 @@ export function chronicleEventSupplement(
     }
   }
   let hasCompactOutcomes = false;
+  if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
+    const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
+      sourceDefinitionId: number;
+      connectionDefinitionId?: number;
+    }[];
+    const returned: string[] = [];
+    for (const row of rows) {
+      if (!isCardDefinitionId(row.sourceDefinitionId)) continue;
+      const source = name(row.sourceDefinitionId);
+      const card = isCardDefinitionId(row.connectionDefinitionId)
+        ? name(row.connectionDefinitionId)
+        : undefined;
+      if (source)
+        returned.push(
+          card
+            ? t("details.temporaryConnectionReturned", { source, card })
+            : t("details.hiddenTemporaryConnectionReturned", { source }),
+        );
+    }
+    if (returned.length)
+      return { ...item, title: [item.title, ...returned].join(" ") };
+  }
+  if (p.runnerTemporaryConnectionInstallResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerTemporaryConnectionSourceDefinitionId"]),
+    );
+    const card = name(
+      firstDefinitionId(p, ["runnerTemporaryConnectionDefinitionId"]),
+    );
+    if (source)
+      return {
+        ...item,
+        title:
+          p.runnerTemporaryConnectionInstalled === true
+            ? card
+              ? t("details.temporaryConnectionInstalled", { source, card })
+              : t("details.hiddenTemporaryConnectionInstalled", { source })
+            : t("details.temporaryConnectionNotFound", { source }),
+      };
+  }
   if (p.runnerRecombinedInstallResolved === true) {
     const source = name(
       firstDefinitionId(p, ["runnerRecombinedSourceDefinitionId"]),

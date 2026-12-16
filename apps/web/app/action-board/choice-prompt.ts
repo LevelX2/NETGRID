@@ -375,6 +375,11 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpSwappedIceRez");
     case "corp_printed_fort_advance":
       return actionPresentationText(locale, "choicePromptCorpFortAdvance");
+    case "runner_temporary_connection_search":
+      return actionPresentationText(
+        locale,
+        "choiceRunnerTemporaryConnectionSearch",
+      );
     case "runner_reserved_program_search":
       return actionPresentationText(
         locale,
