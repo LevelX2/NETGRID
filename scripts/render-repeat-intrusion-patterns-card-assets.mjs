@@ -34,6 +34,14 @@ import {
   verifyExistingRipFaces,
 } from "./lib/rip-existing-faces.mjs";
 
+import {
+  assertRipPreviewFields,
+  createRipPreviewDirectory,
+  parseRipPreview,
+  previewCount,
+  ripPreviewGallery,
+} from "./lib/rip-untitled-preview.mjs";
+
 const setId = "repeat-intrusion-patterns";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const assetRoot = path.join(root, "data/card-assets", setId);
@@ -42,6 +50,7 @@ const imageDirectory = `generated-${setId}`;
 const manifestPath = path.join(assetRoot, "cards.images.json");
 const languages = ["de", "en"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const preview = parseRipPreview(process.argv.slice(2));
 const checkOnly = process.argv.includes("--check");
 const newOnly = process.argv.includes("--only-new");
 const families = {
@@ -115,6 +124,12 @@ const catalog = Object.values(createRuntimeCardsById())
   .filter((card) => card.setId === setId)
   .sort((a, b) => a.catalogCardId - b.catalogCardId);
 assert.equal(assets.length, catalog.length);
+if (preview)
+  assert.equal(
+    catalog.length,
+    previewCount,
+    "The untitled preview is scoped to the existing 124 printings.",
+  );
 const assetsByPrinting = new Map(
   assets.map((asset) => [asset.printingId, asset]),
 );
@@ -316,7 +331,12 @@ if (checkOnly) {
     : undefined;
   if (previous) {
     await verifyExistingRipFaces(previous, imageRoot);
-    assertRipPartialRenderSafe(previous, sourceHashes, artworkBindingsByPrinting, cards.map(({ record }) => record));
+    assertRipPartialRenderSafe(
+      previous,
+      sourceHashes,
+      artworkBindingsByPrinting,
+      cards.map(({ record }) => record),
+    );
   }
   const previousById = new Map(
     (previous?.cards ?? []).map((card) => [card.cardId, card]),
@@ -346,13 +366,18 @@ if (checkOnly) {
     const page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
     });
-    const cdp = await page.context().newCDPSession(page);
+    const cdp = preview ? null : await page.context().newCDPSession(page);
     const renderFaces = renderBatch.flatMap(({ faces }) => faces);
-    if (renderFaces.length) {
+    if (!preview && renderFaces.length) {
       const fonts = await preflightRipImpact(page, cdp, renderFaces);
       console.log(`RIP_TITLE_PLATFORM_FONTS ${fonts.join(", ")}`);
     }
-    const layouts = await layoutCardFaces(page, renderFaces);
+    const layouts = await layoutCardFaces(
+      page,
+      preview
+        ? renderFaces.map((face) => ({ ...face, title: "" }))
+        : renderFaces,
+    );
     for (const { faces } of renderBatch) {
       for (const face of faces) {
         const layout = layouts[face.id];
@@ -362,22 +387,49 @@ if (checkOnly) {
         );
       }
     }
-    await mkdir(path.join(imageRoot, imageDirectory), { recursive: true });
+    const destination = preview
+      ? await createRipPreviewDirectory(root, preview)
+      : imageRoot;
+    const directory = preview ? "cards" : imageDirectory;
+    await mkdir(path.join(destination, directory), { recursive: true });
     for (const { art, faces, record } of renderBatch) {
       const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
-        const svg = bindRipImpactTitle(cardSvg(face, layout, {
+        const frame = cardSvg(preview ? { ...face, title: "" } : face, layout, {
           illustration: "generated",
           artDataUrl,
-        }), face, layout);
-        const png = await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT });
-        await assertRipImpactGlyphs(cdp, ripTitleSelector(face.id), face.id);
+        });
+        const svg = preview ? frame : bindRipImpactTitle(frame, face, layout);
+        const png = await writeCardFace(page, {
+          svg,
+          width: WIDTH,
+          height: HEIGHT,
+        });
+        if (preview) await assertRipPreviewFields(page, face, layout);
+        else
+          await assertRipImpactGlyphs(cdp, ripTitleSelector(face.id), face.id);
         const webp = await encodeFullCardImage(png);
         const sha256 = hash(webp);
-        const file = `${imageDirectory}/${face.id}-${sha256.slice(0, 16)}.webp`;
-        await writeCardImageAtomically(path.join(imageRoot, file), webp);
-        record[face.locale] = { file, sha256 };
+        const file = preview
+          ? `${directory}/${face.id}-untitled-preview.webp`
+          : `${directory}/${face.id}-${sha256.slice(0, 16)}.webp`;
+        await writeCardImageAtomically(path.join(destination, file), webp);
+        record[face.locale] = preview
+          ? {
+              file,
+              sha256,
+              language: face.locale,
+              finalTitle: record.title[face.locale],
+              dimensions: { width: WIDTH, height: HEIGHT },
+              titleProfile: {
+                family: face.family,
+                ...(face.iceKind ? { iceKind: face.iceKind } : {}),
+                ...face.geometry.title,
+                fontFamily: "Impact",
+              },
+            }
+          : { file, sha256 };
         console.log(`${face.id}: ${layout.ruleFont}px`);
       }
     }
@@ -404,10 +456,46 @@ if (checkOnly) {
         : {}),
       cards: cards.map(({ record }) => record),
     };
-    await writeCardImageAtomically(
-      manifestPath,
-      Buffer.from(await format(JSON.stringify(manifest), { parser: "json" })),
-    );
+    if (preview) {
+      const completed = manifest.cards.flatMap(({ de, en }) => [
+        de.file,
+        en.file,
+      ]);
+      assert.equal(new Set(completed).size, previewCount * languages.length);
+      const previewManifest = {
+        ...manifest,
+        schemaVersion: "netgrid-rip-untitled-preview-v1",
+        imageFormat: "untitled_preview",
+        activate: false,
+        previewRendererSHA256: hash(
+          await readFile(
+            new URL("./lib/rip-untitled-preview.mjs", import.meta.url),
+          ),
+        ),
+        width: WIDTH,
+        height: HEIGHT,
+        printingCount: previewCount,
+        imageCount: completed.length,
+      };
+      await writeCardImageAtomically(
+        path.join(destination, "index.html"),
+        Buffer.from(ripPreviewGallery(manifest.cards)),
+      );
+      await writeCardImageAtomically(
+        path.join(destination, "manifest.json"),
+        Buffer.from(
+          await format(JSON.stringify(previewManifest), { parser: "json" }),
+        ),
+      );
+      console.log(
+        `RIP_UNTITLED_PREVIEW_VERIFIED ${completed.length} ${destination}`,
+      );
+    } else {
+      await writeCardImageAtomically(
+        manifestPath,
+        Buffer.from(await format(JSON.stringify(manifest), { parser: "json" })),
+      );
+    }
   } finally {
     await browser.close();
   }
