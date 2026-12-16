@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 143 spielbar · 11 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 154 spielbar · 0 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -622,7 +622,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 **Operation – Bad Publicity** · Spielkosten 8 · Rare · [ID 1294](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c052_selective-recall.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 4
 
-**DE** Spiele diese Karte nur, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche den Stack des Runners und wähle dann eine Karte. Trashe alle installierten Kopien der gewählten Karte. Lege alle Kopien der gewählten Karte aus dem Stack des Runners in seine Ablage. Danach muss der Runner seinen Stack mischen.
+**DE** Nur spielbar, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche seinen Stack und wähle eine Karte. Trashe alle installierten Kopien. Lege alle Kopien aus dem Stack in die Runner-Ablage. Danach mischt der Runner seinen Stack.
 
 **EN** Play only if Runner is tagged. Gain 3 Bad Publicity points. Search the Runner's stack, then select a card. Trash all installed copies of the selected card. Place in the Runner's trash all copies of the selected card from the Runner's stack. The Runner must reshuffle the stack afterwards.
 
@@ -1614,9 +1614,9 @@ The Corp may trash a Weasel, Street Punk by taking an action to spend [1].
 
 **Ressource – License / Bad Publicity** · Installation 5 · Rare · [ID 1292](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r075_wns-license.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 3
 
-**DE** Wenn du eine Agenda stiehlst, gib der Korp einen Punkt schlechte Publicity. Solange die WNS-Lizenz im Spiel ist, kannst du nicht durch Agendapunkte gewinnen.<br>
-Trasht die Korp „Licensed by WNS“, entferne 3 Punkte schlechte Publicity von der Korp.<br>
-Es darf nur eine Lizenz gleichzeitig im Spiel sein. Du kannst keine Lizenz spielen, solange du eine im Spiel hast.
+**DE** Stiehlst du eine Agenda, erhält die Korp 1 Punkt schlechte Publicity. Mit der WNS-Lizenz kannst du nicht durch Agendapunkte gewinnen.<br>
+Trasht die Korp diese Lizenz, verliert sie 3 Punkte schlechte Publicity.<br>
+Nur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.
 
 **EN** When you score an agenda, give the Corp a Bad Publicity point. You may not win by agenda while WNS License is in play.<br>
 If the Corp trashes Licensed by WNS, remove 3 Bad Publicity points from the Corp.<br>

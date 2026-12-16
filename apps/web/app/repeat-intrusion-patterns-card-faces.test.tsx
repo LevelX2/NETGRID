@@ -139,14 +139,28 @@ const cards = [
 ] as const;
 
 describe("Repeat Intrusion Patterns added card faces", () => {
-  it.each(cards.filter(({ cardId }) => cardId < 1286))(
+  it.each(cards)(
     "publishes both full-card faces for $cardId in the deck and game views",
     ({ cardId, kind, number }) => {
+      const view = getPublicCardView(cardId);
+      if (!view) throw new Error(`Missing RIP card view: ${cardId}`);
+      expect(view).toMatchObject({
+        cardType: kind,
+        printings: expect.arrayContaining([
+          expect.objectContaining({
+            printingId: `repeat_intrusion_patterns_rip-${number}`,
+          }),
+        ]),
+      });
       const entry = repeatIntrusionPatternsCardImageData.cards.find(
         (card) => card.cardId === cardId,
       );
       expect(entry).toBeDefined();
       expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
+      expect(entry!.title).toEqual({
+        de: view.localizations?.de?.title,
+        en: view.title,
+      });
       for (const locale of ["de", "en"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);
         expect(fullCardImageAsset(cardId, locale)).toEqual({
@@ -166,25 +180,4 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       );
     },
   );
-});
-
-
-describe("Repeat Intrusion Patterns printings pending local title production", () => {
-  it.each(cards.filter(({ cardId }) => cardId >= 1286))(
-    "keeps $cardId playable without activating a draft full-card face",
-    ({ cardId, kind, number }) => {
-      expect(getPublicCardView(cardId)).toMatchObject({
-        cardType: kind,
-        printings: expect.arrayContaining([expect.objectContaining({
-          printingId: `repeat_intrusion_patterns_rip-${number}`,
-        })]),
-      });
-      expect(fullCardImageAsset(cardId, "de")).toBeUndefined();
-      expect(fullCardImageAsset(cardId, "en")).toBeUndefined();
-    },
-  );
-  it("keeps all 124 production printings and separate from the 30 pending ones", () => {
-    expect(repeatIntrusionPatternsCardImageData.cards).toHaveLength(124);
-    expect(cards.filter(({ cardId }) => cardId >= 1286)).toHaveLength(30);
-  });
 });

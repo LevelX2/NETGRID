@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "WNS-Lizenz",
         rulesText:
-          "Wenn du eine Agenda stiehlst, gib der Korp einen Punkt schlechte Publicity. Solange die WNS-Lizenz im Spiel ist, kannst du nicht durch Agendapunkte gewinnen.\n\nTrasht die Korp „Licensed by WNS“, entferne 3 Punkte schlechte Publicity von der Korp.\n\nEs darf nur eine Lizenz gleichzeitig im Spiel sein. Du kannst keine Lizenz spielen, solange du eine im Spiel hast.",
+          "Stiehlst du eine Agenda, erhält die Korp 1 Punkt schlechte Publicity. Mit der WNS-Lizenz kannst du nicht durch Agendapunkte gewinnen.\n\nTrasht die Korp diese Lizenz, verliert sie 3 Punkte schlechte Publicity.\n\nNur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.",
       },
     },
   },
