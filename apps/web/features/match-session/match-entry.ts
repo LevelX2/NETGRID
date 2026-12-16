@@ -69,6 +69,7 @@ type EntryOptions = {
     matchStart: DerivedMatchStart;
     aiTraceStartMode: AiTraceStartMode;
     isPublic: boolean;
+    practice?: boolean;
     lobbySetup: LobbySetup;
     effectiveStartMatchFormat: MatchFormatSelection;
     effectiveAgendaTarget: number;
@@ -198,7 +199,7 @@ export function matchEntry({
         setNotice(noticeT("standardDecksUnavailable"));
         return;
       }
-      if (accountSession.account) {
+      if (accountSession.account && !host.practice) {
         try {
           const saved = await saveAccountMatchStartPreferences(
             currentAccountMatchStartPreferences,

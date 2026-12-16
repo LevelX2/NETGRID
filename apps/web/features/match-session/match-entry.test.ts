@@ -236,6 +236,23 @@ beforeEach(() => {
 });
 
 describe("lobby access requests", () => {
+  it("starts a private human vs AI match without saving over the waiting player's preferences", async () => {
+    const { options } = setup(true);
+    options.host.practice = true;
+    options.host.playMode = "human_vs_ai";
+    options.host.matchStart = deriveMatchStart({
+      ...options.host.currentAccountMatchStartPreferences,
+      playMode: "human_vs_ai",
+    });
+    options.host.gameMode = "human_runner_vs_corp_ai";
+    io.postJson.mockResolvedValue(created);
+    await matchEntry(options).createMatch();
+    expect(io.savePreferences).not.toHaveBeenCalled();
+    const body = io.postJson.mock.calls[0]?.[1];
+    expect(body).toMatchObject({ isPublic: false, playMode: "human_vs_ai" });
+    expect(body).not.toHaveProperty("lobbyOptions");
+    expect(body).not.toHaveProperty("lobbyPin");
+  });
   it("uses the human lobby selection independently of AI visibility and clears the PIN after creation", async () => {
     const { options } = setup();
     const setPin = vi.fn();

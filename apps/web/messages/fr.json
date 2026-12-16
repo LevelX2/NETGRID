@@ -736,6 +736,16 @@
     }
   },
   "MatchStart": {
+    "practice": {
+      "open": "Jouer contre l’IA",
+      "help": "Ouvrir une partie privée contre l’IA dans un autre onglet en gardant le salon ouvert.",
+      "blocked": "Autorisez NETGRID à ouvrir un deuxième onglet.",
+      "waiting": "Partie contre l’IA · Salon en attente",
+      "joined": "Un joueur a rejoint la partie",
+      "offline": "Vérification de la connexion au salon",
+      "closed": "Salon fermé",
+      "back": "Retour au salon"
+    },
     "access": {
       "title": "Accès",
       "public": "Public",

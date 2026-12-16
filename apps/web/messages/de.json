@@ -736,6 +736,16 @@
     }
   },
   "MatchStart": {
+    "practice": {
+      "open": "Gegen KI spielen",
+      "help": "Öffnet eine private KI-Partie in einem zweiten Tab. Die Lobby bleibt offen.",
+      "blocked": "Bitte erlaube einen zweiten Tab für NETGRID.",
+      "waiting": "KI-Partie · Lobby wartet",
+      "joined": "Jemand ist beigetreten",
+      "offline": "Lobby-Verbindung wird geprüft",
+      "closed": "Lobby nicht mehr offen",
+      "back": "Zur Lobby"
+    },
     "access": {
       "title": "Zugang",
       "public": "Öffentlich",
