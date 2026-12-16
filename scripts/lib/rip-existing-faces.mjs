@@ -32,16 +32,16 @@ export async function verifyExistingRipFaces(manifest, images, readFile = fsRead
   return ids.size * locales.length;
 }
 
-export function assertRipPartialRenderSafe(previous, sourceHashes, artworkHashesByPrinting, records) {
+export function assertRipPartialRenderSafe(previous, sourceHashes, artworkBindingsByPrinting, records) {
   const full = "RIP_FULL_RENDER_REQUIRED";
   for (const key of ["renderer", "frames", "germanStealthLabel"])
     assert.equal(previous.sourceHashes?.[key], sourceHashes[key], `${full}: ${key} changed`);
-  assert.ok(previous.artworkHashesByPrinting, `${full}: retained artwork provenance is missing`);
+  assert.ok(previous.artworkBindingsByPrinting, `${full}: retained artwork provenance is missing`);
   const currentPrintings = new Set(records.map(({ printingId }) => printingId));
   for (const { printingId } of previous.cards) {
     assert.ok(currentPrintings.has(printingId), `${full}: removed printing ${printingId}`);
-    assert.match(previous.artworkHashesByPrinting[printingId] ?? "", /^[a-f0-9]{64}$/u, `${full}: missing artwork provenance ${printingId}`);
-    assert.equal(previous.artworkHashesByPrinting[printingId], artworkHashesByPrinting[printingId], `${full}: changed retained artwork ${printingId}`);
+    assert.match(previous.artworkBindingsByPrinting[printingId] ?? "", /^[a-f0-9]{64}$/u, `${full}: missing artwork provenance ${printingId}`);
+    assert.equal(previous.artworkBindingsByPrinting[printingId], artworkBindingsByPrinting[printingId], `${full}: changed retained artwork ${printingId}`);
   }
 }
 
