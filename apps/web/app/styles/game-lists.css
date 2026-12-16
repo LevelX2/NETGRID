@@ -633,3 +633,19 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+.publicGameCard.open.compact:has(.lobbyBadges) {
+  height: auto;
+  max-height: none;
+}
+.publicGameCard.open.compact:has(.lobbyBadges) .publicGameMain > div {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.publicGameCard.open.compact .lobbyBadges {
+  gap: 4px;
+}
+.publicGameCard.open.compact .lobbyBadges > span {
+  font-size: 11px;
+  padding: 2px 6px;
+}

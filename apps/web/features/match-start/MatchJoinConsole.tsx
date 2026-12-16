@@ -1,4 +1,7 @@
 "use client";
+import { LobbyBadges, LobbyPinField } from "./LobbyControls";
+import type { LobbyOptions } from "@netgrid/shared";
+
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { Keyboard, Link2, UserRound } from "lucide-react";
@@ -26,6 +29,9 @@ export function MatchJoinConsole({
   rulesFormatId,
   joinMatchIdTrimmed,
   joinTokenTrimmed,
+  lobbyOptions,
+  pin,
+  setPin,
   joinLinkInput,
   displayName,
   identityKind,
@@ -59,6 +65,9 @@ export function MatchJoinConsole({
   rulesFormatId: RulesFormatId | undefined;
   joinMatchIdTrimmed: string;
   joinTokenTrimmed: string;
+  lobbyOptions: LobbyOptions | undefined;
+  pin: string;
+  setPin: (value: string) => void;
   joinLinkInput: string;
   displayName: string;
   identityKind: "account" | "guest";
@@ -91,14 +100,20 @@ export function MatchJoinConsole({
   const t = useTranslations("MatchStart.join");
   return (
     <div className="matchStartConsole joinConsole">
-      <label className="joinLinkField">
-        {t("joinLink")}
-        <input
-          value={joinLinkInput}
-          onChange={(event) => onJoinLinkInput(event.target.value)}
-          data-testid="join-link-input"
-        />
-      </label>
+      {(!joinMatchIdTrimmed || joinTokenTrimmed || joinLinkInput) && (
+        <label className="joinLinkField">
+          {t("joinLink")}
+          <input
+            value={joinLinkInput}
+            onChange={(event) => onJoinLinkInput(event.target.value)}
+            data-testid="join-link-input"
+          />
+        </label>
+      )}
+      {lobbyOptions && <LobbyBadges options={lobbyOptions} />}
+      {lobbyOptions?.access === "pin" && (
+        <LobbyPinField value={pin} onChange={setPin} />
+      )}
       {identityKind === "account" ? (
         <MatchStartAccountIdentity
           displayName={displayName}

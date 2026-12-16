@@ -722,3 +722,5 @@ export {
   type AiTurnPlanningDebug,
 } from "./ai-turn-planning-debug";
 export { sanitizeAiDecisionDebug } from "./ai-decision-sanitizer";
+
+export * from "./lobby-options";

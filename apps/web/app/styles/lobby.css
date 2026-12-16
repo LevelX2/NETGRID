@@ -339,3 +339,34 @@
     opacity: 1;
   }
 }
+
+.startLobbyPanel.lobbyCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.lobbyCompact strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lobbyCompact .button {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.lobbyCompact .dangerButton {
+  margin-inline-start: auto;
+}
+.lobbyCompact.lobbyJoined {
+  border-color: var(--success);
+}
+.lobbyCompact.lobbyJoined strong {
+  color: var(--success);
+}
+.lobbyElapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}

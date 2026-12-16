@@ -1,4 +1,13 @@
-import { Clipboard, CopyPlus, RotateCcw, Trash2, X } from "lucide-react";
+import { LobbyBadges } from "./LobbyControls";
+import {
+  ChevronUp,
+  ChevronDown,
+  Clipboard,
+  CopyPlus,
+  RotateCcw,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   RULES_FORMAT_IDS,
   RULES_FORMAT_PRESENTATION,
@@ -20,7 +29,25 @@ import {
 type LobbyClientPayload = ApiLobbyPayload;
 type LobbyParticipant = ApiLobbyParticipantPayload;
 
+function WaitTime({ createdAt }: { createdAt: string }) {
+  const t = useTranslations("MatchStart.access");
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (now === null) return null;
+  const seconds = Math.max(0, Math.floor((now - Date.parse(createdAt)) / 1000));
+  return (
+    <span className="lobbyElapsed" title={t("elapsed")}>
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
 export function StartLobbyPanel({
+  entryTab = "play",
   onRulesFormat,
   lobby,
   joinUrl,
@@ -37,6 +64,7 @@ export function StartLobbyPanel({
   onSendChat,
   onCopyJoinLink,
 }: {
+  entryTab?: string;
   onRulesFormat(id: RulesFormatId): void;
   lobby: LobbyClientPayload;
   joinUrl?: string | undefined;
@@ -125,12 +153,24 @@ export function StartLobbyPanel({
   );
   const showJoinLink = Boolean(
     joinUrl &&
+    !lobby.isPublic &&
     !terminal &&
     (lobby.pendingDeckHandshake || lobby.matchStatus === "pending"),
   );
   const opponentName =
     lobby.opponentStatus.displayName ??
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
+  const [collapsed, setCollapsed] = useState(entryTab !== "play");
+  const accessT = useTranslations("MatchStart.access");
+  const formatLabel = start
+    ? start.matchFormat === "two_game_side_swap"
+      ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
+      : start.matchFormat === "fixed_pairing_repeat"
+        ? t("fixedPairingRepeat", {
+            count: start.seriesGamesPlanned ?? 0,
+          })
+        : t(`matchFormat.${start.matchFormat}`)
+    : null;
   const chatMessagesRef = useRef<HTMLDivElement | null>(null);
   const [countdownNowMs, setCountdownNowMs] = useState(() => Date.now());
   const countdownValue = useMemo(() => {
@@ -143,13 +183,55 @@ export function StartLobbyPanel({
   useEffect(() => {
     const element = chatMessagesRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [start?.chatMessages.length]);
+  }, [start?.chatMessages.length, collapsed]);
   useEffect(() => {
     if (!countdownActive || !start?.countdownEndsAt) return;
     setCountdownNowMs(Date.now());
     const handle = window.setInterval(() => setCountdownNowMs(Date.now()), 120);
     return () => window.clearInterval(handle);
   }, [countdownActive, start?.countdownEndsAt]);
+  if (collapsed && !terminal && !countdownActive) {
+    return (
+      <section
+        className={`startLobbyPanel lobbyCompact${canUseReadiness ? " lobbyJoined" : ""}`}
+        data-testid="start-lobby"
+      >
+        <button
+          type="button"
+          className="button subtle"
+          aria-expanded={false}
+          onClick={() => setCollapsed(false)}
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+          {accessT("expand")}
+        </button>
+        <strong role="status">
+          {canUseReadiness
+            ? accessT("joined", { name: opponent?.displayName ?? opponentName })
+            : t("waitingForOpponent")}
+        </strong>
+        {formatLabel && <span>{formatLabel}</span>}
+        {!canUseReadiness && start?.createdAt && (
+          <WaitTime createdAt={start.createdAt} />
+        )}
+        {connection !== "online" && (
+          <span className={`statusPill ${connection}`}>
+            {connection === "connecting" ? t("youConnecting") : t("youOffline")}
+          </span>
+        )}
+        <button
+          type="button"
+          className="button dangerButton"
+          disabled={connection !== "online"}
+          onClick={isHost ? onCancelMatch : onLeaveMatch}
+          data-testid={isHost ? "cancel-match" : "leave-lobby"}
+        >
+          <X size={15} aria-hidden="true" />
+          {isHost ? t("cancelMatch") : t("leaveLobby")}
+        </button>
+      </section>
+    );
+  }
   return (
     <section className="startLobbyPanel" data-testid="start-lobby">
       {countdownValue ? (
@@ -185,6 +267,17 @@ export function StartLobbyPanel({
           </p>
         </div>
         <div className="startLobbyHeaderActions">
+          {!terminal && !countdownActive && (
+            <button
+              className="button subtle"
+              type="button"
+              aria-expanded={true}
+              onClick={() => setCollapsed(true)}
+            >
+              <ChevronUp size={16} aria-hidden="true" />
+              {accessT("collapse")}
+            </button>
+          )}
           <span className={`statusPill ${connection}`}>
             {connection === "online"
               ? t("youOnline")
@@ -225,6 +318,9 @@ export function StartLobbyPanel({
           )}
         </div>
       </div>
+      {!terminal && start?.lobbyOptions && (
+        <LobbyBadges options={start.lobbyOptions} />
+      )}
       {showJoinLink ? (
         <div className="joinLinkRow">
           <input
@@ -264,15 +360,7 @@ export function StartLobbyPanel({
                 ))}
               </select>
             </label>
-            <span>
-              {start.matchFormat === "two_game_side_swap"
-                ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
-                : start.matchFormat === "fixed_pairing_repeat"
-                  ? t("fixedPairingRepeat", {
-                      count: start.seriesGamesPlanned ?? 0,
-                    })
-                  : t(`matchFormat.${start.matchFormat}`)}
-            </span>
+            <span>{formatLabel}</span>
             <span title={t("agendaTargetHelp")}>
               {t("agendaTarget", { count: start.agendaPointsToWin })}
             </span>

@@ -1,5 +1,6 @@
 "use client";
-import { useState, type ComponentProps } from "react";
+import { playLobbyJoined } from "../../lib/audio";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { StartLobbyPanel } from "./StartLobbyPanel";
 export type LobbyScreenProps = Omit<
   ComponentProps<typeof StartLobbyPanel>,
@@ -9,7 +10,7 @@ export type LobbyScreenProps = Omit<
   | "onSendChat"
   | "chatText"
   | "onChatText"
-> & { send: (type: string, payload: unknown) => boolean };
+> & { joinVolume?: number; send: (type: string, payload: unknown) => boolean };
 
 export function lobbyActions(
   send: LobbyScreenProps["send"],
@@ -30,10 +31,26 @@ export function lobbyActions(
     onCancel: () => send("cancel_countdown", {}),
   };
 }
-export function LobbyScreen({ send, ...panel }: LobbyScreenProps) {
+export function LobbyScreen({
+  send,
+  joinVolume = 0,
+  ...panel
+}: LobbyScreenProps) {
+  const status = panel.lobby.matchStatus;
+  const previous = useRef(status);
+  useEffect(() => {
+    if (
+      previous.current === "pending" &&
+      status === "ready_check" &&
+      joinVolume > 0
+    )
+      playLobbyJoined(joinVolume);
+    previous.current = status;
+  }, [status, joinVolume]);
   const [chatText, setChatText] = useState("");
   return (
     <StartLobbyPanel
+      key={panel.entryTab}
       {...panel}
       chatText={chatText}
       onChatText={setChatText}

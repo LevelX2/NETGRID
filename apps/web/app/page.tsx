@@ -1,4 +1,5 @@
 "use client";
+import { isLobbyPin } from "@netgrid/shared";
 import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessContinuation } from "../features/actions/useAccessContinuation";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
@@ -412,6 +413,10 @@ export default function Page() {
     setJoinToken,
     isPublic,
     setIsPublic,
+    lobbySetup,
+    joinLobbyOptions,
+    joinPin,
+    setJoinPin,
     runnerDeckSource,
     setRunnerDeckSource,
     corpDeckSource,
@@ -1261,6 +1266,7 @@ export default function Page() {
     !preferencesLoading &&
     !preferencesLoadFailed &&
     joinCardPool !== undefined &&
+    (joinLobbyOptions?.access !== "pin" || isLobbyPin(joinPin)) &&
     joinRulesFormat !== undefined &&
     secondaryDecksEligible &&
     joinMatchIdTrimmed.length > 0 &&
@@ -2076,6 +2082,7 @@ export default function Page() {
       countdownSeconds,
       isPublic,
       effectiveStartMatchFormat,
+      lobbySetup,
       seriesGamesPlanned,
       matchCardPool,
       rulesFormatId,
@@ -2100,6 +2107,9 @@ export default function Page() {
       joinMatchIdTrimmed,
       joinTokenTrimmed,
       canJoinViaOpenLan,
+      ...(joinLobbyOptions?.access === "pin"
+        ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
+        : {}),
     },
   });
   const {
@@ -2932,6 +2942,7 @@ export default function Page() {
             ? {
                 lobby,
                 joinUrl: session.joinUrl,
+                joinVolume: audioEnabled ? audioVolume : 0,
                 send: sendSocketMessage,
                 onCancelMatch: cancelMatchLifecycle,
                 onLeaveMatch: leaveMatchLifecycle,
@@ -3008,6 +3019,7 @@ export default function Page() {
                   humanSideSelection={humanSideSelection}
                   countdownSeconds={countdownSeconds}
                   isPublic={isPublic}
+                  lobbySetup={lobbySetup}
                   playerClockMode={playerClockMode}
                   playerClockMinutes={playerClockMinutes}
                   playerClockGraceSeconds={playerClockGraceSeconds}
@@ -3068,6 +3080,9 @@ export default function Page() {
                   rulesFormatId={selectionRulesFormat}
                   joinMatchIdTrimmed={joinMatchIdTrimmed}
                   joinTokenTrimmed={joinTokenTrimmed}
+                  lobbyOptions={joinLobbyOptions}
+                  pin={joinPin}
+                  setPin={setJoinPin}
                   joinLinkInput={joinLinkInput}
                   joinMatchId={joinMatchId}
                   joinToken={joinToken}

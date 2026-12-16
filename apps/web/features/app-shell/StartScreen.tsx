@@ -106,6 +106,7 @@ export function StartScreen({
           <LobbyScreen
             key={lobbyProps.lobby.matchId}
             {...lobbyProps}
+            entryTab={entryTab}
             connection={connection}
           />
         ) : null}
