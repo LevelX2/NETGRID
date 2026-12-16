@@ -67,6 +67,8 @@ export type ChoicePresentationKey =
   | "corp_hand_archive_discard"
   | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
+  | "matched_runner_hand_discard"
+  | "matched_corp_hand_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -342,6 +344,14 @@ export type AdvancementDistributionParameters = {
 
 export type ChoiceRequest = {
   source: string;
+  /** Engine-private receipt; the public choice exposes only its bound count. */
+  matchedHandDiscard?: {
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "runner" | "corp";
+    maximum: number;
+    runnerDiscarded?: number;
+  };
   runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   /** Exact actor receipt for the temporary Runner purge-preservation window. */
   virusPurgePreservation?: {

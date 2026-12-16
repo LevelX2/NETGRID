@@ -61,6 +61,11 @@ export type CardEffectImplementation =
       amount: number;
       visibility: "hidden_info_barrier";
     }
+  | {
+      kind: "runner_discard_then_corp_match";
+      maximum: number;
+      visibility: "hidden_info_barrier";
+    }
   | LoseCreditsEffectImplementation
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation

@@ -42,6 +42,7 @@ export type ResolvedGameEffectKind =
   | "runner_breaker_stealth_drain"
   | "runner_strength_bound_ice_trash"
   | "runner_run_ice_rez_lock"
+  | "matched_hand_discard"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -109,6 +110,7 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   endedRun?: boolean;
   paidCredits?: number;
   paidCardDefinitionId?: CardDefinitionId;
+  requiredMatchingDiscard?: number;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;

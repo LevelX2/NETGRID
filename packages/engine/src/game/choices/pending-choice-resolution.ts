@@ -1,3 +1,5 @@
+import { isMatchedHandDiscardSource } from "../../ability-engine/matched-hand-discard-window";
+import { resolveMatchedHandDiscard } from "./matched-hand-discard";
 import {
   ENCOUNTER_STRENGTH_COPY_SOURCE,
   resolveEncounterStrengthCopy,
@@ -188,6 +190,10 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (isMatchedHandDiscardSource(state.pendingChoice.source)) {
+    resolveMatchedHandDiscard(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === HACK_COUNTER_DECAY_SOURCE) {
     resolveHackCounterDecayChoice(state, legalAction, playerAction);
     return;

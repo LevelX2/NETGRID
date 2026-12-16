@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 89 spielbar · 65 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 90 spielbar · 64 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 31 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 32 von 77 Karten spielbar
 
 ### Programm
 
@@ -1086,7 +1086,7 @@ Redirector can only use stealth bits.
 
 #### RIP-R023 · Elektronische Störung / Electronic Interference
 
-**Prep** · Spielkosten 5 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 3
+**Prep** · Spielkosten 5 · Uncommon · [ID 1200](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r023_electronic-interference.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 3
 
 **DE** Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast. Wirf bis zu 4 Karten ab. Die Korp muss ebenso viele Karten abwerfen wie du.
 

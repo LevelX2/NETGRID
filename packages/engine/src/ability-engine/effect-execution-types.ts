@@ -56,6 +56,7 @@ export type CardEffectExecutionContext = {
     deckEnd?: "bottom",
   ) => CardEffectDrawCardsResult;
   discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
+  startMatchedHandDiscard?: (maximum: number) => void;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,

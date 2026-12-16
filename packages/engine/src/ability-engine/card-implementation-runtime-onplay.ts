@@ -1,3 +1,4 @@
+import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardDefinition,
@@ -150,6 +151,8 @@ export function executeOnPlayCardImplementationAbility(
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      startMatchedHandDiscard: (maximum) =>
+        startMatchedHandDiscard(state, legalAction, cardId, maximum),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
       drawCards: (side, amount, deckEnd) => {

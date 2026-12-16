@@ -116,6 +116,16 @@ export function choicePromptPresentationLabel(
         "choicePromptCorpRootDepartureDiscard",
         { amount: choice.minSelections },
       );
+    case "matched_runner_hand_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptMatchedRunnerDiscard",
+        { count: choice.maxSelections },
+      );
+    case "matched_corp_hand_discard":
+      return actionPresentationText(locale, "choicePromptMatchedCorpDiscard", {
+        count: choice.minSelections,
+      });
     case "corp_hand_archive_discard":
       return actionPresentationText(
         locale,

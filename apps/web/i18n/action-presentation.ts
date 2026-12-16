@@ -380,6 +380,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpRootDepartureDiscard: "Discard {amount} cards from HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
+  choicePromptMatchedRunnerDiscard:
+    "Discard up to {count} cards. The Corp will match the chosen number.",
+  choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -1162,6 +1165,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Wirf {amount} Karten aus HQ ab",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
+  choicePromptMatchedRunnerDiscard:
+    "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
+  choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -1958,6 +1964,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRootDepartureDiscard: "Défaussez {amount} cartes du QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
+  choicePromptMatchedRunnerDiscard:
+    "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
+  choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:
