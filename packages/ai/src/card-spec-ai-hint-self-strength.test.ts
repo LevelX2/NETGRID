@@ -134,26 +134,29 @@ describe("self-only ICE strength is not external board support", () => {
       }
   });
 
-  it("retains actual external Corp ICE strength support", () => {
-    const entry = listPlanningCardsWithFacts().find(
-      (entry) =>
-        entry.facts.side === "corp" &&
+  it.each([403, 529, 562])(
+    "retains external ICE strength with the correct source role for %i",
+    (id) => {
+      const entry = entryFor(id);
+      expect(
         entry.planning.engine.modifiers?.some(
           (modifier) =>
             modifier.kind === "ice_strength" &&
             modifier.appliesTo.sourceCardOnly !== true,
         ),
-    );
-    expect(entry).toBeDefined();
-    const hint = deriveCardSpecAiHint(entry!);
-    expect(hint.roles).toContain("remote_support");
-    expect(hint.roles).toContain("ice_modifier");
-    expect(hint.functionSignals).toContain("ice.corp_strength_support");
-    expect(hint.effects).toContainEqual(
-      expect.objectContaining({
-        kind: "remote_protection",
-        resource: "strength",
-      }),
-    );
-  });
+      ).toBe(true);
+      const hint = deriveCardSpecAiHint(entry);
+      expect(hint.roles.includes("remote_support")).toBe(
+        entry.facts.type !== "agenda",
+      );
+      expect(hint.roles).toContain("ice_modifier");
+      expect(hint.functionSignals).toContain("ice.corp_strength_support");
+      expect(hint.effects).toContainEqual(
+        expect.objectContaining({
+          kind: "remote_protection",
+          resource: "strength",
+        }),
+      );
+    },
+  );
 });
