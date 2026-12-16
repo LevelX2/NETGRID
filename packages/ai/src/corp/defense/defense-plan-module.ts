@@ -1,4 +1,3 @@
-import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -31,6 +30,7 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import {
   assessIceMaintenanceRepair,
   iceMaintenanceRepairSignal,

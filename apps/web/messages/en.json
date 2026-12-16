@@ -3401,6 +3401,7 @@
       "tagPrevention": "{subject}: tag prevention with {source} – {decision}; prevented {prevented} {prevented, select, 1 {tag} other {tags}} and received {final} {final, select, 1 {tag} other {tags}}.",
       "used": "used",
       "declined": "declined",
+      "installedRunnerResourceSacrificePaid": "{source}: trashed {card} as a cost{amount, plural, =0 {.} one { and paid # credit.} other { and paid # credits.}}",
       "installedCardSacrificePaid": "{source}: trashed {card} in {server} as a cost and paid {amount, plural, one {# credit} other {# credits}}.",
       "breakerRemovedOnLeavingPlay": "{source} was removed from the game as it left play.",
       "breakerReturnedToGrip": "{source} returned to the grip.",

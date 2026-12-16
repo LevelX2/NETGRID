@@ -1,3 +1,4 @@
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -874,6 +875,17 @@ export function executeCardImplementationAccessEffectStep(
         counterType: step.counterType,
         addedCounterAmount: step.amount,
         remainingCounters,
+        ...(step.counterType === "obsolescence"
+          ? {
+              counterMutation: publicCounterMutation({
+                operation: "add",
+                counterType: step.counterType,
+                scope: { kind: "side", side: "runner" },
+                before: remainingCounters - step.amount,
+                after: remainingCounters,
+              }),
+            }
+          : {}),
         reason: "access_effect",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
