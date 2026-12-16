@@ -55,7 +55,7 @@ export type CardConditionImplementation =
     }
   | {
       kind: "runner_made_successful_run_on_server_this_turn";
-      server: Extract<ServerId, "hq" | "rd"> | "any_data_fort";
+      server: Extract<ServerId, "hq" | "rd" | "archives"> | "any_data_fort";
     }
   | { kind: "runner_made_successful_hq_and_rd_runs_this_turn" }
   | { kind: "corp_rezzed_black_ice_this_turn" }

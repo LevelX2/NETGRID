@@ -157,6 +157,10 @@ export function createGameCardImplementationRuntimeDeps(
       return lastDamage > 0 && current - lastDamage < 3;
     },
     runnerMadeSuccessfulRunOnServerThisTurn: (state, server) => {
+      if (server === "archives")
+        return (
+          state.runnerTurnRunHistory?.current?.includes("archives") === true
+        );
       if (server === "hq")
         return state.runnerTurnFlags?.successfulHqRunThisTurn === true;
       if (server === "rd")

@@ -673,10 +673,78 @@ export function createCorpZoneRuntimeHosts(
       | "any_installed"
       | "inside_data_fort"
       | "single_data_fort"
-      | "all_ice_single_fort",
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ): { publicPayload: Record<string, string | number | boolean> } {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
+    if (scope === "one_card_each_of_distinct_forts") {
+      if (
+        min !== 0 ||
+        max !== 5 ||
+        !state.runnerTurnRunHistory?.current?.includes("archives") ||
+        !Number.isSafeInteger(state.turnSerial)
+      )
+        throw Error("scoped_exposure_distinct_forts_prerequisite_invalid");
+      const targets = state.corp.servers.flatMap((server) =>
+        [...server.ice, ...server.root].flatMap((cardId) => {
+          const instance = state.cardInstances[cardId];
+          const slot = installedCorpCardServerContext(state, cardId);
+          if (
+            !slot ||
+            !instance ||
+            instance.rezzed ||
+            instance.faceup ||
+            instance.publiclyKnownInstallation
+          )
+            return [];
+          return [
+            {
+              optionId: exposeInstalledCorpCardChoiceOptionId(state, cardId),
+              cardId,
+              serverId: server.id,
+              area: slot.area,
+              index: slot.index,
+            },
+          ];
+        }),
+      );
+      if (targets.length)
+        state.pendingChoice = {
+          choiceId: `scoped_exposure_choose_one_per_fort_${state.stateVersion + 1}`,
+          source: "scoped_exposure.choose_one_per_fort",
+          sourceCardInstanceId: sourceCardId,
+          sourceCardDefinitionId: sourceDefinitionId,
+          scopedExposureTargets: { turnSerial: state.turnSerial!, targets },
+          side: "runner",
+          kind: "select_cards",
+          prompt: "Bis zu fünf Karten wählen: höchstens eine je Fort",
+          options: targets.map((slot) => ({
+            id: slot.optionId,
+            value: slot.optionId,
+            label: exposeInstalledCorpCardLabel(state, slot.cardId),
+            metadata: { targetServerId: slot.serverId, optionKind: slot.area },
+          })),
+          minSelections: 0,
+          maxSelections: Math.min(
+            5,
+            new Set(targets.map((slot) => slot.serverId)).size,
+          ),
+          visibility: "private_to_side",
+          stateVersion: state.stateVersion + 1,
+        };
+      const payload = {
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "scoped_exposure_choose_distinct_forts",
+        sourceCardId,
+        sourceDefinitionId,
+        ...(targets.length
+          ? {}
+          : { scopedFortExposureResolved: true, revealedCount: 0 }),
+      };
+      legalAction.payload = { ...legalAction.payload, ...payload };
+      return { publicPayload: payload };
+    }
     if (scope === "all_ice_single_fort") {
       state.pendingChoice = {
         choiceId: `scoped_exposure_choose_ice_fort_${state.stateVersion + 1}`,
@@ -837,6 +905,67 @@ export function createCorpZoneRuntimeHosts(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
+    if (choice?.source === "scoped_exposure.choose_one_per_fort") {
+      const ids = deps.selectedChoiceIds(playerAction.selectedChoices);
+      const receipt = choice.scopedExposureTargets;
+      const sourceCardId = choice.sourceCardInstanceId,
+        sourceDefinitionId = choice.sourceCardDefinitionId;
+      if (
+        !receipt ||
+        !sourceCardId ||
+        sourceDefinitionId === undefined ||
+        receipt.turnSerial !== state.turnSerial ||
+        !state.runnerTurnRunHistory?.current?.includes("archives") ||
+        choice.stateVersion !== state.stateVersion ||
+        legalAction.side !== "runner" ||
+        state.cardInstances[sourceCardId]?.definitionId !==
+          sourceDefinitionId ||
+        state.cardInstances[sourceCardId]?.zone.zone !== "heap" ||
+        state.pendingScopedExposure ||
+        ids.length > 5 ||
+        ids.length !== new Set(ids).size ||
+        ids.some((id) => !choice.options.some((o) => o.id === id))
+      )
+        throw Error("scoped_exposure_distinct_forts_selection_invalid");
+      const remaining = ids.map((id) => {
+        const target = receipt.targets.find((item) => item.optionId === id);
+        const slot =
+          target && installedCorpCardServerContext(state, target.cardId);
+        const card = target && state.cardInstances[target.cardId];
+        if (
+          !target ||
+          !slot ||
+          !card ||
+          card.faceup ||
+          card.rezzed ||
+          card.publiclyKnownInstallation ||
+          slot.server.id !== target.serverId ||
+          slot.area !== target.area ||
+          slot.index !== target.index
+        )
+          throw Error("scoped_exposure_target_slot_changed");
+        return {
+          cardId: target.cardId,
+          serverId: target.serverId,
+          area: target.area,
+          index: target.index,
+        };
+      });
+      if (
+        new Set(remaining.map((target) => target.serverId)).size !==
+        remaining.length
+      )
+        throw Error("scoped_exposure_distinct_forts_requires_one_per_fort");
+      delete state.pendingChoice;
+      state.pendingScopedExposure = {
+        sourceCardId,
+        sourceDefinitionId,
+        revealed: [],
+        remaining,
+      };
+      advanceScopedExposure(state, legalAction);
+      return;
+    }
     if (choice?.source === "scoped_exposure.choose_ice_fort") {
       const [picked, ...rest] = deps.selectedChoiceIds(
         playerAction.selectedChoices,

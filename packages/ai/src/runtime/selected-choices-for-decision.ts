@@ -561,6 +561,31 @@ export function selectedChoicesForDecision(
   const selectableOptions = selectableChoiceOptions(choice.options);
   if (
     input.side === "runner" &&
+    choice.source === "scoped_exposure.choose_one_per_fort"
+  ) {
+    const picked = new Map<string, string>();
+    const priority = (o: (typeof selectableOptions)[number]) =>
+      o.metadata?.optionKind === "root" ? 0 : 1;
+    const ordered = selectableOptions
+      .slice()
+      .sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id));
+    for (const option of ordered) {
+      const target = option.metadata?.targetServerId;
+      if (target !== undefined && !picked.has(target))
+        picked.set(target, option.id);
+      if (picked.size === 5) break;
+    }
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [...picked.values()],
+      "runner_expose_one_per_fort",
+    );
+  }
+  if (
+    input.side === "runner" &&
     choice.source === "scoped_exposure.choose_ice_fort"
   ) {
     const rank = (option: (typeof selectableOptions)[number]) => {

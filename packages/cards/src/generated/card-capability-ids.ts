@@ -1241,4 +1241,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1028, "subroutine_end_the_run"],
   [1028, "subroutine_net_damage"],
   [1071, "abilities_on_play_expose_all_ice_one_fort"],
+  [1072, "abilities_on_play_expose_one_per_distinct_fort"],
 ];

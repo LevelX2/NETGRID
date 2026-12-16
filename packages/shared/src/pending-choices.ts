@@ -396,6 +396,16 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  scopedExposureTargets?: {
+    turnSerial: number;
+    targets: Array<{
+      optionId: string;
+      cardId: CardInstanceId;
+      serverId: ServerId;
+      area: "ice" | "root";
+      index: number;
+    }>;
+  };
   printedFortAdvance?: {
     runId: RunId;
     subroutineIndex: number;
