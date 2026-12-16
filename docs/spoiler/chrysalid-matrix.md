@@ -757,7 +757,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R032 · Videorechte / Vid Rights
 
-**Prep** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 2
+**Prep** · Spielkosten 0 · Uncommon · **Regel- und quellbereit** · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Entferne beliebig viele Punkte schlechte Publicity von der Korp. Erhalte [3] für jeden so entfernten Punkt.
 

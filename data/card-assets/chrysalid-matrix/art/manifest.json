@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 25,
+  "setRevision": 26,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -43,6 +43,7 @@
     "chrysalid_matrix_cm-r020",
     "chrysalid_matrix_cm-r023",
     "chrysalid_matrix_cm-r026",
+    "chrysalid_matrix_cm-r032",
     "chrysalid_matrix_cm-r034",
     "chrysalid_matrix_cm-r035"
   ],
@@ -641,6 +642,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "Native original horizontal 1.28:1 1990s cyberpunk collectible-card art, Madame Rousseau’s House of Constructs fictional trading-card image. Strongly stylized hand-cut black silhouette and acid green risograph print with a copper second ink: whimsical facade of an eccentric townhouse converted into a secret network atelier, surrounded by distinctly mismatched chimera machines, ceramic animal, old optical shells, all clearly artificial and in one crowded lower street-level display. One elegant woman with umbrella seen in silhouette inside the entrance, no face required. Nighttime rain distilled into diagonal engraved strokes, building a real grand stairway inside. Strong proportions, quiet dark upper sky. No dice pips, symbols that look like letters, labels, digits, logos, text, signage, watermark, borders or cards."
+    },
+    {
+      "id": "cm-r032",
+      "cardId": "card:cm-r032",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r032",
+      "title": {
+        "de": "Videorechte",
+        "en": "Vid Rights"
+      },
+      "file": "chrysalid_matrix_cm-r032.png",
+      "sha256": "5515e67828faa1bbb9cff8531dca6f9a0c8e98b5335850fa7716eb9b312e8440",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Create one original unlettered horizontal 1.28:1 cyberpunk trading-card illustration, fictional 1990s Chrysalid Matrix card called Vid Rights. Media-collage editorial illustration entirely in dramatic magenta, muted teal and ink-black with rough offset lithography, darkroom halftone texture and torn-paper edges internal to the picture. Two underground archival editors pass a palm-sized physical video spool across a narrow light table; on translucent photographic strips around it, anonymous silhouettes erase a propagandist's corrupt public broadcast claims, while three round glowing chips sit on a metal tray. Strong big diagonal and crisp thumbnail silhouettes, central-low focal point, calm top fifth. Not a literal diagram; no typography, digits, watermarks, logos, borders, title bars, text-looking symbols, captions, or framing."
     },
     {
       "id": "cm-r034",
