@@ -284,7 +284,8 @@ export type GameState = {
     watcherDefinitionId: CardDefinitionId;
     departedId: CardInstanceId;
     departedDefinitionId: CardDefinitionId;
-    departedType: "program" | "hardware";
+    departedType: "program" | "hardware" | "resource";
+    departedWasHidden?: true;
   }>;
   pendingNormalMaintenanceRewards?: {
     returnActiveSide?: Side;

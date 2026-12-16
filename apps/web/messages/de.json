@@ -2961,6 +2961,7 @@
       "searchInstall_installing": "{source}: Die Installation der gefundenen Karte wird aufgelöst.",
       "searchInstall_installed": "{source}: {target} für {credits} Credits ohne zusätzliche Aktion installiert.",
       "drawInstall_drawing": "{source}: bisher {amount} Karten gezogen; der Ziehvorgang wird fortgesetzt.",
+      "runnerHiddenResourceDepartureTrash": "Eine Ressource des Runners hat das Spiel verlassen. Dadurch wurde {target} getrasht.",
       "runnerDepartureTrashedHardware": "{source} hat das Spiel verlassen. Dadurch wurde {target} getrasht.",
       "orderedHqOnRdDrawing": "{source}: Ziehen von {drawn} Karten begonnen.",
       "orderedHqOnRdExhausted": "{source}: {drawn} Karten gezogen; F&E ist erschöpft.",

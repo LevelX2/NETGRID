@@ -608,7 +608,7 @@ Only one deck can be in play at a time. Trash any older decks.
 
 #### CM-R018 · Privater Algentank / Private Kelp Tank
 
-**Ressource** · Installation 0 · Common · **Nur Quelle** · PDF S. 2 · Zeile 3 · Spalte 3
+**Ressource** · Installation 0 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_r018_private-kelp-tank.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 2 · Zeile 3 · Spalte 3
 
 **DE** Liegt zu Beginn deines Zuges ein Credit auf dem privaten Algentank, nimm ihn in deinen Vorrat. Andernfalls lege einen Credit aus der Bank darauf. Verlässt eine deiner anderen installierten Ressourcen das Spiel, trashe den privaten Algentank.
 

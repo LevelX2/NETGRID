@@ -84,6 +84,7 @@ export type CardEffectImplementation =
   | TraceEffectImplementation
   | MakeRunEffectImplementation
   | EndRunEffectImplementation
+  | AlternateHostedCreditAtTurnStartEffectImplementation
   | AddHostedCreditsEffectImplementation
   | TakeHostedCreditsEffectImplementation
   | TransferHostedCreditsEffectImplementation
@@ -982,6 +983,12 @@ export type PrivateLookEffectImplementation = {
   /** Replace the entire successful run breach, only in its access-start window. */
   insteadOfAccess?: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+};
+
+/** Exactly one public bit alternates between its source and the controller's pool. */
+export type AlternateHostedCreditAtTurnStartEffectImplementation = {
+  kind: "alternate_hosted_credit_at_turn_start";
+  visibility: Extract<EventVisibilityClass, "public">;
 };
 
 export type AddHostedCreditsEffectImplementation = {

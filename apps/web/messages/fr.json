@@ -2961,6 +2961,7 @@
       "searchInstall_installing": "{source} : l’installation de la carte trouvée est en cours de résolution.",
       "searchInstall_installed": "{source} : {target} installé pour {credits} crédits sans action supplémentaire.",
       "drawInstall_drawing": "{source} : {amount} cartes piochées jusqu’ici ; la pioche continue.",
+      "runnerHiddenResourceDepartureTrash": "Une ressource du Runner a quitté le jeu, ce qui a détruit {target}.",
       "runnerDepartureTrashedHardware": "{source} a quitté le jeu, ce qui a détruit {target}.",
       "orderedHqOnRdDrawing": "{source} : pioche de {drawn} cartes commencée.",
       "orderedHqOnRdExhausted": "{source} : {drawn} cartes piochées ; R&D est épuisée.",

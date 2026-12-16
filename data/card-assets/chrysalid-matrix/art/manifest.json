@@ -26,7 +26,8 @@
     "chrysalid_matrix_cm-r008",
     "chrysalid_matrix_cm-r009",
     "chrysalid_matrix_cm-r010",
-    "chrysalid_matrix_cm-r016"
+    "chrysalid_matrix_cm-r016",
+    "chrysalid_matrix_cm-r018"
   ],
   "assets": [
     {
@@ -383,6 +384,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner hardware artwork. An unmistakable compact portable cyberdeck with one carry handle, a sloping graphite shell, three brass-edge keys and a small recessed teal screen, three-quarter angle on a dim transit workbench in the lower middle. Soft magenta rim, warm amber battery slot, smoky plum background, tool shadow and wall details continue to top. Make the gadget portable and immediately recognizable."
+    },
+    {
+      "id": "cm-r018",
+      "cardId": "card:cm-r018",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r018",
+      "title": {
+        "de": "Privater Algentank",
+        "en": "Private Kelp Tank"
+      },
+      "file": "chrysalid_matrix_cm-r018.png",
+      "sha256": "d4f93f26ea674a741ad348d6edb844ec34e6e4fc8bcb8fff50b03d3262dd347b",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape image for a fictional 1990s cyberpunk tabletop card Private Kelp Tank, Chrysalid Matrix. Detailed handmade aquarium cut-paper assemblage photographed in soft lighting, translucent sea-glass layers and cotton fibers, handmade textured cyan green palette with rusty brass and warm honey light, quietly intimate rather than glossy. A tiny private basement marine cultivation tank on a patched apartment workbench, tall distinct looping kelp fronds in a thick curved transparent tank, one visible sunlit bead of amber on a stem and a plain glass collection jar connected by visible tube outside. Strong clean aperture, clear negative upper fifth, center focal scene at 58% down. In contrast with neighboring neon figurative halftone and scratchboard. No lettering, numbers, UI, logos, borders, card frame or watermark."
     }
   ]
 }

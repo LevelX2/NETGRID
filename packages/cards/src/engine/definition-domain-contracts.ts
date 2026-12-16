@@ -47,7 +47,7 @@ export type CardLifecycleImplementation = {
   };
   /** A currently installed source reacts to another permanent leaving the Runner rig. */
   on_other_runner_installation_leaves?: {
-    watchedTypes: readonly ("program" | "hardware")[];
+    watchedTypes: readonly ("program" | "hardware" | "resource")[];
     effect: "trash_source";
     visibility: "public";
   };
