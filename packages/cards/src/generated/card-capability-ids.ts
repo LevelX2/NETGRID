@@ -1225,4 +1225,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1299, "corp_trash_linc_source"],
   [1299, "damage_prevention_sources_automatic_per_turn"],
   [1300, "corp_return_sev_lotrim_source"],
+  [1302, "mark_installed_program_then_trash_when_tagged"],
 ];

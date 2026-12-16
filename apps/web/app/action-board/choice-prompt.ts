@@ -96,6 +96,8 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "corp_program_install_software_marker":
+      return actionPresentationText(locale, "choiceProgramSoftwareMarkPrompt");
     case "runner_license_archives_shuffle":
       return actionPresentationText(
         locale,

@@ -157,6 +157,12 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  corpProgramInstallMarker?: {
+    kind: "mark_installed_program_then_trash_when_tagged";
+    markCredits: number;
+    trashCost: { clicks: number; credits: number };
+    visibility: "public";
+  };
   corpDamageControl?: {
     preventRunnerIceTrashCredits: 4;
     runnerTrashBadPublicityLimit: 4;
@@ -508,6 +514,7 @@ type AddressableMechanicalFamilyKey =
   | "accessHooks"
   | "agendaAccessReplacement"
   | "corpTrashInstalledRunnerSource"
+  | "corpProgramInstallMarker"
   | "corpUtility"
   | "damagePreventionSources"
   | "flatlineReplacementSources"

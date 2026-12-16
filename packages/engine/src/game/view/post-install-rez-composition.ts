@@ -161,6 +161,7 @@ const FAMILIES = {
   virusCounter: "global",
   scoredAgenda: "scored_trigger",
   corpUtility: "global",
+  corpProgramInstallMarker: "global",
   corpTrashInstalledRunnerSource: "local",
   hiddenReplacementLongtail: "delayed_install",
   runnerUtilityLongtail: "prep_credit_bonus",

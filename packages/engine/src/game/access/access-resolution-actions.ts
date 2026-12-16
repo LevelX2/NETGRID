@@ -1,3 +1,4 @@
+import { recordCorpProgramInstallMarkerOpportunity } from "../install/corp-program-install-marker";
 import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import { applyAgendaSubtypeLicenseOnSteal } from "../install/runner-agenda-subtype-license";
 import {
@@ -561,6 +562,7 @@ export function installAccessedAgendaAsRunnerProgram(
       originalType: "agenda",
     },
   };
+  recordCorpProgramInstallMarkerOpportunity(host.state, sourceCardId, definition.id);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     agendaAccessReplacement: "install_as_runner_program",

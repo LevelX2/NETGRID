@@ -120,6 +120,7 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "installed_breaker_strength_counter"
+  | "corp_program_install_software_marker"
   | "installed_breaker_rip_counter"
   | "generic_select_option"
   | "runner_license_breaker_trash"

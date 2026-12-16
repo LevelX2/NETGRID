@@ -1079,6 +1079,14 @@ function specialCounterDisplays(
         usageHint,
       }),
     ),
+    ...singleCounterDisplay(counters.software, {
+      id: "software",
+      displayKind: "generic_counter",
+      label: "Softwaremarker",
+      ariaLabelName: "Softwaremarker",
+      counterType: "software",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.rip, {
       id: "rip",
       displayKind: "generic_counter",

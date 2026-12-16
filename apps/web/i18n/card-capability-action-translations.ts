@@ -17,6 +17,7 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1141: "Programm mit Softwaremarker trashen",
   1134: "Drei Karten installieren",
   1135: "Runner einen Virusmarker wählen lassen",
   1123: "Run mit −1 Stärke für begegnetes ICE",
@@ -211,6 +212,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1141: "Trash a program with a software counter",
   1134: "Install three cards",
   1135: "Have the Runner choose a virus counter",
   1123: "Run with encountered ICE at −1 strength",
@@ -329,6 +331,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1141: "Détruire un programme portant un marqueur logiciel",
   1134: "Installer trois cartes",
   1135: "Laisser le Runner choisir un marqueur virus",
   1123: "Pirater avec −1 en force pour les glaces rencontrées",

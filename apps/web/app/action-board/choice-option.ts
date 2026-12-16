@@ -87,6 +87,21 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     rezVariantLabel,
   } = data;
   switch (choice.presentationKey) {
+    case "corp_program_install_software_marker": {
+      if (option.id === "pass")
+        return actionPresentationText(locale, "choiceProgramSoftwareMarkDecline");
+      if (option.id !== "mark" || typeof metadata?.creditCost !== "number" ||
+          !isCardDefinitionId(metadata.targetDefinitionId))
+        throw Error("software_marker_option_presentation_unbound");
+      const card = requirePublicCardTitle(
+        metadata.targetDefinitionId,
+        cardPresentationsById,
+        normalizedLocale === "de" ? "de" : "en",
+      );
+      return actionPresentationText(locale, "choiceProgramSoftwareMarkPay", {
+        card, amount: metadata.creditCost,
+      });
+    }
     case "negotiated_exchange_amount": {
       if (
         typeof option.value !== "number" ||

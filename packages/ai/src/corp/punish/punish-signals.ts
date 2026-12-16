@@ -1,3 +1,4 @@
+import { markedProgramTrashSignal } from "./marked-program";
 import { corpRemovalWouldLeaveSameTrashShield } from "../../runner/defense-recovery/installed-trash-shield";
 import { damageControlActionSignal } from "./damage-control-center";
 import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
@@ -786,6 +787,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (damageControl) return [damageControl];
+    const markedProgram = markedProgramTrashSignal(input, candidate, legalAction);
+    if (markedProgram) return [markedProgram];
     const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
     if (recall) return [recall];
     const publicZone = runnerPublicZoneDisruptionSignal(

@@ -475,6 +475,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Accept 1 agenda point (cards to remove: {count})",
   choiceNegotiationAgendaAcceptKnown:
     "Accept 1 agenda point (cards to remove: {count}; known: {cards})",
+  choiceProgramSoftwareMarkPrompt: "Mark the newly installed program?",
+  choiceProgramSoftwareMarkPay: "Pay {amount} credits to mark {card}",
+  choiceProgramSoftwareMarkDecline: "Do not mark",
+  counterSoftwareMarker: "Software counter",
   choicePromptNegotiationExposureTargets:
     "Bind up to five installed cards to the exposure offer.",
   choiceNegotiationExposureAcceptNone: "Accept without exposures or credits",
@@ -1402,6 +1406,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "1 Agendapunkt annehmen (zu entfernende Karten: {count})",
   choiceNegotiationAgendaAcceptKnown:
     "1 Agendapunkt annehmen (zu entfernende Karten: {count}; bekannt: {cards})",
+  choiceProgramSoftwareMarkPrompt: "Das soeben installierte Programm markieren?",
+  choiceProgramSoftwareMarkPay: "{amount} Credits zahlen und {card} markieren",
+  choiceProgramSoftwareMarkDecline: "Nicht markieren",
+  counterSoftwareMarker: "Softwaremarker",
   choicePromptNegotiationExposureTargets:
     "Wähle für dieses Angebot bis zu fünf installierte Karten zum Exponieren.",
   choiceNegotiationExposureAcceptNone:
@@ -2348,6 +2356,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Accepter 1 point de projet (cartes à retirer : {count})",
   choiceNegotiationAgendaAcceptKnown:
     "Accepter 1 point de projet (cartes à retirer : {count} ; connues : {cards})",
+  choiceProgramSoftwareMarkPrompt: "Marquer le programme qui vient d’être installé ?",
+  choiceProgramSoftwareMarkPay: "Payer {amount} crédits pour marquer {card}",
+  choiceProgramSoftwareMarkDecline: "Ne pas marquer",
+  counterSoftwareMarker: "Marqueur logiciel",
   choicePromptNegotiationExposureTargets:
     "Liez jusqu’à cinq cartes installées à l’offre de révélation.",
   choiceNegotiationExposureAcceptNone: "Accepter sans révélation ni crédits",

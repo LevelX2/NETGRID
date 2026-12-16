@@ -1,3 +1,4 @@
+import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
@@ -1110,6 +1111,37 @@ function appendCorpInstalledAbilityActions(
     | undefined;
   for (const assetId of rezzedRootIds.sort()) {
     const definition = definitionFor(state, assetId);
+    for (const target of state.runner.rig.programs) {
+      const quote = quoteCorpProgramInstallMarkerTrash(state, assetId, target);
+      if (!quote || runnerCorpTrashProhibition(state, target, "corp")) continue;
+      const targetTitle = definitionFor(state, target).title;
+      actions.push(action(
+        state, "corp", "trigger_ability",
+        `${definition.title}: ${targetTitle} trashen`,
+        assetId,
+        [quote.cost],
+        {
+          cardId: assetId,
+          targetCardId: target,
+          sourceDefinitionId: quote.sourceDefinitionId,
+          targetCardDefinitionId: quote.targetDefinitionId,
+          corpAbility: "trash_software_marked_program",
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: quote.capabilityKey,
+          cardImplementationAbilityId: quote.sourceAbilityId,
+        },
+        {
+          targetRequirements: [{
+            id: "program",
+            kind: "card",
+            side: "runner",
+            zoneScope: ["runner.rig.programs"],
+            visibility: "public",
+          }],
+          abilityRef: { sourceCardInstanceId: assetId, sourceAbilityId: quote.sourceAbilityId },
+        },
+      ));
+    }
     pushTraceDamageActions(actions, assetId);
     buildSpecialDamageActions ??=
       host.abilities.bindSpecialDamageActions(state);
