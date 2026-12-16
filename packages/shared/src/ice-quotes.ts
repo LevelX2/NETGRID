@@ -65,6 +65,11 @@ export type VisibleConditionalEncounterEffect =
       creditCost: number;
     }
   | {
+      kind: "random_encounter_subtype";
+      dieFaces: 6;
+      subtypesByPair: readonly ["sentry", "wall", "code_gate"];
+    }
+  | {
       kind: "random_strength_or_derez_auto_pass";
       dieFaces: 6;
       autoPassResult: 6;

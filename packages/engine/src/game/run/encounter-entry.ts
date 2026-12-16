@@ -1,3 +1,4 @@
+import { resolveEncounterRolledIceSubtype } from "./encounter-rolled-ice-subtype";
 import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
@@ -144,6 +145,13 @@ export function beginEncounter(
       resolvedPayload: legalAction?.payload,
     };
   }
+  resolveEncounterRolledIceSubtype(
+    host.state,
+    encounteredIceId,
+    encounteredDefinition,
+    host.callbacks.rollDie,
+    legalAction,
+  );
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;

@@ -909,15 +909,15 @@ function multiBreakSubroutineActions(
   breakAbility: RuntimeIcebreakerAbility,
 ): LegalAction[] {
   const run = host.run.currentRun();
+  const iceSubtypes = host.cards.effectiveSubtypesForCard(
+    encounteredIceId,
+    iceDefinition,
+  );
   const eligibleIndexes = subroutines
     .map((subroutine, index) => ({ subroutine, index }))
     .filter(
       ({ subroutine, index }) =>
-        breakAbilityMatchesSubroutine(
-          breakAbility,
-          subroutine,
-          iceDefinition.subtypes,
-        ) &&
+        breakAbilityMatchesSubroutine(breakAbility, subroutine, iceSubtypes) &&
         !subroutineIsUnavailable(run, index) &&
         !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),
     )

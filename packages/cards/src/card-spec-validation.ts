@@ -1384,6 +1384,16 @@ export function assertCardSpecContract(spec: CardSpec): void {
         invalid(path, "requires credit and source maintenance costs");
     }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
+  if (encounter?.kind === "roll_die_set_ice_subtype") {
+    const path = "$cardSpec.engine.iceEncounter";
+    closedObject(encounter, new Set(["capabilityKey", "abilityKey", "addressability", "kind", "visibility",
+      "dieFaces", "defaultSubtype", "subtypesByPair"]), path);
+    if (identity.cardType !== "ice" || identity.side !== "corp" || encounter.visibility !== "public" ||
+      encounter.dieFaces !== 6 || encounter.defaultSubtype !== "code_gate" ||
+      !Array.isArray(encounter.subtypesByPair) || encounter.subtypesByPair.join(",") !== "sentry,wall,code_gate" ||
+      !Array.isArray(characteristics.subtypes) || !characteristics.subtypes.includes("x"))
+      invalid(path, "requires a six-sided public ICE-subtype roll and printed X");
+  }
   if (encounter?.kind === "installed_card_count_strength_and_subroutines") {
     const path = "$cardSpec.engine.iceEncounter";
     closedObject(

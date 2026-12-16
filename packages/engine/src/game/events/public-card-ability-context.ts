@@ -16,6 +16,18 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (
+    typeof legalAction.payload?.iceEncounterSubtypeRolled === "string" &&
+    isCardDefinitionId(
+      legalAction.payload.iceEncounterSubtypeSourceDefinitionId,
+    )
+  ) {
+    context.iceEncounterSubtypeRolled =
+      legalAction.payload.iceEncounterSubtypeRolled;
+    context.iceEncounterSubtypeSourceDefinitionId =
+      legalAction.payload.iceEncounterSubtypeSourceDefinitionId;
+    context.iceEncounterSubtypeDie = legalAction.payload.dieRoll;
+  }
   if (legalAction.payload?.paidFortIceStrengthResolved === true) {
     for (const key of [
       "paidFortIceStrengthResolved",

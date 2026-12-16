@@ -1019,6 +1019,13 @@ export type CardIceEncounterImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "roll_die_set_ice_subtype";
+      dieFaces: 6;
+      defaultSubtype: "code_gate";
+      subtypesByPair: readonly ["sentry", "wall", "code_gate"];
+      visibility: "public";
+    }
+  | {
       kind: "roll_die_strength_or_derez_auto_pass";
       dieFaces: 6;
       successValue: 6;

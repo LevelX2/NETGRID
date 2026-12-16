@@ -213,7 +213,7 @@ Wirf zu Beginn jeder Begegnung mit diesem ICE X Würfel. Zeigt mindestens einer 
 
 #### CM-C020 · Hekate / Hecate
 
-**ICE – X / Random** · Rez 4 · Stärke 3 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**ICE – X / Random** · Rez 4 · Stärke 3 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c020_hecate.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** Solange X nicht festgelegt ist, steht X für das Schlüsselwort Code Gate. Wirf zu Beginn jeder Begegnung mit Hekate einen Würfel. Bei 1 oder 2 steht X für Sentry. Bei 3 oder 4 steht X für Wall. Bei 5 oder 6 steht X für Code Gate.<br>
 → Beende den Run.

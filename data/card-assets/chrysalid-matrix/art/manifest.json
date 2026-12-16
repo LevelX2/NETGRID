@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 10,
+  "setRevision": 11,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -14,6 +14,7 @@
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
     "chrysalid_matrix_cm-c018",
+    "chrysalid_matrix_cm-c020",
     "chrysalid_matrix_cm-c023",
     "chrysalid_matrix_cm-c021",
     "chrysalid_matrix_cm-c025",
@@ -181,6 +182,21 @@
       "width": 1672,
       "height": 940,
       "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. A near-future Berlin at blue hour from a low aerial perspective, recognizably framed by a distant slender Fernsehturm silhouette, the Spree curving between angular city blocks, and one monumental under-construction high-tech tower above the embankment. The tower is fed by one clear glowing vermilion street-grid circuit diverted from a dark local relay structure, with a bright amber vertical spine in the tower as newly powered floors rise. Industrial urban texture, dark indigo blocks, peach horizon and vivid red connections, coherent urban geography, readable as a graphic poster at card scale. Clean sky in the upper quarter, buildings and circuit tightly grouped in the central lower field."
+    },
+    {
+      "id": "cm-c020",
+      "cardId": "card:cm-c020",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c020",
+      "title": {
+        "de": "Hekate",
+        "en": "Hecate"
+      },
+      "file": "chrysalid_matrix_cm-c020.png",
+      "sha256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the 1990s cyberpunk tabletop card Hecate of Chrysalid Matrix. High-fashion retro occult computer art, jewel-toned stained-glass mosaic with hand-leaded joints and scratches, midnight indigo, vibrant ultraviolet, gold tesserae and pale moonwhite. In a dim virtual temple three overlapping translucent guardian masks form one changing gateway: at center a geometric keyhole mask, on left an angular watchful mask, on right a crenellated bastion-form mask. Not three separate cards, one lucid main optical illusion centered slightly low. A simple translucent six-sided crystal cube with plain faces floats small near center, suggests uncertainty without written symbols. Generous dark top fifth, clear graphic silhouette. No letters, digits, pips, signage, logos, UI, borders, frame or watermark."
     },
     {
       "id": "cm-c023",

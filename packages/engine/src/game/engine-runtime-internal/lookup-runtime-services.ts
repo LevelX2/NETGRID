@@ -7,6 +7,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
+import { encounterRolledIceSubtypes } from "../../ability-engine/encounter-rolled-ice-subtype";
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
 import {
@@ -67,7 +68,9 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
       selectedSubtypes.length > 0
     )
       return stableSubtypeList(selectedSubtypes);
-    return stableSubtypeList(definition.subtypes);
+    return stableSubtypeList(
+      encounterRolledIceSubtypes(definition, instance) ?? definition.subtypes,
+    );
   }
 
   function rezzedIceOutsideThisIceCount(

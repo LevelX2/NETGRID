@@ -1,3 +1,4 @@
+import { encounterRolledIceSubtypes } from "../../ability-engine/encounter-rolled-ice-subtype";
 import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
@@ -1901,6 +1902,8 @@ function effectiveSubtypesForCard(
   definition = definitionFor(state, cardId),
 ): string[] {
   const instance = state.cardInstances[cardId];
+  const rolledSubtypes = encounterRolledIceSubtypes(definition, instance);
+  if (rolledSubtypes) return stableSubtypeList(rolledSubtypes);
   const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
   if (
     definition.type === "ice" &&

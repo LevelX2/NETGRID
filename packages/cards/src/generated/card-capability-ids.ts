@@ -1225,4 +1225,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1033, "corp_utility_pay_to_add_partition_counters"],
   [1060, "paid_hardware_install_action"],
   [1001, "score_fort_paid_next_runner_turn_ice_strength"],
+  [1020, "roll_six_to_set_encounter_ice_subtype"],
+  [1020, "subroutine_end_run"],
 ];

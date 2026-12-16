@@ -313,6 +313,8 @@ export function corpFunctions(
         break;
     }
   }
+  if (e.iceEncounter?.kind === "roll_die_set_ice_subtype")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.variableRez?.kind === "paid_end_the_run_subroutines")

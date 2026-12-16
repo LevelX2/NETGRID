@@ -741,6 +741,17 @@ function sanitizeVisibleConditionalEncounterEffects(
         : undefined;
     }
     if (
+      effect.kind === "random_encounter_subtype" &&
+      effect.dieFaces === 6 &&
+      Array.isArray(effect.subtypesByPair) &&
+      effect.subtypesByPair.join(",") === "sentry,wall,code_gate"
+    )
+      return {
+        kind: "random_encounter_subtype" as const,
+        dieFaces: 6 as const,
+        subtypesByPair: ["sentry", "wall", "code_gate"] as const,
+      };
+    if (
       effect.kind === "random_strength_or_derez_auto_pass" &&
       effect.dieFaces === 6 &&
       effect.autoPassResult === 6 &&
