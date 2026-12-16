@@ -892,6 +892,7 @@ import { cardSpec as cardSpec887 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec888 } from "../specs/repeat-intrusion-patterns/rip_r070_the-eurotheater.card-spec";
 import { cardSpec as cardSpec889 } from "../specs/repeat-intrusion-patterns/rip_r071_the-rustbelt.card-spec";
 import { cardSpec as cardSpec890 } from "../specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec";
+import { cardSpec as cardSpec891 } from "../specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1793,6 +1794,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec888,
   cardSpec889,
   cardSpec890,
+  cardSpec891,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6240,6 +6242,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1273,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r072_the-wasteland.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1274,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r073_tokyo-chiba.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

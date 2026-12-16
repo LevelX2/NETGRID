@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f6bfea8e66de402f9060357a919cd480ac00cf2a4bd0f28a0113fa94a064c7fe",
+    "artworkManifest": "9ac05bdd934fc3628bf2fd25da133fc1244252fb630f365ec9ea4a9ea9ea595b",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "b9932daf3c62fc9b125cbbe7c074ca93f6ec3b80606291ee96c46658283c2ee5",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1591,6 +1591,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-en-d120295f578a0b59.webp",
         "sha256": "d120295f578a0b59ed6f76a89f04c578337cd6903e0da1bf155e16af09fd78c5"
+      }
+    },
+    {
+      "cardId": 1274,
+      "printingId": "repeat_intrusion_patterns_rip-r073",
+      "printedSpecSHA256": "e6d8544f5fb7d99912f0f7f700bf245b93c4865f9a2bd41094688be87cffe619",
+      "title": { "de": "Tokio-Chiba", "en": "Tokyo-Chiba" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-de-6678f666be53f246.webp",
+        "sha256": "6678f666be53f2468dab895e1091bdbe753eeabb16a4da84f505c63b67bd5ece"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-en-ce41b01d8609812c.webp",
+        "sha256": "ce41b01d8609812c5813cd68dab7a6fde19c14ba9ab8d74b56f2de8c2c528d22"
       }
     }
   ]

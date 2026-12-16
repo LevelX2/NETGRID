@@ -18,6 +18,7 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1103: "Hardware im Stack suchen",
+  1105: "Ziehe drei Karten",
   1102: "Ressource im Stack suchen",
   4: "Run beenden",
   8: "Als Agenda werten",
@@ -201,6 +202,7 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1103: "Search your stack for hardware",
+  1105: "Draw three cards",
   1102: "Search your stack for a resource",
   4: "Data Fort Remapping: End the run",
   36: "Sterdroid: double ICE strength",
@@ -308,6 +310,7 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1103: "Chercher du matériel dans la pile",
+  1105: "Piocher trois cartes",
   1102: "Chercher une ressource dans la pile",
   4: "Data Fort Remapping : Mettre fin au piratage",
   36: "Sterdroid : doubler la force de la glace",
