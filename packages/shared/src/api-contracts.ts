@@ -32,6 +32,7 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
   matchId: string;
   status: ApiPublicMatchStatus;
   matchMode: ApiMatchMode;
@@ -424,6 +425,8 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
+  createdAt?: string;
   rulesFormatId: import("./rules-format").RulesFormatId;
   hostReady: boolean;
   joinerReady: boolean;

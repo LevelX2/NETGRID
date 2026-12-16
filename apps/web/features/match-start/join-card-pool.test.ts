@@ -21,6 +21,27 @@ function responder(payload: unknown, status = 200) {
 }
 
 describe("invitation-owned deck pool", () => {
+  it("reads only validated lobby information for the selected match", async () => {
+    const lobbyOptions = { access: "pin", tags: ["fast", "rules"] };
+    const info = {
+      matchId: "example",
+      cardPool: "originalset",
+      rulesFormatId: "revised_constructed",
+      rulesFormatRevision: "classic-2026-12-06",
+      lobbyOptions,
+    };
+    await expect(
+      fetchJoinCardPool("example", "", signal(), responder(info)),
+    ).resolves.toMatchObject({ lobbyOptions });
+    await expect(
+      fetchJoinCardPool(
+        "example",
+        "",
+        signal(),
+        responder({ ...info, lobbyOptions: { ...lobbyOptions, pin: "0001" } }),
+      ),
+    ).rejects.toThrow("invalid_lobby_options");
+  });
   it.each(pools)("loads the validated invitation pool %s", async (cardPool) => {
     const fetcher = responder({
       matchId: "match/one",

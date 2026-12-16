@@ -1,4 +1,5 @@
-import { isRulesFormatId } from "@netgrid/shared";
+import { InvalidLobbyOptions } from "./lobby-access";
+import { isLobbyOptions, isLobbyPin, isRulesFormatId } from "@netgrid/shared";
 import {
   createServer,
   type IncomingMessage,
@@ -3927,6 +3928,20 @@ async function routeHttp(
       }
       if (typeof body.isPublic === "boolean")
         createInput.isPublic = body.isPublic;
+      if (body.lobbyOptions !== undefined) {
+        if (!isLobbyOptions(body.lobbyOptions)) {
+          sendJson(response, 400, { error: { code: "invalid_lobby_options" } });
+          return;
+        }
+        createInput.lobbyOptions = body.lobbyOptions;
+      }
+      if (body.lobbyPin !== undefined) {
+        if (!isLobbyPin(body.lobbyPin)) {
+          sendJson(response, 400, { error: { code: "invalid_lobby_options" } });
+          return;
+        }
+        createInput.lobbyPin = body.lobbyPin;
+      }
       Object.assign(createInput, deckSelectionFromBody(body));
       if (typeof body.settings === "object" && body.settings) {
         const settings = body.settings as Record<string, unknown>;
@@ -4011,7 +4026,10 @@ async function routeHttp(
         if (error instanceof UpdateAdmissionError) throw error;
         sendJson(response, 400, {
           error: {
-            code: "join_deck_invalid",
+            code:
+              error instanceof InvalidLobbyOptions
+                ? "invalid_lobby_options"
+                : "join_deck_invalid",
           },
         });
       }
@@ -4261,6 +4279,9 @@ async function routeHttp(
         const body = await readJson(request);
         const joinInput: Parameters<MultiplayerService["joinMatch"]>[1] = {
           token: typeof body.token === "string" ? body.token : "",
+          ...(typeof body.lobbyPin === "string"
+            ? { lobbyPin: body.lobbyPin }
+            : {}),
           ...(deckPairFromBody(body) ?? {}),
         };
         const accountIdentity = await optionalAccountIdentity(

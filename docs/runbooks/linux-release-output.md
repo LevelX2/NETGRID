@@ -210,6 +210,71 @@ WebSocket-Verbindungen testen. Läuft ein separater nginx-Testprozess als
 anderer Benutzer, braucht er für große Deckanfragen einen eigenen
 beschreibbaren `client_body_temp_path`.
 
+### Auslastung und gleichzeitige Partien
+
+Der eigenständige Dienst `netgrid-metrics.service` auf dem VPS misst alle
+30 Sekunden, auch ohne angemeldeten Spieler. Er öffnet keinen Netzwerkport.
+Der Betrieb von Webclient, Spielserver und Windows-Entwicklung hängt nicht
+von diesem Dienst ab. Er bleibt bei einem Wechsel von `/opt/netgrid/current`
+erhalten. Code und Unit liegen in [scripts/server-metrics](../../scripts/server-metrics/).
+
+Über SSH aus einem für das Dienstkonto zugänglichen Verzeichnis ausführen.
+
+```bash
+cd /
+systemctl is-enabled netgrid-metrics
+systemctl is-active netgrid-metrics
+sudo -u netgrid /opt/netgrid/metrics/metrics.py --hours 24
+sudo -u netgrid /opt/netgrid/metrics/metrics.py --hours 2 --until 2026-12-16T22:00:00+01:00 --csv
+sudo journalctl -u netgrid-metrics --no-pager -n 10
+```
+
+Der Bericht zeigt Maxima, CPU-Mittelwerte nach Zahl verbundener Spielplätze
+sowie die Belegung zum Zeitpunkt der höchsten CPU-Last. `--until` akzeptiert
+ISO 8601, ohne Offset gilt die Serverzeit. Mit `--csv` kommen die einzelnen
+Messreihen auf die Standardausgabe. Jede Zeitangabe markiert den Beginn
+des jeweiligen 30-Sekunden-Zeitfensters.
+
+- CPU, I/O-Wartezeit, Steal, Netzwerk und Plattenverkehr zeigen Mittelwerte
+  zwischen zwei Messungen. Die CPU-Anteile von Spielserver, Webdienst
+  und nginx beziehen sich auf alle vCPUs zusammen. Der erste Wert nach
+  einem Start enthält noch keine Änderungsraten. Leere Felder sind
+  fehlende Messungen. Kurze Spitzen können im Mittel untergehen.
+- RAM, Plattenbelegung und Größe der Datenbank einschließlich WAL und SHM
+  sind Momentaufnahmen. Die Dienstwerte stammen aus den jeweiligen cgroups.
+- `active` zählt aktive Partien, `ai_games` davon die mit KI und `pvp_games`
+  die zwischen Menschen. `lobbies` zählt wartende Partien vor dem Spielstart.
+  `connected_seats` zählt die bei aktiven Partien als verbunden gemeldeten
+  menschlichen Spielplätze. `participating_accounts` zählt unterschiedliche
+  gebundene Konten in aktiven Partien, einschließlich vorübergehend
+  getrennter Teilnehmer. Beide Zahlen können voneinander abweichen.
+  Weder offene Browser noch angemeldete Konten allein zählen als Partie.
+- Die Spiel-Datenbank wird ausschließlich lesend für Summen abgefragt.
+  Namen, IDs, Adressen, Spielzüge und Tokens werden nicht gespeichert.
+  Bei einer fehlgeschlagenen Abfrage bleiben die Spielwerte leer. Nach einer
+  Schemaänderung den Status `metrics:ok` und die Anzahl der Messpunkte mit
+  Spielstatus prüfen.
+
+In `/var/lib/netgrid-metrics/history.sqlite` bleiben 60 Tage, maximal
+172.800 Messpunkte bei normalem Zeitverlauf. SQLite verwendet freigewordene
+Seiten wieder. Die Datenbank ist auf 64 MiB begrenzt, die separate
+Journaldatei wird nach jeder Transaktion auf null gekürzt. Diese Historie
+gehört weder zur Spielbereinigung noch zur Spielersicherung.
+
+Für eine separate Installation auf demselben VPS-Aufbau zuerst
+`python3 -B scripts/server-metrics/test_metrics.py` ausführen. Die Messung
+verwendet Python 3.12, cgroup v2, das Netzwerkgerät `eth0` und die
+Dienstnamen dieses Ubuntu-Servers. Bei anderen Hosts Pfade und Gerätenamen
+prüfen. Die folgenden Befehle setzen die Freigabe zur Installation voraus.
+
+```bash
+sudo install -D -m 755 scripts/server-metrics/metrics.py /opt/netgrid/metrics/metrics.py
+sudo install -m 644 scripts/server-metrics/netgrid-metrics.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/netgrid-metrics.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now netgrid-metrics
+```
+
 ### Anmeldung und Einladungen
 
 Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen

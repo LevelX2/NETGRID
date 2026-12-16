@@ -154,7 +154,6 @@ export function RegistrationManager({
               value={note}
               autoComplete="off"
               disabled={busy}
-              placeholder={t("inviteExample")}
               onChange={(event) => setNote(event.target.value)}
             />
           </label>
