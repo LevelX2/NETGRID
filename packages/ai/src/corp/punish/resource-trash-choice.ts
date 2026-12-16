@@ -1,3 +1,4 @@
+import { installedTrashShieldProfile } from "../../runner/defense-recovery/installed-trash-shield";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import type {
@@ -27,8 +28,21 @@ export function corpResourceTrashTargetSlots(
     range.max < range.min
   )
     throw new Error("corp_resource_trash_target_range_invalid");
-  const resources = (input.playerView.opponent.rig ?? []).filter(
+  const allResources = (input.playerView.opponent.rig ?? []).filter(
     (card) => card.type === "resource" && card.controller === "runner",
+  );
+  const shields = allResources.filter(
+    (card) =>
+      card.known &&
+      card.faceup &&
+      !card.maintenance &&
+      installedTrashShieldProfile(card)?.kind ===
+        "protect_other_installed_runner_resources",
+  );
+  // The face-up continuous rule is public. Do not assign a hidden slot a
+  // definition or price; any other resource is protected.
+  const resources = allResources.filter((card) =>
+    shields.every((shield) => card.definitionId === shield.definitionId),
   );
   if (resources.length < range.min) return undefined;
   const selected = resources.slice().sort((left, right) => {

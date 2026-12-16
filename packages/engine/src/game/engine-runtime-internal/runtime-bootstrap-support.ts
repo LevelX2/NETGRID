@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import { scoredAgendaPointValue } from "../state/corp-agenda-point-cost";
 import * as runtimePorts from "./runtime-port-bindings";
@@ -206,7 +207,9 @@ export function resolveRunnerLastTurnInstalledResourceTargetId(
   state: GameState,
   targetRef: string,
 ): CardInstanceId | undefined {
-  const eligible = runnerLastTurnInstalledResourceIds(state);
+  const eligible = runnerLastTurnInstalledResourceIds(state).filter(
+    (id) => !runnerCorpTrashProhibition(state, id, "corp"),
+  );
   if (eligible.includes(targetRef as CardInstanceId))
     return targetRef as CardInstanceId;
   const hiddenResourceId = resolveHiddenRunnerResourceSlot(state, targetRef);

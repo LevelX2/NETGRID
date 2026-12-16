@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 135 spielbar · 19 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 136 spielbar · 18 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -856,7 +856,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 67 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 68 von 77 Karten spielbar
 
 ### Programm
 
@@ -1484,7 +1484,7 @@ Only one license can be in play at a time. You cannot play a license while you h
 
 #### RIP-R065 · Nash, Nomadenspäher / Nash, Nomad Scout
 
-**Ressource – Cyberpunk / Nomad** · Installation 2 · Uncommon · **Nur Quelle** · PDF S. 9 · Zeile 1 · Spalte 1
+**Ressource – Cyberpunk / Nomad** · Installation 2 · Uncommon · [ID 1297](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r065_nash-nomad-scout.card-spec.ts) · **Spielbar** · PDF S. 9 · Zeile 1 · Spalte 1
 
 **DE** Solange mindestens eine Kopie von „Nash, Nomadenspäher“ im Spiel ist, kann die Korp von deinen Ressourcen nur Kopien von „Nash, Nomadenspäher“ trashen.<br>
 Die Korp darf eine Aktion ausgeben und [2] zahlen, um „Nash, Nomadenspäher“ zu trashen.

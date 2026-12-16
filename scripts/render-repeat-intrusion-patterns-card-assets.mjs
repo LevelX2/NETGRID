@@ -82,6 +82,7 @@ const subtypeLabels = {
   deck: ["Deck", "Deck"],
   chip: ["Chip", "Chip"],
   cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  nomad: ["Nomad", "Nomad"],
   sabotage: ["Sabotage", "Sabotage"],
   rockerboy: ["Rockerboy", "Rockerboy"],
   media: ["Medien", "Media"],
@@ -282,7 +283,7 @@ for (const source of catalog) {
       geometry,
     };
   });
-  cards.push({ record, art, faces });
+  cards.push({ record, art, faces, artPlacement: asset.artPlacement });
 }
 
 if (checkOnly) {
@@ -368,13 +369,14 @@ if (checkOnly) {
       }
     }
     await mkdir(path.join(imageRoot, imageDirectory), { recursive: true });
-    for (const { art, faces, record } of renderBatch) {
+    for (const { art, faces, record, artPlacement } of renderBatch) {
       const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
         const svg = cardSvg(face, layout, {
           illustration: "generated",
           artDataUrl,
+          ...(artPlacement ? { artPlacement } : {}),
         });
         const webp = await encodeFullCardImage(
           await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }),

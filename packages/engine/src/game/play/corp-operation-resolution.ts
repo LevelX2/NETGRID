@@ -1,3 +1,7 @@
+import {
+  corpTrashableInstalledRunnerResourceIds,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
 import { startRunnerStackRecall } from "./corp-operation-stack-recall";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
@@ -385,13 +389,8 @@ export function canPlayCorpUtilityOperation(
         host.state.runnerTurnFlags?.runAttemptsLastTurn !== undefined &&
         host.state.runnerTurnFlags.runAttemptsLastTurn >=
           utility.minimumRunsLastTurn &&
-        host.state.runner.rig.resources.filter((id) => {
-          const instance = host.state.cardInstances[id];
-          return (
-            instance?.controller === "runner" &&
-            definitionFor(host.state, id).type === "resource"
-          );
-        }).length >= utility.min
+        corpTrashableInstalledRunnerResourceIds(host.state).length >=
+          utility.min
       );
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
@@ -1271,6 +1270,7 @@ export function cardImplementationOperationLegalActions(
     ];
   return host.runner
     .runnerLastTurnInstalledResourceIds()
+    .filter((id) => !runnerCorpTrashProhibition(host.state, id, "corp"))
     .map((targetCardId) => {
       return host.actions.buildLegalAction(
         host.state,

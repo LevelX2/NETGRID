@@ -811,6 +811,7 @@ function preparationAndResourceTrashSignals(
     );
     if (
       resourceProfile &&
+      (!resourceProfile.runnerTagRequired || runnerTagged) &&
       legalAction.type === "play_operation" &&
       legalAction.source === candidate.sourceCardInstanceId &&
       legalAction.payload?.cardId === legalAction.source &&
@@ -845,7 +846,9 @@ function preparationAndResourceTrashSignals(
           visibleTerminalProjection: false,
           priorityClass: "P4",
           value: 200 * targetSlotIds.length,
-          evidenceCode: "corp_engine_legal_resource_trash_after_runs",
+          evidenceCode: resourceProfile.runnerTagRequired
+            ? "corp_engine_legal_tagged_resource_multi_trash"
+            : "corp_engine_legal_resource_trash_after_runs",
           resourceTrashChoiceBinding: {
             sourceActionId: legalAction.actionId,
             selectedAtStateVersion: input.playerView.stateVersion,
