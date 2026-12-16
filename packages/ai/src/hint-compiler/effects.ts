@@ -172,7 +172,10 @@ export function deriveHintEffects(
         finite: true,
         target: `corp_ice.${subroutine.damageType}_damage`,
       });
-    if (subroutine.kind === "end_the_run")
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    )
       effects.push({
         kind: "etr",
         scope: "run_path",
@@ -274,6 +277,18 @@ export function deriveHintEffects(
           },
         );
     }
+  for (const lifecycle of engine.lifecycle?.end_of_runner_turn ?? [])
+    for (const effect of lifecycle.effects ?? [])
+      if (effect.kind === "gain_credits_per_runner_run_this_turn")
+        effects.push({
+          kind: "recurring_economy",
+          scope: "runner",
+          timing: "end_of_turn",
+          resource: "credits",
+          target: "economy.credit_per_runner_run_this_turn",
+          amountKind: "dynamic",
+          repeatable: true,
+        });
   for (const effect of engine.lifecycle?.on_install ?? [])
     if (effect.kind === "make_run") {
       effects.push({
@@ -1659,7 +1674,10 @@ function appendClosedHardwareEffects(
         scope: modifier.side,
         timing: "persistent",
         resource: "hand_size",
-        amount: modifier.amount,
+        amount:
+          modifier.operation === "decrease"
+            ? -modifier.amount
+            : modifier.amount,
       });
     if (
       modifier.kind === "break_subroutine_cost" ||

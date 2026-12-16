@@ -245,16 +245,13 @@ export function deriveConditions(
         }
         if (effect.kind === "make_run" && effect.corpRezCostSurcharge)
           conditions.push({ kind: "requires_during_run" });
-        if (effect.kind === "private_look")
-          conditions.push(
-            { kind: "requires_runner_action" },
-            {
-              kind:
-                effect.zone === "hq"
-                  ? "requires_hq_pressure"
-                  : "requires_rnd_pressure",
-            },
-          );
+        if (effect.kind === "private_look") {
+          conditions.push({ kind: "requires_runner_action" });
+          if (effect.zone === "hq")
+            conditions.push({ kind: "requires_hq_pressure" });
+          if (effect.zone === "rd")
+            conditions.push({ kind: "requires_rnd_pressure" });
+        }
       }
     if (engine.damagePreventionSources !== undefined)
       conditions.push({ kind: "requires_damage" });

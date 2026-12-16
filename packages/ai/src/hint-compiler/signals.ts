@@ -67,7 +67,10 @@ export function derivedFunctionSignals(
         signals.add("damage.payoff");
       } else signals.add(`corp_ice.${subroutine.damageType}_damage`);
     }
-    if (subroutine.kind === "end_the_run") {
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    ) {
       signals.add("corp_ice.end_run");
       signals.add("ice.etr");
     }
@@ -663,7 +666,12 @@ export function derivedFunctionSignals(
       signals.add("setup.memory");
     if (engine.hostedProgramCapacity !== undefined)
       signals.add("setup.program_host");
-    if (engine.modifiers?.some((modifier) => modifier.kind === "hand_size"))
+    if (
+      engine.modifiers?.some(
+        (modifier) =>
+          modifier.kind === "hand_size" && modifier.operation !== "decrease",
+      )
+    )
       signals.add("setup.hand_size");
     if (engine.restrictedHostedCreditSource !== undefined) {
       if (engine.restrictedHostedCreditSource.refresh)
