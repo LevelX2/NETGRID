@@ -1,3 +1,4 @@
+import { runnerAgendaSubtypeLicensePreparationSignals } from "./agenda-subtype-license-preparation";
 import { runnerProtectedRunInstallationSignals } from "./protected-run-installation";
 import { prepareRemoteIncomeRun } from "./remote-income-run";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -1198,6 +1199,12 @@ export function buildRunnerRemoteContestSignals({
             candidates,
           ),
         ),
+      ...runnerAgendaSubtypeLicensePreparationSignals(input, candidates).map(
+        (signal) => ({
+          ...signal,
+          runActionAssessments: {},
+        }),
+      ),
       ...protectedRunInstallations.map((signal) => ({
         ...signal,
         runActionAssessments: {},

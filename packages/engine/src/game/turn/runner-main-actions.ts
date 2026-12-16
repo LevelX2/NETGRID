@@ -1,3 +1,4 @@
+import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
 import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
@@ -703,6 +704,40 @@ export function buildRunnerMainActions(
       );
     }
   }
+  if (state.runner.clicks >= 2)
+    for (const id of state.runner.rig.resources) {
+      const instance = state.cardInstances[id];
+      if (
+        !instance?.faceup ||
+        instance.maintenance ||
+        instance.controller !== "runner"
+      )
+        continue;
+      const rule = runnerAgendaSubtypeLicense(instance.definitionId);
+      if (
+        !rule ||
+        state.runner.clicks < rule.retargetClicks ||
+        state.runner.credits < rule.retargetCredits
+      )
+        continue;
+      for (const subtype of rule.choices)
+        actions.push(
+          action(
+            state,
+            "runner",
+            "trigger_ability",
+            "Agenda-Typ ändern",
+            id,
+            [{ clicks: rule.retargetClicks, credits: rule.retargetCredits }],
+            {
+              cardId: id,
+              selectedSubtype: subtype,
+              licenseAgendaSubtype: subtype,
+              runnerAbility: "change_license_agenda_subtype",
+            },
+          ),
+        );
+    }
   for (const id of state.runner.grip) {
     const definition = definitionFor(state, id);
     actions.push(
@@ -750,7 +785,15 @@ export function buildRunnerMainActions(
         }
         continue;
       }
-      actions.push(buildRunnerResourceInstallAction(state, id, definition));
+      const typeLicense = runnerAgendaSubtypeLicense(definition.id);
+      if (typeLicense)
+        for (const subtype of typeLicense.choices) {
+          actions.push(
+            buildRunnerResourceInstallAction(state, id, definition, subtype),
+          );
+        }
+      else
+        actions.push(buildRunnerResourceInstallAction(state, id, definition));
     }
     const eventPlayCost =
       definition.type === "event"

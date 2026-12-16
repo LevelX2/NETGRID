@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "f14fff79faa41511265f468a28b621034b1c109ecf704dfe725f8f216f7baac0",
+    "artworkManifest": "a1fa4a55ecd9a2a1f92763f6bfae49022bae59e6ae7307ae603b91a11658afe6",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1875,6 +1875,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-en-fc7cc540cbb87239.webp",
         "sha256": "fc7cc540cbb87239872470675be195e821c2288016a1280071a7cf829f215430"
+      }
+    },
+    {
+      "cardId": 1283,
+      "printingId": "repeat_intrusion_patterns_rip-r059",
+      "printedSpecSHA256": "feaa8101a0cb94dd649e4bb525d3560e4ca73e2ea6ec72402caf34d7988ff730",
+      "title": { "de": "Infocomp-Lizenz", "en": "Infocomp License" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-de-1fffc269441f7ac1.webp",
+        "sha256": "1fffc269441f7ac1f9e92cff3e237784d44b77c524b1fb723d71b0f8a7b15542"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-en-166258ceeb0e800c.webp",
+        "sha256": "166258ceeb0e800ce1db469dbbe06e7af9c12d8e8e14af8cae2f019ff2270be6"
       }
     }
   ]

@@ -1,3 +1,7 @@
+import {
+  agendaSubtypeLicenseChoice,
+  runnerAgendaSubtypeLicense,
+} from "../install/runner-agenda-subtype-license";
 import { resolveRunnerRunQuotaRemoval } from "../turn/runner-run-quota";
 import { resolveHardwareSalvage } from "../turn/runner-discard-hardware-salvage";
 import { resolveRunnerCoreDamageRepair } from "../turn/runner-core-damage-repair";
@@ -449,6 +453,42 @@ export function handleTriggerAbilityExecution(
       multiServerSuccessSequenceFailed: true,
       actionDebtAdded: 1,
       forgoNextActionsPending: flags.forgoNextActionsPending,
+    };
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "change_license_agenda_subtype") {
+    const id = legalAction.source;
+    const instance = state.cardInstances[id];
+    const rule = instance && runnerAgendaSubtypeLicense(instance.definitionId);
+    const subtype =
+      instance &&
+      agendaSubtypeLicenseChoice(
+        instance.definitionId,
+        legalAction.payload.selectedSubtype,
+      );
+    if (
+      legalAction.side !== "runner" ||
+      state.activeSide !== "runner" ||
+      state.timingPoint !== "runner_action.main" ||
+      !instance?.faceup ||
+      instance.maintenance ||
+      instance.controller !== "runner" ||
+      !state.runner.rig.resources.includes(id) ||
+      !rule ||
+      !subtype ||
+      state.runner.clicks < rule.retargetClicks ||
+      state.runner.credits < rule.retargetCredits
+    )
+      throw Error("agenda_subtype_license_retarget_unbound");
+    for (let i = 0; i < rule.retargetClicks; i++)
+      host.actions.spendClick(state, "runner");
+    host.credits.spend(state, "runner", rule.retargetCredits);
+    instance.selectedSubtype = subtype;
+    legalAction.payload = {
+      ...legalAction.payload,
+      licenseAgendaSubtype: subtype,
+      licenseAgendaSubtypeSourceDefinitionId: instance.definitionId,
+      licenseAgendaSubtypeStage: "retargeted",
     };
     return handled(legalAction);
   }

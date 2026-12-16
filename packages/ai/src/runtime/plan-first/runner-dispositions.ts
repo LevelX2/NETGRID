@@ -1454,8 +1454,28 @@ export function runnerActionDispositions(
       `runner_resource_self_trash_assessment_unknown:${action.payload.cardImplementationAbilityKey}`,
     );
   }
+  const exactAgendaLicensePrep = new Set(
+    domain.remoteContests
+      .filter(
+        (s) =>
+          s.routePreparation === "prepare_access_payoff" &&
+          s.evidenceCode.startsWith("runner_agenda_subtype_preparation_win:"),
+      )
+      .flatMap((s) => s.preparationActionIds ?? []),
+  );
+  for (const action of input.legalActions)
+    if (
+      action.payload?.runnerAbility === "change_license_agenda_subtype" &&
+      !exactAgendaLicensePrep.has(action.actionId)
+    )
+      add(
+        action.actionId,
+        "runner.contest_remote",
+        "runner_agenda_subtype_retarget_without_witnessed_gain",
+      );
   return dispositions.filter(
     (entry) =>
+      !exactAgendaLicensePrep.has(entry.actionId) &&
       !optionalBonusRunDeclineActionIds.has(entry.actionId) &&
       (!runWindowActionIds.has(entry.actionId) ||
         entry.ownerModuleId === "runner.convert_run_window"),

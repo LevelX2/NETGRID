@@ -1,3 +1,4 @@
+import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
@@ -1528,6 +1529,10 @@ export function visibleCorpCard(
     isRemoteServerId(serverId) &&
     !instance.rezzed &&
     (instance.faceup || exposedBySpyCounter);
+  const licenseAgendaBonus =
+    viewer === "runner" && definition.type === "agenda"
+      ? runnerAgendaSubtypeBonus(state, definition)
+      : undefined;
   const printedRequirement = definition.advancementRequirement;
   const effectiveRequirement = visibleCard.advancementRequirement;
   const agendaDifficultyModifier =
@@ -1547,6 +1552,9 @@ export function visibleCorpCard(
       return q ? { corpStartIncomeQuote: q } : {};
     })(),
     ...(publiclyExposedInRoot ? { publiclyExposedInRoot } : {}),
+    ...(licenseAgendaBonus
+      ? { runnerAgendaSubtypeStealBonus: licenseAgendaBonus.amount }
+      : {}),
     ...(agendaDifficultyModifier !== 0 ? { agendaDifficultyModifier } : {}),
     ...visibleAgendaStealCostQuote(state, id, definition, instance, viewer),
   };
@@ -1858,6 +1866,12 @@ function icebreakerSubtypeLabel(subtype: string): string {
       return "Sentry";
     case "wall":
       return "Wall";
+    case "black_ops":
+      return "Black Ops";
+    case "gray_ops":
+      return "Gray Ops";
+    case "research":
+      return "Research";
     default:
       return subtype;
   }

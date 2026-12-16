@@ -100,6 +100,29 @@ export function actionButtonLabel(
       { amount },
     );
   }
+  const licenseSubtype = action.payload?.licenseAgendaSubtype;
+  if (
+    (action.type === "install_card" || action.type === "trigger_ability") &&
+    (licenseSubtype === "black_ops" ||
+      licenseSubtype === "gray_ops" ||
+      licenseSubtype === "research")
+  ) {
+    const subtypeLabel = actionPresentationText(
+      locale,
+      licenseSubtype === "black_ops"
+        ? "actionLicenseAgendaBlackOps"
+        : licenseSubtype === "gray_ops"
+          ? "actionLicenseAgendaGrayOps"
+          : "actionLicenseAgendaResearch",
+    );
+    return actionPresentationText(
+      locale,
+      action.type === "install_card"
+        ? "actionInstallAgendaLicense"
+        : "actionChangeAgendaLicense",
+      { subtype: subtypeLabel },
+    );
+  }
   const zeroSubtype =
     action.payload?.cardImplementationRunBaseStrengthZeroSubtype;
   if (

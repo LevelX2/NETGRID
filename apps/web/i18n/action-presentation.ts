@@ -64,6 +64,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose which icebreakers to trash for free, or decline",
   choiceLicenseBreakerTarget: "Trash {targets} for free",
   choiceLicenseBreakerDecline: "Do not trash icebreakers",
+  actionLicenseAgendaBlackOps: "Black Ops",
+  actionLicenseAgendaGrayOps: "Gray Ops",
+  actionLicenseAgendaResearch: "Research",
+  actionInstallAgendaLicense: "Install and choose {subtype}",
+  actionChangeAgendaLicense: "Choose {subtype}",
   actionProtectedRun: "Trash hardware and run on {server} (ICE +{strength})",
   actionRunAndLockIceRez: "Run on {server}; block rez of ICE {position}",
   actionTrashBreakDrainStealth:
@@ -905,6 +910,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle Icebreaker zum kostenlosen Trash oder verzichte",
   choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
   choiceLicenseBreakerDecline: "Keine Icebreaker trashen",
+  actionLicenseAgendaBlackOps: "Schwarze Operation",
+  actionLicenseAgendaGrayOps: "Graue Operation",
+  actionLicenseAgendaResearch: "Forschung",
+  actionInstallAgendaLicense: "Installieren und {subtype} wählen",
+  actionChangeAgendaLicense: "{subtype} wählen",
   actionProtectedRun: "Hardware trashen und Run auf {server} (ICE +{strength})",
   actionRunAndLockIceRez: "Run auf {server}; Rez von ICE {position} sperren",
   actionTrashBreakDrainStealth:
@@ -1764,6 +1774,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez les brise-glaces à détruire gratuitement ou renoncez",
   choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",
   choiceLicenseBreakerDecline: "Ne détruire aucun brise-glace",
+  actionLicenseAgendaBlackOps: "Opérations noires",
+  actionLicenseAgendaGrayOps: "Opérations grises",
+  actionLicenseAgendaResearch: "Recherche",
+  actionInstallAgendaLicense: "Installer et choisir {subtype}",
+  actionChangeAgendaLicense: "Choisir {subtype}",
   actionProtectedRun:
     "Détruire le matériel et pirater {server} (glaces +{strength})",
   actionRunAndLockIceRez:

@@ -93,6 +93,7 @@ const ENGINE_KEY_LIST = [
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
+  "runnerAgendaSubtypeLicense",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -816,6 +817,31 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public operation play fee");
+  }
+  if (engine.runnerAgendaSubtypeLicense !== undefined) {
+    const path = "$cardSpec.engine.runnerAgendaSubtypeLicense";
+    const rule = closedObject(
+      engine.runnerAgendaSubtypeLicense,
+      new Set([
+        "kind",
+        "choices",
+        "retargetClicks",
+        "retargetCredits",
+        "bonusAgendaPoints",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "bonus_for_stealing_chosen_agenda_subtype" ||
+      !Array.isArray(rule.choices) ||
+      rule.choices.join(",") !== "black_ops,gray_ops,research" ||
+      rule.retargetClicks !== 2 ||
+      rule.retargetCredits !== 5 ||
+      rule.bonusAgendaPoints !== 1
+    )
+      invalid(path, "invalid agenda subtype license");
   }
   if (engine.runnerLicenseCorpTrash !== undefined) {
     const path = "$cardSpec.engine.runnerLicenseCorpTrash";

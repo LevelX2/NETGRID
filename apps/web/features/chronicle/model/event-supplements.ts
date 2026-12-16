@@ -147,6 +147,49 @@ export function chronicleEventSupplement(
     );
     hasCompactOutcomes = true;
   }
+  const agendaLicenseSubtype = s("licenseAgendaSubtype");
+  if (
+    agendaLicenseSubtype === "black_ops" ||
+    agendaLicenseSubtype === "gray_ops" ||
+    agendaLicenseSubtype === "research"
+  ) {
+    const subtype = t(
+      agendaLicenseSubtype === "black_ops"
+        ? "details.licenseAgendaBlackOps"
+        : agendaLicenseSubtype === "gray_ops"
+          ? "details.licenseAgendaGrayOps"
+          : "details.licenseAgendaResearch",
+    );
+    const agendaLicense = name(
+      firstDefinitionId(p, [
+        "licenseAgendaSubtypeSourceDefinitionId",
+        "licenseAgendaBonusSourceDefinitionId",
+      ]),
+    );
+    const bonus = n("licenseAgendaBonusAmount");
+    const stage = s("licenseAgendaSubtypeStage");
+    if (agendaLicense && bonus !== undefined) {
+      outcomes.push(
+        t("details.licenseAgendaBonus", {
+          source: agendaLicense,
+          subtype,
+          bonus,
+        }),
+      );
+      hasCompactOutcomes = true;
+    } else if (
+      agendaLicense &&
+      (stage === "installed" || stage === "retargeted")
+    ) {
+      outcomes.push(
+        t("details.licenseAgendaSubtypeChosen", {
+          source: agendaLicense,
+          subtype,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   const licenseRunSource = name(
     firstDefinitionId(p, ["licenseRunSourceDefinitionId"]),
   );

@@ -516,6 +516,11 @@ export function sanitizeVisibleCardWithOptions(
     ...(card.agendaPoints !== undefined
       ? { agendaPoints: card.agendaPoints }
       : {}),
+    ...(card.runnerAgendaSubtypeStealBonus === 1 &&
+    card.known !== false &&
+    card.type === "agenda"
+      ? { runnerAgendaSubtypeStealBonus: 1 as const }
+      : {}),
     ...(card.trashCost !== undefined ? { trashCost: card.trashCost } : {}),
     ...(card.counters !== undefined ? { counters: { ...card.counters } } : {}),
     ...(card.counterDisplays !== undefined

@@ -1576,7 +1576,30 @@ function evaluateRunnerRunPath(
     creditsAfterRepayment >= 0 &&
     payoff.knownAccessDamage === undefined &&
     !agendaStealBudgetBlocked;
+  const certifiedTerminalLicensedAgenda =
+    projection.action?.type === "start_run" &&
+    accessTargetKind === "remote" &&
+    accessPayoff === "agenda" &&
+    knownRemoteAgenda?.known === true &&
+    knownRemoteAgenda.type === "agenda" &&
+    knownRemoteAgenda.runnerAgendaSubtypeStealBonus === 1 &&
+    typeof knownRemoteAgenda.agendaPoints === "number" &&
+    params.input.playerView.own.agendaPoints +
+      knownRemoteAgenda.agendaPoints +
+      1 >=
+      params.input.playerView.agendaPointsToWin &&
+    runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
+    pathPassability === "reachable" &&
+    routeQuote.reachability === "guaranteed_access" &&
+    routeQuote.fundingGap === 0 &&
+    routeQuote.unknownIceCount === 0 &&
+    routeQuote.effects.length === 0 &&
+    routeQuote.conditionalReasons.length === 0 &&
+    (routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
+    payoff.knownAccessDamage === undefined &&
+    !agendaStealBudgetBlocked;
   const boundPostRunReserve =
+    certifiedTerminalLicensedAgenda ||
     certifiedTerminalStrengthRun ||
     certifiedTerminalRepaymentRun ||
     runnerRunResourcePolicy(prerunReserveQuote) === "terminal_contest"
@@ -1599,7 +1622,9 @@ function evaluateRunnerRunPath(
         economyPosture.creditReservePolicy.remoteScoreThreat === "none"),
   });
   const recommendation =
-    certifiedTerminalStrengthRun || certifiedTerminalRepaymentRun
+    certifiedTerminalLicensedAgenda ||
+    certifiedTerminalStrengthRun ||
+    certifiedTerminalRepaymentRun
       ? "run_now"
       : recommendationForRunTarget({
           targetKind: accessTargetKind,
@@ -1656,7 +1681,11 @@ function evaluateRunnerRunPath(
     accessNoveltyRatio: payoff.accessNoveltyRatio,
     accessPayoffScoreAdjustment:
       payoff.scoreAdjustment +
-      (certifiedTerminalStrengthRun || certifiedTerminalRepaymentRun ? 400 : 0),
+      (certifiedTerminalLicensedAgenda ||
+      certifiedTerminalStrengthRun ||
+      certifiedTerminalRepaymentRun
+        ? 400
+        : 0),
     creditDenialReplacesAccess: replacesAccessWithCreditDenial(
       params.input,
       projection,
