@@ -407,11 +407,21 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
-Bei geöffnetem Ereignismenü zeigt das Runner-Rig für „Hat noch Restwert“
-ein Papierkorbsymbol an jeder wählbaren Hardware. Der Klick sendet direkt
-die angebotene Spielaktion für Quelle und `onPlayTrashCardId`. Gibt es für
-dasselbe Exemplar mehrere Varianten, bleibt die Auswahl im Menü. Das Symbol
-gehört zur Aktionsfläche, damit das Menü bis zum Klick geöffnet bleibt.
+Das Papierkorbsymbol an einer Karte folgt den Angeboten der aktuellen
+Spielersicht. `action-board/trash-targets.ts` ordnet einer gewählten Quelle
+und dem Zielexemplar genau eine Aktion zu, etwa bei „Hat noch Restwert“.
+Die Korp kann eine eindeutig angebotene Ressourcenaktion direkt am Rig
+auslösen. Gibt es mehrere Zahlungs- oder Zielvarianten, bleibt die Auswahl
+im Menü. Das Symbol gehört zur Aktionsfläche, damit das Menü bis zum Klick
+geöffnet bleibt.
+
+Bei einer Kartenauswahl markiert der Papierkorb die zu trashenden Karten.
+Ein Haken hebt die Markierung auf. Anzahl, Reihenfolge und Bestätigung
+verwenden die gemeinsame Feldauswahl, auch für Handkarten des Runners.
+Bei verdecktem ICE zählen nur das öffentlich angebotene Fort und die Position.
+Smiths Pfandhaus bietet eine einzelne Entscheidung an. Ein Klick auf das
+Ziel bestätigt sie direkt, die Ablehnung bleibt im Aktionsbereich.
+Schützen, Behalten und Zurückholen verwenden eigene Auswahlzeichen.
 
 `apps/web/app/action-board-ui.ts` bündelt die öffentlichen Exporte. Die
 Implementierung liegt in `apps/web/app/action-board/`. Die Module dort
