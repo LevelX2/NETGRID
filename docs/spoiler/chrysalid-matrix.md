@@ -97,7 +97,7 @@ A, [1]: Search the Archives for any ice card, show it to Runner, and store it in
 
 #### CM-C009 · Verzahnte Datensicherung / Interleaved Data Integrity
 
-**Node** · Rez 1 · Trashkosten 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 3 · Spalte 3
+**Node** · Rez 1 · Trashkosten 0 · Common · [Spielbar](../../packages/cards/src/specs/chrysalid-matrix/cm_c009_interleaved-data-integrity.card-spec.ts) · Vollkartensatz ausstehend · PDF S. 1 · Zeile 3 · Spalte 3
 
 **DE** Der Runner muss für jede Node, die er trasht, zusätzlich zu allen anderen Kosten [1] zahlen. Das gilt auch für diese Node.
 
