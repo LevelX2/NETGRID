@@ -23,6 +23,12 @@ import { layoutCardFaces } from "./lib/card-face-layout.mjs";
 import { ruleTextGroups } from "./lib/card-rule-symbols.mjs";
 import { writeCardFace } from "./lib/corp-card-renderer.mjs";
 import { runnerConsoleKindForCardSpec } from "./lib/runner-program-console.mjs";
+import {
+  assertRipImpactGlyphs,
+  bindRipImpactTitle,
+  preflightRipImpact,
+  ripTitleSelector,
+} from "./lib/rip-title-font.mjs";
 
 const setId = "repeat-intrusion-patterns";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -126,6 +132,7 @@ const renderPaths = [
   authoringCatalog.rendering.frames,
   ...authoringCatalog.rendering.dependencies,
   "scripts/lib/corp-card-renderer.mjs",
+  "scripts/lib/rip-title-font.mjs",
 ];
 const sourceHashes = {
   artworkManifest: hash(artwork),
@@ -343,10 +350,13 @@ if (checkOnly) {
     const page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
     });
-    const layouts = await layoutCardFaces(
-      page,
-      renderBatch.flatMap(({ faces }) => faces),
-    );
+    const cdp = await page.context().newCDPSession(page);
+    const renderFaces = renderBatch.flatMap(({ faces }) => faces);
+    if (renderFaces.length) {
+      const fonts = await preflightRipImpact(page, cdp, renderFaces);
+      console.log(`RIP_TITLE_PLATFORM_FONTS ${fonts.join(", ")}`);
+    }
+    const layouts = await layoutCardFaces(page, renderFaces);
     for (const { faces } of renderBatch) {
       for (const face of faces) {
         const layout = layouts[face.id];
@@ -361,13 +371,13 @@ if (checkOnly) {
       const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
-        const svg = cardSvg(face, layout, {
+        const svg = bindRipImpactTitle(cardSvg(face, layout, {
           illustration: "generated",
           artDataUrl,
-        });
-        const webp = await encodeFullCardImage(
-          await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }),
-        );
+        }), face, layout);
+        const png = await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT });
+        await assertRipImpactGlyphs(cdp, ripTitleSelector(face.id), face.id);
+        const webp = await encodeFullCardImage(png);
         const sha256 = hash(webp);
         const file = `${imageDirectory}/${face.id}-${sha256.slice(0, 16)}.webp`;
         await writeCardImageAtomically(path.join(imageRoot, file), webp);
