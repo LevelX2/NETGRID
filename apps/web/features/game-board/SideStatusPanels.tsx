@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react";
 
 import { CreditBadge, ScoreAreaStat, Stat } from "./ResourceStrip";
 import { IdentityCounterStrip } from "./CounterStrips";
+import { RunnerRunQuotaBadge } from "./RunnerRunQuotaBadge";
 import { useBoardLayout } from "./BoardLayout";
 import {
   currentTurnNumberForView,
@@ -67,6 +68,9 @@ export function OpponentPanel({
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
             />
+          ) : null}
+          {showResourceStats && side === "runner" ? (
+            <RunnerRunQuotaBadge status={view.opponent.runnerRunQuota} />
           ) : null}
           {showResourceStats && side === "runner" ? (
             <Stat
@@ -142,6 +146,9 @@ export function PlayerPanel({
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
             />
+          ) : null}
+          {showResourceStats && view.side === "runner" ? (
+            <RunnerRunQuotaBadge status={view.own.runnerRunQuota} />
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <Stat

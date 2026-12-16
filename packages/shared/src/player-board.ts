@@ -47,6 +47,13 @@ export type VisibleRunnerTraceSupportQuote = {
   }>;
 };
 
+/** Public Runner status; identity fields are card definitions, not instances. */
+export type VisibleRunnerRunQuota = {
+  sourceDefinitionId: CardDefinitionId;
+  markers: number;
+  runsThisTurn: number;
+};
+
 export type OwnPlayerView = {
   identity: VisibleCard;
   credits: number;
@@ -64,6 +71,7 @@ export type OwnPlayerView = {
   maxHandSize: number;
   coreDamage?: number;
   tags: number;
+  runnerRunQuota?: VisibleRunnerRunQuota;
   /** Runner-private, currently available free Net/Core prevention. */
   freeNetOrCoreDamagePreventionRemaining?: number;
   /** Corp-private flexible clicks for the next two Corp turns from currently known grants and debt. */
@@ -96,6 +104,7 @@ export type OpponentView = {
   clicks: number;
   agendaPoints: number;
   tags: number;
+  runnerRunQuota?: VisibleRunnerRunQuota;
   handCount: number;
   maxHandSize: number;
   coreDamage?: number;

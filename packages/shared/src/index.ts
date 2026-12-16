@@ -130,7 +130,10 @@ export type {
   VisibleAgendaStealCostQuote,
   VisibleCard,
 } from "./visible-card";
-export type { VisibleRunnerTraceSupportQuote } from "./player-board";
+export type {
+  VisibleRunnerTraceSupportQuote,
+  VisibleRunnerRunQuota,
+} from "./player-board";
 export {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   type CorpPunishRouteIncompleteReason,

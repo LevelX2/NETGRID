@@ -309,6 +309,56 @@ function corpHardwareThenDamageDetail(
   );
 }
 
+function runnerRunQuotaDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("runnerRunQuotaStage");
+  if (
+    stage !== "granted" &&
+    stage !== "removed" &&
+    stage !== "damage" &&
+    stage !== "met"
+  )
+    return;
+  const sourceId = facts.d("runnerRunQuotaSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const markers = facts.n("runnerRunQuotaMarkers");
+  const runs = facts.n("runnerRunQuotaRuns");
+  if (
+    sourceId === undefined ||
+    !source ||
+    markers === undefined ||
+    runs === undefined
+  )
+    throw Error("chronicle_runner_run_quota_unbound");
+  const target = facts.name(facts.d("runnerRunQuotaProgramDefinitionId"));
+  const damage = facts.n("runnerRunQuotaDamage");
+  if (
+    (stage === "removed" && !target) ||
+    (stage === "damage" && damage === undefined)
+  )
+    throw Error("chronicle_runner_run_quota_result_unbound");
+  const key =
+    stage === "granted"
+      ? "runnerRunQuotaGranted"
+      : stage === "removed"
+        ? "runnerRunQuotaRemoved"
+        : stage === "damage"
+          ? "runnerRunQuotaDamage"
+          : "runnerRunQuotaMet";
+  return {
+    ...facts.say(
+      key,
+      { source, markers, runs, target: target ?? "", damage: damage ?? 0 },
+      undefined,
+      stage === "damage" ? "danger" : "card",
+    ),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
 export function chronicleEventDetail(
   event: ChoiceEvent,
   side: Side,
@@ -325,7 +375,9 @@ export function chronicleEventDetail(
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
   const base = appendEventDetail(
-    corpHardwareThenDamageDetail(facts) ?? baseEventDetail(facts),
+    runnerRunQuotaDetail(facts) ??
+      corpHardwareThenDamageDetail(facts) ??
+      baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
   );
   const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));

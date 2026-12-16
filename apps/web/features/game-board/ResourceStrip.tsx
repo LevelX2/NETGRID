@@ -4,7 +4,8 @@ import { Award, Brain, Goal, PanelTopClose, PanelTopOpen } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CSSProperties, ReactNode, Ref } from "react";
-import type { Side } from "@netgrid/shared";
+import type { Side, VisibleRunnerRunQuota } from "@netgrid/shared";
+import { RunnerRunQuotaBadge } from "./RunnerRunQuotaBadge";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 import { actionSlotDisplay } from "../../app/action-board-ui";
@@ -60,6 +61,9 @@ export function ActiveMatchResourceStrip({
         agendaPoints={view.opponent.agendaPoints}
         agendaPointsToWin={agendaPointsToWin}
         tags={opponent === "runner" ? view.opponent.tags : 0}
+        runQuota={
+          opponent === "runner" ? view.opponent.runnerRunQuota : undefined
+        }
         coreDamage={opponent === "runner" ? (view.opponent.coreDamage ?? 0) : 0}
       />
       <div
@@ -90,6 +94,7 @@ export function ActiveMatchResourceStrip({
         agendaPoints={view.own.agendaPoints}
         agendaPointsToWin={agendaPointsToWin}
         tags={view.side === "runner" ? view.own.tags : 0}
+        runQuota={view.side === "runner" ? view.own.runnerRunQuota : undefined}
         coreDamage={view.side === "runner" ? (view.own.coreDamage ?? 0) : 0}
       />
     </section>
@@ -104,6 +109,7 @@ function CompactResourceSide({
   agendaPointsToWin,
   tags,
   coreDamage,
+  runQuota,
 }: {
   label: string;
   side: Side;
@@ -112,6 +118,7 @@ function CompactResourceSide({
   agendaPointsToWin: number;
   tags: number;
   coreDamage: number;
+  runQuota: VisibleRunnerRunQuota | undefined;
 }) {
   const t = useTranslations("Board.resources");
   return (
@@ -151,6 +158,7 @@ function CompactResourceSide({
           <strong aria-hidden="true">{tags}</strong>
         </span>
       ) : null}
+      <RunnerRunQuotaBadge status={runQuota} />
       {coreDamage > 0 ? (
         <span
           className="resourceStripMetric quiet"

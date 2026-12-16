@@ -169,6 +169,14 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "grant_runner_run_quota";
+      minimumRunnerTags: 1;
+      minimumRunsLastTurn: 2;
+      damageAmount: 1;
+      removalClickCost: 1;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "trash_cybernetics_then_unpreventable_meat_damage";
       minimumRunnerTags: 2;
       maximumTargets: 2;

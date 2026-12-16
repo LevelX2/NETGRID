@@ -3,8 +3,8 @@
 Stand: 2026-12-15
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Übernommen wurden **121 Karten**:
-**15 aus Chrysalid Matrix und 106 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Übernommen wurden **122 Karten**:
+**15 aus Chrysalid Matrix und 107 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
@@ -13,7 +13,7 @@ Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
 in `main` übernommen. Für alle 15 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
-spielbaren Stand. Die 106 RIP-Karten haben eigene Illustrationen und
+spielbaren Stand. Die 107 RIP-Karten haben eigene Illustrationen und
 Vollkarten auf Deutsch und Englisch. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
@@ -112,6 +112,7 @@ noch keine spielbaren Katalogeinträge.
 | RIP-C005 | 1105 | [Malicious AI](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c005_malicious-ai.card-spec.ts) | Agenda | Beim Zugriff: 1 Core-Schaden; Verhinderung erfordert zusätzlich zur Quelle [3]. | Eigene Vollkarte in DE und EN |
 | RIP-C006 | 1106 | [Net Matrix Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c006_net-matrix-technology.card-spec.ts) | Agenda – Research | Scored: am Runstart je einen Credit pro Tag zahlen oder Run beenden. | Eigene Vollkarte in DE und EN |
 | RIP-C045 | 1145 | [Bio-Feedback](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c045_bio-feedback.card-spec.ts) | Operation – Black Ops | Bei mindestens zwei Tags bis zu zwei Cybernetics-Hardwareziele trashen und danach zwei unverhinderbaren Fleischschaden verursachen. | Eigene Vollkarte in DE und EN |
+| RIP-C050 | 1150 | [Net-Psychosis](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c050_net-psychosis.card-spec.ts) | Operation | Bei getaggtem Runner und zwei Runs im letzten Zug setzt die Korp einen Marker. Die aktuelle Runzahl entscheidet am Runner-Zugende über einen unverhinderbaren Schadenspunkt. Marker für einen Klick und ein installiertes Programm entfernbar. | Eigene Vollkarte in DE und EN |
 | RIP-C011 | 1111 | [Think Outside the Box](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c011_think-outside-the-box.card-spec.ts) | Agenda | Wertungszonenrabatt von 1 Credit für ICE, solange keine andere gleichnamige Kopie gerezzt ist. | Eigene Vollkarte in DE und EN |
 | RIP-C077 |   1177 | [Simon Graves](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c077_simon-graves.card-spec.ts) | Upgrade | Markiert alle installierten Icebreaker beim Zugriff ausschließlich auf die gerezzte Quelle. | Eigene Vollkarte in DE und EN |
 | RIP-C009 |   1109 | [RIP Technology](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c009_rip-technology.card-spec.ts) | Agenda | Gewertet: globale Senkung der Rezkosten für RIP-ICE, Mindestpreis null. | Eigene Vollkarte in DE und EN |
@@ -171,7 +172,7 @@ Karten besitzen zusätzlich eigene NETGRID-Illustrationen und Vollbilder in
 beiden Sprachen. Die fünf nachträglich illustrierten Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
-Die 106 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
+Die 107 übernommenen RIP-Karten verwenden eigene NETGRID-Illustrationen
 und vollständige Kartenbilder in Deutsch und Englisch.
 
 ## Prüfstand
@@ -341,7 +342,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | RIP-C046 | Corporate Bribery            | G      | Agendapunkt anbieten, Runner-Annahme abwarten, danach vereinbarte Nichtagenden entfernen.                                     |
 | RIP-C047 | Corporate Payoff             | G      | Credits anbieten und nur nach Runner-Annahme mit Entfernung einer Karte austauschen.                                          |
 | RIP-C048 | Cyber-Psychosis              | E      | Statusmarker würfelt beim Runstart Zielwechsel oder vorzeitiges Jack-out; eigene Entfernkosten.                               |
-| RIP-C050 | Net-Psychosis                | E      | Endzugschaden aus Verhältnis Runs/Statusmarker; Marker mit Programmtrash entfernen.                                           |
 | RIP-C051 | Public Knowledge             | G      | Spezifische Aufdeckziele anbieten; erst nach Runner-Zustimmung aufdecken und pro Ziel auszahlen.                              |
 | RIP-C052 | Selective Recall             | G      | Korp durchsucht gegnerischen Stack und entfernt alle gewählten Namenskopien aus Stack und Installation.                       |
 | RIP-C057 | Damage Control Center        | G      | Korp-ICE-Trashschutz, gegnerische Viruswahl, Installationsbündel und Bad-Publicity-Abbau beim Runnertrash.                    |

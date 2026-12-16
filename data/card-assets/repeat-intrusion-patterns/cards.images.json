@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "82044db448959df9ecee5682c297c5715a4f9f9cebb0ca93173a12a118b71dce",
+    "artworkManifest": "da7c3c85cfc4ed67b40d3c37a903089dc55129c9672d1dee02d9473eaee165dc",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "6287bf4e622e1af310a230094e85a9dcc37856ff7ee342510b3408fd6489074a",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -731,6 +731,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-en-96d77ed8459dc829.webp",
         "sha256": "96d77ed8459dc829866e55756b176eec8ae5dd96078745f19da983bfd4172ba5"
+      }
+    },
+    {
+      "cardId": 1150,
+      "printingId": "repeat_intrusion_patterns_rip-c050",
+      "printedSpecSHA256": "78700b77d44300df0834f2ad7bff91ddc19c574e9d44bf06f618283b86dc40d1",
+      "title": { "de": "Netzpsychose", "en": "Net-Psychosis" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-de-33fd5cfe8a5efd1f.webp",
+        "sha256": "33fd5cfe8a5efd1f5f28bf5efbe7230a199ed0f5134c1095b457465ca51e20ce"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-en-cda84cfda9394ab4.webp",
+        "sha256": "cda84cfda9394ab40a83e99d23d257e22eff4112b322765bef868182915990bc"
       }
     },
     {

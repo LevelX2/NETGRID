@@ -5815,6 +5815,22 @@
             }
           },
           {
+            "cardId": 1150,
+            "printingId": "repeat_intrusion_patterns_rip-c050",
+            "title": {
+              "de": "Netzpsychose",
+              "en": "Net-Psychosis"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-en-cda84cfda9394ab4.webp",
+              "sha256": "cda84cfda9394ab40a83e99d23d257e22eff4112b322765bef868182915990bc"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-de-33fd5cfe8a5efd1f.webp",
+              "sha256": "33fd5cfe8a5efd1f5f28bf5efbe7230a199ed0f5134c1095b457465ca51e20ce"
+            }
+          },
+          {
             "cardId": 1153,
             "printingId": "repeat_intrusion_patterns_rip-c053",
             "title": {

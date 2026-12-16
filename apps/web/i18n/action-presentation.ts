@@ -49,6 +49,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRunnerInspectionViewRd: "View the top cards of R&D in order",
   choiceRunnerInspectionShuffleRd: "Pay 1 credit to shuffle R&D?",
   choiceRunnerInspectionShufflePay: "Pay 1 and shuffle R&D",
+  actionRemoveRunnerRunQuota:
+    "Trash {target} to remove 1 Net-Psychosis counter",
   choiceRunnerInspectionShuffleDecline: "Leave R&D in order",
   choicePromptRemoveHackCounter: "Choose a program to lose one hack counter",
   actionAddBreakerStrengthCounter: "Place a +1 strength counter on {target}",
@@ -856,6 +858,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Oberste F&E-Karten in Stapelreihenfolge ansehen",
   choiceRunnerInspectionShuffleRd: "1 Credit für das Mischen von F&E zahlen?",
   choiceRunnerInspectionShufflePay: "1 Credit zahlen und F&E mischen",
+  actionRemoveRunnerRunQuota:
+    "{target} trashen und 1 Netzpsychosemarker entfernen",
   choiceRunnerInspectionShuffleDecline: "F&E unverändert lassen",
   choicePromptRemoveHackCounter:
     "Wähle ein Programm, das einen Hackmarker verliert",
@@ -1680,6 +1684,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Regarder les premières cartes de R&D dans l’ordre",
   choiceRunnerInspectionShuffleRd: "Payer 1 crédit pour mélanger R&D ?",
   choiceRunnerInspectionShufflePay: "Payer 1 crédit et mélanger R&D",
+  actionRemoveRunnerRunQuota:
+    "Effacer {target} pour retirer 1 marqueur de psychose réseau",
   choiceRunnerInspectionShuffleDecline: "Laisser R&D dans cet ordre",
   choicePromptRemoveHackCounter:
     "Choisir un programme qui perd un marqueur Hack",

@@ -39,6 +39,23 @@ export function applyRunnerHazardCounterSemantics(
         "targeted_permanent_breaker_strength_counter",
       ],
     };
+  if (
+    action.side === "runner" &&
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "remove_runner_run_quota" &&
+    Number.isSafeInteger(action.payload.runnerRunQuotaProgramDefinitionId) &&
+    Number.isSafeInteger(action.payload.runnerRunQuotaMarkers)
+  )
+    return {
+      ...candidate,
+      semanticActionType: "counter.remove_runner_hazard",
+      confidence: "high",
+      primaryProjectionStatus: "projected",
+      actionTacticSignals: uniqueStrings([
+        ...candidate.actionTacticSignals,
+        "survival.runner_run_quota",
+      ]),
+    };
   if (!removesPersistentRunnerHazardCounter(action)) return candidate;
   const traceTagCounter = removesPersistentTraceTagCounter(action);
   return {

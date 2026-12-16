@@ -60,6 +60,7 @@ export type RunnerDefenseSignals = {
   activeTags: number;
   visibleTagPunish: boolean;
   persistentHazardCounterRemovalAvailable: boolean;
+  runQuotaRemovalValues?: Record<string, number>;
   persistentHazardCounterFundingNeed?: {
     needId: "runner-defense-persistent-hazard-counter-funding";
     parentPlanInstanceId: string;

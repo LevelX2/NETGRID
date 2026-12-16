@@ -724,6 +724,7 @@ export type GameState = {
     stoleGrayOpsAgendaThisTurn?: boolean;
     stoleBlackOpsAgendaThisTurn?: boolean;
     runAttemptsThisTurn?: number;
+    runnerRunQuotaResolvedThisTurn?: true;
     runAttemptsLastTurn?: number;
     runAttemptsThisGame?: number;
     trashedNodeThisTurn?: boolean;
@@ -837,6 +838,8 @@ export type GameState = {
   spyCountersByServer?: Partial<
     Record<Exclude<ServerId, "new_remote">, number>
   >;
+  /** Persistent Runner status, independent of the operation's current zone. */
+  runnerRunQuota?: { sourceDefinitionId: CardDefinitionId; markers: number };
   purgeableRunnerVirusCounters?: PurgeableRunnerVirusCounterState;
   corpRunnerVirusCounterPreventionCharges?: number;
   corpActionDebt?: CorpActionDebtState;

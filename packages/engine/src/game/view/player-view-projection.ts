@@ -855,6 +855,14 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           tags: state.runner.tags,
           freeNetOrCoreDamagePreventionRemaining:
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
@@ -966,6 +974,14 @@ export function buildPlayerViewProjection(
           handCount: state.runner.grip.length,
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           deckCount: state.runner.stack.length,
           discardCount: state.runner.heap.length,
           discardCards: state.runner.heap.map((id) =>

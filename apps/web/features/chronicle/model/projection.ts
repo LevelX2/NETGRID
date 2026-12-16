@@ -217,7 +217,8 @@ export function shouldSuppressChronicleEventItem(
   if (
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.scoredRunStartTollStatus === "string" ||
-    typeof payload.corpHardwareDamageStage === "string"
+    typeof payload.corpHardwareDamageStage === "string" ||
+    typeof payload.runnerRunQuotaStage === "string"
   )
     return false;
   if (

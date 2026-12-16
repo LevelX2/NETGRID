@@ -1,4 +1,8 @@
 import {
+  canGrantRunnerRunQuota,
+  grantRunnerRunQuota,
+} from "../turn/runner-run-quota";
+import {
   resolveTrashUpToFromRd,
   trashUpToFromRdActions,
 } from "./corp-operation-trash-from-rd";
@@ -362,6 +366,12 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
+    case "grant_runner_run_quota":
+      return canGrantRunnerRunQuota(
+        host.state,
+        utility.minimumRunnerTags,
+        utility.minimumRunsLastTurn,
+      );
     case "trash_cybernetics_then_unpreventable_meat_damage":
       return host.state.runner.tags >= utility.minimumRunnerTags;
     case "trash_runner_resources_if_tagged":
@@ -667,6 +677,14 @@ export function resolveCorpUtilityOperation(
         gainedCredits,
         corpCreditsAfter: host.state.corp.credits,
       };
+      return;
+    }
+    case "grant_runner_run_quota": {
+      const sourceDefinitionId = definitionFor(
+        host.state,
+        legalAction.source,
+      ).id;
+      grantRunnerRunQuota(host.state, legalAction, sourceDefinitionId);
       return;
     }
     case "trash_cybernetics_then_unpreventable_meat_damage": {
