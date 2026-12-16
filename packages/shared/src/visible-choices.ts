@@ -151,6 +151,15 @@ export type VisibleChoiceRequest = Omit<
   "side" | "options" | "negotiatedExchange"
 > & {
   side: Side;
+  negotiatedExposureOffer?: {
+    creditsPerExposure: number;
+    positions: {
+      serverId: ServerId;
+      area: "root" | "ice";
+      index: number;
+      known: boolean;
+    }[];
+  };
   negotiatedAgendaOffer?: {
     targetCount: number;
     knownTargets: { definitionId: CardDefinitionId; controller: Side }[];

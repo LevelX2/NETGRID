@@ -15,6 +15,11 @@ import {
   spendCorpAgendaPoints,
 } from "../state/corp-agenda-point-cost";
 import { agendaPoints } from "../win-conditions";
+import {
+  canNegotiateExposure,
+  negotiableExposurePosition,
+  revealBoundInstallations,
+} from "./negotiated-exposure";
 import { definitionFor } from "../state/card-server-lookup";
 import {
   isNegotiableInstalledCard,
@@ -39,18 +44,42 @@ function counterparty(side: Side): Side {
   return side === "corp" ? "runner" : "corp";
 }
 
-function targetOptions(state: GameState, actor: Side): ChoiceOption[] {
+function unitFor(
+  rule: NegotiatedExchangeEffectImplementation,
+): Receipt["unit"] {
+  switch (rule.transfer) {
+    case "initiator_credits_to_responder":
+      return "credits";
+    case "initiator_agenda_point_to_responder":
+      return "agenda_point";
+    case "bank_credits_per_exposure_to_initiator":
+      return "exposure";
+  }
+}
+
+function targetOptions(
+  state: GameState,
+  actor: Side,
+  unit: Receipt["unit"],
+): ChoiceOption[] {
   return Object.values(state.cardInstances)
     .flatMap((card) => {
       const id = card.instanceId;
-      if (!isNegotiableInstalledCard(state, id)) return [];
+      if (
+        unit === "exposure"
+          ? !canNegotiateExposure(state, id)
+          : !isNegotiableInstalledCard(state, id)
+      )
+        return [];
       const definition = definitionFor(state, id);
-      if (definition.type === "agenda" || definition.type === "identity")
+      if (
+        definition.type === "identity" ||
+        (unit !== "exposure" && definition.type === "agenda")
+      )
         return [];
       const known = negotiatedTargetKnownTo(card, actor);
       return [
         {
-          id: "installed",
           value: id,
           label: known ? definition.title : "Verdeckte Installation",
           publicLabel: "Installierte Karte",
@@ -66,6 +95,25 @@ function targetOptions(state: GameState, actor: Side): ChoiceOption[] {
       ];
     })
     .map((option, index) => ({ ...option, id: `installed_${index + 1}` }));
+}
+
+function presentationFor(
+  unit: Receipt["unit"],
+  stage: Stage,
+): NonNullable<PendingChoice["presentationKey"]> {
+  if (stage === "amount") {
+    if (unit !== "credits")
+      throw Error("negotiated_exchange_unexpected_amount_window");
+    return "negotiated_exchange_amount";
+  }
+  switch (unit) {
+    case "credits":
+      return `negotiated_exchange_${stage}`;
+    case "agenda_point":
+      return `negotiated_exchange_agenda_${stage}`;
+    case "exposure":
+      return `negotiated_exchange_exposure_${stage}`;
+  }
 }
 
 function open(
@@ -88,13 +136,15 @@ function open(
     source,
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: definitionId,
-    presentationKey: `negotiated_exchange_${receipt.unit === "agenda_point" ? "agenda_" : ""}${stage}`,
+    presentationKey: presentationFor(receipt.unit, stage),
     kind: stage === "targets" ? "select_cards" : "select_option",
     prompt:
       stage === "amount"
         ? "Wähle die angebotenen Credits."
         : stage === "targets"
-          ? "Binde die zu entfernenden Karten."
+          ? receipt.unit === "exposure"
+            ? "Binde die zu exponierenden Karten."
+            : "Binde die zu entfernenden Karten."
           : "Nimm das Angebot an oder lehne es ab.",
     options,
     minSelections: min,
@@ -112,6 +162,7 @@ function report(
   receipt: Receipt,
   stage: "offered" | "accepted" | "declined" | "unavailable",
   exposed?: CardDefinitionId[],
+  exposure?: ReturnType<typeof revealBoundInstallations>,
 ): void {
   (action.resolvedEffects ??= []).push({
     effectId: `${family}:${stage}:${action.actionId}`,
@@ -121,8 +172,14 @@ function report(
     amount: receipt.amount ?? 0,
     negotiationStage: stage,
     negotiationTargetCount: receipt.targets?.length ?? 0,
-    ...(receipt.unit === "agenda_point"
-      ? { negotiationUnit: receipt.unit }
+    ...(receipt.unit !== "credits" ? { negotiationUnit: receipt.unit } : {}),
+    ...(exposure
+      ? {
+          negotiationExposedDefinitionIds: exposure.defs,
+          negotiationBaseCredits: exposure.baseAmount,
+          negotiationCreditsGained: exposure.credited,
+          negotiationCreditsAfter: exposure.creditsAfter,
+        }
       : {}),
     ...(receipt.unit === "credits" && exposed?.[0] !== undefined
       ? { targetCardDefinitionId: exposed[0] }
@@ -161,9 +218,11 @@ function exchangeRule(state: GameState, sourceId: CardInstanceId) {
   const effect = effects[0]!;
   if (
     (effect.transfer !== "initiator_credits_to_responder" &&
-      (effect.transfer !== "initiator_agenda_point_to_responder" ||
-        definition.side !== "corp")) ||
-    effect.consideration !== "remove_installed_non_agenda" ||
+      definition.side !== "corp") ||
+    (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
+      (!Number.isSafeInteger(effect.creditsPerExposure) ||
+        effect.creditsPerExposure <= 0 ||
+        effect.maximumTargets > 5)) ||
     !Number.isSafeInteger(effect.minimumTargets) ||
     !Number.isSafeInteger(effect.maximumTargets) ||
     effect.minimumTargets < 0 ||
@@ -193,9 +252,25 @@ function openResponse(
   receipt: Receipt,
   targets: NonNullable<Receipt["targets"]>,
 ): void {
-  const offer: Receipt = { ...receipt, stage: "response", targets };
+  const offer: Receipt = {
+    ...receipt,
+    stage: "response",
+    targets,
+    ...(receipt.unit === "exposure"
+      ? {
+          exposurePositions: targets.map(({ instanceId }) => {
+            const pos = negotiableExposurePosition(state, instanceId);
+            if (!pos) throw Error("negotiated_exposure_position_unbound");
+            return pos;
+          }),
+        }
+      : {}),
+  };
   const to = counterparty(receipt.initiator);
-  const target = targets.length === 1 ? targets[0] : undefined;
+  const target =
+    receipt.unit !== "exposure" && targets.length === 1
+      ? targets[0]
+      : undefined;
   const knownTarget =
     target &&
     negotiatedTargetKnownTo(state.cardInstances[target.instanceId]!, to)
@@ -238,7 +313,7 @@ function openTargets(
   receipt: Receipt,
   effect: NegotiatedExchangeEffectImplementation,
 ): void {
-  const options = targetOptions(state, receipt.initiator);
+  const options = targetOptions(state, receipt.initiator, receipt.unit);
   if (options.length < effect.minimumTargets)
     throw Error("negotiated_exchange_targets_unavailable");
   if (options.length === 0) {
@@ -295,6 +370,9 @@ export function startNegotiatedExchange(
     (action.type !== "play_operation" && action.type !== "play_event") ||
     action.abilityRef?.sourceAbilityId !== rule.binding.sourceAbilityId ||
     effect.transfer !== rule.effect.transfer ||
+    (effect.transfer === "bank_credits_per_exposure_to_initiator" &&
+      (rule.effect.transfer !== effect.transfer ||
+        effect.creditsPerExposure !== rule.effect.creditsPerExposure)) ||
     effect.minimumTargets !== rule.effect.minimumTargets ||
     effect.maximumTargets !== rule.effect.maximumTargets ||
     !Number.isSafeInteger(state.turnSerial)
@@ -306,13 +384,24 @@ export function startNegotiatedExchange(
     sourceAbilityId: rule.binding.sourceAbilityId,
     turnSerial: state.turnSerial!,
     stage: "amount",
-    unit:
-      effect.transfer === "initiator_agenda_point_to_responder"
-        ? "agenda_point"
-        : "credits",
+    unit: unitFor(effect),
   };
-  if (targetOptions(state, receipt.initiator).length < effect.minimumTargets) {
+  if (
+    targetOptions(state, receipt.initiator, receipt.unit).length <
+    effect.minimumTargets
+  ) {
     report(state, action, rule.definition.id, receipt, "unavailable");
+    return;
+  }
+  if (effect.transfer === "bank_credits_per_exposure_to_initiator") {
+    openTargets(
+      state,
+      action,
+      sourceId,
+      rule.definition.id,
+      { ...receipt, amount: effect.creditsPerExposure },
+      effect,
+    );
     return;
   }
   if (receipt.unit === "agenda_point") {
@@ -372,8 +461,7 @@ export function resolveNegotiatedExchange(
   if (
     definition.id !== choice.sourceCardDefinitionId ||
     binding.sourceAbilityId !== receipt.sourceAbilityId ||
-    (receipt.unit === "agenda_point") !==
-      (effect.transfer === "initiator_agenda_point_to_responder")
+    receipt.unit !== unitFor(effect)
   )
     throw Error("negotiated_exchange_receipt_unbound");
   const selectedIds = selectedChoiceIds(submission.selectedChoices);
@@ -414,7 +502,9 @@ export function resolveNegotiatedExchange(
     throw Error("negotiated_exchange_amount_unbound");
   if (receipt.stage === "targets") {
     const candidates = new Set(
-      targetOptions(state, receipt.initiator).map((item) => item.value),
+      targetOptions(state, receipt.initiator, receipt.unit).map(
+        (item) => item.value,
+      ),
     );
     const targets = values.map((value) => {
       if (typeof value !== "string" || !candidates.has(value))
@@ -438,9 +528,32 @@ export function resolveNegotiatedExchange(
     targets.length > effect.maximumTargets
   )
     throw Error("negotiated_exchange_response_unbound");
-  if (answer === "accept") {
+  if (
+    answer === "accept" &&
+    effect.transfer === "bank_credits_per_exposure_to_initiator"
+  ) {
+    const positions = receipt.exposurePositions;
+    if (
+      amount !== effect.creditsPerExposure ||
+      positions?.length !== targets.length ||
+      targets.some((target, i) => {
+        const card = state.cardInstances[target.instanceId];
+        return (
+          !card ||
+          card.definitionId !== target.definitionId ||
+          JSON.stringify(card.zone) !== target.zoneKey ||
+          JSON.stringify(
+            negotiableExposurePosition(state, target.instanceId),
+          ) !== JSON.stringify(positions[i])
+        );
+      })
+    )
+      throw Error("negotiated_exchange_offer_stale");
+  } else if (answer === "accept") {
     const candidates = new Set(
-      targetOptions(state, receipt.initiator).map((item) => item.value),
+      targetOptions(state, receipt.initiator, receipt.unit).map(
+        (item) => item.value,
+      ),
     );
     if (
       (receipt.unit === "agenda_point"
@@ -465,6 +578,26 @@ export function resolveNegotiatedExchange(
   state.activeSide = receipt.initiator;
   if (answer === "decline") {
     report(state, action, definition.id, receipt, "declined");
+    return;
+  }
+  if (effect.transfer === "bank_credits_per_exposure_to_initiator") {
+    const exposure = revealBoundInstallations(
+      state,
+      action,
+      sourceId,
+      definition.id,
+      targets,
+      amount,
+    );
+    report(
+      state,
+      action,
+      definition.id,
+      receipt,
+      "accepted",
+      undefined,
+      exposure,
+    );
     return;
   }
   if (receipt.unit === "agenda_point") {

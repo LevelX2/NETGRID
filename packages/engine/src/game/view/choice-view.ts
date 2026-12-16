@@ -69,11 +69,28 @@ export function visibleChoice(
     receipt?.stage === "response" && receipt.unit === "agenda_point"
       ? receipt.targets
       : undefined;
+  const exposureOffer =
+    receipt?.stage === "response" &&
+    receipt.unit === "exposure" &&
+    receipt.amount !== undefined
+      ? {
+          creditsPerExposure: receipt.amount,
+          positions: (receipt.exposurePositions ?? []).map((pos, i) => {
+            const target = receipt.targets?.[i];
+            return {
+              ...pos,
+              known:
+                !!target && knownCards.get(target.instanceId)?.known === true,
+            };
+          }),
+        }
+      : undefined;
   return sanitizeChoiceViewForSurface(
     {
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(exposureOffer ? { negotiatedExposureOffer: exposureOffer } : {}),
       ...(agendaOffer
         ? {
             negotiatedAgendaOffer: {

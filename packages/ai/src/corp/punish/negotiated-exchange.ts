@@ -26,6 +26,27 @@ function pressureTargets(input: AiDecisionInput) {
     );
 }
 
+function boardExposureTargets(input: AiDecisionInput) {
+  return input.playerView.servers.flatMap((server) =>
+    [
+      ...server.ice,
+      ...(server.id === "archives"
+        ? (server.archivesInstalledRoot ?? [])
+        : server.root),
+    ].filter((card) => card.known && !card.rezzed && !card.faceup),
+  );
+}
+
+function exposureDisclosureCost(
+  card: Parameters<typeof visibleNegotiationReplacementCost>[0],
+): number {
+  return (
+    (card.type === "agenda" ? 6 : 1) +
+    Math.min(3, card.advancementCounters ?? 0) +
+    (card.type === "ice" ? Math.min(2, Math.floor((card.rezCost ?? 0) / 4)) : 0)
+  );
+}
+
 export function negotiatedPunishPlaySignal(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -45,19 +66,31 @@ export function negotiatedPunishPlaySignal(
   const target = targets[0];
   const usingAgendaPoint =
     rule.transfer === "initiator_agenda_point_to_responder";
-  const value = usingAgendaPoint
-    ? targets
-        .slice(0, rule.maximumTargets)
-        .reduce((sum, item) => sum + item.value, 0)
-    : (target?.value ?? 0);
+  const usingExposure =
+    rule.transfer === "bank_credits_per_exposure_to_initiator";
+  const exposureCandidates = usingExposure
+    ? boardExposureTargets(input).filter(
+        (card) => exposureDisclosureCost(card) < rule.creditsPerExposure,
+      )
+    : [];
+  const value = usingExposure
+    ? Math.min(rule.maximumTargets, exposureCandidates.length) *
+      rule.creditsPerExposure
+    : usingAgendaPoint
+      ? targets
+          .slice(0, rule.maximumTargets)
+          .reduce((sum, item) => sum + item.value, 0)
+      : (target?.value ?? 0);
   if (
-    !target ||
-    (usingAgendaPoint
-      ? value < 4 ||
-        input.playerView.own.agendaPoints < 1 ||
-        input.playerView.opponent.agendaPoints + 1 >=
-          input.playerView.agendaPointsToWin
-      : value === 0 || target.amount > input.playerView.own.credits)
+    usingExposure
+      ? value === 0
+      : !target ||
+        (usingAgendaPoint
+          ? value < 4 ||
+            input.playerView.own.agendaPoints < 1 ||
+            input.playerView.opponent.agendaPoints + 1 >=
+              input.playerView.agendaPointsToWin
+          : value === 0 || target.amount > input.playerView.own.credits)
   )
     return;
   const identity = {
@@ -132,7 +165,18 @@ export function negotiatedPunishChoiceSignals(
         .filter((item) => item.score > 0)
         .slice(0, f.choice.maxSelections)
         .map((item) => item.id);
-    else option = selected?.id ?? options[0]?.id;
+    else if (rule.transfer === "bank_credits_per_exposure_to_initiator") {
+      multi = f.choice.options
+        .flatMap((item) =>
+          item.card?.known
+            ? [{ id: item.id, cost: exposureDisclosureCost(item.card) }]
+            : [],
+        )
+        .filter((candidate) => candidate.cost < rule.creditsPerExposure)
+        .sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))
+        .slice(0, f.choice.maxSelections)
+        .map((candidate) => candidate.id);
+    } else option = selected?.id ?? options[0]?.id;
   } else {
     // At present the Corp is not offered cards of this template by a Runner.
     throw Error("negotiated_exchange_unowned_corp_response");

@@ -116,7 +116,10 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   requiredMatchingDiscard?: number;
   negotiationStage?: "offered" | "accepted" | "declined" | "unavailable";
   negotiationTargetCount?: number;
-  negotiationUnit?: "credits" | "agenda_point";
+  negotiationUnit?: "credits" | "agenda_point" | "exposure";
+  negotiationBaseCredits?: number;
+  negotiationCreditsGained?: number;
+  negotiationCreditsAfter?: number;
   negotiationExposedDefinitionIds?: CardDefinitionId[];
   negotiationPayerAgendaPointsAfter?: number;
   negotiationPayeeAgendaPointsAfter?: number;

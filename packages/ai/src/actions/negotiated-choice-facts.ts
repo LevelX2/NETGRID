@@ -63,6 +63,7 @@ function choiceFingerprint(
     choice.minSelections,
     choice.maxSelections,
     choice.negotiatedAgendaOffer,
+    choice.negotiatedExposureOffer,
     choice.options,
   ]);
 }
