@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "aad46d517ac5a1474a0331490a8e41c71b94b52216155ad5888e6547a77eb89c",
+    "artworkManifest": "f14fff79faa41511265f468a28b621034b1c109ecf704dfe725f8f216f7baac0",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "renderer": "fd8e0d19fcc27ed8f45c7fcdcb77d1ae8de19573aee9aaea659a0e75fff6962f",
     "frames": "c31e2ad4daaa820feed020398bb787cd22fca07c803d107d318b3a7f4ad0a8fa"
@@ -1861,6 +1861,20 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-en-c9dafd00ee608c0a.webp",
         "sha256": "c9dafd00ee608c0a7d36e140b69982924be3e4f4148e6508dc7bf0c5051264ae"
+      }
+    },
+    {
+      "cardId": 1282,
+      "printingId": "repeat_intrusion_patterns_rip-r053",
+      "printedSpecSHA256": "ed25cf6d7dc052d5eda79bc9abf765c567967b54fade442c91c3d6d0f19bafc0",
+      "title": { "de": "Danshi-Lizenz", "en": "Danshi License" },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-de-6c47b96e845066f1.webp",
+        "sha256": "6c47b96e845066f1a55c9096c1744f41706df0afadf9942c748e82ae47e61cda"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-en-fc7cc540cbb87239.webp",
+        "sha256": "fc7cc540cbb87239872470675be195e821c2288016a1280071a7cf829f215430"
       }
     }
   ]

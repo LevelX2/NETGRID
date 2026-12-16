@@ -809,6 +809,8 @@ export function applyPublicCardAbilityContext(
   )
     for (const key of [
       "corpTrashedLicenseSourceDefinitionId",
+      "licenseRunnerDrawStage",
+      "licenseRunnerDrawnCount",
       "licenseBreakerTrashOfferedCount",
       "licenseBreakerTrashDecision",
       "licenseBreakerTrashAppliedCount",

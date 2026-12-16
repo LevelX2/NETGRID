@@ -2801,6 +2801,8 @@
       "licenseRunBaseZero": "{source}: {ice} have base strength 0 for this run.",
       "licenseCorpTrashOffered": "{source}: The Corp may trash {count} icebreakers at no cost.",
       "licenseCorpTrashDeclined": "{source}: The Corp declines to trash any icebreakers.",
+      "licenseCorpTrashDrawPending": "Trashing {source} triggered a draw for the Runner.",
+      "licenseCorpTrashDrawResult": "{source}: The Runner drew {count} cards after the Corp trash.",
       "licenseCorpTrashResolved": "{source}: {count} icebreakers trashed at no cost: {targets}.",
       "runCreditAdvance": "{source}: run {runNumber}, {granted} credits advanced. {due} credits are due at run end.",
       "runCreditAdvanceDamageDue": "At run end, {amount} meat damage cannot be prevented.",

@@ -1,3 +1,4 @@
+import { visibleRunnerTagClearInstallationQuote } from "./view/runner-tag-clear-installation-quote";
 import { visibleProtectedRunInstallationQuote } from "./view/protected-run-installation-quote";
 import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
 import {
@@ -686,6 +687,17 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const tagClearInstallation = visibleRunnerTagClearInstallationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("tag_clear_installation_quote_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (tagClearInstallation)
+      action.runnerTagClearInstallationQuote = tagClearInstallation;
     const protectedRunInstallation = visibleProtectedRunInstallationQuote(
       host.state,
       action,

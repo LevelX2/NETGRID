@@ -812,6 +812,9 @@ export function createLifecycleRuntime(
       }
       sequence.remainingDrawCount -= 1;
       sequence.drawnCardIds.push(cardId);
+      const licenseDraw = state.pendingRunnerLicenseCorpTrash?.[0];
+      if (licenseDraw?.drawSequenceId === sequence.sequenceId)
+        licenseDraw.drawnCount = sequence.drawnCardIds.length;
       const drawInstall = state.pendingRunnerDrawInstall;
       if (
         drawInstall?.stage === "drawing" &&

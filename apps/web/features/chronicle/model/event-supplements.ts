@@ -173,6 +173,22 @@ export function chronicleEventSupplement(
   const trashedLicense = name(
     firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
   );
+  const licenseDrawStage = s("licenseRunnerDrawStage");
+  const licenseDrawCount = n("licenseRunnerDrawnCount");
+  if (trashedLicense && licenseDrawCount !== undefined) {
+    if (licenseDrawStage === "pending")
+      outcomes.push(
+        t("details.licenseCorpTrashDrawPending", { source: trashedLicense }),
+      );
+    else if (licenseDrawStage === "drawn")
+      outcomes.push(
+        t("details.licenseCorpTrashDrawResult", {
+          source: trashedLicense,
+          count: licenseDrawCount,
+        }),
+      );
+    hasCompactOutcomes = true;
+  }
   const offeredLicenseTargets = n("licenseBreakerTrashOfferedCount");
   const trashedBreakerCount = n("licenseBreakerTrashAppliedCount");
   if (trashedLicense && offeredLicenseTargets) {

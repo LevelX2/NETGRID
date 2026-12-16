@@ -19,6 +19,8 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1123: "Run mit −1 Stärke für begegnetes ICE",
   1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
+  1125: "Alle Tags entfernen",
+  1126: "Einen Tag entfernen",
   1121: "Ablage mischen",
   1122: "Stack mischen und oberste Karte ansehen",
   1120: "Geschützten Run starten",
@@ -209,6 +211,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1123: "Run with encountered ICE at −1 strength",
   1124: "Run with chosen ICE type at base strength 0",
+  1125: "Remove all tags",
+  1126: "Remove one tag",
   1121: "Shuffle trash",
   1122: "Shuffle stack and look at the top card",
   1120: "Make a protected run",
@@ -323,6 +327,8 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1123: "Pirater avec −1 en force pour les glaces rencontrées",
   1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
+  1125: "Retirer tous les tags",
+  1126: "Retirer un tag",
   1121: "Mélanger la défausse",
   1122: "Mélanger la pile et regarder la carte du dessus",
   1120: "Lancer un piratage protégé",

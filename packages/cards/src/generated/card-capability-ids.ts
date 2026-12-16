@@ -1209,4 +1209,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1280, "shuffle_stack_then_privately_look_at_top"],
   [1281, "run_reduce_encountered_ice_strength"],
   [1281, "run_zero_base_strength_of_selected_ice_type"],
+  [1282, "license_remove_all_tags"],
+  [1282, "license_remove_one_tag"],
 ];

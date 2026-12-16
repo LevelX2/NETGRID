@@ -157,7 +157,9 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
-  runnerLicenseCorpTrash?: { kind: "corp_may_trash_two_icebreakers" };
+  runnerLicenseCorpTrash?:
+    | { kind: "corp_may_trash_two_icebreakers" }
+    | { kind: "runner_draw_cards"; count: number };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
   };

@@ -186,6 +186,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         choiceRequirements,
         payload,
         runEncounterProjectionQuote: _runEncounterProjectionQuote,
+        runnerTagClearInstallationQuote: _runnerTagClearInstallationQuote,
         runnerProtectedRunInstallationQuote:
           _runnerProtectedRunInstallationQuote,
         runnerActivatedDrawQuote: _runnerActivatedDrawQuote,

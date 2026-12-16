@@ -1352,7 +1352,7 @@ The Corp may take an action and pay [6] to return Clyton, Elite Solo to the Runn
 
 #### RIP-R053 · Danshi-Lizenz / Danshi License
 
-**Ressource – License** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 7 · Zeile 2 · Spalte 1
+**Ressource – License** · Installation 3 · Uncommon · [ID 1282](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r053_danshi-license.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 2 · Spalte 1
 
 **DE** A: Entferne kostenlos einen Tag.<br>
 A, [4]: Entferne kostenlos alle Tags.<br>
