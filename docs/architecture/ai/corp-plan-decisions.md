@@ -183,7 +183,7 @@ und als Ziel der Wertung. Die letzte Spalte zählt die bisherige Wahl in
 freien Fenstern. Ausführungsfolgen und Zugabschluss sind korrekt von
 der freien Zielwahl ausgeschlossen.
 
-**Welche Vorauswahl bleibt?** Der Vergleich in `scope: "portfolio"`
+**Welche Vorauswahl blieb damals?** Der Vergleich in `scope: "portfolio"`
 behebt die Beschränkung auf eine Linie je Aufgabe in der gemeinsamen
 Auswahl. Er holt keinen schon zuvor verworfenen Bedarf zurück.
 
@@ -201,6 +201,35 @@ Auswahl. Er holt keinen schon zuvor verworfenen Bedarf zurück.
   Fallzahlen reichen nicht aus, um aus seltenen Mehrfachangeboten einen
   bestimmten fehlenden Plan abzuleiten. Bei der Bestrafung liegt die
   freie Wahl in der Kampagne. Die Ausführung bleibt an diese Wahl gebunden.
+
+### ICE und Standort vor der Bindung vergleichen
+
+Im Versuch `corp-folgeplaene-20261216` kann dieselbe Verteidigung
+mehrere ihrer belegten Optionen an die Auswahl übergeben. Grundlage
+ist die [Auswahl von ICE und Wertungsfort](corp-plan-contracts.md#auswahl-von-ice-und-wertungsfort).
+Die bisherige Vorentscheidung über einen einzigen Empfänger bleibt
+für jede einzelne Ausführung nötig. Sie steht jetzt je Vorschlag fest.
+Die Ermittlung einer freien Alternative darf dabei eine konkurrierende
+Geldaktion oder ein anderes frei wählbares Projekt nicht als Sperre
+für den neuen Standort behandeln.
+
+Zwei [native Gegenproben](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+prüfen den Übergang. Bei Ivory Bastion übernimmt die Metaebene für
+`r1` eine weitere Ausführung mit identischem Ziel. Bei TRQ 10 kann sie
+statt des bisher vorgesehenen `r1` ein neues Fort wählen. Zwei
+verschiedene ICE für den Neubau liegen vor. Der Test wählt das zweite
+und prüft Aktion, Planinstanz, Kandidat und Standort im Protokoll.
+Die [Verkaufsprobe](../../../packages/ai/src/corp/economy/ice-liquidation-real-engine.test.ts)
+vergleicht den erwarteten Restschutz mit tatsächlich ausgeführten
+Schritten ab der Handkarte.
+
+Im Entwicklungsvergleich wählte der Versuch 22 zusätzliche
+Verteidigungswege aus, darunter zehn andere Standorte. Bei diesen
+zehn wechselte der Sieger dreimal zugunsten der Corp und nie zulasten
+der Corp. Für die übrigen zwölf Wege steht je ein Wechsel in jede
+Richtung. Die gezielte Auswahl ist keine Schätzung des Gewinns im
+freien Spiel. Auf den getrennten Prüfdecks blieb die bisherige Wahl
+vor beiden Bewertern. [Auswertung und Grenzen](learned-evaluation.md#fortwahl-und-finanzierung-im-spiel).
 
 ## Umfang und Maßstab
 
