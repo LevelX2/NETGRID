@@ -1,4 +1,5 @@
 import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
+import type { EncounterEntryHost } from "./encounter-entry-host";
 import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
@@ -9,13 +10,10 @@ import { openEncounterAugmentation } from "./encounter-augmentation";
 import { openEncounterStrengthCopy } from "./encounter-strength-copy";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
-import type { RandomPurpose } from "@netgrid/shared";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import type {
   CardDefinition,
-  CardInstance,
   CardInstanceId,
-  CorpServer,
   GameState,
   LegalAction,
   ServerId,
@@ -34,37 +32,9 @@ import {
   runDurationPaymentHost,
 } from "./run-duration-payment";
 
-type ActiveRun = NonNullable<GameState["run"]>;
+export type { EncounterEntryHost } from "./encounter-entry-host";
 
-export type EncounterEntryHost = {
-  state: GameState;
-  cards: {
-    definitionFor: (cardId: CardInstanceId) => CardDefinition;
-    cardInstanceFor: (cardId: CardInstanceId) => CardInstance;
-    runnerInstalledCardIds: () => CardInstanceId[];
-    effectiveSubtypesForCard: (
-      cardId: CardInstanceId,
-      definition: CardDefinition,
-    ) => readonly string[];
-  };
-  servers: {
-    mustServer: (
-      serverId: Exclude<ServerId, "new_remote"> | string,
-    ) => CorpServer;
-    publicServerLabel: (
-      serverId: Exclude<ServerId, "new_remote">,
-    ) => string | undefined;
-  };
-  run: {
-    corpRootRezActionsAvailable: () => boolean;
-  };
-  callbacks: {
-    finishRun: (successful: boolean, legalAction?: LegalAction) => void;
-    continueRun?: (legalAction?: LegalAction) => void;
-    rollDie?: (purpose: RandomPurpose) => number;
-    trashIceForRdExchange?: (cardId: CardInstanceId) => void;
-  };
-};
+type ActiveRun = NonNullable<GameState["run"]>;
 
 export type EncounterEntryResult = {
   handled: boolean;
