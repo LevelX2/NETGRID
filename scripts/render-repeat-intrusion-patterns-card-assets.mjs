@@ -242,6 +242,9 @@ for (const source of catalog) {
     // agenda window, without shrinking the type below the published minimum.
     if (cardId === 1101) geometry.rules.lineHeight = 1.05;
     // Keep all three WNS-Lizenz paragraphs in the ordinary Resource window.
+    if (printingId === "repeat_intrusion_patterns_rip-c052") {
+      geometry.rules.lineHeight = 1.02;
+    }
     if (printingId === "repeat_intrusion_patterns_rip-r075") {
       geometry.rules.lineHeight = 1.09;
       geometry.rules.paragraphGap = 0.32;

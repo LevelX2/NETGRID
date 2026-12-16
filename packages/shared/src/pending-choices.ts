@@ -65,6 +65,7 @@ export type ChoicePresentationKey =
   | "hosted_credit_withdrawal"
   | "turn_start_order"
   | "scored_agenda_runner_response"
+  | "runner_stack_recall"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"
@@ -274,6 +275,8 @@ export type ChoiceOption = {
     tagAmount?: number;
     creditAmount?: number;
     scoreBonusOptionalDraw?: number;
+    /** Runner-private targets of an exact installed-trash prevention offer. */
+    runnerRecallProtectTargetIds?: CardInstanceId[];
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */

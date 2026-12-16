@@ -205,6 +205,8 @@ export function choicePromptPresentationLabel(
       );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "runner_stack_recall":
+      return actionPresentationText(locale, "choicePromptStackRecall");
     case "scored_agenda_runner_response":
       return actionPresentationText(locale, "choicePromptScoreBonusResponse");
     case "negotiated_exchange_scored_response":

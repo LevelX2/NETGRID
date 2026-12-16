@@ -1,6 +1,6 @@
 # Repeat Intrusion Patterns · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 132 spielbar · 22 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 154 Karten · 133 spielbar · 21 nur in der Quelle
 
 Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Die Nummern folgen für Korp und Runner getrennt der Lesereihenfolge im PDF, von links nach rechts und von oben nach unten.
 
@@ -608,7 +608,7 @@ Runner may remove a Net-Psychosis counter by taking an action to trash a program
 
 #### RIP-C052 · Selektiver Rückruf / Selective Recall
 
-**Operation – Bad Publicity** · Spielkosten 8 · Rare · **Nur Quelle** · PDF S. 7 · Zeile 1 · Spalte 4
+**Operation – Bad Publicity** · Spielkosten 8 · Rare · [ID 1294](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c052_selective-recall.card-spec.ts) · **Spielbar** · PDF S. 7 · Zeile 1 · Spalte 4
 
 **DE** Spiele diese Karte nur, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche den Stack des Runners und wähle dann eine Karte. Trashe alle installierten Kopien der gewählten Karte. Lege alle Kopien der gewählten Karte aus dem Stack des Runners in seine Ablage. Danach muss der Runner seinen Stack mischen.
 

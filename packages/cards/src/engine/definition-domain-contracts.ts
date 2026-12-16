@@ -94,6 +94,11 @@ export type CardCorpUtilityImplementation = (
       badPublicity: number;
     }
   | {
+      kind: "recall_runner_stack_definition";
+      badPublicity: 3;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "trash_up_to_from_rd_gain_credits";
       maximum: number;
       creditsPerCard: number;

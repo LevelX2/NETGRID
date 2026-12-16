@@ -3444,6 +3444,8 @@
       "negotiationScoredDeclined": "{source}: Das Angebot wurde abgelehnt. Keine Agendapunkte übertragen und keine Karten getrasht.",
       "negotiationScoredAccepted": "{source}: An die Korp übertragene Agendapunkte: {amount}. Von F&E verdeckt getrasht: {count} Karten. Korp: {corp}; Runner: {runner}.",
       "licensePublicityRemoved": "{source}: Nach dem Lizenz-Trash entfernte schlechte Publicity: {amount}; verbleibend: {total}.",
+      "runnerStackRecall": "{target}: {installed} installierte Kopien getrasht, {survived} nicht getrasht. {stack} Kopien aus dem Stack in den Heap gelegt. Der Stack wurde gemischt.",
+      "runnerStackRecallEmpty": "Der Runner-Stack war leer. Keine Karte wurde zurückgerufen.",
       "scoredBonusPrevented": "{source} wurde für {amount} Credits getrasht. Der Wertungsbonus von {agenda} entfällt; die gedruckten Agendapunkte bleiben.",
       "licensePublicityAdded": "{source}: Der Runner hat eine Agenda gewertet. Neue schlechte Publicity für die Korp: {amount}; insgesamt: {total}.",
       "matchedHandDiscardDeclined": "{source}: Der Runner wirft keine Karte ab.",

@@ -7221,6 +7221,22 @@
               "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-6977b50032e46726.webp",
               "sha256": "6977b50032e467267fd191b07a12b8b5d515a7c68ff8c3a52e45438314e344fa"
             }
+          },
+          {
+            "cardId": 1294,
+            "printingId": "repeat_intrusion_patterns_rip-c052",
+            "title": {
+              "de": "Selektiver Rückruf",
+              "en": "Selective Recall"
+            },
+            "en": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-en-367e56011957dcad.webp",
+              "sha256": "367e56011957dcad402640c196fc246e5677c167996eb34a32695bd3b42955df"
+            },
+            "de": {
+              "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-de-7722333592674341.webp",
+              "sha256": "7722333592674341799df18646bd4f5c46bb8689a6f1417f717a9b08c91a5cdd"
+            }
           }
         ]
       }

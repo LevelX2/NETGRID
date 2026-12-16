@@ -1,6 +1,10 @@
 import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import {
+  runnerStackRecallChoiceSignal,
+  runnerStackRecallPlaySignal,
+} from "./runner-stack-recall";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
@@ -62,6 +66,8 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const recallChoice = runnerStackRecallChoiceSignal(input);
+  if (recallChoice) return [recallChoice];
   const negotiated = negotiatedPunishChoiceSignals(input, candidates);
   if (negotiated.length) return negotiated;
   const startTagRoll = corpStartTagRollSignals(input, candidates);
@@ -772,6 +778,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (debit) return [debit];
+    const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
+    if (recall) return [recall];
     const publicZone = runnerPublicZoneDisruptionSignal(
       input,
       candidate,

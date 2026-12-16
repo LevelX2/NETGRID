@@ -823,6 +823,27 @@ export function chronicleEffectDetail(
       ),
       importance: p.gameLost === true ? "critical" : "important",
     };
+  if (effect.kind === "runner_stack_recall") {
+    const stack = effect.amount;
+    const installed = effect.runnerRecallInstalledTrashed;
+    const survived = effect.runnerRecallInstalledNotTrashed;
+    if (
+      stack === undefined ||
+      installed === undefined ||
+      survived === undefined
+    )
+      throw Error("chronicle_stack_recall_receipt_unbound");
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (!target && stack !== 0)
+      throw Error("chronicle_stack_recall_target_unbound");
+    return target
+      ? say(
+          "runnerStackRecall",
+          { target, stack, installed, survived },
+          "danger",
+        )
+      : say("runnerStackRecallEmpty", {}, "danger");
+  }
   if (effect.kind === "prevent_scored_agenda_bonus") {
     const agenda = publicCardTitle(effect.targetCardDefinitionId, catalog);
     if (!agenda || effect.amount !== 6)

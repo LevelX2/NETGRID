@@ -1217,4 +1217,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1289, "negotiate_corp_payment_for_bound_virus_removal"],
   [1290, "negotiate_corp_payment_for_bad_publicity_removal"],
   [1291, "negotiate_scored_points_for_facedown_rd_trash"],
+  [1294, "recall_selected_runner_stack_definition"],
 ];
