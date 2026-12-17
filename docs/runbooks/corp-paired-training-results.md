@@ -177,3 +177,13 @@ und 19 Paare; kumulierte Workerzeit rund 35½ Minuten, Blockprüfsumme
 `e808454ed3bb4d2b890d43b536ef7a349f8d68010b074b0965c5c7b3dceca354`.
 Alle 80 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Block 5 läuft; Modellfit und unabhängige Prüfung stehen aus.
+
+Fünfter vollständiger Block, Halbzeit: **100 von 200** Trainingsstarts,
+190 nativ gespielte, replay-geprüfte Partien, 90 gültige Paare und
+10 Starts ohne geeignete Alternative. Zwölf Paare wechselten den Sieger,
+vier zugunsten und acht zulasten der Corp. Block 5 brachte 39 Partien
+und 19 gültige Paare; kumulierte Workerzeit rund 22 Minuten,
+Blockprüfsumme
+`726705aa1e6a8eb56ef74c4f787be115c0ebb9c496d8536b3a628baf8a13d789`.
+Alle 100 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Block 6 läuft; Modellfit und unabhängige Prüfung stehen aus.
