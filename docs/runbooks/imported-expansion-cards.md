@@ -286,16 +286,15 @@ Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
 die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
 enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
-### Chrysalid Matrix: 21 offen
+### Chrysalid Matrix: 20 offen
 
-53 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+54 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
 | CM-C002 | Critical Path Maintenance             | G      | Wahlkosten, Agendapunkt, Zufallsdiscard und dauerhafte Handgrößenreduktion atomar vor R&D-Suche verbinden.               |
 | CM-C003 | Contingency Plans Storage Vault       | G      | Operationen aus HQ/Archives auf gewerteter Agenda hosten und aus dieser Zone ausspielen.                                 |
-| CM-C008 | Golden Master Security                | G      | Korp-Rez-/Prevention-Fenster beim ICE-Trash; Schutz eigener ICE statt vorhandener Runner-Prevention.                     |
 | CM-C010 | Figure in the Shadows                 | G      | Sysop aus HQ bei Runbeginn installieren und rezzen; anderes Sysop derezzen, bewegen und optional neu rezzen.             |
 | CM-C011 | A Fist in the Jar                     | E      | Fortmarker erzwingt künftige Runziele bis zu einem Erfolg auf genau diesem Fort.                                         |
 | CM-C031 | Quick and Dirty Media Wipe            | G      | Bis zwei einzelne Virusmarker; alternativer Operationsspielpfad bei Zugbeginn ohne Aktion gegen 6 Credits.               |

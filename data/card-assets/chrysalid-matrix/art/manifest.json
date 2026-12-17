@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 37,
+  "setRevision": 38,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -56,7 +56,8 @@
     "chrysalid_matrix_cm-r033",
     "chrysalid_matrix_cm-c014",
     "chrysalid_matrix_cm-r012",
-    "chrysalid_matrix_cm-r017"
+    "chrysalid_matrix_cm-r017",
+    "chrysalid_matrix_cm-c008"
   ],
   "assets": [
     {
@@ -863,6 +864,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original horizontal 16:9 card illustration only, about a modular detachable sidecar bolted to a luggable retro cyberdeck in an alley workshop, as imagined in a 1996 zine. Hard rule: A recognizable bulky gray cyberdeck occupies one side of the central space and a smaller oblong separate sidecar occupies the other; two sturdy side-by-side mounting lugs, a fist-sized over-center latch and a short thick orange armored umbilical clearly join them. Both cases and attachment stay together inside central x26–74%, y31–77%, with definitive late-1990s rounded-corner portable word-processor design, heavy blank CRT glass and molded vents, no generic briefcase or motorcycle wheel. Front lower-quarter forced perspective, tilted wet asphalt below, background cable tray and the workshop entrance carry to the upper edge far above the lower center action, naturally, without a dark band or anything essential in upper 22%. Colored marker gadget illustration on warm paper with vigorous graphite thumbnail strokes and solvent marker halos; charcoal slate shaded with muddy cool gray, taped vivid orange and tiny worn turquoise details, not clean vector or photoreal. Composition retains the actions on the card's 676×528 picture-only cover crop. No writing not even fake notes, digits, logo, banners, border, UI, watermark, signature or existing artwork copy.\n\nNative ImageGen outpaint prompt used for the selected original PNG: Outpaint this original graphite-and-marker cyberpunk gadget illustration on both sides to one true widescreen 16:9 landscape canvas (around 1672 by 941 pixels). Preserve the central big CRT cyberdeck with unlettered keys, smaller rounded sidecar, connected hinge and curved orange umbilical exactly as the primary story. Preserve its composition and natural upper space above the two objects. Extend the timeworn concrete alley and the makers' wood/metal workshop along both edges, not empty mats. The two objects and their attachment remain wholly within the central two-thirds of the wide art. Full-bleed mid-1990s zine-style colored marker, no logos, writing, borders, values, watermark or UI. Single untouched original ImageGen output."
+    },
+    {
+      "id": "cm-c008",
+      "cardId": "card:cm-c008",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c008",
+      "title": {
+        "de": "Golden-Master-Sicherung",
+        "en": "Golden Master Security"
+      },
+      "file": "chrysalid_matrix_cm-c008.png",
+      "sha256": "eae784b3f73dc8b0b63f98f242a28fbd5d72c232726232cb263fc108ec6f83f8",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Make ONE original full-bleed 16:9 horizontal art illustration for a fictional 1996-era cyberpunk trading card, entirely new work, image only. A suited corporate conservator with an old cumbersome mechanical catching claw intercepts a single cracked microcircuit wafer exactly above the hungry mouth of a rectangular shredder. The conservator's gleaming protective gold master mold receivers flank the wafer, visually catching or shielding it. The burnt wafer, scoop and two jagged metal shredder teeth must survive as one readable silhouette in the middle x28–72%, y33–77% of the image. Strong bird's-eye oblique shot, sculptural hands not a portrait. Gold-foil-looking reduction linocut with creased cream paper, gouged dark brown-black bands, few mustard reflections, controlled hand-printed textures. Bench, clamps, drawer lattice and cable routing extend naturally to upper edge; keep the top 20% without key action but no blank, darkened or artificial horizontal band. The actual card window is 676×528, so extra lateral scene is disposable. No lettering, serial numbers, text-like ticks, logo, writing, borders, UI, layout, signature, caption or copying existing artwork. No violence toward people.\n\nNative ImageGen outpaint prompt used for the selected original PNG: Extend this image on the left AND right to a true horizontal widescreen 16:9 canvas (roughly 1672 by 941 pixels). Editorial outpainting. Keep original center height and full center image story at the same relative vertical positions: the gold wafer safety cradle, cracked ceramic wafer suspended above jagged shredder, and hands should remain closely composed within the central two thirds of the wider canvas. Continue only unimportant industrial bench gear, sleeves and cables into the new side edges. Preserve original gold-foil ink and carved dark linocut. Composition and motifs entirely fictional. Full-bleed only, no card borders, titles, text, small labels, numbers or watermark. Intended delivery is a single native wide PNG."
     }
   ]
 }

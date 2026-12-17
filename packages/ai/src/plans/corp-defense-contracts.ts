@@ -50,6 +50,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_subroutine_mode"
     | "resolve_paid_break_countertrace"
     | "resolve_runner_bad_publicity"
+    | "resolve_ice_protection_or_recovery"
+    | "recover_defense_card_from_archives"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
     | "resolve_strength_counter_transfer"
@@ -128,6 +130,12 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "ice_protection_or_recovery";
+        choiceId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+      }
     | {
         kind: "corp_maintenance";
         choiceId: string;

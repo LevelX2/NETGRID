@@ -1,3 +1,4 @@
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
 import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
@@ -1085,10 +1086,34 @@ function applySuccessfulRunAccessReplacement(
     "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
     const server = host.breach.servers.mustServer(run.attackedServerId);
-    for (const iceId of runnerMayTrashCorpCards(host.state)
-      ? server.ice.slice()
-      : []) {
-      if (host.cards.cardInstanceFor(iceId).rezzed !== true) continue;
+    const targets = runnerMayTrashCorpCards(host.state)
+      ? server.ice.filter(
+          (id) => host.cards.cardInstanceFor(id).rezzed === true,
+        )
+      : [];
+    for (const [index, iceId] of targets.entries()) {
+      // The original trash is a Runner effect even when a Corp tag-prevention
+      // answer was the latest action that resumed its already-committed result.
+      const attemptAction: LegalAction | undefined =
+        legalAction &&
+        (legalAction.side === "runner"
+          ? legalAction
+          : { ...legalAction, side: "runner" });
+      if (
+        attemptAction &&
+        run.successfulRunSourceDefinitionId !== undefined &&
+        openInstalledIceTrashAttempt(
+          host.state,
+          attemptAction,
+          iceId,
+          run.successfulRunSourceDefinitionId,
+          "finish_successful_run",
+          targets.slice(index + 1),
+        )
+      ) {
+        if (attemptAction.payload) legalAction!.payload = attemptAction.payload;
+        return true;
+      }
       trashedRezzedIceDefinitionIds.push(host.cards.definitionFor(iceId).id);
       if (!host.trash)
         throw new Error("Successful-run ICE-trash callback fehlt.");
@@ -1158,8 +1183,10 @@ export function resumeSuccessfulRunAccessReplacementAfterTagPrevention(
   if (host.state.pendingChoice || host.state.eventModificationWindow)
     throw new Error("Das Add-Tag-Fenster ist noch nicht abgeschlossen.");
   delete host.state.pendingAddTagContinuation;
-  applySuccessfulRunAccessReplacement(host, run, legalAction, continuation);
-  host.run.finishRun(true, legalAction);
+  if (
+    !applySuccessfulRunAccessReplacement(host, run, legalAction, continuation)
+  )
+    host.run.finishRun(true, legalAction);
 }
 
 function startRevealRdUntilAgendaStoreInHqChoice(

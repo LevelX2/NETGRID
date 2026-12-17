@@ -1,3 +1,4 @@
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
@@ -232,15 +233,24 @@ export function createHiddenZoneNonSearchRuntime(
     const icePositionLabel =
       publicIcePositionLabelForCard(state, selectedId) ?? serverLabel;
     deps.spendCredits(state, "runner", rezCost);
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility:
         "successful_hq_run_pay_rez_cost_trash_rezzed_ice",
       rezCostPaid: rezCost,
       runnerCreditsAfter: state.runner.credits,
-      trashedCount: 1,
+      trashedCount: suspended ? 0 : 1,
       targetCardDefinitionId: definition.id,
       targetServerLabel: serverLabel,
       targetIcePositionLabel: icePositionLabel,
@@ -574,15 +584,24 @@ export function createHiddenZoneNonSearchRuntime(
     const definition = deps.definitionFor(state, selectedId);
     const serverLabel =
       deps.publicServerLabelForCard(state, selectedId) ?? "Server";
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility: "successful_hq_run_trash_unrezzed_ice",
       targetVisibility: "installed_ice_position",
       targetServerLabel: serverLabel,
-      trashedCount: 1,
-      targetCardDefinitionId: definition.id,
+      trashedCount: suspended ? 0 : 1,
+      ...(!suspended ? { targetCardDefinitionId: definition.id } : {}),
     };
   }
 

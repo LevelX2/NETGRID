@@ -136,12 +136,15 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.runnerBadPublicityApplied === "number" ||
     isCardDefinitionId(payload.badPublicityResponseRezDefinitionId) ||
     isCardDefinitionId(payload.badPublicityPreventionDefinitionId)
-  ) return false;
-  if (payload.paidBreakerReactionWindow === true ||
-      payload.paidBreakerReactionDeclined === true ||
-      payload.paidBreakerCountertracePlayed === true ||
-      payload.paidBreakerCountertraceSettled === true ||
-      payload.paidBreakerCountertraceCleanupSourceDefinitionId !== undefined)
+  )
+    return false;
+  if (
+    payload.paidBreakerReactionWindow === true ||
+    payload.paidBreakerReactionDeclined === true ||
+    payload.paidBreakerCountertracePlayed === true ||
+    payload.paidBreakerCountertraceSettled === true ||
+    payload.paidBreakerCountertraceCleanupSourceDefinitionId !== undefined
+  )
     return false;
 
   if (typeof payload.territoryUpkeepResult === "string") return false;
@@ -310,6 +313,7 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (typeof payload.iceTrashAttemptResult === "string") return false;
     if (typeof payload.licenseBreakerTrashDecision === "string") return false;
     if (
       typeof payload.licenseRunnerDrawStage === "string" ||

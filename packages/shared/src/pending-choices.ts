@@ -51,6 +51,7 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
 
 export type ChoicePresentationKey =
   | "paid_break_countertrace"
+  | "installed_ice_trash_protection"
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
@@ -402,6 +403,20 @@ export type ChoiceRequest = {
     discardedId: CardInstanceId;
     price: number;
     count: number;
+  };
+  /** Engine-private attempt. The opponent sees no protector IDs or hidden ICE. */
+  installedIceTrashAttempt?: {
+    turnSerial: number;
+    targetId: CardInstanceId;
+    serverId: ServerId;
+    position: number;
+    runId?: RunId;
+    temporary?: true;
+    remainingIds: CardInstanceId[];
+    actor: Side;
+    originDefinitionId: CardDefinitionId;
+    after: "none" | "continue_encounter" | "finish_successful_run";
+    printedTagAfter?: number;
   };
   privateHqOperationReview?: {
     runId: RunId;

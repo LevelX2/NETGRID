@@ -1,4 +1,5 @@
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
+import { installedIceProtectionChronicle } from "./chronicle-installed-ice-protection";
 import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
 import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
@@ -965,6 +966,11 @@ export function formatSemanticChronicleEvent(
   if (trashReward) result.title = `${result.title} ${trashReward}`;
   const publicityTitle = runnerBadPublicityChronicle(event, context);
   if (publicityTitle) result.title = publicityTitle;
+  const installedIceProtection = installedIceProtectionChronicle(
+    event,
+    context,
+  );
+  if (installedIceProtection) result.title = installedIceProtection;
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;

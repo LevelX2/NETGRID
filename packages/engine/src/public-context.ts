@@ -59,6 +59,14 @@ export function publicContextForAction(
     "badPublicityPreventionSysopDefinitionId",
     "badPublicityPreventionCredits",
     "badPublicityPreventedByResponse",
+    "iceTrashAttemptOriginDefinitionId",
+    "iceTrashAttemptPosition",
+    "iceTrashAttemptTargetDefinitionId",
+    "iceTrashProtectorDefinitionId",
+    "iceTrashAttemptCredits",
+    "installedArchivesRecovery",
+    "installedArchivesRecoveryCredits",
+    "installedArchivesRecoveryActions",
     "paidBreakerReactionWindow",
     "paidBreakerReactionDeclined",
     "paidBreakerContinued",
@@ -78,9 +86,32 @@ export function publicContextForAction(
     "paidBreakerCountertraceCorpActionDebtAfter",
   ]) {
     const value = legalAction.payload?.[key];
-    if (typeof value === "number" || typeof value === "boolean" ||
-      (key === "paidBreakerCompletedIndexes" && typeof value === "string" && /^(?:\d+(?:,\d+)*)?$/.test(value)))
+    if (
+      typeof value === "number" ||
+      typeof value === "boolean" ||
+      (key === "paidBreakerCompletedIndexes" &&
+        typeof value === "string" &&
+        /^(?:\d+(?:,\d+)*)?$/.test(value))
+    )
       context[key] = value;
+  }
+
+  const iceTrashResult = legalAction.payload?.iceTrashAttemptResult;
+  const iceTrashServer = legalAction.payload?.iceTrashAttemptServerId;
+  if (
+    typeof iceTrashResult === "string" &&
+    [
+      "offered",
+      "rezzed",
+      "rezzed_then_trashed",
+      "prevented",
+      "trashed",
+    ].includes(iceTrashResult) &&
+    typeof iceTrashServer === "string" &&
+    state.corp.servers.some((s) => s.id === iceTrashServer)
+  ) {
+    context.iceTrashAttemptResult = iceTrashResult;
+    context.iceTrashAttemptServerId = iceTrashServer;
   }
 
   const cardId =

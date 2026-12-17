@@ -1743,6 +1743,72 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires two distinct installed ICE and optional normal-cost rezzes",
       );
   }
+  if (
+    swap?.kind === "corp_archives_to_hq" &&
+    (swap.activatedRecovery !== undefined ||
+      swap.installedIceTrashProtection !== undefined)
+  ) {
+    const path = "$cardSpec.engine.corpUtility";
+    closedObject(
+      swap,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "filter",
+        "maxSelections",
+        "revealToRunner",
+        "visibility",
+        "activatedRecovery",
+        "installedIceTrashProtection",
+      ]),
+      path,
+    );
+    const filter = closedObject(
+      swap.filter,
+      new Set(["cardType"]),
+      path + ".filter",
+    );
+    const amountValid = (value: unknown) =>
+      typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+    if (
+      identity.side !== "corp" ||
+      !["asset", "upgrade"].includes(String(identity.cardType)) ||
+      !["ice", "upgrade"].includes(String(filter.cardType)) ||
+      swap.maxSelections !== 1 ||
+      swap.revealToRunner !== true ||
+      swap.visibility !== "hidden_info_barrier"
+    )
+      invalid(
+        path,
+        "requires a Corp installed source and reveal of one valid Archives card",
+      );
+    if (swap.activatedRecovery !== undefined) {
+      const cost = closedObject(
+        swap.activatedRecovery,
+        new Set(["actions", "credits"]),
+        path + ".activatedRecovery",
+      );
+      if (!amountValid(cost.actions) || !amountValid(cost.credits))
+        invalid(path, "invalid paid Archives recovery costs");
+    }
+    if (swap.installedIceTrashProtection !== undefined) {
+      const effect = closedObject(
+        swap.installedIceTrashProtection,
+        new Set(["credits", "mayRezOnAttempt"]),
+        path + ".installedIceTrashProtection",
+      );
+      if (
+        !amountValid(effect.credits) ||
+        effect.mayRezOnAttempt !== true ||
+        filter.cardType !== "ice"
+      )
+        invalid(
+          path,
+          "ICE trash protection requires a reaction rez and nonnegative payment",
+        );
+    }
+  }
   const chooser = engine.icebreakerSubtypeChange as
     | Record<string, unknown>
     | undefined;

@@ -481,6 +481,11 @@ export function choicePromptPresentationLabel(
         "choicePromptEncounterAugmentation",
         { amount: encounterAugmentationAmount(choice) },
       );
+    case "installed_ice_trash_protection":
+      return actionPresentationText(
+        locale,
+        "choicePromptInstalledIceTrashProtection",
+      );
     case "paid_break_countertrace":
       return actionPresentationText(
         locale,

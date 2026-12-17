@@ -505,15 +505,77 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
+    case "installed_ice_trash_protection": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceInstalledIceTrashAllow");
+      const sourceId = metadata?.sourceCardInstanceId;
+      const sourceDefinition = metadata?.sourceDefinitionId;
+      const targetDefinition = metadata?.targetDefinitionId;
+      const position = metadata?.targetIcePosition;
+      const targetServer = metadata?.targetServerId;
+      const amount = metadata?.amount;
+      const sourceServer = metadata?.sourceServerId;
+      const sourcePosition = metadata?.sourceRootPosition;
+      if (
+        !sourceId ||
+        !isCardDefinitionId(sourceDefinition) ||
+        !isCardDefinitionId(targetDefinition) ||
+        typeof position !== "number" ||
+        !targetServer ||
+        typeof amount !== "number" ||
+        !sourceServer ||
+        typeof sourcePosition !== "number"
+      )
+        throw Error("ice_trash_protection_option_presentation_unbound");
+      const source = requirePublicCardTitle(
+        sourceDefinition,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      const targetCard = requirePublicCardTitle(
+        targetDefinition,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      const target =
+        position === 0
+          ? actionPresentationText(locale, "choiceTemporaryEncounterIce", {
+              card: targetCard,
+            })
+          : installedIceTargetPresentation(
+              targetServer,
+              position - 1,
+              targetCard,
+              normalizedLocale,
+            );
+      const location = `${localizedServerDisplayLabel(sourceServer, normalizedLocale)} · ${sourcePosition}`;
+      return actionPresentationText(
+        locale,
+        metadata.optionKind === "rez_installed_ice_protector"
+          ? "choiceInstalledIceTrashRez"
+          : "choiceInstalledIceTrashPrevent",
+        {
+          source,
+          target,
+          location,
+          credits: creditLabel(amount),
+        },
+      );
+    }
     case "paid_break_countertrace":
-      if (option.id === "decline") return actionPresentationText(locale, "choicePass");
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choicePass");
       if (option.paidBreakCountertraceQuote && cardTitle)
-        return actionPresentationText(locale, "choicePaidBreakCountertracePlay", {
-          card: cardTitle,
-          position: Number(metadata?.amount),
-          trace: option.paidBreakCountertraceQuote.traceLimit,
-          credits: option.paidBreakCountertraceQuote.playCredits,
-        });
+        return actionPresentationText(
+          locale,
+          "choicePaidBreakCountertracePlay",
+          {
+            card: cardTitle,
+            position: Number(metadata?.amount),
+            trace: option.paidBreakCountertraceQuote.traceLimit,
+            credits: option.paidBreakCountertraceQuote.playCredits,
+          },
+        );
       return undefined;
     case "printed_subroutine_mode":
       if (optionPresentation(option) === "normal")

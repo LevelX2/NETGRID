@@ -119,7 +119,10 @@ export function handleHiddenZoneNonSearchChoice(
       movedCardIds,
     };
   }
-  if (source.startsWith("v1922.corp_archives_to_hq"))
+  if (
+    source.startsWith("v1922.corp_archives_to_hq:") ||
+    source.startsWith("corp.installed_archives_recovery:")
+  )
     return resolveCorpArchivesToHqChoice(host);
   if (source.startsWith("classic.corporate_shuffle_hq_to_rd"))
     return resolveCorpHqCardToRdChoice(host);
@@ -179,7 +182,7 @@ export function startCorpArchivesToHqChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_corp_archives_to_hq_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v1922.corp_archives_to_hq:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: `${utility?.activatedRecovery ? "corp.installed_archives_recovery" : "v1922.corp_archives_to_hq"}:${sourceCardId}:${host.state.stateVersion + 1}`,
     prompt:
       utility?.filter?.cardType === "ice"
         ? "ICE-Karten aus Archives nach HQ nehmen"
@@ -201,7 +204,9 @@ export function startCorpArchivesToHqChoice(
     hiddenZoneBarrier: true,
     hiddenZoneAction: "v1922_corp_archives_to_hq",
     sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
-    eligibleCount: archiveCards.length,
+    ...(!utility?.activatedRecovery
+      ? { eligibleCount: archiveCards.length }
+      : {}),
   };
 }
 
@@ -557,7 +562,11 @@ function resolveCorpArchivesToHqChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("v1922.corp_archives_to_hq"))
+  if (
+    !choice ||
+    (!choice.source.startsWith("v1922.corp_archives_to_hq:") &&
+      !choice.source.startsWith("corp.installed_archives_recovery:"))
+  )
     throw new Error("Es ist keine V1.9.22-Archives-Choice offen.");
   const [, sourceCardId] = choice.source.split(":");
   if (!sourceCardId || !isCorpArchivesToHqSource(host, sourceCardId))
@@ -565,6 +574,21 @@ function resolveCorpArchivesToHqChoice(
       "Die V1.9.22-Archives-Choice gehoert nicht zu Off-Site Backups.",
     );
   const utility = corpArchivesToHqUtility(host, sourceCardId);
+  if (utility?.activatedRecovery) {
+    const source = host.state.cardInstances[sourceCardId];
+    if (
+      !source?.rezzed ||
+      !source.faceup ||
+      source.owner !== "corp" ||
+      source.controller !== "corp" ||
+      source.maintenance === true ||
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "serverRoot" ||
+      !host.state.corp.servers.some((s) => s.root.includes(sourceCardId)) ||
+      host.state.activeSide !== "corp"
+    )
+      throw Error("activated_archives_recovery_source_changed");
+  }
   const selectedIds = selectedChoiceCardIds(choice, requirePlayerAction(host));
   const selectedSet = new Set(selectedIds);
   const maxSelections = utility?.maxSelections === "all" ? Infinity : 1;
@@ -596,6 +620,7 @@ function resolveCorpArchivesToHqChoice(
     hiddenZoneAction: "v1922_corp_archives_to_hq",
     sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
     movedCount: selectedIds.length,
+    ...(utility?.activatedRecovery ? { installedArchivesRecovery: true } : {}),
     ...(utility?.revealToRunner
       ? {
           archivesRevealCount: selectedIds.length,
@@ -1287,7 +1312,10 @@ function corpArchivesToHqFilterMatches(
   cardId: CardInstanceId,
   utility: CorpArchivesToHqUtility | undefined,
 ): boolean {
-  return !utility?.filter || host.cards.definitionFor(cardId).type === utility.filter.cardType;
+  return (
+    !utility?.filter ||
+    host.cards.definitionFor(cardId).type === utility.filter.cardType
+  );
 }
 
 function selectedChoiceCardIds(

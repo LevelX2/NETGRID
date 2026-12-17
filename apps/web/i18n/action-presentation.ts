@@ -755,8 +755,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePrintedOverloadCost:
     "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
-  choicePromptPaidBreakCountertrace: "Respond to the paid icebreaker activation?",
-  choicePaidBreakCountertracePlay: "Play {card} (HQ position {position}, {credits} credits), trace {trace}",
+  choicePromptInstalledIceTrashProtection:
+    "Respond to the attempt to trash ICE?",
+  choiceInstalledIceTrashAllow: "Allow trash",
+  choiceInstalledIceTrashRez: "Rez {source} ({location}, {credits}): {target}",
+  choiceInstalledIceTrashPrevent:
+    "Prevent trash of {target} with {source} ({location}, {credits})",
+  actionRecoverIceFromArchives: "Recover ICE from Archives",
+  actionRecoverUpgradeFromArchives: "Recover an upgrade from Archives",
+  choiceTemporaryEncounterIce: "Encountered ICE · {card}",
+  choicePromptPaidBreakCountertrace:
+    "Respond to the paid icebreaker activation?",
+  choicePaidBreakCountertracePlay:
+    "Play {card} (HQ position {position}, {credits} credits), trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
   choicePromptRunnerBadPublicity: "Respond before the Corp gains bad publicity?",
@@ -1671,8 +1682,20 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
-  choicePromptPaidBreakCountertrace: "Auf den bezahlten Icebreaker-Einsatz reagieren?",
-  choicePaidBreakCountertracePlay: "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
+  choicePromptInstalledIceTrashProtection:
+    "Auf den Versuch reagieren, ein ICE zu trashen?",
+  choiceInstalledIceTrashAllow: "Trash zulassen",
+  choiceInstalledIceTrashRez:
+    "{source} rezzen ({location}, {credits}): {target}",
+  choiceInstalledIceTrashPrevent:
+    "Trash von {target} mit {source} verhindern ({location}, {credits})",
+  actionRecoverIceFromArchives: "ICE aus dem Archiv ins HQ nehmen",
+  actionRecoverUpgradeFromArchives: "Upgrade aus dem Archiv ins HQ nehmen",
+  choiceTemporaryEncounterIce: "Begegnetes ICE · {card}",
+  choicePromptPaidBreakCountertrace:
+    "Auf den bezahlten Icebreaker-Einsatz reagieren?",
+  choicePaidBreakCountertracePlay:
+    "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
   choicePromptRunnerBadPublicity: "Auf drohende schlechte Publicity reagieren?",
@@ -2608,8 +2631,20 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
-  choicePromptPaidBreakCountertrace: "Réagir à l’activation payée du brise-glace ?",
-  choicePaidBreakCountertracePlay: "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
+  choicePromptInstalledIceTrashProtection:
+    "Réagir à la tentative de destruction de la glace ?",
+  choiceInstalledIceTrashAllow: "Laisser détruire",
+  choiceInstalledIceTrashRez:
+    "Activer {source} ({location}, {credits}) : {target}",
+  choiceInstalledIceTrashPrevent:
+    "Empêcher la destruction de {target} avec {source} ({location}, {credits})",
+  actionRecoverIceFromArchives: "Récupérer une glace des Archives",
+  actionRecoverUpgradeFromArchives: "Récupérer une extension des Archives",
+  choiceTemporaryEncounterIce: "Glace rencontrée · {card}",
+  choicePromptPaidBreakCountertrace:
+    "Réagir à l’activation payée du brise-glace ?",
+  choicePaidBreakCountertracePlay:
+    "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
   choicePromptRunnerBadPublicity: "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
