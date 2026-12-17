@@ -56,6 +56,7 @@ import type {
   RuntimeDeps,
 } from "./runtime-shared";
 import {
+  addRunnerFutureActionDebt,
   addTurnBoundExtraActionGrant,
   applyFutureExtraActionGrantsAtTurnStart,
   consumeRunnerFutureActionDebt,
@@ -557,6 +558,18 @@ export function createTurnRunnerStartRuntimeResolvers(
       state,
       effects,
       sourceId,
+      (sourceCardInstanceId, sourceDefinitionId, amount) => {
+        if (!effects)
+          throw Error("runner_start_action_loss_effect_collector_missing");
+        addRunnerFutureActionDebt(state, amount, {
+          sourceCardInstanceId,
+          sourceDefinitionId,
+          reason: "start_of_turn",
+        });
+        const lossEffects: AutomaticEffectCollector = [];
+        consumeRunnerFutureActionDebt(state, lossEffects);
+        return lossEffects;
+      },
     );
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyRunnerStartTurnActionEconomyEffects(state, effects, sourceId);

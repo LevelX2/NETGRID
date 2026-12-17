@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 71 registriert · 3 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 72 registriert · 2 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 34 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 35 von 37 Karten registriert
 
 ### Programm
 
@@ -729,7 +729,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R029 · Lars Dali, Verbraucherschützer / Lars Dali, Consumer Advocate
 
-**Ressource – Connection / Unique** · Installation 6 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 2
+**Ressource – Connection / Unique** · Installation 6 · Rare · [ID 1066](../../packages/cards/src/specs/chrysalid-matrix/cm_r029_lars-dali-consumer-advocate.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 1 · Spalte 2
 
 **DE** Verliere zu Beginn jedes deiner Züge [2] und verzichte auf deine nächste Aktion. Hast du am Ende deines Zuges mindestens einen Tag, trashe Lars Dali. Dieser Trash kann nicht verhindert werden.<br>
 Hat die Korp bereits eine Agenda eines bestimmten Namens gewertet, erhöht sich der Entwicklungsbedarf aller Agenden dieses Namens um 2.<br>

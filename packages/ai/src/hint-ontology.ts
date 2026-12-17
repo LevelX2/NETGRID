@@ -720,6 +720,7 @@ export type AiHintStructuredEffect = {
     damageType: "net" | "meat" | "core";
   };
   incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
+  agendaDifficultyCondition?: { kind: "corp_previously_scored_same_title" };
   unsuccessfulRunLimit?: "each" | "first_per_fort_per_runner_turn";
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
@@ -1389,6 +1390,27 @@ function validateEffects(
         );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
+    if (effect.agendaDifficultyCondition !== undefined) {
+      const condition = effect.agendaDifficultyCondition;
+      if (
+        !isRecord(condition) ||
+        Object.keys(condition).length !== 1 ||
+        condition.kind !== "corp_previously_scored_same_title" ||
+        effect.kind !== "global_modifier" ||
+        effect.scope !== "corp" ||
+        effect.timing !== "persistent" ||
+        effect.target !== "score.agenda_difficulty_increase" ||
+        !Number.isSafeInteger(effect.amount) ||
+        Number(effect.amount) <= 0
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.agendaDifficultyCondition`,
+          "Expected a conditional agenda difficulty increase from actual Corp score history.",
+        );
+    }
     if (
       effect.incomeCondition !== undefined ||
       effect.kind === "conditional_start_of_turn_economy"

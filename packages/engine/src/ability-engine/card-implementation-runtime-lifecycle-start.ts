@@ -98,10 +98,23 @@ export function hasDueCardImplementationStartOfRunnerTurnAbility(
     return false;
   const definition = deps.definitionFor(state, cardId);
   return cardImplementationStartOfRunnerTurnAbilities(definition).some(
-    (ability) =>
-      !ability.condition ||
-      cardImplementationConditionMet(deps, state, ability.condition, cardId),
+    (ability) => isRunnerStartAbilityDue(deps, state, cardId, ability),
   );
+}
+
+function isRunnerStartAbilityDue(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  cardId: CardInstanceId,
+  ability: CardLifecycleTriggeredAbilityImplementation,
+): boolean {
+  if (
+    ability.effects.some((effect) => effect.kind === "forgo_runner_actions") &&
+    state.cardInstances[cardId]?.faceup !== true
+  )
+    return false;
+  return !ability.condition ||
+    cardImplementationConditionMet(deps, state, ability.condition, cardId);
 }
 
 export function hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities(
@@ -318,6 +331,11 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
   state: GameState,
   effects?: RuntimeEffectCollector,
   onlySourceCardId?: CardInstanceId,
+  forgoActions?: (
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    amount: number,
+  ) => import("@netgrid/shared").ResolvedGameEffect[],
 ): void {
   const sourceIds = onlySourceCardId
     ? [onlySourceCardId]
@@ -332,11 +350,7 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
     if (!isActiveCardImplementationStartOfRunnerTurnSource(deps, state, cardId))
       continue;
     for (const ability of startAbilities) {
-      if (
-        ability.condition &&
-        !cardImplementationConditionMet(deps, state, ability.condition, cardId)
-      )
-        continue;
+      if (!isRunnerStartAbilityDue(deps, state, cardId, ability)) continue;
       const result = executeCardImplementationEffects(
         state,
         {
@@ -345,6 +359,9 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
           sourceTitle: definition.title,
           controller: instance.controller,
           reason: "start_of_turn",
+          ...(forgoActions
+            ? { forgoRunnerActions: (amount) => forgoActions(cardId, definition.id, amount) }
+            : {}),
           gainCredits: (side, amount, gainOrdinal, kind) =>
             deps.gainCredits(state, {
               side,
@@ -354,6 +371,9 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
               gainOrdinal,
               kind,
               reason: "start_of_turn",
+          ...(forgoActions
+            ? { forgoRunnerActions: (amount) => forgoActions(cardId, definition.id, amount) }
+            : {}),
             }),
           grantSourceBoundActions: (side, amount) =>
             deps.grantSourceBoundActions(state, {

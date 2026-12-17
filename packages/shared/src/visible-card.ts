@@ -107,6 +107,7 @@ export type VisibleCard = {
   /** Unrezzed remote root visible to both players while faceup or under persistent fort exposure. */
   publiclyExposedInRoot?: true;
   advancementCounters?: number;
+  /** Current effective difficulty for a known Agenda, including modifiers. */
   advancementRequirement?: number;
   /** Effective requirement minus printed requirement. Present for known remote-root agendas with a nonzero change. */
   agendaDifficultyModifier?: number;

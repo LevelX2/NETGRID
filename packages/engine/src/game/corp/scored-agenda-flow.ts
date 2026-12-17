@@ -1,3 +1,7 @@
+import {
+  activeCorpScoredTitleDifficultySources,
+  corpHasScoredAgendaTitle,
+} from "../../mechanics/corp-scored-agenda-history";
 import { remainingScoredAgendaPoints } from "../state/corp-agenda-point-cost";
 import type {
   CardDefinition,
@@ -52,6 +56,22 @@ export function scoreAgenda(
       ...(legalAction.payload ?? {}),
       scoredFromServerId: instanceBefore.zone.serverId,
     };
+  }
+  if (legalAction?.type === "score_agenda" && legalAction.side === "corp") {
+    const titleSources = activeCorpScoredTitleDifficultySources(state);
+    if (titleSources.length > 0) {
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        sameTitleScoreDifficultySourceDefinitionIds: titleSources
+          .map(({ sourceDefinitionId }) => sourceDefinitionId)
+          .join(","),
+        sameTitleScoreDifficultyIncrease: titleSources.reduce(
+          (sum, { modifier }) => sum + modifier.amount, 0,
+        ),
+        sameTitleScorePreviouslyScored: corpHasScoredAgendaTitle(state, definition),
+        sameTitleScoreActualRequirement: requiredDifficulty,
+      };
+    }
   }
   const wasAsset = host.cards.effectiveHasSubtype(cardId, "asset");
   const scoredAgendaSubtypesBefore = [

@@ -784,9 +784,12 @@ export function deriveGenericTypedHintOverlay(
         modifier.operation === "reduce" ? "discount" : "increase";
       overlay.effects.push({
         kind: "global_modifier",
-        scope: "remote",
+        scope: modifier.appliesTo.corpScoredSameTitle ? "corp" : "remote",
         timing: "persistent",
         target: `score.${modifier.appliesTo.subtype ?? "agenda"}_difficulty_${operation}`,
+        ...(modifier.appliesTo.corpScoredSameTitle
+          ? { agendaDifficultyCondition: { kind: "corp_previously_scored_same_title" as const } }
+          : {}),
         amount: modifier.amount,
         repeatable: true,
       });

@@ -325,6 +325,7 @@ offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-R025 | 1062 | `chrysalid_matrix_cm-r025` | Jayne, angehende Zynikerin / Jayne, Apprentice Cynic | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png) |
+| CM-R029 | 1066 | `chrysalid_matrix_cm-r029` | Lars Dali, Verbraucherschützer / Lars Dali, Consumer Advocate | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r029.png) |
 
 CM-R025: Eine tatsächlich installierte Ressource ist der Preis
 für genau eine Aktion auf einem Nebenfort. Auch Jayne selbst
@@ -335,3 +336,14 @@ zulässig. Fleischschadenprävention und Run-Preis sind getrennte
 Kostenwege. Der bezahlte Blick ins HQ setzt den realen Erfolg
 eines HQ-Runs desselben Zugs voraus und bleibt ausschließlich
 in der berechtigten Runner-Ansicht.
+
+CM-R029: Maßgeblich ist ein tatsächlich von der Korp gewerteter
+Titel, auch wenn sie später Agendapunkte dieser Karte ausgibt.
+Ein Diebstahl, eine aufgedeckte Agenda oder bloße Entwicklung
+zählen nicht. Beim nächsten Exemplar dieses Titels benötigt die
+Korp genau zwei weitere Fortschrittsmarker. Der Startverlust
+von bis zu 2 verfügbaren Credits und die nächste Aktionsschuld
+werden beide abgewickelt; eine passende Zusatzaktion wie R013
+kann die Schuld erfüllen. Hat der Runner beim tatsächlichen
+Zugende einen Tag, muss Lars unverhinderbar gehen, auch wenn
+R021 das Zugende automatisch abschließt.

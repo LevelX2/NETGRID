@@ -106,6 +106,7 @@ export type CardEffectImplementation =
       visibility: "hidden_info_barrier";
     }
   | LoseCreditsEffectImplementation
+  | { kind: "forgo_runner_actions"; amount: number; visibility: "public" }
   | {
       kind: "trade_bad_publicity";
       mode: "corp_agenda_points" | "runner_gain_credits";
@@ -1126,6 +1127,8 @@ export type GainActionsEffectImplementation = {
 
 export type TrashSourceEffectImplementation = {
   kind: "trash_source";
+  /** Explicit rules trash, never a preventable/card-trash offer. */
+  preventable?: false;
   visibility: EventVisibilityClass;
 };
 

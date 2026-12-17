@@ -1878,6 +1878,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     engine.modifiers,
     identity.side,
   );
+  assertCorpScoredTitleDifficultyModifiers(engine.modifiers, identity.side, identity.cardType);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertConditionalSubroutineModifiers(
@@ -4603,6 +4604,41 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
           "requires a non-negative price for each declared count of installed breaker titles",
         );
     }
+  });
+}
+
+/** Same title is a lifetime scoring predicate of a public installed Runner
+ * resource. Do not silently interpret it as an unconditional modifier or a
+ * same-fort condition. */
+function assertCorpScoredTitleDifficultyModifiers(
+  value: unknown,
+  side: unknown,
+  type: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((raw, index) => {
+    const modifier = raw as Record<string, unknown> | null;
+    const target = modifier?.appliesTo as Record<string, unknown> | undefined;
+    if (!target || target.corpScoredSameTitle === undefined) return;
+    if (
+      side !== "runner" ||
+      type !== "resource" ||
+      modifier?.kind !== "agenda_difficulty" ||
+      modifier.operation !== "increase" ||
+      modifier.activeWhile !== "installed" ||
+      modifier.sourceZone !== "runner_installed" ||
+      modifier.visibility !== "public" ||
+      modifier.side !== "corp" ||
+      !Number.isSafeInteger(modifier.amount) ||
+      Number(modifier.amount) <= 0 ||
+      target.cardType !== "agenda" ||
+      target.corpScoredSameTitle !== true ||
+      Object.keys(target).length !== 2
+    )
+      invalid(
+        `$cardSpec.engine.modifiers[${index}]`,
+        "requires a positive installed public Runner-resource agenda difficulty increase contingent on a real same-title Corp score",
+      );
   });
 }
 

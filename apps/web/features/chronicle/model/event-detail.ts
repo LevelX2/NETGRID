@@ -82,6 +82,7 @@ import {
 import {
   standaloneAdvanceDiscountDetail,
   advancementChoiceOpenedDetail,
+  scoredTitleDifficultyDetail,
   normalAdvanceDetail,
   agendaRevealIncomeDetail,
   agendaAccessOutcomeDetail,
@@ -435,5 +436,6 @@ export function chronicleEventDetail(
     automaticDamagePreventionDetail(facts),
   );
   const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
-  return appendEventDetail(appendEventDetail(withToll, measurement), discount);
+  const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
+  return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
 }

@@ -300,6 +300,8 @@ export type CardAgendaDifficultyModifierImplementation = {
     cardType: Extract<CardType, "agenda">;
     subtype?: string;
     sameServerAsSource?: boolean;
+    /** A real, previously completed Corp score of this exact agenda title. */
+    corpScoredSameTitle?: true;
   };
 };
 

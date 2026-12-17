@@ -157,6 +157,14 @@ export function executeResourceCostLinkEffect(
       });
       return true;
     }
+    case "forgo_runner_actions": {
+      assertPositiveIntegerAmount(effect.kind, effect.amount);
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (context.controller !== "runner" || !context.forgoRunnerActions)
+        throw Error("forgo_runner_actions_requires_runner_turn_start_host");
+      resolvedEffects.push(...context.forgoRunnerActions(effect.amount));
+      return true;
+    }
     case "gain_actions": {
       assertPositiveIntegerAmount("gain_actions", effect.amount);
       assertPublicVisibility("gain_actions", effect.visibility);

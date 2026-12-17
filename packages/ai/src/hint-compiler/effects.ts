@@ -487,6 +487,19 @@ export function deriveHintEffects(
           amountKind: "dynamic",
           repeatable: true,
         });
+      else if (
+        lifecycle.mandatory &&
+        lifecycle.condition?.kind === "runner_is_tagged" &&
+        effect.kind === "trash_source" &&
+        effect.preventable === false
+      )
+        effects.push({
+          kind: "delayed_penalty",
+          scope: "runner",
+          timing: "end_of_turn",
+          target: "risk.tagged_unpreventable_source_trash",
+          finite: true,
+        });
   for (const effect of engine.lifecycle?.on_install ?? [])
     if (effect.kind === "make_run") {
       effects.push({

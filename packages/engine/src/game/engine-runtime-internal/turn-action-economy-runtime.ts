@@ -47,9 +47,20 @@ export function applyRunnerForgoNextAction(state: GameState): void {
 export function addRunnerFutureActionDebt(
   state: GameState,
   amount: number,
+  source?: Readonly<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    reason?: "start_of_turn";
+  }>,
 ): void {
   if (!Number.isInteger(amount) || amount <= 0) return;
   const flags = ensureRunnerTurnFlags(state);
+  if (source)
+    (flags.futureActionDebtSources ??= []).push({
+      ...source,
+      amount,
+      precedingActions: runnerActionDebtPending(state),
+    });
   flags.forgoNextActionsPending =
     Math.max(0, Math.floor(flags.forgoNextActionsPending ?? 0)) + amount;
 }
@@ -117,7 +128,7 @@ export function consumeRunnerFutureActionDebt(
           sourceDefinitionId: source.sourceDefinitionId,
           sourceCardInstanceId: source.sourceCardInstanceId,
           sourceTitle: CARD_DEFINITIONS_BY_ID[source.sourceDefinitionId]!.title,
-          reason: "deferred_action_debt",
+          reason: source.reason ?? "deferred_action_debt",
         });
       }
       source.amount -= paid;
