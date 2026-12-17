@@ -1,6 +1,24 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 16.12.2026 · Vorprüfung der Folgeangebote und trainierte Stellungsbewertung · Die reguläre Corp bleibt aktiv
+Stand 17.12.2026 · Gepaarter Vergleich V2 abgeschlossen · Kein Modell im regulären Spiel
+
+## Einstieg für die Fortsetzung
+
+Die [unabhängige Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
+aus [PR #33](https://github.com/LevelX2/NETGRID/pull/33) ist abgeschlossen.
+Auf 39 gemeinsamen Starts gewann die deterministische Versuchsreferenz
+12 Partien, mit linearem Zusatz 14 und mit neuronalem Zusatz 10.
+Die reguläre Corp bleibt aktiv. Ob das lineare Modell auf weiteren
+Deckfamilien hilft, ist offen.
+
+**Nächster Schritt** ist die Planung der [nächsten Trainingsgeneration](../../runbooks/corp-paired-training.md#nächste-trainingsgeneration).
+Zuerst die Zahl unabhängiger Deckgruppen und den Ertrag an entscheidenden
+Stellungen abschätzen, dann Umfang, Rechenbudget und Erfolgskriterien
+festlegen. Ein weiterer Lauf ist noch nicht angesetzt. Die früheren
+Abschnitte dokumentieren einzelne Entwicklungsstände. Für den Einstieg
+genügen die beiden ersten Abschnitte und der verlinkte Versuchsplan.
+
+## Ziel und Aufgabenverteilung
 
 **Ziel** ist eine Corp, die die eigenen Werkzeuge kennt und ihre knappen
 Mittel passend zum beobachteten Gegner einsetzt. Vor der Partie soll die
@@ -19,18 +37,20 @@ Unterschiedliche Runner-Decks prüfen die Übertragbarkeit. Es gibt keine
 vorsorgliche Erfassung von Runner-Merkmalen, Runner-Zielwerten oder
 Runner-Plänen. Die regulären Spiel- und Replaynachweise bleiben vollständig.
 
-**Aktueller Versuch.** Die [Planprüfung und der Vergleich der Wertungszüge](#planbarkeit-und-verbleibende-wertungszüge)
-senken die Zahl fehlender Folgeangebote in 20 neuen Starts von acht
-auf eines. Die neue deterministische Bewertung gewinnt elf statt zehn
-Partien. Das trainierte Netz ändert in 24 Vergleichen Zahlenwerte,
-aber keinen ausgeführten Befehl. Die nächste Trainingsfrage ist,
-welcher von zwei tatsächlich gespielten Wegen aus derselben Stellung
-besser abschneidet.
+**Entscheidungsebene.** Die automatische Deckanalyse liefert auch für
+eigene Listen Hinweise aus Kartenrollen, Fähigkeiten und Kombinationen.
+Planmodule stellen ausführbare Wege bereit. Die Metaebene vergleicht
+etwa die Finanzierung einer Wertung mit dem Schutz der Zentrale und
+dem Aufbau einer Reserve. Sie berücksichtigt Folgekosten, beobachtete
+Runner-Mittel und bestehende Bindungen. Das gewählte Modul führt den
+gebundenen Weg aus. Die [gemeinsame Planwahl](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
+bleibt der Ort für den Vergleich. Die [gepaarte Studie](#gepaarte-strategiewahl)
+prüft dort den zusätzlichen Nutzen der Modelle.
 
 ## Fünf große Entwicklungsschritte
 
 [Gemeinsame Planwahl](#ergebnis-des-ersten-großen-schritts),
-[deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts)
+[deterministische Bewertung](#ergebnis-des-zweiten-großen-schritts),
 [Trainingsbeispiele](#ergebnis-des-dritten-großen-schritts) und der
 [erste Modellvergleich](#ergebnis-des-vierten-großen-schritts)
 sind abgeschlossen. Der [Folgeversuch auf neuen Deckfamilien](#aufgabenwahl-auf-neuen-deckfamilien)
@@ -4235,7 +4255,7 @@ ist bei einem einzigen Siegerwechsel offen. Die drei Paarungen mit
 Syd enthalten die einzige zusätzliche gewonnene Partie. Der Stand
 der regulären Corp bleibt unverändert.
 
-Der nächste Vergleich sollte für dieselbe vollständige Stellung
+Der [anschließende Vergleich](#gepaarte-strategiewahl) sollte für dieselbe vollständige Stellung
 mindestens zwei zulässige Wege ab dem ersten abweichenden Schritt
 durchspielen. Besonders geeignet sind die Wahl zwischen Wertung
 und Absicherung bei sechs Runner-Punkten und die letzte bezahlbare
@@ -4276,6 +4296,35 @@ python -B -X utf8 "$studie/daten.py"
 Die separate Nachprüfung verwendet auf `6382c74066`
 `node --import tsx "$studie/nachlauf.cjs" 32 9 5 4` und
 `node --import tsx "$studie/fortbudget.cjs"`.
+
+## Gepaarte Strategiewahl
+
+In der [Vorstudie](#planbarkeit-und-verbleibende-wertungszüge) veränderte
+das Netz in 24 Vergleichen Zahlenwerte und keinen ausgeführten Befehl.
+Für die Folgestudie wurde deshalb der Unterschied zweier ausgespielter
+Wege zum Lernziel. Im Training weicht die zweite Partie an genau einer
+freien Entscheidung gezielt ab. Der Runner kann danach frei reagieren.
+Von 200 Starts ergaben 172 ein gültiges Paar. 149 behielten den Sieger,
+sechs kippten zugunsten und 17 zulasten der Corp. Die 23 Wechsel messen
+die Wirkung der ausgewählten Alternativen vor dem Modelltraining.
+
+Im unabhängigen Vergleich wirkten die eingefrorenen Modelle wiederholt
+auf freie Entscheidungen mit vollständig bewerteten Zugenden. Beide
+ergänzten denselben deterministischen Planvergleich um höchstens zwölf
+Bewertungspunkte je Angebot. Die Referenz war diese experimentelle
+Konfiguration. Ein eigener Vergleich mit der regulären KI steht vor
+einer Einsatzentscheidung noch aus.
+
+Die [Ergebnisse](../../runbooks/corp-paired-evaluation-v2-results.md)
+weisen 23 Partien mit abweichendem Befehl für das lineare Modell und
+19 für das Netz aus. Bei beiden zusätzlichen linearen Siegen war die
+erste Abweichung ein Credit anstelle einer Installation. Die späteren
+Entscheidungen waren frei. Daraus folgt kein allgemeiner Creditbonus.
+Die zwei verlorenen neuronalen Partien begannen ihre Abweichung mit
+einer anderen Installation. Für die nächste Studie haben breitere
+Deckabdeckung und mehr aussagekräftige Wahlstellen Vorrang vor einem
+größeren Netz. Die [Einsatzentscheidung](#7-einsatzentscheidung)
+bleibt separat.
 
 ## 5. Beobachtung im Selbstspiel
 
@@ -4397,6 +4446,12 @@ aus Runner-Sicht neu entworfen werden.
 
 ## Übergabe und Ablage
 
+Für einen neuen Chat führt der [Einstieg](#einstieg-für-die-fortsetzung)
+zum letzten abgeschlossenen Versuch. Die lokale Kurzfassung liegt im
+Hauptcheckout unter `data/local/learned-evaluation/Stand.md`. Die
+[Reproduktion](../../runbooks/corp-paired-training.md#reproduktion)
+benennt die gebundenen Quellstände und die Trennung von V1 und V2.
+
 - **Gemeinsame Planwahl, Schritt 1** im Hauptcheckout unter
   `data/local/learned-evaluation/corp-metaebene-20261214/Stand.md`
   und `docs/Berichte/2026-12-15_NETGRID-Lernende-Corporation-Metaebene.html`.
@@ -4491,7 +4546,10 @@ aus Runner-Sicht neu entworfen werden.
   bleiben außerhalb der Pilot- und Prüfbestände.
 - **Je Versuch** unter `data/local/` einen eigenen unversionierten Ordner für
   Manifest, Prüfsummen, Datentrennung, Modellspezifikation und Messergebnisse
-  vorsehen. Rohdaten, Gewichte und private Nachweise bleiben lokal.
+  vorsehen. Rohdaten und private Nachweise bleiben außerhalb von Git.
+  Für den gepaarten Versuch sind die [eingefrorenen Modellparameter](../../runbooks/corp-paired-training-models.json)
+  zusammen mit Manifest und aggregierten Ergebnissen versioniert.
+  Andere Gewichte bleiben standardmäßig lokal.
   Paarungsberichte gehören nach `docs/Berichte/`. Für vollständige Serien
   gelten [Registry und Sicherung](../../runbooks/ai-selfplay-evidence-registry.md).
   Trainingszeilen und kontrollierte Zweige zählen nicht als neue Wertungsspiele.

@@ -7,7 +7,13 @@ bleibt fachlich führend. Ausgangspunkt:
 
 ## Start und Fortsetzung
 
-Aus einem Checkout des Ergebnisbranches mit Node 24 und pnpm 10.33.2:
+Dieser Ablauf beschreibt das historische Training und die erste Prüfung.
+Die [Prüfung V2](corp-paired-evaluation-v2.md) ist abgeschlossen.
+Für eine Wiederholung den [passenden Quellstand](corp-paired-training.md#reproduktion)
+auschecken. Der Checkpoint-Test prüft auch die Bindung an die damaligen
+Pakete und Daten.
+
+Für die ursprüngliche Umgebung gelten Node v24.24.0 und pnpm 10.33.2.
 
 ```sh
 corepack pnpm install --frozen-lockfile

@@ -7,6 +7,10 @@ Gewichten, Modellwirkung, Engine oder regulärer KI. Es wird nicht nachtrainiert
 
 ## Ablauf
 
+Die [Prüfung ist abgeschlossen](corp-paired-evaluation-v2-results.md).
+Vor einer Wiederholung den [gebundenen Quellstand](corp-paired-training.md#reproduktion)
+auswählen. Die Versionsprüfung sperrt abweichende Pakete und Daten.
+
 Node v24.24.0 und pnpm 10.33.2. Vor dem ersten Ergebnis festgelegt:
 600 Aktionen pro Partie, 420 Sekunden Worker-Walltime **je Einzelpartie**
 (vorher für alle drei zusammen), 400 MiB V8 Old Space, 4 MiB V8 Semi-Space
@@ -54,6 +58,8 @@ Angebote auf ihren tatsächlich gespielten Befehl gebunden sind.
 Ein fehlender oder in der Struktur abweichender Beleg bleibt ein Ausschluss.
 
 ## Nächste Trainingsgeneration (nur Vorschlag)
+
+Die offenen Entscheidungen stehen im [Versuchsplan](corp-paired-training.md#nächste-trainingsgeneration).
 
 Die beobachteten 23 Siegerwechsel in 172 gültigen Paaren sind zu wenig
 für viele neue Freiheitsgrade; sie sind auch keine Zufallsstichprobe aller
