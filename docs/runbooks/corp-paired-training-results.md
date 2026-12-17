@@ -157,3 +157,14 @@ Blockprüfsumme ist
 `d2512ddfe724a8d1601b7a6ae6d07b5195b86de93f7026ae021c19ba9f31d386`.
 Alle 40 Startdateien wurden extern privat gesichert und bytegenau mit
 dem unveränderten Runner zurückgeprüft. Block 3 läuft.
+
+Dritter vollständiger Block: Stand **60 von 200** Trainingsstarts,
+112 nativ gespielte, replay-geprüfte Partien, 52 gültige Paare und
+8 Starts ohne geeignete Alternative. Vier Paare wechselten den
+Sieger, zwei zugunsten und zwei zulasten der Corp. Block 3 umfasste
+37 Partien und 17 gültige Paare; kumulierte Workerzeit rund 20 Minuten,
+Blockprüfsumme
+`07927ba8f7f6226ea380567aec885528121f994e168428b35ad43ba775e2d7e3`.
+Alle 60 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Block 4 läuft; die Beobachtungen sind keine
+vergleichende Spielstärkeevaluation.
