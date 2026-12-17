@@ -331,6 +331,8 @@
       "requestUndo": "Request undo",
       "hideMatchStatus": "Active game: hide status",
       "showMatchStatus": "Active game: show status",
+      "showTopbar": "Show NETGRID bar",
+      "hideTopbar": "Hide NETGRID bar",
       "cycleChronicle": "Chronicle: {current}. Switch to {next}.",
       "chronicleWidths": {
         "off": "Off",

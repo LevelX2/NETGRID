@@ -28,36 +28,11 @@
   gap: 2px;
 }
 
-.previewTitleLine,
 .sectionTitleLine {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.previewTitleLine {
-  align-items: start;
-  margin-bottom: 8px;
-}
-
-.cardPreviewPanel.collapsed .previewTitleLine {
-  margin-bottom: 0;
-}
-
-.previewTitleLine h2,
-.previewTitleLine p {
-  margin: 0;
-}
-
-.previewControls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.previewToggle {
-  flex: 0 0 auto;
 }
 
 .cardDisplaySelector {
