@@ -625,6 +625,9 @@ function pendingChoiceHost(
     },
     turn: {
       ...overrides.turn,
+      resolveRunnerConnectionUpkeep:
+        overrides.turn?.resolveRunnerConnectionUpkeep ??
+        unexpected("resolveRunnerConnectionUpkeep"),
       resolveCorpStartOfTurnOrderChoice: unexpected(
         "resolveCorpStartOfTurnOrderChoice",
       ),

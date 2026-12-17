@@ -22,7 +22,7 @@ const setRdLength = (
   f: ReturnType<typeof runnerNegotiationFixture>,
   count: number,
 ) => {
-  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - count);
+  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - count, "system");
   return f.start.corp.rd.slice(0, 6);
 };
 
