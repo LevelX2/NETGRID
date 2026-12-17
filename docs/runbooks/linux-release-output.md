@@ -153,8 +153,9 @@ einer Erneuerung neu. Für die Funktionsprüfung
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
 Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
-schreibgeschützt in `images-11717` und für Maintenance Window und Repeat
-Intrusion Patterns in `images-11793`. Die Laufzeitdaten unter
+schreibgeschützt in `images-11717`, für Maintenance Window in `images-11793`,
+für Repeat Intrusion Patterns in `images-12011` und für Chrysalid Matrix in
+`images-12071`. Die Laufzeitdaten unter
 `/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
@@ -163,10 +164,15 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11821` aus `3c3ffed61`. Anmeldeseite und
-nginx-Konfiguration entsprechen weiterhin `/opt/netgrid/private-access-11793`.
-Das vorherige Paket `11815` aus `e4964a14c` liegt als Rückkehrversion bereit.
-Beide Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
+Der öffentliche Stand ist Build `12071` aus `b6176b3ea`. Das vorherige
+Paket `12011` aus `fb59cf313` liegt als Rückkehrversion bereit. Beide
+Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
+Bei einer Rückkehr zusammen mit `current` auch den Link
+`/var/lib/netgrid/card-images/generated-chrysalid-matrix` auf
+`/opt/netgrid/images-12011/generated-chrysalid-matrix` zurückstellen.
+Nach einem Wechsel beide Sprachen über die Kartenbild-API gegen die
+SHA-256-Werte im zum Build gehörenden Bildmanifest prüfen.
+
 Im isolierten Test als Gastgeber unter „Spiel“ die Lobby einklappen.
 Die kompakte Zeile enthält „Gegen KI spielen“. Die Angabe zur Seitenwahl
 erscheint nur in der aufgeklappten Lobby. Im KI-Tab „Lobby öffnen“ und
