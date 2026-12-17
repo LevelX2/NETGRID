@@ -224,6 +224,12 @@ export type RunState = {
   centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
+  /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
+  accessedIceInstallation?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    used?: true;
+  };
   /** One central breach; counts are committed only when that breach opens. */
   cyberpunkBreach?: {
     serverId: "hq" | "rd";

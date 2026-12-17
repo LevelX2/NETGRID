@@ -1,3 +1,4 @@
+import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
 import { sanitizeCounterSabotageOption } from "./counter-sabotage-choice";
 import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
 import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
@@ -466,24 +467,72 @@ export function sanitizeVisibleChoiceRequest(
         };
       }
       if (choice.source === "runner_start.connection_upkeep") {
-        const {targetDefinitionId,targetCardInstanceId,optionKind,amount}=option.metadata??{};
-        const source = ownRig.find(c=>c.known && c.instanceId===choice.sourceCardInstanceId &&
-          c.definitionId===choice.sourceCardDefinitionId);
-        if (!source || playerViewSide!=="runner" || choice.side!=="runner" ||
-            choice.stateVersion!==playerViewStateVersion) throw Error("invalid_connection_upkeep_source");
-        if (option.id==="take_tag") {
-          if (value!=="take_tag" || optionKind!=="take_tag" || amount!==1)
+        const { targetDefinitionId, targetCardInstanceId, optionKind, amount } =
+          option.metadata ?? {};
+        const source = ownRig.find(
+          (c) =>
+            c.known &&
+            c.instanceId === choice.sourceCardInstanceId &&
+            c.definitionId === choice.sourceCardDefinitionId,
+        );
+        if (
+          !source ||
+          playerViewSide !== "runner" ||
+          choice.side !== "runner" ||
+          choice.stateVersion !== playerViewStateVersion
+        )
+          throw Error("invalid_connection_upkeep_source");
+        if (option.id === "take_tag") {
+          if (value !== "take_tag" || optionKind !== "take_tag" || amount !== 1)
             throw Error("invalid_connection_upkeep_tag");
-          metadata={...metadata,optionKind,amount};
+          metadata = { ...metadata, optionKind, amount };
         } else {
-          const target=ownRig.find(c=>c.known && c.type==="resource" &&
-            c.instanceId===targetCardInstanceId && c.definitionId===targetDefinitionId &&
-            c.subtypes?.includes("connection"));
-          if (!target || !isCardDefinitionId(targetDefinitionId) || typeof targetCardInstanceId!=="string" ||
-              option.id!==`trash:${targetCardInstanceId}` || value!==targetCardInstanceId || optionKind!=="trash_connection")
+          const target = ownRig.find(
+            (c) =>
+              c.known &&
+              c.type === "resource" &&
+              c.instanceId === targetCardInstanceId &&
+              c.definitionId === targetDefinitionId &&
+              c.subtypes?.includes("connection"),
+          );
+          if (
+            !target ||
+            !isCardDefinitionId(targetDefinitionId) ||
+            typeof targetCardInstanceId !== "string" ||
+            option.id !== `trash:${targetCardInstanceId}` ||
+            value !== targetCardInstanceId ||
+            optionKind !== "trash_connection"
+          )
             throw Error("invalid_connection_upkeep_target");
-          metadata={...metadata,optionKind,targetDefinitionId,targetCardInstanceId};
+          metadata = {
+            ...metadata,
+            optionKind,
+            targetDefinitionId,
+            targetCardInstanceId,
+          };
         }
+      }
+      if (
+        choice.source === ACCESSED_ICE_INSTALLATION &&
+        playerViewSide === "runner" &&
+        choice.side === "runner"
+      ) {
+        const { targetDefinitionId, targetServerId, creditCost } =
+          option.metadata ?? {};
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(targetDefinitionId) ||
+          !targetServerId ||
+          !servers.some((s) => s.id === targetServerId) ||
+          creditCost !== 0
+        )
+          throw Error("accessed_ice_installation_option_unbound");
+        metadata = {
+          ...metadata,
+          targetDefinitionId,
+          targetServerId,
+          creditCost,
+        };
       }
       if (choice.source === "runner_start.ordered_program_upkeep") {
         const { targetDefinitionId, creditCost } = option.metadata ?? {};
@@ -506,26 +555,64 @@ export function sanitizeVisibleChoiceRequest(
           throw Error("invalid_ordered_program_upkeep_option");
         metadata = { ...metadata, targetDefinitionId, creditCost };
       }
-      if (choice.source === "corp.paid_rd_maintenance_search" && playerViewSide === "corp" && choice.side === "corp") {
+      if (
+        choice.source === "corp.paid_rd_maintenance_search" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp"
+      ) {
         const definitionId = option.metadata?.targetDefinitionId;
-        if (choice.stateVersion !== playerViewStateVersion || typeof value !== "string" ||
-            option.id !== `card_${value}` || !isCardDefinitionId(definitionId))
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          option.id !== `card_${value}` ||
+          !isCardDefinitionId(definitionId)
+        )
           throw Error("paid_rd_maintenance_dto_unbound");
         metadata = { ...metadata, targetDefinitionId: definitionId };
       }
-      if (choice.source === "corp.paid_same_title_multicompile" && playerViewSide === "corp" && choice.side === "corp") {
-        if (choice.stateVersion !== playerViewStateVersion) throw Error("multicompile_dto_stale");
+      if (
+        choice.source === "corp.paid_same_title_multicompile" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp"
+      ) {
+        if (choice.stateVersion !== playerViewStateVersion)
+          throw Error("multicompile_dto_stale");
         if (option.id === "commit") {
-          if (value !== false || !isNonNegativeSafeInteger(option.metadata?.amount) || option.metadata!.amount! < 1)
+          if (
+            value !== false ||
+            !isNonNegativeSafeInteger(option.metadata?.amount) ||
+            option.metadata!.amount! < 1
+          )
             throw Error("multicompile_dto_commit_unbound");
           metadata = { ...metadata, amount: option.metadata!.amount! };
         } else {
-          const { targetServerId, targetDefinitionId, targetCardInstanceId, creditCost } = option.metadata ?? {};
-          if (!targetServerId || typeof value !== "string" || value !== targetCardInstanceId ||
-              !isCardDefinitionId(targetDefinitionId) || !isNonNegativeSafeInteger(creditCost) ||
-              !context.ownGrip.some(c => c.known && c.instanceId === targetCardInstanceId && c.definitionId === targetDefinitionId))
+          const {
+            targetServerId,
+            targetDefinitionId,
+            targetCardInstanceId,
+            creditCost,
+          } = option.metadata ?? {};
+          if (
+            !targetServerId ||
+            typeof value !== "string" ||
+            value !== targetCardInstanceId ||
+            !isCardDefinitionId(targetDefinitionId) ||
+            !isNonNegativeSafeInteger(creditCost) ||
+            !context.ownGrip.some(
+              (c) =>
+                c.known &&
+                c.instanceId === targetCardInstanceId &&
+                c.definitionId === targetDefinitionId,
+            )
+          )
             throw Error("multicompile_dto_hq_route_unbound");
-          metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
+          metadata = {
+            ...metadata,
+            targetServerId,
+            targetDefinitionId,
+            targetCardInstanceId,
+            creditCost,
+          };
         }
       }
       if (
@@ -582,7 +669,8 @@ export function sanitizeVisibleChoiceRequest(
       }
       if (
         choice.source === "corp.program_install_software_marker" &&
-        playerViewSide === "corp" && choice.side === "corp" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
         option.id === "mark"
       ) {
         const definitionId = option.metadata?.targetDefinitionId;
@@ -626,7 +714,12 @@ export function sanitizeVisibleChoiceRequest(
               : {}),
           };
       }
-      metadata = sanitizeCounterSabotageOption(context, option, value, metadata);
+      metadata = sanitizeCounterSabotageOption(
+        context,
+        option,
+        value,
+        metadata,
+      );
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

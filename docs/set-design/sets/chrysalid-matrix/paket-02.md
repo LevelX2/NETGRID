@@ -260,6 +260,7 @@ vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.
 | CM-C011 | 1011 | `chrysalid_matrix_cm-c011` | Die Faust im Glas / A Fist in the Jar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c011.png) |
 | CM-R013 | 1050 | `chrysalid_matrix_cm-r013` | Fest verdrahtet / Hardwired Customization | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png) |
 | CM-R021 | 1058 | `chrysalid_matrix_cm-r021` | Aubrey, Cowboy in Ausbildung / Aubrey, Apprentice Cowboy | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r021.png) |
+| CM-R022 | 1059 | `chrysalid_matrix_cm-r022` | Markus, Sysop in Ausbildung / Markus, Apprentice Sysop | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r022.png) |
 | CM-R024 | 1061 | `chrysalid_matrix_cm-r024` | Schulleiter der Wilson Memorial Academy / Headmaster, Wilson Memorial Academy | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r024.png) |
 
 CM-R013: Eine zusätzliche, an die installierte Quelle gebundene
@@ -301,3 +302,16 @@ Ziele, entsteht kein bezahltes Angebot. Wird der Marker durch den
 ersten der drei Runs erzeugt, bleiben dessen Folgen bestehen und
 die unerfüllbaren übrigen Runs verfallen explizit ohne weitere
 Aktion oder zusätzlichen Creditverbrauch.
+
+CM-R022: Der dauerhafte Stärkeabzug bezahlt eine konkrete
+Run-Aktion für HQ oder F&E; sie kann sofort oder später im
+selben Zug genutzt werden. Andere Aktionsarten, andere Ziele
+und Nutzung in späteren Zügen sind ausgeschlossen. Unter
+Stärke null wird der betroffene Breaker entfernt, ohne den
+bereits korrekt bezahlten Run zu stornieren. Nach Erfolg
+kann der Runner genau ein tatsächlich zugegriffenes ICE
+auswählen, das die Korp am gewählten bestehenden Fort ohne
+Installation- und Rez-Kosten installiert und rezzt. Ein
+nicht gewähltes ICE bleibt zurück; verdeckte Zugriffsdaten
+werden erst mit der tatsächlichen öffentlichen Installation
+offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.

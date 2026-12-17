@@ -211,6 +211,10 @@ export function runnerActionDispositions(
       evidenceCode,
     });
   };
+  for (const action of input.legalActions) {
+    if (action.payload?.runnerAbility === "bank_strength_marker_central_run")
+      add(action.actionId, "runner.pressure_central", "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying");
+  }
   addRunnerCoverageMemoryDispositions(domain, add);
   const remoteIncomePreparation = new Set(
     domain.remoteContests.flatMap((s) =>

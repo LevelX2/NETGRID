@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 53,
+  "setRevision": 54,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -72,7 +72,8 @@
     "chrysalid_matrix_cm-r013",
     "chrysalid_matrix_cm-c011",
     "chrysalid_matrix_cm-r021",
-    "chrysalid_matrix_cm-r024"
+    "chrysalid_matrix_cm-r024",
+    "chrysalid_matrix_cm-r022"
   ],
   "assets": [
     {
@@ -1119,6 +1120,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original 16:9 horizontal WIDESCREEN full-bleed artwork, native around 1672 by 941 pixels, no words. A fictional stern older academy headmaster with cropped salt-and-pepper beard and a full dark blazer is a towering silhouette behind a hilariously enormous sloping wood desk in a retro-1996 imaginary school. He bends forward rather than poses, pointing a stubby brass pen at a tight central group of visibly distinct branching route tubes (three: round, rectangular, and ribbed) sunk in the desk. Student is not shown. Pen gesture, baffled eyebrow and three visually separate tube entrances all stay within x28–72%, y30–76%, important outlines below the upper quarter; architecture continues naturally past the cutaway sides and top. Use a handmade stage-front theatrical CARDBOARD SHADOWBOX: crisp squared shapes built from hand-painted card and wooden props, deliberately exaggerated perspective with a huge foreground desk, satin slate/petrol walls against dusty ocher footlight and muted golden hardware. No screens, labels, handwriting, text-like scratches, academic crest/logo, numbers, card frame, border, caption, title or watermark. Design is entirely original and evocative of the 1990s, not an existing card remake."
+    },
+    {
+      "id": "cm-r022",
+      "cardId": "card:cm-r022",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r022",
+      "title": {
+        "de": "Markus, Sysop in Ausbildung",
+        "en": "Markus, Apprentice Sysop"
+      },
+      "file": "chrysalid_matrix_cm-r022.png",
+      "sha256": "d3589c54112398afc013fa841c1885c57981829c96ca196c8e07b1c87292f90c",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original widescreen 16:9 horizontal full-bleed art image (native approximately 1672 by 941), 1990s fictional cyberpunk with tactile analogue equipment. Seen almost straight down from above a narrow spiraling maintenance oubliette: a stout bespectacled adult sysop trainee in oversized quilted work clothes kneels awkwardly on an upper stair edge and hands a frosty rectangular CPU block down to one small open, obviously suit-cuffed glove extended from a lower landing. The two forearms, the visible condensation and clearly distinctive frosty transfer object create one emphatic stepped diagonal in x30–70%, y35–78%, both hands near enough to read when cropped. Big rounded glasses and apologetic focused pose, no identical faces or framing to previous cards. Layered rendered graphite on warm kraft, heavy china-white dry chalk lighting metallic ice with a deep muted plum shaft and desaturated brick accents; physical scuffed analog rails and curved stair walls extend to the very top and side edges, no blank band or artificial framing. No writing or stamps on block, paper or clothes, no signage, iconography, logo, numbers, interface, card frame, title, watermark or copying other art."
     }
   ]
 }

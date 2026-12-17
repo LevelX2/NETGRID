@@ -7,6 +7,7 @@ import {
   assertRunnerDistinctFortProgrammeRun,
   consumeRunnerDistinctFortProgrammeRun,
 } from "./runner-distinct-fort-programme";
+import { payStrengthMarkerCentralRun } from "./strength-marker-central-run";
 import {
   isCardDefinitionId,
   type CardInstanceId,
@@ -35,6 +36,7 @@ export type StartRunActionExecutionHost = {
     ensureRunnerTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>;
   };
   run: {
+    sweepNegativeInstalledBreakers?: (action: LegalAction) => void;
     startRun: (
       serverId: Exclude<ServerId, "new_remote">,
       legalAction: LegalAction,
@@ -160,6 +162,13 @@ export function executeStartRunAction(
     ].sort();
     host.state.runner.clicks += 1;
   }
+  const accessedIceInstallation = payStrengthMarkerCentralRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
+  if (accessedIceInstallation)
+    host.run.sweepNegativeInstalledBreakers?.(legalAction);
   if (endTurnRunPair) {
     markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
   } else if (distinctFortRun) {
@@ -176,14 +185,16 @@ export function executeStartRunAction(
       if (bodyweightExtraRunPending)
         flags.successfulRunExtraRunUsedThisTurn = true;
     }
-  } else {
+  } else if (!accessedIceInstallation) {
     host.payment.spendRunnerClick();
   }
   const startRunOptions =
     legalAction.payload?.multiServerSuccessSequenceRun === true &&
     pendingSequence
       ? { activeSequence: pendingSequence }
-      : undefined;
+      : accessedIceInstallation
+        ? { accessedIceInstallation }
+        : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,

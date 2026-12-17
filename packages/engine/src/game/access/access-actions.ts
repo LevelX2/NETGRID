@@ -103,6 +103,11 @@ export type RunnerAccessActionBuildResult = {
 export function buildRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
+  if (host.state.run?.accessedIceInstallation && host.state.run.accessedCardId)
+    return { handled: true, legalActions: [host.actions.buildLegalAction(
+      "runner", "decline_trash", "Zugriff ohne Stehlen oder Trash beenden", "game_rule", [],
+      { accessedIceInstallRunNoStealTrash: true },
+    )] };
   const base = buildOrdinaryRunnerAccessActions(host);
   if (!runnerMayTrashAccessedCorpCards(host.state))
     return {

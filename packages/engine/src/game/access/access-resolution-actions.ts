@@ -69,6 +69,12 @@ export function handleAccessExecution(
   ) {
     return { handled: false };
   }
+  if (host.state.run?.accessedIceInstallation) {
+    if (legalAction.type === "steal_agenda" || legalAction.type === "trash_accessed_card")
+      throw Error("accessed_ice_installation_run_prohibits_accessed_card_steal_or_trash");
+    if (legalAction.type === "decline_trash" && host.state.run.accessedCardId)
+      return completeCurrentBreachAccess(host, "declined", legalAction);
+  }
   switch (legalAction.type) {
     case "access_card":
       return accessCurrentCard(host, legalAction);

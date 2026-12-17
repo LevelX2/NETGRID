@@ -1,3 +1,4 @@
+import { startAccessedIceInstallation } from "./accessed-ice-installation";
 import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import type {
   CardDefinition,
@@ -462,6 +463,7 @@ export function completeCurrentBreachAccess(
     };
     host.state.run = completedRun;
     if (
+      startAccessedIceInstallation(host.state) ||
       host.run.startPostAccessInstalledProgramChoice(completedRun, legalAction)
     )
       return {

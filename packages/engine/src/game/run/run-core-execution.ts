@@ -34,6 +34,7 @@ import { loadRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits
 export type StartRunOptions = Pick<
   RunState,
   | "freeTrashAccessZones"
+  | "accessedIceInstallation"
   | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
@@ -201,6 +202,9 @@ export function startRun(
     accessCount: effectiveAccessCount,
     ...(options?.cyberpunkBreach
       ? { cyberpunkBreach: { ...options.cyberpunkBreach } }
+      : {}),
+    ...(options?.accessedIceInstallation
+      ? { accessedIceInstallation: { ...options.accessedIceInstallation } }
       : {}),
     ...(options?.freeTrashAccessZones?.length
       ? { freeTrashAccessZones: options.freeTrashAccessZones.slice() }

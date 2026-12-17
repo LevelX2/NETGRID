@@ -126,12 +126,16 @@ export function shouldSuppressChronicleEventItem(
   if (
     isCardDefinitionId(payload.hqOperationReviewSource) ||
     isCardDefinitionId(payload.discardPriceHqSource) ||
-    (isCardDefinitionId(payload.rootSupportSourceDefinitionId) && typeof payload.rootSupportStatus === "string")
+    (isCardDefinitionId(payload.rootSupportSourceDefinitionId) &&
+      typeof payload.rootSupportStatus === "string")
   )
     return false;
   if (isCardDefinitionId(payload.criticalPathSourceDefinitionId)) return false;
   if (isCardDefinitionId(payload.multicompileSourceDefinitionId))
-    return payload.multicompileStatus === "planning" || payload.multicompileStatus === "settling";
+    return (
+      payload.multicompileStatus === "planning" ||
+      payload.multicompileStatus === "settling"
+    );
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
@@ -260,6 +264,8 @@ export function shouldSuppressChronicleEventItem(
   if (
     typeof payload.runnerEndRunPairReceipt === "string" ||
     payload.runnerEndRunPairCompleted === true ||
+    payload.accessedIceInstallation !== undefined ||
+    payload.strengthMarkerCentralRun !== undefined ||
     typeof payload.counterSabotageStep === "string" ||
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||
@@ -332,7 +338,8 @@ export function shouldSuppressChronicleEventItem(
       return false;
     if (typeof payload.selectiveVirusRemovalStage === "string") return false;
     if (typeof payload.iceTrashAttemptResult === "string") return false;
-    if (typeof payload.scoredAgendaHostedOperationStage === "string") return false;
+    if (typeof payload.scoredAgendaHostedOperationStage === "string")
+      return false;
     if (
       typeof payload.licenseBreakerTrashDecision === "string" ||
       typeof payload.licenseFreeHardwareInstallDecision === "string"
@@ -414,7 +421,11 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   );
 }
 
-function chronicleEndedSide(event: PublicGameEvent, actionType: string, actor: Side): Side | undefined {
+function chronicleEndedSide(
+  event: PublicGameEvent,
+  actionType: string,
+  actor: Side,
+): Side | undefined {
   if (event.publicPayload.runnerEndRunPairTurnClosed === true) return "runner";
   if (event.publicPayload.runnerEndRunPairReceipt === "paid") return;
   return actionType === "end_turn" ? actor : undefined;
@@ -455,7 +466,11 @@ export function chronicleTurnNumberByEventId(
 
     numbers[event.eventId] = activeTurnNumber;
 
-    const ending: Side | undefined = chronicleEndedSide(event, actionType, actor);
+    const ending: Side | undefined = chronicleEndedSide(
+      event,
+      actionType,
+      actor,
+    );
     if (ending) {
       if (activeSide !== ending) activeSide = ending;
       justEndedTurn = { side: ending, turnNumber: activeTurnNumber };

@@ -7,6 +7,11 @@ import {
   forcedRunnerDistinctFortProgrammeActions,
   runnerDistinctFortProgrammeActions,
 } from "../run/runner-distinct-fort-programme";
+import {
+  hasStrengthMarkerCentralRun,
+  strengthMarkerCentralRunActions,
+  strengthMarkerPreparationActions,
+} from "../run/strength-marker-central-run";
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
@@ -618,7 +623,8 @@ export function buildRunnerMainActions(
   if (
     !hasClicks &&
     !bonusRunPending &&
-    unusedRunOnlyActionSourceIds.length === 0
+    unusedRunOnlyActionSourceIds.length === 0 &&
+    !hasStrengthMarkerCentralRun(state)
   ) {
     actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
@@ -1496,6 +1502,8 @@ export function buildRunnerMainActions(
           0,
         )
       : 0;
+  if (!bodyweightExtraRunPending && !nextSequenceServerId)
+    actions.push(...strengthMarkerPreparationActions(state, action));
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1552,6 +1560,23 @@ export function buildRunnerMainActions(
           ),
         );
       }
+    }
+    if (
+      serverRunAllowed &&
+      !bodyweightExtraRunPending &&
+      !nextSequenceServerId &&
+      (runStartTaxCredits === 0 || availableRunCredits() >= runStartTaxCredits)
+    ) {
+      actions.push(
+        ...strengthMarkerCentralRunActions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+      );
     }
     for (const sourceCardId of unusedRunOnlyActionSourceIds) {
       const sourceDefinition = definitionFor(state, sourceCardId);
@@ -1670,11 +1695,18 @@ export function buildRunnerMainActions(
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
   }
-  const filteredActions = filterActionsForRestrictedExtraActions(
+  const eligibleActions = filterActionsForRestrictedExtraActions(
     state,
     "runner",
     actions,
   );
+  const filteredActions = eligibleActions.some(
+    (offer) =>
+      offer.type === "start_run" &&
+      offer.payload?.strengthMarkerStoredGrant === true,
+  )
+    ? eligibleActions.filter((offer) => offer.type !== "end_turn")
+    : eligibleActions;
   if (!bodyweightExtraRunPending && !optionalBonusRunPending)
     return bindOnPlayInstalledCardCostOffers(state, filteredActions);
 

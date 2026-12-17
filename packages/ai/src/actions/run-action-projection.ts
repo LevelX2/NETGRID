@@ -254,7 +254,10 @@ export function projectInternalRunnerRunActions(
       "damagePreventionPool",
     ]);
     const corpRezCostSurcharge = corpRezCostSurchargeForRunAction(action);
-    const accessReplacement = runAccessReplacement(action, makeRun);
+    const accessReplacement = sourceCardId && action.payload?.runnerAbility === "strength_marker_central_run" &&
+      planningCardByDefinitionId(sourceCardId)?.engine.runnerUtilityLongtail?.kind === "central_run_strength_marker_access_ice_install"
+      ? { accessReplacement: "accessed_ice_installation_no_steal_or_trash" }
+      : runAccessReplacement(action, makeRun);
     const accessReplacementLookCount =
       makeRun?.successfulRunPrivateLookCount ??
       numberPayloadValue(action, ["successfulRunPrivateLookCount"]);

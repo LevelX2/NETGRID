@@ -495,6 +495,13 @@ export function deriveGenericTypedHintOverlay(
     }
   }
 
+  if (engine.runnerUtilityLongtail?.kind === "central_run_strength_marker_access_ice_install") {
+    overlay.effects.push(
+      { kind: "extra_action", scope: "runner", timing: "action", resource: "actions", target: "central_only_run_for_icebreaker_strength_counter", amount: 1 },
+      { kind: "access_replacement", scope: "central", timing: "successful_run", target: "corp_outermost_free_install_rez_of_actually_accessed_ice_no_steal_no_trash", repeatable: false },
+    );
+    overlay.functionSignals.push("run.central_limited_extra_action", "risk.negative_breaker_trash", "access.accessed_ice_installation");
+  }
   const virus = engine.virusCounter;
   if (virus?.addOnSuccessfulRun !== undefined) {
     const successfulRunScope =

@@ -1,4 +1,7 @@
 import { finalizeRunnerEndRunPair } from "../run/runner-end-run-pair";
+import { sweepNegativeInstalledBreakers } from "../run/strength-marker-central-run";
+import { visibleOwnCard } from "../view/card-view";
+import { runnerCurrentEncounterBreakerStrength } from "../run/encounter-actions";
 import { executeInstalledArchivesRecovery } from "../hidden-zone/installed-archives-recovery";
 import { resumeCorpLocalInstallDie } from "../install/corp-local-install-die";
 import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
@@ -624,6 +627,20 @@ export function configureActionRuntimeBootstrap({
               legalAction,
             );
           },
+        );
+        sweepNegativeInstalledBreakers(
+          state,
+          legalAction,
+          (id) =>
+            state.run?.encounteredIceId && state.run.phase === "encounter_ice"
+              ? runnerCurrentEncounterBreakerStrength(
+                  runtimePorts.runnerEncounterActionHostForState(state),
+                  id,
+                  state.run.encounteredIceId,
+                )
+              : visibleOwnCard(state, id).strength,
+          (id) =>
+            runtimePorts.trashRunnerInstalledCardToHeap(state, id, legalAction),
         );
         startUniqueCheckpoint(state, legalAction);
         startRunnerMemoryCheckpointChoice({

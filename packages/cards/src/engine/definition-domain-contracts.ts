@@ -425,6 +425,14 @@ export type CardCorpTrashInstalledRunnerSourceImplementation = {
 
 export type CardRunnerUtilityLongtailImplementation =
   | (AddressableCapabilityContract & {
+      kind: "central_run_strength_marker_access_ice_install";
+      penaltyCounters: 1;
+      activation: "once_per_own_turn";
+      permittedServers: readonly ["hq", "rd"];
+      trashNegativeInstalledBreakers: true;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "pass_unrezzed_ice_bug_counter";
       visibility: "public";
     })

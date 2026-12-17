@@ -3,6 +3,7 @@ import {
   resolveRunnerConnectionUpkeep,
   resumeRunnerConnectionUpkeep,
 } from "../turn/runner-connection-programme";
+import { resolveAccessedIceInstallation } from "../access/accessed-ice-installation";
 import { resolveSuccessfulRunCounterSabotage } from "../run/successful-run-counter-sabotage";
 import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
 import { installCard as executeDeckHostInstallCard } from "../install/install-card";
@@ -1430,6 +1431,24 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveAccessedIceInstallation: (state, action, player) => {
+          resolveAccessedIceInstallation(
+            deps.installCardHost(state),
+            () => deps.rezCardHost(state),
+            action,
+            player,
+          );
+          const run = state.run;
+          const access = deps.accessFlow.accessFlowHost(state);
+          if (
+            run &&
+            !state.pendingChoice &&
+            !state.eventModificationWindow &&
+            !state.winner &&
+            !access.run.startPostAccessInstalledProgramChoice(run, action)
+          )
+            access.run.finishRun(true, action);
+        },
         resolveCorpRootSupportChoice: (state, action, player) =>
           resolveCorpRootSupportChoice(state, action, player, {
             install: () => deps.installCardHost(state),

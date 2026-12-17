@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 69 registriert · 5 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 70 registriert · 4 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 32 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 33 von 37 Karten registriert
 
 ### Programm
 
@@ -652,7 +652,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R022 · Markus, Sysop in Ausbildung / Markus, Apprentice Sysop
 
-**Ressource – Connection** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**Ressource – Connection** · Installation 3 · Uncommon · [ID 1059](../../packages/cards/src/specs/chrysalid-matrix/cm_r022_markus-apprentice-sysop.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** Sobald ein installierter Icebreaker eine negative Stärke hat, trashe ihn.<br>
 Lege einen −1-Stärkemarker auf einen installierten Icebreaker: Erhalte eine Aktion, die du nur für einen Run auf HQ oder F&E nutzen darfst. Ist der Run erfolgreich und greifst du auf dort gespeicherte ICE zu, wähle eine dieser ICE-Karten und ein Datenfort. Du darfst keine Karte trashen oder stehlen, auf die du während dieses Runs zugreifst. Die Korp muss das gewählte ICE kostenlos an der äußersten Position dieses Forts installieren und rezzen. Nutze diese Fähigkeit nur einmal pro Zug und nur in deinem Zug.

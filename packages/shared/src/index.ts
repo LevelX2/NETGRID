@@ -262,6 +262,7 @@ export {
   SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   COUNTER_SABOTAGE_CHOICES,
+  ACCESSED_ICE_INSTALLATION,
   DECK_HOST_SWITCH_CHOICE,
   SELECTIVE_VIRUS_REMOVAL_CHOICE,
   DISCARD_PRICE_HQ_SELECT,
@@ -744,3 +745,5 @@ export {
 } from "./paid-break-countertrace-choice";
 
 export * from "./bad-publicity-response";
+
+export type { RestrictedRunGrantTarget, RunnerRestrictedRunGrant } from "./restricted-run-grant";
