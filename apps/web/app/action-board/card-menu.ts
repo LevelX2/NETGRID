@@ -67,7 +67,59 @@ export function boardCardActionLabel(
 ): string {
   if (
     action.type === "trigger_ability" &&
-    action.payload?.runnerDiscardForRootTrash === true
+    action.payload?.runnerDiscardHardwareSalvage === true
+  ) {
+    const id = action.payload.salvageDiscardDefinitionId;
+    const reward = action.payload.salvageRewardCredits;
+    const discard =
+      typeof id === "number" &&
+      publicCardTitle(id, cardPresentationsById, locale);
+    if (
+      !discard ||
+      typeof reward !== "number" ||
+      !Number.isSafeInteger(reward) ||
+      reward < 0
+    )
+      throw Error("runner_hardware_salvage_menu_unbound");
+    return actionPresentationText(locale, "actionHardwareSalvage", {
+      discard,
+      reward,
+    });
+  }
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerCoreDamageRepair === true
+  ) {
+    const cost = action.costs[0]?.credits;
+    if (typeof cost !== "number" || !Number.isSafeInteger(cost) || cost < 0)
+      throw Error("runner_core_damage_repair_menu_unbound");
+    return actionPresentationText(locale, "actionRepairCoreDamage", { cost });
+  }
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.runnerDiscardPriceInspection === true
+  ) {
+    const id = action.payload.runnerDiscardPriceInspectionTargetDefinitionId;
+    const price = action.payload.runnerDiscardPriceInspectionQuote;
+    const discard =
+      typeof id === "number" &&
+      publicCardTitle(id, cardPresentationsById, locale);
+    if (
+      !discard ||
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price < 0
+    )
+      throw Error("runner_discard_price_hq_label_unbound");
+    return actionPresentationText(locale, "actionRunnerDiscardPriceHq", {
+      discard,
+      price,
+    });
+  }
+  if (
+    action.type === "trigger_ability" &&
+    (action.payload?.runnerDiscardForRootTrash === true ||
+      action.payload?.runnerDiscardForBlackIce === true)
   ) {
     const discardId = action.payload.runnerRootTrashDiscardDefinitionId;
     const targetId = action.payload.runnerRootTrashTargetDefinitionId;
@@ -79,12 +131,18 @@ export function boardCardActionLabel(
       publicCardTitle(targetId, cardPresentationsById, locale);
     if (!discard || !target)
       throw Error("runner_discard_public_root_label_unbound");
-    return actionPresentationText(locale, "actionRunnerDiscardForRoot", {
-      discard,
-      target,
-      price: Number(action.payload.runnerRootTrashDiscardPrice),
-      threshold: Number(action.payload.runnerRootTrashThreshold),
-    });
+    return actionPresentationText(
+      locale,
+      action.payload.runnerDiscardForBlackIce === true
+        ? "actionRunnerDiscardForBlackIce"
+        : "actionRunnerDiscardForRoot",
+      {
+        discard,
+        target,
+        price: Number(action.payload.runnerRootTrashDiscardPrice),
+        threshold: Number(action.payload.runnerRootTrashThreshold),
+      },
+    );
   }
   if (
     action.type === "trigger_ability" &&

@@ -33,7 +33,7 @@ import {
 } from "./post-install-side-effects";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
-type SearchInstallCost = "normal" | "free";
+type SearchInstallCost = "normal" | "free" | "two_reserved_credits";
 type SearchInstallSourceZone = "heap" | "stack";
 type RunnerSearchCardType = "program" | "event" | "hardware" | "resource";
 
@@ -345,6 +345,19 @@ export function startSearchStackInstallActivation(
         id: `card_${cardId}`,
         label: definition.title,
         value: cardId,
+        ...(input.installCost === "two_reserved_credits" && selectable
+          ? {
+              metadata: {
+                optionKind: host.install.canInstallRunnerProgramFromZone(
+                  cardId,
+                  "stack",
+                  input.installCost,
+                )
+                  ? "installable_with_reserve"
+                  : "not_installable_with_reserve",
+              },
+            }
+          : {}),
         ...(!selectable ? { selectable: false } : {}),
       };
     }),
@@ -724,6 +737,10 @@ export function searchStackInstallTargets(
   installCost: SearchInstallCost,
 ): CardInstanceId[] {
   if (filter !== "program") return [];
+  if (installCost === "two_reserved_credits")
+    return host.state.runner.stack.filter(
+      (id) => host.cards.definitionFor(id).type === "program",
+    );
   return runnerProgramInstallFromZoneTargets(host, "stack", installCost);
 }
 

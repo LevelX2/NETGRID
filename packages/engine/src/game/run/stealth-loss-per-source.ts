@@ -16,12 +16,13 @@ import {
 /** One loss per active, public installed Stealth source; not a payment or a choice. */
 export function quoteStealthLossPerSource(
   state: GameState,
-  amountPerSource: number | undefined,
+  amountPerSource: number | "all" | undefined,
 ) {
   if (
-    typeof amountPerSource !== "number" ||
-    !Number.isSafeInteger(amountPerSource) ||
-    amountPerSource <= 0
+    amountPerSource !== "all" &&
+    (typeof amountPerSource !== "number" ||
+      !Number.isSafeInteger(amountPerSource) ||
+      amountPerSource <= 0)
   )
     throw Error("stealth_loss_per_source_unbound");
   return runnerInstalledCardIds(state)
@@ -33,12 +34,13 @@ export function quoteStealthLossPerSource(
         !card ||
         card.controller !== "runner" ||
         !card.faceup ||
-        card.maintenance ||
+        (amountPerSource !== "all" && card.maintenance) ||
         !definition?.subtypes.includes("stealth")
       )
         return [];
       const before = hostedPaymentCredits(state, cardId);
-      const amount = Math.min(before, amountPerSource);
+      const amount =
+        amountPerSource === "all" ? before : Math.min(before, amountPerSource);
       return amount > 0 ? [{ cardId, definition, before, amount }] : [];
     });
 }
@@ -47,7 +49,7 @@ export function resolveStealthLossPerSource(
   state: GameState,
   sourceId: CardInstanceId,
   source: CardDefinition,
-  amountPerSource: number | undefined,
+  amountPerSource: number | "all" | undefined,
   action: LegalAction,
 ): number {
   const losses = quoteStealthLossPerSource(state, amountPerSource);
@@ -60,7 +62,10 @@ export function resolveStealthLossPerSource(
       kind: "counter_change" as const,
       visibility: "public" as const,
       side: "runner" as const,
-      reason: "ice_stealth_source_loss",
+      reason:
+        amountPerSource === "all"
+          ? "breaker_stealth_source_drain"
+          : "ice_stealth_source_loss",
       sourceDefinitionId: source.id,
       sourceTitle: source.title,
       sourceCardInstanceId: sourceId,

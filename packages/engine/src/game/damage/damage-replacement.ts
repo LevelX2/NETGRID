@@ -1,3 +1,9 @@
+import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
+import {
+  recordDeferredDamageRepayment,
+  runnerDamageDeferralSource,
+} from "./turn-end-deferred-damage";
 import type {
   CardDefinition,
   ChoiceRequest,
@@ -78,6 +84,11 @@ export function openReplacementWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
+  if (
+    event.eventType === "damage" &&
+    typeof event.payload.ignoredRunDamage === "number"
+  )
+    return false;
   const candidates = collectReplacementCandidates(state, event).sort(
     compareReplacementCandidate,
   );
@@ -132,6 +143,7 @@ export function collectReplacementCandidates(
 ): ReplacementCandidate[] {
   if (event.eventType !== "damage") return [];
   if (event.payload.cannotBePrevented === true) return [];
+  if (runnerDamageDeferralSource(state, event)) return [];
   const candidates: ReplacementCandidate[] = [];
   const damageAmount = numberPayload(event, "amount");
   const damageType = damageTypePayload(event);
@@ -397,6 +409,9 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }
@@ -408,11 +423,23 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordDeferredDamageRepayment(state, event, {
+      damageType: damageTypePayload(event),
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+    });
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }
   if (isIdentityDonorReplacementCandidate(state, candidate)) {
     resolveIdentityDonorReplacement(state, legalAction, event, candidate);
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }
@@ -492,7 +519,7 @@ export function resolveIdentityDonorReplacement(
     zone: { side: "runner", zone: "heap" },
   };
   const before = state.corp.badPublicity;
-  state.corp.badPublicity += 2;
+  const badPublicityAdded = addRunnerCausedBadPublicity(state, 2, definition.id);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     replacementDecision: "apply",
@@ -506,12 +533,12 @@ export function resolveIdentityDonorReplacement(
     sourceDefinitionId: definition.id,
     cardDefinitionId: definition.id,
     trashedCardDefinitionId: definition.id,
-    badPublicityAdded: 2,
+    badPublicityAdded,
     corpBadPublicityBefore: before,
     corpBadPublicityAfter: state.corp.badPublicity,
     sourceKind: "card",
   };
-  legalAction.resolvedEffects = [
+  if (badPublicityAdded > 0) legalAction.resolvedEffects = [
     ...(legalAction.resolvedEffects ?? []),
     {
       effectId: `${event.eventId}.${cardId}.identity_donor_bad_publicity`,

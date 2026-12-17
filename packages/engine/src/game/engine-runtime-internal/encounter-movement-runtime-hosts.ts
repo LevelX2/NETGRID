@@ -1,3 +1,5 @@
+import { sweepNegativeInstalledBreakers } from "../run/strength-marker-central-run";
+import { visibleOwnCard } from "../view/card-view";
 import {
   type CardInstanceId,
   type GameState,
@@ -424,6 +426,10 @@ export function createEncounterMovementRuntimeHosts(
         ensureRunnerTurnFlags: () => ensureRunnerTurnFlags(state),
       },
       run: {
+        sweepNegativeInstalledBreakers: (action) => sweepNegativeInstalledBreakers(
+          state, action, (id) => visibleOwnCard(state, id).strength,
+          (id) => deps.trashRunnerInstalledCardToHeap(state, id, action),
+        ),
         startRun: (serverId, legalAction, options) =>
           runtime.startRun(state, serverId, undefined, 1, options, legalAction),
         activeRunActionSpendingCapSourceIds: () =>

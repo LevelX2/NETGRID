@@ -1,3 +1,5 @@
+import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
+import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import type {
   RUNNER_RUN_START_EXPOSURE_SOURCE,
   RunnerRunStartExposureQuote,
@@ -14,6 +16,7 @@ import type {
   VisibleEffectiveSubroutine,
 } from "./ice-quotes";
 import type { LegalAction } from "./legal-actions";
+import type { PublicCounterMutationScope } from "./events";
 import type {
   Cost,
   LegalActionPayload,
@@ -30,9 +33,21 @@ import type {
   TraceCorpPaymentSourceOffer,
   TraceCorpPaymentChoice,
 } from "./trace-state";
-import type { Side } from "./game-types";
+import type { CounterType, Side } from "./game-types";
 import type { EventVisibilityClass } from "./event-windows";
 import type { CardCreditGainContinuation } from "./pending-effects";
+
+export type CorpMulticompileStep = {
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  destinationId: ServerId;
+  placedServerId: Exclude<ServerId, "new_remote">;
+  replacementId?: CardInstanceId;
+  installCredits: number;
+  rezCredits: number;
+  rezSignature: string;
+  funding?: import("./corp-ice-rez-payment").CorpIceRezPaymentSelection[];
+};
 
 export type ChoiceKind =
   | "select_option"
@@ -40,10 +55,77 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const SELECTIVE_VIRUS_REMOVAL_CHOICE =
+  "corp.selective_virus_counter_removal";
+/** Four actor-bound steps of the mandatory no-access counter sabotage Prep. */
+export const COUNTER_SABOTAGE_CHOICES = {
+  source: "successful_run.counter_sabotage_source",
+  ice: "successful_run.counter_sabotage_ice",
+  destination: "successful_run.counter_sabotage_destination",
+  fallback: "successful_run.counter_sabotage_fallback",
+} as const;
+
+export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
+
+export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
+  "v120.event_modification.automatic_tag_avoidance";
+
+export const DISCARD_PRICE_HQ_SELECT = "runner.discard_price_hq_select";
+export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
+export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
+  "successful_run.hq_operation_review";
+
+export const ACCESSED_ICE_INSTALLATION = "runner.accessed_ice_installation";
+
 export type ChoicePresentationKey =
+  | "runner_connection_upkeep"
+  | "accessed_ice_installation"
+  | "successful_run_counter_sabotage"
+  | "paid_break_countertrace"
+  | "installed_ice_trash_protection"
+  | "scored_agenda_host_operations"
+  | "negotiated_exchange_amount"
+  | "negotiated_exchange_targets"
+  | "negotiated_exchange_response"
+  | "negotiated_exchange_agenda_targets"
+  | "negotiated_exchange_agenda_response"
+  | "negotiated_exchange_exposure_targets"
+  | "negotiated_exchange_exposure_response"
+  | "negotiated_exchange_virus_amount"
+  | "negotiated_exchange_virus_targets"
+  | "negotiated_exchange_virus_response"
+  | "negotiated_exchange_publicity_amount"
+  | "negotiated_exchange_publicity_response"
+  | "negotiated_exchange_scored_amount"
+  | "negotiated_exchange_scored_response"
+  | "corp_run_start_self_move"
+  | "corp_swapped_ice_rez"
+  | "corp_printed_fort_advance"
+  | "corp_paid_rd_maintenance_search"
+  | "corp_paid_multicompile"
+  | "corp_root_support_install"
+  | "corp_root_support_rez"
+  | "corp_paid_run_subroutine"
+  | "runner_bad_publicity_response"
+  | "random_fort_or_jack_out"
+  | "bad_publicity_trade_amount"
+  | "runner_hardware_reserve_roll"
+  | "runner_ordered_program_upkeep"
+  | "runner_uninstall_two_programs"
+  | "runner_reserved_program_search"
+  | "runner_temporary_connection_search"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
+  | "scored_agenda_runner_response"
+  | "runner_stack_recall"
+  | "selective_virus_counter_removal"
+  | "damage_control_virus_choice"
+  | "damage_control_ice_trash"
+  | "damage_control_bad_publicity"
+  | "corp_install_hq_in_sequence"
+  | "local_install_then_die_install"
+  | "local_install_then_die_advance"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"
@@ -65,7 +147,18 @@ export type ChoicePresentationKey =
   | "spare_part_return"
   | "reserve_trade"
   | "corp_hand_archive_discard"
+  | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
+  | "matched_runner_hand_discard"
+  | "matched_corp_hand_discard"
+  | "private_hq_operation_review"
+  | "runner_territory_upkeep"
+  | "corp_shuffle_rd_after_runner_inspection"
+  | "scored_run_start_tag_toll"
+  | "corp_run_start_counter_rez"
+  | "trash_cybernetics_before_meat_damage"
+  | "discard_price_hq_select"
+  | "discard_price_hq_view"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
@@ -83,8 +176,14 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "installed_breaker_strength_counter"
+  | "resource_control_discard"
+  | "murphy_program_counter_target"
+  | "corp_program_install_software_marker"
   | "installed_breaker_rip_counter"
   | "generic_select_option"
+  | "runner_license_breaker_trash"
+  | "runner_license_hardware_install"
+  | "runner_license_archives_shuffle"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
   | "normal_maintenance_draw"
@@ -105,6 +204,7 @@ export type ChoicePresentationKey =
   | "corp_start_rez"
   | "counter_prevention"
   | "crash_draw"
+  | "deck_host_switch"
   | "damage_prevention"
   | "trash_prevention_targets"
   | "damage_replacement"
@@ -112,6 +212,9 @@ export type ChoicePresentationKey =
   | "expose_fort"
   | "expose_prevention"
   | "extra_draw"
+  | "franchise_mandatory_draw"
+  | "encounter_strength_copy"
+  | "encounter_profile_copy"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"
@@ -212,13 +315,24 @@ export type ChoiceOption = {
   value?: string | number | boolean;
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
+  paidBreakCountertraceQuote?: PaidBreakCountertraceChoiceQuote;
   metadata?: {
     /** Current HQ-discard reward if this option belongs to the selected batch.
      * Nonadditive: the batch receives the maximum once. Choice/source/version
      * bind these actor-visible facts; an unresolved credit replacement has no number. */
     discardCreditGain?: number;
+    licenseTrashTargetDefinitionIds?: string;
+    licenseTrashPrintedInstallCredits?: number;
+    licenseTrashTargetCount?: number;
+    licenseFreeHardwareDefinitionId?: CardDefinitionId;
+    licenseFreeHardwarePrintedCost?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Exact public same-encounter stopping alternative to this Corp payment. */
+    corpPaidRunDeclineOutcome?:
+      | "free_stop"
+      | "cheaper_paid_stop"
+      | "no_certified_stop";
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
     installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
@@ -226,6 +340,12 @@ export type ChoiceOption = {
     preventionSourceIndex?: number;
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
+    deckHostInstallAgendaPointCost?: number;
+    deckHostNewMemoryBonus?: number;
+    damagePreventionSurcharge?: number;
+    damagePreventionCostSourceDefinitionId?: CardDefinitionId;
+    damagePreventionCostTargetPosition?: number;
+    damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
@@ -233,6 +353,9 @@ export type ChoiceOption = {
     /** Optional successful-run exchange, both independently Engine-bound. */
     tagAmount?: number;
     creditAmount?: number;
+    scoreBonusOptionalDraw?: number;
+    /** Runner-private targets of an exact installed-trash prevention offer. */
+    runnerRecallProtectTargetIds?: CardInstanceId[];
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -248,6 +371,8 @@ export type ChoiceOption = {
     firstTargetTitle?: string;
     secondTargetTitle?: string;
     optionKind?: string;
+    counterSabotagePosition?: `ice:${number}` | `root:${number}`;
+    counterSabotageCounterType?: import("./game-types").CounterType;
     placements?: Array<{
       definitionId: CardDefinitionId;
       title: string;
@@ -303,7 +428,10 @@ export type CardSearchPresentation = Omit<
   StackSearchResolution,
   "destination"
 > & {
-  destination: StackSearchResolution["destination"] | "install_hardware";
+  destination:
+    | StackSearchResolution["destination"]
+    | "install_hardware"
+    | "install_resource";
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
   distinctTitleLimit?: number;
@@ -312,6 +440,7 @@ export type CardSearchPresentation = Omit<
     | "program"
     | "non_icebreaker_program"
     | "cyberpunk_resource"
+    | "connection"
     | "faceup_program"
     | "any_card"
     | "event"
@@ -342,7 +471,121 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  selectiveVirusRemoval?: {
+    sourceId: CardInstanceId;
+    paidCredits: number;
+    mode: "main" | "turn_start";
+    options: { id: string; key: string; count: number }[];
+  };
+  /** Engine-only selected scope; the actor view includes only current safe options. */
+  counterSabotageSourceTargets?: CardInstanceId[];
+  counterSabotage?: {
+    runId: import("./identifiers").RunId;
+    targetId: CardInstanceId;
+    amount?: number;
+    selected?: Partial<Record<import("./game-types").CounterType, number>>;
+  };
+  damageControlVirus?: {
+    sourceId: CardInstanceId;
+    paidCredits: 2;
+    options: { id: string; key: string; count: number }[];
+  };
+  damageControlReaction?: import("./damage-control").DamageControlReaction;
+  corpHqInstallSequence?: {
+    sourceId: CardInstanceId;
+    installedIds: CardInstanceId[];
+    remaining: number;
+    optionActions: LegalAction[];
+  };
+  /** Engine-only scoring receipt; views expose only the scored agenda and
+   * the actor's current choices, never any concealed resource instance. */
+  scoredAgendaRunnerResponse?: {
+    agendaBefore: import("./card-zones").CardInstance;
+    requiredDifficulty: number;
+    scoredAgendaSubtypesBefore: string[];
+    scoreAction: LegalAction;
+  };
+  /** Server-side only. Counterparty offers carry only explicitly made public terms. */
+  negotiatedExchange?: {
+    initiator: Side;
+    originActionId: string;
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "amount" | "targets" | "response";
+    amount?: number;
+    unit:
+      | "credits"
+      | "agenda_point"
+      | "exposure"
+      | "virus"
+      | "publicity"
+      | "scored_point";
+    scoredPointShares?: {
+      sourceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      before: number;
+      paid: number;
+    }[];
+    badPublicityBefore?: number;
+    virusCounters?: {
+      backingKey: string;
+      type: CounterType;
+      scope: PublicCounterMutationScope;
+      mandatoryDrawReduction: number;
+    }[];
+
+    exposurePositions?: {
+      serverId: ServerId;
+      area: "root" | "ice";
+      index: number;
+    }[];
+    agendaFunding?:
+      | { kind: "corp_bonus" }
+      | { kind: "scored_card"; instanceId: CardInstanceId };
+    targets?: {
+      instanceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      zoneKey: string;
+    }[];
+  };
+  runnerConnectionUpkeep?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    turnSerial: number;
+    eligibleConnectionIds: CardInstanceId[];
+  };
   source: string;
+  discardPriceHqInspection?: {
+    originActionId: string;
+    turnSerial: number;
+    discardedId: CardInstanceId;
+    price: number;
+    count: number;
+  };
+  /** Engine-private attempt. The opponent sees no protector IDs or hidden ICE. */
+  installedIceTrashAttempt?: InstalledIceTrashAttempt;
+  /** Scoring-time authority for the private Operation search. */
+  scoredAgendaHostOperations?: {
+    agendaId: CardInstanceId;
+    agendaDefinitionId: CardDefinitionId;
+    scoreVersion: number;
+    scoreDifficulty: number;
+    advancementCounters: number;
+    maximum: number;
+  };
+  privateHqOperationReview?: {
+    runId: RunId;
+    hqIds: CardInstanceId[];
+    availableCredits: number;
+  };
+  /** Engine-private receipt; the public choice exposes only its bound count. */
+  matchedHandDiscard?: {
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "runner" | "corp";
+    maximum: number;
+    runnerDiscarded?: number;
+  };
   runnerRunStartExposure?: import("./runner-run-start-exposure").RunnerRunStartExposureQuote;
   /** Exact actor receipt for the temporary Runner purge-preservation window. */
   virusPurgePreservation?: {
@@ -352,6 +595,43 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  scopedExposureTargets?: {
+    turnSerial: number;
+    targets: Array<{
+      optionId: string;
+      cardId: CardInstanceId;
+      serverId: ServerId;
+      area: "ice" | "root";
+      index: number;
+    }>;
+  };
+  corpPaidRunSubroutine?: {
+    runId: RunId;
+    fortId: ServerId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+  };
+  paidRdMaintenanceSearch?: {
+    sourceInstanceId: CardInstanceId;
+    mode: "click" | "credits";
+    handLimit: number;
+    rdCount: number;
+  };
+  corpMulticompile?: { sourceId: CardInstanceId; rows: CorpMulticompileStep[] };
+  corpRootSupport?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId?: RunId;
+    movedTargetId?: CardInstanceId;
+    movedTargetDefinitionId?: CardDefinitionId;
+    movedServerId?: Exclude<ServerId, "new_remote">;
+  };
+  printedFortAdvance?: {
+    runId: RunId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    fortId: ServerId;
+  };
   /** Private receipt for the already paid, exactly bound distribution effect. */
   advancementDistribution?: {
     originActionId: string;
@@ -415,6 +695,7 @@ export type ChoiceRequest = {
     additionalDrawCount: number;
     committedDrawCount: number;
     mandatoryDrawCount: number;
+    franchiseCounters?: number;
   };
 };
 
@@ -537,6 +818,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      heapTopPlayGrantSourceId?: CardInstanceId;
       hostOnCardId?: CardInstanceId;
       preEncounterInstallOriginActionId?: string;
       programSwapOriginActionId?: string;

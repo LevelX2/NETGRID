@@ -1,3 +1,6 @@
+import { mutatePublicMurphyCounter } from "../../mechanics/murphy-program-markers";
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
+import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
@@ -107,9 +110,34 @@ export function resolveAccessPaymentChoice(
     !accessEffectApplies(host, sourceId, effect, accessZone)
   )
     throw new Error("Der Access-Payment-Kontext ist nicht mehr gueltig.");
-  const useOption = effect.cost.kind === "corp_may_pay_credits" ? "pay" : "use";
-  if (selectedOptionId !== useOption && selectedOptionId !== "decline")
+  const priced =
+    effect.cost.kind === "corp_may_pay_credits" ? effect.cost : undefined;
+  const useOption = priced ? "pay" : "use";
+  const scaled = priced?.repeat === "per_damage_increment";
+  const packageOption = scaled
+    ? accessDamagePackageOptions(effect, host.state.corp.credits).find(
+        (option) => option.id === selectedOptionId,
+      )
+    : undefined;
+  if (
+    selectedOptionId !== "decline" &&
+    (scaled ? !packageOption : selectedOptionId !== useOption)
+  )
     throw new Error("Die Access-Payment-Auswahl ist ungueltig.");
+  if (scaled && packageOption) {
+    const quoted = choice.options.find(
+      (option) => option.id === packageOption.id && option.selectable !== false,
+    );
+    if (
+      quoted?.metadata?.creditCost !== packageOption.metadata.creditCost ||
+      quoted?.metadata?.amount !== packageOption.metadata.amount ||
+      quoted?.value !== packageOption.value ||
+      choice.stateVersion !== host.state.stateVersion ||
+      legalAction.expiresAtStateVersion !== host.state.stateVersion
+    )
+      throw Error("access_damage_package_quote_stale");
+  }
+  const paidAmount = packageOption?.metadata.creditCost ?? priced?.amount ?? 0;
   setAccessEffectBasePayload(legalAction, definition, accessZone, effect);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -136,9 +164,9 @@ export function resolveAccessPaymentChoice(
     };
   }
   if (effect.cost.kind === "corp_may_pay_credits") {
-    if (host.state.corp.credits < effect.cost.amount)
+    if (host.state.corp.credits < paidAmount)
       throw new Error("Die Korp kann die Access-Ambush-Kosten nicht bezahlen.");
-    host.payment.spendCorpCredits(effect.cost.amount);
+    host.payment.spendCorpCredits(paidAmount);
   } else {
     const source = host.cards.mustInstance(sourceId);
     if (effect.cost.kind === "tap_source" && source.tapped)
@@ -161,7 +189,12 @@ export function resolveAccessPaymentChoice(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...(effect.cost.kind === "corp_may_pay_credits"
-      ? { ambushPaidCost: effect.cost.amount }
+      ? {
+          ambushPaidCost: paidAmount,
+          ...(packageOption
+            ? { ambushPaidDamage: packageOption.metadata.amount }
+            : {}),
+        }
       : effect.cost.kind === "tap_source"
         ? { accessEffectSourceTapped: true }
         : { accessEffectSourceTrashed: true }),
@@ -172,7 +205,16 @@ export function resolveAccessPaymentChoice(
     host,
     sourceId,
     definition,
-    effect,
+    packageOption
+      ? {
+          ...effect,
+          effects: effect.effects.map((step) =>
+            step.kind === "damage"
+              ? { ...step, amount: packageOption.metadata.amount }
+              : step,
+          ),
+        }
+      : effect,
     effectIndex,
   );
   return {
@@ -180,8 +222,7 @@ export function resolveAccessPaymentChoice(
     sourceCardId: sourceId,
     sourceDefinitionId: definition.id,
     accessZone,
-    paidCredits:
-      effect.cost.kind === "corp_may_pay_credits" ? effect.cost.amount : 0,
+    paidCredits: paidAmount,
     deletePendingChoice: true,
     resolvedPayload: legalAction.payload as AccessPayload,
     ...(host.legalAction?.resolvedEffects
@@ -300,6 +341,7 @@ export function resumeAccessEffectAfterDamagePrevention(
     !effect.sourceZones.includes(accessZone) ||
     (effect.ignoreIfAccessedFrom ?? []).includes(accessZone) ||
     (damageStep?.kind !== "damage" &&
+      damageStep?.kind !== "damage_with_runner_prevention_surcharge" &&
       damageStep?.kind !== "damage_from_source_advancement_counters")
   )
     throw new Error("Die Access-Damage-Fortsetzung ist veraltet.");
@@ -353,6 +395,47 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
 ): AccessEffectHandlerResult {
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
+  if (choice?.source.startsWith("murphy.access_mark:")) {
+    const [, source = "", effectIndexRaw, stepIndexRaw, versionRaw] = choice.source.split(":");
+    const definition = host.cards.definitionFor(source);
+    const effectIndex = Number(effectIndexRaw);
+    const stepIndex = Number(stepIndexRaw);
+    const effect = host.cards.accessEffectsForDefinition(definition.id)[effectIndex];
+    const step = effect?.effects[stepIndex];
+    const accessZone = cardImplementationAccessZone(host, source);
+    if (
+      legalAction.side !== "corp" || choice.side !== "corp" ||
+      choice.sourceCardInstanceId !== source ||
+      choice.sourceCardDefinitionId !== definition.id ||
+      host.state.run?.accessedCardId !== source ||
+      Number(versionRaw) !== host.state.stateVersion || !effect ||
+      !accessEffectApplies(host, source, effect, accessZone) ||
+      step?.kind !== "choose_installed_runner_program_murphy_counter"
+    )
+      throw Error("murphy_program_counter_choice_unbound");
+    const targets = selectedCardIdsFromChoice(choice, selectedOptionIds);
+    const target = targets[0];
+    if (targets.length !== 1 || !target ||
+        !faceupRunnerControlledProgramIds(host.state).includes(target))
+      throw Error("murphy_program_counter_target_invalid");
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      mutatePublicMurphyCounter(host.state, target, step.amount, definition, legalAction),
+    ];
+    delete host.state.pendingChoice;
+    executeCardImplementationAccessEffectSteps(
+      host, source, definition, effect, effectIndex, stepIndex + 1,
+    );
+    return {
+      handled: true,
+      sourceCardId: source,
+      sourceDefinitionId: definition.id,
+      accessZone,
+      deletePendingChoice: true,
+      stateChanged: true,
+      resolvedEffects: legalAction.resolvedEffects,
+    };
+  }
   if (choice?.source.startsWith("rip.access_mark:")) {
     const [
       ,

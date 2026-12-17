@@ -78,6 +78,28 @@ export function sanitizeRunMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
+    choice.source === "ice_encounter.copy_rezzed_strength" &&
+    option.id.startsWith("copy_ice_")
+  ) {
+    const strength = option.metadata?.strength,
+      cost = option.metadata?.creditCost;
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      typeof strength !== "number" ||
+      !Number.isSafeInteger(strength) ||
+      strength < 0 ||
+      typeof cost !== "number" ||
+      !Number.isSafeInteger(cost) ||
+      cost < 0 ||
+      typeof value !== "string" ||
+      option.id !== `copy_ice_${value}`
+    )
+      throw Error("invalid_encounter_strength_copy_option");
+    metadata = { ...metadata, strength, creditCost: cost };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
     (choice.source === "ice_encounter.optional_counter_subroutine" ||
       choice.source === "ice_encounter.optional_strength_counter") &&
     option.id === "use"
@@ -135,6 +157,38 @@ export function sanitizeRunMetadata(
     )
       throw Error("invalid_run_start_ice_strength_metadata");
     metadata = { ...option.metadata };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.source.startsWith("corp.start_of_run_self_ice_move:") &&
+    option.id.startsWith("ice_self_move_")
+  ) {
+    const m = option.metadata;
+    const source = servers.find((s) => s.id === m?.sourceServerId);
+    const target = servers.find((s) => s.id === m?.targetServerId);
+    const ice =
+      typeof m?.sourceIcePosition === "number"
+        ? source?.ice[m.sourceIcePosition]
+        : undefined;
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      !m ||
+      m.optionKind !== "move_source_ice_to_rezzed_wall_fort_at_run_start" ||
+      !source ||
+      !target ||
+      source.id === target.id ||
+      m.targetIcePosition !== target.ice.length ||
+      !ice?.known ||
+      ice.instanceId !== option.value ||
+      ice.instanceId !== m.sourceCardInstanceId ||
+      ice.instanceId !== m.targetCardInstanceId ||
+      ice.definitionId !== m.sourceDefinitionId ||
+      m.creditCost !== 1 ||
+      !target.ice.some((c) => c.rezzed && c.subtypes?.includes("wall"))
+    )
+      throw Error("invalid_run_start_self_ice_move_metadata");
+    metadata = { ...m };
   }
   return metadata;
 }

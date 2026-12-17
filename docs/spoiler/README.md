@@ -1,6 +1,6 @@
 # NETGRID-Spoilerlisten
 
-Stand 15.12.2026 · 964 Karten in sechs Sets · 823 spielbar · 141 nur in den Quellen
+Stand 17.12.2026 · 964 Karten in sechs Sets · alle 964 spielbar
 
 Der Setname öffnet die vollständige Liste. Die Zahlen in den Spalten **Korp**
 und **Runner** springen direkt zur jeweiligen Seite. Innerhalb der Listen
@@ -12,9 +12,9 @@ sind die Karten nach Typ und dann nach Sammlernummer geordnet.
 | [Proteus](proteus.md)                                     |                   [77](proteus.md#korp) |                   [77](proteus.md#runner) | **154** |      154 |          0 |
 | [Classic](classic.md)                                     |                   [27](classic.md#korp) |                   [27](classic.md#runner) |  **54** |       54 |          0 |
 | [Wartungsfenster](maintenance-window.md)                  |        [77](maintenance-window.md#korp) |        [77](maintenance-window.md#runner) | **154** |      154 |          0 |
-| [Chrysalid Matrix](chrysalid-matrix.md)                   |          [37](chrysalid-matrix.md#korp) |          [37](chrysalid-matrix.md#runner) |  **74** |       15 |         59 |
-| [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** |       74 |        80 |
-| **Gesamt**                                                |                                 **482** |                                   **482** | **964** |  **823** |    **141** |
+| [Chrysalid Matrix](chrysalid-matrix.md)                   |          [37](chrysalid-matrix.md#korp) |          [37](chrysalid-matrix.md#runner) |  **74** |       74 |          0 |
+| [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** |      154 |          0 |
+| **Gesamt**                                                |                                 **482** |                                   **482** | **964** |  **964** |      **0** |
 
 ## Legende
 
@@ -59,7 +59,7 @@ gehören zu keinem der sechs Spielsets.
 Die technische Fraktionskennung `faction` bezieht sich nur auf spielbare Karten.
 Das Originalset und Repeat Intrusion Patterns verwenden `onr1996_neutral`,
 Proteus `onr_proteus`, Classic `onr_classic` und Wartungsfenster `neutral_demo`.
-Bei Chrysalid Matrix führen 14 Karten `onr1996_neutral` und nur Berlin City
+Bei Chrysalid Matrix führen 44 Karten `onr1996_neutral` und nur Berlin City
 Grid (CM-C018) `neutral_demo`.
 
 ## Aktualisierung

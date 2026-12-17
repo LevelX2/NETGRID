@@ -1,3 +1,4 @@
+import { projectedIceSubtypeSet } from "./encounter-rolled-ice-subtype";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 /**
  * Queries active declarative CardImplementation modifiers from the board state.
@@ -68,21 +69,28 @@ export function cardHasNormalizedSubtype(
  * replaces its printed subtype set once rezzed; board selectors must use this
  * helper instead of reading CardDefinition.subtypes directly.
  */
+export function copiedEncounterIceSubtypes(
+  state: GameState, cardId: CardInstanceId,
+): string[] | undefined {
+  const copy = state.run?.encounterIceProfileCopy;
+  if (copy?.sourceIceId === cardId && state.run?.encounteredIceId === cardId)
+    return [...copy.subtypes];
+}
+
 export function effectiveSubtypesForCard(
   state: GameState,
   cardId: CardInstanceId,
   definition = cardDefinitionForInstance(state, cardId),
 ): string[] {
-  const instance = cardInstanceFor(state, cardId);
-  const selectedSubtypes = instance.variableIceState?.selectedSubtypes;
-  const subtypes =
-    definition.type === "ice" &&
-    instance.rezzed &&
-    selectedSubtypes &&
-    selectedSubtypes.length > 0
-      ? selectedSubtypes
-      : definition.subtypes;
-  return [...new Set(subtypes.map(normalizeSubtypeLabel))].sort();
+  const copied = copiedEncounterIceSubtypes(state, cardId);
+  if (copied) return copied;
+  return [
+    ...new Set(
+      projectedIceSubtypeSet(definition, cardInstanceFor(state, cardId)).map(
+        normalizeSubtypeLabel,
+      ),
+    ),
+  ].sort();
 }
 
 export function effectiveCardHasNormalizedSubtype(

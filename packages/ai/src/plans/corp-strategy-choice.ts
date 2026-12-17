@@ -1,3 +1,4 @@
+import { centralCover } from "./corp-position-tie";
 import {
   positionOutlooks,
   type CorpPositionOutlook,
@@ -59,6 +60,12 @@ export type CorpStrategyExperiment =
       positionPlanning?: true;
       continuation?: "observe" | "bind";
       purposeCredits?: true;
+      followUpOffers?: true;
+      resolveTies?: true;
+      incomeActions?: true;
+      earlyDefense?: true;
+      planReview?: true;
+      goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
       actionIndex?: number;
     };
@@ -73,6 +80,12 @@ export type CorpStrategyRequest = {
   forecast?: import("@netgrid/engine").CorpTurnForecast;
   plan?: import("./corp-position-plan").CorpPositionPlan;
   purposeCredits?: true;
+  followUpOffers?: true;
+  resolveTies?: true;
+  incomeActions?: true;
+  earlyDefense?: true;
+  planCheck?: import("./corp-position-search").PlanCheck;
+  goalPressure?: true;
   protectionTrial?:
     | import("./corp-protection-allocation").ProtectionTaskTrial
     | import("./corp-opening-choice").OpeningTrial;
@@ -192,7 +205,9 @@ export function compareCorpStrategies(
       ? role !== "completion" && role !== "execution"
       : role === "score" || role === "defense" || role === "economy";
   const unavailable =
-    mid && (!request.context.position.turnSerial || !core(main.role));
+    mid &&
+    ((!request.context.position.turnSerial && !request.earlyDefense) ||
+      !core(main.role));
   const restriction = unavailable
     ? "outside_midgame"
     : locked
@@ -331,6 +346,10 @@ export function compareCorpStrategies(
       known.set(item, extra);
       key = JSON.stringify({ ...item.option, ...extra });
     }
+    // Keep an exact requested binding when two different physical cards
+    // have identical public strategy features. No identifier reaches facts.
+    if (request.plan?.installation?.action === item.binding.action)
+      key += "#requested";
     if (distinct.has(key))
       rejected.push({
         candidate: item.binding.candidate,
@@ -345,12 +364,43 @@ export function compareCorpStrategies(
   if (referenceIndex < 0) throw Error("corp_strategy:missing_reference");
   const block =
     restriction ??
+    (request.earlyDefense &&
+    request.context.position.turnSerial === 0 &&
+    !entries.some(
+      (x) =>
+        x.option.provider === "defense" &&
+        (x.option.site === "hq" || x.option.site === "rd") &&
+        x.option.investment === "install_card",
+    )
+      ? "outside_midgame"
+      : null) ??
     (referenceHead.ownsCurrentTurnScoreBudget ||
     referenceHead.scoreWindow === "same_turn_closeout"
       ? "bound_score"
       : entries.length < 2
         ? "single_purpose"
         : null);
+  const inspection = request.plan?.installation;
+  if (inspection) {
+    const present = entries.find((x) => x.binding.action === inspection.action);
+    const rejectedOffer = [
+      ...s.offers,
+      ...additionalLines.flatMap((x) => x.source.offers),
+    ]
+      .filter((o) => o.head.currentBinding.actionId === inspection.action)
+      .map((o) => rejected.find((x) => x.candidate === o.head.candidateId))
+      .find(Boolean);
+    if (block && block !== "single_purpose") {
+      inspection.stage = "protected";
+      inspection.reason = block;
+    } else if (present) {
+      inspection.stage = "offered";
+      inspection.reason = "current_binding";
+    } else if (rejectedOffer) {
+      inspection.stage = "comparison";
+      inspection.reason = rejectedOffer.reason;
+    }
+  }
   const outlooks =
     portfolio && !block && request.forecast
       ? positionOutlooks(
@@ -359,6 +409,11 @@ export function compareCorpStrategies(
           request.context,
           entries,
           request.purposeCredits,
+          request.followUpOffers,
+          request.incomeActions,
+          request.earlyDefense,
+          request.planCheck,
+          request.goalPressure,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -405,9 +460,11 @@ export function compareCorpStrategies(
           )!,
           role: x.option.role,
           outlook: outlooks[i]!,
+          cover: centralCover(x.option),
         })),
         values,
         selected,
+        request.resolveTies,
       );
     }
   }

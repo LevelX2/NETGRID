@@ -1,3 +1,9 @@
+import { effectiveIceRunSubroutines } from "../mechanics/effective-ice-run-subroutines";
+import {
+  extraNonStrengthIceSubtypes,
+  filterIceStrengthIncrease,
+} from "./encounter-rolled-ice-subtype";
+import { temporaryFortIceStrengthDelta } from "./temporary-fort-ice-strength";
 /**
  * Calculates public ICE strength bonuses from CardImplementation modifiers.
  *
@@ -20,6 +26,7 @@ import {
   activeCardImplementationModifiersForRunnerInstalled,
   activeCardImplementationModifiersForScoredCorpAgendas,
   cardDefinitionForInstance,
+  cardHasNormalizedSubtype,
   cardInstanceFor,
   cardInstanceMatchesModifierAppliesTo,
   isPublicRezzedCorpRootModifier,
@@ -65,6 +72,7 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
         modifier.appliesTo.sameServerAsSource === true ||
         modifier.appliesTo.sourceCardOnly === true ||
         modifier.appliesTo.position !== undefined ||
+        modifier.appliesTo.subroutineComposition !== undefined ||
         modifier.repeat !== undefined ||
         modifier.appliesTo.side !== "corp" ||
         modifier.appliesTo.cardType !== "ice" ||
@@ -166,6 +174,12 @@ function iceStrengthModifierAppliesToIce(
   )
     return false;
   if (
+    extraNonStrengthIceSubtypes(iceDefinition).length &&
+    modifier.appliesTo.subtype &&
+    !cardHasNormalizedSubtype(iceDefinition, modifier.appliesTo.subtype)
+  )
+    return false;
+  if (
     !cardInstanceMatchesModifierAppliesTo(
       state,
       iceId,
@@ -174,6 +188,14 @@ function iceStrengthModifierAppliesToIce(
     )
   )
     return false;
+  if (modifier.appliesTo.subroutineComposition === "all_trace") {
+    const subroutines = effectiveIceRunSubroutines(state, iceId, iceDefinition);
+    if (
+      subroutines.length === 0 ||
+      subroutines.some((subroutine) => subroutine.type !== "initiate_trace")
+    )
+      return false;
+  }
   return sameServerAsSourceApplies(
     state,
     sourceCardInstanceId,
@@ -236,7 +258,92 @@ function currentStrengthContribution(
     cardDefinitionForInstance(state, sourceId).side === "runner" &&
     runnerIceStrengthReductionsIgnored(state, iceId)
     ? 0
-    : amount;
+    : filterIceStrengthIncrease(state, iceId, amount);
+}
+
+function runScopedEncounterStrengthContribution(
+  state: GameState,
+  iceId: CardInstanceId,
+  encounteredIceId: CardInstanceId | undefined,
+  prospectiveRunEffect?: RunEncounterStrengthEffect,
+): number {
+  const runEffect = prospectiveRunEffect ?? state.run;
+  if (
+    encounteredIceId === iceId &&
+    (runEffect?.encounterIceStrengthDelta !== undefined ||
+      runEffect?.encounterIceBaseStrengthZeroSubtype !== undefined)
+  ) {
+    const selected = runEffect.encounterIceBaseStrengthZeroSubtype;
+    const delta = runEffect.encounterIceStrengthDelta;
+    const sourceId = runEffect.successfulRunSourceCardId,
+      definitionId = runEffect.successfulRunSourceDefinitionId;
+    if (
+      (selected === undefined
+        ? !Number.isSafeInteger(delta) || delta === 0
+        : (selected !== "code_gate" && selected !== "wall") ||
+          delta !== undefined) ||
+      !sourceId ||
+      !definitionId ||
+      state.cardInstances[sourceId]?.definitionId !== definitionId ||
+      state.cardInstances[sourceId]?.owner !== "runner" ||
+      state.cardInstances[sourceId]?.controller !== "runner"
+    )
+      throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
+    if (selected) {
+      const definition = cardDefinitionForInstance(state, iceId);
+      if (
+        !definition.subtypes.some(
+          (s) => s.toLowerCase().replace(/[ -]+/gu, "_") === selected,
+        )
+      )
+        return 0;
+      const variable = state.cardInstances[iceId]?.variableIceState;
+      const base =
+        variable?.family === "x_strength" &&
+        typeof variable.strength === "number"
+          ? variable.strength
+          : (definition.strength ?? 0);
+      return currentStrengthContribution(state, iceId, sourceId, -base);
+    }
+    return currentStrengthContribution(state, iceId, sourceId, delta!);
+  }
+  return 0;
+}
+
+function runnerInstalledIceStrengthContribution(
+  state: GameState,
+  iceId: CardInstanceId,
+  iceDefinition: CardDefinition,
+  encounteredIceId: CardInstanceId | undefined,
+  temporaryEncounter = false,
+): number {
+  let bonus = 0;
+  for (const match of activeCardImplementationModifiersForRunnerInstalled(
+    state,
+    "ice_strength",
+  )) {
+    if (
+      (temporaryEncounter && !match.modifier.duringBoundTemporaryEncounter) ||
+      !iceStrengthModifierAppliesToIce(
+        state,
+        match.modifier,
+        match.sourceCardInstanceId,
+        iceId,
+        iceDefinition,
+        encounteredIceId,
+      )
+    )
+      continue;
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
+      match.modifier.operation === "reduce"
+        ? -match.modifier.amount
+        : match.modifier.amount,
+    );
+  }
+  return bonus;
 }
 
 export function iceStrengthModifierBonusFor(
@@ -246,8 +353,13 @@ export function iceStrengthModifierBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
+  const rawFortDelta = temporaryFortIceStrengthDelta(state, iceId);
+  const fortDelta =
+    rawFortDelta && runnerIceStrengthReductionsIgnored(state, iceId)
+      ? 0
+      : filterIceStrengthIncrease(state, iceId, rawFortDelta);
   if (!iceInstance.rezzed) {
-    let bonus = installedIceCounterStrength(state, iceId);
+    let bonus = fortDelta + installedIceCounterStrength(state, iceId);
     if (!isCurrentTemporaryIceEncounter(state, iceId)) return bonus;
     bonus += encounterIceStrengthBonusFor(state, iceId);
     const definition = cardDefinitionForInstance(state, iceId);
@@ -268,38 +380,48 @@ export function iceStrengthModifierBonusFor(
       ) {
         const amount =
           modifier.amount * iceStrengthRepeatCount(state, iceId, modifier);
-        bonus += modifier.operation === "reduce" ? -amount : amount;
+        bonus += filterIceStrengthIncrease(
+          state,
+          iceId,
+          modifier.operation === "reduce" ? -amount : amount,
+        );
       }
     }
-    return bonus;
+    bonus += runnerInstalledIceStrengthContribution(
+      state,
+      iceId,
+      definition,
+      encounteredIceId,
+      true,
+    );
+    return (
+      bonus +
+      runScopedEncounterStrengthContribution(
+        state,
+        iceId,
+        encounteredIceId,
+        prospectiveRunEffect,
+      )
+    );
   }
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
   requireInstalledCardEncounterSnapshot(state, iceId);
   let bonus =
+    fortDelta +
     encounterIceStrengthBonusFor(state, iceId) +
-    runIceStrengthBonusFor(state, iceId) +
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      runIceStrengthBonusFor(state, iceId),
+    ) +
     installedIceCounterStrength(state, iceId);
-  const runEffect = prospectiveRunEffect ?? state.run;
-  if (
-    encounteredIceId === iceId &&
-    runEffect?.encounterIceStrengthDelta !== undefined
-  ) {
-    const delta = runEffect.encounterIceStrengthDelta;
-    const sourceId = runEffect.successfulRunSourceCardId,
-      definitionId = runEffect.successfulRunSourceDefinitionId;
-    if (
-      !Number.isSafeInteger(delta) ||
-      delta >= 0 ||
-      !sourceId ||
-      !definitionId ||
-      state.cardInstances[sourceId]?.definitionId !== definitionId ||
-      state.cardInstances[sourceId]?.owner !== "runner" ||
-      state.cardInstances[sourceId]?.controller !== "runner"
-    )
-      throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
-    bonus += currentStrengthContribution(state, iceId, sourceId, delta);
-  }
+  bonus += runScopedEncounterStrengthContribution(
+    state,
+    iceId,
+    encounteredIceId,
+    prospectiveRunEffect,
+  );
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "ice_strength",
@@ -351,30 +473,12 @@ export function iceStrengthModifierBonusFor(
       match.modifier.operation === "reduce" ? -amount : amount,
     );
   }
-  for (const match of activeCardImplementationModifiersForRunnerInstalled(
+  bonus += runnerInstalledIceStrengthContribution(
     state,
-    "ice_strength",
-  )) {
-    if (
-      !iceStrengthModifierAppliesToIce(
-        state,
-        match.modifier,
-        match.sourceCardInstanceId,
-        iceId,
-        iceDefinition,
-        encounteredIceId,
-      )
-    )
-      continue;
-    bonus += currentStrengthContribution(
-      state,
-      iceId,
-      match.sourceCardInstanceId,
-      match.modifier.operation === "reduce"
-        ? -match.modifier.amount
-        : match.modifier.amount,
-    );
-  }
+    iceId,
+    iceDefinition,
+    encounteredIceId,
+  );
   for (const match of activeCardImplementationModifiersForScoredCorpAgendas(
     state,
     "ice_strength",

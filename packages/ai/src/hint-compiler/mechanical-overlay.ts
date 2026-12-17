@@ -473,6 +473,40 @@ export function deriveClosedMechanicalHintOverlay(
   }
   const targetedEffect =
     engine.runnerProgramSwap ?? engine.runnerEventTargetedEffect;
+  if (targetedEffect?.kind === "temporarily_derez_rezzed_ice_by_title") {
+    overlay.conditions.push(
+      { kind: "requires_successful_hq_run" },
+      { kind: "requires_rezzed_ice" },
+    );
+    overlay.effects.push(
+      {
+        kind: "global_modifier",
+        scope: "ice",
+        timing: "action",
+        resource: "credits",
+        target: "temporarily_derez_rezzed_ice_by_title",
+      },
+      {
+        kind: "rez",
+        scope: "corp",
+        timing: "end_of_turn",
+        resource: "credits",
+        amount: 0,
+        target: "temporary_named_ice_rez_optional",
+      },
+    );
+  }
+  if (targetedEffect?.kind === "return_and_reinstall_same_program") {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "installed_program",
+      timing: "action",
+      target: "same_installed_program_then_tag",
+      amount: 1,
+      resource: "cards",
+    });
+    overlay.functionSignals.push("setup.recovery");
+  }
   if (
     targetedEffect?.kind ===
     "return_installed_program_then_install_grip_program"

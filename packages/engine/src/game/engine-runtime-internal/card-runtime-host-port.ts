@@ -58,6 +58,8 @@ export type CardRuntimeHostPort = {
     options?: {
       costAlreadyPaid?: boolean;
       skipAardvarkInterception?: boolean;
+      skipPaidBreakerCountertrace?: boolean;
+      preventedSubroutineIndex?: number;
     },
   ) => {
     paid: boolean;

@@ -337,6 +337,14 @@ export function projectRun(
                   ],
                 }
               : {}),
+            ...(typeof view.run.rezLockedVisibleIceId === "string" &&
+            view.servers.some((server) =>
+              server.ice.some(
+                (ice) => ice.instanceId === view.run?.rezLockedVisibleIceId,
+              ),
+            )
+              ? { rezLockedVisibleIceId: view.run.rezLockedVisibleIceId }
+              : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
               : {}),
@@ -407,6 +415,8 @@ export function projectRun(
                   breach: {
                     breachId: view.run.breach.breachId,
                     serverId: view.run.breach.serverId,
+                    ...(view.run.breach.pileServerId === "hq" || view.run.breach.pileServerId === "rd"
+                      ? { pileServerId: view.run.breach.pileServerId } : {}),
                     currentIndex: view.run.breach.currentIndex,
                     remainingCount: view.run.breach.remainingCount,
                     completed: view.run.breach.completed,

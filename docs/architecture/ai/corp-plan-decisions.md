@@ -62,7 +62,7 @@ Finanzierungsdaten bleiben unbekannt. Die Reihenfolge folgt den
 Angebotsmerkmalen. Die Kennungen der Aktionen, Karten, Pläne und die
 bisherige Wahl bleiben im lokalen Nachweis. Die Bewertung erhält eine
 unveränderliche Kopie und liefert genau einen endlichen Wert je Option.
-Bei Gleichstand mit der bisherigen Wahl bleibt diese erhalten.
+Standardmäßig bleibt bei Gleichstand die bisherige Wahl erhalten.
 
 ### Stellung nach einer Folge bewerten
 
@@ -94,8 +94,8 @@ Die Rechnung sortiert Wege eines Einstiegs nach ihrem Stellungswert.
 Beim Vergleich der Einstiege teilt sie zusätzlich den bisherigen
 Fähigkeitsbeitrag durch drei und rundet ihn auf ganze Punkte.
 Bei unvergleichbaren Enden enthält sich die deterministische Regel
-für die ganze Entscheidung. Eine gleiche Bewertung erhält die bisherige
-Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
+für die ganze Entscheidung. Bei gleicher Bewertung gilt im Grundversuch
+die bisherige Wahl. Das gelernte Vergleichsmodell kann auch bei offenen Wegen
 entscheiden und erhält eigene Merkmale für die Grenzen des Wissens.
 
 Über den aktuellen Zug hinaus schätzt die KI für jede bereits
@@ -106,6 +106,102 @@ aktuellen sichtbaren Bedarf und die verbleibenden freien Credits an.
 Die Rechnung garantiert keine Wertung. Ein künftiger Kartenzug,
 Einkommen aus neu gezogenen Karten, Sonderaktionen oder eine
 bestimmte Runner-Reaktion sind nicht vorweggenommen.
+
+### Gleiche Stellungswerte im Versuch
+
+`resolveTies: true` setzt [erneut geprüfte Folgeangebote](corp-plan-contracts.md#angeforderte-installation-erneut-prüfen)
+voraus. Die [Entscheidung bei Gleichstand](../../../packages/ai/src/plans/corp-position-tie.ts)
+vergleicht nur Wege mit demselben höchsten Stellungswert. Für die
+Neuwahl müssen alle Zugenden vollständig berechnet sein und ein
+gemessenes Runner-Fenster besitzen. Es gelten der Reihe nach
+
+1. größerer Punkteabstand zugunsten der Corp,
+2. geringere Gefahr eines gegnerischen Siegs, geringerer maximaler
+   Zugriff und geringere Gesamtexposition,
+3. eine erreichbare Wertung im nächsten Zug,
+4. geringere Unterdeckung der Reserve und geringerer Handüberschuss,
+5. bei zwei finanzierten Verteidigungsangeboten mit belegtem Schutz
+   derselben Zentrale die geringere Zugriffsquote, anschließend der
+   kleinere Gesamtbetrag für Installation und Rez.
+
+Geld über der Reserve gibt keinen weiteren Vorteil. Bei vollständigem
+Gleichstand bleibt die bisherige Reihenfolge erhalten. Eine gebundene
+Fortsetzung kann bei identischem Hauptwert gegenüber einem nach diesen
+Kriterien besseren Zugende weichen. Dafür steht im Nachweis
+`safer_tie`. Für unterschiedliche Hauptwerte gilt weiterhin die
+gesonderte Regel zum [Festhalten am Plan](corp-plan-contracts.md#folgeauftrag-nach-der-tatsächlichen-wahl).
+Die Regel bewertet die vorgelegten Wege und erweitert die Suche nicht.
+
+### Wert einer Auszahlung und zusätzlicher Zentralschutz
+
+Im [Versuch mit aktivierten Einnahmen](corp-plan-contracts.md#aktivierte-einnahmen-im-zugvergleich)
+gilt für die Auswahl der Folge und den Vergleich der Einstiege dieselbe
+[Stellungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts).
+Eine Auszahlung nach Installation oder Rez wird anhand des tatsächlichen
+Guthabens unmittelbar davor und danach bewertet. Erst spätere Ausgaben
+können von ihr abhängen. Hat der Weg bereits mit einem Geldklick oder
+einer Operation begonnen, bleibt dieser erste Zufluss für den Nachweis
+einer Folgezahlung maßgeblich.
+
+Bei überschüssiger Liquidität vergleicht der Versuch eine direkt
+beginnende Auszahlung oder die zusammenhängende Vorbereitung und
+Auszahlung mit gewöhnlichen Geldklicks. Jeder nach Abzug der
+Vorbereitungskosten und der eingesetzten Klicks verbleibende zusätzliche
+Credit bringt einen Punkt, höchstens drei. Ein Verkauf erhält diesen
+Vorteil nie. Nach der Aktivierung zählt auch eine erst am Zugende
+messbare Unterdeckung der Reserve. Das gilt selbst bei geringerem
+freiem Guthaben als vor der Entnahme. Der Verlust eines gerezzten ICE
+kostet bereits sechs Punkte
+für die beiden Bestandsänderungen. Dazu kommen mögliche Änderungen von
+Zugriff, Rez-Bedarf, Decknutzen und Wertungsfenster. Eine bloße
+Verkaufsvorbereitung erhält den bisherigen positiven Fähigkeitsbeitrag
+nicht mehr. Erst ein berechneter Verkauf mit gedecktem Zweck und
+nachgewiesenem Zahlungs-, Schutz- oder Reservebedarf hebt den Abschlag
+für die Vorbereitung auf.
+
+Für die ersten drei Corp-Züge verwendet `earlyDefense` die gemessenen
+Zugriffswahrscheinlichkeiten auf dort gefährdete Agenden. Die größere
+der beiden Wahrscheinlichkeiten plus die halbe Summe ergibt das
+Vergleichsmaß. Die Verringerung geht mit dem Faktor sechs gerundet in den
+Verteidigungswert ein. Bei unveränderter oder gestiegener
+Zugriffswahrscheinlichkeit am Ort entfallen für zusätzliche Schichten
+oberhalb der ersten der allgemeine Aufbau- und der Deckbonus.
+Der entbehrliche Installationsklick kostet weitere drei Punkte.
+Die Messung erfasst weder einen Zugriff ohne dort gefährdete Agenda
+noch den Wert einer erst in einem späteren Zug benötigten Schicht.
+Die Zahlen sind Versuchsparameter.
+
+### Restzeit, Punktestand und unmittelbare Gefahr
+
+Im Simulator baut `goalPressure` auf der Prüfung der Folgeangebote auf.
+Der Vergleich von Pfaden desselben Einstiegs und der Vergleich der
+Einstiege verwenden beide `positionDelta`. Für jede bekannte installierte
+Agenda zählt der Bedarf an gewöhnlichen Entwicklungen einschließlich
+zusätzlicher Geldklicks nach der gemeinsamen Rez-Reserve. Bei leerem
+F&E entfällt der nächste Wertungszug. Bei einer übrigen Karte entfällt
+der übernächste. Pro Zeitfenster zählt höchstens eine Agenda. Das ist
+eine Schätzung unter den heutigen Bedingungen. Weder künftige Karten
+noch eine unveränderte Lage nach dem Runner-Zug sind zugesichert.
+
+Ein potenziell siegbringender Zugriff kostet zusätzlich 148 Punkte.
+Eine erreichbare eigene Schlusswertung im nächsten oder übernächsten
+Zug erhält 52 oder 24 Punkte, bei höchstens zwei verbleibenden Karten
+94 oder 48. Bei unmittelbarer Gefahr bleibt ein Viertel davon. Die
+Deckknappheit selbst hebt sich beim Vergleich gleicher Restbestände
+auf. Entscheidend ist, ob der Weg die Frist einhält. Ein bereits
+entschiedenes Spiel behält den regulären Endwert. Diese Gewichte
+sind Versuchsparameter.
+
+`scripts/lib/corp-terminal-value.mjs` trainiert offline eine
+Wahrscheinlichkeit für einen Corp-Sieg. Ein gemeinsamer Start hat
+unabhängig von der Zahl seiner Beispiele das gleiche Gewicht.
+`hybrid` darf nur bei durchgehend gemessenen Zugenden mit
+bestätigtem Zeithorizont bis zu zwölf Punkte gegenüber dem höchsten
+Modellwert im selben Vergleich abziehen. Ein Sieg, eine offene
+Projektion oder eine unvollständige Messung sperrt diesen Zusatz
+für den gesamten Vergleich. Die Planbindung und ihre Toleranz
+bleiben bestehen. Gewichte und Auswertungsfunktion gelangen
+ausschließlich über das lokale Versuchsskript in den Simulator.
 
 ### Gegenprobe für den Nutzen eines Geldschritts
 

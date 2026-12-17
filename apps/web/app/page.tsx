@@ -46,6 +46,7 @@ import { useMatchSetup } from "../features/match-start/useMatchSetup";
 import { useMatchSetupPreferences } from "../features/match-start/useMatchSetupPreferences";
 import { PreferenceStorageNotice } from "../features/settings/PreferenceStorageNotice";
 import { useActionCuePreferences } from "../features/settings/useActionCuePreferences";
+import { useMenuMusic } from "../features/settings/useMenuMusic";
 import { useAudioPreferences } from "../features/settings/useAudioPreferences";
 import { useCardPreferences } from "../features/settings/useCardPreferences";
 import { useGameplayPreferences } from "../features/settings/useGameplayPreferences";
@@ -150,6 +151,7 @@ import {
   matchViewportTop,
   observeMatchViewport,
 } from "../features/app-shell/ActiveMatchChrome";
+import { MatchTopbarToggle } from "../features/app-shell/MatchTopbarToggle";
 import { ActiveMatchTopbar } from "../features/app-shell/ActiveMatchTopbar";
 import { ActiveMatchWorkspaceArea } from "../features/app-shell/ActiveMatchWorkspaceArea";
 import {
@@ -296,6 +298,10 @@ import {
 } from "../features/game-board/board-view-helpers";
 
 import { standardDeckCatalogBlocksSources } from "../features/account/standard-deck-catalog-state";
+import {
+  useProfileIssues,
+  ProfilePreferences,
+} from "../features/settings/ProfilePreferences";
 import { useAccountSession } from "../features/account/useAccountSession";
 
 const APP_NAME = "NETGRID";
@@ -320,6 +326,19 @@ type FocusedCard = {
 };
 
 export default function Page() {
+  const accountSession = useAccountSession();
+  return (
+    <ProfilePreferences session={accountSession}>
+      <GamePage accountSession={accountSession} />
+    </ProfilePreferences>
+  );
+}
+function GamePage({
+  accountSession,
+}: {
+  accountSession: ReturnType<typeof useAccountSession>;
+}) {
+  const profileIssues = useProfileIssues();
   const router = useRouter();
   const locale = useLocale();
   const gameT = useTranslations("Board.page");
@@ -341,7 +360,6 @@ export default function Page() {
   const [activeMatchWorkspace, setActiveMatchWorkspace] =
     useState<ActiveMatchWorkspace>("game");
   const [deckEditorMode, setDeckEditorMode] = useState<DeckEditorMode>("list");
-  const accountSession = useAccountSession();
   const {
     session,
     sessionRef,
@@ -577,6 +595,7 @@ export default function Page() {
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const {
     storageIssues: audioStorageIssues,
+    audioLoaded,
     audioEnabled,
     audioVolume,
     audioMix,
@@ -772,7 +791,10 @@ export default function Page() {
     turnSide: Side;
     turnSerial: number | undefined;
   } | null>(null);
+  const [hiddenTopbarMatch, setHiddenTopbarMatch] = useState<string | null>(null);
   const activeMatchIsGame = activeMatchWorkspace === "game";
+  const topbarHidden =
+    activeMatchIsGame && hiddenTopbarMatch === payload?.matchId;
   const { elementRef: topbarRef, heightPx: topbarHeightPx } =
     useObservedElementHeight<HTMLElement>(
       `${activeMatchIsGame ? "game" : "entry"}:${payload?.matchId ?? ""}`,
@@ -951,6 +973,12 @@ export default function Page() {
   }, []);
 
   const activeView = payload?.playerView;
+  useMenuMusic(
+    audioLoaded && audioEnabled && audioMix.menuMusic > 0 &&
+      !audioLabEnabled && !session && !matchStartLogoMatchId &&
+      (!accountSession.required || Boolean(accountSession.account)),
+    audioVolume,
+  );
   const turnStartOrderSettings = useTurnStartOrderPreferences(
     session?.matchId,
     session?.side,
@@ -1735,7 +1763,7 @@ export default function Page() {
         setAiDecisionDebugError(
           error instanceof Error
             ? error.message
-            : "Die nächste KI-Entscheidung konnte nicht vorbereitet werden.",
+            : "Die nÃ¤chste KI-Entscheidung konnte nicht vorbereitet werden.",
         );
       });
     return () => {
@@ -1785,7 +1813,7 @@ export default function Page() {
       ) {
         setAiDecisionDebugPreview(null);
         setAiDecisionDebugPreviewError(
-          "Der KI-Vorschlag ist für den aktuellen Zustand nicht mehr gültig.",
+          "Der KI-Vorschlag ist fÃ¼r den aktuellen Zustand nicht mehr gÃ¼ltig.",
         );
         return;
       }
@@ -2744,6 +2772,7 @@ export default function Page() {
   const preferenceNotices = (
     <PreferenceStorageNotice
       issues={[
+        ...profileIssues,
         ...cardStorageIssues,
         ...audioStorageIssues,
         ...cueStorageIssues,
@@ -3453,6 +3482,7 @@ export default function Page() {
           ) : null}
           <ActiveMatchChrome topbarHeight={topbarHeightPx}>
             <ActiveMatchTopbar
+              hidden={topbarHidden}
               practiceStatus={practiceStatus}
               topbarRef={topbarRef}
               appName={APP_NAME}
@@ -3505,20 +3535,36 @@ export default function Page() {
                 setAiDecisionDebugPreviewLoading(false);
               }}
             />
-            {activeMatchIsGame && playerBars ? (
-              <div className={`playerBar opponentBar side-${otherSide}`}>
-                {statusFor(otherSide)}
+            {activeMatchIsGame && (
+              <div
+                className={
+                  !topbarHidden && !playerBars && !resourceStripVisible
+                    ? "matchStatusRow inlineToggle"
+                    : "matchStatusRow"
+                }
+              >
+                <MatchTopbarToggle
+                  hidden={topbarHidden}
+                  onToggle={() =>
+                    setHiddenTopbarMatch(topbarHidden ? null : payload.matchId)
+                  }
+                />
+                {playerBars ? (
+                  <div className={`playerBar opponentBar side-${otherSide}`}>
+                    {statusFor(otherSide)}
+                  </div>
+                ) : activeView ? (
+                  <ActiveMatchResourceStrip
+                    ref={resourceStripRef}
+                    view={activeView}
+                    agendaPointsToWin={effectiveAgendaTarget}
+                    actionCapacities={actionSlotCapacities}
+                    ariaHidden={!resourceStripVisible}
+                    observerMode={isAiVsAiMatch}
+                  />
+                ) : null}
               </div>
-            ) : activeMatchIsGame && activeView ? (
-              <ActiveMatchResourceStrip
-                ref={resourceStripRef}
-                view={activeView}
-                agendaPointsToWin={effectiveAgendaTarget}
-                actionCapacities={actionSlotCapacities}
-                ariaHidden={!resourceStripVisible}
-                observerMode={isAiVsAiMatch}
-              />
-            ) : null}
+            )}
           </ActiveMatchChrome>
 
           {matchDetailsOpen ? (

@@ -1,3 +1,4 @@
+import { corpOperationOriginPayload } from "../../mechanics/corp-operation-origin";
 import { actionAmountParameterKey } from "@netgrid/shared";
 import type {
   AbilityPayloadDiscriminatorField,
@@ -114,6 +115,8 @@ export function buildLegalAction(
     (side === "runner" && type === "install_card")
       ? "public"
       : "private_to_actor";
+  if (type === "play_operation" && side === "corp")
+    payload = { ...payload, ...corpOperationOriginPayload(state,source) };
   const payloadFields: Pick<LegalAction, "payload"> | Record<string, never> =
     payload
       ? { payload: stableLegalActionPayload(type, payload, visibility) }
@@ -223,6 +226,10 @@ export function makeActionId(
     parts.push("position", String(payload.iceInstallIndex));
   if (type === "install_card" && payload?.replacedRootCardId)
     parts.push(String(payload.replacedRootCardId));
+  if (payload?.cyberpunkBreachTrashSource !== undefined)
+    parts.push("cyberpunk_access", String(payload.cyberpunkBreachTrashSource));
+  if (payload?.agendaTrashProgramId !== undefined)
+    parts.push("agenda_trash_program", String(payload.agendaTrashProgramId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)
@@ -234,6 +241,14 @@ export function makeActionId(
   if (payload?.selectedCardId) parts.push(String(payload.selectedCardId));
   if (payload?.selectedSubtype) parts.push(String(payload.selectedSubtype));
   if (payload?.cardId) parts.push(String(payload.cardId));
+  if (
+    type === "activated_card_ability" &&
+    payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource" &&
+    typeof payload.hiddenResourceSlotId === "string"
+  )
+    parts.push("concealed_resource", payload.hiddenResourceSlotId);
+
   if (payload?.normalAdvanceSelectedSourceIds !== undefined)
     parts.push(
       "advance_rewards",

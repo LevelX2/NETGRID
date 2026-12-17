@@ -109,6 +109,7 @@ export function microtechHostedProgramIds(
   state: GameState,
   sourceCardId: CardInstanceId,
 ): CardInstanceId[] {
+  if (!isMicrotechBackupDrive(state, sourceCardId)) return [];
   return orderedHostedProgramIds(
     state,
     sourceCardId,

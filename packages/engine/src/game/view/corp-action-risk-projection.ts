@@ -9,6 +9,7 @@ import {
   type PlayerView,
   type VisibleCard,
 } from "@netgrid/shared";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { applyAction } from "../apply-action";
 import { getLegalActions } from "../legal-actions";
 import { activeEndTurnTagSourceIds } from "../turn/end-turn-tag-continuation";
@@ -397,7 +398,72 @@ export type CorpTurnForecast = {
   wait: () => CorpRunnerWindowRiskProjection;
   start: (id: string) => CorpTurnStep;
 };
+// A forecast may only extend into a known, deterministic income action.
+// Execution and every dependent price still come from the native transition.
+const ordinarySteps = new Set([
+  "gain_credit",
+  "advance_card",
+  "score_agenda",
+  "install_card",
+  "play_operation",
+  "rez_card",
+]);
+type Receipt = "payout" | "ice_sale";
+function activation(state: GameState, a: LegalAction): Receipt | undefined {
+  if (
+    a.type !== "activated_card_ability" ||
+    a.side !== "corp" ||
+    a.timingPoint !== "corp_action.main" ||
+    a.choiceRequirements?.length ||
+    a.payload?.cardImplementationCapabilityBindingKind !==
+      "card_spec_capability_key"
+  )
+    return;
+  const src = state.cardInstances[a.source];
+  if (
+    !src?.rezzed ||
+    src.zone.zone !== "serverRoot" ||
+    src.controller !== "corp"
+  )
+    return;
+  const ability = engineCardByDefinitionId(
+    src.definitionId,
+  )?.engine.abilities?.find(
+    (x) => x.capabilityKey === a.payload?.cardImplementationAbilityKey,
+  );
+  if (
+    ability?.kind !== "activated" ||
+    ability.timing !== "corp_main" ||
+    (ability.effects.length !== 1 &&
+      !(
+        ability.effects.length === 2 &&
+        ability.effects[0]?.kind === "take_hosted_credits" &&
+        ability.effects[1]?.kind === "trash_source_when_empty"
+      )) ||
+    ability.costs.length !== 1 ||
+    ability.costs[0]?.kind !== "action" ||
+    ability.costs[0].amount <= 0
+  )
+    return;
+  const e = ability.effects[0];
+  if (
+    e?.kind === "trash_own_rezzed_ice_for_credits" &&
+    typeof a.payload?.targetCardId === "string" &&
+    a.payload.gainedCredits === e.gainCredits
+  )
+    return "ice_sale";
+  if (
+    (e?.kind === "take_hosted_credits" || e?.kind === "gain_credits") &&
+    e.recipient === "controller" &&
+    typeof a.payload?.gainCreditsAmount === "number" &&
+    a.payload.gainCreditsAmount > 0
+  )
+    return "payout";
+}
+
 export type CorpTurnOption = {
+  activation?: Receipt;
+  saleTarget?: string;
   type: LegalAction["type"];
   source: string;
   server: string | null;
@@ -413,11 +479,15 @@ export type CorpTurnStep =
       known: true;
       view: Omit<PlayerView, "legalActions" | "publicEvents">;
       runnerWindow: CorpRunnerWindowRiskProjection;
+      activation?: Receipt;
       continuations: readonly CorpTurnOption[];
       terminal: boolean;
     };
 
-export function createCorpTurnForecast(state: GameState): CorpTurnForecast {
+export function createCorpTurnForecast(
+  state: GameState,
+  includeIncome = false,
+): CorpTurnForecast {
   const version = state.stateVersion;
   let roots: LegalAction[] | undefined;
   function current() {
@@ -445,7 +515,7 @@ export function createCorpTurnForecast(state: GameState): CorpTurnForecast {
       const roots = current();
       const action = roots.find((a) => a.actionId === id);
       if (!action) throw Error("corp_turn_forecast:unbound_head");
-      return branch(state, action, 1);
+      return branch(state, action, 1, includeIncome);
     },
   };
 }
@@ -454,20 +524,13 @@ function branch(
   state: GameState,
   action: LegalAction,
   depth: number,
+  includeIncome: boolean,
   knowledge?: ReadonlyMap<string, VisibleCard["definitionId"]>,
 ): CorpTurnStep {
   if (action.type === "draw_card")
     return { known: false, reason: "information_boundary" };
-  if (
-    ![
-      "gain_credit",
-      "advance_card",
-      "score_agenda",
-      "install_card",
-      "play_operation",
-      "rez_card",
-    ].includes(action.type)
-  )
+  const receipt = includeIncome ? activation(state, action) : undefined;
+  if (!ordinarySteps.has(action.type) && !receipt)
     return { known: false, reason: "outside_forecast" };
   const continuations: CorpTurnOption[] = [];
   let terminal = false;
@@ -489,18 +552,22 @@ function branch(
         if (
           a.side !== "corp" ||
           a.timingPoint !== "corp_action.main" ||
-          (a.type !== "gain_credit" && !known.has(a.source)) ||
-          ![
-            "gain_credit",
-            "advance_card",
-            "score_agenda",
-            "install_card",
-            "play_operation",
-            "rez_card",
-          ].includes(a.type)
+          (a.type !== "gain_credit" && !known.has(a.source))
+        )
+          continue;
+        const next = includeIncome ? activation(after, a) : undefined;
+        if (!ordinarySteps.has(a.type) && !next) continue;
+        const target = a.payload?.targetCardId;
+        if (
+          next === "ice_sale" &&
+          (typeof target !== "string" || !known.has(target))
         )
           continue;
         continuations.push({
+          ...(next ? { activation: next } : {}),
+          ...(next === "ice_sale" && typeof target === "string"
+            ? { saleTarget: target }
+            : {}),
           type: a.type,
           source: a.source,
           server:
@@ -516,11 +583,20 @@ function branch(
             current.source === a.source &&
             current.payload?.serverId === a.payload?.serverId &&
             current.payload?.placement === a.payload?.placement &&
+            (!next ||
+              (current.payload?.targetCardId === target &&
+                current.payload?.cardImplementationAbilityKey ===
+                  a.payload?.cardImplementationAbilityKey &&
+                current.payload?.cardImplementationAbilityId ===
+                  a.payload?.cardImplementationAbilityId &&
+                current.payload?.gainCreditsAmount ===
+                  a.payload?.gainCreditsAmount &&
+                current.payload?.gainedCredits === a.payload?.gainedCredits)) &&
             current.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) ===
               a.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
             current.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) ===
               a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-          project: () => branch(after, a, depth + 1, known),
+          project: () => branch(after, a, depth + 1, includeIncome, known),
         });
       }
     },
@@ -529,6 +605,7 @@ function branch(
   if (!q.complete) return { known: false, reason: q.reason };
   return {
     known: true,
+    ...(receipt ? { activation: receipt } : {}),
     view: q.projectedView,
     runnerWindow: q.runnerWindow,
     continuations,

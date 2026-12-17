@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import type {
   CardInstanceId,
   CounterType,
@@ -203,7 +204,10 @@ export function advancementCounterCostForActivatedAbility(
 export function sourceCounterCostsForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): Array<{
-  counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
+  counterType: Extract<
+    CardAbilityCostImplementation,
+    { kind: "source_counter" }
+  >["counterType"];
   amount: number;
 }> {
   return ability.costs
@@ -257,6 +261,21 @@ export function validateActivatedAbilityCosts(
     legalAction.source as CardInstanceId,
     legalAction.payload?.sacrificeCardId as CardInstanceId | undefined,
   );
+  const effect = ability.effects[0];
+  const signedRunTax = legalAction.payload?.runStartTaxCredits;
+  if (
+    ability.effects.length === 1 &&
+    effect?.kind === "make_run" &&
+    (effect.encounterIceStrengthDelta !== undefined ||
+      effect.setEncounterIceBaseStrengthToZeroForChosenSubtype) &&
+    typeof signedRunTax === "number" &&
+    Number.isSafeInteger(signedRunTax) &&
+    signedRunTax > 0
+  ) {
+    if (legalAction.costs.at(-1)?.credits !== signedRunTax)
+      throw Error("activated_signed_run_tax_cost_missing");
+    expectedCosts.push({ credits: signedRunTax });
+  }
   const expectedFirst = expectedCosts[0] ?? {};
   const actualFirst = legalAction.costs[0] ?? {};
   if (
@@ -280,9 +299,11 @@ export function canPayActivatedCardImplementationCosts(
   cardId: CardInstanceId,
   ability: ActivatedCardAbilityImplementation,
 ): boolean {
+  const sacrifice = installedCardSacrificeCost(ability);
   if (
-    installedCardSacrificeCost(ability) &&
-    (side !== "corp" || !installedCardSacrificeTargets(state, cardId).length)
+    sacrifice &&
+    (side !== (sacrifice.scope === "source_fort" ? "corp" : "runner") ||
+      !installedCardSacrificeTargets(state, cardId, sacrifice.scope).length)
   )
     return false;
   const legalCosts = activatedAbilityLegalActionCosts(ability, cardId);
@@ -376,6 +397,18 @@ export function payActivatedCardImplementationCosts(
     legalAction,
   );
   if (
+    sacrifice &&
+    installedCardSacrificeCost(ability)?.scope === "runner_rig_resource" &&
+    ability.effects.some(
+      (effect) => effect.kind === "pass_current_encountered_ice",
+    ) &&
+    (!state.run?.encounteredIceId ||
+      legalAction.payload?.targetIceId !== state.run.encounteredIceId ||
+      legalAction.payload.targetIceDefinitionId !==
+        deps.definitionFor(state, state.run.encounteredIceId).id)
+  )
+    throw Error("resource_sacrifice_pass_ice_unbound");
+  if (
     hasMaintenanceSourceCostForActivatedAbility(ability) &&
     !canPayActivatedCardImplementationCosts(state, side, cardId, ability)
   )
@@ -417,29 +450,86 @@ export function payActivatedCardImplementationCosts(
       ...(source.counters ?? {}),
       [cost.counterType]: counters - cost.amount,
     };
+    if (cost.counterType === "ldl") {
+      const utility = cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.corpUtility;
+      if (
+        side !== "corp" ||
+        source.controller !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        !source.rezzed ||
+        utility?.kind !== "run_start_liquid_counter_pool"
+      )
+        throw Error("corp_run_start_counter_spend_unbound");
+      publicPayload.counterType = cost.counterType;
+      publicPayload.removedCounterAmount = cost.amount;
+      publicPayload.remainingCounters = counters - cost.amount;
+    }
+    if (cost.counterType === "quality") {
+      const utility = cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.corpUtility;
+      if (
+        side !== "corp" ||
+        source.controller !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        !source.rezzed ||
+        utility?.kind !== "recurring_liquid_counter_pool" ||
+        utility.counterType !== cost.counterType
+      )
+        throw Error("corp_liquid_counter_spend_unbound");
+      const due =
+        (source.spentQualityCountersAwaitingRefresh ?? 0) + cost.amount;
+      if (!Number.isSafeInteger(due) || due <= 0)
+        throw Error("corp_liquid_counter_refill_amount_invalid");
+      source.spentQualityCountersAwaitingRefresh = due;
+      publicPayload.counterType = cost.counterType;
+      publicPayload.removedCounterAmount = cost.amount;
+      publicPayload.remainingCounters = counters - cost.amount;
+    }
   }
   if (sacrifice) {
     const targetDefinition = deps.definitionFor(state, sacrifice);
     const sourceDefinition = deps.definitionFor(state, cardId);
-    const server = state.corp.servers.find(
-      (s) => s.root.includes(sacrifice) || s.ice.includes(sacrifice),
-    )!;
-    deps.trashCorpInstalledCardToArchives(state, legalAction, sacrifice);
+    const scope = installedCardSacrificeCost(ability)?.scope;
+    if (side !== (scope === "runner_rig_resource" ? "runner" : "corp"))
+      throw Error("installed_card_sacrifice_actor_invalid");
+    const server =
+      side === "corp"
+        ? state.corp.servers.find(
+            (s) => s.root.includes(sacrifice) || s.ice.includes(sacrifice),
+          )
+        : undefined;
+    if (side === "corp") {
+      if (!server)
+        throw Error("installed_card_sacrifice_current_server_missing");
+      deps.trashCorpInstalledCardToArchives(state, legalAction, sacrifice);
+    } else {
+      const { sourceTrashed, publicPayload: trashPayload } = deps.trashSource(
+        state,
+        sacrifice,
+        legalAction,
+      );
+      if (!sourceTrashed) throw Error("installed_card_sacrifice_trash_failed");
+      const { sourceTrashed: _sourceTrashed, ...targetReceipt } =
+        trashPayload ?? {};
+      Object.assign(publicPayload, targetReceipt);
+    }
     legalAction.resolvedEffects = [
       ...(legalAction.resolvedEffects ?? []),
       {
         effectId: `${sourceDefinition.id}.cost.trash_installed_card`,
         kind: "trash_card",
         visibility: "public",
-        side: "corp",
+        side,
         reason: "card_resolver",
         sourceDefinitionId: sourceDefinition.id,
         sourceTitle: sourceDefinition.title,
         cardDefinitionId: targetDefinition.id,
         cardTitle: targetDefinition.title,
         paidCredits: creditCost,
-        serverId: server.id,
-        serverLabel: server.label,
+        ...(server ? { serverId: server.id, serverLabel: server.label } : {}),
       },
     ];
     publicPayload.sacrificedCardDefinitionId = targetDefinition.id;

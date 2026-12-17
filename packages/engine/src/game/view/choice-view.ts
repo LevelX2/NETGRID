@@ -1,3 +1,10 @@
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import {
+  NEGOTIATED_EXCHANGE_TARGETS,
+  negotiatedTargetKnownTo,
+} from "../state/negotiated-target-visibility";
+import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
+import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
 // ARCH-6 read-only View-Helfer.
@@ -58,11 +65,67 @@ export function visibleChoice(
     choice.sourceCardDefinitionId !== traceSource.sourceDefinitionId
   )
     throw Error("trace_choice_source_binding_mismatch");
+  const receipt = choice.negotiatedExchange;
+  const agendaOffer =
+    receipt?.stage === "response" && receipt.unit === "agenda_point"
+      ? receipt.targets
+      : undefined;
+  const exposureOffer =
+    receipt?.stage === "response" &&
+    receipt.unit === "exposure" &&
+    receipt.amount !== undefined
+      ? {
+          creditsPerExposure: receipt.amount,
+          positions: (receipt.exposurePositions ?? []).map((pos, i) => {
+            const target = receipt.targets?.[i];
+            return {
+              ...pos,
+              known:
+                !!target && knownCards.get(target.instanceId)?.known === true,
+            };
+          }),
+        }
+      : undefined;
+  const virusOffer =
+    receipt?.stage === "response" &&
+    receipt.unit === "virus" &&
+    receipt.amount !== undefined
+      ? {
+          price: receipt.amount,
+          counters: (receipt.virusCounters ?? []).map(
+            ({ type, scope, mandatoryDrawReduction }) => ({
+              type,
+              scope,
+              mandatoryDrawReduction,
+            }),
+          ),
+        }
+      : undefined;
   return sanitizeChoiceViewForSurface(
     {
       choiceId: choice.choiceId,
       side: choice.side,
       source: choice.source,
+      ...(virusOffer ? { negotiatedVirusOffer: virusOffer } : {}),
+      ...(exposureOffer ? { negotiatedExposureOffer: exposureOffer } : {}),
+      ...(agendaOffer
+        ? {
+            negotiatedAgendaOffer: {
+              targetCount: agendaOffer.length,
+              knownTargets: agendaOffer.flatMap(({ instanceId }) => {
+                const card = state.cardInstances[instanceId];
+                return card && negotiatedTargetKnownTo(card, actorView.side)
+                  ? [
+                      {
+                        definitionId: card.definitionId,
+                        controller: card.controller,
+                      },
+                    ]
+                  : [];
+              }),
+            },
+          }
+        : {}),
       ...(choice.resolutionKind
         ? { resolutionKind: choice.resolutionKind }
         : {}),
@@ -207,6 +270,9 @@ export function visibleChoice(
           label: option.label,
           ...(option.publicLabel ? { publicLabel: option.publicLabel } : {}),
           ...(option.selectable === false ? { selectable: false } : {}),
+          ...(choice.side === "corp" && actorView.side === "corp" && option.paidBreakCountertraceQuote
+            ? { paidBreakCountertraceQuote: structuredClone(option.paidBreakCountertraceQuote) }
+            : {}),
           ...(option.subroutineModeQuote
             ? {
                 subroutineModeQuote: {
@@ -340,7 +406,21 @@ function visibleChoiceOptionValue(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): ChoiceRequest["options"][number]["value"] | undefined {
-  if (option.value === undefined || choice.traceCorpPayment) return undefined;
+  if (
+    option.value === undefined ||
+    choice.traceCorpPayment ||
+    (choice.negotiatedExchange?.unit === "virus" &&
+      choice.negotiatedExchange.stage === "targets")
+  )
+    return undefined;
+  if (
+    choice.source === NEGOTIATED_EXCHANGE_TARGETS &&
+    typeof option.value === "string"
+  ) {
+    const target = state.cardInstances[option.value];
+    if (!target || !negotiatedTargetKnownTo(target, choice.side))
+      return undefined;
+  }
   if (
     choice.source.startsWith(
       "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:",
@@ -603,14 +683,50 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
-  if (choice.source === "runner_start.private_inspection_stack_view") {
+  if (choice.source === SUCCESSFUL_RUN_HQ_OPERATION_REVIEW) {
+    const receipt = choice.privateHqOperationReview;
+    const run = state.run;
+    if (
+      !receipt ||
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      run?.runId !== receipt.runId ||
+      !run.successful ||
+      run.breach ||
+      run.successfulRunAccessReplacement !== "private_hq_operation_review" ||
+      run.successfulRunSourceDefinitionId !== choice.sourceCardDefinitionId ||
+      !state.corp.hq.includes(cardId) ||
+      receipt.hqIds[choice.options.indexOf(option)] !== cardId
+    )
+      throw Error("private_hq_operation_review_view_binding_invalid");
+    return visibleOwnCard(state, cardId);
+  }
+  if (choice.source === DISCARD_PRICE_HQ_VIEW) {
     if (option.value === "done") return undefined;
+    if (
+      choice.side !== "runner" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      !choice.discardPriceHqInspection ||
+      option.selectable !== false ||
+      !state.corp.hq.includes(cardId)
+    )
+      throw Error("discard_price_hq_view_unbound");
+    return visibleOwnCard(state, cardId);
+  }
+  if (
+    choice.source === "runner_start.private_inspection_stack_view" ||
+    choice.source === "runner_start.private_inspection_rd_view"
+  ) {
+    if (option.value === "done") return undefined;
+    const rd = choice.source === "runner_start.private_inspection_rd_view";
+    const pile = rd ? state.corp.rd : state.runner.stack;
     const ordered = choice.options.filter((o) => o.selectable === false);
     if (
       choice.side !== "runner" ||
       option.selectable !== false ||
       option.id !== `card_${cardId}` ||
-      state.runner.stack[ordered.indexOf(option)] !== cardId
+      choice.visibility !== "hidden_info_barrier" ||
+      pile[ordered.indexOf(option)] !== cardId
     )
       throw Error("runner_start_inspection_stack_view_unbound");
     return visibleOwnCard(state, cardId);
@@ -699,7 +815,11 @@ export function visibleChoiceCardForOption(
     return undefined;
   if (isP333PrivateLookChoice) {
     const instance = state.cardInstances[cardId];
-    if (!instance || instance.owner !== "corp") return undefined;
+    if (!instance) return undefined;
+    if (choice.source.includes(":runner_stack:")) {
+      if (instance.owner !== "runner" || state.runner.stack[0] !== cardId)
+        return undefined;
+    } else if (instance.owner !== "corp") return undefined;
     return visibleOwnCard(state, cardId);
   }
   if (isScoredAgendaFreeRezChoice) {
@@ -738,7 +858,7 @@ export function visibleChoiceCardForOption(
   if (
     (cardSearchPresentation?.sourceZone === "heap" ||
       isTemporaryHeapInstallChoice) &&
-    !state.runner.heap.includes(cardId)
+    !isPlayedRunnerPrepSource(state, cardId)
   )
     return undefined;
   const instance = state.cardInstances[cardId];

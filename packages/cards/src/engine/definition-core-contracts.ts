@@ -37,6 +37,7 @@ export type CardConditionImplementation =
   | { kind: "source_has_advancement_counters"; minimum: number }
   | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
   | { kind: "runner_attempted_run_this_game"; minimumRuns: number }
+  | { kind: "runner_accessed_unscored_agenda_this_turn" }
   | { kind: "runner_trashed_node_last_turn" }
   | { kind: "runner_trashed_advertisement_this_turn" }
   | { kind: "runner_trashed_transactions_this_turn" }
@@ -54,7 +55,7 @@ export type CardConditionImplementation =
     }
   | {
       kind: "runner_made_successful_run_on_server_this_turn";
-      server: Extract<ServerId, "hq" | "rd"> | "any_data_fort";
+      server: Extract<ServerId, "hq" | "rd" | "archives"> | "any_data_fort";
     }
   | { kind: "runner_made_successful_hq_and_rd_runs_this_turn" }
   | { kind: "corp_rezzed_black_ice_this_turn" }
@@ -105,15 +106,18 @@ export type CardAbilityCostImplementation =
     }
   | {
       kind: "source_counter";
-      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
+      counterType: Extract<
+        CounterType,
+        "boon" | "remap" | "rebuild" | "quality" | "ldl"
+      >;
       amount: number;
       source: "source";
     }
   | {
-      /** One owned installed root or ICE card, including the source itself. */
+      /** One eligible installed card, bound to the exact approved instance. */
       kind: "trash_installed_card";
       amount: 1;
-      scope: "source_fort";
+      scope: "source_fort" | "runner_rig_resource";
     }
   | {
       kind: "trash_source";

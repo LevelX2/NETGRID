@@ -1,3 +1,4 @@
+import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 import { quoteAdvancementDistribution } from "../../mechanics/advancement-distribution";
 import { placeAdvancementCounters } from "../counters/place-advancement-counters";
@@ -508,6 +509,7 @@ export function createTurnCorpRuntime(
       zone: { side: "runner", zone: "scoreArea" },
     };
     deps.setCardCounter(state, cardId, "agenda", 1);
+    applyRunnerScoreLicense(state, cardId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       scoredAsAgenda: true,

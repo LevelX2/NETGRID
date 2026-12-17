@@ -128,6 +128,15 @@ function purgeCounterMutations(
       ...standardVirusPurgeMutations(previousState, state),
       ...purgeablePoolMutations(previousState, state),
     ];
+  // Code Viral Cache may resolve the purge only after its public choice ends.
+  if (
+    legalAction.type === "resolve_choice" &&
+    typeof legalAction.payload?.preservedCounterAmount === "number" &&
+    legalAction.payload.purgedCounterType === "virus"
+  )
+    return standardVirusPurgeMutations(previousState, state).filter(
+      (mutation) => mutation.counterType === "bug",
+    );
   if (
     legalAction.type === "purge_runner_virus_counters" ||
     positiveInteger(legalAction.payload?.runnerVirusCountersPurged) !==

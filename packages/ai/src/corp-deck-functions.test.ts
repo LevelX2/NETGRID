@@ -75,6 +75,56 @@ describe("Corp functions from CardSpec through deck doctrine", () => {
       ).toBeLessThanOrEqual(Number(p.cardType === "asset"));
     },
   );
+  it("describes Vault operations as hosted after scoring, not recovered to HQ", () => {
+    const hint = AI_HINTS_BY_CARD.get(1003)!;
+    expect(hint.functionSignals).toContain("corp.score_host_operations");
+    expect(hint.functionSignals).not.toContain("archives.corp_recovery");
+    expect(hint.effects).toContainEqual({
+      kind: "card_recovery",
+      scope: "score_area",
+      timing: "when_scored",
+      resource: "cards",
+      target: "corp.score_host_operations_from_hq_or_archives",
+      finite: true,
+      amountKind: "dynamic",
+    });
+  });
+  it("distinguishes scored draw control, run tolls and conditional RIP payoffs", () => {
+    const signals = (id: number) => AI_HINTS_BY_CARD.get(id)!.functionSignals;
+    expect(signals(1104)).toContain("draw.corp_skip_base_draw_for_counter");
+    expect(signals(1104)).not.toContain("draw.corp_draw");
+    expect(signals(1106)).toEqual(
+      expect.arrayContaining(["tag.payoff", "run.corp_pay_or_end_run"]),
+    );
+    expect(deck(1106).corpProfile?.iceProfile.taxRunCost).toBe(1);
+    expect(signals(1130)).toContain("corp_ice.future_damage");
+    expect(deck(1130).corpProfile?.iceProfile).toMatchObject({
+      damage: 1,
+      futureEncounter: 1,
+    });
+    expect(signals(1145)).toEqual(
+      expect.arrayContaining([
+        "tag.payoff",
+        "tag.cybernetics_trash",
+        "damage.payoff",
+      ]),
+    );
+    expect(signals(1150)).toEqual(
+      expect.arrayContaining([
+        "tag.payoff",
+        "run.runner_quota",
+        "damage.on_missed_run_quota",
+      ]),
+    );
+    expect(signals(1150)).not.toContain("damage.payoff");
+    expect(signals(1166)).toEqual(
+      expect.arrayContaining([
+        "draw.corp_draw_on_overwrite",
+        "risk.hq_discard_on_runner_trash",
+      ]),
+    );
+    expect(signals(1166)).not.toContain("draw.corp_draw");
+  });
   it("separates scored action, run end, net click, restricted bank and refund", () => {
     expect(deck(5, 1153, 65).corpProfile?.scoreProfile.scoreAcceleration).toBe(
       0,

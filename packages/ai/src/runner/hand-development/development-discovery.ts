@@ -1,3 +1,6 @@
+import { runnerDeckHostDevelopments } from "./deck-host-development";
+import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
+import { runnerDeckCreditDevelopments } from "./deck-credit-development";
 import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
 import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
@@ -12,6 +15,7 @@ import {
 import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
+import { coreDamageRepairDevelopments } from "./core-damage-repair";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
 import { runnerCentralMultiaccessRepairDevelopments } from "./central-multiaccess-repair";
@@ -140,6 +144,7 @@ export function buildRunnerCardDevelopmentSignals({
   ).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
+  const deckHostSwitches = runnerDeckHostDevelopments(input);
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
@@ -148,6 +153,7 @@ export function buildRunnerCardDevelopmentSignals({
       .filter((action) => currentRunnerReserveTradePreparation(input, action))
       .map((action) => action.actionId),
     ...sparePartMemory.flatMap((signal) => signal.actionIds),
+    ...deckHostSwitches.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -859,14 +865,18 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...coreDamageRepairDevelopments(input),
     ...installedBreakerStrengthDevelopments(input),
     ...runnerStealthRefreshDevelopments(input),
+    ...runnerHeapShuffleRecoveryDevelopments(input, candidates),
     ...runnerHardwareBundleDevelopments(input),
     ...runnerHardwareDiscountDevelopments(input),
     ...runnerFragileHardwareDevelopments(input),
+    ...runnerDeckCreditDevelopments(input),
     ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
+    ...deckHostSwitches,
     ...reserveTrades,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,

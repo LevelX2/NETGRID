@@ -1281,6 +1281,7 @@ export function derivedStrategyEvidence(
       accessEffects.some(
         (effect) =>
           effect.kind === "damage" ||
+          effect.kind === "damage_with_runner_prevention_surcharge" ||
           effect.kind === "damage_from_source_advancement_counters",
       )
     )
@@ -1394,6 +1395,7 @@ export function derivedStrategyEvidence(
           "damage_from_source_advancement_counters",
           "add_runner_counter",
           "prohibit_accessed_fort_runs_until_turn_end",
+          "lock_runs_to_accessed_fort_until_success",
         ].includes(effect.kind),
       )
     )
@@ -1596,6 +1598,7 @@ export function derivedStrategyEvidence(
     const accessDamageEffects = access.effects.filter(
       (effect) =>
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters",
     );
     if (accessDamageEffects.length > 0) {

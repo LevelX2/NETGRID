@@ -91,6 +91,10 @@ export function deriveRoles(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+        roles.add("economy");
+        roles.add(cardType);
+      }
       if (effect.kind === "gain_credits") {
         roles.add("economy");
         roles.add(cardType);
@@ -202,6 +206,7 @@ export function deriveRoles(
     for (const effect of access.effects)
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       ) {
         roles.add("ambush");
@@ -255,7 +260,11 @@ export function deriveRoles(
         roles.add("tag_ice");
     }
     if (subroutine.kind === "damage") roles.add("damage_ice");
-    if (subroutine.kind === "end_the_run") roles.add("etr_ice");
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    )
+      roles.add("etr_ice");
     if (subroutine.kind === "give_runner_tag") roles.add("tag_ice");
     if (
       subroutine.kind === "runner_lose_credits" ||
@@ -352,6 +361,8 @@ export function deriveRoles(
       )
     )
       roles.add("run_support");
+    if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+      roles.add("tag_punishment_operation");
     if (
       engine.corpUtility?.kind ===
       "runner_memory_limit_modifier_until_end_of_turn"
@@ -394,7 +405,11 @@ export function deriveRoles(
     )
       for (const role of ["ambush", "tag_punishment"]) roles.add(role);
     if (engine.hardwareDeck === true) roles.add("deck");
-    if (engine.tagPreventionSources !== undefined) roles.add("tag_prevention");
+    if (
+      engine.tagPreventionSources !== undefined ||
+      engine.automaticTagAvoidance !== undefined
+    )
+      roles.add("tag_prevention");
     if (engine.damagePreventionSources !== undefined)
       roles.add("damage_prevention");
     for (const subroutine of engine.printedSubroutines ?? []) {

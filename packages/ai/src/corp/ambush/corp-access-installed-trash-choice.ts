@@ -1,3 +1,4 @@
+import { rankHardwareTrashOptionsByLoss } from "../defense/hardware-trash-collateral";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -154,7 +155,15 @@ export function accessInstalledTrashChoiceSignal(
         );
       });
   }
-  const selected = rankedTargets.slice(0, choice.maxSelections);
+  const selected =
+    targetCardType === "hardware"
+      ? rankHardwareTrashOptionsByLoss(
+          rankedTargets,
+          input.playerView.opponent.rig ?? [],
+          choice.maxSelections,
+          installedTrashTargetScore,
+        )
+      : rankedTargets.slice(0, choice.maxSelections);
   return {
     commitmentVersion: "corp_ambush_commitment_v1",
     ambushId: `access-installed-trash:${choice.choiceId}`,

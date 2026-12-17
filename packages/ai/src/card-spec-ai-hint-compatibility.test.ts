@@ -112,7 +112,7 @@ const cases: Array<{
   },
   {
     id: 529,
-    roles: ["ice_modifier", "economy_asset", "remote_support"],
+    roles: ["ice_modifier", "rez_discount", "remote_support", "asset"],
     values: { remoteRootValue: 2 },
     risks: [],
     purposes: ["rez_support_visible_installed_ice"],
@@ -138,7 +138,7 @@ const cases: Array<{
   },
   {
     id: 560,
-    roles: ["ambush", "net_damage", "hidden_zone"],
+    roles: ["ambush", "net_damage", "hidden_zone", "asset"],
     risks: [
       "hidden_info_barrier",
       "access_window",
@@ -159,7 +159,7 @@ const cases: Array<{
   },
   {
     id: 409,
-    roles: ["corp", "agenda", "per_card_longtail"],
+    roles: ["agenda", "score_plan", "agenda_2pt", "corp", "per_card_longtail"],
     risks: ["hidden_info_barrier"],
     values: {},
     purposes: ["create_remote_with_best_hq_cards"],
@@ -170,7 +170,7 @@ const cases: Array<{
   },
   {
     id: 580,
-    roles: ["upgrade", "advance", "agenda"],
+    roles: ["run_defense", "upgrade"],
     risks: [],
     values: { remoteRootValue: 1 },
     effectTargets: ["run.corp_server_lock"],

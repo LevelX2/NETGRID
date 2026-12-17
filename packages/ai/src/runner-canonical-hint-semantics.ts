@@ -20,6 +20,7 @@ export function runnerSearchToGripProfiles(
         "non_icebreaker_program",
         "hardware",
         "cyberpunk_resource",
+        "resource",
         "any_card",
       ].includes(effect.target ?? "") ||
       typeof p.optional !== "boolean" ||

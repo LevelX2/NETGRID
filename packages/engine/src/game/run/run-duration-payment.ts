@@ -26,6 +26,7 @@ type RestrictedHostedCreditPaymentOptions = {
   breakerId?: CardInstanceId | undefined;
   accessedCardId?: CardInstanceId | undefined;
   installCardType?: CardDefinition["type"] | undefined;
+  installTargetDefinition?: CardDefinition | undefined;
 };
 
 export type RunDurationPaymentHost = {
@@ -938,7 +939,15 @@ function restrictedHostedCreditSourceMatchesUse(
     )
       return false;
     const breakerDefinition = definitionFor(state, breakerId);
-    if (!cardHasSubtype(breakerDefinition, "icebreaker")) return false;
+    if (
+      !cardHasSubtype(breakerDefinition, "icebreaker") &&
+      !(
+        cardHasSubtype(definition, "stealth") &&
+        cardImplementationForDefinitionId(breakerDefinition.id)
+          ?.runnerUtilityLongtail?.kind === "strength_bound_stealth_bypass"
+      )
+    )
+      return false;
     if (
       source.requireHostedBreakerForIcebreakerUse &&
       state.cardInstances[breakerId]?.hostedOn !== cardId
@@ -966,6 +975,14 @@ function restrictedHostedCreditSourceMatchesUse(
       state.activeSide === "runner"
     );
   if (use === "install_programs") return options.installCardType === "program";
+  if (use === "install_hardware")
+    return options.installTargetDefinition?.type === "hardware";
+  if (use === "install_decks")
+    return (
+      options.installTargetDefinition?.type === "hardware" &&
+      cardImplementationForDefinitionId(options.installTargetDefinition.id)
+        ?.hardwareDeck === true
+    );
   return (
     use === "increase_link" || use === "remove_tags" || use === "play_events"
   );

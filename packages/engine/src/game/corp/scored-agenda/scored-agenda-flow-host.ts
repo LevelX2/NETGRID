@@ -17,6 +17,7 @@ export type ScoredAgendaFlowHost = {
     GameState,
     | "corp"
     | "cardInstances"
+    | "corpBonusAgendaPoints"
     | "pendingChoice"
     | "purgeableRunnerVirusCounters"
     | "corpRunnerVirusCounterPreventionCharges"
@@ -27,6 +28,13 @@ export type ScoredAgendaFlowHost = {
     | "timingPoint"
     | "winner"
   >;
+  continueScoreWithAction?: (action: LegalAction) => ScoredAgendaFlowHost;
+  runnerResponse?: {
+    availableHiddenResources: () => CardInstanceId[];
+    spendCredits: (amount: number) => void;
+    availableCredits: () => number;
+    trashSource: (id: CardInstanceId, action: LegalAction) => boolean;
+  };
   legalAction?: LegalAction;
   playerAction?: PlayerAction;
   cards: {
@@ -36,10 +44,20 @@ export type ScoredAgendaFlowHost = {
       definition: CardDefinition,
     ) => CardScoredAgendaImplementation | undefined;
     effectiveAgendaDifficulty: (cardId: CardInstanceId) => number;
+    /** Public-only receipt for a title already revealed by the scoring action. */
+    quoteSameTitleScoreDifficulty: (definition: CardDefinition) => {
+      sourceDefinitionIds: CardDefinition["id"][];
+      increase: number;
+      previouslyScored: boolean;
+    } | undefined;
     hasSubtype: (definition: CardDefinition, subtype: string) => boolean;
     effectiveHasSubtype: (cardId: CardInstanceId, subtype: string) => boolean;
   };
   zones: {
+    hostOperationOnScoredAgenda: (
+      cardId: CardInstanceId,
+      agendaId: CardInstanceId,
+    ) => void;
     removeFromAllZones: (cardId: CardInstanceId) => void;
     cleanupEmptyRemotes: () => void;
     corpInstalledCardIds: () => CardInstanceId[];
@@ -48,17 +66,17 @@ export type ScoredAgendaFlowHost = {
   counters: {
     setCardCounter: (
       cardId: CardInstanceId,
-      counterType: "agenda" | "mark",
+      counterType: "agenda" | "mark" | "franchise",
       amount: number,
     ) => void;
     addCardCounter: (
       cardId: CardInstanceId,
-      counterType: "boon" | "mark" | "remap" | "rebuild",
+      counterType: "boon" | "mark" | "remap" | "rebuild" | "franchise",
       amount: number,
     ) => void;
     cardCounter: (
       cardId: CardInstanceId,
-      counterType: "boon" | "mark" | "remap" | "rebuild",
+      counterType: "boon" | "mark" | "remap" | "rebuild" | "franchise",
     ) => number;
   };
   credits: {
@@ -67,6 +85,8 @@ export type ScoredAgendaFlowHost = {
   };
   flags: {
     markScoredBlackOpsAgendaThisTurn: () => void;
+    mandatoryBaseDrawSkipped: () => boolean;
+    skipMandatoryBaseDraw: () => void;
     scoredAgendaStartDrawChoiceResolvedSourceIds: () => CardInstanceId[];
     markScoredAgendaStartDrawChoiceResolved: (cardId: CardInstanceId) => void;
     markScoredAgendaStartDrawChoiceSelected: (cardId: CardInstanceId) => void;

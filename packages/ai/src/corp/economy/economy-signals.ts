@@ -1,3 +1,8 @@
+import { visibleCorpOperationSource, visibleCorpOperationSources } from "../../runtime/corp-operation-origin";
+import {
+  currentCorpRenewableCounterPayout,
+  currentCorpRenewableCounterRez,
+} from "./renewable-source-counter-payout";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -126,7 +131,10 @@ export function corpOptionalActionCapacityConversions(
         projection.reliability !== "guaranteed" ||
         projection.followupActionCapacity <= 0 ||
         projection.preExistingActionCost !== 0 ||
-        projection.restriction === "unknown" ||
+        (projection.restriction !== "unrestricted" &&
+          projection.restriction !== "install_only" &&
+          projection.restriction !== "program_install_only" &&
+          projection.restriction !== "run_only") ||
         !accept
       ) {
         return [];
@@ -235,6 +243,7 @@ export function corpEconomyDevelopmentCampaigns(
   scoreProjects: readonly CorpScoreProjectSignal[],
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
   centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
+  review?: { action: string; reason: string },
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
   const actionsById = new Map(
@@ -332,6 +341,34 @@ export function corpEconomyDevelopmentCampaigns(
       const action = candidate
         ? actionsById.get(candidate.actionId)
         : undefined;
+      const renewable = currentCorpRenewableCounterRez(input, action);
+      if (candidate && renewable) {
+        signals.push({
+          kind: "develop_campaign",
+          needId: `economy-renewable-counter-rez:${card.instanceId}`,
+          sourceInstanceId: card.instanceId,
+          sourceDefinitionId: card.definitionId,
+          phase,
+          actionIds: [candidate.actionId],
+          cadence: {
+            kind: "renewable_counter_on_rez",
+            maximumSetupExecutions: 1,
+          },
+          payback: {
+            projectedCredits: renewable.deferredCredits,
+            setupCreditCost: 0,
+            projectedNetCredits: renewable.deferredCredits,
+            horizonTurns: 0,
+          },
+          completion: {
+            kind: "source_phase_reached",
+            expectedState: "installed_rezzed",
+          },
+          urgentForScore: false,
+          evidenceCode: "corp_visible_free_rez_prepares_renewable_marker_only",
+        });
+        return;
+      }
       const outcome =
         candidate && action
           ? rootRezCreditOutcomeProjectionStatus(candidate, action)
@@ -697,7 +734,12 @@ export function corpEconomyDevelopmentCampaigns(
               targetServerId,
             )
           : undefined;
-      if (phase === "install" && !installation) continue;
+      const requested =
+        review && candidate?.actionId === review.action ? review : undefined;
+      if (phase === "install" && !installation) {
+        if (requested) requested.reason = "campaign_price_unavailable";
+        continue;
+      }
       const setupCreditCost =
         (startRezChoiceBinding
           ? (startRezOption!.metadata!.creditCost as number)
@@ -721,8 +763,10 @@ export function corpEconomyDevelopmentCampaigns(
       if (
         creditsAfterSetup <
         (centralReserve ??= corpFundedCentralProtectionReserve(input))
-      )
+      ) {
+        if (requested) requested.reason = "campaign_consumes_rez_reserve";
         continue;
+      }
       const paybackInput = {
         ...(conditionalIncome?.currentStartPayoutCredits !== undefined
           ? {
@@ -766,6 +810,15 @@ export function corpEconomyDevelopmentCampaigns(
       )
         continue;
       let payback = assessCorpEconomyAssetPayback(paybackInput);
+      if (requested && phase === "install") {
+        requested.reason = !payback
+          ? "campaign_horizon_unknown"
+          : payback.projectedNetCredits === 0
+            ? "campaign_break_even"
+            : payback.projectedNetCredits < 0
+              ? "campaign_net_loss"
+              : "campaign_reserve_or_site";
+      }
       if (!payback || payback.projectedNetCredits < 0) continue;
       // Break-even is useful only for an already installed, reusable source
       // that can repay the entire rez before the next opposing action.
@@ -1186,19 +1239,15 @@ export function corpImmediateOperationEconomyConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpEconomyImmediateOperationSignal[] {
-  const hqByInstanceId = new Map(
-    input.playerView.own.gripOrHq.map((card) => [card.instanceId, card]),
-  );
   const legalActionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
   );
   const signals = candidates.flatMap((candidate) => {
     const sourceInstanceId = candidate.sourceCardInstanceId;
     const sourceDefinitionId = candidate.sourceDefinitionId;
-    const sourceCard = sourceInstanceId
-      ? hqByInstanceId.get(sourceInstanceId)
-      : undefined;
     const action = legalActionsById.get(candidate.actionId);
+    const origin = action && visibleCorpOperationSource(input,action);
+    const sourceCard = origin?.card;
     const projection = candidate.economyProjection;
     const grossLiquidCreditGain = projection?.grossLiquidCreditGain;
     const netLiquidCreditGain = projection?.netLiquidCreditGain;
@@ -1224,7 +1273,7 @@ export function corpImmediateOperationEconomyConversions(
       projection.source !== "legal_action_payload" ||
       projection.confidence !== "high" ||
       !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
-      projection.cardsConsumed !== 1 ||
+      projection.cardsConsumed !== origin?.handConsumption ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
       projection.clickCost <= 0 ||
@@ -1269,7 +1318,7 @@ export function corpImmediateOperationEconomyConversions(
           grossLiquidCreditGain,
           netLiquidCreditGain,
           cardsDrawn: projection.cardsDrawn,
-          cardsConsumed: 1,
+          cardsConsumed: origin!.handConsumption,
           netHandDelta: projection.netHandDelta,
           payoutMode: "fixed",
           reliability: "guaranteed",
@@ -1390,6 +1439,7 @@ export function corpVisibleCardEconomyWithdrawals(
             expectedGrossCreditGain: repeatableProfile.credits,
           }
         : undefined;
+    const renewablePayout = currentCorpRenewableCounterPayout(input, action);
     const sourceIsAdmitted =
       sourceZone === "score_area"
         ? sourceCard?.known === true &&
@@ -1398,15 +1448,16 @@ export function corpVisibleCardEconomyWithdrawals(
           sourceCard?.known === true &&
           sourceCard.rezzed === true &&
           visibleKnownCardType(input, sourceCard) === "asset" &&
-          hint?.planRoles?.includes("remote_asset_economy") === true &&
-          hint.quality?.hintReviewed === true &&
-          hint.quality.strategyCovered === true &&
-          hint.quality.needsHumanReview !== true &&
-          sourceDefinitionId !== undefined &&
-          (repeatablePayout !== undefined ||
-            exactCurrentAllHostedCreditPayout ||
-            corpHostedCreditBankProfile(sourceDefinitionId) !== undefined ||
-            corpCounterCashoutProfile(sourceDefinitionId) !== undefined);
+          (renewablePayout !== undefined ||
+            (hint?.planRoles?.includes("remote_asset_economy") === true &&
+              hint.quality?.hintReviewed === true &&
+              hint.quality.strategyCovered === true &&
+              hint.quality.needsHumanReview !== true &&
+              sourceDefinitionId !== undefined &&
+              (repeatablePayout !== undefined ||
+                exactCurrentAllHostedCreditPayout ||
+                corpHostedCreditBankProfile(sourceDefinitionId) !== undefined ||
+                corpCounterCashoutProfile(sourceDefinitionId) !== undefined)));
     const hostedCreditPayout =
       action?.payload?.cardImplementationTakesHostedCredits === true &&
       (hostedCreditTakeMode === "up_to_amount_if_available" ||
@@ -1470,7 +1521,10 @@ export function corpVisibleCardEconomyWithdrawals(
       });
     }
     const admittedPayout =
-      hostedCreditPayout ?? advancementCounterPayout ?? repeatablePayout;
+      renewablePayout ??
+      hostedCreditPayout ??
+      advancementCounterPayout ??
+      repeatablePayout;
     const expectedPayoutMode =
       hostedCreditTakeMode === "all" ? "all_available" : "fixed";
     if (
@@ -1490,7 +1544,7 @@ export function corpVisibleCardEconomyWithdrawals(
       candidate.sourceKind !== "card" ||
       candidate.semanticActionType !== "economy.gain_credit" ||
       candidate.costProfile.costKnownStatus !== "known" ||
-      candidate.costProfile.additionalCosts.length > 0 ||
+      (candidate.costProfile.additionalCosts.length > 0 && !renewablePayout) ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.some(
         (issue) => issue !== "ability_unresolved",
@@ -1508,7 +1562,7 @@ export function corpVisibleCardEconomyWithdrawals(
       projection.netHandDelta !== 0 ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
-      projection.clickCost <= 0 ||
+      (projection.clickCost <= 0 && !renewablePayout) ||
       !Number.isSafeInteger(projection.creditCost) ||
       projection.creditCost !== candidate.costProfile.creditCost ||
       projection.creditCost < 0 ||
@@ -1621,7 +1675,7 @@ export function corpImmediateOperationThresholdPreparations(
   const fundingCandidate = exactBasicCreditCandidates[0]!;
   const currentCredits = input.playerView.own.credits;
   return uniqueBy(
-    input.playerView.own.gripOrHq.flatMap((card) => {
+    visibleCorpOperationSources(input).flatMap((card) => {
       if (
         !card.known ||
         !card.definitionId ||

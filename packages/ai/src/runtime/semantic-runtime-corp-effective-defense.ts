@@ -513,6 +513,7 @@ function subroutineLooksLikeTaxOrDamage(subroutine: unknown): boolean {
     // access prevention or income booked into a future turn budget.
     type === "corp_optional_draw" ||
     type === "set_run_break_subroutine_cost_modifier" ||
+    type === "set_run_rip_break_subroutine_cost_modifier" ||
     type === "set_run_encounter_tax" ||
     type === "trash_installed_program" ||
     type === "trash_installed_program_unless_runner_pays" ||
@@ -541,6 +542,7 @@ function subroutineLooksLikeEncounterDisruption(subroutine: unknown): boolean {
   return (
     type === "set_run_encounter_tax" ||
     type === "set_run_break_subroutine_cost_modifier" ||
+    type === "set_run_rip_break_subroutine_cost_modifier" ||
     type === "set_run_future_end_the_run_subroutine" ||
     type === "set_run_future_strength_bonus" ||
     type === "set_next_encounter_unless_fully_break_damage" ||
@@ -737,6 +739,7 @@ function signalSegmentHasTerm(segment: string, term: string): boolean {
 const FUTURE_ENCOUNTER_EFFECTS = new Set([
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
   "set_run_future_end_the_run_subroutine",
   "set_run_future_strength_bonus",
   "set_next_encounter_unless_fully_break_damage",

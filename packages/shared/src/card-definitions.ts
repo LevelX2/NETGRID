@@ -57,6 +57,7 @@ export type TraceSuccessEffect =
       type: "trash_runner_resource_and_add_tag";
       targetCardInstanceId: CardInstanceId;
     }
+  | { type: "prevent_first_paid_break" }
   | { type: "none" };
 
 export type SubroutineType =
@@ -70,6 +71,8 @@ export type SubroutineType =
   | "choose_mode"
   | "end_the_run"
   | "end_the_run_unless_runner_pays"
+  | "corp_pay_to_end_run"
+  | "corp_pay_to_redirect_or_jack_out"
   | "corp_gain_credit"
   | "runner_lose_credits"
   | "runner_lose_actions"
@@ -84,6 +87,8 @@ export type SubroutineType =
   | "trash_installed_program_unless_runner_pays"
   | "set_run_encounter_tax"
   | "set_run_break_subroutine_cost_modifier"
+  | "set_run_rip_break_subroutine_cost_modifier"
+  | "set_run_unbroken_subroutine_damage"
   | "set_run_future_end_the_run_subroutine"
   | "set_run_active_ice_program_trash"
   | "runner_lose_stealth_credits_from_each_source"
@@ -101,7 +106,8 @@ export type SubroutineType =
   | "reveal_corp_rd_top"
   | "reorder_corp_rd_top2"
   | "deflect_run"
-  | "rewind_run_to_rezzed_ice_by_die";
+  | "rewind_run_to_rezzed_ice_by_die"
+  | "corp_optional_paid_same_fort_advancement";
 
 export type SubroutineDefinition = {
   runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };

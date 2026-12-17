@@ -67,6 +67,7 @@ export function validateCurrentEncounterStrengthQuote(
     "sourceTrashed",
     "expires",
     "remainingEndTheRunCount",
+    "choiceOptionId",
     "complete",
   ];
   if (
@@ -104,6 +105,11 @@ export function validateCurrentEncounterStrengthQuote(
     !["stateVersion", "creditCost", "remainingEndTheRunCount"].every((key) =>
       integer(value[key]),
     ) ||
+    (value.choiceOptionId !== undefined &&
+      (typeof value.choiceOptionId !== "string" ||
+        !value.choiceOptionId.startsWith("copy_ice_") ||
+        value.kind !== "ice_strength" ||
+        value.sourceTrashed)) ||
     value.sourceServerId !== value.targetServerId ||
     (value.complete !== true && value.complete !== false)
   )
@@ -136,7 +142,8 @@ export function validateEncounterStrengthLifecycle(
   const c = value.encounterEndCounter;
   if (
     value.sourceTrashed === true ||
-    value.kind === "ice_subroutine_augmentation"
+    value.kind === "ice_subroutine_augmentation" ||
+    value.choiceOptionId !== undefined
   ) {
     if (c !== null) invalid();
     return;

@@ -1,3 +1,6 @@
+import { resolveCorpPaidBreakCountertraceBid } from "../corp/defense/paid-break-countertrace";
+import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
+import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import type {
   AiDecisionInput,
@@ -82,6 +85,7 @@ import {
   reconcileSelectedRunnerCostPenaltySupportOrigin,
 } from "../runner/run-window/run-window-cost-continuation";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { resolvePlanBoundRunnerRandomFortChoice } from "../runner/run-window/run-window-random-fort";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
   resolvePlanBoundCorpArchivesToHqChoice,
@@ -214,9 +218,11 @@ export function choosePlanFirstLiveAction(
   ): EngineWindowResolution | undefined => {
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
+      resolveRunnerConsecutiveProgramWindow(schedulerContext) ??
       resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
+      resolveCorpPaidBreakCountertraceBid(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,
@@ -253,6 +259,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRandomFortChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartExposureReview(
         schedulerContext,
@@ -265,6 +272,7 @@ export function choosePlanFirstLiveAction(
         schedulerContext,
         previous,
       ) ??
+      resolveTraceBaseLinkDieWindow(schedulerContext) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,
@@ -360,6 +368,8 @@ export function choosePlanFirstLiveAction(
         turnPlanningDebug = planner?.debug;
       }
     } else {
+      if (options.corpStrategyRequest?.followUpOffers)
+        options.corpStrategyRequest.plan!.inspect(context);
       const prepared = prepareCorpTurnPlanner({
         input,
         strategicFrames: () => {
@@ -404,40 +414,42 @@ export function choosePlanFirstLiveAction(
                 contexts.push({ base: alternate, strategy });
             }
           }
-          return contexts.flatMap(({ base, strategy }) =>
-            strategicDefenseInvestments(base, base !== context).flatMap(
-              ({ defenseId, actionId }) => {
-                const variant = withStrategicDefense(base, defenseId);
-                const scheduled = runPlanScheduler({
+          const review = options.corpStrategyRequest?.plan?.installation;
+          return contexts.flatMap(({ base, strategy }) => {
+            return strategicDefenseInvestments(
+              base,
+              base !== context,
+              review,
+              options.corpStrategyRequest?.earlyDefense,
+            ).flatMap(({ defenseId, actionId, layer }) => {
+              const variant = withStrategicDefense(base, defenseId, layer);
+              const scheduled = runPlanScheduler({
+                context: variant,
+                registry,
+                ...(previous ? { previousPortfolio: previous } : {}),
+                resolveEngineWindow: resolveCurrentEngineWindow,
+              });
+              if (scheduled.lane !== "plan")
+                throw Error("corp_strategy:alternate_window");
+              scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity({
+                input,
+                previous: previous?.campaigns ?? [],
+                descriptors: corpCampaignDescriptors({
+                  domain: variant.domain as CorpPlanDomain,
+                  portfolio: scheduled.portfolio,
+                }),
+              });
+              return [
+                {
                   context: variant,
-                  registry,
-                  ...(previous ? { previousPortfolio: previous } : {}),
-                  resolveEngineWindow: resolveCurrentEngineWindow,
-                });
-                if (scheduled.lane !== "plan")
-                  throw Error("corp_strategy:alternate_window");
-                scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity(
-                  {
-                    input,
-                    previous: previous?.campaigns ?? [],
-                    descriptors: corpCampaignDescriptors({
-                      domain: variant.domain as CorpPlanDomain,
-                      portfolio: scheduled.portfolio,
-                    }),
-                  },
-                );
-                return [
-                  {
-                    context: variant,
-                    runtimeResult: scheduled,
-                    actionId,
-                    strategy,
-                    alternativeSite: base !== context,
-                  },
-                ];
-              },
-            ),
-          );
+                  runtimeResult: scheduled,
+                  actionId,
+                  strategy,
+                  alternativeSite: base !== context,
+                },
+              ];
+            });
+          });
         },
         ...(options.corpStrategyRequest
           ? { strategyRequest: options.corpStrategyRequest }

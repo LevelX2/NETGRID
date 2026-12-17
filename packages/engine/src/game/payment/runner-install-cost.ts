@@ -6,6 +6,8 @@ import type {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForRunnerInstalled,
+  activeCardImplementationModifiersForCorpRoot,
+  isPublicRezzedCorpRootModifier,
   isPublicRunnerInstalledModifier,
 } from "../../ability-engine/card-implementation-modifiers";
 import { definitionFor } from "../state/card-server-lookup";
@@ -46,6 +48,14 @@ function runnerInstallCreditCostWithSourceFilter(
     throw new Error("RUNNER_INSTALL_COST_DEFINITION_MISMATCH");
   const reserve = programReserveBinding(state, cardId);
   const base = creditPriceAfterReserve(definition, reserve, excludedSourceId);
+  if (
+    definition.type === "resource" &&
+    instance.controller === "runner" &&
+    instance.zone.side === "runner"
+  )
+    return (
+      base + runnerResourceInstallSurcharge(state, excludedSourceId).amount
+    );
   if (reserve && definition.type !== "hardware") return base;
   if (
     instance.controller !== "runner" ||
@@ -83,13 +93,15 @@ function runnerInstallCreditCostWithSourceFilter(
     } else {
       if (
         !filter.requiredSubtype ||
-        !filter.excludedSubtype ||
-        filter.requiredSubtype === filter.excludedSubtype
+        (filter.excludedSubtype !== undefined &&
+          (!filter.excludedSubtype ||
+            filter.requiredSubtype === filter.excludedSubtype))
       )
         throw Error("RUNNER_INSTALL_COST_SUBTYPE_FILTER_INVALID");
       if (
         !definition.subtypes.includes(filter.requiredSubtype) ||
-        definition.subtypes.includes(filter.excludedSubtype)
+        (filter.excludedSubtype !== undefined &&
+          definition.subtypes.includes(filter.excludedSubtype))
       )
         continue;
     }
@@ -100,6 +112,40 @@ function runnerInstallCreditCostWithSourceFilter(
       throw new Error("RUNNER_INSTALL_COST_REDUCTION_OVERFLOW");
   }
   return Math.max(0, base - reduction);
+}
+
+/** Public active Corp sources only; no facedown card or resource identity is published. */
+export function runnerResourceInstallSurcharge(
+  state: GameState,
+  excludedSourceId?: CardInstanceId,
+) {
+  const sources: { definitionId: CardDefinition["id"]; amount: number }[] = [];
+  if (state.runner.tags > 0) {
+    for (const match of activeCardImplementationModifiersForCorpRoot(
+      state,
+      "runner_install_cost",
+    )) {
+      const { modifier } = match;
+      if (
+        match.sourceCardInstanceId === excludedSourceId ||
+        modifier.operation !== "increase" ||
+        modifier.appliesTo.cardType !== "resource" ||
+        modifier.appliesTo.runnerTagged !== true ||
+        !isPublicRezzedCorpRootModifier(modifier)
+      )
+        continue;
+      if (!Number.isSafeInteger(modifier.amount) || modifier.amount <= 0)
+        throw Error("RUNNER_RESOURCE_INSTALL_SURCHARGE_INVALID");
+      sources.push({
+        definitionId: match.sourceDefinition.id,
+        amount: modifier.amount,
+      });
+    }
+  }
+  return {
+    sources,
+    amount: sources.reduce((sum, source) => sum + source.amount, 0),
+  };
 }
 
 function creditPriceAfterReserve(

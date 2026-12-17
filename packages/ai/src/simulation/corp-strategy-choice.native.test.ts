@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { raceValue } from "../plans/corp-position-value";
 import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
@@ -1325,6 +1326,380 @@ describe("Corp strategic offer comparison before commitment", () => {
       values: null,
     });
   });
+  it(
+    "rechecks the requested second HQ layer in Defense and compares both funded orders",
+    { timeout: 120000 },
+    () => {
+      const seed = "e86e2696c85ed065117e3ef82ff5570e";
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      };
+      const experiment = {
+        mode: "evaluate",
+        scope: "portfolio",
+        positionPlanning: true,
+        continuation: "bind",
+        purposeCredits: true,
+        evaluate: evaluateDeterministicCorpStrategy,
+      } as const;
+      const original = run(experiment, seed, decks, 21);
+      const missing = original.batch.positionReviews!.find(
+        (r) =>
+          r.reason === "not_offered" &&
+          r.type === "install_card" &&
+          r.target === "hq",
+      )!;
+      expect(missing).toMatchObject({ matched: false, cost: 1 });
+      const revised = run(
+        { ...experiment, followUpOffers: true },
+        seed,
+        decks,
+        21,
+      );
+      const reviewed = revised.batch.positionReviews!.find(
+        (r) => r.index === missing.index,
+      )!;
+      expect(reviewed).toMatchObject({
+        source: missing.source,
+        target: missing.target,
+        matched: true,
+        installation: { stage: "offered", provider: "defense" },
+      });
+      expect(revised.game.actionSequence.slice(0, missing.index)).toEqual(
+        original.game.actionSequence.slice(0, missing.index),
+      );
+      const choice = revised.choices.find((c) => c.index === reviewed.index)!;
+      const binding = choice.bindings[choice.selected]!;
+      expect(binding.action).toBe(reviewed.installation!.action);
+      expect(choice.options[choice.selected]!.provider).toBe("defense");
+      expect(
+        revised.batch.study.agendaWindows.find(
+          (w) => w.actionIndex === reviewed.index,
+        )?.resolution,
+      ).toMatchObject({
+        kind: "plan",
+        actionId: binding.action,
+        planId: binding.plan,
+        candidateId: binding.candidate,
+        stateVersion: choice.version,
+      });
+      const tied = run(
+        { ...experiment, followUpOffers: true, resolveTies: true },
+        seed,
+        decks,
+        21,
+      );
+      const change = tied.batch.positionReviews!.find(
+        (r) => r.reason === "safer_tie" && r.target === "hq",
+      )!;
+      expect(change).toMatchObject({ matched: false, advantage: 0 });
+      const comparison = tied.choices.find((c) => c.index === change.index)!;
+      const chosen = comparison.options[comparison.selected]!,
+        requested = comparison.options[change.offered!]!;
+      expect(chosen.site).toBe(requested.site);
+      expect(chosen.protection!.access).toEqual(requested.protection!.access);
+      expect(chosen.protection!.rez).toBeLessThan(requested.protection!.rez);
+    },
+  );
+  const followUp = {
+    mode: "evaluate",
+    scope: "portfolio",
+    positionPlanning: true,
+    purposeCredits: true,
+    continuation: "bind",
+    evaluate: evaluateDeterministicCorpStrategy,
+  } as const;
+
+  it(
+    "does not forecast a second new remote after the first fort was built",
+    { timeout: 120000 },
+    () => {
+      const initial = "1b06e82190c5d6523990756e8707fbd3";
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const previous = run(followUp, initial, decks, 47);
+      const revised = run(
+        { ...followUp, followUpOffers: true },
+        initial,
+        decks,
+        47,
+      );
+      const request = previous.batch.positionReviews!.find(
+        (r) => r.index === 46,
+      )!;
+      expect(request).toMatchObject({
+        goal: "remote",
+        reason: "not_offered",
+        type: "install_card",
+        target: "new_remote",
+      });
+      const before = previous.choices.find((c) => c.index === request.origin)!;
+      const after = revised.choices.find((c) => c.index === request.origin)!;
+      expect(before.bindings[before.selected]!.site).toBe("new_remote");
+      expect(revised.game.actionSequence.slice(0, request.origin)).toEqual(
+        previous.game.actionSequence.slice(0, request.origin),
+      );
+      const first = after.bindings.findIndex(
+        (b) => b.action === before.bindings[before.selected]!.action,
+      );
+      expect(first).toBeGreaterThanOrEqual(0);
+      expect(after.options[first]!.outlook!.steps[1]?.type).not.toBe(
+        "install_card",
+      );
+      expect(
+        revised.batch.positionReviews!.some(
+          (r) =>
+            r.index === request.index &&
+            r.source === request.source &&
+            r.target === request.target,
+        ),
+      ).toBe(false);
+    },
+  );
+
+  it(
+    "retains the physical agenda requested after funding even with equivalent strategic features",
+    { timeout: 120000 },
+    () => {
+      const revised = run(
+        { ...followUp, followUpOffers: true },
+        "e9fbe9f400f948262722ce1708a7ed36",
+        {
+          corp: deck("standard_corp_dr_dreffs_letzte_visite"),
+          runner: deck("standard_runner_trq19_a2_1"),
+        },
+        90,
+      );
+      const checked = revised.batch.positionReviews!.find(
+        (r) => r.index === 89,
+      )!;
+      expect(checked).toMatchObject({
+        goal: "economy",
+        matched: true,
+        installation: { provider: "score", stage: "offered" },
+      });
+      const choice = revised.choices.find((c) => c.index === checked.index)!;
+      const plans = choice.bindings.filter(
+        (b, i) =>
+          b.site === checked.target && choice.options[i]!.provider === "score",
+      );
+      expect(new Set(plans.map((b) => b.action)).size).toBeGreaterThan(1);
+      expect(choice.bindings[choice.selected]!.action).toBe(
+        checked.installation!.action,
+      );
+    },
+  );
+
+  const receipts = {
+    ...followUp,
+    followUpOffers: true,
+    resolveTies: true,
+    incomeActions: true,
+  } as const;
+  it("requires explicit binding and measured credit use for the income and opening trials", () => {
+    const { purposeCredits, ...unmeasured } = receipts;
+    expect(purposeCredits).toBe(true);
+    expect(() => run(unmeasured)).toThrow("corp_strategy:experiment_config");
+    expect(() => run({ ...followUp, earlyDefense: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+  });
+  it(
+    "projects collection after rez and yields to a retained installation",
+    { timeout: 120000 },
+    () => {
+      const revised = run(
+        receipts,
+        "4f163e677a035b36680a760cd8ffd96a",
+        {
+          corp: deck("standard_corp_dr_dreffs_letzte_visite"),
+          runner: deck("standard_runner_trq19_a2_1"),
+        },
+        99,
+      );
+      const c = revised.choices.find((c) => c.index === 96)!;
+      expect(
+        c.options[c.selected]!.outlook!.steps.map(
+          (s) => s.activation ?? s.type,
+        ),
+      ).toEqual(["rez_card", "payout", "payout"]);
+      expect(
+        revised.batch.positionReviews!.find((r) => r.index === 97),
+      ).toMatchObject({ reason: "protected", matched: false });
+      expect(revised.game.actionSequence[98]!.actionType).toBe(
+        "activated_card_ability",
+      );
+    },
+  );
+  it(
+    "keeps the first HQ stop without paying for a redundant second layer",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        { ...receipts, earlyDefense: true },
+        "287f9f4687a0b3be5a4e734337bc889c",
+        {
+          corp: deck("standard_corp_chrome_rush_bureau"),
+          runner: deck("standard_runner_ice_destruction_runner"),
+        },
+        19,
+      );
+      const first = r.choices.find((c) => c.index === 16)!;
+      expect(first.options[first.selected]!.site).toBe("hq");
+      const c = r.choices.find((c) => c.index === 17)!;
+      const second = c.options.find((o) => o.site === "hq")!.outlook!;
+      const keep = c.options[c.selected]!.outlook!;
+      expect(second.after.centralLayers).toEqual({ hq: 2, rd: 1 });
+      expect(keep.after.centralLayers).toEqual({ hq: 1, rd: 1 });
+      expect(keep.after.attack).toEqual(second.after.attack);
+      expect(keep.after.cash - second.after.cash).toBe(2);
+      expect(keep.steps[0]!.type).toBe("gain_credit");
+    },
+  );
+  it("requires an owner review before using the scoring horizon", () => {
+    expect(() =>
+      run({ ...receipts, earlyDefense: true, goalPressure: true }),
+    ).toThrow("corp_strategy:experiment_config");
+    expect(() => run({ ...receipts, planReview: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+  });
+  it(
+    "rechecks the actual agenda site before crediting a last-click install",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "8d16680c719d25e36c40bdf3095a77fa",
+        {
+          corp: deck("standard_corp_neon_escrow"),
+          runner: deck("standard_runner_trq25_p2r_1"),
+        },
+        34,
+      );
+      const c = r.choices.find((x) => x.index === 32)!;
+      const offer = c.options.find(
+        (o) => o.outlook?.steps[0]?.type === "gain_credit",
+      )!.outlook!;
+      expect(offer.review!.refused).toContainEqual({
+        type: "install_card",
+        provider: "score",
+        depth: 2,
+        reason: "corp_last_click_score_install_deferred",
+      });
+      expect(offer.steps.map((s) => s.type)).toEqual([
+        "gain_credit",
+        "gain_credit",
+      ]);
+      const b = offer.after;
+      expect(b.horizon!.draws).toBe(offer.before.horizon!.draws);
+      const race = (
+        draws: number,
+        nextPoints: number,
+        secondPoints: number,
+        terminal = false,
+      ) =>
+        raceValue(7, {
+          ...b,
+          points: 5,
+          runnerPoints: 6,
+          horizon: { draws, nextPoints, secondPoints },
+          attack: { ...b.attack!, terminal },
+        });
+      expect(race(0, 2, 0)).toEqual(race(0, 0, 0));
+      expect(race(1, 0, 2)).toEqual(race(1, 0, 0));
+      expect(race(1, 2, 0)).toBeGreaterThan(race(1, 0, 2));
+      expect(race(2, 0, 2)).toBeGreaterThan(race(2, 0, 1));
+      expect(race(2, 2, 0, true)).toBeLessThan(race(2, 0, 0));
+    },
+  );
+  it(
+    "shares the remote investment budget between a new and a reusable fort",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "0758e85281489d6b8eab2dbb5d261d23",
+        {
+          corp: deck("standard_corp_universal_fast_advance"),
+          runner: deck(
+            "standard_classic_runner_prep_economy_pressure_2026_07_01",
+          ),
+        },
+        99,
+      );
+      const c = r.choices.find((x) => x.index === 96)!;
+      const remote = c.options.filter((o) => o.role === "remote");
+      expect(remote.length).toBeGreaterThan(1);
+      expect(
+        remote.some((o) =>
+          o.outlook!.review!.refused.some(
+            (r) => r.reason === "remote_investment_used",
+          ),
+        ),
+      ).toBe(true);
+      for (const o of remote)
+        expect(
+          o.outlook!.steps.filter((s) => s.type === "install_card"),
+        ).toHaveLength(1);
+      const follow = r.batch.positionReviews!.find((q) => q.index === 97);
+      expect(follow).toBeDefined();
+      expect(follow!.reason).not.toBe("not_offered");
+    },
+  );
+  it(
+    "uses only operation variants that have an owner after the credit step",
+    { timeout: 120000 },
+    () => {
+      const r = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          planReview: true,
+          goalPressure: true,
+        },
+        "01010d5e9bbf19a72f6fb867ab0d3093",
+        {
+          corp: deck("standard_corp_syds_ice_pfandhaus_2026_07_09"),
+          runner: deck("standard_runner_ice_destruction_runner"),
+        },
+        195,
+      );
+      const c = r.choices.find((x) => x.index === 192)!;
+      expect(
+        c.options.some((o) =>
+          o.outlook!.review!.refused.some(
+            (r) => r.reason === "no_current_operation_route",
+          ),
+        ),
+      ).toBe(true);
+      const follow = r.batch.positionReviews!.find((q) => q.index === 193);
+      expect(follow).toBeDefined();
+      expect(follow!.reason).not.toBe("not_offered");
+    },
+  );
+  it("requires bound follow-up offers for the equal-value comparison", () => {
+    expect(() => run({ ...followUp, resolveTies: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+    expect(() =>
+      run({ ...followUp, continuation: "observe", followUpOffers: true }),
+    ).toThrow("corp_strategy:experiment_config");
+  });
+
   it("rejects trials missing a receipt and refuses to shift a blocked target to another action", () => {
     expect(() =>
       simulateAiGame({ ...setup, corpStrategyExperiment: { mode: "observe" } }),

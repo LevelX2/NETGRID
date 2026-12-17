@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../../card-implementations/registry";
 import type {
   CardInstance,
   CardInstanceId,
@@ -27,8 +28,13 @@ export function resolveScoredFortIceStrengthBonusOnScore(
     ...host.cards.mustInstance(cardId),
     selectedServerId: selectedServerId as Exclude<ServerId, "new_remote">,
   };
+  const scored = cardImplementationForDefinitionId(
+    host.cards.mustInstance(cardId).definitionId,
+  )?.scoredAgenda;
   applySequencePayloadPatch(legalAction, {
-    scoredFortIceStrengthBonusActive: true,
+    scoredFortIceStrengthBonusActive:
+      scored?.kind === "choose_fort_ice_strength_bonus" &&
+      scored.timing !== "paid_corp_end_of_turn_next_runner_turn",
     selectedServerId,
     scoredFortIceStrengthBonusServerId: selectedServerId,
   });

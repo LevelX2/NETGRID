@@ -39,9 +39,20 @@ export type CardLifecycleImplementation = {
   on_install?: readonly CardEffectImplementation[];
   on_score?: readonly CardEffectImplementation[];
   on_leave_play?: readonly CardEffectImplementation[];
+  /** A rezzed Root source reacts to two distinct causes with its last installed counters. */
+  on_corp_root_departure?: {
+    drawPerAdvancementOnOverwrite: number;
+    discardPerAdvancementOnRunnerTrash: number;
+    visibility: "public";
+  };
+  /** Preventable packets bound at the source's physical departure from the Runner rig. */
+  on_own_runner_installation_departure_damage?: {
+    packets: readonly { damageType: DamageType; amount: number }[];
+    visibility: "public";
+  };
   /** A currently installed source reacts to another permanent leaving the Runner rig. */
   on_other_runner_installation_leaves?: {
-    watchedTypes: readonly ("program" | "hardware")[];
+    watchedTypes: readonly ("program" | "hardware" | "resource")[];
     effect: "trash_source";
     visibility: "public";
   };
@@ -84,8 +95,45 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "pay_for_same_title_hq_install_then_rez";
+      maximumCopies: 5;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "corp_sysop_root_support";
+      subtype: "sysop";
+      relocationCredits: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "swap_two_installed_ice_then_optional_rez";
+      targets: 2;
+      optionalRez: "swapped_ice_normal_cost";
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "trash_unique_resource_or_remove_heap_then_bad_publicity";
       badPublicity: number;
+    }
+  | {
+      kind: "selective_virus_counter_removal";
+      maximum: 2;
+      turnStartCredits: 6;
+      visibility: "public";
+    }
+  | {
+      kind: "return_installed_runner_title_copies";
+      minimumRunnerTags: number;
+      minimumLifetimeRuns: number;
+      creditPerCopy: number;
+      excludedProgramSubtypes: readonly ("stealth" | "daemon")[];
+      excludedHardwareSubtypes: readonly ("cybernetics" | "chip")[];
+      visibility: "public";
+    }
+  | {
+      kind: "recall_runner_stack_definition";
+      badPublicity: 3;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {
       kind: "trash_up_to_from_rd_gain_credits";
@@ -122,10 +170,12 @@ export type CardCorpUtilityImplementation = (
   | {
       kind: "corp_archives_to_hq";
       filter?: {
-        cardType: Extract<CardType, "ice">;
+        cardType: Extract<CardType, "ice" | "upgrade">;
       };
       maxSelections?: 1 | "all";
       revealToRunner?: true;
+      activatedRecovery?: { actions: number; credits: number };
+      installedIceTrashProtection?: { credits: number; mayRezOnAttempt: true };
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {
@@ -160,6 +210,33 @@ export type CardCorpUtilityImplementation = (
       min: number;
       max: number;
       selectionOrdering: "unordered";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "grant_runner_run_quota";
+      minimumRunnerTags: 1;
+      minimumRunsLastTurn: 2;
+      damageAmount: 1;
+      removalClickCost: 1;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "grant_runner_cyber_psychosis";
+      minimumRunnerTags: 1;
+      removalClickCost: 1;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "trash_cybernetics_then_unpreventable_meat_damage";
+      minimumRunnerTags: 2;
+      maximumTargets: 2;
+      damageAmount: 2;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "pay_to_add_partition_counters";
+      maximum: 2;
+      creditsPerCounter: 1;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
@@ -213,6 +290,18 @@ export type CardCorpUtilityImplementation = (
       extraDraw: 1;
       bottom: "one_drawn_card";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
+      kind: "run_start_liquid_counter_pool";
+      amountPerRun: 1;
+      counterType: Extract<CounterType, "ldl">;
+      mayRezAtRunStart: true;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "recurring_liquid_counter_pool";
+      counterType: Extract<CounterType, "quality">;
+      visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
       kind: "recurring_trace_credit_pool";
@@ -340,10 +429,73 @@ export type CardCorpTrashInstalledRunnerSourceImplementation = {
 };
 
 export type CardRunnerUtilityLongtailImplementation =
+  | (AddressableCapabilityContract & {
+      kind: "central_stored_access_trash_and_grip_redraw";
+      handSizeReduction: 2;
+      activation: "once_per_own_turn";
+      permittedServers: readonly ["hq", "rd"];
+      trashOneStoredCard: true;
+      includeNormallyUntrashable: true;
+      redrawCost: { clicks: 1; credits: 2 };
+      redrawCount: 2;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "central_run_strength_marker_access_ice_install";
+      penaltyCounters: 1;
+      activation: "once_per_own_turn";
+      permittedServers: readonly ["hq", "rd"];
+      trashNegativeInstalledBreakers: true;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "resource_sacrifice_remote_run_no_access_trash";
+      cost: { kind: "trash_installed_resource"; amount: 1; allowsSource: true };
+      activation: "once_per_own_turn";
+      target: "subsidiary_fort";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "pass_unrezzed_ice_bug_counter";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "trash_accessed_unscorable_agenda";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "strength_bound_stealth_trash";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "strength_bound_stealth_bypass";
+      passCost: number;
+      strengthCost: number;
+      strengthGain: number;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "strength_bound_die_bypass";
+      passCost: 2;
+      strengthCost: 3;
+      strengthGain: 1;
+      passOnOrBelow: 4;
+      failureCoreDamage: 1;
+      visibility: "public";
+    })
   | {
       kind: "replace_installed_program_trash_with_host_on_source";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "convert_just_passed_ice_subtype";
+      timing: "after_passing_fully_broken_ice";
+      from: readonly ["wall", "sentry"];
+      to: "code_gate";
+      credits: 3;
+      trashSource: true;
+      visibility: "public";
+    })
   | {
       kind: "trash_fully_broken_passed_ice";
       timing: "after_passing_fully_broken_ice";
@@ -451,6 +603,34 @@ export type CardRunnerUtilityLongtailImplementation =
       limit: "once_per_turn_per_source";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "hardware_trash_restricted_run";
+      restriction: "cannot_break_nontrace_damage_subroutines";
+      limit: "once_during_own_turn";
+      visibility: "public";
+    })
+  | {
+      kind: "end_turn_consecutive_run_pair";
+      price: 2;
+      runCount: 2;
+      debtIfBothSuccessful: 1;
+      debtOtherwise: 2;
+      limit: "once_per_turn";
+      visibility: "public";
+    }
+  | {
+      kind: "end_turn_die_return_installed_program";
+      dieFaces: 6;
+      returnOn: 1;
+      visibility: "public";
+    }
+  | {
+      kind: "optional_start_turn_hardware_credit_roll";
+      dieFaces: 6;
+      amountByRoll: readonly [1, 1, 1, 2, 2, 3];
+      expiry: "end_of_runner_turn";
+      visibility: "public";
+    }
   | {
       kind: "start_turn_random_effect_table";
       dieFaces: number;
@@ -475,6 +655,16 @@ export type CardRunnerUtilityLongtailImplementation =
       kind: "access_point_subroutine_modifier";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "reduce_runner_base_link_and_prohibit_trace_break";
+      baseLinkReduction: 2;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "hidden_resource_prevent_encountered_subroutine";
+      creditCost: 2;
+      visibility: "public";
+    })
   | {
       kind: "hidden_resource_current_access_free_trash";
       cost: { kind: "credit_and_trash_source"; amount: number };
@@ -534,7 +724,11 @@ export type CardAccessEffectImplementation = {
         target: "program" | "hardware" | "daemon";
       };
   cost?:
-    | { kind: "corp_may_pay_credits"; amount: number }
+    | {
+        kind: "corp_may_pay_credits";
+        amount: number;
+        repeat?: "per_damage_increment";
+      }
     | { kind: "tap_source" }
     | { kind: "trash_source" };
   optional?: boolean;
@@ -544,6 +738,20 @@ export type CardAccessEffectImplementation = {
 
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
+  | { kind: "clear_corp_bad_publicity"; visibility: "public" }
+  | {
+      kind: "damage_with_runner_prevention_surcharge";
+      damageType: "core";
+      amount: 1;
+      preventionSurcharge: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "allow_agenda_decline_for_credits";
+      amount: number;
+      visibility: "public";
+    }
+  | { kind: "choose_installed_runner_program_murphy_counter"; amount: 1; visibility: "public" }
   | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";
@@ -553,6 +761,11 @@ export type CardAccessEffectStepImplementation =
       visibility: "public";
     }
   | {
+      kind: "lock_runs_to_accessed_fort_until_success";
+      counterType: Extract<CounterType, "jar">;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "prohibit_accessed_fort_runs_until_turn_end";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
@@ -560,7 +773,12 @@ export type CardAccessEffectStepImplementation =
       kind: "add_runner_counter";
       counterType: Extract<
         CounterType,
-        "crying" | "doppelganger" | "link_reduction_counter"
+        | "crying"
+        | "doppelganger"
+        | "link_reduction_counter"
+        | "yank"
+        | "tangle"
+        | "obsolescence"
       >;
       amount: number;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
@@ -771,6 +989,14 @@ export type CardFortRunWindowImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     })
   | (AddressableCapabilityContract & {
+      kind: "move_source_ice_to_rezzed_wall_fort_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [{ kind: "credit"; amount: 1 }];
+      target: "other_fort_with_rezzed_wall";
+      revealSourceIfUnrezzed: true;
+      visibility: "hidden_info_barrier";
+    })
+  | (AddressableCapabilityContract & {
       kind: "swap_rezzed_ice_between_forts_at_run_start";
       timing: "run_start_before_first_approach";
       costs: readonly [
@@ -941,6 +1167,7 @@ export type CardRegionBaselineImplementation = {
 };
 
 export type CardInstallCapabilityImplementation =
+  | { kind: "expose_corp_root_on_install"; visibility: "public" }
   | {
       kind: "choose_position_on_normal_hq_install";
       visibility: Extract<EventVisibilityClass, "public">;
@@ -1000,6 +1227,13 @@ export type CardVariableRezImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "x_counters";
+      additionalCostPerValue: number;
+      minValue: number;
+      counterType: "deus";
+      visibility: "public";
+    }
+  | {
       kind: "paid_end_the_run_subroutines";
       additionalCostPerSubroutine: 2;
       minSubroutines: 0;
@@ -1046,6 +1280,15 @@ export type CardRunEncounterInterventionImplementation =
       timing: "after_corp_rezzes_upgrade_or_node_before_effect";
       cost: { kind: "credit"; amount: 0 };
       visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "paid_break_prevention_trace";
+      timing: "after_paid_icebreaker_break";
+      traceStrengthMultiplier: number;
+      retryAdditionalCreditCost: number;
+      corpActionDebt: number;
+      limit: "once_per_run_per_title";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     };
 
 export type CardRunnerEventLongtailImplementation =
@@ -1126,6 +1369,7 @@ export type CardVirusCounterKindImplementation =
   | "boardwalk"
   | "successful_hq_run_pair_credit"
   | "cockroach"
+  | "cam"
   | "cascade"
   | "chaos"
   | "crumble"
@@ -1269,6 +1513,11 @@ export type CardVirusCounterImplementation = {
         visibility: Extract<EventVisibilityClass, "public">;
       }
     | {
+        kind: "reveal_corp_hq_discards_at_threshold";
+        threshold: 3;
+        visibility: Extract<EventVisibilityClass, "public">;
+      }
+    | {
         kind: "corp_hand_size_reduce_per_two_counters";
         perCounters: 2;
         amountPerGroup: 1;
@@ -1294,6 +1543,24 @@ export type CardVirusCounterImplementation = {
 };
 
 export type CardScoredAgendaImplementation =
+  | (AddressableCapabilityContract & {
+      kind: "paid_rd_search_with_persistent_hand_size_cost";
+      alternativeClickCost: 1;
+      alternativeCreditCost: 4;
+      baseCreditCost: 2;
+      agendaPointCost: 1;
+      randomHqDiscardCount: 1;
+      handSizeReduction: 1;
+      visibility: "hidden_info_barrier";
+    })
+  | {
+      kind: "score_host_operations_per_excess_advancement";
+      perExcessAdvancementCounters: number;
+      sourceZones: readonly ["hq", "archives"];
+      revealWhenHosted: true;
+      playAsStoredInHq: true;
+      visibility: "hidden_info_barrier";
+    }
   | {
       kind: "score_draw_or_install_hq_non_agenda";
       drawCount: number;
@@ -1381,6 +1648,12 @@ export type CardScoredAgendaImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "corp_start_turn_spend_counter_to_skip_base_draw";
+      counterType: "franchise";
+      countersOnScore: number;
+      visibility: "public";
+    }
+  | {
       kind: "corp_start_turn_optional_draw";
       drawCount: 1;
       visibility: Extract<EventVisibilityClass, "public">;
@@ -1404,6 +1677,7 @@ export type CardScoredAgendaImplementation =
   | {
       kind: "choose_fort_ice_strength_bonus";
       amount: number;
+      timing?: "paid_corp_end_of_turn_next_runner_turn";
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

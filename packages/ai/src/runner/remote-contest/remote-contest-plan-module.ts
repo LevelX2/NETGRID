@@ -62,11 +62,13 @@ export function remoteContestModule(): PlanModule {
         current.signal.knownAgendaThreat || current.signal.terminalPatternThreat
           ? "score_threat"
           : undefined,
-        current.signal.routePreparation === "targeted_bypass"
-          ? "belief_supported"
-          : current.signal.terminalPatternThreat
-            ? "robust_but_reactive"
-            : "visible_state_forced",
+        current.signal.certifiedAgendaSubtypeVictory
+          ? "rules_proven"
+          : current.signal.routePreparation === "targeted_bypass"
+            ? "belief_supported"
+            : current.signal.terminalPatternThreat
+              ? "robust_but_reactive"
+              : "visible_state_forced",
         resourceGaps,
       );
       if (priorityClass === "P4") {
@@ -146,7 +148,8 @@ export function remoteContestModule(): PlanModule {
 
 function remotePriority(
   signal: RunnerRemoteContestSignal,
-): "P2" | "P3" | "P4" | "P6" {
+): "P1" | "P2" | "P3" | "P4" | "P6" {
+  if (signal.certifiedAgendaSubtypeVictory) return "P1";
   if (
     (signal.knownAgendaThreat || signal.terminalPatternThreat) &&
     signal.routePreparation !== "targeted_bypass"

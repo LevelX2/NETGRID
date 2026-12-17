@@ -30,6 +30,7 @@ import {
   currentEncounteredIceCard,
   currentEncounterCompleteSubroutineIndexes,
   currentEncounterRequiresFullBreak,
+  currentUnbrokenNetDamageEach,
   currentEncounterUnbrokenSubroutineIndexes,
   currentRunRemainingIce,
 } from "../../runtime/current-encounter";
@@ -638,7 +639,7 @@ export function completeEncounterPaymentForBreaker(
   if (
     quote.postBreakStealthLosses?.some(
       (loss) =>
-        loss.amount > 0 &&
+        (loss.fullDrain || loss.amount > 0) &&
         loss.occurrences > 0 &&
         (!loss.optionalIfUnavailable ||
           Object.values(payment.budget.stealthCreditsBySourceId).some(
@@ -711,7 +712,21 @@ function completeSourceConsumingBreakPayment(
     )
   )
     return;
-  if (remaining.length && currentEncounterRequiresFullBreak(input)) return;
+  if (remaining.length && currentEncounterRequiresFullBreak(input)) {
+    const each = currentUnbrokenNetDamageEach(input);
+    // The projected rig decides whether the last marked breaker really left.
+    // Count only the actual resulting grip, never a nominal return effect.
+    if (
+      !each ||
+      remaining.some(
+        (s) =>
+          s.type !== "end_the_run_if_runner_icebreaker_counter" ||
+          s.runnerIcebreakerCounterConditionMet !== false,
+      ) ||
+      remaining.length * each > quote.encounterAfter.gripSizeAfterBreak
+    )
+      return;
+  }
   const path = assessKnownRezzedIcePath(
     [
       {

@@ -1,3 +1,4 @@
+export type { ArchiveServiceRule, ArchiveServiceState } from "./archive-service";
 export type { RunnerTrashCostReductionQuote } from "./runner-trash-cost-reduction-quote";
 export {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -130,7 +131,10 @@ export type {
   VisibleAgendaStealCostQuote,
   VisibleCard,
 } from "./visible-card";
-export type { VisibleRunnerTraceSupportQuote } from "./player-board";
+export type {
+  VisibleRunnerTraceSupportQuote,
+  VisibleRunnerRunQuota,
+} from "./player-board";
 export {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   type CorpPunishRouteIncompleteReason,
@@ -253,6 +257,16 @@ export type {
   CardEffectDiscardContinuation,
   ChoiceContinuation,
   PendingChoice,
+} from "./pending-choices";
+export {
+  SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
+  COUNTER_SABOTAGE_CHOICES,
+  ACCESSED_ICE_INSTALLATION,
+  DECK_HOST_SWITCH_CHOICE,
+  SELECTIVE_VIRUS_REMOVAL_CHOICE,
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
 } from "./pending-choices";
 export type {
   ChoiceRequirement,
@@ -599,7 +613,7 @@ export { CURRENT_RULES_BASELINE, type RulesBaseline } from "./baselines";
 export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
 
 export { RUNNER_RUN_START_EXPOSURE_SOURCE } from "./runner-run-start-exposure";
-export type { RunnerRunStartExposureChoice } from "./pending-choices";
+export type { CorpMulticompileStep, RunnerRunStartExposureChoice } from "./pending-choices";
 
 export type {
   CorpMaintenanceAccessFrame,
@@ -725,3 +739,13 @@ export {
 export { sanitizeAiDecisionDebug } from "./ai-decision-sanitizer";
 
 export * from "./lobby-options";
+export {
+  PAID_BREAK_COUNTERTRACE_SOURCE,
+  type PaidBreakCountertraceChoiceQuote,
+} from "./paid-break-countertrace-choice";
+
+export * from "./bad-publicity-response";
+
+export type { RestrictedRunGrantTarget, RunnerRestrictedRunGrant } from "./restricted-run-grant";
+
+export { nontraceSubroutineDealsDamage } from "./subroutine-damage";

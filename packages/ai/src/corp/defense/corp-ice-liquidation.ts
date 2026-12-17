@@ -111,6 +111,20 @@ export function inspectIceSaleLayers(
   };
 }
 
+// Private targets only. The evaluator receives counts and consequences.
+export function protectedSaleTargets(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const q = readIceSaleQuote(action, (c) => c);
+  if (!q || q.stage === "sell" || !actionMatchesCurrentDecision(input, action))
+    throw Error("corp_ice_sale:missing_setup_projection");
+  if (!q.complete) return [];
+  return q.choices.filter(
+    (t) => residualProtection(input, q, t).status === "preserved",
+  );
+}
+
 type Complete = Extract<CorpIceSaleQuote, { complete: true }>;
 function residualProtection(
   input: AiDecisionInput,

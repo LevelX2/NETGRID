@@ -1,0 +1,93 @@
+import { corpEconomyDevelopmentCampaigns } from "../corp/economy/economy-signals";
+import type { LegalAction } from "@netgrid/shared";
+import type { PlanSchedulerContext } from "./plan-scheduler";
+import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import type { CorpStrategicRole } from "./corp-strategic-offers";
+
+export type InstallationReview = {
+  action: string;
+  provider: CorpStrategicRole;
+  stage: "owner" | "route" | "search" | "comparison" | "offered" | "protected";
+  reason: string;
+};
+
+export function inspectInstallation(
+  context: PlanSchedulerContext,
+  action: LegalAction,
+  provider: CorpStrategicRole,
+): InstallationReview {
+  const d = context.domain as CorpPlanDomain;
+  const id = action.actionId;
+  const site = action.payload?.serverId;
+  const result = (
+    reason: string,
+    stage: InstallationReview["stage"] = "owner",
+  ): InstallationReview => ({ action: id, provider, stage, reason });
+  if (
+    typeof site !== "string" ||
+    action.type !== "install_card" ||
+    !context.input.legalActions.includes(action) ||
+    action.expiresAtStateVersion !== context.input.playerView.stateVersion
+  )
+    throw Error("corp_position:installation_binding");
+  const current = context.actionCandidates.find((c) => c.actionId === id);
+  if (!current) throw Error("corp_position:installation_semantics");
+  const disposition = context.actionDispositions?.find(
+    (x) => x.actionId === id,
+  );
+  const route = () => result("owner_signal_without_current_route", "route");
+  if (provider === "score") {
+    const score = d.scoreProjects.find(
+      (p) =>
+        p.agendaInstanceId === action.source &&
+        p.serverId === site &&
+        p.actionIds?.includes(id),
+    );
+    if (score?.feasible) return route();
+    return result(
+      score?.routeAssessment ??
+        disposition?.evidenceCode ??
+        "score_project_absent",
+    );
+  }
+  if (provider === "defense" && action.payload?.placement === "ice") {
+    const remote = d.remoteProjects.find((p) => p.serverId === site);
+    if (site === "new_remote" && !remote) {
+      if (d.remoteProjects.some((p) => !p.cadence.open))
+        return result("remote_investment_used");
+      if (d.remoteProjects.some((p) => p.scoreLeaseId))
+        return result("score_site_leased");
+      return result("new_remote_without_project");
+    }
+    if (remote && !remote.cadence.open) return result("remote_investment_used");
+    if (
+      d.defenseNeeds.some((s) =>
+        s.kind === "generic" ? s.actionIds?.includes(id) : s.actionId === id,
+      )
+    )
+      return route();
+    return result(disposition?.evidenceCode ?? "no_current_defense_need");
+  }
+  if (provider === "economy") {
+    if (d.economyNeeds.some((s) => s.actionIds.includes(id))) return route();
+    const review = result("no_current_campaign");
+    corpEconomyDevelopmentCampaigns(
+      context.input,
+      context.actionCandidates,
+      d.scoreProjects,
+      d.remoteProjects,
+      d.centralDefenseAllocation,
+      review,
+    );
+    return review;
+  }
+  if (provider === "hand") {
+    const hand = d.handManagement.find((p) => p.actionIds.includes(id));
+    if (hand) return route();
+    const { own } = context.input.playerView;
+    if (own.gripOrHq.length <= own.maxHandSize)
+      return result("no_overflow_or_parent_need");
+    return result(disposition?.evidenceCode ?? "no_hand_conversion_need");
+  }
+  return result(disposition?.evidenceCode ?? "owner_without_current_need");
+}

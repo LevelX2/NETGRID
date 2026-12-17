@@ -10,9 +10,10 @@ import { type CardInstanceId, type GameState } from "@netgrid/shared";
  */
 export function eligibleInstalledRunnerHardwareIds(
   state: GameState,
-  excludedSubtype: string,
+  subtype: string,
+  mode: "exclude" | "require" = "exclude",
 ): CardInstanceId[] {
-  const normalizedExcludedSubtype = normalizeSubtype(excludedSubtype);
+  const normalizedSubtype = normalizeSubtype(subtype);
   const eligible: { cardId: CardInstanceId; title: string }[] = [];
   for (const cardId of state.runner.rig.hardware) {
     const instance = state.cardInstances[cardId];
@@ -27,8 +28,9 @@ export function eligibleInstalledRunnerHardwareIds(
     if (
       definition?.type !== "hardware" ||
       definition.subtypes.some(
-        (subtype) => normalizeSubtype(subtype) === normalizedExcludedSubtype,
-      )
+        (candidate) => normalizeSubtype(candidate) === normalizedSubtype,
+      ) ===
+        (mode === "exclude")
     )
       continue;
     eligible.push({ cardId, title: definition.title.toLowerCase() });

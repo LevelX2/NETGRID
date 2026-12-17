@@ -1,3 +1,9 @@
+import { startSelectiveVirusRemovalActions } from "./play/corp-selective-virus-removal";
+import { visibleRunnerLicenseEncounterBreakQuote } from "./view/runner-license-encounter-break-quote";
+import { visibleRunnerLicenseRdDeckPressureQuote } from "./view/runner-license-rd-deck-pressure-quote";
+import { visibleRunnerAgendaSubtypePreparationQuote } from "./view/runner-agenda-subtype-preparation-quote";
+import { visibleRunnerTagClearInstallationQuote } from "./view/runner-tag-clear-installation-quote";
+import { visibleProtectedRunInstallationQuote } from "./view/protected-run-installation-quote";
 import { bindCorpOperationSurchargeOffers } from "./payment/corp-operation-surcharge";
 import {
   projectPreparedIceReserve,
@@ -11,6 +17,7 @@ import { installUpgradeExchangeSelection } from "./install/corp-upgrade-exchange
 import { visibleCorpIceReserveQuote } from "./view/corp-ice-reserve-quote";
 import { finalizeCorpIceInstallAfterExternalPayment } from "./install/install-card";
 import { bindRunnerInstalledCardCostQuote } from "./view/runner-installed-card-cost-quote";
+import { runnerDrainingBreakPreparation } from "./view/runner-draining-break-preparation";
 import { runnerBreakerSourceCostQuote } from "./view/runner-breaker-source-cost-quote";
 import { strengthCounterTransferActions } from "./run/strength-counter-transfer-actions";
 import { visibleRunnerSelfDamageEconomyQuote } from "./view/runner-self-damage-economy-quote";
@@ -476,7 +483,9 @@ function buildLegalActionsUnchecked(
     return [];
 
   if (state.timingPoint === "corp_draw.mandatory_draw") {
-    return side === "corp" ? [host.actions.buildMandatoryDrawAction()] : [];
+    return side === "corp"
+      ? [...startSelectiveVirusRemovalActions(state), host.actions.buildMandatoryDrawAction()]
+      : [];
   }
 
   if (state.timingPoint === "corp_action.main")
@@ -618,6 +627,26 @@ export function buildLegalActions(
     );
     if (accessDamagePayment)
       action.corpAccessDamagePaymentQuote = accessDamagePayment;
+    const choice = host.state.pendingChoice;
+    if (
+      action.side === "corp" &&
+      action.type === "resolve_choice" &&
+      choice?.source.startsWith("p3_35.access_payment:") &&
+      choice.options.some((entry) => /^pay_[1-9]\d*$/.test(entry.id))
+    ) {
+      action.corpAccessDamagePaymentOptionQuotes = choice.options.flatMap(
+        (entry) => {
+          if (!/^pay_[1-9]\d*$/.test(entry.id)) return [];
+          const quote = visibleCorpAccessDamagePaymentQuote(
+            host.state,
+            action,
+            entry.id,
+          );
+          if (!quote) throw Error("missing_access_damage_package_quote");
+          return [quote];
+        },
+      );
+    }
     const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(
@@ -665,6 +694,69 @@ export function buildLegalActions(
     );
     if (installationReward)
       action.runnerInstallationRewardQuote = installationReward;
+    const licenseBreak = visibleRunnerLicenseEncounterBreakQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("license_encounter_break_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (licenseBreak) action.runnerLicenseEncounterBreakQuote = licenseBreak;
+    const licenseRdPressure = visibleRunnerLicenseRdDeckPressureQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("license_rd_deck_pressure_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (licenseRdPressure)
+      action.runnerLicenseRdDeckPressureQuote = licenseRdPressure;
+    const agendaSubtypePrep = visibleRunnerAgendaSubtypePreparationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("agenda_subtype_preparation_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.pendingChoice?.side ?? state.activeSide,
+        );
+      },
+    );
+    if (agendaSubtypePrep)
+      action.runnerAgendaSubtypePreparationQuote = agendaSubtypePrep;
+    const tagClearInstallation = visibleRunnerTagClearInstallationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("tag_clear_installation_quote_host_missing");
+        return buildLegalActionsUnchecked(defaultHostFactory(state), "runner");
+      },
+    );
+    if (tagClearInstallation)
+      action.runnerTagClearInstallationQuote = tagClearInstallation;
+    const protectedRunInstallation = visibleProtectedRunInstallationQuote(
+      host.state,
+      action,
+      (state) => {
+        if (!defaultHostFactory)
+          throw Error("protected_run_installation_quote_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(state),
+          state.activeSide,
+        );
+      },
+    );
+    if (protectedRunInstallation)
+      action.runnerProtectedRunInstallationQuote = protectedRunInstallation;
     const maintenanceDraw = visibleRunnerNormalMaintenancePreparationQuote(
       host.state,
       action,
@@ -1057,6 +1149,20 @@ export function buildLegalActions(
       };
     const breakerSourceCost = runnerBreakerSourceCostQuote(host.state, action);
     if (breakerSourceCost) action.runnerRunActionQuote = breakerSourceCost;
+    const drainingPreparation = runnerDrainingBreakPreparation(
+      host.state,
+      action,
+      (projected) => {
+        if (!defaultHostFactory)
+          throw Error("draining_break_preparation_host_missing");
+        return buildLegalActionsUnchecked(
+          defaultHostFactory(projected),
+          "runner",
+        );
+      },
+    );
+    if (drainingPreparation)
+      action.payload = { ...action.payload, ...drainingPreparation };
     const strengthBoost = visibleRunnerStrengthBoostQuote(host.state, action);
     if (strengthBoost) action.runnerStrengthBoostQuote = strengthBoost;
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(

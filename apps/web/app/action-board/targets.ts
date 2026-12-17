@@ -147,9 +147,11 @@ function programSwapActionTargetDetail(
   cardPresentationsById: PublicCardPresentationsById | undefined,
   locale: AppLocale,
 ): string | null {
+  const kind = action.payload?.cardImplementationEffectKind;
+  const reinstall = kind === "return_and_reinstall_same_program";
   if (
-    action.payload?.cardImplementationEffectKind !==
-    "return_installed_program_then_install_grip_program"
+    !reinstall &&
+    kind !== "return_installed_program_then_install_grip_program"
   )
     return null;
   const cards = visibleActionCards(view);
@@ -175,15 +177,17 @@ function programSwapActionTargetDetail(
       ? title + " · " + (zone.indexOf(card) + 1)
       : title;
   };
-  const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
+  const targets = reinstall
+    ? targetTitle(action.payload?.targetCardId)
+    : `${targetTitle(action.payload?.targetCardId)} → ${targetTitle(action.payload?.secondTargetCardId)}`;
   const routes: string[] = [];
-  if (typeof action.payload.hostOnCardId === "string")
+  if (typeof action.payload?.hostOnCardId === "string")
     routes.push(
       actionPresentationText(locale, "actionInstallIn", {
         target: targetTitle(action.payload.hostOnCardId),
       }),
     );
-  if (action.payload.runnerProgramTrashBeforeInstall === true)
+  if (action.payload?.runnerProgramTrashBeforeInstall === true)
     routes.push(
       actionPresentationText(locale, "actionInstallWithProgramTrash"),
     );
@@ -327,6 +331,23 @@ export function actionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource"
+  ) {
+    const options = runnerRigForView(view).filter(
+      isConcealedRunnerResourceCard,
+    );
+    const index = options.findIndex(
+      (card) => card.instanceId === action.payload?.hiddenResourceSlotId,
+    );
+    return index < 0
+      ? null
+      : actionPresentationText(locale, "actionHiddenResourceTarget", {
+          number: index + 1,
+        });
+  }
   return (
     sparePartTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(

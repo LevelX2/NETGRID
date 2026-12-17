@@ -1,4 +1,20 @@
+import { encounterRdExchangeSignal } from "./encounter-rd-exchange";
+import { fortTrashProtectionSignal } from "./fort-trash-protection";
+import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
+import { runnerCyberPsychosisPressureSignal } from "./runner-cyber-psychosis-pressure";
+import { localInstallDieSignal } from "./local-install-die";
+import { runnerDrawPressureSignal } from "./runner-draw-pressure";
+import { markedProgramTrashSignal } from "./marked-program";
+import { corpRemovalWouldLeaveSameTrashShield } from "../../runner/defense-recovery/installed-trash-shield";
+import { damageControlActionSignal } from "./damage-control-center";
+import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
+import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import { runnerTitleRecallSignal } from "./runner-title-recall";
+import {
+  runnerStackRecallChoiceSignal,
+  runnerStackRecallPlaySignal,
+} from "./runner-stack-recall";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
@@ -46,6 +62,10 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
+import {
+  negotiatedPunishChoiceSignals,
+  negotiatedPunishPlaySignal,
+} from "./negotiated-exchange";
 import { corpStartTagRollSignals } from "./start-tag-roll";
 import { currentCorpSourceResourceTrash } from "../../actions/corp-source-resource-trash-facts";
 
@@ -56,6 +76,10 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
 ): CorpPunishCampaignSignal[] {
+  const recallChoice = runnerStackRecallChoiceSignal(input);
+  if (recallChoice) return [recallChoice];
+  const negotiated = negotiatedPunishChoiceSignals(input, candidates);
+  if (negotiated.length) return negotiated;
   const startTagRoll = corpStartTagRollSignals(input, candidates);
   if (startTagRoll.length > 0) return startTagRoll;
   const optionalTrace = optionalTraceSignals(input, candidates);
@@ -764,17 +788,54 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (debit) return [debit];
+    const fortLastIceLoop = fortLastIceLoopSignal(input, candidate, legalAction);
+    if (fortLastIceLoop) return [fortLastIceLoop];
+    const fortTrashProtection = fortTrashProtectionSignal(input, candidate, legalAction);
+    if (fortTrashProtection) return [fortTrashProtection];
+    const rdExchange = encounterRdExchangeSignal(input, candidate, legalAction);
+    if (rdExchange) return [rdExchange];
+    const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
+    if (cyberPsychosis) return [cyberPsychosis];
+    const localInstallDie = localInstallDieSignal(input, candidate, legalAction);
+    if (localInstallDie) return [localInstallDie];
+    const damageControl = damageControlActionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (damageControl) return [damageControl];
+    const markedProgram = markedProgramTrashSignal(input, candidate, legalAction);
+    if (markedProgram) return [markedProgram];
+    const drawPressure = runnerDrawPressureSignal(input, candidate, legalAction);
+    if (drawPressure) return [drawPressure];
+    const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
+    if (recall) return [recall];
     const publicZone = runnerPublicZoneDisruptionSignal(
       input,
       candidate,
       legalAction,
     );
     if (publicZone) return [publicZone];
+    const titleRecall = runnerTitleRecallSignal(input, candidate, legalAction);
+    if (titleRecall) return [titleRecall];
+    const negotiated = negotiatedPunishPlaySignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (negotiated) return [negotiated];
+    const runQuotaPressure = runnerRunQuotaPressureSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (runQuotaPressure) return [runQuotaPressure];
     const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );
     if (
       resourceProfile &&
+      (!resourceProfile.runnerTagRequired || runnerTagged) &&
       legalAction.type === "play_operation" &&
       legalAction.source === candidate.sourceCardInstanceId &&
       legalAction.payload?.cardId === legalAction.source &&
@@ -809,7 +870,9 @@ function preparationAndResourceTrashSignals(
           visibleTerminalProjection: false,
           priorityClass: "P4",
           value: 200 * targetSlotIds.length,
-          evidenceCode: "corp_engine_legal_resource_trash_after_runs",
+          evidenceCode: resourceProfile.runnerTagRequired
+            ? "corp_engine_legal_tagged_resource_multi_trash"
+            : "corp_engine_legal_resource_trash_after_runs",
           resourceTrashChoiceBinding: {
             sourceActionId: legalAction.actionId,
             selectedAtStateVersion: input.playerView.stateVersion,
@@ -832,7 +895,17 @@ function preparationAndResourceTrashSignals(
         (typeof legalAction.payload?.targetCardId === "string"
           ? legalAction.payload.targetCardId
           : undefined);
-      if (!targetId) return [];
+      if (
+        !targetId ||
+        removingAgendaLockWouldGiveRunnerVictory(
+          input,
+          legalAction,
+          targetId,
+        ) ||
+        (candidate.semanticActionType === "tag.trash_runner_resource" &&
+          corpRemovalWouldLeaveSameTrashShield(input, targetId))
+      )
+        return [];
       const target = input.playerView.opponent.rig?.find(
         (card) => card.instanceId === targetId,
       );

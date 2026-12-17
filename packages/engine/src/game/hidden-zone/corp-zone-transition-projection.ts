@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
   CORP_ZONE_TRANSITION_PROJECTION_SCHEMA_VERSION,
   type CardDefinitionId,
@@ -29,7 +30,7 @@ export function quoteCorpDrawOperationZoneTransition(
     return;
   if (
     !source ||
-    !state.corp.hq.includes(source.instanceId) ||
+    !corpOperationOrigin(state,source.instanceId) ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.costs.some((c) =>
       Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),

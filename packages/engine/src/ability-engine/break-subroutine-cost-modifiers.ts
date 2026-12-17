@@ -14,6 +14,9 @@ import type {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForRunnerInstalled,
+  runnerInstalledCardIds,
+  isPublicRunnerInstalledModifier,
   cardDefinitionForInstance,
   cardHasNormalizedSubtype,
   cardDefinitionMatchesModifierAppliesTo,
@@ -35,6 +38,36 @@ export type BreakSubroutineCostModifierQuote = {
   sourceTitle: string;
   amount: number;
 };
+
+/** The first prevented index carries its own per-attempt price. Unlike a
+ * normal Icebreaker activation, a normally free finishing break still pays it. */
+export function quotePreventedPaidBreakRetry(
+  state: GameState,
+  iceId: CardInstanceId,
+  subroutineIndexes: readonly number[],
+): BreakSubroutineCostModifierQuote | undefined {
+  const prevention = state.run?.paidBreakerTracePrevention;
+  if (
+    state.run?.encounteredIceId !== iceId ||
+    prevention?.iceId !== iceId ||
+    !subroutineIndexes.includes(prevention.preventedIndex) ||
+    prevention.retryAdditionalCreditCost === 0
+  )
+    return undefined;
+  const source = cardDefinitionForInstance(state, prevention.sourceCardId);
+  if (
+    source.id !== prevention.sourceDefinitionId ||
+    !Number.isSafeInteger(prevention.retryAdditionalCreditCost) ||
+    prevention.retryAdditionalCreditCost < 0
+  )
+    throw new Error("paid_break_countertrace_surcharge_source_changed");
+  return {
+    sourceCardInstanceId: prevention.sourceCardId,
+    sourceDefinitionId: source.id,
+    sourceTitle: source.title,
+    amount: prevention.retryAdditionalCreditCost,
+  };
+}
 
 export type BreakSubroutineCostQuote = {
   subroutineCount: number;
@@ -59,6 +92,7 @@ function breakSubroutineCostModifierAppliesToIce(
 ): boolean {
   if (
     modifier.operation !== "increase" ||
+    modifier.sourceZone !== "corp_root" ||
     modifier.side !== "corp" ||
     !isPublicRezzedCorpRootModifier(modifier)
   )
@@ -108,6 +142,7 @@ export function quoteBreakSubroutineCostModifiers(
   subroutineCount = 1,
   breakerId?: CardInstanceId,
   subroutineTypes: readonly SubroutineType[] = [],
+  subroutineIndexes: readonly number[] = [],
 ): BreakSubroutineCostQuote {
   const safeSubroutineCount = Math.max(1, Math.floor(subroutineCount));
   const iceDefinition = cardDefinitionForInstance(state, iceId);
@@ -175,11 +210,32 @@ export function quoteBreakSubroutineCostModifiers(
         });
     }
   }
+  const run = state.run;
+  if (
+    run?.runRipBreakCostModifiers?.length &&
+    (run.encounteredIceId === iceId ||
+      run.attackedServerId === corpServerIdForInstalledCard(state, iceId)) &&
+    totalPublicRunnerIcebreakerCounters(state, "rip") > 0
+  ) {
+    for (const modifier of run.runRipBreakCostModifiers) {
+      const source = cardDefinitionForInstance(
+        state,
+        modifier.sourceCardInstanceId,
+      );
+      if (source.id !== modifier.sourceDefinitionId)
+        throw Error("rip_break_cost_source_changed");
+      modifiers.push({
+        ...modifier,
+        sourceTitle: source.title,
+      });
+    }
+  }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "break_ability_use_cost",
   )) {
     if (
+      match.modifier.sourceZone !== "corp_root" ||
       !breakSubroutineCostModifierAppliesToIce(
         state,
         match.modifier,
@@ -197,6 +253,52 @@ export function quoteBreakSubroutineCostModifiers(
       amount: match.modifier.amount,
     });
   }
+  const runnerAbilityUseModifiers =
+    activeCardImplementationModifiersForRunnerInstalled(
+      state,
+      "break_ability_use_cost",
+    );
+  if (iceDefinition.type === "ice" && runnerAbilityUseModifiers.length > 0) {
+    const distinctBreakerTitles = new Set(
+      runnerInstalledCardIds(state)
+        .map((id) => cardDefinitionForInstance(state, id))
+        .filter(
+          (definition) =>
+            definition.type === "program" &&
+            cardHasNormalizedSubtype(definition, "icebreaker"),
+        )
+        .map((definition) => definition.title),
+    ).size;
+    for (const match of runnerAbilityUseModifiers) {
+      const modifier = match.modifier;
+      if (
+        modifier.sourceZone !== "runner_installed" ||
+        !isPublicRunnerInstalledModifier(modifier)
+      )
+        continue;
+      const amounts = modifier.amountsByDistinctInstalledBreakerTitleCount;
+      if (
+        amounts.length === 0 ||
+        amounts.some((amount) => !Number.isSafeInteger(amount) || amount < 0)
+      )
+        throw new Error("INVALID_DISTINCT_BREAKER_TITLE_COST_SCHEDULE");
+      if (distinctBreakerTitles >= amounts.length) continue;
+      const amount = amounts[distinctBreakerTitles]!;
+      if (amount === 0) continue;
+      abilityUseModifiers.push({
+        sourceCardInstanceId: match.sourceCardInstanceId,
+        sourceDefinitionId: match.sourceDefinitionId,
+        sourceTitle: match.sourceDefinition.title,
+        amount,
+      });
+    }
+  }
+  const preventionCost = quotePreventedPaidBreakRetry(
+    state,
+    iceId,
+    subroutineIndexes,
+  );
+  if (preventionCost) selectedModifiers.push(preventionCost);
   modifiers.sort((left, right) =>
     `${left.sourceDefinitionId}:${left.sourceCardInstanceId}`.localeCompare(
       `${right.sourceDefinitionId}:${right.sourceCardInstanceId}`,

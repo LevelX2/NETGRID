@@ -171,9 +171,13 @@ describe("card image route cache contract", () => {
     lookupCardImage.mockResolvedValueOnce({ ...resolved, variant: "full" });
     const full = await GET(new Request(`${source}&variant=full`), context);
     expect(full.status).toBe(200);
-    expect(Buffer.from(await full.arrayBuffer())).toEqual(
-      await readFile(absolutePath),
-    );
+    const fullBytes = Buffer.from(await full.arrayBuffer());
+    const sourceBytes = await readFile(absolutePath);
+    // Compare the entire WebP without Vitest traversing each byte as an object entry.
+    expect(
+      fullBytes.equals(sourceBytes),
+      "full response matches the source WebP byte for byte",
+    ).toBe(true);
 
     lookupCardImage.mockResolvedValue({ ...resolved, variant: "preview" });
     const previewUrl = `${source}&variant=preview&previewVersion=1`;
@@ -198,6 +202,8 @@ describe("card image route cache contract", () => {
       context,
     );
     expect(revalidated.status).toBe(304);
+    expect(revalidated.headers.get("etag")).toBe(etag);
+    expect(revalidated.headers.get("content-length")).toBeNull();
     expect(await revalidated.text()).toBe("");
   });
 

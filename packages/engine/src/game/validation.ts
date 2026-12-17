@@ -1,3 +1,8 @@
+import { validRunnerDistinctFortProgramme } from "./run/runner-distinct-fort-programme";
+import { archiveServiceStateValid } from "./state/archive-service";
+import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
+import { runnerMemoryDeferredByDeckHostSwitch } from "../mechanics/runner-deck-host-state";
+import { isPlayedRunnerPrepSource } from "./play/runner-heap-top-play";
 import {
   isRandomHistory,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -44,6 +49,8 @@ export function validateGameState(state: GameState): ValidationResult {
   if (!uniqueCheckpointValid(state))
     errors.push("Unique conflicts require a bound cleanup choice.");
   validateRandomState(errors, state);
+  if (!archiveServiceStateValid(state)) errors.push("Archives Service state is invalid.");
+  if (!validRunnerDistinctFortProgramme(state)) errors.push("runner_distinct_fort_programme_invalid");
   validateCorpActionDebt(errors, state);
   validatePurgeableRunnerVirusCounters(errors, state);
   validateBrokenIceVirusCounterChoice(errors, state);
@@ -53,11 +60,21 @@ export function validateGameState(state: GameState): ValidationResult {
   )
     errors.push("Trace rules profile is invalid.");
   validateCardPlacement(errors, state);
+  validateOrderedProgramHosting(errors, state);
   validatePendingDrawAndPayment(errors, state);
   if (state.corp.credits < 0 || state.runner.credits < 0)
     errors.push("Credits must not be negative.");
   if (state.corp.clicks < 0 || state.runner.clicks < 0)
     errors.push("Clicks must not be negative.");
+  if (
+    state.runner.permanentHandSizeLoss !== undefined &&
+    (!Number.isSafeInteger(state.runner.permanentHandSizeLoss) || state.runner.permanentHandSizeLoss < 0)
+  ) errors.push("Runner permanent hand-size loss must be a non-negative integer.");
+  if (
+    state.corp.permanentHandSizeLoss !== undefined &&
+    (!Number.isSafeInteger(state.corp.permanentHandSizeLoss) || state.corp.permanentHandSizeLoss < 0)
+  )
+    errors.push("Corp permanent hand-size loss must be a non-negative integer.");
   if (!Number.isInteger(state.corp.maxHandSize) || state.corp.maxHandSize < 0)
     errors.push("Corp max hand size must be a non-negative integer.");
   if (
@@ -81,7 +98,8 @@ export function validateGameState(state: GameState): ValidationResult {
     state.runner.memoryUsed > runnerMemoryLimit(state) &&
     !state.uniqueCleanup &&
     !runnerMemoryCheckpointChoiceStateIsValid(state) &&
-    !runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(state)
+    !runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(state) &&
+    !runnerMemoryDeferredByDeckHostSwitch(state)
   )
     errors.push("Runner memory limit exceeded.");
   validateRigAndCounters(errors, state);
@@ -293,7 +311,7 @@ function runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(
   if (
     !sourceCardId ||
     !sourceDefinitionId ||
-    !state.runner.heap.includes(sourceCardId) ||
+    !isPlayedRunnerPrepSource(state, sourceCardId) ||
     state.cardInstances[sourceCardId]?.definitionId !== sourceDefinitionId ||
     cardImplementationForDefinitionId(sourceDefinitionId)?.runnerEventLongtail
       ?.kind !== "trash_grip_search_stack_to_grip_equal_count"

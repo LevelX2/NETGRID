@@ -32,6 +32,14 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
   const { context, effect, index, publicPayload, resolvedEffects, runtime } =
     input;
 
+  if (effect.kind === "runner_discard_then_corp_match") {
+    runtime.assertPositiveIntegerAmount(effect.kind, effect.maximum);
+    runtime.assertHiddenInfoBarrierVisibility(effect.kind, effect.visibility);
+    if (!context.startMatchedHandDiscard)
+      throw Error("matched_hand_discard_context_missing");
+    context.startMatchedHandDiscard(effect.maximum);
+    return true;
+  }
   if (effect.kind === "discard_from_grip") {
     runtime.assertPositiveIntegerAmount("discard_from_grip", effect.amount);
     runtime.assertHiddenInfoBarrierVisibility(

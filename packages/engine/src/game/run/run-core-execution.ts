@@ -1,3 +1,8 @@
+import { beginRunStartRootSupport } from "../install/corp-sysop-root-support";
+import { rollRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
+import { applyInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
+import { beginCorpRunStartCounterRez } from "./corp-run-start-counter-rez";
+import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
 import { openSparePartChoice } from "./successful-run-spare-part";
 import { bindPreparedIceEncountersToRun } from "../../ability-engine/prepared-ice-encounters";
 import {
@@ -29,19 +34,30 @@ import { loadRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits
 export type StartRunOptions = Pick<
   RunState,
   | "freeTrashAccessZones"
+  | "accessedIceInstallation"
+  | "accessedCardTrashProhibitedBy"
+  | "storedAccessTrashRunGrant"
+  | "nontraceDamageBreakRestriction"
+  | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
   | "successfulRunAllowedServers"
   | "encounterIceStrengthDelta"
+  | "encounterIceBaseStrengthZeroSubtype"
+  | "ignoreApSubroutinesAndNetCoreDamage"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
+  | "runnerCreditRepaymentsAtRunEnd"
+  | "successfulRunFortIceStrengthReduction"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
+  | "crewOccurrencePayout"
   | "successfulRunCreditLoss"
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunArchiveService"
   | "successfulRunBeforeAccessCreditGain"
   | "successfulRunHardwareInstallMaxCost"
   | "lockSparePartOnRun"
@@ -54,6 +70,7 @@ export type StartRunOptions = Pick<
   | "successfulRunSourceDefinitionId"
   | "successfulRunSourceTitle"
   | "bypassFirstIceRemaining"
+  | "rezLockedIceId"
   | "runTraceLinkBonus"
   | "runTraceLinkBonusSourceDefinitionId"
   | "runnerRunTemporaryCredits"
@@ -125,7 +142,8 @@ export function startRun(
   assertRequiredHostGroups(host);
   const { state } = host;
   assertRunStartEligible(state, serverId);
-  const server = host.servers.mustServer(serverId);
+  const cyber = rollRunnerCyberPsychosis(state, serverId, legalAction);
+  const server = host.servers.mustServer(cyber.actualServerId);
   const flags = host.turn.ensureRunnerTurnFlags();
   flags.runAttemptsThisTurn = (flags.runAttemptsThisTurn ?? 0) + 1;
   flags.runAttemptsThisGame = (flags.runAttemptsThisGame ?? 0) + 1;
@@ -150,10 +168,22 @@ export function startRun(
       ? { runnerActionOrdinal: flags.currentRunnerActionOrdinal }
       : {}),
     attackedServerId: server.id,
+    ...(cyber.quoteBoundary
+      ? { cyberPsychosisQuoteBoundary: true as const }
+      : {}),
     ...(options?.successfulRunAllowedServers
       ? {
           successfulRunAllowedServers:
             options.successfulRunAllowedServers.slice(),
+        }
+      : {}),
+    ...(options?.ignoreApSubroutinesAndNetCoreDamage
+      ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+      : {}),
+    ...(options?.encounterIceBaseStrengthZeroSubtype
+      ? {
+          encounterIceBaseStrengthZeroSubtype:
+            options.encounterIceBaseStrengthZeroSubtype,
         }
       : {}),
     ...(options?.encounterIceStrengthDelta !== undefined
@@ -175,6 +205,21 @@ export function startRun(
     blinkUsedSubroutinesByBreakerThisEncounter: {},
     successful: false,
     accessCount: effectiveAccessCount,
+    ...(options?.cyberpunkBreach
+      ? { cyberpunkBreach: { ...options.cyberpunkBreach } }
+      : {}),
+    ...(options?.accessedCardTrashProhibitedBy !== undefined
+      ? { accessedCardTrashProhibitedBy: options.accessedCardTrashProhibitedBy }
+      : {}),
+    ...(options?.storedAccessTrashRunGrant
+      ? { storedAccessTrashRunGrant: { ...options.storedAccessTrashRunGrant } }
+      : {}),
+    ...(options?.nontraceDamageBreakRestriction
+      ? { nontraceDamageBreakRestriction: { ...options.nontraceDamageBreakRestriction } }
+      : {}),
+    ...(options?.accessedIceInstallation
+      ? { accessedIceInstallation: { ...options.accessedIceInstallation } }
+      : {}),
     ...(options?.freeTrashAccessZones?.length
       ? { freeTrashAccessZones: options.freeTrashAccessZones.slice() }
       : {}),
@@ -184,6 +229,21 @@ export function startRun(
       : {}),
     ...(options?.successfulRunServerOverride
       ? { successfulRunServerOverride: options.successfulRunServerOverride }
+      : {}),
+    ...(options?.runnerCreditRepaymentsAtRunEnd
+      ? {
+          runnerCreditRepaymentsAtRunEnd:
+            options.runnerCreditRepaymentsAtRunEnd.map((entry) => ({
+              ...entry,
+            })),
+        }
+      : {}),
+    ...(options?.successfulRunFortIceStrengthReduction
+      ? {
+          successfulRunFortIceStrengthReduction: {
+            ...options.successfulRunFortIceStrengthReduction,
+          },
+        }
       : {}),
     ...(options?.successfulRunAccessReplacement
       ? {
@@ -197,6 +257,9 @@ export function startRun(
             ...options.conditionalAccessBonus,
           },
         }
+      : {}),
+    ...(options?.crewOccurrencePayout
+      ? { crewOccurrencePayout: { ...options.crewOccurrencePayout } }
       : {}),
     ...(options?.corpRezCostSurcharge
       ? {
@@ -218,6 +281,13 @@ export function startRun(
     ...(options?.successfulRunRunnerCreditGain &&
     options.successfulRunRunnerCreditGain > 0
       ? { successfulRunRunnerCreditGain: options.successfulRunRunnerCreditGain }
+      : {}),
+    ...(options?.successfulRunArchiveService
+      ? {
+          successfulRunArchiveService: {
+            ...options.successfulRunArchiveService,
+          },
+        }
       : {}),
     ...(options?.successfulRunBeforeAccessCreditGain !== undefined
       ? {
@@ -268,6 +338,9 @@ export function startRun(
       : {}),
     ...(options?.successfulRunSourceTitle
       ? { successfulRunSourceTitle: options.successfulRunSourceTitle }
+      : {}),
+    ...(options?.rezLockedIceId
+      ? { rezLockedIceId: options.rezLockedIceId }
       : {}),
     ...(options?.bypassFirstIceRemaining
       ? { bypassFirstIceRemaining: true }
@@ -333,7 +406,8 @@ export function startRun(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      serverId,
+      serverId: server.id,
+      ...(cyber.abort ? { runnerJackedOut: true } : {}),
       baseAccessCount,
       installedAccessBonus,
       effectiveAccessCount,
@@ -345,6 +419,18 @@ export function startRun(
         : {}),
     };
   }
+
+  if (cyber.abort || cyber.quoteBoundary) {
+    state.timingPoint = "run.approach_ice";
+    if (cyber.abort)
+      host.run.movementHost().cleanup.finishRun(false, legalAction);
+    return;
+  }
+  applyInstalledRunnerCreditAdvances(
+    state,
+    flags.runAttemptsThisTurn,
+    legalAction,
+  );
 
   if (state.run.lockSparePartOnRun) {
     if (openSparePartChoice(state, true)) return;
@@ -360,6 +446,17 @@ export function continueRunStart(
   const { state } = host;
   bindPreparedIceEncountersToRun(state);
   loadRunScopedHostedCredits(state, legalAction);
+  if (beginCorpRunStartCounterRez(state, legalAction)) return;
+  continueRunStartAfterScoredToll(host, legalAction);
+}
+
+export function continueRunStartAfterScoredToll(
+  host: RunCoreExecutionHost,
+  legalAction?: LegalAction,
+): void {
+  const { state } = host;
+  if (beginRunStartRootSupport(state, legalAction)) return;
+  if (openScoredRunStartTagToll(state, legalAction)) return;
   captureRunStartOtherFortIceMoves(state);
   captureRunStartIceStrength(state);
   captureRunnerRunStartExposure(state);

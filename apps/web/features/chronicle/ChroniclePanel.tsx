@@ -8,6 +8,7 @@ import {
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
+import { RailToggle } from "../game-board/RailToggle";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl/react";
@@ -421,25 +422,17 @@ export function ChroniclePanel({
       className={`section chroniclePanel ${collapsed ? "collapsed" : ""}`}
       data-testid="chronicle"
     >
-      <div className="sectionTitleLine">
-        <div>
-          <h2>{t("panel.title")}</h2>
-          {collapsed && entries.length > 0 ? (
-            <p className="chronicleCollapsedMeta">
-              {t("panel.entryCount", { count: entries.length })}
-            </p>
-          ) : null}
-        </div>
-        <button
-          className="button iconOnly chronicleToggle"
-          type="button"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? t("panel.expand") : t("panel.collapse")}
-          onClick={() => setCollapsed((current) => !current)}
-        >
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-        </button>
-      </div>
+      <RailToggle
+        panel="chronicle"
+        collapsed={collapsed}
+        label={collapsed ? t("panel.expand") : t("panel.collapse")}
+        description={
+          collapsed && entries.length > 0
+            ? t("panel.entryCount", { count: entries.length })
+            : undefined
+        }
+        onToggle={() => setCollapsed((current) => !current)}
+      />
       {!collapsed ? (
         <div className="chronicleList">
           {cardPresentationStatus !== "ready" ? (

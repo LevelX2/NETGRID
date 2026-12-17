@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardDefinition,
@@ -43,7 +44,8 @@ export function runnerPublicZoneDisruptionTargets(state: GameState) {
       card.controller !== "runner" ||
       card.zone.side !== "runner" ||
       card.zone.zone !== "rig" ||
-      !card.faceup
+      !card.faceup ||
+      runnerCorpTrashProhibition(state, id, "corp")
     )
       continue;
     const spec = engineCardByDefinitionId(card.definitionId);

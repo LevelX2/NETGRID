@@ -1,3 +1,5 @@
+import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
+import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
 import {
   prepareProtectionOrders,
   bindProtectionPairs,
@@ -303,6 +305,12 @@ export function corpContext(
         ],
       }
     : discoveredDomain;
+  const departureDraw = corpRootDepartureDrawSignal(
+    input,
+    sourceBoundCandidates,
+  );
+  if (departureDraw)
+    baseDomain.handManagement = [...baseDomain.handManagement, departureDraw];
   const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
     input,
     sourceBoundCandidates,
@@ -351,10 +359,19 @@ export function corpContext(
 export function withStrategicDefense(
   context: PlanSchedulerContext,
   defenseId: string,
+  layer?: CorpPlanDomain["defenseNeeds"][number],
 ): PlanSchedulerContext {
   const domain: CorpPlanDomain = {
     ...(context.domain as CorpPlanDomain),
     strategicDefenseId: defenseId,
+    ...(layer
+      ? {
+          defenseNeeds: [
+            ...(context.domain as CorpPlanDomain).defenseNeeds,
+            layer,
+          ],
+        }
+      : {}),
   };
   return {
     ...context,
@@ -828,6 +845,7 @@ function buildCorpDomain(
     ],
     handManagement: [
       ...handManagement,
+      ...corpResourceIntelligenceSignals(input),
       ...corpPunishHandDrawSignals(input, punishCampaigns),
     ],
   };

@@ -398,6 +398,22 @@ export function activatedAbilityPayload(
           advancementCounterMoveTarget: advancementMove.target,
         }
       : {}),
+    ...(() => {
+      const shuffle = ability.effects.find(
+        (effect) => effect.kind === "shuffle_runner_pile",
+      );
+      return shuffle?.kind === "shuffle_runner_pile"
+        ? {
+            cardImplementationEffectKind: "shuffle_runner_pile",
+            runnerPileShuffleTarget: shuffle.pile,
+            runnerPileShufflePrivateTop: ability.effects.some(
+              (effect) =>
+                effect.kind === "private_look" &&
+                effect.zone === "runner_stack",
+            ),
+          }
+        : {};
+    })(),
     ...(makeRunEffect?.kind === "make_run"
       ? makeRunLegalActionProjectionPayload(makeRunEffect)
       : {}),
@@ -414,6 +430,12 @@ export function activatedAbilityPayload(
       ? {
           cardImplementationEffectKind: "search_trash_to_grip",
           cardImplementationSearchFilter: trashToGripSearchEffect.filter,
+        }
+      : {}),
+    ...(ability.effects.length === 1 && ability.effects[0]?.kind === "add_tags"
+      ? {
+          cardImplementationEffectKind: "add_tags",
+          cardImplementationTagAmount: ability.effects[0].amount,
         }
       : {}),
     ...(removeTagsEffect?.kind === "remove_tags"
@@ -497,6 +519,12 @@ function makeRunLegalActionProjectionPayload(
   return {
     cardImplementationEffectKind: "make_run",
     runActionKind: "make_run",
+    ...(effect.encounterIceStrengthDelta !== undefined
+      ? {
+          cardImplementationRunEncounterIceStrengthDelta:
+            effect.encounterIceStrengthDelta,
+        }
+      : {}),
     ...(targetServerId
       ? { serverId: targetServerId, runServerId: targetServerId }
       : { runTargetChoiceRequired: true }),
@@ -510,6 +538,9 @@ function makeRunLegalActionProjectionPayload(
       ? {
           successfulRunAccessReplacement: effect.successfulRunAccessReplacement,
         }
+      : {}),
+    ...(effect.successfulRunArchiveService
+      ? { successfulRunArchiveService: true, archiveServiceOnEmptyArchives: true }
       : {}),
     ...(effect.successfulRunBeforeAccessCreditGain !== undefined
       ? {

@@ -1,3 +1,57 @@
+import {
+  hasResourceSacrificeRemoteRun,
+  resourceSacrificeRemoteRunActions,
+  resourceSacrificeRemoteRunPreparationActions,
+} from "../run/resource-sacrifice-remote-run";
+import {
+  hasStoredAccessTrashRunAction,
+  SPEND_STORED_ACCESS_TRASH_RUN,
+  storedAccessTrashAbilities,
+  storedAccessTrashRunOptions,
+} from "../run/stored-access-trash-run";
+import { SPEND_HARDWARE_TRASH_RUN, hasHardwareTrashRestrictedRun, hardwareTrashRunPreparationActions, hardwareTrashRestrictedRunActions } from "../run/hardware-trash-restricted-run";
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
+import {
+  runnerEndRunPairActivationActions,
+  runnerEndRunPairContinuationActions,
+} from "../run/runner-end-run-pair";
+import {
+  forcedRunnerDistinctFortProgrammeActions,
+  runnerDistinctFortProgrammeActions,
+} from "../run/runner-distinct-fort-programme";
+import {
+  hasStrengthMarkerCentralRun,
+  strengthMarkerCentralRunActions,
+  strengthMarkerPreparationActions,
+} from "../run/strength-marker-central-run";
+import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
+import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
+import { namedIceDerezOffers } from "../play/named-ice-derez-event";
+import { runnerCyberPsychosisRemovalActions } from "./runner-cyber-psychosis";
+import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
+import {
+  runnerHeapTopPlayBinding,
+  isPlayedRunnerPrepSource,
+} from "../play/runner-heap-top-play";
+import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
+import {
+  RESTRICTED_ACTION_GRANT_KEYS,
+  restrictedActionGrant,
+} from "../state/restricted-action-grants";
+import { visibleRezzedIceKeywordChoices } from "../run/visible-rezzed-ice-keyword-choice";
+import {
+  availableRunnerHardwareInstallAction,
+  bindRunnerHardwareInstallAction,
+} from "../../mechanics/runner-hardware-action-grant";
+import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
+import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
+import { runnerRunQuotaRemovalActions } from "./runner-run-quota";
+import { scoredRunStartTagTollTotal } from "../run/scored-run-start-tag-toll";
+import { quoteRunStartHostedCredits } from "../payment/run-scoped-hosted-credits";
+import { runnerHardwareSalvageActions } from "./runner-discard-hardware-salvage";
+import { runnerCoreDamageRepairActions } from "./runner-core-damage-repair";
+import { buildDiscardPriceHqActions } from "./runner-discard-price-hq-inspection";
 import { runnerDiscardForRootTrashActions } from "./runner-discard-for-root-trash";
 import { quoteRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
 import { ripCounterRemovalActions } from "../../mechanics/encounter-icebreaker-counter";
@@ -259,6 +313,10 @@ function runnerEventCapabilityBinding(
   const capability =
     ability ??
     implementation?.hiddenReplacementLongtail ??
+    (implementation?.runnerEventTargetedEffect?.kind ===
+    "temporarily_derez_rezzed_ice_by_title"
+      ? implementation.runnerEventTargetedEffect
+      : undefined) ??
     (implementation?.runnerEventLongtail?.kind ===
     "draw_then_optional_grip_install"
       ? implementation.runnerEventLongtail
@@ -426,11 +484,16 @@ export function buildRunnerMainActions(
   const uniqueDirectLongtailImplementationForCard =
     host.runner.uniqueDirectLongtailImplementationForCard;
 
+  const runPair = runnerEndRunPairContinuationActions(state);
+  if (runPair) return runPair;
   const requiredInstallActions = buildRequiredInstallRunActions(state, action);
   if (requiredInstallActions !== undefined) return requiredInstallActions;
   const actions: LegalAction[] = [
     ...maintenanceRepairActions(state),
     ...runnerDiscardForRootTrashActions(state, action),
+    ...buildDiscardPriceHqActions(state, action),
+    ...runnerCoreDamageRepairActions(state, action),
+    ...runnerHardwareSalvageActions(state, action),
   ];
   for (const id of state.specialZones?.setAside ?? []) {
     if (!state.cardInstances[id]?.programReserve) continue;
@@ -446,6 +509,9 @@ export function buildRunnerMainActions(
     ...state.runner.rig.hardware,
     ...state.runner.rig.resources,
   ]) {
+    const orderedRotation = buildOrderedProgramRotationAction(state, id);
+    if (orderedRotation) actions.push(orderedRotation);
+    actions.push(...buildRunnerDeckHostSwitchActions(state, id));
     actions.push(...buildRunnerSparePartMemoryActions(state, id));
     actions.push(...buildRunnerReserveTradeActions(state, id));
     if (
@@ -476,15 +542,28 @@ export function buildRunnerMainActions(
       state.runner.credits +
       restrictedHostedCredits(state, "play_events") +
       availableCostPenaltyCredits());
+  if (state.runnerTurnFlags?.distinctFortRunSequence) {
+    const forced = forcedRunnerDistinctFortProgrammeActions(
+      state,
+      action,
+      availableRunCredits(),
+    );
+    if (forced) return forced;
+  }
+  actions.push(...runnerDistinctFortProgrammeActions(state, action));
   const flags = state.runnerTurnFlags;
   const canStartRun = runnerCanStartRun(state);
   const hasClicks = state.runner.clicks > 0;
-  const unusedRunOnlyActionSourceIds = activeRunActionSpendingCapSourceIds(
+  const mandatoryRunSources = unusedMandatoryRunnerRunSources(state);
+  const optionalRunActionSources = activeRunActionSpendingCapSourceIds(
     runnerRunPayment,
   ).filter(
     (sourceCardId) =>
       !flags?.runOnlyActionUsedSourceIdsThisTurn?.includes(sourceCardId),
   );
+  const unusedRunOnlyActionSourceIds = [
+    ...new Set([...optionalRunActionSources, ...mandatoryRunSources]),
+  ];
   const bodyweightExtraRunPending =
     flags?.successfulRunExtraRunPending === true;
   const pendingSequence = nextMultiServerSuccessSequence(flags);
@@ -543,10 +622,26 @@ export function buildRunnerMainActions(
     );
   }
   if (
+    !valuPakProgramInstallActionsRemaining(state) &&
+    availableRunnerHardwareInstallAction(state)
+  ) {
+    for (const id of state.runner.grip)
+      actions.push(
+        ...buildRunnerGripHardwareInstallActions(host, id, false).map((offer) =>
+          bindRunnerHardwareInstallAction(state, offer),
+        ),
+      );
+  }
+  if (
     !hasClicks &&
     !bonusRunPending &&
-    unusedRunOnlyActionSourceIds.length === 0
+    unusedRunOnlyActionSourceIds.length === 0 &&
+    !hasStrengthMarkerCentralRun(state) &&
+    !hasResourceSacrificeRemoteRun(state) &&
+    !hasStoredAccessTrashRunAction(state) &&
+    !hasHardwareTrashRestrictedRun(state)
   ) {
+    actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
     return actions;
@@ -554,6 +649,18 @@ export function buildRunnerMainActions(
   const valuPakRestrictedActionsRemaining =
     valuPakProgramInstallActionsRemaining(state);
   if (valuPakRestrictedActionsRemaining > 0) {
+    const programBundle = restrictedActionGrant(
+      state.runnerTurnFlags,
+      RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+    );
+    const normalInstallSource =
+      programBundle?.costProfile === "normal_click"
+        ? programBundle.sourceDefinitionId
+        : undefined;
+    if (normalInstallSource !== undefined)
+      for (let i = actions.length - 1; i >= 0; i--)
+        if (actions[i]!.costs.some((c) => (c.clicks ?? 0) > 0))
+          actions.splice(i, 1);
     for (const id of runnerInstallableProgramIdsForValuPak(state)) {
       const offers = buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
@@ -565,6 +672,7 @@ export function buildRunnerMainActions(
           buildRunnerValuPakInstallAction(
             offer,
             valuPakRestrictedActionsRemaining,
+            normalInstallSource,
           ),
         );
     }
@@ -573,11 +681,15 @@ export function buildRunnerMainActions(
       buildRunnerValuPakSequenceEndAction(
         state,
         valuPakRestrictedActionsRemaining,
+        normalInstallSource,
       ),
     );
     return actions;
   }
   if (hasClicks) {
+    actions.push(...runnerRunQuotaRemovalActions(state, action));
+    actions.push(...runnerCyberPsychosisRemovalActions(state, action));
+    actions.push(...murphyCounterRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(
         state,
@@ -617,7 +729,11 @@ export function buildRunnerMainActions(
       );
     }
     for (const counterEffect of runnerTraceCounterEffectDefinitions()) {
-      if (counterEffect.counterType === "crying") continue;
+      if (
+        counterEffect.counterType === "crying" ||
+        counterEffect.removeCost === undefined
+      )
+        continue;
       if (
         cardCounter(state, state.runner.identity, counterEffect.counterType) <=
         0
@@ -653,6 +769,10 @@ export function buildRunnerMainActions(
     const subtypeChange = cardImplementationForDefinitionId(
       sourceDefinition.id,
     )?.icebreakerSubtypeChange;
+    if (subtypeChange?.timing === "runner_main_or_encounter") {
+      actions.push(...visibleRezzedIceKeywordChoices(state, sourceCardId));
+      continue;
+    }
     if (!subtypeChange || subtypeChange.timing !== "runner_main") continue;
     const clickCost = subtypeChange.cost.clicks;
     if (clickCost > 0 && !hasClicks) continue;
@@ -692,16 +812,76 @@ export function buildRunnerMainActions(
       );
     }
   }
-  for (const id of state.runner.grip) {
+  for (const id of state.runner.rig.resources)
+    if (canTrashRdThroughLicense(state, id))
+      actions.push(
+        action(
+          state,
+          "runner",
+          "trigger_ability",
+          "Oberste F&E-Karte verdeckt trashen",
+          id,
+          [{ clicks: 1 }],
+          { cardId: id, runnerAbility: "license_trash_rd_top" },
+        ),
+      );
+  if (state.runner.clicks >= 2)
+    for (const id of state.runner.rig.resources) {
+      const instance = state.cardInstances[id];
+      if (
+        !instance?.faceup ||
+        instance.maintenance ||
+        instance.controller !== "runner"
+      )
+        continue;
+      const rule = runnerAgendaSubtypeLicense(instance.definitionId);
+      if (
+        !rule ||
+        state.runner.clicks < rule.retargetClicks ||
+        state.runner.credits < rule.retargetCredits
+      )
+        continue;
+      for (const subtype of rule.choices)
+        actions.push(
+          action(
+            state,
+            "runner",
+            "trigger_ability",
+            "Agenda-Typ ändern",
+            id,
+            [{ clicks: rule.retargetClicks, credits: rule.retargetCredits }],
+            {
+              cardId: id,
+              selectedSubtype: subtype,
+              licenseAgendaSubtype: subtype,
+              runnerAbility: "change_license_agenda_subtype",
+            },
+          ),
+        );
+    }
+  const heapPlay = hasClicks ? runnerHeapTopPlayBinding(state) : undefined;
+  for (const id of [
+    ...state.runner.grip,
+    ...(heapPlay ? [heapPlay.cardId] : []),
+  ]) {
+    const fromHeap = id === heapPlay?.cardId;
     const definition = definitionFor(state, id);
     actions.push(
       ...buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
+        ...(fromHeap ? { from: "heap" as const } : {}),
         availableProgramCredits: availableProgramCredits(),
         availableCostPenaltyCredits: availableCostPenaltyCredits(),
       }),
     );
-    actions.push(...buildRunnerGripHardwareInstallActions(host, id, true));
+    actions.push(
+      ...buildRunnerGripHardwareInstallActions(
+        host,
+        id,
+        true,
+        fromHeap ? "heap_top" : "grip",
+      ),
+    );
     if (
       hasClicks &&
       definition.type === "resource" &&
@@ -739,7 +919,15 @@ export function buildRunnerMainActions(
         }
         continue;
       }
-      actions.push(buildRunnerResourceInstallAction(state, id, definition));
+      const typeLicense = runnerAgendaSubtypeLicense(definition.id);
+      if (typeLicense)
+        for (const subtype of typeLicense.choices) {
+          actions.push(
+            buildRunnerResourceInstallAction(state, id, definition, subtype),
+          );
+        }
+      else
+        actions.push(buildRunnerResourceInstallAction(state, id, definition));
     }
     const eventPlayCost =
       definition.type === "event"
@@ -766,7 +954,21 @@ export function buildRunnerMainActions(
             (effect) => effect.kind === "start_runner_hardware_install_bundle",
           )
         : undefined;
+      const lastScorePayout = canPlayCardImplementation
+        ? printedCostOnPlayImplementation(definition)?.effects.find(
+            (effect) =>
+              effect.kind === "gain_runner_credits_per_last_corp_score",
+          )
+        : undefined;
       const deterministicResourcePayload = {
+        ...(lastScorePayout
+          ? {
+              effectKind: "gain_credits",
+              gainCreditsAmount:
+                lastCorpTurnScoring(state).points *
+                lastScorePayout.amountPerAgendaPoint,
+            }
+          : {}),
         ...(hardwareBundle
           ? {
               runnerHardwareBundleQuoteJson: JSON.stringify({
@@ -830,9 +1032,42 @@ export function buildRunnerMainActions(
       const targetedEvent = cardImplementationForDefinitionId(
         definition.id,
       )?.runnerEventTargetedEffect;
+      if (targetedEvent?.kind === "temporarily_derez_rezzed_ice_by_title") {
+        for (const offer of namedIceDerezOffers(
+          state,
+          availableEventCredits() - eventPlayCost,
+        )) {
+          actions.push(
+            action(
+              state,
+              "runner",
+              "play_event",
+              "Gleichnamige ICE derezzen",
+              id,
+              [
+                { clicks: 1, credits: eventPlayCost },
+                { credits: offer.rezCost },
+              ],
+              {
+                cardId: id,
+                targetCardId: offer.target,
+                targetCardDefinitionId: offer.definitionId,
+                targetServerId: offer.targetServerId,
+                targetIcePosition: offer.targetIcePosition,
+                namedIceDerezAdditionalCredits: offer.rezCost,
+                namedIceDerezMatchingCount: offer.copies.length,
+                ...eventCapabilityBinding?.payload,
+              },
+              eventAbilityMetadata,
+            ),
+          );
+        }
+        continue;
+      }
       if (
         targetedEvent?.kind ===
-        "return_installed_program_then_install_grip_program"
+          "return_installed_program_then_install_grip_program" ||
+        targetedEvent?.kind === "return_and_reinstall_same_program"
       ) {
         actions.push(...buildRunnerProgramSwapActions(host, id, definition));
         continue;
@@ -992,6 +1227,43 @@ export function buildRunnerMainActions(
               continue;
             if (!evaluateRunStartEligibility(state, server.id).allowed)
               continue;
+            if (makeRunEffect.lockChosenIceRezForRun) {
+              for (const [targetIceIndex, iceId] of server.ice.entries()) {
+                const ice = state.cardInstances[iceId];
+                if (
+                  !ice ||
+                  ice.zone.side !== "corp" ||
+                  ice.zone.zone !== "serverIce" ||
+                  ice.zone.serverId !== server.id ||
+                  ice.controller !== "corp"
+                )
+                  continue;
+                actions.push(
+                  action(
+                    state,
+                    "runner",
+                    "play_event",
+                    `${definition.title}: ICE ${targetIceIndex + 1} an ${server.label}`,
+                    id,
+                    [{ clicks: playEventClickCost, credits: eventPlayCost }],
+                    {
+                      cardId: id,
+                      serverId: server.id,
+                      runnerEventRun: true,
+                      targetIceIndex,
+                      runRezLockTargetPosition: targetIceIndex + 1,
+                      ...deterministicResourcePayload,
+                      ...eventCapabilityBinding?.payload,
+                    },
+                    {
+                      ...eventAbilityMetadata,
+                      executionParameters: { targetIceIndex },
+                    },
+                  ),
+                );
+              }
+              continue;
+            }
             actions.push(
               action(
                 state,
@@ -1047,6 +1319,7 @@ export function buildRunnerMainActions(
             ),
           );
           if (
+            !fromHeap &&
             onPlaySourceDisposition?.kind ===
               "return_to_grip_instead_of_trash" &&
             onPlaySourceDisposition.decisionTiming === "when_played" &&
@@ -1086,6 +1359,28 @@ export function buildRunnerMainActions(
             );
           }
         }
+      }
+    }
+  }
+  if (heapPlay) {
+    for (const a of actions) {
+      if (
+        (a.type === "install_card" || a.type === "play_event") &&
+        a.source === heapPlay.cardId
+      ) {
+        a.payload = {
+          ...a.payload,
+          runnerHeapTopPlayGrantSourceId: heapPlay.source.instanceId,
+          runnerHeapTopPlayGrantDefinitionId: heapPlay.source.definitionId,
+        };
+        a.targetRequirements = a.targetRequirements.map((target) =>
+          target.kind === "card" &&
+          target.zoneScope?.length === 1 &&
+          target.zoneScope[0] === "runner.grip" &&
+          (a.type === "install_card" || target.id === "sourceCard")
+            ? { ...target, zoneScope: ["runner.heap"] }
+            : target,
+        );
       }
     }
   }
@@ -1204,6 +1499,31 @@ export function buildRunnerMainActions(
     amount: runStartTaxCredits,
     sourceDefinitionIds: runStartTaxSources,
   } = runStartTaxForCorpRootAssets(state);
+  const scoredToll = scoredRunStartTagTollTotal(state);
+  // A safe upper bound, not a payment quote: count even restricted refresh pools
+  // and ignore any later credit loss. An impossibility remains conclusive.
+  const scoredTollFundingUpperBound =
+    scoredToll > 0
+      ? Math.max(0, availableRunCredits() - runStartTaxCredits) +
+        Math.max(0, state.corp.badPublicity) +
+        (quoteInstalledRunnerCreditAdvances(state)?.advance ?? 0) +
+        [
+          ...state.runner.rig.hardware,
+          ...state.runner.rig.programs,
+          ...state.runner.rig.resources,
+        ].reduce(
+          (sum, id) =>
+            sum + (quoteRunStartHostedCredits(state, id)?.amount ?? 0),
+          0,
+        )
+      : 0;
+  if (!bodyweightExtraRunPending && !nextSequenceServerId)
+    actions.push(
+      ...strengthMarkerPreparationActions(state, action),
+      ...resourceSacrificeRemoteRunPreparationActions(state, action),
+      ...storedAccessTrashAbilities(state, action),
+      ...hardwareTrashRunPreparationActions(state, action),
+    );
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1219,6 +1539,13 @@ export function buildRunnerMainActions(
     ];
     const runPayload = {
       serverId: server.id,
+      ...(scoredToll > 0
+        ? {
+            scoredRunStartTollForecastCredits: scoredToll,
+            scoredRunStartTollForecastUnpayable:
+              scoredTollFundingUpperBound < scoredToll,
+          }
+        : {}),
       ...(runStartTaxCredits > 0
         ? {
             runStartTaxCredits,
@@ -1254,6 +1581,42 @@ export function buildRunnerMainActions(
         );
       }
     }
+    if (
+      serverRunAllowed &&
+      !bodyweightExtraRunPending &&
+      !nextSequenceServerId &&
+      (runStartTaxCredits === 0 || availableRunCredits() >= runStartTaxCredits)
+    ) {
+      actions.push(
+        ...hardwareTrashRestrictedRunActions(
+          state, action, server.id, `Run auf ${server.label}`, runStartTaxCredits, runPayload,
+        ),
+        ...strengthMarkerCentralRunActions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+        ...resourceSacrificeRemoteRunActions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+        ...storedAccessTrashRunOptions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+      );
+    }
     for (const sourceCardId of unusedRunOnlyActionSourceIds) {
       const sourceDefinition = definitionFor(state, sourceCardId);
       if (
@@ -1286,7 +1649,12 @@ export function buildRunnerMainActions(
               restrictedActionGrantRemainingActions: 1,
               runOnlyAction: true,
               runOnlyActionSourceCardId: sourceCardId,
-              runSpendingCap: 3,
+              ...(mandatoryRunSources.includes(sourceCardId)
+                ? {
+                    mandatoryRunOnlyAction: true,
+                    mandatoryRunSourceDefinitionId: sourceDefinition.id,
+                  }
+                : { runSpendingCap: 3 }),
             },
           ),
         );
@@ -1355,13 +1723,32 @@ export function buildRunnerMainActions(
     );
   }
   actions.push(...specialZoneHarnessActions(state, "runner"));
-  pushCardImplementationEndOfRunnerTurnActions(state, actions);
-  actions.push(buildRunnerEndTurnAction(state));
-  const filteredActions = filterActionsForRestrictedExtraActions(
+  // Do not open end-of-turn card actions while a legally fundable required
+  // run is still an option. No legal path (e.g. a prohibited bound fort)
+  // means the unspendable restricted capacity expires, rather than deadlocking.
+  const mandatoryRunCanBeUsed = actions.some(
+    (a) => a.payload?.mandatoryRunOnlyAction === true,
+  );
+  if (!mandatoryRunCanBeUsed) {
+    actions.push(...runnerEndRunPairActivationActions(state));
+    pushCardImplementationEndOfRunnerTurnActions(state, actions);
+    actions.push(buildRunnerEndTurnAction(state));
+  }
+  const eligibleActions = filterActionsForRestrictedExtraActions(
     state,
     "runner",
     actions,
   );
+  const filteredActions = eligibleActions.some(
+    (offer) =>
+      offer.type === "start_run" &&
+      (offer.payload?.strengthMarkerStoredGrant === true ||
+        offer.payload?.resourceSacrificeStoredGrant === true ||
+        offer.payload?.runnerAbility === SPEND_STORED_ACCESS_TRASH_RUN ||
+         offer.payload?.runnerAbility === SPEND_HARDWARE_TRASH_RUN),
+  )
+    ? eligibleActions.filter((offer) => offer.type !== "end_turn")
+    : eligibleActions;
   if (!bodyweightExtraRunPending && !optionalBonusRunPending)
     return bindOnPlayInstalledCardCostOffers(state, filteredActions);
 
@@ -1453,7 +1840,15 @@ function uniqueOptionalRunOnPlayOwnerDefinitionId(
 ): CardDefinitionId {
   const definitionIds = [
     ...new Set(
-      state.runner.heap
+      [
+        ...state.runner.heap,
+        ...(state.specialZones?.removedFromGame ?? []).filter(
+          (id) =>
+            isPlayedRunnerPrepSource(state, id) &&
+            state.cardInstances[id]?.playedFromHeapTurnSerial ===
+              state.turnSerial,
+        ),
+      ]
         .map(
           (cardId) =>
             host.cards.definitionFor(state, cardId).id as CardDefinitionId,

@@ -2,6 +2,7 @@ import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-suppor
 import {
   applyAction,
   createGameAfterSetup,
+  createCorpTurnForecast,
   getLegalActions,
 } from "@netgrid/engine";
 import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
@@ -9,7 +10,11 @@ import { expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
-import { assessCorpIceLiquidation } from "../defense/corp-ice-liquidation";
+import { positionOutlooks } from "../../plans/corp-position-search";
+import {
+  inspectIceSaleLayers,
+  assessCorpIceLiquidation,
+} from "../defense/corp-ice-liquidation";
 import { assessCorpEconomyFundingRoute } from "./economy-routes";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -202,6 +207,67 @@ it("quotes installation, rez, the sold layer and the actual remaining path witho
   const q = install.corpIceSaleQuote;
   if (!q?.complete) throw Error("missing sale forecast");
   expect(q.choices).toHaveLength(2);
+  // Same real position, two different funding requests. Do not select
+  // a sale just because the Engine offers two eligible targets.
+  const forecast = createCorpTurnForecast(state, true);
+  const liquidation = inspectIceSaleLayers(input, install, SYD)!;
+  const gain = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const compare = (required: number) => {
+    const offers = [
+      {
+        binding: { action: install.actionId, candidate: "prepare" },
+        option: {
+          provider: "economy",
+          campaign: { cadence: "ice_sale_preparation" },
+          liquidation,
+          immediate: { clicks: 1, credits: 0 },
+        },
+      },
+      {
+        binding: { action: gain.actionId, candidate: "need" },
+        option: {
+          provider: "economy",
+          funding: { kind: "defense", target: required, balance: 6, gain: 1 },
+          forecast: { steps: [] },
+          immediate: { clicks: 1, credits: 0 },
+        },
+      },
+    ];
+    type Args = Parameters<typeof positionOutlooks>;
+    return positionOutlooks(
+      createCorpTurnForecast(state, true),
+      { input, funding: new Map() } as unknown as Args[1],
+      {
+        position: {
+          turnSerial: 0,
+          clicks: state.corp.clicks,
+          corpCredits: 5,
+          hqPressure: 0,
+          rdPressure: 0,
+          remotePressure: 0,
+        },
+        tools: [],
+        deck: { automatic: { primary: [] } },
+        intent: { reserve: { kind: "credits", required } },
+        pointsToWin: 7,
+      } as unknown as Args[2],
+      offers as unknown as Args[3],
+      true,
+      true,
+      true,
+    )[0]!;
+  };
+  expect(compare(5).receipts).toMatchObject({
+    funded: false,
+    sales: 0,
+    protectedSales: 2,
+  });
+  expect(compare(7).receipts).toMatchObject({
+    funded: true,
+    sales: 2,
+    protectedSales: 2,
+  });
+  expect(compare(12).receipts).toMatchObject({ funded: false, sales: 0 });
   expect(state.corp.credits).toBe(5);
   const broken = structuredClone(input);
   broken.legalActions.find((a) => a.actionId === install.actionId)!
@@ -209,6 +275,14 @@ it("quotes installation, rez, the sold layer and the actual remaining path witho
   expect(() => buildAiDecisionInputDto(broken)).toThrow(
     "corp_ice_sale:invalid_projection",
   );
+  const placed = forecast.start(install.actionId);
+  if (!placed.known) throw Error(placed.reason);
+  const ready = placed.continuations
+    .find((m) => m.type === "rez_card" && m.source === id)!
+    .project();
+  if (!ready.known) throw Error(ready.reason);
+  const sales = ready.continuations.filter((m) => m.activation === "ice_sale");
+  expect(sales).toHaveLength(q.choices.length);
   state = apply(state, install);
   const rez = inputFor(state).legalActions.find(
     (a) => a.type === "rez_card" && a.source === id,
@@ -229,7 +303,26 @@ it("quotes installation, rez, the sold layer and the actual remaining path witho
       complete: true,
       choices: [path],
     });
+    const offer = sales.find((m) => m.saleTarget === path.ice)!;
+    expect(offer.matches(sale)).toBe(true);
+    expect(
+      offer.matches({
+        ...sale,
+        payload: { ...sale.payload, targetCardId: "other" },
+      }),
+    ).toBe(false);
+    const sold = offer.project();
+    if (!sold.known) throw Error(sold.reason);
     const post = apply(state, sale);
+    expect([sold.view.own.credits, sold.view.own.clicks]).toEqual([
+      post.corp.credits,
+      post.corp.clicks,
+    ]);
+    expect(
+      sold.view.servers
+        .flatMap((s) => s.ice)
+        .some((c) => c.instanceId === path.ice),
+    ).toBe(false);
     expect([post.corp.credits, post.corp.clicks]).toEqual([
       path.credits,
       path.clicks,

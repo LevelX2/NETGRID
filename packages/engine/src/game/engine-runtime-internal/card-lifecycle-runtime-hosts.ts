@@ -1,3 +1,7 @@
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
+import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -8,7 +12,10 @@ import {
 } from "../install/program-reserve-state";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import { reportRunnerDrawInstall } from "../install/runner-draw-install-state";
-import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
+import {
+  isPaidRunnerProgramSwapInstall,
+  paidFreeRunnerProgramReinstall,
+} from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   programInstallMemoryForSelection,
@@ -169,6 +176,25 @@ export function createCardLifecycleRuntimeHosts(
       },
       runner: {
         ensureTurnFlags: () => ensureRunnerTurnFlags(state),
+        addTagAfterFreeProgramReinstall: (
+          action,
+          sourceDefinitionId,
+          amount,
+        ) => {
+          state.pendingAddTagContinuation = {
+            kind: "terminal",
+            sourceDefinitionId,
+          };
+          if (
+            !addRunnerTagsWithPrevention(
+              state,
+              action,
+              amount,
+              sourceDefinitionId,
+            )
+          )
+            delete state.pendingAddTagContinuation;
+        },
         requiresDataFortInstallTarget: deps.requiresDataFortInstallTarget,
         startRunnerProgramTrashBeforeInstallChoice: (cardId, legalAction) =>
           startRunnerProgramTrashBeforeInstallChoice(
@@ -221,8 +247,8 @@ export function createCardLifecycleRuntimeHosts(
             cardType,
             paymentPayload,
           ),
-        runnerCanPayInstallCost: (amount, cardType) =>
-          deps.runnerCanPayInstallCost(state, amount, cardType),
+        runnerCanPayInstallCost: (amount, cardType, payload) =>
+          deps.runnerCanPayInstallCost(state, amount, cardType, payload),
         openRunnerCostPenaltySupportWindow: (legalAction, amount, cardType) =>
           deps.openRunnerCostPenaltySupportWindow(
             state,
@@ -251,6 +277,15 @@ export function createCardLifecycleRuntimeHosts(
         rollDeterministicDie: (purpose) => rollDeterministicDie(state, purpose),
       },
       lifecycle: {
+        executeOnLeavePlay: (legalAction, cardId) =>
+          executeCardImplementationLifecycleEffects(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            legalAction,
+            definitionFor(state, cardId),
+            cardId,
+            "on_leave_play",
+          ),
         executeOnInstall: (legalAction, definition, cardId) => {
           if (
             cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
@@ -392,6 +427,10 @@ export function createCardLifecycleRuntimeHosts(
     const effect = cardImplementationForDefinitionId(
       definition.id,
     )?.runnerEventTargetedEffect;
+    if (effect?.kind === "temporarily_derez_rezzed_ice_by_title") {
+      resolveNamedIceDerez(state, definition, legalAction);
+      return true;
+    }
     if (effect?.kind !== "add_strength_counter_to_installed_icebreaker")
       return false;
     const targetCardId = String(
@@ -455,10 +494,27 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error("Es gibt keinen erfolgreichen Run-Fort in diesem Zug.");
       const server = mustServer(state, serverId);
       const trashedDefinitionIds: CardDefinitionId[] = [];
-      for (const iceId of server.ice.slice()) {
-        if (mustInstance(state.cardInstances, iceId).rezzed !== true) continue;
-        trashedDefinitionIds.push(definitionFor(state, iceId).id);
+      const targets = server.ice.filter(
+        (id) =>
+          mustInstance(state.cardInstances, id).rezzed === true &&
+          !runnerTrashBlockedInFort(state, id),
+      );
+      for (const [index, iceId] of targets.entries()) {
+        if (
+          openInstalledIceTrashAttempt(
+            state,
+            legalAction,
+            iceId,
+            definition.id,
+            "none",
+            targets.slice(index + 1),
+            tagAmount,
+          )
+        )
+          return;
         deps.trashCorpInstalledCardToArchives(state, iceId, legalAction);
+        if (state.corp.archives.includes(iceId))
+          trashedDefinitionIds.push(definitionFor(state, iceId).id);
       }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -636,10 +692,10 @@ export function createCardLifecycleRuntimeHosts(
         "Nur Programme koennen vor der Installation Programmtrash oeffnen.",
       );
 
-    if (
-      deps.availableRunnerProgramInstallCredits(state) <
-      runnerInstallCreditCost(state, sourceCardId)
-    )
+    const quotedInstallCost = paidFreeRunnerProgramReinstall(state, legalAction)
+      ? 0
+      : runnerInstallCreditCost(state, sourceCardId);
+    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
     const hostOnCardId = legalAction.payload?.hostOnCardId;
     if (hostOnCardId !== undefined && typeof hostOnCardId !== "string")
@@ -681,6 +737,13 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(typeof legalAction.payload?.runnerHeapTopPlayGrantSourceId ===
+        "string"
+          ? {
+              heapTopPlayGrantSourceId:
+                legalAction.payload.runnerHeapTopPlayGrantSourceId,
+            }
+          : {}),
         ...(hostOnCardId ? { hostOnCardId } : {}),
         ...(programReserveBinding(state, sourceCardId)
           ? { programReserve: programReserveBinding(state, sourceCardId)! }
@@ -739,10 +802,20 @@ export function createCardLifecycleRuntimeHosts(
         "Die Programmtrash-Installationsfortsetzung ist ungültig.",
       );
     const sourceCardId = continuation.sourceCardInstanceId;
+    const heapPlay = continuation.heapTopPlayGrantSourceId
+      ? runnerHeapTopPlayBinding(state)
+      : undefined;
+    if (
+      continuation.heapTopPlayGrantSourceId &&
+      (heapPlay?.source.instanceId !== continuation.heapTopPlayGrantSourceId ||
+        heapPlay.cardId !== sourceCardId)
+    )
+      throw Error("runner_heap_top_memory_install_binding_changed");
     if (
       !sourceCardId ||
       (!state.runner.grip.includes(sourceCardId) &&
-        !programReserveReady(state, sourceCardId))
+        !programReserveReady(state, sourceCardId) &&
+        !heapPlay)
     )
       throw new Error(
         "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
@@ -797,10 +870,14 @@ export function createCardLifecycleRuntimeHosts(
         "Nur Programme koennen ueber diese Choice installiert werden.",
       );
 
-    if (
-      deps.availableRunnerProgramInstallCredits(state) <
-      runnerInstallCreditCost(state, sourceCardId)
-    )
+    const waiveSwapInstallCost =
+      swapInstall &&
+      swap &&
+      paidFreeRunnerProgramReinstall(state, swap.installAction);
+    const quotedInstallCost = waiveSwapInstallCost
+      ? 0
+      : runnerInstallCreditCost(state, sourceCardId);
+    if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
 
     const trashIds = deps.selectedChoiceCardIds(
@@ -875,6 +952,12 @@ export function createCardLifecycleRuntimeHosts(
         ? { v1922ValuPakInstallAction: true }
         : {}),
       cardId: sourceCardId,
+      ...(heapPlay
+        ? {
+            runnerHeapTopPlayGrantSourceId: heapPlay.source.instanceId,
+            runnerHeapTopPlayGrantDefinitionId: heapPlay.source.definitionId,
+          }
+        : {}),
       ...(hostOnCardId ? { hostOnCardId } : {}),
       ...(continuation.selectedCardId
         ? { selectedCardId: continuation.selectedCardId }
@@ -910,7 +993,7 @@ export function createCardLifecycleRuntimeHosts(
     };
     const paymentResult = deps.spendRunnerInstallCredits(
       state,
-      runnerInstallCreditCost(state, sourceCardId),
+      quotedInstallCost,
       definition.type,
       legalAction.payload,
     );

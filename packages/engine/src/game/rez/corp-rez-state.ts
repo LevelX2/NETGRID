@@ -16,6 +16,7 @@ export function recordCorpRezState(
   definition: CardDefinition,
   ensureRunnerTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>,
   legalAction?: LegalAction,
+  options?: { freePlacement?: true },
 ): void {
   const hasSubtype = (subtype: string) =>
     (definition.subtypes ?? []).some(
@@ -26,8 +27,10 @@ export function recordCorpRezState(
           .replace(/^_+|_+$/g, "") === subtype,
     );
   if (definition.type === "ice") {
-    consumeNextApproachRezDiscounts(state, cardId, legalAction);
-    consumeCorpVirusRezCounters(state, legalAction);
+    if (!options?.freePlacement) {
+      consumeNextApproachRezDiscounts(state, cardId, legalAction);
+      consumeCorpVirusRezCounters(state, legalAction);
+    }
     const flags = ensureRunnerTurnFlags();
     flags.corpRezzedIceThisTurn =
       Math.max(0, Math.floor(flags.corpRezzedIceThisTurn ?? 0)) + 1;

@@ -294,6 +294,8 @@ export type VisibleCorpEncounterStrengthQuote = {
   sourceTrashed: boolean;
   expires: "encounter_end";
   remainingEndTheRunCount: number;
+  /** Public option within a bound paid encounter choice. */
+  choiceOptionId?: string;
 } & (
   | { complete: false; reason: string }
   | {

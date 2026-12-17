@@ -1,3 +1,5 @@
+import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
+import { reviewIceLayer, openingCover } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -30,6 +32,7 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import {
   assessIceMaintenanceRepair,
   iceMaintenanceRepairSignal,
@@ -45,6 +48,9 @@ import {
 } from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
+import { corpPaidMulticompileSignal } from "./multicompile-signal";
+import { corpCriticalPathPreparationSignal } from "./critical-path-signal";
+import { corpMainSysopRootSupportSignal } from "./sysop-root-support-signal";
 import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
@@ -695,11 +701,18 @@ function bindDefenseCandidates(
   if (
     (signal.phase === "resolve_install_targets" ||
       signal.phase === "resolve_archives_root_rez" ||
+      signal.phase === "resolve_sysop_root_support" ||
+      signal.phase === "resolve_multicompile" ||
+      signal.phase === "resolve_critical_path" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez" ||
       signal.phase === "resolve_program_trash" ||
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
+      signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_runner_bad_publicity" ||
+      signal.phase === "resolve_ice_protection_or_recovery" ||
       signal.phase === "resolve_scored_ice_install" ||
       signal.phase === "resolve_hardware_trash") &&
     signal.choiceResolution
@@ -846,6 +859,11 @@ function bindDefenseCandidates(
         );
       }
       if (signal.phase === "prepare_access_protection") {
+        if (signal.defenseId.startsWith("partition-trash-protection:"))
+          return (
+            partitionTrashProtectionSignal(context.input, candidate)
+              ?.defenseId === signal.defenseId
+          );
         if (signal.defenseId.startsWith("innermost-hq-ice-operation:"))
           return (
             innermostHqIceOperationDefenseSignal(context.input, candidate)
@@ -914,6 +932,15 @@ function bindDefenseCandidates(
             )?.defenseId === signal.defenseId
           : candidate.semanticActionType === "install.card" &&
               candidateTargetIds(candidate).includes(signal.serverId);
+      if (signal.phase === "recover_defense_card_from_archives")
+        return context.input.legalActions.some(
+          (a) =>
+            a.actionId === candidate.actionId &&
+            a.type === "trigger_ability" &&
+            a.payload?.installedArchivesRecovery === true &&
+            a.side === "corp" &&
+            a.expiresAtStateVersion === context.input.playerView.stateVersion,
+        );
       if (signal.phase === "draw_for_ice")
         return corpDefenseCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")
@@ -929,6 +956,14 @@ function bindDefenseCandidates(
                 context.input.playerView.stateVersion,
           )
         );
+      if (signal.phase==="remove_selective_virus")
+        return selectiveVirusRemovalPlan(context.input,candidate)?.defenseId===signal.defenseId;
+      if (signal.phase === "prepare_critical_path")
+        return corpCriticalPathPreparationSignal(context.input, candidate)?.defenseId === signal.defenseId;
+      if (signal.phase === "deploy_multicompile")
+        return corpPaidMulticompileSignal(context.input, candidate)?.defenseId === signal.defenseId;
+      if (signal.phase === "deploy_sysop_root_support")
+        return corpMainSysopRootSupportSignal(context.input, candidate)?.defenseId === signal.defenseId;
       if (signal.phase === "activate_run_defense")
         return (
           candidate.actionType === "activated_card_ability" ||
@@ -1165,7 +1200,13 @@ function evaluateDefensePortfolio(
 export function strategicDefenseInvestments(
   context: PlanSchedulerContext,
   remoteOnly: boolean,
-) {
+  review?: import("../../plans/corp-installation-review").InstallationReview,
+  earlyDefense = false,
+): Array<{
+  defenseId: string;
+  actionId: string;
+  layer?: CorpGenericDefenseSignal;
+}> {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
     evaluateDefensePortfolio(
@@ -1182,7 +1223,11 @@ export function strategicDefenseInvestments(
     )
   )
     return [];
-  return signals.flatMap((s) => {
+  const offers: Array<{
+    defenseId: string;
+    actionId: string;
+    layer?: CorpGenericDefenseSignal;
+  }> = signals.flatMap((s) => {
     if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
       return [];
     if (s.kind === "generic") {
@@ -1228,6 +1273,28 @@ export function strategicDefenseInvestments(
       return [{ defenseId: s.defenseId, actionId }];
     });
   });
+  if (
+    review &&
+    !remoteOnly &&
+    !offers.some((x) => x.actionId === review.action)
+  ) {
+    const layer = reviewIceLayer(context, review);
+    if (layer)
+      offers.push({
+        defenseId: layer.defenseId,
+        actionId: review.action,
+        layer,
+      });
+  }
+  if (earlyDefense && !remoteOnly) {
+    for (const x of openingCover(context))
+      if (
+        !materializedActionIds.has(x.actionId) &&
+        !offers.some((y) => y.actionId === x.actionId)
+      )
+        offers.push(x);
+  }
+  return offers;
 }
 
 function exactScoreProtectionParentNeedId(
@@ -1643,7 +1710,8 @@ function genericDefensePortfolioWithoutInstallPreparation(
   const targetChoiceSignals = eligibleSignals.filter(
     (signal) =>
       signal.phase === "resolve_install_targets" ||
-      signal.phase === "resolve_rez_or_trash",
+      signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez",
   );
   if (targetChoiceSignals.length > 0) {
     return selectedDirectDefenseRoute(context, targetChoiceSignals);
@@ -1996,6 +2064,9 @@ function selectedExactGenericDefenseRoutes(
     signals.filter(
       (signal) =>
         signal.phase === "install_defense_support" ||
+        signal.phase === "deploy_sysop_root_support" ||
+        signal.phase === "deploy_multicompile" ||
+        signal.phase === "prepare_critical_path" ||
         signal.phase === "prepare_access_protection" ||
         signal.phase === "repair_ice_counters" ||
         signal.phase === "prepare_maintenance" ||

@@ -1,0 +1,86 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(1128),
+    title: "Maze of Contortions",
+    side: "corp",
+    cardType: "ice",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "→ Rest of run: +[1] per break while any icebreaker has a RIP counter.\n\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+    localizations: {
+      de: {
+        title: "Irrgarten der Verrenkungen",
+        rulesText:
+          "→ Für diesen Run: +[1] je Bruch, solange ein Icebreaker einen RIP-Marker hat.\n\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference:
+          "docs/source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf#page=4",
+        note: "RIP-C028; Repeat Intrusion Patterns V0.5; R. G. Flack, 1999. Values and rules transcribed from the curated project spoiler.",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "onr1996_neutral",
+      subtypes: ["code_gate", "rip"],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: 2,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: {
+        kind: "fixed",
+        value: 2,
+      },
+    },
+    fortRunWindows: [
+      {
+        capabilityKey: capabilityKey("mark_used_icebreakers_after_encounter"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "mark_used_icebreakers_after_encounter",
+        counterType: "rip",
+        amount: 1,
+        visibility: "public",
+      },
+    ],
+    printedSubroutines: [
+      {
+        capabilityKey: capabilityKey("subroutine_run_rip_break_cost"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "run_duration_break_subroutine_cost",
+        whileRunnerIcebreakerHasCounter: "rip",
+        amount: 1,
+      },
+    ],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "repeat_intrusion_patterns_rip-c028",
+      setId: "repeat-intrusion-patterns",
+      collectorNumber: "RIP-C028",
+      rarity: "common",
+    },
+  ],
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
+} satisfies CardSpec;

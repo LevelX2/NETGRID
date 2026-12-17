@@ -1,7 +1,11 @@
+import { visibleIceCannotRez } from "./visible-bug-rez-lock";
 import { uniqueBy } from "./collection";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
-import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
+import {
+  isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
+} from "../run-analysis/visible-subroutine-semantics";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { printedSubroutineChoiceFacts } from "../actions/printed-subroutine-choice-facts";
@@ -46,6 +50,11 @@ export function encounterHasImmediateUnbrokenThreat(
           : undefined;
       return (
         isVisibleHardEndRunSubroutine(subroutine) ||
+        visibleCorpPaidRunSubroutineCanResolve(
+          subroutine,
+          input.playerView.opponent.credits -
+            (input.playerView.opponent.installRezOnlyCredits ?? 0),
+        ) ||
         type === "end_the_run_unless_runner_pays" ||
         type === "do_damage" ||
         type === "random_damage" ||
@@ -141,6 +150,26 @@ export function currentEncounterNextOnlySubroutineHasNoTarget(
         subroutine.type === "rewind_run_to_rezzed_ice_by_die",
     )
   );
+}
+
+/** A positive aggregate alone never certifies a survivable partial break. */
+export function currentUnbrokenNetDamageEach(input: AiDecisionInput) {
+  const action = input.legalActions.find(
+    (a) =>
+      a.type === "continue_run" &&
+      a.payload?.encounterContinue === true &&
+      actionMatchesCurrentDecision(input, a),
+  );
+  const each = action?.payload?.encounterUnbrokenNetDamageEach;
+  if (typeof each !== "number" || !Number.isSafeInteger(each) || each <= 0)
+    return;
+  const indexes = currentEncounterCompleteSubroutineIndexes(input);
+  if (
+    indexes?.size &&
+    indexes.size === action?.payload?.unbrokenSubroutineCount &&
+    each * indexes.size === action.payload.encounterFullBreakDamage
+  )
+    return each;
 }
 
 export function currentEncounterRequiresFullBreak(
@@ -276,7 +305,12 @@ export function currentRunRemainingIce(input: AiDecisionInput): VisibleCard[] {
   return (
     server?.ice
       .slice(0, Math.max(0, remainingIceCount))
-      .filter((ice) => !currentRunBypassesIce(run, ice.instanceId)) ?? []
+      .filter(
+        (ice) =>
+          !currentRunBypassesIce(run, ice.instanceId) &&
+          !visibleIceCannotRez(ice) &&
+          (ice.rezzed || ice.instanceId !== run.rezLockedVisibleIceId),
+      ) ?? []
   );
 }
 

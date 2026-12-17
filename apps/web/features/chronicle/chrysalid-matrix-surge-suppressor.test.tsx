@@ -1,0 +1,109 @@
+import { getPlayerView } from "../../../../packages/engine/src/index";
+import {
+  apply,
+  choose,
+  offer,
+  surgeState,
+} from "../../../../tests/chrysalid-matrix/surge-suppressor/fixture";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { ChroniclePanel } from "./ChroniclePanel";
+
+const messages = { de, en, fr };
+const presentations = {
+  724: {
+    title: "Emergency Mandate",
+    type: "agenda",
+    localizations: { de: { title: "Notfallvollmacht", rulesText: "" } },
+  },
+  505: {
+    title: "Netwatch Credit Voucher",
+    type: "operation",
+    localizations: { de: { title: "Netwatch-Creditgutschein", rulesText: "" } },
+  },
+  273: {
+    title: "Shield",
+    type: "program",
+    localizations: { de: { title: "Schutzschild", rulesText: "" } },
+  },
+  1049: {
+    title: "Surge Suppressor",
+    type: "hardware",
+    localizations: { de: { title: "Überspannungsschutz", rulesText: "" } },
+  },
+};
+
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    (["corp", "runner"] as const).map((side) => ({ locale, side })),
+  ),
+)(
+  "shows source, amount, and actually prevented repayment to $side in $locale",
+  ({ locale, side }) => {
+    const f = surgeState({ corp: true, shield: true });
+    const tagged = apply(
+      f.state,
+      offer(
+        f.state,
+        "corp",
+        (a) => a.type === "play_operation" && a.source === f.operation,
+      ),
+    );
+    const deferred = choose(tagged, "pass");
+    const due = apply(
+      deferred,
+      offer(deferred, "corp", (a) => a.type === "end_turn"),
+    );
+    const prevention =
+      due.pendingChoice!.options.find(
+        (o) => o.id !== "pass" && o.value === 2,
+      ) ??
+      due.pendingChoice!.options.find((o) =>
+        o.id.endsWith("__prevent_amount_2"),
+      )!;
+    const after = choose(due, prevention.id);
+    const events = getPlayerView(after, side).publicEvents;
+    const html = renderToStaticMarkup(
+      <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        <ChroniclePanel
+          events={events}
+          side={side}
+          cardDetailsById={{}}
+          cardPresentationsById={presentations}
+          cardLanguage={locale === "de" ? "de" : "en"}
+          displayMode="text-card"
+          detailMode="simple"
+          onFocusCard={() => {}}
+        />
+      </IntlProvider>,
+    );
+    expect(html).toContain(
+      {
+        de: "stundet ihn bis zum Zugende",
+        en: "defers it until the end of the turn",
+        fr: "les reporte à la fin du tour",
+      }[locale],
+    );
+    expect(html).toContain(
+      {
+        de: "aus der Stundung 2 Netzwerkschaden",
+        en: "2 deferred Net damage is due",
+        fr: "2 dégât(s) Réseau sont dus",
+      }[locale],
+    );
+    expect(html).toContain(
+      {
+        de: "Runner erleidet tatsächlich 0",
+        en: "Runner suffers 0 Net damage",
+        fr: "Runner subit 0 dégât(s) Réseau",
+      }[locale],
+    );
+    expect(html).toContain(
+      locale === "de" ? "Überspannungsschutz" : "Surge Suppressor",
+    );
+  },
+);

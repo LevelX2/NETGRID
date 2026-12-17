@@ -1199,6 +1199,14 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Eine Installation oder ein Untertypwechsel vor dem Run darf den entscheidenden
+Agendapunkt nur mit einem an Aktion und Zustand gebundenen Engine-Nachweis
+beanspruchen. Das ICE-freie Fort enthält dabei eine bekannte Agenda. Weitere
+Root-Karten müssen bekannt und gerezzt sein. Der Nachweis spielt den Zugriff
+in der tatsächlichen Reihenfolge durch, einschließlich eines möglichen
+Trashverzichts und des gesamten Stehlpreises. Verdeckte Inhalte oder eine
+ungelöste Reaktion lassen den Nachweis offen.
+
 Bei einem reinen Informationsrun auf ein Fort mit offenem Asset und
 unbekannten, unentwickelten Karten vergleicht der Plan die bekannten
 Wegkosten mit dem Preis für das Asset und der verbleibenden Mindestreserve.
@@ -4835,6 +4843,15 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Zusätzlicher Netzwerkschaden je offener Subroutine kann auch einen Teilbruch
+rechtfertigen. Die Engine kennzeichnet den gleichmäßigen Schaden eines
+vollständig angebotenen Pakets mit `encounterUnbrokenNetDamageEach`.
+Eine unabhängige Vollbruchpflicht bleibt unteilbar. Bei einem Bruch mit
+Quellenverlust bestimmen das neu bewertete Rig, die verbleibenden
+Markerbedingungen und `gripSizeAfterBreak` der tatsächlichen Projektion,
+ob der Runner das Paket überlebt und weiterkommt. Die bloße Ankündigung
+einer Rückgabe garantiert keine zusätzliche Handkarte.
 
 Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
 bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,

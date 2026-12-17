@@ -1,5 +1,7 @@
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
+  DECK_HOST_SWITCH_CHOICE,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
 import { isNonEmptyString } from "./values";
@@ -29,6 +31,66 @@ export function sanitizeEventMetadata(
   metadata: OptionMetadata,
 ) {
   const optionKind = option.metadata?.optionKind;
+  if (choice.source === DECK_HOST_SWITCH_CHOICE) {
+    const m = option.metadata;
+    const ref = m?.targetCardInstanceId;
+    if (playerViewSide !== "runner" || choice.side !== "runner" || choice.stateVersion !== playerViewStateVersion ||
+      !m || !ref || option.card?.instanceId !== ref || !option.card.known || option.card.definitionId !== m.targetDefinitionId ||
+      ![m.creditCost, m.deckHostNewMemoryBonus].every((n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0) ||
+      option.id !== `${optionKind === "restore_parked_deck" ? "restore" : "install"}:${ref}` ||
+      (optionKind !== "restore_parked_deck" && optionKind !== "install_new_hosted_deck")) throw Error("invalid_bound_deck_host_option");
+    return { ...metadata, optionKind, creditCost: m.creditCost!, deckHostNewMemoryBonus: m.deckHostNewMemoryBonus!,
+      deckHostInstallAgendaPointCost: m.deckHostInstallAgendaPointCost ?? 0,
+      targetCardInstanceId: ref, targetDefinitionId: m.targetDefinitionId!,
+    };
+  }
+  if (choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE) {
+    const amount = option.metadata?.amount,
+      price = option.metadata?.creditCost;
+    if (
+      playerViewSide !== "corp" ||
+      choice.side !== "corp" ||
+      choice.stateVersion !== playerViewStateVersion ||
+      optionKind !== "buy_through_tag_avoidance" ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      typeof price !== "number" ||
+      !Number.isSafeInteger(price) ||
+      price < amount ||
+      (amount === 0 && price !== 0) ||
+      option.id !== `buy_through_${amount}`
+    )
+      throw Error("invalid_automatic_tag_avoidance_buythrough");
+    return { ...metadata, optionKind, amount, creditCost: price };
+  }
+  const recallTargets = option.metadata?.runnerRecallProtectTargetIds;
+  if (
+    recallTargets !== undefined &&
+    playerViewSide === "runner" &&
+    choice.side === "runner"
+  ) {
+    const targetStage = choice.source.startsWith(
+      "v120.event_modification.trash_targets:",
+    );
+    if (
+      (!targetStage && choice.source !== "v120.event_modification.prevent") ||
+      choice.stateVersion !== playerViewStateVersion ||
+      !Array.isArray(recallTargets) ||
+      !recallTargets.length ||
+      new Set(recallTargets).size !== recallTargets.length ||
+      recallTargets.some(
+        (id) => !ownRig.some((card) => card.known && card.instanceId === id),
+      ) ||
+      (targetStage &&
+        (recallTargets.length !== 1 || recallTargets[0] !== option.id))
+    )
+      throw Error("invalid_stack_recall_prevention_targets");
+    metadata = {
+      ...metadata,
+      runnerRecallProtectTargetIds: recallTargets.slice(),
+    };
+  }
   if (
     playerViewSide === "runner" &&
     choice.side === "runner" &&
@@ -111,7 +173,46 @@ export function sanitizeEventMetadata(
       amount <= 0
     )
       throw new Error("invalid_runner_damage_prevention_amount");
-    metadata = { ...metadata, optionKind, amount };
+    const surcharge = option.metadata?.damagePreventionSurcharge;
+    const total = option.metadata?.creditCost;
+    if (
+      surcharge !== undefined &&
+      (choice.stateVersion !== playerViewStateVersion ||
+        !Number.isSafeInteger(surcharge) ||
+        surcharge <= 0 ||
+        typeof total !== "number" ||
+        !Number.isSafeInteger(total) ||
+        total < surcharge)
+    )
+      throw Error("invalid_bound_damage_prevention_surcharge");
+    const compound = option.metadata?.damagePreventionTapsSource === true;
+    const target = option.metadata?.targetCardInstanceId;
+    const source = option.metadata?.sourceCardInstanceId;
+    if (
+      compound &&
+      (choice.stateVersion !== playerViewStateVersion ||
+        !target ||
+        !source ||
+        target === source ||
+        !ownRig.some((c) => c.known && c.instanceId === source) ||
+        !ownRig.some((c) => c.known && c.instanceId === target))
+    )
+      throw Error("invalid_bound_connection_damage_prevention");
+    metadata = {
+      ...metadata,
+      optionKind,
+      amount,
+      ...(compound && source && target
+        ? {
+            damagePreventionTapsSource: true as const,
+            targetCardInstanceId: target,
+            sourceCardInstanceId: source,
+          }
+        : {}),
+      ...(surcharge !== undefined
+        ? { damagePreventionSurcharge: surcharge, creditCost: total! }
+        : {}),
+    };
   }
   if (
     playerViewSide === "runner" &&

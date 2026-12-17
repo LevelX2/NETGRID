@@ -303,6 +303,17 @@ function defensePhase(
   if (signals.onPlayTagRemovalBinding) openPhases.push("choose_tag_removal");
   if (signals.programTrashBackupBinding)
     openPhases.push("back_up_trashed_programs");
+  if (signals.negotiatedChoiceBinding) openPhases.push("negotiated_response");
+  if (signals.scoreBonusBinding) openPhases.push("score_bonus_response");
+  if (signals.trashShieldInstallActionId)
+    openPhases.push("install_runner_trash_shield");
+  if (signals.ripCounterShieldInstallActionId)
+    openPhases.push("install_runner_rip_counter_shield");
+  if (signals.scoreBonusInstallActionId)
+    openPhases.push("install_score_bonus_interrupt");
+  if (signals.negotiatedInitiatorActionId) openPhases.push("negotiate_offer");
+  if (signals.agendaScoreLicenseInstallActionId)
+    openPhases.push("install_agenda_score_license");
   if (signals.discardChoiceBinding) openPhases.push("discard_window");
   if (
     signals.maintenancePreventionChoice ||
@@ -503,6 +514,20 @@ function defenseCandidates(
           signals.onPlayTagRemovalBinding.stateVersion ===
             candidate.stateVersion
         );
+      if (phase === "install_agenda_score_license")
+        return signals.agendaScoreLicenseInstallActionId === candidate.actionId;
+      if (phase === "negotiate_offer")
+        return signals.negotiatedInitiatorActionId === candidate.actionId;
+      if (phase === "install_runner_trash_shield")
+        return signals.trashShieldInstallActionId === candidate.actionId;
+      if (phase === "install_runner_rip_counter_shield")
+        return signals.ripCounterShieldInstallActionId === candidate.actionId;
+      if (phase === "score_bonus_response")
+        return signals.scoreBonusBinding?.actionId === candidate.actionId;
+      if (phase === "install_score_bonus_interrupt")
+        return signals.scoreBonusInstallActionId === candidate.actionId;
+      if (phase === "negotiated_response")
+        return signals.negotiatedChoiceBinding?.actionId === candidate.actionId;
       if (phase === "discard_window")
         return signals.discardChoiceBinding?.actionId === candidate.actionId;
       if (phase === "back_up_trashed_programs")
@@ -544,7 +569,16 @@ function defenseCandidates(
       if (phase === "clear_persistent_hazard_counter")
         return (
           candidate.semanticActionType === "counter.remove_trace_tag" ||
-          candidate.semanticActionType === "counter.remove_runner_hazard"
+          (candidate.semanticActionType === "counter.remove_runner_hazard" &&
+            (!candidate.actionTacticSignals.includes(
+              "survival.runner_run_quota",
+            ) ||
+              signals.runQuotaRemovalValues?.[candidate.actionId] !==
+                undefined) &&
+            (!candidate.actionTacticSignals.includes("survival.murphy_marked_program") ||
+              signals.murphyRemovalValues?.[candidate.actionId] !== undefined) &&
+            (!candidate.actionTacticSignals.includes("survival.runner_cyber_psychosis") ||
+              signals.cyberPsychosisRemovalValues?.[candidate.actionId] !== undefined))
         );
       if (phase === "prevent_damage")
         return (
@@ -580,7 +614,10 @@ function defenseCandidates(
                   phase === "fund_persistent_hazard_counter"
                 ? 85
                 : phase === "clear_persistent_hazard_counter"
-                  ? 90 - Math.min(20, candidate.costProfile.creditCost ?? 0)
+                  ? (signals.runQuotaRemovalValues?.[candidate.actionId] ??
+                    signals.murphyRemovalValues?.[candidate.actionId] ??
+                    signals.cyberPsychosisRemovalValues?.[candidate.actionId] ??
+                    90 - Math.min(20, candidate.costProfile.creditCost ?? 0))
                   : phase === "build_reaction_reserve"
                     ? 70
                     : 20 +
@@ -738,26 +775,53 @@ export function runnerDefenseDeferredHandBufferDispositions(params: {
     ).map((entry) => entry.candidate.actionId),
   );
   const handBufferActionIds = new Set(params.signals.handBufferActionIds ?? []);
-  // The need remains resident; only its current head is deferred while this
-  // same owner resolves an earlier defense phase. A separate admitted purpose
-  // may still materialize the identical LegalAction.
-  return params.actionCandidates.flatMap((candidate) =>
-    handBufferActionIds.has(candidate.actionId) &&
-    !currentPhaseActionIds.has(candidate.actionId) &&
-    !params.independentlyOwnedActionIds.has(candidate.actionId) &&
-    !params.actionDispositions?.some(
-      (entry) => entry.actionId === candidate.actionId,
-    )
+  const deferredDefenseSupport = new Set(
+    phase === "install_runner_trash_shield"
       ? [
-          {
-            actionId: candidate.actionId,
-            disposition: "explicitly_nonproductive" as const,
-            ownerModuleId: "runner.defense_and_recovery" as const,
-            evidenceCode: `runner_hand_buffer_deferred_for_current_defense_phase:${phase}`,
-          },
+          ...(params.signals.defenseSupportInstallActionIds ?? []),
+          ...(params.signals.nextCorpTurnCapacityInstallActionIds ?? []),
         ]
       : [],
   );
+  const deferredTagClear = new Set(
+    phase === "install_runner_trash_shield"
+      ? defenseCandidates(
+          params.actionCandidates,
+          "clear_tags",
+          params.signals,
+          params.stateVersion,
+          params.actionDispositions,
+        ).map(({ candidate }) => candidate.actionId)
+      : [],
+  );
+  // A deferred head stays available to any independent, currently admitted plan.
+  return params.actionCandidates.flatMap(({ actionId }) => {
+    if (
+      currentPhaseActionIds.has(actionId) ||
+      params.independentlyOwnedActionIds.has(actionId) ||
+      params.actionDispositions?.some((entry) => entry.actionId === actionId)
+    )
+      return [];
+    const evidenceCode = handBufferActionIds.has(actionId)
+      ? `runner_hand_buffer_deferred_for_current_defense_phase:${phase}`
+      : deferredDefenseSupport.has(actionId)
+        ? "runner_defense_support_install_deferred_for_current_trash_shield"
+        : deferredTagClear.has(actionId)
+          ? "runner_tag_clear_deferred_for_current_trash_shield"
+          : actionId === params.signals.trashShieldInstallActionId
+            ? `runner_trash_shield_install_deferred_for_current_defense_phase:${phase}`
+            : undefined;
+    return evidenceCode
+      ? [
+          {
+            actionId,
+            disposition: "explicitly_nonproductive" as const,
+            ownerModuleId: "runner.defense_and_recovery" as const,
+            evidenceCode,
+          },
+        ]
+      : [];
+  });
 }
 
 function defenseCapability(
@@ -777,6 +841,53 @@ function defenseCapability(
   if (phase === "replace_damage")
     return {
       capabilityId: "replace_damage",
+      semanticActionTypes: ["choice.resolve"],
+    };
+  if (phase === "install_agenda_score_license")
+    return {
+      capabilityId: "install_publicity_agenda_score_license",
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
+    };
+  if (phase === "negotiate_offer")
+    return {
+      capabilityId: "initiate_bound_negotiated_offer",
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
+    };
+  if (phase === "install_runner_trash_shield")
+    return {
+      capabilityId: "install_runner_trash_shield",
+      semanticActionTypes: ["install.card"],
+    };
+  if (phase === "install_runner_rip_counter_shield")
+    return {
+      capabilityId: "install_runner_rip_counter_shield",
+      semanticActionTypes: ["install.card"],
+    };
+  if (phase === "score_bonus_response")
+    return {
+      capabilityId: "resolve_scored_agenda_bonus_response",
+      semanticActionTypes: ["choice.resolve"],
+    };
+  if (phase === "install_score_bonus_interrupt")
+    return {
+      capabilityId: "install_scored_agenda_bonus_response",
+      semanticActionTypes: [
+        ...new Set(
+          candidates.map((entry) => entry.candidate.semanticActionType),
+        ),
+      ],
+    };
+  if (phase === "negotiated_response")
+    return {
+      capabilityId: "resolve_negotiated_response",
       semanticActionTypes: ["choice.resolve"],
     };
   if (phase === "discard_window")
@@ -874,7 +985,14 @@ function defensePhaseValue(
   if (phase === "replace_damage") return 10_000;
   if (phase === "choose_tag_removal") return 1_000;
   if (phase === "back_up_trashed_programs") return 1_000;
-  if (phase === "discard_window") return 1_000;
+  if (phase === "negotiated_response" || phase === "discard_window")
+    return 1_000;
+  if (phase === "negotiate_offer") return 240;
+  if (phase === "score_bonus_response") return 900;
+  if (phase === "install_runner_trash_shield") return 290;
+  if (phase === "install_runner_rip_counter_shield") return 285;
+  if (phase === "install_score_bonus_interrupt") return 280;
+  if (phase === "install_agenda_score_license") return 260;
   if (phase === "prevent_damage") return 100;
   if (phase === "install_defense_support") {
     return signals.nextCorpTurnTagProtectionActionIds?.length ||
@@ -885,7 +1003,8 @@ function defensePhaseValue(
   if (phase === "clear_tags") return 80;
   if (phase === "fund_tag_clear") return RUNNER_TAG_CLEAR_FUNDING_VALUE;
   if (phase === "fund_persistent_hazard_counter") return 85;
-  if (phase === "clear_persistent_hazard_counter") return 90;
+  if (phase === "clear_persistent_hazard_counter")
+    return Math.max(90, ...Object.values(signals.runQuotaRemovalValues ?? {}), ...Object.values(signals.murphyRemovalValues ?? {}), ...Object.values(signals.cyberPsychosisRemovalValues ?? {}));
   if (phase === "forgo_unsafe_run") return 60;
   if (phase === "forgo_exhausted_options") return 10;
   if (phase === "forgo_terminal_deck_pressure") return 10;
@@ -903,7 +1022,12 @@ function defensePriorityClass(
     signals.maintenancePreventionChoice
   )
     return "P2";
-  if (signals.discardChoiceBinding || signals.onPlayTagRemovalBinding)
+  if (
+    signals.scoreBonusBinding ||
+    signals.negotiatedChoiceBinding ||
+    signals.discardChoiceBinding ||
+    signals.onPlayTagRemovalBinding
+  )
     return "P2";
   if (
     signals.pendingDamage > 0 ||
@@ -924,6 +1048,15 @@ function defensePriorityClass(
     return "P3";
   }
   if (signals.reactionReserveNeed) return "P3";
+  if (phase === "negotiate_offer")
+    return signals.negotiatedInitiatorLowPool ? "P3" : "P4";
+  if (
+    phase === "install_agenda_score_license" ||
+    phase === "install_runner_trash_shield" ||
+    phase === "install_runner_rip_counter_shield" ||
+    phase === "install_score_bonus_interrupt"
+  )
+    return "P3";
   if ((signals.defenseSupportInstallActionIds?.length ?? 0) > 0) return "P4";
   return signals.handBufferPriorityClass;
 }

@@ -108,6 +108,48 @@ export const SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS: readonly ScoredAgendaDirectE
         ),
     },
     {
+      id: "start_draw_skip_fund_on_score",
+      kind: "corp_start_turn_spend_counter_to_skip_base_draw",
+      mode: "agenda_kind",
+      resolveOnScore: ({
+        host,
+        cardId,
+        legalAction,
+        scoredAgenda,
+        definition,
+      }) => {
+        if (
+          scoredAgenda?.kind !==
+          "corp_start_turn_spend_counter_to_skip_base_draw"
+        )
+          return;
+        const amount = scoredAgenda.countersOnScore;
+        if (!Number.isSafeInteger(amount) || amount <= 0)
+          throw Error("score_draw_skip_counter_count_invalid");
+        host.counters.addCardCounter(cardId, scoredAgenda.counterType, amount);
+        if (legalAction)
+          legalAction.resolvedEffects = [
+            ...(legalAction.resolvedEffects ?? []),
+            {
+              effectId: `score.draw_skip_counters.${definition.id}`,
+              kind: "counter_change",
+              visibility: "public",
+              side: "corp",
+              reason: "mandatory_draw_skip_funded",
+              amount,
+              counterType: scoredAgenda.counterType,
+              addedCounterAmount: amount,
+              remainingCounters: host.counters.cardCounter(
+                cardId,
+                scoredAgenda.counterType,
+              ),
+              sourceDefinitionId: definition.id,
+              sourceTitle: definition.title,
+            },
+          ];
+      },
+    },
+    {
       id: "scored_agenda_install_rez_credit_score_effect",
       kind: "scored_agenda_credit_until_install_or_rez",
       mode: "agenda_kind",
