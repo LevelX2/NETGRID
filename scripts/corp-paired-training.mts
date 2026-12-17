@@ -417,7 +417,7 @@ function summarizeEvaluation(rows: readonly (readonly [Start, Measured])[]) {
       const matched = rows.flatMap(([s, { result }]) => {
         if (result.status !== "evaluation") return [];
         const b = result.comparisons.find((x) => x.method === method);
-        if (!b || !("game" in b)) return [];
+        if (!b || "diagnosis" in b) return [];
         const a = result.reference;
         return [
           {

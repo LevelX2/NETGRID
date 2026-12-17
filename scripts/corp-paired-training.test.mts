@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertGroups, design } from "./corp-paired-decks.mts";
+import { assertGroups, base, design, hash } from "./corp-paired-decks.mts";
 import { featureNames, predict, train } from "./corp-paired-model.mts";
 import { firstDifference, assertPrefix } from "./corp-paired-native.mts";
 
@@ -92,13 +92,49 @@ test("both scalar models learn signed, transitive paired scores and include zero
   }
 });
 
-test("frozen checkpoint is reused and a changed checksum is rejected", async () => {
-  const { mkdtempSync, readFileSync, writeFileSync, rmSync } =
+test("published experiment binds the design, weights and evaluation", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (suffix: string) =>
+    JSON.parse(
+      readFileSync(
+        new URL(`../docs/runbooks/corp-paired-${suffix}.json`, import.meta.url),
+        "utf8",
+      ),
+    );
+  const manifest = read("training-manifest");
+  const model = read("training-models");
+  const { binding } = read("evaluation-v2-results");
+  assert.equal(hash(design()), manifest.designDigest);
+  assert.equal(model.binding.designHash, manifest.designDigest);
+  assert.equal(binding.design, manifest.designDigest);
+  assert.deepEqual(model.binding.features, featureNames);
+  assert.equal(hash([model.binding, model.data]), model.checksum);
+  assert.equal(binding.models, model.checksum);
+});
+
+test("freeze enforces the original runtime, checkpoint reuse and integrity", async () => {
+  const { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } =
     await import("node:fs");
   const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
   const { fileURLToPath } = await import("node:url");
-  const { spawnSync } = await import("node:child_process");
+  const { execFileSync, spawnSync } = await import("node:child_process");
+  const cwd = fileURLToPath(new URL("..", import.meta.url));
+  // Determine the expected contract from Git, independently of the CLI result.
+  const changedRuntime = execFileSync(
+    "git",
+    [
+      "diff",
+      "--name-only",
+      base,
+      "HEAD",
+      "--",
+      "packages",
+      "data",
+      "pnpm-lock.yaml",
+    ],
+    { cwd, encoding: "utf8" },
+  );
   const dir = mkdtempSync(join(tmpdir(), "corp-paired-test-"));
   const file = join(dir, "manifest.json");
   const command = () =>
@@ -113,13 +149,19 @@ test("frozen checkpoint is reused and a changed checksum is rejected", async () 
         dir,
       ],
       {
-        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        cwd,
         encoding: "utf8",
         timeout: 60000,
       },
     );
   try {
     const first = command();
+    if (changedRuntime.length > 0) {
+      assert.equal(first.status, 1, first.stderr);
+      assert.match(first.stderr, /checkpoint:runtime_differs_from_base/);
+      assert.equal(existsSync(file), false);
+      return;
+    }
     assert.equal(first.status, 0, first.stderr);
     const original = readFileSync(file, "utf8"),
       observed = command();
