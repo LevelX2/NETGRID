@@ -17,6 +17,19 @@ export function applyCardImplementationEffectSemantics(
   action: LegalAction,
 ): ActionSemanticCandidate {
   if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.corpRootSupportMode === "install" || action.payload?.corpRootSupportMode === "move") &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.corpUtility?.kind === "corp_sysop_root_support"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "Exact current Engine Sysop lifecycle action"],
+    };
+  }
+  if (
     action.payload?.runnerDiscardPriceInspection === true &&
     candidate.sourceDefinitionId !== undefined
   ) {

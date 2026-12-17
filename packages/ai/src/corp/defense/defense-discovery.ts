@@ -27,6 +27,7 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
+import { corpMainSysopRootSupportSignal, corpSysopRootSupportSignals } from "./sysop-root-support-signal";
 import { corpPaidRunSubroutineDefenseSignals } from "./paid-run-subroutine-signal";
 import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
 import { corpScoredIceInstallDefenseSignals } from "./scored-ice-install";
@@ -297,6 +298,11 @@ export function buildCorpDefenseNeeds({
           centralDefenseAllocation,
         );
         return recovery ? [recovery] : [];
+      }),
+      ...corpSysopRootSupportSignals(input, candidates),
+      ...candidates.flatMap(candidate => {
+        const support = corpMainSysopRootSupportSignal(input, candidate);
+        return support ? [support] : [];
       }),
       ...[corpArchivesRootRezChoiceSignal(input, candidates)].filter(
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
@@ -1005,6 +1011,7 @@ export function buildCorpDefenseNeeds({
       ...corpProgramTrashDefenseSignals(input, candidates),
       ...corpInstalledBreakerCounterSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
+      ...corpSysopRootSupportSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),

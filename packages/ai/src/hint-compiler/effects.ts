@@ -98,8 +98,8 @@ export function deriveHintEffects(
       {
         kind: "global_modifier",
         scope: "runner",
-        timing: "damage_resolution",
-        resource: `${damageType}_damage`,
+        timing: "prevention_window",
+        resource: hintDamageResource(damageType),
         amountKind: "dynamic",
         target: `defer_preventable_${incomingController}_damage_after_prevention`,
         repeatable: true,
@@ -108,7 +108,7 @@ export function deriveHintEffects(
         kind: "damage",
         scope: "runner",
         timing,
-        resource: `${damageType}_damage`,
+        resource: hintDamageResource(damageType),
         amountKind: "dynamic",
         target: "repay_accumulated_runner_damage_from_own_source",
       },
@@ -1217,6 +1217,43 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "corp_sysop_root_support")
+    effects.push(
+      {
+        kind: "install",
+        scope: "hq",
+        timing: "action",
+        target: `sysop_from_hq`,
+        amount: 1,
+        finite: true,
+        installCost: "normal",
+      },
+      {
+        kind: "install",
+        scope: "hq",
+        timing: "start_of_run",
+        target: `sysop_from_hq`,
+        amount: 1,
+        finite: true,
+        installCost: "normal",
+      },
+      {
+        kind: "rez",
+        scope: "fort",
+        timing: "start_of_run",
+        target: `installed_sysop_from_hq`,
+        amount: 1,
+        finite: true,
+      },
+      {
+        kind: "remote_protection",
+        scope: "fort",
+        timing: "action",
+        target: `move_other_rezzed_sysop_then_optional_rez`,
+        amount: 1,
+        repeatable: true,
+      },
+    );
   if (utility?.kind === "draw_corp_cards_then_order_hq_on_rd")
     effects.push({
       kind: "draw",

@@ -590,18 +590,61 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         !isCardDefinitionId(metadata?.targetDefinitionId) ||
         typeof metadata.creditCost !== "number" ||
         !metadata.targetServerId
-      ) throw Error("bad_publicity_response_presentation_missing");
-      const source = requirePublicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en");
-      const cost = { amount: metadata.creditCost, credits: creditLabel(metadata.creditCost) };
+      )
+        throw Error("bad_publicity_response_presentation_missing");
+      const source = requirePublicCardTitle(
+        metadata.targetDefinitionId,
+        cardPresentationsById,
+        normalizedLocale === "de" ? "de" : "en",
+      );
+      const cost = {
+        amount: metadata.creditCost,
+        credits: creditLabel(metadata.creditCost),
+      };
       if (metadata.optionKind === "bad_publicity_response_rez")
         return actionPresentationText(locale, "choiceRunnerBadPublicityRez", {
-          ...cost, card: source, server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale),
+          ...cost,
+          card: source,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
         });
-      if (metadata.optionKind !== "bad_publicity_response_prevent" ||
-          !isCardDefinitionId(metadata.sourceDefinitionId))
+      if (
+        metadata.optionKind !== "bad_publicity_response_prevent" ||
+        !isCardDefinitionId(metadata.sourceDefinitionId)
+      )
         throw Error("bad_publicity_sysop_presentation_missing");
       return actionPresentationText(locale, "choiceRunnerBadPublicityPrevent", {
-        ...cost, sysop: requirePublicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en"),
+        ...cost,
+        sysop: requirePublicCardTitle(
+          metadata.sourceDefinitionId,
+          cardPresentationsById,
+          normalizedLocale === "de" ? "de" : "en",
+        ),
+      });
+    }
+    case "corp_root_support_install":
+    case "corp_root_support_rez": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (typeof metadata?.creditCost !== "number") return undefined;
+      const amount = metadata.creditCost;
+      if (choice.presentationKey === "corp_root_support_rez") {
+        return actionPresentationText(locale, "choiceRootSupportRez", {
+          amount,
+          credits: creditLabel(amount),
+        });
+      }
+      const target = metadata.targetServerId;
+      if (!target || !cardTitle || typeof metadata.amount !== "number")
+        return undefined;
+      return actionPresentationText(locale, "choiceRootSupportInstall", {
+        card: cardTitle,
+        position: metadata.amount,
+        server: localizedServerDisplayLabel(target, normalizedLocale),
+        amount,
+        credits: creditLabel(amount),
       });
     }
     case "corp_paid_run_subroutine":

@@ -4,7 +4,7 @@ export function sanitizeCorpIceTrashResponseMetadata(
   side: PlayerView["side"],
   choice: NonNullable<PlayerView["pendingChoice"]>,
   option: VisibleChoiceOption,
-  servers: PlayerView["servers"],
+  servers: readonly PlayerView["servers"][number][],
   run: PlayerView["run"],
 ): VisibleChoiceOption["metadata"] {
   if (

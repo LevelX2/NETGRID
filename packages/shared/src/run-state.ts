@@ -120,6 +120,7 @@ export type RunState = {
     corpActionDebt: number;
   };
   /** A run already counted for the beginning-of-run credit sources. */
+  corpRunStartRootSupportSourceIds?: CardInstanceId[];
   corpRunStartCounterHandled?: true;
   /** Private queue for the Corp's one-shot opening rez choices; never projected. */
   corpRunStartCounterRezWindow?: {

@@ -676,6 +676,8 @@ export function genericDefensePhase(
     value === "resolve_corp_maintenance" ||
     value === "resolve_ice_reserve" ||
     value === "resolve_archives_root_rez" ||
+    value === "resolve_sysop_root_support" ||
+    value === "deploy_sysop_root_support" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
     value === "resolve_temporary_named_ice_rez" ||
@@ -1902,6 +1904,21 @@ function validDefenseChoiceResolution(
         value.payment.quote.targetCardInstanceId ===
           value.targetIceInstanceId &&
         value.payment.quote.serverId === signal.serverId
+      );
+    }
+    case "resolve_sysop_root_support": {
+      const r = defenseRecord(resolution);
+      return Boolean(r && hasOnlyKeys(r, new Set([
+        "kind", "choiceId", "choiceSource", "sourceStateVersion",
+        "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId",
+      ])) && r.kind === "corp_sysop_root_support" &&
+        (r.choiceSource === "corp.root_support_install" || r.choiceSource === "corp.root_support_rez") &&
+        nonEmptyString(r.choiceId) && knownNonNegativeInteger(r.sourceStateVersion) &&
+        nonEmptyString(r.sourceCardInstanceId) && knownNonNegativeInteger(r.sourceDefinitionId) &&
+        nonEmptyString(r.selectedOptionId) &&
+        (r.selectedOptionId === "decline" ||
+          (r.choiceSource === "corp.root_support_rez" ? r.selectedOptionId === "rez" : r.selectedOptionId.startsWith("install:"))) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
       );
     }
     case "resolve_archives_root_rez": {

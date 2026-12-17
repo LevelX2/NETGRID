@@ -282,7 +282,39 @@ export function formatSemanticChronicleEvent(
         translate,
       )
     : undefined;
-  if (socialEngineeringPresentation) {
+  const rootSupportStatus = stringValue(payload.rootSupportStatus);
+  const rootSupportEvent = {
+    install_offered: "event.rootSupportInstallOffered",
+    install_declined: "event.rootSupportInstallDeclined",
+    installed_rezzed: "event.rootSupportInstalledRezzed",
+    install_interrupted: "event.rootSupportInstallInterrupted",
+    derez_move: "event.rootSupportDerezMove",
+    move_rezzed: "event.rootSupportMoveRezzed",
+    move_rez_declined: "event.rootSupportMoveRezDeclined",
+  } as const;
+  const rootSupportKey = rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
+    ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
+    : undefined;
+  if (rootSupportKey) {
+    const source = publicCardTitle(
+      cardDefinitionIdValue(payload.rootSupportSourceDefinitionId),
+      context.cardPresentationsById,
+    ) ?? translate("card.unknown");
+    const target = publicCardTitle(
+      cardDefinitionIdValue(payload.rootSupportTargetDefinitionId),
+      context.cardPresentationsById,
+    ) ?? translate("card.unknown");
+    const paid = numberValue(payload.rootSupportPaid);
+    explicitTitle = translate(rootSupportKey, {
+      amount: paid ?? 0,
+      source,
+      target,
+      from: semanticServerLabel(stringValue(payload.rootSupportOriginServerId), translate),
+      to: semanticServerLabel(stringValue(payload.rootSupportTargetServerId), translate),
+    });
+
+    category = "card";
+  } else if (socialEngineeringPresentation) {
     explicitTitle = socialEngineeringPresentation.title;
     description = socialEngineeringPresentation.description;
     detailChips = socialEngineeringPresentation.chips;
@@ -806,6 +838,7 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
+          rootSupportKey !== undefined ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||

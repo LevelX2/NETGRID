@@ -44,6 +44,14 @@ export function hasScoredRunEndCounterConsumer(
 export function deriveRequiredMechanics(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): string[] {
+  if (entry.planning.engine.corpUtility?.kind === "corp_sysop_root_support")
+    return [...new Set([
+      ...deriveExtendedRequiredMechanics(entry),
+      "install_sysop_from_hq_then_rez",
+      "start_of_run",
+      "move_rezzed_sysop_to_other_fort",
+      "optional_rez",
+    ])].sort();
   if (usesClosedExtendedMechanicalProfile(entry))
     return deriveExtendedRequiredMechanics(entry);
   const mechanics = new Set(entry.facts.mechanics);

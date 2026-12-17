@@ -90,6 +90,12 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "corp_sysop_root_support";
+      subtype: "sysop";
+      relocationCredits: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "swap_two_installed_ice_then_optional_rez";
       targets: 2;
       optionalRez: "swapped_ice_normal_cost";

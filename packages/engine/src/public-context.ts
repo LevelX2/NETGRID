@@ -787,6 +787,16 @@ export function publicContextForAction(
   if (typeof legalAction.payload?.corpPaidRunSubroutinePrice === "number")
     context.corpPaidRunSubroutinePrice =
       legalAction.payload.corpPaidRunSubroutinePrice;
+  // The chosen Sysop becomes public only after the actual install/rez or move.
+  // Never publish the marked source's HQ options, indices, or chosen instance ID.
+  for (const key of ["rootSupportStatus", "rootSupportTargetServerId", "rootSupportOriginServerId"]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "string") context[key] = value;
+  }
+  for (const key of ["rootSupportSourceDefinitionId", "rootSupportTargetDefinitionId", "rootSupportPaid"]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
   if (legalAction.payload?.classicDeflector === true) {
     context.classicDeflector = true;
     for (const key of [
