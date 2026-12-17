@@ -1,3 +1,4 @@
+import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
 import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
 import { archiveServiceChronicle } from "./archive-service-chronicle";
 import { counterSabotageChronicle } from "./chronicle-counter-sabotage";
@@ -1097,6 +1098,8 @@ export function formatSemanticChronicleEvent(
   );
   if (installedIceProtection) result.title = installedIceProtection;
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
+  const aubreyTitle = aubreyRunPairChronicle(event, context);
+  if (aubreyTitle) result.title = aubreyTitle;
   const sabotageTitle = counterSabotageChronicle(event, context);
   if (sabotageTitle) result.title = sabotageTitle;
   const recallTitle = runnerTitleRecallChronicle(event, context);

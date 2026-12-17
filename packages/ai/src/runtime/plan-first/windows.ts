@@ -1,4 +1,5 @@
 import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
+import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
 import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
 import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
@@ -44,35 +45,39 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
-  const startVirusDecision=selectiveVirusStartAction(context.input);
-  if(startVirusDecision) return {
-    actionId:startVirusDecision.action.actionId,
-    reasonCode:startVirusDecision.reason,
-    origin: {
-      rootPlanInstanceId:"rules",
-      leafPlanInstanceId:"rules.window_resolution",
-      side:"corp",
-      windowKind:"automatic_resolution",
-      windowId:`${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
-      stateVersion:context.input.playerView.stateVersion,
-      timingPoint:context.input.playerView.timingPoint,
-    },
-  };
+  const endRunPair = aubreyRunPairWindow(context);
+  if (endRunPair) return endRunPair;
+  const startVirusDecision = selectiveVirusStartAction(context.input);
+  if (startVirusDecision)
+    return {
+      actionId: startVirusDecision.action.actionId,
+      reasonCode: startVirusDecision.reason,
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "corp",
+        windowKind: "automatic_resolution",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
 
-  const mandatory=mandatoryRunOnlyAction(context.input);
-  if(mandatory) return {
-    actionId:mandatory.actionId,
-    reasonCode:"runner_mandatory_run_capacity_minimal_visible_risk",
-    origin:{
-      rootPlanInstanceId:"rules",
-      leafPlanInstanceId:"rules.window_resolution",
-      side:"runner",
-      windowKind:"run",
-      windowId:`${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
-      stateVersion:context.input.playerView.stateVersion,
-      timingPoint:context.input.playerView.timingPoint,
-    },
-  };
+  const mandatory = mandatoryRunOnlyAction(context.input);
+  if (mandatory)
+    return {
+      actionId: mandatory.actionId,
+      reasonCode: "runner_mandatory_run_capacity_minimal_visible_risk",
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "runner",
+        windowKind: "run",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
   const protectionChoice = context.input.playerView.pendingChoice;
   if (
     protectionChoice &&
@@ -208,7 +213,9 @@ export function resolveEngineWindow(
     context.input.side === "runner" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
     (context.input.playerView.pendingChoice.source === "discard_phase" ||
-      isResourceControlDiscardChoice(context.input.playerView.pendingChoice.source))
+      isResourceControlDiscardChoice(
+        context.input.playerView.pendingChoice.source,
+      ))
   ) {
     return undefined;
   }

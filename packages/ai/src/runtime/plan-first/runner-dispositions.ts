@@ -1,3 +1,4 @@
+import { aubreyRunPairIsWorthPaying } from "../../runner/run-window/aubrey-run-pair";
 import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
 import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
 import { territorySearchFacts } from "../../actions/territory-search-facts";
@@ -320,6 +321,13 @@ export function runnerActionDispositions(
     turnKey(input),
   );
   for (const candidate of candidates) {
+    if (candidate.actionType === "end_turn") {
+      const offer = input.legalActions.find(a => a.actionId === candidate.actionId);
+      if (offer?.payload?.runnerEndRunPairAction === "begin" && !aubreyRunPairIsWorthPaying(input, offer)) {
+        add(candidate.actionId, "runner.resource_lifecycle", "runner_end_run_pair_not_worth_credit_and_future_actions");
+        continue;
+      }
+    }
     if (
       applyRunnerCoverageCandidateDisposition(
         {

@@ -1,3 +1,4 @@
+import { finalizeRunnerEndRunPair } from "../run/runner-end-run-pair";
 import { executeInstalledArchivesRecovery } from "../hidden-zone/installed-archives-recovery";
 import { resumeCorpLocalInstallDie } from "../install/corp-local-install-die";
 import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
@@ -574,6 +575,10 @@ export function configureActionRuntimeBootstrap({
           programInstallContinuationOpened: !!state.pendingRunnerProgramSwap,
         };
       },
+      afterRunEndCheckpoints: (state, legalAction) =>
+        finalizeRunnerEndRunPair(state, legalAction, () =>
+          runtimePorts.endTurn(state, "runner", legalAction),
+        ),
       afterPerformAction: (state, legalAction) => {
         runtimePorts.resumeResourceControlAfterCreditReplacement(
           state,

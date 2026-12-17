@@ -18,6 +18,19 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (p?.runnerEndRunPairReceipt !== undefined || p?.runnerEndRunPairCompleted === true) {
+    if (!isCardDefinitionId(p.runnerEndRunPairSourceDefinitionId))
+      throw Error("public_runner_end_run_pair_source_unbound");
+    for (const key of [
+      "runnerEndRunPairSourceDefinitionId", "runnerEndRunPairReceipt",
+      "runnerEndRunPairPrice", "runnerEndRunPairOrdinal", "runnerEndRunPairStarted", "runnerEndRunPairRunSuccessful",
+      "runnerEndRunPairResultServerId", "runnerEndRunPairLaunchServerId", "runnerEndRunPairRunId",
+      "runnerEndRunPairCompleted", "runnerEndRunPairBlocked",
+      "runnerEndRunPairSuccessfulRuns", "runnerEndRunPairDebtAdded", "runnerEndRunPairTurnClosed",
+    ] as const)
+      if (p[key] !== undefined) context[key] = p[key];
+  }
+
   if (p?.counterSabotageStep !== undefined) {
     if (
       !isCardDefinitionId(p.sourceDefinitionId) ||

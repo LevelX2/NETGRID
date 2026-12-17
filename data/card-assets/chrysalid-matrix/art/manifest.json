@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 51,
+  "setRevision": 52,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -70,7 +70,8 @@
     "chrysalid_matrix_cm-r011",
     "chrysalid_matrix_cm-r037",
     "chrysalid_matrix_cm-r013",
-    "chrysalid_matrix_cm-c011"
+    "chrysalid_matrix_cm-c011",
+    "chrysalid_matrix_cm-r021"
   ],
   "assets": [
     {
@@ -1087,6 +1088,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original full-bleed WIDESCREEN 16:9 horizontal illustration, native approximately 1672 by 941 pixels, a strange retro cyberpunk laboratory of 1996, artwork only. Seen directly down a narrow circular viewing tunnel, a glass specimen jar in a shadowed carousel contains a fist-shaped SPECTRAL RESIN MACHINE MODEL in old pickling fluid, fingers curled like a recognizable locked fist. Completely non-gory, explicitly an artificial object with ceramic joints, no severed body parts. One prominent round tubing joint from this one sealed vessel leads into a loop of bulging analog cabinet pipes. Central model, circular glass, collar and seamed tube must stay together at x28–72%, y33–76%, strong soft light on the fist for readability at thumbnail scale, and naturally lower than the upper quarter. Walls, spigots and side racks fade into the actual upper and lateral corners, expendable in a central crop, no blank framing panel. Sickly olive charcoal and dry-grain pastel, rose-pink prism reflection in glass only, green-gray hatch, soft black vignetted depth in the tunnel perspective but not a uniform dark overlay or margin. No label, typography, readable etching, digits, UI, logos, title, frame, border, watermark, signature or existing art copy."
+    },
+    {
+      "id": "cm-r021",
+      "cardId": "card:cm-r021",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r021",
+      "title": {
+        "de": "Aubrey, Cowboy in Ausbildung",
+        "en": "Aubrey, Apprentice Cowboy"
+      },
+      "file": "chrysalid_matrix_cm-r021.png",
+      "sha256": "7e7ca3821a1e7ec4370ea1fbf73984156c433accd24ffc01271b73bc90660785",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One invented full-bleed 16:9 WIDESCREEN illustration, native around 1672 by 941, no text or layout. A gleefully ungainly adult cowboy apprentice in floppy wide-brim headgear and exaggerated long terracotta limbs vaults a pair of waist-high analog rail turnstiles in one lopsided leap. Deep industrial 1990s network rails below, freestanding thick concrete barriers with blank hinges; cowboy is a slang runner, no weapons or realistic injury. Dramatic ground-up angled view, legs and boots in big readable silhouette below the ledge, one foot over a cobalt turnstile and one over a tomato-red companion at slightly different depth; shoes and both hinges remain grouped in x26–74%, y36–80%. Centered offset silhouette at small print size, not a standardized portrait. Original graphic gouache poster illustration rooted in hand-painted Latin American signage color blocking but no text or typographic signage: flat tomato red, cobalt blue, dense dark contours, one bright orange sock. Thermal pipes and ceiling return naturally to the upper corners, key action stays well below top quarter. No gang/brand/artist references, glyph, numbers, label, title, border, cost symbols, watermark or imitation of any card."
     }
   ]
 }

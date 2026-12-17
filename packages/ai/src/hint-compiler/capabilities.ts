@@ -102,6 +102,22 @@ export function deriveActionCapabilitySemantics(
     },
   );
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
+  if (runnerUtility?.kind === "end_turn_consecutive_run_pair")
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      costProfile: { credits: runnerUtility.price },
+      effects: [
+        { kind: "future_run_effect", scope: "runner", timing: "end_of_turn",
+          target: "consecutive_no_click_runs", amount: runnerUtility.runCount, finite: true },
+        { kind: "delayed_penalty", scope: "runner", timing: "end_of_turn",
+          target: "next_actions_lost_if_both_runs_succeed", amount: runnerUtility.debtIfBothSuccessful, finite: true },
+        { kind: "delayed_penalty", scope: "runner", timing: "end_of_turn",
+          target: "next_actions_lost_if_any_run_fails", amount: runnerUtility.debtOtherwise, finite: true },
+      ],
+      functionSignals: ["run.end_turn_pair", "risk.future_action_debt"],
+      conditions: [{ kind: "requires_installed_card" }],
+    });
+
   if (runnerUtility?.kind === "add_counters_to_fully_broken_passed_ice") {
     abilitySemantics.push({
       capabilityKey: runnerUtility.capabilityKey,

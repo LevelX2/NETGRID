@@ -1302,4 +1302,6 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1048, "virus_counter"],
   [1074, "successful_run_counter_sabotage"],
   [1011, "access_persistent_fort_run_lock"],
+  [1058, "aubrey_withdraw_hosted_credits"],
+  [1058, "runner_end_turn_consecutive_run_pair"],
 ];

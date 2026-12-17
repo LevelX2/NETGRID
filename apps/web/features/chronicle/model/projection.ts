@@ -258,6 +258,8 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    typeof payload.runnerEndRunPairReceipt === "string" ||
+    payload.runnerEndRunPairCompleted === true ||
     typeof payload.counterSabotageStep === "string" ||
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||
@@ -406,6 +408,12 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   );
 }
 
+function chronicleEndedSide(event: PublicGameEvent, actionType: string, actor: Side): Side | undefined {
+  if (event.publicPayload.runnerEndRunPairTurnClosed === true) return "runner";
+  if (event.publicPayload.runnerEndRunPairReceipt === "paid") return;
+  return actionType === "end_turn" ? actor : undefined;
+}
+
 export function chronicleTurnNumberByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, number> {
@@ -441,10 +449,11 @@ export function chronicleTurnNumberByEventId(
 
     numbers[event.eventId] = activeTurnNumber;
 
-    if (actionType === "end_turn") {
-      if (activeSide !== actor) activeSide = actor;
-      justEndedTurn = { side: actor, turnNumber: activeTurnNumber };
-      activeSide = actor === "corp" ? "runner" : "corp";
+    const ending: Side | undefined = chronicleEndedSide(event, actionType, actor);
+    if (ending) {
+      if (activeSide !== ending) activeSide = ending;
+      justEndedTurn = { side: ending, turnNumber: activeTurnNumber };
+      activeSide = ending === "corp" ? "runner" : "corp";
       activeTurnNumber += 1;
     }
   }
@@ -481,12 +490,13 @@ export function chronicleTurnSideByEventId(
       continue;
     }
 
-    if (actionType === "end_turn" && activeSide !== actor) activeSide = actor;
+    const ending = chronicleEndedSide(event, actionType, actor);
+    if (ending && activeSide !== ending) activeSide = ending;
     sides[event.eventId] = activeSide;
 
-    if (actionType === "end_turn") {
-      justEndedTurn = { side: actor };
-      activeSide = actor === "corp" ? "runner" : "corp";
+    if (ending) {
+      justEndedTurn = { side: ending };
+      activeSide = ending === "corp" ? "runner" : "corp";
     }
   }
 
@@ -517,7 +527,8 @@ export function chronicleActionUseByEventId(
       spentBySide[actor] = end;
     }
 
-    if (actionType === "end_turn") spentBySide[actor] = 0;
+    const ending = chronicleEndedSide(event, actionType, actor);
+    if (ending) spentBySide[ending] = 0;
   }
 
   return result;

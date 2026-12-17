@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 67 registriert · 7 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 68 registriert · 6 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 30 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 31 von 37 Karten registriert
 
 ### Programm
 
@@ -638,7 +638,7 @@ Wirf am Ende deines Zuges einen Würfel. Nimm bei einer 1 ein installiertes Prog
 
 #### CM-R021 · Aubrey, Cowboy in Ausbildung / Aubrey, Apprentice Cowboy
 
-**Ressource – Connection / Unique** · Installation 3 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 3
+**Ressource – Connection / Unique** · Installation 3 · Uncommon · [ID 1058](../../packages/cards/src/specs/chrysalid-matrix/cm_r021_aubrey-apprentice-cowboy.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 1 · Spalte 3
 
 **DE** Lege zu Beginn jedes deiner Züge [1] aus der Bank auf Aubrey.<br>
 A: Nimm alle Credits von Aubrey.<br>

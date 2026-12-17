@@ -856,6 +856,17 @@ export type GameState = {
     trashedAdvertisementThisTurn?: boolean;
     trashedTransactionsThisTurn?: boolean;
     pendingSequences?: MultiServerSuccessSequenceState[];
+    /** Receipt for two consecutive no-click runs already paid for at this turn's end. */
+    runnerEndRunPair?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      turnSerial: number;
+      outcomes: [boolean] | [boolean, boolean] | [];
+      activeRunId?: RunId;
+    };
+    runnerEndRunPairUsedTurnSerial?: number;
+
     installedResourceIdsThisTurn?: CardInstanceId[];
     installedResourceIdsLastTurn?: CardInstanceId[];
     successfulHqRunThisTurn?: boolean;

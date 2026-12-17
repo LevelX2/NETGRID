@@ -1,4 +1,8 @@
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
+import {
+  runnerEndRunPairActivationActions,
+  runnerEndRunPairContinuationActions,
+} from "../run/runner-end-run-pair";
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
@@ -459,6 +463,8 @@ export function buildRunnerMainActions(
   const uniqueDirectLongtailImplementationForCard =
     host.runner.uniqueDirectLongtailImplementationForCard;
 
+  const runPair = runnerEndRunPairContinuationActions(state);
+  if (runPair) return runPair;
   const requiredInstallActions = buildRequiredInstallRunActions(state, action);
   if (requiredInstallActions !== undefined) return requiredInstallActions;
   const actions: LegalAction[] = [
@@ -601,6 +607,7 @@ export function buildRunnerMainActions(
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0
   ) {
+    actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
     return actions;
@@ -1646,6 +1653,7 @@ export function buildRunnerMainActions(
     (a) => a.payload?.mandatoryRunOnlyAction === true,
   );
   if (!mandatoryRunCanBeUsed) {
+    actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
   }

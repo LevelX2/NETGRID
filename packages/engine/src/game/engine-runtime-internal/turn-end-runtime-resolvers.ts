@@ -1,3 +1,4 @@
+import { beginRunnerEndRunPair, resolveRunnerEndRunPairCompletionAction } from "../run/runner-end-run-pair";
 import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
 import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
@@ -257,6 +258,8 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
+      if (beginRunnerEndRunPair(state, legalAction)) return;
+      resolveRunnerEndRunPairCompletionAction(state, legalAction);
       const resolvedOptionalSource =
         resolveCardImplementationEndOfRunnerTurnAction(
           deps.cardImplementationRuntimeDeps,
@@ -324,6 +327,8 @@ export function createTurnEndRuntimeResolvers(
       return;
     if (resolveTurnEndDeferredDamage(state, side, legalAction)) return;
     if (side === "runner") {
+      if (legalAction.payload?.runnerEndRunPairCompleted === true)
+        legalAction.payload.runnerEndRunPairTurnClosed = true;
       resolveTemporaryConnectionReturns(
         state,
         legalAction,

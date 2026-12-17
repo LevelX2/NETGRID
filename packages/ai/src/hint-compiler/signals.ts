@@ -556,6 +556,11 @@ export function derivedFunctionSignals(
   )
     signals.add("breaker.self_trash_risk");
   const runnerUtilityKind = engine.runnerUtilityLongtail?.kind;
+  if (runnerUtilityKind === "end_turn_consecutive_run_pair") {
+    signals.add("run.end_turn_pair");
+    signals.add("risk.future_action_debt");
+  }
+
   if (runnerUtilityKind === "hq_access_expose_all_installed_corp_cards")
     for (const signal of ["info.expose", "info.expose_installed_card"])
       signals.add(signal);

@@ -66,6 +66,7 @@ export type ApplyActionCoreHost = {
       playerAction: PlayerAction,
     ) => void;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterRunEndCheckpoints?: (state: GameState, legalAction: LegalAction) => boolean;
     afterRunnerDepartureReactions?: (
       state: GameState,
       legalAction: LegalAction,
@@ -279,6 +280,34 @@ function performLegalActionTransition(
   openNextDamageControlReaction(next);
   resumeCorpHqInstallSequence(next);
   resumeCorpProgramInstallMarker(next, legalAction);
+  if (next.runnerTurnFlags?.runnerEndRunPair && host.actions.afterRunEndCheckpoints) {
+    // An automatic turn close can itself return cards and open end-of-turn
+    // reactions. Give the continuation the same departure tracking as an
+    // explicit End Turn, separate from the finished run's journal.
+    beginRunnerDepartureJournal(next);
+    let ended = false;
+    try {
+      withActionRandomHistory(next, () => {
+        ended = host.actions.afterRunEndCheckpoints!(next, legalAction);
+        if (!ended) return;
+        trashEmptyRunnerCreditSources(next, legalAction);
+        resumeFirstDamageRewards(next, legalAction);
+        resolveRunnerDepartureReactions(next, legalAction);
+        host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+        cleanupUninstalledMaintenance(next);
+        appendResourceControlDrawReceipts(next, legalAction);
+      });
+    } finally {
+      endRunnerDepartureJournal(next);
+    }
+    if (ended) {
+      advanceRunnerBadPublicityResponse(next, legalAction);
+      checkWinConditions(next);
+      advanceCorpRootDepartures(next, legalAction);
+      openNextDamageControlReaction(next);
+    }
+  }
+
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

@@ -573,6 +573,15 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "end_turn_consecutive_run_pair";
+      price: 2;
+      runCount: 2;
+      debtIfBothSuccessful: 1;
+      debtOtherwise: 2;
+      limit: "once_per_turn";
+      visibility: "public";
+    }
+  | {
       kind: "end_turn_die_return_installed_program";
       dieFaces: 6;
       returnOn: 1;

@@ -33,6 +33,26 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  const pair = action.payload?.runnerEndRunPairAction;
+  if (pair !== undefined) {
+    const source = localizedActionDefinitionTitle(
+      action.payload?.runnerEndRunPairSourceDefinitionId, cardPresentationsById,
+    ) ?? actionCard?.title;
+    if (!source) throw Error("aubrey_action_presentation_source_missing");
+    if (pair === "begin") {
+      const credits = action.costs[0]?.credits;
+      if (typeof credits !== "number") throw Error("aubrey_action_presentation_cost_missing");
+      return actionPresentationText(locale, "aubreyActivate", { source, credits });
+    }
+    if (pair === "run" && typeof action.payload?.serverId === "string" &&
+        typeof action.payload?.runnerEndRunPairOrdinal === "number")
+      return actionPresentationText(locale, "aubreyRun", {
+        source, ordinal: action.payload.runnerEndRunPairOrdinal,
+        server: localizedServerDisplayLabel(action.payload.serverId, locale),
+      });
+    if (pair === "blocked") return actionPresentationText(locale, "aubreyBlocked", { source });
+    if (pair === "finish") return actionPresentationText(locale, "aubreyFinish", { source });
+  }
   if (typeof action.payload?.namedIceDerezMatchingCount === "number")
     return actionPresentationText(locale, "actionTemporarilyDerezNamedIce", {
       count: action.payload.namedIceDerezMatchingCount,
