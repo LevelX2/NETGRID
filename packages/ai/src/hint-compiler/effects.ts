@@ -1238,7 +1238,7 @@ function deriveClosedExtendedHintEffects(
     effects.push({
       kind:"card_recovery",scope:"score_area",timing:"when_scored",resource:"cards",
       target:"corp.score_host_operations_from_hq_or_archives",finite:true,
-      amountKind:"variable",
+      amountKind:"dynamic",
     });
   appendClosedCorpUtilityEffects(effects, engine.corpUtility);
   appendClosedAccessEffects(effects, engine.accessEffects);
