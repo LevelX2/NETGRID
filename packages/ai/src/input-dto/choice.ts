@@ -315,6 +315,21 @@ export function sanitizeVisibleChoiceRequest(
         ) throw Error("invalid_sysop_root_support_option");
         metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
       }
+      if (choice.source === "corp.paid_same_title_multicompile" && playerViewSide === "corp" && choice.side === "corp") {
+        if (choice.stateVersion !== playerViewStateVersion) throw Error("multicompile_dto_stale");
+        if (option.id === "commit") {
+          if (value !== false || !isNonNegativeSafeInteger(option.metadata?.amount) || option.metadata!.amount! < 1)
+            throw Error("multicompile_dto_commit_unbound");
+          metadata = { ...metadata, amount: option.metadata!.amount! };
+        } else {
+          const { targetServerId, targetDefinitionId, targetCardInstanceId, creditCost } = option.metadata ?? {};
+          if (!targetServerId || typeof value !== "string" || value !== targetCardInstanceId ||
+              !isCardDefinitionId(targetDefinitionId) || !isNonNegativeSafeInteger(creditCost) ||
+              !context.ownGrip.some(c => c.known && c.instanceId === targetCardInstanceId && c.definitionId === targetDefinitionId))
+            throw Error("multicompile_dto_hq_route_unbound");
+          metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
+        }
+      }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

@@ -1270,4 +1270,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1010, "corp_sysop_root_support"],
   [1036, "corp_return_installed_runner_title_copies"],
   [1003, "score_host_operations_per_excess_advancement"],
+  [1035, "paid_same_title_hq_install_rez"],
 ];

@@ -1,3 +1,4 @@
+import { beginMulticompile, canPlayMulticompile, multicompileOffers, type MulticompileHosts } from "./corp-operation-paid-multicompile";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import {
   installedIceSwapTargets,
@@ -215,6 +216,7 @@ export type CorpOperationResolutionHost = {
     resolveAdvancementPlacementOperation: (legalAction: LegalAction) => void;
   };
   operations: {
+    multicompile?: MulticompileHosts;
     installHqIceInnermostForOperation?: (
       cardId: CardInstanceId,
       serverId: import("@netgrid/shared").ServerId,
@@ -344,6 +346,8 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "pay_for_same_title_hq_install_then_rez":
+      return Boolean(host.operations.multicompile && canPlayMulticompile(host.state, host.operations.multicompile, _definition));
     case "swap_two_installed_ice_then_optional_rez":
       return installedIceSwapTargets(host.state).length >= utility.targets;
     case "return_installed_runner_title_copies":
@@ -446,6 +450,10 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "pay_for_same_title_hq_install_then_rez":
+      if (!host.operations.multicompile) throw Error("multicompile_host_unavailable");
+      beginMulticompile(host.state, host.operations.multicompile, legalAction);
+      return;
     case "swap_two_installed_ice_then_optional_rez":
       openInstalledIceSwap(
         host.state,
@@ -927,6 +935,17 @@ export function cardImplementationOperationLegalActions(
   const utility = corpUtilityImplementationForDefinition(definition.id);
   if (utility?.kind === "return_installed_runner_title_copies")
     return runnerTitleRecallActions(host.state, cardId, definition, utility);
+  if (utility?.kind === "pay_for_same_title_hq_install_then_rez") {
+    const hosts = host.operations.multicompile;
+    if (!hosts) return [];
+    const routes = multicompileOffers(host.state, hosts, cardId, definition);
+    if (!routes.length) return [];
+    const result = host.actions.buildLegalAction(host.state, "corp", "play_operation",
+      `${definition.title} spielen`, cardId, [{ clicks: 1, credits: fixedPlayCostCredits(definition) }],
+      { cardId, corpUtilityAbility: utility.kind, multicompileRoutesJson: JSON.stringify(routes) });
+    result.visibility = "private_to_actor";
+    return [result];
+  }
   if (
     utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
   )

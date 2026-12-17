@@ -129,6 +129,8 @@ export function shouldSuppressChronicleEventItem(
     (isCardDefinitionId(payload.rootSupportSourceDefinitionId) && typeof payload.rootSupportStatus === "string")
   )
     return false;
+  if (isCardDefinitionId(payload.multicompileSourceDefinitionId))
+    return payload.multicompileStatus === "planning" || payload.multicompileStatus === "settling";
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;

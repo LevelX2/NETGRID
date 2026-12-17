@@ -305,6 +305,11 @@ export function createPlayBoardRuntimeHosts(
           deps.resolveAdvancementPlacementOperation(state, legalAction),
       },
       operations: {
+        multicompile: {
+          install: deps.installCardHost,
+          rez: deps.rezCardHost,
+          runRez: deps.runRezWindowHostForState,
+        },
         installHqIceInnermostForOperation: (cardId, serverId, action) => {
           const server = state.corp.servers.find((s) => s.id === serverId);
           if (!server) throw Error("innermost_hq_ice_operation_missing_fort");

@@ -643,6 +643,17 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         ),
       });
     }
+    case "corp_paid_multicompile": {
+      if (option.id === "commit" && typeof metadata?.amount === "number")
+        return actionPresentationText(locale, "choiceMulticompileCommit", { count: metadata.amount });
+      const { creditCost, targetServerId, amount } = metadata ?? {};
+      if (!cardTitle || typeof creditCost !== "number" || !targetServerId || typeof amount !== "number") return undefined;
+      return actionPresentationText(locale, "choiceMulticompileAdd", {
+        card: cardTitle,
+        server: localizedServerDisplayLabel(targetServerId, normalizedLocale),
+        position: amount, amount: creditCost, credits: creditLabel(creditCost),
+      });
+    }
     case "corp_root_support_install":
     case "corp_root_support_rez": {
       if (option.id === "decline")

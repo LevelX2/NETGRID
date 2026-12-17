@@ -284,6 +284,9 @@ export function formatSemanticChronicleEvent(
         translate,
       )
     : undefined;
+  const multicompileStatus = stringValue(payload.multicompileStatus);
+  const isMulticompile = cardDefinitionIdValue(payload.multicompileSourceDefinitionId) !== undefined &&
+    (multicompileStatus === "opened" || multicompileStatus === "complete" || multicompileStatus === "interrupted");
   const rootSupportStatus = stringValue(payload.rootSupportStatus);
   const rootSupportEvent = {
     install_offered: "event.rootSupportInstallOffered",
@@ -297,7 +300,32 @@ export function formatSemanticChronicleEvent(
   const rootSupportKey = rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
     ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
     : undefined;
-  if (rootSupportKey) {
+  if (isMulticompile) {
+    const source = publicCardTitle(
+      cardDefinitionIdValue(payload.multicompileSourceDefinitionId), context.cardPresentationsById,
+    ) ?? translate("card.unknown");
+    const publicRows = stringValue(payload.multicompilePublicStepsJson);
+    let parsed: unknown = [];
+    if (publicRows) {
+      try { parsed = JSON.parse(publicRows); }
+      catch { /* Older/malformed replay payloads never reveal guessed cards. */ }
+    }
+    const cards = Array.isArray(parsed) ? parsed.flatMap(row => {
+      if (!row || typeof row.serverId !== "string") return [];
+      const cardId = cardDefinitionIdValue(row.definitionId);
+      const card = publicCardTitle(cardId, context.cardPresentationsById);
+      return card ? [translate("event.multicompileCard", {
+        card, server: semanticServerLabel(row.serverId, translate),
+      })] : [];
+    }) : [];
+    explicitTitle = translate(multicompileStatus === "opened" ? "event.multicompileOpened" :
+      multicompileStatus === "interrupted" ? "event.multicompileInterrupted" : "event.multicompileCompleted", {
+      source, cards: cards.join("; "),
+      install: numberValue(payload.multicompileInstallCredits) ?? 0,
+      rez: numberValue(payload.multicompileRezCredits) ?? 0,
+    });
+    category = "card";
+  } else if (rootSupportKey) {
     const source = publicCardTitle(
       cardDefinitionIdValue(payload.rootSupportSourceDefinitionId),
       context.cardPresentationsById,
@@ -840,7 +868,7 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
-          rootSupportKey !== undefined ||
+          isMulticompile || rootSupportKey !== undefined ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||

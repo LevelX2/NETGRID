@@ -42,6 +42,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_archives_root_rez"
     | "resolve_sysop_root_support"
     | "deploy_sysop_root_support"
+    | "deploy_multicompile"
+    | "resolve_multicompile"
     | "resolve_run_redirect"
     | "resolve_temporary_named_ice_rez"
     | "resolve_rez_or_trash"
@@ -209,6 +211,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         targetIceInstanceId: string;
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
+      }
+    | {
+        kind: "corp_paid_multicompile";
+        choiceId: string;
+        choiceSource: "corp.paid_same_title_multicompile";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
       }
     | {
         kind: "corp_sysop_root_support";

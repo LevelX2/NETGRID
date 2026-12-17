@@ -27,6 +27,7 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
+import { corpMulticompileChoiceSignal, corpPaidMulticompileSignal } from "./multicompile-signal";
 import { corpMainSysopRootSupportSignal, corpSysopRootSupportSignals } from "./sysop-root-support-signal";
 import { corpPaidRunSubroutineDefenseSignals } from "./paid-run-subroutine-signal";
 import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
@@ -300,6 +301,11 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...corpSysopRootSupportSignals(input, candidates),
+      ...corpMulticompileChoiceSignal(input, candidates),
+      ...candidates.flatMap(candidate => {
+        const deployment = corpPaidMulticompileSignal(input, candidate);
+        return deployment ? [deployment] : [];
+      }),
       ...candidates.flatMap(candidate => {
         const support = corpMainSysopRootSupportSignal(input, candidate);
         return support ? [support] : [];

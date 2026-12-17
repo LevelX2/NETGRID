@@ -35,6 +35,18 @@ import type { Side } from "./game-types";
 import type { EventVisibilityClass } from "./event-windows";
 import type { CardCreditGainContinuation } from "./pending-effects";
 
+export type CorpMulticompileStep = {
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  destinationId: ServerId;
+  placedServerId: Exclude<ServerId, "new_remote">;
+  replacementId?: CardInstanceId;
+  installCredits: number;
+  rezCredits: number;
+  rezSignature: string;
+  funding?: import("./corp-ice-rez-payment").CorpIceRezPaymentSelection[];
+};
+
 export type ChoiceKind =
   | "select_option"
   | "select_cards"
@@ -56,6 +68,7 @@ export type ChoicePresentationKey =
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
+  | "corp_paid_multicompile"
   | "corp_root_support_install"
   | "corp_root_support_rez"
   | "corp_paid_run_subroutine"
@@ -468,6 +481,7 @@ export type ChoiceRequest = {
     subroutineIndex: number;
     originalSubroutine: SubroutineDefinition;
   };
+  corpMulticompile?: { sourceId: CardInstanceId; rows: CorpMulticompileStep[] };
   corpRootSupport?: {
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

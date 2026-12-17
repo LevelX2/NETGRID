@@ -119,6 +119,7 @@ export function resolveEngineWindow(
       "printed_subroutine.corp_paid_run",
       "corp.runner_bad_publicity_prevention",
       "corp.root_support_install",
+      "corp.paid_same_title_multicompile",
       "corp.root_support_rez",
       "printed_subroutine.random_fort_or_jack_out",
     ].includes(context.input.playerView.pendingChoice?.source ?? "")

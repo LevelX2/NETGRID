@@ -90,6 +90,11 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "pay_for_same_title_hq_install_then_rez";
+      maximumCopies: 5;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_sysop_root_support";
       subtype: "sysop";
       relocationCredits: number;

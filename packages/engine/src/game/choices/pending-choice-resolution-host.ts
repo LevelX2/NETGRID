@@ -101,6 +101,8 @@ export type PendingChoiceResolutionHost = {
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
+    resolveMulticompile?: ResolveChoice;
+    resumeMulticompileSubtype?: (state: GameState, action: LegalAction) => void;
     resolveRunnerBadPublicityResponse?: ResolveChoice;
     resolveInstalledIceSwapChoice?: ResolveChoice;
     resumeInstalledIceSwapRez?: ResumeChoice;

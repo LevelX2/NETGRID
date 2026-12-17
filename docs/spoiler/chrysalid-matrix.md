@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 57 registriert · 17 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 58 registriert · 16 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 33 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 34 von 37 Karten registriert
 
 ### Agenda
 
@@ -377,7 +377,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C035 · Ausgelagerte Mehrfachkompilierung / Outsourced Multicompile
 
-**Operation** · Spielkosten 4 · Common · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 2
+**Operation** · Spielkosten 4 · Common · [ID 1035](../../packages/cards/src/specs/chrysalid-matrix/cm_c035_outsourced-multicompile.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 3 · Spalte 2
 
 **DE** Spiele diese Karte nur, wenn du die Installation und den Rez aller wie folgt gewählten Karten bezahlen kannst. Wähle im HQ bis zu fünf Kopien einer Karte, die gerezzt werden kann. Installiere und rezze dann diese Karten.
 

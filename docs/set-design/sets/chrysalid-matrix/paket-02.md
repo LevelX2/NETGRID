@@ -145,6 +145,7 @@ Hauptangebote und die jeweilige Folgewahl tatsächlich ausgeführt.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-C003 | 1003 | `chrysalid_matrix_cm-c003` | Tresor für Notfallpläne / Contingency Plans Storage Vault | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c003.png) |
+| CM-C035 | 1035 | `chrysalid_matrix_cm-c035` | Ausgelagerte Mehrfachkompilierung / Outsourced Multicompile | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c035.png) |
 | CM-C036 | 1036 | `chrysalid_matrix_cm-c036` | Erzwungener Rückruf / Forced Recall | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c036.png) |
 
 CM-C036: Zählt alle tatsächlichen Runversuche der Partie, nicht nur
@@ -165,3 +166,12 @@ bezahlten Bruch spielbar. CM-C036 verlangt unverändert 7 Credits bei
 zwei Kopien, und die gespielte Operation landet einmalig im Archiv.
 Verlässt die Agenda die Wertungszone, werden übrige Operationen
 regelkonform ins Archiv abgelegt.
+
+CM-C035: Die Korp plant ein bis fünf installierbare, gleichnamige
+HQ-Kopien mit wählbarem Fort und dem jeweils normalen, neu quotierten
+Installations- und Rezpreis. Erst die bestätigte, vollständig
+bezahlbare Folge verändert das Board. Fünf ICE am selben Fort kosten
+für die Installationen 0, 1, 2, 3 und 4 Credits vor separatem Rez.
+Ein Credit zu wenig beim letzten Rez lässt den letzten Schritt nicht
+zu. Verpflichtende Rez-Folgeentscheidungen und ein Ersatz der
+Installation wurden mit Kalibrierstation, Bel-Digmo und Doom geprüft.

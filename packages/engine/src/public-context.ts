@@ -830,6 +830,16 @@ export function publicContextForAction(
   if (typeof legalAction.payload?.corpPaidRunSubroutinePrice === "number")
     context.corpPaidRunSubroutinePrice =
       legalAction.payload.corpPaidRunSubroutinePrice;
+  if (typeof legalAction.payload?.multicompileSourceDefinitionId === "number" &&
+      typeof legalAction.payload.multicompileStatus === "string") {
+    context.multicompileSourceDefinitionId = legalAction.payload.multicompileSourceDefinitionId;
+    context.multicompileStatus = legalAction.payload.multicompileStatus;
+    for (const key of ["multicompilePublicStepsJson", "multicompileInstallCredits", "multicompileRezCredits"]) {
+      const value = legalAction.payload[key];
+      if (typeof value === "number" || (key === "multicompilePublicStepsJson" && typeof value === "string"))
+        context[key] = value;
+    }
+  }
   // The chosen Sysop becomes public only after the actual install/rez or move.
   // Never publish the marked source's HQ options, indices, or chosen instance ID.
   for (const key of ["rootSupportStatus", "rootSupportTargetServerId", "rootSupportOriginServerId"]) {
