@@ -12,8 +12,9 @@ Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 Nach der unabhängigen Integration von Paket 1 wurde dieser Arbeitsbranch
 mit `origin/main` (`01a67aa3fe9f7a5da70b8ebcd36f55e7beaadea5`) abgeglichen.
 Die dort bereits aktiven 45 zweisprachigen Chrysalid-Familien und
-die bestehenden RIP-Vollkarten wurden unverändert übernommen. Die neuen
-Abbildungen bleiben reine Bildquellen. Bestehende Zufallszwecke behalten
+die bestehenden RIP-Vollkarten wurden unverändert übernommen. Der anschließende reine Dokumentationsstand von main
+(`fb59cf3134d90b26a3cd7360dc7ba7acb604b23f`) ist ebenfalls
+enthalten. Die neuen Abbildungen bleiben reine Bildquellen. Bestehende Zufallszwecke behalten
 ihre Wire-IDs; die neuen Würfelzwecke für Deus/Sprachbox verwenden
 separate IDs 79 und 80.
 
