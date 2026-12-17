@@ -1,3 +1,4 @@
+import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
@@ -105,7 +106,9 @@ export function chronicleEventSupplement(
       }
     }
   }
-  let hasCompactOutcomes = false;
+  const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
+  outcomes.push(...discardOutcomes);
+  let hasCompactOutcomes = discardOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;

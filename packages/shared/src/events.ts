@@ -320,6 +320,12 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** Actual HQ discards made publicly face up by a shared Corp virus pool.
+   * Never populated for undisclosed selections or other moves to Archives. */
+  faceupCorpHqDiscards?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    discardedDefinitionId: CardDefinitionId;
+  }>;
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;

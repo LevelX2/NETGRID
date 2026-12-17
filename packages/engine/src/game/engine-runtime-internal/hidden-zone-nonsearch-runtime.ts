@@ -1,3 +1,4 @@
+import { discardHandCard } from "../state/zone-mutation";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
@@ -75,6 +76,7 @@ export function createHiddenZoneNonSearchRuntime(
         },
       },
       zones: {
+        discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),

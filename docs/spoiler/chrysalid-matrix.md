@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 63 registriert · 11 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 64 registriert · 10 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 27 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 28 von 37 Karten registriert
 
 ### Programm
 
@@ -532,7 +532,7 @@ T: Prevent another installed icebreaker from being trashed. Use this ability onl
 
 #### CM-R011 · Müllcontainerkamera / Dumpster Cam
 
-**Programm – Virus** · Installation 2 · MU 1 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 2
+**Programm – Virus** · Installation 2 · MU 1 · Uncommon · [ID 1048](../../packages/cards/src/specs/chrysalid-matrix/cm_r011_dumpster-cam.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 1 · Spalte 2
 
 **DE** Gib der Korp jedes Mal einen Kameramarker, wenn du einen erfolgreichen Run auf das Archiv durchführst. Bei mindestens drei Kameramarkern werden alle aus dem HQ abgeworfenen Karten offen abgelegt. Die Korp darf jederzeit alle Virus-Counter entfernen, muss dann aber auf ihre nächsten drei Aktionen verzichten.
 

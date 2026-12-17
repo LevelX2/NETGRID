@@ -1,3 +1,4 @@
+import { corpHqDiscardReveal, recordPublicCorpHqDiscard } from "../counters/faceup-corp-hq-discards";
 import { returnProgramReserveOnSourceDeparture } from "../../mechanics/program-reserve-departure";
 import {
   detachOrderedProgramHost,
@@ -76,12 +77,14 @@ export function discardHandCard(
       zone: { side, zone: "heap" },
     });
   } else {
+    const reveal = corpHqDiscardReveal(state);
     state.corp.archives.push(cardId);
     Object.assign(card, {
-      faceup: false,
+      faceup: reveal !== undefined,
       rezzed: false,
       zone: { side, zone: "archives" },
     });
+    if (reveal) recordPublicCorpHqDiscard(state, card, reveal);
   }
 }
 

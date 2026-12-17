@@ -12,7 +12,7 @@ sind die Karten nach Typ und dann nach Sammlernummer geordnet.
 | [Proteus](proteus.md)                                     |                   [77](proteus.md#korp) |                   [77](proteus.md#runner) | **154** |      154 |          0 |
 | [Classic](classic.md)                                     |                   [27](classic.md#korp) |                   [27](classic.md#runner) |  **54** |       54 |          0 |
 | [Wartungsfenster](maintenance-window.md)                  |        [77](maintenance-window.md#korp) |        [77](maintenance-window.md#runner) | **154** |      154 |          0 |
-| [Chrysalid Matrix](chrysalid-matrix.md)                   |          [37](chrysalid-matrix.md#korp) |          [37](chrysalid-matrix.md#runner) |  **74** |       63 |         11 |
+| [Chrysalid Matrix](chrysalid-matrix.md)                   |          [37](chrysalid-matrix.md#korp) |          [37](chrysalid-matrix.md#runner) |  **74** |       64 |         10 |
 | [Repeat Intrusion Patterns](repeat-intrusion-patterns.md) | [77](repeat-intrusion-patterns.md#korp) | [77](repeat-intrusion-patterns.md#runner) | **154** |      154 |          0 |
 | **Gesamt**                                                |                                 **482** |                                   **482** | **964** |  **935** |     **29** |
 

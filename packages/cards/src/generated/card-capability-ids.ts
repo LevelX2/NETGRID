@@ -1299,4 +1299,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1031, "corp_select_individual_virus_counters_to_remove"],
   [1002, "paid_rd_search_with_persistent_hand_size_cost"],
   [1056, "run_empty_archives_add_service_counter"],
+  [1048, "virus_counter"],
 ];

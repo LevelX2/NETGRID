@@ -1,4 +1,5 @@
 import { settleArchiveServiceForTrash } from "../state/archive-service";
+import { discardHandCard } from "../state/zone-mutation";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import {
   armedFortProtectionTrash,
@@ -75,14 +76,7 @@ export function createLifecycleRuntime(
         "HQ discard selection missing.",
       );
       available.splice(selectedIndex, 1);
-      deps.removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...deps.mustInstance(state.cardInstances, cardId),
-        faceup: false,
-        rezzed: false,
-        zone: { side: "corp", zone: "archives" },
-      };
+      discardHandCard(state, "corp", cardId);
       discarded.push(cardId);
     }
     return discarded;

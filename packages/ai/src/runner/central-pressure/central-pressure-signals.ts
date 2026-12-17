@@ -574,6 +574,24 @@ function runnerSameTurnAccessCentralPreparationSignals(
   ];
 }
 
+/** Opening a low-cost information engine is independent of accessing cards.
+ * Do not pursue it through unknown ICE, uncertain risky routes, or paid probes. */
+function runnerCanOpenPublicHqDiscardInformation(
+  evaluation: RunnerRunTargetEvaluation,
+): boolean {
+  return (
+    evaluation.targetServerId === "archives" &&
+    evaluation.accessServerId === "archives" &&
+    evaluation.runActionProjection.sourceKind === "basic_action" &&
+    evaluation.installedRunPayoff.opensPublicHqDiscardInformation === true &&
+    evaluation.pathPassability === "reachable" &&
+    evaluation.pathCost === 0 &&
+    evaluation.unknownUnrezzedIceCount === 0 &&
+    evaluation.routeQuote?.reachability === "guaranteed_access" &&
+    evaluation.routeQuote.fundingGap === 0
+  );
+}
+
 export function runnerCentralPressureHasMaterialMarginalValue(
   input: AiDecisionInput,
   evaluation: RunnerRunTargetEvaluation,
@@ -581,6 +599,7 @@ export function runnerCentralPressureHasMaterialMarginalValue(
   if (evaluation.accessTargetKind === "archives") {
     return (
       archiveServiceDevelopmentValue(input, evaluation.runActionProjection) > 0 ||
+      runnerCanOpenPublicHqDiscardInformation(evaluation) ||
       evaluation.programReserveRecovery !== undefined ||
       evaluation.hqInspection !== undefined ||
       archivesHasVisibleKnownAgenda(input) ||
@@ -1494,7 +1513,10 @@ export function buildRunnerCentralPressureSignals({
             deckTactic(input) === "archive_recovery";
           const serviceDevelopment =
             archiveServiceDevelopmentValue(input,evaluation.runActionProjection) > 0;
+          const publicHqDiscardInformation =
+            runnerCanOpenPublicHqDiscardInformation(evaluation);
           const concreteRunSetupAvailable =
+            publicHqDiscardInformation ||
             hqSuccessWindowRoute !== undefined ||
             lastCounterConversion !== undefined ||
             serviceDevelopment;
@@ -1533,6 +1555,7 @@ export function buildRunnerCentralPressureSignals({
                 if (
                   candidate.actionId === hqSuccessWindowRoute?.actionId ||
                   archiveServiceDevelopmentValue(input,candidate.runActionProjection) > 0 ||
+                  runnerCanOpenPublicHqDiscardInformation(candidate) ||
                   runnerLastCentralCounterConversion(input, candidate) !==
                     undefined ||
                   runPurposeForEvaluation(candidate) !== "information"
@@ -1704,6 +1727,7 @@ export function buildRunnerCentralPressureSignals({
               (evaluation.recommendation === "run_now" ||
                 evaluation.recommendation === "run_if_free" ||
                 directRunCanConvertNow ||
+                publicHqDiscardInformation ||
                 lastCounterConversion !== undefined ||
                 terminalRemoteUnreachableCentralLastChance) &&
               (evaluation.score > 0 ||
@@ -1761,10 +1785,12 @@ export function buildRunnerCentralPressureSignals({
                   ? ("P2" as const)
                   : lastCounterConversion
                     ? ("P3" as const)
-                    : evaluation.accessServerId === "archives" &&
-                        ["unknown", "fresh"].includes(evaluation.accessPayoff)
-                      ? ("P6" as const)
-                      : ("P4" as const),
+                    : publicHqDiscardInformation
+                      ? ("P4" as const)
+                      : evaluation.accessServerId === "archives" &&
+                          ["unknown", "fresh"].includes(evaluation.accessPayoff)
+                        ? ("P6" as const)
+                        : ("P4" as const),
             reachable:
               currentPressureRoute && !safetyBlocked && !forgoUnsafeRunCapacity,
             marginalValue:
@@ -1777,15 +1803,17 @@ export function buildRunnerCentralPressureSignals({
                         120 * lastCounterConversion.actionsDenied,
                         evaluation.score,
                       )
-                    : hqSuccessWindowRoute
-                      ? Math.max(320, evaluation.score)
-                      : knownAgendaFundingAvailable
+                    : publicHqDiscardInformation
+                      ? Math.max(100, evaluation.score)
+                      : hqSuccessWindowRoute
                         ? Math.max(320, evaluation.score)
-                        : preparedCentralValue !== undefined
-                          ? preparedCentralValue
-                          : evaluation.recommendation === "run_now"
-                            ? evaluation.score
-                            : Math.min(evaluation.score, 60)) +
+                        : knownAgendaFundingAvailable
+                          ? Math.max(320, evaluation.score)
+                          : preparedCentralValue !== undefined
+                            ? preparedCentralValue
+                            : evaluation.recommendation === "run_now"
+                              ? evaluation.score
+                              : Math.min(evaluation.score, 60)) +
               bestMultiRunRouteValue +
               (combinedArchiveRun && currentPressureRoute ? 60 : 0),
             evidenceCode:
@@ -1808,28 +1836,30 @@ export function buildRunnerCentralPressureSignals({
                             : recentSafetyAbort!.evidenceCode
                           : lastCounterConversion
                             ? `runner_last_central_counter_conversion:${evaluation.targetServerId}:${lastCounterConversion.sourceDefinitionId}`
-                            : knownNoPayoff
-                              ? `runner_central_pressure_known_no_current_payoff:${evaluation.targetServerId}`
-                              : !pressureCadence.routeAvailable
-                                ? pressureCadence.evidenceCode
-                                : hqSuccessWindowRoute
-                                  ? `runner_hq_success_window_setup:${hqSuccessWindowRoute.setup.sourceDefinitionId}`
-                                  : coverageSupport
-                                    ? coverageSupport.evidenceCode
-                                    : fundingSupport
-                                      ? fundingSupport.evidenceCode
-                                      : !informationKnownPathAdmitted
-                                        ? `runner_central_information_probe_known_path_not_admitted:${evaluation.targetServerId}`
-                                        : costlyInformationRunBelowHandBuffer
-                                          ? `runner_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
-                                          : !materialMarginalValue
-                                            ? `runner_central_pressure_below_material_value:${evaluation.targetServerId}`
-                                            : !currentPressureRoute
-                                              ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
-                                              : paidProbe
-                                                ? "runner_central_surplus_probe"
-                                                : (evaluation.evidence[0] ??
-                                                  "runner_run_target"),
+                            : publicHqDiscardInformation
+                              ? "runner_public_hq_discard_information_setup"
+                              : knownNoPayoff
+                                ? `runner_central_pressure_known_no_current_payoff:${evaluation.targetServerId}`
+                                : !pressureCadence.routeAvailable
+                                  ? pressureCadence.evidenceCode
+                                  : hqSuccessWindowRoute
+                                    ? `runner_hq_success_window_setup:${hqSuccessWindowRoute.setup.sourceDefinitionId}`
+                                    : coverageSupport
+                                      ? coverageSupport.evidenceCode
+                                      : fundingSupport
+                                        ? fundingSupport.evidenceCode
+                                        : !informationKnownPathAdmitted
+                                          ? `runner_central_information_probe_known_path_not_admitted:${evaluation.targetServerId}`
+                                          : costlyInformationRunBelowHandBuffer
+                                            ? `runner_central_pressure_requires_hand_buffer:${evaluation.targetServerId}`
+                                            : !materialMarginalValue
+                                              ? `runner_central_pressure_below_material_value:${evaluation.targetServerId}`
+                                              : !currentPressureRoute
+                                                ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
+                                                : paidProbe
+                                                  ? "runner_central_surplus_probe"
+                                                  : (evaluation.evidence[0] ??
+                                                    "runner_run_target"),
             ...(coverageSupport
               ? { supportNeedId: coverageSupport.gapId }
               : fundingSupport
@@ -1858,7 +1888,9 @@ export function buildRunnerCentralPressureSignals({
                         ...(hqSuccessWindowRoute
                           ? [hqSuccessWindowRoute.actionId]
                           : []),
-                        ...(lastCounterConversion ? [evaluation.actionId] : []),
+                        ...(lastCounterConversion || publicHqDiscardInformation
+                          ? [evaluation.actionId]
+                          : []),
                       ]),
                     ]
                 : [],
@@ -1991,7 +2023,10 @@ export function buildRunnerCentralPressureSignals({
                   );
                 const candidateLastCounterConversion =
                   runnerLastCentralCounterConversion(input, candidate);
+                const candidatePublicHqDiscardInformation =
+                  runnerCanOpenPublicHqDiscardInformation(candidate);
                 const opensConcreteSetupWindow =
+                  candidatePublicHqDiscardInformation ||
                   candidate.actionId === hqSuccessWindowRoute?.actionId ||
                   candidateLastCounterConversion !== undefined ||
                   archiveServiceDevelopmentValue(input,candidate.runActionProjection) > 0;
@@ -2029,6 +2064,7 @@ export function buildRunnerCentralPressureSignals({
                   !lacksDifferentialPayoff &&
                   (candidate.recommendation === "run_now" ||
                     candidate.recommendation === "run_if_free" ||
+                    candidatePublicHqDiscardInformation ||
                     candidateLastCounterConversion !== undefined ||
                     terminalRemoteUnreachableCentralLastChance) &&
                   (candidate.score > 0 ||

@@ -109,6 +109,7 @@ const cardCounterMessages: Partial<
   >
 > = {
   term: ["badgeTerm", "tooltipTerm"],
+  cam: ["badgeCam", "tooltipCam"],
   deus: ["badgeDeus", "tooltipDeus"],
   kludge: ["badgeKludge", "tooltipKludge"],
   drip: ["badgeDrip", "tooltipDrip"],
