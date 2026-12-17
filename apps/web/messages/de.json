@@ -331,6 +331,8 @@
       "requestUndo": "Zurücknahme anfragen",
       "hideMatchStatus": "Aktives Spiel: Status ausblenden",
       "showMatchStatus": "Aktives Spiel: Status einblenden",
+      "showTopbar": "NETGRID-Leiste einblenden",
+      "hideTopbar": "NETGRID-Leiste ausblenden",
       "cycleChronicle": "Spielchronik: {current}. Weiter zu {next}.",
       "chronicleWidths": {
         "off": "Aus",
