@@ -49,6 +49,8 @@ export type ChoicePresentationKey =
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
+  | "corp_paid_run_subroutine"
+  | "random_fort_or_jack_out"
   | "bad_publicity_trade_amount"
   | "runner_hardware_reserve_roll"
   | "runner_uninstall_two_programs"
@@ -250,6 +252,11 @@ export type ChoiceOption = {
     licenseTrashTargetCount?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Exact public same-encounter stopping alternative to this Corp payment. */
+    corpPaidRunDeclineOutcome?:
+      | "free_stop"
+      | "cheaper_paid_stop"
+      | "no_certified_stop";
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
     installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
@@ -417,6 +424,12 @@ export type ChoiceRequest = {
       area: "ice" | "root";
       index: number;
     }>;
+  };
+  corpPaidRunSubroutine?: {
+    runId: RunId;
+    fortId: ServerId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
   };
   printedFortAdvance?: {
     runId: RunId;

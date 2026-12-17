@@ -321,6 +321,15 @@ export function derivedFunctionSignals(
     if (subroutine.kind === "trash_program")
       signals.add("corp_ice.program_trash");
     if (subroutine.kind === "deflect_run") signals.add("run.corp_redirect");
+    if (subroutine.kind === "corp_pay_to_end_run")
+      signals.add("corp_ice.conditional_end_run");
+    if (subroutine.kind === "corp_pay_to_redirect_or_jack_out")
+      for (const signal of [
+        "run.corp_redirect",
+        "corp_ice.random_or_guessing",
+        "risk.random_outcome",
+      ])
+        signals.add(signal);
     if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
       for (const signal of [
         "corp_ice.end_run",

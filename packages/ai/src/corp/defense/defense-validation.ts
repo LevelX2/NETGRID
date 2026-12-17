@@ -1543,8 +1543,13 @@ function validDefenseChoiceResolution(
             "traceRulesProfile",
           ]),
         ) &&
-        r.kind === "subroutine_mode" &&
-        r.choiceSource === "printed_subroutine.mode" &&
+        ((r.kind === "subroutine_mode" &&
+          r.choiceSource === "printed_subroutine.mode") ||
+          (r.kind === "corp_paid_run_subroutine" &&
+            r.choiceSource === "printed_subroutine.corp_paid_run" &&
+            (r.selectedOptionId === "pay" ||
+              r.selectedOptionId === "decline") &&
+            r.traceBidCredits === undefined)) &&
         [r.choiceId, r.sourceIceInstanceId, r.selectedOptionId].every(
           nonEmptyString,
         ) &&

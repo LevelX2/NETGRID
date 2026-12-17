@@ -155,6 +155,24 @@ export function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      const declineOutcome = option.metadata?.corpPaidRunDeclineOutcome;
+      const paidRoutineKind = option.metadata?.optionKind;
+      if (
+        choice.source === "printed_subroutine.corp_paid_run" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        option.id === "pay" &&
+        (paidRoutineKind === "corp_pay_to_end_run" ||
+          paidRoutineKind === "corp_pay_to_redirect_or_jack_out") &&
+        (declineOutcome === "free_stop" ||
+          declineOutcome === "cheaper_paid_stop" ||
+          declineOutcome === "no_certified_stop")
+      )
+        metadata = {
+          ...metadata,
+          optionKind: paidRoutineKind,
+          corpPaidRunDeclineOutcome: declineOutcome,
+        };
       if (
         choice.source === "runner_run_start.scored_tag_toll" &&
         playerViewSide === "runner" &&

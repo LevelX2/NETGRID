@@ -504,6 +504,27 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (optionPresentation(option) === "maintenance")
         return actionPresentationText(locale, "choicePrintedMaintenanceMode");
       return undefined;
+    case "corp_paid_run_subroutine":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.id === "pay" && typeof metadata?.creditCost === "number")
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: metadata.creditCost,
+          credits: creditLabel(metadata.creditCost),
+        });
+      return undefined;
+    case "random_fort_or_jack_out":
+      if (option.id === "jack_out")
+        return typeof metadata?.creditCost === "number" &&
+          metadata.creditCost > 0
+          ? actionPresentationText(locale, "choiceJackOutWithCost", {
+              amount: metadata.creditCost,
+              credits: creditLabel(metadata.creditCost),
+            })
+          : actionPresentationText(locale, "choiceJackOut");
+      if (option.id === "redirect")
+        return actionPresentationText(locale, "choiceRandomOtherFort");
+      return undefined;
     case "printed_subroutine_payment":
       return printedSubroutinePaymentOption(data);
     case "trace_start_boost":

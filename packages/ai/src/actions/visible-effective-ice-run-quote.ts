@@ -22,6 +22,8 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
+  corp_pay_to_end_run: true,
+  corp_pay_to_redirect_or_jack_out: true,
   corp_gain_credit: true,
   runner_lose_credits: true,
   runner_lose_actions: true,

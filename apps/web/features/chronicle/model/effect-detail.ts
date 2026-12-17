@@ -825,6 +825,35 @@ export function chronicleEffectDetail(
         : n("subroutineIndex")! + 1;
     const dieRoll = n("dieRoll");
     const damageType = s("damageType");
+    if (
+      subtype === "corp_pay_to_end_run" ||
+      subtype === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      const paid = known(
+        n("paidCredits") ?? en("paidCredits", "corpPaidRunSubroutinePrice"),
+      );
+      if (boolean(ep, "randomFortRedirected") === true)
+        return say(
+          "randomFortRedirected",
+          {
+            number,
+            server:
+              firstString(ep, ["selectedServerLabel", "selectedServerId"]) ??
+              t("server.newRemote"),
+            hasIce: boolean(ep, "randomFortHasIce") === true ? "yes" : "no",
+          },
+          "run",
+        );
+      if (boolean(ep, "randomFortRunnerJackOutChosen") === true)
+        return say("randomFortJackOut", { number }, "run");
+      if (boolean(ep, "randomFortRunnerChoiceOpened") === true)
+        return say("randomFortRunnerChoice", { number, paid }, "run");
+      if (boolean(ep, "corpPaidRunSubroutineOpened") === true)
+        return say("corpPaidRunChoice", { number, paid }, "run");
+      if (boolean(ep, "endedRun") === true || effect.endedRun === true)
+        return say("corpPaidRunEnd", { number, paid }, "run");
+      return say("corpPaidRunDeclined", { number }, "run");
+    }
     if (subtype === "deflect_run") {
       const redirected = boolean(ep, "deflectedRun") === true;
       const opened = boolean(ep, "deflectorChoiceOpened") === true;

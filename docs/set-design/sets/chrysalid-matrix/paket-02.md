@@ -13,6 +13,7 @@ Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-R003 | 1040 | `chrysalid_matrix_cm-r003` | Unendlicher Spaß / Infinity Jest | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r003.png) |
+| CM-C024 | 1024 | `chrysalid_matrix_cm-c024` | Sprachbox / Voicemail | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c024.png) |
 
 CM-R003: Der Begegnungsabzug von zwei Stärke endet mit der Begegnung. Die
 Kostenquote zählt verschiedene installierte Icebreaker-Titel, nicht die
@@ -33,3 +34,15 @@ Gesamtzahlung und die Quelle des Aufpreises in DE/EN/FR auf. Die isolierte
 Fehlervariante (+1 statt +2 bei einem Breakertitel) ließ beide
 entsprechenden Kostentests rot werden; sie wurde vor dem grünen Lauf
 zurückgenommen.
+
+CM-C024: Beide kostenpflichtigen Subroutinen bieten der Korp Zahlung
+oder Verzicht. Die erste bindet bei Zahlung nur die Runner-Wahl zwischen
+Ausstecken und einem deterministisch zufällig bestimmten anderen Fort.
+Auch ungerezztes äußerstes ICE wird nur angeflogen, nicht automatisch
+offengelegt oder ohne Rezfenster begegnet. Ohne ICE wird die Passage
+korrekt verarbeitet. Ein regulärer Rez fügt 1 Bad Publicity hinzu;
+eine temporäre Begegnung ohne Rez tut das nicht. Die Gegenprobe mit
+fälschlich leerem Zielfort scheiterte am nicht angeflogenen äußeren ICE
+und wurde rückgängig gemacht. Native KI-Fälle prüfen aus beiden Sichten
+Zahlung und Verzicht, Fortwechsel und Jack-out. Die Chronik zeigt
+Kosten, Fortwechsel und Ergebnis in DE/EN/FR.

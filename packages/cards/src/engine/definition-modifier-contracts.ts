@@ -810,6 +810,10 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: string;
     }
   | {
+      kind: "corp_pay_to_end_run" | "corp_pay_to_redirect_or_jack_out";
+      amount: number;
+    }
+  | {
       kind: "end_the_run_unless_runner_pays";
       amount: number;
       text: `*End the run unless Runner pays [${number}].`;

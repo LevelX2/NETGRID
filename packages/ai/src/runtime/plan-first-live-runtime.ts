@@ -84,6 +84,7 @@ import {
   reconcileSelectedRunnerCostPenaltySupportOrigin,
 } from "../runner/run-window/run-window-cost-continuation";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { resolvePlanBoundRunnerRandomFortChoice } from "../runner/run-window/run-window-random-fort";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
   resolvePlanBoundCorpArchivesToHqChoice,
@@ -256,6 +257,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRandomFortChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartExposureReview(
         schedulerContext,

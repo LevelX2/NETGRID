@@ -89,6 +89,7 @@ import {
 } from "./run-analysis/visible-run-hazards";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
   isVisibleRunnerCreditLossSubroutine,
   visibleRunnerCreditLossAmount,
@@ -841,11 +842,16 @@ function assessKnownRezzedIcePathBranch(
         (deflectorContext.visibleCorpCredits ?? visibleCorpBidCapacity) +
         (visibleCorpCreditsThroughPath - visibleCorpBidCapacity),
     };
-    const activeDeflectors = quote.subroutines.filter((subroutine) =>
-      visibleDeflectorSubroutineCanResolve(
-        subroutine,
-        deflectorContextAtEncounter,
-      ),
+    const activeDeflectors = quote.subroutines.filter(
+      (subroutine) =>
+        visibleDeflectorSubroutineCanResolve(
+          subroutine,
+          deflectorContextAtEncounter,
+        ) ||
+        visibleCorpPaidRunSubroutineCanResolve(
+          subroutine,
+          deflectorContextAtEncounter.visibleCorpCredits,
+        ),
     );
     const accessPreservingBreakCount = endTheRunCount + activeDeflectors.length;
     const programProtectionSubroutines = quote.subroutines.filter(
