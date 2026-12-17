@@ -642,6 +642,20 @@ export function selectedChoicesForDecision(
       "bound_counter_sabotage",
     );
   }
+  if (input.side === "runner" && choice.source === "runner_start.connection_upkeep") {
+    const tag=selectableOptions.find(o=>o.id==="take_tag" && o.metadata?.optionKind==="take_tag" && o.metadata.amount===1);
+    const known=input.playerView.own.rig??[];
+    const connections=selectableOptions.flatMap(o=>{
+      const target=known.find(c=>c.instanceId===o.value && c.known && c.type==="resource" &&
+        c.subtypes?.includes("connection") && c.definitionId===o.metadata?.targetDefinitionId);
+      return target && o.id===`trash:${target.instanceId}` && o.metadata?.optionKind==="trash_connection" ? [{option:o,target}] : [];
+    }).sort((a,b)=>(a.target.cost??0)-(b.target.cost??0) || a.option.id.localeCompare(b.option.id));
+    if (!tag || connections.length+1!==selectableOptions.length)
+      throw unresolvedChoiceFailure(input,action,"Bind the public tag and exact installed Connections.");
+    const preferTrash=input.playerView.own.tags===0 && input.playerView.opponent.credits>=2;
+    return validatedChoiceSelection(input,action,choice,selectableOptions,
+      [preferTrash && connections[0] ? connections[0].option.id : tag.id],"runner_connection_upkeep_bound");
+  }
   if (choice.source === "runner_start.ordered_program_upkeep") {
     const option = chooseOrderedProgramUpkeep(input, selectableOptions);
     if (!option)

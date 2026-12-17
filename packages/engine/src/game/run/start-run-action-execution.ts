@@ -4,6 +4,10 @@ import {
   markRunnerEndRunPairRunStarted,
 } from "./runner-end-run-pair";
 import {
+  assertRunnerDistinctFortProgrammeRun,
+  consumeRunnerDistinctFortProgrammeRun,
+} from "./runner-distinct-fort-programme";
+import {
   isCardDefinitionId,
   type CardInstanceId,
   type GameState,
@@ -61,6 +65,11 @@ export function executeStartRunAction(
     ServerId,
     "new_remote"
   >;
+  const distinctFortRun = assertRunnerDistinctFortProgrammeRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
   assertRunStartEligible(host.state, serverId);
   const flags = host.turn.ensureRunnerTurnFlags();
   const endTurnRunPair = bindRunnerEndRunPairRun(
@@ -153,10 +162,15 @@ export function executeStartRunAction(
   }
   if (endTurnRunPair) {
     markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
+  } else if (distinctFortRun) {
+    consumeRunnerDistinctFortProgrammeRun(host.state, legalAction, serverId);
   } else if (requiredInstallRun) {
     completeRequiredInstallRun(host.state);
   } else if (legalAction.payload?.bonusRunNoClick === true) {
-    if (legalAction.payload?.multiServerSuccessSequenceRun !== true) {
+    if (
+      legalAction.payload?.multiServerSuccessSequenceRun !== true &&
+      !distinctFortRun
+    ) {
       flags.bonusRunPending = false;
       flags.successfulRunExtraRunPending = false;
       if (bodyweightExtraRunPending)

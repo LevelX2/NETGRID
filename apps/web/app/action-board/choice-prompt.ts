@@ -561,6 +561,8 @@ export function choicePromptPresentationLabel(
         "choicePromptEncounterAugmentation",
         { amount: encounterAugmentationAmount(choice) },
       );
+    case "runner_connection_upkeep":
+      return actionPresentationText(locale,"choiceConnectionUpkeepPrompt");
     case "scored_agenda_host_operations":
       return actionPresentationText(locale,"choicePromptScoredAgendaHostOperations",{
         amount:choice.maxSelections,

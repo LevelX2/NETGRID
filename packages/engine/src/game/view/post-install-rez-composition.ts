@@ -110,6 +110,7 @@ const FAMILIES = {
   runnerDiscardPriceInspection: "local",
   runnerStartPrivateInspection: "local",
   runnerStartBoardIncome: "local",
+  runnerConnectionRunProgramme: "local",
   runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
   scoreRestriction: "static",

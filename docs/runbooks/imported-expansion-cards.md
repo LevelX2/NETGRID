@@ -287,15 +287,14 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 [Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
 
-### Chrysalid Matrix: 6 offen
+### Chrysalid Matrix: 5 offen
 
-68 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+69 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
 | CM-R022 | Markus, Apprentice Sysop              | G      | Stärkemarker als Preis; Run ohne Stehlen/Trashen, Zugriff-ICE durch Korp gratis installieren/rezzen.                     |
-| CM-R024 | Headmaster, Wilson Memorial Academy   | G      | Drei Runs auf drei verschiedenen Forts und Connection-Unterhalt als gemeinsame fortsetzbare Sequenz.                     |
 | CM-R025 | Jayne, Apprentice Cynic               | E      | Ressourcentrash als Runpreis, Remote-only und Nichttrashen; bedingten HQ-Blick anbinden.                                 |
 | CM-R027 | Mateo, Apprentice Incompetent         | E      | Hardware als Runpreis und gezieltes Verbot von Schaden-Subroutinenbrüchen; Leavetrigger mit zwei Schadensarten.          |
 | CM-R028 | Rusty, Apprentice Vandal              | G      | Permanente Handgrößenreduktion als Preis und gebundener Gratis-Trash einschließlich normalerweise untrashbarer Karten.   |

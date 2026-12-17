@@ -89,6 +89,7 @@ const ENGINE_KEY_LIST = [
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
@@ -295,6 +296,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "normalAdvanceReward",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerDiscardHardwareSalvage",
@@ -1273,6 +1275,19 @@ export function assertCardSpecContract(spec: CardSpec): void {
       rule.visibility !== "public"
     )
       invalid(path, "invalid public root trash price test");
+  }
+  if (engine.runnerConnectionRunProgramme !== undefined) {
+    const path = "$cardSpec.engine.runnerConnectionRunProgramme";
+    const rule = closedObject(engine.runnerConnectionRunProgramme,new Set([
+      "capabilityKey","addressability","kind","tagAmount","connectionsPerCredit",
+      "playClicks","playCredits","runActions","limit","visibility",
+    ]),path);
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.kind !== "connection_upkeep_distinct_fort_runs" ||
+      rule.tagAmount !== 1 || rule.connectionsPerCredit !== 2 ||
+      rule.playClicks !== 2 || rule.playCredits !== 1 || rule.runActions !== 3 ||
+      rule.limit !== "once_per_turn_by_title" || rule.visibility !== "public")
+      invalid(path,"requires a public Runner Connection upkeep and three distinct paid runs with exact printed parameters");
   }
   if (engine.runnerStartPrivateInspection !== undefined) {
     const path = "$cardSpec.engine.runnerStartPrivateInspection";

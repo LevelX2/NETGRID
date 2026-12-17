@@ -1,3 +1,4 @@
+import { RUNNER_CONNECTION_UPKEEP } from "../turn/runner-connection-programme";
 import {
   LOCAL_INSTALL_DIE_ADVANCE,
   resolveCorpLocalInstallAdvance,
@@ -27,6 +28,12 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (choice.source === RUNNER_CONNECTION_UPKEEP) {
+    host.turn.resolveRunnerConnectionUpkeep(state,legalAction,playerAction);
+    if (!state.pendingChoice)
+      host.turn.resumeRunnerStartOfTurnOrdering(state,legalAction);
+    return true;
+  }
   if (choice.source === LOCAL_INSTALL_DIE_ADVANCE) {
     resolveCorpLocalInstallAdvance(state, legalAction, playerAction);
     return true;

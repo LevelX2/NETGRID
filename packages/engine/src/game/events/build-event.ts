@@ -1,3 +1,4 @@
+import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
 import { archiveServicePublicEvent } from "../state/archive-service";
 import { publicCorpHqDiscardReceipts } from "../counters/faceup-corp-hq-discards";
 import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
@@ -327,6 +328,7 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...runnerConnectionProgrammePublicContext(legalAction),
     ...archiveServicePublicEvent(previousState,state,legalAction),
     ...publicCorpHqDiscardReceipts(state),
     ...publicCreditGainContext(previousState, state, legalAction),

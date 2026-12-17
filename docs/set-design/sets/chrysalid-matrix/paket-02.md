@@ -260,6 +260,7 @@ vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.
 | CM-C011 | 1011 | `chrysalid_matrix_cm-c011` | Die Faust im Glas / A Fist in the Jar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c011.png) |
 | CM-R013 | 1050 | `chrysalid_matrix_cm-r013` | Fest verdrahtet / Hardwired Customization | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png) |
 | CM-R021 | 1058 | `chrysalid_matrix_cm-r021` | Aubrey, Cowboy in Ausbildung / Aubrey, Apprentice Cowboy | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r021.png) |
+| CM-R024 | 1061 | `chrysalid_matrix_cm-r024` | Schulleiter der Wilson Memorial Academy / Headmaster, Wilson Memorial Academy | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r024.png) |
 
 CM-R013: Eine zusätzliche, an die installierte Quelle gebundene
 Run-Aktion je Runner-Zug. Sie hat kein eigenes Ausgabenlimit und
@@ -288,3 +289,15 @@ oder zwei zukünftige Aktionsschulden. Nach einem spielentscheidenden
 ersten Run wird kein zweiter gestartet. Run-Steuer und -Sperren
 werden pro Run neu geprüft. Eine noch mögliche R013-Pflichtaktion
 liegt vor dem Aubrey-Zugendfenster.
+
+CM-R024: Beim Zugbeginn muss der Runner eine tatsächlich
+installierte Connection trashen oder die Korp gibt ihm einen Tag.
+Erst danach wird der Creditgewinn aus den verbliebenen Connections
+bestimmt. Das Programm kostet zwei Aktionen und einen Credit.
+Drei echte Runs binden je ein bisher ungenutztes Fort an den
+Zugzähler, auch wenn die Korp vorübergehend Priorität hat.
+Blockiert ein bereits bestehender Glasmarker die drei verschiedenen
+Ziele, entsteht kein bezahltes Angebot. Wird der Marker durch den
+ersten der drei Runs erzeugt, bleiben dessen Folgen bestehen und
+die unerfüllbaren übrigen Runs verfallen explizit ohne weitere
+Aktion oder zusätzlichen Creditverbrauch.

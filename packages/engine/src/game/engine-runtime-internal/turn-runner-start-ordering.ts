@@ -1,3 +1,4 @@
+import { connectionProgrammeRule } from "../turn/runner-connection-programme";
 import { runnerHardwareReserveRollRule } from "../turn/runner-hardware-reserve-roll";
 import { territoryUpkeepDue } from "../turn/runner-territory";
 import { runnerStartInspectionRepresentative } from "../turn/runner-start-private-inspection";
@@ -71,6 +72,7 @@ export function hasAdditionalRunnerStartOfTurnPath(
     definitionFor(state, sourceId).id,
   );
   if (
+    connectionProgrammeRule(state,sourceId) ||
     implementation?.runnerStartBoardIncome ||
     runnerStartInspectionRepresentative(state, sourceId)
   )

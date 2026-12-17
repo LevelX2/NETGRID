@@ -1,3 +1,6 @@
+import { activateRunnerDistinctFortProgramme,forfeitRunnerDistinctFortProgramme } from "../run/runner-distinct-fort-programme";
+import { FORFEIT_DISTINCT_FORT_PROGRAMME,RUNNER_DISTINCT_FORT_PROGRAMME } from "../turn/runner-connection-programme";
+import { availableRunnerRunStartCredits,runDurationPaymentHost } from "../run/run-duration-payment";
 import { payForRdMaintenanceSearch } from "../corp/scored-agenda/paid-rd-maintenance-search";
 import { resolveRunnerCyberPsychosisRemoval } from "../turn/runner-cyber-psychosis";
 import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
@@ -149,6 +152,16 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.runnerAbility === RUNNER_DISTINCT_FORT_PROGRAMME) {
+    activateRunnerDistinctFortProgramme(state,legalAction,()=>host.actions.spendClick(state,"runner"),
+      amount=>host.credits.spend(state,"runner",amount));
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === FORFEIT_DISTINCT_FORT_PROGRAMME) {
+    forfeitRunnerDistinctFortProgramme(state,legalAction,
+      availableRunnerRunStartCredits(runDurationPaymentHost(state)));
+    return handled(legalAction);
+  }
   if (payForRdMaintenanceSearch(state, legalAction)) return handled(legalAction);
   if (legalAction.payload?.corpRootSupportMode !== undefined) {
     if (!host.resolveRootSupportAction) throw Error("corp_root_support_owner_missing");

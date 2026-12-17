@@ -813,6 +813,10 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
+    case "runner_connection_upkeep":
+      return option.id==="take_tag"
+        ? actionPresentationText(locale,"choiceConnectionUpkeepTag")
+        : actionPresentationText(locale,"choiceConnectionUpkeepTrash",{card:cardTitle??option.label});
     case "scored_agenda_host_operations": {
       const zone = metadata?.optionKind;
       const position = metadata?.amount;
