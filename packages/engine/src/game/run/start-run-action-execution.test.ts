@@ -53,7 +53,11 @@ function action(
     type: "start_run",
     label: "Run HQ",
     side: "runner",
-    source: "game_rule",
+    source:
+      payload.runOnlyAction === true &&
+      typeof payload.runOnlyActionSourceCardId === "string"
+        ? payload.runOnlyActionSourceCardId
+        : "game_rule",
     stateVersion: 10,
     timingPoint: "runner_action.main",
     costs: [],
@@ -288,6 +292,26 @@ describe("start-run-action-execution", () => {
       spent: 0,
     });
     expect(calls).toEqual(["pay_tax:0", "spend_click", "start:hq:start_run"]);
+  });
+
+  it("rejects a run-only offer attributed to the wrong installed source before any payment", () => {
+    const gameState = state();
+    const calls: string[] = [];
+    const quote = action({
+      serverId: "hq",
+      runOnlyAction: true,
+      runOnlyActionSourceCardId: "wilson_1",
+      runStartTaxCredits: 1,
+    });
+    expect(() =>
+      handleStartRunActionExecution(hostFor(gameState, calls), {
+        ...quote,
+        source: "game_rule",
+      }),
+    ).toThrow("Die Quelle dieser Run-Aktion ist nicht installiert.");
+    expect(calls).toEqual([]);
+    expect(gameState.runner.clicks).toBe(3);
+    expect(gameState.run).toBeUndefined();
   });
 
   it("preserves run-only source exhaustion and run-start-tax delegation", () => {
