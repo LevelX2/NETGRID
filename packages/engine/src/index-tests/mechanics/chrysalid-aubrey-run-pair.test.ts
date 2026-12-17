@@ -206,8 +206,22 @@ it("the actual end-turn Connection return still triggers Private Kelp Tank's dep
   const first = driveAubreyRun(
     aubreyLaunch(aubreyActivate({ ...f, state: installed })),
   );
-  const done = driveAubreyRun(aubreyLaunch(first));
+  let done = driveAubreyRun(aubreyLaunch(first));
   expect(done.runner.grip).toContain(f.source);
+  // A full Grip can suspend the observed resource departure during the
+  // ordinary turn-end discard. Its reaction must survive that new choice.
+  if (done.pendingChoice?.source === "discard_phase") {
+    const discard = done.pendingChoice;
+    const ids = discard.options
+      .filter((o) => o.selectable !== false && o.value !== f.source)
+      .slice(0, discard.minSelections)
+      .map((o) => o.id);
+    done = apply(
+      done,
+      offer(done, "runner", (a) => a.type === "resolve_choice"),
+      { choiceId: discard.choiceId, selectedOptionIds: ids },
+    );
+  }
   expect(done.runner.heap).toContain(kelp);
   expect(done.runner.rig.resources).not.toContain(kelp);
   expect(runnerActionDebtPending(done)).toBe(1);
