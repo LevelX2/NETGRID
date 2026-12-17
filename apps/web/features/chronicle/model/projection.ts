@@ -129,6 +129,13 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
+  if (payload.paidBreakerReactionWindow === true ||
+      payload.paidBreakerReactionDeclined === true ||
+      payload.paidBreakerCountertracePlayed === true ||
+      payload.paidBreakerCountertraceSettled === true ||
+      payload.paidBreakerCountertraceCleanupSourceDefinitionId !== undefined)
+    return false;
+
   if (typeof payload.territoryUpkeepResult === "string") return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (

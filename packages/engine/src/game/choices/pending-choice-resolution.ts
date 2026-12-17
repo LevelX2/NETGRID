@@ -1,3 +1,4 @@
+import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
 import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
 import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
 import {
@@ -175,6 +176,16 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE) {
+    if (!host.run.resolvePaidBreakerCountertraceChoice)
+      throw new MissingChoiceResolverError(PAID_BREAK_COUNTERTRACE);
+    host.run.resolvePaidBreakerCountertraceChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (
     state.pendingChoice?.source === INSTALLED_ICE_SWAP_SOURCE ||
     state.pendingChoice?.source === SWAPPED_ICE_OPTIONAL_REZ_SOURCE

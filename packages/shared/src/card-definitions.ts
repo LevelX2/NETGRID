@@ -57,6 +57,7 @@ export type TraceSuccessEffect =
       type: "trash_runner_resource_and_add_tag";
       targetCardInstanceId: CardInstanceId;
     }
+  | { type: "prevent_first_paid_break" }
   | { type: "none" };
 
 export type SubroutineType =

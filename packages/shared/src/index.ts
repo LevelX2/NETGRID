@@ -733,3 +733,7 @@ export {
 export { sanitizeAiDecisionDebug } from "./ai-decision-sanitizer";
 
 export * from "./lobby-options";
+export {
+  PAID_BREAK_COUNTERTRACE_SOURCE,
+  type PaidBreakCountertraceChoiceQuote,
+} from "./paid-break-countertrace-choice";

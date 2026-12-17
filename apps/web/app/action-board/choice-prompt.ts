@@ -446,6 +446,8 @@ export function choicePromptPresentationLabel(
         "choicePromptEncounterAugmentation",
         { amount: encounterAugmentationAmount(choice) },
       );
+    case "paid_break_countertrace":
+      return actionPresentationText(locale, "choicePromptPaidBreakCountertrace");
     case "printed_subroutine_mode":
       return actionPresentationText(
         locale,

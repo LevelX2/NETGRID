@@ -1,3 +1,4 @@
+import { settlePaidBreakerCountertrace } from "./paid-break-countertrace";
 import { isSupportedTraceSuccessEffect } from "../trace/trace-success-effect-validation";
 import { applyV181SuccessfulRunCounterTriggers } from "./run-end-counter-triggers";
 import type {
@@ -322,6 +323,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           subroutineCount,
           breakerId,
           subroutineTypes,
+          subroutineIndexes,
         ) =>
           host.effects.breakSubroutineCostBreakdown(
             state,
@@ -329,6 +331,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             subroutineCount,
             breakerId,
             subroutineTypes,
+            subroutineIndexes,
           ),
       },
       callbacks: {
@@ -797,6 +800,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         host.callbacks.applyRunnerForgoNextAction(state),
       trashRunnerInstalledProgram: (cardId) =>
         host.zones.trashRunnerInstalledProgram(state, cardId),
+      trashEncounteredCorpIceForCountertrace: (cardId) =>
+        host.zones.trashCorpInstalledCardToArchives(state, cardId),
     });
   }
 
@@ -838,6 +843,21 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
     legalAction?: LegalAction,
   ): EncounterPrintedEffectHost {
     return encounterPrintedEffectHost(state, {
+      settlePaidBreakerCountertrace: (trace, successful, action) =>
+        settlePaidBreakerCountertrace(
+          state,
+          trace,
+          successful,
+          action,
+          (paid, prevented) =>
+            host.callbacks.resumePaidRunnerBreakerAction(
+              state,
+              paid,
+              prevented !== undefined
+                ? { preventedSubroutineIndex: prevented }
+                : {},
+            ),
+        ),
       addCardCounter: (cardId, counterType, amount) =>
         host.counters.addCardCounter(state, cardId, counterType, amount),
       addCorpTraceCounterPoolCounters: () =>
@@ -1185,6 +1205,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       },
       cleanup: {
         cleanupEmptyRemotes: () => host.zones.cleanupEmptyRemotes(state),
+        trashEncounteredCorpIceForCountertrace: (cardId) =>
+          host.zones.trashCorpInstalledCardToArchives(state, cardId),
         resolveRunnerInstalledProgramTrash: (cardId, source, legalAction) => {
           if (
             host.choices.openRunnerInstalledTrashPreventionWindow(

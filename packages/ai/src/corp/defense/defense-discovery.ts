@@ -1,3 +1,4 @@
+import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
 import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
@@ -1002,6 +1003,7 @@ export function buildCorpDefenseNeeds({
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
+      ...corpPaidBreakCountertraceSignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(

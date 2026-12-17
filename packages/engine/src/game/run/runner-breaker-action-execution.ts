@@ -1,3 +1,5 @@
+import { quotePreventedPaidBreakRetry } from "../../ability-engine/break-subroutine-cost-modifiers";
+import { openPaidBreakerCountertrace } from "./paid-break-countertrace";
 import type {
   CardDefinition,
   CardInstance,
@@ -74,6 +76,8 @@ export type RunnerBreakerActionExecutionHost = {
       options?: {
         costAlreadyPaid?: boolean;
         skipAardvarkInterception?: boolean;
+        skipPaidBreakerCountertrace?: boolean;
+        preventedSubroutineIndex?: number;
       },
     ) => {
       paid: boolean;
@@ -139,6 +143,8 @@ export type RunnerBreakerActionExecutionResult = {
 type RunnerBreakerActionExecutionOptions = {
   costAlreadyPaid?: boolean;
   skipAardvarkInterception?: boolean;
+  skipPaidBreakerCountertrace?: boolean;
+  preventedSubroutineIndex?: number;
   skipInitialUseTracking?: boolean;
 };
 
@@ -152,6 +158,7 @@ export function handleRunnerBreakerActionExecution(
 export function resumePaidRunnerBreakerAction(
   host: RunnerBreakerActionExecutionHost,
   legalAction: LegalAction,
+  countertrace?: { preventedSubroutineIndex?: number },
 ): void {
   const result = handleRunnerBreakerActionExecutionWithOptions(
     host,
@@ -160,6 +167,9 @@ export function resumePaidRunnerBreakerAction(
       costAlreadyPaid: true,
       skipAardvarkInterception: true,
       skipInitialUseTracking: true,
+      ...(countertrace
+        ? { skipPaidBreakerCountertrace: true, ...countertrace }
+        : {}),
     },
   );
   if (!result.handled)
@@ -337,6 +347,12 @@ function executeBreakSubroutineAction(
         ...(options.skipAardvarkInterception
           ? { skipAardvarkInterception: true }
           : {}),
+        ...(options.skipPaidBreakerCountertrace
+          ? { skipPaidBreakerCountertrace: true }
+          : {}),
+        ...(options.preventedSubroutineIndex !== undefined
+          ? { preventedSubroutineIndex: options.preventedSubroutineIndex }
+          : {}),
       },
     );
     if (multiBreak.paid && !options.skipInitialUseTracking) {
@@ -345,11 +361,22 @@ function executeBreakSubroutineAction(
     }
     if (!multiBreak.resolved || multiBreak.suspended) return;
     for (const subroutineIndex of legalAction.subroutineIndexes ?? []) {
+      if (subroutineIndex === options.preventedSubroutineIndex) continue;
       recordBrokenSubroutineBreaker(host, breakerId, subroutineIndex);
       recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
     }
+    const anyBreakSucceeded = (legalAction.subroutineIndexes ?? []).some(
+      (index) => index !== options.preventedSubroutineIndex,
+    );
+    if (!anyBreakSucceeded) return;
     recordFortBoundBreakerUse(host, breakerId, breakAbility, true);
-    recordBreakerSpecialEffects(host, breakerId, breakAbility, legalAction);
+    recordBreakerSpecialEffects(
+      host,
+      breakerId,
+      breakAbility,
+      legalAction,
+      options.preventedSubroutineIndex,
+    );
     recordNextSentryFreeBreakIfEarned(host, breakerId, breakAbility);
     returnSourceToGripOnSuccess(host, breakerId, breakAbility, legalAction);
     if (breakAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
@@ -371,13 +398,16 @@ function executeBreakSubroutineAction(
       legalAction,
     );
   if (legalAction.payload?.nextSentryFreeBreak === true) {
-    resolveNextSentryFreeBreakAction(
-      host,
-      breakerId,
-      Number(legalAction.payload?.subroutineIndex),
-      currentSubroutine,
-      legalAction,
-    );
+    if (
+      !resolveNextSentryFreeBreakAction(
+        host,
+        breakerId,
+        Number(legalAction.payload?.subroutineIndex),
+        currentSubroutine,
+        legalAction,
+      )
+    )
+      return;
     if (breakerId) recordNoisyIcebreakerUse(host, breakerId, legalAction);
     if (breakerId) {
       recordRunEndBreakerCreditAward(host.state, breakerId, breakAbility);
@@ -430,6 +460,13 @@ function executeBreakSubroutineAction(
     );
     return;
   }
+  const selectedIndex = Number(legalAction.payload?.subroutineIndex);
+  if (
+    !options.skipPaidBreakerCountertrace &&
+    openPaidBreakerCountertrace(host.state, legalAction, [selectedIndex])
+  )
+    return;
+  if (options.preventedSubroutineIndex === selectedIndex) return;
   if (breakerId) {
     if (
       icebreakerAbilityHasSpecialEffect(breakAbility, "random_break_or_damage")
@@ -537,6 +574,7 @@ function recordBreakerSpecialEffects(
   breakerId: CardInstanceId,
   breakAbility: RuntimeIcebreakerAbility | undefined,
   legalAction: LegalAction,
+  preventedSubroutineIndex?: number,
 ): void {
   for (const effect of breakAbility?.specialEffects ?? []) {
     switch (effect.kind) {
@@ -546,7 +584,10 @@ function recordBreakerSpecialEffects(
       case "strength_bonus_per_successful_break_this_run":
         for (
           let index = 0;
-          index < (legalAction.subroutineIndexes?.length ?? 1);
+          index <
+          (legalAction.subroutineIndexes?.filter(
+            (index) => index !== preventedSubroutineIndex,
+          ).length ?? 1);
           index++
         )
           host.tracking.recordSnowballBreakUsage(breakerId);
@@ -620,7 +661,7 @@ function resolveNextSentryFreeBreakAction(
   subroutineIndex: number,
   subroutine: Subroutine,
   legalAction: LegalAction,
-): void {
+): boolean {
   const run = host.run.currentRun();
   if (!breakerId) throw new Error("Free-Break-Quelle fehlt.");
   if (run.phase !== "encounter_ice" || !run.encounteredIceId)
@@ -648,8 +689,23 @@ function resolveNextSentryFreeBreakAction(
     trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
   )
     throw new Error("Diese Subroutine ist bereits erledigt.");
-  if ((legalAction.costs[0]?.credits ?? 0) !== 0)
+  const retryCredits =
+    quotePreventedPaidBreakRetry(host.state, run.encounteredIceId, [
+      subroutineIndex,
+    ])?.amount ?? 0;
+  if (
+    (legalAction.costs[0]?.credits ?? 0) !== retryCredits ||
+    (legalAction.payload?.paidBreakRetryCredits ?? 0) !== retryCredits
+  )
     throw new Error("Free-Break-Kosten sind nicht mehr gueltig.");
+  if (retryCredits) {
+    const payment = host.payment.spendRunnerRunCredits(
+      retryCredits,
+      breakerId,
+      legalAction,
+    );
+    if (!payment.paid) return false;
+  }
   host.effects.executeEffectCommands([
     { type: "break_subroutine", subroutineIndex },
   ]);
@@ -675,6 +731,7 @@ function resolveNextSentryFreeBreakAction(
     sourceDefinitionId: host.cards.definitionFor(breakerId).id,
     subroutineId: subroutine.id,
   };
+  return true;
 }
 
 function recordNextSentryFreeBreakIfEarned(

@@ -1,5 +1,7 @@
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
+import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
 import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
@@ -2154,6 +2156,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedCorpPaidRunSubroutineOptions(input, action, currentPortfolio),
       "corp_paid_run_subroutine",
+    );
+  if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
+    return resolved(
+      boundCorpPaidBreakCountertraceOption(input, action, choice, currentPortfolio),
+      "corp_paid_break_countertrace",
     );
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(

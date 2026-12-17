@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 32,
+  "setRevision": 33,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -51,7 +51,8 @@
     "chrysalid_matrix_cm-r036",
     "chrysalid_matrix_cm-r003",
     "chrysalid_matrix_cm-c024",
-    "chrysalid_matrix_cm-c019"
+    "chrysalid_matrix_cm-c019",
+    "chrysalid_matrix_cm-c037"
   ],
   "assets": [
     {
@@ -783,6 +784,21 @@
       "width": 724,
       "height": 2172,
       "prompt": "ONE full-bleed very tall, narrow portrait illustration, target 350:964 or 1:3 aspect, for an original mid-1990s fictional cyberpunk tabletop Code Gate. If you have to output standard 2:3 portrait, place ALL narrative in the middle 36% of its width; sides will be cut off. A battered mechanical stage-god made from antique brass phone relays, scaffold scraps and copper puppet wire looms in profile over a tiny gate arch. Its SINGLE claw hangs directly above two tumbling solid dice marked by small ordinary recessed pips only, with the narrow gate throat stacked immediately below, all aligned on the same slender vertical axis. Use hands-on old optical-effects miniature photography / handmade foamboard diorama, obvious modeling seams and patina, grainy between brass and oxidized cyan, strong depth, glow from a sodium torch, shot from low in a deep narrow trench. No human, no smooth computer-gloss robot and no cyber UI. Above the claw at upper edge keep the continuous scaffold and atmosphere carrying into scene, no stripe; decisive claw and dice well below y20%, middle x34–66%, y35–72% with the miniature arch extending lower. Allow far edges only atmospheric support rails. No lettering, drawn numerals, logos, caption, signage, card frame, cost icon, border, watermark or copy of an existing card image."
+    },
+    {
+      "id": "cm-c037",
+      "cardId": "card:cm-c037",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c037",
+      "title": {
+        "de": "Gezielte Spannungsspitze",
+        "en": "Selective Power Spike"
+      },
+      "file": "chrysalid_matrix_cm-c037.png",
+      "sha256": "c1d88429df6fb1f1cd9c25e1594ad6d403de17c5781065b4ae26f78d06b100fb",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Create ONE original untitled artwork only, landscape 16:9, for a mid-1990s cyberpunk tabletop card. Overhead oblique macro: an industrial operations clerk's arm comes from the right, insulated hand pinches a single ceramic bridge lead into the first of a small row of half-ejected analog breaker plugs; one bright contact arcs and blackens ONLY that first plug. Other plugs visibly remain visibly separate and untouched, no explosions, no people visible besides that hand/forearm. Low light with strong small-print silhouette: glowing plug, grasping fingers and plug bank tightly together in center x28–72%, y32–75%, reserve the top 24% for the scene's natural shadowed bakelite rails and bench hardware receding into distance, never an empty stripe. Early underground technical scratchboard over charcoal plus dry vermilion and white: engraved gouges and crosshatch, almost black, one warm-white flash and a concentrated vermilion hotspot, tactile imperfect black tablet; no high-gloss 3D. The real 676×528 card window cover-crops side edges, so don't depend on edges for the action. NO typography, digits, markings imitating text, labels, logos, interface graphics, borders, frame or watermark. Invent the scene and do not imitate published card artwork."
     }
   ]
 }

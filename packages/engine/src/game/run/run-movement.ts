@@ -579,7 +579,12 @@ function movePastCurrentIcePosition(
     };
   }
   clearEncounterTemporaryTraceCredits(run, legalAction);
-  cleanupEncounterIceStrength(state, legalAction);
+  cleanupEncounterIceStrength(
+    state,
+    legalAction,
+    host.encounter.encounterResolutionHost().callbacks
+      ?.trashEncounteredCorpIceForCountertrace,
+  );
   const passedIceFollowups = removedEncounter
     ? {}
     : passedIceFollowupMarkersForCurrentIce(
@@ -1049,7 +1054,9 @@ function fortPassFollowupsForPassedIce(
   const passedIce = host.state.cardInstances[passedIceId];
   const passedIceLifecycle =
     passedIce?.rezzed === true ||
-    isBoundTemporaryEncounterIce(host, passedIceId)
+    (passedIce?.zone.side === "special" &&
+      passedIce.zone.zone === "set_aside" &&
+      isBoundTemporaryEncounterIce(host, passedIceId))
       ? fortRunWindowImplementationForCard(
           host,
           passedIceId,

@@ -1170,6 +1170,15 @@ export type CardRunEncounterInterventionImplementation =
       timing: "after_corp_rezzes_upgrade_or_node_before_effect";
       cost: { kind: "credit"; amount: 0 };
       visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "paid_break_prevention_trace";
+      timing: "after_paid_icebreaker_break";
+      traceStrengthMultiplier: number;
+      retryAdditionalCreditCost: number;
+      corpActionDebt: number;
+      limit: "once_per_run_per_title";
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     };
 
 export type CardRunnerEventLongtailImplementation =

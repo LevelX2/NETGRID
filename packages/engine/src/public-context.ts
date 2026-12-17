@@ -48,6 +48,31 @@ export function publicContextForAction(
     };
   }
   const context: Record<string, unknown> = {};
+  for (const key of [
+    "paidBreakerReactionWindow",
+    "paidBreakerReactionDeclined",
+    "paidBreakerContinued",
+    "paidBreakerCompletedIndexes",
+    "paidBreakerCountertracePlayed",
+    "paidBreakerCountertraceSourceDefinitionId",
+    "paidBreakerCountertraceIceDefinitionId",
+    "paidBreakerCountertracePlayCredits",
+    "paidBreakerCountertraceIndex",
+    "paidBreakerCountertraceSettled",
+    "paidBreakerCountertracePreventedIndex",
+    "paidBreakerCountertraceRetryCredits",
+    "paidBreakerCountertraceCleanupSourceDefinitionId",
+    "paidBreakerCountertraceCleanupIceDefinitionId",
+    "paidBreakerCountertraceTrashedIce",
+    "paidBreakerCountertraceCorpActionDebt",
+    "paidBreakerCountertraceCorpActionDebtAfter",
+  ]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number" || typeof value === "boolean" ||
+      (key === "paidBreakerCompletedIndexes" && typeof value === "string" && /^(?:\d+(?:,\d+)*)?$/.test(value)))
+      context[key] = value;
+  }
+
   const cardId =
     typeof legalAction.payload?.cardId === "string"
       ? legalAction.payload.cardId

@@ -209,6 +209,9 @@ export function visibleChoice(
           label: option.label,
           ...(option.publicLabel ? { publicLabel: option.publicLabel } : {}),
           ...(option.selectable === false ? { selectable: false } : {}),
+          ...(choice.side === "corp" && actorView.side === "corp" && option.paidBreakCountertraceQuote
+            ? { paidBreakCountertraceQuote: structuredClone(option.paidBreakCountertraceQuote) }
+            : {}),
           ...(option.subroutineModeQuote
             ? {
                 subroutineModeQuote: {

@@ -131,6 +131,7 @@ export type PendingChoiceResolutionHost = {
     resolveRezInterruptJackOutChoice: ResolveChoice;
     resolveBrokenIceVirusCounterChoice: ResolveChoice;
     resolveAardvarkInterceptionChoice: ResolveChoice;
+    resolvePaidBreakerCountertraceChoice?: ResolveChoice;
     resolveSuccessfulRunInterventionChoiceInRunModule: ResolveChoice;
     resolvePostMeatDamageHiddenResourceChoice: ResolveChoice;
     resolveStartOfRunFortUtilityChoice: ResolveChoice;

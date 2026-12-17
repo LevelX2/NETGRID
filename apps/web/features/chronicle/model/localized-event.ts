@@ -1,3 +1,4 @@
+import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
 import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
 import type {
@@ -961,6 +962,10 @@ export function formatSemanticChronicleEvent(
       });
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
+  const countertrace = paidBreakCountertraceChronicle(event, context);
+  if (countertrace.title) result.title = countertrace.title;
+  if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
+
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;
   const supplemented = chronicleEventSupplement(

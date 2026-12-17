@@ -434,8 +434,7 @@ export function sanitizeVisibleEffectiveSubroutine(
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
     (value.additionalBreakCost !== undefined &&
-      (value.type !== "initiate_trace" ||
-        !isNonNegativeSafeInteger(value.additionalBreakCost) ||
+      (!isNonNegativeSafeInteger(value.additionalBreakCost) ||
         value.additionalBreakCost === 0)) ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||

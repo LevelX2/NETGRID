@@ -752,6 +752,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePrintedOverloadCost:
     "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
+  choicePromptPaidBreakCountertrace: "Respond to the paid icebreaker activation?",
+  choicePaidBreakCountertracePlay: "Play {card} (HQ position {position}, {credits} credits), trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
   choicePromptRunnerRandomFortOrJackOut:
@@ -1654,6 +1656,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
+  choicePromptPaidBreakCountertrace: "Auf den bezahlten Icebreaker-Einsatz reagieren?",
+  choicePaidBreakCountertracePlay: "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
   choicePromptRunnerRandomFortOrJackOut:
@@ -2576,6 +2580,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
+  choicePromptPaidBreakCountertrace: "Réagir à l’activation payée du brise-glace ?",
+  choicePaidBreakCountertracePlay: "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
   choicePromptRunnerRandomFortOrJackOut:

@@ -40,10 +40,20 @@ function addCorpPaidRunSubroutineEffect(
 export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): NonNullable<AiCardHint["effects"]> {
-  if (usesClosedExtendedMechanicalProfile(entry))
-    return deriveClosedExtendedHintEffects(entry);
   const engine = entry.planning.engine;
-  const effects: NonNullable<AiCardHint["effects"]> = [];
+  const countertraceEffects: NonNullable<AiCardHint["effects"]> = [];
+  for (const effect of engine.runEncounterInterventions ?? []) {
+    if (effect.kind !== "paid_break_prevention_trace") continue;
+    countertraceEffects.push(
+      { kind: "trace", scope: "runner", timing: "during_ice_encounter", amountKind: "dynamic", target: "paid_break_prevention_trace" },
+      { kind: "run_tax", scope: "runner", timing: "trace_success", resource: "credits", amount: effect.retryAdditionalCreditCost, target: "prevented_subroutine_retry" },
+      { kind: "ice_trash", scope: "ice", timing: "encounter_resolution", amount: 1, target: "trace_success_encountered_ice" },
+      { kind: "action_penalty", scope: "corp", timing: "encounter_resolution", amount: effect.corpActionDebt, target: "trace_success_next_corp_action" },
+    );
+  }
+  if (usesClosedExtendedMechanicalProfile(entry))
+    return [...countertraceEffects, ...deriveClosedExtendedHintEffects(entry)];
+  const effects: NonNullable<AiCardHint["effects"]> = countertraceEffects;
   if (engine.corpRootRezCreditOutcome !== undefined)
     effects.push({
       kind: "economy",
