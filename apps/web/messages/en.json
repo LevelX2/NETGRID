@@ -2032,6 +2032,8 @@
       "hostedCreditsHelp": "{label} · {amount, plural, one {# credit} other {# credits}} left on {card}"
     },
     "archives": {
+      "serviceCounters": "Service counters: {count}",
+      "removeServiceCounter": "Remove Service counter (1 action, 1 credit)",
       "empty": "Empty",
       "collapsed": "Archives collapsed",
       "showDetails": "Show facedown cards as readable card details",
@@ -3047,6 +3049,7 @@
       "operationPublicZoneTrashed": "{source}: trashed {target}. The Corp gained {publicity} bad publicity.",
       "operationPublicZonePrevented": "{source}: the trash of {target} was prevented. The Corp still gained {publicity} bad publicity.",
       "operationPublicZoneAttempted": "{source}: attempted to trash {target}; the Runner may prevent it.",
+      "operationRdTrashIncomeService": "{source}: trashed {count} cards face-up from the top of R&D and gained {credits} credits.",
       "operationRdTrashIncome": "{source}: trashed {count} cards face down from the top of R&D and gained {credits} credits.",
       "orderedHqOnRdPlaced": "{source}: placed {count} hidden cards from HQ on top of R&D in the chosen order.",
       "operationInnermostIceInstalled": "{source}: installed one unrezzed ICE from HQ as the innermost ICE on {server}. Installation cost: {credits}.",
@@ -3094,6 +3097,10 @@
       "installedArchivesRecoveryOpen": "{source}: paid {actions} action and {credits} credits to search Archives.",
       "installedArchivesRecoveryResolved": "{source}: revealed {target} and moved it from Archives to HQ.",
       "temporaryIceTrashTarget": "Encountered ICE · {card}",
+      "archiveServicePlaced": "{title}: Placed 1 Service counter in Archives ({count} total).",
+      "archiveServiceNotEmpty": "{title}: Archives was not empty. No Service counter or tag.",
+      "archiveServiceRemoved": "{title}: Corp removes one Service counter for 1 action and 1 credit ({count} remain).",
+      "archiveServiceTrash": "{title}: Corp trashes {cards} face-up. Runner gains {credits} credits.",
       "scoreHostOperationsOffered": "{host}: Corp may reveal and host up to {maximum} Operations from HQ or Archives.",
       "scoreHostOperationsStored": "{host}: revealed {cards} and hosted them face down.",
       "scoreHostOperationsDeclined": "{host}: Corp did not store any Operations.",

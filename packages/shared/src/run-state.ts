@@ -299,6 +299,7 @@ export type RunState = {
   successfulRunRunnerTagGain?: number;
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("./archive-service").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   hardwareSearchStage?: "offer" | "select" | "resume";

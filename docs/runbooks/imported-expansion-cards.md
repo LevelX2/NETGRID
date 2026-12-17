@@ -287,9 +287,9 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 [Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
 
-### Chrysalid Matrix: 12 offen
+### Chrysalid Matrix: 11 offen
 
-62 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+63 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
@@ -297,7 +297,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-C011 | A Fist in the Jar                     | E      | Fortmarker erzwingt künftige Runziele bis zu einem Erfolg auf genau diesem Fort.                                         |
 | CM-R011 | Dumpster Cam                          | E      | Viruszähler auf Korp vorhanden; ab Schwelle alle HQ-Discards offen statt bisheriger anderer Discardwirkung.              |
 | CM-R013 | Hardwired Customization               | G      | Pflichtaktion nur für Runs je Zug und dauerhaftes Verbot, beim Zugriff Korp-Karten zu trashen.                           |
-| CM-R019 | Archive Storage Service               | G      | Leeres Archives prüfen; fortbestehender Archives-Marker ändert alle Korp-Trashvorgänge und zahlt Runnercredits.          |
 | CM-R021 | Aubrey, Apprentice Cowboy             | G      | Zwei aufeinanderfolgende Runs am Zugende, danach erfolgsabhängige Aktionsschuld.                                         |
 | CM-R022 | Markus, Apprentice Sysop              | G      | Stärkemarker als Preis; Run ohne Stehlen/Trashen, Zugriff-ICE durch Korp gratis installieren/rezzen.                     |
 | CM-R024 | Headmaster, Wilson Memorial Academy   | G      | Drei Runs auf drei verschiedenen Forts und Connection-Unterhalt als gemeinsame fortsetzbare Sequenz.                     |

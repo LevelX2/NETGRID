@@ -209,6 +209,7 @@ Speicherbedarf und unterlässt den Wechsel ohne sinnvollen Folgeschritt.
 | --- | ---: | --- | --- | --- |
 | CM-C002 | 1002 | `chrysalid_matrix_cm-c002` | Wartung am kritischen Pfad / Critical Path Maintenance | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c002.png) |
 | CM-C031 | 1031 | `chrysalid_matrix_cm-c031` | Medienbereinigung auf die Schnelle / Quick and Dirty Media Wipe | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c031.png) |
+| CM-R019 | 1056 | `chrysalid_matrix_cm-r019` | Archivierungsdienst / Archive Storage Service | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r019.png) |
 
 CM-C031: Regulär 0 Credits und eine Korp-Aktion; alternativ vor der
 Pflichtziehung 6 Credits und null Aktionen. Null, ein oder zwei
@@ -225,3 +226,11 @@ eine dauerhafte Handgrößenreduktion. Der reine Creditweg ist an
 legale Korp-Zahlungsfenster gebunden. Ohne vollständige Bezahlung
 kein Abwurf, kein Suchangebot und keine Änderung. R&D wird nach
 der Suchentscheidung mit einem eigenen stabilen Zufallszweck gemischt.
+
+CM-R019: Ein mit der Karte ausgelöster erfolgreicher Run muss ein
+wirklich leeres Archiv vorfinden. Der Marker bleibt auch nach dem
+Verlassen der Karte. Ein tatsächlicher Korp-Trash wird bei Bedarf
+offengelegt und zahlt einen Runner-Credit pro Marker und Karte;
+ein HQ-Abwurf oder die übliche Ablage einer gespielten Operation
+ist kein Trash. Die Korp entfernt einen einzelnen Marker für
+genau eine Aktion und einen Credit.

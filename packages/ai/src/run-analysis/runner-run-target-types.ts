@@ -128,6 +128,7 @@ export type RunActionProjection = {
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunRunnerCreditGainRequiresOpponentCredits?: boolean;
   conditionalAccessBonus?: {

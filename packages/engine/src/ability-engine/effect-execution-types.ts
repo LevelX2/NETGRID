@@ -395,6 +395,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;

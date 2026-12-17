@@ -1,3 +1,4 @@
+import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL } from "../state/archive-service";
 import { scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
 import { scoredAgendaHostOperationAllowancePayload } from "../corp/scored-agenda/score-host-operations";
 import { mainRootSupportActions } from "../install/corp-sysop-root-support";
@@ -733,6 +734,15 @@ export function buildCorpMainActions(
         ),
       );
     }
+  }
+  const service = state.archiveService;
+  if (service && archiveServiceMarkerCount(state) > 0 &&
+      state.corp.clicks >= service.rule.corpRemovalClicks &&
+      corpGeneralCreditAvailability(state) >= service.rule.corpRemovalCredits) {
+    actions.push(action(state, "corp", "trigger_ability", "Dienstmarker im Archiv entfernen", "game_rule",
+      [{clicks:service.rule.corpRemovalClicks,credits:service.rule.corpRemovalCredits}],
+      {corpAbility:ARCHIVE_SERVICE_REMOVAL,serverId:"archives",archiveServiceMarkersBefore:service.markers,sourceDefinitionId:service.sourceDefinitionId},
+    ));
   }
   actions.push(buildCorpGainCreditAction(state));
   if (

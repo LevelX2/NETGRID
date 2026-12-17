@@ -2032,6 +2032,8 @@
       "hostedCreditsHelp": "{label} · Noch {amount, plural, one {# Byte} other {# Bytes}} auf {card}"
     },
     "archives": {
+      "serviceCounters": "Dienstmarker: {count}",
+      "removeServiceCounter": "Dienstmarker entfernen (1 Aktion, 1 Credit)",
       "empty": "Leer",
       "collapsed": "Archiv eingeklappt",
       "showDetails": "Verdeckte Karten als lesbare Kartendetails anzeigen",
@@ -3047,6 +3049,7 @@
       "operationPublicZoneTrashed": "{source}: {target} getrasht. Der Korp erhält {publicity} schlechte Publicity.",
       "operationPublicZonePrevented": "{source}: Trash von {target} verhindert. Der Korp erhält trotzdem {publicity} schlechte Publicity.",
       "operationPublicZoneAttempted": "{source}: will {target} trashen; der Runner kann das verhindern.",
+      "operationRdTrashIncomeService": "{source}: {count} oberste Karten von F&E offen getrasht und {credits} Credits erhalten.",
       "operationRdTrashIncome": "{source}: {count} Karten oben von F&E verdeckt getrasht und {credits} Credits erhalten.",
       "orderedHqOnRdPlaced": "{source}: {count} verdeckte HQ-Karten wurden in gewählter Reihenfolge oben auf F&E gelegt.",
       "operationInnermostIceInstalled": "{source}: Ein verdecktes ICE aus dem HQ wurde als innerstes ICE an {server} installiert. Installationskosten: {credits}.",
@@ -3094,6 +3097,10 @@
       "installedArchivesRecoveryOpen": "{source}: {actions} Aktion und {credits} Credit für die Suche im Archiv bezahlt.",
       "installedArchivesRecoveryResolved": "{source}: {target} gezeigt und aus dem Archiv ins HQ genommen.",
       "temporaryIceTrashTarget": "Begegnetes ICE · {card}",
+      "archiveServicePlaced": "{title}: 1 Dienstmarker ins Archiv gelegt ({count} insgesamt).",
+      "archiveServiceNotEmpty": "{title}: Das Archiv war nicht leer. Kein Dienstmarker und kein Tag.",
+      "archiveServiceRemoved": "{title}: Die Korp entfernt für 1 Aktion und 1 Credit einen Dienstmarker ({count} verbleiben).",
+      "archiveServiceTrash": "{title}: Die Korp trasht {cards} offen. Der Runner erhält {credits} Credits.",
       "scoreHostOperationsOffered": "{host}: Die Korp darf bis zu {maximum} Operationen aus HQ oder Archiv zeigen und hosten.",
       "scoreHostOperationsStored": "{host}: {cards} gezeigt und verdeckt gehostet.",
       "scoreHostOperationsDeclined": "{host}: Die Korp legte keine Operation ab.",

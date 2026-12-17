@@ -825,6 +825,7 @@ export function buildPlayerViewProjection(
   );
   const deferredRunnerDamage = visibleDeferredRunnerDamage(state, side);
   const view: PlayerView = {
+    ...(state.archiveService?.markers ? {archiveServiceMarkers:state.archiveService.markers} : {}),
     ...(deferredRunnerDamage ? { deferredRunnerDamage } : {}),
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,

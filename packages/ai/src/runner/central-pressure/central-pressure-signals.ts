@@ -1,3 +1,4 @@
+import { archiveServiceDevelopmentValue } from "../../run-target/archive-service-payoff";
 import { deckTactic } from "../../deck-tactics";
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -579,6 +580,7 @@ export function runnerCentralPressureHasMaterialMarginalValue(
 ): boolean {
   if (evaluation.accessTargetKind === "archives") {
     return (
+      archiveServiceDevelopmentValue(input, evaluation.runActionProjection) > 0 ||
       evaluation.programReserveRecovery !== undefined ||
       evaluation.hqInspection !== undefined ||
       archivesHasVisibleKnownAgenda(input) ||
@@ -1490,9 +1492,12 @@ export function buildRunnerCentralPressureSignals({
               (t) => t.scoreThreat || t.accessPayoff === "agenda",
             ) &&
             deckTactic(input) === "archive_recovery";
+          const serviceDevelopment =
+            archiveServiceDevelopmentValue(input,evaluation.runActionProjection) > 0;
           const concreteRunSetupAvailable =
             hqSuccessWindowRoute !== undefined ||
-            lastCounterConversion !== undefined;
+            lastCounterConversion !== undefined ||
+            serviceDevelopment;
           const knownNoPayoff =
             evaluation.knownAccessState === "known_no_current_payoff" ||
             (evaluation.accessServerId === "archives" &&
@@ -1527,6 +1532,7 @@ export function buildRunnerCentralPressureSignals({
               (candidate) => {
                 if (
                   candidate.actionId === hqSuccessWindowRoute?.actionId ||
+                  archiveServiceDevelopmentValue(input,candidate.runActionProjection) > 0 ||
                   runnerLastCentralCounterConversion(input, candidate) !==
                     undefined ||
                   runPurposeForEvaluation(candidate) !== "information"
@@ -1987,7 +1993,8 @@ export function buildRunnerCentralPressureSignals({
                   runnerLastCentralCounterConversion(input, candidate);
                 const opensConcreteSetupWindow =
                   candidate.actionId === hqSuccessWindowRoute?.actionId ||
-                  candidateLastCounterConversion !== undefined;
+                  candidateLastCounterConversion !== undefined ||
+                  archiveServiceDevelopmentValue(input,candidate.runActionProjection) > 0;
                 const candidateHasNoPayoff =
                   candidate.knownAccessState === "known_no_current_payoff" ||
                   (candidate.accessServerId === "archives" &&

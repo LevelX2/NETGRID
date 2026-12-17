@@ -1,4 +1,5 @@
 import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
+import { archiveServiceChronicle } from "./archive-service-chronicle";
 import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
 import { hostedOperationChronicle } from "./chronicle-hosted-operations";
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
@@ -1114,5 +1115,7 @@ export function formatSemanticChronicleEvent(
         ? `${virusRemovalTitle} ${supplemented.title}`
         : virusRemovalTitle;
   }
+  const serviceDetails = archiveServiceChronicle(event,context);
+  if (serviceDetails.length) supplemented.title += " " + serviceDetails.join(" ");
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

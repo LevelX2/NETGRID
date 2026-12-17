@@ -1,3 +1,4 @@
+import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
 import { assessRdFortStrengthSetup } from "../run-analysis/rd-fort-strength-setup";
 import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
@@ -103,6 +104,11 @@ export function runActionPayoffForTarget(
     evidence.add(
       `run_action_payoff:${targetKind}:conditional_access_bonus_requires_overload_before_success:${projection.conditionalAccessBonus.amount}`,
     );
+  const serviceValue = archiveServiceDevelopmentValue(input, projection);
+  if (serviceValue > 0) {
+    values.futureSetupValue += serviceValue;
+    evidence.add("run_action_payoff:archives:service_marker_development");
+  }
   const surcharge = projection.corpRezCostSurcharge;
   const taxServer = input.playerView.servers.find(
     (s) => s.id === projection.targetServerId,

@@ -800,7 +800,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       applyRunnerForgoNextAction: () =>
         host.callbacks.applyRunnerForgoNextAction(state),
       trashRunnerInstalledProgram: (cardId) =>
-        host.zones.trashRunnerInstalledProgram(state, cardId),
+        host.zones.trashRunnerInstalledProgram(state, cardId, "corp"),
       trashEncounteredCorpIceForCountertrace: (cardId) =>
         host.zones.trashCorpInstalledCardToArchives(state, cardId),
     });
@@ -1009,7 +1009,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             source,
           ),
         trashRunnerInstalledProgram: (cardId) =>
-          host.zones.trashRunnerInstalledProgram(state, cardId),
+          host.zones.trashRunnerInstalledProgram(state, cardId, "corp"),
       },
       choices: {
         selectedChoiceIds: (selectedChoices) =>

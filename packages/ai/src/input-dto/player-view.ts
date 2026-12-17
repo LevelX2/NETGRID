@@ -125,6 +125,8 @@ export function sanitizePlayerView(
           },
         }
       : {}),
+    ...(Number.isSafeInteger(view.archiveServiceMarkers) && (view.archiveServiceMarkers ?? 0) > 0
+      ? {archiveServiceMarkers:view.archiveServiceMarkers!} : {}),
     ...projectPlayers(view, resources),
     servers: sanitizeServers(view),
 

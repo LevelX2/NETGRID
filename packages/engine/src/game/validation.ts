@@ -1,3 +1,4 @@
+import { archiveServiceStateValid } from "./state/archive-service";
 import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
 import { runnerMemoryDeferredByDeckHostSwitch } from "../mechanics/runner-deck-host-state";
 import { isPlayedRunnerPrepSource } from "./play/runner-heap-top-play";
@@ -47,6 +48,7 @@ export function validateGameState(state: GameState): ValidationResult {
   if (!uniqueCheckpointValid(state))
     errors.push("Unique conflicts require a bound cleanup choice.");
   validateRandomState(errors, state);
+  if (!archiveServiceStateValid(state)) errors.push("Archives Service state is invalid.");
   validateCorpActionDebt(errors, state);
   validatePurgeableRunnerVirusCounters(errors, state);
   validateBrokenIceVirusCounterChoice(errors, state);

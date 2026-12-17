@@ -309,6 +309,7 @@ export type RunFlowHost = {
     trashRunnerInstalledProgram: (
       state: GameState,
       cardId: CardInstanceId,
+      actor?: Side | "system",
     ) => void;
     cleanupEmptyRemotes: (state: GameState) => void;
     ensureSpecialZones: (state: GameState) => void;

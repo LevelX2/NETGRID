@@ -944,6 +944,7 @@ export type MakeRunEffectImplementation = {
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
   /** Independent, once-only reward before constructing the breach. */
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   /** Optional free install from the stack before access, capped at the printed hardware price. */
   successfulRunHardwareInstallMaxCost?: number;

@@ -677,6 +677,13 @@ export function createPendingChoiceRuntimeHosts(
       case "runner_draw_tax":
         resumeRunnerDrawSequenceAfterTagPrevention(state, legalAction);
         return;
+      case "successful_run_archive_service":
+        if (state.run?.runId !== continuation.runId ||
+            state.run.successfulRunSourceDefinitionId !== continuation.sourceDefinitionId)
+          throw Error("archive_service_tag_continuation_unbound");
+        delete state.pendingAddTagContinuation;
+        enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
+        return;
       case "successful_run_tag_toll":
         resumeSuccessfulRunTagToll(
           state,
