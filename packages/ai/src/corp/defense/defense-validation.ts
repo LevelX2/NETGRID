@@ -678,6 +678,8 @@ export function genericDefensePhase(
     value === "resolve_archives_root_rez" ||
     value === "resolve_sysop_root_support" ||
     value === "deploy_sysop_root_support" ||
+    value === "deploy_multicompile" ||
+    value === "resolve_multicompile" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
     value === "resolve_temporary_named_ice_rez" ||
@@ -1905,6 +1907,14 @@ function validDefenseChoiceResolution(
           value.targetIceInstanceId &&
         value.payment.quote.serverId === signal.serverId
       );
+    }
+    case "resolve_multicompile": {
+      const row = defenseRecord(resolution);
+      return Boolean(row && hasOnlyKeys(row, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId"])) &&
+        row.kind === "corp_paid_multicompile" && row.choiceSource === "corp.paid_same_title_multicompile" &&
+        nonEmptyString(row.choiceId) && knownNonNegativeInteger(row.sourceStateVersion) &&
+        nonEmptyString(row.sourceCardInstanceId) && knownNonNegativeInteger(row.sourceDefinitionId) &&
+        nonEmptyString(row.selectedOptionId) && Array.isArray(signal.actionIds) && signal.actionIds.length === 1);
     }
     case "resolve_sysop_root_support": {
       const r = defenseRecord(resolution);

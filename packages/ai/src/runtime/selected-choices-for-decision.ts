@@ -4,6 +4,7 @@ import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
 import { selectedAutomaticTagAvoidanceCounterpayment } from "./automatic-tag-avoidance-choice";
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
+import { selectedCorpMulticompileOptions } from "./corp-multicompile-choice";
 import { selectedCorpSysopRootSupportOptions } from "./corp-root-support-choice";
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
@@ -2173,6 +2174,8 @@ export function selectedChoicesForDecision(
       "corp_operation_optional_swapped_ice_rez",
     );
   }
+  if (input.side === "corp" && choice.source === "corp.paid_same_title_multicompile")
+    return resolved(selectedCorpMulticompileOptions(input, action, currentPortfolio), "corp_paid_multicompile");
   if (
     input.side === "corp" &&
     (choice.source === "corp.root_support_install" || choice.source === "corp.root_support_rez")

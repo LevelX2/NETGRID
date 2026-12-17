@@ -2236,8 +2236,22 @@ export function assertCorpRezCostQuoteValid(
       legalAction.payload?.cardId !== iceId)
   )
     throw Error("swapped_ice_rez_binding_invalid");
+  const multicompileSourceId = legalAction.payload?.multicompileRezSourceCardId;
+  const multicompileRez = multicompileSourceId !== undefined;
+  if (multicompileRez && (
+    typeof multicompileSourceId !== "string" ||
+    state.run || state.pendingChoice || state.activeSide !== "corp" ||
+    state.phase !== "corp_action_phase" || state.timingPoint !== "corp_action.main" ||
+    legalAction.expiresAtStateVersion !== state.stateVersion ||
+    !state.corp.archives.includes(multicompileSourceId) ||
+    state.cardInstances[multicompileSourceId]?.zone.zone !== "archives" ||
+    cardImplementationForDefinitionId(definitionFor(state, multicompileSourceId).id)
+      ?.corpUtility?.kind !== "pay_for_same_title_hq_install_then_rez" ||
+    legalAction.type !== "rez_ice" || legalAction.side !== "corp" ||
+    legalAction.source !== iceId || legalAction.payload?.cardId !== iceId
+  )) throw Error("multicompile_ice_rez_binding_invalid");
   const run =
-    forcedRezOrTrashEffect || operationRezEffect || swappedRez
+    forcedRezOrTrashEffect || operationRezEffect || swappedRez || multicompileRez
       ? state.run
       : mustRun(state);
   const successfulRunForceRezQuote =
@@ -2250,6 +2264,7 @@ export function assertCorpRezCostQuoteValid(
     !forcedRezOrTrashEffect &&
     !operationRezEffect &&
     !swappedRez &&
+    !multicompileRez &&
     !successfulRunForceRezQuote &&
     (state.timingPoint !== "run.approach_ice" ||
       run?.phase !== "approach_ice" ||
@@ -2282,6 +2297,7 @@ export function assertCorpRezCostQuoteValid(
   const quotesAdditionalCost =
     operationRezEffect ||
     swappedRez ||
+    multicompileRez ||
     derezDiscount ||
     currentNextApproachRezDiscounts(state, iceId).length > 0;
   const quote = quoteCorpRezCost(state, iceId, {

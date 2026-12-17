@@ -1232,6 +1232,13 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "pay_for_same_title_hq_install_then_rez")
+    effects.push(
+      { kind: "install", scope: "hq", timing: "action", target: "same_title_hq_copies_with_bound_full_payment",
+        amount: utility.maximumCopies, amountKind: "dynamic", installCost: "normal", finite: true },
+      { kind: "rez", scope: "fort", timing: "action", target: "installed_same_title_hq_copies_with_bound_full_payment",
+        amount: utility.maximumCopies, amountKind: "dynamic", finite: true },
+    );
   if (utility?.kind === "corp_sysop_root_support")
     effects.push(
       {

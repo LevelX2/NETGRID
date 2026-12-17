@@ -18,6 +18,7 @@ import { resolveCorpPaidRunSubroutine } from "../run/corp-paid-run-subroutine";
 import { approachOrEncounterIce, jackOutRunner } from "../run/run-movement";
 import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
 import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
+import { resolveMulticompile, resumeMulticompileSubtype } from "../play/corp-operation-paid-multicompile";
 import { resolveCorpRootSupportChoice } from "../install/corp-sysop-root-support";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
@@ -1135,6 +1136,16 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resumeMulticompileSubtype: (state, action) => resumeMulticompileSubtype(state, {
+          install: deps.installCardHost,
+          rez: deps.rezCardHost,
+          runRez: deps.runRezWindowHostForState,
+        }, action),
+        resolveMulticompile: (state, action, player) => resolveMulticompile(state, {
+          install: deps.installCardHost,
+          rez: deps.rezCardHost,
+          runRez: deps.runRezWindowHostForState,
+        }, action, player),
         resolveRunnerBadPublicityResponse: (state, legalAction, playerAction) =>
           resolveRunnerBadPublicityResponse(state, legalAction, playerAction, {
             rez: (cardId, action) =>

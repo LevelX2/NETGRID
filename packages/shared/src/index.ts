@@ -608,7 +608,7 @@ export { CURRENT_RULES_BASELINE, type RulesBaseline } from "./baselines";
 export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
 
 export { RUNNER_RUN_START_EXPOSURE_SOURCE } from "./runner-run-start-exposure";
-export type { RunnerRunStartExposureChoice } from "./pending-choices";
+export type { CorpMulticompileStep, RunnerRunStartExposureChoice } from "./pending-choices";
 
 export type {
   CorpMaintenanceAccessFrame,

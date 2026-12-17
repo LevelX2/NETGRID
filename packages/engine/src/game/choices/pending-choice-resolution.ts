@@ -21,6 +21,7 @@ import {
   CORP_PAID_RUN_CHOICE,
   RANDOM_FORT_OR_JACK_OUT_CHOICE,
 } from "../run/corp-paid-run-subroutine";
+import { MULTICOMPILE_CHOICE } from "../play/corp-operation-paid-multicompile";
 import { CORP_ROOT_SUPPORT_INSTALL, CORP_ROOT_SUPPORT_REZ } from "../install/corp-sysop-root-support";
 import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
@@ -165,6 +166,10 @@ export function resolvePendingChoice(
     !host.state.winner
   )
     host.run.resumeRunStart(host.state, legalAction);
+  if (host.state.pendingCorpMulticompile && !host.state.pendingChoice && !host.state.eventModificationWindow && !host.state.winner) {
+    if (!host.corp.resumeMulticompileSubtype) throw new MissingChoiceResolverError("corp.multicompile_subtype_continuation");
+    host.corp.resumeMulticompileSubtype(host.state, legalAction);
+  }
   if (
     host.state.pendingSwappedIceRez &&
     !host.state.pendingChoice &&
@@ -532,6 +537,11 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (state.pendingChoice.source === MULTICOMPILE_CHOICE) {
+    if (!host.corp.resolveMulticompile) throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.corp.resolveMulticompile(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === CORP_ROOT_SUPPORT_INSTALL || state.pendingChoice.source === CORP_ROOT_SUPPORT_REZ) {

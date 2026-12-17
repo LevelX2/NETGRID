@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 41,
+  "setRevision": 42,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -60,7 +60,8 @@
     "chrysalid_matrix_cm-c008",
     "chrysalid_matrix_cm-c010",
     "chrysalid_matrix_cm-c036",
-    "chrysalid_matrix_cm-c003"
+    "chrysalid_matrix_cm-c003",
+    "chrysalid_matrix_cm-c035"
   ],
   "assets": [
     {
@@ -927,6 +928,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "ONE original WIDESCREEN 16:9 horizontal landscape illustration (native render approximately 1672 by 941), full-bleed source art for a fictional 1996 cyberpunk board game. In a superhumanly long vault room, the open halves of a chunky circular safety door expose a single revolving carousel of translucent, boxed contingency packets. A weary archivist's cuff and hand appear from behind a rail, sliding exactly one orange-lit packet into its slot; dark unselected packets remain stacked above and below. Door edges, hand, transparent envelope and slot make one readable image in the middle half of the width, centered vertically below the top quarter, important elements clear at small print size. Dramatic forced perspective with floor rails converging in lower distance, textured sepia aquatint, softly bitten dark plum and charcoal, one concentrated amber highlight, no smooth computer effects. The warehouse's pipework and bracing recede naturally all the way to the upper corners without a stripe, abandonable environment at far left and right for a centered card-art crop. Packet surfaces completely blank. No typography or microprint, diagrams, symbols, numbers, labels, logo, borders, captions, cost symbols, stamped seals, watermark, or card layout. Original invented illustration, not a reconstruction."
+    },
+    {
+      "id": "cm-c035",
+      "cardId": "card:cm-c035",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c035",
+      "title": {
+        "de": "Ausgelagerte Mehrfachkompilierung",
+        "en": "Outsourced Multicompile"
+      },
+      "file": "chrysalid_matrix_cm-c035.png",
+      "sha256": "f1dadbdf35ff416cb874c75a40ea090029e331b61c03a9f479a7cf25f9087a7c",
+      "width": 1672,
+      "height": 941,
+      "prompt": "ONE wide 16:9 horizontal picture, prefer native approximately 1672×941, no text or layout. A hastily rented factory line rolls five IDENTICAL squat analog CRT terminals on individual rollers toward camera, several have a distinctive single oversize square punched socket under one corner, a repeating DNA-like rhythm. Low, nearly orthographic side perspective made dynamic by the foremost three front faces, not a portrait. Their empty glass, shared recognizable controls, consecutive vents and visible rollers align in x25–75%, y36–74%; let peripheral shape detail crop away. Artwork rendered as late-1980s-to-1990s underground silkscreen print: deep graphite shadow, dusty hot magenta on engineered casings, coral ink smear, a small chalk white glare; flat ink silhouette and coarse clean stencil, marked tonal blocks, no glossy gradients. Physical punched hardware inside an industrial space, beams and ventilation rise into a substantial upper quarter without a reserved area, the exterior side gutters are more process hardware. Entirely original fictional artwork. Absolutely no lettering on cases, interface or numerals on glass, caption, typography, marks like measurements, labels, logos, border, watermark, or format that looks like a card."
     }
   ]
 }

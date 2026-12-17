@@ -3504,6 +3504,7 @@ function planBoundCorpDefenseChoices(
           s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
+        (s.phase === "resolve_multicompile" && s.choiceResolution?.kind === "corp_paid_multicompile") ||
         (s.phase === "resolve_sysop_root_support" &&
           s.choiceResolution?.kind === "corp_sysop_root_support") ||
         (s.phase === "resolve_archives_root_rez" &&

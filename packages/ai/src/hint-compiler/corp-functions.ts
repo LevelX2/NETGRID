@@ -78,6 +78,7 @@ export function corpFunctions(
     )
   )
     add("advance.corp_optional_paid_same_fort");
+  if (e.corpUtility?.kind === "pay_for_same_title_hq_install_then_rez") add("corp.remote_protection");
   if (e.corpUtility?.kind === "swap_two_installed_ice_then_optional_rez")
     add("ice.swap_installed_and_optionally_rez");
   if (e.corpUtility?.kind === "pay_to_add_partition_counters")

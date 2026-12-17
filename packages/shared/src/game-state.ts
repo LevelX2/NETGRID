@@ -692,6 +692,15 @@ export type GameState = {
     revealed: CardInstanceId[];
     current?: CardInstanceId;
   };
+  pendingCorpMulticompile?: {
+    sourceId: CardInstanceId;
+    rows: import("./pending-choices").CorpMulticompileStep[];
+    nextIndex: number;
+    subtypeCardId: CardInstanceId;
+    executed: { definitionId: CardDefinitionId; serverId: ServerId; installCredits: number; rezCredits: number }[];
+    chargedInstallCredits: number;
+    interrupted?: true;
+  };
   pendingSwappedIceRez?: {
     sourceId: CardInstanceId;
     currentlyResolving?: CardInstanceId;

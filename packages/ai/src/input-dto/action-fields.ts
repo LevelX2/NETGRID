@@ -291,6 +291,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "targetDefinitionId",
   "fromServerId",
   "corpRootSupportMode",
+  "multicompileRoutesJson",
   "corpRootSupportHqRoutesJson",
   "corpRootSupportPostMoveRezCredits",
   "encounterStrengthRunId",
