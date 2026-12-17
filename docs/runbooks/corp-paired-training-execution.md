@@ -34,7 +34,7 @@ Die veröffentlichten Aggregatprüfsummen vergleichen; Zeit und RAM schwanken.
 Keine einzelnen Laufdateien, Rohdaten oder privaten Verzeichnisse einchecken.
 
 Pro Versuch wird ein Prozess geöffnet. Bei 600 Aktionen ohne reguläres
-Spielende bleibt die Partie aus der Wertung. Nach 180 Sekunden wird der
+Spielende bleibt die Partie aus der Wertung. Nach 420 Sekunden wird der
 Worker abgebrochen; ein nicht abgeschlossener Start wird nicht versiegelt.
 Versiegelte Startdateien werden nur erneut gelesen, nie überschrieben. Bei
 einem Abbruch können nur die Daten des gerade unterbrochenen Starts fehlen.

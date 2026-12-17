@@ -6,7 +6,6 @@ import {
   assertAiInputIsSideSafe,
   type CorpStrategyBatch,
   type CorpStrategyExperiment,
-  type CorpStrategicInput,
 } from "../packages/ai/src/simulation";
 import type { AiSimulationAppliedActionCapture } from "../packages/ai/src/simulation/ai-simulation-config";
 import { hash, prepare, maxActions, type Start } from "./corp-paired-decks.mts";
@@ -99,6 +98,13 @@ function proof(d: AiSimulationAppliedActionCapture): Action {
   };
 }
 
+type CallEvidence = {
+  input: string;
+  options: string;
+  runnerPoints: number;
+  corpPoints: number;
+  vectors: (number[] | null)[];
+};
 type Play = ReturnType<typeof play>;
 function play(start: Start, target?: Target, model?: Model) {
   const started = performance.now();
@@ -106,7 +112,7 @@ function play(start: Start, target?: Target, model?: Model) {
     corp: prepare(start.corp).snapshot,
     runner: prepare(start.runner).snapshot,
   };
-  const calls = new Map<number, CorpStrategicInput>(),
+  const calls = new Map<number, CallEvidence>(),
     actions: Action[] = [];
   let batch: CorpStrategyBatch | undefined;
   const g = simulateAiGame({
@@ -126,16 +132,38 @@ function play(start: Start, target?: Target, model?: Model) {
     diagnosticAppliedActionCapture(d) {
       assert.equal(actions.length, d.actionIndex, "simulation:action_gap");
       actions.push(proof(d));
+      if (
+        process.env.NETGRID_PAIRED_DIAGNOSTICS === "1" &&
+        d.actionIndex % 25 === 0
+      )
+        process.stderr.write(
+          JSON.stringify({
+            stage: target ? "counterfactual" : (model?.method ?? "reference"),
+            action: d.actionIndex,
+            rssMiB: Math.round(process.memoryUsage.rss() / 1048576),
+            heapMiB: Math.round(process.memoryUsage().heapUsed / 1048576),
+            elapsedSeconds: Math.round((performance.now() - started) / 1000),
+          }) + "\n",
+        );
     },
     corpStrategyExperiment: {
       ...reference,
       evaluate(x) {
         const index = actions.length;
         assert(!calls.has(index), "simulation:ambiguous_evaluator_index");
-        calls.set(index, x);
+        const witness = {
+          input: hash(x),
+          options: hash(x.alternatives),
+          runnerPoints: x.context.position.runnerPoints,
+          corpPoints: x.context.position.corpPoints,
+          vectors: x.alternatives.map((o, i) =>
+            complete(o) ? features(x, i) : null,
+          ),
+        };
+        calls.set(index, witness);
         const scores = evaluateDeterministicCorpStrategy(x);
         if (target?.index === index) {
-          assert.equal(hash(x), target.input, "pair:target_input");
+          assert.equal(witness.input, target.input, "pair:target_input");
           assert(complete(x.alternatives[target.b]!), "pair:incomplete_target");
           return scores.map((s, i) =>
             i === target.b ? Math.max(...scores) + 1000 : s,
@@ -144,7 +172,8 @@ function play(start: Start, target?: Target, model?: Model) {
         if (!model || !x.alternatives.every(complete)) return scores;
         return scores.map(
           (s, i) =>
-            s + 12 * Math.max(-1, Math.min(1, predict(model, features(x, i)))),
+            s +
+            12 * Math.max(-1, Math.min(1, predict(model, witness.vectors[i]!))),
         );
       },
     },
@@ -192,18 +221,22 @@ function play(start: Start, target?: Target, model?: Model) {
   for (const [i, x] of calls) {
     const c = receipts.get(i);
     assert(c && !c.block && c.values, "simulation:missing_offer_receipt");
-    assert.equal(
-      hash(c.options),
-      hash(x.alternatives),
-      "simulation:receipt_offer_order",
-    );
+    assert.equal(hash(c.options), x.options, "simulation:receipt_offer_order");
   }
   return {
     calls,
     receipts,
     actions,
-    batch: b,
-    g,
+    kinds: new Map(b.windows.map((w) => [w.index, w.kind])),
+    matchedReviews: new Set(
+      b.positionReviews?.filter((r) => r.matched).map((r) => r.index),
+    ),
+    missingFollowUp:
+      b.positionReviews?.filter((r) => r.reason === "not_offered").length ?? 0,
+    turnNumbers: g.actionSequence.map((a) => a.turnNumber),
+    scoreIndices: g.actionSequence.flatMap((a, i) =>
+      a.side === "corp" && a.actionType === "score_agenda" ? [i] : [],
+    ),
     summary: {
       winner: g.winner,
       reason: g.gameEndReason,
@@ -251,11 +284,11 @@ function select(start: Start, a: Play) {
       skip(c?.block ?? "no_free_comparison");
       continue;
     }
-    const witness = a.batch.windows.find((w) => w.index === index);
-    const review = a.batch.positionReviews?.find(
-      (r) => r.index === index && r.matched,
-    );
-    if (witness?.kind !== "plan" || !action.direct || review) {
+    if (
+      a.kinds.get(index) !== "plan" ||
+      !action.direct ||
+      a.matchedReviews.has(index)
+    ) {
       skip("binding");
       continue;
     }
@@ -264,12 +297,12 @@ function select(start: Start, a: Play) {
       action.actionId,
       "pair:actual_reference_binding",
     );
-    const incumbent = x.alternatives[c.selected]!;
+    const incumbent = c.options[c.selected]!;
     if (!complete(incumbent)) {
       skip("incomplete_incumbent");
       continue;
     }
-    for (const [j, o] of x.alternatives.entries()) {
+    for (const [j, o] of c.options.entries()) {
       if (j === c.selected) continue;
       if (c.bindings[j]?.action === action.actionId) {
         skip("same_command");
@@ -279,7 +312,7 @@ function select(start: Start, a: Play) {
         skip("incomplete_alternative");
         continue;
       }
-      const runnerSix = x.context.position.runnerPoints === 6;
+      const runnerSix = x.runnerPoints === 6;
       const effectiveProtection =
         o.provider === "defense" &&
         !!o.outlook?.before.attack &&
@@ -287,8 +320,7 @@ function select(start: Start, a: Play) {
         (o.outlook.after.attack.maximum < o.outlook.before.attack.maximum ||
           (o.outlook.before.attack.terminal &&
             !o.outlook.after.attack.terminal));
-      const reachablePoints =
-        o.outlook!.after.points - x.context.position.corpPoints;
+      const reachablePoints = o.outlook!.after.points - x.corpPoints;
       const preferred =
         priority.has(o.role) &&
         priority.has(incumbent.role) &&
@@ -306,7 +338,7 @@ function select(start: Start, a: Play) {
         a: c.selected,
         b: j,
         action: c.bindings[j]!.action,
-        input: hash(x),
+        input: x.input,
         stateBefore: action.stateBefore,
         tier,
         runnerSix,
@@ -349,13 +381,13 @@ function describe(p: Play, index: number) {
     action: a?.type ?? null,
     role: o?.role ?? null,
     site: o?.site ?? null,
-    turn: p.g.actionSequence[index]?.turnNumber ?? null,
-    runnerPoints: p.calls.get(index)?.context.position.runnerPoints ?? null,
+    turn: p.turnNumbers[index] ?? null,
+    runnerPoints: p.calls.get(index)?.runnerPoints ?? null,
     projectedCorpScore: o?.outlook?.after.points ?? null,
     corpPointsBefore: a?.beforePoints ?? null,
-    nextCorpScore: p.g.actionSequence
-      .slice(index)
-      .findIndex((a) => a.side === "corp" && a.actionType === "score_agenda"),
+    nextCorpScore: p.scoreIndices.some((i) => i >= index)
+      ? p.scoreIndices.find((i) => i >= index)! - index
+      : -1,
   };
 }
 export function runStart(
@@ -402,9 +434,7 @@ export function runStart(
             index === null
               ? null
               : { a: describe(a, index), b: describe(b, index) },
-          missingFollowUp:
-            b.batch.positionReviews?.filter((r) => r.reason === "not_offered")
-              .length ?? 0,
+          missingFollowUp: b.missingFollowUp,
         };
       } catch (error) {
         return { method, completedGames: 0, diagnosis: diagnose(error) };
@@ -461,8 +491,8 @@ export function runStart(
       } as const;
     }
     const x = a.calls.get(target.index)!;
-    const label = (Number(b.g.winner === "corp") -
-      Number(a.g.winner === "corp")) as Pair["target"];
+    const label = (Number(b.summary.winner === "corp") -
+      Number(a.summary.winner === "corp")) as Pair["target"];
     return {
       status: "pair",
       completedGames: 2,
@@ -480,8 +510,8 @@ export function runStart(
         b: describe(b, target.index),
       },
       pair: {
-        a: features(x, target.a),
-        b: features(x, target.b),
+        a: x.vectors[target.a]!,
+        b: x.vectors[target.b]!,
         target: label,
         group: start.corpGroup,
       },

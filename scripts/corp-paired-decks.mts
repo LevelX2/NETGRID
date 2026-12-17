@@ -13,7 +13,7 @@ export const hash = (x: unknown) =>
 export const stableSets = ["originalset-v1", "proteus", "classic"];
 export const base = "c714760124e047348065303012d52dae640e7eab";
 export const maxActions = 600;
-export const timeoutMs = 180_000;
+export const timeoutMs = 420_000;
 const corpTraining = [
   "standard_corp_original_speed_v10",
   "standard_corp_universal_fast_advance",
