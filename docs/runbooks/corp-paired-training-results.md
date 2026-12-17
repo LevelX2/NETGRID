@@ -257,8 +257,112 @@ Interne Leave-one-Corp-Deck-Group-out-Prüfung über acht Gruppen:
 Das lineare Modell liegt in diesem internen Fehlermaß knapp vor
 der Nullvorhersage, das neuronale dahinter. Beide Werte sind
 **keine** Aussage darüber, ob die jeweilige Bewertung das Spiel
-verbessert. Dafür läuft nun der eingefrorene Vergleich auf den 40
-unabhängigen Prüfstarts. Sämtliche Trainingsstartdateien und beide
+verbessert. Die unabhängige Prüfung und ihre Grenzen folgen unten. Sämtliche Trainingsstartdateien und beide
 Modelle wurden extern privat gesichert und bytegenau zurückgeprüft.
 Die versionierte Modelldatei enthält nur Gewichte, Merkmalsnamen,
 Prüfsummen und aggregierte Fit-Kennzahlen, keine Spielprotokolle.
+
+## Unabhängige Prüfung: fortsetzbarer Zwischenstand
+
+Der eingefrorene Vergleich verbuchte **24 von 40** Prüfstarts mit
+**54 vollständig gespielten, replay- und vergleichsgeprüften Partien**.
+Nur **12** Starts lieferten einen gültigen vollständigen Dreier
+(Referenz, linear und neuronal). Ein verbuchter Start ist daher nicht
+gleichbedeutend mit drei gültigen Partien.
+
+| Corp-Decks | Verbuchte Starts | Gültige Partien | Vollständige Dreier | Workerzeit | Maximum RSS |
+| ---------- | ---------------: | --------------: | ------------------: | ---------: | ----------: |
+| Bekannt    |            20/20 |              45 |                  10 |    2.077 s | 595.688 KiB |
+| Neu        |             4/20 |               9 |                   2 |      832 s | 528.112 KiB |
+
+Ein bekannter Referenzstart endete bei 600 Aktionen ohne regulären
+Sieger; für ihn gibt es keine Modellvergleiche. Von 23 verbuchten
+Starts mit geprüfter Referenz scheiterten neun lineare und sechs
+neuronale Vergleiche an der festgeschriebenen Angebotsquittung
+vor der ersten abweichenden Entscheidung (`pair:prefix_offer_binding`).
+Bekannt: sieben linear, fünf neuronal. Neu: zwei linear, einer
+neuronal. Keine dieser Varianten ging in die Siege ein. Dieser Beleg
+bindet die vollständige Quittung einschließlich des Bewertungsvektors
+(`values`), den ein Modell auch bei unverändertem Befehl verschieben
+kann. Das ist eine plausible systematische Ausfallursache, keine
+einzeln nachgewiesene Diagnose. Der Belegfehler allein bezeugt weder
+ein Datenleck noch einen illegalen Befehl. Die Ausfälle dürfen nicht
+als zufällige Stichprobe behandelt werden.
+
+Je Zeile verwendet A dieselben **gültigen gemeinsamen Starts** wie
+das angegebene Modell. Die vier Nenner sind verschieden; die
+Spaltenwerte sind nicht als direkter Modell-gegen-Modell-Vergleich
+interpretierbar.
+
+| Decks   | Modell   | Paare | Corp-Siege A / Modell | Siegergewinn / -verlust | Gleich | Andere Befehlswahl | Fehlende Folgeangebote | Wertungsfenster A / Modell |
+| ------- | -------- | ----: | --------------------: | ----------------------: | -----: | -----------------: | ---------------------: | -------------------------: |
+| Bekannt | Linear   |    12 |                 4 / 5 |                   1 / 0 |     11 |                  3 |                      0 |                    18 / 20 |
+| Bekannt | Neuronal |    14 |                 4 / 4 |                   0 / 0 |     14 |                  2 |                      0 |                    19 / 19 |
+| Neu     | Linear   |     2 |                 0 / 0 |                   0 / 0 |      2 |                  0 |                      0 |                      2 / 2 |
+| Neu     | Neuronal |     3 |                 1 / 1 |                   0 / 0 |      3 |                  2 |                      0 |                      6 / 7 |
+
+Beispiel mit bekanntem Deck: Die Referenz installierte im 17. Zug
+in einem neuen Server; die lineare Bewertung nahm stattdessen einen
+Credit. Die Referenz erzielte nach der Abzweigung keinen weiteren
+Agenda-Punkt und verlor. Der alternative Spielverlauf wertete nach
+136 folgenden Aktionen eine Agenda und die Corp gewann. Das belegt
+den Unterschied in diesem einen gepaarten Verlauf, keine allgemeine
+Überlegenheit der Credit-Aktion. Bei einem neuen Deck nahm das
+neuronale Modell einen Credit statt einer Wirtschaftsoperation;
+die nächste Corp-Wertung kam 54 statt 38 Aktionen später, bei
+unverändertem Sieger.
+
+Die im JSON dokumentierten deskriptiven 95%-Bootstrap-Intervalle
+bilden Unterschiede auf gemeinsamen Starts und pro Corp-Deck
+ab. Für das lineare Modell auf bekannten Decks beträgt der
+Unterschied +8,3 Prozentpunkte; die Intervalle reichen von 0 bis
++25,0 Prozentpunkten über Starts beziehungsweise 0 bis +21,4
+über Decks. Bei den übrigen Zeilen gab es keine Siegerwechsel;
+ein dort auf null kollabierendes Intervall ist bei so wenig
+Beobachtungen kein Nachweis gleicher Spielstärke. Die lückenhafte
+Abdeckung begrenzt beide Modelle zusätzlich.
+
+### Sperre und Wiederanlauf
+
+`heldout-005` wurde im ersten Versuch und in einer vollständigen
+Wiederholung jeweils bei unverändert 420 Sekunden externer Workerzeit
+im neuronalen Verlauf unterbrochen (`ETIMEDOUT`). Die unversiegelten
+Versuche und die bereits darin beobachteten Teilverläufe zählen nicht
+zur Wertung. 16 geplante Starts sind nicht verbucht: der zweimal
+unterbrochene und 15 nachfolgende. Die eingefrorene CLI verarbeitet
+`evaluate` streng in Manifestreihenfolge und beendet den Lauf beim
+ersten unversiegelten Workerfehler; sie hat absichtlich keine
+Auswahl einzelner Prüfstarts und keinen Prüf-Shard. Kein Start
+wurde übersprungen; weder Timeout noch Aktionslimit, Modell,
+Spielverhalten oder Belege wurden geändert.
+
+Auf passender, leistungsfähigerer **Dot Cloud** und mit demselben
+privaten Checkpoint-Verzeichnis, exakt Node v24.24.0 und
+gebundenem Quellstand:
+
+```sh
+NODE_OPTIONS=--max-semi-space-size=4 NETGRID_PAIRED_DIAGNOSTICS=1 \
+  node --max-old-space-size=440 --import tsx \
+  scripts/corp-paired-training.mts evaluate "$RUN_DIR"
+node --import tsx scripts/corp-paired-training.mts report "$RUN_DIR"
+```
+
+Der Wiederanlauf-Befehl wurde tatsächlich ausgeführt: Alle 24
+versiegelten Starts wurden anhand ihrer Prüfsummen und des
+eingefrorenen Modells wiederverwendet; er startete nativ erneut
+bei `heldout-005` und traf dort erneut das unveränderte Zeitlimit.
+Der private Checkpoint wurde als gepinnte Version heruntergeladen,
+bytegenau verifiziert und mit erneut erzeugtem Bericht identisch
+bestätigt. Es sind weder vollständige Spielprotokolle,
+Datenbanken noch Versuchszwischenstände einzelner Aktionen enthalten.
+
+**Empfehlung:** Die deterministische Bewertung aktiv lassen. Das
+lineare Modell ist die sinnvollere experimentelle Fortsetzung:
+Es liegt bei der internen Prüfung nur knapp vor der Nullvorhersage
+und zeigte einen zusätzlichen Corp-Sieg im Teilvergleich. Für
+eine Aktivierung fehlt der Nachweis auf neuen Decks; das neuronale
+Modell zeigte in den gültigen Vergleichen keinen zusätzlichen Sieg.
+Vor einer Entscheidung die 16 offenen Prüfstarts unter unveränderten
+Regeln abschließen und die beobachteten Quittungsabweichungen
+gezielt diagnostizieren. Bestehende Modelle und versiegelte Daten
+dabei unverändert lassen.

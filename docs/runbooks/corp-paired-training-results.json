@@ -161,16 +161,19 @@
     },
     "known": {
       "planned": 20,
-      "status": {},
+      "status": {
+        "evaluation": 19,
+        "reference-rejected": 1
+      },
       "blocks": [
         {
           "block": 1,
-          "begun": 0,
+          "begun": 20,
           "expected": 20,
-          "completedGames": 0,
-          "elapsedSeconds": 0,
-          "peakRssKiB": 0,
-          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          "completedGames": 45,
+          "elapsedSeconds": 2077.3075035129996,
+          "peakRssKiB": 595688,
+          "checksum": "a9d52275d1fa63506d9940e5694396f63d5bb4fa33439f5bdf46c5bcd5b2a6c2"
         }
       ],
       "pairs": 0,
@@ -180,53 +183,184 @@
       "selection": {},
       "evaluation": {
         "linear": {
-          "matched": 0,
-          "referenceWins": 0,
-          "modelWins": 0,
-          "winnerGains": 0,
+          "matched": 12,
+          "referenceWins": 4,
+          "modelWins": 5,
+          "winnerGains": 1,
           "winnerLosses": 0,
-          "unchangedWinners": 0,
-          "changedDecisions": 0,
+          "unchangedWinners": 11,
+          "changedDecisions": 3,
           "missingFollowUp": 0,
           "scoringWindows": {
-            "reference": 0,
-            "model": 0
+            "reference": 18,
+            "model": 20
           },
-          "pairedStartCI95": null,
-          "deckClusterCI95": null,
-          "examples": []
+          "pairedStartCI95": [
+            0,
+            0.25
+          ],
+          "deckClusterCI95": [
+            0,
+            0.21428571428571427
+          ],
+          "examples": [
+            {
+              "a": {
+                "action": "install_card",
+                "role": "score",
+                "site": "new",
+                "turn": 17,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": -1
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "economy",
+                "site": null,
+                "turn": 17,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": 136
+              },
+              "winnerChange": 1
+            },
+            {
+              "a": {
+                "action": "advance_card",
+                "role": "score",
+                "site": "remote",
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 1,
+                "corpPointsBefore": 1,
+                "nextCorpScore": 33
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "defense",
+                "site": "hq",
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 1,
+                "corpPointsBefore": 1,
+                "nextCorpScore": 33
+              },
+              "winnerChange": 0
+            },
+            {
+              "a": {
+                "action": "gain_credit",
+                "role": "economy",
+                "site": null,
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 2,
+                "corpPointsBefore": 2,
+                "nextCorpScore": 134
+              },
+              "b": {
+                "action": "install_card",
+                "role": "economy",
+                "site": "remote",
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 2,
+                "corpPointsBefore": 2,
+                "nextCorpScore": 271
+              },
+              "winnerChange": 0
+            }
+          ]
         },
         "neural": {
-          "matched": 0,
-          "referenceWins": 0,
-          "modelWins": 0,
+          "matched": 14,
+          "referenceWins": 4,
+          "modelWins": 4,
           "winnerGains": 0,
           "winnerLosses": 0,
-          "unchangedWinners": 0,
-          "changedDecisions": 0,
+          "unchangedWinners": 14,
+          "changedDecisions": 2,
           "missingFollowUp": 0,
           "scoringWindows": {
-            "reference": 0,
-            "model": 0
+            "reference": 19,
+            "model": 19
           },
-          "pairedStartCI95": null,
-          "deckClusterCI95": null,
-          "examples": []
+          "pairedStartCI95": [
+            0,
+            0
+          ],
+          "deckClusterCI95": [
+            0,
+            0
+          ],
+          "examples": [
+            {
+              "a": {
+                "action": "advance_card",
+                "role": "score",
+                "site": "remote",
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 1,
+                "corpPointsBefore": 1,
+                "nextCorpScore": 33
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "defense",
+                "site": "hq",
+                "turn": 5,
+                "runnerPoints": 0,
+                "projectedCorpScore": 1,
+                "corpPointsBefore": 1,
+                "nextCorpScore": 33
+              },
+              "winnerChange": 0
+            },
+            {
+              "a": {
+                "action": "play_operation",
+                "role": "economy",
+                "site": null,
+                "turn": 3,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": -1
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "economy",
+                "site": null,
+                "turn": 3,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": -1
+              },
+              "winnerChange": 0
+            }
+          ]
         }
       }
     },
     "heldout": {
       "planned": 20,
-      "status": {},
+      "status": {
+        "evaluation": 4
+      },
       "blocks": [
         {
           "block": 1,
-          "begun": 0,
+          "begun": 4,
           "expected": 20,
-          "completedGames": 0,
-          "elapsedSeconds": 0,
-          "peakRssKiB": 0,
-          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          "completedGames": 9,
+          "elapsedSeconds": 832.052086585,
+          "peakRssKiB": 528112,
+          "checksum": "35f944a79b2fb089a7153a45885857d856fef44bb3023d195d295cf0126f01ff"
         }
       ],
       "pairs": 0,
@@ -236,38 +370,97 @@
       "selection": {},
       "evaluation": {
         "linear": {
-          "matched": 0,
+          "matched": 2,
           "referenceWins": 0,
           "modelWins": 0,
           "winnerGains": 0,
           "winnerLosses": 0,
-          "unchangedWinners": 0,
+          "unchangedWinners": 2,
           "changedDecisions": 0,
           "missingFollowUp": 0,
           "scoringWindows": {
-            "reference": 0,
-            "model": 0
+            "reference": 2,
+            "model": 2
           },
-          "pairedStartCI95": null,
-          "deckClusterCI95": null,
+          "pairedStartCI95": [
+            0,
+            0
+          ],
+          "deckClusterCI95": [
+            0,
+            0
+          ],
           "examples": []
         },
         "neural": {
-          "matched": 0,
-          "referenceWins": 0,
-          "modelWins": 0,
+          "matched": 3,
+          "referenceWins": 1,
+          "modelWins": 1,
           "winnerGains": 0,
           "winnerLosses": 0,
-          "unchangedWinners": 0,
-          "changedDecisions": 0,
+          "unchangedWinners": 3,
+          "changedDecisions": 2,
           "missingFollowUp": 0,
           "scoringWindows": {
-            "reference": 0,
-            "model": 0
+            "reference": 6,
+            "model": 7
           },
-          "pairedStartCI95": null,
-          "deckClusterCI95": null,
-          "examples": []
+          "pairedStartCI95": [
+            0,
+            0
+          ],
+          "deckClusterCI95": [
+            0,
+            0
+          ],
+          "examples": [
+            {
+              "a": {
+                "action": "play_operation",
+                "role": "economy",
+                "site": null,
+                "turn": 3,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": 72
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "economy",
+                "site": null,
+                "turn": 3,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": 72
+              },
+              "winnerChange": 0
+            },
+            {
+              "a": {
+                "action": "play_operation",
+                "role": "economy",
+                "site": null,
+                "turn": 7,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": 38
+              },
+              "b": {
+                "action": "gain_credit",
+                "role": "economy",
+                "site": null,
+                "turn": 7,
+                "runnerPoints": 0,
+                "projectedCorpScore": 0,
+                "corpPointsBefore": 0,
+                "nextCorpScore": 54
+              },
+              "winnerChange": 0
+            }
+          ]
         }
       }
     }
