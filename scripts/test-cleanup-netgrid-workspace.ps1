@@ -75,7 +75,20 @@ try {
     Write-File (Join-Path $codexRemainder 'node_modules/generated.txt')
     $other = Join-Path $container 'other-project'
     Write-File (Join-Path $other 'source.txt')
-    $scan = Scan $f
+    $null = Git $f.repository @('worktree','add','-b','test-thread',$f.worktree)
+    $log = Join-Path $f.worktree 'tmp/trace.log'
+    Write-File $log
+    $savedThread = $env:CODEX_THREAD_ID
+    Push-Location $f.worktree
+    try {
+      $env:CODEX_THREAD_ID = '12345678-0000-0000-0000-123456789012'
+      & node.exe (Join-Path $PSScriptRoot 'register-netgrid-worktree.mjs')
+      if ($LASTEXITCODE -ne 0) { throw 'Registration failed' }
+      $scan = Scan $f
+      Assert ((Entry $scan $log).ownerThreadId -eq $env:CODEX_THREAD_ID) 'Trace dem Chat zugeordnet'
+      Assert ((Entry $scan $f.worktree).ownerThreadId -eq $env:CODEX_THREAD_ID) 'Worktree dem Chat zugeordnet'
+      Assert ((Entry $scan $f.worktree).status -eq 'blocked') 'Zuordnung hebt den Schutz nicht auf'
+    } finally { Pop-Location; $env:CODEX_THREAD_ID = $savedThread }
     $codexEntry = Entry $scan $codexRemainder
     Assert ($codexEntry.kind -eq 'orphan' -and $codexEntry.status -eq 'blocked') 'Codex-Reste bleiben nach Abmeldung des letzten Worktrees sichtbar und geschützt.'
     Assert (@($scan.entries | Where-Object target -eq $other).Count -eq 0) 'Fremde Projekte bleiben unberührt.'

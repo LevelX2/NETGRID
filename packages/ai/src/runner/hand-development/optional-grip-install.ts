@@ -1,4 +1,4 @@
-import { needsWorkshopMaterial } from "./hardware-demand";
+import { finiteBreakerDemand, needsWorkshopMaterial } from "./hardware-demand";
 import { currentRunnerReserveTradeSelection } from "../../actions/runner-reserve-trade-facts";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import {
@@ -41,13 +41,15 @@ function facts(input: AiDecisionInput) {
     const action = exactCurrentChoiceAction(input, choice);
     const sell = choice.options.find((o) => o.id === "sell");
     const back = choice.options.find(
-      (o) => o.id === (profile?.retainOnDecline ? "keep" : "return"),
+      (o) => o.id === "keep" || o.id === "return",
     );
+    const target = choice.options[0]?.value;
     if (
       !profile ||
       !action ||
       (profile.saleCredits === null ? !!sell : !sell) ||
-      !back ||
+      (profile.decline === "none" ? !!back : back?.id !== profile.decline) ||
+      !target ||
       choice.kind !== "select_option" ||
       choice.minSelections !== 1 ||
       choice.maxSelections !== 1 ||
@@ -61,10 +63,10 @@ function facts(input: AiDecisionInput) {
           !o.card?.known ||
           !o.card.programReserve ||
           o.card.programReserve.sourceCardId !== choice.sourceCardInstanceId ||
-          o.value !== back.value ||
+          o.value !== target ||
           o.card.instanceId !== o.value ||
           (o.id !== "sell" &&
-            o.id !== back.id &&
+            o.id !== back?.id &&
             (!o.runnerInstallAction ||
               o.runnerInstallAction.payload?.cardId !== o.value ||
               o.runnerInstallAction.expiresAtStateVersion !==
@@ -81,9 +83,26 @@ function facts(input: AiDecisionInput) {
       : planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
           .runnerEventLongtail;
   const afterDraw = rule?.kind === "draw_then_optional_grip_install";
+  const bundle =
+    choice.sourceCardDefinitionId !== undefined &&
+    planningCardByDefinitionId(
+      choice.sourceCardDefinitionId,
+    )?.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "on_play" &&
+        ability.effects.some(
+          (effect) => effect.kind === "start_runner_hardware_install_bundle",
+        ),
+    ) === true;
+  if (
+    bundle &&
+    choice.options.some((option) => option.card?.type !== "hardware")
+  )
+    throw Error("runner_hardware_install_bundle_choice_invalid");
   if (
     !action ||
     (!afterDraw &&
+      !bundle &&
       !runnerSearchToGripProfiles(
         AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
       ).some((p) => p.installFoundCard)) ||
@@ -103,7 +122,12 @@ function facts(input: AiDecisionInput) {
     )
   )
     throw Error("runner_optional_grip_install_engine_binding_invalid");
-  return { choice, action, trade: false, respectDeferral: !afterDraw };
+  return {
+    choice,
+    action,
+    trade: false,
+    respectDeferral: !afterDraw && !bundle,
+  };
 }
 
 /** Development re-evaluates the now visible hand, using only actual Engine routes.
@@ -174,6 +198,19 @@ export function optionalGripInstallDevelopments(
         {
           option,
           enablesRun,
+          // One immediate install among several finds. Prioritize a funded
+          // breaker pool that can pay for a known path this turn.
+          usefulPool:
+            !f.trade &&
+            f.respectDeferral &&
+            option.card?.definitionId &&
+            typeof option.metadata?.installPoolCreditCost === "number"
+              ? (finiteBreakerDemand(
+                  input,
+                  option.card.definitionId,
+                  option.metadata.installPoolCreditCost,
+                )?.useful ?? 0)
+              : 0,
           followUp,
           fit,
           cost: quote.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
@@ -184,6 +221,7 @@ export function optionalGripInstallDevelopments(
     .sort(
       (a, b) =>
         Number(b.enablesRun) - Number(a.enablesRun) ||
+        b.usefulPool - a.usefulPool ||
         b.fit - a.fit ||
         Number(a.memory) - Number(b.memory) ||
         a.cost - b.cost ||
@@ -197,13 +235,17 @@ export function optionalGripInstallDevelopments(
       need.currentNeed === "none" ||
       need.developmentRole === "duplicate_or_low_value";
     const sale = f.choice.options.find((o) => o.id === "sell");
-    // Preserve a still-useful but currently unaffordable card. Sell actual surplus;
-    // a productive, affordable installation uses the ordinary install fit above.
-    if ((redundant && !ranked[0]?.enablesRun) || !selected)
-      selected =
-        redundant && sale && sale.metadata!.creditAmount! > 0
-          ? sale
-          : f.choice.options.find((o) => o.id === "return" || o.id === "keep")!;
+    const decline = f.choice.options.find(
+      (o) => o.id === "return" || o.id === "keep",
+    );
+    // A compulsory trade must settle now. A productive installation beats
+    // selling a needed card. Only optional trades can defer that investment.
+    if (!selected || (redundant && !ranked[0]?.enablesRun)) {
+      if (sale && (!decline || (redundant && sale.metadata!.creditAmount! > 0)))
+        selected = sale;
+      else if (decline) selected = decline;
+      else throw Error("reserve_trade_settlement_missing");
+    }
   }
   return [
     {

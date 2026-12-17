@@ -1,3 +1,13 @@
+import { discloseConcealedRunnerResource } from "../mechanics/concealed-runner-resource-exposure";
+import {
+  activatedRunnerIcebreakerCounterEffect,
+  bindRunnerIcebreakerCounterTarget,
+  resolveRunnerIcebreakerCounterTarget,
+} from "./activated-runner-icebreaker-counter";
+import {
+  bindSingleVirusCounterRemoval,
+  executeSingleVirusCounterRemoval,
+} from "../mechanics/single-virus-counter-removal";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -66,6 +76,164 @@ export function resolveActivatedCardImplementationAbility(
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
   if (initialMatch) {
+    const effect = initialMatch.ability.effects[0];
+    if (
+      effect?.kind === "make_run" &&
+      (effect.encounterIceStrengthDelta !== undefined ||
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype)
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = state.corp.servers.find(
+        (server) => server.id === legalAction.payload?.serverId,
+      );
+      if (
+        !target ||
+        legalAction.runEncounterProjectionQuote?.targetServerId !== target.id ||
+        legalAction.runEncounterProjectionQuote.encounterIceStrengthDelta !==
+          effect.encounterIceStrengthDelta ||
+        (effect.setEncounterIceBaseStrengthToZeroForChosenSubtype &&
+          legalAction.runEncounterProjectionQuote
+            .encounterIceBaseStrengthZeroSubtype !==
+            legalAction.payload?.selectedSubtype)
+      )
+        throw Error("activated_signed_run_target_unbound");
+      if (!deps.fundSignedActivatedRun)
+        throw Error("activated_signed_run_payment_owner_missing");
+      if (deps.fundSignedActivatedRun(state, legalAction) === "waiting")
+        return true;
+    }
+    const breakerCounter = activatedRunnerIcebreakerCounterEffect(
+      initialMatch.ability,
+    );
+    if (breakerCounter) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = bindRunnerIcebreakerCounterTarget(
+        state,
+        legalAction,
+        breakerCounter,
+      );
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      resolveRunnerIcebreakerCounterTarget(
+        state,
+        legalAction,
+        breakerCounter,
+        target,
+        initialMatch.definition.id,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+      };
+      return true;
+    }
+    if (
+      initialMatch.ability.effects.some(
+        (effect) => effect.kind === "remove_one_public_virus_counter",
+      )
+    ) {
+      if (
+        legalAction.side !== "corp" ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("single_virus_counter_effect_contract_invalid");
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      const target = bindSingleVirusCounterRemoval(state, legalAction);
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        legalAction.side,
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      executeSingleVirusCounterRemoval(
+        state,
+        legalAction,
+        target,
+        initialMatch.definition.id,
+        initialMatch.definition.title,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+        singleVirusCounterRemoved: 1,
+        singleVirusCounterCreditsPaid: legalAction.costs[0]?.credits ?? 0,
+      };
+      return true;
+    }
+    if (
+      effect?.kind === "runner_choose_public_virus_counter" ||
+      effect?.kind === "corp_install_hq_in_sequence"
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      if (
+        legalAction.side !== "corp" ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("damage_control_activation_unbound");
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        "corp",
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+      };
+      if (effect.kind === "runner_choose_public_virus_counter") {
+        if (!deps.startDamageControlVirusChoice)
+          throw Error("damage_control_virus_choice_owner_missing");
+        deps.startDamageControlVirusChoice(
+          state,
+          legalAction,
+          initialMatch.cardId,
+        );
+      } else {
+        if (!deps.startCorpHqInstallSequence)
+          throw Error("corp_hq_install_sequence_owner_missing");
+        deps.startCorpHqInstallSequence(
+          state,
+          legalAction,
+          initialMatch.cardId,
+          effect.count,
+          effect.sameFortThenRoll,
+        );
+      }
+      return true;
+    }
     const heap = initialMatch.ability.effects.find(
       (x) => x.kind === "install_faceup_heap_program",
     );
@@ -320,6 +488,7 @@ export function resolveActivatedCardImplementationAbility(
   }
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
   let runnerDrawSuspended = false;
+  let tagsSuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -350,9 +519,24 @@ export function resolveActivatedCardImplementationAbility(
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
         runnerDrawSuspended ||
+        tagsSuspended ||
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      exposeConcealedRunnerResource: () => ({
+        publicPayload: discloseConcealedRunnerResource(state, legalAction),
+      }),
+      addRunnerTagsWithPrevention: (amount) => {
+        if (match.ability.effects.length !== 1)
+          throw Error("activated_tag_prevention_continuation_not_supported");
+        tagsSuspended = deps.addRunnerTagsWithPrevention(
+          state,
+          legalAction,
+          amount,
+          match.definition.id,
+        );
+        return tagsSuspended;
+      },
       gainCredits: (side, amount, gainOrdinal, kind) =>
         deps.gainCredits(state, {
           side,
@@ -370,10 +554,17 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      startRunnerProgramInstallActionBundle: (count, reserve) =>
+        deps.startRunnerProgramInstallActionBundle(
+          state,
+          legalAction,
+          count,
+          reserve,
+        ),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, match.cardId, amount),
-      drawCards: (side, amount) => {
-        const drawn = deps.drawCards(state, side, amount);
+      drawCards: (side, amount, deckEnd) => {
+        const drawn = deps.drawCards(state, side, amount, deckEnd);
         if (
           side === "runner" &&
           (state.runnerDrawSequence || state.pendingChoice)
@@ -424,8 +615,21 @@ export function resolveActivatedCardImplementationAbility(
       startRun: (serverId, options) =>
         deps.startRun(state, legalAction, serverId, options),
       endRun: (successful) => deps.finishRun(state, legalAction, successful),
+      chosenRunIceStrengthSubtype: () =>
+        effectPayload.selectedSubtype === "code_gate" ||
+        effectPayload.selectedSubtype === "wall"
+          ? effectPayload.selectedSubtype
+          : undefined,
       chosenRunServerId: () =>
         String(effectPayload.serverId ?? "") as Exclude<ServerId, "new_remote">,
+      shuffleRunnerPile: (pile) =>
+        deps.shuffleRunnerPile(
+          state,
+          legalAction,
+          match.cardId,
+          match.definition.id,
+          pile,
+        ),
       startPrivateLook: (zone, count, insteadOfAccess) =>
         deps.startPrivateLook(
           state,
@@ -492,6 +696,7 @@ export function resolveActivatedCardImplementationAbility(
         shuffleAfterwards,
         optional,
         installFoundCard,
+        ...count
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -503,6 +708,7 @@ export function resolveActivatedCardImplementationAbility(
           shuffleAfterwards,
           optional,
           installFoundCard,
+          ...count,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(

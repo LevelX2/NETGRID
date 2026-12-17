@@ -1,3 +1,6 @@
+import { corpRemovalWouldLeaveSameTrashShield } from "../runner/defense-recovery/installed-trash-shield";
+import { removingAgendaLockWouldGiveRunnerVictory } from "../corp/punish/agenda-lock-removal";
+import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
 import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
 import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
 import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-maintenance-access";
@@ -238,6 +241,40 @@ export function collectCorpActionDispositions(
     )
     .map((candidate) => candidate.actionId);
   for (const candidate of candidates) {
+    if (
+      (candidate.semanticActionType === "tag.trash_runner_resource" ||
+        candidate.semanticActionType === "tag.return_runner_resource") &&
+      removingAgendaLockWouldGiveRunnerVictory(
+        input,
+        input.legalActions.find(
+          (action) => action.actionId === candidate.actionId,
+        ),
+        facts.candidateTargetIds(candidate)[0],
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "removing_runner_agenda_lock_would_immediately_lose",
+      );
+      continue;
+    }
+
+    if (
+      candidate.semanticActionType === "tag.trash_runner_resource" &&
+      corpRemovalWouldLeaveSameTrashShield(
+        input,
+        facts.candidateTargetIds(candidate)[0],
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "removing_runner_trash_shield_would_leave_same_protection",
+      );
+      continue;
+    }
+
     contributeCorpActionDispositionForCandidate(
       input,
       candidates,
@@ -277,6 +314,23 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  if (
+    (candidate.semanticActionType === "score.agenda" ||
+      candidate.semanticActionType === "score.advance_card") &&
+    candidate.sourceCardInstanceId !== undefined &&
+    currentScoreWouldLoseOnBadPublicity(
+      input,
+      candidate.sourceCardInstanceId,
+    ) &&
+    !facts.corpExactExecutableNonEconomyPlanOwnsAction(domain, candidate)
+  ) {
+    add(
+      candidate.actionId,
+      "corp.score_agenda",
+      "corp_score_loses_on_bad_publicity",
+    );
+    return;
+  }
   const handArchiveDisposition =
     action && corpHandArchiveNoNeedDisposition(input, action);
   if (handArchiveDisposition) {
@@ -709,6 +763,26 @@ function contributeCorpActionDispositionForCandidate(
     candidate.actionType === "activated_card_ability" ||
     candidate.semanticActionType === "card_ability.trigger"
   ) {
+    const action = input.legalActions.find(
+      (entry) => entry.actionId === candidate.actionId,
+    );
+    if (
+      action?.type === "activated_card_ability" &&
+      [
+        "runner_choose_public_virus_counter",
+        "corp_install_hq_in_sequence",
+      ].includes(String(action.payload?.cardImplementationEffectKind)) &&
+      !domain.punishCampaigns.some((signal) =>
+        corpPunishCampaignOwnsCandidate(signal, candidate),
+      )
+    ) {
+      add(
+        candidate.actionId,
+        "corp.punish_campaign",
+        "corp_damage_control_no_qualified_current_benefit",
+      );
+      return;
+    }
     const scoredAgendaRevealDisposition =
       facts.corpScoredAgendaRevealWithoutPurposeDispositionEvidence(
         input,
@@ -1215,6 +1289,9 @@ function contributeCorpActionDispositionForCandidate(
     candidate.actionType === "advance_card" &&
     visibleSource?.type === "asset" &&
     !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
+    !domain.punishCampaigns.some((signal) =>
+      corpPunishCampaignOwnsCandidate(signal, candidate),
+    ) &&
     !domain.defenseNeeds.some(
       (s) =>
         s.kind === "generic" &&

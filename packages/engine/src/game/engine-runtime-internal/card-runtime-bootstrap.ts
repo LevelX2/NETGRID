@@ -1,3 +1,10 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import {
+  canStartCorpHqInstallSequence,
+  startCorpHqInstallSequence,
+} from "../install/corp-hq-install-sequence";
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { installCard } from "../install/install-card";
@@ -253,6 +260,8 @@ export function configureCardRuntimeBootstrap() {
             undefined,
             discount,
           ),
+        canStartCorpHqInstallSequence,
+        startCorpHqInstallSequence,
         canStartHqUpgradeInstall: (state, sourceId, effect) =>
           canStartHqUpgradeInstall(
             runtimePorts.installCardHost(state),
@@ -321,17 +330,7 @@ export function configureCardRuntimeBootstrap() {
   ): { publicPayload: Record<string, string | number | boolean> } {
     if (amount !== 2 || state.corp.rd.length < amount)
       throw new Error("R&D enthält nicht genug Karten für diese Kosten.");
-    const trashed = state.corp.rd.slice(0, amount);
-    for (const cardId of trashed) {
-      removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: false,
-        rezzed: false,
-        zone: { side: "corp", zone: "archives" },
-      };
-    }
+    const trashed = trashCorpRdTopFacedown(state, amount, "corp");
     const payload = {
       hiddenZoneBarrier: true,
       hiddenZoneAction: "trash_top_corp_rd",
@@ -374,7 +373,9 @@ export function configureCardRuntimeBootstrap() {
       target.zone.side !== "corp" ||
       target.zone.zone !== "serverIce" ||
       definition.type !== "ice" ||
-      target.rezzed === true
+      target.rezzed === true ||
+      isTurnDerezLocked(state, targetCardId) ||
+      iceIsBugRezLocked(target)
     )
       throw new Error("Das Rez-Ziel ist nicht legal.");
     const targetRezCost = rezCostForCard(state, targetCardId);

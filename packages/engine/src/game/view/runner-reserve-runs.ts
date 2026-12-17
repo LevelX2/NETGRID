@@ -1,5 +1,5 @@
 import type { GameState, PlayerView } from "@netgrid/shared";
-import { runnerReinstalledCardThisTurn } from "../../mechanics/runner-installation-history";
+import { runnerInstalledProgramOrHardwareThisTurn } from "../../mechanics/runner-installation-history";
 import { getLegalActions } from "../legal-actions";
 import {
   installationQuotePrivateBoundaryCrossed,
@@ -27,7 +27,7 @@ export function selectRunnerReserveInstallations<T>(
     view.side !== "runner" ||
     choice?.source !== "runner_start.reserve_trade" ||
     choice.side !== "runner" ||
-    runnerReinstalledCardThisTurn(state)
+    runnerInstalledProgramOrHardwareThisTurn(state)
   )
     return [];
   const action = getLegalActions(state, "runner").find(
@@ -60,7 +60,7 @@ export function selectRunnerReserveInstallations<T>(
       after.pendingChoice ||
       after.winner ||
       installationQuotePrivateBoundaryCrossed(state, after, targetId) ||
-      !runnerReinstalledCardThisTurn(after) ||
+      !runnerInstalledProgramOrHardwareThisTurn(after) ||
       !(
         after.runner.rig.programs.includes(targetId) ||
         after.runner.rig.hardware.includes(targetId)

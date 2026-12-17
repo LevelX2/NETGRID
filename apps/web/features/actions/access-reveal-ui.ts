@@ -1,4 +1,5 @@
-import type { MatchEventId } from "@netgrid/shared";
+import { actionPresentationText } from "../../i18n/action-presentation";
+import type { MatchEventId, PublicGameEvent } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import {
   normalizeVisibleTerms,
@@ -23,6 +24,7 @@ export function accessRevealActionGroups(
 export type AccessDecisionContext = {
   cardType?: string | undefined;
   hasMoreAccesses?: boolean | undefined;
+  locale?: string | undefined;
 };
 
 export type AccessPresentationId =
@@ -30,8 +32,12 @@ export type AccessPresentationId =
   | `current-access:${number}:${string}`
   | `gypsy-rd-reveal:${number}:${string}`;
 
+export type AccessPresentationIdentity =
+  | Pick<PublicGameEvent, "eventId" | "stateHashAfter">
+  | { eventId: Exclude<AccessPresentationId, MatchEventId> };
+
 export type PendingAccessContinuation = {
-  accessEventId: AccessPresentationId;
+  access: AccessPresentationIdentity;
   breachId: string;
   fromStateVersion: number;
   nextAccessSubmitted: boolean;
@@ -59,6 +65,19 @@ export function accessDecisionLabel(
     return paymentLabel ? `${paymentLabel} und ${stealLabel}` : stealLabel;
   }
   if (action.type === "trash_accessed_card") {
+    const reward = action.payload?.runnerTrashRewardOfferCredits;
+    if (
+      typeof reward === "number" &&
+      Number.isSafeInteger(reward) &&
+      reward > 0
+    )
+      return actionPresentationText(
+        context.locale ?? "de",
+        action.payload?.freeAccessTrash === true
+          ? "actionAccessFreeTrashReward"
+          : "actionAccessTrashReward",
+        { reward },
+      );
     if (action.payload?.freeAccessTrash === true)
       return accessContext
         ? `Kostenlos aus ${accessContext} trashen`

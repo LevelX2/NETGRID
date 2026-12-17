@@ -22,19 +22,56 @@ export type CardSpecCardImplementation = {
   | "accessHooks"
   | "agendaAccessReplacement"
   | "advanceable"
+  | "rezRestriction"
+  | "runnerStartAdvancementDebit"
+  | "runnerStartBoardIncome"
+  | "runnerConnectionRunProgramme"
+  | "runnerStartPrivateInspection"
+  | "runnerDiscardPriceRootTrash"
+  | "runnerHardwareCollateralOnTrash"
+  | "runnerLicenseCorpTrash"
+  | "runnerAgendaSubtypeLicense"
+  | "runnerAgendaScoreLicense"
+  | "runnerScoreBonusInterrupt"
+  | "runnerInstalledCorpTrashProhibition"
+  | "runnerHardwareTrashReplacement"
+  | "runnerProgramRipCounterSink"
+  | "runnerPlayTopOfHeap"
+  | "corpFortLastIceLoop"
+  | "corpEncounterRdExchange"
+  | "corpEncounterProfileCopy"
+  | "corpFortTrashProtection"
+  | "runnerCentralPileShunt"
+  | "corpRunnerDrawDie"
+  | "corpDamageControl"
+  | "runnerRdTopTrashAfterSuccess"
+  | "runnerLicenseEncounterBreak"
+  | "runnerRunCreditAdvance"
+  | "runnerAgendaStealOptional"
+  | "runnerTerritory"
+  | "runnerDiscardHardwareSalvage"
+  | "runnerCorpTrashReward"
+  | "runnerCoreDamageRepair"
+  | "runnerDiscardPriceInspection"
+  | "runnerCorpOperationSurcharge"
+  | "corpProgramInstallMarker"
   | "corpTrashInstalledRunnerSource"
+  | "corpBadPublicityDefense"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
   | "creditLossRecovery"
+  | "runnerDamageDeferral"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortCapacityModifiers"
   | "fortRunWindows"
   | "hardwareDeck"
   | "hiddenReplacementLongtail"
+  | "orderedRunnerProgramHost"
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerCreditSourceRestriction"
   | "icebreakerEncounterStrengthBonus"
@@ -65,14 +102,17 @@ export type CardSpecCardImplementation = {
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
+  | "scoreRestriction"
   | "selfRezAdditionalCosts"
   | "selfRezCostModifiers"
   | "selfRezWindows"
   | "selfStealCosts"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "unique"
@@ -199,19 +239,56 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "accessHooks",
   "agendaAccessReplacement",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerConnectionRunProgramme",
+  "runnerStartPrivateInspection",
+  "runnerDiscardPriceRootTrash",
+  "runnerHardwareCollateralOnTrash",
+  "runnerLicenseCorpTrash",
+  "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
+  "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
+  "corpFortTrashProtection",
+  "runnerCentralPileShunt",
+  "corpRunnerDrawDie",
+  "corpDamageControl",
+  "runnerRdTopTrashAfterSuccess",
+  "runnerLicenseEncounterBreak",
+  "runnerRunCreditAdvance",
+  "runnerAgendaStealOptional",
+  "runnerTerritory",
+  "runnerDiscardHardwareSalvage",
+  "runnerCorpTrashReward",
+  "runnerCoreDamageRepair",
+  "runnerDiscardPriceInspection",
+  "runnerCorpOperationSurcharge",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
+  "corpBadPublicityDefense",
   "corpUtility",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -242,14 +319,17 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "unique",
@@ -347,7 +427,17 @@ export function projectPrintedSubroutines(
           type: "do_damage",
           damageType:
             subroutine.damageType === "brain" ? "core" : subroutine.damageType,
+          preventable: subroutine.preventable,
+          ...(subroutine.endRunAfterDamage === true
+            ? { endRunAfterDamage: true as const }
+            : {}),
           ...amount,
+          ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+            ? {
+                damagePerRunnerIcebreakerCounter:
+                  subroutine.damagePerRunnerIcebreakerCounter,
+              }
+            : {}),
         } satisfies SubroutineDefinition;
       }
       if (
@@ -357,6 +447,29 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: subroutine.kind,
+          ...(subroutine.kind === "end_the_run" &&
+          subroutine.additionalCopiesPerRunnerIcebreakerCounter === "rip"
+            ? { additionalCopiesPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "roll_below_runner_icebreaker_counter_to_end_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          dieFaces: subroutine.dieFaces,
+          dieEndRunCounterType: subroutine.counterType,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "corp_optional_draw")
         return {
@@ -372,6 +485,25 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "end_the_run_and_trash_source_at_end_of_turn",
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind ===
+        "add_icebreaker_counter_if_runner_icebreaker_counter"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          runnerIcebreakerCounter: {
+            counterType: subroutine.counterType,
+            minimum: requirePositiveSubroutineAmount(
+              subroutine.minimum,
+              subroutine.kind,
+            ),
+          },
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "add_icebreaker_strength_penalty")
         return {
           id: subroutine.capabilityKey,
@@ -385,6 +517,13 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "trash_installed_program",
+          ...(subroutine.countPerRunnerIcebreakerCounter
+            ? {
+                trashCountByRunnerIcebreakerCounter: {
+                  ...subroutine.countPerRunnerIcebreakerCounter,
+                },
+              }
+            : {}),
           ...(subroutine.programTarget
             ? { programTarget: subroutine.programTarget }
             : {}),
@@ -395,11 +534,32 @@ export function projectPrintedSubroutines(
           type: "trash_installed_program_unless_runner_pays",
           amount: subroutine.amount,
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind === "corp_pay_to_end_run" ||
+        subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_unless_runner_pays")
         return {
           id: subroutine.capabilityKey,
           type: "end_the_run_unless_runner_pays",
           amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_lose_stealth_credits_from_each_source")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_ice_strength") {
         const cancelPayment = subroutine.runnerMayCancelOnPassingSource?.amount;
@@ -443,11 +603,24 @@ export function projectPrintedSubroutines(
       if (subroutine.kind === "run_duration_break_subroutine_cost")
         return {
           id: subroutine.capabilityKey,
-          type: "set_run_break_subroutine_cost_modifier",
+          type: subroutine.whileRunnerIcebreakerHasCounter
+            ? "set_run_rip_break_subroutine_cost_modifier"
+            : "set_run_break_subroutine_cost_modifier",
           amount: requirePositiveSubroutineAmount(
             subroutine.amount,
             subroutine.kind,
           ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_unbroken_subroutine_damage",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          damageType: subroutine.damageType,
           ...projectBreakTags(subroutine.breakTags),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "run_duration_cannot_jack_out")
@@ -470,6 +643,12 @@ export function projectPrintedSubroutines(
         return {
           id: subroutine.capabilityKey,
           type: "set_run_jack_out_additional_cost",
+          ...(subroutine.perRunnerIcebreakerCounter !== undefined
+            ? {
+                jackOutCostPerRunnerIcebreakerCounter:
+                  subroutine.perRunnerIcebreakerCounter,
+              }
+            : {}),
           amount: requirePositiveSubroutineAmount(
             subroutine.amount,
             subroutine.kind,
@@ -502,6 +681,13 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "rewind_run_to_rezzed_ice_by_die",
           ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_optional_paid_same_fort_advancement")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.counterAmount,
+          creditAmount: subroutine.creditCost,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "next_encounter_unless_fully_break_damage")
         return {
@@ -600,6 +786,9 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "initiate_trace",
           traceLimit: subroutine.traceLimit,
+          ...(subroutine.traceLimitPerRunnerIcebreakerCounter === "rip"
+            ? { traceLimitPerRunnerIcebreakerCounter: "rip" as const }
+            : {}),
           traceSuccessEffect: projectTraceSuccessEffect(subroutine.onSuccess),
           ...(subroutine.breakTags === undefined
             ? {}

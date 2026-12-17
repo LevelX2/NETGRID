@@ -10,6 +10,7 @@ import {
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
+import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 
 export function AccountPanel({
@@ -31,6 +32,7 @@ export function AccountPanel({
   const [adminLoginName, setAdminLoginName] = useState("");
   const [adminDisplayName, setAdminDisplayName] = useState("");
   const [issuedLink, setIssuedLink] = useState("");
+  const [adminOpen, setAdminOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [registrationName, setRegistrationName] = useState("");
   const [registrationLogin, setRegistrationLogin] = useState("");
@@ -185,51 +187,89 @@ export function AccountPanel({
           </details>
         ) : null}
         {accountSession.account.role === "admin" &&
+          accountSession.session?.authStrength === "password" &&
+          accountSession.accessPolicy?.mode === "protected" && (
+            <a
+              className="accountBackendLink"
+              href="/maintenance/status"
+              target="_blank"
+              rel="noopener"
+            >
+              {t("backend")}
+            </a>
+          )}
+        {accountSession.account.role === "admin" &&
         accountSession.accessPolicy?.mode === "invite_only" ? (
-          <details className="accountSegment">
+          <details
+            className="accountSegment"
+            onToggle={(event) => setAdminOpen(event.currentTarget.open)}
+          >
             <summary>{t("administration")}</summary>
-            <div className="accountSegmentContent accountFormGrid">
-              <form
-                className="accountForm"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void accountSession
-                    .createInvite(adminLoginName, adminDisplayName)
-                    .then((created) => {
-                      if (created)
-                        setIssuedLink(
-                          `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
-                        );
-                    });
-                }}
-              >
-                <h3>{t("inviteAccount")}</h3>
-                <label>
-                  {t("loginName")}
-                  <input
-                    onChange={(event) => setAdminLoginName(event.target.value)}
-                    required
-                    value={adminLoginName}
-                  />
-                </label>
-                <label>
-                  {t("displayName")}
-                  <input
-                    onChange={(event) =>
-                      setAdminDisplayName(event.target.value)
-                    }
-                    required
-                    value={adminDisplayName}
-                  />
-                </label>
-                <button
-                  className="button primary"
-                  disabled={accountSession.busy}
-                  type="submit"
+            {accountSession.session?.authStrength === "password" && (
+              <div className="accountSegmentContent">
+                <a
+                  className="accountBackendLink"
+                  href="/maintenance/status"
+                  target="_blank"
+                  rel="noopener"
                 >
-                  {t("createInviteLink")}
-                </button>
-              </form>
+                  {t("backend")}
+                </a>
+              </div>
+            )}
+            {accountSession.required && (
+              <RegistrationManager
+                key={accountSession.account.accountId}
+                visible={adminOpen}
+                csrfToken={accountSession.csrfToken}
+              />
+            )}
+            <div className="accountSegmentContent accountFormGrid">
+              {!accountSession.required && (
+                <form
+                  className="accountForm"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void accountSession
+                      .createInvite(adminLoginName, adminDisplayName)
+                      .then((created) => {
+                        if (created)
+                          setIssuedLink(
+                            `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
+                          );
+                      });
+                  }}
+                >
+                  <h3>{t("inviteAccount")}</h3>
+                  <label>
+                    {t("loginName")}
+                    <input
+                      onChange={(event) =>
+                        setAdminLoginName(event.target.value)
+                      }
+                      required
+                      value={adminLoginName}
+                    />
+                  </label>
+                  <label>
+                    {t("displayName")}
+                    <input
+                      onChange={(event) =>
+                        setAdminDisplayName(event.target.value)
+                      }
+                      required
+                      value={adminDisplayName}
+                    />
+                  </label>
+                  <button
+                    className="button primary"
+                    disabled={accountSession.busy}
+                    type="submit"
+                  >
+                    {t("createInviteLink")}
+                  </button>
+                </form>
+              )}
               <form
                 className="accountForm"
                 onSubmit={(event) => {
@@ -239,7 +279,7 @@ export function AccountPanel({
                     .then((created) => {
                       if (created)
                         setIssuedLink(
-                          `${window.location.origin}/?reset=${encodeURIComponent(created.resetToken)}`,
+                          `${window.location.origin}/${accountSession.required ? "#" : "?"}reset=${encodeURIComponent(created.resetToken)}`,
                         );
                     });
                 }}

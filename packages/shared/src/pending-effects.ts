@@ -21,6 +21,13 @@ export type RunnerDrawSequence = {
   drawTaxCreditsPaid: number;
   drawTaxTagsAdded: number;
   crashEverettSourceCardId?: CardInstanceId;
+  resourceControlSources?: CardInstanceId[];
+  resourceControlAwaitingCreditReplacement?: true;
+  resourceControlDiscard?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    drawOrdinal: number;
+  };
 };
 
 /** A tag avoidance's paid follow-up draw may itself suspend for normal draw rules. */
@@ -66,6 +73,13 @@ export type CardCreditGainContinuation =
     };
 
 export type PendingAddTagContinuation =
+  | {
+      kind:"runner_connection_upkeep";
+      sourceCardId:CardInstanceId;
+      sourceDefinitionId:CardDefinitionId;
+      turnSerial:number;
+    }
+  | { kind: "successful_run_archive_service"; runId: import("./identifiers").RunId; sourceDefinitionId: CardDefinitionId }
   | {
       kind: "trace_lose_credits";
       sourceDefinitionId: CardDefinitionId;

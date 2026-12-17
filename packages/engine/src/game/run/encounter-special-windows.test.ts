@@ -1,3 +1,4 @@
+import { moveCorpCardToArchivesFaceup } from "../state/zone-mutation";
 import { RandomPurposeCode, type RandomPurpose } from "@netgrid/shared";
 import {
   type CardInstance,
@@ -67,13 +68,22 @@ function makeState(): GameState {
         hardware: [],
         resources: ["submarine_1" as CardInstanceId],
       },
+      grip: [],
+      stack: [],
+      heap: [],
       scoreArea: [],
+    },
+    corpDevelopment: {
+      turnSerial: 0,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: ["ice_current", "ice_middle", "ice_outer"],
     },
     corp: {
       credits: 5,
       hq: [],
       rd: [],
       archives: [],
+      scoreArea: [],
       servers: [
         {
           id: "rd",
@@ -368,6 +378,7 @@ describe("encounter special windows boundary", () => {
       },
       trashCorpInstalledCard: (cardId) => {
         trashed.push(cardId);
+        moveCorpCardToArchivesFaceup(state, cardId);
       },
       trashRunnerInstalledCardToHeap: (cardId) => {
         runnerTrashed.push(cardId);
@@ -425,6 +436,8 @@ describe("encounter special windows boundary", () => {
     });
     expect(state.runner.credits).toBe(5);
     expect(trashed).toEqual(["ice_current"]);
+    expect(state.corp.archives).toContain("ice_current");
+    expect(state.corp.servers[0]?.ice).not.toContain("ice_current");
     expect(runnerTrashed).toEqual(["startup_1"]);
     expect(state.runner.rig.programs).not.toContain("startup_1");
     expect(state.runner.heap).toContain("startup_1");

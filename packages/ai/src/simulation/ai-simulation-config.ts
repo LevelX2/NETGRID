@@ -49,7 +49,13 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
-  /** Controlled comparison at exactly one Corp main decision. */
+  /** Opt-in Corp trial with a shared defense budget for the next Runner turn. */
+  corpDefenseTrial?: import("../plans/corp-defense-turn-evaluation").CorpDefenseTrial;
+  /** Opt-in, full first Corp turn, confirmed after replay only. */
+  corpTurnTrial?: import("../plans/corp-turn-evaluation").CorpTurnTrial;
+  /** Compare plan purposes at every free Corp main window, or at one bound index. */
+  corpStrategyExperiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment;
+  /** One controlled Corp comparison. Sequence may revalidate the next click. */
   corpProjectTrial?: {
     actionIndex: number;
     mode: import("../plans/corp-project-comparison").CorpProjectMode;

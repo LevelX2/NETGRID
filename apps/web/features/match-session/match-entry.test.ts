@@ -192,6 +192,12 @@ function setup(useAccount = false) {
       matchStart: deriveMatchStart(preferences),
       aiTraceStartMode: "off",
       isPublic: false,
+      lobbySetup: {
+        options: { access: "private", tags: [] },
+        pin: "",
+        setPin: vi.fn(),
+        setOptions: vi.fn(),
+      },
       effectiveStartMatchFormat: "rules_match",
       effectiveAgendaTarget: 7,
       gameMode: "human_vs_human",
@@ -229,7 +235,110 @@ beforeEach(() => {
   io.loadRecentSession.mockReturnValue(null);
 });
 
+describe("lobby access requests", () => {
+  it("leaves the host's side announcement to the lobby", async () => {
+    const { options, setNotice } = setup();
+    io.postJson.mockResolvedValue(created);
+    await matchEntry(options).createMatch();
+    expect(io.persistSession).toHaveBeenCalled();
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+  });
+  it("leaves the joining side announcement inside the lobby", async () => {
+    const { options, setNotice, sessionState } = setup();
+    io.postJson.mockResolvedValue(joined);
+    await matchEntry(options).joinMatch();
+    expect(sessionState.getSnapshot().view?.matchId).toBe(joined.matchId);
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+  });
+  it("starts a private human vs AI match without saving over the waiting player's preferences", async () => {
+    const { options, setNotice, sessionState } = setup(true);
+    options.host.practice = true;
+    options.host.playMode = "human_vs_ai";
+    options.host.matchStart = deriveMatchStart({
+      ...options.host.currentAccountMatchStartPreferences,
+      playMode: "human_vs_ai",
+    });
+    options.host.gameMode = "human_runner_vs_corp_ai";
+    const playerView = buildMatchPlayerOffer(
+      getPlayerView(createGameAfterSetup({ seed: "practice-start" }), "runner"),
+    );
+    io.postJson.mockResolvedValue({
+      ...created,
+      hostSide: "runner",
+      mode: "human_runner_vs_corp_ai",
+      matchStatus: "active",
+      playerView,
+    });
+    await matchEntry(options).createMatch();
+    expect(sessionState.getSnapshot().view?.matchStatus).toBe("active");
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+    expect(io.savePreferences).not.toHaveBeenCalled();
+    const body = io.postJson.mock.calls[0]?.[1];
+    expect(body).toMatchObject({ isPublic: false, playMode: "human_vs_ai" });
+    expect(body).not.toHaveProperty("lobbyOptions");
+    expect(body).not.toHaveProperty("lobbyPin");
+  });
+  it("uses the human lobby selection independently of AI visibility and clears the PIN after creation", async () => {
+    const { options } = setup();
+    const setPin = vi.fn();
+    options.host.lobbySetup = {
+      options: { access: "pin", tags: ["fast"] },
+      pin: "0023",
+      setPin,
+      setOptions: vi.fn(),
+    };
+    io.postJson.mockResolvedValue(created);
+    await matchEntry(options).createMatch();
+    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({
+      lobbyOptions: { access: "pin", tags: ["fast"] },
+      isPublic: true,
+      lobbyPin: "0023",
+    });
+    expect(setPin).toHaveBeenCalledWith("");
+  });
+  it("keeps a PIN rejection distinct from a closed public match", async () => {
+    const { options, setNotice } = setup();
+    options.join.canJoinViaOpenLan = true;
+    options.join.joinTokenTrimmed = "";
+    options.join.lobbyPin = "0042";
+    options.join.clearPin = vi.fn();
+    io.postJson
+      .mockResolvedValueOnce({ error: { code: "invalid_lobby_pin" } })
+      .mockResolvedValueOnce(joined);
+    await matchEntry(options).joinMatch();
+    expect(io.postJson.mock.calls[0]?.[0]).toBe(
+      "/api/matches/joined-match/join",
+    );
+    expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042" });
+    expect(setNotice).toHaveBeenLastCalledWith("rejected");
+    expect(options.join.clearPin).not.toHaveBeenCalled();
+    await matchEntry(options).joinMatch();
+    expect(options.join.clearPin).toHaveBeenCalledOnce();
+  });
+});
+
 describe("match entry request ownership", () => {
+  it.each(["guest", "user", "admin"] as const)(
+    "limits AI tracing for %s",
+    async (role) => {
+      const { options } = setup(role !== "guest");
+      if (role !== "guest")
+        options.accountSession.account = { ...account, role };
+      options.host.playMode = "human_vs_ai";
+      options.host.matchStart = deriveMatchStart({
+        ...options.host.currentAccountMatchStartPreferences,
+        playMode: "human_vs_ai",
+      });
+      options.host.aiTraceStartMode = "detailed";
+      io.savePreferences.mockResolvedValue({ invalidDeckSlots: [] });
+      io.postJson.mockResolvedValue(created);
+      await matchEntry(options).createMatch();
+      expect(io.postJson).toHaveBeenCalledOnce();
+      const [, body, csrf] = io.postJson.mock.calls[0]!;
+      expect(body.aiTraceMode).toBe(role === "admin" ? "detailed" : undefined);
+      expect(csrf).toBe(role === "admin" ? "csrf-a" : undefined);
+    },
+  );
   it.each([
     ["create", "loading"],
     ["create", "failed"],

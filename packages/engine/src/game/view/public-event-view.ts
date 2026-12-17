@@ -127,7 +127,7 @@ function sidePrivatePublicPayload(
     return Object.keys(result).length > 0 ? result : undefined;
   }
   const zone = payload.privateLookZone;
-  if (zone !== "hq" && zone !== "rd")
+  if (zone !== "hq" && zone !== "rd" && zone !== "runner_stack")
     return Object.keys(result).length > 0 ? result : undefined;
   const encodedDefinitionIds = payload.knownPrivateLookDefinitionIdsCsv;
   if (encodedDefinitionIds === undefined || encodedDefinitionIds === "")
@@ -140,6 +140,11 @@ function sidePrivatePublicPayload(
       throw new Error("Ungültige Kartenreferenzen in der privaten Sicht.");
     return id;
   });
+  if (zone === "runner_stack")
+    return {
+      ...result,
+      knownRunnerStackTopDefinitionId: knownHqDefinitionIds[0],
+    };
   if (zone === "rd") {
     return {
       ...result,

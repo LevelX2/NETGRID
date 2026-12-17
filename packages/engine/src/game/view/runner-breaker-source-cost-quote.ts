@@ -10,6 +10,8 @@ import {
   projectLegalActionTransitionForQuote,
 } from "../action-quote-projection";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
+import { visibleEncounterForSide } from "./visible-runner-rig";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 
 /** The offered break uses the real payment, leave-play, effect and checkpoint owners.
  * No future action is constructed and no open response is treated as completed. */
@@ -20,7 +22,17 @@ export function runnerBreakerSourceCostQuote(
   if (
     action.side !== "runner" ||
     action.type !== "break_subroutine" ||
-    !action.costs.some((c) => c.trashInstalledCardId !== undefined)
+    (!action.costs.some((c) => c.trashInstalledCardId !== undefined) &&
+      action.payload?.breakerReturnsToGripOnBreak !== true)
+  )
+    return;
+  const returns = action.payload?.breakerReturnsToGripOnBreak === true;
+  // Only counter-sensitive clauses need a fresh packet for a returning source.
+  if (
+    returns &&
+    !visibleEncounterForSide(state, "runner").quote?.subroutines.some(
+      (s) => s.runnerIcebreakerCounterConditionMet !== undefined,
+    )
   )
     return;
   const source = state.cardInstances[action.source];
@@ -34,9 +46,11 @@ export function runnerBreakerSourceCostQuote(
     "break_subroutine",
   );
   if (
-    ability?.additionalCost?.kind !== "trash_source" ||
+    (returns
+      ? !ability?.returnsSourceToGripOnBreak
+      : ability?.additionalCost?.kind !== "trash_source") ||
     action.costs.filter((c) => c.trashInstalledCardId === source.instanceId)
-      .length !== 1
+      .length !== (returns ? 0 : 1)
   )
     throw Error("breaker_source_quote_cost_invalid");
   const binding = {
@@ -61,18 +75,45 @@ export function runnerBreakerSourceCostQuote(
     paid = result.action.payload!;
   if (after.runnerCostPenaltySupportWindow)
     return { ...binding, complete: false, reason: "payment_support_choice" };
+  // A known return changes only the source's zone. Any other hand change
+  // or draw still invalidates this private projection.
+  const returned =
+    returns &&
+    paid.breakerReturnedToGrip === true &&
+    after.runner.grip.includes(source.instanceId);
+  const boundaryState = returned
+    ? {
+        ...after,
+        runner: {
+          ...after.runner,
+          grip: after.runner.grip.filter((id) => id !== source.instanceId),
+        },
+      }
+    : after;
   if (
+    after.eventModificationWindow ||
     after.pendingChoice ||
     after.winner ||
     after.run?.runId !== run.runId ||
     after.run.phase !== "encounter_ice" ||
     after.run.encounteredIceId !== run.encounteredIceId ||
-    installationQuotePrivateBoundaryCrossed(state, after, source.instanceId)
+    installationQuotePrivateBoundaryCrossed(
+      state,
+      boundaryState,
+      source.instanceId,
+    )
   )
     return { ...binding, complete: false, reason: "unresolved_transition" };
   if (
-    paid.breakerTrashedAsCost !== true ||
-    !after.runner.heap.includes(source.instanceId) ||
+    (returns
+      ? !returned &&
+        !(
+          paid.breakerRemovedOnLeavingPlay === true &&
+          after.specialZones?.removedFromGame.includes(source.instanceId)
+        )
+      : paid.breakerTrashedAsCost !== true ||
+        !after.runner.heap.includes(source.instanceId)) ||
+    after.runner.rig.programs.includes(source.instanceId) ||
     paid.breakerCreditsPaid !== binding.price
   )
     throw Error("breaker_source_quote_payment_incomplete");
@@ -88,14 +129,21 @@ export function runnerBreakerSourceCostQuote(
   };
   if (Object.values(payment).some((n) => !Number.isSafeInteger(n) || n < 0))
     throw Error("breaker_source_quote_payment_invalid");
-  const board = visibleRunnerRunContinuationBoard({
+  const projected = {
     ...after,
     stateVersion: state.stateVersion,
-  });
-  const ice = board.servers
-    .flatMap((s) => s.ice)
-    .find((c) => c.instanceId === run.encounteredIceId);
-  if (!ice?.effectiveRunQuote)
+  };
+  const board = visibleRunnerRunContinuationBoard(projected);
+  const temporary = isCurrentTemporaryIceEncounter(
+    projected,
+    run.encounteredIceId,
+  );
+  const iceQuote = temporary
+    ? visibleEncounterForSide(projected, "runner").quote
+    : board.servers
+        .flatMap((s) => s.ice)
+        .find((c) => c.instanceId === run.encounteredIceId)?.effectiveRunQuote;
+  if (!iceQuote)
     return { ...binding, complete: false, reason: "unresolved_transition" };
   const resolved = new Set([
     ...after.run.brokenSubroutineIndexes,
@@ -108,8 +156,10 @@ export function runnerBreakerSourceCostQuote(
     payment,
     after: board,
     encounterAfter: {
-      iceInstanceId: ice.instanceId,
-      remainingSubroutineIds: ice.effectiveRunQuote.subroutines
+      iceInstanceId: run.encounteredIceId,
+      ...(temporary ? { temporaryIceRunQuote: iceQuote } : {}),
+      gripSizeAfterBreak: after.runner.grip.length,
+      remainingSubroutineIds: iceQuote.subroutines
         .filter((_, i) => !resolved.has(i))
         .map((s) => s.id),
     },

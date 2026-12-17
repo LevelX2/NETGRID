@@ -189,6 +189,7 @@ export function quoteRunnerRedirectOutcome(params: {
       ? openingPrefix.filter(
           (subroutine) =>
             subroutine.type === "trash_installed_program" &&
+            subroutine.amount !== 0 &&
             (subroutine.eligibleProgramTargetCount ??
               input.playerView.own.rig?.filter(
                 (card) => card.type === "program",

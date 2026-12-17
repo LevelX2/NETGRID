@@ -19,6 +19,7 @@ import {
   positiveIntegerValue,
 } from "./payload";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
+import { counterTitle } from "./counter-detail";
 import { semanticChronicleSubject } from "./wording";
 import {
   chronicleEffectVisibility,
@@ -53,9 +54,14 @@ export function formatSemanticChronicleEffect(
   const endRunWithDelayedTrash =
     kind === "resolve_subroutine" &&
     subroutineType === "end_the_run_and_trash_source_at_end_of_turn";
+  const runnerCounterStop =
+    kind === "resolve_subroutine" &&
+    subroutineType === "end_the_run_if_runner_icebreaker_counter";
   const endRunSubroutine =
     kind === "resolve_subroutine" &&
-    (subroutineType === "end_the_run" || endRunWithDelayedTrash);
+    (subroutineType === "end_the_run" ||
+      endRunWithDelayedTrash ||
+      (runnerCounterStop && effect.endedRun === true));
   const payOrEndRun =
     kind === "resolve_subroutine" &&
     subroutineType === "end_the_run_unless_runner_pays";
@@ -94,6 +100,61 @@ export function formatSemanticChronicleEffect(
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"
       : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && effect.reason === "runner_run_history_end_turn_income") {
+    const runCount = positiveIntegerValue(effect.runCount);
+    if (
+      !knownSourceTitle ||
+      !runCount ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("chronicle_runner_run_history_income_receipt_invalid");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "economy",
+      importance: "normal",
+      visibility,
+      title: translate("details.runnerRunHistoryIncome", {
+        source: knownSourceTitle,
+        amount,
+        runCount,
+      }),
+      chips: [],
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
+    };
+  }
+  if (
+    visibility === "public" &&
+    (effect.reason === "run_destination_lock_placed" ||
+      effect.reason === "run_destination_lock_released")
+  ) {
+    if (
+      sourceDefinitionId === undefined ||
+      !knownSourceTitle ||
+      !effect.serverId ||
+      effect.counterType !== "jar"
+    )
+      throw Error("chronicle_run_destination_lock_receipt_invalid");
+    const server = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "important",
+      visibility,
+      title: translate(
+        effect.reason === "run_destination_lock_placed"
+          ? "effect.fortRunDestinationLocked"
+          : "effect.fortRunDestinationReleased",
+        { source: knownSourceTitle, server },
+      ),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.run", { server }),
+    };
+  }
   if (visibility === "public" && kind === "prohibit_server_run") {
     if (
       sourceDefinitionId === undefined ||
@@ -117,6 +178,26 @@ export function formatSemanticChronicleEffect(
       cardTitle: knownSourceTitle,
       cardDetailLines: [],
       groupLabel: translate("group.run", { server }),
+    };
+  }
+  if (visibility === "public" && kind === "required_install_run_pending") {
+    if (!knownSourceTitle || sourceDefinitionId === undefined)
+      throw Error("chronicle_required_install_run_source_missing");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "normal",
+      visibility,
+      ...(actor ? { actor } : {}),
+      title: translate("event.requiredInstallRunPending", {
+        subject,
+        card: knownSourceTitle,
+      }),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
     };
   }
   if (visibility === "public" && kind === "start_run") {
@@ -174,6 +255,51 @@ export function formatSemanticChronicleEffect(
       chips: [],
       ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
       cardTitle: sourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
+    };
+  }
+  if (
+    visibility === "public" &&
+    ((runnerCounterStop && effect.endedRun !== true) ||
+      (kind === "counter_change" &&
+        effect.counterType === "rip" &&
+        effect.reason !== "installed_breaker_counter_choice" &&
+        effect.reason !== "installed_breaker_counter_result"))
+  ) {
+    const targetId = cardDefinitionIdValue(effect.cardDefinitionId);
+    const target =
+      publicCardTitle(targetId, cardPresentationsById) ??
+      stringValue(effect.cardTitle);
+    const removed = positiveIntegerValue(effect.removedCounterAmount);
+    const noRipTargets = effect.reason === "rip_access_no_targets";
+    const ripChoiceOpened = effect.reason === "rip_access_choice_opened";
+    if (!runnerCounterStop && !noRipTargets && !ripChoiceOpened && !target)
+      throw Error("chronicle_rip_target_unbound");
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "normal",
+      visibility,
+      title: translate(
+        runnerCounterStop
+          ? "effect.ripConditionalNoStop"
+          : noRipTargets
+            ? "details.ripAccessNoTargets"
+            : ripChoiceOpened
+              ? "details.ripAccessChooseTarget"
+              : removed
+                ? "effect.ripMarkerRemoved"
+                : "effect.ripMarkerAdded",
+        {
+          source: sourceTitle,
+          card: target ?? sourceTitle,
+          counter: counterTitle("rip", translate, amount),
+          amount: ripChoiceOpened ? amount || 1 : amount,
+          remaining: numberValue(effect.remainingCounters) ?? 0,
+        },
+      ),
+      chips: [],
       cardDetailLines: [],
       groupLabel: translate("group.card"),
     };

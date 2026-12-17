@@ -1,12 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type {
+  ApiSidePayload,
+  OfferedLegalAction,
+  PublicGameEvent,
+  Side,
+} from "@netgrid/shared";
 import {
+  latestRetainableAccessRevealEvent,
   retainedAccessRevealEvent,
   retainedExposeReviewEvent,
 } from "../../app/action-board-ui";
 import { appendPendingAccessPresentationEvents } from "../../app/access-presentation-queue";
+import type { PendingAccessContinuation } from "../../app/access-reveal-ui";
+import { advanceAccessContinuation } from "../actions/useAccessContinuation";
 import { latestSuccessfulRunOutcomePresentation } from "../../app/successful-run-outcome-presentation";
 import {
+  accessPresentationIdentity,
   MatchPresentationDismissals,
   MatchPresentationStorageError,
   presentationDismissalsForEvents,
@@ -65,13 +74,119 @@ const successfulRun = event(12, "continue_run", {
 });
 const events = [access, expose, successfulRun];
 
+describe("multiaccess continuation", () => {
+  const resolved = event(11, "decline_trash");
+  const next = event(12, "access_card", access.publicPayload);
+  const offer: OfferedLegalAction = {
+    actionId: 1,
+    type: "access_card",
+    label: "Nächste Karte",
+    side: "runner",
+    source: "game_rule",
+    timingPoint: "access.resolve_card",
+    costs: [],
+    targetRequirements: [],
+    visibility: "public",
+    expiresAtStateVersion: resolved.stateVersionAfter,
+  };
+
+  function start() {
+    const storage = memoryStorage();
+    const session = { matchId: "interrupted-match", side: "runner" as const };
+    const submitAction = vi.fn(() => true);
+    const pending: { current: PendingAccessContinuation | null } = {
+      current: {
+        access: accessPresentationIdentity(access.eventId, [access]),
+        breachId: "breach",
+        fromStateVersion: access.stateVersionAfter,
+        nextAccessSubmitted: false,
+      },
+    };
+    function update(publicEvents: PublicGameEvent[], breachId = "breach") {
+      const last = publicEvents.at(-1)!;
+      const payload = {
+        ...session,
+        playerView: {
+          publicEvents,
+          stateVersion: last.stateVersionAfter,
+          run: { breach: { breachId } },
+          legalActions:
+            last.publicPayload.actionType === "decline_trash" ? [offer] : [],
+        },
+      } as ApiSidePayload;
+      advanceAccessContinuation({
+        session,
+        payload,
+        connection: "online",
+        actionPending: false,
+        pendingAccessContinuationRef: pending,
+        latestEventId: latestRetainableAccessRevealEvent(publicEvents)?.eventId,
+        dismissAccessPresentation: (identity) =>
+          open(storage).dismissAccess(identity),
+        submitAction,
+      });
+    }
+    return { storage, pending, submitAction, update };
+  }
+
+  it("acknowledges only the original access when the next history omits it", () => {
+    const { storage, pending, submitAction, update } = start();
+    update([access, resolved]);
+    update([access, resolved]);
+    expect(submitAction).toHaveBeenCalledOnce();
+    expect(submitAction).toHaveBeenCalledWith(offer);
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    update([next]);
+    update([next]);
+    expect(pending.current).toBeNull();
+    expect(storage.setItem).toHaveBeenCalledOnce();
+    const saved = open(storage).getSnapshot();
+    expect(saved.access).toEqual([
+      { eventId: access.eventId, stateHashAfter: access.stateHashAfter },
+    ]);
+    const { dismissedAccessEventIds } = presentationDismissalsForEvents(saved, [
+      next,
+    ]);
+    expect(
+      appendPendingAccessPresentationEvents(
+        [],
+        [next],
+        dismissedAccessEventIds,
+      ),
+    ).toEqual([next]);
+  });
+
+  it("cancels the old continuation if Undo has reused its event number", () => {
+    const { storage, pending, submitAction, update } = start();
+    const replacement = { ...access, stateHashAfter: "replacement" };
+    update([replacement, resolved]);
+    expect(pending.current).toBeNull();
+    update([replacement, next]);
+    expect(submitAction).not.toHaveBeenCalled();
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it.each([resolved, next])(
+    "cancels the continuation on $type from a later breach",
+    (arrival) => {
+      const { storage, pending, submitAction, update } = start();
+      update([arrival], "another-breach");
+      expect(pending.current).toBeNull();
+      update([next], "another-breach");
+      expect(submitAction).not.toHaveBeenCalled();
+      expect(storage.setItem).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("presentation acknowledgements after game recovery", () => {
   it("restores confirmed access and reveal windows before deriving the resumed presentation", () => {
     const storage = memoryStorage();
     const original = open(storage);
     expect(retainedAccessRevealEvent([access], null)).toBe(access);
     expect(retainedExposeReviewEvent(events, null)).toBe(expose);
-    original.dismissAccess(access.eventId, events);
+    original.dismissAccess(access);
     original.dismissExpose(expose.eventId, events);
     original.dismissSuccessfulRun(successfulRun.eventId, events);
 
@@ -105,7 +220,7 @@ describe("presentation acknowledgements after game recovery", () => {
 
   it("keeps unconfirmed and newly arriving windows available", () => {
     const storage = memoryStorage();
-    open(storage).dismissAccess(access.eventId, events);
+    open(storage).dismissAccess(access);
     const nextAccess = event(13, "access_card", { ...access.publicPayload });
     const resumed = presentationDismissalsForEvents(
       open(storage).getSnapshot(),
@@ -139,7 +254,7 @@ describe("presentation acknowledgements after game recovery", () => {
     const storage = memoryStorage();
     open(storage);
     expect(storage.setItem).not.toHaveBeenCalled();
-    open(storage).dismissAccess(access.eventId, events);
+    open(storage).dismissAccess(access);
     storage.setItem.mockClear();
     expect(open(storage).getSnapshot().access).toHaveLength(1);
     expect(storage.setItem).not.toHaveBeenCalled();
@@ -147,7 +262,7 @@ describe("presentation acknowledgements after game recovery", () => {
 
   it("isolates games and player sides while preserving each game's confirmations on return", () => {
     const storage = memoryStorage();
-    open(storage).dismissAccess(access.eventId, events);
+    open(storage).dismissAccess(access);
     expect(open(storage, "another-match").getSnapshot().access).toEqual([]);
     expect(
       open(storage, "interrupted-match", "corp").getSnapshot().access,
@@ -158,7 +273,7 @@ describe("presentation acknowledgements after game recovery", () => {
   it("does not suppress a new event reusing a confirmed event number after Undo", () => {
     const storage = memoryStorage();
     const original = open(storage);
-    original.dismissAccess(access.eventId, events);
+    original.dismissAccess(access);
     original.dismissExpose(expose.eventId, events);
     original.dismissSuccessfulRun(successfulRun.eventId, events);
     const changed = events.map((item) => ({
@@ -175,7 +290,7 @@ describe("presentation acknowledgements after game recovery", () => {
       dismissedSuccessfulRunOutcomeEventId: null,
     });
     const next = open(storage);
-    next.dismissAccess(access.eventId, changed);
+    next.dismissAccess(accessPresentationIdentity(access.eventId, changed));
     expect(
       presentationDismissalsForEvents(open(storage).getSnapshot(), changed)
         .dismissedAccessEventIds,
@@ -184,7 +299,7 @@ describe("presentation acknowledgements after game recovery", () => {
 
   it("keeps confirmations when the server sends a shorter public history tail", () => {
     const storage = memoryStorage();
-    open(storage).dismissAccess(access.eventId, events);
+    open(storage).dismissAccess(access);
     expect(
       presentationDismissalsForEvents(open(storage).getSnapshot(), [
         successfulRun,
@@ -194,7 +309,9 @@ describe("presentation acknowledgements after game recovery", () => {
 
   it("can confirm a buffered access that has left the server history tail", () => {
     const storage = memoryStorage();
-    open(storage).dismissAccess(access.eventId, [successfulRun, access]);
+    open(storage).dismissAccess(
+      accessPresentationIdentity(access.eventId, [successfulRun, access]),
+    );
     expect(
       presentationDismissalsForEvents(open(storage).getSnapshot(), [
         successfulRun,
@@ -205,13 +322,15 @@ describe("presentation acknowledgements after game recovery", () => {
   it("preserves synthetic presentation identities without persisting game or credential payloads", () => {
     const storage = memoryStorage();
     const store = open(storage);
-    store.dismissAccess("current-access:20:card-instance", events);
-    store.dismissAccess("gypsy-rd-reveal:21:choice-instance", events);
+    store.dismissAccess(access);
+    store.dismissAccess({ eventId: "current-access:20:card-instance" });
+    store.dismissAccess({ eventId: "gypsy-rd-reveal:21:choice-instance" });
     store.dismissExpose(expose.eventId, events);
     expect(
       presentationDismissalsForEvents(open(storage).getSnapshot(), events)
         .dismissedAccessEventIds,
     ).toEqual([
+      access.eventId,
       "current-access:20:card-instance",
       "gypsy-rd-reveal:21:choice-instance",
     ]);
@@ -227,8 +346,8 @@ describe("presentation acknowledgements after game recovery", () => {
     const many = Array.from({ length: 40 }, (_, index) =>
       event(index + 1, "access_card", access.publicPayload),
     );
-    for (const item of many) store.dismissAccess(item.eventId, many);
-    store.dismissAccess(40, many);
+    for (const item of many) store.dismissAccess(item);
+    store.dismissAccess(many.at(-1)!);
     expect(
       presentationDismissalsForEvents(open(storage).getSnapshot(), many)
         .dismissedAccessEventIds,
@@ -242,7 +361,7 @@ describe("presentation acknowledgements after game recovery", () => {
       expect(open(storage).getSnapshot()).toEqual(store.getSnapshot()),
     );
     const unsubscribe = store.subscribe(listener);
-    store.dismissAccess(access.eventId, events);
+    store.dismissAccess(access);
     expect(listener).toHaveBeenCalledOnce();
     unsubscribe();
     store.dismissExpose(expose.eventId, events);
@@ -258,7 +377,7 @@ describe("presentation acknowledgements after game recovery", () => {
     storage.setItem.mockImplementation(() => {
       throw new Error("storage unavailable");
     });
-    expect(() => store.dismissAccess(access.eventId, events)).toThrow(
+    expect(() => store.dismissAccess(access)).toThrow(
       MatchPresentationStorageError,
     );
     expect(store.getSnapshot()).toBe(before);
@@ -287,8 +406,15 @@ describe("presentation acknowledgements after game recovery", () => {
       throw new Error("storage unavailable");
     });
     expect(() => open(storage)).toThrow(MatchPresentationStorageError);
-    expect(() => open(storage).dismissAccess(99, events)).toThrow(
+    expect(() => accessPresentationIdentity(99, events)).toThrow(
       "match_presentation_dismissal_public_event_missing",
+    );
+    const invalid = { ...access, stateHashAfter: "" };
+    expect(() =>
+      accessPresentationIdentity(invalid.eventId, [invalid]),
+    ).toThrow("match_presentation_dismissal_public_event_invalid");
+    expect(() => open(storage).dismissAccess(invalid)).toThrow(
+      "match_presentation_dismissal_access_identity_invalid",
     );
     expect(storage.setItem).not.toHaveBeenCalled();
   });

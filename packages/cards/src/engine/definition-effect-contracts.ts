@@ -33,13 +33,61 @@ export type InstallHqUpgradesThenDrawEffectImplementation = {
   visibility: "hidden_info_barrier";
 };
 
+/** An offer binds its exact consideration before the other side responds. */
+export type NegotiatedExchangeEffectImplementation = {
+  kind: "negotiated_exchange";
+  minimumTargets: number;
+  maximumTargets: number;
+  visibility: "hidden_info_barrier";
+} & (
+  | {
+      transfer:
+        | "initiator_credits_to_responder"
+        | "initiator_agenda_point_to_responder";
+      consideration: "remove_installed_non_agenda";
+    }
+  | {
+      transfer: "bank_credits_per_exposure_to_initiator";
+      consideration: "expose_installed_corp_cards";
+      creditsPerExposure: number;
+    }
+  | {
+      transfer: "counterparty_credits_to_initiator";
+      consideration:
+        | "remove_bound_corp_virus_counters"
+        | "remove_one_corp_bad_publicity";
+    }
+  | {
+      transfer: "initiator_scored_points_to_responder";
+      consideration: "trash_top_corp_rd_facedown";
+      maximumTrash: number;
+    }
+);
+
 export type CardEffectImplementation =
+  | NegotiatedExchangeEffectImplementation
   | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
+  | {
+      kind: "gain_runner_credits_per_last_corp_score";
+      requiresSubtype: "asset";
+      amountPerAgendaPoint: 3;
+      maxPerRunnerTurn: 2;
+      visibility: "public";
+    }
+  | {
+      kind: "refresh_runner_stealth_credits_as_turn_start";
+      visibility: "public";
+    }
   | GainCreditsForRunnerTrashHistoryEffectImplementation
+  | {
+      kind: "gain_credits_per_runner_run_this_turn";
+      amountPerRun: number;
+      visibility: "public";
+    }
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
   | IncreaseTraceBaseStrengthEffectImplementation
@@ -52,27 +100,72 @@ export type CardEffectImplementation =
       amount: number;
       visibility: "hidden_info_barrier";
     }
+  | {
+      kind: "runner_discard_then_corp_match";
+      maximum: number;
+      visibility: "hidden_info_barrier";
+    }
   | LoseCreditsEffectImplementation
+  | { kind: "forgo_runner_actions"; amount: number; visibility: "public" }
+  | {
+      kind: "trade_bad_publicity";
+      mode: "corp_agenda_points" | "runner_gain_credits";
+      visibility: "public";
+    }
   | AddTagsEffectImplementation
   | RemoveTagsEffectImplementation
   | AvoidNextTagEffectImplementation
   | ReturnSourceToGripIfPaidEffectImplementation
   | AddCountersToSourceEffectImplementation
+  | {
+      kind: "mutate_chosen_runner_icebreaker_counter";
+      counterType: "rip" | "breaker_strength_bonus";
+      delta: -1 | 1;
+      visibility: "public";
+    }
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
+  | { kind: "remove_one_public_virus_counter"; visibility: "public" }
+  | { kind: "runner_choose_public_virus_counter"; visibility: "public" }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 3;
+      sameFortThenRoll?: never;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 1;
+      sameFortThenRoll: true;
+      visibility: "hidden_info_barrier";
+    }
   | DamageEffectImplementation
   | TraceEffectImplementation
   | MakeRunEffectImplementation
   | EndRunEffectImplementation
+  | AlternateHostedCreditAtTurnStartEffectImplementation
   | AddHostedCreditsEffectImplementation
   | TakeHostedCreditsEffectImplementation
   | TransferHostedCreditsEffectImplementation
   | TrashSourceWhenEmptyEffectImplementation
+  | GrantRunnerHardwareInstallActionEffectImplementation
   | GainActionsEffectImplementation
   | TrashSourceEffectImplementation
   | PayCreditsOrLoseGameEffectImplementation
   | UseBaseLinkEffectImplementation
+  | {
+      kind: "roll_die_for_base_link";
+      dieFaces: 6;
+      rewardCreditsOnAvoidTrace: 1;
+      visibility: "public";
+    }
   | IncreaseTraceLinkEffectImplementation
+  | {
+      kind: "shuffle_runner_pile";
+      pile: "stack" | "heap";
+      visibility: "hidden_info_barrier" | "public";
+    }
   | PrivateLookEffectImplementation
+  | { kind: "expose_concealed_runner_resource"; visibility: "public" }
   | ExposeInstalledCardEffectImplementation
   | ExposeInstalledCardsEffectImplementation
   | ExposeOutermostIceEachFortEffectImplementation
@@ -87,6 +180,18 @@ export type CardEffectImplementation =
   | MoveTopTrashToGripEffectImplementation
   | MoveTopHostedProgramToGripEffectImplementation
   | SearchStackInstallEffectImplementation
+  | {
+      kind: "install_temporary_stack_connection";
+      installCost: "free";
+      shuffleAfterwards: true;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "uninstall_programs_search_stack_install";
+      uninstallCount: 2;
+      installCreditsRestrictedToSelectedProgram: 2;
+      visibility: "hidden_info_barrier";
+    }
   | ChooseStackOrTrashProgramInstallEffectImplementation
   | LookTopStackShowToCorpThenInstallMatchingEffectImplementation
   | LookTopStackTakeMatchingEffectImplementation
@@ -115,6 +220,7 @@ export type CardEffectImplementation =
   | AddCurrentEncounterAdditionalSubroutineEffectImplementation
   | AddCurrentRunAccessCountEffectImplementation
   | PassCurrentEncounteredIceEffectImplementation
+  | StartRunnerHardwareInstallBundleEffectImplementation
   | StartRunnerProgramInstallActionBundleEffectImplementation
   | DistributeAdvancementCountersEffectImplementation
   | MoveAdvancementCountersEffectImplementation
@@ -178,7 +284,13 @@ export type GainCreditsEffectImplementation = {
   amount: number;
   condition?:
     | { kind: "controller_has_installed_unrezzed_ice" }
-    | { kind: "controller_completed_normal_maintenance"; amountIfMet: number };
+    | { kind: "per_installed_runner_resource_subtype"; subtype: string }
+    | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
+    | {
+        kind: "controller_credits_at_most";
+        maximumCredits: number;
+        amountIfMet: number;
+      };
   visibility: EventVisibilityClass;
 };
 
@@ -244,17 +356,21 @@ export type GainCreditsPerAdvancementCounterOnSourceEffectImplementation = {
 
 export type AddCounterToAllInstalledRunnerIcebreakersEffectImplementation = {
   kind: "add_counter_to_all_installed_runner_icebreakers";
-  counterType: Extract<
-    CounterType,
-    "militech" | "pattel" | "breaker_strength_penalty"
-  >;
   amount: number;
-  counterEffect: {
-    kind: "icebreaker_strength_modifier_per_counter";
-    amountPerCounter: number;
-  };
   visibility: Extract<EventVisibilityClass, "public">;
-};
+} & (
+  | {
+      counterType: Extract<
+        CounterType,
+        "militech" | "pattel" | "breaker_strength_penalty"
+      >;
+      counterEffect: {
+        kind: "icebreaker_strength_modifier_per_counter";
+        amountPerCounter: number;
+      };
+    }
+  | { counterType: Extract<CounterType, "rip">; counterEffect?: never }
+);
 
 export type AddCorpPurgeableRunnerVirusCounterEffectImplementation = {
   kind: "add_corp_purgeable_runner_virus_counter";
@@ -327,14 +443,22 @@ export type PassCurrentEncounteredIceEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+export type StartRunnerHardwareInstallBundleEffectImplementation = {
+  kind: "start_runner_hardware_install_bundle";
+  limit: number;
+  singleInstallDiscount: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type StartRunnerProgramInstallActionBundleEffectImplementation = {
   kind: "start_runner_program_install_action_bundle";
-  actionCount: 5;
-  temporaryCredit: 1;
   allowedActionKind: "install_program";
   mayStopEarly: true;
   visibility: Extract<EventVisibilityClass, "public">;
-};
+} & (
+  | { actionCount: 5; temporaryCredit: 1 }
+  | { actionCount: 3; temporaryCredit: 0 }
+);
 
 export type DistributeAdvancementCountersEffectImplementation =
   AdvancementDistributionParameters & {
@@ -484,6 +608,7 @@ export type IgnoreRunnerIceStrengthReductionsEffectImplementation = {
 
 export type DrawCardsEffectImplementation = {
   kind: "draw_cards";
+  deckEnd?: "bottom";
   recipient: "controller" | "runner" | "corp";
   amount: number;
   visibility: EventVisibilityClass;
@@ -500,7 +625,11 @@ export type ExposeInstalledCardEffectImplementation = {
 export type ExposeInstalledCardsEffectImplementation = {
   kind: "expose_installed_cards";
   targets: "chosen_installed_corp_cards";
-  scope?: "any_installed" | "single_data_fort";
+  scope?:
+    | "any_installed"
+    | "single_data_fort"
+    | "all_ice_single_fort"
+    | "one_card_each_of_distinct_forts";
   min: number;
   max: number;
   visibility: Extract<EventVisibilityClass, "public">;
@@ -525,10 +654,18 @@ export type SearchTrashToGripEffectImplementation = {
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "non_icebreaker_program" | "hardware" | "any_card";
+  filter:
+    | "program"
+    | "non_icebreaker_program"
+    | "hardware"
+    | "cyberpunk_resource"
+    | "resource"
+    | "any_card";
+  selectionCount?: number;
   optional?: true;
   /** Offer only the found program/hardware for a normal, optional clickless install. */
   installFoundCard?: true;
+  distinctTitleLimit?: number;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
@@ -659,7 +796,7 @@ export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
   counterType: Extract<
     CounterType,
-    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
   >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;
@@ -772,30 +909,47 @@ export type MakeRunEffectImplementation = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  setEncounterIceBaseStrengthToZeroForChosenSubtype?: true;
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
+  /** In-play Cyberpunk count at the start of the matching central breach. */
+  cyberpunkBreach?: { accessSubtype: "cop" | "tech" };
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"
+    | "private_hq_operation_review"
     | "archives_faceup_to_rd"
     | "trash_rezzed_ice_on_fort_and_tag_runner"
     | "runner_gain_agenda_point"
-    | "reveal_rd_until_agenda_store_in_hq";
+    | "reveal_rd_until_agenda_store_in_hq"
+    | "reduce_fort_ice_strength_for_turn";
+  runnerCreditRepaymentAtRunEnd?: {
+    credits: number;
+    unpreventableMeatDamage: number;
+  };
+  successfulRunFortIceStrengthReduction?: { serverId: "rd"; amount: number };
   conditionalAccessBonus?: {
     kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
   };
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
+  crewOccurrencePayout?: {
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+  };
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
   /** Independent, once-only reward before constructing the breach. */
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
-  /** Optionally return one public spare part from an installed Corp host at this fort. */
-  successfulRunReturnHeapHardwareIfStrained?: true;
+  /** Optional free install from the stack before access, capped at the printed hardware price. */
+  successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
@@ -804,6 +958,7 @@ export type MakeRunEffectImplementation = {
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;
+  lockChosenIceRezForRun?: true;
   runTraceLinkBonus?: number;
   runTemporaryCredits?: {
     side: "runner";
@@ -908,11 +1063,17 @@ export type CorpChoiceDerezLastRezzedBlackIceOrBadPublicityEffectImplementation 
 
 export type PrivateLookEffectImplementation = {
   kind: "private_look";
-  zone: Extract<ServerId, "rd" | "hq">;
+  zone: Extract<ServerId, "rd" | "hq"> | "runner_stack";
   count: number | "all";
   /** Replace the entire successful run breach, only in its access-start window. */
   insteadOfAccess?: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+};
+
+/** Exactly one public bit alternates between its source and the controller's pool. */
+export type AlternateHostedCreditAtTurnStartEffectImplementation = {
+  kind: "alternate_hosted_credit_at_turn_start";
+  visibility: Extract<EventVisibilityClass, "public">;
 };
 
 export type AddHostedCreditsEffectImplementation = {
@@ -951,6 +1112,11 @@ export type TrashSourceWhenEmptyEffectImplementation = {
   visibility: EventVisibilityClass;
 };
 
+export type GrantRunnerHardwareInstallActionEffectImplementation = {
+  kind: "grant_runner_hardware_install_action";
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type GainActionsEffectImplementation = {
   kind: "gain_actions";
   recipient: "controller" | "runner" | "corp";
@@ -961,6 +1127,8 @@ export type GainActionsEffectImplementation = {
 
 export type TrashSourceEffectImplementation = {
   kind: "trash_source";
+  /** Explicit rules trash, never a preventable/card-trash offer. */
+  preventable?: false;
   visibility: EventVisibilityClass;
 };
 

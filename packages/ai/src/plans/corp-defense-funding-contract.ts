@@ -9,7 +9,9 @@ export function corpGenericDefensePriorityClass(
     genericSignals.some(
       (signal) =>
         signal.urgent &&
-        (signal.phase === "install_ice" ||
+        ((signal.phase === "prepare_access_protection" &&
+          signal.defenseId.startsWith("innermost-hq-ice-operation:")) ||
+          signal.phase === "install_ice" ||
           signal.phase === "install_defense_support" ||
           signal.phase === "repair_ice_counters" ||
           signal.phase === "fund_rez_reserve" ||
@@ -20,8 +22,15 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_corp_maintenance" ||
           signal.phase === "resolve_ice_reserve" ||
           signal.phase === "resolve_archives_root_rez" ||
+          signal.phase === "resolve_sysop_root_support" ||
+          signal.phase === "deploy_sysop_root_support" ||
+          signal.phase === "deploy_multicompile" ||
+          signal.phase === "resolve_multicompile" ||
+          signal.phase === "prepare_critical_path" ||
+          signal.phase === "resolve_critical_path" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
+          signal.phase === "resolve_temporary_named_ice_rez" ||
           signal.phase === "resolve_ice_rez_payment" ||
           signal.phase === "resolve_program_trash" ||
           signal.phase === "resolve_breaker_counter" ||

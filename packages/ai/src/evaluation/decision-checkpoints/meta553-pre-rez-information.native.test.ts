@@ -132,11 +132,53 @@ function original(key: string) {
     runnerDeckMetadata: runner.publicMetadata!,
     corpDeckMetadata: corp.publicMetadata!,
   });
+  let coverResponses = 0;
   for (const [index, action] of p.prefixActions.entries()) {
-    state = advance(state, action);
+    // The added response shifts the later version-stamped discard ID by one.
+    // Keep the original payload and require the exact matching current offer.
+    let recorded = action;
+    if (coverResponses && action.selectedChoices) {
+      expect(action.selectedChoices.choiceId).toBe("discard_runner_127");
+      const choiceId = `discard_runner_${127 + coverResponses}`;
+      expect(state.pendingChoice).toMatchObject({ choiceId, side: "runner" });
+      recorded = {
+        ...action,
+        selectedChoices: { ...action.selectedChoices, choiceId },
+      };
+    }
+    state = advance(state, recorded);
     if (index === 1) applyPostSetupDeckOrder(state, p.setupArrangement);
+    // This historical prefix predates Hollow Victory. A concealed resource
+    // and sufficient credits now legitimately produce a private cover prompt
+    // after scoring Superior Net Barriers, even with no payable reaction.
+    if (key === "g15" && action.actionId === "cr.c2nx.c2nx") {
+      const offer = state.pendingChoice!;
+      expect(offer).toMatchObject({
+        source: "scored_agenda.runner_bonus_response",
+        side: "runner",
+        sourceCardDefinitionId: 431,
+        options: [{ id: "pass" }],
+      });
+      const reply = getLegalActions(state, "runner").find(
+        (a) =>
+          a.type === "resolve_choice" && a.payload?.choiceId === offer.choiceId,
+      )!;
+      expect(reply).toBeDefined();
+      state = advance(state, {
+        side: "runner",
+        actionId: reply.actionId,
+        selectedChoices: {
+          choiceId: offer.choiceId,
+          selectedOptionIds: ["pass"],
+        },
+      });
+      coverResponses++;
+    }
   }
-  expect(state.stateVersion).toBe(p.native.input.playerView.stateVersion);
+  expect(coverResponses).toBe(key === "g15" ? 1 : 0);
+  expect(state.stateVersion).toBe(
+    p.native.input.playerView.stateVersion + coverResponses,
+  );
   expect(state.runner.credits).toBe(p.native.input.playerView.own.credits);
   expect(state.runner.clicks).toBe(p.native.input.playerView.own.clicks);
   const input = buildAiDecisionInput(state, "runner", {
@@ -312,7 +354,9 @@ describe("native pre-rez approach information", () => {
     expect(action.payload?.eventApproachIceExposeBeforeRez).toBe(true);
     const { a, p } = normal(input);
     expect(a.actionId).toBe(action.actionId);
-    expect(p.rootPlanInstanceId).toBe(expectedPlanId("runner.pressure_central", "central:hq"));
+    expect(p.rootPlanInstanceId).toBe(
+      expectedPlanId("runner.pressure_central", "central:hq"),
+    );
     expect(p.leafExecutorInstanceId).toBe(p.rootPlanInstanceId);
     expect(
       advance(state, { side: "runner", actionId: a.actionId }).stateVersion,

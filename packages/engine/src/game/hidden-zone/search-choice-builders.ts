@@ -66,11 +66,24 @@ export function buildSearchStackToGripChoice(input: {
   selectionCount?: number;
   optional?: true;
   installFoundCard?: true;
+  distinctTitleLimit?: number;
+  availableTitles?: number;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
   const selectionCount = Math.max(1, Math.floor(input.selectionCount ?? 1));
-  if (input.installFoundCard && selectionCount !== 1)
-    throw Error("search_found_install_requires_single_result");
+  const limit = input.distinctTitleLimit;
+  if (
+    limit !== undefined &&
+    (!Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      input.selectionCount !== undefined)
+  )
+    throw Error("search_title_limit_invalid");
+  const count = limit ?? selectionCount;
+  const eligible = input.options.filter((o) => o.selectable !== false);
+  const available =
+    limit !== undefined ? input.availableTitles : eligible.length;
+  if (available === undefined) throw Error("search_title_count_missing");
   return {
     choiceId: `p3_37_search_stack_to_grip_${nextStateVersion}`,
     side: "runner",
@@ -80,13 +93,8 @@ export function buildSearchStackToGripChoice(input: {
     prompt: "Stack durchsuchen",
     kind: "select_cards",
     options: input.options,
-    minSelections: input.optional ? 0 : selectionCount,
-    maxSelections: input.optional
-      ? Math.min(
-          selectionCount,
-          input.options.filter((option) => option.selectable !== false).length,
-        )
-      : selectionCount,
+    minSelections: input.optional ? 0 : count,
+    maxSelections: input.optional ? Math.min(count, available) : count,
     stateVersion: nextStateVersion,
     visibility: "hidden_info_barrier",
     cardSearchPresentation: {
@@ -94,6 +102,7 @@ export function buildSearchStackToGripChoice(input: {
       selectableFilter: input.filter,
       reveal: input.revealToCorp ? "public" : "hidden",
       ...(input.installFoundCard ? { installFoundCard: true as const } : {}),
+      ...(limit === undefined ? {} : { distinctTitleLimit: limit }),
       destination: "grip",
       shuffleAfter: input.shuffleAfterwards,
       showNonMatchingCards: true,
@@ -186,11 +195,12 @@ export function buildSearchStackInstallChoice(input: {
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   filter: "program";
-  installCost: "normal" | "free";
+  installCost: "normal" | "free" | "two_reserved_credits";
   shuffleAfterwards: true;
   options: ChoiceOptions;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
+  const reserved = input.installCost === "two_reserved_credits";
   return {
     choiceId: `p3_38_search_stack_install_${nextStateVersion}`,
     side: "runner",
@@ -198,6 +208,9 @@ export function buildSearchStackInstallChoice(input: {
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Stack durchsuchen und Programm installieren",
+    ...(reserved
+      ? { presentationKey: "runner_reserved_program_search" as const }
+      : {}),
     kind: "select_cards",
     options: input.options,
     minSelections: 1,
@@ -205,18 +218,18 @@ export function buildSearchStackInstallChoice(input: {
     stateVersion: nextStateVersion,
     visibility: "hidden_info_barrier",
     stackSearchResolution: {
-      reveal: "public",
+      reveal: reserved ? "hidden" : "public",
       destination: "install_program",
       shuffleAfter: true,
-      publicRevealKind: "reveal",
+      ...(!reserved ? { publicRevealKind: "reveal" } : {}),
     },
     cardSearchPresentation: {
       sourceZone: "stack",
       selectableFilter: input.filter,
-      reveal: "public",
+      reveal: reserved ? "hidden" : "public",
       destination: "install_program",
       shuffleAfter: true,
-      publicRevealKind: "reveal",
+      ...(!reserved ? { publicRevealKind: "reveal" } : {}),
       showNonMatchingCards: true,
     },
   };

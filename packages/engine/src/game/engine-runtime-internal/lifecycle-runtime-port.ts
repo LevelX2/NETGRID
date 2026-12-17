@@ -1,3 +1,4 @@
+import type { Side } from "@netgrid/shared";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
 /** Declarative typed port for the lifecycleRuntime composition group. */
 import type {
@@ -29,11 +30,13 @@ export type LifecycleRuntimePort = {
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ) => void;
   trashRunnerInstalledCardsToHeapBatch: (
     state: GameState,
     cardIds: readonly CardInstanceId[],
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ) => void;
   returnRunnerInstalledCardToGrip: (
     state: GameState,
@@ -54,7 +57,8 @@ export type LifecycleRuntimePort = {
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
-    visibility?: "preserve",
+    visibility?: "preserve" | "overwrite",
+    attribution?: "direct" | "rule",
   ) => void;
   cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay: (
     state: GameState,
@@ -93,6 +97,7 @@ export type LifecycleRuntimePort = {
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ) => void;
+  resumeResourceControlAfterCreditReplacement: (state: GameState, legalAction: LegalAction) => void;
   resumeRunnerDrawSequenceAfterTagPrevention: (
     state: GameState,
     legalAction: LegalAction,

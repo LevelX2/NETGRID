@@ -88,6 +88,7 @@ function MatchStartChoice({
 }
 
 export function MatchStartChoiceSections({
+  practice = false,
   rulesFormatId,
   onRulesFormat,
   playMode,
@@ -103,6 +104,7 @@ export function MatchStartChoiceSections({
   rulesFormatId: RulesFormatId;
   onRulesFormat(format: RulesFormatId): void;
   playMode: PlayMode;
+  practice?: boolean;
   matchFormat: MatchFormatSelection;
   seriesGamesPlanned: MatchStartSeriesGames;
   matchCardPool: MatchCardPoolSelection;
@@ -135,33 +137,37 @@ export function MatchStartChoiceSections({
   }
   return (
     <>
-      <section className="matchStartSection" aria-label={t("playModeTitle")}>
-        <p className="eyebrow">{t("playModeTitle")}</p>
-        <div className="matchStartChoices">
-          {(["human_vs_human", "human_vs_ai", "ai_vs_ai"] as PlayMode[]).map(
-            (option) => {
-              const Icon =
-                option === "human_vs_human"
-                  ? Link2
-                  : option === "human_vs_ai"
-                    ? Bot
-                    : Activity;
-              return (
-                <MatchStartChoice
-                  key={option}
-                  onSelect={() => onPlayMode(option)}
-                  selected={playMode === option}
-                  description={t(`playMode.${option}.description`)}
-                  testId={`play-mode-${option.replaceAll("_", "-")}`}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{t(`playMode.${option}.title`)}</span>
-                </MatchStartChoice>
-              );
-            },
-          )}
-        </div>
-      </section>
+      {practice ? (
+        <p className="eyebrow">{t("playMode.human_vs_ai.title")}</p>
+      ) : (
+        <section className="matchStartSection" aria-label={t("playModeTitle")}>
+          <p className="eyebrow">{t("playModeTitle")}</p>
+          <div className="matchStartChoices">
+            {(["human_vs_human", "human_vs_ai", "ai_vs_ai"] as PlayMode[]).map(
+              (option) => {
+                const Icon =
+                  option === "human_vs_human"
+                    ? Link2
+                    : option === "human_vs_ai"
+                      ? Bot
+                      : Activity;
+                return (
+                  <MatchStartChoice
+                    key={option}
+                    onSelect={() => onPlayMode(option)}
+                    selected={playMode === option}
+                    description={t(`playMode.${option}.description`)}
+                    testId={`play-mode-${option.replaceAll("_", "-")}`}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{t(`playMode.${option}.title`)}</span>
+                  </MatchStartChoice>
+                );
+              },
+            )}
+          </div>
+        </section>
+      )}
       <section className="matchStartSection" aria-label={t("formatTitle")}>
         <p className="eyebrow">{t("formatTitle")}</p>
         <div className="matchStartFormatRow">

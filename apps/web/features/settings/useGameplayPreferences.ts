@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  normalizeIceOverlap,
+  type IceOverlap,
+} from "../game-board/ice-overlap";
 import { useState } from "react";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
@@ -25,7 +29,7 @@ import {
   usePreferenceFieldSetters,
 } from "./usePersistentPreference";
 
-const DEFAULT_GAMEPLAY_PREFERENCES = {
+export const DEFAULT_GAMEPLAY_PREFERENCES = {
   autoEndTurnEnabled: true,
   autoCorpMandatoryDrawEnabled: true,
   autoDiscardEnabled: true,
@@ -33,16 +37,16 @@ const DEFAULT_GAMEPLAY_PREFERENCES = {
   topbarStickyEnabled: true,
   cyberspaceBackgroundEnabled: true,
   resourceStripMode: "auto" as ResourceStripMode,
-  handPlacement: "board" as HandPlacement,
-  fortColumns: false,
-  handInfo: false,
+  handPlacement: "desktop" as HandPlacement,
+  fortColumns: true,
+  iceOverlap: "auto" as IceOverlap,
+  handInfo: true,
   actionPanelMode: "docked" as ActionPanelMode,
-  aiDecisionDebugOverlayEnabled: false,
   exposedCardHighlightEnabled: true,
   playableHandHighlightEnabled: true,
 };
 
-function parseGameplayPreferences(raw: string) {
+export function parseGameplayPreferences(raw: string) {
   const parsed = parsePreferenceObject(raw);
   const preferences = { ...DEFAULT_GAMEPLAY_PREFERENCES };
   for (const key of [
@@ -54,7 +58,6 @@ function parseGameplayPreferences(raw: string) {
     "cyberspaceBackgroundEnabled",
     "fortColumns",
     "handInfo",
-    "aiDecisionDebugOverlayEnabled",
     "exposedCardHighlightEnabled",
     "playableHandHighlightEnabled",
   ] as const) {
@@ -66,6 +69,7 @@ function parseGameplayPreferences(raw: string) {
   preferences.actionPanelMode = normalizeActionPanelMode(
     parsed.actionPanelMode,
   );
+  preferences.iceOverlap = normalizeIceOverlap(parsed.iceOverlap);
   preferences.handPlacement = normalizeHandPlacement(parsed.handPlacement);
   return preferences;
 }
@@ -80,6 +84,16 @@ export function useGameplayPreferences() {
     defaultValue: DEFAULT_GAMEPLAY_PREFERENCES,
     parse: parseGameplayPreferences,
     serialize: JSON.stringify,
+  });
+  const debug = usePersistentPreference({
+    key: "netgrid.aiDecisionDebugOverlay.v1",
+    defaultValue: false,
+    parse(raw) {
+      if (raw !== "true" && raw !== "false")
+        throw new TypeError("invalid_debug_option");
+      return raw === "true";
+    },
+    serialize: String,
   });
   const setters = usePreferenceFieldSetters(
     preferences.value,
@@ -104,6 +118,7 @@ export function useGameplayPreferences() {
     ...preferences.value,
     preferColumns: preferences.value.fortColumns,
     setColumns: setters.fortColumns,
+    setIceOverlap: setters.iceOverlap,
     setHandInfo: setters.handInfo,
     statusPanelsVisible,
     setStatusPanelsVisible,
@@ -117,7 +132,8 @@ export function useGameplayPreferences() {
     setResourceStripMode: setters.resourceStripMode,
     setActionPanelMode: setters.actionPanelMode,
     setHandPlacement: setters.handPlacement,
-    setAiDecisionDebugOverlayEnabled: setters.aiDecisionDebugOverlayEnabled,
+    aiDecisionDebugOverlayEnabled: debug.value,
+    setAiDecisionDebugOverlayEnabled: debug.setValue,
     setExposedCardHighlightEnabled: setters.exposedCardHighlightEnabled,
     setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
     setPriorityWindowHoldEnabled: setters.priorityWindowHoldEnabled,
@@ -127,6 +143,7 @@ export function useGameplayPreferences() {
     setAiDecisionDebugOverlayPosition: debugPosition.setValue,
     storageIssues: [
       ...preferences.storageIssues,
+      ...debug.storageIssues,
       ...actionPanelPosition.storageIssues,
       ...debugPosition.storageIssues,
     ],

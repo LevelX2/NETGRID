@@ -11,6 +11,10 @@ type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
 >;
 type PendingChoiceOption = PendingChoice["options"][number];
+export function isResourceControlDiscardChoice(source: string | undefined): boolean {
+  return source?.startsWith("runner_draw.resource_control_discard:") === true;
+}
+
 export type DiscardChoiceKeepScore = {
   readonly total: number;
   readonly planDisposition?: ProjectedHandDisposition;

@@ -35,12 +35,13 @@ const reviewed: Readonly<
   },
 };
 
-export function reinstallationRun(definitionId: number) {
+export function installationRun(definitionId: number) {
   return (
     planningCardByDefinitionId(definitionId)?.engine.abilities?.some(
       (a) =>
         a.kind === "on_play" &&
-        a.condition?.kind === "runner_reinstalled_card_this_turn" &&
+        a.condition?.kind ===
+          "runner_installed_program_or_hardware_this_turn" &&
         a.effects.some(
           (e) => e.kind === "make_run" && (e.accessCount ?? 1) > 1,
         ),
@@ -95,15 +96,11 @@ export function buildDeckTactics(deck: AiDeckStrategyDeckSnapshot) {
       case "workshop_reinstallation":
         if (
           e.runnerReserveTrade?.fromZone === "heap" &&
-          e.runnerReserveTrade.trashGripSubtype === "chip"
+          e.runnerReserveTrade.target.includes("hardware")
         )
           sources += n;
-        if (
-          card.cardType === "hardware" &&
-          e.characteristics.subtypes.includes("chip")
-        )
-          material += n;
-        if (reinstallationRun(cardId)) payoffs += n;
+        if (card.cardType === "hardware") material += n;
+        if (installationRun(cardId)) payoffs += n;
         break;
       case "ice_reserve":
         if (e.corpIceReserve?.preparation === "on_score") payoffs += n;

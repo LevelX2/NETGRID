@@ -11,7 +11,12 @@ export function resolvedChoiceDetail({
   t,
 }: EventDetailContext): ChronicleDetail | undefined {
   const summary = event.choiceSummary;
-  if (!summary || summary.kind === "overload" || summary.kind === "inspection")
+  if (
+    !summary ||
+    summary.kind === "overload" ||
+    summary.kind === "inspection" ||
+    summary.kind === "normalAdvance"
+  )
     return;
   const title = (id: unknown) => {
     const name =
@@ -36,7 +41,11 @@ export function resolvedChoiceDetail({
       parts.push(t("details.heapReturned", { target: title(summary.target) }));
     } else if (summary.target !== undefined) {
       parts.push(
-        t("details.searchRevealed", { target: title(summary.target) }),
+        t("details.searchRevealed", {
+          target: summary.targets
+            ? summary.targets.map(title).join(", ")
+            : title(summary.target),
+        }),
       );
     } else {
       parts.push(t("details.searchPrivate", { count: summary.count }));
@@ -60,7 +69,10 @@ export function resolvedChoiceDetail({
           if (typeof p.drawInstallCredits !== "number")
             throw Error("chronicle_search_install_price_missing");
           parts.push(
-            t("details.searchInstalled", { credits: p.drawInstallCredits }),
+            (summary.targets
+              ? title(p.drawInstallTargetDefinitionId) + " "
+              : "") +
+              t("details.searchInstalled", { credits: p.drawInstallCredits }),
           );
           break;
         case "offered":

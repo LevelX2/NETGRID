@@ -1,3 +1,4 @@
+import { paidRdMaintenanceSearchActions } from "./scored-agenda/paid-rd-maintenance-search";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -107,6 +108,8 @@ export function buildScoredAgendaAbilityActionsForCard(
 ): ScoredAgendaAbilityLegalActionResult {
   const actions: LegalAction[] = [];
   const definition = host.cards.definitionFor(agendaId);
+  if (host.cards.scoredAgendaForDefinition(definition)?.kind === "paid_rd_search_with_persistent_hand_size_cost")
+    return { handled: true, actions: paidRdMaintenanceSearchActions(host.state, agendaId) };
   host.callbacks.pushActivatedCardImplementationActions(
     actions,
     agendaId,

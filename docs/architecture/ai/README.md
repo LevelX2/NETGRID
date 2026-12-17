@@ -267,7 +267,13 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md) untersucht [frühe Ausschlüsse](corp-strategy-analysis.md#wo-alternativen-bei-der-zuteilung-entfallen). Die [Prüfung aller zehn Corp-Planmodule](corp-plan-decisions.md) zeigt, welche Varianten der gemeinsame Planer noch sieht. In [Phase 2d](learned-evaluation.md#2d-gemeinsame-schnittstelle) folgen Planangebote, Kombinationen und Auftragsbindung. Die weiteren 32 Starts ruhen.
+- [Lernende Corporation](learned-evaluation.md#einstieg-für-die-fortsetzung)
+  verbindet die [Planangebote der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
+  mit der automatischen Deckanalyse. Der [gepaarte Versuch](../../runbooks/corp-paired-training.md)
+  ist einschließlich [Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
+  abgeschlossen. Die Modelle bleiben auf den Simulator beschränkt.
+  Der [Entwicklungsplan](learned-evaluation.md#fünf-große-entwicklungsschritte)
+  führt durch die vorangegangenen Versuche.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

@@ -6,7 +6,10 @@ import {
   hashState,
   replayEvents,
 } from "@netgrid/engine";
-import { freshlyRiggedFixture } from "../../../engine/src/test-fixtures/freshly-rigged-fixture";
+import {
+  freshlyRiggedFixture,
+  freshlyRiggedFromHand,
+} from "../../../engine/src/test-fixtures/freshly-rigged-fixture";
 import { addRezzedCorpIceForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { chooseAiAction } from "../index";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -92,7 +95,7 @@ it("uses the current reserve offer to unlock a funded multiaccess without commit
   ]);
   const next = execute(state, decision);
   expect(next.runner.rig.hardware).toContain(target);
-  expect(next.runner.credits).toBe(state.runner.credits - 1);
+  expect(next.runner.credits).toBe(state.runner.credits);
   const j = input(next),
     follow = chooseAiAction(j);
   expect(follow.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
@@ -107,7 +110,7 @@ it("uses the current reserve offer to unlock a funded multiaccess without commit
     replayEvents(state, run.eventLog.slice(state.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(run) });
 });
-it("keeps the same funded event and installation offers but returns the part when both runs are blocked", () => {
+it("keeps the same funded event and installation offers but sells the part when both runs are blocked", () => {
   const { state, target } = reserveTurn();
   for (const server of ["hq", "rd"] as const)
     addRezzedCorpIceForTest(state, 465, server, "wall-" + server);
@@ -115,39 +118,40 @@ it("keeps the same funded event and installation offers but returns the part whe
   expect(i.runnerReserveRunQuotes).toHaveLength(2);
   expect(i.runnerReserveRunQuotes!.every((q) => !q.reachable)).toBe(true);
   const decision = chooseAiAction(i);
-  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["return"]);
-  expect(execute(state, decision).runner.grip).toContain(target);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["sell"]);
+  const sold = execute(state, decision);
+  expect(sold.specialZones!.removedFromGame).toContain(target);
+  expect(sold.runner.credits).toBe(state.runner.credits + 4);
 });
 it("does not cycle a useful reserve through a sale preparation without an affordable follow-up", () => {
   const { state, target } = reserveTurn();
-  state.runner.credits = 1;
+  state.runner.credits = 0;
   const i = input(state);
   expect(i.runnerReserveRunQuotes).toBeUndefined();
   const next = execute(state, chooseAiAction(i));
-  expect(next.runner.grip).toContain(target);
+  expect(next.specialZones!.removedFromGame).toContain(target);
+  expect(next.runner.credits).toBe(4);
   const j = input(next);
   const prepare = j.legalActions.find(
     (a) =>
       a.payload?.cardImplementationEffectKind ===
         "prepare_next_turn_reserve_trade" && a.payload?.targetCardId === target,
   );
-  expect(prepare).toBeDefined();
-  const decision = chooseAiAction(j);
-  expect(decision.actionId).not.toBe(prepare!.actionId);
-  expect(
-    decision.decisionDebug?.planFirstDecision?.dispositions,
-  ).toContainEqual(
-    expect.objectContaining({
-      actionId: prepare!.actionId,
-      disposition: "explicitly_nonproductive",
-    }),
-  );
+  expect(prepare).toBeUndefined();
 });
 
-it.each(["hq", "rd"] as const)(
-  "chooses the native paid %s multiaccess route under central pressure and reaches its actual breach",
-  (server) => {
-    const f = freshlyRiggedFixture();
+it.each([
+  ["hq", "grip"],
+  ["rd", "grip"],
+  ["hq", "spare"],
+  ["rd", "spare"],
+] as const)(
+  "chooses the native paid %s multiaccess route after installation from %s and reaches its actual breach",
+  (server, origin) => {
+    const f =
+      origin === "grip" ? freshlyRiggedFromHand() : freshlyRiggedFixture();
+    if (origin === "grip")
+      expect(f.state.firstRunnerReinstallationThisTurn).toBeUndefined();
     addRezzedCorpIceForTest(
       f.state,
       465,
@@ -200,16 +204,18 @@ it.each(["hq", "rd"] as const)(
       expect(state.activeSide).toBe("runner");
       state = execute(state, chooseAiAction(input(state)));
     }
+    // The R&D Interface installed from hand adds one access only on R&D.
+    const stored = origin === "grip" && server === "rd" ? 4 : 3;
     expect(state.run).toMatchObject({
       successful: true,
-      accessCount: 3,
+      accessCount: stored,
       attackedServerId: action.payload?.serverId,
     });
     expect(
       state.run!.breach!.queue.filter(
         (e) => e.zone === action.payload?.serverId,
       ),
-    ).toHaveLength(3);
+    ).toHaveLength(stored);
     // One real access decision is applied as well as the run's ordinary continuation.
     state = execute(state, chooseAiAction(input(state)));
     expect(state.eventLog.at(-1)!.type).toBe("access_card");

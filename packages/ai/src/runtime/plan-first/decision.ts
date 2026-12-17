@@ -1,3 +1,4 @@
+import { boundCorpPaidBreakCountertraceBid } from "../../corp/defense/paid-break-countertrace";
 import type { scoreBluffVariation } from "../../corp/score/score-bluff-variation";
 import {
   type AiDecisionInput,
@@ -64,6 +65,12 @@ export function decisionFromScheduler(
     result.lane === "engine_window"
       ? (boundRulesRunnerTraceStartChoices(input, action, result.origin) ??
         boundCorpSubroutineModeTraceChoices(
+          input,
+          action,
+          result.origin,
+          result.portfolio,
+        ) ??
+        boundCorpPaidBreakCountertraceBid(
           input,
           action,
           result.origin,
@@ -238,6 +245,7 @@ export function decisionFromScheduler(
             alternative,
             runnerRunWindowEncounterRequiredHandFloor(
               activeRunRootPlan(result.portfolio, input),
+              input,
             ),
           )
         : undefined;

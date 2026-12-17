@@ -21,9 +21,7 @@ import type {
   HiddenZoneSearchChoiceHandlerHost,
 } from "../hidden-zone/search-choice-handlers";
 import type { PendingChoiceResolutionHost } from "../choices/pending-choice-resolution";
-import type {
-  CardRunnerEventLongtailImplementation,
-} from "../../ability-engine/definition-types";
+import type { CardRunnerEventLongtailImplementation } from "../../ability-engine/definition-types";
 
 // Runtime dependencies are the concrete composition-root surface. Do not
 // reintroduce string-index bags, proxy dispatch or generic member lookup here.
@@ -117,7 +115,7 @@ export type VirusCounterPurgePreserveTarget =
   | {
       kind: "card";
       cardId: CardInstanceId;
-      counterType: Extract<CounterType, "virus" | "pattel">;
+      counterType: Extract<CounterType, "virus" | "pattel" | "bug">;
       index: number;
     }
   | {

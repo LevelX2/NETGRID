@@ -1,3 +1,4 @@
+import { currentScoreWouldLoseOnBadPublicity } from "../actions/corp-score-bad-publicity-outcome";
 import { decisionDerivedValue } from "../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import {
@@ -162,10 +163,11 @@ export function corpSameTurnScoreConversionPaths(
   const pathsByFunding = decisionDerivedValue(
     input,
     scoreConversionPathsKey,
-    () => new WeakMap<
-      readonly ActionSemanticCandidate[],
-      readonly CorpScoreConversionPath[]
-    >(),
+    () =>
+      new WeakMap<
+        readonly ActionSemanticCandidate[],
+        readonly CorpScoreConversionPath[]
+      >(),
   );
   const cached = pathsByFunding.get(fundingCandidates);
   if (cached) return cached;
@@ -749,6 +751,15 @@ function scoreTargets(input: AiDecisionInput): ScoreTarget[] {
     .flatMap((server) =>
       server.root
         .filter(isVisibleAgenda)
+        .filter(
+          (card) =>
+            !currentScoreWouldLoseOnBadPublicity(input, card.instanceId),
+        )
+        .filter(
+          (card) =>
+            card.scoreContinuationQuote?.complete !== true ||
+            card.scoreContinuationQuote.scoreTimingBlockedThisTurn !== true,
+        )
         .map((card) => ({ card, serverId: server.id })),
     );
   const hqById = new Map(
@@ -761,6 +772,8 @@ function scoreTargets(input: AiDecisionInput): ScoreTarget[] {
       (action) =>
         action.side === "corp" &&
         action.type === "install_card" &&
+        action.payload
+          ?.agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn !== true &&
         action.payload?.placement !== "ice",
     )
     .map<ScoreTarget | undefined>((installAction) => {

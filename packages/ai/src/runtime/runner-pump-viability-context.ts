@@ -1,3 +1,4 @@
+import { visibleCorpPaidRunSubroutineCanResolve } from "../run-analysis/visible-subroutine-semantics";
 import { isRemoteServerId } from "@netgrid/shared";
 import { currentMaintenancePumpFacts } from "../actions/maintenance-break-facts";
 import type {
@@ -188,8 +189,13 @@ export function createRunnerPumpViabilityContext(
       ).length,
       visibleCorpCredits: input.playerView.opponent.credits,
     };
-    const accessRedirectCount = currentSubroutines.filter((subroutine) =>
-      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),
+    const accessRedirectCount = currentSubroutines.filter(
+      (subroutine) =>
+        visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext) ||
+        visibleCorpPaidRunSubroutineCanResolve(
+          subroutine,
+          deflectorContext.visibleCorpCredits,
+        ),
     ).length;
     const runEffect = dependencies.encounterRunRemainderEffectAssessment(input);
     const hasUsefulRunRemainderEffect =
@@ -310,6 +316,10 @@ export function createRunnerPumpViabilityContext(
               visibleDeflectorSubroutineCanResolve(
                 subroutine,
                 deflectorContext,
+              ) ||
+              visibleCorpPaidRunSubroutineCanResolve(
+                subroutine,
+                deflectorContext.visibleCorpCredits,
               ) ||
               (encounterContinue?.payload?.encounterWillEndRun === true &&
                 isEndRunSubroutine(subroutine))),

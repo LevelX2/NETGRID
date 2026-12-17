@@ -47,6 +47,7 @@ import {
 } from "./hint-compiler/conditions";
 import { deriveCostProfile } from "./hint-compiler/costs";
 import { deriveRiskTags } from "./hint-compiler/risk";
+import { corpFunctions } from "./hint-compiler/corp-functions";
 import { deriveRoles } from "./hint-compiler/roles";
 import { deriveAiSupportEvidence } from "./hint-compiler/support";
 import { deriveRequiredMechanics } from "./hint-compiler/mechanics";
@@ -67,17 +68,55 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "accessHooks",
   "agendaAccessReplacement",
   "advanceable",
+  "rezRestriction",
+  "runnerStartAdvancementDebit",
+  "runnerStartBoardIncome",
+  "runnerStartPrivateInspection",
+  "runnerConnectionRunProgramme",
+  "runnerDiscardPriceRootTrash",
+  "runnerHardwareCollateralOnTrash",
+  "runnerLicenseCorpTrash",
+  "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
+  "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
+  "corpFortTrashProtection",
+  "runnerCentralPileShunt",
+  "corpRunnerDrawDie",
+  "corpDamageControl",
+  "runnerRdTopTrashAfterSuccess",
+  "runnerLicenseEncounterBreak",
+  "runnerRunCreditAdvance",
+  "runnerAgendaStealOptional",
+  "runnerTerritory",
+  "runnerDiscardHardwareSalvage",
+  "runnerCorpTrashReward",
+  "runnerCoreDamageRepair",
+  "runnerDiscardPriceInspection",
+  "runnerCorpOperationSurcharge",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
+  "corpBadPublicityDefense",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  // Conditional post-pass income is not guaranteed funding.
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -113,16 +152,20 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  // Scoring timing is certified by current Engine offers and score quotes.
+  "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
   "tagPreventionSources",
+  "automaticTagAvoidance",
   "trashPreventionSources",
   "unique",
   "uniqueDirectLongtail",
@@ -230,7 +273,10 @@ export function deriveCardSpecAiHint(
       derivedFunctionSignals(entry),
       closedMechanicalHint.functionSignals,
     ),
-    genericTypedHint.functionSignals,
+    appendUniqueStrings(
+      genericTypedHint.functionSignals,
+      corpFunctions(entry, actionCapacityProfiles),
+    ),
   );
   const tacticSignals = appendUniqueStrings(
     derivedTacticSignals(entry),
@@ -294,9 +340,7 @@ export function deriveCardSpecAiHint(
             ...(reserveTrade.trashGripSubtype === undefined
               ? {}
               : { trashGripSubtype: reserveTrade.trashGripSubtype }),
-            ...(reserveTrade.retainOnDecline
-              ? { retainOnDecline: true as const }
-              : {}),
+            decline: reserveTrade.decline,
             installDiscount: reserveTrade.installDiscount,
           },
         }

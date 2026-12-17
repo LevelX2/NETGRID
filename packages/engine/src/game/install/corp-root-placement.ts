@@ -24,12 +24,24 @@ export function placeCorpRoot(
     throw Error("corp_root_placement_invalid");
   if (violatesFortLimit(state, server, instance.definitionId))
     throw Error("corp_root_one_per_fort_violation");
+  const implementation = cardImplementationForDefinitionId(
+    instance.definitionId,
+  );
+  if (implementation?.scoreRestriction) {
+    if (!Number.isSafeInteger(state.turnSerial) || state.turnSerial! < 0)
+      throw Error("agenda_installation_turn_receipt_invalid");
+    instance.installedAtTurnSerial = state.turnSerial!;
+  }
   delete instance.maintenance;
   server.root.push(cardId);
   payInstallTimeRez?.();
   state.cardInstances[cardId] = {
     ...instance,
-    faceup: rezzed,
+    faceup:
+      rezzed ||
+      implementation?.installCapabilities?.some(
+        (capability) => capability.kind === "expose_corp_root_on_install",
+      ) === true,
     rezzed,
     zone: { side: "corp", zone: "serverRoot", serverId: server.id },
   };

@@ -1,5 +1,7 @@
+import { consumeRestrictedRunGrant } from "../../mechanics/restricted-run-grants";
 import type { RandomPurposeCode } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -30,6 +32,10 @@ type ActionEconomyGrant = NonNullable<
 >[number];
 
 export function applyRunnerForgoNextAction(state: GameState): void {
+  if ((state.phase === "run" || state.activeSide === "runner") && consumeRestrictedRunGrant(state, () => true)) {
+    recordRunnerActionCapacityConsumed(state, 1);
+    return;
+  }
   if (state.runner.clicks > 0) {
     state.runner.clicks = Math.max(0, state.runner.clicks - 1);
     recordRunnerActionCapacityConsumed(state, 1);
@@ -41,9 +47,20 @@ export function applyRunnerForgoNextAction(state: GameState): void {
 export function addRunnerFutureActionDebt(
   state: GameState,
   amount: number,
+  source?: Readonly<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    reason?: "start_of_turn";
+  }>,
 ): void {
   if (!Number.isInteger(amount) || amount <= 0) return;
   const flags = ensureRunnerTurnFlags(state);
+  if (source)
+    (flags.futureActionDebtSources ??= []).push({
+      ...source,
+      amount,
+      precedingActions: runnerActionDebtPending(state),
+    });
   flags.forgoNextActionsPending =
     Math.max(0, Math.floor(flags.forgoNextActionsPending ?? 0)) + amount;
 }
@@ -77,6 +94,15 @@ export function consumeRunnerFutureActionDebt(
     consumed += sourceConsumed;
     usedRunOnlySources.add(sourceCardId);
   }
+  // The Classic forgoing-actions ruling lets purpose-restricted actions
+  // fulfill mandatory action debt, without turning them into normal clicks.
+  for (const sourceCardId of unusedMandatoryRunnerRunSources(state)) {
+    if (pending <= 0) break;
+    if (usedRunOnlySources.has(sourceCardId)) continue;
+    pending -= 1;
+    consumed += 1;
+    usedRunOnlySources.add(sourceCardId);
+  }
   flags.runOnlyActionUsedSourceIdsThisTurn = [...usedRunOnlySources].sort();
   const clicksConsumed = Math.min(state.runner.clicks, pending);
   state.runner.clicks -= clicksConsumed;
@@ -102,7 +128,7 @@ export function consumeRunnerFutureActionDebt(
           sourceDefinitionId: source.sourceDefinitionId,
           sourceCardInstanceId: source.sourceCardInstanceId,
           sourceTitle: CARD_DEFINITIONS_BY_ID[source.sourceDefinitionId]!.title,
-          reason: "deferred_action_debt",
+          reason: source.reason ?? "deferred_action_debt",
         });
       }
       source.amount -= paid;

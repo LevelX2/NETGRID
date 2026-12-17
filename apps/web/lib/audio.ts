@@ -29,7 +29,7 @@ export function primeAudio(volume: number): void {
   void premiumAudioEngine.preloadImportant().catch(() => undefined);
 }
 
-function audioContext(): AudioContext | null {
+export function audioContext(): AudioContext | null {
   const AudioCtor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -92,6 +92,23 @@ function playSyntheticResultSound(
     oscillator.start(start);
     oscillator.stop(start + 0.19);
   });
+}
+
+export function playLobbyJoined(volume: number): void {
+  if (volume <= 0) return;
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime;
+  [523.25, 783.99].forEach((frequency, index) =>
+    scheduleTone(context, {
+      group: "match-start",
+      start: start + index * 0.13,
+      frequency,
+      duration: 0.18,
+      gain: Math.min(1, volume) * 0.05,
+      type: "sine",
+    }),
+  );
 }
 
 export function playMatchStartJingle(volume: number): void {

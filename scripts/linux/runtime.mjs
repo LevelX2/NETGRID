@@ -1,0 +1,157 @@
+import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawn } from "node:child_process";
+
+export function checkPlatform() {
+  if (
+    process.platform !== "linux" ||
+    process.arch !== "x64" ||
+    !process.report.getReport().header.glibcVersionRuntime ||
+    process.versions.node.split(".")[0] !== "24"
+  )
+    throw Error("linux_x64_glibc_node24_required");
+}
+export function checkTree(root) {
+  const base = realpathSync(root);
+  for (const p of [
+    "server.mjs",
+    "storage-admin.mjs",
+    "account-auth.mjs",
+    "apps/web/server.js",
+    "apps/web/.next-linux/BUILD_ID",
+    "apps/web/public/brand/netgrid.ico",
+    "build.json",
+  ])
+    if (!statSync(path.join(base, p)).isFile())
+      throw Error("linux_missing:" + p);
+  for (const item of readdirSync(base, {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    const file = path.join(item.parentPath, item.name);
+    const rel = path.relative(base, file).split(path.sep).join("/");
+    if (
+      item.isSymbolicLink() &&
+      !realpathSync(file).startsWith(base + path.sep)
+    )
+      throw Error("linux_external_link:" + rel);
+    if (
+      /(^|\/)(\.env($|\.)|\.git$|\.next-linux\/cache|local-assets\/|.*\.(sqlite(-wal|-shm)?|pem|key|log)$)/.test(
+        rel,
+      )
+    )
+      throw Error("linux_forbidden_file:" + rel);
+    if (
+      item.isFile() &&
+      rel !== "runtime.mjs" &&
+      !rel.includes("node_modules/") &&
+      /\.m?js$/.test(rel) &&
+      /packages\/cards\/src\/specs\/testset|ai-v09-tune-|ai-v143-tuning-|tutorial_runner_v160/.test(
+        readFileSync(file, "utf8"),
+      )
+    )
+      throw Error("linux_development_content:" + rel);
+  }
+}
+export function configuration(role, env) {
+  if (!["web", "server", "account-auth", "storage-admin"].includes(role))
+    throw Error("linux_role_required");
+  const origin = URL.parse(env.NETGRID_WEB_BASE_URL);
+  if (
+    !origin ||
+    origin.hostname.includes("*") ||
+    origin.protocol !== "https:" ||
+    origin.origin !== env.NETGRID_WEB_BASE_URL
+  )
+    throw Error("linux_https_origin_required");
+  const data = env.NETGRID_DATA_ROOT;
+  if (
+    !data ||
+    !path.isAbsolute(data) ||
+    path.resolve(data) === path.parse(data).root
+  )
+    throw Error("linux_external_data_required");
+  const port = role === "web" ? env.PORT : env.NETGRID_SERVER_PORT;
+  if (!/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
+    throw Error("linux_port_invalid");
+  const config = {
+    PATH: env.PATH,
+    HOME: env.HOME,
+    NODE_ENV: "production",
+    NEXT_TELEMETRY_DISABLED: "1",
+    NETGRID_RUNTIME_PROFILE: "release",
+    NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+    NETGRID_TRUST_PROXY_HEADERS: "true",
+    NETGRID_ACCOUNT_ACCESS_MODE: "invite_only",
+    NETGRID_PUBLIC_HOST: origin.hostname,
+    NETGRID_WEB_BASE_URL: origin.origin,
+    NETGRID_SERVER_BASE_URL: origin.origin,
+    NETGRID_ALLOWED_ORIGINS: origin.origin,
+    NETGRID_MAINTENANCE_ENABLED: "true",
+    NETGRID_MAINTENANCE_BASE_URL: origin.origin,
+    NETGRID_MAINTENANCE_ALLOWED_ORIGINS: origin.origin,
+    NETGRID_MAINTENANCE_TRUSTED_PROXY_ADDRESSES: "127.0.0.1",
+    NETGRID_RATE_LIMIT_PROFILE: "private_internet",
+    NETGRID_HEALTH_DETAIL: "safe",
+    NETGRID_DATA_ROOT: data,
+  };
+  if (role === "web") return { ...config, HOSTNAME: "127.0.0.1", PORT: port };
+  if (!env.NETGRID_TOKEN_SALT || env.NETGRID_TOKEN_SALT.trim().length < 32)
+    throw Error("linux_token_salt_required");
+  return {
+    ...config,
+    NETGRID_SQLITE_STORAGE_PATH: path.join(
+      data,
+      "runtime",
+      "multiplayer",
+      "netgrid.sqlite",
+    ),
+    NETGRID_SERVER_HOST: "127.0.0.1",
+    NETGRID_INITIAL_CLEANUP_RETENTION_DAYS:
+      env.NETGRID_INITIAL_CLEANUP_RETENTION_DAYS,
+    NETGRID_INITIAL_CLEANUP_VACUUM: env.NETGRID_INITIAL_CLEANUP_VACUUM,
+    NETGRID_SERVER_PORT: port,
+    NETGRID_TOKEN_SALT: env.NETGRID_TOKEN_SALT,
+    NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD:
+      role === "account-auth"
+        ? env.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD
+        : undefined,
+  };
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  checkPlatform();
+  const root = fileURLToPath(new URL(".", import.meta.url));
+  const [role, ...args] = process.argv.slice(2);
+  if (role === "check") checkTree(root);
+  else {
+    const env = configuration(role, process.env);
+    const data = realpathSync(env.NETGRID_DATA_ROOT);
+    if (
+      data === "/" ||
+      data === realpathSync(root) ||
+      data.startsWith(realpathSync(root) + path.sep) ||
+      realpathSync(root).startsWith(data + path.sep)
+    )
+      throw Error("linux_external_data_required");
+    if (!statSync(data).isDirectory())
+      throw Error("linux_external_data_required");
+    const child = spawn(
+      process.execPath,
+      [role === "web" ? "server.js" : role + ".mjs", ...args],
+      {
+        env,
+        cwd: role === "web" ? path.join(root, "apps/web") : root,
+        stdio: "inherit",
+      },
+    );
+    for (const signal of ["SIGINT", "SIGTERM"])
+      process.on(signal, () => child.kill(signal));
+    child.on("exit", (code, signal) => {
+      process.exitCode = code ?? (signal === "SIGTERM" ? 0 : 1);
+    });
+  }
+}

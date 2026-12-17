@@ -244,7 +244,9 @@ function currentInstalledRezQuoteMatchesSelection(
     !validMandatoryInstalledRezCosts(quote.mandatoryAdditionalCosts) ||
     (selected.agendaPoints ?? 0) !==
       quote.mandatoryAdditionalCosts.agendaPoints ||
-    !validOptionalRezModifierDefinitionIds(quote.reductionSourceDefinitionIds) ||
+    !validOptionalRezModifierDefinitionIds(
+      quote.reductionSourceDefinitionIds,
+    ) ||
     !validOptionalRezModifierDefinitionIds(quote.increaseSourceDefinitionIds)
   ) {
     return false;
@@ -286,6 +288,14 @@ function postInstallRezSelectionMatchesCurrentQuote(
   if (choice.kind === "x_strength") {
     return (
       payload.postInstallRezQuoteVariableRezKind === "x_strength" &&
+      choice.value === payload.postInstallRezQuoteVariableMinValue &&
+      selection.credits ===
+        selectedPostInstallRezCreditsFromCurrentQuote(payload)
+    );
+  }
+  if (choice.kind === "x_counters") {
+    return (
+      payload.postInstallRezQuoteVariableRezKind === "x_counters" &&
       choice.value === payload.postInstallRezQuoteVariableMinValue &&
       selection.credits ===
         selectedPostInstallRezCreditsFromCurrentQuote(payload)

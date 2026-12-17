@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { applyAction, validateGameState } from "@netgrid/engine";
+import { addRunnerFutureActionDebt } from "../../../engine/src/game/engine-runtime-internal/turn-action-economy-runtime";
+import type { CorpScoreHandoff } from "../plans/corp-project-sequence";
 import { beginCorpDevelopmentTurn } from "../../../engine/src/mechanics/corp-development";
 import type { GameState } from "@netgrid/shared";
 import { readCorpAgendaInstallScoreHorizon } from "../actions/corp-agenda-install-score-horizon";
@@ -13,7 +15,11 @@ import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { RUNTIME_CARDS } from "../ai-hints";
-import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
+import {
+  compareCorpProjectTurns,
+  simulateAiGame,
+  type CorpStrategyBatch,
+} from "../simulation";
 import {
   evaluateCorpProjects,
   type CorpProjectFacts,
@@ -71,6 +77,325 @@ function run(mode: CorpProjectMode, index = 5) {
 }
 
 describe("one Corp project decision before commitment", () => {
+  it("binds the last protected opening to the offered agenda, reserve and ICE", () => {
+    const opening = "902072346fbd6d69cb01994cbf67365f";
+    const config = {
+      ...setup,
+      seed: opening,
+      simulationRngSeed: opening + ":sim-rng",
+      deckSnapshots: {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      },
+    };
+    const batches: CorpStrategyBatch[] = [];
+    const ordinary = simulateAiGame(config);
+    const game = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (b) => batches.push(b),
+      corpProjectTrial: { mode: "progress", actionIndex: 3 },
+    });
+    expect(game.errors).toEqual([]);
+    expect(game.replayOk && ordinary.replayOk).toBe(true);
+    expect(game.actionSequence.slice(0, 3)).toEqual(
+      ordinary.actionSequence.slice(0, 3),
+    );
+    const trials = batches[0]!.windows.flatMap(
+      (w) => w.domain?.search.projectTrial ?? [],
+    );
+    expect(trials).toHaveLength(1);
+    expect(trials[0]).toMatchObject({
+      reference: "finance",
+      selected: "install",
+      values: { reason: "last_protected_window" },
+      progress: {
+        protectedWindow: {
+          reservedCredits: 4,
+          creditsAfterDefense: 4,
+          clicksAfterDefense: 2,
+          advancesRequired: 4,
+          guaranteedNext: 3,
+        },
+      },
+    });
+    expect(
+      batches[0]!.study.agendaWindows.find((w) => w.actionIndex === 3)
+        ?.actionId,
+    ).toBe(trials[0]!.install.action);
+  });
+
+  it("keeps the ordinary plan when a stopped run still leaves an installation and retry", () => {
+    const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
+    const config = { ...setup, seed, simulationRngSeed: seed + ":sim-rng" };
+    const batches: CorpStrategyBatch[] = [];
+    const ordinary = simulateAiGame(config);
+    const game = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (b) => batches.push(b),
+      corpProjectTrial: { mode: "horizon", actionIndex: 3 },
+    });
+    expect(game.errors).toEqual([]);
+    expect(game.replayOk && ordinary.replayOk).toBe(true);
+    expect(game.actionSequence).toEqual(ordinary.actionSequence);
+    const search = batches[0]!.windows.map((w) => w.domain?.search);
+    const trials = search.flatMap((s) => s?.projectTrial ?? []);
+    expect(trials).toHaveLength(1);
+    expect(trials[0]).toMatchObject({
+      reference: "finance",
+      selected: "finance",
+      progress: { protectedWindow: { advancesRequired: 4 } },
+      values: { reason: "unconfirmed_protection_duration" },
+      horizon: {
+        protection: {
+          scope: "repeat_open",
+          basicClicks: 4,
+          afterStop: {
+            clicks: 3,
+            credits: 5,
+            preparationClicks: 2,
+            withInstall: 6,
+          },
+          unseenInstallPossible: true,
+          publicPreparations: 0,
+        },
+      },
+    });
+    expect(search.some((s) => s?.sequence)).toBe(false);
+  });
+
+  it("takes the expiring sequence with just one ordinary Runner action left next turn", () => {
+    const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
+    const states: GameState[] = [];
+    const control = simulateAiGame({
+      ...setup,
+      seed,
+      simulationRngSeed: seed + ":sim-rng",
+      testOnlyDecisionCheckpointCapture: {
+        actionIndices: [3],
+        capture: (s) => states.push(s.state),
+      },
+    });
+    expect(control.replayOk).toBe(true);
+    let state = states[0]!;
+    addRunnerFutureActionDebt(state, 3);
+    expect(validateGameState(state).ok).toBe(true);
+    let followUp: CorpScoreHandoff | undefined;
+    try {
+      for (const index of [3, 4, 5]) {
+        const input = buildAiDecisionInput(state, "corp", {
+          decisionId: "corp-retry-debt-" + index,
+          difficulty: "hard",
+          actionNumber: index,
+          ownDeckSnapshot: setup.deckSnapshots.corp,
+        });
+        expect(input.playerView.runnerNextTurnBasicClicks).toBe(1);
+        const probe: CorpAgendaProbe = { strategy: {} };
+        const d = chooseAiAction(input, {
+          ...simulationEngineRuntimeOptions(state),
+          corpAgendaProbe: probe,
+          ...(index < 5
+            ? {
+                corpProjectTrial: {
+                  index,
+                  decisionId: input.decisionId,
+                  version: state.stateVersion,
+                  mode: "horizon",
+                  ...(followUp ? { followUp } : {}),
+                },
+              }
+            : {}),
+        });
+        expect(d.selectionKind).toBe("direct");
+        const search = probe.strategy!.search!;
+        const action = input.legalActions.find(
+          (a) => a.actionId === d.actionId,
+        )!;
+        if (index === 3) {
+          const trial = search.projectTrial!;
+          expect(trial.horizon?.protection).toMatchObject({
+            scope: "single_attempt_at_most",
+            afterStop: { clicks: 0 },
+          });
+          expect(trial.selected).toBe("install");
+          followUp = trial.handoff;
+          expect(action.source).toBe(followUp!.ice);
+        } else {
+          expect(action.source).toBe(followUp!.agenda);
+          if (index === 4)
+            expect(search.sequence).toMatchObject({
+              reason: "keep_protected_window",
+              protectionHorizon: { scope: "single_attempt_at_most" },
+            });
+          else expect(action.type).toBe("advance_card");
+        }
+        const result = applyAction(state, {
+          matchId: state.matchId,
+          side: "corp",
+          actionId: action.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          ...(d.selectedChoices ? { selectedChoices: d.selectedChoices } : {}),
+        });
+        if (!result.ok) throw Error(result.error.message);
+        state = result.state;
+      }
+      expect(validateGameState(state).ok).toBe(true);
+    } finally {
+      releaseAiMatchRuntime(state.matchId);
+    }
+  });
+
+  it("releases the protected opening when HQ has a higher duty", () => {
+    const seed = "902072346fbd6d69cb01994cbf67365f";
+    const config = {
+      ...setup,
+      seed,
+      simulationRngSeed: seed + ":sim-rng",
+      deckSnapshots: {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_bit_denial_lock"),
+      },
+    };
+    const batches: CorpStrategyBatch[] = [];
+    const one = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (b) => batches.push(b),
+      corpProjectTrial: { mode: "progress", actionIndex: 3 },
+    });
+    const full = simulateAiGame({
+      ...config,
+      corpStrategyCapture: (b) => batches.push(b),
+      corpProjectTrial: { mode: "sequence", actionIndex: 3 },
+    });
+    expect(full.errors).toEqual([]);
+    expect(full.replayOk && one.replayOk).toBe(true);
+    expect(full.actionSequence).toEqual(one.actionSequence);
+    const follow = batches[1]!.windows.flatMap(
+      (w) => w.domain?.search.sequence ?? [],
+    );
+    expect(follow).toHaveLength(1);
+    expect(follow[0]).toMatchObject({
+      priority: "P3",
+      reason: "protected_priority",
+      fort: "r1",
+    });
+    expect(follow[0]!.selected).toEqual(follow[0]!.reference);
+  });
+
+  it("revalidates only the resident agenda and lets Score advance it without another intervention", () => {
+    const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
+    const play = (mode: CorpProjectMode) => {
+      const batches: CorpStrategyBatch[] = [];
+      const game = simulateAiGame({
+        ...setup,
+        seed,
+        simulationRngSeed: seed + ":sim-rng",
+        corpStrategyCapture: (b) => batches.push(b),
+        corpProjectTrial: { mode, actionIndex: 3 },
+      });
+      expect(game.errors).toEqual([]);
+      expect(game.replayOk).toBe(true);
+      return {
+        batch: batches[0]!,
+        hashes: game.actionSequence.map((s) => s.stateHashAfter),
+      };
+    };
+    const one = play("progress"),
+      full = play("sequence");
+    const follow = full.batch.windows.flatMap(
+      (w) => w.domain?.search.sequence ?? [],
+    );
+    expect(follow).toHaveLength(1);
+    const f = follow[0]!;
+    expect(f).toMatchObject({
+      reason: "keep_protected_window",
+      priority: "P4",
+      fort: "r1",
+      prior: { fort: "new_remote" },
+      costs: {
+        requiredNow: 1,
+        availableNow: 1,
+        afterIncome: 0,
+        nextClicks: 3,
+        rezCredits: 1,
+        conversionCredits: 4,
+        income: 4,
+      },
+    });
+    expect(f.selected).not.toBe(f.reference);
+    const diff = compareCorpProjectTurns(one, full, 4);
+    expect(diff.added.map((s) => s.type)).toEqual([
+      "install_card",
+      "advance_card",
+    ]);
+    expect(
+      diff.added.every(
+        (s) => s.source === f.prior.agenda && s.project === f.prior.project,
+      ),
+    ).toBe(true);
+    expect(diff.removed.map((s) => s.type)).toEqual([
+      "play_operation",
+      "play_operation",
+    ]);
+    expect(diff.end).toMatchObject({
+      left: { credits: 12, clicks: 0 },
+      right: { credits: 4, clicks: 0 },
+    });
+    expect(() => compareCorpProjectTurns(one, full, 5)).toThrow(
+      "corp_sequence:prefix",
+    );
+    expect(compareCorpProjectTurns(full, full, 4).sameActionOrder).toBe(true);
+    const invalid = structuredClone(full);
+    invalid.hashes[4] = "stale";
+    expect(() => compareCorpProjectTurns(one, invalid, 4)).toThrow(
+      "corp_sequence:binding",
+    );
+    const truncated = structuredClone(full);
+    truncated.batch.windows = truncated.batch.windows.filter(
+      (w) => w.index < 6,
+    );
+    truncated.batch.study.agendaWindows =
+      truncated.batch.study.agendaWindows.filter((w) => w.actionIndex < 6);
+    expect(() => compareCorpProjectTurns(one, truncated, 4)).toThrow(
+      "corp_sequence:incomplete_turn",
+    );
+  });
+
+  it("does not interfere with the Engine's mandatory ICE allocation after releasing a protected opening", () => {
+    const seed = "9e3539c13218ed35214a986f66e40ad9";
+    const batches: CorpStrategyBatch[] = [];
+    const run = (mode: CorpProjectMode) =>
+      simulateAiGame({
+        ...setup,
+        seed,
+        simulationRngSeed: seed + ":sim-rng",
+        corpStrategyCapture: (b) => batches.push(b),
+        corpProjectTrial: { mode, actionIndex: 3 },
+      });
+    const one = run("progress"),
+      full = run("sequence");
+    expect(one.errors).toEqual([]);
+    expect(full.errors).toEqual([]);
+    expect(full.replayOk && one.replayOk).toBe(true);
+    expect(full.actionSequence).toEqual(one.actionSequence);
+    const follow = batches[1]!.windows.find((w) => w.index === 4)!;
+    expect(follow.kind).toBe("randomized");
+    expect(follow.domain?.search.sequence).toMatchObject({
+      reason: "protected_priority",
+      priority: "P3",
+    });
+    const trace = (game: typeof full, batch: CorpStrategyBatch) => ({
+      batch,
+      hashes: game.actionSequence.map((s) => s.stateHashAfter),
+    });
+    expect(
+      compareCorpProjectTurns(
+        trace(one, batches[0]!),
+        trace(full, batches[1]!),
+        4,
+      ).sameActionOrder,
+    ).toBe(true);
+  });
+
   it("selects the agenda at its last window, preserving prefix, route and later free play", () => {
     const ordinary = simulateAiGame(setup);
     const control = run("reference");
@@ -78,6 +403,8 @@ describe("one Corp project decision before commitment", () => {
     const install = run("install");
     const test = run("budget");
     const risk = run("risk");
+    const progress = run("progress");
+    expect(progress.game.actionSequence).toEqual(risk.game.actionSequence);
     expect(risk.trial.risk).toMatchObject({
       pressure: false,
       protection: "exposed",

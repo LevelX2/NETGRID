@@ -10,8 +10,8 @@ const count = (value: unknown): value is number =>
 
 export function validateCorpAccessDamagePaymentQuote(
   action: LegalAction,
+  quote = action.corpAccessDamagePaymentQuote,
 ): CorpAccessDamagePaymentQuote | undefined {
-  const quote = action.corpAccessDamagePaymentQuote;
   if (quote === undefined) return undefined;
   const requirement = action.choiceRequirements?.[0];
   if (
@@ -24,8 +24,11 @@ export function validateCorpAccessDamagePaymentQuote(
     quote.stateVersion !== action.expiresAtStateVersion ||
     !isRunId(quote.runId) ||
     quote.choiceId !== requirement?.choiceId ||
-    requirement.optionIds.length !== 2 ||
-    !requirement.optionIds.includes("pay") ||
+    (quote.paymentOptionId !== undefined
+      ? !/^pay_[1-9]\d*$/.test(quote.paymentOptionId) ||
+        !requirement.optionIds.includes(quote.paymentOptionId)
+      : requirement.optionIds.length !== 2 ||
+        !requirement.optionIds.includes("pay")) ||
     !requirement.optionIds.includes("decline") ||
     typeof quote.choiceSource !== "string" ||
     !quote.choiceSource.startsWith("p3_35.access_payment:") ||
@@ -47,6 +50,9 @@ export function validateCorpAccessDamagePaymentQuote(
     sourceCardInstanceId: quote.sourceCardInstanceId,
     sourceDefinitionId: quote.sourceDefinitionId,
     paidCredits: quote.paidCredits,
+    ...(quote.paymentOptionId
+      ? { paymentOptionId: quote.paymentOptionId }
+      : {}),
   };
   if (quote.complete === false) {
     if (
@@ -98,9 +104,17 @@ export function currentCorpAccessDamagePaymentQuote(
   action: LegalAction,
   choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>,
   creditCost: number,
+  paymentOptionId?: string,
 ): CorpAccessDamagePaymentQuote | undefined {
   const view = input.playerView;
-  const quote = validateCorpAccessDamagePaymentQuote(action);
+  const offered =
+    paymentOptionId === undefined
+      ? action.corpAccessDamagePaymentQuote
+      : action.corpAccessDamagePaymentOptionQuotes?.find(
+          (quote) => quote.paymentOptionId === paymentOptionId,
+        );
+  const quote =
+    offered && validateCorpAccessDamagePaymentQuote(action, offered);
   return quote &&
     input.side === "corp" &&
     view.side === "corp" &&

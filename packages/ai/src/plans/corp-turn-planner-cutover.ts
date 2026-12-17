@@ -102,6 +102,12 @@ export function resolvePreparedTurnPlannerCutover(
     });
     if (
       continuation?.kind === "executable" &&
+      !(
+        params.prepared.reviewIncome?.(continuation.head, false) &&
+        !continuation.commitment.phases[
+          continuation.commitment.cursor.phaseIndex
+        ]?.hardPlanCommitmentId
+      ) &&
       !params.prepared.heads.some(
         (head) =>
           head.rootPlanInstanceId !== continuation.head.rootPlanInstanceId &&
@@ -128,6 +134,8 @@ export function resolvePreparedTurnPlannerCutover(
     resolveSearchedTurnPlannerCutover(
       { ...context, planner: params.prepared.finish() },
       turnKey,
+      params.prepared.afterContinuation,
+      params.prepared.reviewIncome,
     ),
     turnKey,
   );
@@ -205,14 +213,36 @@ function requireCorpCompletionCertificate(
 function resolveSearchedTurnPlannerCutover(
   params: TurnPlannerCutoverContext & { planner: TurnPlannerShadowResult },
   turnKey: string,
+  afterContinuation?: PreparedTurnPlanner<TurnPlannerShadowResult>["afterContinuation"],
+  reviewIncome?: PreparedTurnPlanner<TurnPlannerShadowResult>["reviewIncome"],
 ): TurnPlannerCutoverResult {
-  const continuation = continueResidentCommitment({
+  let continuation = continueResidentCommitment({
     ...params,
     turnKey,
     heads: params.planner.heads,
   });
+  if (
+    continuation?.kind === "executable" &&
+    !continuation.commitment.phases[continuation.commitment.cursor.phaseIndex]
+      ?.hardPlanCommitmentId &&
+    reviewIncome?.(continuation.head, true)
+  ) {
+    continuation = { kind: "replan", reason: "scheduled_information_boundary" };
+  }
   if (continuation?.kind === "executable") {
+    afterContinuation?.(true);
     return continuedCutover(params.planner, continuation);
+  }
+  const selection = afterContinuation?.(false);
+  if (selection) {
+    requireCutoverCoverage({ input: params.input, planner: selection });
+    params = {
+      ...params,
+      planner: selection,
+      ...("strategyFrame" in selection && selection.strategyFrame
+        ? { portfolio: selection.strategyFrame.runtimeResult.portfolio }
+        : {}),
+    };
   }
 
   const created = createCurrentCommitment({
@@ -244,7 +274,7 @@ function resolveSearchedTurnPlannerCutover(
   };
 }
 
-function currentTurnKey(input: AiDecisionInput): string {
+export function currentTurnKey(input: AiDecisionInput): string {
   return `${input.side}:turn:${input.playerView.turnSerial ?? "unknown"}`;
 }
 

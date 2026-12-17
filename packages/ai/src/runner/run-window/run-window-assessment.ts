@@ -1,3 +1,13 @@
+import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
+import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
+import { assessStealthTrash } from "./stealth-trash-assessment";
+import { assessDrainingBreak } from "./draining-break-assessment";
+import { assessHiddenSubroutinePrevention } from "./hidden-subroutine-prevention-assessment";
+import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
+import {
+  hasVisibleTerminalEncounterPass,
+  oneShotBreakWastesTerminalAccess,
+} from "./run-window-terminal-access";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
 import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
@@ -14,7 +24,10 @@ import { postPassCounterAssessment } from "./run-window-post-pass-counters";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
-import { paidBreakPrecedesHarmlessResolution } from "./run-window-harmless-resolution";
+import {
+  paidBreakPrecedesHarmlessResolution,
+  returningBreakAgainstInactivePacket,
+} from "./run-window-harmless-resolution";
 import {
   completeEncounterBreakerPayment,
   completeCancellableEncounterPayment,
@@ -64,6 +77,7 @@ import {
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
 } from "../../run-analysis/visible-subroutine-semantics";
 import {
@@ -616,7 +630,7 @@ export function currentRunAbortAssessment(
         : {}),
       deferredNextEncounterDamage: path.deferredNextEncounterDamage,
       requiredHandFloor:
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
         runnerConfirmedDamageRequiredHandFloor(input),
       ...(path.fullyBrokenIceInstanceIds
         ? { fullyBrokenIceInstanceIds: path.fullyBrokenIceInstanceIds }
@@ -663,7 +677,9 @@ export function runnerRunWindowEncounterRequiredHandFloor(
   runOrigin:
     | (RunnerRunOrigin & Partial<Pick<ActiveRunnerRunRoot, "parentBinding">>)
     | undefined,
+  input?: AiDecisionInput,
 ): number | undefined {
+  if (input && hasVisibleTerminalEncounterPass(input)) return 0;
   return runOrigin?.parentBinding?.moduleId === "runner.contest_remote" &&
     runOrigin.parentBinding.signal.terminalPatternThreat === true &&
     runOrigin.purpose === "contest" &&
@@ -765,6 +781,50 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number" &&
+    input.legalActions.some(
+      (other) =>
+        other.type === "trash_accessed_card" &&
+        other.source === action.source &&
+        other.actionId !== action.actionId &&
+        other.payload?.cyberpunkBreachTrashSource === undefined &&
+        other.payload?.hiddenResourceCurrentAccessTrash !== true &&
+        other.payload?.proteusRunnerVirusFreeTrashCounterType === undefined &&
+        other.costs.every(
+          (c) =>
+            Object.keys(c).every((k) => k === "credits") &&
+            (c.credits ?? 0) === 0,
+        ),
+    )
+  )
+    return {
+      admissible: false,
+      evidenceCodes: ["preserve_solo_grant_when_current_trash_is_already_free"],
+    };
+  if (action.payload?.runnerAbility === "license_break_encounter") {
+    const quote = currentRunnerLicenseEncounterEffect(input, action);
+    if (quote && !quote.terminal)
+      return {
+        admissible: true,
+        value: 520,
+        binding: "current_window",
+        evidenceCodes: [
+          "runner_license_break_debt_for_witnessed_agenda_progress",
+        ],
+      };
+  }
+  const stealthTrash = assessStealthTrash(input, action);
+  if (stealthTrash) return stealthTrash;
+  const drainingBreak = assessDrainingBreak(input, action);
+  if (drainingBreak) return drainingBreak;
+  const prevention = assessHiddenSubroutinePrevention(input, action);
+  if (prevention) return prevention;
+  const sacrificePass = assessResourceSacrificePass(input, action);
+  if (sacrificePass) return sacrificePass;
+  const strengthBypass = assessStrengthBoundBypass(input, action);
+  if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
     input,
     action,
@@ -871,8 +931,13 @@ function runnerRunWindowActionAssessment(
         value: 0,
         binding: "current_window",
         evidenceCodes: [
-          "runner_optional_bonus_run_decline",
-          "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+          ...(optionalBonusRunDeclineAction.payload?.requiredInstallRun ===
+          "unavailable"
+            ? ["runner_required_install_run_impossible"]
+            : [
+                "runner_optional_bonus_run_decline",
+                "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+              ]),
         ],
       };
     }
@@ -1146,7 +1211,7 @@ function runnerRunWindowActionAssessment(
       ? dependencies.runnerEncounterActionExclusion(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const fullPathCommitmentPreserved = runnerFullPathCommitmentIsPreserved(
@@ -1176,7 +1241,7 @@ function runnerRunWindowActionAssessment(
       ? optionalDamageBreakContinuationQuote(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const optionalPayments = optionalQuote?.payments ?? [];
@@ -1265,7 +1330,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -1290,7 +1355,7 @@ function runnerRunWindowActionAssessment(
     ? currentEncounterMitigationForAction(
         input,
         action,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       )
     : undefined;
   const programPreservation = programPreservationAssessment(input, action);
@@ -1376,7 +1441,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -1800,6 +1865,44 @@ export function runnerExactRunWindowPhaseActionIds(
   if (exactPayOrEndRunRouteActionIds.length > 0) {
     return exactPayOrEndRunRouteActionIds;
   }
+  if (run.phase === "encounter_ice") {
+    const boundEncounterHeads = admissibleRunWindowCandidates.filter(
+      (candidate) => {
+        const action = actionsById.get(candidate.actionId);
+        return (
+          action &&
+          (assessHiddenSubroutinePrevention(input, action)?.admissible ||
+           assessResourceSacrificePass(input, action)?.admissible ||
+            assessStrengthBoundBypass(input, action)?.admissible ||
+            assessDrainingBreak(input, action)?.admissible ||
+            assessStealthTrash(input, action)?.admissible)
+        );
+      },
+    );
+    if (boundEncounterHeads.length > 0) {
+      const hasUncertainBoundHead = boundEncounterHeads.some((candidate) =>
+        String(actionsById.get(candidate.actionId)?.payload?.runnerAbility ?? "")
+          .startsWith("paid_strength_bound_die_"),
+      );
+      const visibleAgendaContest = hasUncertainBoundHead && input.playerView.servers
+        .find((server) => server.id === run.attackedServerId)
+        ?.root.some((card) => card.known && card.type === "agenda") === true;
+      // A gamble never displaces the safe jack-out alternative. In a visible
+      // agenda contest, do not rank certain failure as an access route.
+      return admissibleRunWindowCandidates
+        .filter(
+          (candidate) =>
+            boundEncounterHeads.includes(candidate) ||
+            candidate.actionType === "pump_breaker" ||
+            candidate.actionType === "break_subroutine" ||
+            (candidate.actionType === "continue_run" &&
+              (!visibleAgendaContest ||
+                actionsById.get(candidate.actionId)?.payload?.encounterWillEndRun !== true)) ||
+            (hasUncertainBoundHead && candidate.actionType === "jack_out"),
+        )
+        .map((candidate) => candidate.actionId);
+    }
+  }
   if (encounterRequiresTargetPreservingBreak) {
     // Keep paid preparation already assessed for this mandatory break.
     const directEncounterActionIds = admissibleRunWindowCandidates
@@ -2053,6 +2156,19 @@ function runnerRunWindowPlanStepExclusion(
 ): SemanticRuntimeExclusion | undefined {
   const run = input.playerView.run;
   if (!run) return undefined;
+  if (returningBreakAgainstInactivePacket(input, action))
+    return {
+      key: "returning_break_against_inactive_packet",
+      label:
+        "Installierten Breaker bei wirkungslosen Runende-Bedingungen behalten",
+      reason: "all_remaining_counter_end_run_conditions_unmet",
+    };
+  if (oneShotBreakWastesTerminalAccess(input, action))
+    return {
+      key: "one_shot_break_would_waste_terminal_access",
+      label: "Einmaligen Bruch für den spielentscheidenden Zugriff erhalten",
+      reason: "same_source_beats_end_the_run_on_bound_terminal_access",
+    };
 
   if (
     action.type === "trash_accessed_card" &&
@@ -2074,7 +2190,7 @@ function runnerRunWindowPlanStepExclusion(
   const currentMitigation = currentEncounterMitigationForAction(
     input,
     action,
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
   );
   const cashOnlyExitLoss =
     action.type === "pump_breaker" || action.type === "break_subroutine"
@@ -2181,7 +2297,7 @@ function runnerRunWindowPlanStepExclusion(
       dependencies.runnerEncounterActionExclusion(
         input,
         offer,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       ) === undefined,
   );
   if (deflection) {
@@ -2222,7 +2338,7 @@ function runnerRunWindowPlanStepExclusion(
       dependencies.runnerEncounterActionExclusion(
         input,
         candidate,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       ) === undefined &&
       runnerRunWindowPlanStepExclusion(
         input,
@@ -2332,7 +2448,7 @@ export function runnerCurrentEncounterRequiresDamagePreservingBreak(
   return currentEncounterRequiresDamagePreservingBreak(
     input,
     // The bound information-run reserve remains an additional requirement.
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
       Math.max(
         runnerConfirmedDamageRequiredHandFloor(input),
         runOrigin?.purpose === "information"
@@ -2427,8 +2543,13 @@ export function currentEncounterHasUnbrokenResolvableDeflector(
       input.playerView.opponent.credits -
       (input.playerView.opponent.installRezOnlyCredits ?? 0),
   };
-  return quote.subroutines.some((subroutine) =>
-    visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),
+  return quote.subroutines.some(
+    (subroutine) =>
+      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext) ||
+      visibleCorpPaidRunSubroutineCanResolve(
+        subroutine,
+        deflectorContext.visibleCorpCredits,
+      ),
   );
 }
 

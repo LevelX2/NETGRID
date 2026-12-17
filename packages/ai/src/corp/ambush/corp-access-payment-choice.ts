@@ -1,3 +1,4 @@
+import { currentVariableAccessDamageOption } from "./variable-access-damage-choice";
 import { installedCardMaterialValue } from "../../run-analysis/installed-card-material-value";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -37,6 +38,58 @@ export function corpAccessPaymentChoiceSignal(
     return undefined;
   }
 
+  if (selectableOptions.some((option) => /^pay_[1-9]\d*$/.test(option.id))) {
+    const action = input.legalActions.find((a) =>
+      candidates.some(
+        (candidate) =>
+          candidate.actionId === a.actionId &&
+          candidate.semanticActionType === "choice.resolve",
+      ),
+    );
+    if (!action) return undefined;
+    const plan = currentVariableAccessDamageOption(input, action, choice);
+    if (
+      !plan ||
+      !choice.sourceCardDefinitionId ||
+      !choice.sourceCardInstanceId ||
+      !input.playerView.run
+    )
+      return undefined;
+    return {
+      commitmentVersion: "corp_ambush_commitment_v1",
+      ambushId: `access-payment:${choice.choiceId}`,
+      sourceDefinitionId: choice.sourceCardDefinitionId,
+      sourceInstanceId: choice.sourceCardInstanceId,
+      actionIds: [action.actionId],
+      serverId: input.playerView.run.attackedServerId,
+      phase: "trigger",
+      purposeCode:
+        plan.id === "decline"
+          ? "decline_paid_access_damage"
+          : "activate_current_paid_access_effect",
+      assignedDomainPlanIds: ["corp.ambush_bluff"],
+      duplicateAlreadyInstalled: false,
+      affordableOrSupportable: true,
+      plannedAtStateVersion: input.playerView.stateVersion,
+      plannedAdvancementTarget: 0,
+      value: 1_000,
+      evidenceCode:
+        plan.id === "decline"
+          ? "corp_access_packages_keep_credits"
+          : "corp_access_packages_pay_exact_visible_value",
+      accessPaymentChoiceBinding: {
+        actionId: action.actionId,
+        choiceId: choice.choiceId,
+        choiceSource: choice.source,
+        observedAtStateVersion: input.playerView.stateVersion,
+        selectedOptionIds: [plan.id],
+        creditCost: plan.cost,
+        noOpCertified: false,
+        variableDamage: true,
+        ...(plan.quote ? { damageQuote: plan.quote } : {}),
+      },
+    };
+  }
   const pay = selectableOptions.find(
     (option) => option.id === "pay" && option.value === "pay",
   );

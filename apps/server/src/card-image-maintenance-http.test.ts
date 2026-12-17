@@ -179,15 +179,31 @@ describe("IMG08 local card image maintenance boundary", () => {
     );
     expect(inventoryResponse.status).toBe(200);
     const inventory = await inventoryResponse.json();
-    expect(inventory.sets).toEqual([
-      expect.objectContaining({
-        profileId: "originalset",
-        total: 374,
-        bound: 0,
-      }),
-      expect.objectContaining({ profileId: "proteus", total: 154, bound: 0 }),
-      expect.objectContaining({ profileId: "classic", total: 54, bound: 0 }),
-    ]);
+    expect(inventory.sets).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          profileId: "originalset",
+          total: 374,
+          bound: 0,
+        }),
+        expect.objectContaining({ profileId: "proteus", total: 154, bound: 0 }),
+        expect.objectContaining({ profileId: "classic", total: 54, bound: 0 }),
+        expect.objectContaining({
+          profileId: "maintenance-window",
+          bound: 0,
+          displayName: expect.stringContaining("Wartungsfenster"),
+        }),
+      ]),
+    );
+    for (const profile of ["maintenance-window", "constructor", "__proto__"]) {
+      const result = await fetch(
+        `${client.baseUrl}/api/storage/maintenance/card-images/template?profile=${profile}`,
+        { headers },
+      );
+      expect(result.status).toBe(profile === "maintenance-window" ? 200 : 400);
+      if (result.ok)
+        expect(await result.text()).toContain("maintenance-window");
+    }
 
     const inboxResponse = await fetch(
       `${client.baseUrl}/api/storage/maintenance/card-images/inbox`,

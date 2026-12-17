@@ -82,7 +82,7 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
       sourceDefinitionId: active.sourceDefinitionId,
       kind: "max_hand_size",
       side: active.modifier.side,
-      amount,
+      amount: active.modifier.operation === "decrease" ? -amount : amount,
       duration: "while_installed",
       target: { kind: "side", id: active.modifier.side },
       visibility: "public",
@@ -101,7 +101,7 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
       sourceDefinitionId: active.sourceDefinitionId,
       kind: "max_hand_size",
       side: active.modifier.side,
-      amount,
+      amount: active.modifier.operation === "decrease" ? -amount : amount,
       duration: "game",
       target: { kind: "side", id: active.modifier.side },
       visibility: "public",
@@ -120,7 +120,7 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
       sourceDefinitionId: active.sourceDefinitionId,
       kind: "max_hand_size",
       side: active.modifier.side,
-      amount,
+      amount: active.modifier.operation === "decrease" ? -amount : amount,
       duration: "while_rezzed",
       target: { kind: "side", id: active.modifier.side },
       visibility: "public",
@@ -130,7 +130,11 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
     state,
     "break_ability_use_cost",
   )) {
-    if (!isPublicRezzedCorpRootModifier(active.modifier)) continue;
+    if (
+      active.modifier.sourceZone !== "corp_root" ||
+      !isPublicRezzedCorpRootModifier(active.modifier)
+    )
+      continue;
     const amount = positiveInteger(active.modifier.amount);
     if (amount <= 0) continue;
     modifiers.push({

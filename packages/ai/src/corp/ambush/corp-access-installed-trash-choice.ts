@@ -1,3 +1,4 @@
+import { rankHardwareTrashOptionsByLoss } from "../defense/hardware-trash-collateral";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -99,15 +100,9 @@ export function accessInstalledTrashChoiceSignal(
   const selectableOptions = selectableChoiceOptions(choice.options);
   if (selectableOptions.length < choice.minSelections) return undefined;
   const visibleTargets = new Map(
-    (input.playerView.opponent.rig ?? [])
-      .filter(
-        (card) =>
-          card.known === true &&
-          card.owner === "runner" &&
-          card.controller === "runner" &&
-          card.type === targetCardType,
-      )
-      .map((card) => [card.instanceId, card] as const),
+    visibleAccessTrashTargetCards(input, targetCardType, projection).map(
+      (card) => [card.instanceId, card] as const,
+    ),
   );
   const optionBindings = selectableOptions.map((option) => ({
     optionId: option.id,
@@ -160,7 +155,15 @@ export function accessInstalledTrashChoiceSignal(
         );
       });
   }
-  const selected = rankedTargets.slice(0, choice.maxSelections);
+  const selected =
+    targetCardType === "hardware"
+      ? rankHardwareTrashOptionsByLoss(
+          rankedTargets,
+          input.playerView.opponent.rig ?? [],
+          choice.maxSelections,
+          installedTrashTargetScore,
+        )
+      : rankedTargets.slice(0, choice.maxSelections);
   return {
     commitmentVersion: "corp_ambush_commitment_v1",
     ambushId: `access-installed-trash:${choice.choiceId}`,
@@ -198,6 +201,23 @@ export function accessInstalledTrashChoiceSignal(
       ],
     },
   };
+}
+
+/** Bound choices and the owner verify the same side-safe eligible set. */
+export function visibleAccessTrashTargetCards(
+  input: AiDecisionInput,
+  targetCardType: "program" | "hardware",
+  projection: ReturnType<typeof projectKnownCorpCardAccessEffect>,
+): VisibleCard[] {
+  return (input.playerView.opponent.rig ?? []).filter(
+    (card) =>
+      card.known === true &&
+      card.owner === "runner" &&
+      card.controller === "runner" &&
+      card.type === targetCardType &&
+      (projection.counterQualifiedProgramTargetIds === undefined ||
+        projection.counterQualifiedProgramTargetIds.includes(card.instanceId)),
+  );
 }
 
 function installedTrashTargetScore(card: VisibleCard): number {

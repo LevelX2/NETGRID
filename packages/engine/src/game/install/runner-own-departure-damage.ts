@@ -1,0 +1,62 @@
+import type { GameState, LegalAction } from "@netgrid/shared";
+import { captureDamageForQuote } from "../action-quote-projection";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { openDamageResolutionWindow } from "../damage/damage-core";
+import {
+  createDamageImminentEvent,
+  damageResolutionId,
+  resolveDamageImminentEvent,
+  setDamagePayload,
+} from "../damage/damage-event-resolution";
+import { runnerInstallationType } from "./runner-departure-journal";
+
+/** Open each printed packet independently. The next one must not overtake any
+ * prevention, replacement, post-damage reaction, or first-packet flatline. */
+export function resumeRunnerOwnDepartureDamage(state: GameState, action: LegalAction) {
+  const rows = state.pendingRunnerOwnDepartureDamage;
+  if (!rows) return;
+  while (rows.length) {
+    if (state.winner) {
+      rows.length = 0;
+      break;
+    }
+    if (state.pendingChoice || state.eventModificationWindow ||
+      state.imminentEvent || state.pendingFirstDamageRewards)
+      return;
+    const row = rows[0]!;
+    if (runnerInstallationType(state, row.sourceCardId)) {
+      // Rehosting/composition changed zones without actually leaving the rig.
+      if (row.nextPacket !== 0) throw Error("runner_departure_damage_source_returned_during_packets");
+      rows.shift();
+      continue;
+    }
+    if (state.cardInstances[row.sourceCardId]?.definitionId !== row.sourceDefinitionId)
+      throw Error("runner_departure_damage_source_unbound");
+    const rule = cardImplementationForDefinitionId(row.sourceDefinitionId)
+      ?.lifecycle?.on_own_runner_installation_departure_damage;
+    const packet = rule?.packets[row.nextPacket];
+    if (!rule || !packet || rule.visibility !== "public")
+      throw Error("runner_departure_damage_packet_unbound");
+    const packetIndex = row.nextPacket++;
+    if (row.nextPacket === rule.packets.length) rows.shift();
+    const event = createDamageImminentEvent(state, {
+      damageId: damageResolutionId(state, row.sourceCardId, `departure_${packetIndex}`),
+      damageType: packet.damageType,
+      amount: packet.amount,
+      source: `runner_departure:${row.sourceDefinitionId}:${row.sourceCardId}`,
+      randomSource: ["c", row.sourceDefinitionId, row.sourceCardId],
+    });
+    event.source = {
+      kind: "card",
+      instanceId: row.sourceCardId,
+      definitionId: row.sourceDefinitionId,
+    };
+    event.controller = "runner";
+    event.runnerDepartureDamage = true;
+    if (captureDamageForQuote(state, event) || openDamageResolutionWindow(state, event, action))
+      break;
+    setDamagePayload(action, resolveDamageImminentEvent(state, event));
+  }
+  if (state.winner || rows.length === 0)
+    delete state.pendingRunnerOwnDepartureDamage;
+}

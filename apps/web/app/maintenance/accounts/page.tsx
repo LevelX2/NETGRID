@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { RegistrationManager } from "../../../features/account/RegistrationManager";
 import { Eye, EyeOff, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import {
@@ -179,6 +180,44 @@ export default function MaintenanceAccountsPage() {
     );
     return !invalid;
   };
+  if (auth.internet)
+    return (
+      <main style={pageShell}>
+        <div style={page}>
+          <h1 style={heading}>
+            <Users size={24} /> {passwordText("administration")}
+          </h1>
+          {error && (
+            <p role="alert" style={errorBox}>
+              {error}
+            </p>
+          )}
+          {data && (
+            <section style={panel}>
+              <h2>{t("title")}</h2>
+              {data.accounts.map((account) => (
+                <div key={account.accountId} style={accountRow}>
+                  <strong>{account.displayName}</strong>
+                  <span>
+                    {t("loginName")}: {account.loginName}
+                  </span>
+                  <span>
+                    {account.role === "admin"
+                      ? passwordText("admin")
+                      : account.status}
+                  </span>
+                </div>
+              ))}
+            </section>
+          )}
+          {auth.csrfToken && (
+            <section style={panel} className="accountPanel">
+              <RegistrationManager visible csrfToken={auth.csrfToken} />
+            </section>
+          )}
+        </div>
+      </main>
+    );
   return (
     <main style={pageShell}>
       <div style={page}>

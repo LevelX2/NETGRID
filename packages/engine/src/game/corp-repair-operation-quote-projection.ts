@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../mechanics/corp-operation-origin";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { cloneGameStateForAction } from "./apply-action-state";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
@@ -59,9 +60,7 @@ export function currentCorpRepairOperationBinding(
   };
   if (
     definition.type !== "operation" ||
-    !state.corp.hq.includes(source.instanceId) ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "hq" ||
+    !corpOperationOrigin(state,source.instanceId) ||
     !binding ||
     !ability ||
     ability.costs !== "printed" ||

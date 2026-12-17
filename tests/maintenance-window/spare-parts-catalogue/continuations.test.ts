@@ -61,9 +61,9 @@ it("resumes the exact searched hardware after ordinary support payment", () => {
   );
   state = choose(state, [installOption(state, "found")]);
   expect(state.runnerCostPenaltySupportWindow).toBeDefined();
-  expect(state.pendingRunnerDrawInstall?.searchResult?.targetCardId).toBe(
+  expect(state.pendingRunnerDrawInstall?.searchResult?.targetCardIds).toEqual([
     "found",
-  );
+  ]);
   expect(state.runner.credits).toBe(2);
   state = apply(
     state,

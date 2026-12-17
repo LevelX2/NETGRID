@@ -54,6 +54,7 @@ export function MatchStartAdvancedOptions({
   playerClockMinutes,
   playerClockGraceSeconds,
   seed,
+  canStartAiTrace,
   aiTraceStartMode,
   testSetupMode,
   runnerDifficulty,
@@ -71,6 +72,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled,
   onCountdownSeconds,
   onIsPublic,
+  practice = false,
   onTraceRulesProfile,
   onPlayerClockMode,
   onPlayerClockMinutes,
@@ -107,6 +109,7 @@ export function MatchStartAdvancedOptions({
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   seed: string;
+  canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   testSetupMode: boolean;
   runnerDifficulty: AiDifficulty;
@@ -124,6 +127,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled: boolean;
   onCountdownSeconds(seconds: 3 | 5 | 10): void;
   onIsPublic(isPublic: boolean): void;
+  practice?: boolean;
   onTraceRulesProfile(profile: TraceRulesProfile): void;
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
   onPlayerClockMinutes(minutes: MatchStartPlayerClockMinutes): void;
@@ -155,15 +159,17 @@ export function MatchStartAdvancedOptions({
         <ChevronDown aria-hidden="true" size={18} />
       </summary>
       <div className="matchStartSwitches">
-        <label className="matchStartSwitch">
-          <input
-            checked={isPublic}
-            onChange={(event) => onIsPublic(event.target.checked)}
-            type="checkbox"
-          />
-          {t("publicGame")}
-        </label>
-        {isHumanVsAi ? (
+        {!practice && !isHumanVsHuman && (
+          <label className="matchStartSwitch">
+            <input
+              checked={isPublic}
+              onChange={(event) => onIsPublic(event.target.checked)}
+              type="checkbox"
+            />
+            {t("publicGame")}
+          </label>
+        )}
+        {hasAiOpponent && canStartAiTrace ? (
           <label className="matchStartSwitch">
             <input
               data-testid="match-start-ai-trace-toggle"

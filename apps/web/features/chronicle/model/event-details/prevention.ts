@@ -1,3 +1,4 @@
+import { isCardDefinitionId } from "@netgrid/shared";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
@@ -353,4 +354,42 @@ export function preventionDetail(
       ),
       source,
     );
+}
+
+export function automaticDamagePreventionDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const receipt = facts.s("automaticDamagePrevention");
+  if (!receipt) return undefined;
+  const lines = receipt.split(",").map((entry) => {
+    const [rawId, type, rawPrevented, rawAllowance, rawResidual, extra] =
+      entry.split(":");
+    const sourceId = Number(rawId),
+      prevented = Number(rawPrevented),
+      allowance = Number(rawAllowance),
+      residual = Number(rawResidual);
+    if (
+      extra !== undefined ||
+      !isCardDefinitionId(sourceId) ||
+      !["net", "meat", "core"].includes(type ?? "") ||
+      ![prevented, allowance, residual].every(
+        (n) => Number.isSafeInteger(n) && n >= 0,
+      ) ||
+      prevented <= 0
+    )
+      throw Error("chronicle_automatic_damage_prevention_binding_invalid");
+    return facts.say(
+      "automaticDamagePrevention",
+      {
+        source: facts.name(sourceId) ?? facts.t("card.unknown"),
+        damage: facts.t(`damageType.${type}`),
+        prevented,
+        allowance,
+        residual,
+      },
+      undefined,
+      "danger",
+    );
+  });
+  return { ...lines[0]!, title: lines.map((line) => line.title).join(" · ") };
 }

@@ -1,3 +1,5 @@
+import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
+import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerImmediateAgendaPointGain } from "../../actions/runner-agenda-point-effect";
@@ -9,6 +11,7 @@ export function runnerImmediateAgendaPointTerminalWinSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerTerminalWinSignal[] {
+  if (input.playerView.runnerAgendaWinBlocked) return [];
   return candidates.flatMap((candidate) => {
     const agendaPointAmount = runnerImmediateAgendaPointGain(candidate, input);
     if (
@@ -35,17 +38,20 @@ export function runnerTerminalWinSignals(
   candidates: readonly ActionSemanticCandidate[],
   immediateAgendaPointTerminalWins: readonly RunnerTerminalWinSignal[],
 ): RunnerTerminalWinSignal[] {
-  const endTurn = input.side === "runner" && input.playerView.opponent.deckCount === 0
-    ? input.legalActions.find(
-        (action) =>
-          actionMatchesCurrentDecision(input, action) &&
-          action.type === "end_turn" &&
-          action.source === "game_rule" &&
-          candidates.some((candidate) =>
-            candidate.actionId === action.actionId && isStandardEndTurnCandidate(candidate),
-          ),
-      )
-    : undefined;
+  const endTurn =
+    input.side === "runner" && input.playerView.opponent.deckCount === 0
+      ? input.legalActions.find(
+          (action) =>
+            actionMatchesCurrentDecision(input, action) &&
+            action.type === "end_turn" &&
+            action.source === "game_rule" &&
+            candidates.some(
+              (candidate) =>
+                candidate.actionId === action.actionId &&
+                isStandardEndTurnCandidate(candidate),
+            ),
+        )
+      : undefined;
   return [
     ...(endTurn
       ? [
@@ -58,6 +64,40 @@ export function runnerTerminalWinSignals(
           },
         ]
       : []),
+    ...candidates.flatMap((candidate) => {
+      const action = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const quote = currentRunnerLicenseRdDeckPressure(input, action);
+      return quote
+        ? [
+            {
+              terminalId: `licensed-rd-pressure:${quote.kind}:${candidate.actionId}`,
+              semanticActionTypes: [candidate.semanticActionType],
+              actionIds: [candidate.actionId],
+              terminalCondition: "licensed_rd_last_card" as const,
+              evidenceCode: `runner_license_current_last_card_rd:${quote.kind}`,
+            },
+          ]
+        : [];
+    }),
+    ...candidates.flatMap((candidate) => {
+      const action = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const q = currentRunnerLicenseEncounterVictory(input, action);
+      return q
+        ? [
+            {
+              terminalId: `licensed-encounter-victory:${q.mode}:${candidate.actionId}`,
+              semanticActionTypes: [candidate.semanticActionType],
+              actionIds: [candidate.actionId],
+              terminalCondition: "licensed_encounter_victory" as const,
+              evidenceCode: `runner_license_exact_encounter_victory:${q.mode}`,
+            },
+          ]
+        : [];
+    }),
     ...immediateAgendaPointTerminalWins,
   ];
 }

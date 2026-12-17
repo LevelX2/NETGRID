@@ -150,14 +150,34 @@ describe("closed account HTTP API", () => {
         account: { loginName: "admin", role: "admin" },
       });
 
+      const userCookie = accepted.headers.get("set-cookie")!.split(";")[0]!;
+      const userCsrf = JSON.parse(acceptedText).csrfToken;
+      for (const [headers, status] of [
+        [authHeaders("", ""), 401],
+        [authHeaders(userCookie, userCsrf), 403],
+        [authHeaders(cookie, ""), 403],
+      ] as const) {
+        const denied = await fetch(`${baseUrl}/api/matches`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            playMode: "human_vs_ai",
+            aiTraceMode: "summary",
+            role: "admin",
+          }),
+        });
+        expect(denied.status).toBe(status);
+      }
+      expect(await matchStorage.list()).toHaveLength(0);
       const createdMatch = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
-        headers: { "content-type": "application/json", origin: ORIGIN, cookie },
+        headers: authHeaders(cookie, signedInPayload.csrfToken),
         body: JSON.stringify({
           hostSide: "runner",
           playMode: "human_vs_ai",
           humanSide: "runner",
           displayName: "Manipulierter Gastname",
+          aiTraceMode: "detailed",
           seed: "account-name-is-authoritative",
         }),
       });
@@ -165,6 +185,7 @@ describe("closed account HTTP API", () => {
       const storedMatch = (await matchStorage.list()).find(
         (record) => record.match.seed === "account-name-is-authoritative",
       );
+      expect(storedMatch?.match.aiTraceMode).toBe("detailed");
       expect(storedMatch?.sessions[0]?.displayName).toBe("Admin");
       expect(storedMatch?.match.participantIdentities).toEqual({
         player_a: "account",

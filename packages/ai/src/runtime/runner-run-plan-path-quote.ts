@@ -132,7 +132,7 @@ export function quoteRunnerRunPath(
     activeRunTargetsPlan && activeRun.position?.kind === "ice"
       ? activeRunRemainingPathIce(input, server?.ice ?? [])
       : undefined;
-  const serverIce =
+  const activeServerIce =
     activeRunTargetsPlan && activeRun.position?.kind === "server"
       ? []
       : activeRunTargetsPlan && activeRun.phase === "access"
@@ -140,6 +140,9 @@ export function quoteRunnerRunPath(
         : remainingActiveRunIce !== undefined
           ? remainingActiveRunIce
           : (server?.ice ?? []);
+  const serverIce = activeServerIce.filter(
+    (ice) => ice.temporaryTurnRezLocked !== true,
+  );
   const otherIceQuotes = serverIce
     .filter((ice) => ice.instanceId !== currentIceInstanceId)
     .map((ice) =>

@@ -164,7 +164,11 @@ export type StorageHealth = {
 export type SqliteMatchStorageOptions = {
   dbPath: string;
   backupDir?: string;
-  initialCleanupPolicy?: { enabled: boolean; olderThanDays: number };
+  initialCleanupPolicy?: {
+    enabled: boolean;
+    olderThanDays: number;
+    vacuumAfter?: boolean;
+  };
 };
 
 export type BackupManifest = {
@@ -619,6 +623,38 @@ export function configureSqliteConnection(
   if (options.enableWal) database.exec("PRAGMA journal_mode = WAL");
 }
 
+const ACCOUNT_REGISTRATION_INVITE_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS account_registration_invites (
+    invite_id TEXT PRIMARY KEY,
+    invite_token_hash TEXT NOT NULL UNIQUE,
+    created_by_account_id TEXT NOT NULL REFERENCES accounts(account_id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT,
+    used_at TEXT,
+    revoked_at TEXT,
+    admin_note TEXT NOT NULL DEFAULT '',
+    redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL
+  );
+`;
+
+function ensureRegistrationInvites(db: DatabaseSync): void {
+  // Upgrade the original 72-hour invitations in place, preserving their hashes.
+  // Expired, revoked and consumed links must never be reactivated.
+  runSqliteTransaction(db, () => {
+    db.exec(ACCOUNT_REGISTRATION_INVITE_SCHEMA);
+    const columns = db.prepare("PRAGMA table_info(account_registration_invites)").all();
+    if (columns.some(col => col.name === "expires_at" && col.notnull === 1)) {
+      db.exec(`ALTER TABLE account_registration_invites ALTER COLUMN expires_at DROP NOT NULL;
+        UPDATE account_registration_invites SET expires_at=NULL
+        WHERE used_at IS NULL AND revoked_at IS NULL AND julianday(expires_at)>julianday('now');`);
+    }
+    if (!columns.some(col => col.name === "admin_note"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''");
+    if (!columns.some(col => col.name === "redeemed_by_account_id"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL");
+  });
+}
+
 const ACCOUNT_UI_PREFERENCES_SCHEMA = `
   CREATE TABLE IF NOT EXISTS account_ui_preferences (
     account_id TEXT PRIMARY KEY,
@@ -667,6 +703,7 @@ export function openSqliteAccountDatabase(options: {
         "Die Kontodatenbank nutzt kein unterstütztes Kontoschema.",
       );
     runSqliteStorageOperation(() => db.exec(ACCOUNT_UI_PREFERENCES_SCHEMA));
+    ensureRegistrationInvites(db);
     return db;
   } catch (error) {
     db.close();
@@ -778,7 +815,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   private initializeCleanupPolicy(
     initial: SqliteMatchStorageOptions["initialCleanupPolicy"],
   ): void {
-    if (!initial || this.meta("maintenance_cleanup_policy_json")) return;
+    if (!initial || this.meta("maintenance_cleanup_policy_json") !== undefined)
+      return;
     const now = new Date().toISOString();
     const policy = normalizeCleanupPolicy(initial, now);
     this.setMeta(
@@ -2054,6 +2092,27 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return policy;
   }
 
+  // Revisit deferred compaction on the next pass, even without new deletions.
+  private compactIdleDatabase(): void {
+    const free = this.pragmaNumber("freelist_count");
+    const bytes = free * this.pragmaNumber("page_size");
+    if (
+      bytes < 1024 * 1024 ||
+      (free * 10 < this.pragmaNumber("page_count") && bytes < 64 * 1024 * 1024)
+    )
+      return;
+    if (
+      this.db
+        .prepare(
+          "SELECT 1 FROM matches WHERE status NOT IN (?, ?, ?, ?) LIMIT 1",
+        )
+        .get(...AUTOMATIC_CLEANUP_STATUSES)
+    )
+      return;
+    this.db.exec("VACUUM");
+    this.integrityCheck();
+  }
+
   async runMaintenanceCleanupPolicy(
     now = new Date(),
   ): Promise<StorageMaintenanceCleanupPolicyRunResult> {
@@ -2087,6 +2146,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     };
     const preview = this.maintenanceCleanupPreviewInternal(filters, now);
     if (preview.matchCount === 0) {
+      if (policy.vacuumAfter) this.compactIdleDatabase();
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
@@ -2112,16 +2172,24 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           filters,
           previewId: preview.previewId,
           createBackup: policy.createBackup === true,
-          ...(policy.vacuumAfter === true ? { vacuumAfter: true } : {}),
         },
         now,
       );
+      let vacuumError = false;
+      if (policy.vacuumAfter) {
+        try {
+          this.compactIdleDatabase();
+        } catch {
+          vacuumError = true;
+        }
+      }
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
         finishedAt,
         matchedCount: preview.matchCount,
         deletedCount: applyResult.deletedCount,
+        ...(vacuumError ? { errorCode: "cleanup_compaction_failed" } : {}),
         approximateBytes: applyResult.approximateBytes,
         backupCreated: applyResult.backupCreated,
         ...(applyResult.backup
@@ -2324,6 +2392,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
         );
         ${ACCOUNT_UI_PREFERENCES_SCHEMA}
+        ${ACCOUNT_REGISTRATION_INVITE_SCHEMA}
         CREATE TABLE IF NOT EXISTS matches (
           match_id TEXT PRIMARY KEY,
           status TEXT NOT NULL,
@@ -3736,14 +3805,37 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const lastRun = cleanupPolicyLastRunFromMeta(
       this.meta("maintenance_cleanup_last_run_json"),
     );
-    if (!raw) return defaultCleanupPolicy(lastRun);
+    if (raw === undefined) return defaultCleanupPolicy(lastRun);
     try {
       const parsed = JSON.parse(raw) as Partial<
         StorageMaintenanceCleanupPolicyInput & { updatedAt?: string }
       >;
+      if (
+        typeof parsed?.enabled !== "boolean" ||
+        !Array.isArray(parsed.statuses) ||
+        !parsed.statuses.length ||
+        !parsed.statuses.every((status) =>
+          AUTOMATIC_CLEANUP_STATUSES.includes(status),
+        ) ||
+        typeof parsed.olderThanDays !== "number" ||
+        !Number.isInteger(parsed.olderThanDays) ||
+        parsed.olderThanDays < 1 ||
+        parsed.olderThanDays > 3650 ||
+        (parsed.limit !== undefined &&
+          (!Number.isInteger(parsed.limit) ||
+            parsed.limit < 1 ||
+            parsed.limit > 500)) ||
+        [parsed.includeProtected, parsed.createBackup, parsed.vacuumAfter].some(
+          (flag) => flag !== undefined && typeof flag !== "boolean",
+        )
+      )
+        throw new Error("cleanup_policy_invalid");
       return normalizeCleanupPolicy(parsed, parsed.updatedAt, lastRun);
     } catch {
-      return defaultCleanupPolicy(lastRun);
+      throw new StorageError(
+        "storage_config_invalid",
+        "Die gespeicherte Cleanup-Policy ist ungültig.",
+      );
     }
   }
 
@@ -4197,16 +4289,14 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const normalized = normalizeCleanupFilters(filters);
     const statuses = new Set(normalized.statuses);
     const olderThanSeconds = normalized.olderThanMinutes * 60;
-    const matches = this.maintenanceMatchesInternal(
-      { limit: normalized.limit ?? 500 },
-      now,
-    )
+    const matches = this.maintenanceMatchesInternal({}, now)
       .filter((match) => statuses.has(match.status))
       .filter((match) => match.ageSeconds >= olderThanSeconds)
       .filter(
         (match) =>
           normalized.includeProtected === true || !match.retentionProtected,
       )
+      .reverse()
       .slice(0, normalized.limit ?? 500);
     const statusCounts: Partial<Record<MatchStatus, number>> = {};
     for (const match of matches)
@@ -4748,7 +4838,10 @@ function retentionProtectionFromRecordJson(recordJson: string): {
         : {}),
     };
   } catch {
-    return { protected: false };
+    throw new StorageError(
+      "storage_corrupt",
+      "Aufbewahrungsschutz des Spiels ist nicht lesbar.",
+    );
   }
 }
 

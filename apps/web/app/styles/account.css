@@ -1,3 +1,17 @@
+.accountBackendLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  color: inherit;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  text-decoration: none;
+}
+.accountBackendLink:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
 .accountPanel {
   width: min(920px, 100%);
   margin: 0 auto;
@@ -153,6 +167,71 @@
   gap: 6px;
 }
 
+.invitationManager {
+  min-width: 0;
+}
+.invitationLine,
+.invitationTools,
+.invitationHistory li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.invitationLine {
+  align-items: end;
+}
+.invitationLine label {
+  min-width: 0;
+  flex: 1 1 270px;
+  overflow-wrap: anywhere;
+}
+.invitationLine button,
+.invitationTools button,
+.invitationManager .accountActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.invitationHistory {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(52vh, 560px);
+  overflow: auto;
+}
+.invitationHistory li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+.invitationInfo {
+  min-width: 0;
+  flex: 1 1 280px;
+  overflow-wrap: anywhere;
+}
+.invitationInfo small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.invitationState {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.invitationState[data-state="open"] {
+  color: var(--accent);
+}
+.invitationState[data-state="registered"] {
+  color: var(--ok);
+}
+.invitationState:is([data-state="blocked"], [data-state="suspended"]),
+.invitationTools .invitationDelete {
+  color: var(--danger);
+}
 .accountStatisticsPanel {
   display: grid;
   gap: 16px;

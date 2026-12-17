@@ -44,10 +44,11 @@ export function useAudioPreferences() {
   }, [preferences.loaded, enabled, volume, mix]);
   const updateAudioEnabled = (next: boolean) => {
     if (!setters.enabled(next)) return;
-    applyAudioMix(mix, next && volume > 0);
+
     if (next) primeAudio(volume);
   };
   return {
+    audioLoaded: preferences.loaded,
     audioEnabled: enabled,
     audioVolume: volume,
     audioMix: mix,

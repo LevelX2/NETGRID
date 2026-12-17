@@ -9,6 +9,8 @@ import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type VisibleEffectiveSubroutine = {
   lastPassageCondition?: LastIcePassageConditionQuote;
+  runnerIcebreakerCounterConditionMet?: boolean;
+  randomEndRunSuccesses?: number;
   dieReward?: {
     dieFaces: 6;
     creditOnResults: readonly number[];
@@ -22,7 +24,15 @@ export type VisibleEffectiveSubroutine = {
   amount?: number;
   /** Public damage type for an effective visible damage subroutine. */
   damageType?: DamageType;
+  /** Public prevention rule for effective visible damage; absent means true. */
+  preventable?: boolean;
+  /** One damage subroutine also ends the run when it resolves. */
+  endRunAfterDamage?: true;
   traceLimit?: number;
+  /** Public surcharge for breaking this specific effective subroutine. */
+  additionalBreakCost?: number;
+  /** This routine can still resolve or be prevented, but cannot be broken. */
+  runnerBreakProhibited?: true;
   runFutureStrengthCancelPaymentAmount?: number;
   traceSuccessEffect?: TraceSuccessEffect;
   deflectorTarget?: "archives" | "any_data_fort" | "subsidiary_data_fort";
@@ -55,6 +65,17 @@ export type VisibleConditionalEncounterEffect =
   | {
       kind: "corp_paid_add_end_the_run_subroutine";
       creditCost: number;
+    }
+  | {
+      kind: "random_encounter_subtype";
+      dieFaces: 6;
+      subtypesByPair: readonly ["sentry", "wall", "code_gate"];
+    }
+  | {
+      kind: "random_encounter_run_end";
+      diceCount: number;
+      dieFaces: 6;
+      endingFaceCount: number;
     }
   | {
       kind: "random_strength_or_derez_auto_pass";

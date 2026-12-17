@@ -1,3 +1,7 @@
+import {
+  rankHardwareTrashOptionsByLoss,
+  visibleHardwareTrashCollateral,
+} from "../corp/defense/hardware-trash-collateral";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { corpInstalledHardwareTrashOperationProfile } from "./corp-canonical-card-facts";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
@@ -71,7 +75,22 @@ export function selectedCorpHardwareTrashChoiceOptionIds(
         binding.optionId === `target_${binding.cardId}` &&
         visibleHardwareIds.has(binding.cardId),
     ) && new Set(optionCardIds).size === optionCardIds.length;
-  return completeBinding
-    ? optionBindings.slice(0, trashCount).map((binding) => binding.optionId)
-    : undefined;
+  if (!completeBinding) return undefined;
+  const rig = input.playerView.opponent.rig ?? [];
+  const choices = optionBindings.map((binding) => ({
+    ...binding,
+    card: rig.find((visible) => visible.instanceId === binding.cardId)!,
+  }));
+  if (
+    choices.some(
+      ({ card }) => visibleHardwareTrashCollateral(card, rig).length > 0,
+    )
+  )
+    return rankHardwareTrashOptionsByLoss(
+      choices,
+      rig,
+      trashCount,
+      (card) => 20 + (card.installCost ?? 0),
+    ).map((binding) => binding.optionId);
+  return optionBindings.slice(0, trashCount).map((binding) => binding.optionId);
 }

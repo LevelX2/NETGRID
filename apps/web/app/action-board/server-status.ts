@@ -83,6 +83,10 @@ export function serverStatusTooltip(
   switch (status.kind) {
     case "run_prohibited":
       switch (status.reason) {
+        case "different_fort_has_persistent_run_lock":
+          return actionPresentationText(locale, "statusRunProhibitedByDestinationLock", {
+            source: status.sourceTitle,
+          });
         case "access_prohibition_until_turn_end":
           return actionPresentationText(
             locale,
@@ -110,6 +114,15 @@ export function serverStatusTooltip(
       return actionPresentationText(locale, "statusPaymentRestriction", {
         source: status.sourceTitle,
       });
+    case "ice_strength_reduction_for_turn":
+      return actionPresentationText(
+        locale,
+        "statusIceStrengthReductionForTurn",
+        {
+          source: status.sourceTitle,
+          amount: status.amount,
+        },
+      );
     case "during_run_ice_rez_support":
       return actionPresentationText(locale, "statusRezSupport", {
         source: status.sourceTitle,
@@ -129,6 +142,10 @@ function serverStatusLabel(
       return `ICE-Install ${status.operation === "increase" ? "+" : "−"}${status.amount}`;
     case "run_payment_restriction":
       return actionPresentationText(locale, "statusLabelStealthBlocked");
+    case "ice_strength_reduction_for_turn":
+      return actionPresentationText(locale, "statusLabelIceStrengthReduction", {
+        amount: status.amount,
+      });
     case "during_run_ice_rez_support":
       return "ICE-Rez ½";
   }
@@ -147,6 +164,8 @@ function serverStatusTone(
         : "cost_reduction";
     case "run_payment_restriction":
       return "payment_restriction";
+    case "ice_strength_reduction_for_turn":
+      return "cost_reduction";
     case "during_run_ice_rez_support":
       return "rez_support";
   }

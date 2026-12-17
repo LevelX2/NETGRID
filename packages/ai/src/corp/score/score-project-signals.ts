@@ -1,3 +1,4 @@
+import { currentScoreWouldLoseOnBadPublicity } from "../../actions/corp-score-bad-publicity-outcome";
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
@@ -283,6 +284,7 @@ export function corpNextTurnScoreContinuationProjects(
         corpExactCurrentBasicLiquidCreditCandidate(input, candidate),
       );
       const sameTurnCloseout =
+        quote.scoreTimingBlockedThisTurn !== true &&
         input.side === "corp" &&
         input.playerView.activeSide === "corp" &&
         input.playerView.timingPoint === "corp_action.main" &&
@@ -1085,6 +1087,7 @@ export function scoreProjectForCandidate(
       // overadvance payoff can still enter through its quoted conversion.
       return [];
     }
+    if (currentScoreWouldLoseOnBadPublicity(input, target)) return [];
     const serverId = serverForInstalledCard(input, target);
     const projectId = corpScoreProjectId(
       target,
@@ -1931,6 +1934,11 @@ function visibleAgendaAdvanceCanCloseThisTurn(
   agenda: VisibleCard,
 ): boolean {
   if (candidate.semanticActionType !== "score.advance_card") return false;
+  const development = input.legalActions.find(
+    (action) => action.actionId === candidate.actionId,
+  )?.corpScoreDevelopmentQuote;
+  if (development !== undefined)
+    return development.complete && development.outcome.kind === "scored";
   const requirement = requireVisibleAgendaAdvancementRequirement(input, agenda);
   const current = agenda.advancementCounters ?? 0;
   const remainingAdvancesAfterAction = Math.max(0, requirement - current - 1);

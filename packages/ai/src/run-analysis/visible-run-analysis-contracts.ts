@@ -93,6 +93,7 @@ export type BreakAssessment = {
   cost: number;
   /** Paid once for the selected break; the installed source stays in the rig. */
   sourceEntersMaintenance?: true;
+  sourceReturnsToGrip?: true;
   breakerInstanceId: string;
   breakerDefinitionId: number;
   breakerSubtypes: string[];
@@ -105,6 +106,7 @@ export type BreakAssessment = {
   runStrengthGain?: number;
   postBreakStealthLosses?: Array<{
     amount: number;
+    fullDrain?: true;
     occurrences: number;
     trigger: "per_subroutine" | "per_ability_use";
     sourceMode: "single_stealth_card" | "any_stealth_cards";

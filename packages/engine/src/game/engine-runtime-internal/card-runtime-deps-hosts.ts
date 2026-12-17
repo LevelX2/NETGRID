@@ -1,3 +1,9 @@
+import { openPaidBreakerCountertrace } from "../run/paid-break-countertrace";
+import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
+import {
+  subroutineIsUnavailable,
+  trodeSetIgnoresSubroutine,
+} from "../run/trode-set";
 import {
   type CardDefinition,
   type CardDefinitionId,
@@ -20,6 +26,7 @@ import {
   assertBreakerSourceCost,
   payBreakerSourceCost,
 } from "../run/breaker-source-cost";
+import { resolveStealthLossPerSource } from "../run/stealth-loss-per-source";
 import { publicIceRunSubroutineDerivation } from "../run/public-ice-run-derivation";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { cardCounter } from "../state/turn-flags-counters";
@@ -121,9 +128,12 @@ export function createCardRuntimeDepsHosts(
     state: GameState,
     breakerId: CardInstanceId,
   ): number {
+    const strength =
+      cardCounter(state, breakerId, "breaker_strength_bonus") +
+      cardCounter(state, breakerId, "hack");
     if (icebreakerHasRunEndCounterAward(definitionFor(state, breakerId)))
-      return 0;
-    return cardCounter(state, breakerId, "power");
+      return strength;
+    return strength + cardCounter(state, breakerId, "power");
   }
 
   function pumpAmountForLegalAction(
@@ -223,6 +233,10 @@ export function createCardRuntimeDepsHosts(
       subroutineIndex
     ];
     if (!subroutine) throw new Error("Subroutine existiert nicht mehr.");
+    if (breakRestrictedByRunnerResources(state, subroutine))
+      throw new Error(
+        "Eine Runner-Einschränkung verbietet es, diese Subroutine zu brechen.",
+      );
     const expectedSubroutineId =
       typeof legalAction.payload?.subroutineId === "string"
         ? legalAction.payload.subroutineId
@@ -239,6 +253,8 @@ export function createCardRuntimeDepsHosts(
     options: {
       costAlreadyPaid?: boolean;
       skipAardvarkInterception?: boolean;
+      skipPaidBreakerCountertrace?: boolean;
+      preventedSubroutineIndex?: number;
     } = {},
   ): { paid: boolean; resolved: boolean; suspended: boolean } {
     const run = mustRun(state);
@@ -334,8 +350,9 @@ export function createCardRuntimeDepsHosts(
               iceDefinition,
             ),
           ) &&
-          !run.brokenSubroutineIndexes.includes(index) &&
-          !run.resolvedSubroutineIndexes.includes(index),
+          !subroutineIsUnavailable(run, index) &&
+          !trodeSetIgnoresSubroutine(state, iceDefinition, subroutine) &&
+          !breakRestrictedByRunnerResources(state, subroutine),
       )
       .map(({ index }) => index);
     const maxSelectableCount = ability.breakAllMatchingSubroutines
@@ -373,8 +390,9 @@ export function createCardRuntimeDepsHosts(
       )
         throw new Error("Multi-Break kann diese Subroutine nicht brechen.");
       if (
-        run.brokenSubroutineIndexes.includes(subroutineIndex) ||
-        run.resolvedSubroutineIndexes.includes(subroutineIndex)
+        subroutineIsUnavailable(run, subroutineIndex) ||
+        trodeSetIgnoresSubroutine(state, iceDefinition, subroutine) ||
+        breakRestrictedByRunnerResources(state, subroutine)
       ) {
         throw new Error(
           "Multi-Break zielt auf eine bereits erledigte Subroutine.",
@@ -388,6 +406,8 @@ export function createCardRuntimeDepsHosts(
           ability.cost.credits,
           subroutineIndexes.length,
           breakerId,
+          subroutineIndexes.map((index) => subroutines[index]!.type),
+          subroutineIndexes,
         ).totalCost;
     if (
       !options.costAlreadyPaid &&
@@ -418,6 +438,26 @@ export function createCardRuntimeDepsHosts(
         (source, action) =>
           deps.trashRunnerInstalledCardToHeap(state, source, action),
       );
+      if (ability.drainAllStealthOnUse) {
+        const amount = resolveStealthLossPerSource(
+          state,
+          breakerId,
+          breakerDefinition,
+          "all",
+          legalAction,
+        );
+        (legalAction.resolvedEffects ??= []).push({
+          effectId: `breaker_stealth_drain:${breakerId}:${state.stateVersion + 1}`,
+          kind: "runner_breaker_stealth_drain",
+          visibility: "public",
+          side: "runner",
+          sourceCardInstanceId: breakerId,
+          sourceDefinitionId: breakerDefinition.id,
+          cardDefinitionId: iceDefinition.id,
+          targetCardInstanceId: iceId,
+          amount,
+        });
+      }
     }
     if (
       !options.skipAardvarkInterception &&
@@ -434,16 +474,24 @@ export function createCardRuntimeDepsHosts(
       );
       return { paid: true, resolved: false, suspended: true };
     }
+    if (
+      !options.skipPaidBreakerCountertrace &&
+      openPaidBreakerCountertrace(state, legalAction, subroutineIndexes)
+    )
+      return { paid: true, resolved: false, suspended: true };
+    const completedIndexes = subroutineIndexes.filter(
+      (index) => index !== options.preventedSubroutineIndex,
+    );
     deps.executeEffectCommands(
       state,
-      subroutineIndexes.map((subroutineIndex) => ({
+      completedIndexes.map((subroutineIndex) => ({
         type: "break_subroutine",
         subroutineIndex,
       })),
     );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      breakSubroutineCount: subroutineIndexes.length,
+      breakSubroutineCount: completedIndexes.length,
       breakSubroutineTotalCost: expectedCost,
       multiBreakSubroutines: true,
       ...(ability.breakAllMatchingSubroutines
@@ -452,11 +500,12 @@ export function createCardRuntimeDepsHosts(
       ...(ability.onUseEndRun ? { breakerEndsRunAfterBreak: true } : {}),
       sourceDefinitionId: breakerDefinition.id,
     };
-    applyPostBreakStealthLoss(
-      deps.fortRunSideFamiliesHostForState(state),
-      breakerId,
-      legalAction,
-    );
+    if (completedIndexes.length)
+      applyPostBreakStealthLoss(
+        deps.fortRunSideFamiliesHostForState(state),
+        breakerId,
+        legalAction,
+      );
     return { paid: true, resolved: true, suspended: false };
   }
 
@@ -549,6 +598,8 @@ export function createCardRuntimeDepsHosts(
       ability.cost.credits,
       1,
       breakerId,
+      [subroutine.type],
+      [Number(legalAction.payload?.subroutineIndex)],
     ).totalCost;
     if ((legalAction.costs[0]?.credits ?? 0) !== expectedCost)
       throw new Error("Break-Subroutine-Kosten sind nicht mehr gueltig.");

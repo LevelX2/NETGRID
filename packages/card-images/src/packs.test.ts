@@ -11,6 +11,8 @@ import {
   CARD_IMAGE_PACK_MANIFEST_FILE,
   PRIVATE_CARD_IMAGE_PACK_PROFILES,
   __cardImagePackTestOnly,
+  cardImagePackProfiles,
+  privateCardImagePackProfile,
   createPrivateCardImagePackTemplate,
   type CardImagePackManifest,
   type CardImagePackProgress,
@@ -29,8 +31,13 @@ afterEach(async () => {
 });
 
 describe("private card image packs", () => {
-  it("pins the three production profiles to the current catalog", () => {
+  it("covers every catalog set with a complete template", () => {
     const cards = Object.values(createRuntimeCardsById());
+    expect(
+      new Set(
+        Object.values(PRIVATE_CARD_IMAGE_PACK_PROFILES).map((p) => p.setId),
+      ),
+    ).toEqual(new Set(cards.map((c) => c.setId)));
     for (const profile of Object.values(PRIVATE_CARD_IMAGE_PACK_PROFILES)) {
       const template = createPrivateCardImagePackTemplate(
         profile.profileId,
@@ -38,16 +45,23 @@ describe("private card image packs", () => {
       );
       const rows = parseCardImageMappingCsv(template, cards);
       expect(rows).toHaveLength(profile.expectedCardCount);
+      expect(new Set(rows.map((r) => r.printingId))).toEqual(
+        new Set(
+          cards
+            .filter((c) => c.setId === profile.setId)
+            .map((c) => c.printingId),
+        ),
+      );
       expect(rows.every((row) => row.setId === profile.setId)).toBe(true);
       expect(rows.every((row) => !row.enabled)).toBe(true);
     }
-    expect(PRIVATE_CARD_IMAGE_PACK_PROFILES.originalset.expectedCardCount).toBe(
-      374,
+    expect(privateCardImagePackProfile("originalset").setId).toBe(
+      "originalset-v1",
     );
-    expect(PRIVATE_CARD_IMAGE_PACK_PROFILES.proteus.expectedCardCount).toBe(
-      154,
-    );
-    expect(PRIVATE_CARD_IMAGE_PACK_PROFILES.classic.expectedCardCount).toBe(54);
+    expect(() => privateCardImagePackProfile("constructor")).toThrow();
+    for (const setId of ["../invalid", "all", "nul"]) {
+      expect(() => cardImagePackProfiles([{ ...cards[0]!, setId }])).toThrow();
+    }
   });
 
   it("builds a self-contained local pack and imports it through the atomic core", async () => {

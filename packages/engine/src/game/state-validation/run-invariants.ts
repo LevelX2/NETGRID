@@ -1,5 +1,7 @@
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   isRunId,
+  PAID_BREAK_COUNTERTRACE_SOURCE,
   isSubroutineProvenance,
   type GameState,
 } from "@netgrid/shared";
@@ -9,8 +11,85 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const reserve = state.run?.encounterReserveDecay;
+  if (reserve) {
+    const source = state.cardInstances[reserve.sourceId];
+    if (
+      state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== reserve.sourceId ||
+      source?.definitionId !== reserve.definitionId ||
+      engineCardByDefinitionId(reserve.definitionId)?.engine.iceEncounter
+        ?.kind !== "roll_paid_rez_value_dice_to_end_run" ||
+      reserve.temporary !==
+        isCurrentTemporaryIceEncounter(state, reserve.sourceId)
+    )
+      errors.push("ice_reserve_encounter_binding_invalid");
+  }
+  const run = state.run;
+  const paidBreak = run?.paidBreakerTraceInterruption;
+  const prevented = run?.paidBreakerTracePrevention;
+  const operationTrace = state.trace?.successEffect.type === "prevent_first_paid_break" ? state.trace : undefined;
+  if (paidBreak) {
+    const selected = paidBreak.playedSource;
+    const source = selected && state.cardInstances[selected.cardId];
+    const validWindow = selected
+      ? operationTrace?.sourceCardInstanceId === selected.cardId &&
+        operationTrace.sourceDefinitionId === selected.definitionId &&
+        operationTrace.sourceRunId === run?.runId &&
+        source?.definitionId === selected.definitionId &&
+        state.corp.archives.includes(selected.cardId)
+      : state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE &&
+        state.pendingChoice.side === "corp" &&
+        state.pendingChoice.stateVersion === paidBreak.openedAtStateVersion;
+    if (!validWindow || run?.phase !== "encounter_ice" ||
+      paidBreak.iceId !== run.encounteredIceId ||
+      paidBreak.openedAtStateVersion > state.stateVersion ||
+      paidBreak.originalAction.type !== "break_subroutine" ||
+      paidBreak.originalAction.side !== "runner" ||
+      paidBreak.indexes.length === 0 ||
+      new Set(paidBreak.indexes).size !== paidBreak.indexes.length ||
+      paidBreak.indexes.some((index) => !Number.isSafeInteger(index) || index < 0))
+      errors.push("paid_break_countertrace_interruption_unbound");
+  } else if (operationTrace || state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE)
+    errors.push("paid_break_countertrace_missing_interruption_receipt");
+  if (prevented) {
+    const source = state.cardInstances[prevented.sourceCardId];
+    const rule = source && engineCardByDefinitionId(source.definitionId)?.engine.runEncounterInterventions?.find(
+      (intervention) => intervention.kind === "paid_break_prevention_trace",
+    );
+    if (run?.phase !== "encounter_ice" ||
+      prevented.iceId !== run.encounteredIceId ||
+      source?.definitionId !== prevented.sourceDefinitionId ||
+      !state.corp.archives.includes(prevented.sourceCardId) ||
+      !Number.isSafeInteger(prevented.preventedIndex) || prevented.preventedIndex < 0 ||
+      rule?.corpActionDebt !== prevented.corpActionDebt ||
+      rule.retryAdditionalCreditCost !== prevented.retryAdditionalCreditCost)
+      errors.push("paid_break_countertrace_prevention_unbound");
+  }
+
+  const corpRunCounterWindow = state.run?.corpRunStartCounterRezWindow;
+  if (
+    corpRunCounterWindow &&
+    (state.run?.corpRunStartCounterHandled !== true ||
+      state.run.phase !== "approach_ice" ||
+      state.run.successful ||
+      state.pendingChoice?.source !== "corp.run_start_counter_rez" ||
+      state.pendingChoice.side !== "corp" ||
+      state.pendingChoice.visibility !== "private_to_side" ||
+      !corpRunCounterWindow.offeredSourceId ||
+      state.pendingChoice.sourceCardInstanceId !==
+        corpRunCounterWindow.offeredSourceId ||
+      new Set(corpRunCounterWindow.options).size !==
+        corpRunCounterWindow.options.length ||
+      corpRunCounterWindow.options.includes(
+        corpRunCounterWindow.offeredSourceId,
+      ))
+  )
+    errors.push("corp_run_start_counter_rez_window_invalid");
+
   for (const key of [
     "hasPassedIce",
+    "corpRunStartCounterHandled",
     "runnerMaintenanceEntryThisRun",
     "successfulRunCounterTriggersApplied",
     "successfulRunCounterPreventionPending",
@@ -32,10 +111,45 @@ export function validateRunState(errors: string[], state: GameState): void {
   )
     errors.push("Run overload success snapshot has no valid event binding.");
   const delta = state.run?.encounterIceStrengthDelta;
-  if (delta !== undefined && (!Number.isSafeInteger(delta) || delta >= 0))
-    errors.push(
-      "Run encounter strength delta must be a negative safe integer.",
-    );
+  if (delta !== undefined && (!Number.isSafeInteger(delta) || delta === 0))
+    errors.push("Run encounter strength delta must be a nonzero safe integer.");
+  const protectedRunProfile = state.run?.ignoreApSubroutinesAndNetCoreDamage;
+  const zero = state.run?.encounterIceBaseStrengthZeroSubtype;
+  if (
+    zero !== undefined &&
+    ((zero !== "code_gate" && zero !== "wall") || delta !== undefined)
+  )
+    errors.push("The selected ICE base-strength subtype is invalid.");
+  if (
+    (delta ?? 0) > 0 ||
+    protectedRunProfile !== undefined ||
+    zero !== undefined
+  ) {
+    const srcId = state.run?.successfulRunSourceCardId;
+    const src = srcId ? state.cardInstances[srcId] : undefined;
+    const def = src ? engineCardByDefinitionId(src.definitionId) : undefined;
+    if (
+      src?.owner !== "runner" ||
+      src.controller !== "runner" ||
+      src.definitionId !== state.run?.successfulRunSourceDefinitionId ||
+      !def?.engine.abilities?.some(
+        (ability) =>
+          ability.kind === "activated" &&
+          ability.effects.length === 1 &&
+          ability.effects[0]?.kind === "make_run" &&
+          ability.effects[0].encounterIceStrengthDelta === delta &&
+          (ability.effects[0]
+            .setEncounterIceBaseStrengthToZeroForChosenSubtype ===
+            true) ===
+            (zero !== undefined) &&
+          ability.effects[0].ignoreApSubroutinesAndNetCoreDamage ===
+            protectedRunProfile,
+      )
+    )
+      errors.push(
+        "Run protection and positive encounter strength must keep their exact activated source.",
+      );
+  }
   const allowed = state.run?.successfulRunAllowedServers;
   if (
     allowed !== undefined &&
@@ -375,6 +489,15 @@ export function validateRunState(errors: string[], state: GameState): void {
       errors.push("Breach is only valid during access.");
     if (state.run.breach.serverId !== effectiveAccessServerId)
       errors.push("Breach server must match effective access server.");
+    const shunt = state.run.centralPileShunt;
+    if (shunt && (shunt.from !== effectiveAccessServerId ||
+        !((shunt.from === "rd" && shunt.to === "hq") ||
+          (shunt.from === "hq" && shunt.to === "rd")) ||
+        state.run.breach.pileServerId !== shunt.to))
+      errors.push("Central pile shunt must bind the original and actual access piles.");
+    if (!shunt && state.run.breach.pileServerId)
+      errors.push("A distinct access pile requires a central pile shunt.");
+
     if (
       !state.run.breach.completed &&
       (state.run.breach.currentIndex < 0 ||
@@ -391,7 +514,8 @@ export function validateRunState(errors: string[], state: GameState): void {
         errors.push(
           `Breach references missing CardInstance ${entry.cardInstanceId}.`,
         );
-      if (entry.serverId !== effectiveAccessServerId)
+      const expected = shunt && entry.zone !== "remote_root" ? shunt.to : effectiveAccessServerId;
+      if (entry.serverId !== expected || (shunt && entry.zone !== "remote_root" && entry.zone !== shunt.to))
         errors.push("Breach entry server must match effective access server.");
     }
     const currentEntry = state.run.breach.queue[state.run.breach.currentIndex];

@@ -25,6 +25,11 @@ import {
   type ResourceStripMode,
 } from "../settings/settings-model";
 
+import {
+  normalizeIceOverlap,
+  type IceOverlap,
+} from "../game-board/ice-overlap";
+
 export type ReplayBoardSettings = {
   cardDisplayMode: CardDisplayMode;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
@@ -37,6 +42,7 @@ export type ReplayBoardSettings = {
   cardImageSourcePreference: CardImageSourcePreference;
   resourceStripMode: ResourceStripMode;
   fortColumns: boolean;
+  iceOverlap: IceOverlap;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
 };
@@ -52,7 +58,8 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cardLanguage: "en",
   cardImageSourcePreference: "netgrid",
   resourceStripMode: "auto",
-  fortColumns: false,
+  fortColumns: true,
+  iceOverlap: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
 };
@@ -95,7 +102,11 @@ export function loadReplayBoardSettings(
     cardImageSourcePreference: normalizeCardImageSourcePreference(
       cardImageSettings.cardImageSourcePreference,
     ),
-    fortColumns: gameplaySettings.fortColumns === true,
+    fortColumns: storedBoolean(
+      gameplaySettings.fortColumns,
+      DEFAULT_REPLAY_BOARD_SETTINGS.fortColumns,
+    ),
+    iceOverlap: normalizeIceOverlap(gameplaySettings.iceOverlap),
     resourceStripMode: normalizeResourceStripMode(
       gameplaySettings.resourceStripMode,
     ),

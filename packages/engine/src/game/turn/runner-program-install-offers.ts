@@ -1,4 +1,10 @@
 import {
+  acceptsOrderedHostedProgram,
+  prepareOrderedProgramInstallation,
+} from "../../mechanics/ordered-program-host";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { runnerHostTarget } from "./runner-hosted-install-actions";
+import {
   programReserveReady,
   programReserveInstallPayload,
 } from "../install/program-reserve-state";
@@ -63,6 +69,8 @@ export function buildRunnerGripProgramInstallActions(
   id: CardInstanceId,
   options: {
     spendAction: boolean;
+    /** Only set by an Engine-bound incoming free installation. */
+    freeInstall?: boolean;
     from?: "grip" | "program_reserve" | "heap";
     heapDiscount?: number;
     availableProgramCredits?: number;
@@ -96,11 +104,13 @@ export function buildRunnerGripProgramInstallActions(
   )
     return [];
   const price = () =>
-    Math.max(
-      0,
-      runnerInstallCreditCost(state, id, definition) -
-        (options.heapDiscount ?? 0),
-    );
+    options.freeInstall
+      ? 0
+      : Math.max(
+          0,
+          runnerInstallCreditCost(state, id, definition) -
+            (options.heapDiscount ?? 0),
+        );
   const hasClicks = !options.spendAction || state.runner.clicks > 0;
   const availableProgramCredits = () =>
     options.availableProgramCredits ??
@@ -255,6 +265,72 @@ export function buildRunnerGripProgramInstallActions(
         buildRunnerProgramInstallAction(state, id, definition),
         definition,
       );
+    }
+  }
+  if (
+    hasClicks &&
+    options.spendAction &&
+    !options.freeInstall &&
+    options.from !== "heap" &&
+    options.from !== "program_reserve" &&
+    state.activeSide === "runner" &&
+    state.timingPoint === "runner_action.main" &&
+    !state.run &&
+    !state.pendingChoice &&
+    availableProgramCredits() + availableCostPenaltyCredits() >= price()
+  ) {
+    for (const hostId of state.runner.rig.hardware) {
+      if (!acceptsOrderedHostedProgram(state, hostId, definition)) continue;
+      const after = cloneGameStateForAction(state);
+      prepareOrderedProgramInstallation(after, hostId);
+      if (
+        after.runner.memoryUsed + (definition.memoryCost ?? 0) >
+        runnerMemoryLimit(after)
+      )
+        continue;
+      const binding = cardImplementationForDefinitionId(
+        definition.id,
+      )?.installTargetBinding;
+      const targets =
+        binding?.kind === "choose_installed_ice_on_install"
+          ? installedCorpIceTargetIds(state)
+          : [undefined];
+      for (const target of targets) {
+        pushRunnerProgramInstallAction(
+          action(
+            state,
+            "runner",
+            "install_card",
+            `${definition.title} oben auf ${definitionFor(state, hostId).title} installieren`,
+            id,
+            [{ clicks: 1, credits: price() }],
+            {
+              cardId: id,
+              hostOnCardId: hostId,
+              orderedProgramHostInstall: true,
+              ...(target ? { selectedCardId: target } : {}),
+            },
+            {
+              targetRequirements: [
+                runnerHostTarget(state, hostId),
+                ...(target
+                  ? [
+                      {
+                        id: "targetIce",
+                        kind: "card" as const,
+                        side: "corp" as const,
+                        zoneScope: ["corp.servers.ice"],
+                        visibility: "public" as const,
+                        targetCardRef: target,
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          ),
+          definition,
+        );
+      }
     }
   }
   const pushTrashOffers = (hostOnCardId?: CardInstanceId) => {

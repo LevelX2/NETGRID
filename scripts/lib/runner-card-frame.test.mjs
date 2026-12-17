@@ -87,6 +87,9 @@ test("native breaking targets select the console independently of titles and tra
   assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"any"} ])),"universal");
   assert.equal(runnerConsoleKindForCardSpec(spec([{kind:"selected_ice_subtype"}])),"universal");
   assert.equal(runnerConsoleKindForCardSpec({identity:{cardType:"program"},engine:{characteristics:{subtypes:[]}}}),"program");
+  const encounterTrash = spec([]);
+  encounterTrash.engine.runnerUtilityLongtail = { kind: "strength_bound_stealth_trash" };
+  assert.equal(runnerConsoleKindForCardSpec(encounterTrash), "universal");
   assert.throws(() => runnerConsoleKindForCardSpec(spec([])), /no native breaking ability/);
   assert.throws(() => runnerConsoleKindForCardSpec(spec([{kind:"unknown"}])), /MATCHER_UNSUPPORTED/);
   assert.throws(() => runnerConsoleKindForCardSpec(spec([{kind:"ice_subtype",subtype:"unknown"}])), /TARGET_UNSUPPORTED/);

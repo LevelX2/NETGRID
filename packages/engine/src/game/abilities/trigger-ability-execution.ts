@@ -1,3 +1,32 @@
+import { bankResourceSacrificeRemoteRun } from "../run/resource-sacrifice-remote-run";
+import { activateRunnerDistinctFortProgramme,forfeitRunnerDistinctFortProgramme } from "../run/runner-distinct-fort-programme";
+import { FORFEIT_DISTINCT_FORT_PROGRAMME,RUNNER_DISTINCT_FORT_PROGRAMME } from "../turn/runner-connection-programme";
+import { availableRunnerRunStartCredits,runDurationPaymentHost } from "../run/run-duration-payment";
+import { payForRdMaintenanceSearch } from "../corp/scored-agenda/paid-rd-maintenance-search";
+import { resolveRunnerCyberPsychosisRemoval } from "../turn/runner-cyber-psychosis";
+import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
+import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import { executeVisibleRezzedIceKeywordChoice } from "../run/visible-rezzed-ice-keyword-choice";
+import { executePassedIceSubtypeConversion } from "../run/passed-ice-subtype-conversion";
+import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
+import {
+  canTrashRdThroughLicense,
+  resolveLicensedRdTrash,
+} from "../install/runner-rd-trash-license";
+import {
+  agendaSubtypeLicenseChoice,
+  runnerAgendaSubtypeLicense,
+} from "../install/runner-agenda-subtype-license";
+import { resolveRunnerRunQuotaRemoval } from "../turn/runner-run-quota";
+import { resolveHardwareSalvage } from "../turn/runner-discard-hardware-salvage";
+import { resolveRunnerCoreDamageRepair } from "../turn/runner-core-damage-repair";
+import { openDiscardPriceHqInspection } from "../turn/runner-discard-price-hq-inspection";
+import { resolveRunnerDiscardForRootTrash } from "../turn/runner-discard-for-root-trash";
+import { returnRunnerInstalledCardToGrip } from "../damage/damage-runtime-context";
+import { isConcealedRunnerResource } from "../view/card-view";
+import { resolveRipCounterRemoval } from "../../mechanics/encounter-icebreaker-counter";
+import { resolveRequiredInstallRunUnavailable } from "../run/required-install-run";
 import { executeCorpIceReservePreparation } from "../install/corp-ice-reserve";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 import {
@@ -63,6 +92,11 @@ export type TriggerAbilityExecutionHost = {
     ) => NonNullable<GameState["runnerTurnFlags"]>;
   };
   corp: {
+    trashInstalledCorpCard?: (
+      state: GameState,
+      id: CardInstanceId,
+      action: LegalAction,
+    ) => void;
     activeObligationCount: (state: GameState) => number;
     removeActiveObligation: (state: GameState) => void;
   };
@@ -89,6 +123,7 @@ export type TriggerAbilityExecutionHost = {
       legalAction: LegalAction,
     ) => RunnerSpecialTriggerExecutionResult;
   };
+  resolveRootSupportAction?: (action: LegalAction) => void;
   runFort: {
     handleRunFortTriggerExecution: (
       legalAction: LegalAction,
@@ -118,6 +153,99 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (bankResourceSacrificeRemoteRun(state, legalAction)) return handled(legalAction);
+  if (legalAction.payload?.runnerAbility === RUNNER_DISTINCT_FORT_PROGRAMME) {
+    activateRunnerDistinctFortProgramme(state,legalAction,()=>host.actions.spendClick(state,"runner"),
+      amount=>host.credits.spend(state,"runner",amount));
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === FORFEIT_DISTINCT_FORT_PROGRAMME) {
+    forfeitRunnerDistinctFortProgramme(state,legalAction,
+      availableRunnerRunStartCredits(runDurationPaymentHost(state)));
+    return handled(legalAction);
+  }
+  if (payForRdMaintenanceSearch(state, legalAction)) return handled(legalAction);
+  if (legalAction.payload?.corpRootSupportMode !== undefined) {
+    if (!host.resolveRootSupportAction) throw Error("corp_root_support_owner_missing");
+    host.resolveRootSupportAction(legalAction);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.corpAbility === "trash_software_marked_program") {
+    const source = legalAction.source;
+    const target = legalAction.payload.targetCardId;
+    if (legalAction.side !== "corp" || !source || typeof target !== "string")
+      throw Error("corp_software_marker_trash_unbound");
+    const quote = quoteCorpProgramInstallMarkerTrash(state, source, target);
+    if (!quote || runnerCorpTrashProhibition(state, target, "corp") ||
+        legalAction.abilityRef?.sourceCardInstanceId !== source ||
+        legalAction.abilityRef.sourceAbilityId !== quote.sourceAbilityId ||
+        legalAction.payload.targetCardDefinitionId !== quote.targetDefinitionId)
+      throw Error("corp_software_marker_trash_target_changed");
+    for (let n = 0; n < quote.cost.clicks; n++)
+      host.actions.spendClick(state, "corp");
+    host.credits.spend(state, "corp", quote.cost.credits);
+    const opened = host.runner.openInstalledTrashPreventionWindow(
+      state, legalAction, [target], `corp_trash_software_marked_program:${quote.sourceDefinitionId}`,
+    );
+    if (!opened) host.runner.trashInstalledCardToHeap(state, target, legalAction);
+    const trashed = !opened && state.runner.heap.includes(target);
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `corp_software_marker_trash:${target}`,
+        kind: "trash_card",
+        reason: opened ? "corp_software_marker_trash_offered" : "corp_software_marker_trash_resolved",
+        side: "corp",
+        visibility: "public",
+        sourceDefinitionId: quote.sourceDefinitionId,
+        sourceTitle: host.cards.definitionFor(state, source).title,
+        targetCardDefinitionId: quote.targetDefinitionId,
+        cardDefinitionId: quote.targetDefinitionId,
+        cardTitle: host.cards.definitionFor(state, target).title,
+        paidCredits: quote.cost.credits,
+        amount: quote.cost.clicks,
+        cardsTrashed: trashed ? 1 : 0,
+      },
+    ];
+    return handled(legalAction);
+  }
+  if (
+    legalAction.payload?.runnerUtilityAbility ===
+    "convert_just_passed_ice_subtype"
+  ) {
+    executePassedIceSubtypeConversion(
+      state,
+      legalAction,
+      host.runner.trashInstalledCardToHeap,
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerDiscardHardwareSalvage === true) {
+    resolveHardwareSalvage(state, legalAction, host.actions.spendClick);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerDiscardPriceInspection === true) {
+    openDiscardPriceHqInspection(state, legalAction, host.actions.spendClick);
+    return handled(legalAction);
+  }
+  if (
+    legalAction.payload?.runnerDiscardForRootTrash === true ||
+    legalAction.payload?.runnerDiscardForBlackIce === true
+  ) {
+    if (!host.corp.trashInstalledCorpCard)
+      throw Error("runner_root_trash_owner_missing");
+    resolveRunnerDiscardForRootTrash(
+      state,
+      legalAction,
+      host.actions.spendClick,
+      host.corp.trashInstalledCorpCard,
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.requiredInstallRun === "unavailable") {
+    resolveRequiredInstallRunUnavailable(state, legalAction);
+    return handled(legalAction);
+  }
   if (legalAction.payload?.corpIceReserveAction === "prepare") {
     executeCorpIceReservePreparation(
       state,
@@ -141,6 +269,47 @@ export function handleTriggerAbilityExecution(
       legalAction,
       runnerCreditCost,
     );
+  }
+  if (legalAction.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
+    resolveRunnerCyberPsychosisRemoval(state, legalAction, () => host.actions.spendClick(state, "runner"),
+      (target) => host.runner.trashInstalledCardToHeap(state, target, legalAction));
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "remove_runner_run_quota") {
+    resolveRunnerRunQuotaRemoval(
+      state,
+      legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (target) =>
+        host.runner.trashInstalledCardToHeap(state, target, legalAction),
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerCoreDamageRepair === true) {
+    resolveRunnerCoreDamageRepair(
+      state,
+      legalAction,
+      host.actions.spendClick,
+      host.credits.spend,
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "remove_program_murphy_counter") {
+    resolveMurphyCounterRemoval(
+      state, legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+    resolveRipCounterRemoval(
+      state,
+      legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
+    );
+    return handled(legalAction);
   }
   if (
     legalAction.payload?.actionEconomyAbility === "accept_extra_action_offer"
@@ -215,15 +384,14 @@ export function handleTriggerAbilityExecution(
   ) {
     if (legalAction.side !== "corp")
       throw new Error("Nur die Korp darf diese Runner-Resource trashen.");
-    if (
-      legalAction.payload?.abilityKind !==
-      "corp_trash_installed_runner_resource"
-    )
-      throw new Error("Die Corp-Trash-Ability ist ungueltig.");
     const sourceCardId = String(
       legalAction.payload?.cardId ?? "",
     ) as CardInstanceId;
-    if (!state.runner.rig.resources.includes(sourceCardId))
+    if (
+      !state.runner.rig.resources.includes(sourceCardId) ||
+      state.cardInstances[sourceCardId]?.controller !== "runner" ||
+      isConcealedRunnerResource(state, sourceCardId)
+    )
       throw new Error("Die Runner-Resource ist nicht installiert.");
     const definition = host.cards.definitionFor(state, sourceCardId);
     if (definition.type !== "resource")
@@ -233,14 +401,14 @@ export function handleTriggerAbilityExecution(
     )?.corpTrashInstalledRunnerSource;
     if (
       !corpTrashAbility ||
-      corpTrashAbility.kind !== "corp_trash_installed_runner_resource" ||
+      corpTrashAbility.kind !== legalAction.payload?.abilityKind ||
       corpTrashAbility.timing !== "corp_main" ||
       corpTrashAbility.target !== "source"
     )
       throw new Error(
         "Die Runner-Resource deklariert keine Corp-Trash-Ability.",
       );
-    if (corpTrashAbility.trashCannotBePrevented !== true)
+    if (typeof corpTrashAbility.trashCannotBePrevented !== "boolean")
       throw Error("corp_trash_source_prevention_contract_missing");
     if (corpGeneralCreditAvailability(state) < corpTrashAbility.cost.credits)
       throw new Error(
@@ -248,15 +416,31 @@ export function handleTriggerAbilityExecution(
       );
     host.actions.spendClick(state, "corp");
     host.credits.spend(state, "corp", corpTrashAbility.cost.credits);
-    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       sourceDefinitionId: definition.id,
       trashCostPaid: corpTrashAbility.cost.credits,
-      trashCannotBePrevented: true,
-      trashedCardDefinitionId: definition.id,
+      trashCannotBePrevented: corpTrashAbility.trashCannotBePrevented,
       corpCreditsAfter: state.corp.credits,
     };
+    if (corpTrashAbility.kind === "corp_return_installed_runner_resource") {
+      returnRunnerInstalledCardToGrip(state, sourceCardId);
+      legalAction.payload.corpReturnedRunnerResourceDefinitionId =
+        definition.id;
+      return handled(legalAction);
+    }
+    if (
+      !corpTrashAbility.trashCannotBePrevented &&
+      host.runner.openInstalledTrashPreventionWindow(
+        state,
+        legalAction,
+        [sourceCardId],
+        `corp_trash_runner_source:${definition.id}`,
+      )
+    )
+      return handled(legalAction);
+    host.runner.trashInstalledCardToHeap(state, sourceCardId, legalAction);
+    legalAction.payload.trashedCardDefinitionId = definition.id;
     return handled(legalAction);
   }
   if (
@@ -369,6 +553,56 @@ export function handleTriggerAbilityExecution(
     };
     return handled(legalAction);
   }
+  if (legalAction.payload?.runnerAbility === "license_break_encounter") {
+    resolveLicenseEncounterBreak(state, legalAction);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "license_trash_rd_top") {
+    if (
+      legalAction.side !== "runner" ||
+      !canTrashRdThroughLicense(state, legalAction.source)
+    )
+      throw Error("licensed_rd_trash_action_unbound");
+    host.actions.spendClick(state, "runner");
+    resolveLicensedRdTrash(state, legalAction);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "change_license_agenda_subtype") {
+    const id = legalAction.source;
+    const instance = state.cardInstances[id];
+    const rule = instance && runnerAgendaSubtypeLicense(instance.definitionId);
+    const subtype =
+      instance &&
+      agendaSubtypeLicenseChoice(
+        instance.definitionId,
+        legalAction.payload.selectedSubtype,
+      );
+    if (
+      legalAction.side !== "runner" ||
+      state.activeSide !== "runner" ||
+      state.timingPoint !== "runner_action.main" ||
+      !instance?.faceup ||
+      instance.maintenance ||
+      instance.controller !== "runner" ||
+      !state.runner.rig.resources.includes(id) ||
+      !rule ||
+      !subtype ||
+      state.runner.clicks < rule.retargetClicks ||
+      state.runner.credits < rule.retargetCredits
+    )
+      throw Error("agenda_subtype_license_retarget_unbound");
+    for (let i = 0; i < rule.retargetClicks; i++)
+      host.actions.spendClick(state, "runner");
+    host.credits.spend(state, "runner", rule.retargetCredits);
+    instance.selectedSubtype = subtype;
+    legalAction.payload = {
+      ...legalAction.payload,
+      licenseAgendaSubtype: subtype,
+      licenseAgendaSubtypeSourceDefinitionId: instance.definitionId,
+      licenseAgendaSubtypeStage: "retargeted",
+    };
+    return handled(legalAction);
+  }
   if (legalAction.payload?.runnerAbility === "change_icebreaker_subtype") {
     if (legalAction.side !== "runner")
       throw new Error("Nur der Runner darf den Icebreaker-Typ ändern.");
@@ -381,6 +615,10 @@ export function handleTriggerAbilityExecution(
     const change = host.cards.cardImplementationForDefinitionId?.(
       definition.id,
     )?.icebreakerSubtypeChange;
+    if (change?.timing === "runner_main_or_encounter") {
+      executeVisibleRezzedIceKeywordChoice(state, legalAction);
+      return handled(legalAction);
+    }
     const selectedSubtype = String(legalAction.payload?.selectedSubtype ?? "");
     if (!change || !change.choices.includes(selectedSubtype))
       throw new Error("Der gewählte Icebreaker-Typ ist nicht gültig.");

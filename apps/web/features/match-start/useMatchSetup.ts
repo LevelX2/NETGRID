@@ -1,5 +1,9 @@
 "use client";
-import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
+import {
+  DEFAULT_RULES_FORMAT,
+  type RulesFormatId,
+  type LobbyOptions,
+} from "@netgrid/shared";
 import { guestMatchSetupSettings } from "./match-setup-form";
 
 import { useEffect, useRef, useState } from "react";
@@ -59,17 +63,21 @@ type AiTraceStartMode = "off" | "detailed";
 
 /** Owns setup form values and restores the correct guest form after sign-out. */
 export function useMatchSetup({
+  practice = false,
   accountSession,
   hasActiveSession,
 }: {
   accountSession: ReturnType<typeof useAccountSession>;
   hasActiveSession: boolean;
+  practice?: boolean;
 }) {
   const noticeT = useTranslations("Notices");
   const modeSelectedRef = useRef(false);
-  const [mode, setMode] = useState<"host" | "join">("host");
+  const [selectedMode, setMode] = useState<"host" | "join">("host");
+  const mode = practice ? "host" : selectedMode;
   const [recoveryTabSelected, setRecoveryTabSelected] = useState(false);
-  const [playMode, setPlayMode] = useState<PlayMode>("human_vs_human");
+  const [selectedPlayMode, setPlayMode] = useState<PlayMode>("human_vs_human");
+  const playMode = practice ? "human_vs_ai" : selectedPlayMode;
   const [humanSideSelection, setHumanSideSelection] =
     useState<HumanSideSelection>("random");
   const [humanAiSideSelection, setHumanAiSideSelection] =
@@ -96,7 +104,15 @@ export function useMatchSetup({
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
   const [aiTraceStartMode, setAiTraceStartMode] =
-    useState<AiTraceStartMode>("detailed");
+    useState<AiTraceStartMode>("off");
+  useEffect(() => {
+    setAiTraceStartMode("off");
+  }, [
+    accountSession.account?.accountId,
+    accountSession.account?.role,
+    playMode,
+    hasActiveSession,
+  ]);
   const [testSetupMode, setTestSetupMode] = useState(false);
   const [displayName, setDisplayName] = useState(() => noticeT("participantA"));
   const defaultDisplayNameRef = useRef(displayName);
@@ -130,6 +146,24 @@ export function useMatchSetup({
       ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
+  const [options, setOptions] = useState<LobbyOptions>({
+    access: "public",
+    tags: [],
+  });
+  const [pin, setPin] = useState("");
+  const [joinPin, setJoinPin] = useState("");
+  const joinLobbyOptions =
+    joinCardPool !== undefined &&
+    joinCardPoolState &&
+    "cardPool" in joinCardPoolState
+      ? joinCardPoolState.lobbyOptions
+      : undefined;
+  useEffect(() => {
+    setJoinPin("");
+  }, [mode, joinMatchId, joinToken, accountSession.account?.accountId]);
+  useEffect(() => {
+    setPin("");
+  }, [mode, playMode, accountSession.account?.accountId]);
 
   const [runnerDeckSource, setRunnerDeckSource] =
     useState<DeckSlotSource>("snapshot");
@@ -326,6 +360,7 @@ export function useMatchSetup({
     selectedParticipantBCorpLocalDeckId,
     setSelectedParticipantBCorpLocalDeckId,
     retryGuestSettings: () => guestPreferences.storageIssues[0]?.retry(),
+    practice,
     mode,
     setMode,
     recoveryTabSelected,
@@ -376,8 +411,12 @@ export function useMatchSetup({
     setJoinMatchId,
     joinToken,
     setJoinToken,
-    isPublic,
+    isPublic: practice ? false : isPublic,
     setIsPublic,
+    lobbySetup: { options, setOptions, pin, setPin },
+    joinLobbyOptions,
+    joinPin,
+    setJoinPin,
     runnerDeckSource,
     setRunnerDeckSource,
     corpDeckSource,

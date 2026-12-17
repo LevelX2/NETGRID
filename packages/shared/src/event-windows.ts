@@ -32,6 +32,10 @@ export type EventModificationKind =
 export type ReplacementEventType = ImminentEventType | "prevent_damage";
 
 export type ImminentEvent = {
+  /** Repayment is ordinary preventable damage but cannot itself be deferred. */
+  deferredDamageRepayment?: true;
+  /** A sequential damage packet from a physically departed Runner installation. */
+  runnerDepartureDamage?: true;
   eventId: string;
   eventType: ImminentEventType;
   source: {
@@ -62,6 +66,8 @@ export type EventModificationCandidate = {
   visibility: EventVisibilityClass;
   optional: boolean;
   preventAmount?: number;
+  /** One-time printed price in addition to the chosen prevention source. */
+  damagePreventionSurcharge?: number;
   /**
    * The controller may choose any positive quantity up to preventAmount.
    * This is intentionally a candidate property rather than a card-specific
@@ -71,6 +77,9 @@ export type EventModificationCandidate = {
   increaseAmount?: number;
   preventionSourceIndex?: number;
   preventedTags?: number;
+  tagAvoidanceBypassCostPerTag?: number;
+  damagePreventionTrashTargetId?: CardInstanceId;
+  damagePreventionTrashTargetPosition?: number;
   tagPreventionSourceIndex?: number;
   preventedTrashTargetIds?: CardInstanceId[];
   /** The controller chooses a non-empty subset of the protected targets. */

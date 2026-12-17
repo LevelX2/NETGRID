@@ -1722,7 +1722,7 @@ function fundedAssessment(params: {
 
 function variableInstallAction(
   action: LegalAction,
-  parameter: VisibleVariableCorpRezCostParameter,
+  parameter: Exclude<VisibleVariableCorpRezCostParameter, { kind: "x_counters" }>,
 ): LegalAction {
   const variablePayload =
     parameter.kind === "x_strength"

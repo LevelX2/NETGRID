@@ -105,12 +105,14 @@ test("Fort columns preserve positions, focus and separate installed Archives car
         import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
         import {
           BoardLayoutContext,
+          BoardLayoutSettings,
           usePhoneBoard,
         } from "./features/game-board/BoardLayout";
         import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
         const noop = () => {};
         function Fixture() {
           const [side, setSide] = useState("runner");
+          const [iceOverlap, setIceOverlap] = useState("auto");
           const runFortRef = useRef(null);
           const [floating, setFloating] = useState(false);
           const [atHq, setAtHq] = useState(false);
@@ -232,7 +234,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                   minimums: adaptive ? { archivePercent: 70, boardPercent: 70 } : {},
                 }}>
                 <BoardLayoutContext.Provider
-                  value={{ phone, columns: true, preferColumns: true, handInfo: false, runFortRef }}
+                  value={{ phone, columns: true, preferColumns: true, handInfo: false, runFortRef, iceOverlap, setIceOverlap }}
                 >
                   <div className={phone ? "phoneBoard" : ""} style={{ padding: 8 }}>
                     <button onClick={() => request("stack")}>Stack choice</button>
@@ -331,6 +333,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
                       />
                     ) : null}
                   </div>
+                  <details><summary>Layout</summary><BoardLayoutSettings /></details>
                 </BoardLayoutContext.Provider>
                 </CardScaleSettingsContext.Provider>
               </CatalogCardPresentationsProvider>
@@ -362,6 +365,34 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   }
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
+  const checkOverlap = async (fixed?: number) => {
+    for (const [id, ratio] of [
+      ["rd", 0],
+      ["r5", 0.6],
+    ] as const) {
+      const cards = row.locator(
+        'article[data-server-id="' + id + '"] .iceCardSlot',
+      );
+      const first = (await cards.first().boundingBox())!;
+      const second = (await cards.nth(1).boundingBox())!;
+      expect(
+        Math.max(0, 1 - Math.abs(first.y - second.y) / first.height),
+      ).toBeCloseTo(fixed ?? ratio, 2);
+    }
+  };
+  await checkOverlap();
+  const layout = page.locator("summary").filter({ hasText: "Layout" });
+  await layout.click();
+  await page.getByRole("button", { name: "Fest", exact: true }).click();
+  const slider = page.getByRole("slider", { name: "ICE-Überdeckung" });
+  await slider.press("Home");
+  await checkOverlap(0);
+  await slider.press("End");
+  await checkOverlap(0.6);
+  await page.getByRole("button", { name: "Automatisch", exact: true }).click();
+  await checkOverlap();
+  await layout.click();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const checkIceNumbers = async (scale = 1) => {
     const positions = await row.locator(".iceCardSlot").evaluateAll((slots) =>
       slots.map((slot) => {
@@ -566,6 +597,7 @@ test("Fort columns preserve positions, focus and separate installed Archives car
   );
   await checkFortAlignment("corp");
   await checkIceNumbers();
+  await checkOverlap();
   expect((await ice.first().boundingBox())!.y).toBeGreaterThan(
     (await ice.last().boundingBox())!.y,
   );

@@ -34,7 +34,7 @@ import {
   selectedTargetDisplayLabel,
   variableIceSubtypeBadgeForCard,
   type IceModifierBadgeView,
-  type InstallMenuLabel,
+  type CardMenuLabel,
   type InactiveCardZone,
 } from "../../app/action-board-ui";
 import { CardImage } from "./card-image-service";
@@ -105,7 +105,7 @@ export type CardChoiceShortcut = {
   onToggle(): void;
   label: string;
   selectedLabel: string;
-  icon?: "add" | "eye" | "rd";
+  icon?: "add" | "eye" | "rd" | "trash";
   selectionOrder?: number;
 };
 
@@ -151,6 +151,7 @@ export function CardView({
   allowTooltipPinOnSelect = false,
   choiceShortcut,
   discardShortcut,
+  trashAction,
   paymentSupportShortcuts = [],
   onFocus,
   onSelect,
@@ -169,10 +170,7 @@ export function CardView({
   actionDisabled?: boolean;
   highlightPlayableHandCard?: boolean;
   actionMenuAboveMarker?: boolean;
-  actionLabelForAction?: (
-    action: LegalAction,
-    part?: InstallMenuLabel,
-  ) => string;
+  actionLabelForAction?: (action: LegalAction, part?: CardMenuLabel) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
   positionBadge?: string;
@@ -191,6 +189,7 @@ export function CardView({
   allowTooltipPinOnSelect?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   discardShortcut?: { selected: boolean; disabled: boolean; onToggle(): void };
+  trashAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -285,11 +284,15 @@ export function CardView({
     ? {
         ...previewCard,
         counterDisplays:
-          !card.known || forceCardBack || preview
+          forceCardBack || preview
             ? []
-            : previewCard.counterDisplays.map((display) =>
-                localizedCardCounterDisplay(display, locale),
-              ),
+            : previewCard.counterDisplays
+                // Bug markers are public on the installed ICE position;
+                // other counters never come through an unknown card back.
+                .filter(
+                  (display) => card.known || display.counterType === "bug",
+                )
+                .map((display) => localizedCardCounterDisplay(display, locale)),
       }
     : previewCard;
   const lifecycleMarkers =
@@ -310,9 +313,15 @@ export function CardView({
     locale === "de" &&
     setId === "maintenance-window";
   const selectedSubtypeLabel =
+    (card.selectedSubtype === "black_ops" ||
+    card.selectedSubtype === "gray_ops" ||
+    card.selectedSubtype === "research"
+      ? translateClassification(`subtype.${card.selectedSubtype}`)
+      : undefined) ??
     (germanMaintenanceCard && card.selectedSubtype
       ? maintenanceWindowGermanCardTerms.subtype[card.selectedSubtype]
-      : undefined) ?? card.selectedSubtypeLabel;
+      : undefined) ??
+    card.selectedSubtypeLabel;
   const typeLine =
     germanMaintenanceCard && detailCard.type
       ? formatCardTypeLine(
@@ -1274,6 +1283,25 @@ export function CardView({
           />
         ) : null}
       </button>
+      {trashAction && onAction ? (
+        <button
+          className="cardDiscardShortcut"
+          type="button"
+          data-card-action-surface="true"
+          data-testid="play-cost-trash-shortcut"
+          aria-label={resolvedActionLabelForAction(trashAction)}
+          title={resolvedActionLabelForAction(trashAction)}
+          disabled={actionDisabled}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setSuppressCardTooltip(true);
+            onAction(trashAction);
+          }}
+        >
+          <Trash2 size={11} strokeWidth={2.35} />
+        </button>
+      ) : null}
       {discardShortcut ? (
         <button
           className={`cardDiscardShortcut${discardShortcut.selected ? " active" : ""}`}
@@ -1299,7 +1327,7 @@ export function CardView({
       ) : null}
       {choiceShortcut ? (
         <button
-          className={`cardChoiceShortcut${choiceShortcut.selected ? " active" : ""}`}
+          className={`${choiceShortcut.icon === "trash" ? "cardDiscardShortcut" : "cardChoiceShortcut"}${choiceShortcut.selected ? " active" : ""}`}
           type="button"
           aria-label={
             choiceShortcut.selected
@@ -1332,6 +1360,8 @@ export function CardView({
               kind="rd"
               label={actionPresentationText(locale, "serverRd")}
             />
+          ) : choiceShortcut.icon === "trash" ? (
+            <Trash2 size={11} strokeWidth={2.35} />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (

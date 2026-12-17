@@ -1,3 +1,16 @@
+import { runnerMayTrashCorpCards } from "./runner-corp-trash-prohibition";
+import { ownUninstallablePrograms } from "../mechanics/own-uninstallable-programs";
+import {
+  lastCorpTurnScoring,
+  runnerAgendaScorePayoutUses,
+} from "../mechanics/recent-corp-agenda-score";
+import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
+import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
+import {
+  activatedRunnerIcebreakerCounterEffect,
+  runnerIcebreakerCounterTargets,
+} from "./activated-runner-icebreaker-counter";
+import { singleVirusCounterTargets } from "../mechanics/single-virus-counter-removal";
 import {
   advancementSourceContext,
   quoteAdvancementDistribution,
@@ -40,12 +53,28 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "uninstall_programs_search_stack_install")
+      return (
+        state.activeSide === "runner" &&
+        ownUninstallablePrograms(state).length >= effect.uninstallCount
+      );
+    if (effect.kind === "gain_runner_credits_per_last_corp_score")
+      return (
+        state.activeSide === "runner" &&
+        lastCorpTurnScoring(state).scoredAsset &&
+        runnerAgendaScorePayoutUses(state) < effect.maxPerRunnerTurn
+      );
+
+    if (effect.kind === "remove_one_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
-      return (
-        deps.exposeInstalledCorpCardTargets(state, "any_installed").length > 0
-      );
+      return effect.scope === "all_ice_single_fort" ||
+        effect.scope === "one_card_each_of_distinct_forts"
+        ? state.corp.servers.length > 0
+        : deps.exposeInstalledCorpCardTargets(state, "any_installed").length >
+            0;
     if (effect.kind === "expose_outermost_ice_each_fort")
       return deps.outermostIceEachDataFortExposeCount(state) > 0;
     if (effect.kind === "search_trash_to_grip")
@@ -89,20 +118,29 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "trash_cards_from_grip_for_credits")
       return effect.max >= 0;
     if (effect.kind === "pay_rez_cost_to_trash_rezzed_ice")
-      return deps.rezzedIceTargetCount(state) > 0;
+      return (
+        runnerMayTrashCorpCards(state) && deps.rezzedIceTargetCount(state) > 0
+      );
     if (
       effect.kind ===
       "trash_rezzed_ice_on_last_successful_run_fort_and_add_tags"
     )
-      return state.corp.servers.some(
-        (server) =>
-          server.id === state.runnerTurnFlags?.lastSuccessfulRunServerId,
+      return (
+        runnerMayTrashCorpCards(state) &&
+        state.corp.servers.some(
+          (server) =>
+            server.id === state.runnerTurnFlags?.lastSuccessfulRunServerId,
+        )
       );
     if (
       effect.kind === "trash_unrezzed_ice" ||
       effect.kind === "corp_choice_rez_or_trash_ice"
     )
-      return deps.unrezzedIceTargetCount(state) > 0;
+      return (
+        (effect.kind === "corp_choice_rez_or_trash_ice" ||
+          runnerMayTrashCorpCards(state)) &&
+        deps.unrezzedIceTargetCount(state) > 0
+      );
     if (effect.kind === "derez_rezzed_black_ice")
       return deps.rezzedBlackIceTargetCount(state) > 0;
     if (effect.kind === "start_runner_program_install_action_bundle")
@@ -146,7 +184,21 @@ export function canResolveActivatedCardImplementationAbility(
     ability,
     sourceCardId,
   );
+  const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
+  if (breakerCounter)
+    return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
+    if (effect.kind === "runner_choose_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
+    if (effect.kind === "corp_install_hq_in_sequence")
+      return (!effect.sameFortThenRoll || sourceCardId !== undefined) &&
+        deps.canStartCorpHqInstallSequence?.(
+          effectLegalityState, effect.count, effect.sameFortThenRoll ? sourceCardId : undefined,
+        ) === true;
+    if (effect.kind === "expose_concealed_runner_resource")
+      return concealedRunnerResourceExposureSlots(state).length > 0;
+    if (effect.kind === "grant_runner_hardware_install_action")
+      return canAcquireRunnerHardwareInstallAction(state);
     if (effect.kind === "distribute_advancement_counters")
       return (
         quoteAdvancementDistribution(
@@ -304,7 +356,7 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
     ability.condition?.kind === "all_of" ||
     ability.condition?.kind === "credit_pool_at_least" ||
     ability.condition?.kind === "corp_installed_ice_last_turn" ||
-    ability.condition?.kind === "runner_reinstalled_card_this_turn"
+    ability.condition?.kind === "runner_installed_program_or_hardware_this_turn"
   )
     throw Object.assign(
       new Error("Die Spielbedingungen der Karte sind nicht erfüllt."),

@@ -5,9 +5,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { assertAbilityRefIdentity } from "@netgrid/cards/engine";
-import type {
-  PayCreditsOrLoseGameEffectImplementation,
-} from "./definition-types";
+import type { PayCreditsOrLoseGameEffectImplementation } from "./definition-types";
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { cardImplementationConditionMet } from "./card-implementation-runtime-shared";
@@ -93,6 +91,7 @@ export function pushCardImplementationEndOfRunnerTurnActions(
       continue;
     abilities.forEach((binding) => {
       const { ability } = binding;
+      if (ability.mandatory) return;
       if (
         ability.condition &&
         !cardImplementationConditionMet(deps, state, ability.condition, cardId)
@@ -155,6 +154,8 @@ export function resolveCardImplementationEndOfRunnerTurnAction(
   )
     throw new Error("Die Lifecycle-AbilityRef ist nicht mehr gueltig.");
   const { ability } = binding;
+  if (ability.mandatory)
+    throw Error("mandatory_runner_end_turn_effect_has_no_optional_action");
   if (
     ability.condition &&
     !cardImplementationConditionMet(deps, state, ability.condition, cardId)

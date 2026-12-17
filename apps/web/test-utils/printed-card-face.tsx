@@ -1,3 +1,4 @@
+import type { CardType } from "@netgrid/shared";
 import type { ReactElement } from "react";
 import { expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +15,7 @@ export function expectPrintedCardFaces(
     en: { sha256: string };
   },
   cardLanguage: "de" | "en",
-  kind: "asset" | "operation" | "ice" | "agenda" | "upgrade",
+  kind: CardType,
 ) {
   const renderFace = (face: ReactElement) =>
     renderToStaticMarkup(

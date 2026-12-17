@@ -57,6 +57,7 @@ export type TraceSuccessEffect =
       type: "trash_runner_resource_and_add_tag";
       targetCardInstanceId: CardInstanceId;
     }
+  | { type: "prevent_first_paid_break" }
   | { type: "none" };
 
 export type SubroutineType =
@@ -64,10 +65,14 @@ export type SubroutineType =
   | "gain_credits_and_bypass_inner_ice"
   | "corp_optional_draw"
   | "end_the_run_if_last_passage_resolved"
+  | "end_the_run_if_runner_icebreaker_counter"
+  | "roll_below_runner_icebreaker_counter_to_end_run"
   | "roll_die_credit_or_optional_draw"
   | "choose_mode"
   | "end_the_run"
   | "end_the_run_unless_runner_pays"
+  | "corp_pay_to_end_run"
+  | "corp_pay_to_redirect_or_jack_out"
   | "corp_gain_credit"
   | "runner_lose_credits"
   | "runner_lose_actions"
@@ -76,13 +81,17 @@ export type SubroutineType =
   | "random_damage"
   | "initiate_trace"
   | "end_the_run_and_trash_source_at_end_of_turn"
+  | "add_icebreaker_counter_if_runner_icebreaker_counter"
   | "add_icebreaker_strength_penalty"
   | "trash_installed_program"
   | "trash_installed_program_unless_runner_pays"
   | "set_run_encounter_tax"
   | "set_run_break_subroutine_cost_modifier"
+  | "set_run_rip_break_subroutine_cost_modifier"
+  | "set_run_unbroken_subroutine_damage"
   | "set_run_future_end_the_run_subroutine"
   | "set_run_active_ice_program_trash"
+  | "runner_lose_stealth_credits_from_each_source"
   | "set_run_future_strength_bonus"
   | "set_next_encounter_unless_fully_break_damage"
   | "set_next_encounter_lock"
@@ -97,10 +106,16 @@ export type SubroutineType =
   | "reveal_corp_rd_top"
   | "reorder_corp_rd_top2"
   | "deflect_run"
-  | "rewind_run_to_rezzed_ice_by_die";
+  | "rewind_run_to_rezzed_ice_by_die"
+  | "corp_optional_paid_same_fort_advancement";
 
 export type SubroutineDefinition = {
+  runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
   programTarget?: "faceup_runner_controlled_programs";
+  trashCountByRunnerIcebreakerCounter?: {
+    counterType: "rip";
+    multiplier: number;
+  };
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */
   provenance?: SubroutineProvenance;
@@ -111,12 +126,21 @@ export type SubroutineDefinition = {
     ownerCapabilityKey: string;
   };
   damageType?: DamageType;
+  damagePerRunnerIcebreakerCounter?: "rip";
+  jackOutCostPerRunnerIcebreakerCounter?: "rip";
+  /** Whether damage from this subroutine permits prevention; absent means true. */
+  preventable?: boolean;
+  /** One damage subroutine also ends the run when it resolves. */
+  endRunAfterDamage?: true;
   dieFaces?: 6;
   damageOnResults?: number[];
   creditOnResults?: readonly number[];
   creditAmount?: number;
   drawAmount?: number;
   traceLimit?: number;
+  additionalCopiesPerRunnerIcebreakerCounter?: "rip";
+  traceLimitPerRunnerIcebreakerCounter?: "rip";
+  dieEndRunCounterType?: "rip";
   traceSuccessEffect?: TraceSuccessEffect;
   runFutureStrengthCancelPaymentAmount?: number;
   requiresSuccessfulTraceSubroutineIndex?: number;

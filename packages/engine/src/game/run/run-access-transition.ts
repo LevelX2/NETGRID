@@ -1,3 +1,16 @@
+import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
+import { settleSuccessfulRunArchiveService } from "./successful-run-archive-service";
+import {
+  COUNTER_SABOTAGE,
+  startSuccessfulRunCounterSabotage,
+} from "./successful-run-counter-sabotage";
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
+import { bindCentralPileShunt } from "../access/central-pile-shunt";
+import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
+import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
+import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
 import {
   activeCorpIceReserve,
   reservedIceIds,
@@ -6,6 +19,7 @@ import {
 import { canInstallCorpIceInServer } from "../install/corp-ice-install-restrictions";
 import { CORP_FORT_RUN_ICE_RESERVE_KIND } from "@netgrid/shared";
 import { openProgramReserve } from "./open-program-reserve";
+import { openRunHardwareSearch } from "./successful-run-hardware";
 import { openSuccessfulRunSparePart } from "./successful-run-spare-part";
 import {
   captureSuccessfulRunTagCredits,
@@ -176,6 +190,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.accessServerOverride;
     delete run.successfulRunServerOverride;
     delete run.successfulRunAccessReplacement;
+    delete run.successfulRunFortIceStrengthReduction;
     delete run.freeTrashAccessZones;
     delete run.conditionalAccessBonus;
     delete run.conditionalAccessBonusApplied;
@@ -184,8 +199,9 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunRunnerTagGain;
     delete run.successfulRunCorpDraw;
     delete run.successfulRunRunnerCreditGain;
+    delete run.successfulRunArchiveService;
     delete run.successfulRunBeforeAccessCreditGain;
-    delete run.successfulRunReturnHeapHardwareIfStrained;
+    delete run.successfulRunHardwareInstallMaxCost;
     delete run.successfulRunReturnSparePart;
     delete run.lockedSparePart;
     delete run.successfulRunRequiresCorpCredits;
@@ -220,6 +236,7 @@ export function enterAccessFromSuccessfulRun(
   )
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
+  releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
   captureSuccessfulRunTagCredits(host.state);
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
   captureSuccessfulRunTagTolls(host.state);
@@ -250,6 +267,12 @@ export function enterAccessFromSuccessfulRun(
       };
     }
   }
+  if (settleSuccessfulRunArchiveService(host.state, legalAction))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (openSuccessfulRunTagToll(host.state))
     return {
       handled: true,
@@ -257,6 +280,12 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   if (openSuccessfulRunSparePart(host.state, legalAction))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  if (openRunHardwareSearch(host.state))
     return {
       handled: true,
       stateChanged: true,
@@ -275,6 +304,22 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   run = mustRun(host);
+  if (
+    run.successfulRunAccessReplacement === "reduce_fort_ice_strength_for_turn"
+  ) {
+    applySuccessfulRunFortIceStrengthReduction(host.state, legalAction);
+    host.run.finishRun(true, legalAction);
+    return {
+      handled: true,
+      accessSkipped: true,
+      replacementApplied: "reduce_fort_ice_strength_for_turn",
+      runFinished: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  }
+  if (run.successfulRunAccessReplacement === COUNTER_SABOTAGE)
+    return startSuccessfulRunCounterSabotage(host, legalAction);
   if (run.successfulRunAccessReplacement === "optional_runner_gain_credits") {
     const amount = run.successfulRunRunnerCreditGain;
     if (
@@ -351,6 +396,8 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  if (run.successfulRunAccessReplacement === "private_hq_operation_review")
+    return startSuccessfulRunHqOperationReview(host, run, legalAction);
   if (run.successfulRunAccessReplacement === "private_look_top_rd") {
     return startSuccessfulRunPrivateLookChoice(host, run, legalAction);
   }
@@ -407,6 +454,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  run = bindCentralPileShunt(host.state, run, legalAction);
   if (openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
     return {
       handled: true,
@@ -423,7 +471,10 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  const accessServerId = run.accessServerOverride ?? run.attackedServerId;
+  const accessServerId =
+    run.centralPileShunt?.to ??
+    run.accessServerOverride ??
+    run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
     host.access.hasHiddenResourceAccessStartActions(
@@ -453,6 +504,7 @@ export function enterAccessFromSuccessfulRun(
   }
   captureFortAccessLimit(host.state, run, legalAction);
   revealArchivesAtBreachStart(host, run, legalAction);
+  commitCyberpunkBreach(host.state, run, accessServerId, legalAction);
   const breach = buildBreachState(host.breach, run);
   if (breach.queue.length === 0) {
     host.run.finishRun(true, legalAction);
@@ -468,6 +520,7 @@ export function enterAccessFromSuccessfulRun(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       serverId: breach.serverId,
+      ...(breach.pileServerId ? { accessServerId: breach.pileServerId } : {}),
       breachId: breach.breachId,
       ...accessCountPayloadForBreach(host.breach, breach),
     };
@@ -481,7 +534,7 @@ export function enterAccessFromSuccessfulRun(
   };
   if (legalAction) {
     host.access.applyHqAccessExposeInstalledCorpCards(
-      breach.serverId,
+      breach.pileServerId ?? breach.serverId,
       legalAction,
     );
   }
@@ -1056,13 +1109,55 @@ function applySuccessfulRunAccessReplacement(
     "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
     const server = host.breach.servers.mustServer(run.attackedServerId);
-    for (const iceId of server.ice.slice()) {
-      if (host.cards.cardInstanceFor(iceId).rezzed !== true) continue;
-      trashedRezzedIceDefinitionIds.push(host.cards.definitionFor(iceId).id);
+    const targets = runnerMayTrashCorpCards(host.state)
+      ? server.ice.filter(
+          (id) =>
+            host.cards.cardInstanceFor(id).rezzed === true &&
+            !runnerTrashBlockedInFort(host.state, id),
+        )
+      : [];
+    for (const [index, iceId] of targets.entries()) {
+      // The original trash is a Runner effect even when a Corp tag-prevention
+      // answer was the latest action that resumed its already-committed result.
+      const attemptAction: LegalAction | undefined =
+        legalAction &&
+        (legalAction.side === "runner"
+          ? legalAction
+          : { ...legalAction, side: "runner" });
+      if (
+        attemptAction &&
+        run.successfulRunSourceDefinitionId !== undefined &&
+        openInstalledIceTrashAttempt(
+          host.state,
+          attemptAction,
+          iceId,
+          run.successfulRunSourceDefinitionId,
+          "finish_successful_run",
+          targets.slice(index + 1),
+        )
+      ) {
+        if (attemptAction.payload) legalAction!.payload = attemptAction.payload;
+        return true;
+      }
+      const definitionId = host.cards.definitionFor(iceId).id;
       if (!host.trash)
         throw new Error("Successful-run ICE-trash callback fehlt.");
-      host.trash.trashCorpInstalledCardToArchives(iceId, legalAction);
-      trashedRezzedIceCount += 1;
+      host.trash.trashCorpInstalledCardToArchives(iceId, attemptAction);
+      if (legalAction && attemptAction !== legalAction) {
+        if (attemptAction?.payload) legalAction.payload = attemptAction.payload;
+        if (attemptAction?.resolvedEffects)
+          legalAction.resolvedEffects = attemptAction.resolvedEffects;
+        if (attemptAction?.counterMutations)
+          legalAction.counterMutations = attemptAction.counterMutations;
+        if (attemptAction?.publicVisibilityTransitions)
+          legalAction.publicVisibilityTransitions =
+            attemptAction.publicVisibilityTransitions;
+      }
+      // Damage Control can defer physical trash beyond this action.
+      if (host.state.corp.archives.includes(iceId)) {
+        trashedRezzedIceDefinitionIds.push(definitionId);
+        trashedRezzedIceCount += 1;
+      }
     }
   }
   if (legalAction) {
@@ -1127,8 +1222,10 @@ export function resumeSuccessfulRunAccessReplacementAfterTagPrevention(
   if (host.state.pendingChoice || host.state.eventModificationWindow)
     throw new Error("Das Add-Tag-Fenster ist noch nicht abgeschlossen.");
   delete host.state.pendingAddTagContinuation;
-  applySuccessfulRunAccessReplacement(host, run, legalAction, continuation);
-  host.run.finishRun(true, legalAction);
+  if (
+    !applySuccessfulRunAccessReplacement(host, run, legalAction, continuation)
+  )
+    host.run.finishRun(true, legalAction);
 }
 
 function startRevealRdUntilAgendaStoreInHqChoice(

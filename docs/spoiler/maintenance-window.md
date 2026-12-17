@@ -1087,7 +1087,7 @@ When Recovery Thread leaves play, put its remaining spare part into your heap.
 
 #### MW-R11 · Aster B-3
 
-**Hardware** · Installation 3 · MU-Bonus +1 · Common · [ID 668](../../packages/cards/src/specs/maintenance-window/mw_r11_buffer-core.card-spec.ts)
+**Hardware** · Installation 2 · MU-Bonus +1 · Common · [ID 668](../../packages/cards/src/specs/maintenance-window/mw_r11_buffer-core.card-spec.ts)
 
 **DE** Du hast +1 MU.<br><br>
 Wenn du Aster B-3 installierst, lege 3 Credits aus der Bank darauf.<br><br>
@@ -1411,27 +1411,23 @@ When you would receive at least 1 tag, you may trash this resource as a cost: Av
 
 **Ressource** · Installation 1 · Rare · [ID 1238](../../packages/cards/src/specs/maintenance-window/mw_r69_ring-road-grey-market.card-spec.ts)
 
-**DE** 1 Aktion: Lege 1 Programm oder Hardware aus deiner Hand offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.<br>
-Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
-Zu Beginn deines nächsten Zuges wähle für dieses Ersatzteil: Entferne es aus dem Spiel und erhalte 4 Credits; installiere es ohne zusätzliche Aktion mit 2 Credits Rabatt (Minimum 0 Credits); oder nimm es auf die Hand.<br>
-Wenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil in deine Ablage.
+**DE** 1 Aktion: Lege 1 Programm oder 1 Hardware aus deiner Hand offen als Ersatzteil hier ab (max. 1).<br>
+Zu Beginn deines nächsten Zuges installiere es ohne Aktion mit 2 Credits Rabatt oder entferne es aus dem Spiel und erhalte 4 Credits.<br>
+Verlässt diese Karte die Installation, kommt ihr Ersatzteil in deine Ablage.
 
-**EN** 1 action: Place 1 program or hardware from your hand face up on this card as a spare part, if there is no spare part here.<br>
-The spare part is not installed; its abilities are inactive.<br>
-At the start of your next turn, choose for that spare part: Remove it from the game and gain 4 credits; install it without spending an additional action, paying 2 credits less (minimum 0 credits); or return it to your hand.<br>
-When this card ceases to be installed, put its remaining spare part into your heap.
+**EN** 1 action: Place 1 program or hardware from your hand face up here as a spare part (limit 1).<br>
+At the start of your next turn, install it for 2 credits less without spending an action, or remove it from the game and gain 4 credits.<br>
+If this card leaves play, put its spare part into your heap.
 
 #### MW-R71 · Werkstatt unter Gleis vier / Workshop Under Track Four
 
 **Ressource** · Installation 3 · Rare · [ID 1242](../../packages/cards/src/specs/maintenance-window/mw_r71_workshop-under-track-four.card-spec.ts)
 
-**DE** 1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.<br>
-Das Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.<br>
+**DE** 1 Aktion: Lege 1 Hardwarekarte aus deiner Ablage offen als Ersatzteil auf diese Karte (max. 1).<br>
 Zu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.<br>
 Wenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deine Ablage.
 
-**EN** 1 action + trash 1 chip from your hand: Place 1 other piece of hardware from your heap face up on this card as a spare part. Use only if there is no spare part here.<br>
-The spare part is not installed; its abilities are inactive.<br>
+**EN** 1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).<br>
 At the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.<br>
 When this resource becomes uninstalled, put its spare part into your heap.
 
@@ -1613,11 +1609,11 @@ Draw 1 card.
 
 **Vorbereitung** · Spielkosten 1 · Rare · [ID 1240](../../packages/cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec.ts)
 
-**DE** Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deiner Ablage oder von einer deiner offenen Ersatzteilablagen installiert hast.<br>
+**DE** Spiele diese Karte nur, wenn du in diesem Zug ein Programm oder eine Hardwarekarte installiert hast.<br>
 Wähle HQ oder F&E und beginne einen Run auf dieses Fort.<br>
 Ist dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.
 
-**EN** Play this card only if you have installed at least 1 program or hardware card from your heap or one of your face-up spare-parts areas this turn.<br>
+**EN** Play this card only if you have installed a program or hardware this turn.<br>
 Choose HQ or R&D and make a run on that data fort.<br>
 If that run is successful on the chosen data fort, access 2 additional cards stored there.
 
@@ -1625,9 +1621,9 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung** · Spielkosten 1 · Uncommon · [ID 1247](../../packages/cards/src/specs/maintenance-window/mw_r73_spare-parts-catalogue.card-spec.ts)
 
-**DE** Durchsuche deinen Stack nach bis zu 1 Hardware, zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst anschließend die so gefundene Hardware ohne zusätzliche Aktion zu normalen Kosten installieren.
+**DE** Durchsuche deinen Stack nach bis zu 2 Hardwarekarten mit unterschiedlichen Namen. Zeige sie vor und nimm sie auf die Hand. Mische deinen Stack. Du darfst 1 davon ohne zusätzliche Aktion zu normalen Kosten installieren.
 
-**EN** Search your stack for up to 1 piece of hardware, reveal it, and add it to your hand. Shuffle your stack. Then you may install the hardware found this way, paying the normal installation costs. This installation costs no additional action.
+**EN** Search your stack for up to 2 pieces of hardware with different names. Reveal them and add them to your hand. Shuffle your stack. You may install 1 of them at normal cost without spending another action.
 
 #### MW-R74 · Wo ist die Lieferung? / Where’s the Shipment?
 
@@ -1641,6 +1637,6 @@ If that run is successful on the chosen data fort, access 2 additional cards sto
 
 **Vorbereitung** · Spielkosten 0 · Common · [ID 1256](../../packages/cards/src/specs/maintenance-window/mw_r76_material-sample.card-spec.ts)
 
-**DE** Wähle ein Neben-Datenfort und beginne einen Run auf dieses Fort. Ist der Run auf dem gewählten Fort erfolgreich, darfst du vor den Zugriffen 1 offene Hardwarekarte aus deiner Ablage auf die Hand nehmen, falls zu diesem Zeitpunkt mindestens 1 ICE mit einem Verschleißmarker das gewählte Fort schützt.
+**DE** Wähle ein Fort und beginne einen Run auf dieses Fort. Ist der Run dort erfolgreich, darfst du vor den Zugriffen deinen Stack nach 1 Hardwarekarte mit Installationskosten von höchstens 2 Credits durchsuchen und sie kostenlos installieren. Mische deinen Stack nach der Suche.
 
-**EN** Choose a subsidiary data fort and make a run on it. If the run is successful on the chosen fort and at least 1 piece of ice protecting it has a wear counter at that time, you may add 1 face-up hardware card from your heap to your hand before accessing cards.
+**EN** Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 or less and install it for free. If you search, shuffle your stack afterwards.

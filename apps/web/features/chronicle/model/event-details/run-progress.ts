@@ -262,7 +262,9 @@ export function passAndRunContinuationDetail(
       description: detail(
         ability === "viral_15_jack_out_tax"
           ? "viralJackOut"
-          : "jackOutNoAccess",
+          : (n("jackOutAdditionalCost") ?? 0) > 0
+            ? "jackOutPaidNoAccess"
+            : "jackOutNoAccess",
         { server, amount: known(n("jackOutAdditionalCost")) },
       ),
     };

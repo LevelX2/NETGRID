@@ -19,6 +19,7 @@ import {
 type PublicEffectPayload = Record<string, string | number | boolean>;
 
 type DamageSummaryForCardImplementation = {
+  ignoredRunDamage?: number;
   damageType: DamageType;
   amount: number;
   cardsTrashed: number;
@@ -211,6 +212,9 @@ function damageSummaryPublicPayload(
     damageResolved: true,
     damageType: summary.damageType,
     damageAmount: summary.amount,
+    ...(summary.ignoredRunDamage !== undefined
+      ? { ignoredRunDamage: summary.ignoredRunDamage }
+      : {}),
     cardsTrashed: summary.cardsTrashed,
     flatline: summary.flatline,
     ...(summary.runnerGripBefore !== undefined

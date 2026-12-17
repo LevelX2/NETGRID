@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { GameState } from "@netgrid/shared";
 import {
   add,
@@ -97,17 +98,7 @@ it("natively chooses the event head, a hardware result and the paid installation
   add(initial, "No Return Address", "buffer-b");
   initial.runner.credits = 12;
   initial.runner.clicks = 1;
-  const ice = putCorpIceOnServer(initial, "rd", 449);
-  Object.assign(initial.cardInstances[ice]!, { rezzed: true, faceup: true });
-  for (const server of ["hq", "archives"] as const) {
-    const id = "barrier-" + server;
-    initial.cardInstances[id] = {
-      ...structuredClone(initial.cardInstances[ice]!),
-      instanceId: id,
-      zone: { side: "corp", zone: "serverIce", serverId: server },
-    };
-    initial.corp.servers.find((s) => s.id === server)!.ice.push(id);
-  }
+  protectCentrals(initial);
   expect(
     inputFor(
       initial,
@@ -149,3 +140,110 @@ it("declines an affordable hardware install when spending would breach the curre
   expect(result.state.runner.grip).toContain("found");
   assertReplay(initial, result.state);
 });
+
+it("takes the two distinct names even with multiple copies of the strategic target", () => {
+  const initial = fixture(12);
+  add(initial, 351, "duplicate", "stack");
+  add(initial, 668, "aster", "stack");
+  const search = play(initial);
+  const picked = decide(search, initial).state;
+  const ids = picked.runner.grip.filter((id) =>
+    search.runner.stack.includes(id),
+  );
+  expect(ids).toHaveLength(2);
+  expect(
+    new Set(ids.map((id) => picked.cardInstances[id]!.definitionId)).size,
+  ).toBe(2);
+  expect(ids.some((id) => picked.cardInstances[id]!.definitionId === 351)).toBe(
+    true,
+  );
+  assertReplay(initial, picked);
+});
+
+function protectCentrals(initial: GameState) {
+  const ice = putCorpIceOnServer(initial, "rd", 449);
+  Object.assign(initial.cardInstances[ice]!, { rezzed: true, faceup: true });
+  for (const server of ["hq", "archives"] as const) {
+    const id = "barrier-" + server;
+    initial.cardInstances[id] = {
+      ...structuredClone(initial.cardInstances[ice]!),
+      instanceId: id,
+      zone: { side: "corp", zone: "serverIce", serverId: server },
+    };
+    initial.corp.servers.find((s) => s.id === server)!.ice.push(id);
+  }
+}
+
+function restockPosition(credits: number, different: boolean) {
+  const initial = fixture(credits);
+  // Keep the search pool independent of the smoke fixture's other hardware.
+  for (const id of initial.runner.stack) {
+    const c = initial.cardInstances[id]!;
+    if (planningCardFactsByDefinitionId(c.definitionId)?.type === "hardware")
+      c.definitionId = 633;
+  }
+  initial.cardInstances.found!.definitionId = 1236;
+  add(initial, different ? 668 : 1236, "spare", "stack");
+  add(initial, different ? 1255 : 1236, "chip", "stack");
+  add(initial, "No Return Address", "buffer-a");
+  add(initial, "No Return Address", "buffer-b");
+  protectCentrals(initial);
+  return initial;
+}
+
+it("starts a funded two-title search without an existing sale and keeps the second result", () => {
+  const initial = restockPosition(12, true);
+  const head = decide(initial, initial);
+  expect(head.state.pendingChoice?.sourceCardDefinitionId).toBe(1247);
+  expect(head.state.runner.credits).toBe(11);
+  const search = decide(head.state, initial);
+  const found = search.state.runner.grip.filter((id) =>
+    initial.runner.stack.includes(id),
+  );
+  expect(found).toHaveLength(2);
+  expect(
+    found.map((id) => search.state.cardInstances[id]!.definitionId),
+  ).toContain(1236);
+  const after = decide(search.state, initial).state;
+  const installed = found.filter((id) =>
+    after.runner.rig.hardware.includes(id),
+  );
+  expect(found.filter((id) => after.runner.grip.includes(id)).length).toBe(
+    2 - installed.length,
+  );
+  expect(installed.length).toBeLessThanOrEqual(1);
+  expect(after.runner.credits).toBe(
+    11 -
+      installed.reduce(
+        (sum, id) =>
+          sum +
+          planningCardFactsByDefinitionId(
+            after.cardInstances[id]!.definitionId,
+          )!.installCost!,
+        0,
+      ),
+  );
+  assertReplay(initial, after);
+});
+it.each([
+  [12, false, false],
+  [5, true, false],
+  [12, true, true],
+] as const)(
+  "does not pay for a speculative pair at %i credits with distinct titles %s and full grip %s",
+  (credits, different, full) => {
+    const initial = restockPosition(credits, different);
+    if (full) {
+      add(initial, "No Return Address", "buffer-c");
+      add(initial, "No Return Address", "buffer-d");
+    }
+    const input = inputFor(initial, initial);
+    const event = input.legalActions.find(
+      (a) => a.type === "play_event" && a.source === "prep",
+    )!;
+    expect(event).toBeDefined();
+    const decision = chooseAiAction(input);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    expect(decision.actionId).not.toBe(event.actionId);
+  },
+);

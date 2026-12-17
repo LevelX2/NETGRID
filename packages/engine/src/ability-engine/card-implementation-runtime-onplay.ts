@@ -1,3 +1,4 @@
+import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardDefinition,
@@ -21,6 +22,7 @@ import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
 import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
+import { queueRunnerHardwareInstallBundle } from "../mechanics/runner-hardware-install-bundle";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -149,10 +151,17 @@ export function executeOnPlayCardImplementationAbility(
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      startMatchedHandDiscard: (maximum) =>
+        startMatchedHandDiscard(state, legalAction, cardId, maximum),
+      startNegotiatedExchange: (effect) => {
+        if (!deps.startNegotiatedExchange)
+          throw Error("negotiated_exchange_owner_missing");
+        deps.startNegotiatedExchange(state, legalAction, cardId, effect);
+      },
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
-      drawCards: (side, amount) => {
-        const drawn = deps.drawCards(state, side, amount);
+      drawCards: (side, amount, deckEnd) => {
+        const drawn = deps.drawCards(state, side, amount, deckEnd);
         if (
           side === "runner" &&
           (state.runnerDrawSequence ||
@@ -278,6 +287,7 @@ export function executeOnPlayCardImplementationAbility(
         shuffleAfterwards,
         optional,
         installFoundCard,
+        ...count
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -289,6 +299,7 @@ export function executeOnPlayCardImplementationAbility(
           shuffleAfterwards,
           optional,
           installFoundCard,
+          ...count,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(state, legalAction, cardId, definition.id),
@@ -394,6 +405,28 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startRunnerTemporaryConnectionChoice: () =>
+        deps.startRunnerTemporaryConnectionChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startRunnerUninstallForStackInstall: () =>
+        deps.startRunnerUninstallForStackInstall(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startBadPublicityTrade: (mode) =>
+        deps.startBadPublicityTrade(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          mode,
+        ),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>
@@ -410,6 +443,14 @@ export function executeOnPlayCardImplementationAbility(
           legalAction,
           cardId,
           retainCostPerCard,
+        ),
+      startRunnerHardwareInstallBundle: (limit, singleInstallDiscount) =>
+        queueRunnerHardwareInstallBundle(
+          state,
+          legalAction,
+          cardId,
+          limit,
+          singleInstallDiscount,
         ),
       startRunnerProgramInstallActionBundle: (actionCount, temporaryCredit) =>
         deps.startRunnerProgramInstallActionBundle(

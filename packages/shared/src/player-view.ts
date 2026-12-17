@@ -24,6 +24,13 @@ import type { RunId, CardDefinitionId } from "./identifiers";
 import type { PurgeableRunnerVirusCounterType } from "./turn-state";
 
 export type PlayerView = {
+  archiveServiceMarkers?: number;
+  /** Public turn-end debt. The minimum uses the Engine's legal prevention quotes. */
+  deferredRunnerDamage?: {
+    amount: number;
+    minimumDamage?: number;
+    turnSerial: number;
+  };
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
 
@@ -37,6 +44,8 @@ export type PlayerView = {
   runnerNextTurnCreditClicks?: number;
   /** Public run-only pool at the next run start. Omitted if the pool is empty or unavailable under the rules. */
   runnerNextRunBadPublicityCredits?: number;
+  /** Public continuous rule; only the Runner agenda victory condition is suspended. */
+  runnerAgendaWinBlocked?: true;
   side: Side;
   stateVersion: number;
   turnSerial?: number;

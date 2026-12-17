@@ -59,6 +59,8 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   postBreakStealthLossOptionalIfUnavailable?: boolean;
   postBreakStealthLossTrigger?: "per_subroutine" | "per_ability_use";
   onUseEndRun?: boolean;
+  drainAllStealthOnUse?: true;
+  returnsSourceToGripOnBreak?: true;
   onUseEffects?: readonly {
     kind: "reset_source_counter_on_fort_change";
     counterType: "power";
@@ -343,11 +345,21 @@ function abilityForImplementation(
     ...(ability.additionalCost
       ? { additionalCost: ability.additionalCost }
       : {}),
+    ...(ability.onSuccessfulBreak?.some(
+      (effect) => effect.kind === "return_source_to_grip",
+    )
+      ? { returnsSourceToGripOnBreak: true as const }
+      : {}),
     ...(ability.breakTarget === "all_matching_subroutines"
       ? { breakAllMatchingSubroutines: true }
       : {}),
     ...(ability.breakTarget === "one_or_more_matching_subroutines"
       ? { breakAnyMatchingSubset: true }
+      : {}),
+    ...(ability.onUse?.some(
+      (effect) => effect.kind === "drain_all_stealth_credits",
+    )
+      ? { drainAllStealthOnUse: true as const }
       : {}),
     ...(stealthLoss
       ? {

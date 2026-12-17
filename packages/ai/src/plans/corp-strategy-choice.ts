@@ -1,0 +1,496 @@
+import { centralCover } from "./corp-position-tie";
+import {
+  positionOutlooks,
+  type CorpPositionOutlook,
+} from "./corp-position-search";
+import {
+  corpAbilityEvidence,
+  type CorpAbilityEvidence,
+} from "./corp-ability-evidence";
+import type { CorpCombination } from "../simulation/corp-deck-combinations";
+import { creditUse } from "./corp-credit-use";
+import { midgameWindow } from "./corp-midgame-window";
+import {
+  type Frozen,
+  type CorpStrategicContext,
+  describeStrategyLine,
+  type CorpStrategySources,
+  type CorpStrategicOffer,
+} from "./corp-strategic-offers";
+import type {
+  TurnRemainderSearchLine,
+  TurnRemainderSearchResult,
+} from "./turn-remainder-search";
+
+export type { CorpStrategicContext } from "./corp-strategic-offers";
+export type CorpStrategicInput = Frozen<{
+  schema: "corp-strategy-options-v2";
+  portfolio?: true;
+  context: CorpStrategicContext;
+  alternatives: (CorpStrategicOffer & {
+    runnerWindow?: ReturnType<typeof midgameWindow>;
+    abilities?: CorpAbilityEvidence;
+    creditUse?: ReturnType<typeof creditUse>;
+    outlook?: CorpPositionOutlook;
+  })[];
+}>;
+
+// The evaluator has no binding channel. An index is meaningful only in
+// this exact synchronous comparison. A tie preserves the existing planner.
+export type CorpStrategicEvaluator = (
+  input: CorpStrategicInput,
+) => readonly number[];
+export type CorpStrategyExperiment =
+  | { mode: "observe"; scope?: "tasks" | "midgame" | "portfolio" }
+  | {
+      mode: "opening";
+      scope: "tasks";
+      actionIndex: number;
+      evaluateOpening: import("./corp-allocation-evaluation").CorpAllocationEvaluator;
+    }
+  | {
+      mode: "protection";
+      scope: "tasks";
+      actionIndex: number;
+      evaluateProtection: import("./corp-protection-allocation").ProtectionEvaluator;
+    }
+  | {
+      mode: "evaluate";
+      scope?: "tasks" | "midgame" | "portfolio";
+      positionPlanning?: true;
+      continuation?: "observe" | "bind";
+      purposeCredits?: true;
+      followUpOffers?: true;
+      resolveTies?: true;
+      incomeActions?: true;
+      earlyDefense?: true;
+      planReview?: true;
+      goalPressure?: true;
+      evaluate: CorpStrategicEvaluator;
+      actionIndex?: number;
+    };
+export type CorpStrategyRequest = {
+  combinations: readonly CorpCombination[];
+  context: CorpStrategicContext;
+  scope?: "tasks" | "midgame" | "portfolio";
+  decisionId: string;
+  index: number;
+  version: number;
+  evaluate?: CorpStrategicEvaluator;
+  forecast?: import("@netgrid/engine").CorpTurnForecast;
+  plan?: import("./corp-position-plan").CorpPositionPlan;
+  purposeCredits?: true;
+  followUpOffers?: true;
+  resolveTies?: true;
+  incomeActions?: true;
+  earlyDefense?: true;
+  planCheck?: import("./corp-position-search").PlanCheck;
+  goalPressure?: true;
+  protectionTrial?:
+    | import("./corp-protection-allocation").ProtectionTaskTrial
+    | import("./corp-opening-choice").OpeningTrial;
+};
+
+function freeze<T>(x: T): T {
+  if (x && typeof x === "object" && !Object.isFrozen(x)) {
+    Object.freeze(x);
+    for (const item of Object.values(x)) freeze(item);
+  }
+  return x;
+}
+
+export function evaluateStrategicAlternatives(
+  input: CorpStrategicInput,
+  evaluate: CorpStrategicEvaluator,
+) {
+  const length = input.alternatives.length;
+  if (length < 2) throw Error("corp_strategy:absent_competition");
+  const values = evaluate(freeze(structuredClone(input)));
+  if (
+    !Array.isArray(values) ||
+    values.length !== length ||
+    Object.keys(values).length !== length ||
+    !Array.from(
+      { length },
+      (_, i) => Object.hasOwn(values, i) && Number.isFinite(values[i]),
+    ).every(Boolean)
+  )
+    throw Error("corp_strategy:invalid_values");
+  return [...values];
+}
+
+function obligationsEqual(
+  a: TurnRemainderSearchLine,
+  b: TurnRemainderSearchLine,
+) {
+  const left = a.priorityCoverage,
+    right = b.priorityCoverage;
+  return (
+    !left.violatedObligationIds.length &&
+    !right.violatedObligationIds.length &&
+    (["requiredObligationIds", "satisfiedObligationIds"] as const).every(
+      (k) =>
+        left[k].length === right[k].length &&
+        left[k].every((id) => right[k].includes(id)),
+    )
+  );
+}
+
+function sameDeferrals(a: TurnRemainderSearchLine, b: TurnRemainderSearchLine) {
+  const x = a.priorityCoverage.deferredObligationIds;
+  const y = b.priorityCoverage.deferredObligationIds;
+  return x.length === y.length && x.every((id) => y.includes(id));
+}
+
+function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
+  const o = x.option;
+  // Aggregate alternative payments and tactical implementations of one task.
+  // A different beneficiary, fort or first investment can change the plan.
+  return JSON.stringify([
+    o.role,
+    o.provider,
+    x.binding.site,
+    o.investment,
+    o.role === "score" || o.role === "ambush" || o.role === "punish"
+      ? x.binding.root
+      : null,
+    o.hand?.phase,
+    o.defense?.phase,
+    o.economy,
+    o.remote?.phase,
+    o.funding?.target,
+    o.funding?.gain,
+    o.immediate,
+    o.protection,
+    o.forecast.reserve,
+    o.score?.timing,
+    o.forecast.boundary,
+  ]);
+}
+
+export function compareCorpStrategies(
+  request: CorpStrategyRequest,
+  s: CorpStrategySources,
+  search: TurnRemainderSearchResult,
+  first: TurnRemainderSearchLine,
+  locked: boolean,
+  free: boolean,
+  additional?: () => readonly {
+    line: TurnRemainderSearchLine;
+    source: CorpStrategySources;
+    alternativeSite: boolean;
+  }[],
+) {
+  const { input } = s;
+  if (
+    request.decisionId !== input.decisionId ||
+    request.index !== input.actionNumber ||
+    request.version !== input.playerView.stateVersion ||
+    input.side !== "corp" ||
+    input.playerView.timingPoint !== "corp_action.main" ||
+    input.playerView.pendingChoice ||
+    request.context.pointsToWin !== input.playerView.agendaPointsToWin ||
+    request.context.position.turnSerial !== input.playerView.turnSerial ||
+    request.context.position.corpCredits !== input.playerView.own.credits ||
+    request.context.position.clicks !== input.playerView.own.clicks
+  )
+    throw Error("corp_strategy:decision_binding");
+  const reference = describeStrategyLine(s, first);
+  const main = reference.option;
+  const portfolio = request.scope === "portfolio";
+  const mid = request.scope === "midgame" || portfolio;
+  const task = request.scope !== undefined;
+  const core = (role: typeof main.role) =>
+    portfolio
+      ? role !== "completion" && role !== "execution"
+      : role === "score" || role === "defense" || role === "economy";
+  const unavailable =
+    mid &&
+    ((!request.context.position.turnSerial && !request.earlyDefense) ||
+      !core(main.role));
+  const restriction = unavailable
+    ? "outside_midgame"
+    : locked
+      ? "retained"
+      : !["P4", "P5", "P6"].includes(first.priorityClass)
+        ? "priority"
+        : main.role === "completion"
+          ? "completion"
+          : main.role === "execution" || main.provider === "execution"
+            ? "locked_sequence"
+            : first.priorityCoverage.violatedObligationIds.length
+              ? "obligations"
+              : null;
+  const alternatives = new Map<string, typeof reference>();
+  const rejected: { candidate: string; reason: string }[] = [];
+  const seen = new Set<string>();
+  const original = new Set(search.lines.map((l) => l.lineId));
+  const referenceHead = s.offers.find(
+    (o) => o.head.candidateId === reference.binding.candidate,
+  )!.head;
+  const additionalLines =
+    portfolio &&
+    !restriction &&
+    !referenceHead.ownsCurrentTurnScoreBudget &&
+    referenceHead.scoreWindow !== "same_turn_closeout" &&
+    additional
+      ? additional()
+      : [];
+  const lines = [
+    first,
+    ...search.lines,
+    ...(search.strategicStarts ?? []),
+    ...additionalLines.map((b) => b.line),
+  ];
+  const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
+  for (const line of lines) {
+    const id = line.steps[0]!.candidateId;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const source = additionalLines.find((b) => b.line === line)?.source ?? s;
+    const item =
+      line === first ? reference : describeStrategyLine(source, line);
+    selectedLines.set(item, line);
+    const h = source.offers.find((o) => o.head.candidateId === id)!.head;
+    const why =
+      restriction ??
+      (mid &&
+      (!core(item.option.role) ||
+        (line !== first && item.binding.action === reference.binding.action))
+        ? "outside_midgame"
+        : (
+              mid
+                ? ![line.priorityClass, h.priorityClass].every((p) =>
+                    ["P4", "P5", "P6"].includes(p),
+                  )
+                : line.priorityClass !== first.priorityClass ||
+                  h.priorityClass !== first.priorityClass
+            )
+          ? "other_priority"
+          : !obligationsEqual(first, line) ||
+              (task && !sameDeferrals(first, line))
+            ? "obligations"
+            : item.option.role === "completion" ||
+                item.option.role === "execution" ||
+                item.option.provider === "execution"
+              ? "locked_sequence"
+              : h.ownsCurrentTurnScoreBudget ||
+                  h.scoreWindow === "same_turn_closeout"
+                ? "bound_score"
+                : null);
+    if (why && line !== first) {
+      rejected.push({ candidate: id, reason: why });
+      continue;
+    }
+    // A counterfactual needs a distinct executable command. Compare
+    // economics and card interactions before merging equivalent routes.
+    const goal = portfolio
+      ? item.binding.action
+      : task
+        ? item.option.role
+        : strategicPurpose(item);
+    if (alternatives.has(goal)) {
+      rejected.push({
+        candidate: id,
+        reason: portfolio
+          ? "same_command"
+          : task
+            ? "same_task"
+            : "same_purpose",
+      });
+      continue;
+    }
+    alternatives.set(goal, item);
+  }
+  for (const o of s.offers) {
+    const id = o.head.candidateId;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const reason = search.pruneEvents.find(
+      (e) => e.candidateId === id && !e.prefixLineId,
+    )?.reasonCode;
+    if (o.rootEligible === false) {
+      rejected.push({ candidate: id, reason: reason ?? "follow_up_only" });
+      continue;
+    }
+    if (!reason && !locked) throw Error("corp_strategy:unaccounted_entry");
+    rejected.push({ candidate: id, reason: reason ?? "retained" });
+  }
+  // Deliberately omit the incumbent, rank, line, action, card and deck IDs.
+  // Collapse proposals indistinguishable to the evaluator before sorting.
+  const evidence = (item: typeof reference) =>
+    corpAbilityEvidence(
+      input,
+      request.combinations,
+      item.binding,
+      item.option,
+      request.context.deck.reviewed?.preferredCombination ?? null,
+    );
+  const known = new Map<
+    typeof reference,
+    {
+      abilities: CorpAbilityEvidence;
+      runnerWindow: ReturnType<typeof midgameWindow>;
+    }
+  >();
+  const distinct = new Map<string, typeof reference>();
+  for (const item of alternatives.values()) {
+    let key = JSON.stringify(item.option);
+    if (portfolio && !restriction && alternatives.size > 1) {
+      const abilities = evidence(item);
+      // The visible runner window can distinguish otherwise equal targets.
+      const extra = {
+        abilities,
+        runnerWindow: midgameWindow(input, item.binding.action, item.option),
+      };
+      known.set(item, extra);
+      key = JSON.stringify({ ...item.option, ...extra });
+    }
+    // Keep an exact requested binding when two different physical cards
+    // have identical public strategy features. No identifier reaches facts.
+    if (request.plan?.installation?.action === item.binding.action)
+      key += "#requested";
+    if (distinct.has(key))
+      rejected.push({
+        candidate: item.binding.candidate,
+        reason: "equivalent_facts",
+      });
+    else distinct.set(key, item);
+  }
+  const entries = [...distinct]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, item]) => item);
+  const referenceIndex = entries.indexOf(reference);
+  if (referenceIndex < 0) throw Error("corp_strategy:missing_reference");
+  const block =
+    restriction ??
+    (request.earlyDefense &&
+    request.context.position.turnSerial === 0 &&
+    !entries.some(
+      (x) =>
+        x.option.provider === "defense" &&
+        (x.option.site === "hq" || x.option.site === "rd") &&
+        x.option.investment === "install_card",
+    )
+      ? "outside_midgame"
+      : null) ??
+    (referenceHead.ownsCurrentTurnScoreBudget ||
+    referenceHead.scoreWindow === "same_turn_closeout"
+      ? "bound_score"
+      : entries.length < 2
+        ? "single_purpose"
+        : null);
+  const inspection = request.plan?.installation;
+  if (inspection) {
+    const present = entries.find((x) => x.binding.action === inspection.action);
+    const rejectedOffer = [
+      ...s.offers,
+      ...additionalLines.flatMap((x) => x.source.offers),
+    ]
+      .filter((o) => o.head.currentBinding.actionId === inspection.action)
+      .map((o) => rejected.find((x) => x.candidate === o.head.candidateId))
+      .find(Boolean);
+    if (block && block !== "single_purpose") {
+      inspection.stage = "protected";
+      inspection.reason = block;
+    } else if (present) {
+      inspection.stage = "offered";
+      inspection.reason = "current_binding";
+    } else if (rejectedOffer) {
+      inspection.stage = "comparison";
+      inspection.reason = rejectedOffer.reason;
+    }
+  }
+  const outlooks =
+    portfolio && !block && request.forecast
+      ? positionOutlooks(
+          request.forecast,
+          s,
+          request.context,
+          entries,
+          request.purposeCredits,
+          request.followUpOffers,
+          request.incomeActions,
+          request.earlyDefense,
+          request.planCheck,
+          request.goalPressure,
+        )
+      : undefined;
+  const facts: CorpStrategicInput = {
+    schema: "corp-strategy-options-v2",
+    ...(portfolio ? { portfolio: true as const } : {}),
+    context: request.context,
+    alternatives: entries.map((x, index) =>
+      mid && !block
+        ? {
+            ...x.option,
+            ...(outlooks ? { outlook: outlooks[index]! } : {}),
+            ...(portfolio
+              ? {
+                  creditUse: creditUse(
+                    request.context,
+                    x.option,
+                    entries.map((t) => t.option),
+                  ),
+                }
+              : {}),
+            ...(known.get(x) ?? {
+              runnerWindow: midgameWindow(input, x.binding.action, x.option),
+              abilities: evidence(x),
+            }),
+          }
+        : x.option,
+    ),
+  };
+  const values =
+    free && !block && request.evaluate
+      ? evaluateStrategicAlternatives(facts, request.evaluate)
+      : null;
+  let selected = referenceIndex;
+  if (values) {
+    const best = Math.max(...values);
+    if (values[referenceIndex] !== best) selected = values.indexOf(best);
+    if (request.plan) {
+      if (!outlooks) throw Error("corp_position:missing_comparison");
+      selected = request.plan.compare(
+        input,
+        entries.map((x, i) => ({
+          action: input.legalActions.find(
+            (a) => a.actionId === x.binding.action,
+          )!,
+          role: x.option.role,
+          outlook: outlooks[i]!,
+          cover: centralCover(x.option),
+        })),
+        values,
+        selected,
+        request.resolveTies,
+      );
+    }
+  }
+  const chosen = entries[selected]!;
+  const line = selectedLines.get(chosen)!;
+  return {
+    line,
+    receipt: {
+      index: request.index,
+      version: request.version,
+      block,
+      reference: referenceIndex,
+      selected,
+      values,
+      options: facts.alternatives,
+      bindings: entries.map((x) => ({
+        ...x.binding,
+        fromFront: original.has(x.binding.line),
+        ...additionalLines
+          .filter((b) => b.line === selectedLines.get(x))
+          .map((b) => ({
+            additionalDefense: true,
+            alternativeSite: b.alternativeSite,
+          }))[0],
+      })),
+      rejected,
+    },
+  };
+}

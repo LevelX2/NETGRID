@@ -36,6 +36,17 @@ export type CardImplementationRuntimeCoreDependencies = {
     action: LegalAction,
     amount: number,
   ) => void;
+  signedActivatedRunRoutes?: (state: GameState) => Array<{
+    serverId: Exclude<ServerId, "new_remote">;
+    serverLabel: string;
+    serverKind: "hq" | "rd" | "archives" | "remote";
+    taxCredits: number;
+    lossCredits: number;
+  }>;
+  fundSignedActivatedRun?: (
+    state: GameState,
+    action: LegalAction,
+  ) => "paid" | "waiting";
   quotePrepaidRunRoutes?: (
     state: GameState,
     sourceId: CardInstanceId,
@@ -69,7 +80,7 @@ export type CardImplementationRuntimeCoreDependencies = {
   runnerWasDamagedDuringLastThreeActions: (state: GameState) => boolean;
   runnerMadeSuccessfulRunOnServerThisTurn: (
     state: GameState,
-    server: Extract<ServerId, "hq" | "rd"> | "any_data_fort",
+    server: Extract<ServerId, "hq" | "rd" | "archives"> | "any_data_fort",
   ) => boolean;
   runnerLiberatedAgendaSubtypeThisTurn: (
     state: GameState,
@@ -127,6 +138,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     state: GameState,
     side: Side,
     amount: number,
+    deckEnd?: "bottom",
   ) => CardEffectDrawCardsResult;
   damageRunner: (
     state: GameState,
@@ -152,6 +164,12 @@ export type CardImplementationRuntimeCoreDependencies = {
     successEffects: readonly CardTraceSuccessEffectImplementation[],
     initiation?: Pick<TraceEffectImplementation, "condition" | "optional">,
   ) => Record<string, string | number | boolean>;
+  queueRequiredInstallRun?: (
+    state: GameState,
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    installation?: LegalAction,
+  ) => void;
   startRun: (
     state: GameState,
     legalAction: LegalAction,

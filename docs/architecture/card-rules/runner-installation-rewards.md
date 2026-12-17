@@ -13,22 +13,28 @@ Gelegenheit. Handinstallation, bloßes Bereitstellen, Handrücknahme, Verkauf,
 gewöhnliches Hosting, Wartung, Reparatur und gescheiterte Installation zählen
 nicht. Eine offene Sonderzone allein ist keine Ersatzteilablage.
 
-## Wiederinstallation als Spielbedingung
+## Installation als Spielbedingung
 
-`runner_reinstalled_card_this_turn` verwendet denselben bereits bezahlten
-Abschlussbeleg `firstRunnerReinstallationThisTurn`, auch ohne Belohnungsquelle.
-Es genügt das erste eigene Programm oder die erste eigene Hardware aus einer
-der beiden zulässigen unmittelbaren Herkünfte. Der Beleg wird nicht verbraucht;
-Entfernung des Ziels oder seiner Ablage und weitere Karten im selben Zug ändern
-ihn nicht. Eine Installation in einem späteren Run erfüllt keine vorgezogene
-Spielbedingung. Die `turnSerial`-Bindung begrenzt ihn auf den tatsächlichen Zug.
+Für Frisch zusammengesteckt (MW-R70) genügt eine abgeschlossene Installation
+eines eigenen Programms oder einer eigenen Hardwarekarte im laufenden Zug.
+`runner_installed_program_or_hardware_this_turn` liest die Typen aus
+`runnerInstalledCardTypesThisTurn`. Das gilt auch beim Einbau aus der Hand
+oder dem Stack und nach der Installation einer mit Ersatzteilkatalog gesuchten
+Karte. Eine Ressource, eine bloße Handaufnahme, ein Verkauf oder das
+Bereitlegen eines Ersatzteils genügen nicht. Der Eintrag bleibt nach dem
+Verlust der installierten Karte für weitere Kopien im selben Zug gültig.
+Die `turnSerial`-Bindung begrenzt ihn auf diesen Zug.
+
+Oskars Ziehangebot verwendet weiterhin ausschließlich den engeren Beleg
+`firstRunnerReinstallationThisTurn` mit geprüfter Herkunft. Eine vorherige
+Handinstallation verbraucht diesen Auslöser nicht.
 
 Umsetzungs- und Prüfplan am gemeinsamen Vertrag:
 
 - Herkunft und Abschluss bleiben bei `captureRunnerInstallationOrigin` und
   `recordRunnerReinstallation`; direkte, Such-/Heap-, bezahlte MU- und
   Zugbeginnpfade schreiben denselben Beleg. Kein zweiter Ereigniszähler.
-- `runnerReinstalledCardThisTurn` und `cardImplementationConditionMet`
+- `runnerInstalledProgramOrHardwareThisTurn` und `cardImplementationConditionMet`
   verbinden Angebot und Revalidierung für On-Play-, aktivierte und zusammengesetzte
   Bedingungen. Eine fehlende Zugkennung scheitert mit strukturierter Diagnose.
 - `make_run` behält Zielbindung, Preisfortsetzung und gespeicherte Zugriffszahl
