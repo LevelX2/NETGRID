@@ -58926,6 +58926,23 @@
         "planRoles": [],
         "valueHints": {},
         "strategicRole": ["enabler"],
+        "effects": [
+          {
+            "kind": "card_recovery",
+            "scope": "score_area",
+            "timing": "when_scored",
+            "resource": "cards",
+            "target": "corp.score_host_operations_from_hq_or_archives",
+            "finite": true,
+            "amountKind": "dynamic"
+          }
+        ],
+        "functionSignals": ["corp.score_host_operations"],
+        "actionTacticSignals": [
+          "effect:card_recovery",
+          "effect_scope:score_area",
+          "effect_timing:when_scored"
+        ],
         "conditions": [
           { "kind": "requires_score_window" },
           { "kind": "requires_scored_agenda" }
@@ -62938,7 +62955,11 @@
             "timing": "start_of_turn",
             "resource": "credits",
             "target": "runner.installed_connections_after_upkeep",
-            "amountKind": "dynamic"
+            "amountKind": "dynamic",
+            "incomeCondition": {
+              "kind": "runner_installed_connections_after_upkeep",
+              "connectionsPerCredit": 2
+            }
           },
           {
             "kind": "damage_prevention",

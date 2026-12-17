@@ -1,4 +1,3 @@
-import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { maxHandSize } from "../../ability-engine/effective-values";
@@ -28,7 +27,8 @@ export function visibleCorpHandPreparationQuote(
   const source = state.cardInstances[action.source];
   if (
     !source ||
-    !corpOperationOrigin(state,source.instanceId)
+    source.zone.zone !== "hq" ||
+    !state.corp.hq.includes(source.instanceId)
   )
     return;
   const abilities = engineCardByDefinitionId(

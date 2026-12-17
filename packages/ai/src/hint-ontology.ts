@@ -719,7 +719,12 @@ export type AiHintStructuredEffect = {
     capabilityId: number;
     damageType: "net" | "meat" | "core";
   };
-  incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
+  incomeCondition?:
+    | { kind: "source_fort_no_successful_run_last_runner_turn" }
+    | {
+        kind: "runner_installed_connections_after_upkeep";
+        connectionsPerCredit: number;
+      };
   agendaDifficultyCondition?: { kind: "corp_previously_scored_same_title" };
   unsuccessfulRunLimit?: "each" | "first_per_fort_per_runner_turn";
   kind: KnownHintEffectKind;
@@ -1416,23 +1421,33 @@ function validateEffects(
       effect.kind === "conditional_start_of_turn_economy"
     ) {
       const c = effect.incomeCondition;
+      const validIncomeCondition =
+        isRecord(c) &&
+        ((c.kind === "source_fort_no_successful_run_last_runner_turn" &&
+          Object.keys(c).length === 1 &&
+          effect.scope === "corp" &&
+          Number.isSafeInteger(effect.amount) &&
+          Number(effect.amount) > 0) ||
+          (c.kind === "runner_installed_connections_after_upkeep" &&
+            Object.keys(c).length === 2 &&
+            effect.scope === "runner" &&
+            effect.target === "runner.installed_connections_after_upkeep" &&
+            effect.amountKind === "dynamic" &&
+            effect.amount === undefined &&
+            Number.isSafeInteger(c.connectionsPerCredit) &&
+            Number(c.connectionsPerCredit) > 0));
       if (
-        !isRecord(c) ||
-        c.kind !== "source_fort_no_successful_run_last_runner_turn" ||
-        Object.keys(c).length !== 1 ||
+        !validIncomeCondition ||
         effect.kind !== "conditional_start_of_turn_economy" ||
-        effect.scope !== "corp" ||
         effect.timing !== "start_of_turn" ||
-        effect.resource !== "credits" ||
-        !Number.isSafeInteger(effect.amount) ||
-        Number(effect.amount) <= 0
+        effect.resource !== "credits"
       )
         addIssue(
           issues,
           "error",
           "invalid_shape",
           `${effectPath}.incomeCondition`,
-          "Expected the complete conditional Corp start-income profile.",
+          "Expected a complete side-bound conditional start-income profile.",
         );
     }
 
