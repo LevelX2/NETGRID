@@ -1,3 +1,6 @@
+import { territorySearchDevelopments } from "../../runner/hand-development/territory-search-development";
+import { hardwareSalvageDevelopments } from "../../runner/hand-development/hardware-salvage-development";
+import { discardPriceHqInspectionDevelopments } from "../../runner/hand-development/discard-price-hq-inspection";
 import type { RunnerHandDevelopmentEvaluation } from "../../runner/hand-development/hand-development-evaluation";
 import {
   type RunnerEconomyPosture,
@@ -110,6 +113,7 @@ import { buildRunnerCardDevelopmentSignals } from "../../runner/hand-development
 import { runnerUniqueCleanupDevelopments } from "../../runner/hand-development/unique-cleanup";
 import { normalMaintenanceDrawDevelopments } from "../../runner/hand-development/normal-maintenance-draw";
 import { stackInspectionDevelopments } from "../../runner/hand-development/stack-inspection";
+import { matchedDiscardPlayDevelopments } from "../../runner/hand-development/matched-discard-assessment";
 import { handDiscardDevelopments } from "../../runner/hand-development/hand-discard-choice";
 import { buildRunnerRunWindowSignals } from "../../runner/run-window/run-window-discovery";
 import { runnerMaintenanceIncomeRepairSignals } from "../../runner/economy/maintenance-income-repair";
@@ -513,6 +517,7 @@ export function prepareRunnerDomain(
         candidates,
         (request) =>
           runnerExactFundingRouteContract(input, candidates, request),
+        runTargets,
       );
       const installedAgendaScores = runnerInstalledAgendaScoreSignals(
         input,
@@ -816,6 +821,7 @@ export function prepareRunnerDomain(
           defenseSupportAllInstallActionIds,
           exposeInformation,
           delegatedFundingActionIds,
+          fundingNeeds: preDevelopmentFundingNeeds,
           economy,
           minimumHandBuffer,
           assessProgramInstallTarget,
@@ -839,6 +845,10 @@ export function prepareRunnerDomain(
           minimumHandBuffer,
         ),
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
+        ...matchedDiscardPlayDevelopments(input, candidates, discardKeepScore),
+        ...discardPriceHqInspectionDevelopments(input, discardKeepScore),
+        ...hardwareSalvageDevelopments(input, discardKeepScore),
+        ...territorySearchDevelopments(input),
         ...optionalGripInstallDevelopments(
           input,
           candidates,

@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-12
+Stand: 2026-12-17
 
 ## Current-State-Vertrag
 
@@ -17,7 +17,9 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **729 Karten** und **1459 WebP-Vollkarten**.
+Die zwölf aktiven Bildfamilien umfassen **964 Karten**. Für jede Karte liegt
+eine deutsche und eine englische Fassung vor, für Argus zusätzlich eine
+französische. Das ergibt **1929 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -159,11 +161,10 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Alle 15 übernommenen Karten verwenden eigene Illustrationen
+Alle 74 Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
 enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
-Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die fünf nachträglich
-illustrierten Originalimporte sind direkt an ihre registrierte Printing-ID
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 64 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
 und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
@@ -172,11 +173,20 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle 15 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Die Bildfamilie in `scripts/card-image-manifests.json` legt Deutsch und Englisch
+als Bildsprachen fest. Zusätzliche französische Regeltexte in einzelnen
+CardSpecs erweitern den Bildsatz nicht.
+Alle 74 Karten haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
-Die englischen Originale sind lokal über die
+Der Vollkartensatz prüft vor der Messung und am sichtbaren SVG-Titel die
+tatsächlich verwendeten Impact-Glyphen. Bei acht Sprachfassungen von
+CM-C035, CM-R023, CM-R024, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
+zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
+aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
+
+Die englischen Originale der bisherigen 15 Karten sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
 
@@ -202,7 +212,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die zwölf spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 154 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,17 +221,75 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die zwölf PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+bindet die 154 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
 verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
 mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
-CardSpec-Regeln.
+CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
+mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 24 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 308 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+
+Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
+Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller
+zu produzierenden Titel vor der Textmessung, einschließlich Umlauten, ß und ™.
+Der sichtbare SVG-Titel nennt nur Impact; seine benutzten Glyphen werden
+vor der WebP-Ausgabe noch einmal geprüft. `RIP_IMPACT_REQUIRED` meldet
+bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
+Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
+Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
+ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
+Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash samt Zuschnitt jeder
+übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
+Illustrationsbindung ist einmal ein Vollrender nötig. Mit
+`node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne
+Schriftinstallation geprüft werden; der Modus bestätigt keine aktuelle
+Quellenbindung. Der strengere Renderer-Modus `--check` prüft zusätzlich
+Satzquellen, Druckspezifikationen und die aktuellen Illustrationsbindungen.
+Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
+eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
+und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
+
+Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
+wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
+nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
+früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
+abgelöst.
+
+### Frühere Teilrender
+
+Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
+und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
+Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
+bereits vorliegenden, unveränderten Kartenbilder weiter an ihre verifizierten
+Hashes. Der damalige Familiencheck umfasste 42 Fassungen.
+
+AutoCyph™ Prototype ergänzt eine neue Illustration und zwei nach denselben
+Layouts gerenderte Decoder-Vollkarten, jeweils mit eigenem SHA-256. Der
+`--only-new`-Render prüft die bisherigen 42 Dateien, statt sie neu zu schreiben.
+
+Die je sechs Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
+Grapple sowie Charity Work, Data Fort Technical Readouts und Derek wurden über
+die unveränderten Layout-/SVG-Rahmen mit nativer Canvas-Textmessung und
+SVG-Rasterung erstellt, weil der Browser des regulären Renderers in der
+Arbeitsumgebung nicht verfügbar war. Zwei getrennte Manifesteinträge halten
+diese Erzeugung einschließlich Versionen, Fontauflösung und Adapterhash fest.
+Beim langen deutschen Titel von Data Fort Technical Readouts bildet der
+Rasteradapter die kanonisch berechnete SVG-Textbreite durch eine gleichwertige
+horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
+Layoutberechnung wird nicht geändert.
+
+Der Quellen- und Hashcheck dieser früheren Ergänzung umfasste 84 Fassungen.
+Die gemeinsame Aktivierung prüft alle registrierten Familien einschließlich
+vollständiger Bilddekodierung. Bei der Runner-Ergänzung blieben die bisherigen
+30 Bilder und der erste Erzeugungsnachweis unverändert.
+
+Gladiator 2.0 verwendet die unveränderte native ImageGen-PNG-Ausgabe (SHA-256 im Illustrationsmanifest) und den gemeinsamen Sentry-Rahmen. Beide Sprachfassungen wurden für Lesbarkeit, Kartenwerte und Motivbeschnitt geprüft.
 
 ## Vollkarten und Renderprozess
 

@@ -9,7 +9,7 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { requireVisibleAgendaPoints } from "../../runtime/visible-agenda-facts";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
-import { allocateCorpCentralDefenseFromAiFacts } from "./corp-central-defense-facts-adapter";
+import { readCorpCentralDefenseAgendaLoss } from "./corp-central-defense-facts-adapter";
 
 /** Defense owns the server allocation for a source-bound scored free-rez
  * effect. Score keeps the action and passes the exact target to its existing
@@ -133,6 +133,14 @@ function corpScoredAgendaFreeRezVariantId(
       ? "alternate_subtype:alternate"
       : "alternate_subtype:base";
   }
+  if (parameter.kind === "x_counters") {
+    const minAdditionalCredits =
+      parameter.minValueFinalCredits - quote.finalCredits;
+    return isFiniteNonNegativeInteger(minAdditionalCredits) &&
+      minAdditionalCredits <= input.playerView.own.credits
+      ? `x_counters:${parameter.minValue}`
+      : undefined;
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     const minimumAdditionalCost =
       parameter.minSubroutinesFinalCredits - quote.finalCredits;
@@ -229,19 +237,16 @@ export function currentScoredAgendaServerDefenseNeeds(
   serverIds: readonly string[],
 ): ReadonlyMap<string, DefenseNeed> {
   const needs = new Map<string, DefenseNeed>();
-  const hasCentral = serverIds.some((id) => id === "hq" || id === "rd");
-  const central = hasCentral
-    ? allocateCorpCentralDefenseFromAiFacts({ input })
-    : undefined;
-  if (central && central.status !== "known") {
-    missingDefenseNeed(
-      input,
-      "current central access, inventory or visible run-path facts",
-    );
-  }
   for (const id of serverIds) {
-    if ((id === "hq" || id === "rd") && central?.status === "known") {
-      needs.set(id, central.evidence[id].expectedAgendaLoss);
+    if (id === "hq" || id === "rd") {
+      const loss = readCorpCentralDefenseAgendaLoss(input, id);
+      if (!loss)
+        missingDefenseNeed(
+          input,
+          "current central access, inventory or visible run-path facts for " +
+            id,
+        );
+      needs.set(id, loss);
       continue;
     }
     const server = input.playerView.servers.find(

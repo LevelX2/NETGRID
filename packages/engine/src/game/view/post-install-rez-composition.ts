@@ -79,13 +79,50 @@ const FAMILIES = {
   // Loss recovery never changes the run path at installation or rez.
   creditLossRecovery: "local",
   advanceable: "static",
+  rezRestriction: "local",
+  runnerCorpOperationSurcharge: "local",
+  runnerDiscardPriceRootTrash: "local",
+  runnerHardwareCollateralOnTrash: "global",
+  runnerLicenseCorpTrash: "global",
+  runnerAgendaSubtypeLicense: "global",
+  runnerAgendaScoreLicense: "global",
+  runnerScoreBonusInterrupt: "local",
+  runnerInstalledCorpTrashProhibition: "local",
+  runnerHardwareTrashReplacement: "global",
+  runnerProgramRipCounterSink: "global",
+  runnerPlayTopOfHeap: "global",
+  corpRunnerDrawDie: "global",
+  runnerCentralPileShunt: "global",
+  corpFortLastIceLoop: "local",
+  corpEncounterRdExchange: "local",
+  corpEncounterProfileCopy: "local",
+  // This protection governs a Runner trash, not the rez of another card.
+  corpFortTrashProtection: "static",
+  corpDamageControl: "global",
+  runnerRdTopTrashAfterSuccess: "global",
+  runnerLicenseEncounterBreak: "global",
+  runnerRunCreditAdvance: "local",
+  runnerAgendaStealOptional: "local",
+  runnerTerritory: "local",
+  runnerDiscardHardwareSalvage: "local",
+  runnerCorpTrashReward: "local",
+  runnerCoreDamageRepair: "local",
+  runnerDiscardPriceInspection: "local",
+  runnerStartPrivateInspection: "local",
+  runnerStartBoardIncome: "local",
+  runnerConnectionRunProgramme: "local",
+  runnerStartAdvancementDebit: "local",
+  // Scoring legality never changes installation/rez/run behavior.
+  scoreRestriction: "static",
   printedSubroutines: "local",
   selfRezCostModifiers: "rez_cost",
   selfRezAdditionalCosts: "rez_cost",
   selfRezWindows: "local",
   iceEncounter: "local",
+  multiSubtypeIcePass: "local",
   icebreakerAbilities: "local",
   icebreakerCreditSourceRestriction: "local",
+  orderedRunnerProgramHost: "local",
   hostedProgramCapacity: "local",
   hostedProgramModifiers: "global",
   maintenance: "global",
@@ -117,9 +154,13 @@ const FAMILIES = {
   runnerProgramReserve: "local",
   runnerSparePartMemory: "local",
   runnerReserveTrade: "local",
+  runnerDeckHost: "local",
   runnerProgramSwap: "local",
+  corpBadPublicityDefense: "local",
+  runnerDamageDeferral: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",
+  automaticTagAvoidance: "local",
   tagPreventionSources: "local",
   trashPreventionSources: "local",
   successfulRunFollowups: "local",
@@ -134,6 +175,7 @@ const FAMILIES = {
   virusCounter: "global",
   scoredAgenda: "scored_trigger",
   corpUtility: "global",
+  corpProgramInstallMarker: "global",
   corpTrashInstalledRunnerSource: "local",
   hiddenReplacementLongtail: "delayed_install",
   runnerUtilityLongtail: "prep_credit_bonus",
@@ -151,6 +193,9 @@ const LIFECYCLE = {
   on_install: true,
   on_score: true,
   on_leave_play: true,
+  on_own_runner_installation_departure_damage: true,
+  on_corp_root_departure: true,
+  on_other_runner_installation_leaves: true,
   start_of_corp_turn: true,
   start_of_runner_turn: true,
   end_of_runner_turn: true,
@@ -167,13 +212,27 @@ const SELF_STRENGTH_FIELDS = {
   visibility: true,
   appliesTo: true,
   repeat: true,
+  duringBoundTemporaryEncounter: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
+type SelfStrengthRepeat = NonNullable<
+  CardIceStrengthModifierImplementation["repeat"]
+>;
 const SELF_STRENGTH_REPEAT_FIELDS = {
   kind: true,
   scope: true,
   excludeSource: true,
 } as const satisfies Record<
-  keyof NonNullable<CardIceStrengthModifierImplementation["repeat"]>,
+  keyof Extract<SelfStrengthRepeat, { kind: "for_each_installed_ice" }>,
+  true
+>;
+const SELF_STRENGTH_COUNTER_REPEAT_FIELDS = {
+  kind: true,
+  counterType: true,
+} as const satisfies Record<
+  keyof Extract<
+    SelfStrengthRepeat,
+    { kind: "for_each_runner_icebreaker_counter" }
+  >,
   true
 >;
 const SELF_STRENGTH_TARGET_FIELDS = {
@@ -184,6 +243,7 @@ const SELF_STRENGTH_TARGET_FIELDS = {
   encounteredOnly: true,
   sourceCardOnly: true,
   position: true,
+  subroutineComposition: true,
 } as const satisfies Record<
   keyof CardIceStrengthModifierImplementation["appliesTo"],
   true
@@ -236,19 +296,28 @@ const NUMERIC_FIELDS = {
   agendaPoints: true,
 } as const satisfies Record<keyof CardDefinitionNumericFields, true>;
 const FIXED_ROUTINE_FIELDS = {
+  runnerIcebreakerCounter: false,
   programTarget: true,
+  trashCountByRunnerIcebreakerCounter: false,
   id: true,
   provenance: true,
   type: true,
   amount: true,
   derivedAmount: false,
   damageType: true,
+  damagePerRunnerIcebreakerCounter: false,
+  jackOutCostPerRunnerIcebreakerCounter: false,
+  preventable: true,
+  endRunAfterDamage: true,
   dieFaces: false,
   damageOnResults: false,
   creditOnResults: false,
   creditAmount: false,
   drawAmount: false,
   traceLimit: false,
+  additionalCopiesPerRunnerIcebreakerCounter: false,
+  dieEndRunCounterType: false,
+  traceLimitPerRunnerIcebreakerCounter: false,
   traceSuccessEffect: false,
   runFutureStrengthCancelPaymentAmount: false,
   requiresSuccessfulTraceSubroutineIndex: false,
@@ -260,6 +329,7 @@ const FIXED_ROUTINE_FIELDS = {
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
 const NO_BREAK_ROUTINE_FIELDS = {
   ...FIXED_ROUTINE_FIELDS,
+  endRunAfterDamage: false,
   amount: false,
   damageType: false,
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
@@ -275,6 +345,8 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  runnerIcebreakerCounterConditionMet: false,
+  randomEndRunSuccesses: false,
   lastPassageCondition: false,
   dieReward: false,
   programTarget: false,
@@ -284,7 +356,11 @@ const NO_BREAK_VISIBLE_FIELDS = {
   type: true,
   amount: false,
   damageType: false,
+  preventable: false,
+  endRunAfterDamage: false,
   traceLimit: false,
+  additionalBreakCost: false,
+  runnerBreakProhibited: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
   deflectorTarget: false,
@@ -353,6 +429,7 @@ const AGENDA_DIFFICULTY_TARGET_FIELDS = {
   cardType: true,
   subtype: true,
   sameServerAsSource: true,
+  corpScoredSameTitle: true,
 } as const satisfies Record<
   keyof CardAgendaDifficultyModifierImplementation["appliesTo"],
   true
@@ -473,6 +550,8 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
       : FIXED_ROUTINE_FIELDS;
   return (
     FIXED_ROUTINE_TYPES.has(routine.type) &&
+    (routine.endRunAfterDamage === undefined ||
+      (routine.type === "do_damage" && routine.endRunAfterDamage === true)) &&
     onlyAllowedDefinedFields(routine, fields)
   );
 }
@@ -480,7 +559,9 @@ function fixedPrintedRoutine(routine: SubroutineDefinition): boolean {
 function fixedVisibleRoutine(routine: VisibleEffectiveSubroutine): boolean {
   if (
     !FIXED_ROUTINE_TYPES.has(routine.type) ||
-    routine.dynamicSourceKind !== undefined
+    routine.dynamicSourceKind !== undefined ||
+    (routine.endRunAfterDamage !== undefined &&
+      (routine.type !== "do_damage" || routine.endRunAfterDamage !== true))
   )
     return false;
   if (routine.type !== "set_next_encounter_no_break_subroutines") return true;
@@ -585,6 +666,9 @@ function unchangedScoredAgendaDifficulty(
     (modifier.operation === "increase" || modifier.operation === "reduce") &&
     fixedNonnegative(modifier.amount) &&
     modifier.appliesTo.cardType === "agenda" &&
+    // The title-history predicate belongs to installed Runner sources, not
+    // this closed class of unchanged scored-Corp sources.
+    modifier.appliesTo.corpScoredSameTitle === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
@@ -701,6 +785,7 @@ function fixedSelfStrength(
     modifier.appliesTo.side === "corp" &&
     modifier.appliesTo.cardType === "ice" &&
     modifier.appliesTo.sourceCardOnly === true &&
+    modifier.appliesTo.subroutineComposition === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
@@ -717,6 +802,10 @@ function fixedSelfStrength(
         modifier.repeat.kind === "for_each_installed_ice" &&
         modifier.repeat.scope === "outside_source_same_server" &&
         modifier.repeat.excludeSource === true &&
+        modifier.appliesTo.position === undefined) ||
+      (onlyKnownFields(modifier.repeat, SELF_STRENGTH_COUNTER_REPEAT_FIELDS) &&
+        modifier.repeat.kind === "for_each_runner_icebreaker_counter" &&
+        modifier.repeat.counterType === "rip" &&
         modifier.appliesTo.position === undefined))
   );
 }
@@ -752,14 +841,28 @@ function implementationRefusal(
         if (
           (key === "advanceable" &&
             (!onlyKnownFields(implementation.advanceable!, { while: true }) ||
-              implementation.advanceable!.while !==
-                "installed_before_and_after_rez")) ||
+              ![
+                "installed_before_and_after_rez",
+                "installed_and_rezzed",
+              ].includes(implementation.advanceable!.while))) ||
+          (key === "scoreRestriction" &&
+            (!onlyKnownFields(implementation.scoreRestriction!, {
+              kind: true,
+            }) ||
+              implementation.scoreRestriction!.kind !==
+                "not_installed_this_turn")) ||
           (key === "unique" &&
             (!onlyKnownFields(implementation.unique!, {
               kind: true,
               controller: true,
             }) ||
               implementation.unique!.kind !== "unique_by_title")) ||
+          (key === "corpFortTrashProtection" &&
+            (!onlyKnownFields(implementation.corpFortTrashProtection!, {
+              kind: true,
+            }) ||
+              implementation.corpFortTrashProtection!.kind !==
+                "other_cards_and_return_advanced_root_on_runner_trash")) ||
           (key === "hardwareDeck" && value !== true)
         )
           return "unmodeled_card_mechanics";

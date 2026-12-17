@@ -62,6 +62,22 @@ export function corpProgramTrashDefenseSignals(
       "Produce an exact Defense program-trash target from the public encounter or Trace continuation and current legal choice.",
     );
   }
+  const additionalTargets = (ranking?.optionIds ?? []).slice(1).map((id) => {
+    const target = options.find((entry) => entry.id === id);
+    if (!target || typeof target.value !== "string")
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Bind every additional program-trash target to the offered public rig.",
+      );
+    return { optionId: target.id, cardInstanceId: target.value };
+  });
+  if (1 + additionalTargets.length !== context.requiredSelections)
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind the complete mandatory program-trash group.",
+    );
   return [
     {
       kind: "generic",
@@ -85,6 +101,7 @@ export function corpProgramTrashDefenseSignals(
         sourceIceInstanceId: context.sourceIceId,
         selectedOptionId: option.id,
         targetCardInstanceId: option.value,
+        ...(additionalTargets.length ? { additionalTargets } : {}),
       },
     },
   ];

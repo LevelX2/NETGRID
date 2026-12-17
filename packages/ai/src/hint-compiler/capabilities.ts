@@ -101,7 +101,54 @@ export function deriveActionCapabilitySemantics(
       };
     },
   );
+  for (const trigger of entry.planning.engine.lifecycle?.end_of_runner_turn ?? [])
+    if (
+      trigger.capabilityKey &&
+      trigger.mandatory &&
+      trigger.condition?.kind === "runner_is_tagged" &&
+      trigger.effects.some((effect) => effect.kind === "trash_source" && effect.preventable === false)
+    )
+      abilitySemantics.push({
+        capabilityKey: trigger.capabilityKey,
+        effects: [{
+          kind: "delayed_penalty",
+          scope: "runner",
+          timing: "end_of_turn",
+          target: "risk.tagged_unpreventable_source_trash",
+          finite: true,
+        }],
+        conditions: [{ kind: "requires_runner_tagged" }],
+        functionSignals: ["risk.tagged_unpreventable_source_trash"],
+      });
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
+  if (runnerUtility?.kind === "hardware_trash_restricted_run")
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      effects: [
+        { kind: "future_run_effect", scope: "runner", timing: "runner_turn",
+          target: "bank_one_run_action_after_trashing_installed_hardware", amount: 1, finite: true },
+        { kind: "future_encounter_effect", scope: "run_path", timing: "during_run",
+          target: runnerUtility.restriction, finite: true },
+      ],
+      functionSignals: ["run.break_cost_penalty"],
+      conditions: [{ kind: "requires_installed_card" }],
+    });
+  if (runnerUtility?.kind === "end_turn_consecutive_run_pair")
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      costProfile: { credits: runnerUtility.price },
+      effects: [
+        { kind: "future_run_effect", scope: "runner", timing: "end_of_turn",
+          target: "consecutive_no_click_runs", amount: runnerUtility.runCount, finite: true },
+        { kind: "delayed_penalty", scope: "runner", timing: "end_of_turn",
+          target: "next_actions_lost_if_both_runs_succeed", amount: runnerUtility.debtIfBothSuccessful, finite: true },
+        { kind: "delayed_penalty", scope: "runner", timing: "end_of_turn",
+          target: "next_actions_lost_if_any_run_fails", amount: runnerUtility.debtOtherwise, finite: true },
+      ],
+      functionSignals: ["run.end_turn_pair", "risk.future_action_debt"],
+      conditions: [{ kind: "requires_installed_card" }],
+    });
+
   if (runnerUtility?.kind === "add_counters_to_fully_broken_passed_ice") {
     abilitySemantics.push({
       capabilityKey: runnerUtility.capabilityKey,

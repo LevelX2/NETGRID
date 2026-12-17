@@ -115,7 +115,9 @@ unverändert und werden in der Maintenance nebeneinander angezeigt. Im
 einfachen Modus angelegte Profile erhalten derzeit einen automatisch
 erzeugten `local_…`-Anmeldenamen; beim späteren Wechsel zu `protected` ist
 genau dieser in der Maintenance sichtbare Name zu verwenden.
-Das Maintenance-Passwort ist unabhängig von allen Spielerpasswörtern.
+Ein eigenständiges lokales Maintenance-Passwort bleibt vom Spielerpasswort
+getrennt. Bei Wartung mit einer passwortgeschützten Admin-Sitzung gilt
+das Kontopasswort für die Bestätigung sensibler Vorgänge.
 
 Die Maintenance bietet aus `invite_only` beide lokalen Zielmodi an. Für
 `protected` werden ausschließlich aktive Profile mit Passwörtern übermittelt;
@@ -153,8 +155,32 @@ Browseranmeldung. Ein erneuter Bootstrap wird serverseitig abgewiesen.
 ## Einladungen und Resets
 
 Administratoren erzeugen Einladungen und Resetlinks über die Accountoberfläche
-beziehungsweise die geschützten Admin-Endpunkte. Für eine lokale
-Betreiberoperation stehen zusätzlich zur Verfügung:
+beziehungsweise die geschützten Admin-Endpunkte. Auf dem
+[Ubuntu-VPS](linux-release-output.md#anmeldung-und-einladungen) wählt
+der Empfänger den Spielernamen bei der Registrierung. Die Administration
+erstellt beliebig viele unabhängige Einmalcodes ohne vorab reservierte
+Konten. Erst bei erfolgreicher Einlösung werden der Code beansprucht und
+das Konto mit Passwortprüfwert in einer Transaktion gespeichert.
+
+Im Profil `private_internet` gilt für frei wählbare Namen ein unbefristeter
+Einmallink. In `account_registration_invites` bedeutet `expires_at IS NULL`
+unbefristet. Die Umstellung bestehender Tabellen erfordert SQLite mit
+`ALTER COLUMN expires_at DROP NOT NULL` (geprüft mit SQLite 3.54.1).
+Nur noch gültige offene Einladungen verlieren ihre Frist. ID, HMAC und
+Erstellungszeit bleiben erhalten. Die private Notiz steht in `admin_note`.
+Die Einlösung setzt `used_at` nur bei noch gültigem Link und verknüpft
+das neue Konto über `redeemed_by_account_id`.
+
+`GET /api/account/admin/invites` liefert dem angemeldeten Administrator
+nur eigene Einladungen ohne Rohwerte oder Hashes. Änderungen über
+`POST /api/account/admin/invites/<inviteId>/{block,unblock,delete}`
+prüfen Rolle, Origin, CSRF, Eigentümer und `expectedStatus`. Bei einem
+zwischenzeitlichen Statuswechsel die Übersicht nach HTTP 409 neu laden.
+Eine Löschung erfordert zusätzlich `confirmDelete: true`. So kann die
+Löschung eines offenen Links kein inzwischen registriertes Konto entfernen.
+Administratorkonten sind von diesen Aktionen ausgenommen.
+
+Für den lokalen Betrieb mit vorgegebenem Namen gibt es zusätzlich diese Befehle
 
 ```powershell
 corepack pnpm account:auth -- invite runner1 "Runner Eins"
@@ -162,13 +188,14 @@ corepack pnpm account:auth -- reset runner1
 ```
 
 Der jeweilige Rohwert wird genau einmal auf der Konsole ausgegeben. In SQLite
-liegt nur sein HMAC-Hash. Ein Invite ist standardmäßig 72 Stunden, ein Reset
-2 Stunden gültig und kann atomar nur einmal beansprucht werden.
+liegt nur sein HMAC-Hash. Für die lokale Einladung mit vorgegebenem Namen
+gelten standardmäßig 72 Stunden, für einen Reset 2 Stunden. Beide lassen
+sich nur einmal einlösen.
 
 ## Sicherheitsverhalten
 
-- Keine Registrierung im Deploymentprofil `private_internet` und keine
-  E-Mail-Erhebung in dieser Stufe.
+- Im Deploymentprofil `private_internet` ist die Registrierung nur mit
+  gültiger Einladung möglich. Eine E-Mail-Adresse ist nicht erforderlich.
 - Browser erhalten den Session-Rohwert ausschließlich als `HttpOnly`-Cookie.
 - Login-, Invite- und Resetmutationen verlangen eine erlaubte Origin;
   eingeloggte Mutationen zusätzlich `X-NETGRID-CSRF`.
@@ -188,7 +215,7 @@ Vor einer SQLite-Schemamigration erzeugt die autoritative Storage-Kette ein
 Backup im konfigurierten Backupverzeichnis. Für manuelle Sicherung und Restore
 gelten dieselben konsistenten SQLite-Regeln wie im Storage-Runbook; die Tabellen
 `accounts`, `account_password_credentials`, `account_sessions`,
-`account_invites`, `account_reset_tokens`, `account_decks`,
+`account_invites`, `account_registration_invites`, `account_reset_tokens`, `account_decks`,
 `account_match_participants`, `account_game_results` und
 `account_series_results` müssen gemeinsam gesichert werden.
 

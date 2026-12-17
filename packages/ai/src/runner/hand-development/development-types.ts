@@ -71,7 +71,7 @@ export type RunnerDevelopmentSignal = (
   developmentFundingMilestone?: RunnerDevelopmentFundingMilestone;
   fundingRouteActionIds?: string[];
   fundingRouteAssessment?: RunnerFundingRouteAssessment;
-  priorityClass: "P3" | "P4" | "P5" | "P6";
+  priorityClass: "P2" | "P3" | "P4" | "P5" | "P6";
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];

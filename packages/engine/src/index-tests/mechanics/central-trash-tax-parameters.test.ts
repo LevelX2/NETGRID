@@ -63,7 +63,9 @@ it.each(combinations)(
           ? {
               ...impl,
               modifiers: impl.modifiers!.map((m) =>
-                m.kind === "trash_cost"
+                m.kind === "trash_cost" &&
+                m.sourceZone === "corp_root" &&
+                m.sameServerAsSource
                   ? { ...m, ...parameters, amount: 3 }
                   : m,
               ),

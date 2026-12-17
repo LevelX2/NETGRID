@@ -298,6 +298,8 @@ export type RunFlowHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction?: LegalAction,
+      visibility?: "preserve" | "overwrite",
+      attribution?: "direct" | "rule",
     ) => void;
     trashRunnerInstalledCardToHeap: (
       state: GameState,
@@ -307,6 +309,7 @@ export type RunFlowHost = {
     trashRunnerInstalledProgram: (
       state: GameState,
       cardId: CardInstanceId,
+      actor?: Side | "system",
     ) => void;
     cleanupEmptyRemotes: (state: GameState) => void;
     ensureSpecialZones: (state: GameState) => void;
@@ -339,6 +342,8 @@ export type RunFlowHost = {
       baseCost: number,
       subroutineCount?: number,
       breakerId?: CardInstanceId,
+      subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
+      subroutineIndexes?: readonly number[],
     ) => ReturnType<
       RunnerEncounterActionHost["costs"]["breakSubroutineCostBreakdown"]
     >;
@@ -408,6 +413,7 @@ export type RunFlowHost = {
     resumePaidRunnerBreakerAction: (
       state: GameState,
       legalAction: LegalAction,
+      countertrace?: { preventedSubroutineIndex?: number },
     ) => void;
   };
 };

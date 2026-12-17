@@ -1,0 +1,90 @@
+import { addRezzedCorpRootForTest } from "../test-fixtures/index-test-helpers";
+import { applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
+import { expect, it } from "vitest";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../index";
+import { previewResourceControlDice, resourceControlFixture, runResourceControlDraw, taggedResourceControlFixture } from "../../../../tests/cards/resource-control/fixture";
+import { projectLegalActionTransitionForQuote } from "../game/action-quote-projection";
+import { RandomPurposeCode, type GameState } from "@netgrid/shared";
+
+const dice = (state: GameState) => state.eventLog.flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+  .filter((e) => e.reason === "resource_control_runner_draw_die");
+function replay(before: GameState, end: GameState) {
+  expect(validateGameState(end).ok).toBe(true);
+  expect(replayEvents(before, end.eventLog.slice(before.eventLog.length)).actualFinalStateHash).toBe(hashState(end));
+}
+it.each([1, 3])("rolls once per actual draw and each of two active sources, with %i available cards", (remaining) => {
+  let selected: ReturnType<typeof resourceControlFixture> | undefined;
+  for (let n = 0; n < 50; n++) {
+    const f = resourceControlFixture({ copies: 2, remaining, seed: String(n) });
+    const planned = previewResourceControlDice(f, remaining);
+    if (planned.includes(1) && (remaining === 1 || planned.includes(2))) { selected = f; break; }
+  }
+  const f = selected!;
+  expect(f).toBeDefined();
+  const expected = previewResourceControlDice(f, remaining);
+  const end = runResourceControlDraw(f);
+  expect(end.runner.stack).toHaveLength(0);
+  expect(end.pendingChoice).toBeUndefined();
+  expect(dice(end).map((e) => e.dieRoll)).toEqual(expected);
+  expect(end.randomCounter - f.state.randomCounter).toBe(remaining * 2);
+  expect(end.randomDrawRecords.slice(f.state.randomCounter).every((record) => record.purpose[0] === RandomPurposeCode.ResourceControlDrawDie)).toBe(true);
+  expect(end.corp.credits).toBe(f.state.corp.credits + expected.filter((r) => r === 1).length);
+  replay(f.state, end);
+});
+
+it("a tagged 2 suspends before the next actual draw and shows no Grip targets to the Corp", () => {
+  const { state, offered, next, planned, option } = taggedResourceControlFixture();
+  const selected = offered.pendingChoice!;
+  expect(selected).toMatchObject({ side: "runner", visibility: "hidden_info_barrier", presentationKey: "resource_control_discard" });
+  expect(offered.runnerDrawSequence?.drawnCardIds).toHaveLength(1);
+  expect(getPlayerView(offered, "corp").pendingChoice?.options ?? []).toHaveLength(0);
+  expect(dice(offered).map((e) => e.dieRoll)).toEqual([2]);
+  const supposed = getLegalActions(offered, "runner").find((a) => a.type === "resolve_choice")!;
+  expect(applyAction(offered, {
+    matchId: offered.matchId, side: "runner", actionId: supposed.actionId, clientKnownStateVersion: offered.stateVersion - 1,
+    selectedChoices: { choiceId: selected.choiceId, selectedOptionIds: [option] },
+  }).ok).toBe(false);
+  expect(next.runner.heap).toContain(state.runner.grip[0]);
+  expect(next.pendingChoice).toBeUndefined();
+  expect(next.runnerDrawSequence).toBeUndefined();
+  expect(dice(next).map((e) => e.dieRoll)).toEqual(planned);
+  expect(next.randomCounter - state.randomCounter).toBe(3);
+  replay(state, next);
+});
+
+it("does not roll for an unrezzed source or predict actual private dice in a projection", () => {
+  const f = resourceControlFixture();
+  const action = getLegalActions(f.state, "runner").find((a) => a.type === "play_event" && a.source === f.event)!;
+  const quoted = projectLegalActionTransitionForQuote(f.state, action);
+  expect(quoted.state.randomCounter).toBe(f.state.randomCounter);
+  expect(quoted.state.runnerDrawSequence?.resourceControlSources).toEqual(f.sources);
+  expect(dice(quoted.state)).toHaveLength(0);
+  f.state.cardInstances[f.sources[0]!]!.rezzed = false;
+  const unguarded = runResourceControlDraw(f);
+  expect(dice(unguarded)).toHaveLength(0);
+  expect(unguarded.randomCounter).toBe(f.state.randomCounter);
+  replay(f.state, unguarded);
+});
+
+
+it("checks the tag after the earlier City Surveillance decision on the same actual draw", () => {
+  let selected: ReturnType<typeof resourceControlFixture> | undefined;
+  for (let n = 0; n < 50; n++) {
+    const f = resourceControlFixture({ seed: String(n), remaining: 1 });
+    if (previewResourceControlDice(f, 1)[0] === 2) { selected = f; break; }
+  }
+  expect(selected).toBeDefined();
+  const f = selected!;
+  addRezzedCorpRootForTest(f.state, 525, "r2", "city-surveillance-before-resource");
+  const offered = runResourceControlDraw(f);
+  expect(offered.pendingChoice!.options.map((entry) => entry.id)).toContain("take_tag");
+  expect(dice(offered)).toHaveLength(0);
+  const draw = applyChoice(offered, "runner", "take_tag");
+  expect(draw.runner.tags).toBe(1);
+  expect(draw.runnerDrawSequence?.drawnCardIds).toHaveLength(1);
+  expect(draw.pendingChoice!.presentationKey).toBe("resource_control_discard");
+  expect(dice(draw).map((receipt) => receipt.dieRoll)).toEqual([2]);
+  const ended = applyChoice(draw, "runner", draw.pendingChoice!.options[0]!.id);
+  expect(ended.runnerDrawSequence).toBeUndefined();
+  replay(f.state, ended);
+});

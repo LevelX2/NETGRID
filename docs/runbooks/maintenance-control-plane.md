@@ -1,11 +1,24 @@
 # Maintenance-Control-Plane betreiben
 
-Stand: 2026-12-04  
+Stand: 2026-12-16  
 Status: verbindlicher ARC-001-Betriebspfad
 
 ## Zweck
 
-Dieses Runbook beschreibt Bootstrap, Anmeldung, Passwortänderung, Reset und HTTPS-Bereitstellung der NETGRID-Maintenance-Control-Plane. Maintenance-Authentifizierung ist eigenständig; Match-, Join-, Session- und Reconnect-Tokens sind keine Adminberechtigung.
+Dieses Runbook beschreibt Bootstrap, Anmeldung, Passwortänderung, Reset und HTTPS-Bereitstellung der NETGRID-Maintenance-Control-Plane. Match-, Join- und Reconnect-Tokens erteilen keine Adminrechte.
+
+Für den [Linux-Spielserver](linux-release-output.md#anmeldung-und-einladungen)
+mit gemeinsamer HTTPS-Origin gilt die passwortgeschützte NETGRID-Adminsitzung.
+Anmeldung und Abmeldung gehören zum Spielerkonto. Ein separates
+Wartungspasswort ist dort deaktiviert. Der Bereich Spielerzugänge zeigt
+Konten und Einladungen. Lokale Profilwechsel, Kartenbildverwaltung und
+private Replay-Nachweise sind an die lokale Umgebung gebunden.
+
+Lokal kann eine passwortgeschützte Admin-Sitzung am zulässigen
+Wartungszugang ebenfalls verwendet werden. Die Auswahl eines einfachen
+Profils genügt nicht. Die folgenden Schritte für ein separates Passwort
+betreffen den eigenständigen Wartungszugang einschließlich Installationen
+mit eigener Admin-Origin.
 
 ## Sichere Defaults
 

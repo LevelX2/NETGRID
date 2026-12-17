@@ -1,3 +1,4 @@
+import { totalPublicRunnerIcebreakerCounters } from "../../ability-engine/public-runner-icebreaker-counters";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -25,6 +26,7 @@ type RestrictedHostedCreditPaymentOptions = {
   breakerId?: CardInstanceId | undefined;
   accessedCardId?: CardInstanceId | undefined;
   installCardType?: CardDefinition["type"] | undefined;
+  installTargetDefinition?: CardDefinition | undefined;
 };
 
 export type RunDurationPaymentHost = {
@@ -650,10 +652,24 @@ export function recordRunnerRunCreditSpend(
   };
 }
 
-export function runJackOutAdditionalCost(run: ActiveRun): number {
+export function runJackOutAdditionalCost(
+  run: ActiveRun,
+  state?: GameState,
+): number {
+  const scale = run.jackOutRipMultiplierForRun;
+  if (
+    scale !== undefined &&
+    (!Number.isSafeInteger(scale) ||
+      scale <= 0 ||
+      state?.run?.runId !== run.runId)
+  )
+    throw Error("run_jack_out_rip_quote_unbound");
   return (
     Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) +
-    (run.activeIceProgramTrashSourceIceId ? 1 : 0)
+    (run.activeIceProgramTrashSourceIceId ? 1 : 0) +
+    (scale !== undefined && state
+      ? scale * totalPublicRunnerIcebreakerCounters(state, "rip")
+      : 0)
   );
 }
 
@@ -923,7 +939,15 @@ function restrictedHostedCreditSourceMatchesUse(
     )
       return false;
     const breakerDefinition = definitionFor(state, breakerId);
-    if (!cardHasSubtype(breakerDefinition, "icebreaker")) return false;
+    if (
+      !cardHasSubtype(breakerDefinition, "icebreaker") &&
+      !(
+        cardHasSubtype(definition, "stealth") &&
+        cardImplementationForDefinitionId(breakerDefinition.id)
+          ?.runnerUtilityLongtail?.kind === "strength_bound_stealth_bypass"
+      )
+    )
+      return false;
     if (
       source.requireHostedBreakerForIcebreakerUse &&
       state.cardInstances[breakerId]?.hostedOn !== cardId
@@ -951,6 +975,14 @@ function restrictedHostedCreditSourceMatchesUse(
       state.activeSide === "runner"
     );
   if (use === "install_programs") return options.installCardType === "program";
+  if (use === "install_hardware")
+    return options.installTargetDefinition?.type === "hardware";
+  if (use === "install_decks")
+    return (
+      options.installTargetDefinition?.type === "hardware" &&
+      cardImplementationForDefinitionId(options.installTargetDefinition.id)
+        ?.hardwareDeck === true
+    );
   return (
     use === "increase_link" || use === "remove_tags" || use === "play_events"
   );

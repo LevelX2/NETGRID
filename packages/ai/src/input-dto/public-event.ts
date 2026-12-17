@@ -53,6 +53,7 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "choiceVisibility",
   "redactedKind",
   "hiddenResourceSlotId",
+  "concealedRunnerResourceExposed",
   "hiddenRunnerResourceInstall",
   "hiddenRunnerResourceRevealed",
   "runnerCostPenaltySupportWindowOpened",
@@ -60,6 +61,8 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "runnerCostPenaltySupportOriginalActionId",
   "hiddenZoneAction",
   "privateLookZone",
+  "runnerPileShuffled",
+  "runnerPileShuffleCount",
   "privateLookCount",
   "knownHqCardCount",
   "knownRndCardCount",
@@ -360,6 +363,16 @@ function sanitizePublicPayload(
     if (!Array.isArray(ids) || !ids.every(isCardDefinitionId))
       throw new Error("invalid_private_look_definition_ids");
     result[privateLookDefinitionsKey] = [...ids];
+  }
+  if (
+    side === "runner" &&
+    payload.actor === "runner" &&
+    payload.hiddenZoneAction === "p3_33_private_look" &&
+    payload.privateLookZone === "runner_stack" &&
+    isCardDefinitionId(payload.knownRunnerStackTopDefinitionId)
+  ) {
+    result.knownRunnerStackTopDefinitionId =
+      payload.knownRunnerStackTopDefinitionId;
   }
   for (const key of PUBLIC_PAYLOAD_STRING_ARRAY_KEYS) {
     const value = sanitizeStringArray(payload[key]);

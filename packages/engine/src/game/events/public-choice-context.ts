@@ -270,6 +270,7 @@ export function applyPublicChoiceContext(
       "accessedFromZone",
       "ambushPaymentAmount",
       "ambushPaidCost",
+      "ambushPaidDamage",
       "ambushPaymentDeclined",
       "hiddenResourcePostMeatDamageDecision",
       "discardedHqCount",

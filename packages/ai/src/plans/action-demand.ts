@@ -21,6 +21,7 @@ export type ActionDemandRestriction =
   | "unrestricted"
   | "install_only"
   | "program_install_only"
+  | "hardware_install_only"
   | "run_only";
 export type ActionDemandPurpose =
   | "current_score_closeout"

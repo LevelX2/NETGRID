@@ -2,7 +2,8 @@
 
 import { CARD_SIZE_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import {
-  CARD_SCALE_DEFAULT_PERCENT,
+  DEFAULT_SCALE_SETTINGS,
+  DEFAULT_ADAPTIVE_MINIMUM,
   CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
   normalizeCardScalePercent,
   scalableZones,
@@ -15,26 +16,23 @@ import {
   usePreferenceFieldSetters,
 } from "../settings/usePersistentPreference";
 
-const DEFAULT_SCALE_SETTINGS = {
-  minimums: {} as ScaleMinimums,
-  tooltipPercent: CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
-  handPercent: CARD_SCALE_DEFAULT_PERCENT,
-  archivePercent: CARD_SCALE_DEFAULT_PERCENT,
-  zonePercent: CARD_SCALE_DEFAULT_PERCENT,
-  boardPercent: CARD_SCALE_DEFAULT_PERCENT,
-  rigPercent: CARD_SCALE_DEFAULT_PERCENT,
-  specialZonePercent: CARD_SCALE_DEFAULT_PERCENT,
-};
-
-function parseScaleSettings(raw: string) {
+export function parseScaleSettings(raw: string) {
   const parsed = parsePreferenceObject(raw);
   const minimums: ScaleMinimums = {};
+  const rig = parsed.rigPercent ?? parsed.opponentPercent;
   for (const zone of scalableZones) {
+    if (
+      (zone === "boardPercent" && parsed.boardPercent === undefined) ||
+      (zone === "rigPercent" && rig === undefined)
+    ) {
+      minimums[zone] = DEFAULT_ADAPTIVE_MINIMUM;
+      continue;
+    }
     const low = (parsed.minimums as ScaleMinimums | undefined)?.[zone];
     if (typeof low === "number" && Number.isFinite(low))
       minimums[zone] = Math.min(
         normalizeCardScalePercent(low),
-        normalizeCardScalePercent(parsed[zone]),
+        normalizeCardScalePercent(zone === "rigPercent" ? rig : parsed[zone]),
       );
   }
   return {
@@ -47,9 +45,11 @@ function parseScaleSettings(raw: string) {
       parsed.archivePercent ?? parsed.zonePercent,
     ),
     zonePercent: normalizeCardScalePercent(parsed.zonePercent),
-    boardPercent: normalizeCardScalePercent(parsed.boardPercent),
+    boardPercent: normalizeCardScalePercent(
+      parsed.boardPercent ?? DEFAULT_SCALE_SETTINGS.boardPercent,
+    ),
     rigPercent: normalizeCardScalePercent(
-      parsed.rigPercent ?? parsed.opponentPercent,
+      rig ?? DEFAULT_SCALE_SETTINGS.rigPercent,
     ),
     specialZonePercent: normalizeCardScalePercent(parsed.specialZonePercent),
   };

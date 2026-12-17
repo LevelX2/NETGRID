@@ -20,7 +20,7 @@ import { counterAmountMeetsThreshold } from "../counters/counter-thresholds";
 import {
   appendPublicCounterMutation,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 import type {
   ActiveRun,
   SuccessfulRunFollowupExecutionResult,
@@ -430,7 +430,10 @@ export function resolveSuccessfulRunFortCounterExpose(
 }
 
 export function trashTemporaryEncounterIce(
-  host: SuccessfulRunInterventionHost,
+  host: {
+    state: GameState;
+    zones: Pick<SuccessfulRunInterventionHost["zones"], "removeFromAllZones">;
+  },
   temporaryIceId: CardInstanceId,
   legalAction?: LegalAction,
 ): boolean {

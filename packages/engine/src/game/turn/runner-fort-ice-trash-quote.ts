@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import {
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
   type CardDefinition,
@@ -97,7 +98,7 @@ function runnerFortIceTrashQuote(
       const card = state.cardInstances[id];
       if (!card)
         throw new Error("runner_fort_ice_trash_quote_missing_ice_instance");
-      return card.rezzed === true;
+      return card.rezzed === true && !runnerTrashBlockedInFort(state, id);
     }).length,
     runnerFortIceTrashTagsAdded: tags,
   };

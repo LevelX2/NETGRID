@@ -48,10 +48,19 @@ export type CardEffectExecutionContext = {
     kind: "standard" | "temporary_grant",
   ) => CardEffectCreditGainResult;
   grantSourceBoundActions?: (side: Side, amount: number) => number;
+  forgoRunnerActions?: (amount: number) => ResolvedGameEffect[];
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
-  drawCards?: (side: Side, amount: number) => CardEffectDrawCardsResult;
+  drawCards?: (
+    side: Side,
+    amount: number,
+    deckEnd?: "bottom",
+  ) => CardEffectDrawCardsResult;
   discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
+  startMatchedHandDiscard?: (maximum: number) => void;
+  startNegotiatedExchange?: (
+    effect: import("./definition-types").NegotiatedExchangeEffectImplementation,
+  ) => void;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
@@ -68,7 +77,7 @@ export type CardEffectExecutionContext = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
     >,
     amount: number,
   ) => CardEffectCounterResult;
@@ -128,23 +137,39 @@ export type CardEffectExecutionContext = {
     retainCostPerCard: number,
   ) => CardEffectHiddenInfoResult;
   startDerezRezzedBlackIceChoice?: () => CardEffectHiddenInfoResult;
+  startRunnerHardwareInstallBundle?: (
+    limit: number,
+    singleInstallDiscount: number,
+  ) => void;
   startRunnerProgramInstallActionBundle?: (
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
+  chosenRunIceStrengthSubtype?: () => "code_gate" | "wall" | undefined;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;
+  shuffleRunnerPile?: (pile: "stack" | "heap") => CardEffectHiddenInfoResult;
   startPrivateLook?: (
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  startRunnerTemporaryConnectionChoice?: () => CardEffectHiddenInfoResult;
+  startRunnerUninstallForStackInstall?: () => CardEffectHiddenInfoResult;
+  startBadPublicityTrade?: (
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
+  exposeConcealedRunnerResource?: () => CardEffectHiddenInfoResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",
   ) => CardEffectHiddenInfoResult;
   startExposeInstalledCards?: (
     min: number,
     max: number,
-    scope?: "any_installed" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "single_data_fort"
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachFort?: () => CardEffectHiddenInfoResult;
   startShowHqAgendasForCredits?: (
@@ -159,6 +184,8 @@ export type CardEffectExecutionContext = {
     shuffleAfterwards: true,
     optional?: true,
     installFoundCard?: true,
+    selectionCount?: number,
+    distinctTitleLimit?: number,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip?: () => CardEffectHiddenInfoResult;
   moveTopHostedProgramToGrip?: () => CardEffectHiddenInfoResult;
@@ -294,6 +321,7 @@ export type CardEffectCounterResult = {
     | "puzzle"
     | "acid"
     | "leech"
+    | "quality"
     | "pipe"
   >;
   countersAfter: number;
@@ -332,29 +360,46 @@ export type CardEffectMakeRunOptions = {
     "hq" | "rd" | "archives"
   >[];
   encounterIceStrengthDelta?: number;
+  encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
+  ignoreApSubroutinesAndNetCoreDamage?: true;
   accessCount?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
+  /** In-play Cyberpunk count at the start of the matching central breach. */
+  cyberpunkBreach?: { accessSubtype: "cop" | "tech" };
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"
+    | "private_hq_operation_review"
     | "archives_faceup_to_rd"
     | "trash_rezzed_ice_on_fort_and_tag_runner"
     | "runner_gain_agenda_point"
-    | "reveal_rd_until_agenda_store_in_hq";
+    | "reveal_rd_until_agenda_store_in_hq"
+    | "reduce_fort_ice_strength_for_turn";
+  runnerCreditRepaymentAtRunEnd?: {
+    credits: number;
+    unpreventableMeatDamage: number;
+  };
+  successfulRunFortIceStrengthReduction?: { serverId: "rd"; amount: number };
   conditionalAccessBonus?: {
     kind: "no_noisy_icebreaker_or_trace" | "runner_overloaded_before_success";
     amount: number;
   };
   corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
+  crewOccurrencePayout?: {
+    creditsPerResource: number;
+    eligibleResourceSubtypes: readonly ("media" | "rockerboy")[];
+  };
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
-  successfulRunReturnHeapHardwareIfStrained?: true;
+  successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
   successfulRunReturnSparePart?: true;
   successfulRunRequiresCorpCredits?: boolean;
@@ -363,6 +408,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;
+  lockChosenIceRezForRun?: true;
   runTraceLinkBonus?: number;
   runTemporaryCredits?: {
     side: "runner";

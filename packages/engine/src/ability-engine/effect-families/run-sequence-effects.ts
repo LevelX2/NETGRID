@@ -16,46 +16,6 @@ export function executeRunSequenceEffect(
   } = runtime;
 
   switch (effect.kind) {
-    case "install_corp_root_from_faceup_archives": {
-      if (
-        effect.installPayment !== "normal" ||
-        effect.optionalRez !== "normal" ||
-        effect.allowedTypes.join(",") !== "asset,upgrade" ||
-        effect.visibility !== "private_to_side" ||
-        !context.installCorpRootFromFaceupArchives
-      )
-        throw new Error(
-          "ARCHIVES_INSTALL_EFFECT: Der normale Installationsvertrag fehlt.",
-        );
-      const result = context.installCorpRootFromFaceupArchives();
-      mergePublicPayload(publicPayload, result.publicPayload);
-      return true;
-    }
-    case "start_runner_program_install_action_bundle": {
-      assertPublicVisibility(
-        "start_runner_program_install_action_bundle",
-        effect.visibility,
-      );
-      if (
-        effect.actionCount !== 5 ||
-        effect.temporaryCredit !== 1 ||
-        effect.allowedActionKind !== "install_program" ||
-        effect.mayStopEarly !== true
-      )
-        throw new Error(
-          "start_runner_program_install_action_bundle supports only the Valu-Pak profile.",
-        );
-      if (!context.startRunnerProgramInstallActionBundle)
-        throw new Error(
-          "start_runner_program_install_action_bundle requires a restricted-action context.",
-        );
-      const result = context.startRunnerProgramInstallActionBundle(
-        effect.actionCount,
-        effect.temporaryCredit,
-      );
-      mergePublicPayload(publicPayload, result.publicPayload);
-      return true;
-    }
     case "make_run": {
       assertPublicVisibility("make_run", effect.visibility);
       if (!context.startRun)
@@ -85,10 +45,10 @@ export function executeRunSequenceEffect(
       if (
         effect.encounterIceStrengthDelta !== undefined &&
         (!Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
-          effect.encounterIceStrengthDelta >= 0)
+          effect.encounterIceStrengthDelta === 0)
       )
         throw new Error(
-          "make_run encounter strength delta must be a negative integer.",
+          "make_run encounter strength delta must be a nonzero safe integer.",
         );
       if (
         effect.successfulRunRdTopReorderCount !== undefined &&
@@ -102,15 +62,60 @@ export function executeRunSequenceEffect(
           effect.successfulRunBeforeAccessCreditGain < 0)
       )
         throw Error("RUN_BEFORE_ACCESS_CREDIT_AMOUNT_INVALID");
+      if (
+        effect.cyberpunkBreach &&
+        (effect.target.kind !== "central_server" ||
+          (serverId !== "hq" && serverId !== "rd") ||
+          effect.accessServerOverride !== undefined ||
+          effect.freeTrashAccessZones !== undefined ||
+          effect.cyberpunkBreach.accessSubtype !==
+            (serverId === "hq" ? "cop" : "tech"))
+      )
+        throw Error("cyberpunk_breach_contract_invalid");
+      const chosenBaseStrengthSubtype =
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype
+          ? context.chosenRunIceStrengthSubtype?.()
+          : undefined;
+      if (
+        effect.setEncounterIceBaseStrengthToZeroForChosenSubtype &&
+        (effect.encounterIceStrengthDelta !== undefined ||
+          (chosenBaseStrengthSubtype !== "code_gate" &&
+            chosenBaseStrengthSubtype !== "wall"))
+      )
+        throw Error("run_ice_base_strength_subtype_unbound");
+      const repayment = effect.runnerCreditRepaymentAtRunEnd;
+      if (
+        repayment &&
+        (!Number.isSafeInteger(repayment.credits) ||
+          repayment.credits <= 0 ||
+          !Number.isSafeInteger(repayment.unpreventableMeatDamage) ||
+          repayment.unpreventableMeatDamage < 0)
+      )
+        throw Error("run_credit_repayment_contract_invalid");
+      if (effect.successfulRunArchiveService && (serverId !== "archives" ||
+        effect.target.kind !== "central_server" || effect.accessServerOverride ||
+        effect.successfulRunAccessReplacement || effect.successfulRunServerOverride))
+        throw Error("archive_service_run_contract_invalid");
       const runResult = context.startRun(serverId, {
+        ...(effect.successfulRunArchiveService ? { successfulRunArchiveService:effect.successfulRunArchiveService } : {}),
+        ...(repayment ? { runnerCreditRepaymentAtRunEnd: repayment } : {}),
+        ...(effect.ignoreApSubroutinesAndNetCoreDamage
+          ? { ignoreApSubroutinesAndNetCoreDamage: true as const }
+          : {}),
+        ...(effect.cyberpunkBreach
+          ? { cyberpunkBreach: effect.cyberpunkBreach }
+          : {}),
         ...(effect.successfulRunBeforeAccessCreditGain !== undefined
           ? {
               successfulRunBeforeAccessCreditGain:
                 effect.successfulRunBeforeAccessCreditGain,
             }
           : {}),
-        ...(effect.successfulRunReturnHeapHardwareIfStrained
-          ? { successfulRunReturnHeapHardwareIfStrained: true as const }
+        ...(effect.successfulRunHardwareInstallMaxCost !== undefined
+          ? {
+              successfulRunHardwareInstallMaxCost:
+                effect.successfulRunHardwareInstallMaxCost,
+            }
           : {}),
         ...(effect.lockSparePartOnRun
           ? { lockSparePartOnRun: true as const }
@@ -129,6 +134,9 @@ export function executeRunSequenceEffect(
           : {}),
         ...(effect.successfulRunAllowedServers
           ? { successfulRunAllowedServers: effect.successfulRunAllowedServers }
+          : {}),
+        ...(chosenBaseStrengthSubtype
+          ? { encounterIceBaseStrengthZeroSubtype: chosenBaseStrengthSubtype }
           : {}),
         ...(effect.encounterIceStrengthDelta !== undefined
           ? { encounterIceStrengthDelta: effect.encounterIceStrengthDelta }
@@ -151,6 +159,12 @@ export function executeRunSequenceEffect(
               successfulRunServerOverride: effect.successfulRunServerOverride,
             }
           : {}),
+        ...(effect.successfulRunFortIceStrengthReduction
+          ? {
+              successfulRunFortIceStrengthReduction:
+                effect.successfulRunFortIceStrengthReduction,
+            }
+          : {}),
         ...(effect.successfulRunAccessReplacement
           ? {
               successfulRunAccessReplacement:
@@ -159,6 +173,9 @@ export function executeRunSequenceEffect(
           : {}),
         ...(effect.conditionalAccessBonus !== undefined
           ? { conditionalAccessBonus: effect.conditionalAccessBonus }
+          : {}),
+        ...(effect.crewOccurrencePayout
+          ? { crewOccurrencePayout: effect.crewOccurrencePayout }
           : {}),
         ...(effect.corpRezCostSurcharge !== undefined
           ? { corpRezCostSurcharge: effect.corpRezCostSurcharge }
@@ -195,6 +212,9 @@ export function executeRunSequenceEffect(
           : {}),
         ...(effect.followupRunOnEnd
           ? { followupRunOnEnd: effect.followupRunOnEnd }
+          : {}),
+        ...(effect.lockChosenIceRezForRun
+          ? { lockChosenIceRezForRun: true as const }
           : {}),
         ...(effect.bypassFirstIce !== undefined
           ? { bypassFirstIce: effect.bypassFirstIce }

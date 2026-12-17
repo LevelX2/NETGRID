@@ -178,8 +178,16 @@ export function openMatchConnection(
       }),
     );
   };
-  socket.onclose = () => {
+  socket.onclose = (event) => {
     if (disposed) return;
+    if (
+      event?.code === 4001 &&
+      document.documentElement.dataset.netgridAccountRequired === "true"
+    ) {
+      disposed = true;
+      window.location.replace("/");
+      return;
+    }
     fail();
     disposed = true;
   };

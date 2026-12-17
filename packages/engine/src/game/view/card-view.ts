@@ -1,3 +1,17 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
+import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
+export {
+  isConcealedRunnerResource,
+  resolveHiddenRunnerResourceSlot,
+} from "../../mechanics/concealed-runner-resource-state";
+import {
+  projectedIceSubtypeSet,
+  filterIceStrengthIncrease,
+} from "../../ability-engine/encounter-rolled-ice-subtype";
+import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
+import { runnerAgendaSubtypeBonus } from "../install/runner-agenda-subtype-license";
+import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { corpStartIncomeQuote } from "./corp-start-income-quote";
 import { runnerEncounterStrength } from "./runner-encounter-strength";
@@ -18,7 +32,6 @@ import { resolvedDefinitionFor as effectiveDefinitionFor } from "../state/card-s
 import {
   hiddenRunnerResourceSlotId,
   hiddenVisibleCardId,
-  runnerResourceDefinitionCanBeConcealed,
 } from "./hidden-card-slot";
 export { hiddenRunnerResourceSlotId } from "./hidden-card-slot";
 // ARCH-6 read-only View-Helfer.
@@ -178,7 +191,9 @@ function visibleKnownCardWithReferenceViewer(
           icebreakerStrengthModifierFromDeclarativeCounters(state, id) +
           temporaryBreakerStrengthBonusUntilEndOfTurn(state, id) +
           runRemainderStrengthBonus -
-          breakerStrengthPenaltyCounterAmount(instance)
+          breakerStrengthPenaltyCounterAmount(instance) +
+          Math.max(0, instance.counters?.breaker_strength_bonus ?? 0) +
+          Math.max(0, instance.counters?.hack ?? 0)
       : undefined;
   const conditionalStrength =
     visibleStrength !== undefined &&
@@ -620,8 +635,20 @@ function counterDisplaysForKnownCard(
     ...(restrictedPoolCounterDisplays(state, id, definition, instance) ?? []),
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
+    ...bugCounterDisplays(instance),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
   ];
+}
+
+function bugCounterDisplays(instance: CardInstance) {
+  return singleCounterDisplay(instance.counters?.bug, {
+    id: "bug",
+    displayKind: "virus",
+    label: "Bugmarker",
+    ariaLabelName: "Bugmarker",
+    counterType: "bug",
+    usageHint: "status_marker",
+  });
 }
 
 function counterDisplaysForHiddenCorpRootCard(
@@ -738,7 +765,9 @@ function restrictedPoolCounterDisplays(
     : restrictedPoolDisplayLabel(restrictedSource?.usableFor ?? []);
   return [
     {
-      id: traceCounterAsset ? "trace_bit_counter_pool_asset" : "restricted_pool",
+      id: traceCounterAsset
+        ? "trace_bit_counter_pool_asset"
+        : "restricted_pool",
       amount,
       displayKind: "restricted_pool",
       label,
@@ -828,6 +857,7 @@ function restrictedPoolDisplayLabel(
   uses: readonly RestrictedHostedCreditUse[],
 ): string {
   if (uses.includes("increase_link")) return "Link-Bits";
+  if (uses.includes("install_decks")) return "Deck-Installations-Bits";
   if (uses.includes("install_programs")) return "Installations-Bits";
   if (uses.includes("remove_tags")) return "Tag-Entfernungs-Bits";
   if (uses.includes("normal_maintenance")) return "Wartungs-Bits";
@@ -1012,6 +1042,38 @@ function specialCounterDisplays(
       counterType: "power",
       usageHint: "status_marker",
     }),
+    ...singleCounterDisplay(counters.partition, {
+      id: "partition",
+      displayKind: "generic_counter",
+      label: "Partition counter",
+      ariaLabelName: "Partition counter",
+      counterType: "partition",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.obsolescence, {
+      id: "obsolescence",
+      displayKind: "generic_counter",
+      label: "Obsolescence counter",
+      ariaLabelName: "Obsolescence counter",
+      counterType: "obsolescence",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.tangle, {
+      id: "tangle",
+      displayKind: "generic_counter",
+      label: "Tangle counter",
+      ariaLabelName: "Tangle counter",
+      counterType: "tangle",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.yank, {
+      id: "yank",
+      displayKind: "generic_counter",
+      label: "Yank counter",
+      ariaLabelName: "Yank counter",
+      counterType: "yank",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.doppelganger, {
       id: "doppelganger",
       displayKind: "generic_counter",
@@ -1038,14 +1100,20 @@ function specialCounterDisplays(
         usageHint: "status_marker",
       }),
     ),
-    ...([
-      ["term", "Term-Marker", "status_marker"],
-      ["kludge", "Kludge-Marker", "status_marker"],
-      ["drip", "Drip-Counter", "status_marker"],
-      ["boon", "Bonusmarker", "spendable"],
-      ["pdca", "PDCA-Counter", "spendable"],
-      ["rebuild", "Wiederaufbaumarker", "spendable"],
-    ] as const).flatMap(([counterType, label, usageHint]) =>
+    ...(
+      [
+        ["term", "Term-Marker", "status_marker"],
+        ["kludge", "Kludge-Marker", "status_marker"],
+        ["deus", "Deus-Marker", "status_marker"],
+        ["drip", "Drip-Counter", "status_marker"],
+        ["quality", "Qualitätsmarker", "spendable"],
+        ["ldl", "LDL-Marker", "spendable"],
+        ["boon", "Bonusmarker", "spendable"],
+        ["pdca", "PDCA-Counter", "spendable"],
+        ["franchise", "Franchisemarker", "spendable"],
+        ["rebuild", "Wiederaufbaumarker", "spendable"],
+      ] as const
+    ).flatMap(([counterType, label, usageHint]) =>
       singleCounterDisplay(counters[counterType], {
         id: counterType,
         displayKind: "generic_counter",
@@ -1055,12 +1123,52 @@ function specialCounterDisplays(
         usageHint,
       }),
     ),
+    ...singleCounterDisplay(counters.murphy, {
+      id: "murphy",
+      displayKind: "generic_counter",
+      label: "Murphy-Marker",
+      ariaLabelName: "Murphy-Marker",
+      counterType: "murphy",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.software, {
+      id: "software",
+      displayKind: "generic_counter",
+      label: "Softwaremarker",
+      ariaLabelName: "Softwaremarker",
+      counterType: "software",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.rip, {
+      id: "rip",
+      displayKind: "generic_counter",
+      label: "RIP",
+      ariaLabelName: "RIP-Marker",
+      counterType: "rip",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.strain, {
       id: "strain",
       displayKind: "generic_counter",
       label: "Verschleißmarker",
       ariaLabelName: "Verschleißmarker",
       counterType: "strain",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.hack, {
+      id: "hack",
+      displayKind: "generic_counter",
+      label: "Hackmarker",
+      ariaLabelName: "Hackmarker",
+      counterType: "hack",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.breaker_strength_bonus, {
+      id: "breaker_strength_bonus",
+      displayKind: "generic_counter",
+      label: "+1-Stärkemarker",
+      ariaLabelName: "+1-Stärkemarker",
+      counterType: "breaker_strength_bonus",
       usageHint: "status_marker",
     }),
     ...singleCounterDisplay(counters.breaker_strength_penalty, {
@@ -1145,6 +1253,23 @@ export function agendaCostCounterDisplaysForServer(
       usageHint: "status_marker",
     },
   ];
+}
+
+export function runDestinationLockCounterDisplaysForServer(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+): VisibleCard["counterDisplays"] {
+  const lock = state.runnerRunDestinationLock;
+  if (lock?.serverId !== serverId) return undefined;
+  return [{
+    id: lock.counterType,
+    amount: 1,
+    displayKind: "generic_counter",
+    label: "Jar counter",
+    ariaLabel: "1 Jar counter on this fort",
+    counterType: lock.counterType,
+    usageHint: "status_marker",
+  }];
 }
 
 export function spyCounterDisplaysForServer(
@@ -1276,7 +1401,24 @@ export function visibleRunnerRigCardForViewer(
   viewer: Side,
 ): VisibleCard {
   if (viewer !== "corp" || !isConcealedRunnerResource(state, id))
-    return visibleKnownCardWithReferenceViewer(state, id, viewer);
+    return {
+      ...visibleKnownCardWithReferenceViewer(state, id, viewer),
+      ...(state.cardInstances[id]?.orderedHostedProgramIds?.length
+        ? {
+            orderedHostedPrograms: state.cardInstances[
+              id
+            ]!.orderedHostedProgramIds!.map((cardId, index) => {
+              const definition = definitionFor(state, cardId);
+              return {
+                instanceId: cardId,
+                definitionId: definition.id,
+                title: definition.title,
+                inPlay: index === 0,
+              };
+            }),
+          }
+        : {}),
+    };
   const instance = mustInstance(state.cardInstances, id);
   return {
     instanceId: hiddenRunnerResourceSlotId(state, id),
@@ -1352,27 +1494,6 @@ function corpIcePositionLabel(
   return `ICE auf ${serverChoiceDisplayLabel(state, serverId)}${positionSuffix}`;
 }
 
-export function isConcealedRunnerResource(
-  state: GameState,
-  id: CardInstanceId,
-): boolean {
-  if (!state.runner.rig.resources.includes(id)) return false;
-  const instance = state.cardInstances[id];
-  if (!instance || instance.faceup) return false;
-  return runnerResourceDefinitionCanBeConcealed(definitionFor(state, id));
-}
-
-export function resolveHiddenRunnerResourceSlot(
-  state: GameState,
-  slotId: string,
-): CardInstanceId | undefined {
-  return state.runner.rig.resources.find(
-    (id) =>
-      isConcealedRunnerResource(state, id) &&
-      hiddenRunnerResourceSlotId(state, id) === slotId,
-  );
-}
-
 function corpViewerCanSeeCorpCard(
   state: GameState,
   id: CardInstanceId,
@@ -1442,12 +1563,14 @@ export function visibleCorpCard(
     state.run?.attackedServerId === "rd" &&
     instance.zone.side === "corp" &&
     instance.zone.zone === "rd";
+  const temporaryTurnRezLocked = area === "ice" && isTurnDerezLocked(state, id);
   const visible =
     (viewer === "corp" && corpViewerCanSeeCorpCard(state, id, instance)) ||
     (!privateRunnerRdAccess &&
       (instance.faceup ||
         instance.rezzed ||
         instance.publiclyKnownInstallation ||
+        temporaryTurnRezLocked ||
         exposedBySpyCounter)) ||
     (viewer === "runner" && accessed) ||
     accessedInstalledRootDuringBreach ||
@@ -1466,7 +1589,12 @@ export function visibleCorpCard(
       advancementCounters: area === "root" ? instance.advancementCounters : 0,
       ...(area === "root"
         ? counterDisplaysField(counterDisplaysForHiddenCorpRootCard(instance))
-        : {}),
+        : area === "ice" && (instance.counters?.bug ?? 0) > 0
+          ? {
+              counters: { bug: instance.counters!.bug! },
+              ...counterDisplaysField(bugCounterDisplays(instance)),
+            }
+          : {}),
     };
   }
   const visibleCard = visibleOwnCard(state, id);
@@ -1476,6 +1604,10 @@ export function visibleCorpCard(
     isRemoteServerId(serverId) &&
     !instance.rezzed &&
     (instance.faceup || exposedBySpyCounter);
+  const licenseAgendaBonus =
+    viewer === "runner" && definition.type === "agenda"
+      ? runnerAgendaSubtypeBonus(state, definition)
+      : undefined;
   const printedRequirement = definition.advancementRequirement;
   const effectiveRequirement = visibleCard.advancementRequirement;
   const agendaDifficultyModifier =
@@ -1490,11 +1622,18 @@ export function visibleCorpCard(
       : 0;
   return {
     ...visibleCard,
+    ...(temporaryTurnRezLocked
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(() => {
       const q = viewer === "corp" ? corpStartIncomeQuote(state, id) : undefined;
       return q ? { corpStartIncomeQuote: q } : {};
     })(),
     ...(publiclyExposedInRoot ? { publiclyExposedInRoot } : {}),
+    ...(licenseAgendaBonus
+      ? { runnerAgendaSubtypeStealBonus: licenseAgendaBonus.amount }
+      : {}),
     ...(agendaDifficultyModifier !== 0 ? { agendaDifficultyModifier } : {}),
     ...visibleAgendaStealCostQuote(state, id, definition, instance, viewer),
   };
@@ -1540,14 +1679,15 @@ export function visibleSpecialZones(
   viewer: Side,
 ): NonNullable<PlayerView["specialZones"]> {
   const zones = state.specialZones ?? { setAside: [], removedFromGame: [] };
+  const setAside = zones.setAside.filter(
+    (id) => !state.cardInstances[id]?.inactiveOrderedProgramHost,
+  );
   return {
-    setAside: zones.setAside.map((id) =>
-      visibleSpecialZoneCard(state, id, viewer),
-    ),
+    setAside: setAside.map((id) => visibleSpecialZoneCard(state, id, viewer)),
     removedFromGame: zones.removedFromGame.map((id) =>
       visibleSpecialZoneCard(state, id, viewer),
     ),
-    setAsideCount: zones.setAside.length,
+    setAsideCount: setAside.length,
     removedFromGameCount: zones.removedFromGame.length,
   };
 }
@@ -1563,6 +1703,9 @@ function visibleSpecialZoneCard(
   return {
     instanceId: hiddenVisibleCardId(state, id),
     known: false,
+    // Association with a public scored agenda is already shown at storage;
+    // it does not disclose the face-down Operation's instance or definition.
+    ...(instance.scoredAgendaHostedOperation && instance.hostedOn ? { hostedOn:instance.hostedOn } : {}),
   };
 }
 
@@ -1582,7 +1725,8 @@ export function agendaPoints(state: GameState, side: Side): number {
   );
   return side === "corp"
     ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints;
+    : scoredPoints +
+        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
 }
 
 function agendaPointsForScoredCard(
@@ -1681,6 +1825,8 @@ function iceStrengthFor(
   additionalEncounterStrength = 0,
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
+  if (!assumeEncounter && !additionalEncounterStrength && !prospectiveRunEffect)
+    return currentEffectiveIceStrength(state, iceId);
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
   const runEncounterBonus =
@@ -1703,11 +1849,15 @@ function iceStrengthFor(
         : 0;
   const total =
     baseStrength +
-    instance.strengthModifier +
+    filterIceStrengthIncrease(state, iceId, instance.strengthModifier) +
     iceStrengthBonusFor(state, iceId, assumeEncounter, prospectiveRunEffect) +
-    relativeIceStrengthBonusFor(state, iceId) +
-    additionalEncounterStrength +
-    runEncounterBonus -
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      relativeIceStrengthBonusFor(state, iceId),
+    ) +
+    filterIceStrengthIncrease(state, iceId, additionalEncounterStrength) +
+    filterIceStrengthIncrease(state, iceId, runEncounterBonus) -
     pattelsReduction;
   return applyIceCounterStrengthMinimum(state, iceId, total);
 }
@@ -1739,29 +1889,22 @@ function iceStrengthBonusFor(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): number {
   const iceServerId = corpServerIdForInstalledCard(state, iceId);
-  let bonus = 0;
-  for (const agendaId of state.corp.scoreArea) {
-    const agendaDefinition = definitionFor(state, agendaId);
-    const scoredAgenda = cardImplementationForDefinitionId(
-      agendaDefinition.id,
-    )?.scoredAgenda;
-    if (scoredAgenda?.kind === "choose_fort_ice_strength_bonus") {
-      if (
-        iceServerId &&
-        mustInstance(state.cardInstances, agendaId).selectedServerId ===
-          iceServerId
-      )
-        bonus += scoredAgenda.amount;
-      continue;
-    }
-  }
+  let bonus = filterIceStrengthIncrease(
+    state,
+    iceId,
+    scoredFortIceStrengthBonus(state, iceServerId),
+  );
   bonus += iceStrengthModifierBonusFor(
     state,
     iceId,
     assumeEncounter ? iceId : state.run?.encounteredIceId,
     prospectiveRunEffect,
   );
-  bonus += cardCounter(state, iceId, "mark");
+  bonus += filterIceStrengthIncrease(
+    state,
+    iceId,
+    cardCounter(state, iceId, "mark"),
+  );
   return bonus;
 }
 
@@ -1804,6 +1947,12 @@ function icebreakerSubtypeLabel(subtype: string): string {
       return "Sentry";
     case "wall":
       return "Wall";
+    case "black_ops":
+      return "Black Ops";
+    case "gray_ops":
+      return "Gray Ops";
+    case "research":
+      return "Research";
     default:
       return subtype;
   }
@@ -1814,16 +1963,11 @@ function effectiveSubtypesForCard(
   cardId: CardInstanceId,
   definition = definitionFor(state, cardId),
 ): string[] {
-  const instance = state.cardInstances[cardId];
-  const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
-  if (
-    definition.type === "ice" &&
-    instance?.rezzed &&
-    selectedSubtypes &&
-    selectedSubtypes.length > 0
-  )
-    return stableSubtypeList(selectedSubtypes);
-  return stableSubtypeList(definition.subtypes ?? []);
+  const copied = copiedEncounterIceSubtypes(state, cardId);
+  if (copied) return copied;
+  return stableSubtypeList(
+    projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
+  );
 }
 
 function alternateIceSubtypeIsActive(instance: CardInstance): boolean {

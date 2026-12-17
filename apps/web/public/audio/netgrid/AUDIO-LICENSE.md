@@ -5,6 +5,12 @@ directory were generated specifically for NETGRID with ElevenLabs Sound
 Effects on 2026-08-22. They are not stock sounds and do not contain voices or
 third-party recordings.
 
+## Menu music
+
+“Beyond the Firewall” (beyond-the-firewall.ogg) is an original NETGRID
+synthesis, created without third-party samples or recordings. The loop
+is encoded from the 48-second stereo master as 48 kHz Opus.
+
 ## Local action sounds and turn cues
 
 All files in `actions/`, both files in `turns/`, `access/access.wav`,

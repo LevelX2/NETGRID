@@ -1199,6 +1199,14 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Eine Installation oder ein Untertypwechsel vor dem Run darf den entscheidenden
+Agendapunkt nur mit einem an Aktion und Zustand gebundenen Engine-Nachweis
+beanspruchen. Das ICE-freie Fort enthält dabei eine bekannte Agenda. Weitere
+Root-Karten müssen bekannt und gerezzt sein. Der Nachweis spielt den Zugriff
+in der tatsächlichen Reihenfolge durch, einschließlich eines möglichen
+Trashverzichts und des gesamten Stehlpreises. Verdeckte Inhalte oder eine
+ungelöste Reaktion lassen den Nachweis offen.
+
 Bei einem reinen Informationsrun auf ein Fort mit offenem Asset und
 unbekannten, unentwickelten Karten vergleicht der Plan die bekannten
 Wegkosten mit dem Preis für das Asset und der verbleibenden Mindestreserve.
@@ -2622,7 +2630,14 @@ Begegnungsausschnitte, abhängige Hosts und weitere ICE erhalten aus diesem
 Modell keine Zugriffszusage. Bei der Begegnung entscheidet weiterhin der
 Runfensterplan anhand der aktuellen Engine-Aktion und ihrer Brettprojektion.
 
-Bei `runner_start.reserve_trade` darf die Handentwicklung einen Einbau
+Bei `runner_start.reserve_trade` bindet die Handentwicklung die vom
+Quellenprofil erlaubte Entscheidung. Bei einem verpflichtenden Handel
+vergleicht sie die angebotenen Einbauten mit dem Verkauf. Fehlt ein
+lohnender Einbau, wählt sie den Verkauf. Bei der Werkstatt darf das
+Ersatzteil liegen bleiben. Eine Rücknahme setzt die ausdrückliche
+Option `return` voraus.
+
+Die Handentwicklung darf einen Einbau
 vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
 Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption
 zur lokalen Auswertung bereit. Die aktuelle KI-Eingabe übernimmt nur
@@ -2761,10 +2776,12 @@ der Wiederaufbau der Creditreserve in den Restzug passen. Eine akute
 Schadensgefahr oder eine bereits ausgelöste Gefahr nach einem Run schützt
 den Puffer. Nach jeder Aktion werden die Angebote erneut geprüft.
 
-Bei „Restwert-Express“ erhöht ein finanzierbarer Folgezug mit Mehrfachzugriff
-den Wert einer bereits zugelassenen Werkstattvorbereitung. Beim Pflichtabwurf
-erhält der letzte Chip einen Haltebonus, wenn Werkstatt, Hardware im Heap
-und der Run vorliegen. Die Rechnung mit gedruckten Kosten ist eine
+Bei „Restwert-Express“ kann jede abgeschlossene Programm- oder Hardwareinstallation
+„Frisch zusammengesteckt“ im selben Zug ermöglichen. Der Zentralplan prüft die
+aktuellen Runangebote auch nach Einbau aus der Hand. Ein finanzierbarer Folgezug mit Mehrfachzugriff erhöht
+den Wert einer bereits zugelassenen Werkstattvorbereitung. Die Werkstatt
+verlangt eine Aktion und Hardware in der Ablage. Der Runner muss dafür
+keinen Chip auf der Hand behalten. Die Rechnung mit gedruckten Kosten ist eine
 Planungshilfe. Erst die Engine-Angebote im jeweiligen Fenster bestätigen
 Einbau und Run.
 
@@ -2808,6 +2825,22 @@ Credits vor dem Spiel, neun danach, mit vollständiger Zahlung und Replay.
 Er schreibt keine ungeprüfte KI-Vorfinanzierung oder freie zukünftige Action
 fest. Match 1364 D10
 sichert die Abgrenzung anhand von Playful AI und Livewire’s Contacts ab.
+
+Bei [zustandsabhängigem Einkommen](../card-rules/current-credit-income.md)
+verwenden Handentwicklung und Economy den aktuellen garantierten Nettoertrag
+der geordneten Engine-Ressourcenquote. Der Hint beschreibt eine dynamische
+Funktion, keinen festen Gewinn. Die Finanzierung einer offenen endlichen
+Portfolioreserve bleibt bei Economy. `funding-income-alternatives.ts` bindet
+deren genau gequoteten aktuellen Einkommenskopf an StateVersion und Creditstand.
+Ein gleich teures reines Einkommensereignis mit höchstens gleichem Nettoertrag
+erhält eine ausdrückliche Zurückstellung desselben Owners; es darf nicht über
+eine zweite akute Handentwicklung höher priorisiert werden. Abweichende Kosten,
+zusätzliche Wirkungen und eigenständige Bindungen anderer Fachowner bleiben
+erhalten. Ertrag, Bezahlbarkeit und Handpuffer werden nach jeder Aktion frisch
+geprüft, auch nach einem vorbereitenden Draw. Die nativen Tests in
+`runner/economy/rip-income.native.test.ts` und
+`runner/economy/meta-569-reserve-hand-prefix.native.test.ts` sichern
+Ertragsvergleich, gleichwertige Alternativen, Revalidierung und Zieh-Vorgänger.
 
 Bezahlte Post-Pass-Counter verwenden die kanonische Mechanikerkennung
 `postPassCounterProfile`. Die funktionale Abdeckung lautet
@@ -3903,6 +3936,28 @@ bezahlt installiert werden; erst die gemeinsame Eindeutigkeitsauflösung
 entfernt die nicht behaltene Kopie. Die Engine-Regel benötigt kein früheres
 Installationsverbot.
 
+### Vorbereitung von Trashkostenrabatten
+
+`trash-cost-reduction-development.ts` bewertet eine installierbare
+[Rabattquelle](../card-rules/runner-trash-cost-reductions.md) innerhalb der
+bestehenden Handentwicklung. Die aktuelle Enginequote bindet bezahlte
+Quelleninstallation und Vorher-/Nachherpreise ausschließlich öffentlich
+bekannter installierter Nodes und Upgrades. Derselbe Access-Bewerter wie beim
+wirklichen Zugriff prüft deren materiellen Trashnutzen. Höchstens zwei
+verschiedene nützliche Empfänger tragen den begrenzten bedingten Aufbauwert;
+ihre gemeinsamen Trashpreise, die Credituntergrenze, Quellenkosten und
+Klickgelegenheit müssen finanziert sein. Fehlende, unbekannte oder bereits
+kostenlose Empfänger erzeugen keinen Rabattbedarf. Unabhängige Funktionen
+gemischter Quellen behalten ihre bisherige Bewertung.
+
+Der P5-Installationskopf verspricht weder einen späteren Run noch einen
+garantierten Zugriff oder heutiges Einkommen. Der spätere Run- beziehungsweise
+Access-Owner entscheidet mit seinen frischen Angeboten und Preisen. Die
+nativen Fälle in `hand-development/rip-derek.native.test.ts` prüfen die
+tatsächliche Quelleninstallation, den fehlenden öffentlichen Nutzen als
+Gegenfall, die gesondert kontrollierte Access-Fortsetzung und die positive
+DTO-/Versionsbindung.
+
 ## 6. `runner.economy`
 
 Ein gebundener Einkommens-/Run-Verbund ist vollständig eine Runroute des
@@ -4788,6 +4843,36 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Zusätzlicher Netzwerkschaden je offener Subroutine kann auch einen Teilbruch
+rechtfertigen. Die Engine kennzeichnet den gleichmäßigen Schaden eines
+vollständig angebotenen Pakets mit `encounterUnbrokenNetDamageEach`.
+Eine unabhängige Vollbruchpflicht bleibt unteilbar. Bei einem Bruch mit
+Quellenverlust bestimmen das neu bewertete Rig, die verbleibenden
+Markerbedingungen und `gripSizeAfterBreak` der tatsächlichen Projektion,
+ob der Runner das Paket überlebt und weiterkommt. Die bloße Ankündigung
+einer Rückgabe garantiert keine zusätzliche Handkarte.
+
+Im letzten Encounter eines vollständig sichtbaren Forts kann eine aktuell
+bezahlbare ETR-Unterbrechung Vorrang vor permanenter Schadensabwehr haben,
+wenn die sichtbare Agenda das Spiel beendet, ihr gebundener Stehlpreis
+gedeckt ist und die verbleibenden gedruckten Schadenspakete zusammen
+überlebbar sind. Der Owner verzichtet nur in diesem belegten Fall auf die
+Handreserve; er übernimmt weder unbekannte Zugriffe noch weitere ICE oder
+ungerichtete Risiken. Bei einem bereits ausgelösten temporären Encounter
+ist ausschließlich dessen alleinige Zusatzquelle als weiterer Root zulässig.
+
+
+Beim verdeckten F&E-Schnitt vor einem Zugriff erhält der Runner nur die
+zulässigen Anzahlen. Der aktuelle Runplan lässt die Reihenfolge bei
+dieser verdeckten Wahl unverändert. Es gibt keine sichtbare Karte,
+anhand derer er eine andere Position bevorzugen könnte. Der Owner prüft
+die installierte Quelle mit `pre_access_rd_cut`, Run, Zustand, genaue
+Choice und den vollständigen Bereich von null bis zur sichtbaren
+Deckgröße. Maßgeblich ist das Zugriffsziel einschließlich einer
+Umleitung. Die aktuelle Planfortsetzung bindet die gewählte Option
+vor der Ausführung. Die getrennte private Umsortierung eines sichtbaren
+Präfixes behält ihre eigene Bewertung.
 
 Bei der verpflichtenden Ausgabenansage am Runbeginn bindet der Run-Window-Owner
 den bereits begonnenen Run an die sichtbare gerezzte Quelle, die aktuelle
@@ -7620,11 +7705,17 @@ anschließend tatsächliche offene Ablage, erhaltenen Host und Replay.
 
 ## Materialprobe, Fremdwartung und Hardwarebedarf
 
-Beim Vergleich mit dem normalen Run prüft der Runner für Materialprobe
-dieselbe Bedingung wie bei der Zielbewertung. Verschleiß muss auf ICE des
-gewählten Forts liegen und im Heap muss offene Hardware bekannt sein.
-Die Rücknahme bleibt bis zum erfolgreichen Run bedingt.
-`runtime/spare-part-return.native.test.ts` lässt beide Varianten antreten.
+Beim Vergleich von Materialprobe mit einem normalen Run zählt bei einem
+nicht leeren Stack die Chance auf einen kostenlosen Einbau. Das Ziel darf
+ein zentrales Fort oder ein Nebenfort sein. Erst nach dem Erfolg am gewählten
+Fort entscheidet der Runner über die Suche. Der laufende Runplan bewertet
+dann die privaten Einbauangebote. Bei Bedarf bevorzugt er Brecherguthaben
+und berücksichtigt Effekte beim Einbau, vorhandene Kopien und den Verlust
+eines installierten Decks. Öffnet der Einbau eine private Prüfung der
+obersten Stackkarten, bindet der Runplan die Auswahl und Reihenfolge an
+dieselbe installierte Karte. Für den Kartenwert verwendet er die Bewertung
+der Handentwicklung. Erst danach beginnt der Zugriff.
+`runtime/spare-part-return.native.test.ts` prüft diese Folge einschließlich Pico.
 
 Bei Fremdwartung verwenden Vorbereitung und Ausführung dieselbe Prüfung
 für die normale Wartung im eigenen Zug und den Verbrauch über alle Kopien.
@@ -7641,11 +7732,23 @@ MU, zurückgelegte Programme und noch fehlende Programmtypen auf der Hand.
 Der Zustand nach der Zahlung stammt aus dem Angebot der Engine.
 
 Der Ersatzteilkatalog prüft Suchpreis und plausible Restkopien anhand des
-eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommen der
-fehlende Chip für einen finanzierbaren Werkstatttausch und eine
+eigenen Decks und bekannter Zonen. Neben dem Brecherguthaben kommt eine
 Sortierkartusche mit weiterer Hardware und Verkaufsoption infrage.
-Nur die tatsächliche Suchauswahl bestätigt den Fund. Die Folgeinstallation
-bleibt optional, der einzige benötigte Werkstattchip bleibt auf der Hand.
+Bei einer Suche nach verschiedenen Hardwaretiteln bewertet der Plan
+`runner.develop_board_and_hand` vor dem Ausspielen auch einen zweiten
+möglichen Fund. `strategic-program-search-targets` berücksichtigt fehlende
+Titel, freien Handplatz, Suchpreis, beide Einbaupreise und die Creditreserve.
+Ein zweiter Bedarf oder eine fehlende Hardware auf der Hand kann den Wert
+der Suche um eine Handkarte erhöhen. Ohne vorrangiges Suchziel kommt die
+Beschaffung eines Paars bei fehlendem Verkaufsmaterial oder einer
+Sortierkartusche mit weiterer plausibler Hardware im Stack infrage.
+
+Erst die private Suchauswahl bestätigt die Funde. Sie bewertet die Titel nach
+Bezahlung der Suche neu. Der Plan setzt weder einen weiteren Fund durch die
+Sortierkartusche noch zwei Soforteinbauten voraus. Er bewertet den optionalen
+Einbau anhand der angebotenen Kosten und des aktuellen Brecherguthabenbedarfs.
+`runner/hand-development/spare-parts-catalogue.native.test.ts` prüft die freie
+Aktionswahl, gleiche Titel, Handlimit, Reserve und Folgeentscheidungen.
 `runtime/maintenance-strategy.native.test.ts` prüft diese Entscheidungen
 an einzelnen aktuellen Engine-Angeboten.
 
@@ -7960,10 +8063,12 @@ Kosten-/Pfadvergleich ihres Run-Owners.
 
 Die normale Runprojektion erhält den Engine-Aufschlagtyp und seinen festen
 Parameter unverändert durch das DTO. Der Runowner unterscheidet einen
-Aufschlag nach gedrucktem Preis von einem Aufschlag je anderem Fort mit gerezztem
-ICE. Nur ein gegenwärtig unrezztes ICE auf dem Zielpfad begründet dessen
-aktuellen Zweck; die zweite Familie benötigt zusätzlich ein tatsächlich anderes
-Fort mit gerezztem ICE. Vollständig gerezzte Zielpfade und fehlende andere
+Aufschlag nach gedrucktem Preis, einen Aufschlag je anderem Fort mit gerezztem
+ICE und einen [festen Creditaufschlag](../card-rules/run-rez-surcharges.md).
+Nur ein gegenwärtig unrezztes ICE auf dem Zielpfad begründet dessen aktuellen
+Zweck; die zweite Familie benötigt zusätzlich ein tatsächlich anderes Fort
+mit gerezztem ICE, der feste Aufschlag einen positiven Betrag. Vollständig
+gerezzte Zielpfade, ein fester Betrag null und fehlende benötigte andere
 Quellenforts erhalten daraus keinen Nutzen. Der bestehende bedingte
 Corp-Tax-Entwicklungswert darf als Zukunftspotential konkurrieren. Er ist weder
 zugesicherte Corpzahlung noch Runnergeld oder garantierter Zugang; die üblichen
@@ -8166,3 +8271,17 @@ Eine Pump-Aktion löst den ausschließlich an Brechen gebundenen Verbrauch nicht
 aus. Fehlende aktuelle Fähigkeitsbindungen scheitern sichtbar. Die Regression
 `meta-509-run-end-consumption.test.ts` vergleicht native gleich teure Zahlwege,
 neue und bereits gebundene Quellen sowie den bekannten Restpfad.
+
+Kehrt ein Breaker nach dem Bruch auf die Hand zurück, prüft die Engine
+markerabhängige Runende-Bedingungen am tatsächlichen Folgezustand erneut.
+Die private `runnerRunActionQuote` bindet Zahlung, verbleibende Subroutinen
+und die sichtbare Ausrüstung an das aktuelle Angebot. Für temporäres ICE
+enthält `encounterAfter.temporaryIceRunQuote` die sichtbare Begegnung.
+Das ICE bleibt ungerezzt und außerhalb des Forts. Bei temporärem ICE belegt
+diese Projektion die Passage nur bei leerem oder nachweislich wirkungslosem
+Rest. Offene Reaktionen und private Zonenänderungen außer der bekannten
+Rückgabe lassen die Projektion unvollständig. Der Runplan behält den Breaker,
+wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
+Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
+Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
+oder zum Runende.

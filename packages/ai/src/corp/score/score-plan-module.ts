@@ -1,3 +1,4 @@
+import { currentScoreWouldLoseOnBadPublicity } from "../../actions/corp-score-bad-publicity-outcome";
 import { deckAgendaPreference } from "../../corp-deck-playbook";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -343,6 +344,16 @@ function scoreCandidates(
       )
         return false;
       if (!semantic.includes(candidate.semanticActionType)) return false;
+      if (
+        (candidate.semanticActionType === "score.agenda" ||
+          candidate.semanticActionType === "score.advance_card") &&
+        candidate.sourceCardInstanceId !== undefined &&
+        currentScoreWouldLoseOnBadPublicity(
+          context.input,
+          candidate.sourceCardInstanceId,
+        )
+      )
+        return false;
       if (
         (signal.phase === "convert_agenda" ||
           signal.phase === "recover_score_support") &&

@@ -1,3 +1,4 @@
+import { paidRdMaintenanceSearchActions } from "../corp/scored-agenda/paid-rd-maintenance-search";
 import {
   type CardInstanceId,
   type GameState,
@@ -99,6 +100,8 @@ export function createLegalActionRuntimeHosts(
         );
       }
     }
+    for (const id of state.corp.scoreArea.slice().sort())
+      actions.push(...paidRdMaintenanceSearchActions(state, id));
     return actions;
   }
 

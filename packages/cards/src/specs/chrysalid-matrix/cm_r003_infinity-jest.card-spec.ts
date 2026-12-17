@@ -1,0 +1,95 @@
+import { cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(1040),
+    title: "Infinity Jest",
+    side: "runner",
+    cardType: "program",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "Encounter each piece of ice at −2 strength. You may never trash Corp cards, even if an effect lets you trash normally untrashable cards. Each use of a breaker routine to break one or more subroutines on a single piece of ice costs an extra [X]. Count distinct installed icebreaker names. For 1 name X = 2, for 2 names X = 1, otherwise X = 0.",
+    localizations: {
+      de: {
+        title: "Unendlicher Spaß",
+        rulesText:
+          "Begegnetes ICE hat −2 Stärke. Du darfst nie Korp-Karten trashen, auch wenn ein Effekt es sonst ausdrücklich erlaubt. Jede Icebreaker-Subroutine, die eine oder mehrere Subroutinen eines ICE bricht, kostet zusätzlich [X]. Bei 1 bzw. 2 verschiedenen installierten Icebreaker-Namen ist X = 2 bzw. 1, sonst 0.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference:
+          "docs/spoiler/chrysalid-matrix.md#cm-r003--unendlicher-spaß--infinity-jest",
+        note: "CM-R003; Decktranskription Chrysalid Matrix v1.1e2, Runner, Seite 1, Zeile 1, Spalte 3.",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "onr1996_neutral",
+      subtypes: [],
+      numeric: {
+        installCost: 6,
+        memoryCost: 2,
+        rezCost: null,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: { kind: "not_applicable" },
+    },
+    modifiers: [
+      {
+        kind: "ice_strength",
+        operation: "reduce",
+        amount: 2,
+        activeWhile: "installed",
+        sourceZone: "runner_installed",
+        visibility: "public",
+        duringBoundTemporaryEncounter: true,
+        appliesTo: { side: "corp", cardType: "ice", encounteredOnly: true },
+      },
+      {
+        kind: "break_ability_use_cost",
+        operation: "increase",
+        side: "runner",
+        activeWhile: "installed",
+        sourceZone: "runner_installed",
+        visibility: "public",
+        appliesTo: { cardType: "ice" },
+        amountsByDistinctInstalledBreakerTitleCount: [0, 2, 1],
+      },
+      {
+        kind: "runner_corp_trash_prohibition",
+        activeWhile: "installed",
+        sourceZone: "runner_installed",
+        side: "runner",
+        visibility: "public",
+      },
+    ],
+  },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [{ kind: "plan_role", role: "run_pressure" }],
+    capabilities: [],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "chrysalid_matrix_cm-r003",
+      setId: "chrysalid-matrix",
+      collectorNumber: "CM-R003",
+      rarity: "rare",
+    },
+  ],
+  publication: { schemaVersion: "card-publication-v1", status: "active" },
+} satisfies CardSpec;

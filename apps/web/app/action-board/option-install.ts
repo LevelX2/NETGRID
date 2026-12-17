@@ -287,7 +287,11 @@ export function runnerDrawInstallOption({
     normalizedLocale,
   );
   const credits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
-  return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}`;
+  const suffix =
+    action.payload?.hardwareBundleUseDiscount === true
+      ? ` · ${actionPresentationText(normalizedLocale, "choiceHardwareInstallBundleDiscount")}`
+      : "";
+  return `${cardTitle}: ${label} · ${credits} ${creditLabel(credits)}${suffix}`;
 }
 
 export function normalAdvanceRewardOption({
@@ -342,7 +346,11 @@ export function securityPurgeTargetsOption({
             );
     const variant = metadata.optionKind ?? "fixed";
     const amount = Number(variant.split(":")[1]);
-    if (variant.startsWith("x_strength:") && Number.isFinite(amount))
+    if (
+      (variant.startsWith("x_strength:") ||
+        variant.startsWith("x_counters:")) &&
+      Number.isFinite(amount)
+    )
       return actionPresentationText(locale, "choiceInstallIceAtServerWithX", {
         server,
         amount,

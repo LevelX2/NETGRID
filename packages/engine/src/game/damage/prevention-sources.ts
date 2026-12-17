@@ -1,3 +1,6 @@
+import { runnerAlreadyTookDamageTypeThisTurn } from "./known-damage-point-order";
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import { cloneGameStateForAction } from "../apply-action-state";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -7,6 +10,7 @@ import type {
   EventModificationWindow,
   GameState,
   ImminentEvent,
+  LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -45,6 +49,8 @@ import {
   spendRunnerRunCredits,
 } from "../run/run-duration-payment";
 import { runnerCostPenaltySupportCreditCapacity } from "../payment/runner-payment-support";
+
+import { automaticTagAvoidanceCandidate } from "./automatic-tag-avoidance";
 
 export function cybertechThinkTankBoostCandidates(
   state: GameState,
@@ -104,12 +110,42 @@ export function collectEventModificationCandidates(
     const cybertech = cybertechThinkTankBoostCandidates(state, event);
     if (cybertech.length > 0) return cybertech;
     if (event.payload.cannotBePrevented === true) return [];
-    const runtime = collectRuntimeDamagePreventionCandidates(state, event);
-    const harness = collectHarnessDamagePreventionCandidates(state, event);
-    return [...runtime, ...harness];
+    const surcharge = event.payload.damagePreventionSurcharge;
+    const paymentState =
+      surcharge === undefined ? state : cloneGameStateForAction(state);
+    if (surcharge !== undefined) {
+      if (
+        typeof surcharge !== "number" ||
+        !Number.isSafeInteger(surcharge) ||
+        surcharge <= 0
+      )
+        throw Error("damage_prevention_surcharge_quote_invalid");
+      if (availableRunnerRunCreditsWithoutSupport({ state }) < surcharge)
+        return [];
+      spendRunnerRunCredits({ state: paymentState }, surcharge);
+    }
+    const runtime = collectRuntimeDamagePreventionCandidates(
+      paymentState,
+      event,
+    );
+    const harness = collectHarnessDamagePreventionCandidates(
+      paymentState,
+      event,
+    );
+    return [...runtime, ...harness].map((candidate) =>
+      typeof surcharge === "number" &&
+      candidate.kind === "prevent" &&
+      candidate.controller === "runner"
+        ? { ...candidate, damagePreventionSurcharge: surcharge }
+        : candidate,
+    );
   }
-  if (event.eventType === "add_tag")
-    return collectRuntimeTagPreventionCandidates(state, event);
+  if (event.eventType === "add_tag") {
+    const automatic = automaticTagAvoidanceCandidate(state, event);
+    return automatic
+      ? [automatic]
+      : collectRuntimeTagPreventionCandidates(state, event);
+  }
   if (event.eventType === "runner_installed_trash")
     return collectRuntimeTrashPreventionCandidates(state, event);
   return [];
@@ -273,6 +309,39 @@ export function isRunnerHardwareDeckDefinition(
   );
 }
 
+function installedConnectionCosts(
+  state: GameState,
+  source: CardInstanceId,
+): CardInstanceId[] {
+  return state.runner.rig.resources.filter((id) => {
+    const instance = state.cardInstances[id];
+    return (
+      id !== source &&
+      instance?.controller === "runner" &&
+      instance.faceup === true &&
+      cardHasSubtype(definitionFor(state, id), "connection")
+    );
+  });
+}
+
+export function damagePreventionConnectionChoiceMetadata(
+  state: GameState,
+  candidate: EventModificationCandidate,
+): NonNullable<ChoiceOption["metadata"]> {
+  const id = candidate.damagePreventionTrashTargetId;
+  if (!id) return {};
+  const position = candidate.damagePreventionTrashTargetPosition;
+  if (position === undefined)
+    throw Error("damage_prevention_connection_cost_position_missing");
+  return {
+    targetCardInstanceId: id,
+    targetDefinitionId: definitionFor(state, id).id,
+    damagePreventionCostSourceDefinitionId: candidate.sourceRef.definitionId!,
+    damagePreventionCostTargetPosition: position,
+    damagePreventionTapsSource: true,
+  };
+}
+
 export function cardImplementationDamagePreventionCandidates(
   state: GameState,
   event: ImminentEvent,
@@ -286,6 +355,7 @@ export function cardImplementationDamagePreventionCandidates(
   sources.forEach((source, sourceIndex) => {
     if (
       source.kind !== "damage_prevention" ||
+      source.application === "automatic" ||
       source.visibility !== "public" ||
       !source.damageTypes.includes(damageType)
     )
@@ -304,40 +374,169 @@ export function cardImplementationDamagePreventionCandidates(
           )
         : Math.min(amount, sourceAmount);
     if (preventAmount <= 0) return;
-    candidates.push({
-      candidateId: `card_implementation_damage_prevent_${sanitizeId(cardId)}_${sourceIndex}_${preventAmount}`,
-      eventId: event.eventId,
-      kind: "prevent",
-      controller: source.corpMayPayToBypass
-        ? "corp"
-        : source.corpMayCancelUntilEndOfTurn &&
-            corpAgendaPointTotal(state) >=
-              source.corpMayCancelUntilEndOfTurn.agendaPointCost
+    const costTargets =
+      source.cost.kind === "trash_connection_and_tap_source"
+        ? installedConnectionCosts(state, cardId)
+        : [undefined];
+    for (const costTarget of costTargets)
+      candidates.push({
+        candidateId: `card_implementation_damage_prevent_${sanitizeId(cardId)}_${sourceIndex}_${preventAmount}${costTarget ? `_${sanitizeId(costTarget)}` : ""}`,
+        ...(costTarget
+          ? {
+              damagePreventionTrashTargetId: costTarget,
+              damagePreventionTrashTargetPosition:
+                state.runner.rig.resources.indexOf(costTarget) + 1,
+            }
+          : {}),
+        eventId: event.eventId,
+        kind: "prevent",
+        controller: source.corpMayPayToBypass
           ? "corp"
-          : "runner",
-      sourceRef: {
-        kind: "card",
-        instanceId: cardId,
-        definitionId: definition.id,
-        label: definition.title,
-      },
-      priority: source.priority,
-      visibility: "hidden_info_barrier",
-      optional: true,
-      preventAmount,
-      ...(source.amountMode === "up_to"
-        ? { selectablePreventAmount: true }
-        : {}),
-      preventionSourceIndex: sourceIndex,
-      ...(source.corpMayPayToBypass
-        ? {
-            bypassCostPerDamage: source.corpMayPayToBypass.costPerDamage,
-            bypassPaymentSide: "corp" as const,
-          }
-        : {}),
-    });
+          : source.corpMayCancelUntilEndOfTurn &&
+              corpAgendaPointTotal(state) >=
+                source.corpMayCancelUntilEndOfTurn.agendaPointCost
+            ? "corp"
+            : "runner",
+        sourceRef: {
+          kind: "card",
+          instanceId: cardId,
+          definitionId: definition.id,
+          label: definition.title,
+        },
+        priority: source.priority,
+        visibility: "hidden_info_barrier",
+        optional: true,
+        preventAmount,
+        ...(source.amountMode === "up_to"
+          ? { selectablePreventAmount: true }
+          : {}),
+        preventionSourceIndex: sourceIndex,
+        ...(source.corpMayPayToBypass
+          ? {
+              bypassCostPerDamage: source.corpMayPayToBypass.costPerDamage,
+              bypassPaymentSide: "corp" as const,
+            }
+          : {}),
+      });
   });
   return candidates;
+}
+
+export function hasAutomaticDamagePrevention(
+  state: GameState,
+  event: ImminentEvent,
+): boolean {
+  if (
+    event.eventType !== "damage" ||
+    event.affectedSide !== "runner" ||
+    event.payload.cannotBePrevented === true ||
+    numberPayload(event, "amount") <= 0
+  )
+    return false;
+  const type = damageTypePayload(event);
+  return runnerInstalledCardIds(state).some(
+    (id) =>
+      state.cardInstances[id]?.faceup &&
+      damagePreventionSourcesForDefinition(definitionFor(state, id)).some(
+        (source) =>
+          source.application === "automatic" &&
+          source.damageTypes.includes(type),
+      ),
+  );
+}
+
+/** Applies public passive shields without opening a prevent/pass window.
+ * Per-definition budget keeps a replacement copy from shielding twice in one turn.
+ * Both turn boundaries already clear the authoritative prevention usage map. */
+export function applyAutomaticDamagePrevention(
+  state: GameState,
+  event: ImminentEvent,
+  action?: LegalAction,
+): void {
+  if (
+    event.eventType !== "damage" ||
+    event.affectedSide !== "runner" ||
+    event.payload.cannotBePrevented === true
+  )
+    return;
+  const damageType = damageTypePayload(event);
+  const shields = runnerInstalledCardIds(state)
+    .slice()
+    .sort()
+    .flatMap((cardId) => {
+      const card = state.cardInstances[cardId];
+      if (!card?.faceup) return [];
+      const definition = definitionFor(state, cardId);
+      return damagePreventionSourcesForDefinition(definition).map(
+        (source, index) => ({
+          definition,
+          source,
+          index,
+          card,
+        }),
+      );
+    })
+    .sort(
+      (a, b) =>
+        Number(a.source.leaveFirstDamagePointEachTurn === true) -
+        Number(b.source.leaveFirstDamagePointEachTurn === true),
+    );
+  for (const { definition, source, index, card } of shields) {
+    const incoming = numberPayload(event, "amount");
+    if (incoming <= 0) return;
+    if (
+      source.application !== "automatic" ||
+      !source.damageTypes.includes(damageType) ||
+      (source.leaveFirstDamagePointEachTurn === true && card.maintenance)
+    )
+      continue;
+    if (
+      source.limit?.kind !== "per_turn" ||
+      !Number.isSafeInteger(source.limit.amount) ||
+      source.limit.amount <= 0 ||
+      source.amount !== source.limit.amount ||
+      source.cost.kind !== "none" ||
+      source.visibility !== "public" ||
+      source.amountMode ||
+      source.activeOnlyDuring ||
+      source.additionalCost ||
+      source.corpMayPayToBypass ||
+      source.corpMayCancelUntilEndOfTurn
+    )
+      throw Error("automatic_damage_prevention_source_invalid");
+    const slot = `automatic.damage_prevention:${definition.id}:${index}`;
+    const used = damagePreventionUsedThisTurn(state, slot);
+    const firstPoint =
+      source.leaveFirstDamagePointEachTurn === true &&
+      !runnerAlreadyTookDamageTypeThisTurn(state, damageType)
+        ? 1
+        : 0;
+    const prevented = Math.min(
+      Math.max(0, incoming - firstPoint),
+      Math.max(0, source.limit.amount - used),
+    );
+    if (!prevented) continue;
+    const usage = (ensureRunnerTurnFlags(state).damagePreventionUsage ??= {});
+    usage[slot] = used + prevented;
+    event.payload = { ...event.payload, amount: incoming - prevented };
+    if (action) {
+      const payload = (action.payload ??= {});
+      const entries =
+        typeof payload.automaticDamagePrevention === "string"
+          ? payload.automaticDamagePrevention
+          : "";
+      const receipt = [
+        definition.id,
+        damageType,
+        prevented,
+        source.limit.amount - usage[slot],
+        incoming - prevented,
+      ].join(":");
+      payload.automaticDamagePrevention = entries
+        ? `${entries},${receipt}`
+        : receipt;
+    }
+  }
 }
 
 export function cardImplementationDamagePreventionSourceCanPay(
@@ -366,6 +565,11 @@ export function cardImplementationDamagePreventionSourceCanPay(
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "tap_source")
     return state.cardInstances[cardId]?.tapped !== true;
+  if (source.cost.kind === "trash_connection_and_tap_source")
+    return (
+      state.cardInstances[cardId]?.tapped !== true &&
+      installedConnectionCosts(state, cardId).length > 0
+    );
   if (source.cost.kind === "credit_and_tap_source")
     return (
       state.runner.credits >= source.cost.amount &&
@@ -421,7 +625,9 @@ export function collectRuntimeTrashPreventionCandidates(
   state: GameState,
   event: ImminentEvent,
 ): EventModificationCandidate[] {
-  const targetIds = trashTargetIdsFromEvent(event);
+  const targetIds = trashTargetIdsFromEvent(event).filter(
+    (id) => !runnerCorpTrashProhibition(state, id, event.controller),
+  );
   if (targetIds.length === 0 || event.affectedSide !== "runner") return [];
   const candidates: EventModificationCandidate[] = [];
   const programTargets = targetIds.filter(
@@ -564,6 +770,11 @@ function trashPreventionMatchesEvent(
     (!state.run || state.phase !== "run")
   )
     return false;
+  if (
+    source.activeOnlyDuring === "ice_encounter" &&
+    (state.run?.phase !== "encounter_ice" || !state.run.encounteredIceId)
+  )
+    return false;
   if (source.eventSourceType === "ice") {
     const id = event.source.instanceId;
     if (
@@ -593,6 +804,12 @@ export function cardImplementationTrashPreventionProtectsTarget(
   )
     return false;
   const targetDefinition = definitionFor(state, targetCardId);
+  if (
+    source.protectsProgramSubtype &&
+    (targetDefinition.type !== "program" ||
+      !cardHasSubtype(targetDefinition, source.protectsProgramSubtype))
+  )
+    return false;
   return source.protectsCardTypes.includes(
     targetDefinition.type as Extract<
       CardType,
@@ -651,6 +868,20 @@ export function payDamagePreventionCandidate(
   candidate: EventModificationCandidate,
   amount: number,
 ): Record<string, unknown> {
+  const surcharge = candidate.damagePreventionSurcharge;
+  if (surcharge !== undefined) {
+    if (
+      !Number.isSafeInteger(surcharge) ||
+      surcharge <= 0 ||
+      amount <= 0 ||
+      candidate.kind !== "prevent" ||
+      candidate.controller !== "runner" ||
+      availableRunnerRunCreditsWithoutSupport({ state }) < surcharge
+    )
+      throw Error("damage_prevention_surcharge_payment_invalid");
+    const paid = spendRunnerRunCredits({ state }, surcharge);
+    if (!paid.paid) throw Error("damage_prevention_surcharge_not_paid");
+  }
   revalidateDamagePreventionCandidateSource(state, candidate);
   registerDamagePreventionUsage(state, candidate, amount);
   if (
@@ -661,7 +892,14 @@ export function payDamagePreventionCandidate(
       0,
       state.run.damagePreventionPool.remaining - amount,
     );
-  return applyRuntimeDamagePreventionCost(state, candidate, amount);
+  const result = applyRuntimeDamagePreventionCost(state, candidate, amount);
+  if (surcharge === undefined) return result;
+  return {
+    ...result,
+    paidCredits: surcharge + Number(result.paidCredits ?? 0),
+    damagePreventionSurchargePaid: surcharge,
+    runnerCreditsAfter: state.runner.credits,
+  };
 }
 
 export function applyRuntimeDamagePreventionCost(
@@ -708,7 +946,7 @@ export function applyRuntimeDamagePreventionCost(
         state,
         sourceCardId,
       );
-      trashRunnerInstalledCardToHeap(state, sourceCardId);
+      trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
       return {
         ...hiddenRevealPayload,
         sourceTrashed: true,
@@ -716,10 +954,54 @@ export function applyRuntimeDamagePreventionCost(
       };
     }
     if (implementationSource.cost.kind === "credit") {
+      const afterUse = implementationSource.onRunEndAfterUse;
+      if (
+        afterUse &&
+        (!state.run ||
+          implementationSource.activeOnlyDuring !== "own_run" ||
+          !cardHasSubtype(definition, "icebreaker") ||
+          !Number.isSafeInteger(afterUse.amount) ||
+          afterUse.amount <= 0)
+      )
+        throw Error("run_end_breaker_damage_prevention_cost_invalid");
       spendCredits(state, "runner", implementationSource.cost.amount);
+      if (afterUse && state.run) {
+        const ledger = (state.run.damagePreventionRunEndBreakerPenalties ??=
+          {});
+        const previous = ledger[sourceCardId];
+        if (previous !== undefined && previous !== afterUse.amount)
+          throw Error("run_end_breaker_damage_prevention_cost_conflict");
+        ledger[sourceCardId] = afterUse.amount;
+      }
       return {
         paidCredits: implementationSource.cost.amount,
         runnerCreditsAfter: state.runner.credits,
+      };
+    }
+    if (implementationSource.cost.kind === "trash_connection_and_tap_source") {
+      const target = candidate.damagePreventionTrashTargetId;
+      if (
+        !target ||
+        !installedConnectionCosts(state, sourceCardId).includes(target) ||
+        candidate.damagePreventionTrashTargetPosition !==
+          state.runner.rig.resources.indexOf(target) + 1
+      )
+        throw Error("damage_prevention_connection_cost_target_invalid");
+      const targetDefinitionId = definitionFor(state, target).id;
+      const sourceInstance = mustInstance(state.cardInstances, sourceCardId);
+      if (sourceInstance.tapped || !sourceInstance.faceup)
+        throw Error("damage_prevention_tap_cost_source_invalid");
+      sourceInstance.tapped = true;
+      trashRunnerInstalledCardToHeap(state, target, undefined, "runner");
+      if (state.runner.rig.resources.includes(target))
+        throw Error("damage_prevention_connection_cost_not_trashed");
+      return {
+        sourceTapped: true,
+        damagePreventionCostSourceDefinitionId: definition.id,
+        damagePreventionCostTargetDefinitionId: targetDefinitionId,
+        damagePreventionCostTargetPosition:
+          candidate.damagePreventionTrashTargetPosition,
+        damagePreventionCostPrevented: preventedAmount,
       };
     }
     if (implementationSource.cost.kind === "tap_source") {
@@ -765,7 +1047,8 @@ export function applyRuntimeDamagePreventionCost(
     const remainingCounters = cardCounter(state, sourceCardId, counterType);
     const sourceTrashed =
       trashSourceWhenEmpty === true && remainingCounters <= 0;
-    if (sourceTrashed) trashRunnerInstalledCardToHeap(state, sourceCardId);
+    if (sourceTrashed)
+      trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       counterType,
       removedCounterAmount: amount,
@@ -846,7 +1129,7 @@ export function applyRuntimeTagPreventionCost(
       state,
       sourceCardId,
     );
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       sourceTrashed: true,
@@ -859,7 +1142,7 @@ export function applyRuntimeTagPreventionCost(
       sourceCardId,
     );
     spendCredits(state, "runner", source.cost.amount);
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       paidCredits: source.cost.amount,
@@ -959,7 +1242,7 @@ export function applyRuntimeTrashPreventionCost(
       state,
       sourceCardId,
     );
-    trashRunnerInstalledCardToHeap(state, sourceCardId);
+    trashRunnerInstalledCardToHeap(state, sourceCardId, undefined, "runner");
     return {
       ...hiddenRevealPayload,
       sourceTrashed: true,

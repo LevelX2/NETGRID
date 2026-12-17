@@ -29,6 +29,7 @@ import {
 } from "../../i18n/action-presentation";
 import { choicePromptPresentationLabel } from "./choice-prompt";
 import { rigHostLabel } from "./install";
+import { isGripTrashChoice } from "./trash-targets";
 
 export function shouldUseFieldCardChoice(
   choice: NonNullable<PlayerView["pendingChoice"]>,
@@ -37,7 +38,11 @@ export function shouldUseFieldCardChoice(
   if (choice.kind !== "select_cards") return false;
   if (isDataFortReclamationRezChoice(choice)) return false;
   if (isHandDiscardChoice(choice)) return false;
-  if (choice.source.startsWith("v1922.corp_archives_to_hq")) return false;
+  if (
+    choice.source.startsWith("v1922.corp_archives_to_hq") ||
+    choice.source.startsWith("corp.installed_archives_recovery:")
+  )
+    return false;
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
     return false;
   if (
@@ -59,11 +64,14 @@ export function shouldUseFieldCardChoice(
   if (cardOptions.length === 0)
     return isHqBottomCardChoice(choice) && auxiliaryOptionIds.size > 0;
   const fieldCards =
-    isHqBottomCardChoice(choice) && view.side === "corp"
+    (isHqBottomCardChoice(choice) && view.side === "corp") ||
+    (isGripTrashChoice(choice) && view.side === "runner")
       ? view.own.gripOrHq
       : visibleFieldCards(view);
   return cardOptions.every((option) =>
-    fieldCards.some((card) => fieldCardChoiceOptionTargetsCard(option, card)),
+    fieldCards.some((card) =>
+      fieldCardChoiceOptionTargetsCard(option, card, choice, view),
+    ),
   );
 }
 
@@ -93,7 +101,7 @@ export function fieldCardChoiceOptionsForCard(
   return choice.options.filter(
     (option) =>
       option.selectable !== false &&
-      fieldCardChoiceOptionTargetsCard(option, card),
+      fieldCardChoiceOptionTargetsCard(option, card, choice, view),
   );
 }
 
@@ -108,7 +116,19 @@ export function fieldCardChoiceOptionForCard(
 function fieldCardChoiceOptionTargetsCard(
   option: NonNullable<PlayerView["pendingChoice"]>["options"][number],
   card: Pick<VisibleCard, "instanceId">,
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+  view: PlayerView,
 ): boolean {
+  if (choice.source.startsWith("card_implementation.trash_unrezzed_ice:")) {
+    const position = option.metadata?.targetIcePosition;
+    const server = view.servers.find(
+      (s) => s.id === option.metadata?.targetServerId,
+    );
+    return (
+      typeof position === "number" &&
+      server?.ice[position]?.instanceId === card.instanceId
+    );
+  }
   return (
     option.value === card.instanceId ||
     option.card?.instanceId === card.instanceId ||

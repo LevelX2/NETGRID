@@ -129,6 +129,17 @@ export function runnerEncounterActionExclusion(
           "encounter_action:break_subroutine|engine_certified_zero_damage_no_secondary_effect",
       };
     }
+    if (
+      action.payload?.breakSubroutinePurpose ===
+      "unmet_end_run_no_secondary_effect"
+    ) {
+      return {
+        key: "break_has_no_effect_when_end_run_condition_unmet",
+        label: "Die Subroutine beendet den Run in diesem Zustand nicht",
+        reason:
+          "encounter_action:break_subroutine|engine_certified_unmet_end_run_no_secondary_effect",
+      };
+    }
     if (breakOnlyPreventsAbsentNextEncounter(input, action)) {
       return {
         key: "break_targets_absent_next_encounter",

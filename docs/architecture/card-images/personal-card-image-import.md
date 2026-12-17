@@ -147,13 +147,11 @@ automatisierte Tests hängen nicht von einer fremden Website ab.
 
 ## Private Bildpakete
 
-IMG07 definiert drei feste Profile:
-
-| Profil        | Katalogset       | Bilder | Paket-ID                             |
-| ------------- | ---------------- | -----: | ------------------------------------ |
-| `originalset` | `originalset-v1` |    374 | `netgrid-private-originalset-images` |
-| `proteus`     | `proteus`        |    154 | `netgrid-private-proteus-images`     |
-| `classic`     | `classic`        |     54 | `netgrid-private-classic-images`     |
+IMG07 bildet je Set im aktuellen Laufzeitkatalog ein Profil. Die Katalog-ID
+ist zugleich Profil-ID. Für `originalset-v1` bleibt die Paketkennung
+`originalset` erhalten. Die Paket-ID lautet `netgrid-private-<Profil-ID>-images`.
+Vorlagen, Inventar und Paketprüfung verwenden die vollständige Menge der
+`printingId` des jeweiligen Sets. `all` ist für die Gesamtvorlage reserviert.
 
 Der fachliche Paketinhalt ist ein übertragbares Verzeichnis. Es enthält:
 
@@ -272,7 +270,7 @@ UI-Test simuliert die Maintenance-APIs und verändert keine Runtime-Daten.
 
 Die Oberfläche bietet:
 
-- Bestandszahlen für Originalset, Proteus und Classic;
+- Bestandszahlen für jedes Set im Laufzeitkatalog;
 - CSV-Vorlagen für den Gesamtkatalog oder ein einzelnes Profil;
 - direkte Auswahl und sichere Bereitstellung einer lokalen CSV-Datei in der
   Import-Inbox;

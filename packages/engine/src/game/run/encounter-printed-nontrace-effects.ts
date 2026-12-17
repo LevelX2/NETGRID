@@ -1,3 +1,7 @@
+import { canRunOnFort } from "./run-destination-lock";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
+import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import { prepareNextInnerIceRezDiscount } from "../../mechanics/next-approach-rez-discount";
 import { resolveInnerIceCreditBypass } from "./next-approach-bypass";
@@ -127,6 +131,14 @@ export type EncounterPrintedNonTraceHost = {
       legalAction?: LegalAction,
     ) => void;
     finishRun?: (successful: boolean, legalAction?: LegalAction) => void;
+    trashInstalledIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
+    trashTemporaryIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     applyRunnerForgoNextAction?: () => void;
   };
 };
@@ -267,6 +279,26 @@ export function resolveEncounterPrintedNonTraceEffect(
     );
     return { handled: true, ...source, stateChanged: amount > 0 };
   }
+  if (subroutine.type === "runner_lose_stealth_credits_from_each_source") {
+    if (!legalAction || !run.encounteredIceId)
+      throw Error("stealth_loss_subroutine_requires_source");
+    const amount = resolveStealthLossPerSource(
+      host.state,
+      run.encounteredIceId,
+      definition,
+      subroutine.amount,
+      legalAction,
+    );
+    appendResolvedSubroutineEffect(
+      legalAction,
+      definition,
+      subroutineIndex,
+      subroutine,
+      undefined,
+      { amount },
+    );
+    return { handled: true, ...source, stateChanged: amount > 0 };
+  }
   if (subroutine.type === "give_runner_tag") {
     const amount = subroutine.amount ?? 1;
     if (!legalAction)
@@ -285,7 +317,10 @@ export function resolveEncounterPrintedNonTraceEffect(
       stateChanged: true,
     };
   }
-  if (subroutine.type === "add_icebreaker_strength_penalty") {
+  if (
+    subroutine.type === "add_icebreaker_strength_penalty" ||
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
     const suspended = openInstalledBreakerCounterChoice(
       host.state,
       definition,
@@ -411,6 +446,7 @@ export function resolveEncounterPrintedNonTraceEffect(
   if (
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_if_last_passage_resolved" ||
+    subroutine.type === "end_the_run_if_runner_icebreaker_counter" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn" ||
     subroutine.type === "end_the_run_unless_runner_pays"
   )
@@ -736,6 +772,7 @@ export function applyClassicDeflectorRedirect(
     host.state,
     input.targetServerId,
     input.legalAction,
+    host.callbacks,
   );
   if (rezzedIceIndex !== undefined) {
     const encounteredIceId = server.ice[rezzedIceIndex]!;
@@ -802,9 +839,18 @@ export function prepareClassicDeflectorRedirect(
   state: GameState,
   targetServerId: Exclude<ServerId, "new_remote">,
   legalAction?: LegalAction,
+  callbacks?: EncounterPrintedNonTraceHost["callbacks"],
 ) {
+  if (!canRunOnFort(state, targetServerId))
+    throw Error("deflector_run_destination_locked");
   const server = mustServer(state, targetServerId);
   cleanupEncounterDurationMarkers({ state }, legalAction);
+  finishCounterReserveEncounter(
+    state,
+    legalAction,
+    callbacks?.trashInstalledIceByRule,
+    callbacks?.trashTemporaryIceByRule,
+  );
   resetBreakerStrength(state);
   const run = mustRun(state);
   const rezzedIceIndex = classicDeflectorEntryIndex(
@@ -823,7 +869,7 @@ function eligibleClassicDeflectorTargets(
   target: DeflectorTarget,
 ): CorpServer[] {
   return host.state.corp.servers.filter((server) =>
-    classicDeflectorCanTarget(target, server.id),
+    classicDeflectorCanTarget(target, server.id) && canRunOnFort(host.state, server.id),
   );
 }
 
@@ -917,6 +963,21 @@ function trashProgramTargets(
     : state.runner.rig.programs;
 }
 
+function requiredProgramTrashSelectionCount(
+  state: GameState,
+  subroutine: SubroutineDefinition | undefined,
+): number {
+  if (subroutine?.trashCountByRunnerIcebreakerCounter !== undefined)
+    throw Error("unresolved_program_trash_count");
+  const count =
+    subroutine?.type === "trash_installed_program"
+      ? (subroutine.amount ?? 1)
+      : 1;
+  if (!Number.isSafeInteger(count) || count < 0)
+    throw Error("invalid_program_trash_count");
+  return Math.min(count, trashProgramTargets(state, subroutine).length);
+}
+
 export function resolveDirectTrashProgramSubroutine(
   host: EncounterPrintedNonTraceHost,
   options: {
@@ -933,7 +994,9 @@ export function resolveDirectTrashProgramSubroutine(
       : {}),
     ...(options.subroutine ? { subroutineId: options.subroutine.id } : {}),
   };
-  if (trashProgramTargets(host.state, options.subroutine).length === 0) {
+  if (
+    requiredProgramTrashSelectionCount(host.state, options.subroutine) === 0
+  ) {
     if (
       options.definition &&
       options.subroutine &&
@@ -1073,16 +1136,98 @@ export function resolveTrashProgramChoice(
         "end_run_trash_program_and_run_lock")
   )
     throw new Error("Die Trace-Programmtrash-Fortsetzung passt nicht mehr.");
-  const selectedOptionId =
-    host.choices.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
-  const targetProgramId = choice.options.find(
-    (option) => option.id === selectedOptionId,
-  )?.value as CardInstanceId | undefined;
+  const selectedOptionIds = host.choices.selectedChoiceIds(
+    playerAction.selectedChoices,
+  );
+  const required = requiredProgramTrashSelectionCount(host.state, subroutine);
+  const targets = selectedOptionIds.map(
+    (id) =>
+      choice.options.find(
+        (option) => option.id === id && option.selectable !== false,
+      )?.value,
+  );
+  const eligible = trashProgramTargets(host.state, subroutine);
   if (
-    !targetProgramId ||
-    !trashProgramTargets(host.state, subroutine).includes(targetProgramId)
+    subroutine.amount === undefined &&
+    choice.minSelections === 1 &&
+    typeof targets[0] === "string" &&
+    !eligible.includes(targets[0])
   )
-    throw new Error("Das gewählte Programm ist nicht mehr installiert.");
+    throw Error("Das gewählte Programm ist nicht mehr installiert.");
+
+  if (
+    !required ||
+    choice.minSelections !== required ||
+    choice.maxSelections !== required ||
+    selectedOptionIds.length !== required ||
+    new Set(targets).size !== required ||
+    !targets.every(
+      (target): target is CardInstanceId =>
+        typeof target === "string" && eligible.includes(target),
+    )
+  )
+    throw Error("program_trash_target_group_changed");
+  if (
+    subroutine.type === "trash_installed_program" &&
+    subroutine.amount !== undefined
+  ) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      cardId: context.sourceIceId,
+      sourceDefinitionId: sourceDefinition.id,
+    };
+    const prevented = host.trash.openRunnerInstalledTrashPreventionWindow(
+      targets,
+      "trash_program_subroutine",
+      legalAction,
+    );
+    if (!prevented) {
+      for (const id of targets)
+        if (trashProgramTargets(host.state, subroutine).includes(id))
+          host.trash.trashRunnerInstalledProgram(id);
+      const trashed = targets.filter((id) =>
+        host.state.runner.heap.includes(id),
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        trashedCardType: "program",
+        trashedCount: trashed.length,
+      };
+      appendResolvedSubroutineEffect(
+        legalAction,
+        sourceDefinition,
+        context.subroutineIndex,
+        subroutine,
+        undefined,
+        { cardsTrashed: trashed.length },
+      );
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        ...trashed.map((id, i) => {
+          const definition = host.cards.definitionFor(id);
+          return {
+            effectId: `subroutine_program_trash_${context.subroutineIndex + 1}_${i + 1}`,
+            kind: "trash_card" as const,
+            visibility: "public" as const,
+            side: "runner" as const,
+            reason: "subroutine_program_trash_target",
+            amount: 1,
+            cardsTrashed: 1,
+            cardDefinitionId: definition.id,
+            cardTitle: definition.title,
+            sourceDefinitionId: sourceDefinition.id,
+            sourceTitle: sourceDefinition.title,
+            sourceCardInstanceId: context.sourceIceId,
+            targetCardInstanceId: id,
+          };
+        }),
+      ];
+    }
+    host.state.activeSide = "runner";
+    if (host.state.pendingChoice === choice) delete host.state.pendingChoice;
+    return { traceSuccessContinuation: false };
+  }
+  const targetProgramId = targets[0]!;
   const targetDefinition = host.cards.definitionFor(targetProgramId);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
@@ -1173,6 +1318,11 @@ function startTrashProgramChoice(
     input.continuation === "trace_success" ? trace?.traceId : run?.runId;
   if (!continuationId)
     throw new Error("Programmtrash-Choice benötigt eine Fortsetzungsbindung.");
+  const quantity = requiredProgramTrashSelectionCount(
+    host.state,
+    input.subroutine,
+  );
+  if (!quantity) throw Error("empty_program_trash_choice");
   const choiceId = `trash_installed_program_${host.state.stateVersion + 1}`;
   host.state.pendingChoice = {
     choiceId,
@@ -1197,8 +1347,8 @@ function startTrashProgramChoice(
         value: cardId,
       }),
     ),
-    minSelections: 1,
-    maxSelections: 1,
+    minSelections: quantity,
+    maxSelections: quantity,
     stateVersion: host.state.stateVersion + 1,
     visibility: "public",
   };
@@ -1394,11 +1544,14 @@ function resolveDirectEndRunSubroutine(
 ): DirectEndRunSubroutineResult {
   if (
     options.subroutine.type === "end_the_run" ||
-    options.subroutine.type === "end_the_run_if_last_passage_resolved"
+    options.subroutine.type === "end_the_run_if_last_passage_resolved" ||
+    options.subroutine.type === "end_the_run_if_runner_icebreaker_counter"
   ) {
     const endedRun =
       options.subroutine.type === "end_the_run" ||
-      lastIcePassageResolved(host.state);
+      (options.subroutine.type === "end_the_run_if_last_passage_resolved"
+        ? lastIcePassageResolved(host.state)
+        : runnerIcebreakerCounterConditionMet(host.state, options.subroutine));
     appendResolvedSubroutineEffect(
       options.legalAction,
       options.definition,

@@ -1,4 +1,4 @@
-export type CardImageProfileId = "originalset" | "proteus" | "classic";
+export type CardImageProfileId = string;
 export type CardImageConflictMode = "fail" | "skip" | "replace";
 export type CardImagePackTransport = "directory" | "zip";
 

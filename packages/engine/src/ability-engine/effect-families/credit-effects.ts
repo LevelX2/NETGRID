@@ -1,6 +1,16 @@
+import {
+  lastCorpTurnScoring,
+  runnerAgendaScorePayoutUses,
+} from "../../mechanics/recent-corp-agenda-score";
+import {
+  quoteRunnerStartCreditRefresh,
+  applyRunnerStartCreditRefresh,
+} from "../../mechanics/runner-start-credit-refresh";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { executeCreditLoss } from "../credit-loss";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { projectedCreditGain } from "../installed-unrezzed-ice-condition";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 
 export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   const {
@@ -14,6 +24,77 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
   } = input;
 
   switch (effect.kind) {
+    case "refresh_runner_stealth_credits_as_turn_start": {
+      if (context.controller !== "runner" || effect.visibility !== "public")
+        throw Error("stealth_refresh_actor_invalid");
+      for (const entry of quoteRunnerStartCreditRefresh(state, true)) {
+        applyRunnerStartCreditRefresh(state, entry);
+        if (entry.after === entry.before) continue;
+        resolvedEffects.push({
+          effectId: runtime.publicEffectId(
+            context,
+            index,
+            `stealth-refresh:${entry.cardId}`,
+          ),
+          kind: "counter_change",
+          visibility: "public",
+          side: "runner",
+          reason: "refresh_runner_stealth_credits_as_turn_start",
+          ...(context.sourceDefinitionId
+            ? { sourceDefinitionId: context.sourceDefinitionId }
+            : {}),
+          ...(context.sourceTitle ? { sourceTitle: context.sourceTitle } : {}),
+          cardDefinitionId: entry.definitionId,
+          cardTitle: entry.title,
+          counterType: entry.counterType,
+          amount: Math.abs(entry.after - entry.before),
+          remainingCounters: entry.after,
+          counterMutation: publicCounterMutation({
+            operation: "refresh",
+            counterType: entry.counterType,
+            before: entry.before,
+            after: entry.after,
+            scope: {
+              kind: "public_card",
+              side: "runner",
+              cardInstanceId: entry.cardId,
+            },
+          }),
+        });
+      }
+      return true;
+    }
+    case "gain_runner_credits_per_last_corp_score": {
+      runtime.assertPublicVisibility(effect.kind, effect.visibility);
+      const score = lastCorpTurnScoring(state);
+      if (
+        context.controller !== "runner" ||
+        !score.scoredAsset ||
+        runnerAgendaScorePayoutUses(state) >= effect.maxPerRunnerTurn
+      )
+        throw Error("last_corp_score_payout_not_legal");
+      const gain = runtime.gainCredits(
+        state,
+        "runner",
+        score.points * effect.amountPerAgendaPoint,
+      );
+      runtime.mergePublicPayload(publicPayload, gain.publicPayload);
+      publicPayload.runnerLastCorpScorePayout = true;
+      publicPayload.runnerLastCorpScoredPoints = score.points;
+      publicPayload.runnerLastCorpScorePayoutCredits = gain.creditedAmount;
+      resolvedEffects.push({
+        effectId: runtime.publicEffectId(context, index, effect.kind),
+        kind: "gain_credits",
+        visibility: "public",
+        side: "runner",
+        amount: gain.creditedAmount,
+        reason: runtime.effectReason(context),
+        ...(context.sourceDefinitionId
+          ? { sourceDefinitionId: context.sourceDefinitionId }
+          : {}),
+      });
+      return true;
+    }
     case "gain_credits": {
       const amount = projectedCreditGain(state, context.controller, effect);
       if (
@@ -21,7 +102,8 @@ export function executeCreditEffect(input: CardEffectFamilyInput): boolean {
         effect.condition?.kind === "controller_has_installed_unrezzed_ice"
       )
         return true;
-      runtime.assertPositiveIntegerAmount("gain_credits", amount);
+      if (!stateDependentCreditEffect(effect))
+        runtime.assertPositiveIntegerAmount("gain_credits", amount);
       const side = runtime.recipientSide(context, effect.recipient);
       const gain = runtime.gainCredits(state, side, amount);
       runtime.mergePublicPayload(publicPayload, gain.publicPayload);

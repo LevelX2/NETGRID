@@ -1,3 +1,4 @@
+import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import {
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
   type CardInstanceId,
@@ -30,7 +31,12 @@ export function installedIceCounterStrength(
     return 0;
   return INSTALLED_ICE_COUNTER_SEMANTICS.reduce(
     (sum, { counterType, amountPerCounter }) =>
-      sum + (instance.counters?.[counterType] ?? 0) * amountPerCounter,
+      sum +
+      filterIceStrengthIncrease(
+        state,
+        iceId,
+        (instance.counters?.[counterType] ?? 0) * amountPerCounter,
+      ),
     0,
   );
 }
@@ -48,7 +54,14 @@ export function applyIceCounterStrengthMinimum(
       !isCurrentTemporaryIceEncounter(state, iceId))
   )
     return strength;
-  return applyDeclaredIceCounterMinimum(instance.counters, strength);
+  return (
+    strength +
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      applyDeclaredIceCounterMinimum(instance.counters, strength) - strength,
+    )
+  );
 }
 
 /** Shared with projections that can only add further strength reductions. */

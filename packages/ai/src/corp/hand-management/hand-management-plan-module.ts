@@ -134,6 +134,7 @@ function handSemanticTypes(phase: CorpHandManagementSignal["phase"]): string[] {
       "economy.gain_credit",
       "draw.card",
     ];
+  if (phase === "root_departure_draw") return ["install.card"];
   if (phase === "resolve_hq_overflow")
     return ["install.card", "play.corp_operation"];
   return ["choice.resolve", "play.corp_operation"];

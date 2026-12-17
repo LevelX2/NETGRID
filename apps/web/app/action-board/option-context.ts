@@ -54,7 +54,11 @@ export function optionContext(
     const variant = metadata?.optionKind ?? "fixed";
     const [, rawAmount] = variant.split(":");
     const amount = Number(rawAmount);
-    if (variant.startsWith("x_strength:") && Number.isFinite(amount))
+    if (
+      (variant.startsWith("x_strength:") ||
+        variant.startsWith("x_counters:")) &&
+      Number.isFinite(amount)
+    )
       return actionPresentationText(locale, "choiceRezCardWithX", {
         card: title,
         amount,

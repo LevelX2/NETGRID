@@ -30,7 +30,7 @@ export type AiCardHint = AiHintOntologyExtension & {
     saleCredits: number | null;
     fromZone: "grip" | "heap";
     trashGripSubtype?: string;
-    retainOnDecline?: true;
+    decline: "keep" | "return" | "none";
     installDiscount: number;
   };
   sparePartMemory?: {

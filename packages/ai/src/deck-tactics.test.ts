@@ -33,7 +33,7 @@ function snapshot(id: string) {
 
 it.each([
   ["standard_runner_umweg_uebers_archiv", "archive_recovery", 3, 12, 2],
-  ["standard_runner_restwert_express", "workshop_reinstallation", 3, 6, 3],
+  ["standard_runner_restwert_express", "workshop_reinstallation", 3, 13, 3],
   ["standard_corp_noch_eine_tuer", "ice_reserve", 5, 16, 3],
   ["standard_corp_zoll_oder_zunder", "access_traps", 4, 3, 4],
 ] as const)(
@@ -65,7 +65,7 @@ it.each([
   },
 );
 
-it("reserves only the last chip for a funded workshop follow-up at discard", () => {
+it("does not reserve a hand chip for a workshop with no material price", () => {
   const ownDeckSnapshot = snapshot("standard_runner_restwert_express");
   const chip = {
     instanceId: "chip",
@@ -109,8 +109,8 @@ it("reserves only the last chip for a funded workshop follow-up at discard", () 
       chip,
     );
   }
-  expect(keeps(5)).toBe(true);
   expect(keeps(4)).toBe(false);
+  expect(keeps(3)).toBe(false);
   expect(keeps(5, [...grip, { ...chip, instanceId: "second" }])).toBe(false);
   expect(keeps(5, [chip, workshop])).toBe(false);
   expect(keeps(5, grip, [])).toBe(false);

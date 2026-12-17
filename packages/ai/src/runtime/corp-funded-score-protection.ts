@@ -160,6 +160,7 @@ export type CorpSelectedRezCost = Readonly<{
         kind: "x_strength";
         value: number;
       }>
+    | Readonly<{ kind: "x_counters"; value: number }>
     | Readonly<{
         kind: "paid_end_the_run_subroutines";
         subroutineCount: number;
@@ -229,6 +230,9 @@ export type CorpFundedScoreProtectionAssessment =
   | UnknownCorpFundedScoreProtectionAssessment;
 
 export type CorpBestFundedScoreProtectionInput = Readonly<{
+  /** A shared reservation may withhold a physical ICE from this window.
+   * Keep the installed path intact, including outer ICE geometry. */
+  eligibleRezSources?: ReadonlySet<string>;
   serverIce: readonly CorpFundedScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   installSourceCardId?: string;
@@ -565,6 +569,11 @@ export function assessBestFundedCorpScoreProtection(
         ],
       );
     }
+    if (
+      input.eligibleRezSources &&
+      !input.eligibleRezSources.has(ice.instanceId)
+    )
+      continue;
     for (const option of quote.options) {
       candidates.push({
         ice: option.projectedIce,
@@ -594,7 +603,11 @@ export function assessBestFundedCorpScoreProtection(
     rezCandidateGroups(candidates),
     (totalRezCost, totalAgendaPointCost, size) => {
       if (totalAgendaPointCost > input.availableCorpAgendaPoints) return true;
-      if (input.requireCompleteRezAssessment || !minimumWitness || !fundedWitness)
+      if (
+        input.requireCompleteRezAssessment ||
+        !minimumWitness ||
+        !fundedWitness
+      )
         return false;
       // Future selections only add nonnegative credit and agenda-point costs.
       // If they cannot improve either satisfying witness, no progress route
@@ -603,8 +616,10 @@ export function assessBestFundedCorpScoreProtection(
         totalAgendaPointCost - witness.totalAgendaPointCost ||
         totalRezCost - witness.totalRezCost ||
         size - witness.selectedRezCosts.length;
-      return costs(minimumWitness) > 0 &&
-        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0);
+      return (
+        costs(minimumWitness) > 0 &&
+        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0)
+      );
     },
   );
   let assessedSubsets = 0;
@@ -721,7 +736,8 @@ export function assessBestFundedCorpScoreProtection(
         minimumWitness = assessment;
       if (
         totalRezCost <= availableRezCredits &&
-        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+        (!fundedWitness ||
+          satisfyingAssessmentIsBetter(assessment, fundedWitness))
       )
         fundedWitness = assessment;
     }
@@ -744,14 +760,24 @@ export function assessBestFundedCorpScoreProtection(
       : {}),
   });
   const best = selectedRoutes.funded;
-  if (rezSearchIncomplete && (!best?.protection.protectsScore || input.requireCompleteRezAssessment)) {
-    return unknownFundedAssessment(input, "search_space_exceeded", reserve.totalCredits, [
-      "fundedScoreProtectionKnown:false",
-      `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
-      `knownRezAssessmentCount:${knownAssessments.length}`,
-    ]);
+  if (
+    rezSearchIncomplete &&
+    (!best?.protection.protectsScore || input.requireCompleteRezAssessment)
+  ) {
+    return unknownFundedAssessment(
+      input,
+      "search_space_exceeded",
+      reserve.totalCredits,
+      [
+        "fundedScoreProtectionKnown:false",
+        `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
+        `knownRezAssessmentCount:${knownAssessments.length}`,
+      ],
+    );
   }
-  const minimumSatisfying = rezSearchIncomplete ? undefined : selectedRoutes.minimumSatisfying;
+  const minimumSatisfying = rezSearchIncomplete
+    ? undefined
+    : selectedRoutes.minimumSatisfying;
   if (
     !best ||
     (input.requireCompleteRezAssessment &&
@@ -2001,6 +2027,40 @@ function fundedRezOptionsForQuote(
       },
     ];
   }
+  if (parameter.kind === "x_counters") {
+    if (
+      !positiveSafeInteger(parameter.additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(parameter.minValue) ||
+      parameter.counterType !== "deus" ||
+      parameter.minValueFinalCredits !==
+        safeVariableCreditTotal(
+          quote.finalCredits,
+          parameter.minValue,
+          parameter.additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    // A stochastic stop does not prove a guaranteed threshold. A bound exact
+    // post-install quote may still be assessed by the ordinary path owner.
+    if (
+      quote.context !== "post_install" ||
+      !ice.effectiveRunQuote ||
+      !ice.effectiveRunQuote.conditionalEncounterEffects?.some(
+        (effect) =>
+          effect.kind === "random_encounter_run_end" &&
+          effect.diceCount === parameter.minValue,
+      )
+    )
+      return [];
+    return [
+      {
+        finalCredits: parameter.minValueFinalCredits,
+        mandatoryAgendaPoints: quote.mandatoryAdditionalCosts.agendaPoints,
+        projectedIce: ice,
+        variableRezChoice: { kind: "x_counters", value: parameter.minValue },
+      },
+    ];
+  }
   if (
     !canonicalSubtypeArray(parameter.baseSubtypes) ||
     !canonicalSubtypeArray(parameter.alternateSubtypes) ||
@@ -2182,6 +2242,34 @@ function postInstallVariableRezParameter(
       ...(payload.postInstallRezQuoteVariableTraceLimitFromValue === true
         ? { traceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (kind === "x_counters") {
+    const additionalCreditsPerValue =
+      payload.postInstallRezQuoteVariableAdditionalCreditsPerValue;
+    const minValue = payload.postInstallRezQuoteVariableMinValue;
+    const minValueFinalCredits =
+      payload.postInstallRezQuoteVariableMinValueFinalCredits;
+    const counterType = payload.postInstallRezQuoteVariableCounterType;
+    if (
+      !positiveSafeInteger(additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(minValue) ||
+      !nonNegativeSafeInteger(minValueFinalCredits) ||
+      counterType !== "deus" ||
+      minValueFinalCredits !==
+        safeVariableCreditTotal(
+          finalBaseCredits,
+          minValue,
+          additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    return {
+      kind,
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
     };
   }
   if (kind === "paid_end_the_run_subroutines") {

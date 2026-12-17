@@ -1,5 +1,6 @@
 import {
   isApiAccountUiPreferences,
+  isProfileOptions,
   type ApiAccountUiPreferences,
 } from "@netgrid/shared";
 import type { DatabaseSync } from "node:sqlite";
@@ -22,7 +23,7 @@ export interface AccountUiPreferenceStorage {
   ): Promise<ApiAccountUiPreferences | undefined>;
   saveForAccount(
     accountId: string,
-    preferences: ApiAccountUiPreferences,
+    preferences: Partial<ApiAccountUiPreferences>,
   ): Promise<void>;
   deleteForAccount(accountId: string): Promise<void>;
   close?(): void;
@@ -40,9 +41,16 @@ export class InMemoryAccountUiPreferenceStorage implements AccountUiPreferenceSt
 
   async saveForAccount(
     accountId: string,
-    preferences: ApiAccountUiPreferences,
+    preferences: Partial<ApiAccountUiPreferences>,
   ): Promise<void> {
-    this.records.set(accountId, { ...preferences });
+    const previous = this.records.get(accountId);
+    this.records.set(accountId, {
+      chronicleWidth:
+        preferences.chronicleWidth ?? previous?.chronicleWidth ?? "wide",
+      ...((previous?.options || preferences.options) && {
+        options: { ...previous?.options, ...preferences.options },
+      }),
+    });
   }
 
   async deleteForAccount(accountId: string): Promise<void> {
@@ -70,20 +78,25 @@ export class SqliteAccountUiPreferenceStorage implements AccountUiPreferenceStor
 
   async saveForAccount(
     accountId: string,
-    preferences: ApiAccountUiPreferences,
+    preferences: Partial<ApiAccountUiPreferences>,
   ): Promise<void> {
     runSqliteStorageOperation(() =>
       this.db
         .prepare(
           `
       INSERT INTO account_ui_preferences (account_id, preferences_json, updated_at)
-      VALUES (?, ?, ?)
+      VALUES (?, json_patch('{"chronicleWidth":"wide"}', ?), ?)
       ON CONFLICT(account_id) DO UPDATE SET
-        preferences_json = excluded.preferences_json,
+        preferences_json = json_patch(account_ui_preferences.preferences_json, ?),
         updated_at = excluded.updated_at
     `,
         )
-        .run(accountId, JSON.stringify(preferences), new Date().toISOString()),
+        .run(
+          accountId,
+          JSON.stringify(preferences),
+          new Date().toISOString(),
+          JSON.stringify(preferences),
+        ),
     );
   }
 
@@ -115,9 +128,17 @@ export class AccountUiPreferenceService {
     accountId: string,
     input: unknown,
   ): Promise<ApiAccountUiPreferences> {
-    const preferences = parsePreferences(input);
+    const preferences =
+      input &&
+      typeof input === "object" &&
+      "options" in input &&
+      !("chronicleWidth" in input) &&
+      isProfileOptions(input.options) &&
+      Object.keys(input.options).length
+        ? { options: input.options }
+        : parsePreferences(input);
     await this.storage.saveForAccount(accountId, preferences);
-    return preferences;
+    return this.load(accountId);
   }
 
   async delete(accountId: string): Promise<void> {
@@ -131,5 +152,8 @@ export class AccountUiPreferenceService {
 
 function parsePreferences(input: unknown): ApiAccountUiPreferences {
   if (!isApiAccountUiPreferences(input)) throw new AccountUiPreferencesError();
-  return { chronicleWidth: input.chronicleWidth };
+  return {
+    chronicleWidth: input.chronicleWidth,
+    ...(input.options && { options: input.options }),
+  };
 }

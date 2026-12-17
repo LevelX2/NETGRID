@@ -149,6 +149,261 @@ export function drawAndInstallDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, n, s, d, b, name, known, titles } = facts;
+  const upkeep = s("territoryUpkeepResult");
+  if (upkeep) {
+    const source = name(d("sourceDefinitionId"));
+    const cost = n("territoryUpkeepCreditsPaid");
+    if (!source || cost === undefined)
+      throw Error("territory_upkeep_chronicle_unbound");
+    return facts.say(
+      upkeep === "paid" ? "territoryUpkeepPaid" : "territoryUpkeepTrashed",
+      { source, cost },
+    );
+  }
+  if (b("salvageResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const discard = name(d("salvageDiscardDefinitionId"));
+    const price = n("salvageDiscardPrintedPrice");
+    const gain = n("salvageRewardCredits");
+    const after = n("salvageCreditsAfter");
+    if (
+      !source ||
+      !discard ||
+      price === undefined ||
+      gain === undefined ||
+      after === undefined
+    )
+      throw Error("chronicle_hardware_salvage_unbound");
+    return facts.say("runnerHardwareSalvage", {
+      source,
+      discard,
+      price,
+      gain,
+      after,
+    });
+  }
+  if (b("coreRepairResolved")) {
+    const source = name(d("sourceDefinitionId"));
+    const before = n("coreRepairBefore");
+    const remaining = n("coreRepairAfter");
+    const limit = n("coreRepairHandLimitAfter");
+    const cost = n("coreRepairCreditsPaid");
+    if (
+      !source ||
+      before === undefined ||
+      remaining === undefined ||
+      limit === undefined ||
+      cost === undefined ||
+      before - remaining !== 1
+    )
+      throw Error("chronicle_core_damage_repair_unbound");
+    return facts.say("runnerCoreDamageRepair", {
+      source,
+      before,
+      remaining,
+      limit,
+      cost,
+    });
+  }
+  const rootTrash = s("runnerRootTrashResult");
+  if (rootTrash) {
+    const discard = name(d("runnerRootTrashDiscardDefinitionId"));
+    const target = name(d("runnerRootTrashTargetDefinitionId"));
+    const price = n("runnerRootTrashDiscardPrice");
+    const threshold = n("runnerRootTrashThreshold");
+    if (!discard || !target || price === undefined || threshold === undefined)
+      throw Error("chronicle_discard_for_root_trash_unbound");
+    return facts.say(
+      rootTrash === "trashed"
+        ? b("runnerDiscardForBlackIce")
+          ? "runnerDiscardTrashedBlackIce"
+          : "runnerDiscardTrashedRoot"
+        : "runnerDiscardDidNotTrashRoot",
+      { discard, target, price, threshold },
+    );
+  }
+  const rdDecision = s("runnerRdInspectionDecision");
+  if (rdDecision === "shuffled" || rdDecision === "declined") {
+    const credits = n("runnerRdShuffleCreditsPaid");
+    const deck = n("runnerRdShuffleDeckCount");
+    if (credits === undefined || deck === undefined)
+      throw Error("chronicle_runner_rd_inspection_shuffle_unbound");
+    return facts.say(
+      rdDecision === "shuffled"
+        ? "runnerPrivateRdShuffled"
+        : "runnerPrivateRdShuffleDeclined",
+      { credits, deck },
+    );
+  }
+  if (s("hiddenZoneAction") === "runner_start_private_inspection") {
+    const count = n("runnerInspectionCount");
+    if (count === undefined)
+      throw Error("chronicle_runner_private_inspection_count_unbound");
+    return facts.say(
+      s("runnerInspectionZone") === "stack"
+        ? "runnerStartPrivateStackInspection"
+        : s("runnerInspectionZone") === "rd"
+          ? "runnerStartPrivateRdInspection"
+          : "runnerStartPrivateHqInspection",
+      { count },
+    );
+  }
+  const returned = d("corpReturnedRunnerResourceDefinitionId");
+  if (returned !== undefined) {
+    const target = name(returned);
+    const amount = n("corpResourceReturnCost");
+    if (!target || amount === undefined)
+      throw Error("chronicle_runner_resource_return_unbound");
+    return facts.say("corpPaidRunnerResourceReturn", { target, amount });
+  }
+  const disruption = s("runnerPublicZoneResult");
+  if (disruption) {
+    const target = name(d("runnerPublicZoneTargetDefinitionId"));
+    const publicity = n("runnerPublicZoneBadPublicity");
+    if (!target || (disruption !== "attempted" && publicity === undefined))
+      throw Error("chronicle_runner_zone_disruption_unbound");
+    const key =
+      disruption === "removed"
+        ? "operationPublicZoneRemoved"
+        : disruption === "trashed"
+          ? "operationPublicZoneTrashed"
+          : disruption === "prevented"
+            ? "operationPublicZonePrevented"
+            : "operationPublicZoneAttempted";
+    return facts.say(key, { target, publicity: publicity ?? 0 });
+  }
+  if (s("hiddenZoneAction") === "trash_rd_for_income") {
+    const { say } = facts;
+    const count = n("trashedCardsCount");
+    const credits = n("operationRdTrashCredits");
+    if (count === undefined || credits === undefined)
+      throw Error("chronicle_rd_trash_income_unbound");
+    return say(
+      count > 0 && n("archiveServiceTrashCount") === count
+        ? "operationRdTrashIncomeService"
+        : "operationRdTrashIncome",
+      { count, credits },
+    );
+  }
+  if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
+    const { say } = facts;
+    const status = s("orderedHqOnRdStatus");
+    const count = n("orderedHqOnRdCount");
+    const drawn = n("orderedHqOnRdDrawnCount");
+    if (count === undefined || (status !== "placed" && drawn === undefined))
+      throw Error("chronicle_ordered_hq_on_rd_unbound");
+    if (status === "placed") return say("orderedHqOnRdPlaced", { count });
+    if (status === "drawing")
+      return say("orderedHqOnRdDrawing", { drawn: drawn! });
+    if (status === "game_over")
+      return say("orderedHqOnRdExhausted", { drawn: drawn! });
+    return say("orderedHqOnRdOffered", { count, drawn: drawn! });
+  }
+  const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
+    (effect) =>
+      effect.kind === "trash_card" &&
+      (effect.reason === "another_runner_installation_left_play" ||
+        effect.reason === "another_runner_resource_left_play") &&
+      effect.visibility === "public",
+  );
+  if (departures.length) {
+    const lines = departures.map((effect) => {
+      const source = name(effect.sourceDefinitionId);
+      const target = name(effect.cardDefinitionId);
+      if (
+        !target ||
+        (!source && effect.reason !== "another_runner_resource_left_play")
+      )
+        throw Error("chronicle_runner_departure_trash_unbound");
+      return {
+        source,
+        target,
+        line: source
+          ? t("details.runnerDepartureTrashedHardware", { source, target })
+          : t("details.runnerHiddenResourceDepartureTrash", { target }),
+      };
+    });
+    return {
+      title: lines.map((row) => row.line).join(" "),
+      category: "card",
+      visibility: "public",
+      chips: [
+        ...new Set(
+          lines.flatMap((row) =>
+            row.source ? [row.source, row.target] : [row.target],
+          ),
+        ),
+      ],
+      ...(departures[0]!.cardDefinitionId !== undefined
+        ? { cardDefinitionId: departures[0]!.cardDefinitionId }
+        : {}),
+      cardTitle: lines[0]!.target,
+    };
+  }
+  if (s("hardwareInstallBundleStatus")) {
+    const status = s("hardwareInstallBundleStatus");
+    const sourceId = d("hardwareInstallBundleSourceDefinitionId");
+    const source = name(sourceId);
+    const target = name(d("hardwareInstallBundleTargetDefinitionId"));
+    const credits = n("hardwareInstallBundleCredits");
+    const remaining = n("hardwareInstallBundleRemaining");
+    if (
+      sourceId === undefined ||
+      !source ||
+      remaining === undefined ||
+      (status === "installed" && (!target || credits === undefined))
+    )
+      throw Error("chronicle_hardware_install_bundle_binding_invalid");
+    const line =
+      status === "installed"
+        ? t(
+            b("hardwareInstallBundleDiscountUsed")
+              ? "details.hardwareInstallBundleDiscounted"
+              : "details.hardwareInstallBundleInstalled",
+            { source, target: target!, remaining, credits: credits! },
+          )
+        : t(
+            status === "declined" || status === "unavailable"
+              ? "details.hardwareInstallBundleStopped"
+              : "details.hardwareInstallBundleOffered",
+            { source, remaining },
+          );
+    return {
+      title: line,
+      category: "card",
+      visibility: "public",
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source, ...(target ? [target] : [])],
+    };
+  }
+  const hardwareDiscount = n("hardwareInstallDiscountAmount");
+  if (hardwareDiscount !== undefined) {
+    const targetId = d("hardwareInstallDiscountTargetDefinitionId");
+    const target = name(targetId);
+    const sources = titles("hardwareInstallDiscountSourceDefinitionIds");
+    const paid = n("hardwareInstallDiscountPaidCredits");
+    if (
+      targetId === undefined ||
+      !target ||
+      sources.length === 0 ||
+      paid === undefined
+    )
+      throw Error("chronicle_hardware_install_discount_unbound");
+    return {
+      title: t("details.hardwareInstallCostDiscount", {
+        sources: sources.join(", "),
+        target,
+        amount: hardwareDiscount,
+        credits: paid,
+      }),
+      category: "card",
+      visibility: "public",
+      chips: [...sources, target],
+      cardTitle: target,
+      cardDefinitionId: targetId,
+    };
+  }
   if (s("drawInstallStatus")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");
@@ -179,7 +434,10 @@ export function drawAndInstallDetail(
       parts.push(
         t("details.searchInstall_found", {
           source,
-          target: name(d("publicRevealDefinitionId"))!,
+          target:
+            n("movedCardCount")! > 1
+              ? titles("publicRevealDefinitionIds").join(", ")
+              : name(d("publicRevealDefinitionId"))!,
         }),
       );
     }

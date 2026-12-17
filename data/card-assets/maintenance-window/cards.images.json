@@ -783,12 +783,12 @@
       },
       "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
       "en": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-en-7464a5e0584016d7.webp",
-        "sha256": "7464a5e0584016d7b4e0282fb6e3edcae58ce56fdb15fbc0e12c2e3b6d3534fe"
+        "file": "generated-maintenance-window/mw_r11_buffer_core-en-6e50e185f90cbef8.webp",
+        "sha256": "6e50e185f90cbef8389237713cf1df3d7454bf7e4dbf2792115c6c72f5b624ff"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-de-f543730bd20e3d43.webp",
-        "sha256": "f543730bd20e3d43163e30a1d8d5223e6f6bdf249b37478ff93eba7ebb61fb2f"
+        "file": "generated-maintenance-window/mw_r11_buffer_core-de-0c6c0d566aa7d830.webp",
+        "sha256": "0c6c0d566aa7d8302613ca73c229d40c3abf77f8fce922f5b80b6d1dc243ff04"
       }
     },
     {
@@ -2296,12 +2296,12 @@
       },
       "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-en-d9523d950e9813c3.webp",
-        "sha256": "d9523d950e9813c34664baaf2b5c21daa2eee909fb2cb8ac7d52ab2250c24e54"
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-en-639816fb41076c68.webp",
+        "sha256": "639816fb41076c682a54f3ab9182d87a3fb0f62651d726cc19065f0a3d72bce5"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-de-dd08b69f432a7e3e.webp",
-        "sha256": "dd08b69f432a7e3e92ab572f171ebdba42418d397552cf3f6cc5fe32b634b012"
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-de-0cd60b28225a2298.webp",
+        "sha256": "0cd60b28225a2298f07fec89d4f9f1be843a9bb8aa0d81bc4abf652e21413597"
       }
     },
     {
@@ -2330,12 +2330,12 @@
       },
       "artifactHash": "23b46710ced16c7f936db50ba176e749e82af1fa2e0476c436bda616a2e588e2",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-en-2810be4483068085.webp",
-        "sha256": "2810be4483068085220abb5ffd0f8fbd20c93fc8a7e24ec9b5f09cfa520a11dd"
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-en-fd5e8bf6bbb99730.webp",
+        "sha256": "fd5e8bf6bbb9973088dd26be6c7548f3f1bac031dde97d631b2fc80e94c62ebc"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-de-91ee77b5ef9a1354.webp",
-        "sha256": "91ee77b5ef9a135422bfd23a32d27d2aed415e44608b7252b3b27e3433d5d1a8"
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-de-6019e52233a14e17.webp",
+        "sha256": "6019e52233a14e17305bae36131d9846dd1acce62265b193d83ec3b9c42fd123"
       }
     },
     {
@@ -2364,12 +2364,12 @@
       },
       "artifactHash": "b7bebc924e481353efcb0d0e6dc8c7e33d9e52c8a5f9d3efb282cff28d5c7213",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r71-en-6c9f1caf91edccb3.webp",
-        "sha256": "6c9f1caf91edccb362b1f23ca6e8485e2bb91588e519e5cc6028c47b69330042"
+        "file": "generated-maintenance-window/maintenance_window_mw-r71-en-dc99ef19dcf7fb82.webp",
+        "sha256": "dc99ef19dcf7fb82bd3448e929fa220ad9583960de70190adb99ddcfe6f3a605"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r71-de-e3c8f50180db29b6.webp",
-        "sha256": "e3c8f50180db29b6e357f2f5eca5a19014ed6bf8fbc84a5f611eedee122f6a20"
+        "file": "generated-maintenance-window/maintenance_window_mw-r71-de-109d0b3f915e9ede.webp",
+        "sha256": "109d0b3f915e9ede539c3227428da6b77e95c9acf6f66eb0e26781045b5c220f"
       }
     },
     {
@@ -2448,13 +2448,13 @@
         "en": "Spare Parts Catalogue"
       },
       "artifactHash": "8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726",
-      "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r73-de-a0c15272fd6af5e1.webp",
-        "sha256": "a0c15272fd6af5e1b78122a831fcf913cd93f8c82a969a35f1bf2c2ace291916"
-      },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r73-en-1230d7c805d92cce.webp",
-        "sha256": "1230d7c805d92cce1196db3557ea6c515beb204cfb9f70e778816f0288c4f006"
+        "file": "generated-maintenance-window/maintenance_window_mw-r73-en-6a72a4fcbc16da60.webp",
+        "sha256": "6a72a4fcbc16da60345a5834b6686a5462872c8817916d46d5b2bd67e4792706"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r73-de-70b5f9d051210092.webp",
+        "sha256": "70b5f9d051210092e862571796fc1462485ac3c38d36f1ca459f7bfab752b5ff"
       }
     },
     {
@@ -2602,12 +2602,12 @@
       },
       "artworkSHA256": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r76-en-8a9246abfcfdaacc.webp",
-        "sha256": "8a9246abfcfdaacc5bf5a8913a07075908333e0474b030bb365d486da57bed5f"
+        "file": "generated-maintenance-window/maintenance_window_mw-r76-en-00287dfaf58980f3.webp",
+        "sha256": "00287dfaf58980f32b3a889b9fe8117355dcb3f4769f23c83eab377e82bb99fd"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r76-de-6b9e71d4f38465e8.webp",
-        "sha256": "6b9e71d4f38465e84dd62dbfac112e671841a852826884934c11182c0a530adb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r76-de-803abcecb09e88db.webp",
+        "sha256": "803abcecb09e88dbbc6846b2b4c3f9150905bb46eb015ea30b8afeafe055a2a5"
       }
     },
     {

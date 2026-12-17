@@ -93,6 +93,7 @@ export type VisibleCorpIcePostInstallFortRunQuote = {
 /** Corp-private current-action projection. Never forwarded into PublicEvents. */
 export type VisibleCorpIceSourceRezChoice =
   | { kind: "x_strength"; value: number }
+  | { kind: "x_counters"; value: number }
   | { kind: "paid_end_the_run_subroutines"; subroutineCount: number }
   | { kind: "alternate_subtype"; selectedSubtypes: string[] };
 

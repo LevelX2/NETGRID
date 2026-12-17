@@ -3170,12 +3170,12 @@ describe("Backend 0.5 private storage maintenance", () => {
       expect(preview.matchCount).toBe(2);
       expect(preview.previewId).toMatch(/^[a-f0-9]{16}$/);
       expect(preview.matches?.map((match) => match.matchId)).toEqual([
-        oldActive.matchId,
         oldFinished.matchId,
+        oldActive.matchId,
       ]);
       expect(preview.matches?.map((match) => match.status)).toEqual([
-        "active",
         "finished",
+        "active",
       ]);
       expect(preview.matches?.map((match) => match.matchId)).not.toContain(
         freshActive.matchId,
@@ -3360,6 +3360,21 @@ describe("Backend 0.5 private storage maintenance", () => {
       };
       expect(policyResponse.status).toBe(200);
       expect(savedPolicy.statuses).toEqual(["abandoned"]);
+      const incomplete = await maintenance.request(
+        "/api/storage/maintenance/cleanup/policy",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ statuses: ["finished"], olderThanDays: 2 }),
+        },
+        { sensitive: true },
+      );
+      expect(incomplete.status).toBe(400);
+      expect(await storage.maintenanceCleanupPolicy()).toMatchObject({
+        enabled: true,
+        statuses: ["abandoned"],
+        olderThanDays: 3,
+      });
 
       const runResponse = await maintenance.request(
         "/api/storage/maintenance/cleanup/policy/run",

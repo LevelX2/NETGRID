@@ -3,6 +3,7 @@ import type {
   CardInstanceId,
   CorpDrawContinuation,
   CorpDrawCompletionReceipt,
+  ChoiceRequest,
   GameState,
   LegalAction,
   PlayerAction,
@@ -25,8 +26,20 @@ export type PendingChoiceResolutionHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction: LegalAction,
+      visibility?: "preserve" | "overwrite",
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
+    resolveInstalledIceTrashAttempt?: ResolveChoice;
+    resumeGoldenMasterAfterDamageControl?: (
+      state: GameState,
+      receipt: NonNullable<ChoiceRequest["installedIceTrashAttempt"]>,
+      trashed: boolean,
+      action: LegalAction,
+    ) => void;
+    resumeDamageControlEncounter?: (
+      state: GameState,
+      action: LegalAction,
+    ) => void;
   };
   setup: {
     resolveSetupMulliganChoice: ResolveChoice;
@@ -100,12 +113,22 @@ export type PendingChoiceResolutionHost = {
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
+    resolveMulticompile?: ResolveChoice;
+    resumeMulticompileSubtype?: (state: GameState, action: LegalAction) => void;
+    resolveRunnerBadPublicityResponse?: ResolveChoice;
+    resolveInstalledIceSwapChoice?: ResolveChoice;
+    resumeInstalledIceSwapRez?: ResumeChoice;
     resolveRezSubtypeChoice?: ResolveChoice;
     resolveIceRezPaymentChoice: ResolveChoice;
     handleCorpInstallRezSequenceChoice: ResolveChoice<{ handled: boolean }>;
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
   };
   runner: {
+    resolveRunnerLicenseHardwareInstallChoice?: ResolveChoice;
+    resolveRunnerTemporaryConnectionChoice: ResolveChoice;
+    resolveRunnerDeckHostSwitch?: ResolveChoice;
+    resolveRunnerUninstallForStackInstall: ResolveChoice;
+    resolveRunnerEndProgramRoll: ResolveChoice;
     resolveRunnerProgramTrashBeforeInstallChoice: ResolveChoice;
     resolveRunnerMemoryCheckpointChoice: ResolveChoice;
     resolveDelayedInstallStartTurnChoice: ResolveChoice;
@@ -113,7 +136,13 @@ export type PendingChoiceResolutionHost = {
   };
   run: {
     resolveSuccessfulRunTagToll?: ResolveChoice;
+    resolveScoredRunStartTagToll?: ResolveChoice;
+    resolveCorpRunStartCounterRez?: ResolveChoice;
+    resolveCorpRootSupportChoice?: ResolveChoice;
+    resolveAccessedIceInstallation?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
+    resolvePrintedFortAdvanceChoice?: ResolveChoice;
+    resolveCorpPaidRunSubroutineChoice?: ResolveChoice;
     resolveHqIceSwapChoice: ResolveChoice;
     resolveSecretSpendCompareChoiceInRunModule: ResolveChoice;
     resolveHammerStealthLossChoice: ResolveChoice;
@@ -122,6 +151,7 @@ export type PendingChoiceResolutionHost = {
     resolveRezInterruptJackOutChoice: ResolveChoice;
     resolveBrokenIceVirusCounterChoice: ResolveChoice;
     resolveAardvarkInterceptionChoice: ResolveChoice;
+    resolvePaidBreakerCountertraceChoice?: ResolveChoice;
     resolveSuccessfulRunInterventionChoiceInRunModule: ResolveChoice;
     resolvePostMeatDamageHiddenResourceChoice: ResolveChoice;
     resolveStartOfRunFortUtilityChoice: ResolveChoice;
@@ -139,11 +169,14 @@ export type PendingChoiceResolutionHost = {
   access: {
     resolveSuccessfulRunTagCredits?: ResolveChoice;
     resolveProgramReserve?: ResolveChoice;
+    resolveRunHardwareSearch?: ResolveChoice;
     resolveSuccessfulRunSparePart?: ResolveChoice;
+    resolveSuccessfulRunCounterSabotage?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
     resolveSuccessfulRunCreditReplacementChoice: ResolveChoice;
+    resolveSuccessfulRunHqOperationReview?: ResolveChoice;
     resolvePreAccessTopRdReorderChoice: ResolveChoice;
     resolveRevealRdUntilAgendaStoreInHqChoice: ResolveChoice;
   };
@@ -156,13 +189,16 @@ export type PendingChoiceResolutionHost = {
     resolveCardImplementationMoveAdvancementChoice: ResolveChoice;
   };
   turn: {
+    resolveTemporaryNamedIceRez?: ResolveChoice;
     resolveCorpStartOfTurnOrderChoice: ResolveChoice;
     resolveCorpStartOfTurnRezChoice: ResolveChoice;
     resumeCorpStartOfTurnOrdering: ResumeChoice;
     resolveSatelliteMonitorsStartChoice: ResolveChoice;
+    resolveRunnerConnectionUpkeep: ResolveChoice;
     resolveRunnerStartOfTurnOrderChoice: ResolveChoice;
     resumeRunnerStartOfTurnOrdering: ResumeChoice;
     resumeRunnerEndTurnAfterDamage?: ResumeChoice;
+    resumeTurnEndDeferredDamage?: ResumeChoice;
   };
   constants: {
     RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;

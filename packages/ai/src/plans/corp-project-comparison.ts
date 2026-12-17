@@ -1,6 +1,22 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import {
+  readScoreFundingHorizon,
+  compareScoreFundingHorizon,
+} from "./corp-funding-horizon";
+import {
+  readCorpProtectionHorizon,
+  protectionSupportsWindow,
+} from "./corp-protection-horizon";
+import type { CorpScoreHandoff } from "./corp-project-sequence";
+import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import {
+  readCorpProjectProgress,
+  evaluateCorpProgress,
+  type CorpProjectFacts,
+  type CorpProjectProgress,
+} from "./corp-project-progress";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import {
   evaluateAgendaWindow,
@@ -19,33 +35,24 @@ export type CorpProjectMode =
   | "finance"
   | "install"
   | "budget"
-  | "risk";
+  | "risk"
+  | "progress"
+  | "sequence"
+  | "horizon";
 export type CorpProjectTrial = {
   index: number;
   version: number;
   decisionId: string;
   mode: CorpProjectMode;
+  followUp?: CorpScoreHandoff;
 };
 
-// Only the two purposes and facts known before binding enter the rule.
-// No candidate, action, selected order, deck identifier or realized outcome.
-export type CorpProjectFacts = Readonly<{
-  schema: "corp-project-budget-v1";
-  clicks: number;
-  credits: number;
-  funding: CorpFundingOrder["kind"];
-  gain: number;
-  target: number | null;
-  fundingClicks: number;
-  installClicks: number;
-  installCredits: number;
-  installation: "agenda" | "defense";
-  timing: NonNullable<ReturnType<typeof readCorpAgendaInstallTiming>> | null;
-}>;
+export type { CorpProjectFacts } from "./corp-project-progress";
 
 export function evaluateCorpProjects(
   f: CorpProjectFacts,
   risk?: CorpAgendaRisk,
+  progress?: CorpProjectProgress,
 ) {
   const { timing: t, clicks, credits, gain, funding, target } = f;
   if (
@@ -97,9 +104,13 @@ export function evaluateCorpProjects(
     install,
     reason,
   });
+  if (progress && t && !risk) throw Error("corp_project:missing_risk");
+  const extra = progress && evaluateCorpProgress(f, progress);
   if (risk && !t) throw Error("corp_project:unexpected_risk");
   if (t) {
     const window = risk && evaluateAgendaWindow(risk);
+    if (progress && (risk?.protection === "unknown" || risk?.pressure === null))
+      return values(0, 0, "unknown_window");
     const requiredNow = Math.max(
       0,
       t.advancementRequirement - t.nextCorpTurnFlexibleClicks,
@@ -111,6 +122,7 @@ export function evaluateCorpProjects(
     )
       return window ?? values(0, 1, "last_install_window");
   }
+  if (extra) return extra;
   if (funding === "remaining_capacity") return values(0, 1, "residual_click");
   if (funding === "liquidity" && target !== null) {
     // Sensitivity benchmark, never a quote for a second transaction.
@@ -132,8 +144,11 @@ export function compareCorpProjects(
   heads: readonly TurnPlanningHeadCandidate[],
   funding: ReadonlyMap<string, CorpFundingOrder>,
   projects: readonly CorpScoreProjectSignal[],
+  defenses: readonly CorpDefenseSignal[],
 ) {
   const v = input.playerView;
+  const withSequence = trial.mode === "sequence" || trial.mode === "horizon";
+  const withProgress = trial.mode === "progress" || withSequence;
   if (
     trial.index !== input.actionNumber ||
     trial.decisionId !== input.decisionId ||
@@ -141,7 +156,16 @@ export function compareCorpProjects(
     input.side !== "corp" ||
     v.pendingChoice ||
     v.timingPoint !== "corp_action.main" ||
-    !["finance", "install", "budget", "risk", "reference"].includes(trial.mode)
+    ![
+      "finance",
+      "install",
+      "budget",
+      "risk",
+      "progress",
+      "sequence",
+      "horizon",
+      "reference",
+    ].includes(trial.mode)
   )
     throw Error("corp_project:binding");
   const base = search.lines.find((l) => l.lineId === search.selectedLineId);
@@ -177,6 +201,12 @@ export function compareCorpProjects(
       head.currentBinding.stateVersion !== v.stateVersion
     )
       throw Error("corp_project:stale_action");
+    if (
+      withProgress &&
+      head.moduleId === "corp.score_agenda" &&
+      a.type === "advance_card"
+    )
+      throw Error("corp_project:third_purpose");
     const order = funding.get(head.candidateId);
     const link = {
       candidate: head.candidateId,
@@ -197,6 +227,7 @@ export function compareCorpProjects(
         kind: "install" as const,
         link,
         a,
+        head,
         agenda: head.moduleId === "corp.score_agenda",
       };
     return;
@@ -235,19 +266,109 @@ export function compareCorpProjects(
     timing,
   };
   const risk =
-    trial.mode === "risk" && install.agenda
+    (trial.mode === "risk" || withProgress) && install.agenda
       ? readCorpAgendaRisk(input, install.a, projects)
       : undefined;
-  const values =
-    trial.mode === "budget" || trial.mode === "risk"
-      ? evaluateCorpProjects(facts, risk)
+  const progress = withProgress
+    ? readCorpProjectProgress(
+        input,
+        order,
+        install.head,
+        install.a,
+        projects,
+        defenses,
+      )
+    : undefined;
+  let values =
+    trial.mode === "budget" || trial.mode === "risk" || progress
+      ? evaluateCorpProjects(facts, risk, progress)
       : null;
+  let horizon:
+    | {
+        funding: ReturnType<typeof readScoreFundingHorizon>;
+        protection: ReturnType<typeof readCorpProtectionHorizon> | null;
+      }
+    | undefined;
+  if (trial.mode === "horizon" && progress) {
+    let protection: ReturnType<typeof readCorpProtectionHorizon> | null = null;
+    if (progress.protectedWindow || risk?.protection === "protected") {
+      const project = projects.find(
+        (p) => p.projectId === install.head.rootPlanDedupeKey,
+      );
+      if (
+        !project ||
+        (install.agenda &&
+          (project.agendaInstanceId !== install.a.source ||
+            project.serverId !== install.a.payload?.serverId ||
+            !project.actionIds?.includes(install.a.actionId)))
+      )
+        throw Error("corp_project:horizon_parent");
+      protection = readCorpProtectionHorizon(input, project, !install.agenda);
+    }
+    horizon = {
+      protection,
+      funding: readScoreFundingHorizon(input, order, facts, projects),
+    };
+  }
+  if (horizon && values) {
+    if (
+      values.reason === "last_protected_window" ||
+      values.reason === "protected_deadline"
+    ) {
+      if (!horizon.protection || !protectionSupportsWindow(horizon.protection))
+        values = {
+          finance: 0,
+          install: 0,
+          reason: "unconfirmed_protection_duration",
+        };
+    } else if (
+      horizon.funding &&
+      !install.agenda &&
+      order.kind === "score" &&
+      order.basis === "score_protection_gap"
+    ) {
+      values = compareScoreFundingHorizon(
+        horizon.funding,
+        progress?.sameScoreProject === true,
+      );
+    }
+  }
   let purpose = first.kind;
   if (trial.mode === "finance" || trial.mode === "install")
     purpose = trial.mode;
   if (values && values.finance !== values.install)
     purpose = values.finance > values.install ? "finance" : "install";
   const selected = purpose === "finance" ? finance.link : install.link;
+  let handoff: CorpScoreHandoff | undefined;
+  if (
+    withSequence &&
+    purpose === "install" &&
+    values?.reason === "last_protected_window"
+  ) {
+    const project = projects.find(
+      (p) => p.projectId === install.head.rootPlanDedupeKey,
+    );
+    const ice = install.head.invocation.sourceCardInstanceId;
+    if (
+      v.turnSerial === undefined ||
+      !project?.agendaInstanceId ||
+      !project.serverId ||
+      !ice ||
+      install.head.executorParentPlanInstanceId !== selected.root
+    )
+      throw Error("corp_project:sequence_parent");
+    handoff = {
+      index: trial.index,
+      version: trial.version,
+      turn: v.turnSerial,
+      root: selected.root,
+      project: project.projectId,
+      agenda: project.agendaInstanceId,
+      ice,
+      fort: project.serverId,
+      action: selected.action,
+    };
+  }
   return {
     lineId: selected.line,
     receipt: {
@@ -256,6 +377,9 @@ export function compareCorpProjects(
       mode: trial.mode,
       facts,
       ...(risk ? { risk } : {}),
+      ...(progress ? { progress } : {}),
+      ...(horizon ? { horizon } : {}),
+      ...(handoff ? { handoff } : {}),
       values,
       finance: finance.link,
       install: install.link,

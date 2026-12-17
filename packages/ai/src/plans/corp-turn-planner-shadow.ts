@@ -2,6 +2,15 @@ import {
   compareCorpProjects,
   type CorpProjectTrial,
 } from "./corp-project-comparison";
+import {
+  compareCorpStrategies,
+  type CorpStrategyRequest,
+} from "./corp-strategy-choice";
+import {
+  type CorpStrategySources,
+  strategicOrigins,
+} from "./corp-strategic-offers";
+import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import { compareCorpScoreSupport } from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
 import {
@@ -142,7 +151,20 @@ type HeadVariant = {
   priorityClass?: PriorityClass;
 };
 
+type DefenseFrame = {
+  context: PlanSchedulerContext;
+  runtimeResult: Extract<PlanSchedulerResult, { lane: "plan" }>;
+  actionId: string;
+  alternativeSite: boolean;
+  strategy: NonNullable<CorpAgendaProbe["strategy"]>;
+};
+type DefenseSearch = {
+  source: CorpStrategySources;
+  search: TurnRemainderSearchResult;
+};
+
 export type CorpTurnPlannerShadowResult = {
+  strategyFrame?: DefenseFrame;
   schemaVersion: typeof CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION;
   debug: AiTurnPlanningDebug;
   coverage: CorpTurnPlanningCoverageReport;
@@ -235,6 +257,9 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  strategicFrames?: () => DefenseFrame[];
+  capture?: (s: DefenseSearch) => void;
+  strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
@@ -292,6 +317,14 @@ export function prepareCorpTurnPlanner(params: {
       }))
     : [];
   const strategyProbe = params.agendaProbe?.strategy;
+  if (
+    params.strategyRequest &&
+    (!strategyProbe ||
+      !domain ||
+      params.authorityMode !== "cutover" ||
+      params.projectTrial)
+  )
+    throw Error("corp_strategy:incompatible_comparison");
   const defense = domain
     ? corpDefensePlanningPortfolio(
         params.context,
@@ -628,15 +661,149 @@ export function prepareCorpTurnPlanner(params: {
     });
   }
 
-  return {
+  // Compare only after the actual continuation check. The initial result
+  // supplies the unmodified lines used to decide whether to retain a plan.
+  // New conditional preparations must not change the incumbent by
+  // consuming its search budget or appearing as a speculative suffix.
+  const optionalSetup = new Set(
+    params.capture || params.strategyRequest?.scope === "portfolio"
+      ? domain?.economyNeeds.flatMap((n) =>
+          n.kind === "develop_campaign" && n.liquidation ? [n.needId] : [],
+        )
+      : [],
+  );
+  function searchWithPreparations() {
+    const isSetup = (o: (typeof offers)[number]) =>
+      o.head.rootPlanDedupeKey !== undefined &&
+      optionalSetup.has(o.head.rootPlanDedupeKey);
+    const setup = optionalSetup.size ? offers.filter(isSetup) : [];
+    const baseline = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup.length ? offers.filter((o) => !isSetup(o)) : offers,
+      ...(params.capture || params.strategyRequest
+        ? { preserveStrategicStarts: true }
+        : {}),
+    });
+    if (!setup.length) return baseline;
+    // The setup consumes a real installation or rez. No successor can
+    // rely on a future sale, so stop here and require a fresh board.
+    const extra = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup,
+      budget: { maximumDepth: 1 },
+      preserveStrategicStarts: true,
+    });
+    return {
+      ...baseline,
+      strategicStarts: [
+        ...baseline.strategicStarts!,
+        ...extra.strategicStarts!,
+      ],
+      pruneEvents: [...baseline.pruneEvents, ...extra.pruneEvents],
+      rejectedCurrentSteps: [
+        ...baseline.rejectedCurrentSteps,
+        ...extra.rejectedCurrentSteps,
+      ],
+      expandedNodeCount: baseline.expandedNodeCount + extra.expandedNodeCount,
+    };
+  }
+  function alternatives() {
+    return (params.strategicFrames?.() ?? []).flatMap((frame) => {
+      let captured: DefenseSearch | undefined;
+      const probe: CorpAgendaProbe = { strategy: { ...frame.strategy } };
+      const branch = prepareCorpTurnPlanner({
+        agendaProbe: probe,
+        input,
+        actionSet,
+        context: frame.context,
+        registry: params.registry,
+        runtimeResult: frame.runtimeResult,
+        selectedChoicesForDecision: params.selectedChoicesForDecision,
+        authorityMode: "cutover",
+        capture: (value) => {
+          captured = value;
+        },
+      });
+      if (!branch || !captured)
+        throw Error("corp_strategy:missing_defense_frame");
+      const { source, search } = captured;
+      const line = [...search.lines, ...(search.strategicStarts ?? [])].find(
+        (l) =>
+          source.offers.some(
+            (o) =>
+              o.head.moduleId === "corp.defend_servers" &&
+              o.head.currentBinding.actionId === frame.actionId &&
+              o.head.candidateId === l.steps[0]?.candidateId,
+          ),
+      );
+      const review = params.strategyRequest?.plan?.installation;
+      if (!line) {
+        if (review && review.action === frame.actionId) {
+          const candidate = source.offers.find(
+            (o) => o.head.currentBinding.actionId === review.action,
+          );
+          review.stage = candidate ? "search" : "route";
+          review.reason = candidate
+            ? (search.pruneEvents.find(
+                (e) =>
+                  e.candidateId === candidate.head.candidateId &&
+                  !e.prefixLineId,
+              )?.reasonCode ?? "no_root_line")
+            : "owner_without_admitted_head";
+        }
+        return [];
+      }
+      if (branch.coverage.status !== "pass")
+        throw Error("corp_strategy:unclassified_defense_frame");
+      return [
+        {
+          frame,
+          line,
+          source,
+          alternativeSite: frame.alternativeSite,
+          finish: () => {
+            const selected = branch.finish({
+              ...search,
+              selectedLineId: line.lineId,
+              lines: search.lines.includes(line)
+                ? search.lines
+                : [...search.lines, line],
+            });
+            if (selected.shadowActionId !== frame.actionId)
+              throw Error("corp_strategy:wrong_defense_binding");
+            const choice = strategyProbe?.search?.strategicChoice;
+            const trace = probe.strategy;
+            if (
+              !choice ||
+              !trace?.search ||
+              !params.agendaProbe ||
+              !strategyProbe
+            )
+              throw Error("corp_strategy:missing_branch_trace");
+            trace.search.strategicChoice = choice;
+            Object.assign(strategyProbe, trace);
+            Object.assign(params.agendaProbe, probe, {
+              strategy: strategyProbe,
+            });
+            return { ...selected, strategyFrame: frame };
+          },
+        },
+      ];
+    });
+  }
+  let additional: ReturnType<typeof alternatives> | undefined;
+  let fullSearch: TurnRemainderSearchResult | undefined;
+  let confirmSearch: (() => void) | undefined;
+  const prepared = {
     heads,
     coverage,
     actionSet,
     currentStepSearch,
-    finish(currentStep) {
-      const ranked =
-        currentStep ??
-        searchDeterministicRemainderTurnPlans({ entryFrame, offers });
+    finish(
+      currentStep?: TurnRemainderSearchResult,
+      free = false,
+    ): CorpTurnPlannerShadowResult {
+      const ranked = currentStep ?? (fullSearch ??= searchWithPreparations());
       const scoreSupport =
         !currentStep && domain
           ? compareCorpScoreSupport(
@@ -734,29 +901,87 @@ export function prepareCorpTurnPlanner(params: {
       const liveHeadLine = liveHeadSearch?.lines.find(
         (line) => line.lineId === liveHeadSearch.selectedLineId,
       );
+      const handoff = params.projectTrial?.followUp;
+      if (
+        handoff &&
+        ((params.projectTrial?.mode !== "sequence" &&
+          params.projectTrial?.mode !== "horizon") ||
+          params.projectTrial.decisionId !== input.decisionId ||
+          params.projectTrial.index !== input.actionNumber ||
+          params.projectTrial.version !== input.playerView.stateVersion)
+      )
+        throw Error("corp_project:sequence_binding");
       if (
         params.projectTrial &&
-        (currentStep ||
-          liveHeadLine ||
+        ((!handoff && (currentStep || liveHeadLine)) ||
           params.authorityMode !== "cutover" ||
           !strategyProbe)
       )
         throw Error("corp_project:retained");
-      const project = params.projectTrial
-        ? compareCorpProjects(
-            params.projectTrial,
+      const sequence = handoff
+        ? compareCorpScoreFollowUp(
             input,
-            ordinary,
+            handoff,
+            liveHeadLine && liveHeadSearch ? liveHeadSearch : ordinary,
             heads,
             fundingOrders,
             domain?.scoreProjects ?? [],
+            !!currentStep || !!liveHeadLine,
+            params.projectTrial?.mode === "horizon",
           )
         : undefined;
-      const search = project
-        ? { ...ordinary, selectedLineId: project.lineId }
+      const project =
+        params.projectTrial && !handoff
+          ? compareCorpProjects(
+              params.projectTrial,
+              input,
+              ordinary,
+              heads,
+              fundingOrders,
+              domain?.scoreProjects ?? [],
+              domain?.defenseNeeds ?? [],
+            )
+          : undefined;
+      const base = liveHeadLine ?? selectedSearchLine;
+      const strategic =
+        params.strategyRequest && domain && base
+          ? compareCorpStrategies(
+              params.strategyRequest,
+              {
+                input,
+                domain,
+                offers,
+                funding: fundingOrders,
+              },
+              ordinary,
+              base,
+              !!currentStep || !!liveHeadLine,
+              free,
+              () => (additional ??= alternatives()),
+            )
+          : undefined;
+      const strategicChange =
+        strategic && strategic.receipt.selected !== strategic.receipt.reference
+          ? strategic.line
+          : undefined;
+      const comparison =
+        strategicChange ??
+        project ??
+        (sequence && sequence.receipt.selected !== sequence.receipt.reference
+          ? sequence
+          : undefined);
+      const search = comparison
+        ? {
+            ...ordinary,
+            selectedLineId: comparison.lineId,
+            ...(strategicChange &&
+            !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
+              ? { lines: [...ordinary.lines, strategicChange] }
+              : {}),
+          }
         : ordinary;
-      const selectedLine = project
-        ? search.lines.find((l) => l.lineId === project.lineId)
+      const selectedLine = comparison
+        ? search.lines.find((l) => l.lineId === comparison.lineId)
         : (liveHeadLine ?? selectedSearchLine);
       if (params.agendaProbe && samples && headLines) {
         if (params.agendaProbe.strategy)
@@ -773,21 +998,48 @@ export function prepareCorpTurnPlanner(params: {
                 ? "same_step"
                 : "support_scope"
               : undefined,
-            project && project.lineId !== ordinary.selectedLineId
+            comparison && comparison.lineId !== ordinary.selectedLineId
               ? undefined
               : scoreSupport?.comparison,
             project?.receipt,
+            sequence?.receipt,
+            strategic
+              ? {
+                  ...strategic.receipt,
+                  origins: strategicOrigins({
+                    instances: params.runtimeResult.portfolio.instances,
+                    routes: planningRoutes,
+                    raw: rawHeadRecords,
+                    deduplicated: deduplicatedHeadRecords,
+                    heads,
+                  }),
+                }
+              : undefined,
           );
-        observeCorpAgendaSearch({
-          probe: params.agendaProbe,
-          input,
-          samples,
-          slices: agendaSlices,
-          headLines,
-          records: headRecords,
-          search,
-          retained: !!liveHeadLine,
-        });
+        const branch =
+          strategicChange &&
+          additional?.find((b) => b.line === strategicChange);
+        if (branch) return branch.finish();
+        const probe = params.agendaProbe;
+        const record = () =>
+          observeCorpAgendaSearch({
+            probe,
+            input,
+            samples,
+            slices: agendaSlices,
+            headLines,
+            records: headRecords,
+            search,
+            retained: !!liveHeadLine,
+          });
+        if (
+          !free &&
+          !currentStep &&
+          params.strategyRequest?.evaluate &&
+          !strategic?.receipt.block
+        )
+          confirmSearch = record;
+        else record();
       }
       const shadowHead = selectedLine?.steps[0]
         ? heads.find(
@@ -864,7 +1116,59 @@ export function prepareCorpTurnPlanner(params: {
         })),
       };
     },
+    ...(params.strategyRequest
+      ? {
+          reviewIncome(head: TurnPlanningHeadCandidate, compared: boolean) {
+            const planned = params.strategyRequest?.plan?.requested(input);
+            if (
+              !planned ||
+              head.currentBinding.actionId === planned ||
+              head.rootPlanModuleId !== "corp.economy" ||
+              head.executorParentNeedId
+            )
+              return false;
+            const old = fundingOrders.get(head.candidateId);
+            if (
+              !old ||
+              !(
+                old.kind === "liquidity" ||
+                old.kind === "remaining_capacity" ||
+                old.kind === "income"
+              )
+            )
+              return false;
+            if (!compared)
+              return (
+                heads.some((h) => h.currentBinding.actionId === planned) ||
+                params.strategyRequest?.plan?.installation?.action === planned
+              );
+            const c = strategyProbe?.search?.strategicChoice;
+            const reopen =
+              !!c &&
+              !c.block &&
+              c.bindings[c.reference]?.candidate === head.candidateId &&
+              c.bindings.some((b) => b.action === planned);
+            if (reopen) params.strategyRequest!.plan!.markReopened();
+            return reopen;
+          },
+          afterContinuation(continued: boolean) {
+            const receipt = strategyProbe?.search?.strategicChoice;
+            if (!receipt) throw Error("corp_strategy:missing_comparison");
+            if (continued) receipt.block = "retained";
+            else if (!receipt.block && params.strategyRequest?.evaluate)
+              return prepared.finish(undefined, true);
+            confirmSearch?.();
+            return undefined;
+          },
+        }
+      : {}),
   };
+  if (params.capture && domain)
+    params.capture({
+      source: { input, domain, offers, funding: fundingOrders },
+      search: (fullSearch ??= searchWithPreparations()),
+    });
+  return prepared;
 }
 
 export function corpPlanProgressRoots(params: {
@@ -3209,9 +3513,20 @@ function planBoundCorpDefenseChoices(
         (s.phase === "resolve_breaker_counter" &&
           s.choiceResolution?.kind === "breaker_counter") ||
         (s.phase === "resolve_subroutine_mode" &&
-          s.choiceResolution?.kind === "subroutine_mode") ||
+          (s.choiceResolution?.kind === "subroutine_mode" ||
+            s.choiceResolution?.kind === "corp_paid_run_subroutine")) ||
+        (s.phase === "resolve_runner_bad_publicity" &&
+          s.choiceResolution?.kind === "runner_bad_publicity") ||
+        (s.phase === "resolve_ice_protection_or_recovery" &&
+          s.choiceResolution?.kind === "ice_protection_or_recovery") ||
+        (s.phase === "resolve_paid_break_countertrace" &&
+          s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
+        (s.phase === "resolve_critical_path" && s.choiceResolution?.kind === "corp_paid_rd_maintenance") ||
+        (s.phase === "resolve_multicompile" && s.choiceResolution?.kind === "corp_paid_multicompile") ||
+        (s.phase === "resolve_sysop_root_support" &&
+          s.choiceResolution?.kind === "corp_sysop_root_support") ||
         (s.phase === "resolve_archives_root_rez" &&
           s.choiceResolution?.kind === "archives_root_rez")) &&
       Array.isArray(s.actionIds) &&

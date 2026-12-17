@@ -34,7 +34,13 @@ export function runnerDefenseSupportDispositions(
       disposition: "explicitly_nonproductive",
     });
   for (const actionId of defense.defenseSupportRejectedInstallActionIds ?? []) {
-    if (optionalProgramTrashInstallDispositionActionIds.has(actionId)) {
+    if (
+      optionalProgramTrashInstallDispositionActionIds.has(actionId) ||
+      defense.deferredTagRemovalPreparations?.some(
+        (preparation) =>
+          preparation.actionId === actionId && preparation.removableTags > 0,
+      )
+    ) {
       continue;
     }
     add(
@@ -183,6 +189,13 @@ export function runnerDefenseSafetyDispositions(params: {
       "runner.defense_and_recovery",
       "runner_confirmed_damage_draw_tax_tag_unsafe",
     );
+  }
+  for (const candidate of candidates) {
+    if (!candidate.actionTacticSignals.includes("survival.runner_cyber_psychosis") ||
+        signals.cyberPsychosisRemovalValues?.[candidate.actionId] !== undefined ||
+        alreadyClassifiedActionIds.has(candidate.actionId)) continue;
+    add(candidate.actionId, "runner.defense_and_recovery",
+      "runner_cyber_psychosis_removal_would_sacrifice_necessary_hardware");
   }
   if (
     signals.activeTags > 0 &&

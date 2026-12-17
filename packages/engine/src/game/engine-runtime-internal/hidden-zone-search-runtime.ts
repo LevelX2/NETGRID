@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { queueFoundGripInstall } from "../install/runner-draw-install-state";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
@@ -47,12 +48,12 @@ export function createHiddenZoneSearchRuntime(
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId),
       },
-      queueFoundGripInstall: (sourceCardId, targetCardId, filter) =>
+      queueFoundGripInstall: (sourceCardId, targetCardIds, filter) =>
         queueFoundGripInstall(
           state,
           legalAction,
           sourceCardId,
-          targetCardId,
+          targetCardIds,
           filter,
         ),
       shuffleRunnerStack: (purpose) => shuffleRunnerStack(state, purpose),
@@ -149,7 +150,7 @@ export function createHiddenZoneSearchRuntime(
         canInstallRunnerProgramFromZone: (
           cardId: CardInstanceId,
           sourceZone: "heap" | "stack",
-          installCost: "normal" | "free",
+          installCost: "normal" | "free" | "two_reserved_credits",
         ) =>
           canInstallRunnerProgramFromZone(
             state,
@@ -254,7 +255,7 @@ export function createHiddenZoneSearchRuntime(
     state: GameState,
     cardId: CardInstanceId,
     zone: "heap" | "stack",
-    installCost: "normal" | "free",
+    installCost: "normal" | "free" | "two_reserved_credits",
   ): boolean {
     const zoneIds = zone === "heap" ? state.runner.heap : state.runner.stack;
     if (!zoneIds.includes(cardId)) return false;
@@ -262,9 +263,11 @@ export function createHiddenZoneSearchRuntime(
     if (definition.type !== "program") return false;
 
     if (
-      installCost === "normal" &&
+      installCost !== "free" &&
       deps.availableRunnerProgramInstallCredits(state) <
-        (definition.installCost ?? 0)
+        (installCost === "two_reserved_credits"
+          ? Math.max(0, runnerInstallCreditCost(state, cardId, definition) - 2)
+          : (definition.installCost ?? 0))
     )
       return false;
     return runnerProgramInstallMemoryReachable({
@@ -286,18 +289,21 @@ export function createHiddenZoneSearchRuntime(
     state: GameState,
     cardId: CardInstanceId,
     zone: "heap" | "stack",
-    installCost: "normal" | "free",
+    installCost: "normal" | "free" | "two_reserved_credits",
     legalAction: LegalAction,
   ): boolean {
     if (!canInstallRunnerProgramFromZone(state, cardId, zone, installCost))
       return false;
     const definition = deps.definitionFor(state, cardId);
-    if (installCost === "normal")
-      deps.spendRunnerInstallCredits(
-        state,
-        definition.installCost ?? 0,
-        "program",
-      );
+    const fullCost =
+      installCost === "two_reserved_credits"
+        ? runnerInstallCreditCost(state, cardId, definition)
+        : (definition.installCost ?? 0);
+    const reservedPaid =
+      installCost === "two_reserved_credits" ? Math.min(fullCost, 2) : 0;
+    const costPaid = installCost === "free" ? 0 : fullCost - reservedPaid;
+    if (costPaid > 0)
+      deps.spendRunnerInstallCredits(state, costPaid, "program");
     completeHiddenZoneRunnerProgramInstall(state, cardId, definition);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
@@ -312,8 +318,13 @@ export function createHiddenZoneSearchRuntime(
       installedProgramDefinitionId: definition.id,
       installedCardDefinitionId: definition.id,
       installedFromZone: zone === "heap" ? "runner_heap" : "runner_stack",
-      installCostPaid:
-        installCost === "normal" ? (definition.installCost ?? 0) : 0,
+      installCostPaid: costPaid,
+      ...(installCost === "two_reserved_credits"
+        ? {
+            runnerRecombinedReserveSpent: reservedPaid,
+            runnerRecombinedReserveReturned: 2 - reservedPaid,
+          }
+        : {}),
       runnerCreditsAfter: state.runner.credits,
     };
     return true;

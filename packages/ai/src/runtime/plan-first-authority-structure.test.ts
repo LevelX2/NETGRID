@@ -17,7 +17,9 @@ const srcDir = path.resolve(runtimeDir, "..");
 const readSource = (...segments: string[]): string =>
   readFileSync(path.join(srcDir, ...segments), "utf8");
 
-const planFirstRuntime = planFirstSources.map(({ source }) => source).join("\n");
+const planFirstRuntime = planFirstSources
+  .map(({ source }) => source)
+  .join("\n");
 
 const extractedOwnerSources = [
   ["corp", "defense"],
@@ -68,7 +70,44 @@ describe("plan-first live authority structure", () => {
       1,
     );
     expect(decisionContext).toContain("return choosePlanFirstLiveAction(");
-    expect(occurrences(planFirstRuntime, /\brunPlanScheduler\(/g)).toBe(1);
+    const source = ts.createSourceFile(
+      "plan-first-live-runtime.ts",
+      readSource("runtime", "plan-first-live-runtime.ts"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const frames: string[] = [];
+    function collect(node: ts.Node) {
+      if (
+        ts.isCallExpression(node) &&
+        node.expression.getText(source) === "prepareCorpTurnPlanner"
+      ) {
+        const options = node.arguments[0];
+        if (options && ts.isObjectLiteralExpression(options)) {
+          for (const prop of options.properties) {
+            if (
+              ts.isPropertyAssignment(prop) &&
+              prop.name.getText(source) === "strategicFrames" &&
+              ts.isArrowFunction(prop.initializer)
+            )
+              frames.push(prop.getText(source));
+          }
+        }
+      }
+      ts.forEachChild(node, collect);
+    }
+    collect(source);
+    expect(frames).toHaveLength(1);
+    const variant = frames[0]!;
+    expect(occurrences(variant, /\brunPlanScheduler\(/g)).toBe(1);
+    expect(variant).toMatch(
+      /const scheduled = runPlanScheduler\(\{\s*context: variant,/,
+    );
+    expect(variant).toContain('scheduled.lane !== "plan"');
+    expect(variant).toContain("runtimeResult: scheduled");
+    const live = planFirstRuntime.replace(variant, "");
+    expect(occurrences(live, /\brunPlanScheduler\(/g)).toBe(1);
+    expect(live).toMatch(/let result = runPlanScheduler\(\{\s*context,/);
   });
 
   it("keeps action-over-plan choosers, overlays and coverage fallbacks out of the productive selector", () => {

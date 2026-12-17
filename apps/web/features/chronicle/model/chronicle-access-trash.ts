@@ -29,6 +29,7 @@ export function accessInstalledTrashDetail(
 ): Partial<ChronicleItem> | undefined {
   const p = event.publicPayload;
   if (!isAccessInstalledTrashPayload(p)) return undefined;
+  const ripMarked = p.accessTrashRequiresRipCounter === true;
   const opened = p.runnerInstalledMultiTrashChoiceOpened === true;
   if (!opened && !hasAccessInstalledTrashResult(p)) return undefined;
   const t = context.translate!;
@@ -62,9 +63,13 @@ export function accessInstalledTrashDetail(
           ? [t("details.accessTrashPayment", { amount: p.ambushPaidCost })]
           : []),
         t(
-          p.runnerInstalledMultiTrashChooser === "runner"
-            ? "details.accessTrashRunnerOpened"
-            : "details.accessTrashOpened",
+          ripMarked
+            ? p.runnerInstalledMultiTrashChooser === "runner"
+              ? "details.accessRipProgramTrashRunnerOpened"
+              : "details.accessRipProgramTrashOpened"
+            : p.runnerInstalledMultiTrashChooser === "runner"
+              ? "details.accessTrashRunnerOpened"
+              : "details.accessTrashOpened",
           { source, count },
         ),
       ].join(" "),
@@ -101,7 +106,9 @@ export function accessInstalledTrashDetail(
   if (count === 0)
     return {
       ...result,
-      title: t("details.accessTrashNone", { source, counters: counterText }),
+      title: ripMarked
+        ? t("details.accessRipProgramTrashNone", { source })
+        : t("details.accessTrashNone", { source, counters: counterText }),
     };
   const type = p.trashedCardType;
   if (type !== "program" && type !== "hardware" && type !== "daemon")
@@ -113,7 +120,9 @@ export function accessInstalledTrashDetail(
       source,
       counters: counterText,
       cards: cards.join(", "),
-      targets: t(`details.accessTrashTargets_${type}`, { count }),
+      targets: ripMarked
+        ? t("details.accessRipProgramTrashTargets", { count })
+        : t(`details.accessTrashTargets_${type}`, { count }),
     }),
   };
 }

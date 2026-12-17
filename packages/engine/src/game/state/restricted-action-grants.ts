@@ -5,6 +5,7 @@ type TurnFlags =
   | NonNullable<GameState["corpTurnFlags"]>;
 
 export const RESTRICTED_ACTION_GRANT_KEYS = {
+  runnerHardwareInstall: "runner_hardware_install",
   valuPakProgramInstall: "valu_pak_program_install",
   edgerunnerTempsInstall: "edgerunner_temps_install",
 } as const;

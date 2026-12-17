@@ -1,3 +1,14 @@
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
+import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
+import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
+import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
+import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
+import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
+import { localInstallDieChronicleText } from "./local-install-die-receipt";
+import { resourceControlChronicleText } from "./resource-control-receipt";
+import { murphyChronicleText } from "./murphy-receipt";
+import { softwareMarkerChronicleText } from "./software-marker-receipt";
+import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
@@ -26,6 +37,158 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  if (
+    base.visibility === "public" &&
+    ["restricted_run_hardware_cost", "restricted_run_nontrace_damage_started", "runner_own_departure_damage"].includes(effect.reason ?? "")
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_hardware_run_or_departure_source_missing");
+    if (effect.reason === "restricted_run_hardware_cost") {
+      const hardware = publicCardTitle(effect.targetCardDefinitionId, catalog) ?? effect.cardTitle;
+      if (!hardware || effect.amount !== 1) throw Error("chronicle_hardware_run_cost_missing");
+      return { title: t("details.hardwareTrashRunBanked", { source, hardware }), category: "run" };
+    }
+    if (effect.reason === "restricted_run_nontrace_damage_started") {
+      if (!effect.serverId) throw Error("chronicle_hardware_run_fort_missing");
+      return {
+        title: t("details.hardwareTrashRunStarted", { source, server: chronicleServerLabel(effect.serverId, t) }),
+        category: "run",
+      };
+    }
+    if (!effect.damageType || typeof effect.amount !== "number" || !Number.isSafeInteger(effect.amount) || effect.amount < 0)
+      throw Error("chronicle_runner_departure_damage_amount_missing");
+    const damage = t(`damageType.${effect.damageType}`);
+    return {
+      title: effect.amount === 0
+        ? t("details.runnerDepartureDamagePrevented", { source, damage })
+        : t("details.runnerDepartureDamageResolved", { source, damage, amount: effect.amount }),
+      category: "danger",
+    };
+  }
+  const orderedProgram = chronicleOrderedProgramHostOutcome(effect, t, catalog);
+  if (orderedProgram) return { title: orderedProgram, category: "card" };
+  const software = softwareMarkerChronicleText(effect, catalog, t);
+  if (software) return { title: software, category: "card" };
+  const rdExchange = encounterRdExchangeChronicleText(effect, catalog, t);
+  if (rdExchange) return { title: rdExchange, category: "run" };
+  const fortTrashProtection = fortTrashProtectionChronicleText(effect, catalog, t);
+  if (fortTrashProtection) return { title: fortTrashProtection, category: "run" };
+  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t);
+  if (fortLastIceLoop) return { title: fortLastIceLoop, category: "run" };
+  const cyberPsychosis = cyberPsychosisChronicleText(effect, catalog, t);
+  if (cyberPsychosis) return { title: cyberPsychosis, category: "run" };
+  const centralPileShunt = centralPileShuntChronicleText(effect, catalog, t);
+  if (centralPileShunt) return { title: centralPileShunt, category: "run" };
+  const localInstallDie = localInstallDieChronicleText(effect, catalog, t);
+  if (localInstallDie) return { title: localInstallDie, category: "card" };
+  const resourceControl = resourceControlChronicleText(effect, catalog, t);
+  if (resourceControl) return { title: resourceControl, category: "card" };
+  const murphy = murphyChronicleText(effect, catalog, t);
+  if (murphy) return { title: murphy, category: "card" };
+  const ripSink = ripCounterSinkChronicleText(effect, catalog, t);
+  if (ripSink) return { title: ripSink, category: "card" };
+  if (
+    base.visibility === "public" &&
+    effect.kind === "gain_credits" &&
+    (effect.reason === "run_crew_ap_encounter" ||
+      effect.reason === "run_crew_ambush_access")
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const count = effect.crewResourceCount;
+    const amount = effect.amount;
+    if (
+      !source ||
+      count === undefined ||
+      !Number.isSafeInteger(count) ||
+      count <= 0 ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_run_crew_payout_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "run_crew_ap_encounter"
+          ? "details.runCrewApEncounterPayout"
+          : "details.runCrewAmbushAccessPayout",
+        { source, count, amount },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "ldl"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_ldl_run_counter_receipt_invalid");
+    return {
+      title: t("details.ldlCounterFromRun", { source, added, remaining }),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "quality"
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const added = effect.addedCounterAmount;
+    const remaining = effect.remainingCounters;
+    if (added === undefined || remaining === undefined || !source)
+      throw Error("chronicle_quality_counter_supply_receipt_invalid");
+    return {
+      title: t(
+        effect.reason === "start_of_turn"
+          ? "details.qualityCounterRefilled"
+          : "details.qualityCounterPlaced",
+        { source, added, remaining },
+      ),
+      category: "economy",
+      chips: [source],
+    };
+  }
+  if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "corp_operation_surcharge"
+  ) {
+    return {
+      title: t("details.corpOperationSurcharge", {
+        source:
+          publicCardTitle(effect.sourceDefinitionId, catalog) ??
+          t("card.unknown"),
+        amount: effect.amount ?? 0,
+      }),
+    };
+  }
+  if (
+    effect.kind === "counter_change" &&
+    (effect.reason === "rip_access_no_targets" ||
+      effect.reason === "rip_access_choice_opened")
+  ) {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    return {
+      title: t(
+        effect.reason === "rip_access_choice_opened"
+          ? "details.ripAccessChooseTarget"
+          : "details.ripAccessNoTargets",
+        {
+          source: source ?? t("card.unknown"),
+          amount: effect.amount || 1,
+        },
+      ),
+    };
+  }
   // Scored agenda reactions are public even when the triggering tag source is private.
   if (
     (effect.kind === "damage" || effect.kind === "damage_pending") &&
@@ -146,6 +309,53 @@ export function chronicleEffectDetail(
         }
       : {}),
   });
+  if (
+    effect.kind === "counter_change" &&
+    (effect.reason === "ice_stealth_source_loss" ||
+      effect.reason === "breaker_stealth_source_drain")
+  ) {
+    const target = publicCardTitle(d("cardDefinitionId"), catalog);
+    const mutation = effect.counterMutation;
+    if (!sourceId || !target || !mutation || mutation.operation !== "remove")
+      throw Error("chronicle_stealth_source_loss_unbound");
+    return say(
+      "stealthSourceCreditLoss",
+      { target, amount: mutation.amount, remaining: mutation.after },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType === "runner_lose_stealth_credits_from_each_source"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("chronicle_stealth_loss_total_unbound");
+    return say(
+      amount === 0 ? "stealthSourceLossNone" : "stealthSourceLossTotal",
+      { amount },
+      "run",
+    );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.reason === "rip_run_jack_out_cost"
+  ) {
+    const amount = n("amount");
+    if (
+      !sourceId ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error("chronicle_rip_jack_out_cost_unbound");
+    return say("ripRunJackOutCost", { amount }, "run");
+  }
   if (effect.kind === "look_top_stack_take_matching") {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! < 0)
       throw Error("chronicle_automatic_stack_inspection_binding_missing");
@@ -157,7 +367,13 @@ export function chronicleEffectDetail(
   ) {
     if (!sourceId || !Number.isSafeInteger(n("amount")) || n("amount")! <= 0)
       throw Error("chronicle_breaker_counter_choice_binding_missing");
-    return say("breakerCounterChoice", {}, "run");
+    return say(
+      effect.counterType === "rip"
+        ? "breakerRipCounterChoice"
+        : "breakerCounterChoice",
+      {},
+      "run",
+    );
   }
   if (
     effect.kind === "counter_change" &&
@@ -169,15 +385,27 @@ export function chronicleEffectDetail(
       !sourceId ||
       !target ||
       !mutation ||
-      mutation.counterType !== "breaker_strength_penalty" ||
+      (mutation.counterType !== "breaker_strength_penalty" &&
+        mutation.counterType !== "rip") ||
       mutation.operation !== "add"
     )
       throw Error("chronicle_breaker_counter_result_binding_missing");
     return say(
-      "breakerCounterResult",
+      mutation.counterType === "rip"
+        ? "breakerRipCounterResult"
+        : "breakerCounterResult",
       { target, amount: mutation.amount, total: mutation.after },
       "run",
     );
+  }
+  if (
+    effect.kind === "resolve_subroutine" &&
+    effect.subroutineType ===
+      "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (!sourceId || n("amount") !== 0)
+      throw Error("chronicle_breaker_rip_counter_empty_result_missing");
+    return say("breakerRipCounterNotPlaced", {}, "run");
   }
   if (
     effect.kind === "resolve_subroutine" &&
@@ -242,13 +470,15 @@ export function chronicleEffectDetail(
     const price = n("paidCredits")!;
     const card =
       publicCardTitle(d("cardDefinitionId"), catalog) ?? s("cardTitle");
-    if (
-      !sourceId ||
-      !card ||
-      !Number.isSafeInteger(price) ||
-      price < 0 ||
-      !effect.serverId
-    )
+    if (!sourceId || !card || !Number.isSafeInteger(price) || price < 0)
+      throw Error("chronicle_installed_card_cost_binding_missing");
+    if (effect.side === "runner" && !effect.serverId)
+      return say(
+        "installedRunnerResourceSacrificePaid",
+        { card, amount: price },
+        "card",
+      );
+    if (!effect.serverId)
       throw Error("chronicle_installed_card_cost_binding_missing");
     return say(
       "installedCardSacrificePaid",
@@ -272,6 +502,309 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "negotiated_exchange") {
+    const source =
+      publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    const amount = effect.amount;
+    if (!source || amount === undefined)
+      throw Error("negotiation_event_unbound");
+    if (effect.negotiationUnit === "scored_point") {
+      if (effect.negotiationStage === "offered")
+        return say("negotiationScoredOffered", { amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationScoredDeclined", {}, "card");
+      const corp = effect.negotiationPayeeAgendaPointsAfter;
+      const runner = effect.negotiationPayerAgendaPointsAfter;
+      const count = effect.negotiationFacedownTrashCount;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        count === undefined
+      )
+        throw Error("negotiation_scored_result_unbound");
+      return say(
+        "negotiationScoredAccepted",
+        { amount, count, corp, runner },
+        "card",
+      );
+    }
+    if (effect.negotiationUnit === "publicity") {
+      if (effect.negotiationStage === "offered")
+        return say("negotiationPublicityOffered", { amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationPublicityDeclined", {}, "card");
+      if (effect.negotiationStage === "unavailable")
+        return say("negotiationPublicityUnavailable", {}, "card");
+      const corp = effect.negotiationPayerCreditsAfter;
+      const runner = effect.negotiationPayeeCreditsAfter;
+      const publicity = effect.corpBadPublicityAfter;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        publicity === undefined ||
+        effect.negotiationRemovedBadPublicity !== 1
+      )
+        throw Error("negotiation_publicity_result_unbound");
+      return say(
+        "negotiationPublicityAccepted",
+        { amount, publicity, corp, runner },
+        "card",
+      );
+    }
+    if (effect.negotiationUnit === "virus") {
+      const count = effect.negotiationTargetCount ?? 0;
+      if (effect.negotiationStage === "offered")
+        return say("negotiationVirusOffered", { count, amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationVirusDeclined", {}, "card");
+      const corp = effect.negotiationPayerCreditsAfter;
+      const runner = effect.negotiationPayeeCreditsAfter;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        effect.negotiationRemovedCounterCount !== count
+      )
+        throw Error("negotiation_virus_result_unbound");
+      return say(
+        "negotiationVirusAccepted",
+        { count, amount, corp, runner },
+        "card",
+      );
+    }
+    if (effect.negotiationUnit === "exposure") {
+      const count = effect.negotiationTargetCount ?? 0;
+      if (effect.negotiationStage === "offered")
+        return say("negotiationExposureOffered", { count, amount }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationExposureDeclined", {}, "card");
+      const cards = effect.negotiationExposedDefinitionIds?.map((id) =>
+        publicCardTitle(id, catalog),
+      );
+      const gained = effect.negotiationCreditsGained;
+      const base = effect.negotiationBaseCredits;
+      const credits = effect.negotiationCreditsAfter;
+      if (
+        effect.negotiationStage !== "accepted" ||
+        !cards ||
+        cards.some((card) => !card) ||
+        gained === undefined ||
+        base === undefined ||
+        credits === undefined
+      )
+        throw Error("negotiation_exposure_result_unbound");
+      return cards.length
+        ? say(
+            "negotiationExposureAccepted",
+            { cards: cards.join(", "), base, gained, credits },
+            "card",
+          )
+        : say("negotiationExposureAcceptedNone", {}, "card");
+    }
+    if (effect.negotiationUnit === "agenda_point") {
+      const count = effect.negotiationTargetCount ?? 0;
+      if (effect.negotiationStage === "offered")
+        return say("negotiationAgendaOffered", { count }, "card");
+      if (effect.negotiationStage === "declined")
+        return say("negotiationAgendaDeclined", {}, "card");
+      if (effect.negotiationStage === "unavailable")
+        return say("negotiationAgendaUnavailable", {}, "card");
+      const ids = effect.negotiationExposedDefinitionIds;
+      const corp = effect.negotiationPayerAgendaPointsAfter;
+      const runner = effect.negotiationPayeeAgendaPointsAfter;
+      const cards = ids?.map((id) => publicCardTitle(id, catalog));
+      if (
+        effect.negotiationStage !== "accepted" ||
+        corp === undefined ||
+        runner === undefined ||
+        !cards ||
+        cards.length !== count ||
+        cards.some((card) => !card)
+      )
+        throw Error("negotiation_agenda_result_unbound");
+      return cards.length
+        ? say(
+            "negotiationAgendaAcceptedWithCards",
+            { corp, runner, cards: cards.join(", ") },
+            "card",
+          )
+        : say("negotiationAgendaAccepted", { corp, runner }, "card");
+    }
+    if (effect.negotiationStage === "offered")
+      return say("negotiationOffered", { amount }, "card");
+    if (effect.negotiationStage === "declined")
+      return say("negotiationDeclined", { amount }, "card");
+    if (effect.negotiationStage === "unavailable")
+      return say("negotiationUnavailable", {}, "card");
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (
+      effect.negotiationStage !== "accepted" ||
+      !target ||
+      effect.negotiationPayerCreditsAfter === undefined ||
+      effect.negotiationPayeeCreditsAfter === undefined
+    )
+      throw Error("negotiation_result_unbound");
+    return say(
+      "negotiationAccepted",
+      {
+        amount,
+        card: target,
+        payerCredits: effect.negotiationPayerCreditsAfter,
+        payeeCredits: effect.negotiationPayeeCreditsAfter,
+      },
+      "card",
+    );
+  }
+  if (effect.kind === "matched_hand_discard")
+    return say(
+      effect.reason === "corp_discarded"
+        ? "matchedCorpDiscardDone"
+        : effect.reason === "runner_discarded"
+          ? "matchedRunnerDiscardDone"
+          : "matchedHandDiscardDeclined",
+      {
+        count: known(n("amount")),
+        matched: known(n("requiredMatchingDiscard")),
+      },
+      "card",
+    );
+  if (effect.kind === "runner_run_ice_rez_lock")
+    return say(
+      "runnerRunIceRezLock",
+      {
+        server: s("serverLabel") ?? s("serverId") ?? t("card.unknown"),
+        position: known(n("icePosition")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "prevent_ice_subroutine")
+    return say(
+      "preventIceSubroutine",
+      {
+        target: publicCardTitle(d("targetCardDefinitionId"), catalog) ?? t("card.unknown"),
+        position: known((n("subroutineIndex") ?? -1) + 1),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_strength_bound_ice_trash")
+    return say(
+      "runnerStrengthBoundIceTrash",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        cost:
+          publicCardTitle(d("paidCardDefinitionId"), catalog) ??
+          t("card.unknown"),
+        strength: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_breaker_stealth_drain")
+    return say(
+      "runnerBreakerStealthDrain",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_strength_bound_bypass" &&
+      (effect.reason === "rifle_die_pass" || effect.reason === "rifle_die_backfire" ||
+        effect.reason === "rifle_strength_boost"))
+    return say(
+      effect.reason === "rifle_die_pass" ? "riflePass"
+        : effect.reason === "rifle_die_backfire" ? "rifleBackfire" : "rifleBoost",
+      {
+        target: publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        die: known(n("dieRoll")),
+        amount: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "runner_strength_bound_bypass")
+    return say(
+      effect.reason === "stealth_ice_pass"
+        ? "runnerStealthPassedIce"
+        : "runnerStealthBoostedForPass",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        amount: known(n("amount")),
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (effect.kind === "corp_root_departure")
+    return say(
+      effect.reason === "overwrite"
+        ? "corpRootDepartureDraw"
+        : effect.reason === "discard_offered"
+          ? "corpRootDepartureDiscardOffered"
+          : "corpRootDepartureDiscardDone",
+      {
+        markers: known(effect.advancementCounterCount),
+        amount: known(n("amount")),
+      },
+      "run",
+    );
+  if (effect.kind === "run_unbroken_subroutine_damage")
+    return say(
+      effect.reason === "damage_window_opened"
+        ? "unbrokenRoutineDamageOffered"
+        : "unbrokenRoutineDamageApplied",
+      {
+        target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+        number: known(
+          n("subroutineIndex") === undefined
+            ? undefined
+            : n("subroutineIndex")! + 1,
+        ),
+        amount: known(n("amount")),
+        trashed: known(n("cardsTrashed")),
+      },
+      "danger",
+    );
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_offered")
+    return say("encounterProfileCopyOffered", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_declined")
+    return say("encounterProfileCopyDeclined", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "profile_copy_resolved")
+    return say("encounterProfileCopied", {
+      target: publicCardTitle(d("cardDefinitionId"), catalog) ?? t("card.unknown"),
+      paid: known(n("paidCredits")),
+    }, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_offered")
+    return say("encounterStrengthCopyOffered", {}, "run");
+  if (effect.kind === "ice_strength_copy" && effect.reason === "copy_declined")
+    return say("encounterStrengthCopyDeclined", {}, "run");
+  if (effect.kind === "ice_strength_copy")
+    return say(
+      "encounterStrengthCopied",
+      {
+        target: publicCardTitle(d("cardDefinitionId"), catalog) ?? "",
+        paid: known(n("paidCredits")),
+      },
+      "run",
+    );
+  if (
+    effect.kind === "lose_credits" &&
+    effect.reason === "damage_prevention_surcharge_paid"
+  )
+    return say(
+      "paidPreventionSurcharge",
+      { total: known(n("paidCredits")) },
+      "danger",
+    );
+  if (effect.kind === "gain_credits" && effect.reason === "agenda_not_stolen")
+    return say("agendaNotStolenCredits", {}, "economy");
   if (
     effect.kind === "gain_credits" &&
     effect.reason === "start_of_turn" &&
@@ -375,7 +908,11 @@ export function chronicleEffectDetail(
     effect.kind === "trash_source"
   )
     return say(
-      effect.reason === "run_start" ? "sourceTrashedRunStart" : "sourceTrashed",
+      effect.reason === "run_start"
+        ? "sourceTrashedRunStart"
+        : effect.reason === "tagged_end_turn_unpreventable_self_trash"
+          ? "sourceTrashedTaggedTurnEndUnpreventably"
+          : "sourceTrashed",
     );
   if (effect.kind === "pay_credits_or_lose_game")
     return {
@@ -386,9 +923,144 @@ export function chronicleEffectDetail(
       ),
       importance: p.gameLost === true ? "critical" : "important",
     };
+  if (
+    effect.kind === "counter_change" &&
+    effect.reason === "damage_control_virus_counter_removed"
+  ) {
+    return say(
+      "damageControlVirusRemoved",
+      {
+        source,
+        counter: effect.counterType ?? "virus",
+        paid: effect.paidCredits ?? 2,
+        remaining: effect.remainingCounters ?? 0,
+      },
+      "turn",
+    );
+  }
+  if (effect.kind === "prevent_runner_ice_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "damageControlIceSaved" : "damageControlHiddenIceSaved",
+      {
+        source,
+        ...(target ? { target } : {}),
+        amount: effect.amount ?? 4,
+      },
+      "danger",
+    );
+  }
+  if (effect.kind === "return_installed_hardware_instead_of_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "licenseHardwareReturned" : "licenseHiddenHardwareReturned",
+      { source, ...(target ? { target } : {}) },
+      "economy",
+    );
+  }
+  if (effect.kind === "prohibit_installed_runner_trash") {
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    return say(
+      target ? "installedTrashProhibited" : "hiddenInstalledTrashProhibited",
+      { source, ...(target ? { target } : {}) },
+      "danger",
+    );
+  }
+  if (effect.kind === "corp_hq_install_sequence") {
+    return say(
+      "corpHqInstallSequence",
+      { index: effect.amount ?? 0, credits: effect.paidCredits ?? 0 },
+      "economy",
+    );
+  }
+  if (
+    effect.kind === "remove_bad_publicity" &&
+    effect.reason === "runner_trashed_damage_control"
+  ) {
+    return say(
+      "damageControlPublicityRemoved",
+      {
+        amount: effect.amount ?? 0,
+        remaining: effect.corpBadPublicityAfter ?? 0,
+      },
+      "danger",
+    );
+  }
+  if (effect.kind === "runner_stack_recall") {
+    const stack = effect.amount;
+    const installed = effect.runnerRecallInstalledTrashed;
+    const survived = effect.runnerRecallInstalledNotTrashed;
+    if (
+      stack === undefined ||
+      installed === undefined ||
+      survived === undefined
+    )
+      throw Error("chronicle_stack_recall_receipt_unbound");
+    const target = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (!target && stack !== 0)
+      throw Error("chronicle_stack_recall_target_unbound");
+    return target
+      ? say(
+          "runnerStackRecall",
+          { target, stack, installed, survived },
+          "danger",
+        )
+      : say("runnerStackRecallEmpty", {}, "danger");
+  }
+  if (effect.kind === "prevent_scored_agenda_bonus") {
+    const agenda = publicCardTitle(effect.targetCardDefinitionId, catalog);
+    if (!agenda || effect.amount !== 6)
+      throw Error("chronicle_scored_bonus_receipt_invalid");
+    return say(
+      "scoredBonusPrevented",
+      { source, agenda, amount: effect.amount },
+      "agenda",
+    );
+  }
   if (effect.kind === "gain_actions") return say("actionsGained", {}, "turn");
   if (effect.kind === "lose_actions") return say("actionsLost", {}, "turn");
-  if (effect.kind === "bad_publicity")
+  if (
+    effect.kind === "counter_change" &&
+    effect.counterType === "franchise" &&
+    [
+      "mandatory_draw_skip_funded",
+      "mandatory_draw_skipped",
+      "mandatory_draw_skip_declined",
+    ].includes(effect.reason ?? "")
+  ) {
+    const balance = n("remainingCounters");
+    if (balance === undefined)
+      throw Error("chronicle_franchise_counter_balance_missing");
+    const wording =
+      effect.reason === "mandatory_draw_skip_funded"
+        ? "franchiseFunded"
+        : effect.reason === "mandatory_draw_skipped"
+          ? "franchiseSkipped"
+          : "franchiseKept";
+    return say(wording, { balance }, "turn");
+  }
+  if (
+    (effect.kind === "remove_bad_publicity" &&
+      effect.reason === "corp_trashed_runner_license") ||
+    (effect.kind === "add_bad_publicity" &&
+      effect.reason === "runner_scored_agenda_license")
+  ) {
+    if (
+      effect.amount === undefined ||
+      effect.corpBadPublicityAfter === undefined
+    )
+      throw Error("agenda_score_license_publicity_result_unbound");
+    return say(
+      effect.kind === "remove_bad_publicity"
+        ? "licensePublicityRemoved"
+        : "licensePublicityAdded",
+      { amount: effect.amount, total: effect.corpBadPublicityAfter },
+      "danger",
+    );
+  }
+  if (effect.kind === "remove_bad_publicity")
+    return say("badPublicityCleared", {}, "danger");
+  if (effect.kind === "bad_publicity" || effect.kind === "add_bad_publicity")
     return say("badPublicityGained", {}, "danger");
   if (
     effect.kind === "counter_change" &&
@@ -431,6 +1103,15 @@ export function chronicleEffectDetail(
       category: "economy",
     };
   }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "jar" &&
+    effect.counterMutation &&
+    (effect.reason === "run_destination_lock_placed" ||
+      effect.reason === "run_destination_lock_released")
+  )
+    return { description: chronicleCounterMutationResult(effect, catalog, t) };
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
       return say("counterMutationResult", {
@@ -519,6 +1200,35 @@ export function chronicleEffectDetail(
         : n("subroutineIndex")! + 1;
     const dieRoll = n("dieRoll");
     const damageType = s("damageType");
+    if (
+      subtype === "corp_pay_to_end_run" ||
+      subtype === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      const paid = known(
+        n("paidCredits") ?? en("paidCredits", "corpPaidRunSubroutinePrice"),
+      );
+      if (boolean(ep, "randomFortRedirected") === true)
+        return say(
+          "randomFortRedirected",
+          {
+            number,
+            server:
+              firstString(ep, ["selectedServerLabel", "selectedServerId"]) ??
+              t("server.newRemote"),
+            hasIce: boolean(ep, "randomFortHasIce") === true ? "yes" : "no",
+          },
+          "run",
+        );
+      if (boolean(ep, "randomFortRunnerJackOutChosen") === true)
+        return say("randomFortJackOut", { number }, "run");
+      if (boolean(ep, "randomFortRunnerChoiceOpened") === true)
+        return say("randomFortRunnerChoice", { number, paid }, "run");
+      if (boolean(ep, "corpPaidRunSubroutineOpened") === true)
+        return say("corpPaidRunChoice", { number, paid }, "run");
+      if (boolean(ep, "endedRun") === true || effect.endedRun === true)
+        return say("corpPaidRunEnd", { number, paid }, "run");
+      return say("corpPaidRunDeclined", { number }, "run");
+    }
     if (subtype === "deflect_run") {
       const redirected = boolean(ep, "deflectedRun") === true;
       const opened = boolean(ep, "deflectorChoiceOpened") === true;
@@ -637,6 +1347,16 @@ export function chronicleEffectDetail(
       }
       return rolled;
     }
+    if (subtype === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const threshold = n("amount");
+      if (dieRoll === undefined || threshold === undefined)
+        throw Error("chronicle_rip_die_result_unbound");
+      return say(
+        effect.endedRun === true ? "ripDieRunEnds" : "ripDieRunContinues",
+        { number, roll: dieRoll, threshold },
+        "run",
+      );
+    }
     if (subtype === "random_damage")
       return say(
         p.randomDamageApplied === true
@@ -655,23 +1375,30 @@ export function chronicleEffectDetail(
         "danger",
       );
     if (subtype === "do_damage")
-      return say(
-        ep.eventModificationWindowOpened === true &&
-          ep.imminentEventType === "damage" &&
-          ep.damageResolved !== true
-          ? "subroutineDamageWindow"
-          : "subroutineDamage",
-        {
-          number,
-          damage:
-            damageType === "net" ||
-            damageType === "core" ||
-            damageType === "meat"
-              ? t(`damageType.${damageType}`)
-              : t("damageType.unknown"),
-        },
-        "danger",
-      );
+      return {
+        ...say(
+          ep.eventModificationWindowOpened === true &&
+            ep.imminentEventType === "damage" &&
+            ep.damageResolved !== true
+            ? "subroutineDamageWindow"
+            : effect.endedRun === true
+              ? "subroutineDamageEndsRun"
+              : "subroutineDamage",
+          {
+            number,
+            damage:
+              damageType === "net" ||
+              damageType === "core" ||
+              damageType === "meat"
+                ? t(`damageType.${damageType}`)
+                : t("damageType.unknown"),
+          },
+          "danger",
+        ),
+        ...(p.preventable === false
+          ? { description: t("details.damageUnpreventable", { source }) }
+          : {}),
+      };
     if (subtype && SUBROUTINE_OUTCOMES.has(subtype))
       return say(
         "subroutineOutcome",
@@ -696,6 +1423,8 @@ const SUBROUTINE_OUTCOMES = new Set([
   "initiate_trace",
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
+  "set_run_unbroken_subroutine_damage",
   "set_run_future_end_the_run_subroutine",
   "set_run_active_ice_program_trash",
   "set_run_future_strength_bonus",

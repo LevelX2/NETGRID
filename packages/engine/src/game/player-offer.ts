@@ -18,10 +18,12 @@ import {
 import { getLegalActions } from "./legal-actions";
 
 const internalOfferPayloadKeys = [
+  "singleVirusCounterTargetKey",
   "corpPostPassIceMoveQuoteJson",
   "corpRootRezPreparationQuoteJson",
   "corpEconomyRootInstallationPriceJson",
   "corpTrashProtectionQuoteJson",
+  "runnerTrashCostReductionQuoteJson",
   "corpIceReserveQuoteJson",
   "corpStoredAccessLimitQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
@@ -184,6 +186,13 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         choiceRequirements,
         payload,
         runEncounterProjectionQuote: _runEncounterProjectionQuote,
+        runnerTagClearInstallationQuote: _runnerTagClearInstallationQuote,
+        runnerLicenseRdDeckPressureQuote: _runnerLicenseRdDeckPressureQuote,
+        runnerLicenseEncounterBreakQuote: _runnerLicenseEncounterBreakQuote,
+        runnerAgendaSubtypePreparationQuote:
+          _runnerAgendaSubtypePreparationQuote,
+        runnerProtectedRunInstallationQuote:
+          _runnerProtectedRunInstallationQuote,
         runnerActivatedDrawQuote: _runnerActivatedDrawQuote,
         runnerInstallationRewardQuote: _runnerInstallationRewardQuote,
         runnerNormalMaintenancePreparationQuote:
@@ -220,12 +229,15 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerTagCreditExchangeRunQuotes: _runnerTagCreditExchangeRunQuotes,
         corpAccessRecoveryQuote: _corpAccessRecoveryQuote,
         corpAccessDamagePaymentQuote: _corpAccessDamagePaymentQuote,
+        corpAccessDamagePaymentOptionQuotes:
+          _corpAccessDamagePaymentOptionQuotes,
         runnerIncomeRunPreparation: _runnerIncomeRunPreparation,
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
         maintenanceIncomeRepairQuote: _maintenanceIncomeRepairQuote,
         corpIceMaintenanceRepairQuote: _corpIceMaintenanceRepairQuote,
         corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
         corpIceRezPaymentQuote: _corpIceRezPaymentQuote,
+        corpIceSaleQuote: _corpIceSaleQuote,
         corpRezStateCostQuote: _corpRezStateCostQuote,
         corpIceRezReservePreparationQuote: _corpIceRezReservePreparationQuote,
         ...actionFacts

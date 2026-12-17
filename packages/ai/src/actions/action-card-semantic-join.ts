@@ -384,6 +384,7 @@ function uniqueFunctionalEffects(
       effect.rootToHqRescue ?? null,
       effect.storedAccessLimit ?? null,
       effect.tagCreditExchange ?? null,
+      effect.runDestinationLock ?? null,
       effect.installedCardSacrifice ?? null,
       effect.sameServerAsSource ?? null,
       effect.trashProtection

@@ -1,3 +1,5 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import { scoredAgendaPointValue } from "../state/corp-agenda-point-cost";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -10,10 +12,17 @@ import {
   type ServerId,
   type Side,
 } from "@netgrid/shared";
-import { type CorpTracePaymentDependencies, type RunnerTracePaymentDependencies } from "../payment";
+import {
+  type CorpTracePaymentDependencies,
+  type RunnerTracePaymentDependencies,
+} from "../payment";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { spendCredits } from "../state/economy-mutation";
-import { cardCounter, ensureCorpTurnFlags, spendCardCounter } from "../state/turn-flags-counters";
+import {
+  cardCounter,
+  ensureCorpTurnFlags,
+  spendCardCounter,
+} from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
 export { getLegalActions, legalActionsFor } from "../legal-actions";
 export {
@@ -29,7 +38,10 @@ import {
   restrictedHostedCreditSourceIds,
   runDurationPaymentHost,
 } from "../run/run-duration-payment";
-import { fortTraceBitPoolTotal, spendFortTraceBitPool } from "../run/fort-run-side-families";
+import {
+  fortTraceBitPoolTotal,
+  spendFortTraceBitPool,
+} from "../run/fort-run-side-families";
 export { quoteCorpRezCost } from "../payment";
 export { createGame, createGameAfterSetup } from "../create-game";
 export { applyAction } from "../apply-action";
@@ -79,10 +91,15 @@ export const INITIAL_HAND_SIZE = 5;
 
 export function privateLookCardIds(
   state: GameState,
-  zone: Extract<ServerId, "rd" | "hq">,
+  zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
   count: number | "all",
 ): CardInstanceId[] {
-  const ids = zone === "rd" ? state.corp.rd : state.corp.hq;
+  const ids =
+    zone === "runner_stack"
+      ? state.runner.stack
+      : zone === "rd"
+        ? state.corp.rd
+        : state.corp.hq;
   const limit =
     count === "all"
       ? ids.length
@@ -190,7 +207,9 @@ export function resolveRunnerLastTurnInstalledResourceTargetId(
   state: GameState,
   targetRef: string,
 ): CardInstanceId | undefined {
-  const eligible = runnerLastTurnInstalledResourceIds(state);
+  const eligible = runnerLastTurnInstalledResourceIds(state).filter(
+    (id) => !runnerCorpTrashProhibition(state, id, "corp"),
+  );
   if (eligible.includes(targetRef as CardInstanceId))
     return targetRef as CardInstanceId;
   const hiddenResourceId = resolveHiddenRunnerResourceSlot(state, targetRef);
@@ -275,6 +294,7 @@ export function scoreInstalledRunnerProgramAsAgenda(
     rezzed: true,
     zone: { side: "runner", zone: "scoreArea" },
   };
+  applyRunnerScoreLicense(state, sourceCardId, legalAction);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     scoredSourceAsAgenda: true,
@@ -298,7 +318,6 @@ export function pickRunnerAgendaForAgendaPointCost(
     })
     .find((cardId) => agendaPointsForScoredCard(state, cardId) >= 1);
 }
-
 
 export function recurringTraceCreditPoolSourceIds(
   state: GameState,

@@ -55,7 +55,10 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
-    effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
+    effectKind:
+      | "trash_runner_resources"
+      | "trash_runner_resources_if_tagged"
+      | "trash_cybernetics_then_unpreventable_meat_damage",
   ) => void;
   startRunnerInstalledMultiTrashChoice: (
     state: GameState,
@@ -67,6 +70,11 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
       targetCardType: "resource" | "hardware" | "program" | "daemon";
       chooser?: "corp" | "runner";
       usesAdvancement?: boolean;
+      accessTargetCounter?: NonNullable<
+        NonNullable<
+          GameState["pendingRunnerInstalledMultiTrash"]
+        >["accessTargetCounter"]
+      >;
       minimumTargets: number;
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";

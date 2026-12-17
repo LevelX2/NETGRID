@@ -6,8 +6,10 @@ Private NETGRID-Webapplikation für regelgeführtes NETGRID-Spiel.
 
 Bei unbekanntem Stand und Statusfragen `docs/codex/CODEX_STATUS.md` nutzen.
 Bei Änderungen betroffene Paketregeln und aktuelle Architektur-, Entscheidungs-
-und Runbook-Verträge lesen. Lokale Vorgaben stehen, soweit vorhanden, in
-`AGENTS.local.md`. Geprüften unveränderten Kontext wiederverwenden.
+und Runbook-Verträge lesen. Lokale Vorgaben aus `AGENTS.local.md` beachten.
+In Worktrees dafür auch die Datei im Hauptcheckout lesen, sofern vorhanden.
+Den Hauptcheckout nennt der erste Eintrag von `git worktree list --porcelain`.
+Geprüften unveränderten Kontext wiederverwenden.
 Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 
 ## Arbeitsmodus und Sprache
@@ -19,42 +21,55 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 - Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
   bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 - Sichtbare UI-Texte und normale deutsche Wissensseiten verwenden echtes Deutsch mit Umlauten und `ß`.
-- Kartenaktionen mit installiertem ICE als Ziel verwenden in Handkartenmenüs,
-  auf dem Spielbrett und in Aktionslisten dieselbe gemeinsame Zielpräsentation:
-  Fort, ICE-Position, für die Spielerseite bekannter Name und gebundene Varianten.
-  Neue Karten benötigen dafür keine eigenen UI-Labels. Den Vertrag und die
-  erforderliche Menüregression führt
-  `docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs`.
-- Kartenaktionsmenüs benennen die Aktion ohne Wiederholung des eigenen
-  Kartennamens; Modus, fremde Ziele und Varianten bleiben unterscheidbar.
-  Standardaktionen wie Rezzen beziehen ihre Texte zentral aus der gemeinsamen
-  Aktionspräsentation anhand strukturierter LegalActions. Neue Karten benötigen
-  dafür keine eigenen Aktionslabels.
-- Bei neuen oder geänderten Karten die Spielchronik proaktiv mitprüfen:
-  native Engine-Aktion, öffentliches Ereignis und tatsächlich sichtbarer
-  Eintrag in DE/EN/FR sowie aus beiden Spielersichten. Zustandsaktionen,
-  Auswahlbeginn, alle Varianten und ihre Ergebnisse gehören dazu.
-  Meldungen nennen Quelle, Ziel und tatsächliche Folge; ein allgemeines
-  „Aktion ausgeführt“ oder „Auswahl aufgelöst“ genügt nicht. Den Vertrag und
-  die Regressionen führt
-  `docs/architecture/localization/engine-presentation-boundaries.md`.
+- Für Kartenaktionsmenüs die gemeinsame LegalActions-Präsentation ohne
+  eigene Kartenlabels oder Wiederholung des eigenen Kartennamens nutzen.
+  Modus, Ziele und Varianten unterscheidbar halten. Für installiertes ICE
+  in Handmenü, Spielbrett und Aktionsliste dieselbe Zielanzeige mit Fort,
+  ICE-Position, für die Spielerseite bekanntem Namen und gebundenen Varianten verwenden.
+  Menüregression gemäß [UI-Vertrag](docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs) prüfen.
+- Bei neuen oder geänderten Karten die [Spielchronik](docs/architecture/localization/engine-presentation-boundaries.md)
+  von der nativen Aktion über das öffentliche Ereignis bis zum sichtbaren
+  Eintrag in DE/EN/FR aus beiden Spielersichten prüfen. Zustandsaktionen,
+  Auswahlbeginn, alle Varianten und Ergebnisse mit Quelle, Ziel und
+  tatsächlicher Folge abdecken.
 - Technische Dateinamen, Pfade, Code-Symbole, IDs, Markdown-Links und originale Quellzitate bleiben in ihrer technischen oder originalen Schreibweise.
 - Karten-, Regel-, Illustrations- und Kartenlayoutaufträge verwenden unabhängig
   vom Chat- oder Studiozugang den gemeinsamen Quellenkatalog
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
-- Neue Bildfamilien über `scripts/card-image-manifests.json` deklarieren und
-  mit `corepack pnpm assets:render <Bildfamilie>` vollständig erzeugen, prüfen
-  und einbinden. Nach separater Produktion `corepack pnpm assets:activate`
-  verwenden. `packages/runtime-data/src/display-assets.ts` wird dabei erst
-  nach erfolgreicher Vollständigkeitsprüfung atomar erzeugt; keine manuellen
-  Bildmanifest-Importe ergänzen. Den Ablauf führt
-  `docs/architecture/card-asset-retention-2026-07-10.md`.
+- Neue Bildfamilien in `scripts/card-image-manifests.json` deklarieren und
+  gemäß [Bildvertrag](docs/architecture/card-asset-retention-2026-07-10.md)
+  mit `corepack pnpm assets:render <Bildfamilie>` erzeugen, prüfen und einbinden.
+  Nach separater Produktion `corepack pnpm assets:activate` verwenden.
+  Keine manuellen Bildmanifest-Importe ergänzen.
+
+## Direkt ausführen oder Dot-Prompt vorbereiten
+
+- Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,
+  ob Dot die Aufgabe oder einen klar abgrenzbaren Teil selbstständig in der
+  Cloud erledigen und prüfen kann. Als Richtwert gelten etwa 15 Minuten
+  aktive KI-Arbeit, mehrere gleichartige Aufgaben oder eine aufwendige
+  Änderung über mehrere Pakete hinweg. Reine Wartezeit auf Tests zählt nicht.
+- Kleine Aufgaben direkt erledigen. Hat der Nutzer den Ausführungsweg
+  bereits gewählt, folge dieser Wahl ohne erneute Rückfrage.
+- Biete Dot an, wenn die nötigen Quellen in der Cloud verfügbar sind,
+  das Ergebnis überprüfbar ist und die Übergabe einschließlich lokaler
+  Nachprüfung voraussichtlich Aufwand spart. Andernfalls direkt arbeiten.
+  Bei Kartenpaketen kann Dot etwa Umsetzung, Illustrationen und Tests
+  übernehmen. Den endgültigen Kartensatz mit Impact und die Sichtprüfung
+  übernimmt Codex lokal.
+- Wenn Dot sinnvoll ist, empfehle vor der Umsetzung kurz eine Aufteilung
+  und frage einmal „Direkt ausführen oder einen Prompt für Dot vorbereiten?“
+  Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten als Paket.
+- Bei Wahl von Dot einen kopierfertigen Prompt mit Ausgangsstand, Umfang,
+  Grenzen, Prüfschritten, Abnahmekriterien und gewünschter Rückgabe erstellen.
+  Große Aufträge in einzeln prüfbare Etappen gliedern. Der Nutzer startet Dot
+  selbst. Die Promptwahl erteilt keine Freigabe für Push, PR oder Merge.
 
 ## Rollen
 
-Klare Aufgaben direkt bearbeiten. [Rollenübersicht](agents/README.md) für
+[Rollenübersicht](agents/README.md) für
 Planung, Umsetzung, kleine Anpassungen, Karten, Activities, Architektur und
 Tests nutzen. Nur beauftragte oder fachlich erforderliche Rollen laden und
 die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
@@ -124,10 +139,7 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
 - Diese Berichte werden künftig nicht mehr routinemäßig per E-Mail versendet.
   Frühere regelmäßige Versandvereinbarungen begründen keine weitere
   Versandpflicht. Ein Versand erfordert einen neuen ausdrücklichen Auftrag.
-- Vorhandene Gmail-Berichte dürfen bei bestätigter Löschung nach vollständiger Sicherung aller
-  Mailtexte und Anhänge sowie erfolgreicher Dateiprüfung in den Gmail-
-  Papierkorb verschoben werden. Korrekturen bleiben als eigene Fassungen
-  erhalten; reine Projektstatusmails fallen nicht unter diese Löschregel.
+- Für alte Gmail-Berichte gilt der [Sicherungs- und Löschumfang](docs/runbooks/ai-selfplay-evidence-registry.md#berichtsablage-ohne-regelmäßigen-mailversand).
 - `docs/Berichte/` bleibt gemäß `.gitignore` ein lokaler Berichtsordner.
 
 ## Git und lokale Artefakte
@@ -147,39 +159,27 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   verwenden den Codex-Standardpfad
   `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`. Diesen Pfad bei
   `git worktree add` ausdrücklich setzen und den Checkout mit dem zugehörigen
-  Chat verbinden. Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
+  Chat verbinden. Im neuen Checkout mit `node scripts/register-netgrid-worktree.mjs`
+  die ID des Ursprungschats für die tägliche Speicherprüfung hinterlegen.
+  Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
   erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
   bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 
-- Push, Pull Request und Remote-Integration brauchen eine ausdrückliche Freigabe.
+- Push, Pull Request und Remote-Integration benötigen einen ausdrücklichen Auftrag.
+  Ein direkter Auftrag wie „Git push“ oder „GitHub push“ ist bereits
+  die vollständige Freigabe für den normalen Push auf den konfigurierten
+  Upstream. Keine erneute Bestätigung einholen.
+  Force-Push und abweichende Remote-Ziele benötigen eine eigene Freigabe.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Builds, Caches und Secrets bleiben unversioniert.
 
 ### Bereinigung
 
-Für Löschungen die ausdrückliche Bestätigung für den betroffenen Umfang prüfen.
-Das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md) regelt Bestandsprüfung,
-Windows-Löschverfahren, Worktrees, pnpm-Reste und die zentrale Übergabeliste.
-
-- Aktive Dateien, dynamische Consumer, Gates, lokale Daten und benötigte Nachweise schützen. Erledigte Aufgaben nach Wissensrückführung und Referenzprüfung bereinigen. Git hält die Historie.
-- Eigene temporäre Ausgaben, Screenshots und Zwischenstände nach Abschluss berücksichtigen. Unversionierte oder fremde Arbeit bei Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen, Werkzeuge und Secrets schützen.
-- Nach Integration sowie bei täglicher Bereinigung beide Worktree-Orte prüfen. Nur eigene oder eindeutig abgeschlossene, saubere und integrierte Worktrees nach Prüfung auf Chats, Sperren, Prozesse, Daten und Links über Git entfernen. Danach Abmeldung, Restpfad und pnpm-Links prüfen. Nur entbehrliche integrierte Branches mit `git branch -d` entfernen.
-- Direkte Windows-Löschungen nach Pfadprüfung einzeln mit `Remove-Item -LiteralPath` ohne `-Force` ausführen. Rekursiv nur bei vollständig geprüftem Baum. Ergebnis und Löschliste abgleichen.
-- Blockierte Reste vor Abschluss in `C:/Projekte/NETGRID/data/local/workspace-cleanup/pending-deletions.txt` gemäß Runbook übergeben. Die tägliche Bereinigung prüft Einträge erneut. Schutzgrenzen und abgelehnte Freigaben bleiben wirksam.
-
-- Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
-  Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
-  erhalten; Paarungsberichte gehören nach `docs/Berichte/`. Duplikate erst
-  nach Inhaltsprüfung entfernen.
-- Nach abgeschlossenen, integrierten KI-Analysen die Übernahme der Ergebnisse
-  in Registry und Backup sowie die lokale Berichtssicherung prüfen. Danach
-  nicht mehr benötigte Spiel-/Trace-Exports, Registry-JSON-Snapshots und
-  temporäre Baseline-Quellkopien oder -archive entfernen. Verschachtelte
-  Worktrees zuerst von innen nach außen über Git entfernen; integrierte,
-  saubere Arbeitszweige anschließend ebenfalls aufräumen.
-- Entfernte Dateien und gewonnene Regeln im Abschluss knapp benennen;
-  Referenzen und Diff prüfen. Tests nur ausführen, wenn ausführbare Quellen,
-  Fixtures, Consumer oder deren Verträge betroffen sind.
+Löschungen erfordern eine ausdrückliche Bestätigung für den betroffenen Umfang.
+Vor Bereinigungen das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md#abschluss-und-integrierte-worktrees)
+anwenden. Aktive Worktrees, fremde Änderungen, Laufzeitdaten, Secrets,
+die zentrale KI-Evidence-Registry, ihre Backups und benötigte Nachweise
+schützen. Blockierte Reste vor Abschluss gemäß Runbook übergeben.
 
 ## Testbetrieb
 
@@ -208,10 +208,19 @@ ohne Testbezug lösen diesen Lesepfad nicht aus.
 
 ## Abschlusskommandos
 
-Wenn der Nutzer `Finito`, `Ende`, `Finale` oder `Endfinale` schreibt, gelten die globalen Abschlusskommandos aus dem Skill `abschlusskommandos`.
+Nur bei ausdrücklichem Abschlussauftrag den Skill `abschlusskommandos` anwenden.
+Fragen, Zitate und die Wahl eines Kommandonamens lösen keinen Abschluss aus.
 
-Lokaler Minimalkontrakt:
+- `Übertragen` prüft und committet die abgeschlossenen Arbeiten des Auftrags
+  einschließlich manueller Änderungen im Hauptcheckout und integriert sie
+  lokal nach `main`. Der Worktree bleibt für weitere Arbeiten erhalten.
+- `Ende` umfasst `Übertragen` und schließt den Chat lokal ab.
+  Frage nur bei neuem, dauerhaft relevantem Chatwissen nach
+  der Übernahme in die Dokumentation. Der ausdrückliche Aufruf bestätigt
+  die lokale Integration der zugehörigen Arbeiten nach `main` und die
+  anschließende Bereinigung eigener temporärer Dateien und vollständig
+  integrierter Arbeits-Worktrees gemäß Skill und Cleanup-Runbook.
 
-- `Finito` oder `Ende`: lokaler Abschluss ohne automatischen Merge und ohne automatischen Push; offene Änderungen prüfen, abgeschlossene Änderungen committen und offene Punkte kompakt benennen.
-- `Finale`: zuerst lokaler Abschluss; wenn nichts Relevantes offen ist, lokal nach `main` integrieren.
-- `Endfinale`: zuerst erweiterten Verify-Lauf ausführen; nur bei Erfolg `Finale` ausführen; danach Wissenspflege-, Status- und Restpunkteprüfung nachziehen.
+Beide Kommandos bleiben lokal. Kein automatischer Push und keine automatische
+Chatarchivierung. Eine erweiterte Prüfung kann bei beiden ausdrücklich
+angefordert werden. Die Pflichtprüfungen des Projekts gelten immer.

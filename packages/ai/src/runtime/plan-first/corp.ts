@@ -1,7 +1,11 @@
+import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
+import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
 import {
   prepareProtectionOrders,
+  bindProtectionPairs,
   type CorpProtectionOrderTrial,
 } from "../../plans/corp-protection-order";
+import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-planner-cutover";
 import { turnKey } from "../runtime-identifiers";
 import {
   observeCorpResources,
@@ -174,6 +178,8 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
   defenseDomainSignalFacts: CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
 } satisfies CorpActionDispositionContributorFacts;
 
+import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
+
 export function corpContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -181,6 +187,9 @@ export function corpContext(
   discardKeepScore: DiscardKeepScorer | undefined,
   strategy?: CorpStrategyProbe,
   orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  portfolio = false,
+  alternativeSite?: string,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -207,9 +216,19 @@ export function corpContext(
     strategy,
     resources,
     orderTrial,
+    protectionTrial,
+    alternativeSite,
   );
   const discoveredDomain = {
     ...rawDomain,
+    ...(portfolio
+      ? {
+          economyNeeds: [
+            ...rawDomain.economyNeeds,
+            ...iceSalePreparations(input, sourceBoundCandidates, rawDomain),
+          ],
+        }
+      : {}),
     handManagement: [
       ...corpHandArchivePreparationSignals(
         input,
@@ -286,6 +305,12 @@ export function corpContext(
         ],
       }
     : discoveredDomain;
+  const departureDraw = corpRootDepartureDrawSignal(
+    input,
+    sourceBoundCandidates,
+  );
+  if (departureDraw)
+    baseDomain.handManagement = [...baseDomain.handManagement, departureDraw];
   const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
     input,
     sourceBoundCandidates,
@@ -328,6 +353,35 @@ export function corpContext(
     transientSignals: corpTransientPlanSignals(input, domain),
     turnKey: turnKey(input),
     domain,
+  };
+}
+
+export function withStrategicDefense(
+  context: PlanSchedulerContext,
+  defenseId: string,
+  layer?: CorpPlanDomain["defenseNeeds"][number],
+): PlanSchedulerContext {
+  const domain: CorpPlanDomain = {
+    ...(context.domain as CorpPlanDomain),
+    strategicDefenseId: defenseId,
+    ...(layer
+      ? {
+          defenseNeeds: [
+            ...(context.domain as CorpPlanDomain).defenseNeeds,
+            layer,
+          ],
+        }
+      : {}),
+  };
+  return {
+    ...context,
+    domain,
+    actionDispositions: collectCorpActionDispositions(
+      context.input,
+      context.actionCandidates,
+      domain,
+      CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+    ),
   };
 }
 
@@ -402,6 +456,8 @@ function buildCorpDomain(
   strategy?: CorpStrategyProbe,
   resources?: CorpResourceObserver,
   orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  alternativeSite?: string,
 ): CorpPlanDomain {
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
@@ -521,6 +577,19 @@ function buildCorpDomain(
     (signal) =>
       !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
   );
+  // At turn change the cutover invalidates the old commitment, including
+  // its lease. Do not retry a decision with an active current-turn binding.
+  const prior = previous?.turnPlanCommitment;
+  const lease = previous?.turnPlanExecutionLease;
+  const expired =
+    prior &&
+    input.playerView.turnSerial !== undefined &&
+    prior.turnKey !== commitmentTurnKey(input) &&
+    (!lease || lease.commitmentId === prior.commitmentId);
+  const allowedTrial =
+    !orderTrial && (expired || (prior?.status !== "active" && !lease))
+      ? protectionTrial
+      : undefined;
   const allowOrder =
     orderTrial &&
     previous?.turnPlanCommitment?.status !== "active" &&
@@ -549,6 +618,16 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  const taskTrial = !allowedTrial
+    ? {}
+    : "mode" in allowedTrial
+      ? {
+          openingChoice: {
+            trial: allowedTrial,
+            offers: bindProtectionPairs(input, allowedTrial, allocationOffers),
+          },
+        }
+      : { protectionTrial: allowedTrial };
   const protectionOrders =
     allowOrder && orderTrial
       ? prepareProtectionOrders(input, orderTrial, allocationOffers)
@@ -564,6 +643,7 @@ function buildCorpDomain(
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
   );
   const remoteProjects = buildCorpScoringRemoteDiscovery({
+    ...(alternativeSite ? { alternativeSite } : {}),
     ...(strategy
       ? {
           observeSites(value) {
@@ -584,6 +664,7 @@ function buildCorpDomain(
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    ...(alternativeSite ? { comparisonSite: alternativeSite } : {}),
     ...(resources ? { observeCentral: resources.central } : {}),
     ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.financedSearch === true,
@@ -660,6 +741,7 @@ function buildCorpDomain(
         actionCandidates: candidates,
         turnKey: currentTurnKey,
         domain: {
+          ...taskTrial,
           ...(protectionOrders ? { protectionOrders } : {}),
           scoreProjects,
           defenseNeeds,
@@ -724,6 +806,7 @@ function buildCorpDomain(
     previous,
   );
   return {
+    ...taskTrial,
     ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,
@@ -762,6 +845,7 @@ function buildCorpDomain(
     ],
     handManagement: [
       ...handManagement,
+      ...corpResourceIntelligenceSignals(input),
       ...corpPunishHandDrawSignals(input, punishCampaigns),
     ],
   };

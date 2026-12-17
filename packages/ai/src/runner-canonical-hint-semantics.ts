@@ -15,12 +15,20 @@ export function runnerSearchToGripProfiles(
     if (
       effect.kind !== "search" ||
       effect.scope !== "stack" ||
-      !["program", "non_icebreaker_program", "hardware", "any_card"].includes(
-        effect.target ?? "",
-      ) ||
+      ![
+        "program",
+        "non_icebreaker_program",
+        "hardware",
+        "cyberpunk_resource",
+        "resource",
+        "any_card",
+      ].includes(effect.target ?? "") ||
       typeof p.optional !== "boolean" ||
       typeof p.revealToCorp !== "boolean" ||
       p.shuffleAfterwards !== true ||
+      (p.distinctTitleLimit !== undefined &&
+        (!Number.isSafeInteger(p.distinctTitleLimit) ||
+          p.distinctTitleLimit < 1)) ||
       typeof p.installFoundCard !== "boolean"
     )
       throw Error("runner_search_to_grip_hint_invalid");
@@ -42,7 +50,8 @@ export function runnerReserveTradeProfile(hint: AiCardHint | undefined) {
     (p.saleCredits !== null &&
       (!Number.isSafeInteger(p.saleCredits) || p.saleCredits < 0)) ||
     (p.fromZone !== "grip" && p.fromZone !== "heap") ||
-    (p.retainOnDecline !== undefined && p.retainOnDecline !== true) ||
+    !["keep", "return", "none"].includes(p.decline) ||
+    (p.decline === "none" && p.saleCredits === null) ||
     (p.trashGripSubtype !== undefined && !p.trashGripSubtype.trim()) ||
     !Number.isSafeInteger(p.installDiscount) ||
     p.installDiscount < 0

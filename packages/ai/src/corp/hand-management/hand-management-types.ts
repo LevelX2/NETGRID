@@ -135,6 +135,7 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
       }
     | {
         phase:
+          | "public_resource_intelligence"
           | "hand_archive_preparation"
           | "hand_archive_restoration"
           | "hq_upgrade_activation"
@@ -142,6 +143,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         routeValues: Readonly<Record<string, number>>;
       }
     | {
-        phase: "develop_card" | "preserve_draw_horizon" | "search_agenda";
+        phase:
+          | "develop_card"
+          | "preserve_draw_horizon"
+          | "search_agenda"
+          | "root_departure_draw";
       }
   );

@@ -3,17 +3,32 @@
 Die Webanwendung verwendet dieselben Optionsvorgaben im Entwicklungsbetrieb
 und im Windows-Release. Neue Installer-Builds übernehmen diese Vorgaben aus
 dem Webcode. Bereits installierte Builds ändern sich dadurch nicht.
-Gespeicherte Browseroptionen haben Vorrang; es findet kein Zurücksetzen
-bestehender persönlicher Einstellungen statt.
 
-Für ein neues Browserprofil gelten:
+Angemeldete Spieler speichern Spielablauf und Automatik, Spielfeld und Hand,
+Kartenansicht und -größen, Tooltips, Kartensprache und Bildquelle, Farbschema,
+Hinweise, Ton und Mischung, KI-Tempo sowie Chronik im Spielerprofil.
+Spiel und Replay laden die zugehörigen Darstellungswerte. Gäste speichern
+weiterhin im Browser pro Origin. Ein Login übernimmt keine Browserwerte,
+da sich mehrere Spieler ein Gerät teilen können. Fensterpositionen, private
+Diagnoseoptionen und partiebezogene Auswahlen bleiben lokal. Die Sprache
+der Oberfläche folgt weiter der Sprachwahl des Webclients.
+
+`GET /api/account/ui-preferences` liefert die Chronikbreite und die vorhandenen
+Optionsgruppen. Ein PUT überträgt die geänderte Gruppe oder die Chronikbreite.
+Der Server prüft die erlaubten Felder und Werte und führt Gruppen atomar in
+SQLite zusammen. Innerhalb einer Gruppe gilt der letzte gespeicherte Stand.
+Schnelle Änderungen einer Gruppe werden der Reihe nach bestätigt.
+Laden schreibt keine Vorgaben zurück. Bei einem Fehler bleiben automatische
+Aktionen des betroffenen Bereichs gesperrt, bis der erneute Versuch gelingt.
+
+Für fehlende Einstellungen gelten folgende Vorgaben.
 
 - Ton an, Lautstärke 45 %.
 - Aktions- und automatische Effekthinweise an, schwebend, Dauer 2,5 Sekunden.
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Karten-Tooltips als Bild, Verzögerung 1 Sekunde, Größe 135 %;
-  übrige Kartengrößen jeweils 100 bis 100 %, Regelübersetzung aus.
+  Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %, Regelübersetzung aus.
   Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
   Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
   Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
@@ -24,14 +39,13 @@ Für ein neues Browserprofil gelten:
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
 - Ressourcenleiste automatisch, Aktionspanel angedockt,
   Hervorhebung aufgedeckter Karten an.
-- Die Fortansicht ist zunächst „Klassisch“. „Spielmatte“ zeigt die Forts
+- Die voreingestellte „Spielmatte“ zeigt die Forts
   nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
   gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
-  zunächst ausgeschaltet und unabhängig von Fortansicht und Handposition.
+  zunächst eingeschaltet und unabhängig von Fortansicht und Handposition.
   Die bisherige Auswahl für Kurzinfos neben der Hand bleibt dafür erhalten.
-- Eigene Handkarten im Spielfeld. Unter „Darstellung → Handkarten“ lässt
-  sich „Am unteren Fensterrand“ für aktive Partien aus Spielerperspektive
-  wählen. Die Browseroption wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
+- Eigene Handkarten schweben in aktiven Partien aus Spielerperspektive
+  am unteren Fensterrand. Die Option wirkt ab 1181 Pixel Fensterbreite und 640 Pixel
   Fensterhöhe. In kleineren Fenstern erscheint die Hand im Spielfeld,
   mit einer Ausnahme im Hochformat.
 - Bis einschließlich 600 CSS-Pixel Breite im Hochformat erscheint automatisch

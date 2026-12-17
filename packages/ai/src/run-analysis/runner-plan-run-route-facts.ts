@@ -1,3 +1,4 @@
+import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import { isCardDefinitionId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -161,25 +162,48 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
   serverId: string,
   scope: "current" | "funding" = "current",
 ): boolean {
+  const currentAction = input.legalActions.find(
+    (action) => action.actionId === evaluation.actionId,
+  );
+  const encounterQuote = currentAction?.runEncounterProjectionQuote;
+  const boundAdjustedRun =
+    currentAction?.type === "activated_card_ability" &&
+    currentAction.expiresAtStateVersion === input.playerView.stateVersion &&
+    currentAction.payload?.serverId === serverId &&
+    encounterQuote?.targetServerId === serverId &&
+    (encounterQuote.ignoreApSubroutinesAndNetCoreDamage === true ||
+      encounterQuote.encounterIceBaseStrengthZeroSubtype !== undefined ||
+      (encounterQuote.encounterIceStrengthDelta ?? 0) < 0);
   const candidate = candidates.find(
     (entry) =>
       entry.actionId === evaluation.actionId &&
       entry.runProjectionSummary?.serverId === serverId &&
       (entry.semanticActionType === "run.start" ||
-        entry.semanticActionType === "play.runner_event"),
+        entry.semanticActionType === "play.runner_event" ||
+        boundAdjustedRun),
   );
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
   );
+  const lockedPosition = evaluation.runActionProjection.rezLockTargetPosition;
+  const boundRezLock =
+    lockedPosition !== undefined &&
+    currentAction?.type === "play_event" &&
+    currentAction.expiresAtStateVersion === input.playerView.stateVersion &&
+    currentAction.payload?.serverId === serverId &&
+    currentAction.payload.runRezLockTargetPosition === lockedPosition &&
+    currentAction.executionParameters?.targetIceIndex === lockedPosition - 1;
   const exactVisibleIceQuotes =
     server !== undefined &&
     server.ice.every(
-      (ice) =>
-        ice.known !== false &&
-        ice.rezzed === true &&
-        ice.effectiveRunQuote !== undefined &&
-        ice.effectiveRunQuote.iceInstanceId === ice.instanceId &&
-        Number.isFinite(ice.effectiveRunQuote.effectiveStrength),
+      (ice, index) =>
+        visibleIceCannotRez(ice) ||
+        (boundRezLock && lockedPosition === index + 1 && !ice.rezzed) ||
+        (ice.known !== false &&
+          ice.rezzed === true &&
+          ice.effectiveRunQuote !== undefined &&
+          ice.effectiveRunQuote.iceInstanceId === ice.instanceId &&
+          Number.isFinite(ice.effectiveRunQuote.effectiveStrength)),
     );
   const quote = evaluation.routeQuote;
   return (

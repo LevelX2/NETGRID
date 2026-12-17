@@ -62,10 +62,11 @@ export type CorpAmbushSignal = {
     selectedOptionIds: string[];
     creditCost: number;
     noOpCertified: boolean;
+    variableDamage?: true;
     targetExpiry?: CorpAccessTargetExpiry;
     damageQuote?: import("@netgrid/shared").CorpAccessDamagePaymentQuote;
   };
-  accessProgramBounceChoiceBinding?: {
+  accessProgramTargetChoiceBinding?: {
     actionId: string;
     choiceId: string;
     choiceSource: string;
@@ -113,6 +114,7 @@ export type CorpAmbushSignal = {
 };
 
 export type CorpTacticalPlanDomain = {
+  strategicDefenseId?: string;
   virusPressure: CorpVirusPressureSignal[];
   punishCampaigns: CorpPunishCampaignSignal[];
   ambushes: CorpAmbushSignal[];

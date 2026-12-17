@@ -1,3 +1,13 @@
+import { currentStoredAccessTrashOffer } from "../run/stored-access-trash-run";
+import { runnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { canonicalCapabilityId } from "@netgrid/cards/engine";
+import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
+import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
+import {
+  agendaAccessDeclinePayload,
+  installedAgendaStealDeclineSource,
+} from "./optional-agenda-steal";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -94,6 +104,87 @@ export type RunnerAccessActionBuildResult = {
 export function buildRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
+  if (host.state.run?.accessedIceInstallation && host.state.run.accessedCardId)
+    return { handled: true, legalActions: [host.actions.buildLegalAction(
+      "runner", "decline_trash", "Zugriff ohne Stehlen oder Trash beenden", "game_rule", [],
+      { accessedIceInstallRunNoStealTrash: true },
+    )] };
+  const base = buildOrdinaryRunnerAccessActions(host);
+  if (!runnerMayTrashAccessedCorpCards(host.state))
+    return {
+      ...base,
+      legalActions: base.legalActions.filter(
+        (action) => action.type !== "trash_accessed_card",
+      ),
+    };
+  const targetId = host.state.run?.accessedCardId;
+  const reward = targetId
+    ? currentRunnerCorpTrashReward(
+        host.state,
+        host.cards.definitionFor(targetId),
+      )
+    : undefined;
+  const withReward = (action: LegalAction) =>
+    reward &&
+    action.type === "trash_accessed_card" &&
+    action.source === targetId
+      ? {
+          ...action,
+          payload: {
+            ...action.payload,
+            runnerTrashRewardOfferCredits: reward.credits,
+            runnerTrashRewardOfferSourceDefinitionIds: reward.sources
+              .map((c) => c.definitionId)
+              .join(","),
+          },
+        }
+      : action;
+  const stored = currentStoredAccessTrashOffer(host.state);
+  if (stored && base.legalActions.some(a=>a.type==="decline_trash" || a.type==="steal_agenda" || a.type==="trash_accessed_card")) {
+    base.legalActions.unshift(host.actions.buildLegalAction("runner","trash_accessed_card",
+      "Aktuell aufgerufene gespeicherte Karte kostenlos trashen",stored.targetId,[],{
+        cardId:stored.targetId,accessTrashCostOverride:0,freeAccessTrash:true,
+        storedAccessTrashOfferSourceDefinitionId:stored.grant.sourceDefinitionId,
+        storedAccessTrashForRunId:stored.runId,storedAccessTrashBreachIndex:stored.index,
+      }));
+  }
+  const offer = currentCyberpunkBreachTrash(host.state);
+  if (
+    !offer ||
+    !base.legalActions.some(
+      (action) =>
+        action.type === "decline_trash" ||
+        action.type === "steal_agenda" ||
+        action.type === "trash_accessed_card",
+    )
+  )
+    return reward
+      ? { ...base, legalActions: base.legalActions.map(withReward) }
+      : base;
+  return {
+    ...base,
+    legalActions: [
+      host.actions.buildLegalAction(
+        "runner",
+        "trash_accessed_card",
+        "Aktuelle Karte mit einem Solo kostenlos trashen",
+        offer.targetId,
+        [],
+        {
+          accessTrashCostOverride: 0,
+          freeAccessTrash: true,
+          cyberpunkBreachTrashSource: offer.sourceDefinitionId,
+          cyberpunkBreachFreeTrashes: offer.freeTrashesRemaining,
+        },
+      ),
+      ...base.legalActions,
+    ].map(withReward),
+  };
+}
+
+function buildOrdinaryRunnerAccessActions(
+  host: RunnerAccessActionHost,
+): RunnerAccessActionBuildResult {
   if (!host.state.run) return { handled: false, legalActions: [] };
   const run = host.state.run;
   if (isBetweenBreachAccesses(run)) {
@@ -168,10 +259,11 @@ export function buildRunnerAccessActions(
     run,
     definition,
   );
-  const freeTrashEnabled = freeTrashSource.enabled;
+  const canTrash = !runnerTrashBlockedInFort(host.state, run.accessedCardId);
+  const freeTrashEnabled = canTrash && freeTrashSource.enabled;
   const accessedFromArchives = isCurrentAccessFromArchives(host, run);
   if (definition.type === "agenda") {
-    const freeTrashAction = freeTrashSource.enabled
+    const freeTrashAction = freeTrashEnabled
       ? [
           host.actions.buildLegalAction(
             "runner",
@@ -198,6 +290,27 @@ export function buildRunnerAccessActions(
           ),
         ]
       : [];
+    const agendaTrashOffer = quoteUnscorableAgendaTrash(host);
+    if (agendaTrashOffer) {
+      freeTrashAction.unshift(
+        host.actions.buildLegalAction(
+          "runner",
+          "trash_accessed_card",
+          `${agendaTrashOffer.sourceTitle}: ${definition.title} kostenlos trashen`,
+          run.accessedCardId,
+          [],
+          {
+            accessTrashCostOverride: 0,
+            freeAccessTrash: true,
+            agendaTrashProgramId: agendaTrashOffer.sourceId,
+            agendaTrashProgramDefinitionId: agendaTrashOffer.sourceDefinitionId,
+            agendaTrashProgramCapabilityId: agendaTrashOffer.capabilityId,
+            agendaTrashProgramReason: agendaTrashOffer.reason,
+            ...agendaAccessDeclinePayload(host.state, definition),
+          },
+        ),
+      );
+    }
     const accessReplacement = agendaAccessReplacementForDefinition(definition);
     if (accessReplacement?.kind === "install_as_runner_program") {
       const legalActions: LegalAction[] = [
@@ -244,14 +357,20 @@ export function buildRunnerAccessActions(
     const replacementPayload = delayedAgendaAccessReplacementEffect(run)
       ? { agendaAccessReplacement: "delay_score_until_runner_next_turn_start" }
       : undefined;
-    const accessServerId =
-      run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId;
-    const stealCostQuote = quoteStealCostForAccessedAgenda(
+    const stealCostQuote = currentAgendaAccessStealQuote(
       host.state,
-      accessServerId,
+      run,
       definition,
     );
-    if (stealCostQuote.totalCost > 0) {
+    const declineReward = agendaAccessDeclinePayload(host.state, definition);
+    const voluntaryDeclineSource = installedAgendaStealDeclineSource(
+      host.state,
+    );
+    if (
+      stealCostQuote.totalCost > 0 ||
+      declineReward.accessAgendaDeclineGainCredits !== undefined ||
+      voluntaryDeclineSource !== undefined
+    ) {
       const declineStealAction = host.actions.buildLegalAction(
         "runner",
         "decline_trash",
@@ -261,12 +380,18 @@ export function buildRunnerAccessActions(
         {
           cardId: run.accessedCardId,
           ...stealCostQuote.publicPayload,
+          ...declineReward,
+          ...(voluntaryDeclineSource !== undefined &&
+          runnerCanPayCurrentAgendaSteal(host.state, stealCostQuote.totalCost)
+            ? {
+                agendaVoluntaryDeclineSourceDefinitionId:
+                  voluntaryDeclineSource,
+              }
+            : {}),
         },
       );
       if (
-        host.state.runner.credits +
-          runnerCostPenaltySupportCreditCapacity(host.state) <
-        stealCostQuote.totalCost
+        !runnerCanPayCurrentAgendaSteal(host.state, stealCostQuote.totalCost)
       ) {
         declineStealAction.payload = {
           ...(declineStealAction.payload ?? {}),
@@ -291,7 +416,9 @@ export function buildRunnerAccessActions(
             "steal_agenda",
             `${definition.title} stehlen`,
             run.accessedCardId,
-            [{ credits: stealCostQuote.totalCost }],
+            stealCostQuote.totalCost === 0
+              ? []
+              : [{ credits: stealCostQuote.totalCost }],
             {
               cardId: run.accessedCardId,
               ...stealCostQuote.publicPayload,
@@ -356,7 +483,7 @@ export function buildRunnerAccessActions(
         ),
       );
     } else if (
-      availableRunnerAccessTrashCredits(host, run.accessedCardId) +
+      canTrash && availableRunnerAccessTrashCredits(host, run.accessedCardId) +
         runnerCostPenaltySupportCreditCapacity(host.state) >=
       trashCost.totalCost
     ) {
@@ -462,6 +589,72 @@ export function buildRunnerAccessActions(
   };
 }
 
+export function currentAgendaAccessStealQuote(
+  state: GameState,
+  run: ActiveRun,
+  definition: CardDefinition,
+) {
+  return quoteStealCostForAccessedAgenda(
+    state,
+    run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId,
+    definition,
+  );
+}
+
+export function runnerCanPayCurrentAgendaSteal(
+  state: GameState,
+  credits: number,
+): boolean {
+  return (
+    state.runner.credits + runnerCostPenaltySupportCreditCapacity(state) >=
+    credits
+  );
+}
+
+export function quoteUnscorableAgendaTrash(host: RunnerAccessActionHost) {
+  const state = host.state;
+  const run = state.run;
+  const targetId = run?.accessedCardId;
+  if (!run || !targetId || !runnerMayTrashAccessedCorpCards(state) || runnerTrashBlockedInFort(state, targetId) || isCurrentAccessFromArchives(host, run)) return;
+  const definition = host.cards.definitionFor(targetId);
+  if (definition.type !== "agenda") return;
+  const replacement = agendaAccessReplacementForDefinition(definition);
+  const reason =
+    replacement?.kind === "install_as_runner_program"
+      ? "printed_access_forbids_scoring"
+      : runnerCanPayCurrentAgendaSteal(
+            state,
+            currentAgendaAccessStealQuote(state, run, definition).totalCost,
+          )
+        ? undefined
+        : "steal_cost_unaffordable";
+  if (!reason) return;
+  for (const id of state.runner.rig.programs.slice().sort()) {
+    const card = state.cardInstances[id];
+    if (
+      card?.controller !== "runner" ||
+      card.zone.side !== "runner" ||
+      !card.faceup ||
+      card.maintenance
+    )
+      continue;
+    const rule = cardImplementationForDefinitionId(
+      card.definitionId,
+    )?.runnerUtilityLongtail;
+    if (rule?.kind === "trash_accessed_unscorable_agenda")
+      return {
+        sourceId: id,
+        sourceDefinitionId: card.definitionId,
+        sourceTitle: host.cards.definitionFor(id).title,
+        capabilityId: canonicalCapabilityId(
+          card.definitionId,
+          rule.capabilityKey,
+        ),
+        reason,
+      };
+  }
+}
+
 export function runnerAgendaProgramInstallMemoryReachable(
   host: RunnerAccessActionHost,
   targetMemoryCost: number,
@@ -502,6 +695,16 @@ function hiddenResourceCurrentAccessTrashActions(
 ): LegalAction[] {
   const accessedCardId = run.accessedCardId;
   if (!accessedCardId) return [];
+  const breach = run.breach;
+  const ids = breach ? breach.queue.slice(0, breach.currentIndex + 1)
+    .filter((entry) => entry.status === "accessed" || entry.status === "declined")
+    .map((entry) => entry.cardInstanceId) : [accessedCardId];
+  if (!ids.some((id) => {
+    const card = host.state.cardInstances[id];
+    return card?.zone.side === "corp" && card.zone.zone !== "archives" &&
+      !(card.zone.zone === "hq" && breach?.queue.some((entry) => entry.cardInstanceId === id && entry.zone === "remote_root")) &&
+      !runnerTrashBlockedInFort(host.state, id);
+  })) return [];
   return affordableHiddenResourceAccessTrashSources(host).map(
     ({ sourceCardId, sourceDefinition, credits }) =>
       host.actions.buildLegalAction(
@@ -550,8 +753,13 @@ export function canFreeTrashCurrentAccessCard(
   run: ActiveRun,
   definition: CardDefinition,
 ): boolean {
-  return freeTrashAccessSourceForCurrentAccessCard(host, run, definition)
-    .enabled;
+  if (run.accessedCardId && runnerTrashBlockedInFort(host.state, run.accessedCardId)) return false;
+  return (
+    runnerMayTrashAccessedCorpCards(host.state) &&
+    (currentCyberpunkBreachTrash(host.state) !== undefined ||
+      currentStoredAccessTrashOffer(host.state) !== undefined ||
+      freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled)
+  );
 }
 
 export function freeTrashAccessSourceForCurrentAccessCard(
@@ -578,6 +786,7 @@ export function freeTrashAccessSourceForContext(
     allowedZones: readonly string[];
   },
 ): AccessTrashCounterSource {
+  if (!runnerMayTrashAccessedCorpCards(state)) return { enabled: false };
   const { zone: currentZone, serverId: accessServerId, allowedZones } = context;
   if (
     (currentZone === "rd" || currentZone === "hq") &&

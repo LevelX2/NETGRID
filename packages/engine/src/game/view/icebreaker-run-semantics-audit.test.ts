@@ -1,9 +1,11 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { describe, expect, it } from "vitest";
 import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { canonicalCapabilityId } from "@netgrid/cards/engine";
 
 describe("icebreaker run semantics audit", () => {
-  it("requires structured Engine break abilities for every active Icebreaker", () => {
+  it("requires a structured Engine encounter ability for every active Icebreaker", () => {
     const activeBreakers = Object.values(CARD_DEFINITIONS_BY_ID).filter(
       (definition) =>
         definition.type === "program" &&
@@ -15,6 +17,24 @@ describe("icebreaker run semantics audit", () => {
       const breaks = abilities.filter(
         (ability) => ability.type === "break_subroutine",
       );
+      // An encounter-bound ICE trash is an alternative to passing by breaking
+      // subroutines. It must stay structured; never synthesize a phantom break.
+      const encounter = cardImplementationForDefinitionId(
+        definition.id,
+      )?.runnerUtilityLongtail;
+      if (
+        breaks.length === 0 &&
+        encounter?.kind === "strength_bound_stealth_trash"
+      ) {
+        expect(encounter.visibility).toBe("public");
+        expect(
+          canonicalCapabilityId(definition.id, encounter.capabilityKey),
+        ).toBeTypeOf("number");
+        expect(
+          abilities.every((ability) => ability.type !== "break_subroutine"),
+        ).toBe(true);
+        continue;
+      }
       expect(
         breaks.length,
         `${definition.title}: fehlende strukturierte Breakfähigkeit`,

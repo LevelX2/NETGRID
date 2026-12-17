@@ -13,6 +13,7 @@ import {
   groupRunnerRigCards,
   opponentRunnerRigCardActions,
   runAwareActionButtonLabel,
+  attachedSpareParts,
   runnerRigCardInstanceMarker,
   runnerRigMemorySummary,
   type ActionContext,
@@ -38,6 +39,7 @@ const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 
 export type FieldChoiceCardProps = {
+  trashAction?: LegalAction;
   choiceSelected?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   onSelect?: (card: DisplayVisibleCard, hiddenSide?: Side) => void;
@@ -297,6 +299,7 @@ export function RunnerRigStrip({
   const [rigCollapsed, setRigCollapsed] = useState(false);
   if (opponentSide(view.side) !== "runner") return null;
   const runnerRig = view.opponent.rig ?? [];
+  const spareParts = attachedSpareParts(view);
   const memorySummary = runnerRigMemorySummary(view, "opponent");
   const groups = groupRunnerRigCards(runnerRig, {
     includeEmptyProgramGroup: Boolean(memorySummary),
@@ -352,6 +355,7 @@ export function RunnerRigStrip({
                         key={card.instanceId}
                         hostCard={card}
                         rig={runnerRig}
+                        spareParts={spareParts}
                         renderCard={(rigCard) => {
                           const displayCard = enrichVisibleCard(
                             rigCard,

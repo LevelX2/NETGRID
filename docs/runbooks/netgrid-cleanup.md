@@ -1,5 +1,63 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Automatische Spielbereinigung im Backend
+
+Die Einstellung unter Maintenance → Status → Cleanup gehört zur jeweiligen
+Spiel-Datenbank. Sie wird beim ersten Einrichten initialisiert und danach
+über „Speichern“ geändert. Der Schalter erscheint, sobald der Server die
+gespeicherte Einstellung geliefert hat. Eine beschädigte Richtlinie stoppt
+die Bereinigung mit `storage_config_invalid`. Ein fehlender Aktivierungsstatus
+im Speicherauftrag führt zu `cleanup_policy_invalid`.
+
+Der Server prüft in `local`, `private_lan` und `private_internet` beim Start
+und stündlich die gespeicherte Richtlinie. Die Aufbewahrung zählt ab
+`matches.updated_at` in vollen 24-Stunden-Zeiträumen. Erst nach Filterung
+nach Zustand, Alter und Schutz gilt das eingestellte Limit, älteste zuerst.
+Automatisch sind nur `cancelled`, `abandoned`, `forfeited` und `finished`
+zulässig. Die zugehörigen Replays, Spieljournale und Snapshots entfallen.
+Persönliche Statistiken bleiben erhalten.
+
+Die optionale automatische Komprimierung prüft auch ohne neue Löschungen
+erneut, ob alle Partien beendet sind. SQLite führt `VACUUM` ab 1 MiB
+freien Seiten aus, wenn mindestens 10 Prozent der Seiten oder 64 MiB frei
+sind. Während der Komprimierung kann ein neuer Spielstart warten. Kleinere
+freie Bereiche kann SQLite direkt wiederverwenden. Bei einer Prüfung sind
+der aktuelle Datenbankpfad, der gespeicherte
+Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trägt
+`no_matches` ein. Die Spielbereinigung erfasst keine Git-Worktrees.
+
+## Abschluss und integrierte Worktrees
+
+Vor jeder Löschung die ausdrückliche Bestätigung für den betroffenen Umfang
+prüfen. Erst nach Wissensrückführung und Referenzprüfung bereinigen. Git hält
+die Historie. Aktive Dateien, dynamische Consumer, Gates, lokale Daten und
+benötigte Nachweise schützen. Eigene temporäre Ausgaben, Screenshots und
+Zwischenstände berücksichtigen. Unversionierte oder fremde Arbeit bei
+Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen,
+Werkzeuge und Secrets schützen.
+
+Nach Integration und bei der täglichen Bereinigung beide Worktree-Orte prüfen
+(`C:\Users\Lui\.codex\worktrees` und `C:\Projekte\NETGRID-worktrees`).
+Nur saubere, integrierte Worktrees entfernen, die zur eigenen Arbeit gehören
+oder eindeutig abgeschlossen sind. Zuvor Chats, Sperren, Prozesse, Daten und
+Links prüfen. Verschachtelte Worktrees von innen nach außen über Git entfernen.
+Danach Abmeldung, Restpfad und pnpm-Links prüfen. Entbehrliche, saubere und
+integrierte Arbeitszweige anschließend mit `git branch -d` entfernen.
+
+Bei abgeschlossenen, integrierten KI-Analysen zuerst die Übernahme der
+Ergebnisse in die zentrale Evidence-Registry und ihr Backup sowie die lokale
+Berichtssicherung unter `docs/Berichte/` prüfen. Registry, Backups, benötigte
+Baselines, offene Nachweise und finale Berichte erhalten. Duplikate erst nach
+Inhaltsprüfung entfernen. Danach entbehrliche Spiel- und Trace-Exporte,
+Registry-JSON-Snapshots und temporäre Baseline-Quellkopien oder -archive
+im bestätigten Umfang bereinigen.
+
+Ergebnis mit der Löschliste abgleichen. Blockierte Reste vor Abschluss an
+die zentrale Liste für die tägliche Nachprüfung übergeben. Schutzgrenzen und
+abgelehnte Freigaben bleiben wirksam. Referenzen und Diff prüfen, entfernte
+Dateien und gewonnene Regeln knapp nennen. Tests nur bei betroffenen
+ausführbaren Quellen, Fixtures, Consumern oder deren Verträgen ausführen.
+
 ## Direktes Löschen unter Windows
 
 1. Vor dem Löschen den absoluten Zielpfad auflösen und Bereich, Eigentümer,
@@ -9,7 +67,7 @@
    einsetzen. Für Dateien und leere Ordner lautet der vollständige Befehl
    `Remove-Item -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`.
    Nur wenn der gesamte geprüfte Verzeichnisbaum entfallen darf, `-Recurse`
-   ergänzen. Der Löschbefehl steht allein und verwendet standardmäßig kein
+   ergänzen. Der Löschbefehl steht allein und verwendet kein
    `-Force`.
 3. Das Ergebnis in einem weiteren Aufruf mit
    `Test-Path -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`
@@ -303,9 +361,9 @@ werden sichtbar übersprungen. Pfade außerhalb der ausdrücklich gebundenen
 Verzeichnisse und Reparse-Points in Artefaktpfaden werden abgewiesen.
 
 Lokale Branches bleiben standardmäßig erhalten. Optional ergänzt
-`-IncludeBranches` die Löschung der geprüften Branches. Es gelten weiterhin
-Ancestor-Prüfung, unveränderter Commit, mindestens drei Tage seit der letzten
-protokollierten Git-Nutzung, kein ausgecheckter Worktree und kein Upstream.
+`-IncludeBranches` die Löschung der geprüften Branches ohne Wartefrist.
+Der geprüfte Commit muss unverändert und vollständig in `main` enthalten sein.
+Der Branch darf in keinem Worktree ausgecheckt sein und keinen Upstream haben.
 Ein gleichnamiger Remote-Branch verhindert die Löschung; Remote-Branches
 werden nie gelöscht. Diese Option liest die aktuellen Branchköpfe von
 `origin` und benötigt dessen Erreichbarkeit.
@@ -383,16 +441,22 @@ zur jeweiligen Datenbank und werden nur zusammen mit deren geprüftem
 abgeschlossenem Bestand entfernt. Unklare Studio-Datenbanken sind kein
 allgemeiner temporärer Bestand.
 
-Die tägliche lokale Codex-Aufgabe „NETGRID: tägliche Speicher- und
-Restedateiprüfung“ prüft um 09:00 Uhr freie Kapazität, Wachstum und bekannte
-Ablageorte. Nach ihrem aktuellen Auftrag bereinigt sie eindeutig entbehrliche,
-ungeschützte Reste nach erneuter Prüfung selbstständig. Unklare, geschützte
-oder durch Werkzeugfreigaben blockierte Fälle bleiben mit konkretem Grund
-erhalten. Sie integriert keine Branches und verändert keine Server.
-Aktive Chats, Worktree-Sperren, Abhängigkeiten, laufende Prozesse und
-`data/local/workspace-cleanup/protected-paths.json` werden bei jeder Prüfung
-neu berücksichtigt. Inventare und aktuelle offene Prüfergebnisse liegen
-unter `%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory`.
+Im neuen Worktree hinterlegt `node scripts/register-netgrid-worktree.mjs`
+die Codex-Chat-ID in der privaten Git-Verwaltung dieses Checkouts. Eine
+abweichende Zuordnung wird abgewiesen. Die Bestandsaufnahme führt
+`ownerThreadId` für den Worktree und zugehörige Arbeitsdateien einschließlich
+der Trace- und Debugausgaben unter `tmp*` und `output`. Beim Entfernen des
+Worktrees über Git entfällt die Zuordnung mit dessen Verwaltungsverzeichnis.
+
+Die lokale Codex-Aufgabe „NETGRID – tägliche Speicher- und Restedateiprüfung“
+prüft um 09:00 Uhr freie Kapazität, Wachstum und offene Übergaben. Die Datei
+`%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory\daily-plan.json` und die
+zugehörige CSV sind von manuellen Plänen getrennt. Der Auftrag vergleicht
+die Zuordnung mit aktiven und archivierten Chats. Neu archivierte Aufträge
+kommen zuerst an die Reihe. Bei fehlender eindeutiger Zuordnung bleibt der
+Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
+keine Löschfreigabe. Die Aufgabe meldet Kandidaten zur Bestätigung. Sie
+verändert weder Branches noch Server.
 
 Die führende lokale Übergabeliste ist
 `data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,

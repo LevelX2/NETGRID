@@ -85,7 +85,11 @@ export function isRunnerRunWindowCandidate(
       return (
         action !== undefined &&
         (isRunnerPreEncounterInstallAction(action) ||
-          currentPostPassCounterFacts(input, action) !== undefined)
+          currentPostPassCounterFacts(input, action) !== undefined ||
+          (input.playerView.run?.phase === "encounter_ice" && action.type === "trigger_ability" &&
+            (action.payload?.runnerAbility === "hidden_prevent_encountered_subroutine" ||
+              action.payload?.runnerAbility === "paid_strength_bound_die_pass" ||
+              action.payload?.runnerAbility === "paid_strength_bound_die_boost")))
       );
     })() ||
     (input.playerView.run !== undefined &&
@@ -190,7 +194,9 @@ export function runnerOptionalBonusRunDeclineAction(
   const ability = action?.payload?.runnerAbility ?? action?.payload?.abilityId;
   return action?.type === "trigger_ability" &&
     (ability === "decline_optional_bonus_run" ||
-      ability === "decline_successful_run_extra_run")
+      ability === "runner_distinct_fort_run_programme_forfeit" ||
+      ability === "decline_successful_run_extra_run" ||
+      action.payload?.requiredInstallRun === "unavailable")
     ? action
     : undefined;
 }

@@ -2,6 +2,7 @@ import {
   type listPlanningCardsWithFacts,
   type PlanningInterpretation,
   corpStartCreditProfile,
+  runnerTrashCostReduction,
 } from "@netgrid/cards/planning";
 import { addressableEngineNode, isRecord } from "./values";
 import type { KnownHintStrategySupportPairRole } from "../hint-ontology";
@@ -1280,6 +1281,7 @@ export function derivedStrategyEvidence(
       accessEffects.some(
         (effect) =>
           effect.kind === "damage" ||
+          effect.kind === "damage_with_runner_prevention_surcharge" ||
           effect.kind === "damage_from_source_advancement_counters",
       )
     )
@@ -1393,6 +1395,7 @@ export function derivedStrategyEvidence(
           "damage_from_source_advancement_counters",
           "add_runner_counter",
           "prohibit_accessed_fort_runs_until_turn_end",
+          "lock_runs_to_accessed_fort_until_success",
         ].includes(effect.kind),
       )
     )
@@ -1558,7 +1561,8 @@ export function derivedStrategyEvidence(
           ? "setup.install_discount"
           : "tax.corp_ice_install",
       );
-    if (modifier.kind === "rez_cost") evidence.add("ice.corp_rez_discount");
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
+      evidence.add("ice.corp_rez_discount");
     if (modifier.kind === "ice_strength") {
       if (!isSelfOnlyIceStrengthModifier(modifier))
         evidence.add("ice.corp_strength_support");
@@ -1574,20 +1578,27 @@ export function derivedStrategyEvidence(
       evidence.add("access.agenda_steal_tax");
       evidence.add("tax.remote");
     }
-    if (modifier.kind === "trash_cost") evidence.add("access.trash_tax");
+    if (modifier.kind === "trash_cost")
+      evidence.add(
+        runnerTrashCostReduction(modifier)
+          ? "access.trash_cost_reduction"
+          : "access.trash_tax",
+      );
     if (modifier.kind === "agenda_difficulty") {
       const operation =
         modifier.operation === "reduce" ? "discount" : "increase";
       evidence.add(`score.agenda_difficulty_${operation}`);
-      evidence.add(
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
-      );
+      if (modifier.appliesTo.subtype !== undefined)
+        evidence.add(
+          `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        );
     }
   }
   for (const access of engine.accessEffects ?? []) {
     const accessDamageEffects = access.effects.filter(
       (effect) =>
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters",
     );
     if (accessDamageEffects.length > 0) {

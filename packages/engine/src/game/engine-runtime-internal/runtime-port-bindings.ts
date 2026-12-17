@@ -11,6 +11,7 @@ export let turnBasicExecutionHost: RuntimePortGroups["actionRuntimeHosts"]["turn
 export let creditEconomyExecutionHost: RuntimePortGroups["actionRuntimeHosts"]["creditEconomyExecutionHost"];
 export let resolveEndTurnTagIfRunnerReceivedTag: RuntimePortGroups["turnRuntimeResolvers"]["resolveEndTurnTagIfRunnerReceivedTag"];
 export let resumeEndTurnAfterTagPrevention: RuntimePortGroups["turnRuntimeResolvers"]["resumeEndTurnAfterTagPrevention"];
+export let resumeTurnEndDeferredDamage: RuntimePortGroups["turnRuntimeResolvers"]["resumeTurnEndDeferredDamage"];
 export let resumeRunnerEndTurnAfterDamage: RuntimePortGroups["turnRuntimeResolvers"]["resumeRunnerEndTurnAfterDamage"];
 export let resolveFieldReporterEndOfRunnerTurn: RuntimePortGroups["turnRuntimeResolvers"]["resolveFieldReporterEndOfRunnerTurn"];
 export let resolveDelayedEndTurnDamageEffects: RuntimePortGroups["turnRuntimeResolvers"]["resolveDelayedEndTurnDamageEffects"];
@@ -387,6 +388,7 @@ export let startCrashEverettDrawChoice: RuntimePortGroups["lifecycleRuntime"]["s
 export let drawRunnerCards: RuntimePortGroups["lifecycleRuntime"]["drawRunnerCards"];
 export let resolveCrashEverettDrawChoice: RuntimePortGroups["lifecycleRuntime"]["resolveCrashEverettDrawChoice"];
 export let resolveRunnerDrawSequenceChoice: RuntimePortGroups["lifecycleRuntime"]["resolveRunnerDrawSequenceChoice"];
+export let resumeResourceControlAfterCreditReplacement: RuntimePortGroups["lifecycleRuntime"]["resumeResourceControlAfterCreditReplacement"];
 export let resumeRunnerDrawSequenceAfterTagPrevention: RuntimePortGroups["lifecycleRuntime"]["resumeRunnerDrawSequenceAfterTagPrevention"];
 export let swapCorpHqAndRdTop: RuntimePortGroups["stateCorpRuntimeResolvers"]["swapCorpHqAndRdTop"];
 export let spendRecurringTraceCreditPool: RuntimePortGroups["stateCorpRuntimeResolvers"]["spendRecurringTraceCreditPool"];
@@ -441,6 +443,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.turnRuntimeResolvers.resolveEndTurnTagIfRunnerReceivedTag;
   resumeEndTurnAfterTagPrevention =
     ports.turnRuntimeResolvers.resumeEndTurnAfterTagPrevention;
+  resumeTurnEndDeferredDamage =
+    ports.turnRuntimeResolvers.resumeTurnEndDeferredDamage;
   resumeRunnerEndTurnAfterDamage =
     ports.turnRuntimeResolvers.resumeRunnerEndTurnAfterDamage;
   resolveFieldReporterEndOfRunnerTurn =
@@ -1110,6 +1114,7 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.lifecycleRuntime.resolveCrashEverettDrawChoice;
   resolveRunnerDrawSequenceChoice =
     ports.lifecycleRuntime.resolveRunnerDrawSequenceChoice;
+  resumeResourceControlAfterCreditReplacement = ports.lifecycleRuntime.resumeResourceControlAfterCreditReplacement;
   resumeRunnerDrawSequenceAfterTagPrevention =
     ports.lifecycleRuntime.resumeRunnerDrawSequenceAfterTagPrevention;
   swapCorpHqAndRdTop = ports.stateCorpRuntimeResolvers.swapCorpHqAndRdTop;

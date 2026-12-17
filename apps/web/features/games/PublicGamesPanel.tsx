@@ -1,4 +1,6 @@
 "use client";
+import { LobbyBadges } from "../match-start/LobbyControls";
+import { LockKeyhole } from "lucide-react";
 
 import {
   Crown,
@@ -189,8 +191,18 @@ function PublicGameCard({
   const resultScore = publicMatchResultScore(entry);
   const conclusion = publicMatchConclusion(entry);
   const participants = publicMatchParticipants(entry);
+  const accessT = useTranslations("MatchStart.access");
+  const needsPin =
+    entry.status === "open" && entry.lobbyOptions?.access === "pin";
+  const joinLabel = needsPin ? accessT("joinPin") : t("action.open");
   const ActionIcon =
-    entry.status === "open" ? LogIn : entry.status === "active" ? Eye : History;
+    entry.status === "open"
+      ? needsPin
+        ? LockKeyhole
+        : LogIn
+      : entry.status === "active"
+        ? Eye
+        : History;
   return (
     <article className={`publicGameCard ${entry.status} ${viewMode}`}>
       <div className="publicGameMain">
@@ -273,6 +285,9 @@ function PublicGameCard({
               </span>
             </p>
           ) : null}
+          {entry.status === "open" && entry.lobbyOptions && (
+            <LobbyBadges options={entry.lobbyOptions} hideAccess={!needsPin} />
+          )}
           {resultScore ? (
             <p className="publicGameResult">
               <span className="publicGameResultScores">
@@ -326,17 +341,11 @@ function PublicGameCard({
             onClick={() => onJoinOpen(entry)}
             type="button"
             disabled={!canJoinOpen}
-            aria-label={t(`action.${entry.status}`)}
-            title={
-              canJoinOpen
-                ? t(`action.${entry.status}`)
-                : t("finishCurrentFirst")
-            }
+            aria-label={joinLabel}
+            title={canJoinOpen ? joinLabel : t("finishCurrentFirst")}
           >
             <ActionIcon size={15} />
-            <span className="publicGameActionLabel">
-              {t(`action.${entry.status}`)}
-            </span>
+            <span className="publicGameActionLabel">{joinLabel}</span>
           </button>
         ) : canRejoin ? (
           <>

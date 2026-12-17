@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import {
   finishStackInspectionRemainder,
@@ -64,7 +65,7 @@ import {
 } from "../install/runner-program-install-memory";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
-type SearchInstallCost = "normal" | "free";
+type SearchInstallCost = "normal" | "free" | "two_reserved_credits";
 type SearchInstallSourceZone = "heap" | "stack";
 
 export type HiddenZoneSearchChoiceHandlerHost = {
@@ -95,7 +96,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
   };
   queueFoundGripInstall?: (
     sourceCardId: CardInstanceId,
-    targetCardId: CardInstanceId,
+    targetCardIds: CardInstanceId[],
     filter: import("@netgrid/shared").CardToGripSearchFilter,
   ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
@@ -305,6 +306,40 @@ export function handleSearchStackInstallChoice(
     throw new Error("Die CardImplementation-Install-Choice ist ungueltig.");
   const cardId = selection.selectedCardId;
   const definition = host.cards.definitionFor(cardId);
+  const reserved = selection.installCost === "two_reserved_credits";
+  if (
+    reserved &&
+    !host.install.canInstallRunnerProgramFromZone(
+      cardId,
+      "stack",
+      selection.installCost,
+    )
+  ) {
+    host.shuffleRunnerStack([41, choice.stateVersion]);
+    host.legalAction.payload = {
+      ...host.legalAction.payload,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: "p3_38_search_stack_install",
+      searchedZone: "runner_stack",
+      sourceDefinitionId: selection.sourceDefinitionId,
+      selectedCount: 1,
+      installed: false,
+      shufflePerformed: true,
+      shuffled: true,
+      runnerRecombinedSourceDefinitionId: selection.sourceDefinitionId,
+      runnerRecombinedInstallResolved: true,
+      runnerRecombinedInstalled: false,
+      runnerRecombinedReserveSpent: 0,
+      runnerRecombinedReserveReturned: 2,
+    };
+    return {
+      handled: true,
+      stateChanged: true,
+      deletePendingChoice: true,
+      resolvedPayload: host.legalAction.payload as HiddenZonePayload,
+      shufflePerformed: true,
+    };
+  }
   const deferred = deferHiddenSearchProgramInstallForMemory(host, cardId);
   if (deferred) return deferred;
   const installed = host.install.installRunnerProgramFromZoneWithoutClick(
@@ -327,6 +362,13 @@ export function handleSearchStackInstallChoice(
     publicRevealDefinitionId: definition.id,
     installed: true,
     installedProgramCount: 1,
+    ...(reserved
+      ? {
+          runnerRecombinedSourceDefinitionId: selection.sourceDefinitionId,
+          runnerRecombinedInstallResolved: true,
+          runnerRecombinedInstalled: true,
+        }
+      : {}),
     searchDestination: "runner_rig",
     shufflePerformed: true,
     shuffled: true,
@@ -752,6 +794,73 @@ function handleCardImplementationSearchToGripChoice(
         ? searchTrashToGripTargets(host, filter)
         : searchStackToGripTargets(host, filter),
   });
+  const limit = choice.cardSearchPresentation?.distinctTitleLimit;
+  if (limit !== undefined) {
+    const titles = selection.selectedCardIds.map(
+      (id) => host.cards.definitionFor(id).title,
+    );
+    if (
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      titles.length > limit ||
+      new Set(titles).size !== titles.length
+    )
+      throw Error("search_requires_distinct_titles");
+  }
+  if (
+    selection.sourceZone === "stack" &&
+    selection.filter === "cyberpunk_resource"
+  ) {
+    const source = state.cardInstances[selection.sourceCardId];
+    const definition =
+      source && cardImplementationForDefinitionId(source.definitionId);
+    const effect = definition?.abilities
+      ?.flatMap((a) => a.effects ?? [])
+      .filter((e) => e.kind === "search_stack_to_grip")
+      .find((e) => e.filter === selection.filter);
+    const targetCount = searchStackToGripTargets(host, selection.filter).length;
+    if (
+      !source ||
+      !state.runner.heap.includes(source.instanceId) ||
+      !effect?.selectionCount ||
+      effect.optional !== true ||
+      effect.revealToCorp !== selection.revealToCorp ||
+      !selection.shuffleNeeded ||
+      choice.minSelections !== 0 ||
+      choice.maxSelections !== Math.min(effect.selectionCount, targetCount) ||
+      choice.sourceCardInstanceId !== source.instanceId ||
+      choice.sourceCardDefinitionId !== source.definitionId
+    )
+      throw Error("bounded_stack_search_source_changed");
+  }
+  let territorySearch = false;
+  if (selection.sourceZone === "stack") {
+    const source = state.cardInstances[selection.sourceCardId];
+    const model =
+      source && cardImplementationForDefinitionId(source.definitionId);
+    territorySearch = model?.runnerTerritory !== undefined;
+    if (
+      model?.runnerTerritory &&
+      (!source ||
+        !state.runner.rig.resources.includes(source.instanceId) ||
+        choice.sourceCardInstanceId !== source.instanceId ||
+        choice.sourceCardDefinitionId !== source.definitionId ||
+        !model.abilities?.some(
+          (a) =>
+            a.kind === "activated" &&
+            a.effects.some(
+              (e) =>
+                e.kind === "search_stack_to_grip" &&
+                e.filter === selection.filter &&
+                e.revealToCorp &&
+                e.shuffleAfterwards,
+            ),
+        ) ||
+        !selection.revealToCorp ||
+        !selection.shuffleNeeded)
+    )
+      throw Error("territory_stack_search_source_unbound");
+  }
   const move = applyResolvedSearchToGripMoves({
     selection,
     sourceCardIds:
@@ -771,16 +880,21 @@ function handleCardImplementationSearchToGripChoice(
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
+    ...(selection.filter === "cyberpunk_resource" ||
+    selection.filter === "resource" ||
+    (territorySearch && selection.filter === "hardware")
+      ? { searchFilter: selection.filter }
+      : {}),
   };
   if (
     choice.cardSearchPresentation?.installFoundCard &&
     selection.selectedCardIds.length
   ) {
-    if (!host.queueFoundGripInstall || selection.selectedCardIds.length !== 1)
+    if (!host.queueFoundGripInstall)
       throw Error("search_found_install_continuation_missing");
     host.queueFoundGripInstall(
       selection.sourceCardId,
-      selection.selectedCardIds[0]!,
+      [...selection.selectedCardIds],
       selection.filter,
     );
   }

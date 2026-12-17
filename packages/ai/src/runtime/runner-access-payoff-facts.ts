@@ -1,3 +1,4 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
@@ -7,6 +8,8 @@ import type { RunnerRunTargetEvaluation } from "../runner-run-target-evaluation"
 export function runnerCentralPayoffServerForDefinition(
   definitionId: number,
 ): "hq" | "rd" | "archives" | undefined {
+  const shunt = planningCardByDefinitionId(definitionId)?.engine.runnerCentralPileShunt;
+  if (shunt) return shunt.from;
   const hint = AI_HINTS_BY_CARD.get(definitionId);
   const signals = new Set([
     ...(hint?.functionSignals ?? []),

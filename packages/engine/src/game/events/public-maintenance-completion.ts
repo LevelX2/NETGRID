@@ -62,37 +62,48 @@ export function publicMaintenanceCompletion(
       });
     }
   }
-  if (typeof p?.hardwareReturnSourceId === "string") {
-    const sourceDefinitionId = choice?.sourceCardDefinitionId,
-      serverId = before.run?.attackedServerId,
-      id = p.hardwareReturnTargetId;
-    if (
-      !sourceDefinitionId ||
-      !serverId ||
-      typeof id !== "string" ||
-      choice?.source !== "successful_run.return_heap_hardware"
-    )
+  if (
+    choice?.source === "successful_run.search_stack_hardware" ||
+    choice?.source === "successful_run.install_stack_hardware"
+  ) {
+    const sourceDefinitionId = choice.sourceCardDefinitionId;
+    const serverId = before.run?.attackedServerId;
+    if (!sourceDefinitionId || !serverId)
       throw Error("hardware_public_source_invalid");
-    if (id === "decline")
+    if (choice.source === "successful_run.search_stack_hardware") {
       changes.push({
         sourceDefinitionId,
-        status: "hardware_declined",
         serverId,
+        status:
+          next?.source === "successful_run.install_stack_hardware"
+            ? "hardware_searching"
+            : "hardware_declined",
       });
-    else {
-      const target = before.cardInstances[id];
-      if (
-        !target?.faceup ||
-        !before.runner.heap.includes(id) ||
-        !after.runner.grip.includes(id)
-      )
-        throw Error("hardware_public_target_invalid");
-      changes.push({
-        sourceDefinitionId,
-        status: "hardware_returned",
-        serverId,
-        targetDefinitionId: target.definitionId,
-      });
+    } else {
+      if (p?.hardwareSearchSourceId !== choice.sourceCardInstanceId)
+        throw Error("hardware_public_search_unbound");
+      const id = p?.hardwareSearchInstalledId;
+      if (id === undefined)
+        changes.push({
+          sourceDefinitionId,
+          serverId,
+          status: "hardware_not_found",
+        });
+      else {
+        if (
+          typeof id !== "string" ||
+          !before.runner.stack.includes(id) ||
+          !after.runner.rig.hardware.includes(id) ||
+          !after.cardInstances[id]?.faceup
+        )
+          throw Error("hardware_public_install_invalid");
+        changes.push({
+          sourceDefinitionId,
+          serverId,
+          status: "hardware_installed",
+          targetDefinitionId: after.cardInstances[id]!.definitionId,
+        });
+      }
     }
   }
   if (next && next.choiceId !== choice?.choiceId) {
@@ -108,13 +119,14 @@ export function publicMaintenanceCompletion(
             : "repair_opened",
       });
     if (
-      next.source === "successful_run.return_heap_hardware" &&
+      next.source === "successful_run.search_stack_hardware" &&
       next.sourceCardDefinitionId &&
       after.run
     )
       changes.push({
         sourceDefinitionId: next.sourceCardDefinitionId,
         status: "hardware_opened",
+        credits: after.run.successfulRunHardwareInstallMaxCost!,
         serverId: after.run.attackedServerId,
       });
   }

@@ -245,6 +245,16 @@ export function observeStrategySearch(
   projectTrial?: ReturnType<
     typeof import("./corp-project-comparison").compareCorpProjects
   >["receipt"],
+  sequence?: ReturnType<
+    typeof import("./corp-project-sequence").compareCorpScoreFollowUp
+  >["receipt"],
+  strategicChoice?: ReturnType<
+    typeof import("./corp-strategy-choice").compareCorpStrategies
+  >["receipt"] & {
+    origins: ReturnType<
+      typeof import("./corp-strategic-offers").strategicOrigins
+    >;
+  },
 ) {
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
@@ -351,6 +361,8 @@ export function observeStrategySearch(
     ...(retainedBy ? { retainedBy } : {}),
     ...(scoreSupport ? { scoreSupport } : {}),
     ...(projectTrial ? { projectTrial } : {}),
+    ...(sequence ? { sequence } : {}),
+    ...(strategicChoice ? { strategicChoice } : {}),
     selected: selected?.steps[0]?.candidateId ?? null,
     exclusions,
   };

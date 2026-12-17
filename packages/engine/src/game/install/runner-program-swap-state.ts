@@ -1,4 +1,8 @@
 import {
+  isPlayedRunnerPrepSource,
+  runnerHeapTopPlayBinding,
+} from "../play/runner-heap-top-play";
+import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
@@ -27,7 +31,9 @@ export function runnerProgramSwapRule(
   }
   if (
     engine.runnerEventTargetedEffect?.kind ===
-    "return_installed_program_then_install_grip_program"
+      "return_installed_program_then_install_grip_program" ||
+    engine.runnerEventTargetedEffect?.kind ===
+      "return_and_reinstall_same_program"
   )
     return {
       rule: engine.runnerEventTargetedEffect,
@@ -53,7 +59,10 @@ export function runnerProgramSwapBinding(
   )
     return undefined;
   if (binding.actionType === "play_event") {
-    if (source.zone.zone !== "grip" || !state.runner.grip.includes(sourceId))
+    if (
+      (source.zone.zone !== "grip" || !state.runner.grip.includes(sourceId)) &&
+      runnerHeapTopPlayBinding(state)?.cardId !== sourceId
+    )
       return undefined;
   } else if (
     !source.faceup ||
@@ -88,6 +97,17 @@ export function canReturnProgramForSwap(
   );
 }
 
+export function paidFreeRunnerProgramReinstall(
+  state: GameState,
+  action: LegalAction,
+): boolean {
+  return (
+    isPaidRunnerProgramSwapInstall(state, action) &&
+    state.pendingRunnerProgramSwap!.returnedProgramId ===
+      state.pendingRunnerProgramSwap!.programCardId
+  );
+}
+
 /** Only the exact already-paid exchange waives the ordinary install action. */
 export function isPaidRunnerProgramSwapInstall(
   state: GameState,
@@ -114,7 +134,7 @@ export function isPaidRunnerProgramSwapInstall(
     source.owner !== "runner" ||
     source.controller !== "runner" ||
     (binding.actionType === "play_event" &&
-      !state.runner.heap.includes(paid.sourceCardId)) ||
+      !isPlayedRunnerPrepSource(state, paid.sourceCardId)) ||
     canonicalCapabilityId(source.definitionId, binding.rule.capabilityKey) !==
       paid.capabilityId ||
     action.payload?.cardId !== paid.programCardId ||
@@ -122,7 +142,10 @@ export function isPaidRunnerProgramSwapInstall(
     target.controller !== "runner" ||
     target.zone.zone !== "grip" ||
     !state.runner.grip.includes(paid.programCardId) ||
-    paid.returnedProgramId === paid.programCardId ||
+    (paid.returnedProgramId === paid.programCardId) !==
+      (binding.rule.kind === "return_and_reinstall_same_program") ||
+    (binding.rule.kind === "return_and_reinstall_same_program" &&
+      paid.installAction.costs.some((cost) => (cost.credits ?? 0) !== 0)) ||
     (action.type === "install_card" &&
       action.actionId !== paid.installAction.actionId)
   )

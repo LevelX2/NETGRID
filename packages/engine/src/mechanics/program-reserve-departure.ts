@@ -1,0 +1,26 @@
+import type { CardInstanceId, GameState } from "@netgrid/shared";
+
+/** A spare part was never installed. Returning it on source departure cannot
+ * trigger installed-card trash, and must clear the public reserve binding. */
+export function returnProgramReserveOnSourceDeparture(
+  state: GameState,
+  sourceId: CardInstanceId,
+): void {
+  for (const card of Object.values(state.cardInstances)) {
+    if (card.programReserve?.sourceCardId !== sourceId) continue;
+    if (
+      card.zone.side !== "special" ||
+      card.zone.zone !== "set_aside" ||
+      !state.specialZones?.setAside.includes(card.instanceId)
+    )
+      throw Error("program_reserve_departure_unbound");
+    state.specialZones.setAside = state.specialZones.setAside.filter(
+      (id) => id !== card.instanceId,
+    );
+    delete card.programReserve;
+    state.runner.heap.unshift(card.instanceId);
+    card.faceup = true;
+    card.rezzed = false;
+    card.zone = { side: "runner", zone: "heap" };
+  }
+}

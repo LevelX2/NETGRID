@@ -10,19 +10,13 @@ import { recordRunnerInstallation } from "../mechanics/runner-installation-histo
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type { RuntimeEffectCollector } from "./card-implementation-runtime-core-deps";
-import type {
-  CardEffectImplementation,
-  CardLifecycleImplementation,
-} from "./definition-types";
+import type { CardEffectImplementation } from "./definition-types";
 
-export type ImmediateLifecycle = Exclude<
-  keyof CardLifecycleImplementation,
-  | "start_of_corp_turn"
-  | "start_of_runner_turn"
-  | "end_of_runner_turn"
-  | "on_runner_run_start"
-  | "can_rez_at_start_of_corp_turn"
->;
+export type ImmediateLifecycle =
+  | "on_rez"
+  | "on_install"
+  | "on_score"
+  | "on_leave_play";
 
 export function cardImplementationLifecycleEffects(
   definition: CardDefinition,
@@ -66,6 +60,41 @@ export function executeCardImplementationLifecycleEffects(
   if (!continuation && state.cardInstances[cardId]?.maintenance) return;
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
+  if (
+    lifecycle === "on_install" &&
+    effects.some((effect) => effect.kind === "make_run")
+  ) {
+    const [run] = effects;
+    if (
+      effects.length !== 1 ||
+      !run ||
+      run.kind !== "make_run" ||
+      run.visibility !== "public" ||
+      run.target.kind !== "chosen_server" ||
+      Object.keys(run).length !== 3 ||
+      Object.keys(run.target).length !== 1
+    )
+      throw Error("required_install_run_requires_plain_public_chosen_server");
+    if (!deps.queueRequiredInstallRun)
+      throw Error("required_install_run_runtime_missing");
+    deps.queueRequiredInstallRun(state, cardId, definition.id, legalAction);
+    if (!legalAction || legalAction.type !== "install_card") {
+      const published = [
+        {
+          effectId: `required_install_run:${cardId}:${state.stateVersion + 1}`,
+          kind: "required_install_run_pending",
+          visibility: "public",
+          side: "runner",
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      ] satisfies RuntimeEffectCollector;
+      if (effectCollector) effectCollector.push(...published);
+      else if (legalAction)
+        deps.appendResolvedEffectsToPayload(legalAction, published);
+    }
+    return;
+  }
   const reason = lifecycleReason(lifecycle);
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
   const result = executeCardImplementationEffects(
