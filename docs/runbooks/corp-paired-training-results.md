@@ -219,3 +219,13 @@ Workerzeit rund 35 Minuten, Blockprüfsumme
 `888d91f7baedf70c8ee2738bc566c345ce1fb7f28098470d9698ae50e817d34d`.
 Alle 160 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Block 9 läuft; Modellfit und unabhängige Prüfung stehen aus.
+
+Neunter vollständiger Block: **180 von 200** Trainingsstarts,
+334 nativ gespielte, replay-geprüfte Partien, 155 gültige Paare,
+24 Starts ohne geeignete Alternative und ein zuvor am Aktionslimit
+ausgesonderter Start. 23 Paare wechselten den Sieger, sechs zugunsten
+und 17 zulasten der Corp. Block 9 umfasste 36 Partien und 16 gültige
+Paare; kumulierte Workerzeit rund 25 Minuten, Blockprüfsumme
+`594e93df7dec07b0e469ef89a4b065f6df35e00f524a07f67fad60c154faa364`.
+Alle 180 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Der letzte Trainingsblock läuft.
