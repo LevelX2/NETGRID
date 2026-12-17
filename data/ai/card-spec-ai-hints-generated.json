@@ -63873,7 +63873,7 @@
         "side": "corp",
         "cardType": "ice",
         "aiSupportStatus": "ai_supported",
-        "roles": ["ice", "damage_ice", "sentry_ice"],
+        "roles": ["ice", "damage_ice", "etr_ice", "sentry_ice"],
         "planRoles": [],
         "valueHints": {},
         "effects": [
@@ -63903,10 +63903,18 @@
             "amount": 1,
             "finite": true,
             "target": "corp_ice.brain_damage"
+          },
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
           }
         ],
         "functionSignals": [
           "corp_ice.brain_damage",
+          "corp_ice.end_run",
+          "ice.etr",
           "ice.strength_modifier",
           "ice.mark_breaker"
         ],
@@ -63917,6 +63925,8 @@
         ],
         "actionTacticSignals": [
           "effect:damage",
+          "effect:etr",
+          "effect_scope:run_path",
           "effect_scope:runner",
           "effect_timing:encounter_resolution"
         ],
@@ -66055,6 +66065,22 @@
         "roles": [],
         "planRoles": [],
         "valueHints": {},
+        "effects": [
+          {
+            "kind": "recurring_economy",
+            "scope": "runner",
+            "timing": "end_of_turn",
+            "resource": "credits",
+            "target": "economy.credit_per_runner_run_this_turn",
+            "amountKind": "dynamic",
+            "repeatable": true
+          }
+        ],
+        "actionTacticSignals": [
+          "effect:recurring_economy",
+          "effect_scope:runner",
+          "effect_timing:end_of_turn"
+        ],
         "costProfile": { "clicks": 1, "credits": 0, "memory": 1 },
         "quality": {
           "hintReviewed": true,
@@ -66587,13 +66613,32 @@
             "effects": [
               {
                 "kind": "future_run_effect",
-                "scope": "runner",
+                "scope": "remote",
                 "timing": "action",
                 "target": "make_run",
                 "finite": true
+              },
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "encounter",
+                "resource": "credits",
+                "target": "economy.credit_on_ap_ice_encounter_per_eligible_crew",
+                "amountKind": "dynamic",
+                "repeatable": true
+              },
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "on_access",
+                "resource": "credits",
+                "target": "economy.credit_on_ambush_access_per_eligible_crew",
+                "amountKind": "dynamic",
+                "repeatable": true
               }
             ],
-            "functionSignals": ["run.any_server", "run.make_run"],
+            "functionSignals": ["run.make_run"],
+            "conditions": [{ "kind": "requires_remote_server" }],
             "targetProfiles": [
               {
                 "schemaVersion": "target-profile-v1",
@@ -66619,18 +66664,41 @@
         "effects": [
           {
             "kind": "future_run_effect",
-            "scope": "runner",
+            "scope": "remote",
             "timing": "action",
             "target": "make_run",
             "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "encounter",
+            "resource": "credits",
+            "target": "economy.credit_on_ap_ice_encounter_per_eligible_crew",
+            "amountKind": "dynamic",
+            "repeatable": true
+          },
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "on_access",
+            "resource": "credits",
+            "target": "economy.credit_on_ambush_access_per_eligible_crew",
+            "amountKind": "dynamic",
+            "repeatable": true
           }
         ],
-        "functionSignals": ["run.make_run", "run.any_server"],
+        "functionSignals": ["run.make_run"],
         "actionTacticSignals": [
+          "effect:economy",
           "effect:future_run_effect",
+          "effect_scope:remote",
           "effect_scope:runner",
-          "effect_timing:action"
+          "effect_timing:action",
+          "effect_timing:encounter",
+          "effect_timing:on_access"
         ],
+        "conditions": [{ "kind": "requires_remote_server" }],
         "costProfile": { "clicks": 1, "credits": 0 },
         "riskTags": ["run"],
         "quality": {
@@ -71030,7 +71098,7 @@
             "scope": "runner",
             "timing": "persistent",
             "resource": "hand_size",
-            "amount": 1
+            "amount": -1
           },
           {
             "kind": "damage_prevention",
@@ -71044,7 +71112,6 @@
         ],
         "functionSignals": [
           "defense.meat_damage_prevention",
-          "setup.hand_size",
           "defense.damage_prevention"
         ],
         "actionTacticSignals": [
@@ -71577,10 +71644,7 @@
           "effect_scope:stack",
           "effect_timing:action"
         ],
-        "conditions": [
-          { "kind": "requires_runner_action" },
-          { "kind": "requires_rnd_pressure" }
-        ],
+        "conditions": [{ "kind": "requires_runner_action" }],
         "costProfile": { "clicks": 1, "credits": 0 },
         "riskTags": ["hidden_zone"],
         "quality": {

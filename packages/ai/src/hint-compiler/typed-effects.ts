@@ -1328,6 +1328,8 @@ function appendMakeRunProjection(
   overlay: GenericTypedHintOverlay,
   effect: Extract<PlanningEffect, { kind: "make_run" }>,
 ): void {
+  const remoteOnly =
+    effect.target.kind === "chosen_server" && effect.target.remoteOnly === true;
   const server =
     effect.target.kind === "central_server"
       ? effect.target.server === "rd"
@@ -1335,9 +1337,11 @@ function appendMakeRunProjection(
         : effect.target.server
       : "runner";
   const runScopes: NonNullable<AiCardHint["effects"]>[number]["scope"][] =
-    effect.target.kind === "chosen_server" && effect.target.allowedServers
-      ? effect.target.allowedServers.map((s) => (s === "rd" ? "rnd" : s))
-      : [server];
+    remoteOnly
+      ? ["remote"]
+      : effect.target.kind === "chosen_server" && effect.target.allowedServers
+        ? effect.target.allowedServers.map((s) => (s === "rd" ? "rnd" : s))
+        : [server];
   for (const scope of runScopes)
     overlay.effects.push({
       kind: "future_run_effect",
@@ -1371,15 +1375,33 @@ function appendMakeRunProjection(
       { kind: "requires_runner_overloaded_before_run_success" },
     );
   }
+  if (remoteOnly) overlay.conditions.push({ kind: "requires_remote_server" });
+  if (effect.crewOccurrencePayout !== undefined) {
+    for (const [timing, target] of [
+      ["encounter", "economy.credit_on_ap_ice_encounter_per_eligible_crew"],
+      ["on_access", "economy.credit_on_ambush_access_per_eligible_crew"],
+    ] as const)
+      overlay.effects.push({
+        kind: "economy",
+        scope: "runner",
+        timing,
+        resource: "credits",
+        target,
+        amountKind: "dynamic",
+        repeatable: true,
+      });
+  }
   overlay.functionSignals.push(
     "run.make_run",
     ...(effect.target.kind === "central_server"
       ? [`run.${effect.target.server === "rd" ? "rnd" : effect.target.server}`]
-      : effect.target.allowedServers
-        ? effect.target.allowedServers.map(
-            (server) => `run.${server === "rd" ? "rnd" : server}`,
-          )
-        : ["run.any_server"]),
+      : remoteOnly
+        ? []
+        : effect.target.allowedServers
+          ? effect.target.allowedServers.map(
+              (server) => `run.${server === "rd" ? "rnd" : server}`,
+            )
+          : ["run.any_server"]),
   );
   if (effect.successfulRunRdTopReorderCount !== undefined) {
     if (
