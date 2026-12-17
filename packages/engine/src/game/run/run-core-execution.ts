@@ -53,6 +53,7 @@ export type StartRunOptions = Pick<
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunArchiveService"
   | "successfulRunBeforeAccessCreditGain"
   | "successfulRunHardwareInstallMaxCost"
   | "lockSparePartOnRun"
@@ -262,6 +263,9 @@ export function startRun(
     ...(options?.successfulRunRunnerCreditGain &&
     options.successfulRunRunnerCreditGain > 0
       ? { successfulRunRunnerCreditGain: options.successfulRunRunnerCreditGain }
+      : {}),
+    ...(options?.successfulRunArchiveService
+      ? { successfulRunArchiveService:{ ...options.successfulRunArchiveService } }
       : {}),
     ...(options?.successfulRunBeforeAccessCreditGain !== undefined
       ? {

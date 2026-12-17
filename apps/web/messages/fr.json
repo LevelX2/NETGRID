@@ -2032,6 +2032,8 @@
       "hostedCreditsHelp": "{label} · {amount, plural, one {# crédit restant} other {# crédits restants}} sur {card}"
     },
     "archives": {
+      "serviceCounters": "Pions Service : {count}",
+      "removeServiceCounter": "Retirer un pion Service (1 action, 1 crédit)",
       "empty": "Vide",
       "collapsed": "Les archives se sont effondrées",
       "showDetails": "Afficher les cartes face cachée sous forme de détails lisibles",
@@ -3047,6 +3049,7 @@
       "operationPublicZoneTrashed": "{source} : {target} effacée. La Corpo reçoit {publicity} mauvaise publicité.",
       "operationPublicZonePrevented": "{source} : effacement de {target} empêché. La Corpo reçoit quand même {publicity} mauvaise publicité.",
       "operationPublicZoneAttempted": "{source} : tente d’effacer {target} ; le Runner peut l’empêcher.",
+      "operationRdTrashIncomeService": "{source} : {count} cartes du dessus de R&D détruites face visible et {credits} crédits gagnés.",
       "operationRdTrashIncome": "{source} : {count} cartes du dessus de R&D effacées face cachée et {credits} crédits gagnés.",
       "orderedHqOnRdPlaced": "{source} : {count} cartes cachées du QG ont été placées sur R&D dans l’ordre choisi.",
       "operationInnermostIceInstalled": "{source} : une ICE non activée du QG a été installée au plus près de {server}. Coût d’installation : {credits}.",
@@ -3094,6 +3097,10 @@
       "installedArchivesRecoveryOpen": "{source} : {actions} action et {credits} crédit payés pour chercher dans les Archives.",
       "installedArchivesRecoveryResolved": "{source} : {target} révélée et déplacée des Archives vers le QG.",
       "temporaryIceTrashTarget": "Glace rencontrée · {card}",
+      "archiveServicePlaced": "{title} : 1 pion Service placé dans les Archives ({count} au total).",
+      "archiveServiceNotEmpty": "{title} : les Archives n’étaient pas vides. Aucun pion Service ni tag.",
+      "archiveServiceRemoved": "{title} : la Corpo retire un pion Service pour 1 action et 1 crédit ({count} restent).",
+      "archiveServiceTrash": "{title} : la Corpo détruit {cards} face visible. Le Runner gagne {credits} crédits.",
       "scoreHostOperationsOffered": "{host} : la Corpo peut révéler et héberger jusqu’à {maximum} opérations du QG ou des Archives.",
       "scoreHostOperationsStored": "{host} : {cards} révélées puis hébergées face cachée.",
       "scoreHostOperationsDeclined": "{host} : la Corpo n’a stocké aucune opération.",

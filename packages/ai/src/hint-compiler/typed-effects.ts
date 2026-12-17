@@ -1533,6 +1533,15 @@ function appendMakeRunProjection(
     });
     overlay.functionSignals.push("economy.run_credits");
   }
+  if (effect.successfulRunArchiveService) {
+    overlay.effects.push(
+      {kind:"tag",scope:"runner",timing:"successful_run",resource:"tags",
+        target:"run.archive_service_empty_archives",amount:effect.successfulRunArchiveService.runnerTagAmount},
+      {kind:"economy",scope:"runner",timing:"persistent",resource:"credits",
+        target:"archives.corp_trash_service_counter",amount:effect.successfulRunArchiveService.runnerCreditsPerCorpTrash,finite:false},
+    );
+    overlay.functionSignals.push("economy.generic");
+  }
   if (effect.successfulRunBeforeAccessCreditGain !== undefined) {
     overlay.effects.push({
       kind: "economy",

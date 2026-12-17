@@ -1,4 +1,5 @@
-import type { CardInstanceId, GameState } from "@netgrid/shared";
+import { settleArchiveServiceForTrash } from "./archive-service";
+import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
 import {
   runnerInstalledProgramMemoryCost,
   runnerProgramUsesMemory,
@@ -20,6 +21,7 @@ import { clearDepartedBreakerStrength } from "./temporary-breaker-strength";
 export function trashRunnerInstalledProgram(
   state: GameState,
   cardId: CardInstanceId,
+  actor: Side | "system" = "system",
 ): void {
   if (!state.runner.rig.programs.includes(cardId)) return;
   const hostedIds = hostedCardsOn(state, cardId);
@@ -64,6 +66,7 @@ export function trashRunnerInstalledProgram(
     rezzed: true,
     zone: { side: "runner", zone: "heap" },
   };
+  settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
   clearCardCounters(state, cardId);
   clearDepartedBreakerStrength(state, cardId);
 }

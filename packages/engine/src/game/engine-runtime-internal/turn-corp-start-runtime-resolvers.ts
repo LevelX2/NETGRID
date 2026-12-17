@@ -1,3 +1,4 @@
+import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
@@ -1298,6 +1299,7 @@ export function createTurnCorpStartRuntimeResolvers(
         rezzed: false,
         zone: { side: "corp", zone: "archives" },
       };
+      settleArchiveServiceForTrash(state,state.cardInstances[cardId],"corp");
     }
     return selected;
   }

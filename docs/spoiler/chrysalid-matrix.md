@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 62 registriert · 12 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 63 registriert · 11 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 26 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 27 von 37 Karten registriert
 
 ### Programm
 
@@ -617,7 +617,7 @@ Only one deck can be in play at a time. Trash any older decks.
 
 #### CM-R019 · Archivierungsdienst / Archive Storage Service
 
-**Ressource – Position / Unique** · Installation 1 · Uncommon · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**Ressource – Position / Unique** · Installation 1 · Uncommon · [ID 1056](../../packages/cards/src/specs/chrysalid-matrix/cm_r019_archive-storage-service.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** A: Führe einen Run auf das Archiv durch. Ist der Run erfolgreich und das Archiv leer, lege einen Dienstmarker ins Archiv und die Korp gibt dir einen Tag.<br>
 Jeder Dienstmarker zwingt die Korp, jede Karte, die sie trashen will, offen zu trashen, und bringt dir dabei [1].<br>

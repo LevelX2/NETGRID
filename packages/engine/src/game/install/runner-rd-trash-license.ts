@@ -53,7 +53,7 @@ export function resolveLicensedRdTrash(
   if (action.side !== "runner" || !rule)
     throw Error("licensed_rd_trash_source_unbound");
   assertRunnerMayTrashCorpCards(state);
-  const ids = trashCorpRdTopFacedown(state, rule.amount);
+  const ids = trashCorpRdTopFacedown(state, rule.amount, "runner");
   action.payload = {
     ...action.payload,
     hiddenZoneBarrier: true,

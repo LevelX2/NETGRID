@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 46,
+  "setRevision": 47,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -65,7 +65,8 @@
     "chrysalid_matrix_cm-r015",
     "chrysalid_matrix_cm-r014",
     "chrysalid_matrix_cm-c031",
-    "chrysalid_matrix_cm-c002"
+    "chrysalid_matrix_cm-c002",
+    "chrysalid_matrix_cm-r019"
   ],
   "assets": [
     {
@@ -1007,6 +1008,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original 16:9 horizontal WIDESCREEN full-bleed illustration (native approximately 1672 by 941), for a fictional 1996 cyberpunk strategy card, art only. Imagine a suspended aerial maintenance path crossing a cavernous old data exchange. A round-cheeked senior engineer in rolled fabric hood cinches her harness and at the same time uses a single gloved hand to prise exactly ONE square stone-like microchip panel from the narrow bridge, leaving a boldly readable rectangular gap beside the panel; two counterweights tilt underneath. Distant upturned view from the narrow path, sloped foreground edge into a huge dark void with softly lit machines all the way upward. Make gripped panel, gap and glove the center of the story, compact at middle x30–70%, y35–75%, well under top quarter and legible at thumbnail size, far edges only atmospheric girders. Charcoal and brown ink wash wicked into rough fiber paper, powder-black sharply placed shadows, deep well of sepia, one small sky-blue painted glint at her glove. Unnatural 1990s scale, tactile analog network, no holograms, no glossy effects, no horizontal blank strip. No lettering, serial numbers, text-like ticks, logo, writing, borders, UI, layout, signature, caption or copying existing artwork. No depiction of injury."
+    },
+    {
+      "id": "cm-r019",
+      "cardId": "card:cm-r019",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r019",
+      "title": {
+        "de": "Archivierungsdienst",
+        "en": "Archive Storage Service"
+      },
+      "file": "chrysalid_matrix_cm-r019.png",
+      "sha256": "d548df6a1455ba67b4ddaffde328db0eb7317bef7f13b31b4733f34b02c08b6c",
+      "width": 1672,
+      "height": 940,
+      "prompt": "One fictional original widescreen 16:9 horizontal source painting, deliver approximately 1672 by 941 native, all image and no layout. A dignified late-career archive clerk with big sandy cheeks, tall knitted cap and long thick work vest is standing sideways in an otherwise EMPTY outmoded archive aisle. Their giant old cotton mitt clips one simple blank turquoise service token to a horizontal rack rail: foreground of clean and dusty empty archive shelves with empty bays clearly visible receding into distance. Mitten, hanging token and near empty bay make a crisp eye-level but wide lateral scene in middle x28–72%, y33–77%; no portrait framing, no resemblance to another figure. Analog hallway all the way to upper edge, with tall rack backs and warmed plaster beams, deliberate bright areas spread naturally not isolated in a title stripe. Broad flat opaque gouache brush with rakishly simplified poster shadows, dusty sandstone pink, vivid but not glowy turquoise and warm dark bronze, wobbly human linework. A little real dust here, not a polished data center. No text, shelving indexes, letters, digits, logo, visible signature, stamp, watermark, framing edge or caption, don't copy art."
     }
   ]
 }

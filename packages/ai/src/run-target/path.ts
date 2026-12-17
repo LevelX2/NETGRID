@@ -1,3 +1,4 @@
+import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import {
@@ -296,6 +297,7 @@ function retargetRunProjection(
     delete redirectedProjection.successfulRunSelfTags;
     delete redirectedProjection.successfulRunRunnerCreditGain;
     delete redirectedProjection.successfulRunHardwareInstallMaxCost;
+    delete redirectedProjection.successfulRunArchiveService;
     delete redirectedProjection.successfulRunBeforeAccessCreditGain;
     delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
   }
@@ -1157,12 +1159,13 @@ function evaluateRunnerRunPath(
     runActionPayoff,
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
+  const developsArchiveService = archiveServiceDevelopmentValue(params.input,projection) > 0;
   if (
     (accessTargetKind === "hq" &&
       payoff.knownAccessState === "known_no_current_payoff" &&
       combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue >
         0) ||
-    (reservePayoff.value > 0 &&
+    ((reservePayoff.value > 0 || developsArchiveService) &&
       (payoff.knownAccessState === "unknown" ||
         payoff.knownAccessState === "known_no_current_payoff"))
   ) {
@@ -1175,9 +1178,11 @@ function evaluateRunnerRunPath(
       scoreAdjustment: -scoreForPayoff("access_bonus"),
       evidence: [
         ...payoff.evidence,
-        reservePayoff.value > 0
-          ? "program_reserve_run_independent_payoff"
-          : "hq_run_independent_payoff",
+        developsArchiveService
+          ? "archive_service_run_independent_payoff"
+          : reservePayoff.value > 0
+            ? "program_reserve_run_independent_payoff"
+            : "hq_run_independent_payoff",
       ],
     };
   }

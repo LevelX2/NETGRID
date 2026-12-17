@@ -1,3 +1,4 @@
+import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import {
   armedFortProtectionTrash,
@@ -113,7 +114,7 @@ export function createLifecycleRuntime(
       (state.runner.rig.programs.includes(cardId) &&
         sourceInstance.installedAsRunnerProgram)
     ) {
-      trashRunnerInstalledProgram(state, cardId);
+      trashRunnerInstalledProgram(state, cardId, actor);
       return;
     }
     if (definition.type !== "hardware" && definition.type !== "resource")
@@ -175,6 +176,8 @@ export function createLifecycleRuntime(
     };
     deps.clearCardCounters(state, cardId);
     clearDepartedBreakerStrength(state, cardId);
+    if (!replacement)
+      settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
     if (replacement)
       recordRunnerHardwareTrashReplacement(
         state,
@@ -293,6 +296,8 @@ export function createLifecycleRuntime(
         rezzed: true,
         zone: { side: "runner", zone: destination },
       };
+      if (!snapshot.replacement)
+        settleArchiveServiceForTrash(state,state.cardInstances[snapshot.cardId],actor);
       if (snapshot.replacement)
         recordRunnerHardwareTrashReplacement(
           state,
@@ -496,8 +501,11 @@ export function createLifecycleRuntime(
     cardId: CardInstanceId,
     legalAction?: LegalAction,
     visibility?: "preserve" | "overwrite",
-    attribution: "direct" | "rule" = "direct",
+    attribution: "direct" | "rule" | "corp_rule" = "direct",
   ): void {
+    const wasInArchives = state.corp.archives.includes(cardId);
+    const archiveServiceActor = attribution === "corp_rule" ? "corp" :
+      attribution === "rule" ? "system" : legalAction?.side ?? state.activeSide;
     const actualRunnerTrash =
       attribution === "direct" &&
       visibility !== "overwrite" &&
@@ -568,6 +576,8 @@ export function createLifecycleRuntime(
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);
+    if (!wasInArchives)
+      settleArchiveServiceForTrash(state,state.cardInstances[cardId],archiveServiceActor);
     if (actualRunnerTrash && legalAction) {
       if (fortProtection)
         resolveFortProtectionAfterRunnerTrash(
@@ -704,7 +714,7 @@ export function createLifecycleRuntime(
       targetId,
       legalAction,
       undefined,
-      "rule",
+      "corp_rule",
     );
   }
 

@@ -242,7 +242,9 @@ export function projectInternalRunnerRunActions(
       sourceCardId,
     );
 
-    const successfulRunSelfTags = makeRun?.successfulRunRunnerTagGain ?? 0;
+    const successfulRunSelfTags = makeRun?.successfulRunRunnerTagGain ??
+      (makeRun?.successfulRunArchiveService && params.input.playerView.opponent.discardCount === 0
+        ? makeRun.successfulRunArchiveService.runnerTagAmount : 0);
     const successfulRunRunnerCreditGain =
       makeRun?.successfulRunRunnerCreditGain;
     const successfulRunRunnerCreditGainRequiresOpponentCredits =
@@ -309,6 +311,9 @@ export function projectInternalRunnerRunActions(
             successfulRunHardwareInstallMaxCost:
               makeRun.successfulRunHardwareInstallMaxCost,
           }
+        : {}),
+      ...(makeRun?.successfulRunArchiveService
+        ? { successfulRunArchiveService:makeRun.successfulRunArchiveService }
         : {}),
       ...(makeRun?.successfulRunBeforeAccessCreditGain !== undefined
         ? {

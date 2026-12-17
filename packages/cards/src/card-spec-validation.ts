@@ -2665,6 +2665,19 @@ export function assertCardSpecContract(spec: CardSpec): void {
     for (const effect of (ability.effects ?? []) as Array<
       Record<string, unknown>
     >) {
+      if (effect.successfulRunArchiveService !== undefined) {
+        const path = "$cardSpec.engine.abilities.make_run.successfulRunArchiveService";
+        const keys = ["counterAmount","runnerTagAmount","runnerCreditsPerCorpTrash","corpRemovalClicks","corpRemovalCredits"];
+        const rule = closedObject(effect.successfulRunArchiveService,new Set(keys),path);
+        const target = effect.target as Record<string,unknown> | undefined;
+        if (identity.side !== "runner" || identity.cardType !== "resource" ||
+            ability.kind !== "activated" || ability.timing !== "runner_main" ||
+            effect.kind !== "make_run" || effect.visibility !== "public" ||
+            target?.kind !== "central_server" || target.server !== "archives" ||
+            effect.accessServerOverride !== undefined || effect.successfulRunServerOverride !== undefined ||
+            effect.successfulRunAccessReplacement !== undefined || keys.some(key=>rule[key] !== 1))
+          invalid(path,"requires a public Runner Archives run with one counter, tag, credit per marker and exact removal price");
+      }
       if (
         effect.distinctTitleLimit !== undefined &&
         (effect.kind !== "search_stack_to_grip" ||

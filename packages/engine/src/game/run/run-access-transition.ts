@@ -1,3 +1,4 @@
+import { settleSuccessfulRunArchiveService } from "./successful-run-archive-service";
 import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "./fort-trash-protection";
@@ -193,6 +194,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunRunnerTagGain;
     delete run.successfulRunCorpDraw;
     delete run.successfulRunRunnerCreditGain;
+    delete run.successfulRunArchiveService;
     delete run.successfulRunBeforeAccessCreditGain;
     delete run.successfulRunHardwareInstallMaxCost;
     delete run.successfulRunReturnSparePart;
@@ -259,6 +261,8 @@ export function enterAccessFromSuccessfulRun(
       };
     }
   }
+  if (settleSuccessfulRunArchiveService(host.state, legalAction))
+    return {handled:true,stateChanged:true,...resolvedPayloadFor(legalAction)};
   if (openSuccessfulRunTagToll(host.state))
     return {
       handled: true,

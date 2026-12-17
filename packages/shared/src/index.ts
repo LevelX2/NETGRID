@@ -1,3 +1,4 @@
+export type { ArchiveServiceRule, ArchiveServiceState } from "./archive-service";
 export type { RunnerTrashCostReductionQuote } from "./runner-trash-cost-reduction-quote";
 export {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,

@@ -67,7 +67,10 @@ import type {
 import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
+import type { ArchiveServiceState } from "./archive-service";
+
 export type GameState = {
+  archiveService?: ArchiveServiceState;
   /** Private queue of independent Runner-caused bad-publicity receipts. */
   runnerBadPublicityAttempts?: {
     attempts: Array<{

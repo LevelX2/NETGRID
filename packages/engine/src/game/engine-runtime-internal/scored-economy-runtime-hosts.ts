@@ -1,3 +1,4 @@
+import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { startScoredIceReserve } from "../install/corp-ice-reserve-lifecycle";
@@ -371,6 +372,7 @@ export function createScoredEconomyRuntimeHosts(
             rezzed: true,
             zone: { side: "corp", zone: "archives" },
           };
+          settleArchiveServiceForTrash(state,state.cardInstances[cardId],"corp");
         },
       },
       servers: {

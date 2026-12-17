@@ -1,3 +1,4 @@
+import { archiveServicePublicEvent } from "../state/archive-service";
 import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
 import { publicRunnerDeckHostContext } from "./public-runner-deck-host";
 import { publicMaintenanceCompletion } from "./public-maintenance-completion";
@@ -325,6 +326,7 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...archiveServicePublicEvent(previousState,state,legalAction),
     ...publicCreditGainContext(previousState, state, legalAction),
     ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
     ...installedPositionContext,

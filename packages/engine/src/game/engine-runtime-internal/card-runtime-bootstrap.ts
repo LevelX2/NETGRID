@@ -330,7 +330,7 @@ export function configureCardRuntimeBootstrap() {
   ): { publicPayload: Record<string, string | number | boolean> } {
     if (amount !== 2 || state.corp.rd.length < amount)
       throw new Error("R&D enthält nicht genug Karten für diese Kosten.");
-    const trashed = trashCorpRdTopFacedown(state, amount);
+    const trashed = trashCorpRdTopFacedown(state, amount, "corp");
     const payload = {
       hiddenZoneBarrier: true,
       hiddenZoneAction: "trash_top_corp_rd",

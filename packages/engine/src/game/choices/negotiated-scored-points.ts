@@ -75,6 +75,7 @@ export function settleInsiderNegotiation(
   const count = trashCorpRdTopFacedown(
     state,
     Math.min(maximumTrash, state.corp.rd.length),
+    "runner", // The Runner event trashes; Corp only accepts the scored-point bargain.
   ).length;
   action.payload = {
     ...action.payload,
