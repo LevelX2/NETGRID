@@ -1,0 +1,1644 @@
+{
+  "binding": {
+    "version": 2,
+    "source": "066f6b47b115e6a41956ab0c3a03c083805c830b1048732d3e8bcd217882a69c",
+    "design": "60865cd9a50bed74246f8650f1a0352740f67ecab535171c2c5f3f97fe7fcd14",
+    "models": "1bfbaa6619909caa27d554e63919f241e902a2c22f22adf2ec38233176986c1a",
+    "node": "v24.24.0",
+    "limitMs": 420000,
+    "workerHeapMiB": 400,
+    "parallelism": 1
+  },
+  "winnerChangeExamples": [
+    {
+      "start": "known-011",
+      "deck": "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e",
+      "phase": "known",
+      "model": "C",
+      "corpWinnerDelta": -1,
+      "referenceAndModel": [
+        {
+          "offer": {
+            "role": "hand",
+            "site": "hq",
+            "cashBefore": 28,
+            "freeBefore": 28,
+            "cashAfterProjected": 30,
+            "protectionCredits": null,
+            "immediateCredits": 0,
+            "forecastPoints": 2
+          },
+          "chosenValue": -276,
+          "description": {
+            "action": "install_card",
+            "role": "hand",
+            "site": "hq",
+            "turn": 17,
+            "runnerPoints": 0,
+            "projectedCorpScore": 2,
+            "corpPointsBefore": 2,
+            "nextCorpScore": 53
+          },
+          "outcome": {
+            "winner": "corp",
+            "points": {
+              "runner": 0,
+              "corp": 9
+            },
+            "scoringWindows": 3
+          }
+        },
+        {
+          "offer": {
+            "role": "hand",
+            "site": "remote",
+            "cashBefore": 28,
+            "freeBefore": 28,
+            "cashAfterProjected": 30,
+            "protectionCredits": null,
+            "immediateCredits": 0,
+            "forecastPoints": 2
+          },
+          "chosenValue": -276.0498493279934,
+          "description": {
+            "action": "install_card",
+            "role": "hand",
+            "site": "remote",
+            "turn": 17,
+            "runnerPoints": 0,
+            "projectedCorpScore": 2,
+            "corpPointsBefore": 2,
+            "nextCorpScore": 42
+          },
+          "outcome": {
+            "winner": "runner",
+            "points": {
+              "runner": 7,
+              "corp": 6
+            },
+            "scoringWindows": 2
+          }
+        }
+      ],
+      "chosenOffersByPolicy": {
+        "offerOrder": [
+          "reference_choice",
+          "model_choice"
+        ],
+        "reference": [
+          -276,
+          -276
+        ],
+        "model": [
+          -276.22278413656613,
+          -276.0498493279934
+        ]
+      }
+    },
+    {
+      "start": "known-013",
+      "deck": "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3",
+      "phase": "known",
+      "model": "B",
+      "corpWinnerDelta": 1,
+      "referenceAndModel": [
+        {
+          "offer": {
+            "role": "score",
+            "site": "new",
+            "cashBefore": 9,
+            "freeBefore": 9,
+            "cashAfterProjected": 9,
+            "protectionCredits": 4,
+            "immediateCredits": 0,
+            "forecastPoints": 0
+          },
+          "chosenValue": -2,
+          "description": {
+            "action": "install_card",
+            "role": "score",
+            "site": "new",
+            "turn": 17,
+            "runnerPoints": 0,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": -1
+          },
+          "outcome": {
+            "winner": "runner",
+            "points": {
+              "runner": 7,
+              "corp": 0
+            },
+            "scoringWindows": 0
+          }
+        },
+        {
+          "offer": {
+            "role": "economy",
+            "site": null,
+            "cashBefore": 9,
+            "freeBefore": 9,
+            "cashAfterProjected": 10,
+            "protectionCredits": null,
+            "immediateCredits": 0,
+            "forecastPoints": 0
+          },
+          "chosenValue": -2.3883699867946677,
+          "description": {
+            "action": "gain_credit",
+            "role": "economy",
+            "site": null,
+            "turn": 17,
+            "runnerPoints": 0,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": 136
+          },
+          "outcome": {
+            "winner": "corp",
+            "points": {
+              "runner": 6,
+              "corp": 7
+            },
+            "scoringWindows": 2
+          }
+        }
+      ],
+      "chosenOffersByPolicy": {
+        "offerOrder": [
+          "reference_choice",
+          "model_choice"
+        ],
+        "reference": [
+          -2,
+          -3
+        ],
+        "model": [
+          -2.448930715130057,
+          -2.3883699867946677
+        ]
+      }
+    },
+    {
+      "start": "heldout-006",
+      "deck": "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3",
+      "phase": "heldout",
+      "model": "B",
+      "corpWinnerDelta": 1,
+      "referenceAndModel": [
+        {
+          "offer": {
+            "role": "score",
+            "site": "new",
+            "cashBefore": 2,
+            "freeBefore": 2,
+            "cashAfterProjected": 4,
+            "protectionCredits": null,
+            "immediateCredits": 0,
+            "forecastPoints": 0
+          },
+          "chosenValue": -272,
+          "description": {
+            "action": "install_card",
+            "role": "score",
+            "site": "new",
+            "turn": 7,
+            "runnerPoints": 1,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": 268
+          },
+          "outcome": {
+            "winner": "runner",
+            "points": {
+              "runner": 7,
+              "corp": 2
+            },
+            "scoringWindows": 1
+          }
+        },
+        {
+          "offer": {
+            "role": "economy",
+            "site": null,
+            "cashBefore": 2,
+            "freeBefore": 2,
+            "cashAfterProjected": 4,
+            "protectionCredits": null,
+            "immediateCredits": 0,
+            "forecastPoints": 0
+          },
+          "chosenValue": -271.4569876101314,
+          "description": {
+            "action": "gain_credit",
+            "role": "economy",
+            "site": null,
+            "turn": 7,
+            "runnerPoints": 1,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": 162
+          },
+          "outcome": {
+            "winner": "corp",
+            "points": {
+              "runner": 6,
+              "corp": 8
+            },
+            "scoringWindows": 4
+          }
+        }
+      ],
+      "chosenOffersByPolicy": {
+        "offerOrder": [
+          "reference_choice",
+          "model_choice"
+        ],
+        "reference": [
+          -272,
+          -272
+        ],
+        "model": [
+          -271.5689304684342,
+          -271.4569876101314
+        ]
+      }
+    },
+    {
+      "start": "heldout-015",
+      "deck": "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d",
+      "phase": "heldout",
+      "model": "C",
+      "corpWinnerDelta": -1,
+      "referenceAndModel": [
+        {
+          "offer": {
+            "role": "remote",
+            "site": "remote",
+            "cashBefore": 5,
+            "freeBefore": 4,
+            "cashAfterProjected": 6,
+            "protectionCredits": null,
+            "immediateCredits": 1,
+            "forecastPoints": 0
+          },
+          "chosenValue": 2,
+          "description": {
+            "action": "install_card",
+            "role": "remote",
+            "site": "remote",
+            "turn": 11,
+            "runnerPoints": 4,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": 278
+          },
+          "outcome": {
+            "winner": "corp",
+            "points": {
+              "runner": 6,
+              "corp": 7
+            },
+            "scoringWindows": 2
+          }
+        },
+        {
+          "offer": {
+            "role": "remote",
+            "site": "remote",
+            "cashBefore": 5,
+            "freeBefore": 4,
+            "cashAfterProjected": 6,
+            "protectionCredits": 0,
+            "immediateCredits": 1,
+            "forecastPoints": 0
+          },
+          "chosenValue": 2.0057077457022308,
+          "description": {
+            "action": "install_card",
+            "role": "remote",
+            "site": "remote",
+            "turn": 11,
+            "runnerPoints": 4,
+            "projectedCorpScore": 0,
+            "corpPointsBefore": 0,
+            "nextCorpScore": -1
+          },
+          "outcome": {
+            "winner": "runner",
+            "points": {
+              "runner": 6,
+              "corp": 0
+            },
+            "scoringWindows": 0
+          }
+        }
+      ],
+      "chosenOffersByPolicy": {
+        "offerOrder": [
+          "reference_choice",
+          "model_choice"
+        ],
+        "reference": [
+          2,
+          2
+        ],
+        "model": [
+          1.988950475191864,
+          2.0057077457022308
+        ]
+      }
+    }
+  ],
+  "firstDecisionContextCounts": [
+    {
+      "phase": "heldout",
+      "model": "B",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_ge_5",
+      "winnerDelta": 0,
+      "n": 1
+    },
+    {
+      "phase": "heldout",
+      "model": "B",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 10
+    },
+    {
+      "phase": "heldout",
+      "model": "B",
+      "resources": "free_le_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 1
+    },
+    {
+      "phase": "heldout",
+      "model": "B",
+      "resources": "free_le_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 1,
+      "n": 1
+    },
+    {
+      "phase": "heldout",
+      "model": "C",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_ge_5",
+      "winnerDelta": 0,
+      "n": 2
+    },
+    {
+      "phase": "heldout",
+      "model": "C",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": -1,
+      "n": 1
+    },
+    {
+      "phase": "heldout",
+      "model": "C",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 7
+    },
+    {
+      "phase": "heldout",
+      "model": "C",
+      "resources": "free_le_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 2
+    },
+    {
+      "phase": "known",
+      "model": "B",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_ge_5",
+      "winnerDelta": 0,
+      "n": 1
+    },
+    {
+      "phase": "known",
+      "model": "B",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 7
+    },
+    {
+      "phase": "known",
+      "model": "B",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 1,
+      "n": 1
+    },
+    {
+      "phase": "known",
+      "model": "B",
+      "resources": "free_le_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 1
+    },
+    {
+      "phase": "known",
+      "model": "C",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": -1,
+      "n": 1
+    },
+    {
+      "phase": "known",
+      "model": "C",
+      "resources": "free_gt_2",
+      "runnerPoints": "runner_lt_5",
+      "winnerDelta": 0,
+      "n": 6
+    }
+  ],
+  "phases": {
+    "all": {
+      "starts": 40,
+      "games": {
+        "A": {
+          "status": {
+            "complete": 39,
+            "rejected": 1
+          },
+          "corpWins": 12,
+          "elapsedMs": 2029306.275976,
+          "cpuMicroseconds": 2780763370,
+          "maxRssKiB": 639948
+        },
+        "B": {
+          "status": {
+            "complete": 39,
+            "rejected": 1
+          },
+          "corpWins": 14,
+          "elapsedMs": 1975178.3754450001,
+          "cpuMicroseconds": 2717623243,
+          "maxRssKiB": 660120
+        },
+        "C": {
+          "status": {
+            "complete": 39,
+            "rejected": 1
+          },
+          "corpWins": 10,
+          "elapsedMs": 1862344.001049,
+          "cpuMicroseconds": 2562751448,
+          "maxRssKiB": 698096
+        }
+      },
+      "pairExclusions": {
+        "B": {},
+        "C": {}
+      },
+      "paired": {
+        "B": {
+          "paired": 39,
+          "corpWins": [
+            12,
+            14
+          ],
+          "winnerGains": 2,
+          "winnerLosses": 0,
+          "sameWinner": 37,
+          "points": [
+            {
+              "corp": 133,
+              "runner": 243
+            },
+            {
+              "corp": 144,
+              "runner": 241
+            }
+          ],
+          "scoringWindows": [
+            54,
+            60
+          ],
+          "missingFollowUp": [
+            1,
+            1
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 3,
+            "economy → economy": 6,
+            "economy → remote": 3,
+            "remote → remote": 1,
+            "score → defense": 1,
+            "score → economy": 7,
+            "score → remote": 1,
+            "score → score": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.1282051282051282
+          ],
+          "deckClusterCI95": [
+            0,
+            0.16
+          ]
+        },
+        "C": {
+          "paired": 39,
+          "corpWins": [
+            12,
+            10
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 2,
+          "sameWinner": 37,
+          "points": [
+            {
+              "corp": 133,
+              "runner": 243
+            },
+            {
+              "corp": 122,
+              "runner": 247
+            }
+          ],
+          "scoringWindows": [
+            54,
+            52
+          ],
+          "missingFollowUp": [
+            1,
+            1
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 2,
+            "economy → economy": 9,
+            "economy → hand": 1,
+            "economy → remote": 2,
+            "economy → score": 1,
+            "hand → hand": 1,
+            "remote → remote": 1,
+            "score → defense": 1,
+            "score → remote": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.1282051282051282,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.11,
+            0
+          ]
+        }
+      },
+      "triplets": {
+        "B": {
+          "paired": 39,
+          "corpWins": [
+            12,
+            14
+          ],
+          "winnerGains": 2,
+          "winnerLosses": 0,
+          "sameWinner": 37,
+          "points": [
+            {
+              "corp": 133,
+              "runner": 243
+            },
+            {
+              "corp": 144,
+              "runner": 241
+            }
+          ],
+          "scoringWindows": [
+            54,
+            60
+          ],
+          "missingFollowUp": [
+            1,
+            1
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 3,
+            "economy → economy": 6,
+            "economy → remote": 3,
+            "remote → remote": 1,
+            "score → defense": 1,
+            "score → economy": 7,
+            "score → remote": 1,
+            "score → score": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.1282051282051282
+          ],
+          "deckClusterCI95": [
+            0,
+            0.16
+          ]
+        },
+        "C": {
+          "paired": 39,
+          "corpWins": [
+            12,
+            10
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 2,
+          "sameWinner": 37,
+          "points": [
+            {
+              "corp": 133,
+              "runner": 243
+            },
+            {
+              "corp": 122,
+              "runner": 247
+            }
+          ],
+          "scoringWindows": [
+            54,
+            52
+          ],
+          "missingFollowUp": [
+            1,
+            1
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 2,
+            "economy → economy": 9,
+            "economy → hand": 1,
+            "economy → remote": 2,
+            "economy → score": 1,
+            "hand → hand": 1,
+            "remote → remote": 1,
+            "score → defense": 1,
+            "score → remote": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.1282051282051282,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.11,
+            0
+          ]
+        }
+      }
+    },
+    "known": {
+      "starts": 20,
+      "games": {
+        "A": {
+          "status": {
+            "complete": 19,
+            "rejected": 1
+          },
+          "corpWins": 7,
+          "elapsedMs": 685955.099965,
+          "cpuMicroseconds": 944017666,
+          "maxRssKiB": 565912
+        },
+        "B": {
+          "status": {
+            "complete": 19,
+            "rejected": 1
+          },
+          "corpWins": 8,
+          "elapsedMs": 700353.848565,
+          "cpuMicroseconds": 968401497,
+          "maxRssKiB": 514324
+        },
+        "C": {
+          "status": {
+            "complete": 19,
+            "rejected": 1
+          },
+          "corpWins": 6,
+          "elapsedMs": 645090.98891,
+          "cpuMicroseconds": 899040554,
+          "maxRssKiB": 587984
+        }
+      },
+      "pairExclusions": {
+        "B": {},
+        "C": {}
+      },
+      "paired": {
+        "B": {
+          "paired": 19,
+          "corpWins": [
+            7,
+            8
+          ],
+          "winnerGains": 1,
+          "winnerLosses": 0,
+          "sameWinner": 18,
+          "points": [
+            {
+              "corp": 65,
+              "runner": 106
+            },
+            {
+              "corp": 73,
+              "runner": 107
+            }
+          ],
+          "scoringWindows": [
+            28,
+            31
+          ],
+          "missingFollowUp": [
+            1,
+            0
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 3,
+            "economy → economy": 3,
+            "economy → remote": 1,
+            "score → defense": 1,
+            "score → economy": 2
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.15789473684210525
+          ],
+          "deckClusterCI95": [
+            0,
+            0.1875
+          ]
+        },
+        "C": {
+          "paired": 19,
+          "corpWins": [
+            7,
+            6
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 1,
+          "sameWinner": 18,
+          "points": [
+            {
+              "corp": 65,
+              "runner": 106
+            },
+            {
+              "corp": 63,
+              "runner": 110
+            }
+          ],
+          "scoringWindows": [
+            28,
+            27
+          ],
+          "missingFollowUp": [
+            1,
+            0
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 2,
+            "economy → economy": 3,
+            "hand → hand": 1,
+            "score → defense": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.15789473684210525,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.125,
+            0
+          ]
+        }
+      },
+      "triplets": {
+        "B": {
+          "paired": 19,
+          "corpWins": [
+            7,
+            8
+          ],
+          "winnerGains": 1,
+          "winnerLosses": 0,
+          "sameWinner": 18,
+          "points": [
+            {
+              "corp": 65,
+              "runner": 106
+            },
+            {
+              "corp": 73,
+              "runner": 107
+            }
+          ],
+          "scoringWindows": [
+            28,
+            31
+          ],
+          "missingFollowUp": [
+            1,
+            0
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 3,
+            "economy → economy": 3,
+            "economy → remote": 1,
+            "score → defense": 1,
+            "score → economy": 2
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.15789473684210525
+          ],
+          "deckClusterCI95": [
+            0,
+            0.1875
+          ]
+        },
+        "C": {
+          "paired": 19,
+          "corpWins": [
+            7,
+            6
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 1,
+          "sameWinner": 18,
+          "points": [
+            {
+              "corp": 65,
+              "runner": 106
+            },
+            {
+              "corp": 63,
+              "runner": 110
+            }
+          ],
+          "scoringWindows": [
+            28,
+            27
+          ],
+          "missingFollowUp": [
+            1,
+            0
+          ],
+          "byDeck": {
+            "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b": {
+              "paired": 1,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea": {
+              "paired": 3,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a": {
+              "paired": 2,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "defense → remote": 2,
+            "economy → economy": 3,
+            "hand → hand": 1,
+            "score → defense": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.15789473684210525,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.125,
+            0
+          ]
+        }
+      }
+    },
+    "heldout": {
+      "starts": 20,
+      "games": {
+        "A": {
+          "status": {
+            "complete": 20
+          },
+          "corpWins": 5,
+          "elapsedMs": 1343351.176011,
+          "cpuMicroseconds": 1836745704,
+          "maxRssKiB": 639948
+        },
+        "B": {
+          "status": {
+            "complete": 20
+          },
+          "corpWins": 6,
+          "elapsedMs": 1274824.52688,
+          "cpuMicroseconds": 1749221746,
+          "maxRssKiB": 660120
+        },
+        "C": {
+          "status": {
+            "complete": 20
+          },
+          "corpWins": 4,
+          "elapsedMs": 1217253.012139,
+          "cpuMicroseconds": 1663710894,
+          "maxRssKiB": 698096
+        }
+      },
+      "pairExclusions": {
+        "B": {},
+        "C": {}
+      },
+      "paired": {
+        "B": {
+          "paired": 20,
+          "corpWins": [
+            5,
+            6
+          ],
+          "winnerGains": 1,
+          "winnerLosses": 0,
+          "sameWinner": 19,
+          "points": [
+            {
+              "corp": 68,
+              "runner": 137
+            },
+            {
+              "corp": 71,
+              "runner": 134
+            }
+          ],
+          "scoringWindows": [
+            26,
+            29
+          ],
+          "missingFollowUp": [
+            0,
+            1
+          ],
+          "byDeck": {
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            }
+          },
+          "firstChangedRole": {
+            "economy → economy": 3,
+            "economy → remote": 2,
+            "remote → remote": 1,
+            "score → economy": 5,
+            "score → remote": 1,
+            "score → score": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.15
+          ],
+          "deckClusterCI95": [
+            0,
+            0.1
+          ]
+        },
+        "C": {
+          "paired": 20,
+          "corpWins": [
+            5,
+            4
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 1,
+          "sameWinner": 19,
+          "points": [
+            {
+              "corp": 68,
+              "runner": 137
+            },
+            {
+              "corp": 59,
+              "runner": 137
+            }
+          ],
+          "scoringWindows": [
+            26,
+            25
+          ],
+          "missingFollowUp": [
+            0,
+            1
+          ],
+          "byDeck": {
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "economy → economy": 6,
+            "economy → hand": 1,
+            "economy → remote": 2,
+            "economy → score": 1,
+            "remote → remote": 1,
+            "score → remote": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.15,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.1,
+            0
+          ]
+        }
+      },
+      "triplets": {
+        "B": {
+          "paired": 20,
+          "corpWins": [
+            5,
+            6
+          ],
+          "winnerGains": 1,
+          "winnerLosses": 0,
+          "sameWinner": 19,
+          "points": [
+            {
+              "corp": 68,
+              "runner": 137
+            },
+            {
+              "corp": 71,
+              "runner": 134
+            }
+          ],
+          "scoringWindows": [
+            26,
+            29
+          ],
+          "missingFollowUp": [
+            0,
+            1
+          ],
+          "byDeck": {
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 1,
+              "winnerLosses": 0,
+              "delta": 1
+            }
+          },
+          "firstChangedRole": {
+            "economy → economy": 3,
+            "economy → remote": 2,
+            "remote → remote": 1,
+            "score → economy": 5,
+            "score → remote": 1,
+            "score → score": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            0,
+            0.15
+          ],
+          "deckClusterCI95": [
+            0,
+            0.1
+          ]
+        },
+        "C": {
+          "paired": 20,
+          "corpWins": [
+            5,
+            4
+          ],
+          "winnerGains": 0,
+          "winnerLosses": 1,
+          "sameWinner": 19,
+          "points": [
+            {
+              "corp": 68,
+              "runner": 137
+            },
+            {
+              "corp": 59,
+              "runner": 137
+            }
+          ],
+          "scoringWindows": [
+            26,
+            25
+          ],
+          "missingFollowUp": [
+            0,
+            1
+          ],
+          "byDeck": {
+            "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 1,
+              "delta": -1
+            },
+            "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3": {
+              "paired": 10,
+              "winnerGains": 0,
+              "winnerLosses": 0,
+              "delta": 0
+            }
+          },
+          "firstChangedRole": {
+            "economy → economy": 6,
+            "economy → hand": 1,
+            "economy → remote": 2,
+            "economy → score": 1,
+            "remote → remote": 1,
+            "score → remote": 1
+          },
+          "sameCommandDifferentIntent": 0,
+          "pairedStartCI95": [
+            -0.15,
+            0
+          ],
+          "deckClusterCI95": [
+            -0.1,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

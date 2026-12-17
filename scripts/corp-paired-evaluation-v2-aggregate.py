@@ -126,8 +126,14 @@ def decision_detail(rows, phase_dir):
             d = int(winner(r, model))-int(winner(r, "A"))
             by_context[(r["phase"], model, state, pressure, d)] += 1
             if d:
+                a_i, m_i = proof["decision"]["aSelected"], proof["decision"]["bSelected"]
+                decision_scores = {
+                    "offerOrder": ["reference_choice", "model_choice"],
+                    "reference": [proof["decision"]["referenceValues"][j] for j in (a_i, m_i)],
+                    "model": [proof["decision"]["modelValues"][j] for j in (a_i, m_i)],
+                }
                 cases.append({"start":r["start"],"deck":r["group"],"phase":r["phase"],"model":model,
-                              "corpWinnerDelta":d,"referenceAndModel":profiles})
+                              "corpWinnerDelta":d,"referenceAndModel":profiles,"chosenOffersByPolicy":decision_scores})
     return {"winnerChangeExamples":cases, "firstDecisionContextCounts":[
         {"phase":p,"model":m,"resources":s,"runnerPoints":h,"winnerDelta":d,"n":n}
         for (p,m,s,h,d), n in sorted(by_context.items())
