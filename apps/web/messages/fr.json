@@ -331,6 +331,8 @@
       "requestUndo": "Demande d'annulation",
       "hideMatchStatus": "Jeu actif : masquer le statut",
       "showMatchStatus": "Jeu actif : afficher le statut",
+      "showTopbar": "Afficher la barre NETGRID",
+      "hideTopbar": "Masquer la barre NETGRID",
       "cycleChronicle": "Chronique : {current}. Passer à {next}.",
       "chronicleWidths": {
         "off": "Masquée",
