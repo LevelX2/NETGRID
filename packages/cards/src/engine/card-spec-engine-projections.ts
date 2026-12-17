@@ -87,6 +87,7 @@ export type CardSpecCardImplementation = {
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -288,6 +289,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",

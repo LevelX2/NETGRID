@@ -62,6 +62,12 @@ export function localizedActionButtonLabel(
       target: `${target} #${position}`,
     });
   }
+  if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck")
+    return actionPresentationText(locale, "actionSwitchHostedDeck");
+  if (action.type === "install_card" && typeof action.payload?.deckHostTargetDefinitionId === "number") {
+    const host = localizedActionDefinitionTitle(action.payload.deckHostTargetDefinitionId, cardPresentationsById);
+    if (host) return actionPresentationText(locale, "actionInstallDeckInHost", { host });
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "mutate_chosen_runner_icebreaker_counter"

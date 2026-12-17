@@ -113,6 +113,7 @@ export type PendingChoiceResolutionHost = {
   };
   runner: {
     resolveRunnerTemporaryConnectionChoice: ResolveChoice;
+    resolveRunnerDeckHostSwitch?: ResolveChoice;
     resolveRunnerUninstallForStackInstall: ResolveChoice;
     resolveRunnerEndProgramRoll: ResolveChoice;
     resolveRunnerProgramTrashBeforeInstallChoice: ResolveChoice;

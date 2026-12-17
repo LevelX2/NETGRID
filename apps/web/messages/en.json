@@ -1929,6 +1929,7 @@
       "graceOver": "Grace period over"
     },
     "hosted": {
+      "deckHostSlots": "Decks: {active} active, {parked} parked (capacity {capacity})",
       "sparePartsFor": "Spare parts for {host}",
       "spareParts": "{count, plural, one {Spare part} other {Spare parts}}",
       "orderedProgramList": "Program order",
@@ -2898,6 +2899,12 @@
       "tagShieldOpened": "{source}: The Corp can pay {price} credit for each of the {incoming} pending tags it lets through.",
       "tagShieldResolved": "{source}: The Corp paid {paid} credits to let {passed} tags through. {avoided} tags were avoided.",
       "connectionDamagePreventionPaid": "{source} was tapped and {target} (resource {position}) was trashed: {prevented} net damage prevented.",
+      "deckHostParked": "{source}: The Runner spent 1 action to turn {deck} face down. It is out of play.",
+      "deckHostMustChoose": "The Runner now has to choose an active Deck for {source}.",
+      "deckHostRestored": "{source}: The Runner turned {deck} face up at no cost.",
+      "deckHostOrdinaryInstalled": "{source}: The Runner installed {deck} for {paid} credits.",
+      "deckHostSwitchInstalled": "{source}: The Runner switched Decks and installed {deck} for {paid} credits.",
+      "deckHostDeparted": "{source} left play; all its Decks were trashed: {cards}.",
       "namedIceRezOpened": "{source}: The Corp may now rez {target} for free.",
       "namedIceRezTaken": "{subject}: rezzed {target} with {source} for 0 credits.",
       "namedIceRezDeclined": "{subject}: left {target} derezzed after {source}.",

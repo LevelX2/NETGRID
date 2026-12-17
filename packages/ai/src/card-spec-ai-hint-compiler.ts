@@ -137,6 +137,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",

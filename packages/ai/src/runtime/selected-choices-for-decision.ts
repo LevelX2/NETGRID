@@ -1,5 +1,10 @@
-import { SCORED_AGENDA_HOST_OPERATIONS, boundScoredAgendaOperationHostingChoices } from "../corp/score/score-host-operations";
+import {
+  SCORED_AGENDA_HOST_OPERATIONS,
+  boundScoredAgendaOperationHostingChoices,
+} from "../corp/score/score-host-operations";
 import { chooseOrderedProgramUpkeep } from "../runner/hand-development/ordered-program-upkeep";
+import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
+import { selectedRunnerDeckHostSwitch } from "../runner/hand-development/deck-host-development";
 import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
@@ -1464,8 +1469,15 @@ export function selectedChoicesForDecision(
     );
   }
   if (input.side === "corp" && choice.source === SCORED_AGENDA_HOST_OPERATIONS)
-    return resolved(boundScoredAgendaOperationHostingChoices(input,action,choice,currentPortfolio),
-      "corp_score_host_operations");
+    return resolved(
+      boundScoredAgendaOperationHostingChoices(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_score_host_operations",
+    );
   if (isCorpIceProtectionOrRecoveryChoice(input, choice))
     return resolved(
       boundCorpIceProtectionOrRecoveryOption(
@@ -2192,8 +2204,14 @@ export function selectedChoicesForDecision(
       "corp_operation_optional_swapped_ice_rez",
     );
   }
-  if (input.side === "corp" && choice.source === "corp.paid_same_title_multicompile")
-    return resolved(selectedCorpMulticompileOptions(input, action, currentPortfolio), "corp_paid_multicompile");
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.paid_same_title_multicompile"
+  )
+    return resolved(
+      selectedCorpMulticompileOptions(input, action, currentPortfolio),
+      "corp_paid_multicompile",
+    );
   if (
     input.side === "corp" &&
     (choice.source === "corp.root_support_install" ||
@@ -2691,6 +2709,11 @@ export function selectedChoicesForDecision(
       "runner_draw_tax",
     );
   }
+  if (input.side === "runner" && choice.source === DECK_HOST_SWITCH_CHOICE)
+    return resolved(
+      selectedRunnerDeckHostSwitch(input, action, choice, selectableOptions),
+      "mandatory_deck_host_destination",
+    );
   if (input.side === "corp" && choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
     return resolved(
       [

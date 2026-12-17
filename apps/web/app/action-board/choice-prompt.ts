@@ -568,6 +568,8 @@ export function choicePromptPresentationLabel(
       });
     case "credit_loss_spend":
       return actionPresentationText(locale, "choicePromptCreditLossSpend");
+    case "deck_host_switch":
+      return actionPresentationText(locale, "choicePromptDeckHostSwitch", { card: titleOf(choice.sourceCardDefinitionId) });
     case "damage_prevention":
       return actionPresentationText(
         locale,

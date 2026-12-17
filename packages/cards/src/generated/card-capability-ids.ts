@@ -1272,4 +1272,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1003, "score_host_operations_per_excess_advancement"],
   [1035, "paid_same_title_hq_install_rez"],
   [1052, "ordered_runner_program_host"],
+  [1051, "park_and_switch_hosted_deck"],
 ];

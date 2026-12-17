@@ -1,4 +1,5 @@
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
+import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
@@ -476,6 +477,7 @@ export function buildRunnerMainActions(
   ]) {
     const orderedRotation = buildOrderedProgramRotationAction(state, id);
     if (orderedRotation) actions.push(orderedRotation);
+    actions.push(...buildRunnerDeckHostSwitchActions(state, id));
     actions.push(...buildRunnerSparePartMemoryActions(state, id));
     actions.push(...buildRunnerReserveTradeActions(state, id));
     if (

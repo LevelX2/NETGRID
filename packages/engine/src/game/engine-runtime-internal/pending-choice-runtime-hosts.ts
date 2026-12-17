@@ -1,3 +1,5 @@
+import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
+import { installCard as executeDeckHostInstallCard } from "../install/install-card";
 import { resolveRunnerBadPublicityResponse } from "../choices/runner-bad-publicity-prevention";
 import { resolveInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { trashTemporaryEncounterIce } from "../run/successful-run-followups";
@@ -1255,6 +1257,8 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       runner: {
+        resolveRunnerDeckHostSwitch: (state, action, player) => resolveRunnerDeckHostSwitchChoice(state, action, player,
+          (route) => executeDeckHostInstallCard(deps.installCardHost(state), route)),
         resolveRunnerTemporaryConnectionChoice: (state, action, player) =>
           resolveRunnerTemporaryConnectionChoice(
             deps.installCardHost(state),

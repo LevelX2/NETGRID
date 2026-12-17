@@ -1,3 +1,4 @@
+import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
 import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
 import type { Side } from "@netgrid/shared";
@@ -132,6 +133,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
   temporaryNamedIceRezDetail,
+  deckHostDetail,
   tagShieldAndConnectionPreventionDetail,
   resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,

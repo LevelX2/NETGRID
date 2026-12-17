@@ -1325,6 +1325,14 @@ export function deriveGenericTypedHintOverlay(
     });
     overlay.functionSignals.push("defense.damage_prevention");
   }
+  if (engine.runnerDeckHost) {
+    overlay.effects.push({
+      kind: "global_modifier", scope: "runner", timing: "persistent", target: "deck_host.maximum_slots", amount: engine.runnerDeckHost.capacity,
+    }, {
+      kind: "global_modifier", scope: "runner", timing: "persistent", target: "deck_host.one_active_deck", amount: 1,
+    });
+    overlay.functionSignals.push("setup.deck_host");
+  }
   if (engine.automaticTagAvoidance) {
     overlay.effects.push({
       kind: "tag_prevention",

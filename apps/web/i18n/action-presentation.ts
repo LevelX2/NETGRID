@@ -876,6 +876,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceTagShieldPay: "Pay {credits} {creditUnit}: let {amount} {tags} through",
   choiceConnectionNetDamagePrevention:
     "Tap {source} and trash {target} (resource {position}): prevent {amount} net damage",
+  actionSwitchHostedDeck: "Switch the hosted Deck",
+  actionInstallDeckInHost: "Install Deck in {host}",
+  choicePromptDeckHostSwitch: "{card}: install a Deck from your hand or turn a parked Deck face up.",
+  choiceRestoreHostedDeck: "Turn {target} face up (free)",
+  choiceInstallHostedDeck: "Install {target} ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "Install {target} ({credits} {creditUnit} and {points} agenda point)",
   choiceAllowMeatDamage:
     "Pay {creditsAmount} {credits}: allow {damageAmount} meat damage",
   choiceUseCard: "Use {card}",
@@ -1830,6 +1836,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{credits} {creditUnit} zahlen: {amount} {tags} durchlassen",
   choiceConnectionNetDamagePrevention:
     "{source} tappen und {target} (Ressource {position}) trashen: {amount} Netzwerkschaden verhindern",
+  actionSwitchHostedDeck: "Gehostetes Deck wechseln",
+  actionInstallDeckInHost: "Deck in {host} installieren",
+  choicePromptDeckHostSwitch: "{card}: Installiere ein Deck aus deiner Hand oder drehe ein geparktes Deck auf.",
+  choiceRestoreHostedDeck: "{target} aufdecken (kostenlos)",
+  choiceInstallHostedDeck: "{target} installieren ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "{target} installieren ({credits} {creditUnit} und {points} Agendapunkt)",
   choiceAllowMeatDamage:
     "{creditsAmount} {credits} zahlen: {damageAmount} Fleischschaden durchlassen",
   choiceUseCard: "{card} nutzen",
@@ -2807,6 +2819,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Payer {credits} {creditUnit} : laisser passer {amount} {tags}",
   choiceConnectionNetDamagePrevention:
     "Engager {source} et détruire {target} (ressource {position}) : prévenir {amount} dégâts réseau",
+  actionSwitchHostedDeck: "Changer de deck hébergé",
+  actionInstallDeckInHost: "Installer un deck dans {host}",
+  choicePromptDeckHostSwitch: "{card} : installez un deck de votre main ou retournez un deck en réserve face visible.",
+  choiceRestoreHostedDeck: "Retourner {target} face visible (gratuit)",
+  choiceInstallHostedDeck: "Installer {target} ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "Installer {target} ({credits} {creditUnit} et {points} point de projet)",
   choiceAllowMeatDamage:
     "Payer {creditsAmount} {credits} : laisser passer {damageAmount} dégâts physiques",
   choiceUseCard: "Utiliser {card}",

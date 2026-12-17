@@ -275,6 +275,9 @@ export function createCardLifecycleRuntimeHosts(
         rollDeterministicDie: (purpose) => rollDeterministicDie(state, purpose),
       },
       lifecycle: {
+        executeOnLeavePlay: (legalAction, cardId) => executeCardImplementationLifecycleEffects(
+          deps.cardImplementationRuntimeDeps, state, legalAction, definitionFor(state, cardId), cardId, "on_leave_play",
+        ),
         executeOnInstall: (legalAction, definition, cardId) => {
           if (
             cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
