@@ -4,7 +4,10 @@ import {
   currentRestrictedRunGrants,
   restrictedRunGrantAllows,
 } from "../../mechanics/restricted-run-grants";
-import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
+import {
+  ensureRunnerTurnFlags,
+  recordRunnerActionCapacityConsumed,
+} from "../state/turn-flags-counters";
 import type {
   CardInstanceId,
   GameState,
@@ -261,6 +264,7 @@ export function payStrengthMarkerCentralRun(
         restrictedRunGrantAllows(candidate, serverId),
     );
     if (!grant) throw Error("strength_marker_stored_run_grant_unbound");
+    recordRunnerActionCapacityConsumed(state, 1);
     action.payload = { ...action.payload, strengthMarkerCentralRunSpent: true };
     return {
       sourceCardId: grant.sourceCardId,
@@ -268,6 +272,7 @@ export function payStrengthMarkerCentralRun(
     };
   }
   const receipt = payNewMarker(state, action);
+  recordRunnerActionCapacityConsumed(state, 1);
   action.payload = { ...action.payload, strengthMarkerCentralRunPaid: true };
   return {
     sourceCardId: receipt.sourceCardId,

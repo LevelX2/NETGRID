@@ -3844,7 +3844,7 @@
       "breakerCounterResult": "{source}: {target} erhält {amount} −1-Stärkemarker ({total} insgesamt).",
       "breakerCounterNoTarget": "{source}: Kein installierter Icebreaker als Ziel; keine Stärkemarker gelegt.",
       "counter_cam": "Kameramarker",
-      "strengthMarkerCentralRun": "{source}: {breaker} erhält einen −1-Stärkemarker. Der Run kostet keine Aktion; zugegriffene Karten dürfen nicht gestohlen oder getrasht werden.",
+      "strengthMarkerCentralRun": "{source}: {breaker} erhält einen −1-Stärkemarker. Der Run nutzt die Zusatzaktion statt einer regulären Aktion; zugegriffene Karten dürfen nicht gestohlen oder getrasht werden.",
       "strengthMarkerCentralRunBanked": "{source}: {breaker} erhält einen −1-Stärkemarker. Die zusätzliche Aktion kann in diesem Zug für einen Run auf HQ oder F&E genutzt werden.",
       "strengthMarkerCentralRunSpent": "{source}: Verwendet die vorbereitete Aktion für einen Run auf {server} ohne Stehlen oder Trash.",
       "negativeInstalledBreakerTrashed": "{source}: {breaker} wurde wegen negativer Stärke getrasht.",
