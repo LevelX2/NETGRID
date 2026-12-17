@@ -87,9 +87,11 @@ export function assessRunnerAccessTrashImpact(params: {
     dedicatedTrashCredits,
     creditedAfterActualTrash,
     finiteSoloGrant:
-      typeof trashAction.payload?.cyberpunkBreachTrashSource === "number" &&
-      Number(trashAction.payload.cyberpunkBreachFreeTrashes) > 0 &&
-      trashCost === 0,
+      trashCost === 0 && (
+        (typeof p?.cyberpunkBreachTrashSource === "number" && Number(p.cyberpunkBreachFreeTrashes) > 0) ||
+        (typeof p?.storedAccessTrashOfferSourceDefinitionId === "number" &&
+          planningCardByDefinitionId(p.storedAccessTrashOfferSourceDefinitionId)?.engine.runnerUtilityLongtail?.kind === "central_stored_access_trash_and_grip_redraw")
+      ),
     runnerCredits: params.input.playerView.own.credits,
     economyReserve: params.economyReserve,
     ...(params.minimumCreditFloor === undefined

@@ -224,6 +224,13 @@ export type RunState = {
   centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
+  /** A once-per-run privilege for the stored pile of the bound central only. */
+  storedAccessTrashRunGrant?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "hq" | "rd";
+    used?: true;
+  };
   /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
   /** Restriction is bound to this run, even if its access destination changes. */
   accessedCardTrashProhibitedBy?: CardDefinitionId;

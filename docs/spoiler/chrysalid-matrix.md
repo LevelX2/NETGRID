@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 72 registriert · 2 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 73 registriert · 1 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 35 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 36 von 37 Karten registriert
 
 ### Programm
 
@@ -717,7 +717,7 @@ Trash a piece of hardware: Gain an action to make a run, during which you cannot
 
 #### CM-R028 · Rusty, angehender Vandale / Rusty, Apprentice Vandal
 
-**Ressource – Connection / Unique** · Installation 5 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 1
+**Ressource – Connection / Unique** · Installation 5 · Rare · [ID 1065](../../packages/cards/src/specs/chrysalid-matrix/cm_r028_rusty-apprentice-vandal.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 1 · Spalte 1
 
 **DE** Senke dein Handkartenlimit für den Rest der Partie um 2: Erhalte eine Aktion, die du nur für einen Run auf HQ oder F&E nutzen darfst. Ist der Run erfolgreich, darfst du eine gespeicherte Karte, auf die du gerade zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann. Nutze diese Fähigkeit nur einmal pro Zug und nur in deinem Zug.<br>
 A, [2]: Mische deine Hand in deinen Stack und ziehe dann zwei Karten.<br>

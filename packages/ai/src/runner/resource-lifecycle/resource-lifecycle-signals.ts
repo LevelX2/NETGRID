@@ -1,3 +1,4 @@
+import { storedAccessTrashSignal } from "./stored-access-trash";
 import { distinctFortProgrammeSignal } from "./distinct-fort-programme";
 import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
 import { publicRootDiscardSignal } from "./public-root-discard";
@@ -270,7 +271,9 @@ export function runnerResourceLifecycleSignals(
       ...leavePlayPaymentSignals,
       ...voluntarySelfTrashSignals,
       ...candidates.flatMap(candidate=>{
-        const signal=distinctFortProgrammeSignal(input,candidate,actionsById.get(candidate.actionId),runTargets);
+        const action=actionsById.get(candidate.actionId);
+        const signal=distinctFortProgrammeSignal(input,candidate,action,runTargets)
+          ?? storedAccessTrashSignal(input,candidate,action,runTargets);
         return signal?[signal]:[];
       }),
       ...publicRootDiscards,

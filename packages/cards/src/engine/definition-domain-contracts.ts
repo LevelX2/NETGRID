@@ -425,6 +425,17 @@ export type CardCorpTrashInstalledRunnerSourceImplementation = {
 
 export type CardRunnerUtilityLongtailImplementation =
   | (AddressableCapabilityContract & {
+      kind: "central_stored_access_trash_and_grip_redraw";
+      handSizeReduction: 2;
+      activation: "once_per_own_turn";
+      permittedServers: readonly ["hq", "rd"];
+      trashOneStoredCard: true;
+      includeNormallyUntrashable: true;
+      redrawCost: { clicks: 1; credits: 2 };
+      redrawCount: 2;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "central_run_strength_marker_access_ice_install";
       penaltyCounters: 1;
       activation: "once_per_own_turn";

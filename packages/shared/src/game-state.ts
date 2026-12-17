@@ -886,6 +886,7 @@ export type GameState = {
     restrictedActionGrants?: RestrictedActionGrantBucket;
     strengthMarkerCentralRunUsedSourceIds?: CardInstanceId[];
     resourceSacrificeRemoteRunUsedSourceIds?: CardInstanceId[];
+    storedAccessTrashRunUsedDefinitionIds?: CardDefinitionId[];
     restrictedRunGrants?: import("./restricted-run-grant").RunnerRestrictedRunGrant[];
     startOfTurnFloatingCreditsApplied?: boolean;
     incubatorPendingTransforms?: number;

@@ -3,6 +3,12 @@ import {
   resourceSacrificeRemoteRunActions,
   resourceSacrificeRemoteRunPreparationActions,
 } from "../run/resource-sacrifice-remote-run";
+import {
+  hasStoredAccessTrashRunAction,
+  SPEND_STORED_ACCESS_TRASH_RUN,
+  storedAccessTrashAbilities,
+  storedAccessTrashRunOptions,
+} from "../run/stored-access-trash-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
   runnerEndRunPairActivationActions,
@@ -630,7 +636,8 @@ export function buildRunnerMainActions(
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0 &&
     !hasStrengthMarkerCentralRun(state) &&
-    !hasResourceSacrificeRemoteRun(state)
+    !hasResourceSacrificeRemoteRun(state) &&
+    !hasStoredAccessTrashRunAction(state)
   ) {
     actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
@@ -1512,6 +1519,7 @@ export function buildRunnerMainActions(
     actions.push(
       ...strengthMarkerPreparationActions(state, action),
       ...resourceSacrificeRemoteRunPreparationActions(state, action),
+      ...storedAccessTrashAbilities(state, action),
     );
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
@@ -1586,6 +1594,14 @@ export function buildRunnerMainActions(
           runPayload,
         ),
         ...resourceSacrificeRemoteRunActions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+        ...storedAccessTrashRunOptions(
           state,
           action,
           server.id,
@@ -1721,7 +1737,8 @@ export function buildRunnerMainActions(
     (offer) =>
       offer.type === "start_run" &&
       (offer.payload?.strengthMarkerStoredGrant === true ||
-        offer.payload?.resourceSacrificeStoredGrant === true),
+        offer.payload?.resourceSacrificeStoredGrant === true ||
+        offer.payload?.runnerAbility === SPEND_STORED_ACCESS_TRASH_RUN),
   )
     ? eligibleActions.filter((offer) => offer.type !== "end_turn")
     : eligibleActions;

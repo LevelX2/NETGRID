@@ -1,3 +1,4 @@
+import { requireStoredAccessTrashOffer } from "../run/stored-access-trash-run";
 import { assertRunnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { recordCorpProgramInstallMarkerOpportunity } from "../install/corp-program-install-marker";
@@ -757,6 +758,8 @@ export function trashAccessedCard(
   const run = mustRun(host);
   assertRunnerMayTrashAccessedCorpCards(host.state);
   const targetCardId = cardId as CardInstanceId;
+  const stored = legalAction?.payload?.storedAccessTrashOfferSourceDefinitionId !== undefined
+    ? requireStoredAccessTrashOffer(host.state,legalAction,targetCardId) : undefined;
   const cyberpunk =
     legalAction?.payload?.cyberpunkBreachTrashSource !== undefined
       ? requireCyberpunkBreachTrash(host.state, legalAction, targetCardId)
@@ -896,6 +899,12 @@ export function trashAccessedCard(
       cyberpunk,
       definition.id,
     );
+  } else if (stored && legalAction) {
+    if (!host.state.corp.archives.includes(targetCardId)) throw Error("stored_access_trash_was_not_executed");
+    stored.grant.used=true;
+    legalAction.payload={...legalAction.payload,storedAccessTrashStage:"trashed",
+      storedAccessTrashSourceDefinitionId:stored.grant.sourceDefinitionId,
+      storedAccessTrashTargetDefinitionId:stored.definitionId,storedAccessTrashServerId:stored.grant.serverId};
   } else if (!agendaProgramTrash)
     consumeAccessTrashCounters(host, definition, legalAction);
   if (

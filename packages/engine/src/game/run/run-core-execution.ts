@@ -36,6 +36,7 @@ export type StartRunOptions = Pick<
   | "freeTrashAccessZones"
   | "accessedIceInstallation"
   | "accessedCardTrashProhibitedBy"
+  | "storedAccessTrashRunGrant"
   | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
@@ -166,7 +167,9 @@ export function startRun(
       ? { runnerActionOrdinal: flags.currentRunnerActionOrdinal }
       : {}),
     attackedServerId: server.id,
-    ...(cyber.quoteBoundary ? { cyberPsychosisQuoteBoundary: true as const } : {}),
+    ...(cyber.quoteBoundary
+      ? { cyberPsychosisQuoteBoundary: true as const }
+      : {}),
     ...(options?.successfulRunAllowedServers
       ? {
           successfulRunAllowedServers:
@@ -206,6 +209,9 @@ export function startRun(
       : {}),
     ...(options?.accessedCardTrashProhibitedBy !== undefined
       ? { accessedCardTrashProhibitedBy: options.accessedCardTrashProhibitedBy }
+      : {}),
+    ...(options?.storedAccessTrashRunGrant
+      ? { storedAccessTrashRunGrant: { ...options.storedAccessTrashRunGrant } }
       : {}),
     ...(options?.accessedIceInstallation
       ? { accessedIceInstallation: { ...options.accessedIceInstallation } }
@@ -273,7 +279,11 @@ export function startRun(
       ? { successfulRunRunnerCreditGain: options.successfulRunRunnerCreditGain }
       : {}),
     ...(options?.successfulRunArchiveService
-      ? { successfulRunArchiveService:{ ...options.successfulRunArchiveService } }
+      ? {
+          successfulRunArchiveService: {
+            ...options.successfulRunArchiveService,
+          },
+        }
       : {}),
     ...(options?.successfulRunBeforeAccessCreditGain !== undefined
       ? {
@@ -408,7 +418,8 @@ export function startRun(
 
   if (cyber.abort || cyber.quoteBoundary) {
     state.timingPoint = "run.approach_ice";
-    if (cyber.abort) host.run.movementHost().cleanup.finishRun(false, legalAction);
+    if (cyber.abort)
+      host.run.movementHost().cleanup.finishRun(false, legalAction);
     return;
   }
   applyInstalledRunnerCreditAdvances(

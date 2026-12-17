@@ -276,6 +276,16 @@ export function actionButtonLabel(
       remaining,
     });
   }
+  if (action.payload?.runnerAbility === "bank_stored_access_trash_run")
+    return actionPresentationText(locale,"actionStoredAccessTrashBank");
+  if (action.payload?.runnerAbility === "shuffle_grip_and_redraw")
+    return actionPresentationText(locale,"actionStoredAccessTrashRedraw");
+  if (action.payload?.runnerAbility === "spend_stored_access_trash_run") {
+    const server=serverTargetIdForAction(action);
+    if (server) return actionPresentationText(locale,"actionStoredAccessTrashRun",{server:localizedServerDisplayLabel(server,locale)});
+  }
+  if (typeof action.payload?.storedAccessTrashOfferSourceDefinitionId === "number")
+    return actionPresentationText(locale,"actionStoredAccessTrashCurrent");
   if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme")
     return actionPresentationText(locale,"actionDistinctFortProgramme");
   if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme_forfeit")
