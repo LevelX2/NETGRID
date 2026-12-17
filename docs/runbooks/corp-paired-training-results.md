@@ -100,3 +100,16 @@ Wiederholungsprüfung werden mit den ursprünglichen Seeds neu gespielt,
 bevor das Training erneut freigegeben wird. Wiederholte Starts werden
 nicht doppelt gezählt. Kurzfristige Laufzeitdaten werden weiterhin
 nicht in Git gespeichert.
+
+Die Wiederherstellung des Pilot-Gates ist abgeschlossen. Alle acht
+Pilotpaare wurden tatsächlich neu gespielt und replay-geprüft. Sie
+ergaben gemeinsam exakt die ursprüngliche deterministische Prüfsumme
+`3658a0a38eb7ab9ee0d5b5ca379be609ad506bd69f96bef62ce23b91a8bb8ad3`.
+Die zusätzliche, erneut nativ gespielte Wiederholung von Pilot-001
+ergab wieder die oben angegebene Prüfsumme `aa027e0f…`. Alle
+Pilot-Checkpoints einschließlich Wiederholungsnachweis wurden in
+einer privaten Sicherung außerhalb der Dot Cloud bytegenau
+zurückgelesen und mit dem unveränderten Runner geöffnet. Das Training
+wurde anschließend mit dem ursprünglichen ersten Trainingsseed neu
+gestartet. Der historische 3/200-Snapshot bleibt als solcher erhalten;
+die rekonstruierten und historischen Stichproben werden nicht addiert.
