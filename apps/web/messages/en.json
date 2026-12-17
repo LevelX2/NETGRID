@@ -2735,6 +2735,8 @@
       "actionResolved": "{subject}: performed an action."
     },
     "effect": {
+      "fortRunDestinationLocked": "{source}: Jar counter on {server}. The Runner can only run on this fort until a successful run there.",
+      "fortRunDestinationReleased": "{source}: The successful run on {server} removes the Jar counter and ends the fort restriction.",
       "serverRunProhibitedUntilTurnEnd": "{source}: No new runs on {server} until the end of this turn. The current run continues.",
       "icebreakerSelfStrengthAdded": "{card} gets +{amount} strength.",
       "icebreakerSelfStrengthEnded": "{card} loses its strength bonus (−{amount}).",
@@ -3666,6 +3668,7 @@
       "cyberPsychosisRemoved": "{source}: the Runner trashed {target} and removed one counter ({total} left).",
       "cyberPsychosisRedirect": "{source} rolls {die}: the run is redirected to {fort}.",
       "cyberPsychosisJackOut": "{source} rolls {die}: the Runner jacks out before any encounter or access.",
+      "cyberPsychosisRedirectProhibited": "{source}: Rolled {die}. The Jar counter prevents the redirection; the run on {fort} continues.",
       "cyberPsychosisContinues": "{source} rolls {die}: the run continues to {fort}.",
       "centralPileShuntToHq": "{source}: access cards from HQ instead of R&D; installed R&D upgrades remain accessible.",
       "centralPileShuntToRd": "{source}: access cards from R&D instead of HQ; installed HQ upgrades remain accessible.",
@@ -3909,6 +3912,7 @@
       "counter_tax": "Tax counters",
       "counter_vienna": "Vienna counters",
       "counter_pipe": "Pipe counters",
+      "counter_jar": "Jar counter",
       "counter_spy": "Spy counters",
       "counter_bit": "Bit counters",
       "counter_partition": "Partition counters",

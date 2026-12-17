@@ -44,6 +44,7 @@ import {
   agendaCostCounterDisplaysForServer,
   poxCounterDisplaysForServer,
   purgeableRunnerVirusCounterDisplaysForServer,
+  runDestinationLockCounterDisplaysForServer,
   spyCounterDisplaysForServer,
   visibleCorpArchives,
   visibleCorpCard,
@@ -427,6 +428,7 @@ export function buildPlayerViewProjection(
         ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
         ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
           []),
+        ...(runDestinationLockCounterDisplaysForServer(state, server.id) ?? []),
         ...(spyCounterDisplaysForServer(state, server.id) ?? []),
       ]),
     };

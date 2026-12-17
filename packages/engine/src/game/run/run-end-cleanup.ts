@@ -1,3 +1,4 @@
+import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
@@ -74,6 +75,9 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  // Some printed effects succeed without opening a normal breach.
+  if (!resumeAfterTag && run && successful)
+    releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
   if (!resumeAfterTag)
     markUsedIcebreakersAfterEncounter(host.state, legalAction);
   if (!resumeAfterTag && run)

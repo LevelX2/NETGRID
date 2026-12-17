@@ -118,6 +118,7 @@ export type CounterType =
   | "socket_rd"
   | "pipe"
   | "spy"
+  | "jar"
   | "doppelganger"
   | "yank"
   | "tangle"

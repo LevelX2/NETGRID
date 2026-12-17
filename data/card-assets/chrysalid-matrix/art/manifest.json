@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 50,
+  "setRevision": 51,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -69,7 +69,8 @@
     "chrysalid_matrix_cm-r019",
     "chrysalid_matrix_cm-r011",
     "chrysalid_matrix_cm-r037",
-    "chrysalid_matrix_cm-r013"
+    "chrysalid_matrix_cm-r013",
+    "chrysalid_matrix_cm-c011"
   ],
   "assets": [
     {
@@ -1071,6 +1072,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "ONE original WIDESCREEN 16:9 horizontal full-bleed drawing, native approximately 1672 by 941, fictional underground 1996 cyberpunk board game art only. A narrow, wiry adult runner with severe pointed nose and oversized elbow pads tries to turn away, sitting at an awkward low side-crouch astride the start of a single forward-only slot-car track cutting through an impossible room. An orange chunky cable from their built-in forearm analog I/O block is physically plugged into the obvious track lock. Focus on the runner’s anxious sharp profile, clenched gloved hand atop the orange plug and socket, all as a compact chain in middle x28–72%, y33–77% of the full landscape; no bound hands, simply a decisive hardware connection. Strong foreshortened diagonal, low foreground camera, playful severe bold black crow-quill newsstand comic brushwork, vivid teal space, orange glints and very few warm skin tones. Analog ceiling shapes, outlets without labels, bends and vents carry to the upper and outer edges; only natural expendable detail in top quarter and sides, never a horizontal cover stripe. No typography, letters, costume logos, plug writing, graphics interface, card symbols, title frame, border, caption, watermark or copy of existing art."
+    },
+    {
+      "id": "cm-c011",
+      "cardId": "card:cm-c011",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c011",
+      "title": {
+        "de": "Die Faust im Glas",
+        "en": "A fist in the Jar"
+      },
+      "file": "chrysalid_matrix_cm-c011.png",
+      "sha256": "39466b1259b0b43fb6a2c4278433d934785d4baeee1cd10ce457abb9b77a776e",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original full-bleed WIDESCREEN 16:9 horizontal illustration, native approximately 1672 by 941 pixels, a strange retro cyberpunk laboratory of 1996, artwork only. Seen directly down a narrow circular viewing tunnel, a glass specimen jar in a shadowed carousel contains a fist-shaped SPECTRAL RESIN MACHINE MODEL in old pickling fluid, fingers curled like a recognizable locked fist. Completely non-gory, explicitly an artificial object with ceramic joints, no severed body parts. One prominent round tubing joint from this one sealed vessel leads into a loop of bulging analog cabinet pipes. Central model, circular glass, collar and seamed tube must stay together at x28–72%, y33–76%, strong soft light on the fist for readability at thumbnail scale, and naturally lower than the upper quarter. Walls, spigots and side racks fade into the actual upper and lateral corners, expendable in a central crop, no blank framing panel. Sickly olive charcoal and dry-grain pastel, rose-pink prism reflection in glass only, green-gray hatch, soft black vignetted depth in the tunnel perspective but not a uniform dark overlay or margin. No label, typography, readable etching, digits, UI, logos, title, frame, border, watermark, signature or existing art copy."
     }
   ]
 }

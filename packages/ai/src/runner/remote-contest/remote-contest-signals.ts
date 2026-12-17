@@ -1,5 +1,6 @@
 import { runnerAgendaSubtypeLicensePreparationSignals } from "./agenda-subtype-license-preparation";
 import { runnerProtectedRunInstallationSignals } from "./protected-run-installation";
+import { emptyFortRunDestinationRelease } from "./fort-run-destination-release";
 import { prepareRemoteIncomeRun } from "./remote-income-run";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -1099,6 +1100,9 @@ export function buildRunnerRemoteContestSignals({
           terminalContestThreat,
           runTargets,
         );
+  const fortLockRelease = forgoUnsafeRunCapacity || recentSafetyAbort
+    ? undefined
+    : emptyFortRunDestinationRelease(input, runTargets);
   const remoteContestDrafts: RunnerRemoteContestSignalDraft[] = [
     ...baseRemoteContestDrafts,
     ...(bypassSearch ? [bypassSearch] : []),
@@ -1152,6 +1156,7 @@ export function buildRunnerRemoteContestSignals({
           runActionDeferralEvidenceCode: evidenceCode,
         };
       }),
+    ...(fortLockRelease ? [fortLockRelease] : []),
   ];
   const protectedRunInstallations = runnerProtectedRunInstallationSignals(
     input,

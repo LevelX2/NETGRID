@@ -1071,6 +1071,15 @@ export function chronicleEffectDetail(
       category: "economy",
     };
   }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "jar" &&
+    effect.counterMutation &&
+    (effect.reason === "run_destination_lock_placed" ||
+      effect.reason === "run_destination_lock_released")
+  )
+    return { description: chronicleCounterMutationResult(effect, catalog, t) };
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
       return say("counterMutationResult", {

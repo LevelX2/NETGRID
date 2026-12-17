@@ -21,5 +21,7 @@ export function cyberPsychosisChronicleText(
     throw Error("chronicle_cyber_psychosis_result_unbound");
   if (die === 3) return t("details.cyberPsychosisJackOut", { source, die });
   const fort = chronicleServerLabel(effect.attackedServerId, t);
+  if (effect.randomEffectOutcome === "run_destination_locked")
+    return t("details.cyberPsychosisRedirectProhibited", { source, die, fort });
   return t(die <= 2 ? "details.cyberPsychosisRedirect" : "details.cyberPsychosisContinues", { source, die, fort });
 }

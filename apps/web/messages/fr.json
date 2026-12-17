@@ -2735,6 +2735,8 @@
       "actionResolved": "{subject} : effectué une action."
     },
     "effect": {
+      "fortRunDestinationLocked": "{source} : marqueur Bocal sur {server}. Seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
+      "fortRunDestinationReleased": "{source} : le piratage réussi de {server} retire le marqueur Bocal et met fin à la restriction.",
       "serverRunProhibitedUntilTurnEnd": "{source} : aucun nouveau piratage de {server} jusqu’à la fin du tour. Le piratage en cours continue.",
       "icebreakerSelfStrengthAdded": "{card} gagne +{amount} en force.",
       "icebreakerSelfStrengthEnded": "{card} perd son bonus de force (−{amount}).",
@@ -3666,6 +3668,7 @@
       "cyberPsychosisRemoved": "{source} : le Runner détruit {target} et retire un marqueur ({total} restent).",
       "cyberPsychosisRedirect": "{source} fait {die} : le piratage est redirigé vers {fort}.",
       "cyberPsychosisJackOut": "{source} fait {die} : le Runner se déconnecte avant tout accès ou toute rencontre.",
+      "cyberPsychosisRedirectProhibited": "{source} : résultat {die}. Le marqueur Bocal empêche la redirection ; le piratage de {fort} continue.",
       "cyberPsychosisContinues": "{source} fait {die} : le piratage continue vers {fort}.",
       "centralPileShuntToHq": "{source} : accès aux cartes du QG plutôt qu’à celles de R&D ; les extensions installées en R&D restent accessibles.",
       "centralPileShuntToRd": "{source} : accès aux cartes de R&D plutôt qu’à celles du QG ; les extensions installées au QG restent accessibles.",
@@ -3909,6 +3912,7 @@
       "counter_tax": "pions Tax",
       "counter_vienna": "pions Vienna",
       "counter_pipe": "pions Pipe",
+      "counter_jar": "marqueur Bocal",
       "counter_spy": "pions Spy",
       "counter_bit": "pions Bit",
       "counter_partition": "pions Partition",
