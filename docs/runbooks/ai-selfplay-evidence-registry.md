@@ -104,8 +104,10 @@ E-Mail-Versand entfällt; frühere Versandserien sind keine fortdauernde
 Versandfreigabe. Die nachfolgenden Versandverträge gelten nur nach einem neuen
 ausdrücklichen Versandauftrag. Lokale Berichtserstellung, kanonische Prüfung
 und Evidenzregistrierung bleiben erforderlich. Bestehende Gmail-Berichte
-werden einschließlich Korrekturen, Mailtexten und Anhängen gesichert und erst
-nach erfolgreicher Ablageprüfung in den Papierkorb verschoben. Der lokale
+dürfen nur bei ausdrücklich bestätigter Löschung in den Papierkorb verschoben
+werden. Zuvor alle Mailtexte und Anhänge vollständig sichern und die abgelegten
+Dateien prüfen. Korrekturen als eigene Fassungen erhalten. Reine
+Projektstatusmails sind von dieser Löschregel ausgenommen. Der lokale
 Importindex liegt unter `docs/Berichte/Gmail-Import-2026-10-08/Index.md`.
 
 ## Zweck

@@ -26,6 +26,38 @@ der aktuelle Datenbankpfad, der gespeicherte
 Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trägt
 `no_matches` ein. Die Spielbereinigung erfasst keine Git-Worktrees.
 
+## Abschluss und integrierte Worktrees
+
+Vor jeder Löschung die ausdrückliche Bestätigung für den betroffenen Umfang
+prüfen. Erst nach Wissensrückführung und Referenzprüfung bereinigen. Git hält
+die Historie. Aktive Dateien, dynamische Consumer, Gates, lokale Daten und
+benötigte Nachweise schützen. Eigene temporäre Ausgaben, Screenshots und
+Zwischenstände berücksichtigen. Unversionierte oder fremde Arbeit bei
+Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen,
+Werkzeuge und Secrets schützen.
+
+Nach Integration und bei der täglichen Bereinigung beide Worktree-Orte prüfen
+(`C:\Users\Lui\.codex\worktrees` und `C:\Projekte\NETGRID-worktrees`).
+Nur saubere, integrierte Worktrees entfernen, die zur eigenen Arbeit gehören
+oder eindeutig abgeschlossen sind. Zuvor Chats, Sperren, Prozesse, Daten und
+Links prüfen. Verschachtelte Worktrees von innen nach außen über Git entfernen.
+Danach Abmeldung, Restpfad und pnpm-Links prüfen. Entbehrliche, saubere und
+integrierte Arbeitszweige anschließend mit `git branch -d` entfernen.
+
+Bei abgeschlossenen, integrierten KI-Analysen zuerst die Übernahme der
+Ergebnisse in die zentrale Evidence-Registry und ihr Backup sowie die lokale
+Berichtssicherung unter `docs/Berichte/` prüfen. Registry, Backups, benötigte
+Baselines, offene Nachweise und finale Berichte erhalten. Duplikate erst nach
+Inhaltsprüfung entfernen. Danach entbehrliche Spiel- und Trace-Exporte,
+Registry-JSON-Snapshots und temporäre Baseline-Quellkopien oder -archive
+im bestätigten Umfang bereinigen.
+
+Ergebnis mit der Löschliste abgleichen. Blockierte Reste vor Abschluss an
+die zentrale Liste für die tägliche Nachprüfung übergeben. Schutzgrenzen und
+abgelehnte Freigaben bleiben wirksam. Referenzen und Diff prüfen, entfernte
+Dateien und gewonnene Regeln knapp nennen. Tests nur bei betroffenen
+ausführbaren Quellen, Fixtures, Consumern oder deren Verträgen ausführen.
+
 ## Direktes Löschen unter Windows
 
 1. Vor dem Löschen den absoluten Zielpfad auflösen und Bereich, Eigentümer,
@@ -35,7 +67,7 @@ Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trä
    einsetzen. Für Dateien und leere Ordner lautet der vollständige Befehl
    `Remove-Item -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`.
    Nur wenn der gesamte geprüfte Verzeichnisbaum entfallen darf, `-Recurse`
-   ergänzen. Der Löschbefehl steht allein und verwendet standardmäßig kein
+   ergänzen. Der Löschbefehl steht allein und verwendet kein
    `-Force`.
 3. Das Ergebnis in einem weiteren Aufruf mit
    `Test-Path -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`
