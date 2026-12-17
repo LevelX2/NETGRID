@@ -16,6 +16,7 @@ aggregierte, geprüfte Werte.
 | Vollständig nativ gespielt und per Replay geprüft                  |                    16 |
 | Gültige Gegenwegpaare                                              |                     8 |
 | Geeignete Entscheidungspunkte / zusätzliche Angebote               |               41 / 74 |
+| Corp-Siege (A / B)                                                 |                 1 / 1 |
 | Paare mit anderem Sieger                                           |               0 von 8 |
 | Nachgewiesene wirksame Schutzalternativen bei sechs Runner-Punkten |                     0 |
 | Kumulierte Workerzeit für die acht Starts                          |                 507 s |
@@ -26,7 +27,13 @@ Ein zunächst auf dem gemeinsam genutzten Cloud-Rechner beendeter Prozess
 blieb unversiegelt. Derselbe Start wurde mit dem begrenzten, lokal
 gebündelten Worker erfolgreich erneut gespielt. Ein zweiter Start war
 bereits versiegelt und wurde mit identischer Prüfsumme ohne neue Simulation
-wiederverwendet. Vorgelagerte Diagnosepartien sind nicht in den 16 enthalten.
+wiederverwendet. Der erste Start wurde aus demselben Manifest nochmals vollständig
+gespielt. Zwei neue replay-geprüfte Partien ergaben dieselbe
+Ergebnisprüfsumme einschließlich Präfixbeleg, Wahl und Endzustands-Hashes:
+`aa027e0fcc41b315bc08806eae3406850de9f48ba6298995d4c27da39061ab52`.
+Diese zwei Wiederholungspartien und zwei vorgelagerte Diagnosepartien
+sind nicht in den 16 Pilotpartien enthalten und liefern keine
+Trainingslabels.
 Der Bericht unterscheidet geschützte Entscheidung, fortbestehende Bindung,
 einzelnes Angebot und unvollständig projizierte Zugenden.
 
@@ -62,6 +69,7 @@ gezielter nativer Test der deterministischen Referenzwahl. Der
 graphweite TypeScript-Lauf wurde in dieser Cloud vom Ressourcenwächter
 abgebrochen und ist nicht als bestanden ausgewiesen.
 
+Der 200er-Lauf begann nach dem positiven Wiederholungsnachweis.
 Die Modellparameter und eine Empfehlung zur Spielstärke folgen erst aus
 dem verifizierten Trainingskorpus und der unabhängigen Prüfung. Bis
 dahin die deterministische Referenz unverändert lassen. Gemessen am
