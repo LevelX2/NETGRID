@@ -1,3 +1,22 @@
+import {
+  LOCAL_INSTALL_DIE_ADVANCE,
+  resolveCorpLocalInstallAdvance,
+} from "../install/corp-local-install-die";
+import {
+  CORP_HQ_INSTALL_SEQUENCE,
+  resolveCorpHqInstallSequence,
+} from "../install/corp-hq-install-sequence";
+import { resolveDamageControlReaction } from "../corp/damage-control-reactions";
+import {
+  resolveDamageControlVirusChoice,
+  DAMAGE_CONTROL_VIRUS_CHOICE,
+} from "../corp/damage-control-virus-choice";
+import { resolveRunnerStackRecall } from "../play/corp-operation-stack-recall";
+import { RUNNER_STACK_RECALL_CHOICE } from "../state/runner-stack-recall";
+import {
+  isNegotiatedExchangeSource,
+  resolveNegotiatedExchange,
+} from "./negotiated-exchange";
 import type { ChoiceRequest, LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
@@ -8,6 +27,37 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (choice.source === LOCAL_INSTALL_DIE_ADVANCE) {
+    resolveCorpLocalInstallAdvance(state, legalAction, playerAction);
+    return true;
+  }
+  if (choice.source === CORP_HQ_INSTALL_SEQUENCE) {
+    resolveCorpHqInstallSequence(state, legalAction, playerAction);
+    return true;
+  }
+  if (
+    resolveDamageControlReaction(
+      state,
+      legalAction,
+      playerAction,
+      host.lifecycle.trashCorpInstalledCardToArchives,
+      host.lifecycle.resumeDamageControlEncounter,
+      host.lifecycle.resumeGoldenMasterAfterDamageControl,
+    )
+  )
+    return true;
+  if (choice.source === DAMAGE_CONTROL_VIRUS_CHOICE) {
+    resolveDamageControlVirusChoice(state, legalAction, playerAction);
+    return true;
+  }
+  if (choice.source === RUNNER_STACK_RECALL_CHOICE) {
+    resolveRunnerStackRecall(state, legalAction, playerAction);
+    return true;
+  }
+  if (isNegotiatedExchangeSource(choice.source)) {
+    resolveNegotiatedExchange(state, legalAction, playerAction);
+    return true;
+  }
   const hiddenZoneArrangeChoice = host.hiddenZone.handleHiddenZoneArrangeChoice(
     state,
     legalAction,

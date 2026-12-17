@@ -3,6 +3,7 @@ import type {
   CardInstanceId,
   CorpDrawContinuation,
   CorpDrawCompletionReceipt,
+  ChoiceRequest,
   GameState,
   LegalAction,
   PlayerAction,
@@ -25,9 +26,20 @@ export type PendingChoiceResolutionHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction: LegalAction,
+      visibility?: "preserve" | "overwrite",
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
     resolveInstalledIceTrashAttempt?: ResolveChoice;
+    resumeGoldenMasterAfterDamageControl?: (
+      state: GameState,
+      receipt: NonNullable<ChoiceRequest["installedIceTrashAttempt"]>,
+      trashed: boolean,
+      action: LegalAction,
+    ) => void;
+    resumeDamageControlEncounter?: (
+      state: GameState,
+      action: LegalAction,
+    ) => void;
   };
   setup: {
     resolveSetupMulliganChoice: ResolveChoice;
@@ -112,6 +124,7 @@ export type PendingChoiceResolutionHost = {
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
   };
   runner: {
+    resolveRunnerLicenseHardwareInstallChoice?: ResolveChoice;
     resolveRunnerTemporaryConnectionChoice: ResolveChoice;
     resolveRunnerDeckHostSwitch?: ResolveChoice;
     resolveRunnerUninstallForStackInstall: ResolveChoice;

@@ -1,4 +1,6 @@
 import { quotePreventedPaidBreakRetry } from "../../ability-engine/break-subroutine-cost-modifiers";
+import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
+import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
 import { visibleRezzedIceKeywordChoices } from "./visible-rezzed-ice-keyword-choice";
 import { passedIceSubtypeConversionActions } from "./passed-ice-subtype-conversion";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
@@ -194,6 +196,7 @@ export function buildRunnerEncounterActions(
   const actions: LegalAction[] = [];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...strengthBoundBypassActions(host.state));
+  actions.push(...hiddenSubroutinePreventionActions(host.state));
   for (const id of host.state.runner.rig.resources) {
     const license = licenseEncounterBreakFacts(host.state, id);
     if (
@@ -433,6 +436,7 @@ export function buildRunnerEncounterActions(
             return;
           if (
             !subroutineIsUnavailable(run, index) &&
+            !breakRestrictedByRunnerResources(host.state, subroutine) &&
             !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
           ) {
             const subroutineLabel =
@@ -821,6 +825,7 @@ function nextSentryFreeBreakActions(
   return subroutines.flatMap((subroutine, index) => {
     if (
       subroutineIsUnavailable(run, index) ||
+      breakRestrictedByRunnerResources(host.state, subroutine) ||
       trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
     )
       return [];
@@ -945,6 +950,7 @@ function multiBreakSubroutineActions(
       ({ subroutine, index }) =>
         breakAbilityMatchesSubroutine(breakAbility, subroutine, iceSubtypes) &&
         !subroutineIsUnavailable(run, index) &&
+        !breakRestrictedByRunnerResources(host.state, subroutine) &&
         !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),
     )
     .map(({ index }) => index);

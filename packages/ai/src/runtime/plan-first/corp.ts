@@ -359,10 +359,19 @@ export function corpContext(
 export function withStrategicDefense(
   context: PlanSchedulerContext,
   defenseId: string,
+  layer?: CorpPlanDomain["defenseNeeds"][number],
 ): PlanSchedulerContext {
   const domain: CorpPlanDomain = {
     ...(context.domain as CorpPlanDomain),
     strategicDefenseId: defenseId,
+    ...(layer
+      ? {
+          defenseNeeds: [
+            ...(context.domain as CorpPlanDomain).defenseNeeds,
+            layer,
+          ],
+        }
+      : {}),
   };
   return {
     ...context,

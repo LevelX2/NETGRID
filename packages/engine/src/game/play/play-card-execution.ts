@@ -1,6 +1,10 @@
 import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
 import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
 import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
+import {
+  assertRunnerHeapTopPlay,
+  removeRunnerHeapPlayedPrep,
+} from "./runner-heap-top-play";
 import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
@@ -112,9 +116,14 @@ function executePlayEventAction(
   host: PlayCardExecutionHost,
   legalAction: LegalAction,
 ): void {
+  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  const playedFromHeap = assertRunnerHeapTopPlay(
+    host.state,
+    legalAction,
+    cardId,
+  );
   if (executeRunnerProgramSwap(host.state, legalAction, host.programSwap))
     return;
-  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = definitionFor(host.state, cardId);
   const ability = printedCostOnPlayImplementation(definition);
   const sourceDisposition = ability?.sourceDisposition;
@@ -127,7 +136,8 @@ function executePlayEventAction(
     "return_to_grip_instead_of_trash";
   if (
     legalAction.payload?.onPlaySourceDisposition !== undefined &&
-    (!returnToGripRequested ||
+    (playedFromHeap ||
+      !returnToGripRequested ||
       sourceDisposition?.kind !== "return_to_grip_instead_of_trash" ||
       sourceDisposition.decisionTiming !== "when_played")
   )
@@ -189,7 +199,9 @@ function executePlayEventAction(
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
   host.zones.removeFromAllZones(cardId);
-  if (sourceDisposition?.kind === "remove_from_game_when_played") {
+  if (playedFromHeap)
+    removeRunnerHeapPlayedPrep(host.state, legalAction, cardId);
+  else if (sourceDisposition?.kind === "remove_from_game_when_played") {
     ensureSpecialZones(host.state).removedFromGame.push(cardId);
     host.state.cardInstances[cardId] = {
       ...mustInstance(host.state.cardInstances, cardId),
@@ -267,7 +279,11 @@ function executePlayOperationAction(
 ): void {
   if (!legalAction.payload?.cardId)
     throw new Error("Die Operation hat keine gueltige Karte.");
-  assertCorpOperationPlayOrigin(host.state,legalAction,String(legalAction.payload.cardId));
+  assertCorpOperationPlayOrigin(
+    host.state,
+    legalAction,
+    String(legalAction.payload.cardId),
+  );
   const operationCreditCost = requiredCreditCost(
     legalAction,
     "Die Operation hat keine gueltigen Credit-Kosten.",
@@ -283,7 +299,13 @@ function executePlayOperationAction(
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
     if (utility?.kind === "return_installed_runner_title_copies")
-      assertRunnerTitleRecallOffer(host.state, definition, legalAction, utility, surcharge.amount);
+      assertRunnerTitleRecallOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
     if (utility?.kind === "pay_to_add_partition_counters")
       assertPartitionCounterOperationOffer(
         host.state,

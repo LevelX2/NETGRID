@@ -27,9 +27,16 @@ export type ResolvedGameEffectKind =
   | "add_bad_publicity"
   | "remove_bad_publicity"
   | "draw_cards"
+  | "discard_cards"
   | "lose_credits"
   | "rez_card"
   | "score_agenda"
+  | "prevent_scored_agenda_bonus"
+  | "runner_stack_recall"
+  | "prevent_runner_ice_trash"
+  | "corp_hq_install_sequence"
+  | "prohibit_installed_runner_trash"
+  | "return_installed_hardware_instead_of_trash"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"
@@ -43,6 +50,7 @@ export type ResolvedGameEffectKind =
   | "runner_strength_bound_ice_trash"
   | "runner_run_ice_rez_lock"
   | "matched_hand_discard"
+  | "negotiated_exchange"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -57,6 +65,7 @@ export type ResolvedGameEffectKind =
   | "trash_source"
   | "pay_credits_or_lose_game"
   | "bypass_ice"
+  | "prevent_ice_subroutine"
   | "resolve_subroutine";
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
@@ -65,6 +74,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   visibility: EventVisibilityClass;
   side?: Side;
   amount?: number;
+  runnerRecallInstalledTrashed?: number;
+  runnerRecallInstalledNotTrashed?: number;
   /** Number of runs that funded this public turn-end credit receipt. */
   runCount?: number;
   /** Current matching resources at an AP encounter or Ambush access. */
@@ -80,6 +91,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
   targetCardDefinitionId?: CardDefinitionId;
+  /** Public intended recipient before a counter placement was redirected. */
+  redirectedCounterFromDefinitionId?: CardDefinitionId;
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;
@@ -114,6 +127,26 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   paidCredits?: number;
   paidCardDefinitionId?: CardDefinitionId;
   requiredMatchingDiscard?: number;
+  negotiationStage?: "offered" | "accepted" | "declined" | "unavailable";
+  negotiationTargetCount?: number;
+  negotiationUnit?:
+    | "credits"
+    | "agenda_point"
+    | "exposure"
+    | "virus"
+    | "publicity"
+    | "scored_point";
+  negotiationFacedownTrashCount?: number;
+  negotiationRemovedBadPublicity?: number;
+  negotiationRemovedCounterCount?: number;
+  negotiationBaseCredits?: number;
+  negotiationCreditsGained?: number;
+  negotiationCreditsAfter?: number;
+  negotiationExposedDefinitionIds?: CardDefinitionId[];
+  negotiationPayerAgendaPointsAfter?: number;
+  negotiationPayeeAgendaPointsAfter?: number;
+  negotiationPayerCreditsAfter?: number;
+  negotiationPayeeCreditsAfter?: number;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;
@@ -124,6 +157,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   cardTitle?: string;
   /** Public binding for a run started inside another action or choice. */
   runId?: RunId;
+  /** Physical fort whose defenses the Runner attacked. */
+  attackedServerId?: Exclude<ServerId, "new_remote">;
   /** Actual access destination; serverId remains the attacked server. */
   accessServerId?: Exclude<ServerId, "new_remote">;
   serverId?: ServerId;

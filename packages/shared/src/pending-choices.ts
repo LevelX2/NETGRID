@@ -1,3 +1,4 @@
+import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
 import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import type {
   RUNNER_RUN_START_EXPOSURE_SOURCE,
@@ -15,6 +16,7 @@ import type {
   VisibleEffectiveSubroutine,
 } from "./ice-quotes";
 import type { LegalAction } from "./legal-actions";
+import type { PublicCounterMutationScope } from "./events";
 import type {
   Cost,
   LegalActionPayload,
@@ -31,7 +33,7 @@ import type {
   TraceCorpPaymentSourceOffer,
   TraceCorpPaymentChoice,
 } from "./trace-state";
-import type { Side } from "./game-types";
+import type { CounterType, Side } from "./game-types";
 import type { EventVisibilityClass } from "./event-windows";
 import type { CardCreditGainContinuation } from "./pending-effects";
 
@@ -67,6 +69,20 @@ export type ChoicePresentationKey =
   | "paid_break_countertrace"
   | "installed_ice_trash_protection"
   | "scored_agenda_host_operations"
+  | "negotiated_exchange_amount"
+  | "negotiated_exchange_targets"
+  | "negotiated_exchange_response"
+  | "negotiated_exchange_agenda_targets"
+  | "negotiated_exchange_agenda_response"
+  | "negotiated_exchange_exposure_targets"
+  | "negotiated_exchange_exposure_response"
+  | "negotiated_exchange_virus_amount"
+  | "negotiated_exchange_virus_targets"
+  | "negotiated_exchange_virus_response"
+  | "negotiated_exchange_publicity_amount"
+  | "negotiated_exchange_publicity_response"
+  | "negotiated_exchange_scored_amount"
+  | "negotiated_exchange_scored_response"
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
@@ -85,6 +101,14 @@ export type ChoicePresentationKey =
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
+  | "scored_agenda_runner_response"
+  | "runner_stack_recall"
+  | "damage_control_virus_choice"
+  | "damage_control_ice_trash"
+  | "damage_control_bad_publicity"
+  | "corp_install_hq_in_sequence"
+  | "local_install_then_die_install"
+  | "local_install_then_die_advance"
   | "corp_scored_ice_install"
   | "corp_score_draw_or_install"
   | "corp_upgrade_exchange"
@@ -135,9 +159,13 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "installed_breaker_strength_counter"
+  | "resource_control_discard"
+  | "murphy_program_counter_target"
+  | "corp_program_install_software_marker"
   | "installed_breaker_rip_counter"
   | "generic_select_option"
   | "runner_license_breaker_trash"
+  | "runner_license_hardware_install"
   | "runner_license_archives_shuffle"
   | "encounter_counter_subroutine"
   | "encounter_strength_counter"
@@ -169,6 +197,7 @@ export type ChoicePresentationKey =
   | "extra_draw"
   | "franchise_mandatory_draw"
   | "encounter_strength_copy"
+  | "encounter_profile_copy"
   | "printed_subroutine_draw"
   | "free_rez_ice"
   | "gypsy_reveal"
@@ -278,6 +307,8 @@ export type ChoiceOption = {
     licenseTrashTargetDefinitionIds?: string;
     licenseTrashPrintedInstallCredits?: number;
     licenseTrashTargetCount?: number;
+    licenseFreeHardwareDefinitionId?: CardDefinitionId;
+    licenseFreeHardwarePrintedCost?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
     /** Exact public same-encounter stopping alternative to this Corp payment. */
@@ -305,6 +336,9 @@ export type ChoiceOption = {
     /** Optional successful-run exchange, both independently Engine-bound. */
     tagAmount?: number;
     creditAmount?: number;
+    scoreBonusOptionalDraw?: number;
+    /** Runner-private targets of an exact installed-trash prevention offer. */
+    runnerRecallProtectTargetIds?: CardInstanceId[];
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -418,6 +452,69 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  damageControlVirus?: {
+    sourceId: CardInstanceId;
+    paidCredits: 2;
+    options: { id: string; key: string; count: number }[];
+  };
+  damageControlReaction?: import("./damage-control").DamageControlReaction;
+  corpHqInstallSequence?: {
+    sourceId: CardInstanceId;
+    installedIds: CardInstanceId[];
+    remaining: number;
+    optionActions: LegalAction[];
+  };
+  /** Engine-only scoring receipt; views expose only the scored agenda and
+   * the actor's current choices, never any concealed resource instance. */
+  scoredAgendaRunnerResponse?: {
+    agendaBefore: import("./card-zones").CardInstance;
+    requiredDifficulty: number;
+    scoredAgendaSubtypesBefore: string[];
+    scoreAction: LegalAction;
+  };
+  /** Server-side only. Counterparty offers carry only explicitly made public terms. */
+  negotiatedExchange?: {
+    initiator: Side;
+    originActionId: string;
+    sourceAbilityId: CanonicalCapabilityId;
+    turnSerial: number;
+    stage: "amount" | "targets" | "response";
+    amount?: number;
+    unit:
+      | "credits"
+      | "agenda_point"
+      | "exposure"
+      | "virus"
+      | "publicity"
+      | "scored_point";
+    scoredPointShares?: {
+      sourceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      before: number;
+      paid: number;
+    }[];
+    badPublicityBefore?: number;
+    virusCounters?: {
+      backingKey: string;
+      type: CounterType;
+      scope: PublicCounterMutationScope;
+      mandatoryDrawReduction: number;
+    }[];
+
+    exposurePositions?: {
+      serverId: ServerId;
+      area: "root" | "ice";
+      index: number;
+    }[];
+    agendaFunding?:
+      | { kind: "corp_bonus" }
+      | { kind: "scored_card"; instanceId: CardInstanceId };
+    targets?: {
+      instanceId: CardInstanceId;
+      definitionId: CardDefinitionId;
+      zoneKey: string;
+    }[];
+  };
   source: string;
   discardPriceHqInspection?: {
     originActionId: string;
@@ -427,19 +524,7 @@ export type ChoiceRequest = {
     count: number;
   };
   /** Engine-private attempt. The opponent sees no protector IDs or hidden ICE. */
-  installedIceTrashAttempt?: {
-    turnSerial: number;
-    targetId: CardInstanceId;
-    serverId: ServerId;
-    position: number;
-    runId?: RunId;
-    temporary?: true;
-    remainingIds: CardInstanceId[];
-    actor: Side;
-    originDefinitionId: CardDefinitionId;
-    after: "none" | "continue_encounter" | "finish_successful_run";
-    printedTagAfter?: number;
-  };
+  installedIceTrashAttempt?: InstalledIceTrashAttempt;
   /** Scoring-time authority for the private Operation search. */
   scoredAgendaHostOperations?: {
     agendaId: CardInstanceId;
@@ -688,6 +773,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      heapTopPlayGrantSourceId?: CardInstanceId;
       hostOnCardId?: CardInstanceId;
       preEncounterInstallOriginActionId?: string;
       programSwapOriginActionId?: string;

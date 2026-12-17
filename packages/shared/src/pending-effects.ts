@@ -21,6 +21,13 @@ export type RunnerDrawSequence = {
   drawTaxCreditsPaid: number;
   drawTaxTagsAdded: number;
   crashEverettSourceCardId?: CardInstanceId;
+  resourceControlSources?: CardInstanceId[];
+  resourceControlAwaitingCreditReplacement?: true;
+  resourceControlDiscard?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    drawOrdinal: number;
+  };
 };
 
 /** A tag avoidance's paid follow-up draw may itself suspend for normal draw rules. */

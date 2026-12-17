@@ -181,7 +181,7 @@ export function resolveRunnerDepartureReactions(
     removedHardware ||= targets.some(
       (id) =>
         definitionFor(state, id).type === "hardware" &&
-        state.runner.heap.includes(id),
+        (state.runner.heap.includes(id) || state.runner.grip.includes(id)),
     );
     if (isolated.resolvedEffects)
       action.resolvedEffects = isolated.resolvedEffects;

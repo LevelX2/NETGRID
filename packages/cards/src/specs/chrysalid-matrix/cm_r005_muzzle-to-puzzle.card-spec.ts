@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Break ice subroutine.\n[3]: +2 strength.\n[3], T: The wall or sentry you just passed successfully looses its keyword wall or sentry, and instead gets the keyword code gate. If that ice leaves play, it reverts to its original keyword. Use this ability only if you broke all subroutines on that piece of ice with Muzzle-to-Puzzle, and only immediately after the encounter.",
+      "[2]: Break ice subroutine.\n[3]: +2 strength.\n[3], T: Replace wall or sentry on the ice you just passed with code gate until it leaves play. Use only immediately after the encounter if this program broke all its subroutines.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("convert_just_passed_ice_subtype"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Vom Maulkorb zum Rätsel",
         rulesText:
-          "[2]: Brich eine ICE-Subroutine.\n[3]: +2 Stärke.\n[3], T: Hast du gerade eine Wall oder einen Sentry erfolgreich passiert, ersetze auf diesem ICE das Schlüsselwort Wall oder Sentry durch Code Gate. Verlässt dieses ICE das Spiel, erhält es wieder sein ursprüngliches Schlüsselwort. Nutze diese Fähigkeit nur unmittelbar nach der Begegnung und nur, wenn du alle Subroutinen dieses ICE mit diesem Programm gebrochen hast.",
+          "[2]: Brich eine ICE-Subroutine.\n[3]: +2 Stärke.\n[3], T: Ersetze beim gerade passierten ICE Wall oder Sentry durch Code Gate, bis es das Spiel verlässt. Nur direkt nach der Begegnung, wenn dieses Programm alle seine Subroutinen gebrochen hat.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("convert_just_passed_ice_subtype"),

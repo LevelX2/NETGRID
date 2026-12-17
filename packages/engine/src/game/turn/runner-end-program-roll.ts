@@ -1,3 +1,4 @@
+import { RandomPurposeCode } from "@netgrid/shared";
 import type {
   CardInstanceId,
   GameState,
@@ -68,7 +69,7 @@ export function advanceRunnerEndProgramRoll(
     resolved.add(id);
     flags.runnerEndProgramRollResolvedSourceIds = [...resolved];
     const roll = rollDeterministicDie(state, [
-      71,
+      RandomPurposeCode.RunnerEndProgramReturnDie,
       bound.def.id,
       state.stateVersion,
       id,

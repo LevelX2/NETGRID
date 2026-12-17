@@ -94,6 +94,19 @@ const ENGINE_KEY_LIST = [
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
+  "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
+  "corpFortTrashProtection",
+  "runnerCentralPileShunt",
+  "corpRunnerDrawDie",
+  "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -107,6 +120,7 @@ const ENGINE_KEY_LIST = [
   "agendaAccessReplacement",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "runnerDamageDeferral",
@@ -258,6 +272,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "accessEffects",
   "accessHooks",
   "agendaAccessReplacement",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "runnerDamageDeferral",
@@ -863,6 +878,124 @@ export function assertCardSpecContract(spec: CardSpec): void {
     )
       invalid(path, "invalid public operation play fee");
   }
+  if (engine.corpProgramInstallMarker !== undefined) {
+    const path = "$cardSpec.engine.corpProgramInstallMarker";
+    const rule = closedObject(
+      engine.corpProgramInstallMarker,
+      new Set(["kind", "markCredits", "trashCost", "visibility", "capabilityKey", "addressability"]),
+      path,
+    );
+    const cost = closedObject(rule.trashCost, new Set(["clicks", "credits"]), `${path}.trashCost`);
+    if (
+      identity.side !== "corp" || identity.cardType !== "asset" ||
+      rule.kind !== "mark_installed_program_then_trash_when_tagged" ||
+      !Number.isSafeInteger(rule.markCredits) || Number(rule.markCredits) < 1 ||
+      !Number.isSafeInteger(cost.clicks) || Number(cost.clicks) < 1 ||
+      !Number.isSafeInteger(cost.credits) || Number(cost.credits) < 1 ||
+      rule.visibility !== "public"
+    )
+      invalid(path, "invalid paid program install marker capability");
+  }
+  if (engine.corpEncounterProfileCopy !== undefined) {
+    const path = "$cardSpec.engine.corpEncounterProfileCopy";
+    const rule = closedObject(engine.corpEncounterProfileCopy, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" ||
+        rule.kind !== "copy_current_rezzed_ice_profile_for_half_rez")
+      invalid(path, "Invalid encounter profile copy.");
+  }
+  if (engine.corpEncounterRdExchange !== undefined) {
+    const path = "$cardSpec.engine.corpEncounterRdExchange";
+    const rule = closedObject(engine.corpEncounterRdExchange, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" ||
+        rule.kind !== "reveal_top_and_replace_installed_source_with_rezzed_ice")
+      invalid(path, "Invalid encounter R&D exchange.");
+  }
+  if (engine.corpFortTrashProtection !== undefined) {
+    const path = "$cardSpec.engine.corpFortTrashProtection";
+    const rule = closedObject(engine.corpFortTrashProtection, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "upgrade" ||
+        rule.kind !== "other_cards_and_return_advanced_root_on_runner_trash")
+      invalid(path, "Invalid fort trash protection upgrade.");
+  }
+  if (engine.corpFortLastIceLoop !== undefined) {
+    const path = "$cardSpec.engine.corpFortLastIceLoop";
+    const rule = closedObject(engine.corpFortLastIceLoop, new Set(["hit", "extraJackOutCredits"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "upgrade" ||
+        rule.hit !== 1 || rule.extraJackOutCredits !== 4)
+      invalid(path, "The fort loop triggers only on one, with a four-credit jack-out surcharge.");
+  }
+  if (engine.runnerCentralPileShunt !== undefined) {
+    const path = "$cardSpec.engine.runnerCentralPileShunt";
+    const rule = closedObject(engine.runnerCentralPileShunt, new Set(["from", "to"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "hardware" ||
+        !((rule.from === "hq" && rule.to === "rd") ||
+          (rule.from === "rd" && rule.to === "hq")))
+      invalid(path, "An access shunt must replace one central pile with the other.");
+  }
+  if (engine.corpRunnerDrawDie !== undefined) {
+    const path = "$cardSpec.engine.corpRunnerDrawDie";
+    const rule = closedObject(engine.corpRunnerDrawDie, new Set(["kind"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "asset" ||
+        rule.kind !== "gain_one_or_tagged_discard_per_runner_draw")
+      invalid(path, "invalid paid response to an actual Runner draw");
+  }
+  if (engine.corpDamageControl !== undefined) {
+    const path = "$cardSpec.engine.corpDamageControl";
+    const rule = closedObject(
+      engine.corpDamageControl,
+      new Set(["preventRunnerIceTrashCredits", "runnerTrashBadPublicityLimit"]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      identity.cardType !== "asset" ||
+      rule.preventRunnerIceTrashCredits !== 4 ||
+      rule.runnerTrashBadPublicityLimit !== 4
+    )
+      invalid(path, "invalid corp damage control node");
+  }
+  if (engine.runnerInstalledCorpTrashProhibition !== undefined) {
+    const path = "$cardSpec.engine.runnerInstalledCorpTrashProhibition";
+    const rule = closedObject(
+      engine.runnerInstalledCorpTrashProhibition,
+      new Set(["kind"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" || identity.cardType !== "resource" ||
+      !["protect_installed_runner_hardware", "protect_other_installed_runner_resources"].includes(String(rule.kind))
+    ) invalid(path, "invalid installed runner trash prohibition");
+  }
+  if (engine.runnerScoreBonusInterrupt !== undefined) {
+    const path = "$cardSpec.engine.runnerScoreBonusInterrupt";
+    const rule = closedObject(
+      engine.runnerScoreBonusInterrupt,
+      new Set(["kind", "creditCost"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "prevent_scored_agenda_bonus" ||
+      rule.creditCost !== 6
+    )
+      invalid(path, "invalid scored agenda reaction");
+  }
+  if (engine.runnerAgendaScoreLicense !== undefined) {
+    const path = "$cardSpec.engine.runnerAgendaScoreLicense";
+    const rule = closedObject(
+      engine.runnerAgendaScoreLicense,
+      new Set(["kind", "scoreBadPublicity"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "bad_publicity_on_score_no_runner_agenda_win" ||
+      rule.scoreBadPublicity !== 1
+    )
+      invalid(path, "invalid agenda score license");
+  }
   if (engine.runnerAgendaSubtypeLicense !== undefined) {
     const path = "$cardSpec.engine.runnerAgendaSubtypeLicense";
     const rule = closedObject(
@@ -930,16 +1063,49 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "runner" ||
       identity.cardType !== "resource" ||
       (rule.kind === "corp_may_trash_two_icebreakers" ||
-      rule.kind === "corp_may_shuffle_archives_into_rd"
+      rule.kind === "corp_may_shuffle_archives_into_rd" ||
+      rule.kind === "runner_may_install_hardware_from_grip_free"
         ? rule.count !== undefined || rule.amount !== undefined
         : rule.kind === "runner_forgo_actions"
           ? rule.amount !== 2 || rule.count !== undefined
-          : rule.kind !== "runner_draw_cards" ||
-            rule.amount !== undefined ||
-            !Number.isSafeInteger(rule.count) ||
-            Number(rule.count) <= 0)
+          : rule.kind === "remove_corp_bad_publicity"
+            ? rule.amount !== undefined || rule.count !== 3
+            : rule.kind !== "runner_draw_cards" ||
+              rule.amount !== undefined ||
+              !Number.isSafeInteger(rule.count) ||
+              Number(rule.count) <= 0)
     )
       invalid(path, "invalid Corp trash reaction for a Runner license");
+  }
+  if (engine.runnerProgramRipCounterSink !== undefined) {
+    const path = "$cardSpec.engine.runnerProgramRipCounterSink";
+    const rule = closedObject(
+      engine.runnerProgramRipCounterSink,
+      new Set(["kind", "trashThreshold"]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      rule.kind !== "redirect_rip_counter_then_trash_at_run_end" ||
+      !Number.isSafeInteger(rule.trashThreshold) ||
+      Number(rule.trashThreshold) <= 0
+    )
+      invalid(path, "invalid installed program RIP placement replacement");
+  }
+  if (engine.runnerPlayTopOfHeap !== undefined) {
+    const path = "$cardSpec.engine.runnerPlayTopOfHeap";
+    const rule = closedObject(engine.runnerPlayTopOfHeap, new Set(["kind"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.kind !== "play_top_as_from_grip_exile_prep")
+      invalid(path, "invalid top-of-heap play capability");
+  }
+  if (engine.runnerHardwareTrashReplacement !== undefined) {
+    const path = "$cardSpec.engine.runnerHardwareTrashReplacement";
+    const rule = closedObject(engine.runnerHardwareTrashReplacement, new Set(["kind"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.kind !== "return_hardware_to_grip")
+      invalid(path, "invalid replacement for trashing installed Runner hardware");
   }
   if (engine.runnerHardwareCollateralOnTrash !== undefined) {
     const path = "$cardSpec.engine.runnerHardwareCollateralOnTrash";
@@ -2037,6 +2203,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "must be a positive integer",
         );
   }
+  if (bypass?.kind === "reduce_runner_base_link_and_prohibit_trace_break" &&
+      (identity.side !== "runner" || identity.cardType !== "resource" || bypass.baseLinkReduction !== 2))
+    invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid installed Runner Trace restriction.");
+  if (bypass?.kind === "hidden_resource_prevent_encountered_subroutine" &&
+      (identity.side !== "runner" || identity.cardType !== "resource" ||
+        !(characteristics.subtypes as readonly unknown[]).includes("hidden") || bypass.creditCost !== 2))
+    invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid hidden-resource subroutine prevention.");
+  if (bypass?.kind === "strength_bound_die_bypass") {
+    const subtype = characteristics.subtypes as readonly unknown[];
+    if (identity.side !== "runner" || identity.cardType !== "program" ||
+        !subtype.includes("random") || !subtype.includes("noisy") ||
+        subtype.includes("icebreaker") || engine.icebreakerCreditSourceRestriction !== undefined ||
+        bypass.passCost !== 2 || bypass.strengthCost !== 3 || bypass.strengthGain !== 1 ||
+        bypass.passOnOrBelow !== 4 || bypass.failureCoreDamage !== 1)
+      invalid("$cardSpec.engine.runnerUtilityLongtail", "Invalid paid non-icebreaker dice bypass.");
+  }
   if (bypass?.kind === "strength_bound_stealth_trash") {
     const path = "$cardSpec.engine.runnerUtilityLongtail";
     if (
@@ -2067,7 +2249,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     identity.cardType,
     characteristics,
     numeric,
-    strengthBoundProgram,
+    strengthBoundProgram || bypass?.kind === "strength_bound_die_bypass",
   );
   assertCreditPoolConditions(engine, "$cardSpec.engine");
   assertPostPassIceMoveWindows(engine);

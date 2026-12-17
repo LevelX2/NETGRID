@@ -64,6 +64,33 @@ export function sanitizeEventMetadata(
       throw Error("invalid_automatic_tag_avoidance_buythrough");
     return { ...metadata, optionKind, amount, creditCost: price };
   }
+  const recallTargets = option.metadata?.runnerRecallProtectTargetIds;
+  if (
+    recallTargets !== undefined &&
+    playerViewSide === "runner" &&
+    choice.side === "runner"
+  ) {
+    const targetStage = choice.source.startsWith(
+      "v120.event_modification.trash_targets:",
+    );
+    if (
+      (!targetStage && choice.source !== "v120.event_modification.prevent") ||
+      choice.stateVersion !== playerViewStateVersion ||
+      !Array.isArray(recallTargets) ||
+      !recallTargets.length ||
+      new Set(recallTargets).size !== recallTargets.length ||
+      recallTargets.some(
+        (id) => !ownRig.some((card) => card.known && card.instanceId === id),
+      ) ||
+      (targetStage &&
+        (recallTargets.length !== 1 || recallTargets[0] !== option.id))
+    )
+      throw Error("invalid_stack_recall_prevention_targets");
+    metadata = {
+      ...metadata,
+      runnerRecallProtectTargetIds: recallTargets.slice(),
+    };
+  }
   if (
     playerViewSide === "runner" &&
     choice.side === "runner" &&

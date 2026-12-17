@@ -1,4 +1,8 @@
 import { executeInstalledArchivesRecovery } from "../hidden-zone/installed-archives-recovery";
+import { resumeCorpLocalInstallDie } from "../install/corp-local-install-die";
+import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
+import { configureCorpHqInstallSequenceRuntime } from "../install/corp-hq-install-sequence";
+import { cloneGameStateForAction } from "../apply-action-state";
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
@@ -482,6 +486,31 @@ export function configureActionRuntimeBootstrap({
       runnerAccessActionHost: runtimePorts.runnerAccessActionHost,
     },
   } satisfies LegalActionHostCompositionHost);
+  configureCorpHqInstallSequenceRuntime({
+    options: (state) =>
+      buildCorpHqInstallActions(
+        mainActionHostComposition.corpMainActionGenerationHost(state),
+        undefined,
+        true,
+      ),
+    clone: cloneGameStateForAction,
+    installWithoutClick: (state, action) => {
+      const host = runtimePorts.installCardHost(state);
+      installCard(
+        {
+          ...host,
+          payment: {
+            ...host.payment,
+            spendClick: (side) => {
+              if (side !== "corp")
+                throw Error("corp_hq_install_sequence_wrong_actor");
+            },
+          },
+        },
+        action,
+      );
+    },
+  });
 
   const applyActionHostComposition: ApplyActionHostCompositionHost = {
     actions: {
@@ -517,6 +546,11 @@ export function configureActionRuntimeBootstrap({
           )
         )
           resumeFirstDamageRewards(state, legalAction);
+        resumeCorpLocalInstallDie(
+          state,
+          legalAction,
+          runtimePorts.trashCorpInstalledCardToArchives,
+        );
         const swap = state.pendingRunnerProgramSwap;
         if (!swap || swap.returnedProgramId !== swap.programCardId) return;
         const route = resumeExactFreeProgramReinstall(
@@ -541,6 +575,10 @@ export function configureActionRuntimeBootstrap({
         };
       },
       afterPerformAction: (state, legalAction) => {
+        runtimePorts.resumeResourceControlAfterCreditReplacement(
+          state,
+          legalAction,
+        );
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,
           state,
@@ -650,7 +688,11 @@ export function configureActionRuntimeBootstrap({
       abilities: {
         triggerAbilityExecutionHost: runtimePorts.triggerAbilityExecutionHost,
         executeInstalledArchivesRecovery: (state, action) =>
-          executeInstalledArchivesRecovery(state, action, runtimePorts.hiddenZoneNonSearchChoiceHandlerHost),
+          executeInstalledArchivesRecovery(
+            state,
+            action,
+            runtimePorts.hiddenZoneNonSearchChoiceHandlerHost,
+          ),
       },
       cardImplementation: {
         activatedCardImplementationExecutionHost:

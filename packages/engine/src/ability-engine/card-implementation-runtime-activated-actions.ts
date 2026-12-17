@@ -229,6 +229,51 @@ export function pushActivatedCardImplementationActionsForTiming(
         );
       continue;
     }
+    const damageControl = ability.effects.find(
+      (effect) =>
+        effect.kind === "runner_choose_public_virus_counter" ||
+        effect.kind === "corp_install_hq_in_sequence",
+    );
+    if (damageControl) {
+      if (side !== "corp" || ability.effects.length !== 1)
+        throw Error("damage_control_activation_projection_invalid");
+      const payload = activatedAbilityPayload(
+        sourceCardId,
+        ability,
+        binding,
+        state,
+      );
+      const option =
+        damageControl.kind === "runner_choose_public_virus_counter"
+          ? {
+              damageControlMinCounterImpact: Math.min(
+                ...singleVirusCounterTargets(state).map(
+                  (target) =>
+                    2 +
+                    target.mandatoryDrawReduction * 3 +
+                    (target.type === "pipe" ? 5 : 0),
+                ),
+              ),
+            }
+          : damageControl.sameFortThenRoll
+            ? { localCorpInstallThenDie: true }
+            : { damageControlInstallCount: damageControl.count };
+      actions.push(
+        createBoundAction(
+          damageControl.kind === "runner_choose_public_virus_counter"
+            ? "Runner einen Virusmarker wählen lassen"
+            : damageControl.sameFortThenRoll
+              ? "In diesem Fort installieren und würfeln"
+              : "Drei Karten installieren",
+          {
+            ...payload,
+            ...option,
+            cardImplementationEffectKind: damageControl.kind,
+          },
+        ),
+      );
+      continue;
+    }
     const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
     if (breakerCounter) {
       if (side !== "runner")

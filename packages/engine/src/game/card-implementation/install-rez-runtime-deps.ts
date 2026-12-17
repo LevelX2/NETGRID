@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -13,6 +14,8 @@ import {
 export type InstallRezRuntimeDepsKey =
   | "heapProgramOffers"
   | "installHeapProgram"
+  | "canStartCorpHqInstallSequence"
+  | "startCorpHqInstallSequence"
   | "canStartHqUpgradeInstall"
   | "startHqUpgradeInstall"
   | "corpArchivesRootInstallOptions"
@@ -50,6 +53,8 @@ export type InstallRezRuntimeDepsHost = {
   install: {
     heapProgramOffers?: InstallRezCardImplementationRuntimeDeps["heapProgramOffers"];
     installHeapProgram?: InstallRezCardImplementationRuntimeDeps["installHeapProgram"];
+    canStartCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["canStartCorpHqInstallSequence"];
+    startCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["startCorpHqInstallSequence"];
     canStartHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["canStartHqUpgradeInstall"];
     startHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["startHqUpgradeInstall"];
     corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
@@ -99,6 +104,15 @@ export function createInstallRezCardImplementationRuntimeDeps(
     ...(host.install.installHeapProgram
       ? { installHeapProgram: host.install.installHeapProgram }
       : {}),
+    ...(host.install.canStartCorpHqInstallSequence
+      ? {
+          canStartCorpHqInstallSequence:
+            host.install.canStartCorpHqInstallSequence,
+        }
+      : {}),
+    ...(host.install.startCorpHqInstallSequence
+      ? { startCorpHqInstallSequence: host.install.startCorpHqInstallSequence }
+      : {}),
     ...(host.install.canStartHqUpgradeInstall
       ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall }
       : {}),
@@ -111,9 +125,9 @@ export function createInstallRezCardImplementationRuntimeDeps(
     installCorpRootFromFaceupArchives:
       host.install.installCorpRootFromFaceupArchives,
     rezzedIceTargetCount: (state) =>
-      host.rez.affordableRezzedInstalledIceIdsForRunner(state).length,
+      host.rez.affordableRezzedInstalledIceIdsForRunner(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     unrezzedIceTargetCount: (state) =>
-      host.rez.unrezzedInstalledIceIds(state).length,
+      host.rez.unrezzedInstalledIceIds(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     rezzedBlackIceTargetCount: (state) =>
       host.rez.rezzedBlackIceIds(state).length,
     runnerValuPakInstallableProgramCount: (state) =>

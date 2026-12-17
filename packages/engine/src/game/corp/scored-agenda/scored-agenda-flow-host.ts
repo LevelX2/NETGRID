@@ -28,6 +28,13 @@ export type ScoredAgendaFlowHost = {
     | "timingPoint"
     | "winner"
   >;
+  continueScoreWithAction?: (action: LegalAction) => ScoredAgendaFlowHost;
+  runnerResponse?: {
+    availableHiddenResources: () => CardInstanceId[];
+    spendCredits: (amount: number) => void;
+    availableCredits: () => number;
+    trashSource: (id: CardInstanceId, action: LegalAction) => boolean;
+  };
   legalAction?: LegalAction;
   playerAction?: PlayerAction;
   cards: {

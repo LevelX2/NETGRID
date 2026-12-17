@@ -608,11 +608,10 @@ export function validatePlayableNumericContract(card: CardSetCard): string[] {
     }
   }
 
-  // CardSpec validates the exceptional printed strength on a stealth
-  // non-breaker. Verify against that public projection, not a card-ID list.
+  // The CardSpec rule owner validates strength on the rare strength-bound
+  // non-breaker programs. Use that projection, not an ID or subtype list.
   const printedNonBreakerStrength =
     physicalType === "program" &&
-    card.subtypes.includes("stealth") &&
     !card.subtypes.includes("icebreaker")
       ? getPublicCardView(card.cardId)?.strength
       : undefined;

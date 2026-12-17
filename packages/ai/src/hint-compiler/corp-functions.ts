@@ -57,8 +57,12 @@ export function corpFunctions(
         case "gain_temporary_trace_credits":
           add("economy.trace_credit");
           break;
+        case "runner_choose_public_virus_counter":
         case "remove_one_public_virus_counter":
           add("virus.corp_counter_clear");
+          break;
+        case "corp_install_hq_in_sequence":
+          add(f.sameFortThenRoll ? "score.place_counters" : "tempo.corp_install_burst");
           break;
         case "remove_same_fort_advancement_counters_for_run_credits":
           add("economy.corp_run_temporary_credit");
@@ -162,7 +166,23 @@ export function corpFunctions(
     add("draw.corp_draw_on_overwrite");
   if (departure && departure.discardPerAdvancementOnRunnerTrash > 0)
     add("risk.hq_discard_on_runner_trash");
+  if (e.corpRunnerDrawDie)
+    add("economy.corp_reacts_to_runner_draw", "tag.payoff", "tag.runner_grip_discard");
+  if (e.corpProgramInstallMarker)
+    add("rig.software_counter", "tag.payoff", "tag.runner_rig_trash");
+  if (e.corpDamageControl?.preventRunnerIceTrashCredits)
+    add("ice.corp_trash_prevention");
+  if (e.corpDamageControl?.runnerTrashBadPublicityLimit)
+    add("bad_publicity.corp_reduction_on_runner_trash");
   switch (e.corpUtility?.kind) {
+    case "recall_runner_stack_definition":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "tag.runner_rig_trash",
+        "risk.bad_publicity",
+      );
+      break;
     case "trash_cybernetics_then_unpreventable_meat_damage":
       add(
         "tag.payoff",
@@ -172,6 +192,7 @@ export function corpFunctions(
       );
       break;
     case "return_installed_runner_title_copies":
+    case "grant_runner_cyber_psychosis":
       add("tag.payoff", "risk.requires_tagged_runner");
       break;
     case "grant_runner_run_quota":

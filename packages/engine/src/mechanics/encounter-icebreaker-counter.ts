@@ -11,6 +11,7 @@ import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { visibleRunnerIcebreaker } from "../ability-engine/public-runner-icebreaker-counters";
 import { isCurrentTemporaryIceEncounter } from "./temporary-ice-encounter";
 import { publicCounterMutation } from "./public-counter-mutations";
+import { installedRunnerProgramCounterRecipient } from "./runner-program-rip-counter-sink";
 import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
 import type { buildLegalAction } from "../game/turn/action-builders";
 
@@ -101,10 +102,16 @@ export function mutatePublicIcebreakerCounter(
 ): ResolvedGameEffect {
   if (!visibleRunnerIcebreaker(state, target))
     throw Error("public_icebreaker_counter_target_invalid");
-  const before = cardCounter(state, target, counterType);
+  const recipient = installedRunnerProgramCounterRecipient(
+    state,
+    target,
+    counterType,
+    delta,
+  );
+  const before = cardCounter(state, recipient, counterType);
   const after = before + delta;
-  const definitionId = state.cardInstances[target]!.definitionId;
-  setCardCounter(state, target, counterType, after);
+  const definitionId = state.cardInstances[recipient]!.definitionId;
+  setCardCounter(state, recipient, counterType, after);
   return {
     effectId,
     kind: "counter_change",
@@ -114,6 +121,12 @@ export function mutatePublicIcebreakerCounter(
     sourceTitle: CARD_DEFINITIONS_BY_ID[sourceDefinitionId]!.title,
     cardDefinitionId: definitionId,
     cardTitle: CARD_DEFINITIONS_BY_ID[definitionId]!.title,
+    ...(recipient === target
+      ? {}
+      : {
+          redirectedCounterFromDefinitionId:
+            state.cardInstances[target]!.definitionId,
+        }),
     counterType,
     amount: Math.abs(delta),
     ...(delta > 0
@@ -123,7 +136,7 @@ export function mutatePublicIcebreakerCounter(
     counterMutation: publicCounterMutation({
       operation: delta > 0 ? "add" : "remove",
       counterType,
-      scope: { kind: "public_card", side: "runner", cardInstanceId: target },
+      scope: { kind: "public_card", side: "runner", cardInstanceId: recipient },
       before,
       after,
     }),

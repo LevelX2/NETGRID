@@ -1,3 +1,4 @@
+import { resolveFortLastIceLoop } from "./fort-last-ice-loop";
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
@@ -556,7 +557,7 @@ function movePastCurrentIcePosition(
   if (run.position.kind !== "ice")
     throw new Error("Runner ist nicht an ICE positioniert.");
   const server = host.servers.mustServer(run.position.serverId);
-  const nextIndex = run.position.iceIndex - 1;
+  let nextIndex = run.position.iceIndex - 1;
   const passedIceId = removedEncounter
     ? undefined
     : (run.encounteredIceId ?? run.approachedIceId);
@@ -656,12 +657,20 @@ function movePastCurrentIcePosition(
       stateChanged: true,
     };
   }
+  // The recorded passage proves which ICE was innermost. Check that passage
+  // before mandatory counter decay can remove the just-passed card.
+  const loopReturnIndex =
+    nextIndex < 0 && passedIceId
+      ? resolveFortLastIceLoop(state, server, passedIceId, legalAction)
+      : undefined;
   finishCounterReserveEncounter(
     state,
     legalAction,
     host.cleanup.trashInstalledIceByRule,
     host.cleanup.trashTemporaryIceByRule,
   );
+  // A return is to the outermost ICE still installed after encounter cleanup.
+  if (loopReturnIndex !== undefined) nextIndex = server.ice.length - 1;
   if (nextIndex >= 0) {
     const approachedIceId = mustArrayValue(
       server.ice,

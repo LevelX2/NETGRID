@@ -1,4 +1,7 @@
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { recordCorpProgramInstallMarkerOpportunity } from "../install/corp-program-install-marker";
+import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import { applyAgendaSubtypeLicenseOnSteal } from "../install/runner-agenda-subtype-license";
 import {
   requireCyberpunkBreachTrash,
@@ -139,7 +142,9 @@ function mercenaryCurrentAccessEligibleCardIds(
       : [];
   return [...new Set(candidates)].filter((cardId) => {
     const instance = host.state.cardInstances[cardId];
-    return instance?.zone.side === "corp" && instance.zone.zone !== "archives";
+    return instance?.zone.side === "corp" && instance.zone.zone !== "archives" &&
+      !(instance.zone.zone === "hq" && breach?.queue.some((entry) => entry.cardInstanceId === cardId && entry.zone === "remote_root")) &&
+      !runnerTrashBlockedInFort(host.state, cardId);
   });
 }
 
@@ -304,7 +309,7 @@ export function resolveMercenaryCurrentAccessTrashChoice(
 
   const trashedDefinitionIds: number[] = [];
   const installedTrashedIds: string[] = [];
-  for (const cardId of selectedIds) {
+  for (const cardId of orderFortTrashProtectionSourceLast(host.state, selectedIds)) {
     const definition = host.cards.definitionFor(cardId);
     const instance = host.cards.cardInstanceFor(cardId);
     if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
@@ -472,6 +477,7 @@ export function stealAgenda(
       : {}),
     zone: { side: "runner", zone: "scoreArea" },
   };
+  applyRunnerScoreLicense(host.state, cardId as CardInstanceId, legalAction);
   if (host.state.run?.breach) {
     return {
       ...completeCurrentBreachAccess(host, "stolen", legalAction),
@@ -562,6 +568,7 @@ export function installAccessedAgendaAsRunnerProgram(
       originalType: "agenda",
     },
   };
+  recordCorpProgramInstallMarkerOpportunity(host.state, sourceCardId, definition.id);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     agendaAccessReplacement: "install_as_runner_program",
@@ -750,6 +757,7 @@ export function trashAccessedCard(
       : undefined;
   if (!cardId || run.accessedCardId !== targetCardId)
     throw new Error("Diese Karte wird aktuell nicht accessed.");
+  if (runnerTrashBlockedInFort(host.state, targetCardId)) throw Error("runner_trash_blocked_in_fort");
   const agendaProgramTrash =
     legalAction?.payload?.agendaTrashProgramId !== undefined;
   if (agendaProgramTrash) {

@@ -61,6 +61,23 @@ const details = Object.fromEntries(
   }),
 ) as ComponentProps<typeof ChroniclePanel>["cardDetailsById"];
 
+
+const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
+  1119: "Elektrischer Stolperdraht",
+  1126: "Legionär",
+  1133: "Vorhängeschloss",
+  1139: "Schönling",
+  1153: "Kurzer Entwicklungszyklus",
+  1182: "Code-Net™-Prototyp",
+  1183: "Verschlüsselungsalgorithmus",
+  1215: "Bio-Status-Implantate",
+};
+
+function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
+  return (locale === "de" ? renamedGermanChronicleTitles[id] : undefined)
+    ?? catalog[id]!.title;
+}
+
 type Example = { id: number; before: GameState; after: GameState };
 function nativeExample(id: number, drawAmount = 5): Example {
   if ([1023, 1119, 1126, 1133, 1139].includes(id)) {
@@ -178,7 +195,7 @@ describe("imported expansion presentation", () => {
       for (const side of ["corp", "runner"] as const)
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderChronicle(example, side, locale);
-          expect(html).toContain(catalog[id]!.title);
+          expect(html).toContain(expectedChronicleTitle(id, locale));
           expect(html).not.toContain("UNKNOWN_FUNCTION");
           expect(html).not.toContain("MISSING_MESSAGE");
         }
@@ -226,8 +243,8 @@ describe("imported expansion presentation", () => {
             side,
             locale,
           );
-          expect(html).toContain("Code-Net™ Prototype");
-          expect(html).toContain("Pretty Boy");
+          expect(html).toContain(expectedChronicleTitle(1182, locale));
+          expect(html).toContain(expectedChronicleTitle(1139, locale));
           if (targetDefinitionId === 226)
             expect(html).toContain(
               locale === "de" ? "Codeknacker" : "Codecracker",
@@ -252,8 +269,8 @@ describe("imported expansion presentation", () => {
     for (const side of ["corp", "runner"] as const)
       for (const locale of ["de", "en", "fr"] as const) {
         const html = renderChronicle({ id: 1183, before, after }, side, locale);
-        expect(html).toContain("Encryption Algorithm");
-        expect(html).toContain("Legionnaire");
+        expect(html).toContain(expectedChronicleTitle(1183, locale));
+        expect(html).toContain(expectedChronicleTitle(1126, locale));
       }
   });
 

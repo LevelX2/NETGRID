@@ -649,6 +649,7 @@ export function cleanupEncounterDurationMarkers(
     legalAction,
     host.callbacks?.trashEncounteredCorpIceForCountertrace,
   );
+  delete run.encounterIceProfileCopy;
   delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(

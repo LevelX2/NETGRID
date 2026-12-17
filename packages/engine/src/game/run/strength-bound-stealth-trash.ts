@@ -1,4 +1,6 @@
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -36,6 +38,7 @@ function currentFacts(state: GameState, source: CardInstanceId) {
     !temporary &&
     (!target?.rezzed ||
       !target.faceup ||
+      runnerTrashBlockedInFort(state, iceId) ||
       state.corp.servers.find((s) => s.id === run.attackedServerId)?.ice[
         run.position.iceIndex
       ] !== iceId)
@@ -165,7 +168,11 @@ export function resolveStrengthBoundStealthTrash(
       [],
       undefined,
       f.temporary,
-    )
+    ) ||
+    queueDamageControlIceTrash(state, f.iceId, action, undefined, {
+      temporary: f.temporary,
+      continueEncounterAfterTrash: true,
+    })
   )
     return true;
   if (f.temporary) {

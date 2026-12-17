@@ -3,6 +3,8 @@ import {
   assertRunnerMayTrashCorpCards,
   runnerMayTrashCorpCards,
 } from "../../ability-engine/runner-corp-trash-prohibition";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -499,7 +501,8 @@ export function fullyBrokenPassedIceTrashPostPassActions(
     !runnerMayTrashCorpCards(state) ||
     !run ||
     !targetIceId ||
-    !state.cardInstances[targetIceId]
+    !state.cardInstances[targetIceId] ||
+    runnerTrashBlockedInFort(state, targetIceId)
   )
     return [];
   if (!rezzedInstalledIceIds(state).includes(targetIceId)) return [];
@@ -919,6 +922,7 @@ export function resolveFullyBrokenPassedIceTrash(
     throw new Error("Die Post-Pass-Faehigkeit passt nicht zur Karte.");
   if (
     !targetIceId ||
+    runnerTrashBlockedInFort(state, targetIceId) ||
     run.fullyBrokenPassedIceTrashPendingId !== targetIceId ||
     !run.fullyBrokenIceIds?.includes(targetIceId as CardInstanceId) ||
     !rezzedInstalledIceIds(state).includes(targetIceId as CardInstanceId)
@@ -948,11 +952,21 @@ export function resolveFullyBrokenPassedIceTrash(
     targetIceId as CardInstanceId,
     definitionFor(state, sourceCardId as CardInstanceId).id,
   );
-  if (!suspended)
+  const deferred =
+    !suspended &&
+    queueDamageControlIceTrash(
+      state,
+      targetIceId as CardInstanceId,
+      legalAction,
+    );
+  if (!suspended && !deferred)
     host.callbacks.trashCorpInstalledCard(
       targetIceId as CardInstanceId,
       legalAction,
     );
+  const actuallyTrashed = state.corp.archives.includes(
+    targetIceId as CardInstanceId,
+  );
   const {
     fullyBrokenPassedIceTrashPendingId: _fullyBrokenPassedIceTrashPending,
     ...runWithoutFullyBrokenPassedIceTrashPending
@@ -966,8 +980,8 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceDefinitionId: definitionFor(state, sourceCardId as CardInstanceId).id,
     targetIceDefinitionId: targetDefinitionId,
     rezCostPaid: rezCost,
-    trashedCount: suspended ? 0 : 1,
-    ...(!suspended ? { trashedCardDefinitionId: targetDefinitionId } : {}),
+    trashedCount: actuallyTrashed ? 1 : 0,
+    ...(actuallyTrashed ? { trashedCardDefinitionId: targetDefinitionId } : {}),
     runnerCreditsAfter: state.runner.credits,
     sourceTrashed: true,
     cardImplementationTrashSourceCost: true,
@@ -979,7 +993,7 @@ export function resolveFullyBrokenPassedIceTrash(
     iceId: targetIceId as CardInstanceId,
     paymentAmount: rezCost,
     paid: rezCost > 0,
-    iceTrashed: !suspended,
+    iceTrashed: actuallyTrashed,
     stateChanged: true,
   };
 }

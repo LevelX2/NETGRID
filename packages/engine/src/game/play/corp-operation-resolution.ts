@@ -1,5 +1,19 @@
-import { beginMulticompile, canPlayMulticompile, multicompileOffers, type MulticompileHosts } from "./corp-operation-paid-multicompile";
+import {
+  beginMulticompile,
+  canPlayMulticompile,
+  multicompileOffers,
+  type MulticompileHosts,
+} from "./corp-operation-paid-multicompile";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import {
+  canGrantRunnerCyberPsychosis,
+  grantRunnerCyberPsychosis,
+} from "../turn/runner-cyber-psychosis";
+import {
+  corpTrashableInstalledRunnerResourceIds,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
+import { startRunnerStackRecall } from "./corp-operation-stack-recall";
 import {
   installedIceSwapTargets,
   openInstalledIceSwap,
@@ -163,7 +177,10 @@ export type CorpOperationResolutionHost = {
   };
   zones: {
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
-    returnRunnerTitleCopies?: (cardIds: readonly CardInstanceId[], action: LegalAction) => number;
+    returnRunnerTitleCopies?: (
+      cardIds: readonly CardInstanceId[],
+      action: LegalAction,
+    ) => number;
   };
   damage: {
     resolveDamageOperation: (
@@ -347,7 +364,16 @@ export function canPlayCorpUtilityOperation(
 ): boolean {
   switch (utility.kind) {
     case "pay_for_same_title_hq_install_then_rez":
-      return Boolean(host.operations.multicompile && canPlayMulticompile(host.state, host.operations.multicompile, _definition));
+      return Boolean(
+        host.operations.multicompile &&
+        canPlayMulticompile(
+          host.state,
+          host.operations.multicompile,
+          _definition,
+        ),
+      );
+    case "recall_runner_stack_definition":
+      return host.state.runner.tags > 0;
     case "swap_two_installed_ice_then_optional_rez":
       return installedIceSwapTargets(host.state).length >= utility.targets;
     case "return_installed_runner_title_copies":
@@ -399,6 +425,11 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
+    case "grant_runner_cyber_psychosis":
+      return canGrantRunnerCyberPsychosis(
+        host.state,
+        utility.minimumRunnerTags,
+      );
     case "grant_runner_run_quota":
       return canGrantRunnerRunQuota(
         host.state,
@@ -414,13 +445,8 @@ export function canPlayCorpUtilityOperation(
         host.state.runnerTurnFlags?.runAttemptsLastTurn !== undefined &&
         host.state.runnerTurnFlags.runAttemptsLastTurn >=
           utility.minimumRunsLastTurn &&
-        host.state.runner.rig.resources.filter((id) => {
-          const instance = host.state.cardInstances[id];
-          return (
-            instance?.controller === "runner" &&
-            definitionFor(host.state, id).type === "resource"
-          );
-        }).length >= utility.min
+        corpTrashableInstalledRunnerResourceIds(host.state).length >=
+          utility.min
       );
     case "pay_to_add_partition_counters":
       return partitionCounterTargets(host.state).length > 0;
@@ -451,8 +477,12 @@ export function resolveCorpUtilityOperation(
 ): void {
   switch (utility.kind) {
     case "pay_for_same_title_hq_install_then_rez":
-      if (!host.operations.multicompile) throw Error("multicompile_host_unavailable");
+      if (!host.operations.multicompile)
+        throw Error("multicompile_host_unavailable");
       beginMulticompile(host.state, host.operations.multicompile, legalAction);
+      return;
+    case "recall_runner_stack_definition":
+      startRunnerStackRecall(host.state, legalAction, definition);
       return;
     case "swap_two_installed_ice_then_optional_rez":
       openInstalledIceSwap(
@@ -464,7 +494,13 @@ export function resolveCorpUtilityOperation(
     case "return_installed_runner_title_copies":
       if (!host.zones.returnRunnerTitleCopies)
         throw Error("runner_title_recall_host_missing");
-      resolveRunnerTitleRecall(host.state, definition, legalAction, utility, host.zones.returnRunnerTitleCopies);
+      resolveRunnerTitleRecall(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        host.zones.returnRunnerTitleCopies,
+      );
       return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
@@ -730,6 +766,14 @@ export function resolveCorpUtilityOperation(
       };
       return;
     }
+    case "grant_runner_cyber_psychosis": {
+      grantRunnerCyberPsychosis(
+        host.state,
+        legalAction,
+        definitionFor(host.state, legalAction.source).id,
+      );
+      return;
+    }
     case "grant_runner_run_quota": {
       const sourceDefinitionId = definitionFor(
         host.state,
@@ -940,9 +984,19 @@ export function cardImplementationOperationLegalActions(
     if (!hosts) return [];
     const routes = multicompileOffers(host.state, hosts, cardId, definition);
     if (!routes.length) return [];
-    const result = host.actions.buildLegalAction(host.state, "corp", "play_operation",
-      `${definition.title} spielen`, cardId, [{ clicks: 1, credits: fixedPlayCostCredits(definition) }],
-      { cardId, corpUtilityAbility: utility.kind, multicompileRoutesJson: JSON.stringify(routes) });
+    const result = host.actions.buildLegalAction(
+      host.state,
+      "corp",
+      "play_operation",
+      `${definition.title} spielen`,
+      cardId,
+      [{ clicks: 1, credits: fixedPlayCostCredits(definition) }],
+      {
+        cardId,
+        corpUtilityAbility: utility.kind,
+        multicompileRoutesJson: JSON.stringify(routes),
+      },
+    );
     result.visibility = "private_to_actor";
     return [result];
   }
@@ -1259,6 +1313,35 @@ export function cardImplementationOperationLegalActions(
     throw new Error(
       `${definition.id}: Feste Operation-Kosten fehlen fuer die LegalAction-Projektion.`,
     );
+  if (
+    onPlayCardImplementationEffects(definition).some(
+      (effect) => effect.kind === "negotiated_exchange",
+    )
+  ) {
+    const binding = onPlayAbilityBindingForDefinition(definition);
+    if (!binding) throw Error("negotiated_exchange_capability_missing");
+    const action = host.actions.buildLegalAction(
+      host.state,
+      "corp",
+      "play_operation",
+      `${definition.title} spielen`,
+      cardId,
+      [{ clicks: clickCost, credits: totalCost }],
+      {
+        ...onPlayAbilityBindingPayload(binding),
+        cardId,
+        ...actionCapacityLegalActionPayloadForEffects(
+          binding.ability.effects,
+          "corp",
+        ),
+      },
+    );
+    action.abilityRef = {
+      sourceCardInstanceId: cardId,
+      sourceAbilityId: binding.sourceAbilityId,
+    };
+    return [action];
+  }
   const needsResourceTarget =
     onPlayCardImplementationNeedsLastTurnResourceTarget(definition);
   const advancementDistribution = onPlayCardImplementationEffects(
@@ -1319,6 +1402,7 @@ export function cardImplementationOperationLegalActions(
     ];
   return host.runner
     .runnerLastTurnInstalledResourceIds()
+    .filter((id) => !runnerCorpTrashProhibition(host.state, id, "corp"))
     .map((targetCardId) => {
       return host.actions.buildLegalAction(
         host.state,

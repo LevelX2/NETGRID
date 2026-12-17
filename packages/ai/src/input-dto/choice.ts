@@ -67,6 +67,68 @@ export function sanitizeVisibleChoiceRequest(
     playerViewStateVersion,
     playerViewSide,
   );
+  const agendaOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedAgendaOffer
+      : undefined;
+  if (
+    agendaOffer &&
+    (!Number.isSafeInteger(agendaOffer.targetCount) ||
+      agendaOffer.targetCount < 0 ||
+      agendaOffer.targetCount > 2 ||
+      agendaOffer.knownTargets.length > agendaOffer.targetCount ||
+      agendaOffer.knownTargets.some(
+        (target) =>
+          !isCardDefinitionId(target.definitionId) ||
+          (target.controller !== "corp" && target.controller !== "runner"),
+      ))
+  )
+    throw Error("negotiated_agenda_offer_view_invalid");
+  const exposureOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedExposureOffer
+      : undefined;
+  if (
+    exposureOffer &&
+    (!Number.isSafeInteger(exposureOffer.creditsPerExposure) ||
+      exposureOffer.creditsPerExposure <= 0 ||
+      exposureOffer.positions.length > 5 ||
+      exposureOffer.positions.some(
+        (pos) =>
+          (pos.area !== "root" && pos.area !== "ice") ||
+          !Number.isSafeInteger(pos.index) ||
+          pos.index < 0 ||
+          typeof pos.known !== "boolean" ||
+          !servers.some((server) => server.id === pos.serverId),
+      ))
+  )
+    throw Error("negotiated_exposure_offer_view_invalid");
+  const virusOffer =
+    choice.source === "card_effect.negotiated_exchange.response" &&
+    choice.side === playerViewSide &&
+    choice.stateVersion === playerViewStateVersion
+      ? choice.negotiatedVirusOffer
+      : undefined;
+  if (
+    virusOffer &&
+    (!Number.isSafeInteger(virusOffer.price) ||
+      virusOffer.price < 0 ||
+      virusOffer.counters.length > 3 ||
+      virusOffer.counters.some(
+        (counter) =>
+          !Number.isSafeInteger(counter.mandatoryDrawReduction) ||
+          counter.mandatoryDrawReduction < 0 ||
+          (counter.scope.kind === "side"
+            ? counter.scope.side !== "corp"
+            : counter.scope.kind !== "server" &&
+              counter.scope.kind !== "installed_corp_card"),
+      ))
+  )
+    throw Error("negotiated_virus_offer_view_invalid");
   const candidatePayment = choice.traceCorpPayment;
   const iceRezPayment =
     playerViewSide === "corp" &&
@@ -109,6 +171,45 @@ export function sanitizeVisibleChoiceRequest(
     choiceId: choice.choiceId,
     side: choice.side,
     source: choice.source,
+    ...(virusOffer
+      ? {
+          negotiatedVirusOffer: {
+            price: virusOffer.price,
+            counters: virusOffer.counters.map(
+              ({ type, scope, mandatoryDrawReduction }) => ({
+                type,
+                scope: { ...scope },
+                mandatoryDrawReduction,
+              }),
+            ),
+          },
+        }
+      : {}),
+    ...(exposureOffer
+      ? {
+          negotiatedExposureOffer: {
+            creditsPerExposure: exposureOffer.creditsPerExposure,
+            positions: exposureOffer.positions.map(
+              ({ serverId, area, index, known }) => ({
+                serverId,
+                area,
+                index,
+                known,
+              }),
+            ),
+          },
+        }
+      : {}),
+    ...(agendaOffer
+      ? {
+          negotiatedAgendaOffer: {
+            targetCount: agendaOffer.targetCount,
+            knownTargets: agendaOffer.knownTargets.map(
+              ({ definitionId, controller }) => ({ definitionId, controller }),
+            ),
+          },
+        }
+      : {}),
     ...(choice.resolutionKind === "corp_credit_gain_allocation" &&
     playerViewSide === "corp" &&
     choice.side === "corp" &&
@@ -191,6 +292,30 @@ export function sanitizeVisibleChoiceRequest(
           optionKind: paidRoutineKind,
           corpPaidRunDeclineOutcome: declineOutcome,
         };
+      if (
+        choice.source.startsWith("runner_license.free_hardware:") &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "decline"
+      ) {
+        const definition = option.metadata?.licenseFreeHardwareDefinitionId;
+        const price = option.metadata?.licenseFreeHardwarePrintedCost;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          option.id !== `install:${value}` ||
+          !isCardDefinitionId(definition) ||
+          typeof price !== "number" ||
+          !Number.isSafeInteger(price) ||
+          price < 0
+        )
+          throw Error("free_license_hardware_option_binding_invalid");
+        metadata = {
+          ...metadata,
+          licenseFreeHardwareDefinitionId: definition,
+          licenseFreeHardwarePrintedCost: price,
+        };
+      }
       if (
         choice.source === "runner_run_start.scored_tag_toll" &&
         playerViewSide === "runner" &&
@@ -374,6 +499,104 @@ export function sanitizeVisibleChoiceRequest(
             throw Error("multicompile_dto_hq_route_unbound");
           metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
         }
+      }
+      if (
+        choice.source === "scored_agenda.runner_bonus_response" &&
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        option.id !== "pass"
+      ) {
+        const receipt = option.metadata;
+        const resource = ownRig.find(
+          (card) =>
+            card.known &&
+            card.instanceId === value &&
+            card.definitionId === receipt?.sourceDefinitionId,
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          option.id !== `interrupt:${value}` ||
+          !resource ||
+          !receipt ||
+          receipt.amount !== 6 ||
+          !isNonNegativeSafeInteger(receipt.secondaryAmount) ||
+          !isNonNegativeSafeInteger(receipt.creditAmount) ||
+          !isNonNegativeSafeInteger(receipt.scoreBonusOptionalDraw)
+        )
+          throw Error("invalid_scored_agenda_bonus_response_quote");
+        metadata = {
+          ...metadata,
+          sourceDefinitionId: receipt.sourceDefinitionId!,
+          amount: receipt.amount,
+          secondaryAmount: receipt.secondaryAmount,
+          creditAmount: receipt.creditAmount,
+          scoreBonusOptionalDraw: receipt.scoreBonusOptionalDraw,
+        };
+      }
+      if (
+        choice.source === "operation.runner_stack_recall" &&
+        playerViewSide === "corp" &&
+        choice.side === "corp"
+      ) {
+        const copied = option.metadata?.amount;
+        const installed = option.metadata?.secondaryAmount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !isCardDefinitionId(value) ||
+          option.id !== `recall:${value}` ||
+          !isNonNegativeSafeInteger(copied) ||
+          copied < 1 ||
+          !isNonNegativeSafeInteger(installed)
+        )
+          throw Error("invalid_stack_recall_choice_quote");
+        metadata = { ...metadata, amount: copied, secondaryAmount: installed };
+      }
+      if (
+        choice.source === "corp.program_install_software_marker" &&
+        playerViewSide === "corp" && choice.side === "corp" &&
+        option.id === "mark"
+      ) {
+        const definitionId = option.metadata?.targetDefinitionId;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof value !== "string" ||
+          !isCardDefinitionId(definitionId) ||
+          !isNonNegativeSafeInteger(metadata?.creditCost) ||
+          (metadata?.creditCost ?? 0) <= 0
+        )
+          throw Error("corp_software_marker_option_binding_invalid");
+        metadata = { ...metadata, targetDefinitionId: definitionId };
+      }
+      if (
+        (choice.source.startsWith("corp.damage_control.") ||
+          choice.source === "corp.install_hq_in_sequence") &&
+        playerViewSide === choice.side &&
+        choice.stateVersion === playerViewStateVersion
+      ) {
+        const m = option.metadata;
+        if (m)
+          metadata = {
+            ...metadata,
+            ...(isNonNegativeSafeInteger(m.amount) ? { amount: m.amount } : {}),
+            ...(isNonNegativeSafeInteger(m.secondaryAmount)
+              ? { secondaryAmount: m.secondaryAmount }
+              : {}),
+            ...(isNonNegativeSafeInteger(m.creditCost)
+              ? { creditCost: m.creditCost }
+              : {}),
+            ...(typeof m.optionKind === "string"
+              ? { optionKind: m.optionKind }
+              : {}),
+            ...(isCardDefinitionId(m.targetDefinitionId)
+              ? { targetDefinitionId: m.targetDefinitionId }
+              : {}),
+            ...(typeof m.targetServerId === "string" &&
+            (m.targetServerId === "new_remote" ||
+              servers.some((s) => s.id === m.targetServerId))
+              ? { targetServerId: m.targetServerId }
+              : {}),
+          };
       }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {

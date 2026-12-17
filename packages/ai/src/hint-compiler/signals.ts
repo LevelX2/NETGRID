@@ -32,6 +32,11 @@ export function derivedFunctionSignals(
     )
   )
     signals.add("run.break_cost_penalty");
+  if (engine.corpFortLastIceLoop) signals.add("ice.future_pressure");
+  if (engine.corpEncounterRdExchange) signals.add("ice.future_pressure");
+  if (engine.corpEncounterProfileCopy) signals.add("ice.future_pressure");
+  if (engine.corpFortTrashProtection) signals.add("ice.future_pressure");
+  if (engine.runnerCentralPileShunt) signals.add(engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq");
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {
     signals.add("economy.corp_credit_burst");
@@ -81,7 +86,10 @@ export function derivedFunctionSignals(
         signals.add("damage.payoff");
       } else signals.add(`corp_ice.${subroutine.damageType}_damage`);
     }
-    if (subroutine.kind === "end_the_run") {
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    ) {
       signals.add("corp_ice.end_run");
       signals.add("ice.etr");
     }
@@ -701,7 +709,12 @@ export function derivedFunctionSignals(
       signals.add("setup.memory");
     if (engine.hostedProgramCapacity !== undefined)
       signals.add("setup.program_host");
-    if (engine.modifiers?.some((modifier) => modifier.kind === "hand_size"))
+    if (
+      engine.modifiers?.some(
+        (modifier) =>
+          modifier.kind === "hand_size" && modifier.operation !== "decrease",
+      )
+    )
       signals.add("setup.hand_size");
     if (engine.restrictedHostedCreditSource !== undefined) {
       if (engine.restrictedHostedCreditSource.refresh)

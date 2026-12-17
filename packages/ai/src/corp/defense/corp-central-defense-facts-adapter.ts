@@ -43,7 +43,7 @@ export function corpCurrentRunAccessServerId(
 ): string | undefined {
   const run = input.playerView.run;
   return run
-    ? (run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId)
+    ? (run.breach?.pileServerId ?? run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId)
     : undefined;
 }
 

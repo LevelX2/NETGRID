@@ -1,6 +1,12 @@
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
+import { runnerCyberPsychosisRemovalActions } from "./runner-cyber-psychosis";
+import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
+import {
+  runnerHeapTopPlayBinding,
+  isPlayedRunnerPrepSource,
+} from "../play/runner-heap-top-play";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
@@ -636,6 +642,8 @@ export function buildRunnerMainActions(
   }
   if (hasClicks) {
     actions.push(...runnerRunQuotaRemovalActions(state, action));
+    actions.push(...runnerCyberPsychosisRemovalActions(state, action));
+    actions.push(...murphyCounterRemovalActions(state, action));
     actions.push(
       ...ripCounterRemovalActions(
         state,
@@ -805,16 +813,29 @@ export function buildRunnerMainActions(
           ),
         );
     }
-  for (const id of state.runner.grip) {
+  const heapPlay = hasClicks ? runnerHeapTopPlayBinding(state) : undefined;
+  for (const id of [
+    ...state.runner.grip,
+    ...(heapPlay ? [heapPlay.cardId] : []),
+  ]) {
+    const fromHeap = id === heapPlay?.cardId;
     const definition = definitionFor(state, id);
     actions.push(
       ...buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
+        ...(fromHeap ? { from: "heap" as const } : {}),
         availableProgramCredits: availableProgramCredits(),
         availableCostPenaltyCredits: availableCostPenaltyCredits(),
       }),
     );
-    actions.push(...buildRunnerGripHardwareInstallActions(host, id, true));
+    actions.push(
+      ...buildRunnerGripHardwareInstallActions(
+        host,
+        id,
+        true,
+        fromHeap ? "heap_top" : "grip",
+      ),
+    );
     if (
       hasClicks &&
       definition.type === "resource" &&
@@ -1252,6 +1273,7 @@ export function buildRunnerMainActions(
             ),
           );
           if (
+            !fromHeap &&
             onPlaySourceDisposition?.kind ===
               "return_to_grip_instead_of_trash" &&
             onPlaySourceDisposition.decisionTiming === "when_played" &&
@@ -1291,6 +1313,28 @@ export function buildRunnerMainActions(
             );
           }
         }
+      }
+    }
+  }
+  if (heapPlay) {
+    for (const a of actions) {
+      if (
+        (a.type === "install_card" || a.type === "play_event") &&
+        a.source === heapPlay.cardId
+      ) {
+        a.payload = {
+          ...a.payload,
+          runnerHeapTopPlayGrantSourceId: heapPlay.source.instanceId,
+          runnerHeapTopPlayGrantDefinitionId: heapPlay.source.definitionId,
+        };
+        a.targetRequirements = a.targetRequirements.map((target) =>
+          target.kind === "card" &&
+          target.zoneScope?.length === 1 &&
+          target.zoneScope[0] === "runner.grip" &&
+          (a.type === "install_card" || target.id === "sourceCard")
+            ? { ...target, zoneScope: ["runner.heap"] }
+            : target,
+        );
       }
     }
   }
@@ -1683,7 +1727,15 @@ function uniqueOptionalRunOnPlayOwnerDefinitionId(
 ): CardDefinitionId {
   const definitionIds = [
     ...new Set(
-      state.runner.heap
+      [
+        ...state.runner.heap,
+        ...(state.specialZones?.removedFromGame ?? []).filter(
+          (id) =>
+            isPlayedRunnerPrepSource(state, id) &&
+            state.cardInstances[id]?.playedFromHeapTurnSerial ===
+              state.turnSerial,
+        ),
+      ]
         .map(
           (cardId) =>
             host.cards.definitionFor(state, cardId).id as CardDefinitionId,

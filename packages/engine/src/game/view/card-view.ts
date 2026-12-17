@@ -1,4 +1,5 @@
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 export {
   isConcealedRunnerResource,
@@ -1122,6 +1123,22 @@ function specialCounterDisplays(
         usageHint,
       }),
     ),
+    ...singleCounterDisplay(counters.murphy, {
+      id: "murphy",
+      displayKind: "generic_counter",
+      label: "Murphy-Marker",
+      ariaLabelName: "Murphy-Marker",
+      counterType: "murphy",
+      usageHint: "status_marker",
+    }),
+    ...singleCounterDisplay(counters.software, {
+      id: "software",
+      displayKind: "generic_counter",
+      label: "Softwaremarker",
+      ariaLabelName: "Softwaremarker",
+      counterType: "software",
+      usageHint: "status_marker",
+    }),
     ...singleCounterDisplay(counters.rip, {
       id: "rip",
       displayKind: "generic_counter",
@@ -1691,7 +1708,8 @@ export function agendaPoints(state: GameState, side: Side): number {
   );
   return side === "corp"
     ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints;
+    : scoredPoints +
+        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
 }
 
 function agendaPointsForScoredCard(
@@ -1928,6 +1946,8 @@ function effectiveSubtypesForCard(
   cardId: CardInstanceId,
   definition = definitionFor(state, cardId),
 ): string[] {
+  const copied = copiedEncounterIceSubtypes(state, cardId);
+  if (copied) return copied;
   return stableSubtypeList(
     projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
   );

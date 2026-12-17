@@ -8,6 +8,15 @@ wurden nicht eingesehen. Die Illustrationen sind neu erzeugte native
 Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 **Lokaler Vollkartensatz durch Codex ausstehend.**
 
+
+Nach der unabhängigen Integration von Paket 1 wurde dieser Arbeitsbranch
+mit `origin/main` (`01a67aa3fe9f7a5da70b8ebcd36f55e7beaadea5`) abgeglichen.
+Die dort bereits aktiven 45 zweisprachigen Chrysalid-Familien und
+die bestehenden RIP-Vollkarten wurden unverändert übernommen. Die neuen
+Abbildungen bleiben reine Bildquellen. Bestehende Zufallszwecke behalten
+ihre Wire-IDs; die neuen Würfelzwecke für Deus/Sprachbox verwenden
+separate IDs 79 und 80.
+
 ## Gruppe 1 · Begegnung, Bruch und Rez
 
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |

@@ -1,4 +1,5 @@
 import { beginRunnerDeckHostSwitch } from "../install/runner-deck-host-switch";
+import { resolveHiddenSubroutinePrevention } from "../run/hidden-subroutine-prevention";
 import { resolveStrengthBoundStealthTrash } from "../run/strength-bound-stealth-trash";
 import {
   runnerCurrentEncounterBreakerStrength,
@@ -110,6 +111,7 @@ export type PerformActionExecutionHost = {
     continueRun: (legalAction: LegalAction) => void;
     resolveStrengthBoundStealthTrash?: (legalAction: LegalAction) => boolean;
     resolveStrengthBoundBypass?: (legalAction: LegalAction) => boolean;
+    resolveHiddenSubroutinePrevention?: (legalAction: LegalAction) => boolean;
   };
   rez: {
     handleRezActionExecution: (legalAction: LegalAction) => void;
@@ -342,6 +344,7 @@ export function createPerformActionExecutorFromDependencies(
           continueRun: (a) => dependencies.run.continueRun(state, a),
         });
       },
+      resolveHiddenSubroutinePrevention: (action) => resolveHiddenSubroutinePrevention(state, action),
       resolveStrengthBoundBypass: (action) =>
         resolveStrengthBoundBypass(state, action, (next) =>
           dependencies.run.continueRun(state, next),
@@ -448,6 +451,7 @@ export function performAction(
       return;
     case "trigger_ability":
       if (host.run.resolveStrengthBoundBypass?.(legalAction)) return;
+      if (host.run.resolveHiddenSubroutinePrevention?.(legalAction)) return;
       if (host.run.resolveStrengthBoundStealthTrash?.(legalAction)) return;
       host.abilities.handleTriggerAbilityExecution(legalAction);
       return;

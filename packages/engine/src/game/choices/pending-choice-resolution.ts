@@ -3,6 +3,8 @@ import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
 import { INSTALLED_ICE_TRASH_PROTECTION } from "../run/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
+import { RESOURCE_CONTROL_DISCARD_SOURCE } from "../corp/resource-control-draw";
+import { CORP_PROGRAM_INSTALL_MARKER, resolveCorpProgramInstallMarker } from "../install/corp-program-install-marker";
 import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
 import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
 import {
@@ -35,6 +37,7 @@ import {
 } from "../install/runner-rd-trash-license";
 import {
   isRunnerLicenseTrashChoice,
+  isRunnerLicenseHardwareInstallChoice,
   resolveRunnerLicenseTrashChoice,
 } from "../install/runner-license-trash";
 import { CORP_RUN_START_COUNTER_REZ } from "../run/corp-run-start-counter-rez";
@@ -236,6 +239,11 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
+  if (state.pendingChoice?.source === CORP_PROGRAM_INSTALL_MARKER) {
+    resolveCorpProgramInstallMarker(state, legalAction, playerAction);
+    return;
+  }
+
   if (
     state.pendingChoice?.source === INSTALLED_ICE_SWAP_SOURCE ||
     state.pendingChoice?.source === SWAPPED_ICE_OPTIONAL_REZ_SOURCE
@@ -922,6 +930,7 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
+    state.pendingChoice.source.startsWith(RESOURCE_CONTROL_DISCARD_SOURCE) ||
     state.pendingChoice.source.startsWith("runner_draw.draw_tax:") ||
     state.pendingChoice.source.startsWith("runner_draw.draw_tax_rez:")
   ) {
@@ -1224,6 +1233,7 @@ function resolvePendingChoiceDomain(
   }
   if (
     state.pendingChoice.source.startsWith("rip.access_mark:") ||
+    state.pendingChoice.source.startsWith("murphy.access_mark:") ||
     state.pendingChoice.source.startsWith("proteus.return_runner_programs") ||
     state.pendingChoice.source.startsWith("classic.shock_treatment_programs")
   ) {
@@ -1268,6 +1278,16 @@ function resolvePendingChoiceDomain(
   }
   if (isLicenseArchivesShuffleChoice(state.pendingChoice.source)) {
     resolveLicenseArchivesShuffle(state, legalAction, playerAction);
+    return;
+  }
+  if (isRunnerLicenseHardwareInstallChoice(state.pendingChoice.source)) {
+    if (!host.runner.resolveRunnerLicenseHardwareInstallChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.runner.resolveRunnerLicenseHardwareInstallChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (isRunnerLicenseTrashChoice(state.pendingChoice.source)) {

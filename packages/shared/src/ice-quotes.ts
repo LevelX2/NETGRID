@@ -31,6 +31,8 @@ export type VisibleEffectiveSubroutine = {
   traceLimit?: number;
   /** Public surcharge for breaking this specific effective subroutine. */
   additionalBreakCost?: number;
+  /** This routine can still resolve or be prevented, but cannot be broken. */
+  runnerBreakProhibited?: true;
   runFutureStrengthCancelPaymentAmount?: number;
   traceSuccessEffect?: TraceSuccessEffect;
   deflectorTarget?: "archives" | "any_data_fort" | "subsidiary_data_fort";

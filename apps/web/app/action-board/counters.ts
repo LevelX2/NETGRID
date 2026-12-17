@@ -66,12 +66,16 @@ export function counterDisplayBadgeView(
     ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
     : display.counterType === "breaker_strength_penalty"
       ? actionPresentationText(locale, "counterStrengthPenalty")
-      : display.label;
+      : display.counterType === "software"
+        ? actionPresentationText(locale, "counterSoftwareMarker")
+        : display.counterType === "murphy"
+          ? actionPresentationText(locale, "counterMurphyMarker")
+          : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
     ariaLabel:
-      maintenancePool || display.counterType === "breaker_strength_penalty"
+      maintenancePool || display.counterType === "breaker_strength_penalty" || display.counterType === "software" || display.counterType === "murphy"
         ? `${amount} ${label}`
         : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,

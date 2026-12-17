@@ -1,3 +1,7 @@
+import { resolveRunnerCyberPsychosisRemoval } from "../turn/runner-cyber-psychosis";
+import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
+import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { executeVisibleRezzedIceKeywordChoice } from "../run/visible-rezzed-ice-keyword-choice";
 import { executePassedIceSubtypeConversion } from "../run/passed-ice-subtype-conversion";
 import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
@@ -149,6 +153,45 @@ export function handleTriggerAbilityExecution(
     host.resolveRootSupportAction(legalAction);
     return handled(legalAction);
   }
+  if (legalAction.payload?.corpAbility === "trash_software_marked_program") {
+    const source = legalAction.source;
+    const target = legalAction.payload.targetCardId;
+    if (legalAction.side !== "corp" || !source || typeof target !== "string")
+      throw Error("corp_software_marker_trash_unbound");
+    const quote = quoteCorpProgramInstallMarkerTrash(state, source, target);
+    if (!quote || runnerCorpTrashProhibition(state, target, "corp") ||
+        legalAction.abilityRef?.sourceCardInstanceId !== source ||
+        legalAction.abilityRef.sourceAbilityId !== quote.sourceAbilityId ||
+        legalAction.payload.targetCardDefinitionId !== quote.targetDefinitionId)
+      throw Error("corp_software_marker_trash_target_changed");
+    for (let n = 0; n < quote.cost.clicks; n++)
+      host.actions.spendClick(state, "corp");
+    host.credits.spend(state, "corp", quote.cost.credits);
+    const opened = host.runner.openInstalledTrashPreventionWindow(
+      state, legalAction, [target], `corp_trash_software_marked_program:${quote.sourceDefinitionId}`,
+    );
+    if (!opened) host.runner.trashInstalledCardToHeap(state, target, legalAction);
+    const trashed = !opened && state.runner.heap.includes(target);
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `corp_software_marker_trash:${target}`,
+        kind: "trash_card",
+        reason: opened ? "corp_software_marker_trash_offered" : "corp_software_marker_trash_resolved",
+        side: "corp",
+        visibility: "public",
+        sourceDefinitionId: quote.sourceDefinitionId,
+        sourceTitle: host.cards.definitionFor(state, source).title,
+        targetCardDefinitionId: quote.targetDefinitionId,
+        cardDefinitionId: quote.targetDefinitionId,
+        cardTitle: host.cards.definitionFor(state, target).title,
+        paidCredits: quote.cost.credits,
+        amount: quote.cost.clicks,
+        cardsTrashed: trashed ? 1 : 0,
+      },
+    ];
+    return handled(legalAction);
+  }
   if (
     legalAction.payload?.runnerUtilityAbility ===
     "convert_just_passed_ice_subtype"
@@ -210,6 +253,11 @@ export function handleTriggerAbilityExecution(
       runnerCreditCost,
     );
   }
+  if (legalAction.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
+    resolveRunnerCyberPsychosisRemoval(state, legalAction, () => host.actions.spendClick(state, "runner"),
+      (target) => host.runner.trashInstalledCardToHeap(state, target, legalAction));
+    return handled(legalAction);
+  }
   if (legalAction.payload?.runnerAbility === "remove_runner_run_quota") {
     resolveRunnerRunQuotaRemoval(
       state,
@@ -226,6 +274,14 @@ export function handleTriggerAbilityExecution(
       legalAction,
       host.actions.spendClick,
       host.credits.spend,
+    );
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.runnerAbility === "remove_program_murphy_counter") {
+    resolveMurphyCounterRemoval(
+      state, legalAction,
+      () => host.actions.spendClick(state, "runner"),
+      (amount) => host.credits.spend(state, "runner", amount),
     );
     return handled(legalAction);
   }

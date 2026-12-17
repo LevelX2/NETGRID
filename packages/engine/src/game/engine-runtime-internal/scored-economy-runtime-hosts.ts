@@ -748,6 +748,26 @@ export function createScoredEconomyRuntimeHosts(
       state,
       ...(legalAction ? { legalAction } : {}),
       ...(playerAction ? { playerAction } : {}),
+      continueScoreWithAction: (action) => scoredAgendaFlowHost(state, action),
+      runnerResponse: {
+        availableHiddenResources: () =>
+          state.runner.rig.resources.filter((id) => {
+            const card = state.cardInstances[id];
+            return (
+              card &&
+              !card.faceup &&
+              !card.maintenance &&
+              card.controller === "runner" &&
+              deps.cardHasSubtype(definitionFor(state, id), "hidden")
+            );
+          }),
+        spendCredits: (amount) => spendCredits(state, "runner", amount),
+        availableCredits: () => state.runner.credits,
+        trashSource: (id, action) => {
+          deps.trashRunnerInstalledCardToHeap(state, id, action, "runner");
+          return state.runner.heap.includes(id);
+        },
+      },
       cards: {
         definitionFor: (cardId) => definitionFor(state, cardId),
         mustInstance: (cardId) => mustInstance(state.cardInstances, cardId),

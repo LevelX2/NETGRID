@@ -1,3 +1,4 @@
+import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
 import {
   totalPublicRunnerIcebreakerCounters,
   visibleRunnerIcebreaker,
@@ -325,6 +326,7 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(breakRestrictedByRunnerResources(source.state, subroutine) ? { runnerBreakProhibited: true as const } : {}),
     ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
       ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
       : {}),

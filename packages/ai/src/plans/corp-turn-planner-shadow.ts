@@ -736,7 +736,23 @@ export function prepareCorpTurnPlanner(params: {
               o.head.candidateId === l.steps[0]?.candidateId,
           ),
       );
-      if (!line) return [];
+      const review = params.strategyRequest?.plan?.installation;
+      if (!line) {
+        if (review && review.action === frame.actionId) {
+          const candidate = source.offers.find(
+            (o) => o.head.currentBinding.actionId === review.action,
+          );
+          review.stage = candidate ? "search" : "route";
+          review.reason = candidate
+            ? (search.pruneEvents.find(
+                (e) =>
+                  e.candidateId === candidate.head.candidateId &&
+                  !e.prefixLineId,
+              )?.reasonCode ?? "no_root_line")
+            : "owner_without_admitted_head";
+        }
+        return [];
+      }
       if (branch.coverage.status !== "pass")
         throw Error("corp_strategy:unclassified_defense_frame");
       return [
@@ -1122,7 +1138,10 @@ export function prepareCorpTurnPlanner(params: {
             )
               return false;
             if (!compared)
-              return heads.some((h) => h.currentBinding.actionId === planned);
+              return (
+                heads.some((h) => h.currentBinding.actionId === planned) ||
+                params.strategyRequest?.plan?.installation?.action === planned
+              );
             const c = strategyProbe?.search?.strategicChoice;
             const reopen =
               !!c &&

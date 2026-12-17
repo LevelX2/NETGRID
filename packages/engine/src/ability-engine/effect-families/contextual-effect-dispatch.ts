@@ -9,12 +9,15 @@ import { executeResourceCostLinkEffect } from "./resource-cost-link-effects";
 import { executeRunSequenceEffect } from "./run-sequence-effects";
 import { executeSearchRunEffect } from "./search-run-effects";
 
+import { executeNegotiatedExchange } from "./negotiated-exchange-effect";
+
 export function executeContextualEffect(input: CardEffectFamilyInput): void {
   if (
     executeEncounterTraceMovementEffect(input) ||
     executeAgendaHandDisruptionEffect(input) ||
     executeCardInstallationEffect(input) ||
     executeRunSequenceEffect(input) ||
+    executeNegotiatedExchange(input) ||
     executeHiddenInformationEffect(input) ||
     executeSearchRunEffect(input) ||
     executeHiddenZoneResourceEffect(input) ||

@@ -640,6 +640,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.callbacks.finishRun(state, successful, legalAction),
         continueRun: (legalAction) => continueRun(state, legalAction),
         rollDie: (purpose) => host.rng.rollDie(state, purpose),
+        trashIceForRdExchange: (id) => host.zones.trashCorpInstalledCardToArchives(state, id),
       },
     };
   }
@@ -1310,7 +1311,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         findPreAccessTopRdReorderSource: (run) => {
           if (run.preAccessTopRdReorderResolved) return undefined;
           const accessServerId =
-            run.accessServerOverride ?? run.attackedServerId;
+            run.centralPileShunt?.to ?? run.accessServerOverride ?? run.attackedServerId;
           if (accessServerId !== "rd") return undefined;
           return host.cards
             .runnerInstalledCardIds(state)

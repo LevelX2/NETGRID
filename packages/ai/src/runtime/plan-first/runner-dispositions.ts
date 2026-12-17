@@ -467,6 +467,11 @@ export function runnerActionDispositions(
     );
     if (
       unconcreteDevelopment &&
+      candidate.actionId !== domain.defense.negotiatedInitiatorActionId &&
+      candidate.actionId !== domain.defense.agendaScoreLicenseInstallActionId &&
+      candidate.actionId !== domain.defense.scoreBonusInstallActionId &&
+      candidate.actionId !== domain.defense.trashShieldInstallActionId &&
+      candidate.actionId !== domain.defense.ripCounterShieldInstallActionId &&
       !cardDevelopmentOwnsActionRoute &&
       !delegatedFundingActionIds.has(candidate.actionId) &&
       !coverageOwnedActionIds.has(candidate.actionId) &&
@@ -920,6 +925,21 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
+    ...(domain.defense.trashShieldInstallActionId
+      ? [domain.defense.trashShieldInstallActionId]
+      : []),
+    ...(domain.defense.ripCounterShieldInstallActionId
+      ? [domain.defense.ripCounterShieldInstallActionId]
+      : []),
+    ...(domain.defense.scoreBonusInstallActionId
+      ? [domain.defense.scoreBonusInstallActionId]
+      : []),
+    ...(domain.defense.agendaScoreLicenseInstallActionId
+      ? [domain.defense.agendaScoreLicenseInstallActionId]
+      : []),
+    ...(domain.defense.negotiatedInitiatorActionId
+      ? [domain.defense.negotiatedInitiatorActionId]
+      : []),
     ...admittedCampaignPreparationActionIds,
     ...runnerDefenseCurrentHeadActionIds({
       input,

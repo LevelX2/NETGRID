@@ -77,6 +77,14 @@ export type GameState = {
     }>;
     response?: { resumeSide: Side; choiceId: string };
   };
+  /** Engine-private reactions ordered by the actual Runner trash events. */
+  corpHqInstallSequence?: {
+    sourceId: CardInstanceId;
+    installedIds: CardInstanceId[];
+    remaining: number;
+    localDie?: { serverId: Exclude<import("./server-ids").ServerId, "new_remote">; roll?: 1 | 2 };
+  };
+  damageControlReactions?: import("./damage-control").DamageControlReaction[];
   pendingRunnerHackCounterDecay?: number;
   /** Captured pass effect: source departure never cancels its pending result. */
   strengthCounterTransfer?: {
@@ -186,6 +194,8 @@ export type GameState = {
   };
   /** First actual damage event, including turns without an active reward source. */
   firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
+  /** Private engine history for cards that distinguish the first point by damage type. */
+  runnerFirstTakenDamagePoints?: { turnSerial: number; types: DamageType[] };
   pendingFirstDamageRewards?: {
     turnSerial: number;
     damageId: string;
@@ -560,12 +570,25 @@ export type GameState = {
       paidCredits?: number;
     };
   };
+  pendingMurphyProgramChecks?: Array<{
+    programId: CardInstanceId;
+    programDefinitionId: CardDefinitionId;
+    markerCount: number;
+    paidAtStateVersion: number;
+  }>;
+  pendingCorpProgramInstallMarkers?: Array<{
+    programId: CardInstanceId;
+    programDefinitionId: CardDefinitionId;
+    sources: CardInstanceId[];
+    resumeSide?: Side;
+  }>;
   pendingRunEndTrashContinuation?: {
     runId: RunId;
     deferActionDebtConsumption: boolean;
     remainingSourceCardIds: CardInstanceId[];
     activeSourceCardId?: CardInstanceId;
     activeSourceDefinitionId?: CardDefinitionId;
+    activeRipThresholdCount?: number;
     effectCount: number;
     preventedOrReplacedCount: number;
     trashedDefinitionIds: CardDefinitionId[];
@@ -645,6 +668,7 @@ export type GameState = {
   pendingCardEffectDrawContinuation?: CardEffectDrawContinuation;
   pendingCardEffectDiscardContinuation?: CardEffectDiscardContinuation;
   runnerDrawSequence?: RunnerDrawSequence;
+  resourceControlDrawReceipts?: import("./events").ResolvedGameEffect[];
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
   /** Cancelled on the first departure, even if the same physical card is installed again. */
@@ -790,6 +814,8 @@ export type GameState = {
     createdAtStateVersion: number;
   };
   corpBonusAgendaPoints?: number;
+  /** Agenda points received by transfer, not attached to any scored card. */
+  runnerBonusAgendaPoints?: number;
   identityAbilityUsage?: Partial<
     Record<
       Side,
@@ -934,6 +960,7 @@ export type GameState = {
   >;
   /** Persistent Runner status, independent of the operation's current zone. */
   runnerRunQuota?: { sourceDefinitionId: CardDefinitionId; markers: number };
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   purgeableRunnerVirusCounters?: PurgeableRunnerVirusCounterState;
   corpRunnerVirusCounterPreventionCharges?: number;
   corpActionDebt?: CorpActionDebtState;

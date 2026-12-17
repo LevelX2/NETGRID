@@ -12,6 +12,13 @@ export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (
+    legalAction.type === "resolve_choice" &&
+    legalAction.side === "runner" &&
+    typeof legalAction.payload?.corpDeferredScoreBonus === "number" &&
+    legalAction.payload.corpDeferredScoreBonus > 0
+  )
+    context.corpDeferredScoreBonus = legalAction.payload.corpDeferredScoreBonus;
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
@@ -1095,6 +1102,14 @@ export function applyPublicCardAbilityContext(
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
   if (
+    typeof legalAction.payload?.runnerHeapTopPlayGrantDefinitionId === "number"
+  ) {
+    context.runnerHeapTopPlayGrantDefinitionId =
+      legalAction.payload.runnerHeapTopPlayGrantDefinitionId;
+    if (legalAction.payload.runnerHeapTopPrepRemoved === true)
+      context.runnerHeapTopPrepRemoved = true;
+  }
+  if (
     typeof legalAction.payload?.corpTrashedLicenseSourceDefinitionId ===
     "number"
   )
@@ -1108,6 +1123,8 @@ export function applyPublicCardAbilityContext(
       "licenseBreakerTrashDecision",
       "licenseBreakerTrashAppliedCount",
       "licenseBreakerTrashedDefinitionIds",
+      "licenseFreeHardwareInstallDecision",
+      "licenseFreeHardwareInstalledDefinitionId",
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];

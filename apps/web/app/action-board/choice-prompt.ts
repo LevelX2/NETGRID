@@ -131,10 +131,21 @@ export function choicePromptPresentationLabel(
   )
     return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
+    case "resource_control_discard":
+      return actionPresentationText(locale, "choiceResourceControlDiscard");
+    case "murphy_program_counter_target":
+      return actionPresentationText(locale, "choiceMurphyProgramCounterTarget");
+    case "corp_program_install_software_marker":
+      return actionPresentationText(locale, "choiceProgramSoftwareMarkPrompt");
     case "runner_license_archives_shuffle":
       return actionPresentationText(
         locale,
         "choicePromptLicenseArchivesShuffle",
+      );
+    case "runner_license_hardware_install":
+      return actionPresentationText(
+        locale,
+        "choicePromptLicenseHardwareInstall",
       );
     case "runner_license_breaker_trash":
       return actionPresentationText(locale, "choicePromptLicenseBreakerTrash");
@@ -215,6 +226,68 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptHqOperationReview", {
         count: choice.maxSelections,
       });
+    case "negotiated_exchange_amount":
+      return actionPresentationText(locale, "choicePromptNegotiationAmount");
+    case "negotiated_exchange_scored_amount":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationScoredAmount",
+      );
+    case "negotiated_exchange_publicity_amount":
+    case "negotiated_exchange_virus_amount":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationVirusPrice",
+      );
+    case "negotiated_exchange_virus_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationVirusTargets",
+      );
+    case "negotiated_exchange_exposure_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationExposureTargets",
+      );
+    case "negotiated_exchange_agenda_targets":
+      return actionPresentationText(
+        locale,
+        "choicePromptNegotiationAgendaTargets",
+      );
+    case "negotiated_exchange_targets":
+      return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "damage_control_virus_choice":
+      return actionPresentationText(locale, "choicePromptDamageControlVirus");
+    case "damage_control_ice_trash":
+      return actionPresentationText(locale, "choicePromptDamageControlIce");
+    case "damage_control_bad_publicity":
+      return actionPresentationText(
+        locale,
+        "choicePromptDamageControlPublicity",
+      );
+    case "local_install_then_die_install":
+      return actionPresentationText(locale, "choicePromptLocalInstallDie");
+    case "local_install_then_die_advance":
+      return actionPresentationText(locale, "choicePromptLocalDieAdvance");
+    case "corp_install_hq_in_sequence":
+      return actionPresentationText(
+        locale,
+        "choicePromptDamageControlInstall",
+        {
+          remaining: choice.options[0]?.metadata?.amount ?? 0,
+        },
+      );
+    case "runner_stack_recall":
+      return actionPresentationText(locale, "choicePromptStackRecall");
+    case "scored_agenda_runner_response":
+      return actionPresentationText(locale, "choicePromptScoreBonusResponse");
+    case "negotiated_exchange_scored_response":
+    case "negotiated_exchange_publicity_response":
+    case "negotiated_exchange_virus_response":
+    case "negotiated_exchange_exposure_response":
+    case "negotiated_exchange_agenda_response":
+    case "negotiated_exchange_response":
+      return actionPresentationText(locale, "choicePromptNegotiationResponse");
     case "matched_runner_hand_discard":
       return actionPresentationText(
         locale,
@@ -470,6 +543,8 @@ export function choicePromptPresentationLabel(
         "choicePromptNormalMaintenanceDraw",
         { amount: normalMaintenanceDrawAmount(choice) },
       );
+    case "encounter_profile_copy":
+      return actionPresentationText(locale, "choicePromptEncounterProfileCopy");
     case "encounter_strength_copy":
       return actionPresentationText(locale, "choicePromptEncounterCopy");
     case "encounter_strength_counter":

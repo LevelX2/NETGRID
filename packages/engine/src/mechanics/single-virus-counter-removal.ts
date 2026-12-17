@@ -204,6 +204,7 @@ export function executeSingleVirusCounterRemoval(
   target: Target,
   sourceDefinitionId: number,
   sourceTitle: string,
+  paidCredits: number = action.costs[0]?.credits ?? 0,
 ) {
   target.removeOne();
   const definition =
@@ -233,7 +234,7 @@ export function executeSingleVirusCounterRemoval(
       amount: 1,
       removedCounterAmount: 1,
       remainingCounters: target.count - 1,
-      paidCredits: action.costs[0]?.credits ?? 0,
+      paidCredits,
       counterType: target.type,
       counterMutation: mutation,
     },

@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { installedArchivesRecoveryUtility } from "../hidden-zone/installed-archives-recovery-contract";
 import {
   type CardDefinitionId,
@@ -23,6 +24,47 @@ export const INSTALLED_ICE_TRASH_PROTECTION =
   "corp.installed_ice_trash_protection";
 
 type Attempt = NonNullable<ChoiceRequest["installedIceTrashAttempt"]>;
+
+export type InstalledIceTrashCallbacks = {
+  rez: (id: CardInstanceId, action: LegalAction) => void;
+  trash: (attempt: Attempt, action: LegalAction) => "trashed" | "deferred";
+  complete: (attempt: Attempt, trashed: boolean, action: LegalAction) => void;
+};
+
+/** Resume only after the actual trash outcome has settled (potentially another protection). */
+export function resumeInstalledIceTrashAttempt(
+  state: GameState,
+  receipt: Attempt,
+  trashed: boolean,
+  action: LegalAction,
+  callbacks: InstalledIceTrashCallbacks,
+): void {
+  if (
+    state.pendingChoice ||
+    receipt.turnSerial !== (state.turnSerial ?? 0) ||
+    receipt.actor !== state.activeSide ||
+    receipt.runId !== state.run?.runId ||
+    trashed !== state.corp.archives.includes(receipt.targetId)
+  )
+    throw Error("ice_trash_attempt_continuation_unbound");
+  const ids = receipt.remainingIds.slice();
+  while (ids.length) {
+    const id = ids.shift()!;
+    // Scalper and any newly active fort protection still apply to the real target.
+    if (runnerTrashBlockedInFort(state, id)) continue;
+    const target = attemptTarget(state, id);
+    const next = {
+      ...receipt,
+      remainingIds: ids,
+      targetId: id,
+      serverId: target.server.id,
+      position: target.position,
+    };
+    if (offer(state, next, target, action)) return;
+    if (callbacks.trash(next, action) === "deferred") return;
+  }
+  callbacks.complete(receipt, trashed, action);
+}
 
 function attemptTarget(
   state: GameState,
@@ -225,11 +267,7 @@ export function resolveInstalledIceTrashAttempt(
   state: GameState,
   action: LegalAction,
   player: PlayerAction,
-  callbacks: {
-    rez: (id: CardInstanceId, action: LegalAction) => void;
-    trash: (id: CardInstanceId, action: LegalAction, temporary?: true) => void;
-    complete: (attempt: Attempt, trashed: boolean, action: LegalAction) => void;
-  },
+  callbacks: InstalledIceTrashCallbacks,
 ) {
   const choice = state.pendingChoice;
   const receipt = choice?.installedIceTrashAttempt;
@@ -271,30 +309,8 @@ export function resolveInstalledIceTrashAttempt(
   const sourceId = current?.metadata?.sourceCardInstanceId;
   const sourceDefinition = current?.metadata?.sourceDefinitionId;
   const cost = current?.metadata?.amount;
-  const complete = (trashed: boolean) => {
-    const ids = receipt.remainingIds.slice();
-    while (ids.length) {
-      const id = ids.shift()!;
-      const next = attemptTarget(state, id);
-      if (
-        offer(
-          state,
-          {
-            ...receipt,
-            remainingIds: ids,
-            targetId: id,
-            serverId: next.server.id,
-            position: next.position,
-          },
-          next,
-          action,
-        )
-      )
-        return;
-      callbacks.trash(id, action);
-    }
-    callbacks.complete(receipt, trashed, action);
-  };
+  const complete = (trashed: boolean) =>
+    resumeInstalledIceTrashAttempt(state, receipt, trashed, action, callbacks);
   delete state.pendingChoice;
   if (sourceId && typeof cost === "number" && sourceDefinition !== undefined) {
     if (current?.metadata?.optionKind === "rez_installed_ice_protector") {
@@ -317,7 +333,16 @@ export function resolveInstalledIceTrashAttempt(
         return;
       }
       // A successful rez can still be useful even when there are no credits left to protect.
-      callbacks.trash(receipt.targetId, action, receipt.temporary);
+      if (callbacks.trash(receipt, action) === "deferred") {
+        action.payload = {
+          ...action.payload,
+          ...base,
+          iceTrashAttemptResult: "rezzed",
+          iceTrashProtectorDefinitionId: sourceDefinition,
+          iceTrashAttemptCredits: cost,
+        };
+        return;
+      }
       action.payload = {
         ...action.payload,
         ...base,
@@ -340,7 +365,7 @@ export function resolveInstalledIceTrashAttempt(
     complete(false);
     return;
   }
-  callbacks.trash(receipt.targetId, action, receipt.temporary);
+  if (callbacks.trash(receipt, action) === "deferred") return;
   action.payload = {
     ...action.payload,
     ...base,

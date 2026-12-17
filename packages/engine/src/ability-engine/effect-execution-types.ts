@@ -57,6 +57,9 @@ export type CardEffectExecutionContext = {
   ) => CardEffectDrawCardsResult;
   discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
   startMatchedHandDiscard?: (maximum: number) => void;
+  startNegotiatedExchange?: (
+    effect: import("./definition-types").NegotiatedExchangeEffectImplementation,
+  ) => void;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,

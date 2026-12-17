@@ -2,6 +2,10 @@ import {
   deferResidualRunnerDamage,
   runnerDamageDeferralSource,
 } from "./turn-end-deferred-damage";
+import {
+  recordRunnerTakenDamagePoint,
+  runnerDamagePointNeedsTracking,
+} from "./known-damage-point-order";
 import type {
   DamageType,
   GameState,
@@ -118,14 +122,17 @@ export function quoteDamagePacketSequence(
       return;
     }
     // Passing is an outcome for optional prevention, after mandatory shields.
-    const deferredState = deferral
-      ? cloneGameStateForAction(branch.state)
-      : undefined;
-    if (deferredState) deferResidualRunnerDamage(deferredState, packet, false);
     const resolvedAmount = deferral ? 0 : effectiveAmount;
+    const trackTaken =
+      resolvedAmount > 0 &&
+      runnerDamagePointNeedsTracking(branch.state, type, "public_installed");
+    const afterState =
+      deferral || trackTaken ? cloneGameStateForAction(branch.state) : branch.state;
+    if (deferral) deferResidualRunnerDamage(afterState, packet, false);
+    else if (trackTaken) recordRunnerTakenDamagePoint(afterState, type, "public_installed");
     const after: DamagePacketOutcome = {
       ...branch,
-      ...(deferredState ? { state: deferredState } : {}),
+      state: afterState,
       damage: {
         ...branch.damage,
         [type]: branch.damage[type] + resolvedAmount,

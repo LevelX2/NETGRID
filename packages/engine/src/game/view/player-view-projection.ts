@@ -1,4 +1,5 @@
 import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
+import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
@@ -474,6 +475,7 @@ export function buildPlayerViewProjection(
       ? state.run.accessServerOverride
       : undefined;
   const accessServerId =
+    state.run?.breach?.queue[state.run.breach.currentIndex]?.serverId ??
     state.run?.breach?.serverId ??
     accessServerOverride ??
     state.run?.attackedServerId;
@@ -617,6 +619,7 @@ export function buildPlayerViewProjection(
               breach: {
                 breachId: state.run.breach.breachId,
                 serverId: state.run.breach.serverId,
+                ...(state.run.breach.pileServerId ? { pileServerId: state.run.breach.pileServerId } : {}),
                 currentIndex: state.run.breach.currentIndex,
                 remainingCount: state.run.breach.queue.filter(
                   (entry) => entry.status === "pending",
@@ -830,6 +833,9 @@ export function buildPlayerViewProjection(
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
     runnerNextTurnBasicClicks,
+    ...(runnerAgendaWinBlocked(state)
+      ? { runnerAgendaWinBlocked: true as const }
+      : {}),
     runnerNextTurnCreditClicks: Math.max(0, runnerNextTurnBasicClicks - 1),
     ...(state.corp.badPublicity > 0
       ? { runnerNextRunBadPublicityCredits: state.corp.badPublicity }
@@ -860,6 +866,7 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
           ...(state.runnerRunQuota
             ? {
                 runnerRunQuota: {
@@ -984,6 +991,7 @@ export function buildPlayerViewProjection(
           handCount: state.runner.grip.length,
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
           ...(state.runnerRunQuota
             ? {
                 runnerRunQuota: {

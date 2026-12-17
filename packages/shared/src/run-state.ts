@@ -211,6 +211,9 @@ export type RunState = {
   encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
+  cyberPsychosisQuoteBoundary?: true;
+  /** A pile-only replacement never changes run success or the installed root. */
+  centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
   /** One central breach; counts are committed only when that breach opens. */
@@ -480,6 +483,20 @@ export type RunState = {
     remainingModifierIds: string[];
   };
   jackOutAdditionalCostForRun?: number;
+  fortTrashProtectionAfterSourceTrash?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceId: CardInstanceId;
+  }[];
+  encounterRdExchangeQuoteBoundary?: true;
+  strengthBoundPassQuoteBoundary?: true;
+  encounterIceProfileCopy?: {
+    sourceIceId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    subtypes: readonly string[];
+    subroutines: readonly SubroutineDefinition[];
+  };
+  lastIceLoopSurchargeSourceIds?: CardInstanceId[];
+  lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;
   vacuumLinkRewindChoice?: {
     sourceIceId: CardInstanceId;
@@ -732,6 +749,7 @@ export type AccessQueueEntry = {
 export type BreachState = {
   breachId: string;
   serverId: Exclude<ServerId, "new_remote">;
+  pileServerId?: "hq" | "rd";
   accessMode: "single" | "multi";
   queue: AccessQueueEntry[];
   currentIndex: number;

@@ -1,4 +1,14 @@
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
+import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
+import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
+import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
+import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
+import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
+import { localInstallDieChronicleText } from "./local-install-die-receipt";
+import { resourceControlChronicleText } from "./resource-control-receipt";
+import { murphyChronicleText } from "./murphy-receipt";
+import { softwareMarkerChronicleText } from "./software-marker-receipt";
+import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
@@ -666,9 +676,45 @@ export function chronicleEventSupplement(
     outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
     hasCompactOutcomes = true;
   }
+  const heapSource = name(
+    firstDefinitionId(p, ["runnerHeapTopPlayGrantDefinitionId"]),
+  );
+  if (heapSource) {
+    outcomes.push(
+      t(
+        p.runnerHeapTopPrepRemoved === true
+          ? "details.heapTopPrepPlayedAndRemoved"
+          : "details.heapTopCardPlayed",
+        { source: heapSource },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
   const trashedLicense = name(
     firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
   );
+  const freeHardware = s("licenseFreeHardwareInstallDecision");
+  if (trashedLicense && freeHardware === "offered") {
+    outcomes.push(
+      t("details.licenseHardwareInstallOffered", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "decline") {
+    outcomes.push(
+      t("details.licenseHardwareInstallDeclined", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "install") {
+    const card = name(
+      firstDefinitionId(p, ["licenseFreeHardwareInstalledDefinitionId"]),
+    );
+    if (card) {
+      outcomes.push(
+        t("details.licenseHardwareInstalled", { source: trashedLicense, card }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
   const archiveShuffle = s("licenseArchivesShuffleStage");
   const archiveCount = n("licenseArchivesShuffleCount");
   if (
@@ -1081,6 +1127,21 @@ export function chronicleEventSupplement(
     )
       continue;
     if (effect.visibility !== "public") continue;
+    const ripSink = softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
+      murphyChronicleText(effect, context.cardPresentationsById, t) ??
+      resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
+      localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
+      centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
+      cyberPsychosisChronicleText(effect, context.cardPresentationsById, t) ??
+      fortLastIceLoopChronicleText(effect, context.cardPresentationsById, t) ??
+      fortTrashProtectionChronicleText(effect, context.cardPresentationsById, t) ??
+      encounterRdExchangeChronicleText(effect, context.cardPresentationsById, t) ??
+      ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
+    if (ripSink) {
+      outcomes.push(ripSink);
+      hasCompactOutcomes = true;
+      continue;
+    }
     if (
       effect.kind === "gain_actions" &&
       effect.reason === "runner_hardware_install_only"
