@@ -429,6 +429,7 @@ const AGENDA_DIFFICULTY_TARGET_FIELDS = {
   cardType: true,
   subtype: true,
   sameServerAsSource: true,
+  corpScoredSameTitle: true,
 } as const satisfies Record<
   keyof CardAgendaDifficultyModifierImplementation["appliesTo"],
   true
@@ -665,6 +666,9 @@ function unchangedScoredAgendaDifficulty(
     (modifier.operation === "increase" || modifier.operation === "reduce") &&
     fixedNonnegative(modifier.amount) &&
     modifier.appliesTo.cardType === "agenda" &&
+    // The title-history predicate belongs to installed Runner sources, not
+    // this closed class of unchanged scored-Corp sources.
+    modifier.appliesTo.corpScoredSameTitle === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
@@ -854,7 +858,9 @@ function implementationRefusal(
             }) ||
               implementation.unique!.kind !== "unique_by_title")) ||
           (key === "corpFortTrashProtection" &&
-            (!onlyKnownFields(implementation.corpFortTrashProtection!, { kind: true }) ||
+            (!onlyKnownFields(implementation.corpFortTrashProtection!, {
+              kind: true,
+            }) ||
               implementation.corpFortTrashProtection!.kind !==
                 "other_cards_and_return_advanced_root_on_runner_trash")) ||
           (key === "hardwareDeck" && value !== true)
