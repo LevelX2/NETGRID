@@ -91,3 +91,47 @@ test("both scalar models learn signed, transitive paired scores and include zero
     assert.throws(() => train(rows.slice(1), method), /no_differing_outcomes/);
   }
 });
+
+test("frozen checkpoint is reused and a changed checksum is rejected", async () => {
+  const { mkdtempSync, readFileSync, writeFileSync, rmSync } =
+    await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { fileURLToPath } = await import("node:url");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "corp-paired-test-"));
+  const file = join(dir, "manifest.json");
+  const command = () =>
+    spawnSync(
+      process.execPath,
+      [
+        "--max-old-space-size=440",
+        "--import",
+        "tsx",
+        fileURLToPath(new URL("./corp-paired-training.mts", import.meta.url)),
+        "freeze",
+        dir,
+      ],
+      {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        encoding: "utf8",
+        timeout: 60000,
+      },
+    );
+  try {
+    const first = command();
+    assert.equal(first.status, 0, first.stderr);
+    const original = readFileSync(file, "utf8"),
+      observed = command();
+    assert.equal(observed.status, 0, observed.stderr);
+    assert.equal(readFileSync(file, "utf8"), original);
+    const corrupt = JSON.parse(original);
+    corrupt.data.maxActions++;
+    writeFileSync(file, JSON.stringify(corrupt));
+    const rejected = command();
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /checkpoint:corrupt/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
