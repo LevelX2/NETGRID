@@ -229,3 +229,36 @@ Paare; kumulierte Workerzeit rund 25 Minuten, Blockprüfsumme
 `594e93df7dec07b0e469ef89a4b065f6df35e00f524a07f67fad60c154faa364`.
 Alle 180 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Der letzte Trainingsblock läuft.
+
+## Alle Trainingsstarts und beide Modellfits abgeschlossen
+
+**200 von 200** Trainingsstarts sind versiegelt: 370 vollständig
+nativ gespielte, replay-geprüfte Partien, 172 gültige Paare und 26
+Starts ohne geeignete Alternative. Zwei weitere Referenzpartien
+(152 und 189) liefen ohne reguläres Ende in das vorab festgelegte
+Aktionslimit. Sie wurden als solche erfasst und gingen ohne
+Ersatzlabel nicht in den Fit ein. 23 gültige Paare wechselten den
+Sieger, sechs zugunsten und 17 zulasten der Corp. Die kumulierte
+Workerzeit für die 200 Starts betrug rund 4 Stunden 21 Minuten;
+die höchste Prozessbelegung lag bei 623.016 KiB.
+
+Beide [Modellparameter](corp-paired-training-models.json) wurden aus
+denselben 172 Paaren mit 33 Merkmalen trainiert und vor Sichtung der
+40 Prüfstarts eingefroren. Das lineare Modell lernt 33 Gewichte,
+das kleine neuronale Modell verwendet sechs verborgene Einheiten.
+Interne Leave-one-Corp-Deck-Group-out-Prüfung über acht Gruppen:
+
+| Bewertung      | Mittlerer quadratischer Fehler |
+| -------------- | -----------------------------: |
+| Nullvorhersage |                       0,133721 |
+| Linear         |                       0,132765 |
+| Neuronal       |                       0,136235 |
+
+Das lineare Modell liegt in diesem internen Fehlermaß knapp vor
+der Nullvorhersage, das neuronale dahinter. Beide Werte sind
+**keine** Aussage darüber, ob die jeweilige Bewertung das Spiel
+verbessert. Dafür läuft nun der eingefrorene Vergleich auf den 40
+unabhängigen Prüfstarts. Sämtliche Trainingsstartdateien und beide
+Modelle wurden extern privat gesichert und bytegenau zurückgeprüft.
+Die versionierte Modelldatei enthält nur Gewichte, Merkmalsnamen,
+Prüfsummen und aggregierte Fit-Kennzahlen, keine Spielprotokolle.
