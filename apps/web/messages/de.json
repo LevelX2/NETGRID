@@ -143,7 +143,7 @@
     },
     "tooltip": {
       "title": "Tooltip-Anzeige",
-      "localHelp": "Ändert nur die Vorschau beim Darüberfahren; wird lokal gespeichert und beeinflusst das Match nicht",
+      "localHelp": "Ändert nur die Vorschau beim Darüberfahren und beeinflusst das Match nicht",
       "mode": "Modus",
       "simple": "Kompakt",
       "enhanced": "Textkarte",
@@ -193,7 +193,7 @@
       "on": "Ein",
       "off": "Aus",
       "optionHelp": {
-        "highlightPlayableHandCards": "Markiert eigene Handkarten, die Du gerade ausspielen oder installieren kannst, mit einem zarten grünen Rahmen. Die Markierung folgt den aktuell angebotenen Aktionen und wird lokal gespeichert.",
+        "highlightPlayableHandCards": "Markiert eigene Handkarten, die Du gerade ausspielen oder installieren kannst, mit einem zarten grünen Rahmen. Die Markierung folgt den aktuell angebotenen Aktionen.",
         "corpDraw": "Bestätigt die Korp-Pflichtkarte am Zuganfang automatisch, sobald keine andere Korp-Aktion offen ist. Wirkt nur lokal und ändert keine Regel.",
         "autoEndTurn": "Beendet Deinen Zug automatisch, wenn ausschließlich „Zug beenden“ legal bleibt. Wirkt nur lokal; andere Entscheidungen werden nie übersprungen.",
         "autoDiscard": "Bestätigt eine Abwurfauswahl automatisch, sobald genau die geforderte Kartenanzahl gewählt ist. Die Kartenauswahl bleibt vollständig bei Dir.",
@@ -256,12 +256,16 @@
       "enable": "Audioeffekte einschalten · Testton"
     },
     "storage": {
+      "guestHint": "Als Gast speicherst Du Deine Spieloptionen in diesem Browser.",
+      "profileHint": "Spieloptionen werden im Profil gespeichert. Fensterpositionen und Diagnoseoptionen bleiben auf diesem Gerät.",
+      "pendingHint": "Die Profiloptionen sind noch nicht verfügbar.",
       "title": "Einstellungen konnten nicht gespeichert oder geladen werden",
       "readFailed": "{setting}: Die gespeicherten Einstellungen konnten nicht gelesen werden.",
       "parseFailed": "{setting}: Die gespeicherten Einstellungen sind ungültig.",
       "writeFailed": "{setting}: Die Änderung konnte nicht gespeichert werden. Die gespeicherten Werte sind unverändert.",
       "retry": "Erneut versuchen",
       "areas": {
+        "profile": "Spielerprofil",
         "gameplay": "Spielablauf",
         "actionPanelPosition": "Position der Aktionen",
         "debugPosition": "Position der KI-Diagnose",
@@ -308,7 +312,7 @@
       "decksHelp": "Erstelle, bearbeite und prüfe deine Runner- und Korp-Decks.",
       "gamesHelp": "Finde öffentliche Partien oder tritt einer offenen Lobby bei.",
       "recentHelp": "Öffne deine zuletzt gespielten Partien, Replays und Gamebooks.",
-      "optionsHelp": "Passe Sprache, Darstellung, Tooltips, Audio und Bedienkomfort lokal an.",
+      "optionsHelp": "Passe Sprache, Darstellung, Tooltips, Audio und Bedienkomfort an.",
       "ariaLabel": "Aktives Spiel und Werkzeuge",
       "startAriaLabel": "Startbereiche",
       "play": "Spiel",
