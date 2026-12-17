@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import ts from "typescript";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import {
+  COUNTER_SABOTAGE_CHOICES,
   installedBreakerCounterSource,
   type ChoicePresentationKey,
 } from "@netgrid/shared";
@@ -216,18 +217,26 @@ describe("card-choice language and compulsory selection audit", () => {
           stateVersion: 1,
           visibility: "private_to_side",
         };
-        const prompt = choicePromptPresentationLabel(
-          presentationKey === "stack_hardware_search" ? hardwareSearch : choice,
-          locale,
-          cards,
-        );
-        expect(prompt, `${locale}/${presentationKey}`).not.toContain(
-          "[missing",
-        );
-        if (!optionalInstall)
-          expect(prompt, `${locale}/${presentationKey}`).not.toMatch(
-            /Zum Passen|Choose none|Ne choisissez aucune|Optional:|freiwillig/i,
-          );
+        const offeredChoices =
+          presentationKey === "stack_hardware_search"
+            ? [hardwareSearch]
+            : presentationKey === "successful_run_counter_sabotage"
+              ? Object.values(COUNTER_SABOTAGE_CHOICES).map((source) => ({
+                  ...choice,
+                  source,
+                }))
+              : [choice];
+        const prompts = offeredChoices.map((offered) => {
+          const prompt = choicePromptPresentationLabel(offered, locale, cards);
+          const auditLabel = `${locale}/${presentationKey}/${offered.source}`;
+          expect(prompt, auditLabel).not.toContain("[missing");
+          if (!optionalInstall)
+            expect(prompt, auditLabel).not.toMatch(
+              /Zum Passen|Choose none|Ne choisissez aucune|Optional:|freiwillig/i,
+            );
+          return prompt;
+        });
+        expect(new Set(prompts).size).toBe(offeredChoices.length);
       }
   });
 
