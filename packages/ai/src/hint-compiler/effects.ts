@@ -830,6 +830,25 @@ function deriveClosedExtendedHintEffects(
             target: replacement,
             finite: true,
           });
+          if (replacement === "successful_run_counter_sabotage")
+            effects.push(
+              {
+                kind: "persistent_counter_effect",
+                scope: "server",
+                timing: "successful_run",
+                resource: "counters",
+                target: "paid_rezzed_ice_counter_removal",
+                finite: true,
+              },
+              {
+                kind: "persistent_counter_effect",
+                scope: "server",
+                timing: "successful_run",
+                resource: "counters",
+                target: "corp_chosen_advancement_movement_or_paid_removal",
+                finite: true,
+              },
+            );
           if (replacement === "reveal_rd_until_agenda_store_in_hq")
             effects.push({
               kind: "topdeck_info",

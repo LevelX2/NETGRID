@@ -633,6 +633,10 @@ export function derivedFunctionSignals(
           signals.add("economy.corp_credit_denial");
         if (replacement === "archives_faceup_to_rd")
           signals.add("archives.corp_recovery");
+        if (replacement === "successful_run_counter_sabotage") {
+          signals.add("ice.counter_denial");
+          signals.add("advance.counter_disruption");
+        }
         if (replacement === "trash_rezzed_ice_on_fort_and_tag_runner")
           signals.add("ice.trash_rezzed");
         if (replacement === "runner_gain_agenda_point")

@@ -1,5 +1,6 @@
 import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
 import { archiveServiceChronicle } from "./archive-service-chronicle";
+import { counterSabotageChronicle } from "./chronicle-counter-sabotage";
 import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
 import { hostedOperationChronicle } from "./chronicle-hosted-operations";
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
@@ -287,11 +288,17 @@ export function formatSemanticChronicleEvent(
       )
     : undefined;
   const criticalPathStatus = stringValue(payload.criticalPathStatus);
-  const isCriticalPath = cardDefinitionIdValue(payload.criticalPathSourceDefinitionId) !== undefined &&
+  const isCriticalPath =
+    cardDefinitionIdValue(payload.criticalPathSourceDefinitionId) !==
+      undefined &&
     (criticalPathStatus === "paid" || criticalPathStatus === "resolved");
   const multicompileStatus = stringValue(payload.multicompileStatus);
-  const isMulticompile = cardDefinitionIdValue(payload.multicompileSourceDefinitionId) !== undefined &&
-    (multicompileStatus === "opened" || multicompileStatus === "complete" || multicompileStatus === "interrupted");
+  const isMulticompile =
+    cardDefinitionIdValue(payload.multicompileSourceDefinitionId) !==
+      undefined &&
+    (multicompileStatus === "opened" ||
+      multicompileStatus === "complete" ||
+      multicompileStatus === "interrupted");
   const rootSupportStatus = stringValue(payload.rootSupportStatus);
   const rootSupportEvent = {
     install_offered: "event.rootSupportInstallOffered",
@@ -302,64 +309,98 @@ export function formatSemanticChronicleEvent(
     move_rezzed: "event.rootSupportMoveRezzed",
     move_rez_declined: "event.rootSupportMoveRezDeclined",
   } as const;
-  const rootSupportKey = rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
-    ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
-    : undefined;
+  const rootSupportKey =
+    rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
+      ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
+      : undefined;
   if (isCriticalPath) {
-    const source = publicCardTitle(
-      cardDefinitionIdValue(payload.criticalPathSourceDefinitionId), context.cardPresentationsById,
-    ) ?? translate("card.unknown");
-    explicitTitle = translate(criticalPathStatus === "paid"
-      ? "event.criticalPathPaid" : "event.criticalPathResolved", {
-      source,
-      credits: numberValue(payload.criticalPathPaidCredits) ?? 0,
-      clicks: payload.criticalPathMode === "click" ? 1 : 0,
-      points: numberValue(payload.criticalPathSpentAgendaPoints) ?? 0,
-      before: numberValue(payload.criticalPathHandLimitBefore) ?? 0,
-      after: numberValue(payload.criticalPathHandLimitAfter) ?? 0,
-    });
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.criticalPathSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    explicitTitle = translate(
+      criticalPathStatus === "paid"
+        ? "event.criticalPathPaid"
+        : "event.criticalPathResolved",
+      {
+        source,
+        credits: numberValue(payload.criticalPathPaidCredits) ?? 0,
+        clicks: payload.criticalPathMode === "click" ? 1 : 0,
+        points: numberValue(payload.criticalPathSpentAgendaPoints) ?? 0,
+        before: numberValue(payload.criticalPathHandLimitBefore) ?? 0,
+        after: numberValue(payload.criticalPathHandLimitAfter) ?? 0,
+      },
+    );
     category = "card";
   } else if (isMulticompile) {
-    const source = publicCardTitle(
-      cardDefinitionIdValue(payload.multicompileSourceDefinitionId), context.cardPresentationsById,
-    ) ?? translate("card.unknown");
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.multicompileSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
     const publicRows = stringValue(payload.multicompilePublicStepsJson);
     let parsed: unknown = [];
     if (publicRows) {
-      try { parsed = JSON.parse(publicRows); }
-      catch { /* Older/malformed replay payloads never reveal guessed cards. */ }
+      try {
+        parsed = JSON.parse(publicRows);
+      } catch {
+        /* Older/malformed replay payloads never reveal guessed cards. */
+      }
     }
-    const cards = Array.isArray(parsed) ? parsed.flatMap(row => {
-      if (!row || typeof row.serverId !== "string") return [];
-      const cardId = cardDefinitionIdValue(row.definitionId);
-      const card = publicCardTitle(cardId, context.cardPresentationsById);
-      return card ? [translate("event.multicompileCard", {
-        card, server: semanticServerLabel(row.serverId, translate),
-      })] : [];
-    }) : [];
-    explicitTitle = translate(multicompileStatus === "opened" ? "event.multicompileOpened" :
-      multicompileStatus === "interrupted" ? "event.multicompileInterrupted" : "event.multicompileCompleted", {
-      source, cards: cards.join("; "),
-      install: numberValue(payload.multicompileInstallCredits) ?? 0,
-      rez: numberValue(payload.multicompileRezCredits) ?? 0,
-    });
+    const cards = Array.isArray(parsed)
+      ? parsed.flatMap((row) => {
+          if (!row || typeof row.serverId !== "string") return [];
+          const cardId = cardDefinitionIdValue(row.definitionId);
+          const card = publicCardTitle(cardId, context.cardPresentationsById);
+          return card
+            ? [
+                translate("event.multicompileCard", {
+                  card,
+                  server: semanticServerLabel(row.serverId, translate),
+                }),
+              ]
+            : [];
+        })
+      : [];
+    explicitTitle = translate(
+      multicompileStatus === "opened"
+        ? "event.multicompileOpened"
+        : multicompileStatus === "interrupted"
+          ? "event.multicompileInterrupted"
+          : "event.multicompileCompleted",
+      {
+        source,
+        cards: cards.join("; "),
+        install: numberValue(payload.multicompileInstallCredits) ?? 0,
+        rez: numberValue(payload.multicompileRezCredits) ?? 0,
+      },
+    );
     category = "card";
   } else if (rootSupportKey) {
-    const source = publicCardTitle(
-      cardDefinitionIdValue(payload.rootSupportSourceDefinitionId),
-      context.cardPresentationsById,
-    ) ?? translate("card.unknown");
-    const target = publicCardTitle(
-      cardDefinitionIdValue(payload.rootSupportTargetDefinitionId),
-      context.cardPresentationsById,
-    ) ?? translate("card.unknown");
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.rootSupportSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    const target =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.rootSupportTargetDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
     const paid = numberValue(payload.rootSupportPaid);
     explicitTitle = translate(rootSupportKey, {
       amount: paid ?? 0,
       source,
       target,
-      from: semanticServerLabel(stringValue(payload.rootSupportOriginServerId), translate),
-      to: semanticServerLabel(stringValue(payload.rootSupportTargetServerId), translate),
+      from: semanticServerLabel(
+        stringValue(payload.rootSupportOriginServerId),
+        translate,
+      ),
+      to: semanticServerLabel(
+        stringValue(payload.rootSupportTargetServerId),
+        translate,
+      ),
     });
 
     category = "card";
@@ -887,7 +928,9 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
-          isCriticalPath || isMulticompile || rootSupportKey !== undefined ||
+          isCriticalPath ||
+          isMulticompile ||
+          rootSupportKey !== undefined ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
@@ -1053,15 +1096,18 @@ export function formatSemanticChronicleEvent(
     context,
   );
   if (installedIceProtection) result.title = installedIceProtection;
-  const virusRemovalTitle=selectiveVirusRemovalChronicle(event,context);
+  const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
+  const sabotageTitle = counterSabotageChronicle(event, context);
+  if (sabotageTitle) result.title = sabotageTitle;
   const recallTitle = runnerTitleRecallChronicle(event, context);
   if (recallTitle) result.title = recallTitle;
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
-  const hostedOperation = hostedOperationChronicle(event,context);
+  const hostedOperation = hostedOperationChronicle(event, context);
   if (hostedOperation.title) result.title = hostedOperation.title;
-  if (hostedOperation.cleanup.length) result.title += " " + hostedOperation.cleanup.join(" ");
+  if (hostedOperation.cleanup.length)
+    result.title += " " + hostedOperation.cleanup.join(" ");
 
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;
@@ -1111,11 +1157,13 @@ export function formatSemanticChronicleEvent(
   }
   if (virusRemovalTitle) {
     supplemented.title =
-      actionType === "resolve_choice" && Number(payload.selectiveVirusRemovalCount)>0
+      actionType === "resolve_choice" &&
+      Number(payload.selectiveVirusRemovalCount) > 0
         ? `${virusRemovalTitle} ${supplemented.title}`
         : virusRemovalTitle;
   }
-  const serviceDetails = archiveServiceChronicle(event,context);
-  if (serviceDetails.length) supplemented.title += " " + serviceDetails.join(" ");
+  const serviceDetails = archiveServiceChronicle(event, context);
+  if (serviceDetails.length)
+    supplemented.title += " " + serviceDetails.join(" ");
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

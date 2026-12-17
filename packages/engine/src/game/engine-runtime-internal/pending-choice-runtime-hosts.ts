@@ -1,3 +1,4 @@
+import { resolveSuccessfulRunCounterSabotage } from "../run/successful-run-counter-sabotage";
 import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
 import { installCard as executeDeckHostInstallCard } from "../install/install-card";
 import { resolveRunnerBadPublicityResponse } from "../choices/runner-bad-publicity-prevention";
@@ -1656,6 +1657,16 @@ export function createPendingChoiceRuntimeHosts(
             action,
             player,
             links.shuffleRunnerStack,
+          ),
+        resolveSuccessfulRunCounterSabotage: (
+          state,
+          legalAction,
+          playerAction,
+        ) =>
+          resolveSuccessfulRunCounterSabotage(
+            deps.runAccessTransitionHost(state),
+            legalAction,
+            playerAction,
           ),
         resolveSuccessfulRunSparePart: (state, legalAction, playerAction) =>
           resolveSuccessfulRunSparePart(

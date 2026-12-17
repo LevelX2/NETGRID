@@ -1,3 +1,4 @@
+import { sanitizeCounterSabotageOption } from "./counter-sabotage-choice";
 import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
 import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import {
@@ -605,6 +606,7 @@ export function sanitizeVisibleChoiceRequest(
               : {}),
           };
       }
+      metadata = sanitizeCounterSabotageOption(context, option, value, metadata);
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

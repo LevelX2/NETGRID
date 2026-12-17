@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 48,
+  "setRevision": 49,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -67,7 +67,8 @@
     "chrysalid_matrix_cm-c031",
     "chrysalid_matrix_cm-c002",
     "chrysalid_matrix_cm-r019",
-    "chrysalid_matrix_cm-r011"
+    "chrysalid_matrix_cm-r011",
+    "chrysalid_matrix_cm-r037"
   ],
   "assets": [
     {
@@ -1039,6 +1040,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "ONE original WIDESCREEN 16:9 horizontal PNG artwork (preferred native 1672 by 941), a fictional 1990s cyberpunk image with the obsessive grain of poorly washed cyanotype rather than a clean digital photograph. Extreme low floor-level angle looking toward the lip of an industrial dumpster in a plain analog warehouse. Just below its torn side panel a hidden small round button camera has caught a single falling anonymous piece of electronic junk in a hard pale diagonal of stray light above the chute. Both discrete camera lens and startling recognizable falling scrap must appear in one tight center zone x27–73%, y31–76%, their reflective spots match in a single visual gesture. Camera is a visual metaphor, not a diagram, no diagrams or how-to. Royal blue paper chemical blooms, crisp dry shadows, cyan-tag white contour reflection, uneven light-scattered dusty textures; no face, no modern UI and no spotlight vignette. Continuous pipe runs and perspective from the roof and waste chute fill upper image edge naturally above important object, side environment expendable, no blank title zone. Absolutely no text, label, stencil, logo, symbols resembling writing, cost marker, border, watermark, or copying existing artwork."
+    },
+    {
+      "id": "cm-r037",
+      "cardId": "card:cm-r037",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r037",
+      "title": {
+        "de": "Trotz oder Tücke?",
+        "en": "Spite or Malice?"
+      },
+      "file": "chrysalid_matrix_cm-r037.png",
+      "sha256": "1f5b55da52bc3e8cd681f5e10f6614d69ab0e55efc21b15294675331dcc004c1",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original WIDESCREEN 16:9 landscape piece of art, approximately 1672 by 941 native, a late-1990s fictional cyberpunk parable shot from tilted slightly above. Chronically overengineered hand-built mechanical balance on a cramped desk; two anonymous gloved hands weigh a sliced anonymous triangular token on one pan against a compact rearranged column of mechanical circuit weights on the other. Both hands, balance beam, torn blank token and shifted slugs sit together in center x26–74%, y36–74%, alert contrast at tiny size. Nothing about text; shapes alone make black-comic malice and calculation. Precision black wood engraving with sharp warm ocher printed blocks and hand-applied icy blue highlights, bright light catching deliberate clean diagonal incisions, unlike photorealism, cyanotype or glowing 3D. Tilted down slightly, leaning across a precarious hand-packed desk, walls and hand cranks naturally extend to top edge and lateral spare environment so no top panel. Absolutely NO readable or imitation writing, no diagram callouts, weight values, card or game marks, logos, headings, border, watermark, title or copying published art."
     }
   ]
 }

@@ -170,6 +170,7 @@ export type PendingChoiceResolutionHost = {
     resolveProgramReserve?: ResolveChoice;
     resolveRunHardwareSearch?: ResolveChoice;
     resolveSuccessfulRunSparePart?: ResolveChoice;
+    resolveSuccessfulRunCounterSabotage?: ResolveChoice;
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;

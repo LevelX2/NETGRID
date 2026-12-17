@@ -287,9 +287,9 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 [Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
 
-### Chrysalid Matrix: 10 offen
+### Chrysalid Matrix: 9 offen
 
-64 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+65 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
@@ -303,7 +303,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-R027 | Mateo, Apprentice Incompetent         | E      | Hardware als Runpreis und gezieltes Verbot von Schaden-Subroutinenbrüchen; Leavetrigger mit zwei Schadensarten.          |
 | CM-R028 | Rusty, Apprentice Vandal              | G      | Permanente Handgrößenreduktion als Preis und gebundener Gratis-Trash einschließlich normalerweise untrashbarer Karten.   |
 | CM-R029 | Lars Dali, Consumer Advocate          | E      | Agenda-Schwierigkeit nach bereits gewerteten Titeln; laufende Kosten und tagabhängiger Endzug-Selbsttrash.               |
-| CM-R037 | Spite or Malice?                      | G      | Zugriff durch Markerabbau oder gegenläufige Entwicklungsmarkerwahl mit Korp-Zielentscheidung ersetzen.                   |
 
 ## Umgesetztes RIP-Folgepaket: 30 Karten
 

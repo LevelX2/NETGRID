@@ -232,6 +232,7 @@ export type RunState = {
   }>;
   grantBonusRunOnFinish?: boolean;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"

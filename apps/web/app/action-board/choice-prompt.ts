@@ -1,3 +1,4 @@
+import { counterSabotagePrompt } from "./counter-sabotage-presentation";
 import { installedIceTargetPresentation } from "./targets";
 import type { PlayerView } from "../../lib/presented-player-view";
 import type { AppLocale } from "../../i18n/locale";
@@ -564,6 +565,11 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale,"choicePromptScoredAgendaHostOperations",{
         amount:choice.maxSelections,
       });
+    case "successful_run_counter_sabotage": {
+      const prompt = counterSabotagePrompt(choice, locale);
+      if (!prompt) throw Error("counter_sabotage_choice_prompt_missing");
+      return prompt;
+    }
     case "installed_ice_trash_protection":
       return actionPresentationText(
         locale,

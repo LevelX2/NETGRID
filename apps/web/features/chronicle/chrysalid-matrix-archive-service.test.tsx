@@ -43,10 +43,9 @@ const after = apply(
   ),
 );
 const final = apply(after, removeOffer(after)!);
-const ids = after.eventLog
-  .at(-1)!
-  .publicPayload.archiveServiceTrashedDefinitionIds!.split(",")
-  .map(Number);
+const publishedIds = after.eventLog.at(-1)?.publicPayload.archiveServiceTrashedDefinitionIds;
+if (typeof publishedIds !== "string") throw Error("missing public archive service target identities");
+const ids=publishedIds.split(",").map(Number);
 
 for (const locale of ["de", "en", "fr"] as const) {
   const title = {
@@ -89,6 +88,9 @@ for (const locale of ["de", "en", "fr"] as const) {
                 cardDetailsById={{}}
                 cardPresentationsById={cards}
                 cardLanguage={locale}
+                displayMode="text-card"
+                detailMode="simple"
+                onFocusCard={() => {}}
               />
             </IntlProvider>,
           ),

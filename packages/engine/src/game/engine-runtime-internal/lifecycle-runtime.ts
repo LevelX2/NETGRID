@@ -291,7 +291,7 @@ export function createLifecycleRuntime(
         zone: { side: "runner", zone: destination },
       };
       if (!snapshot.replacement)
-        settleArchiveServiceForTrash(state,state.cardInstances[snapshot.cardId],actor);
+        settleArchiveServiceForTrash(state,deps.mustInstance(state.cardInstances,snapshot.cardId),actor);
       if (snapshot.replacement)
         recordRunnerHardwareTrashReplacement(
           state,
