@@ -52,7 +52,7 @@ export const cardSpec = {
       playCost: null,
       strength: { kind: "not_applicable" },
     },
-    unique: { kind: "unique_by_title" },
+    unique: { kind: "unique_by_title", controller: "runner" },
     modifiers: [
       {
         kind: "runner_mandatory_run_action",
