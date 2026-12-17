@@ -24,6 +24,7 @@ export function snapshotPersistentTrashCostModifiersForSource(
       ({ sourceCardInstanceId, modifier }) =>
         sourceCardInstanceId === sourceId &&
         modifier.persistsUntilRunEndIfSourceTrashed === true &&
+        modifier.sameServerAsSource &&
         modifier.operation === "increase" &&
         isPublicRezzedCorpRootModifier(modifier),
     )

@@ -132,6 +132,7 @@ const ENGINE_KEY_LIST = [
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -274,6 +275,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "fortRunWindows",
   "hiddenReplacementLongtail",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerSubtypeChange",
   "installTargetBinding",
@@ -1549,7 +1551,104 @@ export function assertCardSpecContract(spec: CardSpec): void {
       )
         invalid(path, "requires credit and source maintenance costs");
     }
+  if (Array.isArray(engine.printedSubroutines))
+    for (const candidate of engine.printedSubroutines) {
+      if (typeof candidate !== "object" || candidate === null) continue;
+      const sub = candidate as Record<string, unknown>;
+      if (sub.kind !== "corp_optional_paid_same_fort_advancement") continue;
+      const path = "$cardSpec.engine.printedSubroutines";
+      closedObject(
+        sub,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "creditCost",
+          "counterAmount",
+          "target",
+          "visibility",
+        ]),
+        path,
+      );
+      if (
+        identity.cardType !== "ice" ||
+        identity.side !== "corp" ||
+        sub.target !== "installed_advanceable_same_fort" ||
+        sub.visibility !== "public" ||
+        sub.creditCost !== 1 ||
+        sub.counterAmount !== 1
+      )
+        invalid(
+          path,
+          "requires a public optional one-credit one-counter advancement at this Fort",
+        );
+    }
+  const passProfile = engine.multiSubtypeIcePass;
+  if (passProfile !== undefined) {
+    const path = "$cardSpec.engine.multiSubtypeIcePass";
+    const profile = closedObject(
+      passProfile,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "extraNonStrengthSubtypes",
+        "ignoreStrengthIncreases",
+        "corpCreditsAfterFullyBrokenPass",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      profile.kind !== "multi_subtype_ice_fully_broken_pass" ||
+      profile.visibility !== "public" ||
+      profile.ignoreStrengthIncreases !== true ||
+      profile.corpCreditsAfterFullyBrokenPass !== 1 ||
+      !Array.isArray(profile.extraNonStrengthSubtypes) ||
+      profile.extraNonStrengthSubtypes.join(",") !== "sentry,wall" ||
+      !Array.isArray(characteristics.subtypes) ||
+      characteristics.subtypes.join(",") !== "code_gate"
+    )
+      invalid(
+        path,
+        "requires printed Code Gate and a public bonus after passing completely broken ICE",
+      );
+  }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
+  if (encounter?.kind === "roll_die_set_ice_subtype") {
+    const path = "$cardSpec.engine.iceEncounter";
+    closedObject(
+      encounter,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "kind",
+        "visibility",
+        "dieFaces",
+        "defaultSubtype",
+        "subtypesByPair",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      encounter.visibility !== "public" ||
+      encounter.dieFaces !== 6 ||
+      encounter.defaultSubtype !== "code_gate" ||
+      !Array.isArray(encounter.subtypesByPair) ||
+      encounter.subtypesByPair.join(",") !== "sentry,wall,code_gate" ||
+      !Array.isArray(characteristics.subtypes) ||
+      !characteristics.subtypes.includes("x")
+    )
+      invalid(
+        path,
+        "requires a six-sided public ICE-subtype roll and printed X",
+      );
+  }
   if (encounter?.kind === "installed_card_count_strength_and_subroutines") {
     const path = "$cardSpec.engine.iceEncounter";
     closedObject(
@@ -1654,6 +1753,214 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const bypass = engine.runnerUtilityLongtail as
     | Record<string, unknown>
     | undefined;
+  if (bypass?.kind === "convert_just_passed_ice_subtype") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    closedObject(
+      bypass,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "from",
+        "to",
+        "credits",
+        "trashSource",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      bypass.timing !== "after_passing_fully_broken_ice" ||
+      bypass.visibility !== "public" ||
+      !Array.isArray(bypass.from) ||
+      bypass.from.join(",") !== "wall,sentry" ||
+      bypass.to !== "code_gate" ||
+      bypass.credits !== 3 ||
+      bypass.trashSource !== true ||
+      !(characteristics.subtypes as readonly unknown[]).includes("icebreaker")
+    )
+      invalid(
+        path,
+        "requires a native Icebreaker, source trash and bound Wall/Sentry conversion",
+      );
+  }
+  const swap = engine.corpUtility as Record<string, unknown> | undefined;
+  if (swap?.kind === "swap_two_installed_ice_then_optional_rez") {
+    const path = "$cardSpec.engine.corpUtility";
+    closedObject(
+      swap,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "targets",
+        "optionalRez",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.cardType !== "operation" ||
+      identity.side !== "corp" ||
+      swap.targets !== 2 ||
+      swap.optionalRez !== "swapped_ice_normal_cost" ||
+      swap.visibility !== "hidden_info_barrier"
+    )
+      invalid(
+        path,
+        "requires two distinct installed ICE and optional normal-cost rezzes",
+      );
+  }
+  const chooser = engine.icebreakerSubtypeChange as
+    | Record<string, unknown>
+    | undefined;
+  if (
+    chooser?.fromRezzedIce !== undefined ||
+    chooser?.timing === "runner_main_or_encounter"
+  ) {
+    const path = "$cardSpec.engine.icebreakerSubtypeChange";
+    const contract = closedObject(
+      chooser,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "timing",
+        "limit",
+        "cost",
+        "choices",
+        "fromRezzedIce",
+        "visibility",
+      ]),
+      path,
+    );
+    const target = closedObject(
+      contract.fromRezzedIce,
+      new Set(["excludedKeywords", "resetOnLeave"]),
+      path + ".fromRezzedIce",
+    );
+    const costs = closedObject(
+      contract.cost,
+      new Set(["credits", "clicks"]),
+      path + ".cost",
+    );
+    if (
+      identity.cardType !== "program" ||
+      identity.side !== "runner" ||
+      !(characteristics.subtypes as readonly unknown[]).includes(
+        "icebreaker",
+      ) ||
+      contract.timing !== "runner_main_or_encounter" ||
+      contract.limit !== "once_until_selected" ||
+      contract.visibility !== "public" ||
+      !Array.isArray(contract.choices) ||
+      contract.choices.length ||
+      costs.clicks !== 0 ||
+      costs.credits !== 0 ||
+      target.resetOnLeave !== true ||
+      !Array.isArray(target.excludedKeywords) ||
+      target.excludedKeywords.join(",") !== "ice,code_gate,wall,sentry"
+    )
+      invalid(
+        path,
+        "requires a free once-per-installation choice from public ICE using non-primary keywords",
+      );
+  }
+  if (bypass?.kind === "optional_start_turn_hardware_credit_roll") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    const reserve = engine.restrictedHostedCreditSource as
+      | Record<string, unknown>
+      | undefined;
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      bypass.dieFaces !== 6 ||
+      bypass.expiry !== "end_of_runner_turn" ||
+      bypass.visibility !== "public" ||
+      JSON.stringify(bypass.amountByRoll) !== "[1,1,1,2,2,3]" ||
+      reserve?.counterType !== "bit" ||
+      reserve.availability !== "runner_installed" ||
+      reserve.onEmpty !== "retain" ||
+      JSON.stringify(reserve.usableFor) !== '["install_hardware"]'
+    )
+      invalid(
+        path,
+        "requires the exact optional six-sided credit table with a finite Hardware-only reserve",
+      );
+  }
+  if (
+    bypass?.kind === "end_turn_die_return_installed_program" &&
+    (identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      bypass.visibility !== "public" ||
+      bypass.dieFaces !== 6 ||
+      bypass.returnOn !== 1)
+  )
+    invalid(
+      "$cardSpec.engine.runnerUtilityLongtail",
+      "requires a public Runner resource returning one installed program on a 1",
+    );
+  for (const candidate of (engine.abilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    const effects = candidate.effects as
+      | Array<Record<string, unknown>>
+      | undefined;
+    const programBundle = effects?.find(
+      (e) =>
+        e.kind === "start_runner_program_install_action_bundle" &&
+        e.actionCount === 3,
+    );
+    if (programBundle) {
+      const costs = candidate.costs as
+        | Array<Record<string, unknown>>
+        | undefined;
+      if (
+        identity.side !== "runner" ||
+        identity.cardType !== "resource" ||
+        candidate.kind !== "activated" ||
+        candidate.timing !== "runner_main" ||
+        costs?.length !== 1 ||
+        costs[0]?.kind !== "action" ||
+        costs[0]?.amount !== 2 ||
+        effects?.length !== 1 ||
+        programBundle.temporaryCredit !== 0 ||
+        programBundle.allowedActionKind !== "install_program" ||
+        programBundle.visibility !== "public"
+      )
+        invalid(
+          "$cardSpec.engine.abilities",
+          "the three-install Runner resource profile spends two actions and contributes no credits",
+        );
+    }
+    const random = effects?.find((e) => e.kind === "roll_die_for_base_link");
+    if (!random) continue;
+    const path = "$cardSpec.engine.abilities";
+    const costs = candidate.costs as Array<Record<string, unknown>> | undefined;
+    const limit = candidate.limit as Record<string, unknown> | undefined;
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      candidate.kind !== "activated" ||
+      candidate.timing !== "trace_base_link_window" ||
+      costs?.length !== 1 ||
+      costs[0]?.kind !== "credit" ||
+      costs[0]?.amount !== 0 ||
+      effects?.length !== 1 ||
+      random.dieFaces !== 6 ||
+      random.visibility !== "public" ||
+      random.rewardCreditsOnAvoidTrace !== 1 ||
+      limit?.kind !== "one_base_link_card_per_trace_attempt" ||
+      limit.scope !== "trace_attempt"
+    )
+      invalid(
+        path,
+        "a six-sided Base-Link roll requires its free once-per-trace Runner resource and one-credit avoid-only reward",
+      );
+  }
   const strengthBoundProgram = bypass?.kind === "strength_bound_stealth_bypass";
   if (strengthBoundProgram) {
     const subtype = characteristics.subtypes as readonly unknown[];
@@ -2790,6 +3097,46 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
   ).entries()) {
     if (
       (entry as Record<string, unknown>).kind ===
+      "move_source_ice_to_rezzed_wall_fort_at_run_start"
+    ) {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "costs",
+          "target",
+          "revealSourceIfUnrezzed",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
+      const costs = denseArray(rule.costs, path + ".costs");
+      const cost = closedObject(
+        costs[0],
+        new Set(["kind", "amount"]),
+        path + ".costs[0]",
+      );
+      if (
+        costs.length !== 1 ||
+        cost.kind !== "credit" ||
+        cost.amount !== 1 ||
+        rule.timing !== "run_start_before_first_approach" ||
+        rule.target !== "other_fort_with_rezzed_wall" ||
+        rule.revealSourceIfUnrezzed !== true ||
+        rule.visibility !== "hidden_info_barrier"
+      )
+        invalid(
+          path,
+          "requires an exact one-credit run-start self move to another Fort with rezzed Wall",
+        );
+      continue;
+    }
+    if (
+      (entry as Record<string, unknown>).kind ===
       "gain_credits_after_unsuccessful_run_on_same_fort"
     ) {
       const path = `$cardSpec.engine.fortRunWindows[${i}]`;
@@ -3830,6 +4177,7 @@ function assertIceStrengthModifierBindings(value: unknown): void {
         "encounteredOnly",
         "sourceCardOnly",
         "position",
+        "subroutineComposition",
       ]),
       `${path}.appliesTo`,
     );
@@ -3860,6 +4208,24 @@ function assertIceStrengthModifierBindings(value: unknown): void {
         appliesTo.position,
         ["outermost", "innermost", "only"],
         `${path}.appliesTo.position`,
+      );
+    if (
+      appliesTo.subroutineComposition !== undefined &&
+      (appliesTo.subroutineComposition !== "all_trace" ||
+        modifier.operation !== "increase" ||
+        modifier.activeWhile !== "rezzed" ||
+        modifier.sourceZone !== "corp_root" ||
+        modifier.visibility !== "public" ||
+        appliesTo.side !== "corp" ||
+        appliesTo.cardType !== "ice" ||
+        !Number.isSafeInteger(modifier.amount) ||
+        Number(modifier.amount) <= 0 ||
+        modifier.repeat !== undefined ||
+        modifier.duringBoundTemporaryEncounter !== undefined)
+    )
+      invalid(
+        path,
+        "trace-only strength requires a public positive bonus from a rezzed Corp root",
       );
     if (modifier.repeat !== undefined) {
       const repeat = closedObject(

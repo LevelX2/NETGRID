@@ -294,7 +294,8 @@ export type GameState = {
     watcherDefinitionId: CardDefinitionId;
     departedId: CardInstanceId;
     departedDefinitionId: CardDefinitionId;
-    departedType: "program" | "hardware";
+    departedType: "program" | "hardware" | "resource";
+    departedWasHidden?: true;
   }>;
   pendingNormalMaintenanceRewards?: {
     returnActiveSide?: Side;
@@ -473,7 +474,7 @@ export type GameState = {
     counterCount: number;
     sourceDefinitionId: CardDefinitionId;
     counterType: CounterType;
-    damageType: DamageType;
+    damageType: Extract<DamageType, "net" | "core">;
     amountPerCounter: number;
     totalDamageAmount: number;
     totalCardsTrashed: number;
@@ -642,6 +643,11 @@ export type GameState = {
   resourceControlDrawReceipts?: import("./events").ResolvedGameEffect[];
   imminentEvent?: ImminentEvent;
   temporaryProgramInstallReturns?: TemporaryProgramInstallReturn[];
+  /** Cancelled on the first departure, even if the same physical card is installed again. */
+  temporaryRunnerConnectionReturns?: {
+    cardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+  }[];
   eventModificationWindow?: EventModificationWindow;
   replacementWindow?: ReplacementWindow;
   runnerTagAvoidanceCredits?: number;
@@ -678,8 +684,31 @@ export type GameState = {
     runner: DeckPublicMetadata;
     corp: DeckPublicMetadata;
   };
+  pendingScopedExposure?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: import("./identifiers").CardDefinitionId;
+    remaining: Array<{
+      cardId: CardInstanceId;
+      serverId: ServerId;
+      area: "ice" | "root";
+      index: number;
+    }>;
+    revealed: CardInstanceId[];
+    current?: CardInstanceId;
+  };
+  pendingSwappedIceRez?: {
+    sourceId: CardInstanceId;
+    currentlyResolving?: CardInstanceId;
+    remaining: CardInstanceId[];
+  };
   run?: RunState;
   trace?: TraceState;
+  paidScoredFortIceStrength?: Array<{
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    turnSerial: number;
+  }>;
   temporaryFortIceStrengthModifiersUntilEndOfTurn?: Array<{
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -814,6 +843,7 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    runnerEndProgramRollResolvedSourceIds?: CardInstanceId[];
     privateRdPreview?: {
       cardIds: CardInstanceId[];
       stateVersion: number;
@@ -852,6 +882,7 @@ export type GameState = {
     runOnlyActionUsedSourceIdsThisTurn?: CardInstanceId[];
   };
   corpTurnFlags?: {
+    paidFortIceStrengthEndWindow?: true;
     /** Completed ICE installations during the Corp turn, irrespective of later zone changes. */
     installedIceThisTurn: boolean;
     /** Snapshot of the last completed Corp turn; false before the first one. */

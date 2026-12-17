@@ -1,5 +1,21 @@
 import { RESOURCE_CONTROL_DISCARD_SOURCE } from "../corp/resource-control-draw";
 import { CORP_PROGRAM_INSTALL_MARKER, resolveCorpProgramInstallMarker } from "../install/corp-program-install-marker";
+import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
+import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
+import {
+  BAD_PUBLICITY_TRADE_SOURCE,
+  resolveBadPublicityTrade,
+} from "./bad-publicity-trade";
+import { RUNNER_END_PROGRAM_ROLL_SOURCE } from "../turn/runner-end-program-roll";
+import {
+  RUNNER_HARDWARE_RESERVE_ROLL_SOURCE,
+  resolveRunnerHardwareReserveRoll,
+} from "../turn/runner-hardware-reserve-roll";
+import {
+  INSTALLED_ICE_SWAP_SOURCE,
+  SWAPPED_ICE_OPTIONAL_REZ_SOURCE,
+} from "../play/installed-ice-swap-then-rez";
+import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
   resolveLicenseArchivesShuffle,
@@ -143,6 +159,13 @@ export function resolvePendingChoice(
     !host.state.winner
   )
     host.run.resumeRunStart(host.state, legalAction);
+  if (
+    host.state.pendingSwappedIceRez &&
+    !host.state.pendingChoice &&
+    !host.state.eventModificationWindow &&
+    !host.state.winner
+  )
+    host.corp.resumeInstalledIceSwapRez?.(host.state, legalAction);
 }
 
 function resolvePendingChoiceDomain(
@@ -156,6 +179,47 @@ function resolvePendingChoiceDomain(
     return;
   }
 
+  if (
+    state.pendingChoice?.source === INSTALLED_ICE_SWAP_SOURCE ||
+    state.pendingChoice?.source === SWAPPED_ICE_OPTIONAL_REZ_SOURCE
+  ) {
+    if (!host.corp.resolveInstalledIceSwapChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.corp.resolveInstalledIceSwapChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_HARDWARE_RESERVE_ROLL_SOURCE) {
+    resolveRunnerHardwareReserveRoll(state, legalAction, playerAction);
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_END_PROGRAM_ROLL_SOURCE) {
+    host.runner.resolveRunnerEndProgramRoll(state, legalAction, playerAction);
+    if (!host.turn.resumeRunnerEndTurnAfterDamage)
+      throw new MissingChoiceResolverError(RUNNER_END_PROGRAM_ROLL_SOURCE);
+    host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_TEMPORARY_CONNECTION_CHOICE) {
+    host.runner.resolveRunnerTemporaryConnectionChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_UNINSTALL_FOR_STACK_INSTALL) {
+    host.runner.resolveRunnerUninstallForStackInstall(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
+  if (state.pendingChoice?.source === BAD_PUBLICITY_TRADE_SOURCE) {
+    resolveBadPublicityTrade(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice?.source === TERRITORY_UPKEEP) {
     resolveTerritoryUpkeep(
       state,
@@ -412,6 +476,12 @@ function resolvePendingChoiceDomain(
     host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === PRINTED_FORT_ADVANCE_CHOICE) {
+    if (!host.run.resolvePrintedFortAdvanceChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolvePrintedFortAdvanceChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source.startsWith(PRINTED_DRAW_SOURCE + ":")) {
     resolvePrintedDrawChoice(state, legalAction, playerAction);
     return;
@@ -481,7 +551,10 @@ function resolvePendingChoiceDomain(
     );
     return;
   }
-  if (state.pendingChoice.source.startsWith("corp.start_of_run_redirect")) {
+  if (
+    state.pendingChoice.source.startsWith("corp.start_of_run_redirect") ||
+    state.pendingChoice.source.startsWith("corp.start_of_run_self_ice_move:")
+  ) {
     host.run.resolveStartOfRunFortUtilityChoice(
       state,
       legalAction,
@@ -653,6 +726,8 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (
+    state.pendingChoice.source === "scoped_exposure.choose_ice_fort" ||
+    state.pendingChoice.source === "scoped_exposure.choose_one_per_fort" ||
     state.pendingChoice.source.startsWith(
       "p3_36.expose_installed_cards_review:",
     ) ||

@@ -93,6 +93,10 @@ export function derivedFunctionSignals(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+        signals.add("economy.runner_credit_burst");
+        signals.add("condition.corp_scored_asset_agenda_last_turn");
+      }
       if (effect.kind === "gain_credits") {
         signals.add(`economy.${effect.recipient}_credit_burst`);
         signals.add("economy.generic");

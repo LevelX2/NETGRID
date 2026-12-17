@@ -61,6 +61,14 @@ export type ChoicePresentationKey =
   | "negotiated_exchange_publicity_response"
   | "negotiated_exchange_scored_amount"
   | "negotiated_exchange_scored_response"
+  | "corp_run_start_self_move"
+  | "corp_swapped_ice_rez"
+  | "corp_printed_fort_advance"
+  | "bad_publicity_trade_amount"
+  | "runner_hardware_reserve_roll"
+  | "runner_uninstall_two_programs"
+  | "runner_reserved_program_search"
+  | "runner_temporary_connection_search"
   | "unique_cleanup"
   | "hosted_credit_withdrawal"
   | "turn_start_order"
@@ -360,7 +368,10 @@ export type CardSearchPresentation = Omit<
   StackSearchResolution,
   "destination"
 > & {
-  destination: StackSearchResolution["destination"] | "install_hardware";
+  destination:
+    | StackSearchResolution["destination"]
+    | "install_hardware"
+    | "install_resource";
   /** The result, not another hand card, may be installed after the shuffle. */
   installFoundCard?: true;
   distinctTitleLimit?: number;
@@ -369,6 +380,7 @@ export type CardSearchPresentation = Omit<
     | "program"
     | "non_icebreaker_program"
     | "cyberpunk_resource"
+    | "connection"
     | "faceup_program"
     | "any_card"
     | "event"
@@ -492,6 +504,22 @@ export type ChoiceRequest = {
   };
   /** Requests a conditional Engine projection of each selectable program removal. */
   runnerProgramTrashProjection?: true;
+  scopedExposureTargets?: {
+    turnSerial: number;
+    targets: Array<{
+      optionId: string;
+      cardId: CardInstanceId;
+      serverId: ServerId;
+      area: "ice" | "root";
+      index: number;
+    }>;
+  };
+  printedFortAdvance?: {
+    runId: RunId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    fortId: ServerId;
+  };
   /** Private receipt for the already paid, exactly bound distribution effect. */
   advancementDistribution?: {
     originActionId: string;

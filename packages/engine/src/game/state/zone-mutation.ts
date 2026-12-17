@@ -97,6 +97,18 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
+  if (
+    state.temporaryRunnerConnectionReturns?.some(
+      (entry) => entry.cardId === cardId,
+    )
+  ) {
+    state.temporaryRunnerConnectionReturns =
+      state.temporaryRunnerConnectionReturns.filter(
+        (entry) => entry.cardId !== cardId,
+      );
+    if (!state.temporaryRunnerConnectionReturns.length)
+      delete state.temporaryRunnerConnectionReturns;
+  }
   removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
   if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
@@ -157,6 +169,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   )
     delete state.run.encounterInstalledCardSnapshot;
   if (wasInstalledCard) {
+    if (state.run?.damagePreventionRunEndBreakerPenalties) {
+      delete state.run.damagePreventionRunEndBreakerPenalties[
+        cardId as CardInstanceId
+      ];
+      if (!Object.keys(state.run.damagePreventionRunEndBreakerPenalties).length)
+        delete state.run.damagePreventionRunEndBreakerPenalties;
+    }
     if (state.run?.usedIcebreakerIdsThisEncounter)
       state.run.usedIcebreakerIdsThisEncounter =
         state.run.usedIcebreakerIdsThisEncounter.filter((id) => id !== cardId);
@@ -171,6 +190,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       );
     if (instanceBeforeMove) {
       delete instanceBeforeMove.installedAtTurnSerial;
+      delete instanceBeforeMove.encounterRolledIceSubtype;
+      delete instanceBeforeMove.installedIceSubtypeConversions;
+      if (
+        cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
+          ?.icebreakerSubtypeChange?.fromRezzedIce?.resetOnLeave
+      )
+        delete instanceBeforeMove.selectedSubtype;
       delete instanceBeforeMove.hostedCreditsReserved;
       delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
       delete instanceBeforeMove.spentQualityCountersAwaitingRefresh;

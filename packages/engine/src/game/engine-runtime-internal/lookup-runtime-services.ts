@@ -8,6 +8,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
+import { projectedIceSubtypeSet } from "../../ability-engine/encounter-rolled-ice-subtype";
 import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
 import {
@@ -61,16 +62,9 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
   ): string[] {
     const copied = copiedEncounterIceSubtypes(state, cardId);
     if (copied) return copied;
-    const instance = state.cardInstances[cardId];
-    const selectedSubtypes = instance?.variableIceState?.selectedSubtypes;
-    if (
-      definition.type === "ice" &&
-      instance?.rezzed &&
-      selectedSubtypes &&
-      selectedSubtypes.length > 0
-    )
-      return stableSubtypeList(selectedSubtypes);
-    return stableSubtypeList(definition.subtypes);
+    return stableSubtypeList(
+      projectedIceSubtypeSet(definition, state.cardInstances[cardId]),
+    );
   }
 
   function rezzedIceOutsideThisIceCount(

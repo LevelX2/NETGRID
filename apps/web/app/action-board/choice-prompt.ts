@@ -442,6 +442,37 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptClassicRunnerBidWithoutBaseLink",
       );
+    case "corp_run_start_self_move":
+      return actionPresentationText(locale, "choicePromptCorpRunStartSelfMove");
+    case "corp_swapped_ice_rez":
+      return actionPresentationText(locale, "choicePromptCorpSwappedIceRez");
+    case "corp_printed_fort_advance":
+      return actionPresentationText(locale, "choicePromptCorpFortAdvance");
+    case "runner_temporary_connection_search":
+      return actionPresentationText(
+        locale,
+        "choiceRunnerTemporaryConnectionSearch",
+      );
+    case "runner_reserved_program_search":
+      return actionPresentationText(
+        locale,
+        "choiceRunnerReservedProgramSearch",
+      );
+    case "runner_uninstall_two_programs":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerUninstallTwoPrograms",
+      );
+    case "runner_hardware_reserve_roll":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerHardwareReserveRoll",
+      );
+    case "bad_publicity_trade_amount":
+      return actionPresentationText(
+        locale,
+        "choicePromptBadPublicityTradeAmount",
+      );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
     case "on_play_remove_tags":

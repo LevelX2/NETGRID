@@ -2,6 +2,8 @@ import { resolveRunnerCyberPsychosisRemoval } from "../turn/runner-cyber-psychos
 import { resolveMurphyCounterRemoval } from "../../mechanics/murphy-program-markers";
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import { executeVisibleRezzedIceKeywordChoice } from "../run/visible-rezzed-ice-keyword-choice";
+import { executePassedIceSubtypeConversion } from "../run/passed-ice-subtype-conversion";
 import { resolveLicenseEncounterBreak } from "../run/runner-license-encounter-break";
 import {
   canTrashRdThroughLicense,
@@ -182,6 +184,17 @@ export function handleTriggerAbilityExecution(
         cardsTrashed: trashed ? 1 : 0,
       },
     ];
+    return handled(legalAction);
+  }
+  if (
+    legalAction.payload?.runnerUtilityAbility ===
+    "convert_just_passed_ice_subtype"
+  ) {
+    executePassedIceSubtypeConversion(
+      state,
+      legalAction,
+      host.runner.trashInstalledCardToHeap,
+    );
     return handled(legalAction);
   }
   if (legalAction.payload?.runnerDiscardHardwareSalvage === true) {
@@ -579,6 +592,10 @@ export function handleTriggerAbilityExecution(
     const change = host.cards.cardImplementationForDefinitionId?.(
       definition.id,
     )?.icebreakerSubtypeChange;
+    if (change?.timing === "runner_main_or_encounter") {
+      executeVisibleRezzedIceKeywordChoice(state, legalAction);
+      return handled(legalAction);
+    }
     const selectedSubtype = String(legalAction.payload?.selectedSubtype ?? "");
     if (!change || !change.choices.includes(selectedSubtype))
       throw new Error("Der gewählte Icebreaker-Typ ist nicht gültig.");

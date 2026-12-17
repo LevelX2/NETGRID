@@ -1,3 +1,5 @@
+import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
+import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import type {
   AiDecisionInput,
@@ -214,6 +216,7 @@ export function choosePlanFirstLiveAction(
   ): EngineWindowResolution | undefined => {
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
+      resolveRunnerConsecutiveProgramWindow(schedulerContext) ??
       resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
@@ -265,6 +268,7 @@ export function choosePlanFirstLiveAction(
         schedulerContext,
         previous,
       ) ??
+      resolveTraceBaseLinkDieWindow(schedulerContext) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,

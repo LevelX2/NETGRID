@@ -238,6 +238,14 @@ export function makeActionId(
   if (payload?.selectedCardId) parts.push(String(payload.selectedCardId));
   if (payload?.selectedSubtype) parts.push(String(payload.selectedSubtype));
   if (payload?.cardId) parts.push(String(payload.cardId));
+  if (
+    type === "activated_card_ability" &&
+    payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource" &&
+    typeof payload.hiddenResourceSlotId === "string"
+  )
+    parts.push("concealed_resource", payload.hiddenResourceSlotId);
+
   if (payload?.normalAdvanceSelectedSourceIds !== undefined)
     parts.push(
       "advance_rewards",

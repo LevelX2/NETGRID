@@ -331,6 +331,23 @@ export function actionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource"
+  ) {
+    const options = runnerRigForView(view).filter(
+      isConcealedRunnerResourceCard,
+    );
+    const index = options.findIndex(
+      (card) => card.instanceId === action.payload?.hiddenResourceSlotId,
+    );
+    return index < 0
+      ? null
+      : actionPresentationText(locale, "actionHiddenResourceTarget", {
+          number: index + 1,
+        });
+  }
   return (
     sparePartTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(

@@ -29,6 +29,37 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
+    choice.source === "corp.operation_optional_swapped_ice_rez" &&
+    option.id !== "done"
+  ) {
+    const m = option.metadata;
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      value !== option.id ||
+      m?.optionKind !== "rez" ||
+      !isNonEmptyString(m.targetCardInstanceId) ||
+      !isNonNegativeSafeInteger(m.creditCost) ||
+      !servers.some((server) =>
+        server.ice.some(
+          (ice) =>
+            ice.instanceId === m.targetCardInstanceId &&
+            ice.known &&
+            !ice.rezzed &&
+            ice.controller === "corp",
+        ),
+      )
+    )
+      throw Error("swapped_ice_rez_actor_quote_invalid");
+    metadata = {
+      ...metadata,
+      targetCardInstanceId: m.targetCardInstanceId,
+      creditCost: m.creditCost,
+      optionKind: "rez",
+    };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
     choice.source.startsWith("corp_hand_archive.hq_before_access:") &&
     option.id === "overload_zero"
   ) {

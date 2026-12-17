@@ -213,6 +213,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_RESTRICTIONS = [
   "unrestricted",
   "install_only",
   "program_install_only",
+  "hardware_install_only",
   "run_only",
   "purge_only",
   "random_action",
@@ -267,6 +268,7 @@ export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_liberated_gray_ops_agenda",
   "requires_liberated_black_ops_agenda",
   "requires_corp_scored_black_ops_agenda_last_turn",
+  "requires_corp_scored_asset_agenda_last_turn",
   "requires_accessed_card",
   "requires_remote_server",
   "requires_hq_pressure",
@@ -1234,6 +1236,7 @@ function validateActionCapacityProfiles(
       [
         "install_only",
         "program_install_only",
+        "hardware_install_only",
         "run_only",
         "purge_only",
       ].includes(String(profile.restriction)) &&

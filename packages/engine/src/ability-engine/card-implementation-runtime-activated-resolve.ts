@@ -1,3 +1,4 @@
+import { discloseConcealedRunnerResource } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
   bindRunnerIcebreakerCounterTarget,
@@ -487,6 +488,7 @@ export function resolveActivatedCardImplementationAbility(
   }
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
   let runnerDrawSuspended = false;
+  let tagsSuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -517,9 +519,24 @@ export function resolveActivatedCardImplementationAbility(
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
         runnerDrawSuspended ||
+        tagsSuspended ||
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      exposeConcealedRunnerResource: () => ({
+        publicPayload: discloseConcealedRunnerResource(state, legalAction),
+      }),
+      addRunnerTagsWithPrevention: (amount) => {
+        if (match.ability.effects.length !== 1)
+          throw Error("activated_tag_prevention_continuation_not_supported");
+        tagsSuspended = deps.addRunnerTagsWithPrevention(
+          state,
+          legalAction,
+          amount,
+          match.definition.id,
+        );
+        return tagsSuspended;
+      },
       gainCredits: (side, amount, gainOrdinal, kind) =>
         deps.gainCredits(state, {
           side,
@@ -537,6 +554,13 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      startRunnerProgramInstallActionBundle: (count, reserve) =>
+        deps.startRunnerProgramInstallActionBundle(
+          state,
+          legalAction,
+          count,
+          reserve,
+        ),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, match.cardId, amount),
       drawCards: (side, amount, deckEnd) => {

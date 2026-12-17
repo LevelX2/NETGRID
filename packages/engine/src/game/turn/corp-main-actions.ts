@@ -1,5 +1,6 @@
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import { paidFortIceStrengthEndTurnActions } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
 import { quoteCorpRootInstallRezCredits } from "../payment/corp-rez-cost";
@@ -488,6 +489,9 @@ export function buildCorpMainActions(
   const action = host.actions.buildLegalAction;
   const makeActionId = host.actions.makeActionId;
   const buildCorpEndTurnAction = host.actions.buildEndTurnAction;
+  const endActions = () =>
+    paidFortIceStrengthEndTurnActions(state, buildCorpEndTurnAction(state));
+  if (state.corpTurnFlags?.paidFortIceStrengthEndWindow) return endActions();
   const buildCorpForgoActionDebtAction =
     host.actions.buildForgoActionDebtAction;
   const buildPurgeableRunnerVirusPurgeAction =
@@ -626,7 +630,7 @@ export function buildCorpMainActions(
                 state,
                 "corp",
                 "score_agenda",
-                `Security Net Optimization scoren und ${serverChoiceDisplayLabel(
+                `${definition.title} scoren und ${serverChoiceDisplayLabel(
                   state,
                   targetServer.id,
                 )} wählen`,
@@ -683,7 +687,7 @@ export function buildCorpMainActions(
       ...scoredAgendaActions.filter((candidate) =>
         candidate.costs.every((cost) => (cost.clicks ?? 0) === 0),
       ),
-      buildCorpEndTurnAction(state),
+      ...endActions(),
     );
     return actions;
   }
@@ -976,7 +980,7 @@ export function buildCorpMainActions(
   }
   appendCorpInstalledAbilityActions(host, actions);
   actions.push(...specialZoneHarnessActions(state, "corp"));
-  actions.push(buildCorpEndTurnAction(state));
+  actions.push(...endActions());
   if (edgerunnerTempsInstallActionsRemaining(state) > 0) {
     const remainingActions = edgerunnerTempsInstallActionsRemaining(state);
     const grant =

@@ -1,5 +1,6 @@
 import type {
   CardInstanceId,
+  CardInstance,
   CardDefinitionId,
   GameState,
 } from "@netgrid/shared";
@@ -10,9 +11,19 @@ export function scoredAgendaPointValue(
   cardId: CardInstanceId,
 ): number {
   const card = mustInstance(state.cardInstances, cardId);
+  return remainingScoredAgendaPoints(
+    definitionFor(state, cardId).agendaPoints,
+    card,
+  );
+}
+
+export function remainingScoredAgendaPoints(
+  printedPoints: number | null | undefined,
+  card: Pick<CardInstance, "counters" | "agendaPointsSpent">,
+): number {
   return Math.max(
     0,
-    (definitionFor(state, cardId).agendaPoints ?? 0) +
+    (printedPoints ?? 0) +
       Number(card.counters?.agenda ?? 0) -
       Math.max(0, Math.floor(card.agendaPointsSpent ?? 0)),
   );

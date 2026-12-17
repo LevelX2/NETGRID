@@ -40,7 +40,22 @@ export function deriveActionCapacityProfiles(
   });
   for (const ability of engine.abilities ?? []) {
     for (const effect of ability.effects)
-      if (effect.kind === "start_runner_program_install_action_bundle")
+      if (effect.kind === "grant_runner_hardware_install_action")
+        profiles.push({
+          class: "restricted_gain",
+          timing: "immediate",
+          recipient: "runner",
+          restriction: "hardware_install_only",
+          reliability: "guaranteed",
+          sourceResource: "source_card",
+          expiresAt: "side_turn_end",
+          amount: 1,
+          amountKind: "fixed",
+          bankable: false,
+          repeatable: true,
+          actionTypes: ["install_card"],
+        });
+      else if (effect.kind === "start_runner_program_install_action_bundle")
         profiles.push({
           class: "restricted_gain",
           timing: "immediate",

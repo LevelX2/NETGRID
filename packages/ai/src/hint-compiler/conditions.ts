@@ -24,6 +24,16 @@ export function deriveConditions(
     )
   )
     conditions.push({ kind: "requires_runner_tagged" });
+  if (
+    engine.abilities?.some((ability) =>
+      ability.effects.some(
+        (effect) =>
+          effect.kind === "gain_runner_credits_per_last_corp_score" &&
+          effect.requiresSubtype === "asset",
+      ),
+    )
+  )
+    conditions.push({ kind: "requires_corp_scored_asset_agenda_last_turn" });
   if (engine.lifecycle?.start_of_runner_turn !== undefined)
     conditions.push({ kind: "requires_start_of_turn" });
   if (engine.scoredAgenda !== undefined)
@@ -260,7 +270,11 @@ export function deriveConditions(
       conditions.push({ kind: "requires_damage" });
     if (engine.tagPreventionSources !== undefined)
       conditions.push({ kind: "requires_prevention_window" });
-    if (engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table")
+    if (
+      engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table" ||
+      engine.runnerUtilityLongtail?.kind ===
+        "optional_start_turn_hardware_credit_roll"
+    )
       conditions.push({ kind: "requires_start_of_turn" });
   }
   return uniqueConditions(conditions);

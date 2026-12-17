@@ -1,26 +1,176 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 10,
+  "setRevision": 29,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
+    "chrysalid_matrix_cm-c001",
+    "chrysalid_matrix_cm-c004",
+    "chrysalid_matrix_cm-c005",
+    "chrysalid_matrix_cm-c006",
+    "chrysalid_matrix_cm-c007",
+    "chrysalid_matrix_cm-c009",
+    "chrysalid_matrix_cm-c012",
+    "chrysalid_matrix_cm-c013",
     "chrysalid_matrix_cm-c015",
     "chrysalid_matrix_cm-c016",
     "chrysalid_matrix_cm-c017",
     "chrysalid_matrix_cm-c018",
+    "chrysalid_matrix_cm-c020",
     "chrysalid_matrix_cm-c023",
     "chrysalid_matrix_cm-c021",
+    "chrysalid_matrix_cm-c022",
     "chrysalid_matrix_cm-c025",
     "chrysalid_matrix_cm-c026",
     "chrysalid_matrix_cm-c027",
+    "chrysalid_matrix_cm-c028",
     "chrysalid_matrix_cm-c029",
+    "chrysalid_matrix_cm-c030",
+    "chrysalid_matrix_cm-c032",
+    "chrysalid_matrix_cm-c033",
+    "chrysalid_matrix_cm-c034",
+    "chrysalid_matrix_cm-r001",
+    "chrysalid_matrix_cm-r002",
     "chrysalid_matrix_cm-r004",
+    "chrysalid_matrix_cm-r005",
+    "chrysalid_matrix_cm-r006",
     "chrysalid_matrix_cm-r007",
     "chrysalid_matrix_cm-r008",
     "chrysalid_matrix_cm-r009",
-    "chrysalid_matrix_cm-r016"
+    "chrysalid_matrix_cm-r010",
+    "chrysalid_matrix_cm-r016",
+    "chrysalid_matrix_cm-r018",
+    "chrysalid_matrix_cm-r020",
+    "chrysalid_matrix_cm-r023",
+    "chrysalid_matrix_cm-r026",
+    "chrysalid_matrix_cm-r030",
+    "chrysalid_matrix_cm-r031",
+    "chrysalid_matrix_cm-r032",
+    "chrysalid_matrix_cm-r034",
+    "chrysalid_matrix_cm-r035",
+    "chrysalid_matrix_cm-r036"
   ],
   "assets": [
+    {
+      "id": "cm-c001",
+      "cardId": "card:cm-c001",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c001",
+      "title": {
+        "de": "Projekt Metaframe",
+        "en": "Project Metaframe"
+      },
+      "file": "chrysalid_matrix_cm-c001.png",
+      "sha256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the fictional 1990s cyberpunk tabletop card Project Metaframe, Chrysalid Matrix. Graphic architectural architectural-drafting illustration on dark indigo blueprint paper with ghost cyan ruled perspective, thin chalk-white tracing lines, accents of phosphorescent icy lime. In a cavernous planning chamber, several suspended concentric metal frames project an illuminated structural lattice onto a miniature fortified data center below; the same aligned framing visibly braces its three existing towers. A stylized pale tech drawing without diagram labels, mid-distance low diagonal viewpoint, visually robust silhouettes, sparse atmosphere in upper fifth, focal light slightly below center. Distinct from scratchboard, silkscreen, cut-paper and figurative crosshatch. No typography, letters, lines imitating labels, numbers, UI, logos, borders, frame around the image, watermark."
+    },
+    {
+      "id": "cm-c004",
+      "cardId": "card:cm-c004",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c004",
+      "title": {
+        "de": "Hirnriss",
+        "en": "Lobe Yank"
+      },
+      "file": "chrysalid_matrix_cm-c004.png",
+      "sha256": "34e4293d452434940d756d45b3d18b2c4e559f7e5dd5d27f440a4fe271a0e3e2",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native illustration only for a fictional 1996-era cyberpunk trading card called Lobe Yank, no labels. Landscape composition designed for a centered 676:528 picture window; keep all important action inside middle 65% width and middle 65% height, with quiet dark header space; the top region can be obscured. Anatomical woodcut / coarse linocut, two inks aged bone and black with a restrained bruise-red spot color. A detached-looking yet whole psychological side-profile diagram of an angular adult human head, no open wounds, rendered in carved contours, joined by one prominent thick capstan cable tethering an abstract transparent brain-shaped silhouette toward a cramped vintage rack of enormous unmarked electronic sockets on the right. Visual metaphor: memory physically tugged free in a network, non-graphic, not photo-realistic, no visible surgery. Bold silhouette, credible print gouges, sparse and deliberate staging. One complete borderless illustration, no card frames, no letters, words, numbers, credit symbols, values, watermark, UI or logos. No existing artwork or known character. Educational plate gone sinister, as viewed from the 1990s future."
+    },
+    {
+      "id": "cm-c005",
+      "cardId": "card:cm-c005",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c005",
+      "title": {
+        "de": "Verstrickung",
+        "en": "Tangled Web"
+      },
+      "file": "chrysalid_matrix_cm-c005.png",
+      "sha256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original illustration only for a fictional 1996 cyberpunk trading card called Tangled Web, no lettering. Landscape with a centered 676:528 card picture aperture; all significant detail in the central area, and a quiet upper strip. Handmade textile collage photographed head-on: rough felt, embroidered jalapeño-green and mustard circuitry on swamp-blue cloth, a tightly crowded listening station represented by eight actual knitted toggle banks and tactile strands, no labels. A thick crimson braided knot snags exactly three white porcelain connector ends at the visual center, obscuring all routes; an empty padded chair tucked into the lower right emphasizes the lonely operator was driven away. Deliberately contrast with a human anatomical black woodcut: no bodies, no outlines in woodcut style, broad clashing fabric patches and many striking loose fibers. Retro offline room full of improvised copper relay connectors, tactile analog detail, no glossy modern-punk neon. No human figure necessary, diagram labels, words, numbers, border, logos, frame, decorative marking, watermark, or existing card art. Small-size readability: the physical knot and the three ends are the hero."
+    },
+    {
+      "id": "cm-c006",
+      "cardId": "card:cm-c006",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c006",
+      "title": {
+        "de": "Gezielte Obsoleszenz",
+        "en": "Targeted Obsolescence"
+      },
+      "file": "chrysalid_matrix_cm-c006.png",
+      "sha256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original untitled illustration for fictional 1996-era cyberpunk trading card Targeted Obsolescence. Landscape, 676:528 picture aperture, clear center, mostly quiet scene at the very top. Satirical tabletop diorama, tactile clay puppet construction, matte painted balsa. An exhausted gray-haired corporate customer-service clerk with an absurdly perfect green tie looks straight at a harmless miniature desktop computer being deliberately fitted with a massive physical custom-shaped tapered brick that jams its exposed memory expansion slot. Empty envelopes, waiting-room seat just visible, 1990s beige CRT, labeled areas intentionally blank, worn counter, ginger-and-olive signage shapes with no language. Dry, bureaucratic menace rather than screaming; one absurdly oversized obsolete violet memory board, deadpan yellow fluorescent lighting, bold spaces for readability. Contrast with neighboring woodcut and textile patchwork using theatrical stop-motion sets and heavy clay shapes. Single edge-to-edge scene; no words, digits, symbols resembling writing, credit symbols, frame, template, modern logos, cards, or watermark. No resemblance to existing art."
+    },
+    {
+      "id": "cm-c007",
+      "cardId": "card:cm-c007",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c007",
+      "title": {
+        "de": "Hintergrundanalyse",
+        "en": "Background Profiler"
+      },
+      "file": "chrysalid_matrix_cm-c007.png",
+      "sha256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original unlabelled horizontal 1.28:1 1990s cyberpunk trading-card image for fictional Background Profiler. Electric blue wax-pencil technical noir drawing on black paper, two indistinguishable hooded figures facing away in an urban transit queue beside a single skewed monochrome terminal; only a crosshatched translucent amber spotlight singles out one exact faint item in a coat pocket, the other coat remains an indistinct silhouette. Hands and screen are abstract, no letters or legible marks. Dark unassuming top fifth; physical wax scumble and paper tooth. Distinct composition and medium, one clear focal area in middle, no logos, no writing, no numerals, no watermark, no border, no card framing."
+    },
+    {
+      "id": "cm-c009",
+      "cardId": "card:cm-c009",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c009",
+      "title": {
+        "de": "Verzahnte Datensicherung",
+        "en": "Interleaved Data Integrity"
+      },
+      "file": "chrysalid_matrix_cm-c009.png",
+      "sha256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Create one original unlabelled horizontal 1.28:1 art source for the 1990s retro-cyberpunk card game Chrysalid Matrix, Interleaved Data Integrity. Standalone art only, a crisp late-90s isometric scratchboard circuit diagram made physical, aerial closeup of a labyrinth of milled charcoal ceramic tiles with three braided strands of luminous mint-green fiber physically threading several isolated vault housings together; a carbon maintenance prong approaches one vault and a linked gate glows amber. Deep teal drybrush base, etched copper highlights, mint focal lines, spacious upper fifth, interlock focal action centered about 55% down within the middle, distinct from collage, diorama, or woodcut. No people required. No writing, letters, digits, UI, typography, logos, borders, frame or watermark."
+    },
+    {
+      "id": "cm-c012",
+      "cardId": "card:cm-c012",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c012",
+      "title": {
+        "de": "Krumz’ Braut",
+        "en": "Bride of Krumz"
+      },
+      "file": "chrysalid_matrix_cm-c012.png",
+      "sha256": "b92a3eac3c6926236315c6c108004e15581db5026e8a1dfc5d11edc38fde8d6c",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Original unlabelled horizontal 1.28:1 early 1990s cyberpunk trading-card fantasy art for Bride of Krumz, a purely fictional network trace AI. Gouache on rough board with varnished gold details, an art nouveau mechanical bride silhouette shaped from bronze optical rings inside a pale alabaster laboratory alcove, masklike porcelain head and flowing glimmering fiber cables suggesting a ceremonial veil, an isolated single green bead of light suspended in one lower ring. Deep forest green patina, cream and rust orange, angular Deco architecture with printmaker hard contours and tactile paint. No other characters. Focal figure at center and lower half, serene upper region. No horror, type, numbers, notes, text, logos, card framing or border."
+    },
+    {
+      "id": "cm-c013",
+      "cardId": "card:cm-c013",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c013",
+      "title": {
+        "de": "Stadtgespräch",
+        "en": "Word on the Street"
+      },
+      "file": "chrysalid_matrix_cm-c013.png",
+      "sha256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape artwork for a fictional 1990s cyberpunk tabletop card, Word on the Street, set Chrysalid Matrix. Underground street-photography look but unambiguously illustrated: expressive colored screenprint with coarse punk-zine halftone, cream paper, ultramarine, sharp tomato red, acid yellow, hand-marked ink shadows. Three ordinary anonymous inhabitants trading a hurried whisper at the mouth of a covered walkway, the central person discreetly handing over a small plain brass token, divergent wary gaze, dense night-market silhouettes behind; chunky out-of-focus streetlamp cast across wet pavement. Unlawful rumor without literal words. Mid-shot with main hands near center 58% down, upper fifth open lamplight, subject anatomy clear at small size. No violence or weapons. No captions, signs, numbers, alphabet-like marks, watermark, UI, logos, frame or border."
+    },
     {
       "id": "cm-c015",
       "cardId": "card:cm-c015",
@@ -82,6 +232,21 @@
       "prompt": "Use case: stylized-concept. Asset type: one original raster illustration for a NETGRID cyberpunk tabletop card. Evoke late-1990s cyberpunk tabletop editorial painting with brush grain, saturated graphic color planes, a clear sharply readable silhouette, theatrical light–dark contrast, and restrained background detail. Keep the highest quarter a natural continuation of setting and keep the focal forms in the central area for card-frame crop. Single edge-to-edge image only, without lettering, digits, watermarks, logos, card frame, pre-existing artwork, or interface overlays.\nScene: Wide landscape roughly 16:9. A near-future Berlin at blue hour from a low aerial perspective, recognizably framed by a distant slender Fernsehturm silhouette, the Spree curving between angular city blocks, and one monumental under-construction high-tech tower above the embankment. The tower is fed by one clear glowing vermilion street-grid circuit diverted from a dark local relay structure, with a bright amber vertical spine in the tower as newly powered floors rise. Industrial urban texture, dark indigo blocks, peach horizon and vivid red connections, coherent urban geography, readable as a graphic poster at card scale. Clean sky in the upper quarter, buildings and circuit tightly grouped in the central lower field."
     },
     {
+      "id": "cm-c020",
+      "cardId": "card:cm-c020",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c020",
+      "title": {
+        "de": "Hekate",
+        "en": "Hecate"
+      },
+      "file": "chrysalid_matrix_cm-c020.png",
+      "sha256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the 1990s cyberpunk tabletop card Hecate of Chrysalid Matrix. High-fashion retro occult computer art, jewel-toned stained-glass mosaic with hand-leaded joints and scratches, midnight indigo, vibrant ultraviolet, gold tesserae and pale moonwhite. In a dim virtual temple three overlapping translucent guardian masks form one changing gateway: at center a geometric keyhole mask, on left an angular watchful mask, on right a crenellated bastion-form mask. Not three separate cards, one lucid main optical illusion centered slightly low. A simple translucent six-sided crystal cube with plain faces floats small near center, suggests uncertainty without written symbols. Generous dark top fifth, clear graphic silhouette. No letters, digits, pips, signage, logos, UI, borders, frame or watermark."
+    },
+    {
       "id": "cm-c023",
       "cardId": "card:cm-c023",
       "source": "card-spec",
@@ -111,6 +276,21 @@
       "width": 1024,
       "height": 1536,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Vertical 2:3 or narrower art for a tall code-gate panel. A bright brass-and-magenta woven finger-trap tube climbs diagonally from the lower left into the middle, cinching around one cyan data filament woven through its open end. Keep the whole silhouette inside the central 65% width. Deep purple technical shaft, a few offset circuit traces; the top quarter is continued shaft structure behind the trap."
+    },
+    {
+      "id": "cm-c022",
+      "cardId": "card:cm-c022",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c022",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "file": "chrysalid_matrix_cm-c022.png",
+      "sha256": "25e53fdfb3b55fec8bf37482d4716a5aa1d82169d3bf7b8e662ae8d1807481ad",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Turnstile from Chrysalid Matrix. Precisely screenprinted constructivist poster, ink bleeds and off-register overprint, mostly dark plum, two fluorescent tangerine inks, white fluorescent rim, matte tar ground. A single imposing three-armed metal mechanical turnstile (all three clearly readable from a low three-quarter view) guarding a stark data center passage, the gate lower-center; angular sentry-like spotlight, solid wall and portal implied by parts of the same doorway, no extra gates. Narrow space, strong staggered diagonal floor shadows and steamy air from underground conduit, not modern slick 3D or photoreal. Upper 20 percent quiet dark passage, lower center clear subject for art-window cropping. No people required, no words, lettering, numerals, logo, card UI, frame or watermark."
     },
     {
       "id": "cm-c025",
@@ -161,6 +341,21 @@
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 for a sentry. A tiny but bold single blinking red beacon set into the massive face of a shadowed graphite service panel, seen at a low angle. A strong triangular red spill and one concentric cyan diagnostic ripple make the thumb-sized signal the unmistakable subject in miniature. Upper part shows the service-panel seam naturally receding, simple sparse lines, lower main light."
     },
     {
+      "id": "cm-c028",
+      "cardId": "card:cm-c028",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c028",
+      "title": {
+        "de": "Wasserspeier",
+        "en": "Gargoyle"
+      },
+      "file": "chrysalid_matrix_cm-c028.png",
+      "sha256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original unlabelled 1.28:1 landscape illustration for the fictional 1990s cyberpunk tabletop card Gargoyle of Chrysalid Matrix. Moody late-1990s German expressionist linocut in pine-black, mineral turquoise, chrome-white rain, a tiny magenta glint: a stylized stone data sentinel with batlike wedge geometry sweeping from one industrial rooftop plinth toward a crenellated server fortress at night, on dramatic black diagonal. The form is a guardian sculpture taking flight, no weapons or combat; rooftops distinguish source and destination. Work of rough carved foreground planes, striking aged paper grain, high contrast and crisp silhouette at card scale. Place the wing shape mainly center and below, leave upper dark skyline open. Original image only, no typography, logos, numerals, signage, cards, frames, overlays, or watermark."
+    },
+    {
       "id": "cm-c029",
       "cardId": "card:cm-c029",
       "artifactRevisionId": "6fe4c3cf-5360-4c05-8230-a84d8f687116",
@@ -177,6 +372,96 @@
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 sentry artwork. A curled teal-black mechanical parasite, visibly a composed machine with a ring of blunt suction pads, grips a bright fiber-optic cable at the lower center and diverts an amber stream into two small amber chambers. Abstract dark violet service tunnel, strong silhouette, contrasting pink conduit and mint rim light, top is uninterrupted tunnel wall. Clean industrial surrealism without gore."
     },
     {
+      "id": "cm-c030",
+      "cardId": "card:cm-c030",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c030",
+      "title": {
+        "de": "Perpetuum mobile",
+        "en": "Perpetual Motion Machine"
+      },
+      "file": "chrysalid_matrix_cm-c030.png",
+      "sha256": "92d9457a26c67c24bfd507bf2be2148d7500cf026410e151ccedd11e7c1cbfd8",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Perpetual Motion Machine, Chrysalid Matrix. A tall geometric self-recirculating mechanical automaton in a vaulted analog computer-model workshop, one central bronze flywheel and two visibly connected loops driving it back into itself, with one control gate tipping a tiny glowing brass token into the loop of an adjacent module to imply progress. Entirely fictional metaphor, no functional engineering schematic. Style: gouache on rough black watercolor paper, distressed Victorian scientific imagination welded to 1990s industrial cyberpunk, muted sage/steel blue, rust orange and luminous chartreuse accents. Low viewpoint, central wheel slightly below center, restrained dark upper fifth. Clearly distinguishable from stained glass, photoreal puppetry and poster style. No typography, symbols, numbers, written instructions, insignia, UI, card border, or watermark."
+    },
+    {
+      "id": "cm-c032",
+      "cardId": "card:cm-c032",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c032",
+      "title": {
+        "de": "Mikromanagement von oben",
+        "en": "Top-Down Micromanagement"
+      },
+      "file": "chrysalid_matrix_cm-c032.png",
+      "sha256": "b6c0e3346baa021ac39f671b1722089f3da89a0978cfe34d66a2a104579dc448",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Top-Down Micromanagement from Chrysalid Matrix. Dramatic bird's-eye late-1990s high-contrast cut-paper and painted-acetate editorial illustration, hard cut shadows, graphite-black structures, dusty magenta, pale peach and exactly two striking mint lights. Looking straight down a miniature corporate data fortress as an enormous disembodied stylized glove (not a portrait) swaps two clearly distinct block-shaped isolated server towers between two slots, one square ribbed cooler, the other striped wedge with a circular fan, captured mid-transfer. Distinct from realism, visible paper strata, simple graphic and one strong downward action. Critical towers centered just below half, upper fifth quiet charcoal city grid. No writing or signage, no numerals, no logo, no code, no interface, no frame or watermark."
+    },
+    {
+      "id": "cm-c033",
+      "cardId": "card:cm-c033",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c033",
+      "title": {
+        "de": "Isolierte Partitionen",
+        "en": "Isolated Partition Scheme"
+      },
+      "file": "chrysalid_matrix_cm-c033.png",
+      "sha256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape art source for the fictional 1990s cyberpunk tabletop card Isolated Partition Scheme, Chrysalid Matrix. Tactile analog airbrush and gradient silk-screen on aged black paper, not circuit-diagram or scratchboard. Edge-on at laboratory eye level, a single transparent orange monolithic data block is being mechanically divided into separate sealed compartments by exactly two descending knife-like panes of smoked glass; old electromechanical ziggurat machine behind, each compartment has a tiny lavender light, lit dust flecks catch a dramatic diagonal beam. Oxidized violet, amber orange, deep mulberry and graphite. Wide centered readable subject, empty atmospheric upper fifth, primary gesture around 60% down, strong tactile color transitions. No letters, numbers, alphabet-like marks, signage, logos, UI, borders, frame or watermark."
+    },
+    {
+      "id": "cm-c034",
+      "cardId": "card:cm-c034",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c034",
+      "title": {
+        "de": "Freiwilliger Rückruf",
+        "en": "Voluntary Recall"
+      },
+      "file": "chrysalid_matrix_cm-c034.png",
+      "sha256": "8cb4f808e2ecdf04691f82a177deecbf25e2f44de3713068e673e4ef79b0088f",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original 1990s cyberpunk collectible-card image for fictional Voluntary Recall, horizontal 1.28:1. Nighttime dock of a corporate factory, a single robotic claw taking back a defective pristine consumer device into an orange transit crate while a visible accountant’s empty pedestal shows two missing bronze tokens, specific moral tradeoff without writing. Photoreal analog slide-film reportage with cool blue sodium-vapor reflection on wet concrete, bright safety-orange shipping crate light centered low, ordinary workers silhouettes no branding, analog photographic grain, deliberate shadows. No labels, words, numerals, lines resembling text, watermarks or card framing."
+    },
+    {
+      "id": "cm-r001",
+      "cardId": "card:cm-r001",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r001",
+      "title": {
+        "de": "KI-Vorlage",
+        "en": "AI Template"
+      },
+      "file": "chrysalid_matrix_cm-r001.png",
+      "sha256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original untitled image for a fictional 1996 cyberpunk trading card called AI Template. Landscape, compose the core within the center of the normal 676:528 picture aperture, with expendable atmosphere at the top. Early 3D computer graphics rendered like coarse indexed-color workstation output mixed with dry transparent ink airbrush. In a cavernous angular ultramarine vault, a cyan translucent person-shaped stencil (not a humanoid robot, no detailed face, a precisely shaped negative-space object) dissolves itself into pixels while dragging one single bright amber physical kiosk/crate with it out of an aperture. Through the gap, a narrow brilliant path around an intact enormous faceted black security slab bends into the distance. The slab remains visibly whole, not shattered or shot. Dramatic 3/4 isometric angle, short saturated palette turquoise and cobalt against charcoal, hard square sediment and soft fog where art blends, spare readable silhouette. No letters, words, numbers, modern brand, text mocks, cards, outlines of a card, border, watermark, or known artwork."
+    },
+    {
+      "id": "cm-r002",
+      "cardId": "card:cm-r002",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r002",
+      "title": {
+        "de": "Diagnoseagent",
+        "en": "Diagnostic Agent"
+      },
+      "file": "chrysalid_matrix_cm-r002.png",
+      "sha256": "ec51943b7c83094f353189d7691b06b8b85c1a7bb96bd11606ad5b4cff3c83d2",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original horizontal 1.28:1 hand-drawn early 1990s cyberpunk collectible-card art, fictional Diagnostic Agent. Neo-Expressionist dry pastel comic illustration: a tiny stylized white-blue electronic diagnostic daemon made of angular geometric light, perched at a large opened consumer hardware board, inspecting three differently stacked clear amber conductive pellets along the lower foreground. Rich magenta dry paper accents, textured black hatching and deep indigo, home-lab clutter mostly subdued, main focal daemon and hardware clear against negative space. Distinct playful suspense and asymmetric composition. Unlabelled; absolutely no lettering, numbers, logos, watermark, interface text, frame or card border."
+    },
+    {
       "id": "cm-r004",
       "cardId": "card:cm-r004",
       "artifactRevisionId": "3cf9ffda-db44-4bc8-9ee6-61b7ada1502d",
@@ -191,6 +476,36 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. A long-legged stealth relay like a quiet mechanical heron waits motionless above one thin luminous conduit at lower center. Its dark ceramic shell stores a single warm amber pinprick, visible against electric teal and deep aubergine; long still shadows. Roof trusses and sparse scan lines continue into the upper quarter. Emphasize the patient stillness and elegant silhouette."
+    },
+    {
+      "id": "cm-r005",
+      "cardId": "card:cm-r005",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r005",
+      "title": {
+        "de": "Vom Maulkorb zum Rätsel",
+        "en": "Muzzle-to-Puzzle"
+      },
+      "file": "chrysalid_matrix_cm-r005.png",
+      "sha256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Muzzle-to-Puzzle, Chrysalid Matrix. Hand-built stop-motion puppet miniature photographed with grainy tungsten light, tactile scratched pewter parts and oil-painted midnight teal and red clay. One main object: a mechanical canine-shaped security avatar's hinged restraint face transforming at its boundary into an intricate mechanical puzzle lock with clear chunky interlocking brass and verdigris plates, mouth closed, no anguish, animal figurine only, not a real dog. One anonymous hacker glove sliding a single wedge-shaped puzzle piece into the machine lock with a decisive gesture; clear silhouette and readable puzzle seam. The upper fifth recedes to low-detail dark analog workshop void. Central low main action with robust card-crop safe margins. No numbers, lettering, signage, logos, code, UI, frame or watermark."
+    },
+    {
+      "id": "cm-r006",
+      "cardId": "card:cm-r006",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r006",
+      "title": {
+        "de": "Regenmacher",
+        "en": "Rainmaker"
+      },
+      "file": "chrysalid_matrix_cm-r006.png",
+      "sha256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native unlabelled original landscape illustration 1.28:1 for fictional 1990s cyberpunk tabletop card Rainmaker, Chrysalid Matrix. Imagine a 1996 technical photo-composite made from blueprint cyanotype and scratched translucent acetate film: cobalt blue-black, cool cyan rainfall, pale cream lightning edge, a narrow signal-yellow accent. Subject: a small asymmetric prism-like illegal software object suspended in a virtual street canyon, spraying digital rain. The newest raindrop splits into a single clearly distinguishable angular motif as a nearby massive firewall silhouette is scanned; the chosen signal is visually emphatic but no actual text or familiar icon. Almost abstract rain made of brushed trails, telephoto dimensional layer compression, glossy drops against matte grain, contemporary 1990s concept-art feel. Dark fairly open upper 20 percent, main prism brief and recognizable slightly below center. No letters, words, numbers, logos, code, screens, UI, borders or watermark."
     },
     {
       "id": "cm-r007",
@@ -241,6 +556,21 @@
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner program artwork. One distinctive articulated cobalt cyber-hand rises palm-forward at the lower center, fingers forming a quiet percussion gesture that sends a single gold semicircular signal rippling across black air. The hand is the solitary protagonist. Cool teal background, vermilion glove seams, spare technological setting that continues upward."
     },
     {
+      "id": "cm-r010",
+      "cardId": "card:cm-r010",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r010",
+      "title": {
+        "de": "Märtyrer",
+        "en": "Martyr"
+      },
+      "file": "chrysalid_matrix_cm-r010.png",
+      "sha256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original untitled image for a fictional 1996 cyberpunk trading card called Martyr. One landscape illustration, core in a centered 676:528 picture aperture, clear breathing room at the top. Thick rough gouache and graphite, energetic design from a pre-digital game magazine; monochrome petrol-blue shadows, galvanized steel gray and one chalky coral light. In a cramped analog relay corridor a sturdy middle-aged street electrician, not glamorous, kneels braced with arms up behind a battered hand-held steel fuse panel that absorbs a huge forked luminous electrical arc. Behind the figure, a second distinct little automated circuit breaker module sits intact on one insulated tray, visibly protected from the arc. Body language of deliberate sacrifice, technology framed as a stubborn physical struggle, no visible injury, exposed conduit and 1990s retro-tech connectors. Perspective from below the tray lip makes the protected module and both hands unmistakable at small scale. Contrast with the adjacent cyan low-poly art: organic painted brush, different palette, emotive scene, honest grime. No text, letters, digits, marks resembling type, logos, border, card frame, stats, watermark, or existing design."
+    },
+    {
       "id": "cm-r016",
       "cardId": "card:cm-r016",
       "artifactRevisionId": "2192db3e-9528-48ca-92e0-72f60b39ee1c",
@@ -255,6 +585,156 @@
       "width": 1672,
       "height": 941,
       "prompt": "Use case: stylized-concept. Asset type: original raster illustration for a cyberpunk tabletop card.\nOriginal NETGRID tabletop card illustration, stylized concept art, painterly mid-1990s cyberpunk energy, bold saturated graphic color planes, a clear sharply readable foreground silhouette, theatrical light–dark contrast, sparse spatial background. The image is illustration only, free of any letters, digits, logos, markings, frames, typography, UI, watermark or official game imagery. No human faces unless explicitly requested. Keep the highest quarter a natural continuation of setting; no banner and no key subject there. Essential subject information must survive a crop by the card frame.\nScene: Wide landscape 16:9 runner hardware artwork. An unmistakable compact portable cyberdeck with one carry handle, a sloping graphite shell, three brass-edge keys and a small recessed teal screen, three-quarter angle on a dim transit workbench in the lower middle. Soft magenta rim, warm amber battery slot, smoky plum background, tool shadow and wall details continue to top. Make the gadget portable and immediately recognizable."
+    },
+    {
+      "id": "cm-r018",
+      "cardId": "card:cm-r018",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r018",
+      "title": {
+        "de": "Privater Algentank",
+        "en": "Private Kelp Tank"
+      },
+      "file": "chrysalid_matrix_cm-r018.png",
+      "sha256": "d4f93f26ea674a741ad348d6edb844ec34e6e4fc8bcb8fff50b03d3262dd347b",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape image for a fictional 1990s cyberpunk tabletop card Private Kelp Tank, Chrysalid Matrix. Detailed handmade aquarium cut-paper assemblage photographed in soft lighting, translucent sea-glass layers and cotton fibers, handmade textured cyan green palette with rusty brass and warm honey light, quietly intimate rather than glossy. A tiny private basement marine cultivation tank on a patched apartment workbench, tall distinct looping kelp fronds in a thick curved transparent tank, one visible sunlit bead of amber on a stem and a plain glass collection jar connected by visible tube outside. Strong clean aperture, clear negative upper fifth, center focal scene at 58% down. In contrast with neighboring neon figurative halftone and scratchboard. No lettering, numbers, UI, logos, borders, card frame or watermark."
+    },
+    {
+      "id": "cm-r020",
+      "cardId": "card:cm-r020",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r020",
+      "title": {
+        "de": "Club der Monatsbeta",
+        "en": "Beta-of-the-Month Club"
+      },
+      "file": "chrysalid_matrix_cm-r020.png",
+      "sha256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
+      "width": 1419,
+      "height": 1109,
+      "prompt": "Native original unlabelled horizontal 1.28:1 illustration for 1990s cyberpunk trading-card fictional Beta-of-the-Month Club. Bright late-1990s photocopied zine collage with screen print cyan, black, and sunny yellow: a jovial after-hours software swapping club in a basement, three members around a worktable passing three vivid distinctly shaped blue prototype cartridges one by one into a bulky retro machine, an empty open case waiting on the right. Looser angular cut paper shapes, saturated two-ink halftones with punk print texture, exuberant rather than photoreal, retro electrical cables below, dim upper background. Show people crafting and exchanging, not malicious intrusion. No face detail or text, digits, logos, labels, borders, frame or watermark."
+    },
+    {
+      "id": "cm-r023",
+      "cardId": "card:cm-r023",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r023",
+      "title": {
+        "de": "Pug Underwood, Mechaniker auf eigene Faust",
+        "en": "Pug Underwood, Rogue Mechanic"
+      },
+      "file": "chrysalid_matrix_cm-r023.png",
+      "sha256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape card illustration for the fictional 1990s cyberpunk tabletop card Pug Underwood, Rogue Mechanic, Chrysalid Matrix. Dramatic retro technical comic in hand-inked crosshatch with restrained Prussian blue, magenta workshop shadows and bright off-white filament sparks; visible scratch-filament and strong diagonal perspective. A stocky human lane mechanic in her early 50s wearing protective round work goggles and rolled work sleeves, deftly sliding a replacement broadband expansion board into a chunky portable computer on a basement bench, holding a simple mechanical lever, self-taught improvisation rather than glossy science lab. The hardware installation and hands read clearly at trading-card scale. Upper fifth mostly open dark workshop; main action centered at 58 percent down. Distinct from paper collage and photographic styles. No weapons, no writing or signage, no numerals, no flags, no UI, no logo, no frame or watermark."
+    },
+    {
+      "id": "cm-r026",
+      "cardId": "card:cm-r026",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r026",
+      "title": {
+        "de": "Madame Rousseaus Haus der Konstrukte",
+        "en": "Madame Rousseau’s House of Constructs"
+      },
+      "file": "chrysalid_matrix_cm-r026.png",
+      "sha256": "6dc2fdaa9ff0f8e7d41263d04d96eee5bec0c8762a35c3bf624f0fa1ff1910a3",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Native original horizontal 1.28:1 1990s cyberpunk collectible-card art, Madame Rousseau’s House of Constructs fictional trading-card image. Strongly stylized hand-cut black silhouette and acid green risograph print with a copper second ink: whimsical facade of an eccentric townhouse converted into a secret network atelier, surrounded by distinctly mismatched chimera machines, ceramic animal, old optical shells, all clearly artificial and in one crowded lower street-level display. One elegant woman with umbrella seen in silhouette inside the entrance, no face required. Nighttime rain distilled into diagonal engraved strokes, building a real grand stairway inside. Strong proportions, quiet dark upper sky. No dice pips, symbols that look like letters, labels, digits, logos, text, signage, watermark, borders or cards."
+    },
+    {
+      "id": "cm-r030",
+      "cardId": "card:cm-r030",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r030",
+      "title": {
+        "de": "Insiderhandel",
+        "en": "Insider Trading"
+      },
+      "file": "chrysalid_matrix_cm-r030.png",
+      "sha256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape card art source, fictional 1990s cyberpunk collectible game Chrysalid Matrix, theme of an insider handing out information on a completed corporate project in exchange for funds. Render as deliberate saffron/copper and deep ultramarine woodcut with broad ink gouges and close cropped downtown stock-exchange mezzanine, diagonal night rain along the glass, anonymous pair on split gantries at center low, one lowers a glowing sealed project crystal, the other lifts a battered geometric token purse, sharp silhouettes and distinct large shapes. Add subtle old-paper fiber textures with no recognizable typography, numbers or graphic marks that resemble labels. Not a literal UI; no text, no typography, no logo, no watermark, no border, no frame, no labels, no text-like scribbles."
+    },
+    {
+      "id": "cm-r031",
+      "cardId": "card:cm-r031",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r031",
+      "title": {
+        "de": "Rekombinanter Quellcode",
+        "en": "Recombinant Source Code"
+      },
+      "file": "chrysalid_matrix_cm-r031.png",
+      "sha256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original untitled 1.28:1 landscape Chrysalid Matrix 1990s cyberpunk trading-card illustration. Recombinant Source Code rendered as miniature photographic stop-motion craft: tactile cut and stitched celluloid ribbons, clear etched acrylic, copper contact pads and chunky slate tools on a dark espresso workbench. Two dramatically different physical old program strips visibly feed a hand-operated amber splice-jig, from which a single luminous yellow-green memory wafer emerges into a waiting shallow cassette; fingertip shadows at lower edge, close macro angled view, wide deep black upper fifth. Distinct from woodcut, poster, cinematic loading dock or vector graphics. No title, no lettering, symbols resembling lettering, numbers, readouts, interface, labels, watermarks, border, frames or logos."
+    },
+    {
+      "id": "cm-r032",
+      "cardId": "card:cm-r032",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r032",
+      "title": {
+        "de": "Videorechte",
+        "en": "Vid Rights"
+      },
+      "file": "chrysalid_matrix_cm-r032.png",
+      "sha256": "5515e67828faa1bbb9cff8531dca6f9a0c8e98b5335850fa7716eb9b312e8440",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Create one original unlettered horizontal 1.28:1 cyberpunk trading-card illustration, fictional 1990s Chrysalid Matrix card called Vid Rights. Media-collage editorial illustration entirely in dramatic magenta, muted teal and ink-black with rough offset lithography, darkroom halftone texture and torn-paper edges internal to the picture. Two underground archival editors pass a palm-sized physical video spool across a narrow light table; on translucent photographic strips around it, anonymous silhouettes erase a propagandist's corrupt public broadcast claims, while three round glowing chips sit on a metal tray. Strong big diagonal and crisp thumbnail silhouettes, central-low focal point, calm top fifth. Not a literal diagram; no typography, digits, watermarks, logos, borders, title bars, text-looking symbols, captions, or framing."
+    },
+    {
+      "id": "cm-r034",
+      "cardId": "card:cm-r034",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r034",
+      "title": {
+        "de": "Was du nicht weißt",
+        "en": "What You Don’t Know"
+      },
+      "file": "chrysalid_matrix_cm-r034.png",
+      "sha256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "Original unlabelled horizontal 1.28:1 1990s cyberpunk trading-card illustration for fictional game card What You Don't Know. An uncanny experimental darkroom photograph: imagined electronic infrared contact sheet quality with duotone ink, pitch-black concrete utility corridor and sodium-red shadow, crossing a single transparent band of sharp icy cyan light that reveals three physically different concealed data-vault gateways aligned in depth within ONE corridor, not views of multiple corridors. The nearest revealed gateway shows analog optical interference textures, silhouettes become progressively clearer through the thin light. Visible hand-made photogram grain and specific restrained late 1990s industrial-tech grading, spatially dramatic and distinct from prior linocut and gouache. Central crisp opening in middle-to-lower area, quiet black upper fifth. No visible lettering, code, interface, numerals, logos, watermarks, card framing or border."
+    },
+    {
+      "id": "cm-r035",
+      "cardId": "card:cm-r035",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r035",
+      "title": {
+        "de": "Rekonstruiertes Anforderungsformular",
+        "en": "Requisition Form Rebuild"
+      },
+      "file": "chrysalid_matrix_cm-r035.png",
+      "sha256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
+      "width": 1418,
+      "height": 1109,
+      "prompt": "One original unlabelled 1.28:1 landscape card illustration for the fictional 1990s tabletop cyberpunk card Requisition Form Rebuild. A dramatic near-future paper archive and mechanical restitution scanner in a green-gray filing vault, viewed from above at a shallow angle. A single damaged blank translucent dossier is reconstructed from five visibly different perforated pieces transported along five thin beams, converging at an angled center area; no writing or glyphs on any fragment, only punched geometry. Style: hand-cut underground zine collage in muted phosphor moss, vivid salmon highlights, warm kraft paper and grainy charcoal, matte texture, compelling silhouette and restrained clutter, top fifth quiet. Make the focal dossier low enough for a card cropping window. No text, numbers, labels, brand, code, documents with real data, screen UI, borders or watermark."
+    },
+    {
+      "id": "cm-r036",
+      "cardId": "card:cm-r036",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r036",
+      "title": {
+        "de": "Ein Freund eines Freundes eines Freundes",
+        "en": "Friend of a Friend of a Friend"
+      },
+      "file": "chrysalid_matrix_cm-r036.png",
+      "sha256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
+      "width": 1419,
+      "height": 1108,
+      "prompt": "One original unlettered 1.28:1 landscape illustration for a fictional 1990s cyberpunk card game. Friend of a Friend of a Friend: moody large-format staged photograph with heavy imperfect silver-grain black-and-white shadows, a little lime sodium light and faded violet highlights. Nighttime noodle bar inside an elevated rail station, an anonymous contact in a worn pale coat briefly steps out of a passing train, two separate intermediaries visible through successive window frames leave quietly in opposite directions; one discreetly slides a small metal data token under a saucer toward a waiting hand. The coat, hand and token are clear hero shapes, low in central 70% of picture, top fifth dark awning. No signage or lettering, no words, dates, symbols resembling text, logo, watermark, UI, black outer border or framing."
     }
   ]
 }

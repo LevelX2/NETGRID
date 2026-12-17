@@ -47,7 +47,7 @@ export type CardLifecycleImplementation = {
   };
   /** A currently installed source reacts to another permanent leaving the Runner rig. */
   on_other_runner_installation_leaves?: {
-    watchedTypes: readonly ("program" | "hardware")[];
+    watchedTypes: readonly ("program" | "hardware" | "resource")[];
     effect: "trash_source";
     visibility: "public";
   };
@@ -89,6 +89,12 @@ export type CardCorpUtilityPlayCostImplementation = {
 };
 
 export type CardCorpUtilityImplementation = (
+  | {
+      kind: "swap_two_installed_ice_then_optional_rez";
+      targets: 2;
+      optionalRez: "swapped_ice_normal_cost";
+      visibility: "hidden_info_barrier";
+    }
   | {
       kind: "trash_unique_resource_or_remove_heap_then_bad_publicity";
       badPublicity: number;
@@ -192,6 +198,12 @@ export type CardCorpUtilityImplementation = (
       minimumRunnerTags: 2;
       maximumTargets: 2;
       damageAmount: 2;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "pay_to_add_partition_counters";
+      maximum: 2;
+      creditsPerCounter: 1;
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
@@ -416,6 +428,15 @@ export type CardRunnerUtilityLongtailImplementation =
       kind: "replace_installed_program_trash_with_host_on_source";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "convert_just_passed_ice_subtype";
+      timing: "after_passing_fully_broken_ice";
+      from: readonly ["wall", "sentry"];
+      to: "code_gate";
+      credits: 3;
+      trashSource: true;
+      visibility: "public";
+    })
   | {
       kind: "trash_fully_broken_passed_ice";
       timing: "after_passing_fully_broken_ice";
@@ -522,6 +543,19 @@ export type CardRunnerUtilityLongtailImplementation =
       preventable: boolean;
       limit: "once_per_turn_per_source";
       visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "end_turn_die_return_installed_program";
+      dieFaces: 6;
+      returnOn: 1;
+      visibility: "public";
+    }
+  | {
+      kind: "optional_start_turn_hardware_credit_roll";
+      dieFaces: 6;
+      amountByRoll: readonly [1, 1, 1, 2, 2, 3];
+      expiry: "end_of_runner_turn";
+      visibility: "public";
     }
   | {
       kind: "start_turn_random_effect_table";
@@ -660,7 +694,12 @@ export type CardAccessEffectStepImplementation =
       kind: "add_runner_counter";
       counterType: Extract<
         CounterType,
-        "crying" | "doppelganger" | "link_reduction_counter"
+        | "crying"
+        | "doppelganger"
+        | "link_reduction_counter"
+        | "yank"
+        | "tangle"
+        | "obsolescence"
       >;
       amount: number;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
@@ -869,6 +908,14 @@ export type CardFortRunWindowImplementation =
       ];
       target: "rezzed_ice_on_other_own_fort";
       visibility: Extract<EventVisibilityClass, "public">;
+    })
+  | (AddressableCapabilityContract & {
+      kind: "move_source_ice_to_rezzed_wall_fort_at_run_start";
+      timing: "run_start_before_first_approach";
+      costs: readonly [{ kind: "credit"; amount: 1 }];
+      target: "other_fort_with_rezzed_wall";
+      revealSourceIfUnrezzed: true;
+      visibility: "hidden_info_barrier";
     })
   | (AddressableCapabilityContract & {
       kind: "swap_rezzed_ice_between_forts_at_run_start";
@@ -1511,6 +1558,7 @@ export type CardScoredAgendaImplementation =
   | {
       kind: "choose_fort_ice_strength_bonus";
       amount: number;
+      timing?: "paid_corp_end_of_turn_next_runner_turn";
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

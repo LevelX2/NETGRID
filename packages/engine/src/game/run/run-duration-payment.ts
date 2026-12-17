@@ -975,6 +975,8 @@ function restrictedHostedCreditSourceMatchesUse(
       state.activeSide === "runner"
     );
   if (use === "install_programs") return options.installCardType === "program";
+  if (use === "install_hardware")
+    return options.installTargetDefinition?.type === "hardware";
   if (use === "install_decks")
     return (
       options.installTargetDefinition?.type === "hardware" &&

@@ -53,6 +53,7 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "choiceVisibility",
   "redactedKind",
   "hiddenResourceSlotId",
+  "concealedRunnerResourceExposed",
   "hiddenRunnerResourceInstall",
   "hiddenRunnerResourceRevealed",
   "runnerCostPenaltySupportWindowOpened",

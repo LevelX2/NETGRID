@@ -1,3 +1,4 @@
+import { projectedIceSubtypeSet } from "./encounter-rolled-ice-subtype";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 /**
  * Queries active declarative CardImplementation modifiers from the board state.
@@ -81,18 +82,15 @@ export function effectiveSubtypesForCard(
   cardId: CardInstanceId,
   definition = cardDefinitionForInstance(state, cardId),
 ): string[] {
-  const instance = cardInstanceFor(state, cardId);
   const copied = copiedEncounterIceSubtypes(state, cardId);
   if (copied) return copied;
-  const selectedSubtypes = instance.variableIceState?.selectedSubtypes;
-  const subtypes =
-    definition.type === "ice" &&
-    instance.rezzed &&
-    selectedSubtypes &&
-    selectedSubtypes.length > 0
-      ? selectedSubtypes
-      : definition.subtypes;
-  return [...new Set(subtypes.map(normalizeSubtypeLabel))].sort();
+  return [
+    ...new Set(
+      projectedIceSubtypeSet(definition, cardInstanceFor(state, cardId)).map(
+        normalizeSubtypeLabel,
+      ),
+    ),
+  ].sort();
 }
 
 export function effectiveCardHasNormalizedSubtype(

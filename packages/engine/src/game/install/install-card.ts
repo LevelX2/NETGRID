@@ -1,5 +1,9 @@
 import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
+  assertRunnerHardwareInstallAction,
+  consumeRunnerHardwareInstallAction,
+} from "../../mechanics/runner-hardware-action-grant";
+import {
   agendaSubtypeLicenseChoice,
   runnerAgendaSubtypeLicense,
 } from "./runner-agenda-subtype-license";
@@ -41,6 +45,7 @@ import {
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import {
   runnerInstallCreditCost,
+  runnerResourceInstallSurcharge,
   runnerHardwareInstallCreditQuote,
 } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -276,7 +281,14 @@ export function installCard(
       heapDiscount < 0)
   )
     throw Error("heap_install_grant_invalid");
+  const grantedHardwareInstall = assertRunnerHardwareInstallAction(
+    host.state,
+    legalAction,
+    cardId,
+    definition,
+  );
   const noAdditionalAction =
+    grantedHardwareInstall ||
     heapDiscount !== undefined ||
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
@@ -374,6 +386,8 @@ export function installCard(
         reinstall.tagsAfterInstall,
       );
     }
+    if (grantedHardwareInstall)
+      consumeRunnerHardwareInstallAction(host.state, legalAction);
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;
@@ -432,6 +446,34 @@ export function installFreeGripHardwareFromLicense(
   )
     throw Error("free_grip_hardware_install_unbound");
   installRunnerCard(host, action, id, definition, undefined, 0, () => {});
+}
+
+/** Actor-validated Stack choice supplies one temporary Connection and no click/credit payment. */
+export function installFreeStackConnection(
+  host: InstallCardHost,
+  action: LegalAction,
+  cardId: CardInstanceId,
+  shuffleRemainder: () => void,
+) {
+  const { state } = host;
+  const definition = host.cards.definitionFor(cardId);
+  if (
+    action.side !== "runner" ||
+    action.type !== "resolve_choice" ||
+    !state.runner.stack.includes(cardId) ||
+    definition.type !== "resource" ||
+    !host.cards.cardHasSubtype(definition, "connection")
+  )
+    throw Error("free_stack_connection_install_unbound");
+  installRunnerCard(
+    host,
+    action,
+    cardId,
+    definition,
+    undefined,
+    0,
+    shuffleRemainder,
+  );
 }
 
 function installRunnerCard(
@@ -576,6 +618,10 @@ function installRunnerCard(
           (hardware?.price ??
             runnerInstallCreditCost(state, cardId, definition)) - heapDiscount,
         );
+    const resourceSurcharge =
+      definition.type === "resource"
+        ? runnerResourceInstallSurcharge(state)
+        : undefined;
     const paymentResult = host.payment.spendRunnerInstallCredits(
       cost,
       definition.type,
@@ -584,6 +630,15 @@ function installRunnerCard(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
+      ...(resourceSurcharge && resourceSurcharge.amount > 0
+        ? {
+            runnerResourceInstallSurchargeAmount: resourceSurcharge.amount,
+            runnerResourceInstallSurchargeSourceDefinitionIds:
+              resourceSurcharge.sources
+                .map(({ definitionId }) => definitionId)
+                .join(","),
+          }
+        : {}),
       ...(hardware && hardware.reduction > 0
         ? {
             hardwareInstallDiscountSourceDefinitionIds:

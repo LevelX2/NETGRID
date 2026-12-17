@@ -141,8 +141,8 @@ export type CardEffectExecutionContext = {
     singleInstallDiscount: number,
   ) => void;
   startRunnerProgramInstallActionBundle?: (
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
   chosenRunIceStrengthSubtype?: () => "code_gate" | "wall" | undefined;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;
@@ -152,13 +152,23 @@ export type CardEffectExecutionContext = {
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  startRunnerTemporaryConnectionChoice?: () => CardEffectHiddenInfoResult;
+  startRunnerUninstallForStackInstall?: () => CardEffectHiddenInfoResult;
+  startBadPublicityTrade?: (
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
+  exposeConcealedRunnerResource?: () => CardEffectHiddenInfoResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",
   ) => CardEffectHiddenInfoResult;
   startExposeInstalledCards?: (
     min: number,
     max: number,
-    scope?: "any_installed" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "single_data_fort"
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachFort?: () => CardEffectHiddenInfoResult;
   startShowHqAgendasForCredits?: (

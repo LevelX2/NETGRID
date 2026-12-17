@@ -2,8 +2,152 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "41755d3b74e74e3bbe0547db06e81f7de38838c68304fdbe22b9338b85923152",
+  "frameSHA256": "407667c646fb4e2a861833495a99d48d186fb6667f3def2a74aa7db430231d4f",
   "cards": [
+    {
+      "cardId": 1001,
+      "printingId": "chrysalid_matrix_cm-c001",
+      "title": {
+        "de": "Projekt Metaframe",
+        "en": "Project Metaframe"
+      },
+      "artworkSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
+      "printedSpecSHA256": "d0b61f21f0b13bf25a061431ca7ff6ca2de7d0a4ea00a321a86f54ea5453b455",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-en-5acc8aff6a627e4f.webp",
+        "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-de-67c2f50cbe49a532.webp",
+        "sha256": "67c2f50cbe49a53204cd9344063c1562ec2d25c66856149e1feedd3173efa8ff"
+      }
+    },
+    {
+      "cardId": 1004,
+      "printingId": "chrysalid_matrix_cm-c004",
+      "title": {
+        "de": "Hirnriss",
+        "en": "Lobe Yank"
+      },
+      "artworkSHA256": "34e4293d452434940d756d45b3d18b2c4e559f7e5dd5d27f440a4fe271a0e3e2",
+      "printedSpecSHA256": "bd84b178f4b40338edf569fdd952727a37e9e0aa8bca578bb567a10ce2edef4e",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-en-3acb0777a9782934.webp",
+        "sha256": "3acb0777a9782934849fdc588a884ae66a7d1a06abbec411994c419e957d9b77"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-de-03aee8ddf821ef93.webp",
+        "sha256": "03aee8ddf821ef933bf9f123369118bd3b3ec450ac360d9b1714974588451ade"
+      }
+    },
+    {
+      "cardId": 1005,
+      "printingId": "chrysalid_matrix_cm-c005",
+      "title": {
+        "de": "Verstrickung",
+        "en": "Tangled Web"
+      },
+      "artworkSHA256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
+      "printedSpecSHA256": "50fc255f4b172e5b52cd7bcea81bd4c1ddd23264fa028c1624328f6ca6a1962e",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-en-737d6fc9dbf4b611.webp",
+        "sha256": "737d6fc9dbf4b611f4fd70a5e40ba64aea4d9328eb8b9f21d5264d6313d92f6a"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-de-565907dae55aaa33.webp",
+        "sha256": "565907dae55aaa338be0747045e7d6c6c190e26f9b99a27c494aca2f6575d43e"
+      }
+    },
+    {
+      "cardId": 1006,
+      "printingId": "chrysalid_matrix_cm-c006",
+      "title": {
+        "de": "Gezielte Obsoleszenz",
+        "en": "Targeted Obsolescence"
+      },
+      "artworkSHA256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
+      "printedSpecSHA256": "16abfe6c73ec5c2387ebf93dbe704dd13b4c4466b1a265608ea7d80486a6734f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-en-53cf9d3bac55173a.webp",
+        "sha256": "53cf9d3bac55173a8f8795295a21930a29932260664c942b1b3f68c9779ad330"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-de-229d23edaad341c8.webp",
+        "sha256": "229d23edaad341c8fd8cb91bfd7d8de778e0e22ae3a62ccd274c7eb80851fb93"
+      }
+    },
+    {
+      "cardId": 1007,
+      "printingId": "chrysalid_matrix_cm-c007",
+      "title": {
+        "de": "Hintergrundanalyse",
+        "en": "Background Profiler"
+      },
+      "artworkSHA256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
+      "printedSpecSHA256": "5c5fcb4b11be159c0836f693cf92fca8cc96482d18b2745545152f25de939441",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-en-0a37bb5b863b799d.webp",
+        "sha256": "0a37bb5b863b799d99352e3fc54cd10466d08927d547b2ddaeb6304d5158d28f"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-de-e7424a9c7f9e73de.webp",
+        "sha256": "e7424a9c7f9e73de1eeb3a46d2f07ca3b18ec5e37bfbe3cd0fdc6e6cf38b8948"
+      }
+    },
+    {
+      "cardId": 1009,
+      "printingId": "chrysalid_matrix_cm-c009",
+      "title": {
+        "de": "Verzahnte Datensicherung",
+        "en": "Interleaved Data Integrity"
+      },
+      "artworkSHA256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
+      "printedSpecSHA256": "b3d57d2d1c3190dcfa7f0bb0b4bad52a7b2eadb10407fa9a699fe9f64729f07b",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-43f7271bf242d2b5.webp",
+        "sha256": "43f7271bf242d2b58fda6381d6524c42ed085d332713d688ba68b9ac21166f11"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-dd00eb4eb683f607.webp",
+        "sha256": "dd00eb4eb683f6077222e44b5e2f62fcd6b610e01048be442ec1394a2e353457"
+      }
+    },
+    {
+      "cardId": 1012,
+      "printingId": "chrysalid_matrix_cm-c012",
+      "title": {
+        "de": "Krumz’ Braut",
+        "en": "Bride of Krumz"
+      },
+      "artworkSHA256": "b92a3eac3c6926236315c6c108004e15581db5026e8a1dfc5d11edc38fde8d6c",
+      "printedSpecSHA256": "4ebf70600f0d93660047e495c009a879b7b9cf55919a26e0a7513e3cd1ac1ce2",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-en-1d56e83d99e71046.webp",
+        "sha256": "1d56e83d99e71046297c24b84888c6534d1c253f69b21477765dcc18fb13c187"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-de-5cfc794b58b87ab6.webp",
+        "sha256": "5cfc794b58b87ab6d0484783c0f4a59d9e8dab27f77b2c69c7bd03a23f996c36"
+      }
+    },
+    {
+      "cardId": 1013,
+      "printingId": "chrysalid_matrix_cm-c013",
+      "title": {
+        "de": "Stadtgespräch",
+        "en": "Word on the Street"
+      },
+      "artworkSHA256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
+      "printedSpecSHA256": "8174d28bc1da6fbbcf7e74602a33abb3625e0ea62d3ea41a5e042fc1a5b62409",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-en-4a71935da80f5019.webp",
+        "sha256": "4a71935da80f50199a91fb48ca7e18addb65a2e062f3af98935ff3de09d16895"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-de-bb56a8c35ef9359f.webp",
+        "sha256": "bb56a8c35ef9359fe297e15fe9910d75b4487bbe1811877bfa95616f3ec5bcbb"
+      }
+    },
     {
       "cardId": 1015,
       "printingId": "chrysalid_matrix_cm-c015",
@@ -77,6 +221,24 @@
       }
     },
     {
+      "cardId": 1020,
+      "printingId": "chrysalid_matrix_cm-c020",
+      "title": {
+        "de": "Hekate",
+        "en": "Hecate"
+      },
+      "artworkSHA256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
+      "printedSpecSHA256": "57268bafede6a765ac2dc228098d3d52efdcea88177c5efaf5de66bc52b39402",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-en-25b19c56c11d118d.webp",
+        "sha256": "25b19c56c11d118d63bd987e59a27515e998a08546027de2b52145af78833c28"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-de-4ced870d43365e0a.webp",
+        "sha256": "4ced870d43365e0aa6b8f902b162320b27a50ea9a911e18ee20290f51780b351"
+      }
+    },
+    {
       "cardId": 1021,
       "printingId": "chrysalid_matrix_cm-c021",
       "title": {
@@ -92,6 +254,24 @@
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-babaa7e3292ac112.webp",
         "sha256": "babaa7e3292ac1123fbdfab3c22b7088a7bba91b05ff2e8fe3a8cf64c0a0034c"
+      }
+    },
+    {
+      "cardId": 1022,
+      "printingId": "chrysalid_matrix_cm-c022",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "artworkSHA256": "25e53fdfb3b55fec8bf37482d4716a5aa1d82169d3bf7b8e662ae8d1807481ad",
+      "printedSpecSHA256": "78eb09e206d3cb2055a973ddc969d24766b48eb0163fd0146e64b71e93911f0f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-en-bca680b1daf93fea.webp",
+        "sha256": "bca680b1daf93fea967eab33c70bb78f3cb8d0b0c72ddbe9a5c9d210063a43bb"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-de-bb611d2e1c038206.webp",
+        "sha256": "bb611d2e1c038206dd8804d247caa711befce4188c8f404c711f427fadda6fe8"
       }
     },
     {
@@ -167,6 +347,24 @@
       }
     },
     {
+      "cardId": 1028,
+      "printingId": "chrysalid_matrix_cm-c028",
+      "title": {
+        "de": "Wasserspeier",
+        "en": "Gargoyle"
+      },
+      "artworkSHA256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
+      "printedSpecSHA256": "8d904b99c67dafe44b8025a4968be1e1035a10f3bdd64759aedad66bc2050abb",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-en-161ca60a77c32b26.webp",
+        "sha256": "161ca60a77c32b26fb27eeda615026b5c82fd9e784267b0b6d5f57ba12329c0f"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-de-8415f1de0263c5c9.webp",
+        "sha256": "8415f1de0263c5c969d85857f6d1083105a8fc509b6b7797ec137f18381c5049"
+      }
+    },
+    {
       "cardId": 1029,
       "printingId": "chrysalid_matrix_cm-c029",
       "title": {
@@ -185,6 +383,114 @@
       }
     },
     {
+      "cardId": 1030,
+      "printingId": "chrysalid_matrix_cm-c030",
+      "title": {
+        "de": "Perpetuum mobile",
+        "en": "Perpetual Motion Machine"
+      },
+      "artworkSHA256": "92d9457a26c67c24bfd507bf2be2148d7500cf026410e151ccedd11e7c1cbfd8",
+      "printedSpecSHA256": "a817920c838260236e5f3a1d7f0e21eeced9451b9a7cb1b3b3919a8289a45775",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-en-6480df5081cc3804.webp",
+        "sha256": "6480df5081cc3804061948432161f496bae8da60d9e783523509ef9941c7d68f"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-de-1023b63c8c557df7.webp",
+        "sha256": "1023b63c8c557df77dda1fab90596be37e9553eba4c8f8120a79b039d9543068"
+      }
+    },
+    {
+      "cardId": 1032,
+      "printingId": "chrysalid_matrix_cm-c032",
+      "title": {
+        "de": "Mikromanagement von oben",
+        "en": "Top-Down Micromanagement"
+      },
+      "artworkSHA256": "b6c0e3346baa021ac39f671b1722089f3da89a0978cfe34d66a2a104579dc448",
+      "printedSpecSHA256": "afb8a7983148355c093eb3d562024efc1507e8124681749b81637ed82cf2e1d5",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-en-6a0afbace52cfe23.webp",
+        "sha256": "6a0afbace52cfe2378f5fa35385294b7bc85d535f3a4937c7472f0617d793ea1"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-de-40431deb55a251ca.webp",
+        "sha256": "40431deb55a251cabfee9f4629fdad1dac9a445c7d4893ca1cf6bb7f8105ba67"
+      }
+    },
+    {
+      "cardId": 1033,
+      "printingId": "chrysalid_matrix_cm-c033",
+      "title": {
+        "de": "Isolierte Partitionen",
+        "en": "Isolated Partition Scheme"
+      },
+      "artworkSHA256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
+      "printedSpecSHA256": "eff77020339cf156a690316cc905b29d55829ef223ce69d189a9166b7090b126",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
+        "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-804387a184bc4310.webp",
+        "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077"
+      }
+    },
+    {
+      "cardId": 1034,
+      "printingId": "chrysalid_matrix_cm-c034",
+      "title": {
+        "de": "Freiwilliger Rückruf",
+        "en": "Voluntary Recall"
+      },
+      "artworkSHA256": "8cb4f808e2ecdf04691f82a177deecbf25e2f44de3713068e673e4ef79b0088f",
+      "printedSpecSHA256": "b22d678613d1c42cd49265fc7f48b9154a5269f496ea4739809593454bfcedaf",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-en-245405b57ea73102.webp",
+        "sha256": "245405b57ea73102e0c7714a776d2b60b70f2f7818d33868773f809a90e770e1"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-de-78e4ed6fb6475554.webp",
+        "sha256": "78e4ed6fb64755544bafdba7e961287c84f8ebf67c485a73498d4a2b3fec3b6c"
+      }
+    },
+    {
+      "cardId": 1038,
+      "printingId": "chrysalid_matrix_cm-r001",
+      "title": {
+        "de": "KI-Vorlage",
+        "en": "AI Template"
+      },
+      "artworkSHA256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
+      "printedSpecSHA256": "aab0732f3b0c7b5842f0b16592e4582284048207bd4b40fb7492964561d24a01",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-en-e34b316573806af6.webp",
+        "sha256": "e34b316573806af6998a5bf50f28aed458647c57394aed7f35e4e021e5f76647"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-de-8c756786090b17e1.webp",
+        "sha256": "8c756786090b17e1a7de250b8f440ce42e7e1eada9a92786ee0ae71f63ef6314"
+      }
+    },
+    {
+      "cardId": 1039,
+      "printingId": "chrysalid_matrix_cm-r002",
+      "title": {
+        "de": "Diagnoseagent",
+        "en": "Diagnostic Agent"
+      },
+      "artworkSHA256": "ec51943b7c83094f353189d7691b06b8b85c1a7bb96bd11606ad5b4cff3c83d2",
+      "printedSpecSHA256": "01de4cf792f7c203ba8c968927de73e006f628a00fb6ee7c1980bf4d6b3b2c50",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-en-a08aeca916cc508c.webp",
+        "sha256": "a08aeca916cc508cfbf0defe13c9d7c827e48a5a6d2b0c9cd1fef9439843c75e"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-de-a2efbef20ac334b7.webp",
+        "sha256": "a2efbef20ac334b711336edb841d117a85033e00688e3eca48325e2b1af3db81"
+      }
+    },
+    {
       "cardId": 1041,
       "printingId": "chrysalid_matrix_cm-r004",
       "title": {
@@ -200,6 +506,42 @@
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-de-b301add65c4e9950.webp",
         "sha256": "b301add65c4e9950113b6d38d7faba6a299316ae85cf9387d731f35c5389e61c"
+      }
+    },
+    {
+      "cardId": 1042,
+      "printingId": "chrysalid_matrix_cm-r005",
+      "title": {
+        "de": "Vom Maulkorb zum Rätsel",
+        "en": "Muzzle-to-Puzzle"
+      },
+      "artworkSHA256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
+      "printedSpecSHA256": "80c2f19f7412d8c69dd2dd53ef9461f5a5f217457d16643e80a7904662f69746",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-en-68b9c1c0c1c98c72.webp",
+        "sha256": "68b9c1c0c1c98c72237da576c7045362af18cf0ec2bad91c78e6959a615fac42"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-de-ca344f240397717b.webp",
+        "sha256": "ca344f240397717bade250a9434394bb6a05a4258d9405ab151fe54e4e4b1d23"
+      }
+    },
+    {
+      "cardId": 1043,
+      "printingId": "chrysalid_matrix_cm-r006",
+      "title": {
+        "de": "Regenmacher",
+        "en": "Rainmaker"
+      },
+      "artworkSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
+      "printedSpecSHA256": "65906f41968f9c2b4b651c7ba4c92ee4381d61a343b5aa07d53e011c3d5d12ce",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-c108b201260beef7.webp",
+        "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-ef368f4ea47562ae.webp",
+        "sha256": "ef368f4ea47562ae18a039d3ba422fc02f30c3584e66ff2e6b62bd062ea8a4b3"
       }
     },
     {
@@ -257,6 +599,24 @@
       }
     },
     {
+      "cardId": 1047,
+      "printingId": "chrysalid_matrix_cm-r010",
+      "title": {
+        "de": "Märtyrer",
+        "en": "Martyr"
+      },
+      "artworkSHA256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
+      "printedSpecSHA256": "abed9df38b432aa79c14f3ce15c4c42a085a0ab5f213c23cad15fb91b3c3dbd1",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-en-ccce0eeadd98ddfd.webp",
+        "sha256": "ccce0eeadd98ddfd4d485174f4861d7ffd121645dace9983ec161d6b3a0dcd23"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-de-3323c1dd07e223c9.webp",
+        "sha256": "3323c1dd07e223c97af603434f8a5f0ba1e94acf934aaf9236e3be38dfb22aaf"
+      }
+    },
+    {
       "cardId": 1053,
       "printingId": "chrysalid_matrix_cm-r016",
       "title": {
@@ -272,6 +632,186 @@
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-de-7e258dc0ccf5993c.webp",
         "sha256": "7e258dc0ccf5993ca207b183744b08874a696455c05c3efbf8af3be4dc690a68"
+      }
+    },
+    {
+      "cardId": 1055,
+      "printingId": "chrysalid_matrix_cm-r018",
+      "title": {
+        "de": "Privater Algentank",
+        "en": "Private Kelp Tank"
+      },
+      "artworkSHA256": "d4f93f26ea674a741ad348d6edb844ec34e6e4fc8bcb8fff50b03d3262dd347b",
+      "printedSpecSHA256": "3f0660d3068152f251797db894df370f2183fb426a075b5d3b1a54082cde4aab",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-en-a738574cb70705c2.webp",
+        "sha256": "a738574cb70705c246355b5072c971ff831a79ade5f536e04e351e0dded8727a"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-de-42a4d141ba019c3e.webp",
+        "sha256": "42a4d141ba019c3e91302c7ac586b993ef26f9086adb36b6f076ee5521152e17"
+      }
+    },
+    {
+      "cardId": 1057,
+      "printingId": "chrysalid_matrix_cm-r020",
+      "title": {
+        "de": "Club der Monatsbeta",
+        "en": "Beta-of-the-Month Club"
+      },
+      "artworkSHA256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
+      "printedSpecSHA256": "3f6efd25a3015a5019df1a840b279f1c855074f92553d18f7db5992105918c5d",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-en-5276d841281ba7fd.webp",
+        "sha256": "5276d841281ba7fd999c8bc26dc04e4a8e8efca2c41482bf7fe7d89c0c9ca5d9"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-de-1ac73e57c448804c.webp",
+        "sha256": "1ac73e57c448804cf2832a2d49ec5a40434a6de3ace3ea7fe66fd5ffc4c9a5ed"
+      }
+    },
+    {
+      "cardId": 1060,
+      "printingId": "chrysalid_matrix_cm-r023",
+      "title": {
+        "de": "Pug Underwood, Mechaniker auf eigene Faust",
+        "en": "Pug Underwood, Rogue Mechanic"
+      },
+      "artworkSHA256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
+      "printedSpecSHA256": "e851597f2c0c506983aa2856e158c6285e9ae14f446373e4f185b9fd719ac129",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-en-7b9b5e2f89231214.webp",
+        "sha256": "7b9b5e2f8923121440eb2d3249dbf28becc02b4e1ed13d0689bfa3fbc6588352"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-de-9353c1a755e34e1a.webp",
+        "sha256": "9353c1a755e34e1ac5353ad2e454005df78f53fb57ecd2b5f0f54f5908a99923"
+      }
+    },
+    {
+      "cardId": 1063,
+      "printingId": "chrysalid_matrix_cm-r026",
+      "title": {
+        "de": "Madame Rousseaus Haus der Konstrukte",
+        "en": "Madame Rousseau’s House of Constructs"
+      },
+      "artworkSHA256": "6dc2fdaa9ff0f8e7d41263d04d96eee5bec0c8762a35c3bf624f0fa1ff1910a3",
+      "printedSpecSHA256": "600d93dddc41ab0e393823885b0fde3b5d9d0027fd4244ea58dc5bf6447e101f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-en-5e01a049feae6eba.webp",
+        "sha256": "5e01a049feae6eba5b5916f9a5c1423fe050d1e77db0db21ded2a17e1cea2740"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-de-2bcd94b1b4d4d1eb.webp",
+        "sha256": "2bcd94b1b4d4d1ebc429028ec0e33dea35db229582b019de33db7ff595f8f367"
+      }
+    },
+    {
+      "cardId": 1067,
+      "printingId": "chrysalid_matrix_cm-r030",
+      "title": {
+        "de": "Insiderhandel",
+        "en": "Insider Trading"
+      },
+      "artworkSHA256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
+      "printedSpecSHA256": "0de3382c107e241700a444aad5fa83aa2508d17c5502820f73f457d87eed6ee9",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-en-3e2f2d02222c38d3.webp",
+        "sha256": "3e2f2d02222c38d30dbf3d5a03f6b6107d41e1d652fa8e13c4cda74b821a755e"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-de-a65f301a9cd9e77b.webp",
+        "sha256": "a65f301a9cd9e77b1d8c024140118306d74eddba71a24fa839e0793618f6f1e1"
+      }
+    },
+    {
+      "cardId": 1068,
+      "printingId": "chrysalid_matrix_cm-r031",
+      "title": {
+        "de": "Rekombinanter Quellcode",
+        "en": "Recombinant Source Code"
+      },
+      "artworkSHA256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
+      "printedSpecSHA256": "743c449794a34aafad5f1871e001bebee2dbf850991f71df99bd5bea244eb60f",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-en-05fb8a45f421cc60.webp",
+        "sha256": "05fb8a45f421cc60eea611d7e466d759b003291228fbbbc953eee18194e4cfc0"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-de-f26d85cf2bdbf0b8.webp",
+        "sha256": "f26d85cf2bdbf0b822334eb3da9b52b1ead8c87008e2e70a0ad1067e1cbe7bda"
+      }
+    },
+    {
+      "cardId": 1069,
+      "printingId": "chrysalid_matrix_cm-r032",
+      "title": {
+        "de": "Videorechte",
+        "en": "Vid Rights"
+      },
+      "artworkSHA256": "5515e67828faa1bbb9cff8531dca6f9a0c8e98b5335850fa7716eb9b312e8440",
+      "printedSpecSHA256": "cbb2dd5d1679cf3f8b88347f5768ba8f802a9b0fc8b038e0d1bc68a0985693f1",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-en-d066306a543fa604.webp",
+        "sha256": "d066306a543fa604077685016400318db18b293d4a4ddeb7897dc8e676435706"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-de-ccbefe3310379540.webp",
+        "sha256": "ccbefe3310379540ef73cfcfef7c00f317d3f780a7e268d5983c6659f5560bb2"
+      }
+    },
+    {
+      "cardId": 1071,
+      "printingId": "chrysalid_matrix_cm-r034",
+      "title": {
+        "de": "Was du nicht weißt",
+        "en": "What You Don’t Know"
+      },
+      "artworkSHA256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
+      "printedSpecSHA256": "4a093afe21539e3c79f85f52152e2094b80b124b2b3b27996053aa9aea2e46e4",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e78efba493f6e02.webp",
+        "sha256": "9e78efba493f6e02aa3253849cc9beaba39ce7b16655a1b8efffcf026d1be078"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-193187ccba1e5fa2.webp",
+        "sha256": "193187ccba1e5fa22dc4afa650219b7ba0abf6520ce74dd462806d31ac0c58cc"
+      }
+    },
+    {
+      "cardId": 1072,
+      "printingId": "chrysalid_matrix_cm-r035",
+      "title": {
+        "de": "Rekonstruiertes Anforderungsformular",
+        "en": "Requisition Form Rebuild"
+      },
+      "artworkSHA256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
+      "printedSpecSHA256": "c36f5ff6b7d030562978aec763e1d44e862d9397c49b707400c39315de5ee579",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-cd15e6f6dbcf2cec.webp",
+        "sha256": "cd15e6f6dbcf2cecd46e2de0fedf6167fa960d8bad680a3eda5bb2c74db70578"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-4a90e0f65d07a04a.webp",
+        "sha256": "4a90e0f65d07a04ad220a208a4872b2dd7f8c7ab67f212ffd597568e34f29c6f"
+      }
+    },
+    {
+      "cardId": 1073,
+      "printingId": "chrysalid_matrix_cm-r036",
+      "title": {
+        "de": "Ein Freund eines Freundes eines Freundes",
+        "en": "Friend of a Friend of a Friend"
+      },
+      "artworkSHA256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
+      "printedSpecSHA256": "769ee4fa300c0440d2bca0a88cd94d00f5b8d1ab66ca4b81620bb8bad1f236f0",
+      "en": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-5b7ac1e831f1dc0b.webp",
+        "sha256": "5b7ac1e831f1dc0b7c2247ffd3a5d9fb4688ce08040e53b4f740947809216a1f"
+      },
+      "de": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-5995cb8a2a6e0cd9.webp",
+        "sha256": "5995cb8a2a6e0cd9a88739ef536b5c630c679bfe06ccb5c12056721e290e04cc"
       }
     }
   ]

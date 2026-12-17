@@ -28,6 +28,16 @@ export function deriveHintEffects(
     });
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score")
+        effects.push({
+          kind: "economy",
+          scope: "runner",
+          timing: "action",
+          resource: "credits",
+          target: "economy.burst_credit",
+          amountKind: "dynamic",
+          finite: true,
+        });
       if (effect.kind === "gain_credits")
         effects.push({
           kind: "economy",
@@ -1016,27 +1026,28 @@ function deriveClosedExtendedHintEffects(
           repeatable: true,
         });
       }
-      effects.push({
-        kind: "persistent_counter_effect",
-        scope: "runner",
-        timing: "action",
-        resource: "counters",
-        target: `runner_counter_${counter.counterType}_remove_for_${requiredFiniteNumber(
-          counter.removeCost,
-          "runner_counter_effect.remove_cost",
-        )}_credits`,
-        counterRemoval: {
-          counterType: counter.counterType,
-          credits: requiredFiniteNumber(
+      if (counter.removeCost !== undefined)
+        effects.push({
+          kind: "persistent_counter_effect",
+          scope: "runner",
+          timing: "action",
+          resource: "counters",
+          target: `runner_counter_${counter.counterType}_remove_for_${requiredFiniteNumber(
             counter.removeCost,
             "runner_counter_effect.remove_cost",
-          ),
-          clicks: 1,
+          )}_credits`,
+          counterRemoval: {
+            counterType: counter.counterType,
+            credits: requiredFiniteNumber(
+              counter.removeCost,
+              "runner_counter_effect.remove_cost",
+            ),
+            clicks: 1,
+            amount: 1,
+          },
           amount: 1,
-        },
-        amount: 1,
-        repeatable: true,
-      });
+          repeatable: true,
+        });
     }
   }
   for (const window of engine.fortRunWindows ?? [])
@@ -1788,6 +1799,8 @@ function restrictedHostedCreditTarget(
       return "upgrade_trash";
     case "install_programs":
       return "program_install";
+    case "install_hardware":
+      return "hardware_install";
     case "install_decks":
       return "deck_install";
     case "remove_tags":

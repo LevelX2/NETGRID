@@ -1,4 +1,10 @@
+import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
+import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
+import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
+import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
+import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
+import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
 import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
 import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
 import {
@@ -15,7 +21,7 @@ import {
   type EndTurnTagContinuationHost,
 } from "../turn/end-turn-tag-continuation";
 import { definitionFor } from "../state/card-server-lookup";
-import { credits } from "../state/economy-mutation";
+import { credits, spendCredits } from "../state/economy-mutation";
 import {
   cardInstanceWithoutCounters,
   ensureCorpTurnFlags,
@@ -250,6 +256,12 @@ export function createTurnEndRuntimeResolvers(
       resumeRunnerEndTurnAfterDamage(state, legalAction);
       return;
     }
+    if (
+      resolvePaidFortIceStrengthEndTurn(state, legalAction, (cost) =>
+        spendCredits(state, "corp", cost),
+      )
+    )
+      return;
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     finishEndTurnAfterTagPrevention(state, side, legalAction);
   }
@@ -265,6 +277,12 @@ export function createTurnEndRuntimeResolvers(
     state: GameState,
     legalAction: LegalAction,
   ): void {
+    if (
+      state.runnerTurnFlags?.runnerEndProgramRollResolvedSourceIds !== undefined
+    ) {
+      finishEndTurnAfterTagPrevention(state, "runner", legalAction);
+      return;
+    }
     resolveDelayedEndTurnDamageEffects(state, legalAction);
     if (state.winner) return;
     if (waitForRunnerEndDamageRewards(state)) return;
@@ -283,6 +301,15 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
+      if (advanceRunnerEndProgramRoll(state, legalAction)) return;
+      resolveTemporaryConnectionReturns(
+        state,
+        legalAction,
+        deps.returnRunnerInstalledCardToGrip,
+      );
+      expireRunnerHardwareInstallAction(state);
+      expireRunnerHardwareReserve(state, legalAction);
+      delete state.paidScoredFortIceStrength;
       const flags = ensureRunnerTurnFlags(state);
       resolveRunnerRunHistoryEndTurnIncome(state, legalAction);
       flags.stoleAgendaLastTurn = flags.stoleAgendaThisTurn;
@@ -326,6 +353,7 @@ export function createTurnEndRuntimeResolvers(
     clearTemporaryBreakerStrengthModifiersUntilEndOfTurn(state, legalAction);
     clearTemporaryRunnerMemoryLimitModifiersUntilEndOfTurn(state, legalAction);
     delete state.cancelledDamagePreventionSourceIdsUntilEndOfTurn;
+    expireRunnerCountersAtTurnEnd(state, legalAction);
     startDiscardPhase(state, side, legalAction);
   }
 
