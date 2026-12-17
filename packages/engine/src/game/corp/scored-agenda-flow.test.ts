@@ -240,6 +240,7 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
       scoredAgendaForDefinition: (cardDefinition) =>
         input.implementations?.[cardDefinition.id],
       effectiveAgendaDifficulty: () => input.effectiveDifficulty ?? 3,
+      quoteSameTitleScoreDifficulty: () => undefined,
       hasSubtype: (cardDefinition, subtype) =>
         cardDefinition.subtypes?.includes(subtype) ?? false,
       effectiveHasSubtype: (cardId, subtype) => {
@@ -256,6 +257,9 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
       },
     },
     zones: {
+      hostOperationOnScoredAgenda: () => {
+        throw Error("This fixture does not model hosted Operations.");
+      },
       removeFromAllZones: (cardId) => removed.push(cardId),
       cleanupEmptyRemotes: () => {
         callbacks.cleanup += 1;
