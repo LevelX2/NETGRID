@@ -367,6 +367,14 @@ export function printedSubroutineDefinitionForImplementation(
       ...(breakTags.length ? { breakTags } : {}),
     };
   }
+  if (
+    subroutine.kind === "corp_pay_to_end_run" ||
+    subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+  ) {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("corp_paid_run_subroutine_cost_invalid");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
+  }
   if (subroutine.kind === "deflect_run") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
     const cost =

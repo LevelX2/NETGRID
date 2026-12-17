@@ -44,10 +44,20 @@ export type ScoredAgendaFlowHost = {
       definition: CardDefinition,
     ) => CardScoredAgendaImplementation | undefined;
     effectiveAgendaDifficulty: (cardId: CardInstanceId) => number;
+    /** Public-only receipt for a title already revealed by the scoring action. */
+    quoteSameTitleScoreDifficulty: (definition: CardDefinition) => {
+      sourceDefinitionIds: CardDefinition["id"][];
+      increase: number;
+      previouslyScored: boolean;
+    } | undefined;
     hasSubtype: (definition: CardDefinition, subtype: string) => boolean;
     effectiveHasSubtype: (cardId: CardInstanceId, subtype: string) => boolean;
   };
   zones: {
+    hostOperationOnScoredAgenda: (
+      cardId: CardInstanceId,
+      agendaId: CardInstanceId,
+    ) => void;
     removeFromAllZones: (cardId: CardInstanceId) => void;
     cleanupEmptyRemotes: () => void;
     corpInstalledCardIds: () => CardInstanceId[];

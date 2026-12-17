@@ -1,3 +1,5 @@
+import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
+import { visibleCounterSabotagePayoff } from "../runner/run-window/counter-sabotage";
 import { assessRdFortStrengthSetup } from "../run-analysis/rd-fort-strength-setup";
 import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
@@ -103,6 +105,11 @@ export function runActionPayoffForTarget(
     evidence.add(
       `run_action_payoff:${targetKind}:conditional_access_bonus_requires_overload_before_success:${projection.conditionalAccessBonus.amount}`,
     );
+  const serviceValue = archiveServiceDevelopmentValue(input, projection);
+  if (serviceValue > 0) {
+    values.futureSetupValue += serviceValue;
+    evidence.add("run_action_payoff:archives:service_marker_development");
+  }
   const surcharge = projection.corpRezCostSurcharge;
   const taxServer = input.playerView.servers.find(
     (s) => s.id === projection.targetServerId,
@@ -558,6 +565,70 @@ export function accessReplacementPayoffForTarget(
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
   if (
+    targetKind === "remote" &&
+    projection.action.payload?.runnerAbility === "resource_sacrifice_remote_run"
+  ) {
+    const base = payoffForTarget(params, targetServerId, targetKind, economyPosture);
+    const banked = projection.action.payload.resourceSacrificeStoredGrant === true;
+    const normallyReachable = params.input.legalActions.some((a) =>
+      a.type === "start_run" && a.source === "basic_action" &&
+      a.payload?.serverId === targetServerId,
+    );
+    if (base.accessPayoff === "agenda" && (banked || !normallyReachable))
+      return { ...base, evidence: [...base.evidence, "runner_subsidiary_run_keeps_real_agenda_steal"] };
+    const mustSpend = banked && !params.input.legalActions.some((a) => a.type === "end_turn");
+    return {
+      ...base,
+      accessPayoff: mustSpend ? "access_bonus" : "known_low_value",
+      accessFacts: { ...base.accessFacts, trashBudget: "not_applicable" },
+      knownAccessState: mustSpend ? "known_payoff" : "known_no_current_payoff",
+      scoreAdjustment: mustSpend ? Math.min(1, base.scoreAdjustment) : -650,
+      evidence: [...base.evidence, "runner_subsidiary_sacrifice_requires_actual_steal_payoff"],
+    };
+  }
+  if (projection.accessReplacement === "accessed_ice_installation_no_steal_or_trash") {
+    const view = params.input.playerView;
+    const banked = projection.action.payload?.strengthMarkerStoredGrant === true;
+    const breaker = view.own.rig?.find((card) => card.known && card.instanceId === projection.action.payload?.targetCardId);
+    const idleArchives = view.servers.some((fort) => fort.id === "archives" && fort.ice.length === 0 && fort.root.length === 0);
+    const knownIceToMove = targetServerId === "rd" && view.own.runnerRdPreview?.[0]?.type === "ice" &&
+      view.servers.some((fort) => fort.id === "rd" && fort.ice.length === 0) &&
+      (banked || (typeof breaker?.strength === "number" && breaker.strength > 1)) && idleArchives;
+    const mustSpend = banked && !params.input.legalActions.some((a) => a.type === "end_turn");
+    // Access does happen, but may not score or trash. Value only known safe
+    // clearance of an ICE from the R&D top, never the next hidden card. A paid
+    // restricted action that may not be declined should favor a safe legal run.
+    return {
+      accessPayoff: knownIceToMove || mustSpend ? "access_bonus" : "known_low_value",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      knownAccessState: knownIceToMove || mustSpend ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: knownIceToMove ? 75 : mustSpend ? 1 : -650,
+      evidence: ["accessed_ice_run_no_steal_or_trash", ...(knownIceToMove ? ["runner_can_clear_known_ice_from_rd_top"] : []), ...(mustSpend ? ["runner_must_spend_banked_central_run_action"] : [])],
+    };
+  }
+  if (projection.accessReplacement === "successful_run_counter_sabotage") {
+    const value = visibleCounterSabotagePayoff(
+      params.input.playerView,
+      targetServerId,
+      creditsAfterRun,
+    );
+    return {
+      accessPayoff: value > 0 ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: value > 0 ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: value > 0 ? Math.min(350, 130 + value * 30) : -650,
+      evidence: [
+        "no_normal_access_counter_sabotage",
+        `counter_sabotage_public_payoff:${value}`,
+      ],
+    };
+  }
+  if (
     projection.accessReplacement === "reduce_fort_ice_strength_for_turn" &&
     targetServerId === "hq" &&
     targetKind === "hq"
@@ -995,16 +1066,18 @@ export function installedRunPayoffForTarget(
     riskPenalty: 0,
   };
   let multiaccessAvailable = false;
+  let opensPublicHqDiscardInformation = false;
   const evidence = new Set<string>(
     receiptCreditPayoff > 0
       ? [`run_tag_credit_receipt_net:${receiptCreditPayoff}`]
       : [],
   );
-  for (const card of input.playerView.own.rig ?? []) {
-    if (card.known === false) continue;
-    if (!card.definitionId) continue;
-    const abilities = planningCardByDefinitionId(card.definitionId)?.engine
-      .abilities;
+  const rig = input.playerView.own.rig ?? [];
+  const quotedSharedReveals = new Set<string>();
+  for (const card of rig) {
+    if (card.known === false || !card.definitionId) continue;
+    const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+    const abilities = engine?.abilities;
     // A card whose only mechanics start their own activated runs grants no
     // passive payoff to this different route. Its own effect is evaluated
     // through that exact LegalAction's run projection instead.
@@ -1020,19 +1093,65 @@ export function installedRunPayoffForTarget(
     ) {
       continue;
     }
+    const virus = engine?.virusCounter;
+    const virusTrigger = virus?.addOnSuccessfulRun;
+    const triggerMatches =
+      virusTrigger === undefined ||
+      successfulRunVirusTriggerMatches(virusTrigger, {
+        targetKind,
+        hasPassedIce: hasPassedIceOnSuccess,
+      });
+    if (
+      virus?.continuousEffect?.kind ===
+        "reveal_corp_hq_discards_at_threshold" &&
+      virusTrigger?.counterScope.kind === "shared_corp_pool"
+    ) {
+      if (
+        !triggerMatches ||
+        card.maintenance ||
+        quotedSharedReveals.has(virus.counterKind)
+      )
+        continue;
+      quotedSharedReveals.add(virus.counterKind);
+      const current =
+        input.playerView.opponent.identity.counterDisplays?.find(
+          (counter) => counter.counterType === virus.counterKind,
+        )?.amount ?? 0;
+      const threshold = virus.continuousEffect.threshold;
+      if (current >= threshold) continue;
+      const copies = rig.filter(
+        (source) =>
+          source.known &&
+          !source.maintenance &&
+          source.definitionId === card.definitionId,
+      ).length;
+      const gap = threshold - current;
+      // This is public future discard information, not an HQ access or certainty
+      // that the Corp will discard. A much smaller hand can grow without discards.
+      const corp = input.playerView.opponent;
+      const nearDiscard = corp.handCount >= Math.max(1, corp.maxHandSize - 1);
+      const willReachThreshold = copies * virusTrigger.amount >= gap;
+      if (willReachThreshold && nearDiscard) {
+        values.futureSetupValue += 44;
+        opensPublicHqDiscardInformation = true;
+        evidence.add(
+          `installed_run_payoff:${targetKind}:public_hq_discard_threshold`,
+        );
+      } else if (nearDiscard) {
+        values.futureSetupValue += 8;
+        evidence.add(
+          `installed_run_payoff:${targetKind}:public_hq_discard_progress`,
+        );
+      }
+      continue;
+    }
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
-    const virusTrigger = planningCardByDefinitionId(card.definitionId)?.engine
-      .virusCounter?.addOnSuccessfulRun;
     const contribution = hint
       ? installedRunPayoffContributionForHint(
           hint,
           targetKind,
           creditsAfterKnownPath,
-          virusTrigger === undefined ||
-            successfulRunVirusTriggerMatches(virusTrigger, {
-              targetKind,
-              hasPassedIce: hasPassedIceOnSuccess,
-            }),
+          triggerMatches,
         )
       : undefined;
     if (!contribution) continue;
@@ -1058,6 +1177,9 @@ export function installedRunPayoffForTarget(
     ...values,
     scoreBonus,
     multiaccessAvailable,
+    ...(opensPublicHqDiscardInformation
+      ? { opensPublicHqDiscardInformation: true }
+      : {}),
     evidence: [...evidence].sort(),
   };
 }

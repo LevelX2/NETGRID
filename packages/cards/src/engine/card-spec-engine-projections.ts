@@ -25,6 +25,7 @@ export type CardSpecCardImplementation = {
   | "rezRestriction"
   | "runnerStartAdvancementDebit"
   | "runnerStartBoardIncome"
+  | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
   | "runnerHardwareCollateralOnTrash"
@@ -55,15 +56,18 @@ export type CardSpecCardImplementation = {
   | "runnerCorpOperationSurcharge"
   | "corpProgramInstallMarker"
   | "corpTrashInstalledRunnerSource"
+  | "corpBadPublicityDefense"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
   | "creditLossRecovery"
+  | "runnerDamageDeferral"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortCapacityModifiers"
   | "fortRunWindows"
   | "hardwareDeck"
   | "hiddenReplacementLongtail"
+  | "orderedRunnerProgramHost"
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
@@ -98,6 +102,7 @@ export type CardSpecCardImplementation = {
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -107,6 +112,7 @@ export type CardSpecCardImplementation = {
   | "selfRezWindows"
   | "selfStealCosts"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "unique"
@@ -236,6 +242,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
@@ -266,15 +273,18 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCorpOperationSurcharge",
   "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
+  "corpBadPublicityDefense",
   "corpUtility",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
@@ -309,6 +319,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
@@ -318,6 +329,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "unique",
@@ -521,6 +533,18 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "trash_installed_program_unless_runner_pays",
           amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind === "corp_pay_to_end_run" ||
+        subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_unless_runner_pays")
         return {

@@ -1,3 +1,4 @@
+import { visibleCorpOperationSource, visibleCorpOperationSources } from "../../runtime/corp-operation-origin";
 import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
@@ -1238,19 +1239,15 @@ export function corpImmediateOperationEconomyConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpEconomyImmediateOperationSignal[] {
-  const hqByInstanceId = new Map(
-    input.playerView.own.gripOrHq.map((card) => [card.instanceId, card]),
-  );
   const legalActionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
   );
   const signals = candidates.flatMap((candidate) => {
     const sourceInstanceId = candidate.sourceCardInstanceId;
     const sourceDefinitionId = candidate.sourceDefinitionId;
-    const sourceCard = sourceInstanceId
-      ? hqByInstanceId.get(sourceInstanceId)
-      : undefined;
     const action = legalActionsById.get(candidate.actionId);
+    const origin = action && visibleCorpOperationSource(input,action);
+    const sourceCard = origin?.card;
     const projection = candidate.economyProjection;
     const grossLiquidCreditGain = projection?.grossLiquidCreditGain;
     const netLiquidCreditGain = projection?.netLiquidCreditGain;
@@ -1276,7 +1273,7 @@ export function corpImmediateOperationEconomyConversions(
       projection.source !== "legal_action_payload" ||
       projection.confidence !== "high" ||
       !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
-      projection.cardsConsumed !== 1 ||
+      projection.cardsConsumed !== origin?.handConsumption ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
       projection.clickCost <= 0 ||
@@ -1321,7 +1318,7 @@ export function corpImmediateOperationEconomyConversions(
           grossLiquidCreditGain,
           netLiquidCreditGain,
           cardsDrawn: projection.cardsDrawn,
-          cardsConsumed: 1,
+          cardsConsumed: origin!.handConsumption,
           netHandDelta: projection.netHandDelta,
           payoutMode: "fixed",
           reliability: "guaranteed",
@@ -1678,7 +1675,7 @@ export function corpImmediateOperationThresholdPreparations(
   const fundingCandidate = exactBasicCreditCandidates[0]!;
   const currentCredits = input.playerView.own.credits;
   return uniqueBy(
-    input.playerView.own.gripOrHq.flatMap((card) => {
+    visibleCorpOperationSources(input).flatMap((card) => {
       if (
         !card.known ||
         !card.definitionId ||

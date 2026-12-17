@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   CorpIceMaintenanceRepairQuote,
   CorpRepairedActiveIceFact,
@@ -92,7 +93,7 @@ export function visibleIceMaintenanceRepairQuote(
     repaired.cardInstances[target.instanceId]?.rezzed !== target.rezzed ||
     (operation &&
       (!repaired.corp.archives.includes(source.instanceId) ||
-        repaired.corp.hq.includes(source.instanceId))) ||
+        corpOperationOrigin(repaired,source.instanceId))) ||
     repaired.stateVersion !== state.stateVersion ||
     repaired.run ||
     (repaired.pendingChoice && !operationBinding?.draw) ||

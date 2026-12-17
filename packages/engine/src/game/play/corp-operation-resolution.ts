@@ -1,4 +1,15 @@
-import { canGrantRunnerCyberPsychosis, grantRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
+import { mainSelectiveVirusRemovalActions, openSelectiveVirusRemoval } from "./corp-selective-virus-removal";
+import {
+  beginMulticompile,
+  canPlayMulticompile,
+  multicompileOffers,
+  type MulticompileHosts,
+} from "./corp-operation-paid-multicompile";
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import {
+  canGrantRunnerCyberPsychosis,
+  grantRunnerCyberPsychosis,
+} from "../turn/runner-cyber-psychosis";
 import {
   corpTrashableInstalledRunnerResourceIds,
   runnerCorpTrashProhibition,
@@ -27,6 +38,11 @@ import {
   runnerPublicZoneDisruptionActions,
   runnerPublicZoneDisruptionTargets,
 } from "./corp-operation-runner-public-zones";
+import {
+  canPlayRunnerTitleRecall,
+  resolveRunnerTitleRecall,
+  runnerTitleRecallActions,
+} from "./corp-operation-runner-title-recall";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import {
   innermostHqIcePlacementTargets,
@@ -162,6 +178,10 @@ export type CorpOperationResolutionHost = {
   };
   zones: {
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
+    returnRunnerTitleCopies?: (
+      cardIds: readonly CardInstanceId[],
+      action: LegalAction,
+    ) => number;
   };
   damage: {
     resolveDamageOperation: (
@@ -214,6 +234,7 @@ export type CorpOperationResolutionHost = {
     resolveAdvancementPlacementOperation: (legalAction: LegalAction) => void;
   };
   operations: {
+    multicompile?: MulticompileHosts;
     installHqIceInnermostForOperation?: (
       cardId: CardInstanceId,
       serverId: import("@netgrid/shared").ServerId,
@@ -254,6 +275,14 @@ export function canPlayCorpOperation(
   host: CorpOperationResolutionHost,
   definition: CardDefinition,
 ): boolean {
+  if (
+    cardImplementationForDefinitionId(
+      definition.id,
+    )?.runEncounterInterventions?.some(
+      (intervention) => intervention.kind === "paid_break_prevention_trace",
+    )
+  )
+    return false;
   if (hasPrintedCostOnPlayCardImplementation(definition))
     return (
       host.state.corp.clicks >=
@@ -335,10 +364,23 @@ export function canPlayCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): boolean {
   switch (utility.kind) {
+    case "pay_for_same_title_hq_install_then_rez":
+      return Boolean(
+        host.operations.multicompile &&
+        canPlayMulticompile(
+          host.state,
+          host.operations.multicompile,
+          _definition,
+        ),
+      );
     case "recall_runner_stack_definition":
       return host.state.runner.tags > 0;
     case "swap_two_installed_ice_then_optional_rez":
       return installedIceSwapTargets(host.state).length >= utility.targets;
+    case "selective_virus_counter_removal":
+      return true;
+    case "return_installed_runner_title_copies":
+      return canPlayRunnerTitleRecall(host.state, _definition, utility);
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
@@ -387,7 +429,10 @@ export function canPlayCorpUtilityOperation(
     case "gain_credits_from_stolen_agenda_advancement_history":
       return host.corp.runnerStoleAgendaLastTurn();
     case "grant_runner_cyber_psychosis":
-      return canGrantRunnerCyberPsychosis(host.state, utility.minimumRunnerTags);
+      return canGrantRunnerCyberPsychosis(
+        host.state,
+        utility.minimumRunnerTags,
+      );
     case "grant_runner_run_quota":
       return canGrantRunnerRunQuota(
         host.state,
@@ -434,6 +479,11 @@ export function resolveCorpUtilityOperation(
   utility: CardCorpUtilityImplementation,
 ): void {
   switch (utility.kind) {
+    case "pay_for_same_title_hq_install_then_rez":
+      if (!host.operations.multicompile)
+        throw Error("multicompile_host_unavailable");
+      beginMulticompile(host.state, host.operations.multicompile, legalAction);
+      return;
     case "recall_runner_stack_definition":
       startRunnerStackRecall(host.state, legalAction, definition);
       return;
@@ -442,6 +492,20 @@ export function resolveCorpUtilityOperation(
         host.state,
         sourceCardIdFromAction(legalAction),
         definition.id,
+      );
+      return;
+    case "selective_virus_counter_removal":
+      openSelectiveVirusRemoval(host.state,legalAction,definition);
+      return;
+    case "return_installed_runner_title_copies":
+      if (!host.zones.returnRunnerTitleCopies)
+        throw Error("runner_title_recall_host_missing");
+      resolveRunnerTitleRecall(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        host.zones.returnRunnerTitleCopies,
       );
       return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
@@ -709,7 +773,11 @@ export function resolveCorpUtilityOperation(
       return;
     }
     case "grant_runner_cyber_psychosis": {
-      grantRunnerCyberPsychosis(host.state, legalAction, definitionFor(host.state, legalAction.source).id);
+      grantRunnerCyberPsychosis(
+        host.state,
+        legalAction,
+        definitionFor(host.state, legalAction.source).id,
+      );
       return;
     }
     case "grant_runner_run_quota": {
@@ -915,6 +983,31 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "selective_virus_counter_removal")
+    return mainSelectiveVirusRemovalActions(host.state,cardId,definition);
+  if (utility?.kind === "return_installed_runner_title_copies")
+    return runnerTitleRecallActions(host.state, cardId, definition, utility);
+  if (utility?.kind === "pay_for_same_title_hq_install_then_rez") {
+    const hosts = host.operations.multicompile;
+    if (!hosts) return [];
+    const routes = multicompileOffers(host.state, hosts, cardId, definition);
+    if (!routes.length) return [];
+    const result = host.actions.buildLegalAction(
+      host.state,
+      "corp",
+      "play_operation",
+      `${definition.title} spielen`,
+      cardId,
+      [{ clicks: 1, credits: fixedPlayCostCredits(definition) }],
+      {
+        cardId,
+        corpUtilityAbility: utility.kind,
+        multicompileRoutesJson: JSON.stringify(routes),
+      },
+    );
+    result.visibility = "private_to_actor";
+    return [result];
+  }
   if (
     utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
   )
@@ -1160,7 +1253,11 @@ export function cardImplementationOperationLegalActions(
   if (freeRezEffect) {
     const actions: LegalAction[] = [];
     for (const targetCardId of host.cards.unrezzedInstalledIceIds?.() ?? []) {
-      if (iceIsBugRezLocked(host.state.cardInstances[targetCardId])) continue;
+      if (
+        isTurnDerezLocked(host.state, targetCardId) ||
+        iceIsBugRezLocked(host.state.cardInstances[targetCardId])
+      )
+        continue;
       const targetDefinition = definitionFor(host.state, targetCardId);
       const targetRezCost = host.cards.rezCostForCard?.(targetCardId) ?? 0;
       if (freeRezEffect.counterType === "kludge") {

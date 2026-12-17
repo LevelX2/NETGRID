@@ -1,3 +1,4 @@
+import { counterSabotageOption } from "./counter-sabotage-presentation";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
 import { type OptionContext, optionContext } from "./option-context";
@@ -61,6 +62,7 @@ import {
 } from "./option-encounter";
 import {
   requirePublicCardTitle,
+  publicCardTitle,
   type PublicCardPresentationsById,
 } from "../public-card-presentation";
 import {
@@ -86,7 +88,23 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     normalizedLocale,
     rezVariantLabel,
   } = data;
+  if (choice.source === "runner_end.rez_temporarily_derezzed_ice") {
+    if (option.id === "decline")
+      return actionPresentationText(locale, "choiceKeepTemporarilyDerezzedIce");
+    return actionPresentationText(locale, "choiceFreeRezTempDerezzedIce", {
+      card: cardTitle ?? option.label,
+    });
+  }
   switch (choice.presentationKey) {
+    case "accessed_ice_installation": {
+      const target = metadata?.targetDefinitionId;
+      const serverId = metadata?.targetServerId;
+      if (!target || !serverId) throw Error("accessed_ice_choice_missing_visible_binding");
+      const ice = publicCardTitle(target, cardPresentationsById, normalizedLocale === "de" ? "de" : "en") ?? metadata?.targetTitle;
+      if (!ice) return option.label;
+      const fort = localizedServerDisplayLabel(serverId, normalizedLocale);
+      return actionPresentationText(locale, "choiceAccessedIceFort", { ice, fort });
+    }
     case "corp_program_install_software_marker": {
       if (option.id === "pass")
         return actionPresentationText(locale, "choiceProgramSoftwareMarkDecline");
@@ -131,6 +149,18 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "local_install_then_die_advance":
       return actionPresentationText(locale, option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass");
+    case "selective_virus_counter_removal": {
+      const location=metadata?.targetServerId
+        ? localizedServerDisplayLabel(metadata.targetServerId,normalizedLocale)
+        : cardTitle ?? (metadata?.targetTitle==="Korp"
+          ? actionPresentationText(locale,"choiceNegotiationLocationCorp")
+          : metadata?.targetTitle ?? actionPresentationText(locale,"choiceNegotiationLocationCorp"));
+      const target=metadata?.targetIcePosition===undefined ? location :
+        actionPresentationText(locale,"choiceSelectiveVirusIceLocation",{location,position:metadata.targetIcePosition});
+      const kind=metadata?.optionKind;
+      const name=kind && kind!=="virus" ? kind.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()) : "";
+      return actionPresentationText(locale,"choiceSelectiveVirusCounter",{location:target,number:metadata?.amount??1,name});
+    }
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choiceDamageControlVirus", {
         location:
@@ -377,6 +407,23 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "unique_cleanup":
       return uniqueCleanupOption(data);
+    case "runner_ordered_program_upkeep": {
+      const id = option.metadata?.targetDefinitionId;
+      if (!id) return undefined;
+      const program = requirePublicCardTitle(
+        id,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      return option.id === "keep"
+        ? actionPresentationText(locale, "choiceOrderedProgramKeep", {
+            program,
+            credits: option.metadata?.creditCost ?? 0,
+          })
+        : actionPresentationText(locale, "choiceOrderedProgramRotate", {
+            program,
+          });
+    }
     case "runner_hardware_reserve_roll":
       if (option.value === "roll")
         return actionPresentationText(locale, "choiceHardwareReserveRoll");
@@ -576,6 +623,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (!cardTitle)
         throw new Error("trash_prevention_target_presentation_missing");
       return cardTitle;
+    case "deck_host_switch": {
+      const target = publicCardTitle(metadata?.targetDefinitionId, cardPresentationsById, normalizedLocale) ?? cardTitle ?? option.label;
+      if (metadata?.optionKind === "restore_parked_deck")
+        return actionPresentationText(locale, "choiceRestoreHostedDeck", { target });
+      const credits = metadata?.creditCost ?? 0;
+      const points = metadata?.deckHostInstallAgendaPointCost ?? 0;
+      return actionPresentationText(locale, points ? "choiceInstallHostedDeckWithPoints" : "choiceInstallHostedDeck", { target, credits, creditUnit: creditLabel(credits), points });
+    }
     case "damage_prevention":
       return damagePreventionOption(data);
     case "investment_firm_redirect":
@@ -767,11 +822,207 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
+    case "runner_connection_upkeep":
+      return option.id==="take_tag"
+        ? actionPresentationText(locale,"choiceConnectionUpkeepTag")
+        : actionPresentationText(locale,"choiceConnectionUpkeepTrash",{card:cardTitle??option.label});
+    case "scored_agenda_host_operations": {
+      const zone = metadata?.optionKind;
+      const position = metadata?.amount;
+      const name = cardTitle ?? (isCardDefinitionId(metadata?.targetDefinitionId)
+        ? requirePublicCardTitle(metadata.targetDefinitionId,cardPresentationsById,normalizedLocale) : undefined);
+      if (!name || (zone !== "hq" && zone !== "archives") || typeof position !== "number")
+        throw Error("scored_agenda_operation_option_unbound");
+      return actionPresentationText(locale,"choiceScoredAgendaHostOperation",{
+        card:name,location:localizedServerDisplayLabel(zone,normalizedLocale),position,
+      });
+    }
+    case "installed_ice_trash_protection": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceInstalledIceTrashAllow");
+      const sourceId = metadata?.sourceCardInstanceId;
+      const sourceDefinition = metadata?.sourceDefinitionId;
+      const targetDefinition = metadata?.targetDefinitionId;
+      const position = metadata?.targetIcePosition;
+      const targetServer = metadata?.targetServerId;
+      const amount = metadata?.amount;
+      const sourceServer = metadata?.sourceServerId;
+      const sourcePosition = metadata?.sourceRootPosition;
+      if (
+        !sourceId ||
+        !isCardDefinitionId(sourceDefinition) ||
+        !isCardDefinitionId(targetDefinition) ||
+        typeof position !== "number" ||
+        !targetServer ||
+        typeof amount !== "number" ||
+        !sourceServer ||
+        typeof sourcePosition !== "number"
+      )
+        throw Error("ice_trash_protection_option_presentation_unbound");
+      const source = requirePublicCardTitle(
+        sourceDefinition,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      const targetCard = requirePublicCardTitle(
+        targetDefinition,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      const target =
+        position === 0
+          ? actionPresentationText(locale, "choiceTemporaryEncounterIce", {
+              card: targetCard,
+            })
+          : installedIceTargetPresentation(
+              targetServer,
+              position - 1,
+              targetCard,
+              normalizedLocale,
+            );
+      const location = `${localizedServerDisplayLabel(sourceServer, normalizedLocale)} · ${sourcePosition}`;
+      return actionPresentationText(
+        locale,
+        metadata.optionKind === "rez_installed_ice_protector"
+          ? "choiceInstalledIceTrashRez"
+          : "choiceInstalledIceTrashPrevent",
+        {
+          source,
+          target,
+          location,
+          credits: creditLabel(amount),
+        },
+      );
+    }
+    case "paid_break_countertrace":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (option.paidBreakCountertraceQuote?.hostedAgenda && cardTitle)
+        return actionPresentationText(locale,"choiceHostedCountertrace",{
+          card:cardTitle,
+          host:requirePublicCardTitle(option.paidBreakCountertraceQuote.hostedAgenda.definitionId,cardPresentationsById,normalizedLocale),
+          position:Number(metadata?.amount),
+          trace:option.paidBreakCountertraceQuote.traceLimit,
+          credits:option.paidBreakCountertraceQuote.playCredits,
+        });
+      if (option.paidBreakCountertraceQuote && cardTitle)
+        return actionPresentationText(
+          locale,
+          "choicePaidBreakCountertracePlay",
+          {
+            card: cardTitle,
+            position: Number(metadata?.amount),
+            trace: option.paidBreakCountertraceQuote.traceLimit,
+            credits: option.paidBreakCountertraceQuote.playCredits,
+          },
+        );
+      return undefined;
     case "printed_subroutine_mode":
       if (optionPresentation(option) === "normal")
         return actionPresentationText(locale, "choicePrintedNormalMode");
       if (optionPresentation(option) === "maintenance")
         return actionPresentationText(locale, "choicePrintedMaintenanceMode");
+      return undefined;
+    case "runner_bad_publicity_response": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (
+        !isCardDefinitionId(metadata?.targetDefinitionId) ||
+        typeof metadata.creditCost !== "number" ||
+        !metadata.targetServerId
+      )
+        throw Error("bad_publicity_response_presentation_missing");
+      const source = requirePublicCardTitle(
+        metadata.targetDefinitionId,
+        cardPresentationsById,
+        normalizedLocale === "de" ? "de" : "en",
+      );
+      const cost = {
+        amount: metadata.creditCost,
+        credits: creditLabel(metadata.creditCost),
+      };
+      if (metadata.optionKind === "bad_publicity_response_rez")
+        return actionPresentationText(locale, "choiceRunnerBadPublicityRez", {
+          ...cost,
+          card: source,
+          server: localizedServerDisplayLabel(
+            metadata.targetServerId,
+            normalizedLocale,
+          ),
+        });
+      if (
+        metadata.optionKind !== "bad_publicity_response_prevent" ||
+        !isCardDefinitionId(metadata.sourceDefinitionId)
+      )
+        throw Error("bad_publicity_sysop_presentation_missing");
+      return actionPresentationText(locale, "choiceRunnerBadPublicityPrevent", {
+        ...cost,
+        sysop: requirePublicCardTitle(
+          metadata.sourceDefinitionId,
+          cardPresentationsById,
+          normalizedLocale === "de" ? "de" : "en",
+        ),
+      });
+    }
+    case "corp_paid_rd_maintenance_search": {
+      const id = metadata?.targetDefinitionId;
+      const title = publicCardTitle(id, cardPresentationsById, normalizedLocale) ?? cardTitle;
+      return title ? actionPresentationText(locale, "choiceCriticalPathTake", { card: title }) : undefined;
+    }
+    case "corp_paid_multicompile": {
+      if (option.id === "commit" && typeof metadata?.amount === "number")
+        return actionPresentationText(locale, "choiceMulticompileCommit", { count: metadata.amount });
+      const { creditCost, targetServerId, amount } = metadata ?? {};
+      if (!cardTitle || typeof creditCost !== "number" || !targetServerId || typeof amount !== "number") return undefined;
+      return actionPresentationText(locale, "choiceMulticompileAdd", {
+        card: cardTitle,
+        server: localizedServerDisplayLabel(targetServerId, normalizedLocale),
+        position: amount, amount: creditCost, credits: creditLabel(creditCost),
+      });
+    }
+    case "corp_root_support_install":
+    case "corp_root_support_rez": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (typeof metadata?.creditCost !== "number") return undefined;
+      const amount = metadata.creditCost;
+      if (choice.presentationKey === "corp_root_support_rez") {
+        return actionPresentationText(locale, "choiceRootSupportRez", {
+          amount,
+          credits: creditLabel(amount),
+        });
+      }
+      const target = metadata.targetServerId;
+      if (!target || !cardTitle || typeof metadata.amount !== "number")
+        return undefined;
+      return actionPresentationText(locale, "choiceRootSupportInstall", {
+        card: cardTitle,
+        position: metadata.amount,
+        server: localizedServerDisplayLabel(target, normalizedLocale),
+        amount,
+        credits: creditLabel(amount),
+      });
+    }
+    case "corp_paid_run_subroutine":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.id === "pay" && typeof metadata?.creditCost === "number")
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: metadata.creditCost,
+          credits: creditLabel(metadata.creditCost),
+        });
+      return undefined;
+    case "random_fort_or_jack_out":
+      if (option.id === "jack_out")
+        return typeof metadata?.creditCost === "number" &&
+          metadata.creditCost > 0
+          ? actionPresentationText(locale, "choiceJackOutWithCost", {
+              amount: metadata.creditCost,
+              credits: creditLabel(metadata.creditCost),
+            })
+          : actionPresentationText(locale, "choiceJackOut");
+      if (option.id === "redirect")
+        return actionPresentationText(locale, "choiceRandomOtherFort");
       return undefined;
     case "printed_subroutine_payment":
       return printedSubroutinePaymentOption(data);
@@ -829,6 +1080,8 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.presentationKey === "successful_run_counter_sabotage")
+    return counterSabotageOption(option, locale, cardPresentationsById, view);
   if (choice.presentationKey === "corp_run_start_counter_rez") {
     if (option.value === "pass")
       return actionPresentationText(locale, "choiceRunStartCounterDecline");

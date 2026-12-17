@@ -22,7 +22,11 @@ export function shouldUseCardChoicePanel(
   if (choice.kind !== "select_cards" || isHandDiscardChoice(choice))
     return false;
   if (cardChoiceIsReadonlyPrivateLook(choice)) return true;
-  if (choice.source.startsWith("v1922.corp_archives_to_hq")) return true;
+  if (
+    choice.source.startsWith("v1922.corp_archives_to_hq") ||
+    choice.source.startsWith("corp.installed_archives_recovery:")
+  )
+    return true;
   if (isHiddenZoneReadableCardChoiceSource(choice.source)) return true;
   if (
     choice.cardSearchPresentation ||

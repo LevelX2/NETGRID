@@ -77,6 +77,7 @@ import {
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
 } from "../../run-analysis/visible-subroutine-semantics";
 import {
@@ -2542,8 +2543,13 @@ export function currentEncounterHasUnbrokenResolvableDeflector(
       input.playerView.opponent.credits -
       (input.playerView.opponent.installRezOnlyCredits ?? 0),
   };
-  return quote.subroutines.some((subroutine) =>
-    visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),
+  return quote.subroutines.some(
+    (subroutine) =>
+      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext) ||
+      visibleCorpPaidRunSubroutineCanResolve(
+        subroutine,
+        deflectorContext.visibleCorpCredits,
+      ),
   );
 }
 

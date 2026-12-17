@@ -1,3 +1,5 @@
+import { resumeRunnerDeckHostSwitchChoice } from "./install/runner-deck-host-switch";
+import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
 import { appendResourceControlDrawReceipts } from "./corp/resource-control-draw";
 import { capturePotentialMurphyProgramPayment, recordCompletedMurphyProgramPayment, resumePaidMurphyProgramChecks } from "../mechanics/murphy-program-markers";
 import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
@@ -8,6 +10,8 @@ import {
   beginRunnerDepartureJournal,
   endRunnerDepartureJournal,
 } from "./install/runner-departure-journal";
+import { resumeRunnerOwnDepartureDamage } from "./install/runner-own-departure-damage";
+import { appendRunnerOwnDepartureDamageReceipts } from "./damage/runner-own-departure-damage-receipts";
 import { resolveRunnerDepartureReactions } from "./install/runner-departure-reactions";
 import { resumeHackCounterDecayAfterRun } from "./run/hack-counter-run-end";
 import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
@@ -21,6 +25,7 @@ import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
+import { appendDeferredDamageReceipts } from "./damage/turn-end-deferred-damage";
 import type {
   ApplyActionOptions,
   EngineError,
@@ -63,6 +68,7 @@ export type ApplyActionCoreHost = {
       playerAction: PlayerAction,
     ) => void;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
+    afterRunEndCheckpoints?: (state: GameState, legalAction: LegalAction) => boolean;
     afterRunnerDepartureReactions?: (
       state: GameState,
       legalAction: LegalAction,
@@ -252,6 +258,7 @@ function performLegalActionTransition(
       resumeNormalMaintenanceRewards(next, legalAction);
       resumeNormalAdvanceRewards(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction);
       resumeRunnerDrawInstall(
         next,
         legalAction,
@@ -262,18 +269,52 @@ function performLegalActionTransition(
       resolveRunEndCreditRewards(next, legalAction);
       if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+      resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
     });
   } finally {
     endRunnerDepartureJournal(next);
   }
+  advanceRunnerBadPublicityResponse(next, legalAction);
   checkWinConditions(next);
+  if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
   openNextDamageControlReaction(next);
   resumeCorpHqInstallSequence(next);
   resumeCorpProgramInstallMarker(next, legalAction);
+  if (next.runnerTurnFlags?.runnerEndRunPair && host.actions.afterRunEndCheckpoints) {
+    // An automatic turn close can itself return cards and open end-of-turn
+    // reactions. Give the continuation the same departure tracking as an
+    // explicit End Turn, separate from the finished run's journal.
+    beginRunnerDepartureJournal(next);
+    let ended = false;
+    try {
+      withActionRandomHistory(next, () => {
+        ended = host.actions.afterRunEndCheckpoints!(next, legalAction);
+        if (!ended) return;
+        trashEmptyRunnerCreditSources(next, legalAction);
+        resumeFirstDamageRewards(next, legalAction);
+        resolveRunnerDepartureReactions(next, legalAction);
+        resumeRunnerOwnDepartureDamage(next, legalAction);
+        host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+        cleanupUninstalledMaintenance(next);
+        appendResourceControlDrawReceipts(next, legalAction);
+      });
+    } finally {
+      endRunnerDepartureJournal(next);
+    }
+    if (ended) {
+      advanceRunnerBadPublicityResponse(next, legalAction);
+      checkWinConditions(next);
+      if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
+      advanceCorpRootDepartures(next, legalAction);
+      openNextDamageControlReaction(next);
+    }
+  }
+
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;
@@ -328,6 +369,8 @@ function applyLegalAction(
     );
   }
 
+  appendDeferredDamageReceipts(next, legalAction);
+  appendRunnerOwnDepartureDamageReceipts(next, legalAction);
   const stateHash = hashState(next);
   const event = buildEvent(
     before,

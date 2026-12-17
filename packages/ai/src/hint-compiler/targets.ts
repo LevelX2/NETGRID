@@ -594,6 +594,7 @@ function hasClosedTargetPreferenceOwner(
     engine.variableRez?.kind === "alternate_subtype" ||
     engine.corpIceReserve !== undefined ||
     engine.variableRez?.kind === "x_strength" ||
+    engine.variableRez?.kind === "x_counters" ||
     engine.variableRez?.kind === "paid_end_the_run_subroutines" ||
     engine.fortRunWindows !== undefined ||
     engine.icebreakerAbilities !== undefined ||
@@ -1459,6 +1460,17 @@ function deriveClosedExtendedTargetProfile(
       kind: "use_target",
       timing: "paid_action",
       targetType: "program",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
+  if (
+    engine.runnerEventTargetedEffect?.kind ===
+    "temporarily_derez_rezzed_ice_by_title"
+  )
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing: "on_play",
+      targetType: "installed_ice",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
   if (engine.runnerEventTargetedEffect !== undefined)

@@ -1,3 +1,4 @@
+import { canRunOnFort } from "../run/run-destination-lock";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   RandomPurposeCode, type CardDefinitionId, type CardInstanceId,
@@ -104,14 +105,16 @@ export function rollRunnerCyberPsychosis(state: GameState, declared: Fort, actio
   if (isActionQuoteTransition(state)) return { actualServerId: declared, quoteBoundary: true };
   const runId = state.stateVersion + 1;
   const roll = rollDeterministicDie(state, [RandomPurposeCode.CyberPsychosisRunDie, status.sourceDefinitionId, runId]);
-  const actualServerId: Fort = roll === 1 ? "hq" : roll === 2 ? "rd" : declared;
+  const rolledDestination: Fort = roll === 1 ? "hq" : roll === 2 ? "rd" : declared;
+  const destinationLocked = !canRunOnFort(state, rolledDestination);
+  const actualServerId = destinationLocked ? declared : rolledDestination;
   if (action) (action.resolvedEffects ??= []).push({
     effectId: `${runId}.cyber_psychosis_roll`,
     kind: "counter_change", visibility: "public", side: "runner", reason: "cyber_psychosis_run_die",
     sourceDefinitionId: status.sourceDefinitionId, dieRoll: roll, dieSize: 6,
     sourceTitle: CARD_DEFINITIONS_BY_ID[status.sourceDefinitionId]!.title,
     randomCounterAfter: state.randomCounter, randomPurpose: RandomPurposeCode.CyberPsychosisRunDie,
-    randomEffectOutcome: roll === 1 ? "redirect_hq" : roll === 2 ? "redirect_rd" : roll === 3 ? "jack_out" : "none",
+    randomEffectOutcome: destinationLocked ? "run_destination_locked" : roll === 1 ? "redirect_hq" : roll === 2 ? "redirect_rd" : roll === 3 ? "jack_out" : "none",
     runId, serverId: declared, attackedServerId: actualServerId,
   });
   return { actualServerId, abort: roll === 3 };

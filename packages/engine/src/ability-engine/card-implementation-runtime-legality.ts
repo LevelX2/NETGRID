@@ -1,3 +1,4 @@
+import { runnerMayTrashCorpCards } from "./runner-corp-trash-prohibition";
 import { ownUninstallablePrograms } from "../mechanics/own-uninstallable-programs";
 import {
   lastCorpTurnScoring,
@@ -117,20 +118,29 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "trash_cards_from_grip_for_credits")
       return effect.max >= 0;
     if (effect.kind === "pay_rez_cost_to_trash_rezzed_ice")
-      return deps.rezzedIceTargetCount(state) > 0;
+      return (
+        runnerMayTrashCorpCards(state) && deps.rezzedIceTargetCount(state) > 0
+      );
     if (
       effect.kind ===
       "trash_rezzed_ice_on_last_successful_run_fort_and_add_tags"
     )
-      return state.corp.servers.some(
-        (server) =>
-          server.id === state.runnerTurnFlags?.lastSuccessfulRunServerId,
+      return (
+        runnerMayTrashCorpCards(state) &&
+        state.corp.servers.some(
+          (server) =>
+            server.id === state.runnerTurnFlags?.lastSuccessfulRunServerId,
+        )
       );
     if (
       effect.kind === "trash_unrezzed_ice" ||
       effect.kind === "corp_choice_rez_or_trash_ice"
     )
-      return deps.unrezzedIceTargetCount(state) > 0;
+      return (
+        (effect.kind === "corp_choice_rez_or_trash_ice" ||
+          runnerMayTrashCorpCards(state)) &&
+        deps.unrezzedIceTargetCount(state) > 0
+      );
     if (effect.kind === "derez_rezzed_black_ice")
       return deps.rezzedBlackIceTargetCount(state) > 0;
     if (effect.kind === "start_runner_program_install_action_bundle")

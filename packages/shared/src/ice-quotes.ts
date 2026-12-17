@@ -72,6 +72,12 @@ export type VisibleConditionalEncounterEffect =
       subtypesByPair: readonly ["sentry", "wall", "code_gate"];
     }
   | {
+      kind: "random_encounter_run_end";
+      diceCount: number;
+      dieFaces: 6;
+      endingFaceCount: number;
+    }
+  | {
       kind: "random_strength_or_derez_auto_pass";
       dieFaces: 6;
       autoPassResult: 6;

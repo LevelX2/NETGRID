@@ -129,7 +129,7 @@ function rezBranch(
       return false;
     if (choice === null)
       return candidate.payload?.variableRezKind === undefined;
-    if (choice.kind === "x_strength")
+    if (choice.kind === "x_strength" || choice.kind === "x_counters")
       return candidate.payload?.variableRezValue === choice.value;
     if (choice.kind === "paid_end_the_run_subroutines")
       return (

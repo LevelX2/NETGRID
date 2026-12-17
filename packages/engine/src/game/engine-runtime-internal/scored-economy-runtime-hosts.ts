@@ -1,3 +1,9 @@
+import {
+  activeCorpScoredTitleDifficultySources,
+  corpHasScoredAgendaTitle,
+} from "../../mechanics/corp-scored-agenda-history";
+import { settleArchiveServiceForTrash } from "../state/archive-service";
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { startScoredIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
@@ -48,6 +54,7 @@ import {
   cleanupEmptyRemotes,
   createRemote,
   removeFromAllZones,
+  hostOperationOnScoredAgenda,
 } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
@@ -191,6 +198,7 @@ export function createScoredEconomyRuntimeHosts(
     const availableEffectDrivenRezVariants = (cardId: CardInstanceId) => {
       if (
         state.run?.rezLockedIceId === cardId ||
+        isTurnDerezLocked(state, cardId) ||
         iceIsBugRezLocked(state.cardInstances[cardId])
       )
         return [];
@@ -368,6 +376,7 @@ export function createScoredEconomyRuntimeHosts(
             rezzed: true,
             zone: { side: "corp", zone: "archives" },
           };
+          settleArchiveServiceForTrash(state,state.cardInstances[cardId],"corp");
         },
       },
       servers: {
@@ -776,6 +785,15 @@ export function createScoredEconomyRuntimeHosts(
             state,
             cardId,
           ),
+        quoteSameTitleScoreDifficulty(definition) {
+          const sources = activeCorpScoredTitleDifficultySources(state);
+          if (!sources.length) return undefined;
+          return {
+            sourceDefinitionIds: sources.map((source) => source.sourceDefinitionId),
+            increase: sources.reduce((sum, source) => sum + source.modifier.amount, 0),
+            previouslyScored: corpHasScoredAgendaTitle(state, definition),
+          };
+        },
         hasSubtype: (definition, subtype) =>
           deps.cardHasSubtype(definition, subtype),
         effectiveHasSubtype: (cardId, subtype) =>
@@ -787,6 +805,8 @@ export function createScoredEconomyRuntimeHosts(
           ),
       },
       zones: {
+        hostOperationOnScoredAgenda: (cardId, agendaId) =>
+          hostOperationOnScoredAgenda(state, cardId, agendaId),
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
         cleanupEmptyRemotes: () => cleanupEmptyRemotes(state),
         corpInstalledCardIds: () => corpInstalledCardIds(state),

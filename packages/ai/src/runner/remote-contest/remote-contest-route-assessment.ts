@@ -1,3 +1,4 @@
+import { EMPTY_FORT_RELEASE_EVIDENCE } from "./fort-run-destination-release";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -178,7 +179,8 @@ export function bindRunnerRemoteRunActionAssessments(
         directRunCanConvertNow);
     const specialRouteMembership =
       signal.constrainedActionCapacity === true ||
-      signal.evidenceCode === "visible_known_agenda_remote";
+      signal.evidenceCode === "visible_known_agenda_remote" ||
+      signal.evidenceCode === EMPTY_FORT_RELEASE_EVIDENCE;
     const repeatedFreeStopEvidence = runnerRemoteRepeatedFreeStopEvidence(
       input,
       evaluation,

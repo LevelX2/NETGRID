@@ -24,6 +24,32 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.namedIceDerezSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezOpenedSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezResolvedSourceDefinitionId !== undefined
+  ) {
+    for (const key of [
+      "namedIceDerezSourceDefinitionId",
+      "namedIceDerezAdditionalCredits",
+      "namedIceDerezCreditsPaidTotal",
+      "namedIceDerezReceiptsJson",
+      "namedIceRezOpenedSourceDefinitionId",
+      "namedIceRezOpenedTargetDefinitionId",
+      "namedIceRezOpenedServerId",
+      "namedIceRezOpenedPosition",
+      "namedIceRezResolvedSourceDefinitionId",
+      "namedIceRezResolvedTargetDefinitionId",
+      "namedIceRezResolvedServerId",
+      "namedIceRezResolvedPosition",
+      "namedIceRezResolved",
+      "namedIceRezCreditsPaid",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
+
+  if (
     isCardDefinitionId(
       legalAction.payload?.runnerTemporaryConnectionSourceDefinitionId,
     )
@@ -44,6 +70,18 @@ export function applyPublicCardAbilityContext(
     context.runnerTemporaryConnectionReturnsJson =
       legalAction.payload.runnerTemporaryConnectionReturnsJson;
 
+  if (
+    legalAction.type === "score_agenda" &&
+    legalAction.side === "corp" &&
+    typeof legalAction.payload?.sameTitleScorePreviouslyScored === "boolean"
+  )
+    for (const key of [
+      "sameTitleScoreDifficultySourceDefinitionIds",
+      "sameTitleScoreDifficultyIncrease",
+      "sameTitleScorePreviouslyScored",
+      "sameTitleScoreActualRequirement",
+    ] as const)
+      context[key] = legalAction.payload[key];
   if (
     legalAction.type === "score_agenda" &&
     legalAction.side === "corp" &&

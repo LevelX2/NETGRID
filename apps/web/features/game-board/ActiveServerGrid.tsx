@@ -50,6 +50,7 @@ import {
   type CardDisplayMode,
 } from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
+import { ArchiveServiceBadge } from "./ArchiveServiceBadge";
 import { ActiveHandCards } from "./ActiveHandCards";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { ServerCounterStrip, ServerStatusStrip } from "./CounterStrips";
@@ -439,7 +440,9 @@ export function ActiveServerGrid({
                 if (lane.kind === "ice") return renderCards(lane);
                 const isArchive = server.id === "archives";
                 const archive = isArchive ? (
-                  <ArchivesDualStackLane
+                  <>
+                    <ArchiveServiceBadge view={view} onAction={onAction} disabled={actionDisabled}/>
+                    <ArchivesDualStackLane
                     viewerSide={view.side}
                     visibleCards={lane.cards}
                     totalArchivesCount={
@@ -459,7 +462,8 @@ export function ActiveServerGrid({
                     onFocus={onFocus}
                     onActionContextSelect={onActionContextSelect}
                     enrichCard={enrichCard}
-                  />
+                    />
+                  </>
                 ) : null;
                 const installed = isArchive
                   ? (server.archivesInstalledRoot ?? [])

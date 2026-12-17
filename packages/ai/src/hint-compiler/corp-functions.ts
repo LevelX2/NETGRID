@@ -14,6 +14,11 @@ export function corpFunctions(
   const add = (...ids: string[]) => {
     for (const id of ids) signals.add(id);
   };
+  if (
+    e.corpUtility?.kind === "corp_archives_to_hq" &&
+    e.corpUtility.installedIceTrashProtection
+  )
+    add("defense.installed_card_trash_prevention", "corp.remote_protection");
   for (const p of capacity ?? []) {
     if (p.recipient !== "corp" || p.restriction !== "unrestricted") continue;
     if (p.class === "finite_bank") {
@@ -77,6 +82,7 @@ export function corpFunctions(
     )
   )
     add("advance.corp_optional_paid_same_fort");
+  if (e.corpUtility?.kind === "pay_for_same_title_hq_install_then_rez") add("corp.remote_protection");
   if (e.corpUtility?.kind === "swap_two_installed_ice_then_optional_rez")
     add("ice.swap_installed_and_optionally_rez");
   if (e.corpUtility?.kind === "pay_to_add_partition_counters")
@@ -185,6 +191,10 @@ export function corpFunctions(
         "damage.payoff",
       );
       break;
+    case "selective_virus_counter_removal":
+      add("virus.corp_counter_prevention");
+      break;
+    case "return_installed_runner_title_copies":
     case "grant_runner_cyber_psychosis":
       add("tag.payoff", "risk.requires_tagged_runner");
       break;
@@ -358,6 +368,8 @@ export function corpFunctions(
   if (e.iceEncounter?.kind === "roll_die_set_ice_subtype")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
+  if (e.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.variableRez?.kind === "paid_end_the_run_subroutines")
     add("corp_ice.conditional_end_run", "corp_ice.paid_end_run");

@@ -1,3 +1,4 @@
+import { nontraceSubroutineDealsDamage } from "@netgrid/shared";
 import type { GameState, SubroutineDefinition } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
@@ -16,9 +17,11 @@ function runnerInstalledTraceBreakRestrictions(state: GameState): number {
 
 export function breakRestrictedByRunnerResources(
   state: GameState,
-  subroutine: Pick<SubroutineDefinition, "type">,
+  subroutine: SubroutineDefinition,
 ): boolean {
-  return subroutine.type === "initiate_trace" && runnerInstalledTraceBreakRestrictions(state) > 0;
+  if (subroutine.type === "initiate_trace")
+    return runnerInstalledTraceBreakRestrictions(state) > 0;
+  return !!state.run?.nontraceDamageBreakRestriction && nontraceSubroutineDealsDamage(subroutine);
 }
 
 /** A Base Link penalty cannot consume temporary or after-bid Trace support. */

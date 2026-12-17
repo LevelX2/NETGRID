@@ -41,6 +41,7 @@ import {
   spendRunnerRunCredits,
 } from "./run-duration-payment";
 import { clearEncounterTemporaryTraceCredits } from "./run-end-cleanup";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 type ActiveRun = NonNullable<GameState["run"]>;
@@ -90,6 +91,14 @@ export type RunMovementHost = {
     ) => void;
   };
   cleanup: {
+    trashInstalledIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
+    trashTemporaryIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     finishRun: (successful: boolean, legalAction?: LegalAction) => void;
   };
 };
@@ -571,7 +580,12 @@ function movePastCurrentIcePosition(
     };
   }
   clearEncounterTemporaryTraceCredits(run, legalAction);
-  cleanupEncounterIceStrength(state, legalAction);
+  cleanupEncounterIceStrength(
+    state,
+    legalAction,
+    host.encounter.encounterResolutionHost().callbacks
+      ?.trashEncounteredCorpIceForCountertrace,
+  );
   const passedIceFollowups = removedEncounter
     ? {}
     : passedIceFollowupMarkersForCurrentIce(
@@ -643,10 +657,20 @@ function movePastCurrentIcePosition(
       stateChanged: true,
     };
   }
-  if (nextIndex < 0 && passedIceId) {
-    const returnIndex = resolveFortLastIceLoop(state, server, passedIceId, legalAction);
-    if (returnIndex !== undefined) nextIndex = returnIndex;
-  }
+  // The recorded passage proves which ICE was innermost. Check that passage
+  // before mandatory counter decay can remove the just-passed card.
+  const loopReturnIndex =
+    nextIndex < 0 && passedIceId
+      ? resolveFortLastIceLoop(state, server, passedIceId, legalAction)
+      : undefined;
+  finishCounterReserveEncounter(
+    state,
+    legalAction,
+    host.cleanup.trashInstalledIceByRule,
+    host.cleanup.trashTemporaryIceByRule,
+  );
+  // A return is to the outermost ICE still installed after encounter cleanup.
+  if (loopReturnIndex !== undefined) nextIndex = server.ice.length - 1;
   if (nextIndex >= 0) {
     const approachedIceId = mustArrayValue(
       server.ice,
@@ -1039,7 +1063,9 @@ function fortPassFollowupsForPassedIce(
   const passedIce = host.state.cardInstances[passedIceId];
   const passedIceLifecycle =
     passedIce?.rezzed === true ||
-    isBoundTemporaryEncounterIce(host, passedIceId)
+    (passedIce?.zone.side === "special" &&
+      passedIce.zone.zone === "set_aside" &&
+      isBoundTemporaryEncounterIce(host, passedIceId))
       ? fortRunWindowImplementationForCard(
           host,
           passedIceId,

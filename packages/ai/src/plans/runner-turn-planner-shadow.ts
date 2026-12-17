@@ -308,6 +308,8 @@ export function runnerCoverageDispositions(params: {
     const action = params.input.legalActions.find(
       (legalAction) => legalAction.actionId === candidate.actionId,
     );
+    const unboundDeckHostSwitch = action?.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck" &&
+      candidate.semanticActionType === "card_ability.trigger";
     const unboundProgramSwap =
       action?.runnerProgramSwapQuote !== undefined &&
       currentRunnerProgramSwapFacts(params.input, action) !== undefined;
@@ -353,7 +355,7 @@ export function runnerCoverageDispositions(params: {
         : undefined;
     const ownerModuleId = hasBoundDirectSwap
       ? ("runner.rig_and_coverage" as const)
-      : unboundProgramSwap
+      : unboundProgramSwap || unboundDeckHostSwitch
         ? ("runner.develop_board_and_hand" as const)
         : isUnboundStrategicExchange
           ? ("runner.economy" as const)
@@ -372,8 +374,10 @@ export function runnerCoverageDispositions(params: {
       ownerModuleId,
       evidenceCode: hasBoundDirectSwap
         ? "runner_program_trash_install_has_exact_bound_direct_swap_route"
-        : unboundProgramSwap
-          ? "runner_program_swap_has_no_current_bound_install_route"
+        : unboundDeckHostSwitch
+          ? "runner_deck_host_switch_has_no_current_valuable_destination"
+          : unboundProgramSwap
+            ? "runner_program_swap_has_no_current_bound_install_route"
           : isUnboundStrategicExchange
             ? "runner_strategic_exchange_requires_current_exact_parent_head"
             : isUnboundBreakerSubtypeChange

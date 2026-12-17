@@ -37,6 +37,55 @@ export function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   appendConditionalRuleHints(entry, overlay);
+  const ownDeparture = engine.lifecycle?.on_own_runner_installation_departure_damage;
+  if (ownDeparture)
+    for (const [index, packet] of ownDeparture.packets.entries())
+      overlay.effects.push({
+        kind: "delayed_penalty",
+        scope: "runner",
+        timing: "on_leave_play",
+        target: `ordered_departure_damage_packet:${index + 1}`,
+        resource: packet.damageType === "core" ? "brain_damage"
+          : packet.damageType === "meat" ? "meat_damage" : "net_damage",
+        amount: packet.amount,
+        finite: true,
+      });
+  const programme = engine.runnerConnectionRunProgramme;
+  if (programme) {
+    overlay.effects.push(
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "run.three_distinct_forts",
+        amount: programme.runActions,
+        finite: true,
+      },
+      {
+        kind: "tag",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "tags",
+        target: "runner.connection_upkeep_or_tag",
+        amount: programme.tagAmount,
+      },
+      {
+        kind: "conditional_start_of_turn_economy",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "credits",
+        target: "runner.installed_connections_after_upkeep",
+        amountKind: "dynamic",
+        incomeCondition: {
+          kind: "runner_installed_connections_after_upkeep",
+          connectionsPerCredit: programme.connectionsPerCredit,
+        },
+      },
+    );
+    overlay.functionSignals.push("run.future_payoff", "economy.generic");
+  }
+
   for (const followup of engine.successfulRunFollowups ?? []) {
     if (followup.kind === "optional_tags_for_credits") {
       overlay.effects.push({
@@ -482,6 +531,88 @@ export function deriveGenericTypedHintOverlay(
     }
   }
 
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "central_run_strength_marker_access_ice_install"
+  ) {
+    overlay.effects.push(
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "central_only_run_for_icebreaker_strength_counter",
+        amount: 1,
+      },
+      {
+        kind: "access_replacement",
+        scope: "central",
+        timing: "successful_run",
+        target:
+          "corp_outermost_free_install_rez_of_actually_accessed_ice_no_steal_no_trash",
+        repeatable: false,
+      },
+    );
+    overlay.functionSignals.push(
+      "run.central_limited_extra_action",
+      "risk.negative_breaker_trash",
+      "access.accessed_ice_installation",
+    );
+  }
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "resource_sacrifice_remote_run_no_access_trash"
+  ) {
+    overlay.effects.push({
+      kind: "extra_action",
+      scope: "runner",
+      timing: "action",
+      resource: "actions",
+      target: "subsidiary_only_run_for_installed_resource",
+      amount: 1,
+    });
+    overlay.functionSignals.push(
+      "run.subsidiary_limited_extra_action",
+      "risk.installed_card_trash_cost",
+      "access.trash_forbidden_keeps_steal",
+    );
+  }
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "central_stored_access_trash_and_grip_redraw"
+  ) {
+    overlay.effects.push(
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "central_only_run_for_permanent_hand_size_reduction",
+        amount: 1,
+      },
+      {
+        kind: "access_replacement",
+        scope: "central",
+        timing: "on_access",
+        target:
+          "one_current_stored_card_free_trash_absolute_prohibitions_apply",
+        amount: 1,
+        repeatable: false,
+      },
+      {
+        kind: "draw",
+        scope: "runner",
+        timing: "action",
+        resource: "cards",
+        target: "shuffle_grip_into_stack_then_redraw",
+        amount: 2,
+      },
+    );
+    overlay.functionSignals.push(
+      "run.central_limited_extra_action",
+      "access.free_trash",
+    );
+  }
   const virus = engine.virusCounter;
   if (virus?.addOnSuccessfulRun !== undefined) {
     const successfulRunScope =
@@ -510,6 +641,20 @@ export function deriveGenericTypedHintOverlay(
       "virus.counter_gain_on_successful_run",
       "virus.corp_purgeable_counter",
     );
+  }
+  if (
+    virus?.continuousEffect?.kind === "reveal_corp_hq_discards_at_threshold"
+  ) {
+    overlay.effects.push({
+      kind: "hq_info",
+      scope: "hq",
+      timing: "persistent",
+      resource: "cards",
+      target: "public_hq_discards_at_counter_threshold",
+      amount: virus.continuousEffect.threshold,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("virus.public_hq_discard_information");
   }
   if (virus?.iceRezCost !== undefined) {
     const cost = virus.iceRezCost;
@@ -746,9 +891,16 @@ export function deriveGenericTypedHintOverlay(
         modifier.operation === "reduce" ? "discount" : "increase";
       overlay.effects.push({
         kind: "global_modifier",
-        scope: "remote",
+        scope: modifier.appliesTo.corpScoredSameTitle ? "corp" : "remote",
         timing: "persistent",
         target: `score.${modifier.appliesTo.subtype ?? "agenda"}_difficulty_${operation}`,
+        ...(modifier.appliesTo.corpScoredSameTitle
+          ? {
+              agendaDifficultyCondition: {
+                kind: "corp_previously_scored_same_title" as const,
+              },
+            }
+          : {}),
         amount: modifier.amount,
         repeatable: true,
       });
@@ -1027,6 +1179,7 @@ export function deriveGenericTypedHintOverlay(
       [
         "add_runner_counter",
         "prohibit_accessed_fort_runs_until_turn_end",
+        "lock_runs_to_accessed_fort_until_success",
         "damage",
         "damage_from_source_advancement_counters",
         "trace",
@@ -1045,6 +1198,22 @@ export function deriveGenericTypedHintOverlay(
       overlay.functionSignals.push("access.punish", "remote.ambush");
     }
     for (const effect of access.effects) {
+      if (effect.kind === "lock_runs_to_accessed_fort_until_success") {
+        overlay.effects.push({
+          kind: "remote_protection",
+          scope: "fort",
+          timing: "on_access",
+          target: "run.lock_to_accessed_fort",
+          finite: true,
+          sameServerAsSource: true,
+          runDestinationLock: {
+            counterType: effect.counterType,
+            activation: "installed_access_only",
+            limit: "one_global_counter",
+            expiresOn: "successful_run_on_marked_fort",
+          },
+        });
+      }
       if (effect.kind === "reduce_current_access_queue") {
         overlay.effects.push({
           kind: "remote_protection",
@@ -1329,8 +1498,49 @@ export function deriveGenericTypedHintOverlay(
     if (source.leaveFirstDamagePointEachTurn) {
       // The shield can protect a packet containing the first point, but that
       // point itself still goes through. The per-turn limit is not per packet.
-      overlay.functionSignals.push("defense.leaves_first_damage_point_each_turn");
+      overlay.functionSignals.push(
+        "defense.leaves_first_damage_point_each_turn",
+      );
     }
+  }
+  if (engine.runnerDeckHost) {
+    overlay.effects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "deck_host.maximum_slots",
+        amount: engine.runnerDeckHost.capacity,
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "deck_host.one_active_deck",
+        amount: 1,
+      },
+    );
+    overlay.functionSignals.push("setup.deck_host");
+  }
+  if (engine.automaticTagAvoidance) {
+    overlay.effects.push({
+      kind: "tag_prevention",
+      scope: "runner",
+      timing: "prevention_window",
+      resource: "tags",
+      target: "avoid_tags_unless_corp_pays",
+      repeatable: true,
+    });
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "corp",
+      timing: "prevention_window",
+      resource: "credits",
+      target: "bypass_automatic_avoidance_per_tag",
+      amount: engine.automaticTagAvoidance.corpCostPerTag,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("defense.tag_prevention");
   }
   for (const source of engine.tagPreventionSources ?? []) {
     if (source.kind !== "avoid_tag" || source.amount !== 1)

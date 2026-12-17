@@ -1,3 +1,6 @@
+import { deckHostDetail } from "./chronicle-deck-host";
+import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
+import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
 import type { Side } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 import { resolvedChoiceDetail } from "./resolved-choice-detail";
@@ -79,6 +82,7 @@ import {
 import {
   standaloneAdvanceDiscountDetail,
   advancementChoiceOpenedDetail,
+  scoredTitleDifficultyDetail,
   normalAdvanceDetail,
   agendaRevealIncomeDetail,
   agendaAccessOutcomeDetail,
@@ -129,6 +133,9 @@ import {
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
+  temporaryNamedIceRezDetail,
+  deckHostDetail,
+  tagShieldAndConnectionPreventionDetail,
   resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,
   installedIcePositionDetail,
@@ -429,5 +436,6 @@ export function chronicleEventDetail(
     automaticDamagePreventionDetail(facts),
   );
   const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
-  return appendEventDetail(appendEventDetail(withToll, measurement), discount);
+  const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
+  return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
 }

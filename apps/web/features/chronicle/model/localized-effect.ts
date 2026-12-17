@@ -124,6 +124,37 @@ export function formatSemanticChronicleEffect(
       groupLabel: translate("group.card"),
     };
   }
+  if (
+    visibility === "public" &&
+    (effect.reason === "run_destination_lock_placed" ||
+      effect.reason === "run_destination_lock_released")
+  ) {
+    if (
+      sourceDefinitionId === undefined ||
+      !knownSourceTitle ||
+      !effect.serverId ||
+      effect.counterType !== "jar"
+    )
+      throw Error("chronicle_run_destination_lock_receipt_invalid");
+    const server = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: `${event.eventId}:effect:${effect.effectId}`,
+      category: "run",
+      importance: "important",
+      visibility,
+      title: translate(
+        effect.reason === "run_destination_lock_placed"
+          ? "effect.fortRunDestinationLocked"
+          : "effect.fortRunDestinationReleased",
+        { source: knownSourceTitle, server },
+      ),
+      chips: [],
+      cardDefinitionId: sourceDefinitionId,
+      cardTitle: knownSourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.run", { server }),
+    };
+  }
   if (visibility === "public" && kind === "prohibit_server_run") {
     if (
       sourceDefinitionId === undefined ||

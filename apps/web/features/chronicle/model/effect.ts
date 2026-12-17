@@ -338,7 +338,21 @@ export function formatChronicleEffect(
           ? `Stärkebeitrag von ${sourceTitle} für ${cardTitle}: +${amount}`
           : `Stärkebeitrag von ${sourceTitle} für ${cardTitle} endet (−${Math.abs(amount)})`;
       break;
-    case "counter_change": {
+    case "counter_change":
+      if (
+        (effect.reason === "run_destination_lock_placed" ||
+          effect.reason === "run_destination_lock_released") &&
+        effect.serverId && sourceTitle
+      ) {
+        category = "run";
+        importance = "important";
+        const fort = displayServerLabel(effect.serverId);
+        title = effect.reason === "run_destination_lock_placed"
+          ? `${sourceTitle}: Glasmarker auf ${fort}. Runs nur auf dieses Fort bis zum ersten Erfolg.`
+          : `${sourceTitle}: Glasmarker nach erfolgreichem Run auf ${fort} entfernt. Die Fort-Sperre endet.`;
+        break;
+      }
+ {
       const counterText = counterLabel(effect.counterType);
       const added = numberValue(effect.addedCounterAmount) ?? 0;
       const removed = numberValue(effect.removedCounterAmount) ?? 0;

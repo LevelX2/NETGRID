@@ -92,7 +92,12 @@ export function executeRunSequenceEffect(
           repayment.unpreventableMeatDamage < 0)
       )
         throw Error("run_credit_repayment_contract_invalid");
+      if (effect.successfulRunArchiveService && (serverId !== "archives" ||
+        effect.target.kind !== "central_server" || effect.accessServerOverride ||
+        effect.successfulRunAccessReplacement || effect.successfulRunServerOverride))
+        throw Error("archive_service_run_contract_invalid");
       const runResult = context.startRun(serverId, {
+        ...(effect.successfulRunArchiveService ? { successfulRunArchiveService:effect.successfulRunArchiveService } : {}),
         ...(repayment ? { runnerCreditRepaymentAtRunEnd: repayment } : {}),
         ...(effect.ignoreApSubroutinesAndNetCoreDamage
           ? { ignoreApSubroutinesAndNetCoreDamage: true as const }

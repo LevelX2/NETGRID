@@ -1,3 +1,4 @@
+import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
 import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
@@ -43,6 +44,7 @@ import {
   agendaCostCounterDisplaysForServer,
   poxCounterDisplaysForServer,
   purgeableRunnerVirusCounterDisplaysForServer,
+  runDestinationLockCounterDisplaysForServer,
   spyCounterDisplaysForServer,
   visibleCorpArchives,
   visibleCorpCard,
@@ -237,6 +239,7 @@ export function buildPlayerViewProjection(
               .filter(
                 (action) =>
                   action.payload?.variableRezKind === "x_strength" ||
+                  action.payload?.variableRezKind === "x_counters" ||
                   action.corpIceRezPaymentQuote?.derezDiscount !== undefined,
               )
               .flatMap((action) => {
@@ -425,6 +428,7 @@ export function buildPlayerViewProjection(
         ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
         ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
           []),
+        ...(runDestinationLockCounterDisplaysForServer(state, server.id) ?? []),
         ...(spyCounterDisplaysForServer(state, server.id) ?? []),
       ]),
     };
@@ -821,7 +825,10 @@ export function buildPlayerViewProjection(
     0,
     runnerActionsPerTurn(state) - runnerActionDebtPending(state),
   );
+  const deferredRunnerDamage = visibleDeferredRunnerDamage(state, side);
   const view: PlayerView = {
+    ...(state.archiveService?.markers ? {archiveServiceMarkers:state.archiveService.markers} : {}),
+    ...(deferredRunnerDamage ? { deferredRunnerDamage } : {}),
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
     side,

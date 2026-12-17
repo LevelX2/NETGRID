@@ -89,7 +89,7 @@ export function resolveTrashUpToFromRd(
     action.payload?.gainCreditsAmount !== amount * rule.creditsPerCard
   )
     throw Error("operation_rd_trash_income_invalid_offer");
-  const trashed = trashCorpRdTopFacedown(state, amount);
+  const trashed = trashCorpRdTopFacedown(state, amount, "corp");
   const credits = trashed.length * rule.creditsPerCard;
   const gain =
     credits > 0

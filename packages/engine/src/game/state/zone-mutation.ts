@@ -1,3 +1,16 @@
+import { corpHqDiscardReveal, recordPublicCorpHqDiscard } from "../counters/faceup-corp-hq-discards";
+import { returnProgramReserveOnSourceDeparture } from "../../mechanics/program-reserve-departure";
+import {
+  detachOrderedProgramHost,
+  removeOrderedProgramFromHost,
+} from "../../mechanics/ordered-program-host";
+import {
+  runnerInstalledProgramMemoryCost,
+  runnerProgramUsesMemory,
+} from "../../mechanics/runner-program-memory-state";
+import { decksInHost } from "../../mechanics/runner-deck-host-state";
+import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
+import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import {
   type CardInstanceId,
   type CorpServer,
@@ -11,6 +24,7 @@ import { clearCardCounters } from "./turn-flags-counters";
 import { removeNextApproachRezDiscountTarget } from "../../mechanics/next-approach-rez-discount";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { forgetTurnDerezTarget } from "../../mechanics/turn-ice-derez-state";
 import { noteRunnerInstallationDeparture } from "../install/runner-departure-journal";
 
 /** Hand-card trash has no installed-card leave effects or installed prevention. */
@@ -63,12 +77,14 @@ export function discardHandCard(
       zone: { side, zone: "heap" },
     });
   } else {
+    const reveal = corpHqDiscardReveal(state);
     state.corp.archives.push(cardId);
     Object.assign(card, {
-      faceup: false,
+      faceup: reveal !== undefined,
       rezzed: false,
       zone: { side, zone: "archives" },
     });
+    if (reveal) recordPublicCorpHqDiscard(state, card, reveal);
   }
 }
 
@@ -93,10 +109,97 @@ export function moveCorpCardToArchivesFaceup(
   card.zone = { side: "corp", zone: "archives" };
 }
 
+export function hostOperationOnScoredAgenda(
+  state: GameState,
+  cardId: CardInstanceId,
+  agendaId: CardInstanceId,
+): void {
+  removeFromAllZones(state, cardId);
+  ensureSpecialZones(state).setAside.push(cardId);
+  state.cardInstances[cardId] = {
+    ...mustInstance(state.cardInstances, cardId),
+    zone: {
+      side: "special",
+      zone: "set_aside",
+      visibility: "side_private",
+      visibilitySide: "corp",
+    },
+    faceup: false,
+    rezzed: false,
+    scoredAgendaHostedOperation: true,
+  };
+  setHostedOn(state, cardId, agendaId);
+}
+
+export function retireScoredAgendaHostedOperations(
+  state: GameState,
+  agendaId: CardInstanceId,
+): void {
+  if (!state.corp.scoreArea.includes(agendaId)) return;
+  for (const id of state.specialZones?.setAside.slice() ?? []) {
+    const card = state.cardInstances[id];
+    if (card?.scoredAgendaHostedOperation && card.hostedOn === agendaId)
+      moveCorpCardToArchivesFaceup(state, id);
+  }
+}
+
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  if (instanceBeforeMove?.scoredAgendaHostedOperation) {
+    delete instanceBeforeMove.scoredAgendaHostedOperation;
+    delete instanceBeforeMove.hostedOn;
+  }
+  retireScoredAgendaHostedOperations(state, cardId);
+  for (const id of detachOrderedProgramHost(state, cardId)) {
+    if (
+      state.runner.rig.programs.includes(id) &&
+      runnerProgramUsesMemory(state, id)
+    )
+      state.runner.memoryUsed -= runnerInstalledProgramMemoryCost(state, id);
+    removeFromAllZones(state, id);
+    const child = state.cardInstances[id]!;
+    delete child.hostedOn;
+    delete child.inactiveOrderedProgramHost;
+    state.runner.heap.push(id);
+    child.zone = { side: "runner", zone: "heap" };
+    child.faceup = true;
+    child.rezzed = true;
+    clearCardCounters(state, id);
+  }
+  removeOrderedProgramFromHost(state, cardId);
+  if (
+    instanceBeforeMove?.hostedOn &&
+    cardImplementationForDefinitionId(
+      state.cardInstances[instanceBeforeMove.hostedOn]?.definitionId ?? -1,
+    )?.runnerDeckHost
+  )
+    delete instanceBeforeMove.hostedOn;
+  if (
+    instanceBeforeMove &&
+    state.runner.rig.hardware.includes(cardId) &&
+    cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
+      ?.runnerDeckHost
+  ) {
+    const { active, parked } = decksInHost(state, cardId);
+    if (state.pendingRunnerDeckHostSwitch?.hostId === cardId) {
+      delete state.pendingRunnerDeckHostSwitch;
+      if (state.pendingChoice?.source === DECK_HOST_SWITCH_CHOICE)
+        delete state.pendingChoice;
+    }
+    for (const id of active)
+      trashRunnerInstalledCardToHeap(state, id, undefined, "system");
+    for (const id of parked) {
+      const deck = state.cardInstances[id]!;
+      removeFromAllZones(state, id);
+      deck.faceup = true;
+      deck.rezzed = false;
+      deck.zone = { side: "runner", zone: "heap" };
+      state.runner.heap.push(id);
+    }
+  }
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
+  forgetTurnDerezTarget(state, cardId);
   if (
     state.temporaryRunnerConnectionReturns?.some(
       (entry) => entry.cardId === cardId,
@@ -122,17 +225,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   // only still-bound cards, without invoking installed-card trash effects.
   if (instanceBeforeMove?.programReserve)
     delete instanceBeforeMove.programReserve;
-  for (const [reservedId, reserved] of Object.entries(state.cardInstances)) {
-    if (reserved.programReserve?.sourceCardId !== cardId) continue;
-    removeFromAllZones(state, reservedId);
-    state.runner.heap.unshift(reservedId);
-    state.cardInstances[reservedId] = {
-      ...reserved,
-      faceup: true,
-      rezzed: false,
-      zone: { side: "runner", zone: "heap" },
-    };
-  }
+  returnProgramReserveOnSourceDeparture(state, cardId);
   const wasInstalledCard =
     runnerInstalledCardIds(state).includes(cardId) ||
     state.corp.servers.some(
@@ -367,6 +460,7 @@ export function cleanupEmptyRemotes(state: GameState): void {
       server.ice.length > 0 ||
       server.root.length > 0 ||
       state.run?.attackedServerId === server.id ||
+      state.runnerRunDestinationLock?.serverId === server.id ||
       (state.corpUpgradeExchange?.stage === "install" &&
         state.corpUpgradeExchange.serverId === server.id),
   );

@@ -48,6 +48,7 @@ export type CardEffectExecutionContext = {
     kind: "standard" | "temporary_grant",
   ) => CardEffectCreditGainResult;
   grantSourceBoundActions?: (side: Side, amount: number) => number;
+  forgoRunnerActions?: (amount: number) => ResolvedGameEffect[];
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
   drawCards?: (
@@ -368,6 +369,7 @@ export type CardEffectMakeRunOptions = {
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
@@ -395,6 +397,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;

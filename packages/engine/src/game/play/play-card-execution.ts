@@ -1,3 +1,7 @@
+import { validateSelectiveVirusRemovalPlay } from "./corp-selective-virus-removal";
+import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
+import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
+import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
 import {
   assertRunnerHeapTopPlay,
   removeRunnerHeapPlayedPrep,
@@ -161,16 +165,24 @@ function executePlayEventAction(
   }
   boundOnPlayInstalledCardCost(host.state, legalAction);
   const creditCost = expectedCreditCost;
+  const availableWithoutSupport =
+    host.state.runner.credits +
+    (host.payment.spendRunnerEventCredits
+      ? restrictedHostedCredits(host.state, "play_events")
+      : 0);
+  const namedIceDerezPrice = boundNamedIceDerezPrice(
+    host.state,
+    definition,
+    legalAction,
+    Math.max(host.state.runner.credits, availableWithoutSupport),
+  );
+  const eventCreditsAfterBinding =
+    availableWithoutSupport - (namedIceDerezPrice ?? 0);
   if (creditCost > 0) {
-    const availableWithoutSupport =
-      host.state.runner.credits +
-      (host.payment.spendRunnerEventCredits
-        ? restrictedHostedCredits(host.state, "play_events")
-        : 0);
     if (
       openRunnerCostPenaltySupportWindow(host.state, legalAction, {
         amount: creditCost,
-        availableWithoutSupport,
+        availableWithoutSupport: eventCreditsAfterBinding,
         context: "runner_pool",
       })
     )
@@ -181,6 +193,8 @@ function executePlayEventAction(
       creditCost,
     );
   }
+  if (namedIceDerezPrice !== undefined)
+    host.payment.spendCredits("runner", namedIceDerezPrice);
   spendPlayClicks(host, "runner", legalAction.costs[0]?.clicks ?? 1);
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
@@ -266,22 +280,44 @@ function executePlayOperationAction(
 ): void {
   if (!legalAction.payload?.cardId)
     throw new Error("Die Operation hat keine gueltige Karte.");
+  assertCorpOperationPlayOrigin(
+    host.state,
+    legalAction,
+    String(legalAction.payload.cardId),
+  );
   const operationCreditCost = requiredCreditCost(
     legalAction,
     "Die Operation hat keine gueltigen Credit-Kosten.",
   );
   const surcharge = assertCorpOperationSurchargeOffer(host.state, legalAction);
+  let waivePlayClick = false;
 
   {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
     const definition = definitionFor(host.state, cardId);
-    if (!host.operations.canPlayCorpOperation(definition))
+    waivePlayClick =
+      validateSelectiveVirusRemovalPlay(host.state, legalAction, definition, surcharge.amount) === "turn_start";
+    if (!waivePlayClick && !host.operations.canPlayCorpOperation(definition))
       throw new Error(
         "Diese Operation ist im aktuellen Zustand nicht spielbar.",
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
+    if (utility?.kind === "return_installed_runner_title_copies")
+      assertRunnerTitleRecallOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
     if (utility?.kind === "pay_to_add_partition_counters")
-      assertPartitionCounterOperationOffer(host.state, definition, legalAction, utility, surcharge.amount);
+      assertPartitionCounterOperationOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
     const expectedUtilityClicks = corpUtilityPlayClickCost(utility);
     if (
       expectedUtilityClicks > 1 &&
@@ -318,7 +354,8 @@ function executePlayOperationAction(
     throw new Error(
       "Die Operation benötigt ausreichend nicht zweckgebundene Credits.",
     );
-  spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
+  if (!waivePlayClick)
+    spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
   host.payment.spendCredits("corp", operationCreditCost);
   if (legalAction.payload?.cardId) {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;

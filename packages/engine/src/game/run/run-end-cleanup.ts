@@ -1,3 +1,6 @@
+import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
+import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -37,6 +40,7 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
@@ -72,6 +76,9 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  // Some printed effects succeed without opening a normal breach.
+  if (!resumeAfterTag && run && successful)
+    releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
   if (!resumeAfterTag)
     markUsedIcebreakersAfterEncounter(host.state, legalAction);
   if (!resumeAfterTag && run)
@@ -83,7 +90,18 @@ export function handleRunEndCleanup(
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)
-    cleanupEncounterIceStrength(host.state, legalAction);
+    cleanupEncounterIceStrength(
+      host.state,
+      legalAction,
+      host.cleanup.trashEncounteredCorpIceForCountertrace,
+    );
+  if (!resumeAfterTag && run)
+    finishCounterReserveEncounter(
+      host.state,
+      legalAction,
+      host.trashInstalledIceByRule,
+      host.trashTemporaryIceByRule,
+    );
   if (!resumeAfterTag && run) {
     returnRunScopedHostedCredits(host.state, legalAction);
     resolveRunEndBreakerCreditAwards(host.state, legalAction);
@@ -101,7 +119,12 @@ export function handleRunEndCleanup(
     applyV181SuccessfulRunCounterTriggers(host, run, legalAction);
   if (!resumeAfterTag && run && successful)
     host.followups.applySuccessfulRunEndCreditTriggers(legalAction);
-  if (!resumeAfterTag && run && successful)
+  if (
+    !resumeAfterTag &&
+    run &&
+    successful &&
+    !host.state.runnerTurnFlags?.runnerEndRunPair
+  )
     host.followups.applySuccessfulRunExtraRunFollowup(legalAction);
   if (!resumeAfterTag && run)
     applyRunEndVirusAccessTrashCounterRemoval(host, run, legalAction);
@@ -139,6 +162,9 @@ export function handleRunEndCleanup(
       stateChanged: true,
     };
   }
+  const endTurnRunPair = run
+    ? recordRunnerEndRunPairResult(host.state, run, successful, legalAction)
+    : false;
   const sequenceRun = run
     ? applyMultiServerSuccessSequenceRunResult(
         host,
@@ -178,13 +204,13 @@ export function handleRunEndCleanup(
         host,
         run,
         legalAction,
-        sequenceRun.deferActionDebtConsumption === true,
+        endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       )
     : { handled: false };
   if (!runEndTrash.handled)
     finalizeRunEndCleanup(
       host,
-      sequenceRun.deferActionDebtConsumption === true,
+      endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       legalAction,
     );
   return {
@@ -560,7 +586,12 @@ export function applyBadPublicityRunAftermath(
   }
   if (badPublicityAdded <= 0) return false;
   const before = host.state.corp.badPublicity;
-  host.state.corp.badPublicity += badPublicityAdded;
+  badPublicityAdded = addRunnerCausedBadPublicity(
+    host.state,
+    badPublicityAdded,
+    aftermath.sourceDefinitionId,
+  );
+  if (badPublicityAdded === 0) return false;
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

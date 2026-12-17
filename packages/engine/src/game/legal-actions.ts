@@ -1,3 +1,4 @@
+import { startSelectiveVirusRemovalActions } from "./play/corp-selective-virus-removal";
 import { visibleRunnerLicenseEncounterBreakQuote } from "./view/runner-license-encounter-break-quote";
 import { visibleRunnerLicenseRdDeckPressureQuote } from "./view/runner-license-rd-deck-pressure-quote";
 import { visibleRunnerAgendaSubtypePreparationQuote } from "./view/runner-agenda-subtype-preparation-quote";
@@ -482,7 +483,9 @@ function buildLegalActionsUnchecked(
     return [];
 
   if (state.timingPoint === "corp_draw.mandatory_draw") {
-    return side === "corp" ? [host.actions.buildMandatoryDrawAction()] : [];
+    return side === "corp"
+      ? [...startSelectiveVirusRemovalActions(state), host.actions.buildMandatoryDrawAction()]
+      : [];
   }
 
   if (state.timingPoint === "corp_action.main")

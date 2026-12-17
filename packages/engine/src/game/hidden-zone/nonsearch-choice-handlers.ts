@@ -62,6 +62,7 @@ export type HiddenZoneNonSearchChoiceHandlerHost = {
   };
   zones: {
     removeFromAllZones: (cardId: CardInstanceId) => void;
+    discardCorpHqCard: (cardId: CardInstanceId) => void;
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
   servers: {
@@ -120,7 +121,10 @@ export function handleHiddenZoneNonSearchChoice(
       movedCardIds,
     };
   }
-  if (source.startsWith("v1922.corp_archives_to_hq"))
+  if (
+    source.startsWith("v1922.corp_archives_to_hq:") ||
+    source.startsWith("corp.installed_archives_recovery:")
+  )
     return resolveCorpArchivesToHqChoice(host);
   if (source.startsWith("classic.corporate_shuffle_hq_to_rd"))
     return resolveCorpHqCardToRdChoice(host);
@@ -180,11 +184,13 @@ export function startCorpArchivesToHqChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_corp_archives_to_hq_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v1922.corp_archives_to_hq:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: `${utility?.activatedRecovery ? "corp.installed_archives_recovery" : "v1922.corp_archives_to_hq"}:${sourceCardId}:${host.state.stateVersion + 1}`,
     prompt:
       utility?.filter?.cardType === "ice"
         ? "ICE-Karten aus Archives nach HQ nehmen"
-        : "Archives-Karte nach HQ nehmen",
+        : utility?.filter?.cardType === "upgrade"
+          ? "Upgrade aus Archives nach HQ nehmen"
+          : "Archives-Karte nach HQ nehmen",
     kind: "select_cards",
     options: archiveCards.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
@@ -199,7 +205,10 @@ export function startCorpArchivesToHqChoice(
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
     hiddenZoneAction: "v1922_corp_archives_to_hq",
-    eligibleCount: archiveCards.length,
+    sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
+    ...(!utility?.activatedRecovery
+      ? { eligibleCount: archiveCards.length }
+      : {}),
   };
 }
 
@@ -555,7 +564,11 @@ function resolveCorpArchivesToHqChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("v1922.corp_archives_to_hq"))
+  if (
+    !choice ||
+    (!choice.source.startsWith("v1922.corp_archives_to_hq:") &&
+      !choice.source.startsWith("corp.installed_archives_recovery:"))
+  )
     throw new Error("Es ist keine V1.9.22-Archives-Choice offen.");
   const [, sourceCardId] = choice.source.split(":");
   if (!sourceCardId || !isCorpArchivesToHqSource(host, sourceCardId))
@@ -563,6 +576,21 @@ function resolveCorpArchivesToHqChoice(
       "Die V1.9.22-Archives-Choice gehoert nicht zu Off-Site Backups.",
     );
   const utility = corpArchivesToHqUtility(host, sourceCardId);
+  if (utility?.activatedRecovery) {
+    const source = host.state.cardInstances[sourceCardId];
+    if (
+      !source?.rezzed ||
+      !source.faceup ||
+      source.owner !== "corp" ||
+      source.controller !== "corp" ||
+      source.maintenance === true ||
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "serverRoot" ||
+      !host.state.corp.servers.some((s) => s.root.includes(sourceCardId)) ||
+      host.state.activeSide !== "corp"
+    )
+      throw Error("activated_archives_recovery_source_changed");
+  }
   const selectedIds = selectedChoiceCardIds(choice, requirePlayerAction(host));
   const selectedSet = new Set(selectedIds);
   const maxSelections = utility?.maxSelections === "all" ? Infinity : 1;
@@ -594,6 +622,7 @@ function resolveCorpArchivesToHqChoice(
     hiddenZoneAction: "v1922_corp_archives_to_hq",
     sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
     movedCount: selectedIds.length,
+    ...(utility?.activatedRecovery ? { installedArchivesRecovery: true } : {}),
     ...(utility?.revealToRunner
       ? {
           archivesRevealCount: selectedIds.length,
@@ -714,16 +743,7 @@ function resolveCorpHqRetainPaymentChoice(
     (cardId) => !retainedSet.has(cardId),
   );
   host.callbacks.spendCorpCredits(cost);
-  for (const cardId of discardedIds) {
-    host.zones.removeFromAllZones(cardId);
-    host.state.corp.archives.push(cardId);
-    host.state.cardInstances[cardId] = {
-      ...host.cards.mustInstance(cardId),
-      faceup: false,
-      rezzed: false,
-      zone: { side: "corp", zone: "archives" },
-    };
-  }
+  discardedIds.forEach(host.zones.discardCorpHqCard);
   delete host.state.pendingChoice;
   const payload = {
     v1922RunnerEventAbility: "successful_hq_run_corp_pay_to_retain_hq",
@@ -1292,9 +1312,10 @@ function corpArchivesToHqFilterMatches(
   cardId: CardInstanceId,
   utility: CorpArchivesToHqUtility | undefined,
 ): boolean {
-  if (utility?.filter?.cardType === "ice")
-    return host.cards.definitionFor(cardId).type === "ice";
-  return true;
+  return (
+    !utility?.filter ||
+    host.cards.definitionFor(cardId).type === utility.filter.cardType
+  );
 }
 
 function selectedChoiceCardIds(

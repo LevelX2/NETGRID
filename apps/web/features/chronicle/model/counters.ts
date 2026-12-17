@@ -26,6 +26,7 @@ export function counterLabel(counterType: unknown): string {
   )
     return "Doppelganger-Counter";
   if (isPattelAccessCounterType(counterType)) return "Pattel-Counter";
+  if (counterType === "cam") return "Kameramarker";
   if (counterType === "cockroach") return "Cockroach-Counter";
   if (counterType === "cascade") return "Cascade-Counter";
   if (counterType === "highlighter") return "Highlighter-Counter";
@@ -35,6 +36,7 @@ export function counterLabel(counterType: unknown): string {
   if (counterType === "vienna") return "Vienna-Counter";
   if (counterType === "pipe") return "Pipe-Counter";
   if (counterType === "spy") return "Spy-Counter";
+  if (counterType === "jar") return "Glasmarker";
   if (isSocketCounterType(counterType)) return "Socket-Counter";
   if (counterType === "recurring_credit") return "Recurring Credits";
   if (counterType === "bit") return "Bit";

@@ -101,9 +101,13 @@ export type VisibleCard = {
   rezCost?: number;
   baseLink?: number;
   rezzed?: boolean;
+  /** Public engine fact for a previously rezzed ICE bound to a temporary turn lock. */
+  temporaryTurnRezLocked?: true;
+
   /** Unrezzed remote root visible to both players while faceup or under persistent fort exposure. */
   publiclyExposedInRoot?: true;
   advancementCounters?: number;
+  /** Current effective difficulty for a known Agenda, including modifiers. */
   advancementRequirement?: number;
   /** Effective requirement minus printed requirement. Present for known remote-root agendas with a nonzero change. */
   agendaDifficultyModifier?: number;
@@ -148,6 +152,14 @@ export type VisibleCard = {
   concealed?: boolean;
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
+  orderedHostedPrograms?: Array<{
+    instanceId: CardInstanceId;
+    definitionId: CardDefinitionId;
+    title: string;
+    inPlay: boolean;
+  }>;
+  /** Active host with openly known occupied slots but no public inactive identities. */
+  deckHost?: { capacity: 2; activeDeckCount: number; parkedDeckCount: number };
   hostedOnLabel?: string;
   iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];

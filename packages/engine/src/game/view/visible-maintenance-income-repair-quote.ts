@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   GameState,
   LegalAction,
@@ -123,7 +124,7 @@ export function visibleMaintenanceIncomeRepairQuote(
     prepared[side].clicks !== state[side].clicks - currentCost.clicks ||
     (operation &&
       (!prepared.corp.archives.includes(source.instanceId) ||
-        prepared.corp.hq.includes(source.instanceId)))
+        corpOperationOrigin(prepared,source.instanceId)))
   )
     throw Error("income_repair_execution_drift");
   const restoredIncome = incomeFunctions(prepared, target.instanceId).sort(

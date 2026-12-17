@@ -33,6 +33,7 @@ export type EncounterResolutionHost = {
   callbacks?: {
     applyRunnerForgoNextAction?: () => void;
     trashRunnerInstalledProgram?: (cardId: CardInstanceId) => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
   };
 };
 
@@ -643,7 +644,11 @@ export function cleanupEncounterDurationMarkers(
   legalAction?: LegalAction,
 ): void {
   const run = mustRun(host.state);
-  cleanupEncounterIceStrength(host.state, legalAction);
+  cleanupEncounterIceStrength(
+    host.state,
+    legalAction,
+    host.callbacks?.trashEncounteredCorpIceForCountertrace,
+  );
   delete run.encounterIceProfileCopy;
   delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
@@ -1198,6 +1203,8 @@ export function encounterSubroutineIndexesForNextContinue(
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
       subroutine.type === "corp_optional_paid_same_fort_advancement" ||
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"

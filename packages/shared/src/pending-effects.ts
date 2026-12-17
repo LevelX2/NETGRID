@@ -74,6 +74,13 @@ export type CardCreditGainContinuation =
 
 export type PendingAddTagContinuation =
   | {
+      kind:"runner_connection_upkeep";
+      sourceCardId:CardInstanceId;
+      sourceDefinitionId:CardDefinitionId;
+      turnSerial:number;
+    }
+  | { kind: "successful_run_archive_service"; runId: import("./identifiers").RunId; sourceDefinitionId: CardDefinitionId }
+  | {
       kind: "trace_lose_credits";
       sourceDefinitionId: CardDefinitionId;
       amount: number;

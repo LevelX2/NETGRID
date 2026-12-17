@@ -15,12 +15,13 @@ const EVENT_ID = "event_1" as CardInstanceId;
 const OPERATION_ID = "operation_1" as CardInstanceId;
 const RUNNER_EVENT_DEFINITION_ID = 42;
 const CORP_OPERATION_DEFINITION_ID = 596;
+const STATE_VERSION = 5;
 
 function state(): GameState {
   return {
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
-    stateVersion: 5,
+    stateVersion: STATE_VERSION,
     activeSide: "runner",
     phase: "runner_action_phase",
     timingPoint: "runner_action.main",
@@ -95,14 +96,14 @@ function legalAction(
     label: type,
     side: type === "play_operation" ? "corp" : "runner",
     source: cardId,
-    stateVersion: 5,
+    stateVersion: STATE_VERSION,
     timingPoint:
       type === "play_operation" ? "corp_action.main" : "runner_action.main",
     costs: [{ clicks: 1, credits }],
     payload: { cardId },
     targetRequirements: [],
     visibility: "public",
-    expiresAtStateVersion: 6,
+    expiresAtStateVersion: STATE_VERSION,
   } as unknown as LegalAction;
 }
 
@@ -270,6 +271,31 @@ describe("play-card-execution", () => {
       `remove:${EVENT_ID}`,
       `onPlay:${RUNNER_EVENT_DEFINITION_ID}:${EVENT_ID}`,
     ]);
+  });
+
+  it("rejects a stale or falsely hosted HQ operation before paying", () => {
+    const targetState = state();
+    const before = JSON.stringify(targetState);
+    const calls: string[] = [];
+    const currentAction = legalAction("play_operation", OPERATION_ID, 3);
+    const invalidActions: LegalAction[] = [
+      { ...currentAction, expiresAtStateVersion: STATE_VERSION - 1 },
+      {
+        ...currentAction,
+        payload: {
+          ...currentAction.payload,
+          corpOperationOrigin: "scored_agenda_hosted",
+          corpOperationHostId: "forged_agenda",
+          corpOperationHostDefinitionId: 1003,
+        },
+      },
+    ];
+    for (const invalidAction of invalidActions)
+      expect(() =>
+        handlePlayCardExecution(hostFor(targetState, calls), invalidAction),
+      ).toThrow("corp_operation_origin_unbound");
+    expect(calls).toEqual([]);
+    expect(JSON.stringify(targetState)).toBe(before);
   });
 
   it("plays a corp operation by spending, moving to archives and resolving operation logic", () => {

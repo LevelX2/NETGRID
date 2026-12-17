@@ -1,3 +1,4 @@
+import { startCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
 import type { EncounterEntryHost } from "./encounter-entry-host";
 import { resolveEncounterRolledIceSubtype } from "./encounter-rolled-ice-subtype";
@@ -61,7 +62,7 @@ export function beginEncounter(
 ): EncounterEntryResult {
   const run = mustRun(host.state);
   expireNextApproachRezDiscounts(host.state, encounteredIceId, legalAction);
-  if (run.encounterEndIceCounters?.length)
+  if (run.encounterEndIceCounters?.length || run.encounterReserveDecay)
     throw Error("ENCOUNTER_ENTRY_HAS_UNRESOLVED_ICE_COUNTERS");
   if (openPreEncounterInstallWindow(host.state, encounteredIceId))
     return { handled: true, iceId: encounteredIceId, stateChanged: true };
@@ -210,6 +211,26 @@ export function beginEncounter(
     legalAction,
   );
   consumePreparedIceEncounters(host.state, legalAction);
+  if (
+    startCounterReserveEncounter(
+      host.state,
+      encounteredIceId,
+      encounteredDefinition,
+      host.callbacks.rollDie,
+      legalAction,
+    )
+  ) {
+    host.callbacks.finishRun(false, legalAction);
+    return {
+      handled: true,
+      encounterStarted: true,
+      runShouldEnd: true,
+      iceId: encounteredIceId,
+      sourceDefinitionId: encounteredDefinition.id,
+      resolvedPayload: legalAction?.payload,
+      stateChanged: true,
+    };
+  }
   const roadblockResult = resolveRandomStrengthOrDerezAutoPassEncounter(
     host,
     run,

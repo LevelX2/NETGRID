@@ -1,3 +1,5 @@
+import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
+import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import type {
   RUNNER_RUN_START_EXPOSURE_SOURCE,
   RunnerRunStartExposureQuote,
@@ -35,18 +37,53 @@ import type { CounterType, Side } from "./game-types";
 import type { EventVisibilityClass } from "./event-windows";
 import type { CardCreditGainContinuation } from "./pending-effects";
 
+export type CorpMulticompileStep = {
+  cardId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  destinationId: ServerId;
+  placedServerId: Exclude<ServerId, "new_remote">;
+  replacementId?: CardInstanceId;
+  installCredits: number;
+  rezCredits: number;
+  rezSignature: string;
+  funding?: import("./corp-ice-rez-payment").CorpIceRezPaymentSelection[];
+};
+
 export type ChoiceKind =
   | "select_option"
   | "select_cards"
   | "bid_amount"
   | "confirm";
 
+export const SELECTIVE_VIRUS_REMOVAL_CHOICE =
+  "corp.selective_virus_counter_removal";
+/** Four actor-bound steps of the mandatory no-access counter sabotage Prep. */
+export const COUNTER_SABOTAGE_CHOICES = {
+  source: "successful_run.counter_sabotage_source",
+  ice: "successful_run.counter_sabotage_ice",
+  destination: "successful_run.counter_sabotage_destination",
+  fallback: "successful_run.counter_sabotage_fallback",
+} as const;
+
+export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
+
+export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
+  "v120.event_modification.automatic_tag_avoidance";
+
 export const DISCARD_PRICE_HQ_SELECT = "runner.discard_price_hq_select";
 export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
 export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
+export const ACCESSED_ICE_INSTALLATION = "runner.accessed_ice_installation";
+
 export type ChoicePresentationKey =
+  | "runner_connection_upkeep"
+  | "accessed_ice_installation"
+  | "successful_run_counter_sabotage"
+  | "paid_break_countertrace"
+  | "installed_ice_trash_protection"
+  | "scored_agenda_host_operations"
   | "negotiated_exchange_amount"
   | "negotiated_exchange_targets"
   | "negotiated_exchange_response"
@@ -64,8 +101,16 @@ export type ChoicePresentationKey =
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
+  | "corp_paid_rd_maintenance_search"
+  | "corp_paid_multicompile"
+  | "corp_root_support_install"
+  | "corp_root_support_rez"
+  | "corp_paid_run_subroutine"
+  | "runner_bad_publicity_response"
+  | "random_fort_or_jack_out"
   | "bad_publicity_trade_amount"
   | "runner_hardware_reserve_roll"
+  | "runner_ordered_program_upkeep"
   | "runner_uninstall_two_programs"
   | "runner_reserved_program_search"
   | "runner_temporary_connection_search"
@@ -74,6 +119,7 @@ export type ChoicePresentationKey =
   | "turn_start_order"
   | "scored_agenda_runner_response"
   | "runner_stack_recall"
+  | "selective_virus_counter_removal"
   | "damage_control_virus_choice"
   | "damage_control_ice_trash"
   | "damage_control_bad_publicity"
@@ -158,6 +204,7 @@ export type ChoicePresentationKey =
   | "corp_start_rez"
   | "counter_prevention"
   | "crash_draw"
+  | "deck_host_switch"
   | "damage_prevention"
   | "trash_prevention_targets"
   | "damage_replacement"
@@ -268,6 +315,7 @@ export type ChoiceOption = {
   value?: string | number | boolean;
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
+  paidBreakCountertraceQuote?: PaidBreakCountertraceChoiceQuote;
   metadata?: {
     /** Current HQ-discard reward if this option belongs to the selected batch.
      * Nonadditive: the batch receives the maximum once. Choice/source/version
@@ -280,6 +328,11 @@ export type ChoiceOption = {
     licenseFreeHardwarePrintedCost?: number;
     discardCreditGainUnknown?: true;
     creditCost?: number;
+    /** Exact public same-encounter stopping alternative to this Corp payment. */
+    corpPaidRunDeclineOutcome?:
+      | "free_stop"
+      | "cheaper_paid_stop"
+      | "no_certified_stop";
     /** Current install-option pool debit quoted by the native payment owner; funding opens with zero debit. */
     installPoolCreditCost?: number;
     maintenanceSourceCardId?: CardInstanceId;
@@ -287,7 +340,12 @@ export type ChoiceOption = {
     preventionSourceIndex?: number;
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
+    deckHostInstallAgendaPointCost?: number;
+    deckHostNewMemoryBonus?: number;
     damagePreventionSurcharge?: number;
+    damagePreventionCostSourceDefinitionId?: CardDefinitionId;
+    damagePreventionCostTargetPosition?: number;
+    damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
@@ -313,6 +371,8 @@ export type ChoiceOption = {
     firstTargetTitle?: string;
     secondTargetTitle?: string;
     optionKind?: string;
+    counterSabotagePosition?: `ice:${number}` | `root:${number}`;
+    counterSabotageCounterType?: import("./game-types").CounterType;
     placements?: Array<{
       definitionId: CardDefinitionId;
       title: string;
@@ -411,6 +471,20 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  selectiveVirusRemoval?: {
+    sourceId: CardInstanceId;
+    paidCredits: number;
+    mode: "main" | "turn_start";
+    options: { id: string; key: string; count: number }[];
+  };
+  /** Engine-only selected scope; the actor view includes only current safe options. */
+  counterSabotageSourceTargets?: CardInstanceId[];
+  counterSabotage?: {
+    runId: import("./identifiers").RunId;
+    targetId: CardInstanceId;
+    amount?: number;
+    selected?: Partial<Record<import("./game-types").CounterType, number>>;
+  };
   damageControlVirus?: {
     sourceId: CardInstanceId;
     paidCredits: 2;
@@ -474,6 +548,12 @@ export type ChoiceRequest = {
       zoneKey: string;
     }[];
   };
+  runnerConnectionUpkeep?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    turnSerial: number;
+    eligibleConnectionIds: CardInstanceId[];
+  };
   source: string;
   discardPriceHqInspection?: {
     originActionId: string;
@@ -481,6 +561,17 @@ export type ChoiceRequest = {
     discardedId: CardInstanceId;
     price: number;
     count: number;
+  };
+  /** Engine-private attempt. The opponent sees no protector IDs or hidden ICE. */
+  installedIceTrashAttempt?: InstalledIceTrashAttempt;
+  /** Scoring-time authority for the private Operation search. */
+  scoredAgendaHostOperations?: {
+    agendaId: CardInstanceId;
+    agendaDefinitionId: CardDefinitionId;
+    scoreVersion: number;
+    scoreDifficulty: number;
+    advancementCounters: number;
+    maximum: number;
   };
   privateHqOperationReview?: {
     runId: RunId;
@@ -513,6 +604,27 @@ export type ChoiceRequest = {
       area: "ice" | "root";
       index: number;
     }>;
+  };
+  corpPaidRunSubroutine?: {
+    runId: RunId;
+    fortId: ServerId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+  };
+  paidRdMaintenanceSearch?: {
+    sourceInstanceId: CardInstanceId;
+    mode: "click" | "credits";
+    handLimit: number;
+    rdCount: number;
+  };
+  corpMulticompile?: { sourceId: CardInstanceId; rows: CorpMulticompileStep[] };
+  corpRootSupport?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    runId?: RunId;
+    movedTargetId?: CardInstanceId;
+    movedTargetDefinitionId?: CardDefinitionId;
+    movedServerId?: Exclude<ServerId, "new_remote">;
   };
   printedFortAdvance?: {
     runId: RunId;

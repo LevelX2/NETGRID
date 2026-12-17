@@ -1,3 +1,7 @@
+import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
 import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import {
@@ -308,6 +312,7 @@ export function buildSuccessfulRunFollowupActions(
     );
     if (
       remoteTrashFortFollowup &&
+      runnerMayTrashCorpCards(host.state) &&
       host.servers.mustServer(successfulServerId).kind === "remote" &&
       host.state.runner.rig.resources.includes(sourceCardId)
     ) {
@@ -518,6 +523,8 @@ export function resolveHiddenSuccessfulRunBeforeAccessEffect(
   const used = run.successfulRunAbilityUsedSourceIds ?? [];
   if (used.includes(sourceCardId))
     throw new Error("Diese Successful-Run-Faehigkeit wurde bereits genutzt.");
+  if (followup.effect.kind === "trash_remote_fort")
+    assertRunnerMayTrashCorpCards(host.state);
   const revealPayload = revealAndTrashHiddenResourceSource(
     host,
     sourceCardId,

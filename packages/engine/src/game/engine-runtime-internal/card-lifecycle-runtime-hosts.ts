@@ -1,3 +1,5 @@
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
+import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -275,6 +277,15 @@ export function createCardLifecycleRuntimeHosts(
         rollDeterministicDie: (purpose) => rollDeterministicDie(state, purpose),
       },
       lifecycle: {
+        executeOnLeavePlay: (legalAction, cardId) =>
+          executeCardImplementationLifecycleEffects(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            legalAction,
+            definitionFor(state, cardId),
+            cardId,
+            "on_leave_play",
+          ),
         executeOnInstall: (legalAction, definition, cardId) => {
           if (
             cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
@@ -416,6 +427,10 @@ export function createCardLifecycleRuntimeHosts(
     const effect = cardImplementationForDefinitionId(
       definition.id,
     )?.runnerEventTargetedEffect;
+    if (effect?.kind === "temporarily_derez_rezzed_ice_by_title") {
+      resolveNamedIceDerez(state, definition, legalAction);
+      return true;
+    }
     if (effect?.kind !== "add_strength_counter_to_installed_icebreaker")
       return false;
     const targetCardId = String(
@@ -479,10 +494,27 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error("Es gibt keinen erfolgreichen Run-Fort in diesem Zug.");
       const server = mustServer(state, serverId);
       const trashedDefinitionIds: CardDefinitionId[] = [];
-      for (const iceId of server.ice.slice()) {
-        if (mustInstance(state.cardInstances, iceId).rezzed !== true || runnerTrashBlockedInFort(state, iceId)) continue;
-        trashedDefinitionIds.push(definitionFor(state, iceId).id);
+      const targets = server.ice.filter(
+        (id) =>
+          mustInstance(state.cardInstances, id).rezzed === true &&
+          !runnerTrashBlockedInFort(state, id),
+      );
+      for (const [index, iceId] of targets.entries()) {
+        if (
+          openInstalledIceTrashAttempt(
+            state,
+            legalAction,
+            iceId,
+            definition.id,
+            "none",
+            targets.slice(index + 1),
+            tagAmount,
+          )
+        )
+          return;
         deps.trashCorpInstalledCardToArchives(state, iceId, legalAction);
+        if (state.corp.archives.includes(iceId))
+          trashedDefinitionIds.push(definitionFor(state, iceId).id);
       }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
