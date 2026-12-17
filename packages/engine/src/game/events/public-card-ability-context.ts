@@ -17,6 +17,32 @@ export function applyPublicCardAbilityContext(
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
   if (
+    legalAction.payload?.namedIceDerezSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezOpenedSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezResolvedSourceDefinitionId !== undefined
+  ) {
+    for (const key of [
+      "namedIceDerezSourceDefinitionId",
+      "namedIceDerezAdditionalCredits",
+      "namedIceDerezCreditsPaidTotal",
+      "namedIceDerezReceiptsJson",
+      "namedIceRezOpenedSourceDefinitionId",
+      "namedIceRezOpenedTargetDefinitionId",
+      "namedIceRezOpenedServerId",
+      "namedIceRezOpenedPosition",
+      "namedIceRezResolvedSourceDefinitionId",
+      "namedIceRezResolvedTargetDefinitionId",
+      "namedIceRezResolvedServerId",
+      "namedIceRezResolvedPosition",
+      "namedIceRezResolved",
+      "namedIceRezCreditsPaid",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
+
+  if (
     isCardDefinitionId(
       legalAction.payload?.runnerTemporaryConnectionSourceDefinitionId,
     )

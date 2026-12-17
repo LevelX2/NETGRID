@@ -35,7 +35,7 @@ export function selectedCorpPaidRunSubroutineOptions(
     binding.choiceSource !== facts.choice.source ||
     binding.choiceId !== facts.choice.choiceId ||
     binding.sourceStateVersion !== facts.choice.stateVersion ||
-    binding.runId !== facts.run.runId ||
+    binding.runId !== facts.runId ||
     binding.sourceIceInstanceId !== facts.sourceIceInstanceId ||
     binding.sourceDefinitionId !== facts.sourceDefinitionId ||
     binding.subroutineIndex !== facts.index ||

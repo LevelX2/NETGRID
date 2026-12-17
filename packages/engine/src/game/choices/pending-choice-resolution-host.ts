@@ -168,6 +168,7 @@ export type PendingChoiceResolutionHost = {
     resolveCardImplementationMoveAdvancementChoice: ResolveChoice;
   };
   turn: {
+    resolveTemporaryNamedIceRez?: ResolveChoice;
     resolveCorpStartOfTurnOrderChoice: ResolveChoice;
     resolveCorpStartOfTurnRezChoice: ResolveChoice;
     resumeCorpStartOfTurnOrdering: ResumeChoice;

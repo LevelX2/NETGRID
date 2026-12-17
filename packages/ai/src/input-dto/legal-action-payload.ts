@@ -85,6 +85,31 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (
+    payload.cardImplementationEffectKind ===
+    "temporarily_derez_rezzed_ice_by_title"
+  ) {
+    const {
+      namedIceDerezAdditionalCredits,
+      namedIceDerezMatchingCount,
+      targetIcePosition,
+    } = payload;
+    if (
+      action.side !== "runner" ||
+      action.type !== "play_event" ||
+      !isNonNegativeSafeInteger(namedIceDerezAdditionalCredits) ||
+      !isNonNegativeSafeInteger(namedIceDerezMatchingCount) ||
+      namedIceDerezMatchingCount === 0 ||
+      !isNonNegativeSafeInteger(targetIcePosition) ||
+      action.costs[1]?.credits !== namedIceDerezAdditionalCredits
+    )
+      throw Error("Invalid Engine temporary named ICE derez quote.");
+    Object.assign(result, {
+      namedIceDerezAdditionalCredits,
+      namedIceDerezMatchingCount,
+      targetIcePosition,
+    });
+  }
   const trashReduction = validateRunnerTrashCostReductionQuote(action);
   if (trashReduction)
     result.runnerTrashCostReductionQuoteJson = JSON.stringify(trashReduction);

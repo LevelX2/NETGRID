@@ -33,6 +33,10 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  if (typeof action.payload?.namedIceDerezMatchingCount === "number")
+    return actionPresentationText(locale, "actionTemporarilyDerezNamedIce", {
+      count: action.payload.namedIceDerezMatchingCount,
+    });
   if (action.payload?.runnerAbility === "remove_runner_run_quota") {
     const target =
       localizedActionDefinitionTitle(

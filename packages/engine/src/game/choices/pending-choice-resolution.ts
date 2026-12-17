@@ -5,6 +5,7 @@ import {
   BAD_PUBLICITY_TRADE_SOURCE,
   resolveBadPublicityTrade,
 } from "./bad-publicity-trade";
+import { TEMPORARY_NAMED_ICE_REZ_CHOICE } from "../turn/temporary-named-ice-rez";
 import { RUNNER_END_PROGRAM_ROLL_SOURCE } from "../turn/runner-end-program-roll";
 import {
   RUNNER_HARDWARE_RESERVE_ROLL_SOURCE,
@@ -198,6 +199,12 @@ function resolvePendingChoiceDomain(
   if (state.pendingChoice?.source === RUNNER_HARDWARE_RESERVE_ROLL_SOURCE) {
     resolveRunnerHardwareReserveRoll(state, legalAction, playerAction);
     host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice?.source === TEMPORARY_NAMED_ICE_REZ_CHOICE) {
+    if (!host.turn.resolveTemporaryNamedIceRez)
+      throw new MissingChoiceResolverError(TEMPORARY_NAMED_ICE_REZ_CHOICE);
+    host.turn.resolveTemporaryNamedIceRez(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === RUNNER_END_PROGRAM_ROLL_SOURCE) {

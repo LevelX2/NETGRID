@@ -1261,4 +1261,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1019, "paid_rez_counter_reserve"],
   [1019, "subroutine_corp_pay_to_end_run"],
   [1037, "paid_break_prevention_trace"],
+  [1070, "temporarily_derez_rezzed_ice_by_title"],
 ];

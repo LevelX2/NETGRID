@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
@@ -129,6 +130,7 @@ export function buildCanonicalPaidIceRezActions(
 ): LegalAction[] {
   if (
     host.state.run?.rezLockedIceId === iceId ||
+    isTurnDerezLocked(host.state, iceId) ||
     iceIsBugRezLocked(host.state.cardInstances[iceId])
   )
     return [];

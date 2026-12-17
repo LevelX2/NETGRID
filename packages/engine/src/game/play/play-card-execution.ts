@@ -1,3 +1,4 @@
+import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
 import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
@@ -151,16 +152,24 @@ function executePlayEventAction(
   }
   boundOnPlayInstalledCardCost(host.state, legalAction);
   const creditCost = expectedCreditCost;
+  const availableWithoutSupport =
+    host.state.runner.credits +
+    (host.payment.spendRunnerEventCredits
+      ? restrictedHostedCredits(host.state, "play_events")
+      : 0);
+  const namedIceDerezPrice = boundNamedIceDerezPrice(
+    host.state,
+    definition,
+    legalAction,
+    Math.max(host.state.runner.credits, availableWithoutSupport),
+  );
+  const eventCreditsAfterBinding =
+    availableWithoutSupport - (namedIceDerezPrice ?? 0);
   if (creditCost > 0) {
-    const availableWithoutSupport =
-      host.state.runner.credits +
-      (host.payment.spendRunnerEventCredits
-        ? restrictedHostedCredits(host.state, "play_events")
-        : 0);
     if (
       openRunnerCostPenaltySupportWindow(host.state, legalAction, {
         amount: creditCost,
-        availableWithoutSupport,
+        availableWithoutSupport: eventCreditsAfterBinding,
         context: "runner_pool",
       })
     )
@@ -171,6 +180,8 @@ function executePlayEventAction(
       creditCost,
     );
   }
+  if (namedIceDerezPrice !== undefined)
+    host.payment.spendCredits("runner", namedIceDerezPrice);
   spendPlayClicks(host, "runner", legalAction.costs[0]?.clicks ?? 1);
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
@@ -269,7 +280,13 @@ function executePlayOperationAction(
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
     if (utility?.kind === "pay_to_add_partition_counters")
-      assertPartitionCounterOperationOffer(host.state, definition, legalAction, utility, surcharge.amount);
+      assertPartitionCounterOperationOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
     const expectedUtilityClicks = corpUtilityPlayClickCost(utility);
     if (
       expectedUtilityClicks > 1 &&

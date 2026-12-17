@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 export {
   isConcealedRunnerResource,
@@ -1511,12 +1512,14 @@ export function visibleCorpCard(
     state.run?.attackedServerId === "rd" &&
     instance.zone.side === "corp" &&
     instance.zone.zone === "rd";
+  const temporaryTurnRezLocked = area === "ice" && isTurnDerezLocked(state, id);
   const visible =
     (viewer === "corp" && corpViewerCanSeeCorpCard(state, id, instance)) ||
     (!privateRunnerRdAccess &&
       (instance.faceup ||
         instance.rezzed ||
         instance.publiclyKnownInstallation ||
+        temporaryTurnRezLocked ||
         exposedBySpyCounter)) ||
     (viewer === "runner" && accessed) ||
     accessedInstalledRootDuringBreach ||
@@ -1568,6 +1571,10 @@ export function visibleCorpCard(
       : 0;
   return {
     ...visibleCard,
+    ...(temporaryTurnRezLocked
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(() => {
       const q = viewer === "corp" ? corpStartIncomeQuote(state, id) : undefined;
       return q ? { corpStartIncomeQuote: q } : {};

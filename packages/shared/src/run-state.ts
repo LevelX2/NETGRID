@@ -1,4 +1,4 @@
-import type { LegalAction } from "./legal-actions";
+import type { PaidBreakerActionReceipt } from "./action-binding";
 import type {
   CardInstanceId,
   CardDefinitionId,
@@ -103,7 +103,7 @@ export type RunState = {
   /** A private paid-action receipt, never included in the run projection. */
   paidBreakerTraceInterruption?: {
     iceId: CardInstanceId;
-    originalAction: LegalAction;
+    originalAction: PaidBreakerActionReceipt;
     indexes: number[];
     openedAtStateVersion: number;
     playedSource?: { cardId: CardInstanceId; definitionId: CardDefinitionId };

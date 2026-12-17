@@ -41,6 +41,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_trace_boost"
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
+    | "resolve_temporary_named_ice_rez"
     | "resolve_rez_or_trash"
     | "resolve_ice_rez_payment"
     | "resolve_program_trash"
@@ -243,6 +244,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         selectedOptionId: string;
         targetCardInstanceId: string;
+      }
+    | {
+        kind: "temporary_named_ice_rez";
+        choiceId: string;
+        choiceSource: "runner_end.rez_temporarily_derezzed_ice";
+        sourceStateVersion: number;
+        targetIceInstanceId: string;
+        selectedOptionId: string;
       }
     | {
         kind: "rez_or_trash_ice";

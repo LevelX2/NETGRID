@@ -2,6 +2,7 @@ import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
 import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
+import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
 import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
@@ -2222,6 +2223,20 @@ export function selectedChoicesForDecision(
       "hq_to_new_remote_install_rez",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "runner_end.rez_temporarily_derezzed_ice"
+  )
+    return resolved(
+      selectedTemporaryNamedIceRez(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_defense_temporary_named_ice_rez",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&

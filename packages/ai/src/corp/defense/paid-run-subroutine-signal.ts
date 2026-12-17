@@ -63,7 +63,7 @@ export function corpPaidRunSubroutineDefenseSignals(
         choiceId: choice.choiceId,
         choiceSource: CORP_PAID_RUN_CHOICE,
         sourceStateVersion: choice.stateVersion,
-        runId: facts.run.runId,
+        runId: facts.runId,
         sourceIceInstanceId: facts.sourceIceInstanceId,
         sourceDefinitionId: facts.sourceDefinitionId,
         subroutineIndex: facts.index,

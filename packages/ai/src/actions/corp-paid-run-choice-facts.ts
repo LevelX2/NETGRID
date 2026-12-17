@@ -17,6 +17,7 @@ export function corpPaidRunChoiceFacts(
   const choice = view.pendingChoice;
   const run = view.run;
   const source = run?.encounteredIce;
+  const runId = run?.runId;
   const pay = choice?.options.find(
     (o) => o.id === "pay" && o.selectable !== false,
   );
@@ -39,6 +40,9 @@ export function corpPaidRunChoiceFacts(
     !choice.options.some((o) => o.id === "decline" && o.selectable !== false) ||
     exactCurrentChoiceAction(input, choice) !== action ||
     !run ||
+    typeof runId !== "number" ||
+    !Number.isSafeInteger(runId) ||
+    runId <= 0 ||
     run.phase !== "encounter_ice" ||
     !source?.known ||
     !source.definitionId ||
@@ -64,6 +68,7 @@ export function corpPaidRunChoiceFacts(
   return {
     choice,
     run,
+    runId,
     sourceDefinitionId: source.definitionId,
     sourceIceInstanceId: source.instanceId,
     index: index!,

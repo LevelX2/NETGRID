@@ -1,3 +1,4 @@
+import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
 import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
@@ -360,6 +361,8 @@ export function createTurnEndRuntimeResolvers(
     clearTemporaryRunnerMemoryLimitModifiersUntilEndOfTurn(state, legalAction);
     delete state.cancelledDamagePreventionSourceIdsUntilEndOfTurn;
     expireRunnerCountersAtTurnEnd(state, legalAction);
+    if (side === "runner" && advanceTemporaryNamedIceRez(state, legalAction))
+      return;
     startDiscardPhase(state, side, legalAction);
   }
 

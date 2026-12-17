@@ -817,6 +817,11 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    temporaryNamedIceDerez?: {
+      target: CardInstanceId;
+      targetDefinitionId: CardDefinitionId;
+      sourceDefinitionId: CardDefinitionId;
+    }[];
     runnerEndProgramRollResolvedSourceIds?: CardInstanceId[];
     privateRdPreview?: {
       cardIds: CardInstanceId[];

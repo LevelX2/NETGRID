@@ -4,6 +4,7 @@ import { startTraceFromOperation } from "../trace/trace-orchestration-core";
 import { resumePaidRunnerBreakerAction } from "../run/runner-breaker-action-execution";
 import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
 import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { resolveTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import {
   resumeSwappedIceRez,
@@ -124,6 +125,7 @@ import {
   openCorpStartTurnRestrictedActionOffers,
   resumeEndTurnAfterTagPrevention,
   resumeRunnerEndTurnAfterDamage,
+  startDiscardPhase,
   resumeRunnerDrawSequenceAfterTagPrevention,
   resumeStartOfTurnAfterTagPrevention,
   resolveFortCapacityCleanupChoice,
@@ -1562,6 +1564,22 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolveCardImplementationMoveAdvancementChoice,
       },
       turn: {
+        resolveTemporaryNamedIceRez: (state, action, player) => {
+          if (
+            !resolveTemporaryNamedIceRez(
+              state,
+              action,
+              player,
+              (target, rezAction) =>
+                rezCard(deps.rezCardHost(state), target, false, rezAction, {
+                  runContinuation: "none",
+                  waiveBaseCreditCost: true,
+                  originAction: action,
+                }),
+            )
+          )
+            startDiscardPhase(state, "runner", action);
+        },
         resumeRunnerEndTurnAfterDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,

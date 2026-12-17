@@ -678,6 +678,7 @@ export function genericDefensePhase(
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
+    value === "resolve_temporary_named_ice_rez" ||
     value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
     value === "resolve_breaker_counter" ||
@@ -1855,6 +1856,34 @@ function validDefenseChoiceResolution(
         nonEmptyString(value.targetCardInstanceId) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
+      );
+    }
+    case "resolve_temporary_named_ice_rez": {
+      const r = defenseRecord(resolution);
+      return Boolean(
+        r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "targetIceInstanceId",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "temporary_named_ice_rez" &&
+        r.choiceSource === "runner_end.rez_temporarily_derezzed_ice" &&
+        nonEmptyString(r.choiceId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        nonEmptyString(r.targetIceInstanceId) &&
+        r.targetIceInstanceId === signal.targetIceInstanceId &&
+        nonEmptyString(r.selectedOptionId) &&
+        (r.selectedOptionId === "decline" ||
+          r.selectedOptionId.startsWith("rez:")) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1,
       );
     }
     case "resolve_rez_or_trash":

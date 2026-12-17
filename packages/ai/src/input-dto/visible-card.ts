@@ -479,6 +479,13 @@ export function sanitizeVisibleCardWithOptions(
     ...(card.rezCost !== undefined ? { rezCost: card.rezCost } : {}),
     ...(card.baseLink !== undefined ? { baseLink: card.baseLink } : {}),
     ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
+    ...(card.known &&
+    card.type === "ice" &&
+    card.rezzed === false &&
+    card.temporaryTurnRezLocked === true
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(card.faceup !== undefined ? { faceup: card.faceup } : {}),
     ...(card.maintenance === true ? { maintenance: true as const } : {}),
     ...(card.advancementCounters !== undefined

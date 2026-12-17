@@ -60,6 +60,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionSingleVirusCounterRemoval:
     "Remove one virus counter from {target} ({cost} credits)",
   actionVirusCounterCorpPool: "the Corp pool",
+  actionTemporarilyDerezNamedIce: "Derez {count} ICE with this title",
+  choiceFreeRezTempDerezzedIce: "Rez {card} for free",
+  choiceKeepTemporarilyDerezzedIce: "Leave derezzed",
   placeHackCountersOnBreaker: "Place three hack counters on {target}",
   choiceRunnerInspectionSelectHq: "Choose the HQ cards the Runner may see",
   choiceRunnerInspectionViewStack:
@@ -945,6 +948,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
   actionVirusCounterCorpPool: "der Korp",
+  actionTemporarilyDerezNamedIce: "{count} gleichnamige ICE derezzen",
+  choiceFreeRezTempDerezzedIce: "{card} kostenlos rezzen",
+  choiceKeepTemporarilyDerezzedIce: "Derezzed lassen",
   placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
   choiceRunnerInspectionSelectHq: "HQ-Karten wählen, die der Runner sehen darf",
   choiceRunnerInspectionViewStack:
@@ -1850,6 +1856,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Retirer un marqueur virus de {target} ({cost} crédits)",
   actionVirusCounterCorpPool: "la réserve Corpo",
+  actionTemporarilyDerezNamedIce: "Dérézzer {count} glaces de même nom",
+  choiceFreeRezTempDerezzedIce: "Rezzer {card} gratuitement",
+  choiceKeepTemporarilyDerezzedIce: "Laisser dérézzée",
   placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
   choiceRunnerInspectionSelectHq:
     "Choisir les cartes du QG que le Runner peut voir",

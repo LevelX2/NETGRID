@@ -86,6 +86,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     normalizedLocale,
     rezVariantLabel,
   } = data;
+  if (choice.source === "runner_end.rez_temporarily_derezzed_ice") {
+    if (option.id === "decline")
+      return actionPresentationText(locale, "choiceKeepTemporarilyDerezzedIce");
+    return actionPresentationText(locale, "choiceFreeRezTempDerezzedIce", {
+      card: cardTitle ?? option.label,
+    });
+  }
   switch (choice.presentationKey) {
     case "runner_license_archives_shuffle":
       return actionPresentationText(

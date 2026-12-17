@@ -698,6 +698,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_archives_root_rez" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez" ||
       signal.phase === "resolve_program_trash" ||
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
@@ -849,7 +850,10 @@ function bindDefenseCandidates(
       }
       if (signal.phase === "prepare_access_protection") {
         if (signal.defenseId.startsWith("partition-trash-protection:"))
-          return partitionTrashProtectionSignal(context.input, candidate)?.defenseId === signal.defenseId;
+          return (
+            partitionTrashProtectionSignal(context.input, candidate)
+              ?.defenseId === signal.defenseId
+          );
         if (signal.defenseId.startsWith("innermost-hq-ice-operation:"))
           return (
             innermostHqIceOperationDefenseSignal(context.input, candidate)
@@ -1647,7 +1651,8 @@ function genericDefensePortfolioWithoutInstallPreparation(
   const targetChoiceSignals = eligibleSignals.filter(
     (signal) =>
       signal.phase === "resolve_install_targets" ||
-      signal.phase === "resolve_rez_or_trash",
+      signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez",
   );
   if (targetChoiceSignals.length > 0) {
     return selectedDirectDefenseRoute(context, targetChoiceSignals);
