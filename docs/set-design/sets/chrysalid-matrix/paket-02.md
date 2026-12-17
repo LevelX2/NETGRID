@@ -207,6 +207,7 @@ Speicherbedarf und unterlässt den Wechsel ohne sinnvollen Folgeschritt.
 
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
+| CM-C002 | 1002 | `chrysalid_matrix_cm-c002` | Wartung am kritischen Pfad / Critical Path Maintenance | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c002.png) |
 | CM-C031 | 1031 | `chrysalid_matrix_cm-c031` | Medienbereinigung auf die Schnelle / Quick and Dirty Media Wipe | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c031.png) |
 
 CM-C031: Regulär 0 Credits und eine Korp-Aktion; alternativ vor der
@@ -215,3 +216,12 @@ wirklich vorhandene einzelne Virusmarker, auch zweimal am selben
 Ort, bilden die Auswahl. Die native KI bezahlt den Sonderpreis,
 wenn dadurch ein sonst tödlicher Pflichtzug noch möglich wird, und
 zieht ohne Aufpreis, wenn der Kartenstapel ohnehin ausreicht.
+
+
+CM-C002: Die beiden Kostenwege (eine Aktion plus 2 Credits bzw.
+6 Credits ohne Aktion) bezahlen vor der privaten Suche jeweils
+einen Agendapunkt, einen deterministisch zufälligen HQ-Abwurf und
+eine dauerhafte Handgrößenreduktion. Der reine Creditweg ist an
+legale Korp-Zahlungsfenster gebunden. Ohne vollständige Bezahlung
+kein Abwurf, kein Suchangebot und keine Änderung. R&D wird nach
+der Suchentscheidung mit einem eigenen stabilen Zufallszweck gemischt.

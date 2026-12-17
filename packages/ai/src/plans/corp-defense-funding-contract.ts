@@ -26,6 +26,8 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "deploy_sysop_root_support" ||
           signal.phase === "deploy_multicompile" ||
           signal.phase === "resolve_multicompile" ||
+          signal.phase === "prepare_critical_path" ||
+          signal.phase === "resolve_critical_path" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
           signal.phase === "resolve_temporary_named_ice_rez" ||

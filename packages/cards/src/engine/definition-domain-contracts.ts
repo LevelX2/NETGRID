@@ -1486,6 +1486,16 @@ export type CardVirusCounterImplementation = {
 };
 
 export type CardScoredAgendaImplementation =
+  | (AddressableCapabilityContract & {
+      kind: "paid_rd_search_with_persistent_hand_size_cost";
+      alternativeClickCost: 1;
+      alternativeCreditCost: 4;
+      baseCreditCost: 2;
+      agendaPointCost: 1;
+      randomHqDiscardCount: 1;
+      handSizeReduction: 1;
+      visibility: "hidden_info_barrier";
+    })
   | {
       kind: "score_host_operations_per_excess_advancement";
       perExcessAdvancementCounters: number;

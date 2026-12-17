@@ -285,6 +285,9 @@ export function formatSemanticChronicleEvent(
         translate,
       )
     : undefined;
+  const criticalPathStatus = stringValue(payload.criticalPathStatus);
+  const isCriticalPath = cardDefinitionIdValue(payload.criticalPathSourceDefinitionId) !== undefined &&
+    (criticalPathStatus === "paid" || criticalPathStatus === "resolved");
   const multicompileStatus = stringValue(payload.multicompileStatus);
   const isMulticompile = cardDefinitionIdValue(payload.multicompileSourceDefinitionId) !== undefined &&
     (multicompileStatus === "opened" || multicompileStatus === "complete" || multicompileStatus === "interrupted");
@@ -301,7 +304,21 @@ export function formatSemanticChronicleEvent(
   const rootSupportKey = rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
     ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
     : undefined;
-  if (isMulticompile) {
+  if (isCriticalPath) {
+    const source = publicCardTitle(
+      cardDefinitionIdValue(payload.criticalPathSourceDefinitionId), context.cardPresentationsById,
+    ) ?? translate("card.unknown");
+    explicitTitle = translate(criticalPathStatus === "paid"
+      ? "event.criticalPathPaid" : "event.criticalPathResolved", {
+      source,
+      credits: numberValue(payload.criticalPathPaidCredits) ?? 0,
+      clicks: payload.criticalPathMode === "click" ? 1 : 0,
+      points: numberValue(payload.criticalPathSpentAgendaPoints) ?? 0,
+      before: numberValue(payload.criticalPathHandLimitBefore) ?? 0,
+      after: numberValue(payload.criticalPathHandLimitAfter) ?? 0,
+    });
+    category = "card";
+  } else if (isMulticompile) {
     const source = publicCardTitle(
       cardDefinitionIdValue(payload.multicompileSourceDefinitionId), context.cardPresentationsById,
     ) ?? translate("card.unknown");
@@ -869,7 +886,7 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
-          isMulticompile || rootSupportKey !== undefined ||
+          isCriticalPath || isMulticompile || rootSupportKey !== undefined ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||

@@ -49,6 +49,7 @@ import {
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
 import { corpPaidMulticompileSignal } from "./multicompile-signal";
+import { corpCriticalPathPreparationSignal } from "./critical-path-signal";
 import { corpMainSysopRootSupportSignal } from "./sysop-root-support-signal";
 import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
@@ -702,6 +703,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_archives_root_rez" ||
       signal.phase === "resolve_sysop_root_support" ||
       signal.phase === "resolve_multicompile" ||
+      signal.phase === "resolve_critical_path" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_temporary_named_ice_rez" ||
@@ -956,6 +958,8 @@ function bindDefenseCandidates(
         );
       if (signal.phase==="remove_selective_virus")
         return selectiveVirusRemovalPlan(context.input,candidate)?.defenseId===signal.defenseId;
+      if (signal.phase === "prepare_critical_path")
+        return corpCriticalPathPreparationSignal(context.input, candidate)?.defenseId === signal.defenseId;
       if (signal.phase === "deploy_multicompile")
         return corpPaidMulticompileSignal(context.input, candidate)?.defenseId === signal.defenseId;
       if (signal.phase === "deploy_sysop_root_support")
@@ -2053,6 +2057,7 @@ function selectedExactGenericDefenseRoutes(
         signal.phase === "install_defense_support" ||
         signal.phase === "deploy_sysop_root_support" ||
         signal.phase === "deploy_multicompile" ||
+        signal.phase === "prepare_critical_path" ||
         signal.phase === "prepare_access_protection" ||
         signal.phase === "repair_ice_counters" ||
         signal.phase === "prepare_maintenance" ||

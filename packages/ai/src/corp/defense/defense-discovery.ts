@@ -29,6 +29,7 @@ import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install"
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
 import { corpMulticompileChoiceSignal, corpPaidMulticompileSignal } from "./multicompile-signal";
+import { corpCriticalPathChoiceSignal, corpCriticalPathPreparationSignal } from "./critical-path-signal";
 import { corpMainSysopRootSupportSignal, corpSysopRootSupportSignals } from "./sysop-root-support-signal";
 import { corpPaidRunSubroutineDefenseSignals } from "./paid-run-subroutine-signal";
 import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
@@ -302,6 +303,11 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...corpSysopRootSupportSignals(input, candidates),
+      ...corpCriticalPathChoiceSignal(input, candidates),
+      ...candidates.flatMap(candidate => {
+        const criticalPath = corpCriticalPathPreparationSignal(input, candidate);
+        return criticalPath ? [criticalPath] : [];
+      }),
       ...corpMulticompileChoiceSignal(input, candidates),
       ...candidates.flatMap(candidate=>{
         const signal=selectiveVirusRemovalPlan(input,candidate);
@@ -1027,6 +1033,7 @@ export function buildCorpDefenseNeeds({
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...corpCriticalPathChoiceSignal(input, candidates),
       ...runnerBadPublicityDefenseSignal(input, candidates),
       ...corpIceProtectionAndRecoverySignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),

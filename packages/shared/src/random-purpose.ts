@@ -88,11 +88,15 @@ export const RandomPurposeCode = {
   RunnerEndProgramReturnDie: 78,
   PaidRezEncounterRunEndDie: 79,
   PrintedRandomOtherFort: 80,
+  PaidMaintenanceHqDiscard: 81,
+  PaidMaintenanceRdShuffle: 82,
 } as const;
 
 type SideCode = 0 | 1;
 
 type RandomPurposeArguments = {
+  [RandomPurposeCode.PaidMaintenanceHqDiscard]: [CardDefinitionId, CardInstanceId, number];
+  [RandomPurposeCode.PaidMaintenanceRdShuffle]: [CardDefinitionId, CardInstanceId, number];
   [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
     definitionId: CardDefinitionId,
     runId: RunId,
@@ -280,6 +284,8 @@ type ArgumentKind =
   | "fingerprint"
   | "damage";
 const shapes = {
+  [RandomPurposeCode.PaidMaintenanceHqDiscard]: ["positive", "card", "integer"],
+  [RandomPurposeCode.PaidMaintenanceRdShuffle]: ["positive", "card", "integer"],
   [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
     "positive",
     "positive",

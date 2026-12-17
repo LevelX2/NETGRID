@@ -56,6 +56,19 @@ export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): NonNullable<AiCardHint["effects"]> {
   const engine = entry.planning.engine;
+  if (engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost") {
+    const rule = engine.scoredAgenda;
+    return [
+      { kind: "search", scope: "rnd", timing: "payment_window", target: "paid_rd_search_to_hq", amount: 1 },
+      { kind: "zone_shuffle", scope: "rnd", timing: "payment_window", target: "shuffle_rd_after_private_tutor" },
+      { kind: "discard", scope: "hq", timing: "payment_window", target: "random_hq_discard_cost", amount: rule.randomHqDiscardCount },
+      { kind: "hand_size_modifier", scope: "corp", timing: "persistent", target: "persistent_hand_limit_cost", amount: -rule.handSizeReduction },
+      { kind: "scored_agenda_action", scope: "corp", timing: "action", target: "rd_search_click_alternative_credit_cost", resource: "credits", amount: rule.baseCreditCost },
+      { kind: "scored_agenda_action", scope: "corp", timing: "payment_window", target: "rd_search_all_credit_alternative_cost", resource: "credits", amount: rule.baseCreditCost + rule.alternativeCreditCost },
+      { kind: "scored_agenda_action", scope: "score_area", timing: "payment_window", target: "rd_search_agenda_point_cost", amount: rule.agendaPointCost },
+    ];
+  }
+
   const countertraceEffects: NonNullable<AiCardHint["effects"]> = [];
   for (const effect of engine.runEncounterInterventions ?? []) {
     if (effect.kind !== "paid_break_prevention_trace") continue;

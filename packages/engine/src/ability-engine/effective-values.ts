@@ -116,7 +116,7 @@ export function maxHandSize(state: GameState, side: Side): number {
   if (side === "corp")
     return Math.max(
       0,
-      state.corp.maxHandSize +
+      state.corp.maxHandSize - (state.corp.permanentHandSizeLoss ?? 0) +
         cardImplementationHandSizeModifier(state, "corp") -
         cardImplementationCorpHandSizeVirusReduction(state),
     );

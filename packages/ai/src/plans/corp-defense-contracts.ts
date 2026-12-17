@@ -45,6 +45,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "remove_selective_virus"
     | "deploy_multicompile"
     | "resolve_multicompile"
+    | "prepare_critical_path"
+    | "resolve_critical_path"
     | "resolve_run_redirect"
     | "resolve_temporary_named_ice_rez"
     | "resolve_rez_or_trash"
@@ -212,6 +214,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         targetIceInstanceId: string;
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
+      }
+    | {
+        kind: "corp_paid_rd_maintenance";
+        choiceId: string;
+        choiceSource: "corp.paid_rd_maintenance_search";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
       }
     | {
         kind: "corp_paid_multicompile";

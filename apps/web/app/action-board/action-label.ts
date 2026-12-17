@@ -85,6 +85,11 @@ export function actionButtonLabel(
 ): string {
   if (action.payload?.selectiveVirusRemovalMode === "turn_start")
     return actionPresentationText(locale,"actionSelectiveVirusAtTurnStart");
+  if (action.type === "trigger_ability" &&
+      (action.payload?.criticalPathMode === "click" || action.payload?.criticalPathMode === "credits"))
+    return actionPresentationText(locale,
+      action.payload.criticalPathMode === "click" ? "actionCriticalPathClick" : "actionCriticalPathCredits");
+
   if (action.payload?.runnerTitleRecall === true) {
     const { runnerTitleRecallTargetDefinitionId, runnerTitleRecallCopyCount } = action.payload;
     const target = publicCardTitle(

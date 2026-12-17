@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 61 registriert · 13 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 62 registriert · 12 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 35 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 36 von 37 Karten registriert
 
 ### Agenda
 
@@ -28,7 +28,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 #### CM-C002 · Wartung am kritischen Pfad / Critical Path Maintenance
 
-**Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 1 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 2
+**Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 1 · Rare · [ID 1002](../../packages/cards/src/specs/chrysalid-matrix/cm_c002_critical-path-maintenance.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 1 · Zeile 1 · Spalte 2
 
 **DE** A oder [4], [2], 1 Agendapunkt, wirf eine zufällige Karte ab, −1 Handkartenlimit: Durchsuche F&E nach einer Karte und nimm sie ins HQ. Mische danach F&E. Nutze diese Fähigkeit nur, wenn dein Handkartenlimit mindestens 1 beträgt.
 

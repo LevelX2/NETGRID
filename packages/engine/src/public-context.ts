@@ -839,6 +839,19 @@ export function publicContextForAction(
   if (typeof legalAction.payload?.corpPaidRunSubroutinePrice === "number")
     context.corpPaidRunSubroutinePrice =
       legalAction.payload.corpPaidRunSubroutinePrice;
+  if (typeof legalAction.payload?.criticalPathSourceDefinitionId === "number" &&
+      (legalAction.payload.criticalPathStatus === "paid" || legalAction.payload.criticalPathStatus === "resolved")) {
+    context.criticalPathSourceDefinitionId = legalAction.payload.criticalPathSourceDefinitionId;
+    context.criticalPathStatus = legalAction.payload.criticalPathStatus;
+    for (const key of ["criticalPathPaidCredits", "criticalPathSpentAgendaPoints", "criticalPathDiscardedCount",
+      "criticalPathHandLimitBefore", "criticalPathHandLimitAfter", "criticalPathSearchedCount"]) {
+      const value = legalAction.payload[key];
+      if (typeof value === "number") context[key] = value;
+    }
+    const mode = legalAction.payload.criticalPathMode;
+    if (mode === "click" || mode === "credits") context.criticalPathMode = mode;
+    if (legalAction.payload.criticalPathShuffledRd === true) context.criticalPathShuffledRd = true;
+  }
   if (typeof legalAction.payload?.multicompileSourceDefinitionId === "number" &&
       typeof legalAction.payload.multicompileStatus === "string") {
     context.multicompileSourceDefinitionId = legalAction.payload.multicompileSourceDefinitionId;

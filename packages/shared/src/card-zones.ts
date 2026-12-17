@@ -116,6 +116,8 @@ export type CorpState = {
   credits: number;
   clicks: number;
   maxHandSize: number;
+  /** Permanent, cumulative costs survive their scored source. */
+  permanentHandSizeLoss?: number;
   badPublicity: number;
   hq: CardInstanceId[];
   rd: CardInstanceId[];

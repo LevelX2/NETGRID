@@ -485,6 +485,13 @@ export function sanitizeVisibleChoiceRequest(
           throw Error("invalid_ordered_program_upkeep_option");
         metadata = { ...metadata, targetDefinitionId, creditCost };
       }
+      if (choice.source === "corp.paid_rd_maintenance_search" && playerViewSide === "corp" && choice.side === "corp") {
+        const definitionId = option.metadata?.targetDefinitionId;
+        if (choice.stateVersion !== playerViewStateVersion || typeof value !== "string" ||
+            option.id !== `card_${value}` || !isCardDefinitionId(definitionId))
+          throw Error("paid_rd_maintenance_dto_unbound");
+        metadata = { ...metadata, targetDefinitionId: definitionId };
+      }
       if (choice.source === "corp.paid_same_title_multicompile" && playerViewSide === "corp" && choice.side === "corp") {
         if (choice.stateVersion !== playerViewStateVersion) throw Error("multicompile_dto_stale");
         if (option.id === "commit") {

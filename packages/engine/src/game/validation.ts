@@ -62,6 +62,11 @@ export function validateGameState(state: GameState): ValidationResult {
     errors.push("Credits must not be negative.");
   if (state.corp.clicks < 0 || state.runner.clicks < 0)
     errors.push("Clicks must not be negative.");
+  if (
+    state.corp.permanentHandSizeLoss !== undefined &&
+    (!Number.isSafeInteger(state.corp.permanentHandSizeLoss) || state.corp.permanentHandSizeLoss < 0)
+  )
+    errors.push("Corp permanent hand-size loss must be a non-negative integer.");
   if (!Number.isInteger(state.corp.maxHandSize) || state.corp.maxHandSize < 0)
     errors.push("Corp max hand size must be a non-negative integer.");
   if (

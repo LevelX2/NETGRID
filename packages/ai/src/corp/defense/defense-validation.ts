@@ -681,6 +681,8 @@ export function genericDefensePhase(
     value === "remove_selective_virus" ||
     value === "deploy_multicompile" ||
     value === "resolve_multicompile" ||
+    value === "prepare_critical_path" ||
+    value === "resolve_critical_path" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
     value === "resolve_temporary_named_ice_rez" ||
@@ -1908,6 +1910,14 @@ function validDefenseChoiceResolution(
           value.targetIceInstanceId &&
         value.payment.quote.serverId === signal.serverId
       );
+    }
+    case "resolve_critical_path": {
+      const row = defenseRecord(resolution);
+      return Boolean(row && hasOnlyKeys(row, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId"])) &&
+        row.kind === "corp_paid_rd_maintenance" && row.choiceSource === "corp.paid_rd_maintenance_search" &&
+        nonEmptyString(row.choiceId) && knownNonNegativeInteger(row.sourceStateVersion) &&
+        nonEmptyString(row.sourceCardInstanceId) && knownNonNegativeInteger(row.sourceDefinitionId) &&
+        nonEmptyString(row.selectedOptionId) && Array.isArray(signal.actionIds) && signal.actionIds.length === 1);
     }
     case "resolve_multicompile": {
       const row = defenseRecord(resolution);

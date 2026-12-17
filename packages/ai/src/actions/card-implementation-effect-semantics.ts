@@ -16,6 +16,20 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.criticalPathMode === "click" || action.payload?.criticalPathMode === "credits") &&
+    action.payload.criticalPathSourceDefinitionId === candidate.sourceDefinitionId &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "The Engine-bound alternative pays a real point and permanently sacrifices hand capacity before its private R&D search."],
+    };
+  }
   if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck") {
     const sourceId = candidate.sourceDefinitionId;
     const rule = sourceId === undefined ? undefined : planningCardByDefinitionId(sourceId)?.engine.runnerDeckHost;

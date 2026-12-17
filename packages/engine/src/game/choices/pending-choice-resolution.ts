@@ -1,5 +1,6 @@
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { resolveSelectiveVirusRemoval } from "../play/corp-selective-virus-removal";
+import { PAID_RD_MAINTENANCE_SEARCH, completePaidRdMaintenanceSearch } from "../corp/scored-agenda/paid-rd-maintenance-search";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
@@ -579,6 +580,10 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (state.pendingChoice.source === PAID_RD_MAINTENANCE_SEARCH) {
+    completePaidRdMaintenanceSearch(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === MULTICOMPILE_CHOICE) {

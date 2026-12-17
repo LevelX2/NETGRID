@@ -2649,6 +2649,8 @@
       "runJackedOut": "{subject}: Run auf {server} abgebrochen.",
       "runJackedOutBeforeIce": "{subject}: Run auf {server} vor ICE {number} abgebrochen.",
       "runJackedOutBeforeAccess": "{subject}: Run auf {server} vor dem Zugriff abgebrochen.",
+      "criticalPathPaid": "{source}: {clicks, plural, =0 {} other {# Aktion, }}{credits, plural, one {# Credit} other {# Credits}} und {points, plural, one {# Agendapunkt} other {# Agendapunkte}} bezahlt und eine zufällige HQ-Karte abgeworfen. Dauerhaftes Handkartenlimit: {before} → {after}.",
+      "criticalPathResolved": "{source}: eine Karte aus F&E ins HQ genommen und F&E gemischt.",
       "multicompileOpened": "{source}: Der Konzern plant die gleichnamigen HQ-Karten verdeckt.",
       "multicompileCard": "{card} in {server}",
       "multicompileCompleted": "{source}: {cards} installiert und gerezzt. Installation: {install, plural, one {# Credit} other {# Credits}}. Rez: {rez, plural, one {# Credit} other {# Credits}}.",
