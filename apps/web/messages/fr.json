@@ -2807,6 +2807,9 @@
       }
     },
     "details": {
+      "deferredRunnerDamage": "{source} prévient maintenant {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} et les reporte à la fin du tour.",
+      "deferredRunnerDamageDue": "Fin du tour : {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} sont dus à {source}.",
+      "deferredRunnerDamageSettled": "Le Runner subit {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} de {source} après prévention.",
       "ripDieRunEnds": "{source} : la routine {number} obtient {roll} pour {threshold} marqueurs RIP et met fin au piratage.",
       "ripDieRunContinues": "{source} : la routine {number} obtient {roll} pour {threshold} marqueurs RIP. Le piratage continue.",
       "ripAccessChooseTarget": "{source} : la Corpo choisit un brise-glace installé pour {amount, plural, one {# marqueur RIP} other {# marqueurs RIP}}.",

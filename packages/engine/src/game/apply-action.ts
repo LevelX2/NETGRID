@@ -16,6 +16,7 @@ import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
+import { appendDeferredDamageReceipts } from "./damage/turn-end-deferred-damage";
 import type {
   ApplyActionOptions,
   EngineError,
@@ -313,6 +314,7 @@ function applyLegalAction(
     );
   }
 
+  appendDeferredDamageReceipts(next, legalAction);
   const stateHash = hashState(next);
   const event = buildEvent(
     before,

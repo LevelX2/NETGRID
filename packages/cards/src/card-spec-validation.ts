@@ -109,6 +109,7 @@ const ENGINE_KEY_LIST = [
   "creditLossRecovery",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
@@ -256,6 +257,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "agendaAccessReplacement",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortRunWindows",
@@ -1638,7 +1640,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
     identity.side,
     identity.cardType,
   );
-  assertRunnerCorpTrashAndBreakAbilityModifiers(engine.modifiers, identity.side);
+  assertRunnerCorpTrashAndBreakAbilityModifiers(
+    engine.modifiers,
+    identity.side,
+  );
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertConditionalSubroutineModifiers(
@@ -2122,6 +2127,33 @@ export function assertCardSpecContract(spec: CardSpec): void {
     ] as const)
       if (region[key] !== true)
         invalid(`$cardSpec.engine.regionBaseline.${key}`, "must be true");
+  }
+  if (engine.runnerDamageDeferral !== undefined) {
+    const path = "$cardSpec.engine.runnerDamageDeferral";
+    const deferral = closedObject(
+      engine.runnerDamageDeferral,
+      new Set([
+        "damageType",
+        "incomingController",
+        "timing",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      !["hardware", "program", "resource"].includes(
+        String(identity.cardType),
+      ) ||
+      !["net", "meat", "core"].includes(String(deferral.damageType)) ||
+      !["corp", "runner"].includes(String(deferral.incomingController)) ||
+      deferral.timing !== "end_of_turn"
+    )
+      invalid(
+        path,
+        "requires a Runner permanent and a scoped turn-end damage packet",
+      );
   }
   if (engine.flatlineReplacementSources !== undefined)
     assertFlatlineReplacementSources(
@@ -4086,8 +4118,18 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
     const modifier = closedObject(
       raw,
       new Set([
-        "kind", "activeWhile", "sourceZone", "side", "visibility",
-        ...(isBreak ? ["operation", "appliesTo", "amountsByDistinctInstalledBreakerTitleCount"] : []),
+        "kind",
+        "activeWhile",
+        "sourceZone",
+        "side",
+        "visibility",
+        ...(isBreak
+          ? [
+              "operation",
+              "appliesTo",
+              "amountsByDistinctInstalledBreakerTitleCount",
+            ]
+          : []),
       ]),
       path,
     );
@@ -4100,7 +4142,11 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
     )
       invalid(path, "requires a public installed Runner modifier");
     if (isBreak) {
-      const applies = closedObject(modifier.appliesTo, new Set(["cardType"]), `${path}.appliesTo`);
+      const applies = closedObject(
+        modifier.appliesTo,
+        new Set(["cardType"]),
+        `${path}.appliesTo`,
+      );
       const schedule = denseArray(
         modifier.amountsByDistinctInstalledBreakerTitleCount,
         `${path}.amountsByDistinctInstalledBreakerTitleCount`,
@@ -4109,9 +4155,14 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
         modifier.operation !== "increase" ||
         applies.cardType !== "ice" ||
         schedule.length === 0 ||
-        schedule.some((amount) => !Number.isSafeInteger(amount) || Number(amount) < 0)
+        schedule.some(
+          (amount) => !Number.isSafeInteger(amount) || Number(amount) < 0,
+        )
       )
-        invalid(path, "requires a non-negative price for each declared count of installed breaker titles");
+        invalid(
+          path,
+          "requires a non-negative price for each declared count of installed breaker titles",
+        );
     }
   });
 }

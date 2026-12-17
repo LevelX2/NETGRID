@@ -422,6 +422,12 @@ export type CardMechanicalDefinition = {
         tagsAfterInstall: 1;
         visibility: "public";
       };
+  /** Prevent the residual damage now and create a source-owned turn-end packet. */
+  runnerDamageDeferral?: {
+    damageType: "net" | "meat" | "core";
+    incomingController: "corp" | "runner";
+    timing: "end_of_turn";
+  };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];
   tagPreventionSources?: readonly CardTagPreventionSourceImplementation[];
@@ -513,6 +519,7 @@ type AddressableMechanicalFamilyKey =
   | "agendaAccessReplacement"
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
+  | "runnerDamageDeferral"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortRunWindows"
@@ -626,6 +633,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerSparePartMemory"
     | "runnerReserveTrade"
     | "runnerProgramSwap"
+    | "runnerDamageDeferral"
     | "damagePreventionSources"
     | "flatlineReplacementSources"
     | "tagPreventionSources"

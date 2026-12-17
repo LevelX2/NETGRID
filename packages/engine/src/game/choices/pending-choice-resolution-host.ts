@@ -177,6 +177,7 @@ export type PendingChoiceResolutionHost = {
     resolveRunnerStartOfTurnOrderChoice: ResolveChoice;
     resumeRunnerStartOfTurnOrdering: ResumeChoice;
     resumeRunnerEndTurnAfterDamage?: ResumeChoice;
+    resumeTurnEndDeferredDamage?: ResumeChoice;
   };
   constants: {
     RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;

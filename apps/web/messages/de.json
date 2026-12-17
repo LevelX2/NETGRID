@@ -2807,6 +2807,9 @@
       }
     },
     "details": {
+      "deferredRunnerDamage": "{source} verhindert {amount} {damageType, select, net {Netzwerkschaden} meat {körperlichen Schaden} core {Hirnschaden} other {Schaden}} jetzt und stundet ihn bis zum Zugende.",
+      "deferredRunnerDamageDue": "Zugende: {source} verursacht aus der Stundung {amount} {damageType, select, net {Netzwerkschaden} meat {körperlichen Schaden} core {Hirnschaden} other {Schaden}}.",
+      "deferredRunnerDamageSettled": "{damageType, select, net {Netzwerkschaden} meat {Körperlicher Schaden} core {Hirnschaden} other {Schaden}} aus {source}: Der Runner erleidet tatsächlich {amount}.",
       "ripDieRunEnds": "{source}: Subroutine {number} würfelt {roll} bei {threshold} RIP-Markern und beendet den Run.",
       "ripDieRunContinues": "{source}: Subroutine {number} würfelt {roll} bei {threshold} RIP-Markern. Der Run geht weiter.",
       "ripAccessChooseTarget": "{source}: Die Korp wählt einen installierten Icebreaker für {amount} RIP-Marker.",

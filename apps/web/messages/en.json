@@ -2807,6 +2807,9 @@
       }
     },
     "details": {
+      "deferredRunnerDamage": "{source} prevents {amount} {damageType, select, net {Net} meat {meat} core {brain} other {}} damage now and defers it until the end of the turn.",
+      "deferredRunnerDamageDue": "End of turn: {amount} deferred {damageType, select, net {Net} meat {meat} core {brain} other {}} damage is due from {source}.",
+      "deferredRunnerDamageSettled": "The Runner suffers {amount} {damageType, select, net {Net} meat {meat} core {brain} other {}} damage from {source} after prevention.",
       "ripDieRunEnds": "{source}: subroutine {number} rolls {roll} against {threshold} RIP counters and ends the run.",
       "ripDieRunContinues": "{source}: subroutine {number} rolls {roll} against {threshold} RIP counters. The run continues.",
       "ripAccessChooseTarget": "{source}: The Corp chooses an installed icebreaker for {amount, plural, one {# RIP counter} other {# RIP counters}}.",

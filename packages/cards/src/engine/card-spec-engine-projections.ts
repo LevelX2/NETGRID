@@ -45,6 +45,7 @@ export type CardSpecCardImplementation = {
   | "corpUtility"
   | "corpRootRezCreditOutcome"
   | "creditLossRecovery"
+  | "runnerDamageDeferral"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortCapacityModifiers"
@@ -243,6 +244,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "corpUtility",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",

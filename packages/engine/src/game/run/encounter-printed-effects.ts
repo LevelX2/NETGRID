@@ -199,6 +199,7 @@ export function resolvePrintedDamageSubroutine(
       requireSubroutineProvenance(subroutine),
     ],
   });
+  if (!preventable) event.payload.cannotBePrevented = true;
   if (microtechApNetReduction && legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

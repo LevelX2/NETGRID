@@ -1,3 +1,8 @@
+import {
+  deferResidualRunnerDamage,
+  recordDeferredDamageRepayment,
+  type DeferredDamageDebt,
+} from "./turn-end-deferred-damage";
 import { runIgnoresNetCoreDamage } from "../run/trode-set";
 import {
   CORP_HARDWARE_THEN_DAMAGE,
@@ -529,8 +534,9 @@ export function resolveDamageImminentEvent(
   const randomSource = event.payload.randomSource;
   if (!isDamageRandomSource(randomSource))
     throw new Error("runtime_damage_random_source_missing");
-  if (amount <= 0)
-    return {
+  const deferred = deferResidualRunnerDamage(state, event, true);
+  if (amount <= 0 || deferred) {
+    const summary: DamageSummary = {
       damageType,
       amount: 0,
       cardsTrashed: 0,
@@ -539,7 +545,10 @@ export function resolveDamageImminentEvent(
         ? { ignoredRunDamage: numberPayload(event, "ignoredRunDamage") }
         : {}),
     };
-  return doDamage(state, {
+    recordDeferredDamageRepayment(state, event, summary);
+    return summary;
+  }
+  const summary = doDamage(state, {
     damageId: stringPayload(event, "damageId"),
     damageType,
     amount,
@@ -551,6 +560,35 @@ export function resolveDamageImminentEvent(
         }
       : {}),
   });
+  recordDeferredDamageRepayment(state, event, summary);
+  return summary;
+}
+
+export function deferredDamageRepaymentEvent(
+  state: GameState,
+  debt: DeferredDamageDebt,
+): ImminentEvent {
+  const event = createDamageImminentEvent(state, {
+    damageId: damageResolutionId(
+      state,
+      debt.sourceCardId,
+      "turn_end_repayment",
+    ),
+    damageType: debt.damageType,
+    amount: debt.amount,
+    source: `runner_turn_end:${debt.sourceDefinitionId}:${debt.sourceCardId}`,
+    randomSource: ["c", debt.sourceDefinitionId, debt.sourceCardId],
+  });
+  return {
+    ...event,
+    source: {
+      kind: "card",
+      instanceId: debt.sourceCardId,
+      definitionId: debt.sourceDefinitionId,
+    },
+    controller: "runner",
+    deferredDamageRepayment: true,
+  };
 }
 
 export function resolvePdcaDamageReplacementChoice(

@@ -52,6 +52,27 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  for (const effect of p.resolvedEffects ?? []) {
+    const key =
+      effect.reason === "damage_deferred_until_turn_end"
+        ? "deferredRunnerDamage"
+        : effect.reason === "deferred_damage_due"
+          ? "deferredRunnerDamageDue"
+          : effect.reason === "deferred_damage_settled"
+            ? "deferredRunnerDamageSettled"
+            : undefined;
+    if (!key || effect.amount === undefined || !effect.damageType) continue;
+    const source = name(effect.sourceDefinitionId) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_deferred_damage_source_missing");
+    outcomes.push(
+      t(`details.${key}`, {
+        source,
+        amount: effect.amount,
+        damageType: effect.damageType,
+      }),
+    );
+  }
+
   if (!p.hostedCreditWithdrawal) {
     for (const effect of p.resolvedEffects ?? []) {
       if (

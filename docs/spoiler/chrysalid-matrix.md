@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 51 registriert · 23 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 52 registriert · 22 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 22 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 23 von 37 Karten registriert
 
 ### Programm
 
@@ -541,7 +541,7 @@ T: Prevent another installed icebreaker from being trashed. Use this ability onl
 
 #### CM-R012 · Überspannungsschutz / Surge Suppressor
 
-**Hardware – Unique** · Installation 2 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 3
+**Hardware – Unique** · Installation 2 · Common · [ID 1049](../../packages/cards/src/specs/chrysalid-matrix/cm_r012_surge-suppressor.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 1 · Spalte 3
 
 **DE** Immer wenn du Netzwerkschaden aus einer Quelle der Korp erleiden würdest, wird dieser Schaden automatisch vollständig verhindert. Erleide am Ende jedes Zuges so viel Netzwerkschaden, wie der Überspannungsschutz in diesem Zug insgesamt verhindert hat.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.
