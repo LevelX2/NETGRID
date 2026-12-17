@@ -1,3 +1,4 @@
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { applyAgendaSubtypeLicenseOnSteal } from "../install/runner-agenda-subtype-license";
 import {
   requireCyberpunkBreachTrash,
@@ -146,6 +147,7 @@ function openMercenaryCurrentAccessTrashChoice(
   host: AccessFlowHost,
   legalAction: LegalAction,
 ): AccessExecutionResult {
+  assertRunnerMayTrashCorpCards(host.state);
   const run = mustRun(host);
   const sourceCardId = String(
     legalAction.payload?.hiddenResourceSourceCardId ?? "",
@@ -242,6 +244,7 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
+  assertRunnerMayTrashCorpCards(host.state);
   const choice = host.state.pendingChoice;
   if (
     !choice?.source.startsWith(
@@ -739,6 +742,7 @@ export function trashAccessedCard(
   legalAction?: LegalAction,
 ): AccessExecutionResult {
   const run = mustRun(host);
+  assertRunnerMayTrashCorpCards(host.state);
   const targetCardId = cardId as CardInstanceId;
   const cyberpunk =
     legalAction?.payload?.cyberpunkBreachTrashSource !== undefined

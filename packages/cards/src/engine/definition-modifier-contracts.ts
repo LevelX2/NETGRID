@@ -383,19 +383,39 @@ export type CardBreakSubroutineCostModifierImplementation = {
 export type CardBreakAbilityUseCostModifierImplementation = {
   kind: "break_ability_use_cost";
   operation: "increase";
-  amount: number;
-  activeWhile: "rezzed";
-  sourceZone: "corp_root";
-  side: "corp";
+  appliesTo: { cardType: Extract<CardType, "ice"> };
   visibility: EventVisibilityClass;
-  appliesTo: {
-    cardType: Extract<CardType, "ice">;
-  };
-  appliesToRunner?: {
-    cardType: Extract<CardType, "program">;
-    subtype: string;
-  };
-  sameServerAsSource: true;
+} & (
+  | {
+      amount: number;
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      side: "corp";
+      appliesToRunner?: {
+        cardType: Extract<CardType, "program">;
+        subtype: string;
+      };
+      sameServerAsSource: true;
+    }
+  | {
+      activeWhile: "installed";
+      sourceZone: "runner_installed";
+      side: "runner";
+      /** Cost by the number of distinct installed breaker titles. */
+      amountsByDistinctInstalledBreakerTitleCount: readonly number[];
+      amount?: never;
+      appliesToRunner?: never;
+      sameServerAsSource?: never;
+    }
+);
+
+/** An absolute prohibition on direct Runner trash of Corp-owned cards. */
+export type CardRunnerCorpTrashProhibition = {
+  kind: "runner_corp_trash_prohibition";
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  side: "runner";
+  visibility: "public";
 };
 
 export type CardAccessCountModifierImplementation = {

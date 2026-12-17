@@ -1,3 +1,4 @@
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -14,6 +15,7 @@ function currentFacts(state: GameState, source: CardInstanceId) {
   const iceId = run?.encounteredIceId;
   if (
     !iceId ||
+    !runnerMayTrashCorpCards(state) ||
     run.phase !== "encounter_ice" ||
     state.timingPoint !== "run.encounter_ice" ||
     state.activeSide !== "runner" ||

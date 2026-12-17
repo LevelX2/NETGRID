@@ -1,3 +1,4 @@
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
 import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
@@ -102,6 +103,13 @@ export function buildRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
   const base = buildOrdinaryRunnerAccessActions(host);
+  if (!runnerMayTrashCorpCards(host.state))
+    return {
+      ...base,
+      legalActions: base.legalActions.filter(
+        (action) => action.type !== "trash_accessed_card",
+      ),
+    };
   const targetId = host.state.run?.accessedCardId;
   const reward = targetId
     ? currentRunnerCorpTrashReward(
@@ -719,8 +727,9 @@ export function canFreeTrashCurrentAccessCard(
   definition: CardDefinition,
 ): boolean {
   return (
-    currentCyberpunkBreachTrash(host.state) !== undefined ||
-    freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled
+    runnerMayTrashCorpCards(host.state) &&
+    (currentCyberpunkBreachTrash(host.state) !== undefined ||
+      freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled)
   );
 }
 
@@ -748,6 +757,7 @@ export function freeTrashAccessSourceForContext(
     allowedZones: readonly string[];
   },
 ): AccessTrashCounterSource {
+  if (!runnerMayTrashCorpCards(state)) return { enabled: false };
   const { zone: currentZone, serverId: accessServerId, allowedZones } = context;
   if (
     (currentZone === "rd" || currentZone === "hq") &&

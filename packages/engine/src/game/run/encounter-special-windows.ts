@@ -1,3 +1,7 @@
+import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -487,7 +491,13 @@ export function fullyBrokenPassedIceTrashPostPassActions(
   const state = host.state;
   const run = state.run;
   const targetIceId = run?.fullyBrokenPassedIceTrashPendingId;
-  if (!run || !targetIceId || !state.cardInstances[targetIceId]) return [];
+  if (
+    !runnerMayTrashCorpCards(state) ||
+    !run ||
+    !targetIceId ||
+    !state.cardInstances[targetIceId]
+  )
+    return [];
   if (!rezzedInstalledIceIds(state).includes(targetIceId)) return [];
   if (!run.fullyBrokenIceIds?.includes(targetIceId)) return [];
   const rezCost = printedIceRezCost(state, targetIceId);
@@ -870,6 +880,7 @@ export function resolveFullyBrokenPassedIceTrash(
   legalAction: LegalAction,
 ): FullyBrokenPassedIceTrashWindowResult {
   const state = host.state;
+  assertRunnerMayTrashCorpCards(state);
   if (legalAction.side !== "runner")
     throw new Error("Nur der Runner darf diese Post-Pass-Faehigkeit nutzen.");
   const run = mustRun(state);

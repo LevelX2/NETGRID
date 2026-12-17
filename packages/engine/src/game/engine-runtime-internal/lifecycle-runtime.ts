@@ -1,3 +1,4 @@
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isRunnerTerritory } from "../turn/runner-territory";
 import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
@@ -409,6 +410,7 @@ export function createLifecycleRuntime(
       visibility !== "overwrite" &&
       legalAction?.side === "runner" &&
       !state.corp.archives.includes(cardId);
+    if (actualRunnerTrash) assertRunnerMayTrashCorpCards(state);
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
@@ -437,7 +439,7 @@ export function createLifecycleRuntime(
     if (
       legalAction &&
       sourceServerId &&
-      (visibility === "overwrite" || legalAction.side === "runner")
+      (visibility === "overwrite" || actualRunnerTrash)
     ) {
       recordCorpRootDeparture(
         state,

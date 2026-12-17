@@ -1,3 +1,4 @@
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { applySuccessfulRunFortIceStrengthReduction } from "../../ability-engine/temporary-fort-ice-strength";
 import { startSuccessfulRunHqOperationReview } from "./successful-run-hq-operation-review";
 import { commitCyberpunkBreach } from "../access/cyberpunk-breach";
@@ -1084,7 +1085,9 @@ function applySuccessfulRunAccessReplacement(
     "trash_rezzed_ice_on_fort_and_tag_runner"
   ) {
     const server = host.breach.servers.mustServer(run.attackedServerId);
-    for (const iceId of server.ice.slice()) {
+    for (const iceId of runnerMayTrashCorpCards(host.state)
+      ? server.ice.slice()
+      : []) {
       if (host.cards.cardInstanceFor(iceId).rezzed !== true) continue;
       trashedRezzedIceDefinitionIds.push(host.cards.definitionFor(iceId).id);
       if (!host.trash)

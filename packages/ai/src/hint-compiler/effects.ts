@@ -1713,7 +1713,9 @@ function appendClosedHardwareEffects(
         ...(modifier.kind === "break_subroutine_cost" &&
         modifier.repeat !== undefined
           ? {}
-          : { amount: modifier.amount }),
+          : modifier.amount === undefined
+            ? { amountKind: "dynamic" as const }
+            : { amount: modifier.amount }),
         repeatable: true,
       });
   }

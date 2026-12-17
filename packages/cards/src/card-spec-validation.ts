@@ -1577,6 +1577,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     identity.side,
     identity.cardType,
   );
+  assertRunnerCorpTrashAndBreakAbilityModifiers(engine.modifiers, identity.side);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertIcebreakerStrengthModifiers(engine.modifiers, identity.side);
   assertConditionalSubroutineModifiers(
@@ -3977,6 +3978,52 @@ function assertBreakSubroutineCostBindings(
   });
 }
 
+function assertRunnerCorpTrashAndBreakAbilityModifiers(
+  value: unknown,
+  side: unknown,
+): void {
+  if (value === undefined) return;
+  denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
+    const raw = entry as Record<string, unknown> | null;
+    const isTrash = raw?.kind === "runner_corp_trash_prohibition";
+    const isBreak =
+      raw?.kind === "break_ability_use_cost" &&
+      raw?.sourceZone === "runner_installed";
+    if (!isTrash && !isBreak) return;
+    const path = `$cardSpec.engine.modifiers[${index}]`;
+    const modifier = closedObject(
+      raw,
+      new Set([
+        "kind", "activeWhile", "sourceZone", "side", "visibility",
+        ...(isBreak ? ["operation", "appliesTo", "amountsByDistinctInstalledBreakerTitleCount"] : []),
+      ]),
+      path,
+    );
+    if (
+      side !== "runner" ||
+      modifier.side !== "runner" ||
+      modifier.activeWhile !== "installed" ||
+      modifier.sourceZone !== "runner_installed" ||
+      modifier.visibility !== "public"
+    )
+      invalid(path, "requires a public installed Runner modifier");
+    if (isBreak) {
+      const applies = closedObject(modifier.appliesTo, new Set(["cardType"]), `${path}.appliesTo`);
+      const schedule = denseArray(
+        modifier.amountsByDistinctInstalledBreakerTitleCount,
+        `${path}.amountsByDistinctInstalledBreakerTitleCount`,
+      );
+      if (
+        modifier.operation !== "increase" ||
+        applies.cardType !== "ice" ||
+        schedule.length === 0 ||
+        schedule.some((amount) => !Number.isSafeInteger(amount) || Number(amount) < 0)
+      )
+        invalid(path, "requires a non-negative price for each declared count of installed breaker titles");
+    }
+  });
+}
+
 function assertIceStrengthModifierBindings(value: unknown): void {
   if (value === undefined) return;
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
@@ -4000,22 +4047,33 @@ function assertIceStrengthModifierBindings(value: unknown): void {
       `${path}.appliesTo`,
     );
 
-    if (
-      modifier.duringBoundTemporaryEncounter !== undefined &&
-      (modifier.duringBoundTemporaryEncounter !== true ||
-        modifier.activeWhile !== "rezzed" ||
-        modifier.sourceZone !== "corp_installed" ||
+    if (modifier.duringBoundTemporaryEncounter !== undefined) {
+      const ownIce =
+        modifier.activeWhile === "rezzed" &&
+        modifier.sourceZone === "corp_installed" &&
+        appliesTo.sourceCardOnly === true &&
+        (modifier.repeat as Record<string, unknown> | undefined)?.kind !==
+          "for_each_installed_ice";
+      const runnerEncounter =
+        modifier.activeWhile === "installed" &&
+        modifier.sourceZone === "runner_installed" &&
+        appliesTo.side === "corp" &&
+        appliesTo.cardType === "ice" &&
+        appliesTo.encounteredOnly === true &&
+        appliesTo.sourceCardOnly === undefined &&
+        modifier.repeat === undefined;
+      if (
+        modifier.duringBoundTemporaryEncounter !== true ||
         modifier.visibility !== "public" ||
-        appliesTo.sourceCardOnly !== true ||
         appliesTo.sameServerAsSource !== undefined ||
         appliesTo.position !== undefined ||
-        (modifier.repeat as Record<string, unknown> | undefined)?.kind ===
-          "for_each_installed_ice")
-    )
-      invalid(
-        path,
-        "temporary strength requires a public own-ICE modifier without installed geometry",
-      );
+        !(ownIce || runnerEncounter)
+      )
+        invalid(
+          path,
+          "temporary strength requires a public own-ICE or installed Runner encounter modifier without installed geometry",
+        );
+    }
     if (
       appliesTo.sourceCardOnly !== undefined &&
       typeof appliesTo.sourceCardOnly !== "boolean"

@@ -3247,6 +3247,7 @@
       "pumpDetails": "{strength} de force {duration, select, current_run {jusqu’à la fin du piratage} current_turn {jusqu’à la fin du tour} other {pour cette rencontre}} ; force ensuite {after} ; coût de {cost} {cost, select, 1 {crédit} other {crédits}}.",
       "breakCost": "Coût de neutralisation : {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "breakSurcharge": "Inclut un surcoût de {amount} {amount, select, 1 {crédit} other {crédits}} dû aux effets des glaces.",
+      "breakAbilityUseSurcharge": "{source} : {amount} {amount, plural, one {crédit supplémentaire} other {crédits supplémentaires}} pour cette utilisation du brise-glace.",
       "breakSelectiveSurcharge": "{source} : {amount} {amount, plural, one {crédit supplémentaire} other {crédits supplémentaires}} pour les sous-routines de traçage.",
       "memoryAfter": "UM après résolution : {used}/{limit}.",
       "memoryFreed": "{amount} UM libérées.",

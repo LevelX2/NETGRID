@@ -1236,7 +1236,9 @@ export function chronicleEventSupplement(
       amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
     });
     const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
-    const remainder = (n("breakSubroutineAdditionalCost") ?? 0) - selective;
+    const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
+    const remainder =
+      (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
     if (remainder > 0) add("breakSurcharge", { amount: remainder });
     if (selective > 0) {
       const ids = cardDefinitionIdsFromCsv(

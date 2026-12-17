@@ -1,10 +1,10 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 20 spielbar · 54 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 46 registriert · 28 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
-**Spielbar** kennzeichnet die NETGRID-Fassung mit CardSpec. **Nur Quelle** kennzeichnet die [noch nicht umgesetzten Karten](../runbooks/imported-expansion-cards.md). Ihre deutschen Titel und Regeln sind Übersetzungen für diese Liste. Die englischen Texte und Werte stammen aus den Original-PDFs.
+**Spielbar** kennzeichnet die registrierte NETGRID-Fassung mit CardSpec. Bildquelle und aktivierte Vollkarte sind getrennte Stände. **Nur Quelle** kennzeichnet die [noch nicht umgesetzten Karten](../runbooks/imported-expansion-cards.md). Ihre deutschen Titel und Regeln sind Übersetzungen für diese Liste. Die englischen Texte und Werte stammen aus den Original-PDFs.
 
 **[Korp (37)](#korp)** · [Agenda (3)](#agenda) · [Node (11)](#node) · [Upgrade (4)](#upgrade) · [ICE (12)](#ice) · [Operation (7)](#operation)
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 13 von 37 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 25 von 37 Karten registriert
 
 ### Agenda
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 7 von 37 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 21 von 37 Karten registriert
 
 ### Programm
 
@@ -425,7 +425,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 #### CM-R003 · Unendlicher Spaß / Infinity Jest
 
-**Programm** · Installation 6 · MU 2 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 3
+**Programm** · Installation 6 · MU 2 · Rare · [ID 1040](../../packages/cards/src/specs/chrysalid-matrix/cm_r003_infinity-jest.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 1 · Zeile 1 · Spalte 3
 
 **DE** Bei jeder Begegnung ist die Stärke des ICE um 2 verringert. Du darfst keine Karten der Korp trashen, selbst wenn ein Effekt dir erlaubt, Karten zu trashen, die normalerweise nicht getrasht werden können.<br>
 Bei allen Icebreakern steigen die Kosten für den Einsatz jeder Subroutine, die mindestens eine Subroutine eines einzelnen ICE bricht, um [X]. Zähle die verschiedenen Namen deiner installierten Icebreaker. Bei 1 Namen gilt X = 2, bei 2 Namen gilt X = 1, sonst X = 0.
