@@ -1,6 +1,112 @@
 # Corporation · Training mit zwei Wegen aus derselben Stellung
 
-Stand 17.12.2026 · Technische Basis `c779b14dfa9e8ae977cee8b924c4516d399b92d4`
+Stand 17.12.2026 · Training und unabhängige Prüfung V2 abgeschlossen
+
+## Stand nach PR #33
+
+Die [Umsetzungsstrategie](../architecture/ai/learned-evaluation.md#einstieg-für-die-fortsetzung)
+ordnet den Versuch ein. Die folgende Übersicht trennt den abgeschlossenen
+Versuch vom [Vorschlag für die nächste Serie](#nächste-trainingsgeneration).
+
+| Phase | Ergebnis | Beleg |
+| --- | --- | --- |
+| Pilot | 8 Starts, 16 Partien. Zwei Wiederholungspartien getrennt gezählt. | [Pilot und Training](corp-paired-training-results.md) |
+| Training | 200 Starts, 370 gewertete Partien, 172 Paare. 26 Starts ohne Alternative, zwei Referenzen am Aktionslimit. | [Manifest](corp-paired-training-manifest.json) und [Modelle](corp-paired-training-models.json) |
+| Prüfung V1 | 24 von 40 Starts dokumentiert. Die Prüfung stoppte bei `heldout-005`. | [Historischer Zwischenstand](corp-paired-training-results.md#unabhängige-prüfung-fortsetzbarer-zwischenstand) |
+| Prüfung V2 | Alle 40 ursprünglichen Starts, 120 Versuche, 117 reguläre Partien mit Replay. Nur `known-008` erreichte in allen drei Varianten das Limit von 600 Aktionen. | [Abschlussbericht](corp-paired-evaluation-v2-results.md) und [Ergebnisdaten](corp-paired-evaluation-v2-results.json) |
+
+V2 ersetzt V1 für die unabhängige Auswertung. Dieselben Starts werden
+einmal gezählt. Die 16 vormals offenen Starts sind erledigt. Bei allen
+[15 reproduzierten Ausschlüssen](corp-paired-evaluation-v2-audit.json)
+wich ausschließlich der Bewertungsvektor ab. V2 prüft die Werte für
+jedes Modell separat. Bis zur ersten abweichenden Aktion müssen Befehle,
+Zustände, sichtbare Eingaben, Zufall, Ereignisse und die modellunabhängigen
+Angebote samt Reihenfolge und Bindung übereinstimmen. Andere Absichten
+bei gleichem Befehl werden separat erfasst. Jede Einzelpartie hat ein
+eigenes Zeitbudget von 420 Sekunden und einen eigenen gesicherten Stand.
+
+| Corp-Decks | Gemeinsame Starts | A · Referenz | B · linear | C · neuronal |
+| --- | ---: | ---: | ---: | ---: |
+| Bekannt | 19 | 7 Siege | 8 | 6 |
+| Neu | 20 | 5 Siege | 6 | 4 |
+| Gesamt | 39 | 12 Siege | 14 | 10 |
+
+Die beiden neuen Corp-Listen wurden jeweils mit zehn Starts geprüft.
+Alle vier Runner-Listen waren aus dem Training bekannt. Gegenüber A
+gewann B zwei zusätzliche Partien und verlor keine zuvor gewonnene.
+C verlor zwei und gewann keine hinzu. Die geringe Zahl unabhängiger
+Deckgruppen lässt die Übertragbarkeit offen. Kein Modell wird aktiviert.
+
+## Nächste Trainingsgeneration
+
+**Planungsstand.** Die nächste Frage ist, ob der lineare Zusatz die
+deterministische Versuchsreferenz auch auf neuen Corp- und Runner-Strategien
+verlässlich verbessert. Der nächste Dot-Auftrag soll dafür folgende Punkte
+vor dem ersten Lauf konkret festlegen.
+
+1. **Gruppen und Trennung.** Weitere unabhängige Deckfamilien beider
+   Seiten auswählen und nach Inhalt trennen. Neue Seeds reservieren.
+   Bekannte Decks, neue Corp-Decks und neue Runner-Gruppen getrennt
+   auswerten. Alle Wege eines Starts gehören in dieselbe Datengruppe.
+   Bereits ausgewertete V2-Fälle dienen nur noch der Diagnose.
+2. **Trainingssignal.** Bei 23 Siegerwechseln in 172 Paaren zunächst
+   die Ausbeute je Rechenstunde messen. Vorab unterscheiden, ob der
+   Runner kurz vor dem Sieg steht, Credits knapp sind, eine Wertung
+   gerade noch erreichbar ist oder Verteidigung mit Wirtschaft konkurriert.
+   Je geeigneter Stellung neben der Referenz zwei bis drei ausführbare
+   Alternativen prüfen. Fehlende Angebote und ausgeschlossene Wege
+   getrennt zählen. Die unabhängige Prüfung bleibt freies Spiel.
+3. **Ziel und Vergleich.** Sieg als Hauptziel beibehalten. Agendaertrag
+   und Wertungschancen als getrennte Zusatzfragen untersuchen. Modelle
+   vor der Prüfung einfrieren. Für die Spielstärke den linearen Zusatz
+   gegen dieselbe deterministische Referenz paaren. Über eine weitere
+   neuronale Variante erst anhand der Trainingsabdeckung entscheiden.
+4. **Budget und Entscheidung.** V2 benötigte für 117 reguläre Partien
+   zusammen 97,8 Minuten Worker-Laufzeit. Gesperrte Versuche, Sicherung
+   und Prüfung kommen hinzu. Einen Pilot zur Laufzeitmessung einplanen.
+   Vorab Zahl der Deckgruppen, Starts und Varianten, Zeit- und
+   Speicherbudget, Sicherungsintervalle, Mindestabdeckung, praktisch
+   relevanten Sieggewinn und zulässige Rückschritte in kritischen
+   Stellungen festhalten. Unsicherheit über ganze Starts und Deckgruppen
+   ausweisen. Umfang und Schwellen sind noch offen.
+
+Große Läufe sind für Dot mit Rückgabe per GitHub-PR vorgesehen.
+Eine Einsatzentscheidung erfordert zusätzlich den Vergleich zur
+regulären Corp. Es ist kein neuer Lauf gestartet.
+
+## Reproduktion
+
+Die folgenden Stände in einem sauberen, getrennten Checkout verwenden.
+Der weiterentwickelte `main` enthält andere Pakete und Daten. Die
+Quellprüfung der Skripte verhindert die Vermischung der Versuche.
+
+- Die [technische Basis](corp-paired-training-manifest.json) ist
+  `c714760124e047348065303012d52dae640e7eab`. Das [Training und die erste Prüfung](corp-paired-training-execution.md)
+  sind auf `390ca4fbc7feafe06280f2d1019efd8b250b323d` dokumentiert.
+- Für den [V2-Ablauf](corp-paired-evaluation-v2.md) mit bestehendem privatem
+  Checkpoint gilt exakt `63b43ef058c968df70f745fceb70b1a6044b8246`,
+  Node `v24.24.0` und pnpm `10.33.2`. Für einen frischen Prüflauf ist
+  auch der PR-Stand `38f4dbac19bf6a05304a0c88f744908de8a715f5` mit
+  denselben Werkzeugversionen geeignet. Das Modell bleibt eingefroren.
+- Die historischen Regeln für die Datenbildung folgen unten. Für die
+  unabhängige Prüfung gelten die V2-Regeln. Private Spielverläufe und
+  Checkpoints bleiben außerhalb von Git.
+
+Die Integration prüft fehlende Set- und Versionsangaben bei der
+Deckvorbereitung und trennt abgelehnte Vergleiche bei der Auswertung.
+Die Prüfsumme des Designs mit allen 248 Starts ist unverändert. Die
+veröffentlichten Modellparameter und Ergebnisdateien stammen weiterhin
+aus dem ursprünglichen Versuch.
+
+Auf einem sauberen `main` mit vollständiger Git-Historie lassen sich
+die Bindung der Ergebnisdaten und die Sperre einer abweichenden
+Laufzeitbasis ohne Simulation prüfen. Auf dem ursprünglichen PR-Stand
+prüft der Checkpoint-Test die Wiederverwendung des Manifests und die
+Abweisung einer manipulierten Prüfsumme.
+
+```sh
+node --import tsx --test scripts/corp-paired-training.test.mts scripts/corp-paired-evaluation-v2.test.mts
+```
 
 ## Ziel und Abgrenzung
 
@@ -10,8 +116,7 @@ Ergebnisse zweier gespielter Wege. Der bisherige Versuch zur Vorhersage des
 Siegers aus einem einzelnen Zugende ist im [Entwicklungsplan](../architecture/ai/learned-evaluation.md#planbarkeit-und-verbleibende-wertungszüge)
 dokumentiert.
 
-Der Versuch braucht ein reproduzierbares, fortsetzbares Kommando im
-Repository, native Simulationen, ein Training und einen getrennten
+Der Versuch umfasst native Simulationen, ein Training und einen getrennten
 Vergleich. Ausschließlich die experimentelle Wahl der Corporation ist
 Gegenstand des Versuchs. Reguläre KI, Runner, Karten, Engine-Regeln
 und bestehende Sicherheitsgrenzen bleiben unverändert. Ein PR dient
@@ -37,7 +142,7 @@ der Prüfung. Die Aktivierung im Spiel ist eine separate Entscheidung.
   Format `unlimited`, sieben Agendapunkte, beide Seiten `hard`.
   Den Runner mit demselben unveränderten Controller frei spielen lassen.
 
-## Versuchsaufbau
+## Ursprünglicher Versuchsaufbau
 
 1. Vor dem Pilotlauf vorhandene Einstiegspunkte prüfen.
    `scripts/corp-midgame-study.mjs` enthält Auswahl und Paarprüfung für
@@ -142,8 +247,10 @@ Wenn die Zielwerte keine unterscheidbare Information enthalten, den Befund
 ausweisen und keine Verbesserung behaupten.
 
 Auf jedem Prüfstart drei freie Partien vergleichen. A ist die obige
-Referenz, L ergänzt die lineare Schätzung und N die neuronale. Für beide
-Modelle denselben vorab definierten Einflussbereich verwenden. Die
+Referenz, B ergänzt die lineare Schätzung und C die neuronale.
+Im Trainingspaar bezeichnet B die vor dem Modelltraining gezielt
+bevorzugte Alternative. Für beide Modelle denselben vorab definierten
+Einflussbereich verwenden. Die
 Planmodule führen weiterhin ihre eigenen gebundenen Schritte aus.
 Corp-Siege, gewonnene und verlorene Siegerwechsel, unveränderte Partien,
 tatsächlich geänderte Befehle, fehlende Folgeangebote und erreichte
