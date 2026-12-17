@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildSync } from "esbuild";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   readFileSync,
@@ -29,7 +30,7 @@ type Measured = {
   outcomeHash: string;
 };
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const scripts = ["decks", "model", "native", "training"].map(
+const scripts = ["decks", "model", "native", "training", "worker"].map(
   (s) => `scripts/corp-paired-${s}.mts`,
 );
 const dirArg = process.argv[3];
@@ -111,33 +112,7 @@ function repoCompatible() {
   ]);
   return { source, node: process.version, pnpm: "10.33.2" };
 }
-function deterministicOutcome(result: Result): unknown {
-  if (result.status === "evaluation")
-    return {
-      ...result,
-      seconds: 0,
-      comparisons: result.comparisons.map((c) => ({ ...c, seconds: 0 })),
-    };
-  return { ...result, seconds: 0, counterfactualSeconds: 0 };
-}
-
-if (process.argv[2] === "worker") {
-  const { start, models } = JSON.parse(process.argv[3]!) as {
-    start: Start;
-    models?: Models;
-  };
-  const { runStart } = await import("./corp-paired-native.mts");
-  const begin = performance.now();
-  const result = runStart(start, models);
-  process.stdout.write(
-    encode({
-      result,
-      maxRssKiB: process.resourceUsage().maxRSS,
-      elapsedSeconds: (performance.now() - begin) / 1000,
-      outcomeHash: hash(deterministicOutcome(result)),
-    }),
-  );
-} else {
+{
   const command = process.argv[2];
   assert(
     [
@@ -181,27 +156,51 @@ if (process.argv[2] === "worker") {
       block: blockKey(start),
       modelsHash: models ? hash(models) : null,
     });
+    const workerDir = join(root, "workers");
+    mkdirSync(workerDir, { recursive: true, mode: 0o700 });
+    const worker = join(workerDir, `${version.source}.mjs`);
     const invoke = (start: Start, models?: Models): Measured => {
+      if (!existsSync(worker)) {
+        const bundle = buildSync({
+          absWorkingDir: repo,
+          entryPoints: ["scripts/corp-paired-worker.mts"],
+          bundle: true,
+          platform: "node",
+          target: "node24",
+          format: "esm",
+          minify: true,
+          write: false,
+        }).outputFiles[0];
+        assert(bundle, "worker:missing_bundle");
+        // Publishing via a hard link also protects against a half-written bundle.
+        const staging = mkdtempSync(join(workerDir, ".bundle-"));
+        try {
+          const sourceFile = join(staging, "worker.mjs");
+          writeFileSync(sourceFile, bundle.contents, {
+            flag: "wx",
+            mode: 0o600,
+            flush: true,
+          });
+          linkSync(sourceFile, worker);
+        } finally {
+          rmSync(staging, { recursive: true });
+        }
+      }
       const child = spawnSync(
         process.execPath,
-        [
-          "--import",
-          "tsx",
-          fileURLToPath(import.meta.url),
-          "worker",
-          JSON.stringify({ start, models }),
-        ],
+        ["--max-old-space-size=320", worker, JSON.stringify({ start, models })],
         {
           cwd: repo,
           timeout: timeoutMs,
           killSignal: "SIGKILL",
           maxBuffer: 1024 * 1024,
           encoding: "utf8",
+          stdio: ["ignore", "pipe", "inherit"],
         },
       );
       if (child.error || child.status !== 0)
         throw new Error(
-          `unsealed ${start.id}: ${child.error?.message ?? "worker exit " + child.status}\n${child.stderr}`,
+          `unsealed ${start.id}: ${child.error?.message ?? "worker exit " + (child.signal ?? child.status)}\n${child.stderr}`,
         );
       return JSON.parse(child.stdout) as Measured;
     };
@@ -227,12 +226,30 @@ if (process.argv[2] === "worker") {
     );
     const repeatPath = join(root, "pilot-repeat.json");
     if (command === "pilot") {
-      const limit = Number(process.argv[4] ?? 8);
-      assert(
-        Number.isSafeInteger(limit) && limit >= 1 && limit <= 8,
-        "pilot:limit",
-      );
-      for (const s of pilots.slice(0, limit)) perform(s);
+      const filter = process.argv[4];
+      if (filter?.startsWith("pilot-")) {
+        const chosen = pilots.find((s) => s.id === filter);
+        assert(chosen, "pilot:unknown_start");
+        perform(chosen);
+      } else {
+        const limit = Number(filter ?? 8);
+        assert(
+          Number.isSafeInteger(limit) && limit >= 1 && limit <= 8,
+          "pilot:limit",
+        );
+        const failed: string[] = [];
+        for (const s of pilots.slice(0, limit)) {
+          try {
+            perform(s);
+          } catch (e) {
+            if (!(e instanceof Error) || !e.message.startsWith("unsealed "))
+              throw e;
+            console.error(e.message);
+            failed.push(s.id);
+          }
+        }
+        assert(!failed.length, "pilot:unsealed " + failed.join(","));
+      }
     } else if (command === "repeat") {
       const confirmed = pilots
         .filter((s) => existsSync(row(s)))
