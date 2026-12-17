@@ -33,6 +33,11 @@ type CurrentTrace = NonNullable<GameState["trace"]>;
 export type EncounterPrintedEffectHost = {
   state: GameState;
   callbacks: {
+    settlePaidBreakerCountertrace?: (
+      trace: CurrentTrace,
+      successful: boolean,
+      action: LegalAction,
+    ) => void;
     addCardCounter: (
       cardId: CardInstanceId,
       counterType: CounterType,
@@ -536,6 +541,7 @@ export function applyPrintedTraceSuccessFollowups(
     legalAction: LegalAction;
     runnerLinkFallback?: number;
     extraPayload?: Record<string, unknown> | undefined;
+    effectCancelled?: boolean;
     additionalTagAmount?: number | undefined;
     deletePendingChoice?: boolean | undefined;
     programTrashChoiceResolved?: boolean | undefined;
@@ -827,6 +833,15 @@ export function applyPrintedTraceSuccessFollowups(
     ...(legalAction.payload ?? {}),
     ...payload,
   };
+  if (trace.successEffect.type === "prevent_first_paid_break") {
+    if (!host.callbacks.settlePaidBreakerCountertrace)
+      throw new Error("paid_break_countertrace_runtime_host_missing");
+    host.callbacks.settlePaidBreakerCountertrace(
+      trace,
+      successful && !options.effectCancelled,
+      legalAction,
+    );
+  }
   if (
     successful &&
     trace.successEffect.type === "add_tag_and_counter" &&

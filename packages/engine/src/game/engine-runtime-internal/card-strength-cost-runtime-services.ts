@@ -3,10 +3,7 @@ import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
-import {
-  definitionFor,
-  mustRun,
-} from "../state/card-server-lookup";
+import { definitionFor, mustRun } from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
@@ -61,6 +58,7 @@ export function createCardStrengthCostRuntimeServices(
     subroutineCount = 1,
     breakerId?: CardInstanceId,
     subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
+    subroutineIndexes?: readonly number[],
   ): BreakSubroutineCostBreakdown {
     const run = mustRun(state);
     const encounteredIceId = run.encounteredIceId;
@@ -76,6 +74,7 @@ export function createCardStrengthCostRuntimeServices(
       subroutineCount,
       breakerId,
       subroutineTypes,
+      subroutineIndexes,
     );
     const cardImplementationAdditionalCost =
       cardImplementationQuote.totalAdditionalCost;

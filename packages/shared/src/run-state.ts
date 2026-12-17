@@ -1,3 +1,4 @@
+import type { LegalAction } from "./legal-actions";
 import type {
   CardInstanceId,
   CardDefinitionId,
@@ -99,6 +100,25 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** A private paid-action receipt, never included in the run projection. */
+  paidBreakerTraceInterruption?: {
+    iceId: CardInstanceId;
+    originalAction: LegalAction;
+    indexes: number[];
+    openedAtStateVersion: number;
+    playedSource?: { cardId: CardInstanceId; definitionId: CardDefinitionId };
+  };
+  /** Once-per-run use follows the printed operation title, not a particular copy. */
+  paidBreakerTracePlayedTitles?: string[];
+  /** A successful operation trace binds a retry surcharge and mandatory ICE departure. */
+  paidBreakerTracePrevention?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    iceId: CardInstanceId;
+    preventedIndex: number;
+    retryAdditionalCreditCost: number;
+    corpActionDebt: number;
+  };
   /** A run already counted for the beginning-of-run credit sources. */
   corpRunStartCounterHandled?: true;
   /** Private queue for the Corp's one-shot opening rez choices; never projected. */

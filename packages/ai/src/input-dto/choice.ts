@@ -1,3 +1,4 @@
+import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import {
   isCardDefinitionId,
   type LegalAction,
@@ -150,6 +151,9 @@ export function sanitizeVisibleChoiceRequest(
             )
           : undefined;
       const value = sanitizePrimitive(option.value);
+      const paidBreakCountertraceQuote = sanitizePaidBreakCountertraceChoiceQuote(
+        playerViewSide, playerViewStateVersion, choice, option, run,
+      );
       let metadata = sanitizeChoiceOptionMetadata(
         option.metadata,
         ownRig,
@@ -414,6 +418,7 @@ export function sanitizeVisibleChoiceRequest(
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),
         ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
+        ...(paidBreakCountertraceQuote ? { paidBreakCountertraceQuote } : {}),
         ...(runnerDrawProjection ? { runnerDrawProjection } : {}),
         ...(drawChoiceQuote ? { corpDrawChoiceQuote: drawChoiceQuote } : {}),
         ...(runnerInstallAction ? { runnerInstallAction } : {}),

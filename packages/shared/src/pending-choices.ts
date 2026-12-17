@@ -1,3 +1,4 @@
+import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import type {
   RUNNER_RUN_START_EXPOSURE_SOURCE,
   RunnerRunStartExposureQuote,
@@ -46,6 +47,7 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
 export type ChoicePresentationKey =
+  | "paid_break_countertrace"
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
@@ -242,6 +244,7 @@ export type ChoiceOption = {
   value?: string | number | boolean;
   selectable?: boolean;
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
+  paidBreakCountertraceQuote?: PaidBreakCountertraceChoiceQuote;
   metadata?: {
     /** Current HQ-discard reward if this option belongs to the selected batch.
      * Nonadditive: the batch receives the maximum once. Choice/source/version

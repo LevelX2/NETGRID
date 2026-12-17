@@ -248,6 +248,14 @@ export function canPlayCorpOperation(
   host: CorpOperationResolutionHost,
   definition: CardDefinition,
 ): boolean {
+  if (
+    cardImplementationForDefinitionId(
+      definition.id,
+    )?.runEncounterInterventions?.some(
+      (intervention) => intervention.kind === "paid_break_prevention_trace",
+    )
+  )
+    return false;
   if (hasPrintedCostOnPlayCardImplementation(definition))
     return (
       host.state.corp.clicks >=

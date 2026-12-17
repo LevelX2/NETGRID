@@ -15,6 +15,7 @@ Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 | CM-R003 | 1040 | `chrysalid_matrix_cm-r003` | Unendlicher Spaß / Infinity Jest | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r003.png) |
 | CM-C024 | 1024 | `chrysalid_matrix_cm-c024` | Sprachbox / Voicemail | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c024.png) |
 | CM-C019 | 1019 | `chrysalid_matrix_cm-c019` | Deus ex Machina / Deus Ex Machina | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c019.png) |
+| CM-C037 | 1037 | `chrysalid_matrix_cm-c037` | Gezielte Spannungsspitze / Selective Power Spike | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c037.png) |
 
 CM-R003: Der Begegnungsabzug von zwei Stärke endet mit der Begegnung. Die
 Kostenquote zählt verschiedene installierte Icebreaker-Titel, nicht die
@@ -59,3 +60,22 @@ passender Breaker installiert ist, und X=3 bei einem sichtbaren
 Codecracker. Die Restzugchancen wurden unabhängig aus (2/3)^X bestimmt.
 Das vorübergehende Abschalten des Würfel-Runendes wurde erkannt und
 zurückgenommen.
+
+CM-C037: Die Korp erhält erst nach der Zahlung ein optionales Angebot;
+das Spiel der Operation verbraucht in diesem Run die Gelegenheit.
+Der Trace basiert auf dem Doppelten der aktuellen ICE-Stärke. Bei
+Erfolg wird nur die erste gebundene Subroutine nicht gebrochen und
+kostet beim nächsten Versuch vier zusätzliche Credits. Am Ende der
+Begegnung folgen Aktionsschuld und unverhinderbarer Trash. Die
+Native-Korp-Entscheidung wurde mit knappem oder großem Runner-Budget
+ausgeführt. Der isolierte Faktorfehler 1 statt 2 ließ den Stärketest rot
+werden und wurde zurückgenommen. Die Spielerdaten der Gegenseite geben
+keine HQ-Optionen oder verdeckten Kennungen aus; die sichtbare, optionale
+Reaktionspause kann das Vorhandensein einer Reaktion erkennen lassen.
+
+Die gemeinsame Probe CM-R003/CM-C037 benutzt Kristallwall (gedruckt 3
+Stärke), reduziert auf 1. Der Trace liegt deshalb bei 2. Zwerg kostet
+1, Unendlicher Spaß addiert 2, die Operation beim Wiederholen weitere
+4 Credits: zuerst 3, danach 7. Die native Runner-KI bricht bei 7
+Restcredits und nimmt bei 6 eine andere legale Aktion. Der Korp-Trash
+tritt in beiden Fällen ein und das Replay ergibt denselben StateHash.

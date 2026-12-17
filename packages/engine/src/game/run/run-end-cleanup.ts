@@ -83,7 +83,11 @@ export function handleRunEndCleanup(
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)
-    cleanupEncounterIceStrength(host.state, legalAction);
+    cleanupEncounterIceStrength(
+      host.state,
+      legalAction,
+      host.cleanup.trashEncounteredCorpIceForCountertrace,
+    );
   if (!resumeAfterTag && run)
     finishCounterReserveEncounter(
       host.state,

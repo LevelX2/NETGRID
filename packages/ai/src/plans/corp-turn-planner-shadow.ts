@@ -3496,6 +3496,8 @@ function planBoundCorpDefenseChoices(
         (s.phase === "resolve_subroutine_mode" &&
           (s.choiceResolution?.kind === "subroutine_mode" ||
             s.choiceResolution?.kind === "corp_paid_run_subroutine")) ||
+        (s.phase === "resolve_paid_break_countertrace" &&
+          s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
         (s.phase === "resolve_archives_root_rez" &&

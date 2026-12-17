@@ -1074,10 +1074,11 @@ export function configureFlowRuntimeBootstrap() {
               ...rezAction.payload,
             };
           },
-          resumePaidRunnerBreakerAction: (state, legalAction) =>
+          resumePaidRunnerBreakerAction: (state, legalAction, countertrace) =>
             resumePaidRunnerBreakerAction(
               runtimePorts.runnerBreakerActionExecutionHost(state),
               legalAction,
+              countertrace,
             ),
           installedRevealHelperCount: (state) =>
             runtimePorts.v1915InstalledRevealHelperIds(state).length,

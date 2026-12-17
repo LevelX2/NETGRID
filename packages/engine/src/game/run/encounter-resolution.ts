@@ -33,6 +33,7 @@ export type EncounterResolutionHost = {
   callbacks?: {
     applyRunnerForgoNextAction?: () => void;
     trashRunnerInstalledProgram?: (cardId: CardInstanceId) => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
   };
 };
 
@@ -643,7 +644,11 @@ export function cleanupEncounterDurationMarkers(
   legalAction?: LegalAction,
 ): void {
   const run = mustRun(host.state);
-  cleanupEncounterIceStrength(host.state, legalAction);
+  cleanupEncounterIceStrength(
+    host.state,
+    legalAction,
+    host.callbacks?.trashEncounteredCorpIceForCountertrace,
+  );
   delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(

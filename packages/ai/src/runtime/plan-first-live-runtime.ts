@@ -1,3 +1,4 @@
+import { resolveCorpPaidBreakCountertraceBid } from "../corp/defense/paid-break-countertrace";
 import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
 import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
@@ -221,6 +222,7 @@ export function choosePlanFirstLiveAction(
       resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
+      resolveCorpPaidBreakCountertraceBid(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,

@@ -498,6 +498,16 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
+    case "paid_break_countertrace":
+      if (option.id === "decline") return actionPresentationText(locale, "choicePass");
+      if (option.paidBreakCountertraceQuote && cardTitle)
+        return actionPresentationText(locale, "choicePaidBreakCountertracePlay", {
+          card: cardTitle,
+          position: Number(metadata?.amount),
+          trace: option.paidBreakCountertraceQuote.traceLimit,
+          credits: option.paidBreakCountertraceQuote.playCredits,
+        });
+      return undefined;
     case "printed_subroutine_mode":
       if (optionPresentation(option) === "normal")
         return actionPresentationText(locale, "choicePrintedNormalMode");

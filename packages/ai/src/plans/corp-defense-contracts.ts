@@ -47,6 +47,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_breaker_counter"
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
+    | "resolve_paid_break_countertrace"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
     | "resolve_strength_counter_transfer"
@@ -207,6 +208,20 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceDefinitionId: number;
         subroutineIndex: number;
         selectedOptionId: "pay" | "decline";
+      }
+    | {
+        kind: "paid_break_countertrace";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        iceId: string;
+        selectedOptionId: string;
+        played?: {
+          sourceDefinitionId: number;
+          bidCredits: number;
+          traceLimit: number;
+          traceProfile: import("@netgrid/shared").TraceRulesProfile;
+        };
       }
     | {
         kind: "subroutine_mode";

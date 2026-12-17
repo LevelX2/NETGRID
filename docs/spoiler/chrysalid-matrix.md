@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 48 registriert · 26 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 49 registriert · 25 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 27 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 28 von 37 Karten registriert
 
 ### Agenda
 
@@ -393,7 +393,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C037 · Gezielte Spannungsspitze / Selective Power Spike
 
-**Operation – Gray Ops** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 1
+**Operation – Gray Ops** · Spielkosten 0 · Common · [ID 1037](../../packages/cards/src/specs/chrysalid-matrix/cm_c037_selective-power-spike.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 5 · Zeile 1 · Spalte 1
 
 **DE** Spiele diese Karte nicht als Aktion. Spiele sie stattdessen, wenn der Runner für den Einsatz eines Icebreakers zahlt, um mindestens eine Subroutine des ICE zu brechen, dem er gerade begegnet. In diesem Run darf noch keine andere Gezielte Spannungsspitze gespielt worden sein.<br>
 Trace X – Verhindere bei Erfolg, dass die erste dieser Subroutinen gebrochen wird. Der Runner darf erneut versuchen, sie zu brechen, muss dafür aber zusätzlich zu allen anderen Kosten [4] zahlen. X ist die doppelte Stärke des ICE, dem der Runner begegnet. War der Trace erfolgreich, verzichte nach der Begegnung auf deine nächste Aktion und trashe dieses ICE. Dieser Trash kann nicht verhindert werden.

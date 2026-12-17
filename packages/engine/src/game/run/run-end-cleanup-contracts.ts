@@ -201,6 +201,7 @@ export type RunEndCleanupHost = {
   };
   cleanup: {
     cleanupEmptyRemotes: () => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
     resolveRunnerInstalledProgramTrash: (
       cardId: CardInstanceId,
       source: string,

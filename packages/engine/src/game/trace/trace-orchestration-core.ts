@@ -158,6 +158,7 @@ export type TraceOrchestrationHost = {
       legalAction: LegalAction;
       runnerLinkFallback?: number;
       extraPayload?: Record<string, unknown> | undefined;
+      effectCancelled?: boolean;
       additionalTagAmount?: number | undefined;
       deletePendingChoice?: boolean | undefined;
     }) => TraceSuccessFollowupResult;
@@ -224,6 +225,9 @@ export function startTraceFromOperation(
     traceId,
     sourceCardInstanceId,
     sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
+    ...(successEffect.type === "prevent_first_paid_break" && state.run
+      ? { sourceRunId: state.run.runId }
+      : {}),
     traceRulesProfile: rules.profile,
     traceLimit,
     effectiveTraceLimit: traceLimit,
@@ -1875,6 +1879,23 @@ function resolveTraceSuccessCancelChoice(
     : 0;
   if (badPublicityAdded > 0) host.state.corp.badPublicity += badPublicityAdded;
   delete host.state.pendingChoice;
+  if (trace.successEffect.type === "prevent_first_paid_break") {
+    host.run.applyPrintedTraceSuccessFollowups({
+      trace: { ...trace, status: "post_bid_link" },
+      traceStep: "post_bid_link",
+      effectCancelled: true,
+      legalAction,
+      runnerLinkFallback: calculateRunnerLink(host),
+      extraPayload: { traceEffectCanceled: true },
+    });
+    if (badPublicityAdded > 0)
+      legalAction.payload = {
+        ...legalAction.payload,
+        badPublicityAdded,
+        corpBadPublicityAfter: host.state.corp.badPublicity,
+      };
+    return;
+  }
   delete host.state.trace;
   if (trace.returnTimingPoint && trace.returnActiveSide && trace.returnPhase) {
     host.state.timingPoint = trace.returnTimingPoint;

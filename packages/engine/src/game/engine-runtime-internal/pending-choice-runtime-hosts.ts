@@ -1,4 +1,7 @@
 import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
+import { resolvePaidBreakerCountertraceChoice } from "../run/paid-break-countertrace";
+import { startTraceFromOperation } from "../trace/trace-orchestration-core";
+import { resumePaidRunnerBreakerAction } from "../run/runner-breaker-action-execution";
 import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
 import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
 import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
@@ -1361,6 +1364,32 @@ export function createPendingChoiceRuntimeHosts(
             deps.runEndCleanupHost(state),
             legalAction,
             playerAction,
+          ),
+        resolvePaidBreakerCountertraceChoice: (
+          state,
+          legalAction,
+          playerAction,
+        ) =>
+          resolvePaidBreakerCountertraceChoice(
+            state,
+            legalAction,
+            playerAction,
+            (source, base) =>
+              startTraceFromOperation(
+                deps.traceOrchestrationHost(state),
+                source,
+                base,
+                legalAction,
+                { type: "prevent_first_paid_break" },
+              ),
+            (paid, prevented) =>
+              resumePaidRunnerBreakerAction(
+                deps.runnerBreakerActionExecutionHost(state),
+                paid,
+                prevented !== undefined
+                  ? { preventedSubroutineIndex: prevented }
+                  : {},
+              ),
           ),
         resolveAardvarkInterceptionChoice: (state, legalAction, playerAction) =>
           deps.resolveAardvarkInterceptionChoice(

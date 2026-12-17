@@ -1,3 +1,4 @@
+import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
 import {
   matchedCorpDiscardSource,
   matchedRunnerDiscardSource,
@@ -36,6 +37,7 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
+  if (context.input.playerView.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE) return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&

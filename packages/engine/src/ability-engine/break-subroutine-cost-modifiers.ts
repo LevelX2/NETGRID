@@ -39,6 +39,36 @@ export type BreakSubroutineCostModifierQuote = {
   amount: number;
 };
 
+/** The first prevented index carries its own per-attempt price. Unlike a
+ * normal Icebreaker activation, a normally free finishing break still pays it. */
+export function quotePreventedPaidBreakRetry(
+  state: GameState,
+  iceId: CardInstanceId,
+  subroutineIndexes: readonly number[],
+): BreakSubroutineCostModifierQuote | undefined {
+  const prevention = state.run?.paidBreakerTracePrevention;
+  if (
+    state.run?.encounteredIceId !== iceId ||
+    prevention?.iceId !== iceId ||
+    !subroutineIndexes.includes(prevention.preventedIndex) ||
+    prevention.retryAdditionalCreditCost === 0
+  )
+    return undefined;
+  const source = cardDefinitionForInstance(state, prevention.sourceCardId);
+  if (
+    source.id !== prevention.sourceDefinitionId ||
+    !Number.isSafeInteger(prevention.retryAdditionalCreditCost) ||
+    prevention.retryAdditionalCreditCost < 0
+  )
+    throw new Error("paid_break_countertrace_surcharge_source_changed");
+  return {
+    sourceCardInstanceId: prevention.sourceCardId,
+    sourceDefinitionId: source.id,
+    sourceTitle: source.title,
+    amount: prevention.retryAdditionalCreditCost,
+  };
+}
+
 export type BreakSubroutineCostQuote = {
   subroutineCount: number;
   perSubroutineAdditionalCost: number;
@@ -112,6 +142,7 @@ export function quoteBreakSubroutineCostModifiers(
   subroutineCount = 1,
   breakerId?: CardInstanceId,
   subroutineTypes: readonly SubroutineType[] = [],
+  subroutineIndexes: readonly number[] = [],
 ): BreakSubroutineCostQuote {
   const safeSubroutineCount = Math.max(1, Math.floor(subroutineCount));
   const iceDefinition = cardDefinitionForInstance(state, iceId);
@@ -262,6 +293,12 @@ export function quoteBreakSubroutineCostModifiers(
       });
     }
   }
+  const preventionCost = quotePreventedPaidBreakRetry(
+    state,
+    iceId,
+    subroutineIndexes,
+  );
+  if (preventionCost) selectedModifiers.push(preventionCost);
   modifiers.sort((left, right) =>
     `${left.sourceDefinitionId}:${left.sourceCardInstanceId}`.localeCompare(
       `${right.sourceDefinitionId}:${right.sourceCardInstanceId}`,

@@ -12,6 +12,12 @@ export function deriveConditions(
 ): NonNullable<AiCardHint["conditions"]> {
   const engine = entry.planning.engine;
   const conditions: NonNullable<AiCardHint["conditions"]> = [];
+  if (engine.runEncounterInterventions?.some((effect) => effect.kind === "paid_break_prevention_trace"))
+    conditions.push(
+      { kind: "requires_encounter" },
+      { kind: "requires_trace_success" },
+    );
+
   if (
     engine.abilities?.some(
       (ability) => ability.condition?.kind === "source_has_hosted_credits",
