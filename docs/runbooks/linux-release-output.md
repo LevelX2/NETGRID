@@ -98,7 +98,18 @@ unter `card-images/` und lokalisierte deutsche Bilder unter
 ## Dauerbetrieb auf dem Ubuntu-VPS
 
 Die gemeinsame Adresse für Administrator und Spieler lautet
-[https://vmd216724.contaboserver.net/](https://vmd216724.contaboserver.net/).
+[https://netgrid-game.de/](https://netgrid-game.de/).
+Für die Hauptadresse und `www.netgrid-game.de` gilt das gemeinsame
+Zertifikat `netgrid-game.de`. Das eigene Zertifikat für
+`vmd216724.contaboserver.net` weiter erneuern. Beide Nebenadressen
+leiten HTTPS-Aufrufe per GET und HEAD mit 302 auf die Hauptadresse
+weiter. Pfad und Abfrage bleiben erhalten. Für alte Einladungen die
+Weiterleitung ohne eigenes Fragment belassen, damit der Browser
+`#invite=…` übernimmt. Nach dem Wechsel ist eine neue Anmeldung nötig.
+Beide NETGRID-Dienste verwenden ausschließlich die Hauptadresse als Origin.
+Bei einer Neuinstallation vor dem Aktivieren der vollständigen Vorlage
+beide Zertifikate über den HTTP-Webroot bereitstellen.
+
 Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
 Der frühere Windows-Starter und der lokale Vertrauenseintrag für
 `127.0.0.1` wurden entfernt. Die Spielersicherung verwendet den SSH-Agent
@@ -113,7 +124,7 @@ Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 | netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
 
 Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
-für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://vmd216724.contaboserver.net`.
+für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
 Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
@@ -153,8 +164,12 @@ einer Erneuerung neu. Für die Funktionsprüfung
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
 Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
-schreibgeschützt in `images-11717` und für Maintenance Window und Repeat
-Intrusion Patterns in `images-11793`. Die Laufzeitdaten unter
+schreibgeschützt in `images-11717`, für Maintenance Window in `images-11793`
+und für Chrysalid Matrix und Repeat Intrusion Patterns in `images-12011`.
+Bei Rückkehr zu Build `11822` die Bildlinks für Chrysalid Matrix auf
+`images-11717/data/local-assets/card-images/generated-chrysalid-matrix` und für
+Repeat Intrusion Patterns auf `images-11793/generated-repeat-intrusion-patterns`
+unter `/opt/netgrid` zurückstellen. Die Laufzeitdaten unter
 `/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
 erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 `/etc/netgrid/server.env`. Ein Update muss die Laufzeitdaten und
@@ -163,9 +178,9 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
-Der öffentliche Stand ist Build `11821` aus `3c3ffed61`. Anmeldeseite und
-nginx-Konfiguration entsprechen weiterhin `/opt/netgrid/private-access-11793`.
-Das vorherige Paket `11815` aus `e4964a14c` liegt als Rückkehrversion bereit.
+Der öffentliche Stand ist Build `12011` aus `fb59cf313`. Die Anmeldeseite
+liegt unter `/opt/netgrid/private-access/`. nginx verwendet `/etc/netgrid/nginx.conf`.
+Das vorherige Paket `11822` aus `b80bede94` liegt als Rückkehrversion bereit.
 Beide Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
 Im isolierten Test als Gastgeber unter „Spiel“ die Lobby einklappen.
 Die kompakte Zeile enthält „Gegen KI spielen“. Die Angabe zur Seitenwahl
@@ -235,7 +250,7 @@ systemctl is-enabled nginx netgrid-web netgrid-server
 systemctl is-active nginx netgrid-web netgrid-server
 sudo nginx -t -c /etc/netgrid/nginx.conf
 sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
-curl -fsS https://vmd216724.contaboserver.net/ -o /dev/null
+curl -fsS https://netgrid-game.de/ -o /dev/null
 sudo certbot certificates
 ss -ltn
 ```
