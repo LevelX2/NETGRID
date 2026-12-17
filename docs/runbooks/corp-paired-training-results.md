@@ -168,3 +168,12 @@ Blockprüfsumme
 Alle 60 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Block 4 läuft; die Beobachtungen sind keine
 vergleichende Spielstärkeevaluation.
+
+Vierter vollständiger Block: Stand **80 von 200** Trainingsstarts,
+151 nativ gespielte, replay-geprüfte Partien, 71 gültige Paare und
+9 Starts ohne geeignete Alternative. Zehn Paare wechselten den Sieger,
+vier zugunsten und sechs zulasten der Corp. Block 4 brachte 39 Partien
+und 19 Paare; kumulierte Workerzeit rund 35½ Minuten, Blockprüfsumme
+`e808454ed3bb4d2b890d43b536ef7a349f8d68010b074b0965c5c7b3dceca354`.
+Alle 80 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Block 5 läuft; Modellfit und unabhängige Prüfung stehen aus.
