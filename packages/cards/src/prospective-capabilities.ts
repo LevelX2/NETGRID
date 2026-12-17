@@ -74,6 +74,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   fortRunWindows: "requires_engine_quote",
   hardwareDeck: "statically_compilable",
   hiddenReplacementLongtail: "requires_engine_quote",
+  orderedRunnerProgramHost: "requires_engine_quote",
   hostedProgramCapacity: "statically_compilable",
   hostedProgramModifiers: "statically_compilable",
   iceEncounter: "requires_engine_quote",

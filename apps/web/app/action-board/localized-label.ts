@@ -234,6 +234,12 @@ export function localizedActionButtonLabel(
     case "draw_card":
       return actionPresentationText(locale, "actionDrawCard");
     case "activated_card_ability":
+      if (
+        action.payload?.cardImplementationEffectKind ===
+        "rotate_ordered_runner_program_host"
+      )
+        return actionPresentationText(locale, "actionRotateOrderedProgram");
+      return named("actionUseNamedCardAbility", "actionUseCardAbility");
     case "trigger_ability":
       return named("actionUseNamedCardAbility", "actionUseCardAbility");
     case "install_card":

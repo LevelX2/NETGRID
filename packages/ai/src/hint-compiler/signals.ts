@@ -18,6 +18,10 @@ export function derivedFunctionSignals(
 ): string[] {
   const engine = entry.planning.engine;
   const signals = new Set<string>();
+  if (engine.orderedRunnerProgramHost) {
+    signals.add("rig.ordered_runner_program_host");
+    signals.add("risk.program_upkeep_rotation");
+  }
   if (engine.runnerDamageDeferral) {
     signals.add("defense.damage_deferral");
     signals.add("risk.deferred_turn_end_damage");

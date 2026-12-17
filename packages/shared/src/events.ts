@@ -50,6 +50,7 @@ export type ResolvedGameEffectKind =
   | "bad_publicity"
   | "damage"
   | "damage_pending"
+  | "ordered_runner_program_host"
   | "add_hosted_credits"
   | "take_hosted_credits"
   | "trash_source_when_empty"

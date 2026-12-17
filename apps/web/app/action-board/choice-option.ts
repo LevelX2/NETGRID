@@ -123,6 +123,23 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "unique_cleanup":
       return uniqueCleanupOption(data);
+    case "runner_ordered_program_upkeep": {
+      const id = option.metadata?.targetDefinitionId;
+      if (!id) return undefined;
+      const program = requirePublicCardTitle(
+        id,
+        cardPresentationsById,
+        normalizedLocale,
+      );
+      return option.id === "keep"
+        ? actionPresentationText(locale, "choiceOrderedProgramKeep", {
+            program,
+            credits: option.metadata?.creditCost ?? 0,
+          })
+        : actionPresentationText(locale, "choiceOrderedProgramRotate", {
+            program,
+          });
+    }
     case "runner_hardware_reserve_roll":
       if (option.value === "roll")
         return actionPresentationText(locale, "choiceHardwareReserveRoll");

@@ -107,6 +107,7 @@ const FAMILIES = {
   multiSubtypeIcePass: "local",
   icebreakerAbilities: "local",
   icebreakerCreditSourceRestriction: "local",
+  orderedRunnerProgramHost: "local",
   hostedProgramCapacity: "local",
   hostedProgramModifiers: "global",
   maintenance: "global",

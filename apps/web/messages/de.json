@@ -1931,6 +1931,9 @@
     "hosted": {
       "sparePartsFor": "Ersatzteile für {host}",
       "spareParts": "{count, plural, one {Ersatzteil} other {Ersatzteile}}",
+      "orderedProgramList": "Programmreihenfolge",
+      "orderedProgramActive": "{program} (aktiv)",
+      "orderedProgramInactive": "{program} (außer Spiel)",
       "runnerHost": "Runner-Host",
       "ariaLabel": "Auf {host} gehostete Programme",
       "badge": "Gehostet"
@@ -2819,6 +2822,13 @@
       }
     },
     "details": {
+      "orderedProgramInstalled": "{source}: {program} wurde oben installiert und ist jetzt aktiv.",
+      "orderedProgramPaidRotation": "{source}: Für {credits} Credits rotiert {prior} nach unten. {program} ist aktiv.",
+      "orderedProgramUpkeepRotated": "{source}: {prior} rotiert ohne Zahlung nach unten. {program} ist aktiv.",
+      "orderedProgramUpkeepForced": "{source}: Ohne bezahlbare Wartung rotiert {prior} nach unten. {program} ist aktiv.",
+      "orderedProgramUpkeepPaid": "{source}: {credits} Credits gezahlt. {program} bleibt aktiv.",
+      "orderedProgramUpkeepOpened": "{source}: {prior} für {credits} Credits behalten oder zu {program} wechseln.",
+      "orderedProgramTrashed": "{source} verlässt das Spiel. {program} wurde getrasht.",
       "deferredRunnerDamage": "{source} verhindert {amount} {damageType, select, net {Netzwerkschaden} meat {körperlichen Schaden} core {Hirnschaden} other {Schaden}} jetzt und stundet ihn bis zum Zugende.",
       "deferredRunnerDamageDue": "Zugende: {source} verursacht aus der Stundung {amount} {damageType, select, net {Netzwerkschaden} meat {körperlichen Schaden} core {Hirnschaden} other {Schaden}}.",
       "deferredRunnerDamageSettled": "{damageType, select, net {Netzwerkschaden} meat {Körperlicher Schaden} core {Hirnschaden} other {Schaden}} aus {source}: Der Runner erleidet tatsächlich {amount}.",

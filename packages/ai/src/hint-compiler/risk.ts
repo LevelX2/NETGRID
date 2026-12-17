@@ -43,6 +43,8 @@ export function deriveRiskTags(
     }
   if (isSimpleBreaker(entry)) risks.push("encounter");
   if (entry.facts.type === "hardware") risks.push("install_runner");
+  if (entry.planning.engine.orderedRunnerProgramHost)
+    risks.push("ordered_program_rotation");
   if (entry.planning.engine.runnerDamageDeferral)
     risks.push("turn_end_damage_repayment");
   if (

@@ -4,6 +4,7 @@ import {
   type RunnerEncounterActionHost,
 } from "../run/encounter-actions";
 import { resolveStrengthBoundBypass } from "../run/strength-bound-bypass";
+import { resolvePaidOrderedProgramRotation } from "../turn/runner-ordered-program-host";
 import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
 import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
@@ -133,7 +134,10 @@ export type PerformActionExecutionDependencies = {
     ) => CreditEconomyExecutionHost;
   };
   abilities: {
-    executeInstalledArchivesRecovery?: (state: GameState, action: LegalAction) => boolean;
+    executeInstalledArchivesRecovery?: (
+      state: GameState,
+      action: LegalAction,
+    ) => boolean;
     triggerAbilityExecutionHost: (
       state: GameState,
     ) => TriggerAbilityExecutionHost;
@@ -230,7 +234,13 @@ export function createPerformActionExecutorFromDependencies(
     },
     abilities: {
       handleTriggerAbilityExecution: (legalAction) => {
-        if (dependencies.abilities.executeInstalledArchivesRecovery?.(state, legalAction)) return;
+        if (
+          dependencies.abilities.executeInstalledArchivesRecovery?.(
+            state,
+            legalAction,
+          )
+        )
+          return;
         handleTriggerAbilityExecution(
           dependencies.abilities.triggerAbilityExecutionHost(state),
           legalAction,
@@ -239,6 +249,7 @@ export function createPerformActionExecutorFromDependencies(
     },
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
+        if (resolvePaidOrderedProgramRotation(state, legalAction)) return;
         if (executeRunnerSparePartMemory(state, legalAction)) return;
         if (executeRunnerReserveTrade(state, legalAction)) return;
         if (

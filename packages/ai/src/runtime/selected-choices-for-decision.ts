@@ -1,4 +1,5 @@
 import { SCORED_AGENDA_HOST_OPERATIONS, boundScoredAgendaOperationHostingChoices } from "../corp/score/score-host-operations";
+import { chooseOrderedProgramUpkeep } from "../runner/hand-development/ordered-program-upkeep";
 import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
@@ -577,6 +578,23 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (choice.source === "runner_start.ordered_program_upkeep") {
+    const option = chooseOrderedProgramUpkeep(input, selectableOptions);
+    if (!option)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Ordered-program upkeep lacks its exact public program and cost binding.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [option],
+      "runner_ordered_program_upkeep",
+    );
+  }
   if (
     input.side === "runner" &&
     choice.source === "runner_start.hardware_reserve_roll"
@@ -2178,7 +2196,8 @@ export function selectedChoicesForDecision(
     return resolved(selectedCorpMulticompileOptions(input, action, currentPortfolio), "corp_paid_multicompile");
   if (
     input.side === "corp" &&
-    (choice.source === "corp.root_support_install" || choice.source === "corp.root_support_rez")
+    (choice.source === "corp.root_support_install" ||
+      choice.source === "corp.root_support_rez")
   )
     return resolved(
       selectedCorpSysopRootSupportOptions(input, action, currentPortfolio),

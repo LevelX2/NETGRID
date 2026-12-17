@@ -1,3 +1,4 @@
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
@@ -26,6 +27,8 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  const orderedProgram = chronicleOrderedProgramHostOutcome(effect, t, catalog);
+  if (orderedProgram) return { title: orderedProgram, category: "card" };
   if (
     base.visibility === "public" &&
     effect.kind === "gain_credits" &&

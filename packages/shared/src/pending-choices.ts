@@ -76,6 +76,7 @@ export type ChoicePresentationKey =
   | "random_fort_or_jack_out"
   | "bad_publicity_trade_amount"
   | "runner_hardware_reserve_roll"
+  | "runner_ordered_program_upkeep"
   | "runner_uninstall_two_programs"
   | "runner_reserved_program_search"
   | "runner_temporary_connection_search"

@@ -1,1 +1,2 @@
-import "../../../../../tests/chrysalid-matrix/surge-suppressor/engine.test";
+import { registerSurgeSuppressorEngineRegressions } from "../../../../../tests/chrysalid-matrix/surge-suppressor/native-engine-regressions";
+registerSurgeSuppressorEngineRegressions();

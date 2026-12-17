@@ -1367,7 +1367,24 @@ export function visibleRunnerRigCardForViewer(
   viewer: Side,
 ): VisibleCard {
   if (viewer !== "corp" || !isConcealedRunnerResource(state, id))
-    return visibleKnownCardWithReferenceViewer(state, id, viewer);
+    return {
+      ...visibleKnownCardWithReferenceViewer(state, id, viewer),
+      ...(state.cardInstances[id]?.orderedHostedProgramIds?.length
+        ? {
+            orderedHostedPrograms: state.cardInstances[
+              id
+            ]!.orderedHostedProgramIds!.map((cardId, index) => {
+              const definition = definitionFor(state, cardId);
+              return {
+                instanceId: cardId,
+                definitionId: definition.id,
+                title: definition.title,
+                inPlay: index === 0,
+              };
+            }),
+          }
+        : {}),
+    };
   const instance = mustInstance(state.cardInstances, id);
   return {
     instanceId: hiddenRunnerResourceSlotId(state, id),
@@ -1628,14 +1645,15 @@ export function visibleSpecialZones(
   viewer: Side,
 ): NonNullable<PlayerView["specialZones"]> {
   const zones = state.specialZones ?? { setAside: [], removedFromGame: [] };
+  const setAside = zones.setAside.filter(
+    (id) => !state.cardInstances[id]?.inactiveOrderedProgramHost,
+  );
   return {
-    setAside: zones.setAside.map((id) =>
-      visibleSpecialZoneCard(state, id, viewer),
-    ),
+    setAside: setAside.map((id) => visibleSpecialZoneCard(state, id, viewer)),
     removedFromGame: zones.removedFromGame.map((id) =>
       visibleSpecialZoneCard(state, id, viewer),
     ),
-    setAsideCount: zones.setAside.length,
+    setAsideCount: setAside.length,
     removedFromGameCount: zones.removedFromGame.length,
   };
 }
