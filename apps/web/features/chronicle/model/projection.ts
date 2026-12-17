@@ -252,6 +252,9 @@ export function shouldSuppressChronicleEventItem(
     return false;
   if (
     typeof payload.automaticDamagePrevention === "string" ||
+    typeof payload.tagShieldWindowDefinitionId === "number" ||
+    typeof payload.tagShieldDefinitionId === "number" ||
+    typeof payload.damagePreventionCostSourceDefinitionId === "number" ||
     typeof payload.scoredRunStartTollStatus === "string" ||
     typeof payload.corpHardwareDamageStage === "string" ||
     typeof payload.runnerRunQuotaStage === "string" ||

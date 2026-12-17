@@ -1,5 +1,7 @@
 import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
+import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
+import { selectedAutomaticTagAvoidanceCounterpayment } from "./automatic-tag-avoidance-choice";
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
@@ -2167,7 +2169,12 @@ export function selectedChoicesForDecision(
     );
   if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
     return resolved(
-      boundCorpPaidBreakCountertraceOption(input, action, choice, currentPortfolio),
+      boundCorpPaidBreakCountertraceOption(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
       "corp_paid_break_countertrace",
     );
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
@@ -2635,6 +2642,18 @@ export function selectedChoicesForDecision(
       "runner_draw_tax",
     );
   }
+  if (input.side === "corp" && choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
+    return resolved(
+      [
+        selectedAutomaticTagAvoidanceCounterpayment(
+          input,
+          action,
+          choice,
+          selectableOptions,
+        ),
+      ],
+      "corp_automatic_tag_avoidance_counterpayment",
+    );
   if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
     const selectedOptionId =
       selectableOptions.find((option) => option.id.startsWith("rez_"))?.id ??

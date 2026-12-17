@@ -39,6 +39,7 @@ import type {
   CardSelfStealCostImplementation,
   CardSuccessfulRunFollowupImplementation,
   CardTagPreventionSourceImplementation,
+  CardAutomaticTagAvoidanceImplementation,
   CardTrashPreventionSourceImplementation,
   CardUniqueDirectLongtailImplementation,
   CardVariableRezImplementation,
@@ -430,6 +431,7 @@ export type CardMechanicalDefinition = {
   };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];
+  automaticTagAvoidance?: CardAutomaticTagAvoidanceImplementation;
   tagPreventionSources?: readonly CardTagPreventionSourceImplementation[];
   trashPreventionSources?: readonly CardTrashPreventionSourceImplementation[];
   successfulRunFollowups?: readonly CardSuccessfulRunFollowupImplementation[];
@@ -561,6 +563,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerUtilityLongtail"
   | "scoredAgenda"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "uniqueDirectLongtail"
@@ -636,6 +639,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerDamageDeferral"
     | "damagePreventionSources"
     | "flatlineReplacementSources"
+    | "automaticTagAvoidance"
     | "tagPreventionSources"
     | "trashPreventionSources"
     | "runEncounterInterventions"

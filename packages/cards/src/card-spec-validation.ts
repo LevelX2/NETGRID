@@ -162,6 +162,7 @@ const ENGINE_KEY_LIST = [
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "unique",
@@ -300,6 +301,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "scoredAgenda",
   "selfRezWindows",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "uniqueDirectLongtail",
@@ -395,6 +397,32 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const engine = closedObject(root.engine, ENGINE_KEYS, "$cardSpec.engine");
   if (engine.schemaVersion !== "card-mechanical-spec-v1")
     invalid("$cardSpec.engine.schemaVersion", "invalid version");
+  if (engine.automaticTagAvoidance !== undefined) {
+    const path = "$cardSpec.engine.automaticTagAvoidance";
+    const rule = closedObject(
+      engine.automaticTagAvoidance,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "corpCostPerTag",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "hardware" ||
+      rule.kind !== "automatic_tag_avoidance" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.corpCostPerTag) ||
+      Number(rule.corpCostPerTag) < 1
+    )
+      invalid(
+        path,
+        "requires public Runner hardware avoidance with a positive Corp price per tag",
+      );
+  }
   const characteristics = closedObject(
     engine.characteristics,
     CHARACTERISTIC_KEYS,

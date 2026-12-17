@@ -8,6 +8,7 @@ import {
 } from "../public-card-presentation";
 import {
   type CardDefinitionId,
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   readInstalledBreakerCounterSource,
 } from "@netgrid/shared";
 import {
@@ -34,6 +35,14 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
+    return actionPresentationText(locale, "choicePromptTagShield", {
+      card: requirePublicCardTitle(
+        choice.sourceCardDefinitionId!,
+        cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
+      ),
+    });
   if (choice.source === "runner_end.rez_temporarily_derezzed_ice") {
     const option = choice.options[0];
     const target = option?.metadata;
@@ -473,7 +482,10 @@ export function choicePromptPresentationLabel(
         { amount: encounterAugmentationAmount(choice) },
       );
     case "paid_break_countertrace":
-      return actionPresentationText(locale, "choicePromptPaidBreakCountertrace");
+      return actionPresentationText(
+        locale,
+        "choicePromptPaidBreakCountertrace",
+      );
     case "printed_subroutine_mode":
       return actionPresentationText(
         locale,

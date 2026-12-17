@@ -259,6 +259,7 @@ export type {
 } from "./pending-choices";
 export {
   SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
 } from "./pending-choices";

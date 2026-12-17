@@ -721,6 +721,8 @@ export function derivedFunctionSignals(
           if (damageType === "core")
             signals.add("defense.brain_damage_prevention");
         }
+    if (engine.automaticTagAvoidance !== undefined)
+      signals.add("defense.tag_prevention");
     for (const source of engine.tagPreventionSources ?? []) {
       signals.add("defense.tag_prevention");
       if (source.cost.kind === "credit_and_forgo_next_action")

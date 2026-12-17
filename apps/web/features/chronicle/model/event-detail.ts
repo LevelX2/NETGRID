@@ -1,3 +1,4 @@
+import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
 import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
 import type { Side } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
@@ -131,6 +132,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
   temporaryNamedIceRezDetail,
+  tagShieldAndConnectionPreventionDetail,
   resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,
   installedIcePositionDetail,

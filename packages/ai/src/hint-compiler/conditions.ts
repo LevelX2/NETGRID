@@ -12,7 +12,11 @@ export function deriveConditions(
 ): NonNullable<AiCardHint["conditions"]> {
   const engine = entry.planning.engine;
   const conditions: NonNullable<AiCardHint["conditions"]> = [];
-  if (engine.runEncounterInterventions?.some((effect) => effect.kind === "paid_break_prevention_trace"))
+  if (
+    engine.runEncounterInterventions?.some(
+      (effect) => effect.kind === "paid_break_prevention_trace",
+    )
+  )
     conditions.push(
       { kind: "requires_encounter" },
       { kind: "requires_trace_success" },
@@ -276,6 +280,12 @@ export function deriveConditions(
       conditions.push({ kind: "requires_damage" });
     if (engine.tagPreventionSources !== undefined)
       conditions.push({ kind: "requires_prevention_window" });
+    if (
+      engine.damagePreventionSources?.some(
+        ({ cost }) => cost.kind === "trash_connection_and_tap_source",
+      )
+    )
+      conditions.push({ kind: "requires_installed_connection" });
     if (
       engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table" ||
       engine.runnerUtilityLongtail?.kind ===

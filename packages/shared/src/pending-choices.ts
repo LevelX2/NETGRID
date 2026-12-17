@@ -41,6 +41,9 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
+  "v120.event_modification.automatic_tag_avoidance";
+
 export const DISCARD_PRICE_HQ_SELECT = "runner.discard_price_hq_select";
 export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
 export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
@@ -269,6 +272,9 @@ export type ChoiceOption = {
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
     damagePreventionSurcharge?: number;
+    damagePreventionCostSourceDefinitionId?: CardDefinitionId;
+    damagePreventionCostTargetPosition?: number;
+    damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;

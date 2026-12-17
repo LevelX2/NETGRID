@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 52 registriert · 22 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 53 registriert · 21 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 23 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 24 von 37 Karten registriert
 
 ### Programm
 
@@ -595,7 +595,7 @@ At the end of each run, return the unspent credit to the bank.
 
 #### CM-R017 · TENEBRUM™ Beiwagen / TENEBRUM™ Sidecar
 
-**Hardware – Deck** · Installation 7 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 3 · Spalte 2
+**Hardware – Deck** · Installation 7 · Uncommon · [ID 1054](../../packages/cards/src/specs/chrysalid-matrix/cm_r017_tenebrum-sidecar.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 3 · Spalte 2
 
 **DE** +1 MU. Du vermeidest automatisch alle Tags. Wenn die Korp dir Tags geben will, kann sie für jeden Tag, den diese Karte nicht vermeiden soll, [1] zahlen.<br>
 Trashe einen Kontakt, T: Verhindere beliebig viel Netzwerkschaden.<br>

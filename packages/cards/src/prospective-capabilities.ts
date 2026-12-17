@@ -118,6 +118,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   selfRezWindows: "requires_engine_quote",
   selfStealCosts: "statically_compilable",
   successfulRunFollowups: "requires_engine_quote",
+  automaticTagAvoidance: "requires_engine_quote",
   tagPreventionSources: "requires_engine_quote",
   trashPreventionSources: "requires_engine_quote",
   unique: "statically_compilable",

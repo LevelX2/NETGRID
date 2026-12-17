@@ -95,6 +95,7 @@ export type CardSpecCardImplementation = {
   | "selfRezWindows"
   | "selfStealCosts"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "unique"
@@ -294,6 +295,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "unique",
