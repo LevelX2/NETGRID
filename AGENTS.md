@@ -52,9 +52,32 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Bildmanifest-Importe ergänzen. Den Ablauf führt
   `docs/architecture/card-asset-retention-2026-07-10.md`.
 
+## Direkt ausführen oder Dot-Prompt vorbereiten
+
+- Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,
+  ob Dot die Aufgabe oder einen klar abgrenzbaren Teil selbstständig in der
+  Cloud erledigen und prüfen kann. Als Richtwert gelten etwa 15 Minuten
+  aktive KI-Arbeit, mehrere gleichartige Aufgaben oder eine aufwendige
+  Änderung über mehrere Pakete hinweg. Reine Wartezeit auf Tests zählt nicht.
+- Kleine Aufgaben direkt erledigen. Hat der Nutzer den Ausführungsweg
+  bereits gewählt, folge dieser Wahl ohne erneute Rückfrage.
+- Biete Dot an, wenn die nötigen Quellen in der Cloud verfügbar sind,
+  das Ergebnis überprüfbar ist und die Übergabe einschließlich lokaler
+  Nachprüfung voraussichtlich Aufwand spart. Andernfalls direkt arbeiten.
+  Bei Kartenpaketen kann Dot etwa Umsetzung, Illustrationen und Tests
+  übernehmen. Den endgültigen Kartensatz mit Impact und die Sichtprüfung
+  übernimmt Codex lokal.
+- Wenn Dot sinnvoll ist, empfehle vor der Umsetzung kurz eine Aufteilung
+  und frage einmal „Direkt ausführen oder einen Prompt für Dot vorbereiten?“
+  Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten als Paket.
+- Bei Wahl von Dot einen kopierfertigen Prompt mit Ausgangsstand, Umfang,
+  Grenzen, Prüfschritten, Abnahmekriterien und gewünschter Rückgabe erstellen.
+  Große Aufträge in einzeln prüfbare Etappen gliedern. Der Nutzer startet Dot
+  selbst. Die Promptwahl erteilt keine Freigabe für Push, PR oder Merge.
+
 ## Rollen
 
-Klare Aufgaben direkt bearbeiten. [Rollenübersicht](agents/README.md) für
+[Rollenübersicht](agents/README.md) für
 Planung, Umsetzung, kleine Anpassungen, Karten, Activities, Architektur und
 Tests nutzen. Nur beauftragte oder fachlich erforderliche Rollen laden und
 die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
@@ -210,10 +233,19 @@ ohne Testbezug lösen diesen Lesepfad nicht aus.
 
 ## Abschlusskommandos
 
-Wenn der Nutzer `Finito`, `Ende`, `Finale` oder `Endfinale` schreibt, gelten die globalen Abschlusskommandos aus dem Skill `abschlusskommandos`.
+Nur bei ausdrücklichem Abschlussauftrag den Skill `abschlusskommandos` anwenden.
+Fragen, Zitate und die Wahl eines Kommandonamens lösen keinen Abschluss aus.
 
-Lokaler Minimalkontrakt:
+- `Übertragen` prüft und committet die abgeschlossenen Arbeiten des Auftrags
+  einschließlich manueller Änderungen im Hauptcheckout und integriert sie
+  lokal nach `main`. Der Worktree bleibt für weitere Arbeiten erhalten.
+- `Ende` umfasst `Übertragen` und schließt den Chat lokal ab.
+  Frage nur bei neuem, dauerhaft relevantem Chatwissen nach
+  der Übernahme in die Dokumentation. Der ausdrückliche Aufruf bestätigt
+  die lokale Integration der zugehörigen Arbeiten nach `main` und die
+  anschließende Bereinigung eigener temporärer Dateien und vollständig
+  integrierter Arbeits-Worktrees gemäß Skill und Cleanup-Runbook.
 
-- `Finito` oder `Ende`: lokaler Abschluss ohne automatischen Merge und ohne automatischen Push; offene Änderungen prüfen, abgeschlossene Änderungen committen und offene Punkte kompakt benennen.
-- `Finale`: zuerst lokaler Abschluss; wenn nichts Relevantes offen ist, lokal nach `main` integrieren.
-- `Endfinale`: zuerst erweiterten Verify-Lauf ausführen; nur bei Erfolg `Finale` ausführen; danach Wissenspflege-, Status- und Restpunkteprüfung nachziehen.
+Beide Kommandos bleiben lokal. Kein automatischer Push und keine automatische
+Chatarchivierung. Eine erweiterte Prüfung kann bei beiden ausdrücklich
+angefordert werden. Die Pflichtprüfungen des Projekts gelten immer.
