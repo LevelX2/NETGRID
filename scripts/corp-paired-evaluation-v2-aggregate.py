@@ -89,12 +89,58 @@ def phase(rows):
     }
 
 
+def decision_detail(rows, phase_dir):
+    """Call only against the same immutable directory verified by the CLI report."""
+    from pathlib import Path
+    root = Path(phase_dir)
+    cases, by_context = [], collections.Counter()
+    for r in rows:
+        for model in "BC":
+            proof = r.get("A" + model)
+            if not proof or not proof["valid"] or proof["index"] is None:
+                continue
+            assert r["start"].replace("-", "").isalnum()
+            i = proof["index"]
+            profiles = []
+            for side in ("A", model):
+                e = json.loads((root / (r["start"] + "-" + side + ".json")).read_text())["data"]["evidence"]
+                rec = dict(e["receipts"])[i]
+                o = rec["options"][rec["selected"]]
+                before = (o.get("outlook") or {}).get("before") or {}
+                after = (o.get("outlook") or {}).get("after") or {}
+                profiles.append({
+                    "offer": {"role": o["role"], "site": o.get("site"),
+                              "cashBefore": before.get("cash"), "freeBefore": before.get("free"),
+                              "cashAfterProjected": after.get("cash"),
+                              "protectionCredits": (o.get("protection") or {}).get("requiredCredits"),
+                              "immediateCredits": o["immediate"]["credits"],
+                              "forecastPoints": after.get("points")},
+                    "chosenValue": rec["values"][rec["selected"]],
+                    "description": e["decisionSummaries"][str(i)],
+                    "outcome": {k:e["summary"][k] for k in ("winner","points","scoringWindows")},
+                })
+            base_free = profiles[0]["offer"]["freeBefore"]
+            runner_points = profiles[0]["description"]["runnerPoints"]
+            state = "unknown" if base_free is None else ("free_le_2" if base_free <= 2 else "free_gt_2")
+            pressure = "unknown" if runner_points is None else ("runner_ge_5" if runner_points >= 5 else "runner_lt_5")
+            d = int(winner(r, model))-int(winner(r, "A"))
+            by_context[(r["phase"], model, state, pressure, d)] += 1
+            if d:
+                cases.append({"start":r["start"],"deck":r["group"],"phase":r["phase"],"model":model,
+                              "corpWinnerDelta":d,"referenceAndModel":profiles})
+    return {"winnerChangeExamples":cases, "firstDecisionContextCounts":[
+        {"phase":p,"model":m,"resources":s,"runnerPoints":h,"winnerDelta":d,"n":n}
+        for (p,m,s,h,d), n in sorted(by_context.items())
+    ]}
+
+
 def main():
     report = json.load(sys.stdin)
     rows = report["rows"]
     assert len(rows) == 40 and len({r["start"] for r in rows}) == 40
     print(json.dumps({
         "binding": report["binding"],
+        **(decision_detail(rows, sys.argv[1]) if len(sys.argv) > 1 else {}),
         "phases": {
             "all": phase(rows),
             **{
