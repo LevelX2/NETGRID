@@ -15,10 +15,9 @@ it.each([0, 1, 2])(
         ...entry.planning,
         engine: {
           ...entry.planning.engine,
-          modifiers: entry.planning.engine.modifiers!.map((modifier) => ({
-            ...modifier,
-            amount,
-          })),
+          modifiers: entry.planning.engine.modifiers!.map((modifier) =>
+            modifier.kind === "trash_cost" ? { ...modifier, amount } : modifier,
+          ),
         },
       },
     });
