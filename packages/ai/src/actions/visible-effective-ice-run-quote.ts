@@ -1,6 +1,7 @@
 import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import {
   isCardDefinitionId,
+  nontraceSubroutineDealsDamage,
   type VisibleEffectiveIceRunQuote,
   type VisibleCard,
   type VisibleEffectiveSubroutine,
@@ -133,6 +134,8 @@ const TRACE_COUNTER_TYPES = {
   tangle: true,
   obsolescence: true,
   partition: true,
+  cam: true,
+  jar: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleIceRunQuoteUnavailable(
@@ -436,7 +439,12 @@ export function sanitizeVisibleEffectiveSubroutine(
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
     (value.runnerBreakProhibited !== undefined &&
-      (value.type !== "initiate_trace" || value.runnerBreakProhibited !== true)) ||
+      (value.runnerBreakProhibited !== true ||
+        (value.type !== "initiate_trace" &&
+          !nontraceSubroutineDealsDamage({
+            type: value.type,
+            ...(modes ? { modes } : {}),
+          })))) ||
     (value.additionalBreakCost !== undefined &&
       (!isNonNegativeSafeInteger(value.additionalBreakCost) ||
         value.additionalBreakCost === 0)) ||
@@ -472,7 +480,9 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
-    ...(value.runnerBreakProhibited === true ? { runnerBreakProhibited: true as const } : {}),
+    ...(value.runnerBreakProhibited === true
+      ? { runnerBreakProhibited: true as const }
+      : {}),
     ...(typeof value.randomEndRunSuccesses === "number"
       ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
       : {}),
