@@ -154,6 +154,7 @@ const ENGINE_KEY_LIST = [
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
+  "corpBadPublicityDefense",
   "scoreRestriction",
   "selfRezAdditionalCosts",
   "selfRezCostModifiers",
@@ -1449,6 +1450,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
         path,
         "requires printed Code Gate and a public bonus after passing completely broken ICE",
       );
+  }
+  if (engine.corpBadPublicityDefense !== undefined) {
+    const path = "$cardSpec.engine.corpBadPublicityDefense";
+    const rule = closedObject(
+      engine.corpBadPublicityDefense,
+      new Set(["kind", "responseRezCredits", "preventionCredits", "preventedPoints", "visibility"]),
+      path,
+    );
+    if (
+      identity.side !== "corp" || identity.cardType !== "asset" ||
+      rule.kind !== "prevent_runner_bad_publicity_with_rezzed_sysop" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.responseRezCredits) || Number(rule.responseRezCredits) < 0 ||
+      !Number.isSafeInteger(rule.preventionCredits) || Number(rule.preventionCredits) < 0 ||
+      !Number.isSafeInteger(rule.preventedPoints) || Number(rule.preventedPoints) <= 0
+    ) invalid(path, "requires a public Corp asset with independent non-negative response prices and a positive prevention amount");
   }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
   if (encounter?.kind === "roll_paid_rez_value_dice_to_end_run") {

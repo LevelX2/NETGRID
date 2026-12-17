@@ -52,6 +52,7 @@ export type ChoicePresentationKey =
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
   | "corp_paid_run_subroutine"
+  | "runner_bad_publicity_response"
   | "random_fort_or_jack_out"
   | "bad_publicity_trade_amount"
   | "runner_hardware_reserve_roll"

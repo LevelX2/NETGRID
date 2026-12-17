@@ -3496,6 +3496,8 @@ function planBoundCorpDefenseChoices(
         (s.phase === "resolve_subroutine_mode" &&
           (s.choiceResolution?.kind === "subroutine_mode" ||
             s.choiceResolution?.kind === "corp_paid_run_subroutine")) ||
+        (s.phase === "resolve_runner_bad_publicity" &&
+          s.choiceResolution?.kind === "runner_bad_publicity") ||
         (s.phase === "resolve_paid_break_countertrace" &&
           s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&

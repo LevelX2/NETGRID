@@ -1,3 +1,4 @@
+import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
 import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
 import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
 import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
@@ -228,6 +229,12 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (state.pendingChoice?.source === RUNNER_BAD_PUBLICITY_RESPONSE) {
+    if (!host.corp.resolveRunnerBadPublicityResponse)
+      throw new MissingChoiceResolverError(RUNNER_BAD_PUBLICITY_RESPONSE);
+    host.corp.resolveRunnerBadPublicityResponse(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice?.source === BAD_PUBLICITY_TRADE_SOURCE) {

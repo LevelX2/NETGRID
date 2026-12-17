@@ -37,6 +37,21 @@ function addCorpPaidRunSubroutineEffect(
   });
 }
 
+function addBadPublicityDefenseEffect(
+  effects: NonNullable<AiCardHint["effects"]>,
+  engine: PlanningEntry["planning"]["engine"],
+): void {
+  if (!engine.corpBadPublicityDefense) return;
+  effects.push({
+    kind: "prevention_replacement",
+    scope: "corp",
+    timing: "persistent",
+    target: "bad_publicity.prevent_runner_award",
+    amount: engine.corpBadPublicityDefense.preventedPoints,
+    repeatable: true,
+  });
+}
+
 export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): NonNullable<AiCardHint["effects"]> {
@@ -446,6 +461,7 @@ function deriveClosedExtendedHintEffects(
 ): NonNullable<AiCardHint["effects"]> {
   const engine = entry.planning.engine;
   const effects: NonNullable<AiCardHint["effects"]> = [];
+  addBadPublicityDefenseEffect(effects, engine);
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   const variableRunLockTrace = engine.printedSubroutines?.find(
     (subroutine) =>

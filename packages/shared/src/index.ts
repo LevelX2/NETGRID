@@ -737,3 +737,5 @@ export {
   PAID_BREAK_COUNTERTRACE_SOURCE,
   type PaidBreakCountertraceChoiceQuote,
 } from "./paid-break-countertrace-choice";
+
+export * from "./bad-publicity-response";

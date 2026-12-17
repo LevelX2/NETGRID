@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 50 registriert · 24 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 51 registriert · 23 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 28 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 29 von 37 Karten registriert
 
 ### Agenda
 
@@ -144,7 +144,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-C014 · Abteilung für glaubhafte Dementis / Department of Plausible Deniability
 
-**Node – Gray Ops** · Rez X · Trashkosten 4 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 2
+**Node – Gray Ops** · Rez X · Trashkosten 4 · Rare · [ID 1014](../../packages/cards/src/specs/chrysalid-matrix/cm_c014_department-of-plausible-deniability.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 2 · Spalte 2
 
 **DE** Du darfst diese Karte rezzen, wenn der Runner versucht, dir einen oder mehrere Punkte schlechte Publicity zu geben. Dann gilt X = 1, sonst X = 3.<br>
 [1], trashe einen gerezzten Sysop: Verhindere 1 Punkt schlechte Publicity, den der Runner dir gerade geben will.<br>

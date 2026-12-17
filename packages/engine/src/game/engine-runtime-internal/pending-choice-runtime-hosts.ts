@@ -1,3 +1,4 @@
+import { resolveRunnerBadPublicityResponse } from "../choices/runner-bad-publicity-prevention";
 import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
 import { resolvePaidBreakerCountertraceChoice } from "../run/paid-break-countertrace";
 import { startTraceFromOperation } from "../trace/trace-orchestration-core";
@@ -141,7 +142,7 @@ import { addRunnerTagsWithPrevention } from "../damage/damage-core";
 import { rollDeterministicDie } from "../state/draw-random";
 import { resumeObligationDebtRootRezAfterCreditGain } from "../run/run-rez-window";
 import { resolveCorpIceRezPaymentChoice } from "../rez/ice-rez-payment-choice";
-import { rezCard } from "../rez/rez-card";
+import { finalizeCorpRezAfterExternalPayment, rezCard } from "../rez/rez-card";
 import { resolvePrintedSubroutineChoice } from "../run/printed-subroutine-modes";
 
 export function createPendingChoiceRuntimeHosts(
@@ -1050,6 +1051,13 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resolveRunnerBadPublicityResponse: (state, legalAction, playerAction) =>
+          resolveRunnerBadPublicityResponse(state, legalAction, playerAction, {
+            rez: (cardId, action) =>
+              finalizeCorpRezAfterExternalPayment(deps.rezCardHost(state), cardId, action),
+            trashSysop: (cardId, action) =>
+              trashCorpInstalledCardToArchives(state, cardId, action),
+          }),
         resolveInstalledIceSwapChoice: (state, legalAction, playerAction) =>
           resolveInstalledIceSwapChoice(
             state,

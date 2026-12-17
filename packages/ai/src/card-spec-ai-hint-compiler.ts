@@ -88,6 +88,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerCorpOperationSurcharge",
   "corpTrashInstalledRunnerSource",
   "corpUtility",
+  "corpBadPublicityDefense",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",

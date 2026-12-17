@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { rollDeterministicDie } from "../state/draw-random";
 import {
   isPositiveSafeInteger,
@@ -1874,10 +1875,12 @@ function resolveTraceSuccessCancelChoice(
     candidate,
     legalAction,
   );
-  const badPublicityAdded = traceEffectHasNonTagComponent(trace.successEffect)
+  const badPublicityAttempted = traceEffectHasNonTagComponent(trace.successEffect)
     ? (candidate.badPublicityIfCancelledTraceHasNonTagEffect ?? 0)
     : 0;
-  if (badPublicityAdded > 0) host.state.corp.badPublicity += badPublicityAdded;
+  const badPublicityAdded = badPublicityAttempted > 0
+    ? addRunnerCausedBadPublicity(host.state, badPublicityAttempted, candidate.definitionId)
+    : 0;
   delete host.state.pendingChoice;
   if (trace.successEffect.type === "prevent_first_paid_break") {
     host.run.applyPrintedTraceSuccessFollowups({

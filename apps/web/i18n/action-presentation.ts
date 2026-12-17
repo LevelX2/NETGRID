@@ -759,6 +759,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePaidBreakCountertracePlay: "Play {card} (HQ position {position}, {credits} credits), trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
   choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
+  choicePromptRunnerBadPublicity: "Respond before the Corp gains bad publicity?",
+  choiceRunnerBadPublicityRez: "Rez {card} in {server} for {amount} {credits}",
+  choiceRunnerBadPublicityPrevent: "Pay {amount} {credits} and trash {sysop} to prevent bad publicity",
   choicePromptRunnerRandomFortOrJackOut:
     "Jack out or continue on a random other data fort?",
   choiceRandomOtherFort: "Continue on a random other data fort",
@@ -1666,6 +1669,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePaidBreakCountertracePlay: "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
+  choicePromptRunnerBadPublicity: "Auf drohende schlechte Publicity reagieren?",
+  choiceRunnerBadPublicityRez: "{card} in {server} für {amount} {credits} rezzen",
+  choiceRunnerBadPublicityPrevent: "{amount} {credits} zahlen und {sysop} für die Verhinderung trashen",
   choicePromptRunnerRandomFortOrJackOut:
     "Ausstöpseln oder den Run an einem zufälligen anderen Datenfort fortsetzen?",
   choiceRandomOtherFort: "Run an einem zufälligen anderen Datenfort fortsetzen",
@@ -2593,6 +2599,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePaidBreakCountertracePlay: "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
+  choicePromptRunnerBadPublicity: "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
+  choiceRunnerBadPublicityRez: "Activer {card} dans {server} pour {amount} {credits}",
+  choiceRunnerBadPublicityPrevent: "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
   choicePromptRunnerRandomFortOrJackOut:
     "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
   choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",

@@ -92,3 +92,18 @@ Agenda im Folgerun; ohne Folgeaktion wählt sie eine Alternative.
 Die native Korp führt die gebundenen Gratis-Rezzes aus. Eine
 absichtlich um einen Credit zu geringe Abbuchung wurde vom
 Gegenversuch erkannt und rückgängig gemacht.
+
+## Gruppe 2 · Schutz, Schaden und Reaktionsfenster
+
+| Quellkennung | App-ID | Printing-ID | Titel | Illustration |
+| --- | ---: | --- | --- | --- |
+| CM-C014 | 1014 | `chrysalid_matrix_cm-c014` | Abteilung für glaubhafte Dementis / Department of Plausible Deniability | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c014.png) |
+
+CM-C014: Bei normalem Rez werden 3 Credits berechnet. Beim siebten
+drohenden, vom Runner verursachten Publicity-Punkt bezahlt die Korp
+zunächst 1 Credit für Rez und danach 1 Credit plus einen gerezzten
+Sysop für die Prävention. Ohne Zahlung des zweiten Credits oder bei
+Verzicht gewinnt der Runner. Die native KI führt mit 2 Credits die
+korrigierte Folge aus und verzichtet bei 1 Credit. Das separate
+Archivangebot wirkt nur auf Upgrades und enthüllt das gewählte Upgrade;
+sein Preis ist 1 Aktion und 1 Credit.

@@ -1,3 +1,4 @@
+import { executeInstalledArchivesRecovery } from "../hidden-zone/installed-archives-recovery";
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
@@ -648,6 +649,8 @@ export function configureActionRuntimeBootstrap({
       },
       abilities: {
         triggerAbilityExecutionHost: runtimePorts.triggerAbilityExecutionHost,
+        executeInstalledArchivesRecovery: (state, action) =>
+          executeInstalledArchivesRecovery(state, action, runtimePorts.hiddenZoneNonSearchChoiceHandlerHost),
       },
       cardImplementation: {
         activatedCardImplementationExecutionHost:

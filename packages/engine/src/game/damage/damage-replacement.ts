@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import type {
   CardDefinition,
   ChoiceRequest,
@@ -497,7 +498,7 @@ export function resolveIdentityDonorReplacement(
     zone: { side: "runner", zone: "heap" },
   };
   const before = state.corp.badPublicity;
-  state.corp.badPublicity += 2;
+  const badPublicityAdded = addRunnerCausedBadPublicity(state, 2, definition.id);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     replacementDecision: "apply",
@@ -511,12 +512,12 @@ export function resolveIdentityDonorReplacement(
     sourceDefinitionId: definition.id,
     cardDefinitionId: definition.id,
     trashedCardDefinitionId: definition.id,
-    badPublicityAdded: 2,
+    badPublicityAdded,
     corpBadPublicityBefore: before,
     corpBadPublicityAfter: state.corp.badPublicity,
     sourceKind: "card",
   };
-  legalAction.resolvedEffects = [
+  if (badPublicityAdded > 0) legalAction.resolvedEffects = [
     ...(legalAction.resolvedEffects ?? []),
     {
       effectId: `${event.eventId}.${cardId}.identity_donor_bad_publicity`,

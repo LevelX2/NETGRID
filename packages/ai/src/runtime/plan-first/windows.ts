@@ -106,6 +106,7 @@ export function resolveEngineWindow(
       "printed_subroutine.mode",
       "printed_subroutine.payment",
       "printed_subroutine.corp_paid_run",
+      "corp.runner_bad_publicity_prevention",
       "printed_subroutine.random_fort_or_jack_out",
     ].includes(context.input.playerView.pendingChoice?.source ?? "")
   )

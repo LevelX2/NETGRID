@@ -1,9 +1,10 @@
 import {
   isCardDefinitionId,
+  RUNNER_BAD_PUBLICITY_RESPONSE,
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
-import { isNonNegativeSafeInteger, isNonEmptyString } from "./values";
+import { isExistingRunServerId, isNonNegativeSafeInteger, isNonEmptyString } from "./values";
 
 import type {
   ChoiceContext,
@@ -26,6 +27,49 @@ export function sanitizeCorpMetadata(
   value: OptionValue,
   metadata: OptionMetadata,
 ) {
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.source === RUNNER_BAD_PUBLICITY_RESPONSE &&
+    option.id !== "decline"
+  ) {
+    const m = option.metadata;
+    const [stage, source, sysop] = option.id.split(":");
+    const isRez = stage === "rez";
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      value !== option.id ||
+      !m ||
+      (stage !== "rez" && stage !== "prevent") ||
+      m.optionKind !== (isRez ? "bad_publicity_response_rez" : "bad_publicity_response_prevent") ||
+      !isNonNegativeSafeInteger(m.creditCost) ||
+      !isNonNegativeSafeInteger(m.preventionPoolCreditCost) ||
+      !isNonNegativeSafeInteger(m.amount) ||
+      !isNonNegativeSafeInteger(m.secondaryAmount) ||
+      m.secondaryAmount === 0 ||
+      !isExistingRunServerId(m.targetServerId) ||
+      !isCardDefinitionId(m.targetDefinitionId) ||
+      !servers.some((fort) => fort.id === m.targetServerId &&
+        fort.root.some((c) => c.known && c.controller === "corp" &&
+          c.instanceId === source && c.definitionId === m.targetDefinitionId &&
+          (c.rezzed === true) !== isRez)) ||
+      (isRez ? sysop !== undefined : (!isCardDefinitionId(m.sourceDefinitionId) ||
+        !servers.some((fort) => fort.root.some((c) => c.known && c.rezzed &&
+          c.controller === "corp" && c.subtypes?.includes("sysop") &&
+          c.instanceId === sysop && c.definitionId === m.sourceDefinitionId))))
+    ) throw Error("corp_bad_publicity_response_actor_quote_invalid");
+    metadata = {
+      ...metadata,
+      optionKind: m.optionKind,
+      creditCost: m.creditCost,
+      preventionPoolCreditCost: m.preventionPoolCreditCost,
+      amount: m.amount,
+      secondaryAmount: m.secondaryAmount,
+      targetServerId: m.targetServerId,
+      targetDefinitionId: m.targetDefinitionId,
+      ...(m.sourceDefinitionId === undefined ? {} : { sourceDefinitionId: m.sourceDefinitionId }),
+    };
+  }
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&

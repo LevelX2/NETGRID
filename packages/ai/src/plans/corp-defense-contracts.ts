@@ -49,6 +49,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
     | "resolve_paid_break_countertrace"
+    | "resolve_runner_bad_publicity"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
     | "resolve_strength_counter_transfer"
@@ -209,6 +210,12 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceDefinitionId: number;
         subroutineIndex: number;
         selectedOptionId: "pay" | "decline";
+      }
+    | {
+        kind: "runner_bad_publicity";
+        choiceId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
       }
     | {
         kind: "paid_break_countertrace";

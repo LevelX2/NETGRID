@@ -68,6 +68,15 @@ import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
 export type GameState = {
+  /** Private queue of independent Runner-caused bad-publicity receipts. */
+  runnerBadPublicityAttempts?: {
+    attempts: Array<{
+      amount: number;
+      remaining: number;
+      sourceDefinitionId?: CardDefinitionId;
+    }>;
+    response?: { resumeSide: Side; choiceId: string };
+  };
   pendingRunnerHackCounterDecay?: number;
   /** Captured pass effect: source departure never cancels its pending result. */
   strengthCounterTransfer?: {

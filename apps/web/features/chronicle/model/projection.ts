@@ -131,6 +131,12 @@ export function shouldSuppressChronicleEventItem(
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
     return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
+  if (
+    typeof payload.runnerBadPublicityResponseOffered === "number" ||
+    typeof payload.runnerBadPublicityApplied === "number" ||
+    isCardDefinitionId(payload.badPublicityResponseRezDefinitionId) ||
+    isCardDefinitionId(payload.badPublicityPreventionDefinitionId)
+  ) return false;
   if (payload.paidBreakerReactionWindow === true ||
       payload.paidBreakerReactionDeclined === true ||
       payload.paidBreakerCountertracePlayed === true ||

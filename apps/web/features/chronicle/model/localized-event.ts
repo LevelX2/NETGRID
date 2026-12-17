@@ -1,3 +1,4 @@
+import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
 import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
 import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
@@ -962,6 +963,8 @@ export function formatSemanticChronicleEvent(
       });
   const trashReward = runnerTrashRewardChronicle(event, context);
   if (trashReward) result.title = `${result.title} ${trashReward}`;
+  const publicityTitle = runnerBadPublicityChronicle(event, context);
+  if (publicityTitle) result.title = publicityTitle;
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
@@ -983,6 +986,7 @@ export function formatSemanticChronicleEvent(
             mergedEffects.length > 0 &&
             mergedEffects.every((e) => e.kind === "draw_cards"))) &&
         !explicitTitle &&
+        !publicityTitle &&
         !detail?.title,
     },
   );
