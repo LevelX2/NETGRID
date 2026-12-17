@@ -83,8 +83,8 @@ export function strengthMarkerCentralRunActions(
         grant.effect.kind === "accessed_ice_installation" &&
         restrictedRunGrantAllows(grant, serverId),
     )
-    .map((grant) =>
-      action(
+    .flatMap((grant) =>
+      grant.effect.kind !== "accessed_ice_installation" ? [] : [action(
         state,
         "runner",
         "start_run",
@@ -102,7 +102,7 @@ export function strengthMarkerCentralRunActions(
           restrictedActionGrantCostProfile: "no_click",
           restrictedActionGrantRemainingActions: 1,
         },
-      ),
+      )],
     );
   return [
     ...banked,

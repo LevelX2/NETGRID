@@ -65,6 +65,22 @@ export function localizedActionButtonLabel(
     if (pair === "finish")
       return actionPresentationText(locale, "aubreyFinish", { source });
   }
+  const resourceRun = action.payload?.runnerAbility;
+  if (resourceRun === "bank_resource_sacrifice_remote_run" || resourceRun === "resource_sacrifice_remote_run") {
+    const language = locale === "de" ? "de" : "en";
+    const source = typeof action.payload?.sourceDefinitionId === "number"
+      ? publicCardTitle(action.payload.sourceDefinitionId, cardPresentationsById, language) : undefined;
+    const resource = typeof action.payload?.targetDefinitionId === "number"
+      ? publicCardTitle(action.payload.targetDefinitionId, cardPresentationsById, language) : undefined;
+    const serverId = serverTargetIdForAction(action);
+    if (source && resource && resourceRun === "bank_resource_sacrifice_remote_run")
+      return actionPresentationText(locale, "actionBankResourceSacrificeRun", {source,resource});
+    if (source && serverId && action.payload?.resourceSacrificeStoredGrant === true)
+      return actionPresentationText(locale, "actionSpendResourceSacrificeRun", {source,server:localizedServerDisplayLabel(serverId,locale)});
+    if (source && resource && serverId)
+      return actionPresentationText(locale, "actionResourceSacrificeRun", {source,resource,server:localizedServerDisplayLabel(serverId,locale)});
+    return action.label;
+  }
   if (action.payload?.runnerAbility === "bank_strength_marker_central_run") {
     const language = locale === "de" ? "de" : "en";
     const source =

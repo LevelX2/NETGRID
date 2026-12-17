@@ -1,3 +1,4 @@
+import { resourceSacrificeRemoteRunPreparationActions } from "./resource-sacrifice-remote-run";
 import { strengthMarkerPreparationActions } from "./strength-marker-central-run";
 import { buildLegalAction } from "../turn/action-builders";
 import type { GameState } from "@netgrid/shared";
@@ -132,6 +133,7 @@ export function createRunAccessLegalActionHostComposition(
       runnerDuringRunCardImplementationLegalActions: (state) => [
         ...buildRunnerDuringRunCardImplementationActions(cardImplementation.runCardImplementationActionHost(state)).legalActions,
         ...strengthMarkerPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(state, buildLegalAction),
       ],
       corpDuringRunCardImplementationLegalActions: (state) =>
         buildCorpDuringRunCardImplementationActions(
@@ -194,6 +196,7 @@ export function createRunAccessLegalActionHostComposition(
       runnerDuringRunCardImplementationLegalActions: (state) => [
         ...buildRunnerDuringRunCardImplementationActions(cardImplementation.runCardImplementationActionHost(state)).legalActions,
         ...strengthMarkerPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(state, buildLegalAction),
       ],
       hiddenStackInstallRunActions: (state, activeRun) =>
         buildRevealedStackProgramInstallRunActions(

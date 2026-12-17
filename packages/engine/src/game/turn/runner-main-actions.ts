@@ -1,3 +1,8 @@
+import {
+  hasResourceSacrificeRemoteRun,
+  resourceSacrificeRemoteRunActions,
+  resourceSacrificeRemoteRunPreparationActions,
+} from "../run/resource-sacrifice-remote-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
   runnerEndRunPairActivationActions,
@@ -624,7 +629,8 @@ export function buildRunnerMainActions(
     !hasClicks &&
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0 &&
-    !hasStrengthMarkerCentralRun(state)
+    !hasStrengthMarkerCentralRun(state) &&
+    !hasResourceSacrificeRemoteRun(state)
   ) {
     actions.push(...runnerEndRunPairActivationActions(state));
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
@@ -1503,7 +1509,10 @@ export function buildRunnerMainActions(
         )
       : 0;
   if (!bodyweightExtraRunPending && !nextSequenceServerId)
-    actions.push(...strengthMarkerPreparationActions(state, action));
+    actions.push(
+      ...strengthMarkerPreparationActions(state, action),
+      ...resourceSacrificeRemoteRunPreparationActions(state, action),
+    );
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1569,6 +1578,14 @@ export function buildRunnerMainActions(
     ) {
       actions.push(
         ...strengthMarkerCentralRunActions(
+          state,
+          action,
+          server.id,
+          `Run auf ${server.label}`,
+          runStartTaxCredits,
+          runPayload,
+        ),
+        ...resourceSacrificeRemoteRunActions(
           state,
           action,
           server.id,
@@ -1703,7 +1720,8 @@ export function buildRunnerMainActions(
   const filteredActions = eligibleActions.some(
     (offer) =>
       offer.type === "start_run" &&
-      offer.payload?.strengthMarkerStoredGrant === true,
+      (offer.payload?.strengthMarkerStoredGrant === true ||
+        offer.payload?.resourceSacrificeStoredGrant === true),
   )
     ? eligibleActions.filter((offer) => offer.type !== "end_turn")
     : eligibleActions;

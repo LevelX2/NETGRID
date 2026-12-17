@@ -319,3 +319,19 @@ Ist diese Zahlung nicht möglich, erscheint keine geeignete Wahl. Ein
 nicht gewähltes ICE bleibt zurück; verdeckte Zugriffsdaten
 werden erst mit der tatsächlichen öffentlichen Installation
 offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.
+
+## Gruppe 6 · Besondere Runpreise und dauerhafte Folgen
+
+| Quellkennung | App-ID | Printing-ID | Titel | Illustration |
+| --- | ---: | --- | --- | --- |
+| CM-R025 | 1062 | `chrysalid_matrix_cm-r025` | Jayne, angehende Zynikerin / Jayne, Apprentice Cynic | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png) |
+
+CM-R025: Eine tatsächlich installierte Ressource ist der Preis
+für genau eine Aktion auf einem Nebenfort. Auch Jayne selbst
+kann den Preis bezahlen; die erhaltene Aktion bleibt bis zum
+Einsatz im gleichen Zug nutzbar. Auf diesem Run darf der Runner
+nicht die Karten trashen, auf die er zugreift; Stehlen bleibt
+zulässig. Fleischschadenprävention und Run-Preis sind getrennte
+Kostenwege. Der bezahlte Blick ins HQ setzt den realen Erfolg
+eines HQ-Runs desselben Zugs voraus und bleibt ausschließlich
+in der berechtigten Runner-Ansicht.

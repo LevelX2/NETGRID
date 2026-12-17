@@ -409,6 +409,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipSocket:
     "{amount} × Socket · {server}\nDuring the Runner’s action phase or a paid ability window on a run, the Runner may use Viral Pipeline to exchange 1 Socket each from HQ, R&D and Archives for 1 Pipe counter on the Corp. This costs no action.\n“{purgeAction}” removes all Runner virus counters. The Corp skips its next 3 actions.",
   badgeCam: "Cam counter",
+  actionBankResourceSacrificeRun: "{source}: Trash {resource} to gain a subsidiary-fort run action",
+  actionSpendResourceSacrificeRun: "{source}: Use the prepared run action on {server}",
+  actionResourceSacrificeRun: "{source}: Trash {resource} and use the extra run action on {server}",
   actionBankStrengthMarkerCentralRun: "{source}: Prepare a central run action (−1 strength counter on {breaker})",
   actionSpendStrengthMarkerCentralRun: "{source}: Use the prepared run action on {server}",
   actionStrengthMarkerCentralRun: "{source}: Run on {server} (−1 strength counter on {breaker})",
@@ -1477,6 +1480,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipSocket:
     "{amount} × Socket · {server}\nMit der Virenpipeline kann der Runner je 1 Socket aus HQ, F&E und Archiv gegen 1 Pipe-Counter für die Korp tauschen. Das kostet keine Aktion und geht in der eigenen Aktionsphase sowie in passenden Zeitfenstern während eines Runs.\nMit „{purgeAction}“ entfernt die Korp alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   badgeCam: "Kameramarker",
+  actionBankResourceSacrificeRun: "{source}: {resource} für eine Aktion auf ein Neben-Datenfort trashen",
+  actionSpendResourceSacrificeRun: "{source}: Vorbereitete Run-Aktion auf {server} nutzen",
+  actionResourceSacrificeRun: "{source}: {resource} trashen und Zusatzaktion für einen Run auf {server} nutzen",
   actionBankStrengthMarkerCentralRun: "{source}: Zentral-Run vorbereiten (−1-Stärkemarker auf {breaker})",
   actionSpendStrengthMarkerCentralRun: "{source}: Vorbereitete Run-Aktion auf {server} nutzen",
   actionStrengthMarkerCentralRun: "{source}: Run auf {server} (−1-Stärkemarker auf {breaker})",
@@ -2570,6 +2576,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipSocket:
     "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Viral Pipeline pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   badgeCam: "Pion Cam",
+  actionBankResourceSacrificeRun: "{source} : détruire {resource} pour gagner une action de piratage d’un fort secondaire",
+  actionSpendResourceSacrificeRun: "{source} : utiliser l’action préparée pour pirater {server}",
+  actionResourceSacrificeRun: "{source} : détruire {resource} et utiliser l’action supplémentaire pour pirater {server}",
   actionBankStrengthMarkerCentralRun: "{source} : préparer une action de piratage (pion −1 de force sur {breaker})",
   actionSpendStrengthMarkerCentralRun: "{source} : utiliser l’action préparée pour pirater {server}",
   actionStrengthMarkerCentralRun: "{source} : pirater {server} (pion −1 de force sur {breaker})",

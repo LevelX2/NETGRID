@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 54,
+  "setRevision": 55,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -73,7 +73,8 @@
     "chrysalid_matrix_cm-c011",
     "chrysalid_matrix_cm-r021",
     "chrysalid_matrix_cm-r024",
-    "chrysalid_matrix_cm-r022"
+    "chrysalid_matrix_cm-r022",
+    "chrysalid_matrix_cm-r025"
   ],
   "assets": [
     {
@@ -1135,6 +1136,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original widescreen 16:9 horizontal full-bleed art image (native approximately 1672 by 941), 1990s fictional cyberpunk with tactile analogue equipment. Seen almost straight down from above a narrow spiraling maintenance oubliette: a stout bespectacled adult sysop trainee in oversized quilted work clothes kneels awkwardly on an upper stair edge and hands a frosty rectangular CPU block down to one small open, obviously suit-cuffed glove extended from a lower landing. The two forearms, the visible condensation and clearly distinctive frosty transfer object create one emphatic stepped diagonal in x30–70%, y35–78%, both hands near enough to read when cropped. Big rounded glasses and apologetic focused pose, no identical faces or framing to previous cards. Layered rendered graphite on warm kraft, heavy china-white dry chalk lighting metallic ice with a deep muted plum shaft and desaturated brick accents; physical scuffed analog rails and curved stair walls extend to the very top and side edges, no blank band or artificial framing. No writing or stamps on block, paper or clothes, no signage, iconography, logo, numbers, interface, card frame, title, watermark or copying other art."
+    },
+    {
+      "id": "cm-r025",
+      "cardId": "card:cm-r025",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r025",
+      "title": {
+        "de": "Jayne, angehende Zynikerin",
+        "en": "Jayne, Apprentice Cynic"
+      },
+      "file": "chrysalid_matrix_cm-r025.png",
+      "sha256": "6ff2b44d5a85017ac451cd69ddc7c06d87392c9cf04b0713caf2bd02bea273e6",
+      "width": 1672,
+      "height": 941,
+      "prompt": "A single original full-bleed WIDESCREEN 16:9 horizontal illustration (native approximately 1672 by 941), 1996 speculative cyberpunk card source artwork only. Seen from the side at shin level, a lanky older woman punk apprentice with long intricately sculpted braids, heavy denim/chambray work jacket, long angular nose and deeply unimpressed posture is seated cross-legged in the otherwise empty shadow of an outside server alley. She deliberately places one tiny lucky charm on a low sill next to a blocky blank monitor. A sliver of inaccessible information is implied only as a mystery yellow reflection across the glass, abstract shapes with no characters, no readable private data, not a practical depiction of intrusion. Charm, her open fingers and the small reflection fit in center x28–72%, y35–76%, forming a visually legible gesture, eye line follows the exchange. Dry brush ink across gritty plum pastel with pale faded aquamarine walls and one shot of warm sulfur yellow from the reflection. Old crouching analog cabinets and cable vents continue naturally across the upper edge and sides, no empty stripe; the main action stays below the upper quarter. Change silhouette, perspective and expressive handling from other apprentices; not a glamorous portrait. No typography or microprint, diagrams, symbols, numbers, labels, logo, borders, captions, card frame, cost symbols, stamped seals, watermark, or signature; wholly original image."
     }
   ]
 }
