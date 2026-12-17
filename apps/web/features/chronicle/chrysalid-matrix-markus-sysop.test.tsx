@@ -18,14 +18,17 @@ const cases = {
   de: [
     "Fracter erhält einen −1-Stärkemarker",
     "Die Korp installiert und rezzt Bastion gratis ganz außen",
+    "Grundkosten entfallen; Zusatzkosten: 1 Credit für die Installation, 0 Credits fürs Rezzen und 1 Agendapunkt.",
   ],
   en: [
     "Put a −1 strength counter on Fracter",
     "The Corp installed and rezzed Bastion for free in the outermost position",
+    "Base costs waived; additional costs: 1 install credit, 0 rez credits, 1 agenda point.",
   ],
   fr: [
     "un pion −1 de force sur Fracter",
     "la Corpo installe et active gratuitement Bastion en position extérieure",
+    "Frais de base annulés ; suppléments : 1 crédit d’installation, 0 crédit d’activation, 1 point de projet.",
   ],
 };
 it.each(
@@ -61,6 +64,10 @@ it.each(
               },
               597: { title: "Fracter", type: "program" },
               635: { title: "Bastion", type: "ice" },
+              15: {
+                title: locale === "de" ? "Gletscher" : "Glacier",
+                type: "ice",
+              },
             }}
             side={side}
             cardLanguage={locale === "de" ? "de" : "en"}
@@ -71,9 +78,29 @@ it.each(
         </IntlProvider>,
       );
     }
-    const text = (state: typeof after) => render(state).replace(/<[^>]*>/g, "");
+    const text = (state: typeof after) =>
+      render(state)
+        .replace(
+          /<span[^>]*aria-label="([^"]+)"[^>]*data-credit-amount="[^"]+"[^>]*>[\s\S]*?<\/span>/g,
+          "$1",
+        )
+        .replace(/<[^>]*>/g, "");
     expect(text(opened)).toContain(cases[locale][0]);
     expect(text(opened)).not.toContain(cases[locale][1]);
     expect(text(after)).toContain(cases[locale][1]);
+
+    const taxed = markusFixture({ glacier: true });
+    taxed.state.corpBonusAgendaPoints = 1;
+    taxed.state.corp.credits = 1;
+    taxed.state.poxCountersByServer = { archives: 2 };
+    const taxedChoice = throughMarkusAccess(
+      markusRun(taxed.state, taxed.markus, taxed.breaker),
+    );
+    const taxedOption = taxedChoice.pendingChoice!.options.find(
+      (o) => o.metadata?.targetServerId === "archives",
+    )!;
+    const afterTaxed = choose(taxedChoice, taxedOption.id);
+    expect(text(taxedChoice)).not.toContain(cases[locale][2]);
+    expect(text(afterTaxed)).toContain(cases[locale][2]);
   },
 );

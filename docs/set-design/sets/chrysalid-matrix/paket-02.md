@@ -311,7 +311,10 @@ Stärke null wird der betroffene Breaker entfernt, ohne den
 bereits korrekt bezahlten Run zu stornieren. Nach Erfolg
 kann der Runner genau ein tatsächlich zugegriffenes ICE
 auswählen, das die Korp am gewählten bestehenden Fort ohne
-Installation- und Rez-Kosten installiert und rezzt. Ein
+normalen Installation- und Rez-Grundpreis installiert und rezzt.
+Zwingende Zusatzkosten werden regulär bezahlt, beispielsweise
+ein Agendapunkt für Glacier plus eine separate Fortsteuer.
+Ist diese Zahlung nicht möglich, erscheint keine geeignete Wahl. Ein
 nicht gewähltes ICE bleibt zurück; verdeckte Zugriffsdaten
 werden erst mit der tatsächlichen öffentlichen Installation
 offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.

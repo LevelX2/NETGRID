@@ -34,7 +34,7 @@ export const markusCorpDeck = {
   id: "markus-apprentice-sysop-corp",
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
-    ...[635, 628, 446, 541].map((id) => ({ id, quantity: 2 })),
+    ...[635, 628, 446, 541, 15].map((id) => ({ id, quantity: 2 })),
   ],
 };
 
@@ -43,11 +43,13 @@ export function markusFixture({
   HQ = false,
   install = true,
   asset = false,
+  glacier = false,
 }: {
   agenda?: boolean;
   HQ?: boolean;
   install?: boolean;
   asset?: boolean;
+  glacier?: boolean;
 } = {}) {
   let state = toRunnerTurn(
     createGameAfterSetup({
@@ -59,7 +61,7 @@ export function markusFixture({
   state.runner.credits = 12;
   const markus = moveRunnerCardToGrip(state, MARKUS);
   const breaker = installRunnerProgramForTest(state, 597);
-  const targetDefinitionId = agenda ? 588 : asset ? 541 : 635;
+  const targetDefinitionId = agenda ? 588 : asset ? 541 : glacier ? 15 : 635;
   if (HQ) exactCorpHand(state, [targetDefinitionId]);
   else topCorpDraws(state, [targetDefinitionId]);
   if (install)

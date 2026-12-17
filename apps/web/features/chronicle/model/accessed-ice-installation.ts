@@ -49,12 +49,15 @@ export function chronicleAccessedIceInstallation(
       lines.push(
         t(
           result.rezzed
-            ? "details.accessedIceInstallationRezzed"
+            ? result.additionalCosts
+              ? "details.accessedIceInstallationAdditionalCosts"
+              : "details.accessedIceInstallationRezzed"
             : "details.accessedIceInstallationNotRezzed",
           {
             source,
             ice,
             server: chronicleServerLabel(result.serverId, t),
+            ...result.additionalCosts,
           },
         ),
       );

@@ -3849,6 +3849,7 @@
       "strengthMarkerCentralRunSpent": "{source} : utilise l’action mise en réserve pour pirater {server} sans voler ni détruire les cartes accédées.",
       "negativeInstalledBreakerTrashed": "{source} : {breaker} est détruit car sa force est négative.",
       "accessedIceInstallationRezzed": "{source} : la Corpo installe et active gratuitement {ice} en position extérieure sur {server}.",
+      "accessedIceInstallationAdditionalCosts": "{source} : la Corpo installe et active {ice} en position extérieure sur {server}. Frais de base annulés ; suppléments : {installCredits, plural, =0 {# crédit d’installation} one {# crédit d’installation} other {# crédits d’installation}}, {rezCredits, plural, =0 {# crédit d’activation} one {# crédit d’activation} other {# crédits d’activation}}, {agendaPoints, plural, =0 {# point de projet} one {# point de projet} other {# points de projet}}.",
       "accessedIceInstallationNotRezzed": "{source} : {ice} est installée sur {server}, mais elle n’est pas activée.",
       "camCounterGained": "{source} : après le piratage réussi des Archives, la Corpo reçoit {amount} pion(s) Cam ({total} au total).",
       "camDiscardThresholdActive": "À partir de trois pions Cam, les nouvelles cartes défaussées du QG vont face visible aux Archives.",
