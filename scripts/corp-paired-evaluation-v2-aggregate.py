@@ -51,7 +51,8 @@ def compare(rows, model):
         "scoringWindows": [sum(r[k]["scoringWindows"] for r in rows) for k in ("A", model)],
         "missingFollowUp": [sum(r[k]["missingFollowUp"] for r in rows) for k in ("A", model)],
         "byDeck": {
-            name: {"paired": len(d), "delta": sum(d)} for name, d in sorted(by_deck.items())
+            name: {"paired": len(d), "winnerGains": d.count(1), "winnerLosses": d.count(-1), "delta": sum(d)}
+            for name, d in sorted(by_deck.items())
         },
         "firstChangedRole": dict(sorted(roles.items())),
         "sameCommandDifferentIntent": sum(r["A" + model]["sameCommandDifferentIntent"] for r in rows),

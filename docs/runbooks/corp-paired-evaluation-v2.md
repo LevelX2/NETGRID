@@ -77,3 +77,28 @@ gleichberechtigter Vergleichsnenner, praktisch relevanter und robuster
 Spielstärkegewinn auf neuen Decks, Deck-Cluster-Unsicherheit und keine
 Verschlechterung bei kritischen Spielsituationen. Diese Planung aktiviert
 oder trainiert kein neues Modell.
+
+Der aus dem verifizierten privaten Bericht erzeugte maschinenlesbare
+Zwischen- oder Abschlussstand kann ohne einzelne Verlaufsbelege erzeugt
+werden:
+
+```sh
+set -o pipefail
+node --max-old-space-size=440 --import tsx scripts/corp-paired-evaluation-v2.mts report "$RUN_DIR" |
+  python3 scripts/corp-paired-evaluation-v2-aggregate.py
+```
+
+Die historischen Angebots-Ausschlüsse lassen sich separat prüfen (mit
+privater historischer, exakt wiederhergestellter Sicherung; Ausgabe lokal):
+
+```sh
+NODE_OPTIONS=--max-semi-space-size=4 node --max-old-space-size=475 --import tsx \
+  scripts/corp-paired-evaluation-v2-audit.mts "$HISTORICAL_PRIVATE_DIR"
+```
+
+Die beiden veröffentlichten, im Training nicht gesehenen Corp-Decklisten
+sind Tycho Ice Stack und Proteus Variable Ice Gauntlet (je zehn Starts).
+Die Runner-Listen sind dieselben vier wie im Training. Zehn Seeds pro
+Liste machen nicht zehn unabhängige Corp-Strategien. Ein Deck-Bootstrap
+mit nur zwei Corp-Deckarten liefert rein beschreibende Unsicherheit;
+aus dieser Prüfung folgt nichts über unbekannte Runner-Archetypen.
