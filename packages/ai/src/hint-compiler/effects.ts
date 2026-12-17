@@ -770,6 +770,14 @@ function deriveClosedExtendedHintEffects(
     }
   }
 
+  if (engine.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run")
+    effects.push({
+      kind: "etr",
+      scope: "run_path",
+      timing: "encounter",
+      target: "corp_ice.random_encounter_end_run",
+      amountKind: "dynamic",
+    });
   if (
     engine.iceEncounter?.kind ===
     "installed_card_count_strength_and_subroutines"

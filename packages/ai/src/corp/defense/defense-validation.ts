@@ -70,6 +70,10 @@ function variableRezChoiceKey(value: unknown): string | undefined {
       return knownNonNegativeInteger(choice.value)
         ? `x_strength:${choice.value}`
         : undefined;
+    case "x_counters":
+      return knownNonNegativeInteger(choice.value)
+        ? `x_counters:${choice.value}`
+        : undefined;
     case "paid_end_the_run_subroutines":
       return knownPositiveInteger(choice.subroutineCount)
         ? `paid_end_the_run_subroutines:${choice.subroutineCount}`
@@ -90,6 +94,7 @@ const POST_INSTALL_VARIABLE_REZ_FIELDS = [
   "postInstallRezQuoteVariableMaxValue",
   "postInstallRezQuoteVariableMinValueFinalCredits",
   "postInstallRezQuoteVariableMaxValueFinalCredits",
+  "postInstallRezQuoteVariableCounterType",
   "postInstallRezQuoteVariableEffectiveStrengthFromValue",
   "postInstallRezQuoteVariableTraceLimitFromValue",
   "postInstallRezQuoteVariableTraceLimitFromValue",
@@ -143,6 +148,28 @@ export function selectedPostInstallRezCreditsFromCurrentQuote(
       minCredits === safeRezCreditTotal(finalBaseCredits, min, additional) &&
       maxCredits === safeRezCreditTotal(finalBaseCredits, max, additional)
       ? minCredits
+      : undefined;
+  }
+  if (kind === "x_counters") {
+    const additional =
+      payload.postInstallRezQuoteVariableAdditionalCreditsPerValue;
+    const minValue = payload.postInstallRezQuoteVariableMinValue;
+    const minValueFinalCredits =
+      payload.postInstallRezQuoteVariableMinValueFinalCredits;
+    return postInstallVariableRezFieldsMatchFamily(payload, [
+      "postInstallRezQuoteVariableRezKind",
+      "postInstallRezQuoteVariableAdditionalCreditsPerValue",
+      "postInstallRezQuoteVariableMinValue",
+      "postInstallRezQuoteVariableMinValueFinalCredits",
+      "postInstallRezQuoteVariableCounterType",
+    ]) &&
+      knownPositiveInteger(additional) &&
+      knownNonNegativeInteger(minValue) &&
+      knownNonNegativeInteger(minValueFinalCredits) &&
+      payload.postInstallRezQuoteVariableCounterType === "deus" &&
+      minValueFinalCredits ===
+        safeRezCreditTotal(finalBaseCredits, minValue, additional)
+      ? minValueFinalCredits
       : undefined;
   }
   if (kind === "paid_end_the_run_subroutines") {
@@ -233,6 +260,26 @@ function selectedVariableRezCredits(
   }
   const parameter = value as Record<string, unknown>;
   if (parameter.kind === "x_strength") return undefined;
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    return knownPositiveInteger(additionalCreditsPerValue) &&
+      knownNonNegativeInteger(minValue) &&
+      knownNonNegativeInteger(minValueFinalCredits) &&
+      counterType === "deus" &&
+      minValueFinalCredits ===
+        safeRezCreditTotal(
+          finalBaseCredits,
+          minValue,
+          additionalCreditsPerValue,
+        )
+      ? minValueFinalCredits
+      : undefined;
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     const additionalCreditsPerSubroutine =
       parameter.additionalCreditsPerSubroutine;

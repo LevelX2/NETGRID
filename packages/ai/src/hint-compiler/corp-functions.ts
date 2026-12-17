@@ -336,6 +336,8 @@ export function corpFunctions(
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
+  if (e.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.variableRez?.kind === "paid_end_the_run_subroutines")
     add("corp_ice.conditional_end_run", "corp_ice.paid_end_run");
   if (

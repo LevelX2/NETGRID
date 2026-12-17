@@ -986,6 +986,39 @@ function variableIceRezActions(
       );
     });
   }
+  if (variableRez.kind === "x_counters") {
+    // The effect has no printed cap: bound available choices by actual resources.
+    const maxX = Math.floor(
+      availableAdditionalCredits / variableRez.additionalCostPerValue,
+    );
+    return Array.from(
+      { length: Math.max(0, maxX - variableRez.minValue + 1) },
+      (_, offset) => {
+        const value = variableRez.minValue + offset;
+        const additionalCost = value * variableRez.additionalCostPerValue;
+        const totalCost = baseRezCost + additionalCost;
+        return buildLegalAction(
+          host.state,
+          "corp",
+          "rez_ice",
+          `${definition.title} mit X=${value} rezzen`,
+          iceId,
+          [{ credits: totalCost }],
+          {
+            ...rezQuotePayload,
+            cardId: iceId,
+            variableRezKind: variableRez.kind,
+            baseRezCost,
+            variableRezAdditionalCost: additionalCost,
+            variableRezValue: value,
+            rezCostPaid: totalCost,
+            rezCounterType: variableRez.counterType,
+            rezCountersAdded: value,
+          },
+        );
+      },
+    );
+  }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     const maxSubroutineCount = Math.floor(
       availableAdditionalCredits / variableRez.additionalCostPerSubroutine,

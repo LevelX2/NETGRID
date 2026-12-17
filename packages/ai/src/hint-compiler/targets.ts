@@ -594,6 +594,7 @@ function hasClosedTargetPreferenceOwner(
     engine.variableRez?.kind === "alternate_subtype" ||
     engine.corpIceReserve !== undefined ||
     engine.variableRez?.kind === "x_strength" ||
+    engine.variableRez?.kind === "x_counters" ||
     engine.variableRez?.kind === "paid_end_the_run_subroutines" ||
     engine.fortRunWindows !== undefined ||
     engine.icebreakerAbilities !== undefined ||

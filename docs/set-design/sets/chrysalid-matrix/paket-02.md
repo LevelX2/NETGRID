@@ -14,6 +14,7 @@ Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 | --- | ---: | --- | --- | --- |
 | CM-R003 | 1040 | `chrysalid_matrix_cm-r003` | Unendlicher Spaß / Infinity Jest | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r003.png) |
 | CM-C024 | 1024 | `chrysalid_matrix_cm-c024` | Sprachbox / Voicemail | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c024.png) |
+| CM-C019 | 1019 | `chrysalid_matrix_cm-c019` | Deus ex Machina / Deus Ex Machina | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c019.png) |
 
 CM-R003: Der Begegnungsabzug von zwei Stärke endet mit der Begegnung. Die
 Kostenquote zählt verschiedene installierte Icebreaker-Titel, nicht die
@@ -46,3 +47,15 @@ fälschlich leerem Zielfort scheiterte am nicht angeflogenen äußeren ICE
 und wurde rückgängig gemacht. Native KI-Fälle prüfen aus beiden Sichten
 Zahlung und Verzicht, Fortwechsel und Jack-out. Die Chronik zeigt
 Kosten, Fortwechsel und Ergebnis in DE/EN/FR.
+
+CM-C019: Der kleinste zulässige Rez ist X=2. Das bezahlte X bestimmt die
+Zahl der Würfel; der aktuelle Deus-Vorrat ist davon unabhängig. Die
+Karte wird erst getrasht, wenn nach der Begegnung kein Marker mehr
+entfernt werden kann. Bei Dr. Dreff ohne Rez gibt es kein bezahltes X
+und null Würfel; der zwingende Abbau bleibt wirksam. Die separaten
+1-Credit-Kosten der gedruckten Subroutine bleiben erhalten. Die native
+Korp-KI wählt mit 3 Credits auf einem gefährdeten Fort X=2, wenn kein
+passender Breaker installiert ist, und X=3 bei einem sichtbaren
+Codecracker. Die Restzugchancen wurden unabhängig aus (2/3)^X bestimmt.
+Das vorübergehende Abschalten des Würfel-Runendes wurde erkannt und
+zurückgenommen.

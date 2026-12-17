@@ -80,7 +80,11 @@ export type CardInstance = {
   installedIceSubtypeConversions?: Array<"wall" | "sentry">;
   encounterRolledIceSubtype?: "sentry" | "wall" | "code_gate";
   variableIceState?: {
-    family: "x_strength" | "paid_end_the_run_subroutines" | "alternate_subtype";
+    family:
+      | "x_strength"
+      | "x_counters"
+      | "paid_end_the_run_subroutines"
+      | "alternate_subtype";
     additionalCostPaid: number;
     value: number;
     cap?: number;

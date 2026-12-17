@@ -40,6 +40,7 @@ import {
   spendRunnerRunCredits,
 } from "./run-duration-payment";
 import { clearEncounterTemporaryTraceCredits } from "./run-end-cleanup";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 type ActiveRun = NonNullable<GameState["run"]>;
@@ -89,6 +90,14 @@ export type RunMovementHost = {
     ) => void;
   };
   cleanup: {
+    trashInstalledIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
+    trashTemporaryIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     finishRun: (successful: boolean, legalAction?: LegalAction) => void;
   };
 };
@@ -642,6 +651,12 @@ function movePastCurrentIcePosition(
       stateChanged: true,
     };
   }
+  finishCounterReserveEncounter(
+    state,
+    legalAction,
+    host.cleanup.trashInstalledIceByRule,
+    host.cleanup.trashTemporaryIceByRule,
+  );
   if (nextIndex >= 0) {
     const approachedIceId = mustArrayValue(
       server.ice,

@@ -328,6 +328,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeTerm: "Term",
   tooltipTerm:
     "Term counters: {amount}. Rent-to-Own Contract adds one per credit of rez cost. At the start of its turn, the Corp loses 2 credits and removes one counter if it can. Otherwise, add one.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Deus-Marker werden nach jeder Begegnung abgebaut.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
@@ -1223,6 +1225,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTerm: "Term",
   tooltipTerm:
     "{amount} Term-Marker aus dem Mietkaufvertrag. Die Rezkosten bestimmen die Startzahl. Zu Zugbeginn verliert der Konzern 2 Credits und entfernt einen Marker, wenn er mindestens 2 Credits hat. Sonst kommt einer hinzu.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Remove a Deus counter after each encounter.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
@@ -2132,6 +2136,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTerm: "Terme",
   tooltipTerm:
     "Marqueurs Terme : {amount}. Rent-to-Own Contract en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Retirez un marqueur Deus après chaque rencontre.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",

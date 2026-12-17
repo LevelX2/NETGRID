@@ -78,6 +78,7 @@ export const RandomPurposeCode = {
   RunnerPileShuffle: 68,
   CorpLicenseArchivesShuffle: 69,
   TraceBaseLinkDie: 70,
+  PaidRezEncounterRunEndDie: 72,
   RunnerEndProgramReturnDie: 71,
   PrintedRandomOtherFort: 77,
 } as const;
@@ -85,6 +86,12 @@ export const RandomPurposeCode = {
 type SideCode = 0 | 1;
 
 type RandomPurposeArguments = {
+  72: [
+    definitionId: CardDefinitionId,
+    runId: RunId,
+    iceId: CardInstanceId,
+    rollIndex: number,
+  ];
   1: [];
   2: [];
   3: [];
@@ -255,6 +262,7 @@ type ArgumentKind =
   | "fingerprint"
   | "damage";
 const shapes = {
+  72: ["positive", "positive", "card", "integer"],
   1: [],
   2: [],
   3: [],

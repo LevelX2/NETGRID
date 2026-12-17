@@ -769,6 +769,48 @@ export function chronicleEventSupplement(
       outcomes.push(t("details.runCreditRepaymentDamage", { amount: meat }));
     hasCompactOutcomes = true;
   }
+  const reserveRollSource = firstDefinitionId(p, [
+    "counterReserveEncounterDefinitionId",
+  ]);
+  if (reserveRollSource !== undefined) {
+    const source = name(reserveRollSource);
+    const dice = n("counterReserveDiceCount");
+    const rollText = s("counterReserveDiceResults");
+    if (
+      !source ||
+      dice === undefined ||
+      !Number.isSafeInteger(dice) ||
+      dice < 0
+    )
+      throw Error("chronicle_ice_reserve_roll_invalid");
+    outcomes.push(
+      dice === 0
+        ? t("details.iceReserveNoDice", { source })
+        : t(
+            p.counterReserveDiceEndedRun === true
+              ? "details.iceReserveRollEndsRun"
+              : "details.iceReserveRollContinues",
+            { source, dice, rolls: rollText ?? "" },
+          ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const reserveDecaySource = firstDefinitionId(p, [
+    "counterReserveDecayDefinitionId",
+  ]);
+  if (reserveDecaySource !== undefined) {
+    const source = name(reserveDecaySource);
+    const count = n("counterReserveDecayRemoved");
+    const remaining = n("counterReserveDecayRemaining");
+    if (!source || count === undefined || remaining === undefined)
+      throw Error("chronicle_ice_reserve_decay_invalid");
+    outcomes.push(
+      p.counterReserveDecayTrashed === true
+        ? t("details.iceReserveExhausted", { source })
+        : t("details.iceReserveDecayed", { source, count, remaining }),
+    );
+    hasCompactOutcomes = true;
+  }
   const fortDebuffSource = firstDefinitionId(p, [
     "fortIceStrengthTurnSourceDefinitionId",
   ]);

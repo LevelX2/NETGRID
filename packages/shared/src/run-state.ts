@@ -333,6 +333,11 @@ export type RunState = {
     expires: "encounter_end";
   }>;
   /** Current-encounter aftermath; independent of source activity. Cleared on target departure. */
+  encounterReserveDecay?: {
+    sourceId: CardInstanceId;
+    definitionId: CardDefinitionId;
+    temporary: boolean;
+  };
   encounterEndIceCounters?: Array<{
     runId: RunId;
     sourceCardInstanceId: CardInstanceId;

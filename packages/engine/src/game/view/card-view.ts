@@ -1102,6 +1102,7 @@ function specialCounterDisplays(
       [
         ["term", "Term-Marker", "status_marker"],
         ["kludge", "Kludge-Marker", "status_marker"],
+        ["deus", "Deus-Marker", "status_marker"],
         ["drip", "Drip-Counter", "status_marker"],
         ["quality", "Qualitätsmarker", "spendable"],
         ["ldl", "LDL-Marker", "spendable"],
