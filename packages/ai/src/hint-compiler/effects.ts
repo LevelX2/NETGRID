@@ -12,6 +12,31 @@ import type { PlanningEntry } from "./types";
 import { creditGainHintAmount } from "./credit-gain";
 import { runRezSurchargeHint } from "./run-rez-surcharge";
 
+type PrintedSubroutine = NonNullable<
+  PlanningEntry["planning"]["engine"]["printedSubroutines"]
+>[number];
+
+function addCorpPaidRunSubroutineEffect(
+  effects: NonNullable<AiCardHint["effects"]>,
+  subroutine: PrintedSubroutine,
+): void {
+  if (
+    subroutine.kind !== "corp_pay_to_end_run" &&
+    subroutine.kind !== "corp_pay_to_redirect_or_jack_out"
+  )
+    return;
+  const endRun = subroutine.kind === "corp_pay_to_end_run";
+  effects.push({
+    kind: endRun ? "etr" : "future_run_effect",
+    scope: "run_path",
+    timing: "encounter_resolution",
+    target: endRun ? "corp_ice.conditional_end_run" : "run.corp_redirect",
+    resource: "credits",
+    amount: subroutine.amount,
+    finite: true,
+  });
+}
+
 export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): NonNullable<AiCardHint["effects"]> {
@@ -197,6 +222,7 @@ export function deriveHintEffects(
         target: "run.corp_server_lock",
       });
   for (const subroutine of engine.printedSubroutines ?? []) {
+    addCorpPaidRunSubroutineEffect(effects, subroutine);
     if (subroutine.kind === "damage")
       effects.push({
         kind: "damage",
@@ -867,6 +893,7 @@ function deriveClosedExtendedHintEffects(
         target: "corp_ice.end_run",
         ...(relativeDynamicDamage === undefined ? { finite: true } : {}),
       });
+    addCorpPaidRunSubroutineEffect(effects, subroutine);
     if (subroutine.kind === "prohibit_break_next_ice")
       effects.push({
         kind: "future_encounter_effect",

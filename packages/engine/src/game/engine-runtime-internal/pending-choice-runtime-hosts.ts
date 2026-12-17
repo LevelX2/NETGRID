@@ -1,3 +1,4 @@
+import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
 import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
 import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
 import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
@@ -6,6 +7,8 @@ import {
   resolveInstalledIceSwapChoice,
 } from "../play/installed-ice-swap-then-rez";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
+import { resolveCorpPaidRunSubroutine } from "../run/corp-paid-run-subroutine";
+import { approachOrEncounterIce, jackOutRunner } from "../run/run-movement";
 import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
 import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
@@ -1253,6 +1256,33 @@ export function createPendingChoiceRuntimeHosts(
             player,
             corpHandArchiveResumeHost(state, action).beforeAccess,
           ),
+        resolveCorpPaidRunSubroutineChoice: (state, action, player) => {
+          const core = deps.runFlow.runContinuationExecutionHost(state);
+          resolveCorpPaidRunSubroutine(state, action, player, {
+            resumeEncounter: () =>
+              resumeRunAfterPrintedFortAdvance(core, action, true),
+            finishRun: () => core.callbacks.finishRun(false, action),
+            jackOut: () => {
+              jackOutRunner(core.movement.host(), action);
+            },
+            approach: (id) => {
+              approachOrEncounterIce(core.movement.host(), id, action);
+            },
+            abandonDelayedSuccess: () => {
+              const run = state.run;
+              if (!run?.delayedSuccessfulRun)
+                throw Error("redirect_delayed_success_missing");
+              cleanupDelayedSuccessfulRunTemporaryIce(
+                core.encounter.successfulRunInterventionHost(),
+                run,
+                action,
+              );
+              delete run.delayedSuccessfulRun;
+              run.successfulRunInterventionWindowClosed = false;
+              run.successfulRunInterventionDeclinedSourceIds = [];
+            },
+          });
+        },
         resolvePrintedFortAdvanceChoice: (state, legalAction, playerAction) => {
           resolvePrintedFortAdvance(state, legalAction, playerAction);
           resumeRunAfterPrintedFortAdvance(

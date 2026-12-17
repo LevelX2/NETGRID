@@ -708,6 +708,19 @@ export function publicContextForAction(
       state,
       legalAction.payload.selectedServerId as Exclude<ServerId, "new_remote">,
     );
+  for (const key of [
+    "corpPaidRunSubroutineOpened",
+    "randomFortRunnerChoiceOpened",
+    "randomFortRunnerJackOutChosen",
+    "randomFortRedirected",
+    "randomFortHasIce",
+  ]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "boolean") context[key] = value;
+  }
+  if (typeof legalAction.payload?.corpPaidRunSubroutinePrice === "number")
+    context.corpPaidRunSubroutinePrice =
+      legalAction.payload.corpPaidRunSubroutinePrice;
   if (legalAction.payload?.classicDeflector === true) {
     context.classicDeflector = true;
     for (const key of [

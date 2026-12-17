@@ -1254,4 +1254,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1067, "play_runner_payout_for_last_corp_scored_agenda_points"],
   [1068, "play_uninstall_two_programs_search_install_reserved_credits"],
   [1073, "play_search_stack_install_temporary_connection"],
+  [1024, "subroutine_corp_pay_to_end_run"],
+  [1024, "subroutine_corp_pay_to_redirect_or_jack_out"],
+  [1024, "subroutine_end_run"],
 ];

@@ -13,6 +13,10 @@ import {
   INSTALLED_ICE_SWAP_SOURCE,
   SWAPPED_ICE_OPTIONAL_REZ_SOURCE,
 } from "../play/installed-ice-swap-then-rez";
+import {
+  CORP_PAID_RUN_CHOICE,
+  RANDOM_FORT_OR_JACK_OUT_CHOICE,
+} from "../run/corp-paid-run-subroutine";
 import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
@@ -466,6 +470,19 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {
     host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (
+    state.pendingChoice.source === CORP_PAID_RUN_CHOICE ||
+    state.pendingChoice.source === RANDOM_FORT_OR_JACK_OUT_CHOICE
+  ) {
+    if (!host.run.resolveCorpPaidRunSubroutineChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveCorpPaidRunSubroutineChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.source === PRINTED_FORT_ADVANCE_CHOICE) {

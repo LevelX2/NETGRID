@@ -79,6 +79,7 @@ export const RandomPurposeCode = {
   CorpLicenseArchivesShuffle: 69,
   TraceBaseLinkDie: 70,
   RunnerEndProgramReturnDie: 71,
+  PrintedRandomOtherFort: 77,
 } as const;
 
 type SideCode = 0 | 1;
@@ -115,6 +116,7 @@ type RandomPurposeArguments = {
   ];
   16: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   63: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
+  77: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   66: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   67: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
   68: [sourceDefinitionId: CardDefinitionId, stateVersion: number, pile: 0 | 1];
@@ -271,6 +273,7 @@ const shapes = {
   16: ["positive", "card", "integer"],
   63: ["positive", "card", "integer"],
   66: ["positive", "card", "integer"],
+  77: ["positive", "card", "integer"],
   67: ["positive", "integer"],
   68: ["positive", "integer", "side"],
   69: ["positive", "integer"],

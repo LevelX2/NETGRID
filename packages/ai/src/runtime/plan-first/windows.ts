@@ -100,9 +100,12 @@ export function resolveEngineWindow(
   )
     return undefined;
   if (
-    ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
-      context.input.playerView.pendingChoice?.source ?? "",
-    )
+    [
+      "printed_subroutine.mode",
+      "printed_subroutine.payment",
+      "printed_subroutine.corp_paid_run",
+      "printed_subroutine.random_fort_or_jack_out",
+    ].includes(context.input.playerView.pendingChoice?.source ?? "")
   )
     return undefined;
   if (

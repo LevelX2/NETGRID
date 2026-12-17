@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 46 registriert · 28 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 47 registriert · 27 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 25 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 26 von 37 Karten registriert
 
 ### Agenda
 
@@ -259,7 +259,7 @@ No Puzzle counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C024 · Sprachbox / Voicemail
 
-**ICE – Wall / Random / Bad Publicity** · Rez 7 · Stärke 3 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 3
+**ICE – Wall / Random / Bad Publicity** · Rez 7 · Stärke 3 · Rare · [ID 1024](../../packages/cards/src/specs/chrysalid-matrix/cm_c024_voicemail.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 2 · Spalte 3
 
 **DE** → Wenn du [1] zahlst, muss der Runner ausstöpseln oder sich dem äußersten ICE eines zufällig bestimmten anderen Datenforts nähern, anstatt die Sprachbox zu passieren. Der Run gilt jetzt als Run auf dieses Datenfort. Ist dort kein ICE installiert, gilt das letzte ICE an diesem Fort als passiert.<br>
 → Wenn du [1] zahlst, beende den Run.<br>

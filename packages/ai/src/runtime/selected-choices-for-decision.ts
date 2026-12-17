@@ -1,3 +1,5 @@
+import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
+import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
 import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
@@ -2145,6 +2147,14 @@ export function selectedChoicesForDecision(
       "corp_operation_optional_swapped_ice_rez",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "printed_subroutine.corp_paid_run"
+  )
+    return resolved(
+      selectedCorpPaidRunSubroutineOptions(input, action, currentPortfolio),
+      "corp_paid_run_subroutine",
+    );
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(
@@ -2155,6 +2165,14 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "corp_printed_subroutine_mode",
+    );
+  if (
+    input.side === "runner" &&
+    choice.source === "printed_subroutine.random_fort_or_jack_out"
+  )
+    return resolved(
+      selectedRunnerRandomFortOptions(input, action, choice, currentPortfolio),
+      "runner_random_fort_response",
     );
   if (input.side === "runner" && choice.source === "printed_subroutine.payment")
     return resolved(

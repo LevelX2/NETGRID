@@ -198,6 +198,17 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
       }
     | {
+        kind: "corp_paid_run_subroutine";
+        choiceId: string;
+        choiceSource: "printed_subroutine.corp_paid_run";
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceIceInstanceId: string;
+        sourceDefinitionId: number;
+        subroutineIndex: number;
+        selectedOptionId: "pay" | "decline";
+      }
+    | {
         kind: "subroutine_mode";
         choiceId: string;
         choiceSource: "printed_subroutine.mode";

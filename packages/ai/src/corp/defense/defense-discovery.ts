@@ -23,6 +23,7 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
+import { corpPaidRunSubroutineDefenseSignals } from "./paid-run-subroutine-signal";
 import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
 import { corpScoredIceInstallDefenseSignals } from "./scored-ice-install";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -1000,6 +1001,7 @@ export function buildCorpDefenseNeeds({
       ...corpInstalledBreakerCounterSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
+      ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(

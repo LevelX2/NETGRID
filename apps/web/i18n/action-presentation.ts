@@ -751,6 +751,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
+  choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Jack out or continue on a random other data fort?",
+  choiceRandomOtherFort: "Continue on a random other data fort",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
   choiceTraceLinkOverload: "{card}: overload for +{amount} link for this trace",
@@ -801,6 +805,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceDoNotRez: "Do not rez",
   choiceResolveDiceSeries: "Resolve the dice series",
   choiceContinueFromDesignatedIce: "Continue the run from the designated ICE",
+  choiceJackOutWithCost: "Jack out ({amount} {credits})",
   choiceJackOut: "Jack out",
   choiceShuffleRunnerGrip: "Shuffle the Runner's grip and draw a new grip",
   choiceSelectIce: "Select {card}",
@@ -1646,6 +1651,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
+  choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Ausstöpseln oder den Run an einem zufälligen anderen Datenfort fortsetzen?",
+  choiceRandomOtherFort: "Run an einem zufälligen anderen Datenfort fortsetzen",
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
@@ -1700,6 +1709,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDoNotRez: "Nicht rezzen",
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
+  choiceJackOutWithCost: "Ausstöpseln ({amount} {credits})",
   choiceJackOut: "Ausjacken",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
@@ -2561,6 +2571,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
+  choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
+  choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
@@ -2619,6 +2633,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Résoudre la série de dés",
   choiceContinueFromDesignatedIce:
     "Continuer le piratage depuis la glace désignée",
+  choiceJackOutWithCost: "Se déconnecter ({amount} {credits})",
   choiceJackOut: "Se déconnecter",
   choiceShuffleRunnerGrip: "Mélanger la main du Runner et repiocher",
   choiceSelectIce: "Choisir {card}",

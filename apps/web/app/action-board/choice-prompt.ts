@@ -452,6 +452,16 @@ export function choicePromptPresentationLabel(
         "choicePromptPrintedSubroutineMode",
         { number: printedSubroutineModeNumber(choice) },
       );
+    case "corp_paid_run_subroutine":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpPaidRunSubroutine",
+      );
+    case "random_fort_or_jack_out":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerRandomFortOrJackOut",
+      );
     case "printed_subroutine_payment":
       return actionPresentationText(
         locale,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 30,
+  "setRevision": 31,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -49,7 +49,8 @@
     "chrysalid_matrix_cm-r034",
     "chrysalid_matrix_cm-r035",
     "chrysalid_matrix_cm-r036",
-    "chrysalid_matrix_cm-r003"
+    "chrysalid_matrix_cm-r003",
+    "chrysalid_matrix_cm-c024"
   ],
   "assets": [
     {
@@ -751,6 +752,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Make ONE original full-bleed landscape 16:9 illustration for a fictional collectible-card game whose world imagines the future in 1996. Art only. A rubber-hose jester program in enormous bendy gloves is physically warping a thick, ordinarily rigid striped office data grille into a Möbius toy, lounging in its springy loop as a breaker passes. Absurd, exuberant, anarchic. One hand visibly pulls the twisted grille while a single compact unit of character plus bent grille dominates the middle 44% of the width, center to lower-center, one unmistakable shape at small print size. Impossible three-quarter low view. Five-spot-ink brush comic / riso, broad chunky ultramarine outlines, banana yellow on the jester, sour lilac and orange on the office machine grid, chunky controlled halftone. Ribbed analog terminals, cable bundles, natural architectural perspective continue to upper picture edge, but the jester face, hands and grille kink are substantially below the upper 22%; no quiet stripe or artificial bar. Edge details are disposable (actual art window crops to central 72% of 16:9), do not put any important part outside center x28–72%, y30–76%. No lettering, symbols used as writing, signage, labels, numbers, logos, card layout, border, watermark, UI or copy of existing art."
+    },
+    {
+      "id": "cm-c024",
+      "cardId": "card:cm-c024",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c024",
+      "title": {
+        "de": "Sprachbox",
+        "en": "Voicemail"
+      },
+      "file": "chrysalid_matrix_cm-c024.png",
+      "sha256": "0f0b4acac61947c5b02dabfb72efd33e89b70da5fddb946600ed55fc2df325ff",
+      "width": 1024,
+      "height": 1536,
+      "prompt": "Create ONE original art-only tall portrait 350:964 (roughly 1:3). It will be center-cropped to a skinny full-height vertical Wall window; on a 2:3 native image ALL main storytelling must fit in the middle 36% width. Early arcade background: a claustrophobic data-fort dead end made from huge analog answering-machine components. Centered stack of one round perforated speaker, a rectangular tape slot and a blunt cassette chassis blocks the path; beneath it two thick insulated lead conduits bend toward separate triangular passage mouths stacked on different DEPTH planes rather than far left and right, making the wall's routing trap read even in a very narrow slice. No person, wide-screen UI, signage or writing. Deep hallway with upward tilt. Painted on a 1993 low-resolution raster with visible nearest-neighbor pixels, 3-step gradients and deliberate clean dithering, clay red and brown floor, tarnished mustard speaker, restricted cool teal accents on two pipes. The darkest is NOT the whole image; metal grille and unobstructed lead split are small-print bold. Ceiling and upper angle carry continuously to top, no artificial blank bar, speaker and fork fall below upper 22% within x34–66%, y32–77%. No typography, letters, digits, readable LED letters, logo, watermarks, borders, framing element drawn around the artwork or copy of published artwork."
     }
   ]
 }

@@ -494,6 +494,18 @@ export function projectPrintedSubroutines(
           type: "trash_installed_program_unless_runner_pays",
           amount: subroutine.amount,
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind === "corp_pay_to_end_run" ||
+        subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_unless_runner_pays")
         return {
           id: subroutine.capabilityKey,
