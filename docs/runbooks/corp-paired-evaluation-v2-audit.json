@@ -1,0 +1,125 @@
+{
+  "history": "390ca4fbc7feafe06280f2d1019efd8b250b323d",
+  "cases": [
+    {
+      "start": "heldout-001",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "heldout-001",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "heldout-002",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-004",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-004",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-007",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-009",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-009",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-010",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-010",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-011",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-013",
+      "method": "neural",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-015",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-017",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    },
+    {
+      "start": "known-019",
+      "method": "linear",
+      "fields": [
+        "values"
+      ],
+      "historicProof": true
+    }
+  ]
+}

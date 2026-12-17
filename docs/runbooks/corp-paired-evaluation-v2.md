@@ -102,3 +102,22 @@ Die Runner-Listen sind dieselben vier wie im Training. Zehn Seeds pro
 Liste machen nicht zehn unabhängige Corp-Strategien. Ein Deck-Bootstrap
 mit nur zwei Corp-Deckarten liefert rein beschreibende Unsicherheit;
 aus dieser Prüfung folgt nichts über unbekannte Runner-Archetypen.
+
+## Ergebnis der historischen Einzelfalldiagnose
+
+Alle [15 beanstandeten Modellvergleiche](corp-paired-evaluation-v2-audit.json)
+wurden nativ erneut gespielt. Für jeden Fall stimmten Referenz-Endbeleg und
+beide historischen Präfix-Quittungshashes mit der damaligen versiegelten
+Diagnose überein. In **jedem** dieser Fälle war nur der Zahlenvektor
+`values` unterschiedlich. Die Prüfung umfasst Angebote, Angebotssortierung,
+gewählten Index, Bindungen, Strategiequellen und Ablehnungen. Die zugleich
+ausgeführte Präfixprüfung bestätigte die identischen vorangegangenen Befehle,
+sichtbaren Eingaben, Zustandsübergänge, Zufallsbelege und Ereignisse.
+
+| Historische Kohorte | Linear | Neuronal |
+| --- | --- | --- |
+| Bekannt | 004, 007, 009, 010, 015, 017, 019 | 004, 009, 010, 011, 013 |
+| Neu | 001, 002 | 001 |
+
+Das erklärt die 15 **historischen** Ablehnungen, nicht jeden denkbaren
+Fehler der neuen Evaluation. Die damaligen Ergebnisse bleiben unverändert.
