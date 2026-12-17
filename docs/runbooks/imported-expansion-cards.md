@@ -1,23 +1,23 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
-Deckbau und Matchkonfiguration. Von den **199 übernommenen Karten** stammen
-**45 aus Chrysalid Matrix und 154 aus Repeat Intrusion Patterns**. Die erste
+Deckbau und Matchkonfiguration. Von den **228 übernommenen Karten** stammen
+**74 aus Chrysalid Matrix und 154 aus Repeat Intrusion Patterns**. Die erste
 Übernahme umfasste 13 Karten mit vorhandenen Engine-Bausteinen. Die vier Matrix-Upgrades Mother Hen,
 lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid ergänzen generische
 Regelanschlüsse und ihre nativen KI-Fachowner. Alle vier Studioaufträge sind
 einschließlich Codeübernahme, KI und persönlichem Originalbild abgeschlossen.
 Auch die zehn weiteren Studio-Karten von Chrysalid Matrix sind abgenommen und
-in `main` übernommen. Für alle 45 Matrix-Karten gibt es deutsche und englische
+in `main` übernommen. Für alle 74 Matrix-Karten gibt es deutsche und englische
 CardSpec-Texte und NETGRID-Vollbilder.
 CardSpecs und daraus erzeugte Katalog-, Capability- und Hintdaten führen den
 spielbaren Stand. Alle 154 RIP-Karten haben eigene Illustrationen. Für alle 154 sind
 Vollkarten mit der endgültigen Titelschrift in Deutsch und Englisch aktiv. Die [Bildproduktion](../architecture/card-asset-retention-2026-07-10.md#repeat-intrusion-patterns)
 führt Quellen und Renderbefehl.
 
-Von den 74 Karten aus Chrysalid Matrix bleiben 29 offen. Alle 154 Karten aus Repeat Intrusion Patterns sind spielbar (77 Korp, 77 Runner).
+Alle 74 Karten aus Chrysalid Matrix sind spielbar (37 Korp, 37 Runner). Alle 154 Karten aus Repeat Intrusion Patterns sind spielbar (77 Korp, 77 Runner).
 
 ## Übernommene Karten
 
@@ -182,9 +182,9 @@ Sie sind über ihre stabilen Printing-IDs an die lokale persönliche Collection
 gebunden (`kind: personal`). Die PNG-Quellen und die wiederverwendbare
 CSV-Zuordnung liegen unter
 [docs/source/PrivateScans/expansions/chrysalid-matrix/](../source/PrivateScans/expansions/chrysalid-matrix/).
-Diese Originale gehören zum persönlichen Bildspeicher. Alle 45 Matrix-Karten
+Diese Originale gehören zum persönlichen Bildspeicher. Alle 74 Matrix-Karten
 besitzen eigene NETGRID-Illustrationen und Vollbilder in
-beiden Sprachen. Die 35 weiteren Karten sind über ihre
+beiden Sprachen. Die 64 weiteren Karten sind über ihre
 registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
 
 Alle 154 RIP-Karten verwenden eigene NETGRID-Illustrationen. Die 308
@@ -276,7 +276,7 @@ deshalb die tatsächliche Belegung prüfen und eine freie App-ID verwenden.
 Quellkennungen wie `CM-C023` und `RIP-R005` sowie die Printing-IDs binden
 CardSpec, Druckkennung und Originalposition unabhängig von dieser App-ID.
 
-## Noch offene Karten
+## Quellen und Umsetzung
 
 **E** bedeutet gezielte Engine-Erweiterung, **G** einen größeren Ablauf oder
 Zustandsvertrag. Diese Gründe stammen aus dem dokumentierten statischen Abgleich;
@@ -285,15 +285,10 @@ Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
 die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
 enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
-[Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
-
-### Chrysalid Matrix: 0 offen
-
-74 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
-[Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
-
-| Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
-| ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+Die [Spoilerliste](../spoiler/chrysalid-matrix.md) verlinkt alle 74 CardSpecs.
+[Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert 30 Karten,
+[Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md) die letzten 29.
+Alle 148 deutschen und englischen Vollkarten sind aktiv.
 
 ## Umgesetztes RIP-Folgepaket: 30 Karten
 

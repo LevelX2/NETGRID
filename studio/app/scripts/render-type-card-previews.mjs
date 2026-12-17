@@ -10,7 +10,7 @@ import {
   ruleTextGroups,
 } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
-import { normalCardImageImplementations } from "../src/normal-card-implementations.ts";
+import { chrysalidImageLanguages, normalCardImageImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 import {
   readAuthoringCatalog,
@@ -183,6 +183,7 @@ const labels = {
 };
 const subtypeLabels = {
   access_control: { de: "Zugriffsschutz", en: "Access Control" },
+  bad_publicity: { de: "Schlechte Publicity", en: "Bad Publicity" },
   control_system: { de: "Leittechnik", en: "Control System" },
   asset: { de: "Anlage", en: "Asset" },
   black_ops: { de: "Schwarze Operation", en: "Black Ops" },
@@ -238,6 +239,9 @@ const subtypeLabel = (value, locale) => {
     throw Error(`Missing explicit subtype label: ${value}/${locale}`);
   return label[locale];
 };
+const cmLanguages = normalCardImages && setId === "chrysalid-matrix"
+  ? chrysalidImageLanguages(snapshot.sourceRepository)
+  : null;
 const cards = [];
 for (const revision of revisions) {
   const registration = printedSources?.get(revision.artifactId);
@@ -325,7 +329,7 @@ for (const revision of revisions) {
   if (family === "ice" && iceKinds.length !== 1)
     throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
   for (const locale of selectedLocale === null
-    ? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
+    ? cmLanguages ?? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
     : [selectedLocale]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
@@ -341,7 +345,8 @@ for (const revision of revisions) {
     const extraSubtypes = header.subtypes.filter(
       (subtype) =>
         !(family === "icebreaker" && subtype === "icebreaker") &&
-        !(family === "node" && subtype === "node"),
+        !(family === "node" && subtype === "node") &&
+        !(header.unique && subtype === "unique"),
     );
     if (extraSubtypes.length)
       typeLabel += `${family === "ice" ? "-" : " – "}${extraSubtypes.map((subtype) => subtypeLabel(subtype, locale)).join(" / ")}`;
@@ -457,6 +462,9 @@ try {
   // Editorial breaks for full CM names that exceed even the 90% width limit.
   // Both lines stay in the existing title strip at its minimum Impact size.
   const breaks = new Map([
+    ["cm-c035-de", 1],
+    ["cm-r024-de", 3],
+    ["cm-r024-en", 1],
     ["cm-r023-de", 2],
     ["cm-r026-de", 2],
     ["cm-r026-en", 2],

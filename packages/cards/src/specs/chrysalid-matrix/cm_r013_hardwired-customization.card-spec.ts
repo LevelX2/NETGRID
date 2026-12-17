@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action during each of your turns, which you must use, but only to make a run. You may not trash any of the Corp’s cards that you access during runs.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "On each of your turns, gain an extra action that you must use to make a run. You may not trash any Corp card you access during a run.\n\n(Only one unique card per title may be in play. Trash all extra copies.)",
     localizations: {
       de: {
         title: "Fest verdrahtet",
         rulesText:
-          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie nutzen und darfst damit nur einen Run durchführen. Du darfst keine Karten der Korp trashen, auf die du während eines Runs zugreifst.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie für einen Run nutzen. Du darfst keine Korp-Karte trashen, auf die du während eines Runs zugreifst.\n\n(Nur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.)",
       },
     },
   },

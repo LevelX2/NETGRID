@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "As soon as any installed icebreaker has a negative strength, trash it. Put a –1 strength counter on an installed icebreaker: Gain an action which you may only use to make a run on HQ or R&D. If run is successful and you access any ice stored in this fort, choose one of those ice cards and one data fort. You may not trash nor steal any card you access during this run. The Corp must install and rez that ice on that fort, at no cost, in the outermost position. Use this ability only once per turn and only during your turn.",
+      "Immediately trash any installed icebreaker with negative strength.\nPut a −1 strength counter on an installed icebreaker: Once on your turn, gain an action only to run HQ or R&D. You cannot steal or trash accessed cards. If successful, choose one stored ice you access there and a fort. The Corp must install it outermost on that fort and rez it, both free.",
     localizations: {
       de: {
         title: "Markus, Sysop in Ausbildung",
         rulesText:
-          "Sobald ein installierter Icebreaker eine negative Stärke hat, trashe ihn.\nLege einen −1-Stärkemarker auf einen installierten Icebreaker: Erhalte eine Aktion, die du nur für einen Run auf HQ oder F&E nutzen darfst. Ist der Run erfolgreich und greifst du auf dort gespeicherte ICE zu, wähle eine dieser ICE-Karten und ein Datenfort. Du darfst keine Karte trashen oder stehlen, auf die du während dieses Runs zugreifst. Die Korp muss das gewählte ICE kostenlos an der äußersten Position dieses Forts installieren und rezzen. Nutze diese Fähigkeit nur einmal pro Zug und nur in deinem Zug.",
+          "Trashe installierte Icebreaker mit negativer Stärke sofort.\nLege einen −1-Stärkemarker auf einen installierten Icebreaker: Einmal im eigenen Zug eine Aktion nur für einen Run auf HQ oder F&E erhalten. Beim Zugriff nichts stehlen oder trashen. Wähle bei Erfolg ein dort gespeichertes ICE, auf das du zugreifst, und ein Fort. Die Korp muss es dort außen gratis installieren und rezzen.",
       },
     },
   },

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Golden-Master-Sicherung",
         rulesText:
-          "Du darfst diese Karte rezzen, wenn der Runner versucht, ein ICE zu trashen.\n[3]: Verhindere, dass ein installiertes ICE getrasht wird. Nutze diese Fähigkeit nur im Zug des Runners, nur wenn er versucht, dieses ICE zu trashen, und nur einmal pro Versuch.\nA, [1]: Durchsuche das Archiv nach einer beliebigen ICE-Karte, zeige sie dem Runner und speichere sie im HQ.",
+          "Du darfst rezzen, wenn der Runner versucht, ein ICE zu trashen.\n[3]: Verhindere, dass der Runner in seinem Zug ein installiertes ICE trasht. Nur einmal je Versuch.\nA, [1]: Suche im Archiv ein ICE, zeige es dem Runner und nimm es ins HQ.",
       },
       fr: {
         title: "Sécurité de la copie maîtresse",

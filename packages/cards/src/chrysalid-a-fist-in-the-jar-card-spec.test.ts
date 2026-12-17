@@ -17,9 +17,11 @@ it("certifies the Corp Unique asset, bilingual text, and published printing", ()
     printingId: "chrysalid_matrix_cm-c011",
     rarity: "rare",
   });
-  expect(cardSpec.text.rulesText).toContain("successful run on that fort");
+  expect(cardSpec.text.rulesText).toContain(
+    "Runner may run only on the marked fort. On a successful run there, remove all Jar counters from the game.",
+  );
   expect(cardSpec.text.localizations.de.rulesText).toContain(
-    "erfolgreichen Run auf dieses Fort",
+    "Der Runner darf nur das markierte Fort angreifen. Bei einem erfolgreichen Run darauf entferne alle Glasmarker aus dem Spiel.",
   );
 });
 

@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may rez Department of Plausible Deniability whenever Runner attempts to give you one or more Bad Publicity points. If you do so, X=1; otherwise, X=3.\n[1], trash a rezzed sysop: Prevent 1 Bad Publicity point that Runner is about to give you.\nA, [1]: Search the Archives for an upgrade card, show it to Runner, and store it into HQ.",
+      "When Runner would give you Bad Publicity, you may rez this card for [1] instead of [3].\n[1], trash a rezzed sysop: Prevent 1 Bad Publicity point Runner is about to give you.\nA, [1]: Search Archives for an upgrade, show it to Runner and put it in HQ.",
     localizations: {
       de: {
         title: "Abteilung für glaubhafte Dementis",
         rulesText:
-          "Du darfst diese Karte rezzen, wenn der Runner versucht, dir einen oder mehrere Punkte schlechte Publicity zu geben. Dann gilt X = 1, sonst X = 3.\n[1], trashe einen gerezzten Sysop: Verhindere 1 Punkt schlechte Publicity, den der Runner dir gerade geben will.\nA, [1]: Durchsuche das Archiv nach einem Upgrade, zeige es dem Runner und speichere es im HQ.",
+          "Will der Runner dir schlechte Publicity geben, darfst du jetzt für [1] statt [3] rezzen.\n[1], trashe einen gerezzten Sysop: Verhindere 1 Punkt davon.\nA, [1]: Suche im Archiv ein Upgrade, zeige es dem Runner und nimm es ins HQ.",
       },
     },
   },

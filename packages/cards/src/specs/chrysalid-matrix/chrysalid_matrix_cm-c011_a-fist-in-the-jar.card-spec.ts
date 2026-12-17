@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When Runner accesses A Fist in the Jar when it is installed, put a Jar counter in that fort if no fort contains already a Jar counter. Runner cannot run on any other fort than the one containing the Jar counter. Remove all Jar counters from the game when Runner makes a successful run on that fort.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "When Runner accesses this installed card, place a Jar counter in its fort if no fort has one. Runner may run only on the marked fort. On a successful run there, remove all Jar counters from the game.\nOnly one unique card per title may be in play. Trash all extra copies.",
     localizations: {
       de: {
         title: "Die Faust im Glas",
         rulesText:
-          "Greift der Runner auf diese installierte Karte zu und liegt noch in keinem Fort ein Glasmarker, lege einen Glasmarker in dieses Fort. Der Runner kann nur Runs auf das Fort mit dem Glasmarker durchführen. Sobald er einen erfolgreichen Run auf dieses Fort durchführt, entferne alle Glasmarker aus dem Spiel.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Beim Zugriff auf diese installierte Karte lege einen Glasmarker ins Fort, falls noch kein Fort einen hat. Der Runner darf nur das markierte Fort angreifen. Bei einem erfolgreichen Run darauf entferne alle Glasmarker aus dem Spiel.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
       },
     },
   },

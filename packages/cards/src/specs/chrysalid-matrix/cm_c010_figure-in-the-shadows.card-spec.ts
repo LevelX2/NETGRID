@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Gestalt im Schatten",
         rulesText:
-          "T: Wähle im HQ einen Sysop, dessen Installation und Rez du bezahlen kannst. Installiere ihn in einem Fort, in dem er installiert werden darf, und rezze ihn. Du darfst diese Fähigkeit zu Beginn eines Runs nutzen.\nA, [2]: Wähle einen gerezzten Sysop, derezze ihn und verschiebe ihn in ein beliebiges anderes bestehendes Fort, in dem er installiert werden darf. Danach darfst du ihn rezzen.",
+          "T: Installiere und rezze zu Runbeginn einen Sysop aus dem HQ in einem zulässigen Fort. Beide Kosten müssen bezahlbar sein.\nA, [2]: Derezze einen gerezzten Sysop und verschiebe ihn in ein anderes bestehendes, zulässiges Fort. Du darfst ihn dann rezzen.",
       },
     },
   },

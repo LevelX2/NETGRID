@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-12
+Stand: 2026-12-17
 
 ## Current-State-Vertrag
 
@@ -17,7 +17,9 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **729 Karten** und **1459 WebP-Vollkarten**.
+Die zwölf aktiven Bildfamilien umfassen **964 Karten**. Für jede Karte liegt
+eine deutsche und eine englische Fassung vor, für Argus zusätzlich eine
+französische. Das ergibt **1929 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -159,10 +161,10 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Alle 45 übernommenen Karten verwenden eigene Illustrationen
+Alle 74 Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
 enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
-Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 35 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 64 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
 und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
@@ -171,13 +173,16 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle 45 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Die Bildfamilie in `scripts/card-image-manifests.json` legt Deutsch und Englisch
+als Bildsprachen fest. Zusätzliche französische Regeltexte in einzelnen
+CardSpecs erweitern den Bildsatz nicht.
+Alle 74 Karten haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
 Der Vollkartensatz prüft vor der Messung und am sichtbaren SVG-Titel die
-tatsächlich verwendeten Impact-Glyphen. Bei fünf Sprachfassungen von
-CM-R023, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
+tatsächlich verwendeten Impact-Glyphen. Bei acht Sprachfassungen von
+CM-C035, CM-R023, CM-R024, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
 zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
 aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
 

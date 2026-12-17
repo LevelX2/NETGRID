@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Überspannungsschutz",
         rulesText:
-          "Immer wenn du Netzwerkschaden aus einer Quelle der Korp erleiden würdest, wird dieser Schaden automatisch vollständig verhindert. Erleide am Ende jedes Zuges so viel Netzwerkschaden, wie der Überspannungsschutz in diesem Zug insgesamt verhindert hat.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Verhindere automatisch allen Netzwerkschaden aus Korp-Quellen. Erleide am Ende jedes Zuges so viel Netzwerkschaden, wie diese Karte in diesem Zug verhindert hat.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
       },
     },
   },

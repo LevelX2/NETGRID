@@ -12,7 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Reduce your hand size by 2 for the remainder of the game: Gain an action which you may only use to make a run on HQ or R&D. If run is successful, you may trash at no cost one stored card you are currently accessing, even if that card cannot normally be trashed. Use this ability only once per turn and only during your turn.\nA, [2]: Shuffle your hand into your stack, then draw two cards.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "Reduce your hand size by 2 for the rest of the game: Once on your turn, gain an action only to run HQ or R&D. On success, you may trash one stored card you access for free, even if normally untrashable.\nA, [2]: Shuffle your hand into your stack and draw two cards.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [
       {
         capabilityKey: capability,
@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Rusty, angehender Vandale",
         rulesText:
-          "Senke dein Handkartenlimit für den Rest der Partie um 2: Erhalte eine Aktion, die du nur für einen Run auf HQ oder F&E nutzen darfst. Ist der Run erfolgreich, darfst du eine gespeicherte Karte, auf die du gerade zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann. Nutze diese Fähigkeit nur einmal pro Zug und nur in deinem Zug.\nA, [2]: Mische deine Hand in deinen Stack und ziehe dann zwei Karten.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Senke dein Handkartenlimit dauerhaft um 2: Einmal im eigenen Zug eine Aktion nur für einen Run auf HQ oder F&E erhalten. Bei Erfolg darfst du beim Zugriff eine gespeicherte Karte gratis trashen, auch eine sonst untrashbare.\nA, [2]: Mische deine Hand in den Stack und ziehe zwei Karten.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
         capabilityText: [
           {
             capabilityKey: capability,

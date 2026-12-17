@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Deus ex Machina",
         rulesText:
-          "Zahle beim Rezzen dieses ICE [X], um X Deus-Marker darauf zu legen. X muss größer als 1 sein. Entferne nach jeder Begegnung mit diesem ICE einen Deus-Marker. Kannst du das nicht, trashe dieses ICE. Dieser Trash kann nicht verhindert werden.\nWirf zu Beginn jeder Begegnung mit diesem ICE X Würfel. Zeigt mindestens einer davon eine 1 oder eine 2, beende den Run.\n→ Zahle [1], um den Run zu beenden.",
+          "Zahle beim Rezzen [X] für X Deus-Marker auf diesem ICE (X > 1). Entferne nach jeder Begegnung einen davon. Geht das nicht, trashe dieses ICE unverhinderbar.\nWirf zu Beginn jeder Begegnung X Würfel. Bei mindestens einer 1 oder 2 endet der Run.\n→ Zahle [1], um den Run zu beenden.",
       },
     },
   },

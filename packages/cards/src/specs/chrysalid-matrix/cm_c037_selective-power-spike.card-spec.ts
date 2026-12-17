@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Do not play Selective Power Spike as an action; instead, play it when Runner pays for using an icebreaker to break any number of subroutines on a piece of ice he or she is encountering, and only if no other Selective Power Spike has been played this run.\nTrace X – If trace is successful, prevent the first of these subroutines from being broken. Runner may attempt to break that subroutine again, but must pay [4], in addition to any other costs, to do so. X is twice the strength of the encountered ice. After the encounter, if trace has been successful, forgo your next action and trash that piece of ice. That trashing cannot be prevented.",
+      "Once per run, not as an action, when Runner pays an icebreaker to break subroutines. Trace X (twice the ice’s strength). On success, prevent the first such break. Retrying costs an extra [4]. After the encounter, if successful, forgo your next action and trash that ice. This trash cannot be prevented.",
     localizations: {
       de: {
         title: "Gezielte Spannungsspitze",
         rulesText:
-          "Spiele diese Karte nicht als Aktion. Spiele sie stattdessen, wenn der Runner für den Einsatz eines Icebreakers zahlt, um mindestens eine Subroutine des ICE zu brechen, dem er gerade begegnet. In diesem Run darf noch keine andere Gezielte Spannungsspitze gespielt worden sein.\nTrace X – Verhindere bei Erfolg, dass die erste dieser Subroutinen gebrochen wird. Der Runner darf erneut versuchen, sie zu brechen, muss dafür aber zusätzlich zu allen anderen Kosten [4] zahlen. X ist die doppelte Stärke des ICE, dem der Runner begegnet. War der Trace erfolgreich, verzichte nach der Begegnung auf deine nächste Aktion und trashe dieses ICE. Dieser Trash kann nicht verhindert werden.",
+          "Einmal pro Run, ohne Aktion, wenn der Runner für einen Bruch per Icebreaker zahlt. Trace X (doppelte ICE-Stärke). Bei Erfolg bleibt die erste betroffene Subroutine ungebrochen. Erneuter Versuch: [4] extra. Nach der Begegnung bei Trace-Erfolg nächste Aktion aufgeben und ICE unverhinderbar trashen.",
       },
     },
   },
