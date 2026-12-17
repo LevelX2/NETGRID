@@ -1053,6 +1053,17 @@ export type CardIceEncounterImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "roll_paid_rez_value_dice_to_end_run";
+      dieFaces: 6;
+      runEndingResults: readonly number[];
+      afterEncounter: {
+        counterType: "deus";
+        amount: number;
+        ifInsufficient: "unpreventable_trash";
+      };
+      visibility: "public";
+    }
+  | {
       kind: "roll_die_set_ice_subtype";
       dieFaces: 6;
       defaultSubtype: "code_gate";

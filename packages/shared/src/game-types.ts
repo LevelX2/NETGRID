@@ -151,6 +151,7 @@ export type CounterType =
   | "pdca"
   | "franchise"
   | "remap"
+  | "deus"
   | "kludge"
   | "term"
   | "strain"

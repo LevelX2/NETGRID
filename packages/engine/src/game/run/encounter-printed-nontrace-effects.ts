@@ -1,3 +1,4 @@
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
@@ -129,6 +130,14 @@ export type EncounterPrintedNonTraceHost = {
       legalAction?: LegalAction,
     ) => void;
     finishRun?: (successful: boolean, legalAction?: LegalAction) => void;
+    trashInstalledIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
+    trashTemporaryIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     applyRunnerForgoNextAction?: () => void;
   };
 };
@@ -762,6 +771,7 @@ export function applyClassicDeflectorRedirect(
     host.state,
     input.targetServerId,
     input.legalAction,
+    host.callbacks,
   );
   if (rezzedIceIndex !== undefined) {
     const encounteredIceId = server.ice[rezzedIceIndex]!;
@@ -828,9 +838,16 @@ export function prepareClassicDeflectorRedirect(
   state: GameState,
   targetServerId: Exclude<ServerId, "new_remote">,
   legalAction?: LegalAction,
+  callbacks?: EncounterPrintedNonTraceHost["callbacks"],
 ) {
   const server = mustServer(state, targetServerId);
   cleanupEncounterDurationMarkers({ state }, legalAction);
+  finishCounterReserveEncounter(
+    state,
+    legalAction,
+    callbacks?.trashInstalledIceByRule,
+    callbacks?.trashTemporaryIceByRule,
+  );
   resetBreakerStrength(state);
   const run = mustRun(state);
   const rezzedIceIndex = classicDeflectorEntryIndex(

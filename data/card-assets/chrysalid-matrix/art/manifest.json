@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 31,
+  "setRevision": 32,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -50,7 +50,8 @@
     "chrysalid_matrix_cm-r035",
     "chrysalid_matrix_cm-r036",
     "chrysalid_matrix_cm-r003",
-    "chrysalid_matrix_cm-c024"
+    "chrysalid_matrix_cm-c024",
+    "chrysalid_matrix_cm-c019"
   ],
   "assets": [
     {
@@ -767,6 +768,21 @@
       "width": 1024,
       "height": 1536,
       "prompt": "Create ONE original art-only tall portrait 350:964 (roughly 1:3). It will be center-cropped to a skinny full-height vertical Wall window; on a 2:3 native image ALL main storytelling must fit in the middle 36% width. Early arcade background: a claustrophobic data-fort dead end made from huge analog answering-machine components. Centered stack of one round perforated speaker, a rectangular tape slot and a blunt cassette chassis blocks the path; beneath it two thick insulated lead conduits bend toward separate triangular passage mouths stacked on different DEPTH planes rather than far left and right, making the wall's routing trap read even in a very narrow slice. No person, wide-screen UI, signage or writing. Deep hallway with upward tilt. Painted on a 1993 low-resolution raster with visible nearest-neighbor pixels, 3-step gradients and deliberate clean dithering, clay red and brown floor, tarnished mustard speaker, restricted cool teal accents on two pipes. The darkest is NOT the whole image; metal grille and unobstructed lead split are small-print bold. Ceiling and upper angle carry continuously to top, no artificial blank bar, speaker and fork fall below upper 22% within x34–66%, y32–77%. No typography, letters, digits, readable LED letters, logo, watermarks, borders, framing element drawn around the artwork or copy of published artwork."
+    },
+    {
+      "id": "cm-c019",
+      "cardId": "card:cm-c019",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c019",
+      "title": {
+        "de": "Deus ex Machina",
+        "en": "Deus Ex Machina"
+      },
+      "file": "chrysalid_matrix_cm-c019.png",
+      "sha256": "7043fc46b1b3dcf4e6706782926bce827794aa42237174aedc1f0462bb4f6f3d",
+      "width": 724,
+      "height": 2172,
+      "prompt": "ONE full-bleed very tall, narrow portrait illustration, target 350:964 or 1:3 aspect, for an original mid-1990s fictional cyberpunk tabletop Code Gate. If you have to output standard 2:3 portrait, place ALL narrative in the middle 36% of its width; sides will be cut off. A battered mechanical stage-god made from antique brass phone relays, scaffold scraps and copper puppet wire looms in profile over a tiny gate arch. Its SINGLE claw hangs directly above two tumbling solid dice marked by small ordinary recessed pips only, with the narrow gate throat stacked immediately below, all aligned on the same slender vertical axis. Use hands-on old optical-effects miniature photography / handmade foamboard diorama, obvious modeling seams and patina, grainy between brass and oxidized cyan, strong depth, glow from a sodium torch, shot from low in a deep narrow trench. No human, no smooth computer-gloss robot and no cyber UI. Above the claw at upper edge keep the continuous scaffold and atmosphere carrying into scene, no stripe; decisive claw and dice well below y20%, middle x34–66%, y35–72% with the miniature arch extending lower. Allow far edges only atmospheric support rails. No lettering, drawn numerals, logos, caption, signage, card frame, cost icon, border, watermark or copy of an existing card image."
     }
   ]
 }

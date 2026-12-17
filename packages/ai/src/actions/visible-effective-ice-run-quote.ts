@@ -115,6 +115,7 @@ const TRACE_COUNTER_TYPES = {
   pdca: true,
   franchise: true,
   remap: true,
+  deus: true,
   kludge: true,
   term: true,
   drip: true,
@@ -744,6 +745,21 @@ function sanitizeVisibleConditionalEncounterEffects(
         ? {
             kind: "corp_paid_add_end_the_run_subroutine" as const,
             creditCost: effect.creditCost,
+          }
+        : undefined;
+    }
+    if (effect.kind === "random_encounter_run_end") {
+      return effect.dieFaces === 6 &&
+        isNonNegativeSafeInteger(effect.diceCount) &&
+        effect.diceCount > 0 &&
+        isNonNegativeSafeInteger(effect.endingFaceCount) &&
+        effect.endingFaceCount > 0 &&
+        effect.endingFaceCount <= 6
+        ? {
+            kind: "random_encounter_run_end" as const,
+            diceCount: effect.diceCount,
+            dieFaces: 6 as const,
+            endingFaceCount: effect.endingFaceCount,
           }
         : undefined;
     }

@@ -1,3 +1,4 @@
+import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardInstanceId,
@@ -187,6 +188,21 @@ export function projectCorpIcePostRezRunState(
     action.payload?.effectiveStrengthAfterRez === value &&
     action.payload?.variableRezAdditionalCost ===
       value * variable.additionalCostPerValue;
+  const exactCounterAction =
+    variable?.kind === "x_counters" &&
+    action?.type === "rez_ice" &&
+    action.side === "corp" &&
+    action.source === iceId &&
+    action.expiresAtStateVersion === state.stateVersion &&
+    action.payload?.cardId === iceId &&
+    action.payload.variableRezKind === variable.kind &&
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= variable.minValue &&
+    action.payload.rezCounterType === variable.counterType &&
+    action.payload.rezCountersAdded === value &&
+    action.payload.variableRezAdditionalCost ===
+      value * variable.additionalCostPerValue;
   // Installation cost quotes bind alternate-subtype ICE to its explicit
   // no-surcharge base branch. This internal projection never chooses an
   // installed ICE's current rez action or promotes a paid alternate subtype.
@@ -215,6 +231,14 @@ export function projectCorpIcePostRezRunState(
     action === undefined &&
     variable?.kind === "x_strength" &&
     (variable.traceLimitFromValue !== true || exactSourceBranch);
+  const exactPostInstallMinimumCounters =
+    (projectionContext === "post_install_minimum" ||
+      (exactSourceBranch &&
+        branchChoice?.kind === "x_counters" &&
+        variable?.kind === "x_counters" &&
+        branchChoice.value === variable.minValue)) &&
+    action === undefined &&
+    variable?.kind === "x_counters";
   // The cost quote also identifies the first paid stopping branch. Bind the
   // projected routines to that same branch, rather than the zero-routine
   // minimum or an arbitrary larger future payment.
@@ -230,8 +254,10 @@ export function projectCorpIcePostRezRunState(
   if (
     (variable &&
       !exactVariableAction &&
+      !exactCounterAction &&
       !exactPostInstallBaseSubtype &&
       !exactPostInstallMinimumStrength &&
+      !exactPostInstallMinimumCounters &&
       !exactPostInstallFirstPaidStop &&
       !freeRez) ||
     source.variableIceState
@@ -400,6 +426,25 @@ export function projectCorpIcePostRezRunState(
       additionalCostPaid: projectedValue * variable.additionalCostPerValue,
       ...(variable.traceLimitFromValue ? { traceLimit: projectedValue } : {}),
     };
+  }
+  if (
+    projectedState &&
+    (exactCounterAction || exactPostInstallMinimumCounters) &&
+    variable?.kind === "x_counters"
+  ) {
+    const count = exactCounterAction ? value! : variable.minValue;
+    projectedState.cardInstances[iceId]!.variableIceState = {
+      family: "x_counters",
+      value: count,
+      additionalCostPaid: count * variable.additionalCostPerValue,
+    };
+    loadCounterReserveOnRez(
+      projectedState,
+      iceId,
+      CARD_DEFINITIONS_BY_ID[definitionId]!,
+      variable.counterType,
+      count,
+    );
   }
   if (
     projectedState &&
@@ -821,24 +866,34 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
                 },
               },
             ]
-          : [
-              {
-                credits: cost.variableParameter.baseSubtypesFinalCredits,
-                choice: {
-                  kind: "alternate_subtype",
-                  selectedSubtypes: [...cost.variableParameter.baseSubtypes],
+          : cost.variableParameter.kind === "x_counters"
+            ? [
+                {
+                  credits: cost.variableParameter.minValueFinalCredits,
+                  choice: {
+                    kind: "x_counters",
+                    value: cost.variableParameter.minValue,
+                  },
                 },
-              },
-              {
-                credits: cost.variableParameter.alternateSubtypesFinalCredits,
-                choice: {
-                  kind: "alternate_subtype",
-                  selectedSubtypes: [
-                    ...cost.variableParameter.alternateSubtypes,
-                  ],
+              ]
+            : [
+                {
+                  credits: cost.variableParameter.baseSubtypesFinalCredits,
+                  choice: {
+                    kind: "alternate_subtype",
+                    selectedSubtypes: [...cost.variableParameter.baseSubtypes],
+                  },
                 },
-              },
-            ];
+                {
+                  credits: cost.variableParameter.alternateSubtypesFinalCredits,
+                  choice: {
+                    kind: "alternate_subtype",
+                    selectedSubtypes: [
+                      ...cost.variableParameter.alternateSubtypes,
+                    ],
+                  },
+                },
+              ];
   const branches: Extract<
     VisibleCorpIcePostInstallSourceRezBranchesQuote,
     { complete: true }

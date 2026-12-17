@@ -1,6 +1,7 @@
 import { isSupportedTraceSuccessEffect } from "../trace/trace-success-effect-validation";
 import { applyV181SuccessfulRunCounterTriggers } from "./run-end-counter-triggers";
 import type {
+  CardInstanceId,
   CardDefinitionId,
   CounterType,
   GameState,
@@ -101,6 +102,8 @@ import {
 import type { RunnerEncounterActionHost } from "./encounter-actions";
 import { applyHqAccessExposeInstalledCorpCards } from "../access/access-breach-lifecycle";
 import type { RunFlowAdapters, RunFlowHost } from "./run-flow-contracts";
+
+import { trashTemporaryEncounterIce } from "./successful-run-followups";
 
 export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   assertRequiredHostGroups(host);
@@ -344,6 +347,29 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
     };
   }
 
+  function ruleIceTrash(state: GameState) {
+    return {
+      trashInstalledIceByRule: (id: CardInstanceId, action?: LegalAction) =>
+        host.zones.trashCorpInstalledCardToArchives(
+          state,
+          id,
+          action,
+          undefined,
+          "rule",
+        ),
+      trashTemporaryIceByRule: (id: CardInstanceId, action?: LegalAction) => {
+        if (
+          !trashTemporaryEncounterIce(
+            successfulRunInterventionHost(state),
+            id,
+            action,
+          )
+        )
+          throw Error("temporary_ice_rule_trash_failed");
+      },
+    };
+  }
+
   function runMovementHostForState(state: GameState): RunMovementHost {
     return {
       state,
@@ -392,6 +418,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
       },
       cleanup: {
+        ...ruleIceTrash(state),
         finishRun: (successful, legalAction) =>
           host.callbacks.finishRun(state, successful, legalAction),
       },
@@ -986,6 +1013,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
         finishRun: (successful, actionToResolve) =>
           host.callbacks.finishRun(state, successful, actionToResolve),
+        ...ruleIceTrash(state),
         applyRunnerForgoNextAction: () =>
           host.callbacks.applyRunnerForgoNextAction(state),
       },
@@ -995,6 +1023,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   function runEndCleanupHost(state: GameState): RunEndCleanupHost {
     return {
       state,
+      ...ruleIceTrash(state),
       cards: {
         definitionFor: (cardId) => host.cards.definitionFor(state, cardId),
         cardInstanceFor: (cardId) => host.cards.cardInstanceFor(state, cardId),

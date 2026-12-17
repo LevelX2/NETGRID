@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 47 registriert · 27 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 48 registriert · 26 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 26 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 27 von 37 Karten registriert
 
 ### Agenda
 
@@ -202,7 +202,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 #### CM-C019 · Deus ex Machina / Deus Ex Machina
 
-**ICE – Code Gate / Random** · Rez 0 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 1
+**ICE – Code Gate / Random** · Rez 0 · Stärke 0 · Rare · [ID 1019](../../packages/cards/src/specs/chrysalid-matrix/cm_c019_deus-ex-machina.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 1 · Spalte 1
 
 **DE** Zahle beim Rezzen dieses ICE [X], um X Deus-Marker darauf zu legen. X muss größer als 1 sein. Entferne nach jeder Begegnung mit diesem ICE einen Deus-Marker. Kannst du das nicht, trashe dieses ICE. Dieser Trash kann nicht verhindert werden.<br>
 Wirf zu Beginn jeder Begegnung mit diesem ICE X Würfel. Zeigt mindestens einer davon eine 1 oder eine 2, beende den Run.<br>

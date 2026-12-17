@@ -1451,6 +1451,50 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
+  if (encounter?.kind === "roll_paid_rez_value_dice_to_end_run") {
+    const path = "$cardSpec.engine.iceEncounter";
+    closedObject(
+      encounter,
+      new Set([
+        "capabilityKey",
+        "addressability",
+        "kind",
+        "visibility",
+        "dieFaces",
+        "runEndingResults",
+        "afterEncounter",
+      ]),
+      path,
+    );
+    const after = closedObject(
+      encounter.afterEncounter,
+      new Set(["counterType", "amount", "ifInsufficient"]),
+      `${path}.afterEncounter`,
+    );
+    const reserve = engine.variableRez as Record<string, unknown> | undefined;
+    if (
+      identity.cardType !== "ice" ||
+      identity.side !== "corp" ||
+      encounter.visibility !== "public" ||
+      encounter.dieFaces !== 6 ||
+      !Array.isArray(encounter.runEndingResults) ||
+      !encounter.runEndingResults.length ||
+      new Set(encounter.runEndingResults).size !==
+        encounter.runEndingResults.length ||
+      encounter.runEndingResults.some(
+        (result) => !Number.isSafeInteger(result) || result < 1 || result > 6,
+      ) ||
+      reserve?.kind !== "x_counters" ||
+      after.counterType !== reserve.counterType ||
+      !Number.isSafeInteger(after.amount) ||
+      Number(after.amount) <= 0 ||
+      after.ifInsufficient !== "unpreventable_trash"
+    )
+      invalid(
+        path,
+        "requires a six-sided public paid-X encounter roll and bound counter decay",
+      );
+  }
   if (encounter?.kind === "roll_die_set_ice_subtype") {
     const path = "$cardSpec.engine.iceEncounter";
     closedObject(
@@ -1872,6 +1916,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "maxValue",
         "minSubroutines",
         "traceLimitFromValue",
+        "counterType",
         "visibility",
       ]),
       "$cardSpec.engine.variableRez",
@@ -1936,6 +1981,36 @@ export function assertCardSpecContract(spec: CardSpec): void {
         invalid(
           "$cardSpec.engine.variableRez",
           "x_strength bounds must match paid_x strength bounds",
+        );
+    } else if (variableRez.kind === "x_counters") {
+      for (const key of Object.keys(variableRez))
+        if (
+          ![
+            "capabilityKey",
+            "addressability",
+            "kind",
+            "additionalCostPerValue",
+            "minValue",
+            "counterType",
+            "visibility",
+          ].includes(key)
+        )
+          invalid(
+            `$cardSpec.engine.variableRez.${key}`,
+            "field is not valid for x-counters variable rez",
+          );
+      if (
+        identity.cardType !== "ice" ||
+        identity.side !== "corp" ||
+        !Number.isSafeInteger(variableRez.additionalCostPerValue) ||
+        Number(variableRez.additionalCostPerValue) <= 0 ||
+        !Number.isSafeInteger(variableRez.minValue) ||
+        Number(variableRez.minValue) < 0 ||
+        variableRez.counterType !== "deus"
+      )
+        invalid(
+          "$cardSpec.engine.variableRez",
+          "x-counters requires positive unit cost, integer minimum and a public counter type",
         );
     } else if (variableRez.kind === "paid_end_the_run_subroutines") {
       for (const key of Object.keys(variableRez))

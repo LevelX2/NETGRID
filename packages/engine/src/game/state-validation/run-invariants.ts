@@ -10,6 +10,20 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const reserve = state.run?.encounterReserveDecay;
+  if (reserve) {
+    const source = state.cardInstances[reserve.sourceId];
+    if (
+      state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== reserve.sourceId ||
+      source?.definitionId !== reserve.definitionId ||
+      engineCardByDefinitionId(reserve.definitionId)?.engine.iceEncounter
+        ?.kind !== "roll_paid_rez_value_dice_to_end_run" ||
+      reserve.temporary !==
+        isCurrentTemporaryIceEncounter(state, reserve.sourceId)
+    )
+      errors.push("ice_reserve_encounter_binding_invalid");
+  }
   const corpRunCounterWindow = state.run?.corpRunStartCounterRezWindow;
   if (
     corpRunCounterWindow &&

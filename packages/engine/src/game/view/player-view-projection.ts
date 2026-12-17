@@ -236,6 +236,7 @@ export function buildPlayerViewProjection(
               .filter(
                 (action) =>
                   action.payload?.variableRezKind === "x_strength" ||
+                  action.payload?.variableRezKind === "x_counters" ||
                   action.corpIceRezPaymentQuote?.derezDiscount !== undefined,
               )
               .flatMap((action) => {

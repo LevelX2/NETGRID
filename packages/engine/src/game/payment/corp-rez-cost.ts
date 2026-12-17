@@ -281,6 +281,33 @@ function projectVariableCorpRezParameter(
     };
   }
 
+  if (variableRez.kind === "x_counters") {
+    const { additionalCostPerValue, minValue, counterType } = variableRez;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCostPerValue) ||
+      additionalCostPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCostPerValue,
+    );
+    const minValueFinalCredits =
+      minAdditionalCredits === undefined
+        ? undefined
+        : exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits);
+    return minValueFinalCredits === undefined
+      ? undefined
+      : {
+          kind: variableRez.kind,
+          additionalCreditsPerValue: additionalCostPerValue,
+          minValue,
+          minValueFinalCredits,
+          counterType,
+        };
+  }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     if (
       !isExactNonNegativeInteger(variableRez.additionalCostPerSubroutine) ||
@@ -1015,6 +1042,39 @@ function projectCertifiedVariableRezPayload(
       ...(parameter.traceLimitFromValue
         ? { postInstallRezQuoteVariableTraceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCreditsPerValue) ||
+      additionalCreditsPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCreditsPerValue,
+    );
+    if (
+      minAdditionalCredits === undefined ||
+      minValueFinalCredits !==
+        exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits)
+    )
+      return undefined;
+    return {
+      postInstallRezQuoteVariableRezKind: parameter.kind,
+      postInstallRezQuoteVariableAdditionalCreditsPerValue:
+        additionalCreditsPerValue,
+      postInstallRezQuoteVariableMinValue: minValue,
+      postInstallRezQuoteVariableMinValueFinalCredits: minValueFinalCredits,
+      postInstallRezQuoteVariableCounterType: counterType,
     };
   }
   if (parameter.kind === "paid_end_the_run_subroutines") {

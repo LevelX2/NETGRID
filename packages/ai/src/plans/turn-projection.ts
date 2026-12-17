@@ -1087,6 +1087,7 @@ export function boundCurrentStepProjection(
   if (
     action.type === "rez_ice" &&
     (payload.variableRezKind === "x_strength" ||
+      payload.variableRezKind === "x_counters" ||
       payload.variableRezKind === "paid_end_the_run_subroutines") &&
     isNonNegativeInteger(payload.variableRezValue) &&
     isNonNegativeInteger(payload.variableRezAdditionalCost) &&

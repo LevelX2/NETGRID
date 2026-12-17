@@ -203,6 +203,10 @@ function deriveClosedExtendedRiskTags(
     )
       risks.add("self_bounce_or_maintenance_cost");
   }
+  if (engine.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run") {
+    risks.add("deterministic_random");
+    risks.add("installed_source_loss");
+  }
   if (engine.iceEncounter?.kind === "roll_die_set_ice_subtype")
     risks.add("deterministic_random");
   if (engine.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")

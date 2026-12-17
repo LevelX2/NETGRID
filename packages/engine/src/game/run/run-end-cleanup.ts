@@ -36,6 +36,7 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
@@ -83,6 +84,13 @@ export function handleRunEndCleanup(
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)
     cleanupEncounterIceStrength(host.state, legalAction);
+  if (!resumeAfterTag && run)
+    finishCounterReserveEncounter(
+      host.state,
+      legalAction,
+      host.trashInstalledIceByRule,
+      host.trashTemporaryIceByRule,
+    );
   if (!resumeAfterTag && run) {
     returnRunScopedHostedCredits(host.state, legalAction);
     resolveRunEndBreakerCreditAwards(host.state, legalAction);

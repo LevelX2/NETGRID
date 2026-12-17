@@ -78,6 +78,8 @@ export type RunEndAftermathResult = {
 
 export type RunEndCleanupHost = {
   state: GameState;
+  trashInstalledIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
+  trashTemporaryIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
     cardInstanceFor: (cardId: CardInstanceId) => CardInstance;

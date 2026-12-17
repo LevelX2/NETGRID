@@ -816,6 +816,8 @@ function assessKnownRezzedIcePathBranch(
       ) {
         conditionalAccessReasons.add("visible_corp_paid_encounter_etr");
       }
+      if (effect.kind === "random_encounter_run_end")
+        conditionalAccessReasons.add("visible_random_encounter_run_end");
       if (effect.kind === "random_encounter_subtype") {
         conditionalAccessReasons.add("visible_random_encounter_subtype");
       }

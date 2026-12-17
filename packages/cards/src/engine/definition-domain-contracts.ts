@@ -1117,6 +1117,13 @@ export type CardVariableRezImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "x_counters";
+      additionalCostPerValue: number;
+      minValue: number;
+      counterType: "deus";
+      visibility: "public";
+    }
+  | {
       kind: "paid_end_the_run_subroutines";
       additionalCostPerSubroutine: 2;
       minSubroutines: 0;

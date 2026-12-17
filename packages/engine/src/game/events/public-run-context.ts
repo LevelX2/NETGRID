@@ -333,6 +333,45 @@ export function applyPublicRunContinuationContext(
       legalAction.payload.hackCounterDecayTargetCount;
 
   const payload = legalAction.payload;
+  if (payload?.counterReserveEncounterDefinitionId !== undefined) {
+    if (
+      !isCardDefinitionId(payload.counterReserveEncounterDefinitionId) ||
+      !Number.isSafeInteger(payload.counterReserveDiceCount) ||
+      Number(payload.counterReserveDiceCount) < 0 ||
+      typeof payload.counterReserveDiceResults !== "string" ||
+      typeof payload.counterReserveDiceEndedRun !== "boolean"
+    )
+      throw Error("public_ice_reserve_roll_invalid");
+    const results = payload.counterReserveDiceResults
+      ? payload.counterReserveDiceResults.split(",")
+      : [];
+    if (
+      results.length !== payload.counterReserveDiceCount ||
+      results.some((value) => !/^[1-6]$/.test(value))
+    )
+      throw Error("public_ice_reserve_roll_count_invalid");
+    context.counterReserveEncounterDefinitionId =
+      payload.counterReserveEncounterDefinitionId;
+    context.counterReserveDiceCount = payload.counterReserveDiceCount;
+    context.counterReserveDiceResults = payload.counterReserveDiceResults;
+    context.counterReserveDiceEndedRun = payload.counterReserveDiceEndedRun;
+  }
+  if (payload?.counterReserveDecayDefinitionId !== undefined) {
+    if (
+      !isCardDefinitionId(payload.counterReserveDecayDefinitionId) ||
+      !Number.isSafeInteger(payload.counterReserveDecayRemoved) ||
+      Number(payload.counterReserveDecayRemoved) < 0 ||
+      !Number.isSafeInteger(payload.counterReserveDecayRemaining) ||
+      Number(payload.counterReserveDecayRemaining) < 0 ||
+      typeof payload.counterReserveDecayTrashed !== "boolean"
+    )
+      throw Error("public_ice_reserve_decay_invalid");
+    context.counterReserveDecayDefinitionId =
+      payload.counterReserveDecayDefinitionId;
+    context.counterReserveDecayRemoved = payload.counterReserveDecayRemoved;
+    context.counterReserveDecayRemaining = payload.counterReserveDecayRemaining;
+    context.counterReserveDecayTrashed = payload.counterReserveDecayTrashed;
+  }
   if (
     payload?.tagCreditOpenedSourceDefinitionId !== undefined ||
     payload?.tagCreditStatus !== undefined

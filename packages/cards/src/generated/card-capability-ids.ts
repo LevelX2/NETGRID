@@ -1257,4 +1257,7 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1024, "subroutine_corp_pay_to_end_run"],
   [1024, "subroutine_corp_pay_to_redirect_or_jack_out"],
   [1024, "subroutine_end_run"],
+  [1019, "encounter_roll_paid_rez_reserve"],
+  [1019, "paid_rez_counter_reserve"],
+  [1019, "subroutine_corp_pay_to_end_run"],
 ];
