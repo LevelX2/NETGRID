@@ -157,6 +157,8 @@ export type VisibleCard = {
     title: string;
     inPlay: boolean;
   }>;
+  /** Active host with openly known occupied slots but no public inactive identities. */
+  deckHost?: { capacity: 2; activeDeckCount: number; parkedDeckCount: number };
   hostedOnLabel?: string;
   iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];

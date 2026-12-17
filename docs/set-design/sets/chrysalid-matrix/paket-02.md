@@ -147,6 +147,7 @@ Hauptangebote und die jeweilige Folgewahl tatsächlich ausgeführt.
 | CM-C003 | 1003 | `chrysalid_matrix_cm-c003` | Tresor für Notfallpläne / Contingency Plans Storage Vault | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c003.png) |
 | CM-C035 | 1035 | `chrysalid_matrix_cm-c035` | Ausgelagerte Mehrfachkompilierung / Outsourced Multicompile | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c035.png) |
 | CM-C036 | 1036 | `chrysalid_matrix_cm-c036` | Erzwungener Rückruf / Forced Recall | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c036.png) |
+| CM-R014 | 1051 | `chrysalid_matrix_cm-r014` | TENEBRUM™ Ringlokschuppen / TENEBRUM™ Roundhouse | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r014.png) |
 | CM-R015 | 1052 | `chrysalid_matrix_cm-r015` | TENEBRUM™ Musikbox / TENEBRUM™ Jukebox | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r015.png) |
 
 CM-C036: Zählt alle tatsächlichen Runversuche der Partie, nicht nur
@@ -183,3 +184,12 @@ und verpflichtende Rotation bei ausbleibender Unterhaltszahlung
 verwenden dieselbe Reihenfolge. Speicherüberschreitung wird vor einer
 weiteren Startfähigkeit abgewickelt. Echter Hostverlust räumt aktive
 und inaktive Karten sowie gebundene Reserven nach den Zonenregeln auf.
+
+CM-R014: Auf genau zwei Plätzen darf nur ein Deck aktiv sein. Die
+bezahlte Aktion parkt das aktive Deck vor der zwingenden Folgewahl.
+Deck im verdeckten Platz behält die eigene Kartenidentität,
+Ausrichtung und Marker, gewährt aber keine veröffentlichten
+Deckfähigkeiten und keinen Speicherbonus. Beim normalen Decktausch
+gilt die allgemeine aktive Deckregel, auch zwischen verschiedenen
+Hosts. Die native KI wechselt für einen konkret finanzierbaren
+Speicherbedarf und unterlässt den Wechsel ohne sinnvollen Folgeschritt.

@@ -1,3 +1,4 @@
+import { deckHostHasRoom, isDeckDefinitionId, runnerDeckHostIds } from "../../mechanics/runner-deck-host-state";
 import type {
   ChoiceRequest,
   GameState,
@@ -43,6 +44,8 @@ function request(state: GameState, version: number): ChoiceRequest {
   const source = search
     ? "successful_run.search_stack_hardware"
     : "successful_run.install_stack_hardware";
+  const deckHosts = runnerDeckHostIds(state);
+  const deckDestinationAvailable = deckHosts.length === 0 || deckHosts.some((id) => deckHostHasRoom(state, id));
   const options: ChoiceRequest["options"] = search
     ? [
         {
@@ -70,7 +73,8 @@ function request(state: GameState, version: number): ChoiceRequest {
             def.type === "hardware" &&
             def.installCost != null &&
             def.installCost <= limit &&
-            runnerInstallCapabilitiesMet(state, def);
+            runnerInstallCapabilitiesMet(state, def) &&
+            (!isDeckDefinitionId(def.id) || deckDestinationAvailable);
           return {
             selectable,
             id,

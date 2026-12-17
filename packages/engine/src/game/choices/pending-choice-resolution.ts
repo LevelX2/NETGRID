@@ -1,4 +1,5 @@
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
+import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
 import { INSTALLED_ICE_TRASH_PROTECTION } from "../run/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
@@ -23,7 +24,10 @@ import {
   RANDOM_FORT_OR_JACK_OUT_CHOICE,
 } from "../run/corp-paid-run-subroutine";
 import { MULTICOMPILE_CHOICE } from "../play/corp-operation-paid-multicompile";
-import { CORP_ROOT_SUPPORT_INSTALL, CORP_ROOT_SUPPORT_REZ } from "../install/corp-sysop-root-support";
+import {
+  CORP_ROOT_SUPPORT_INSTALL,
+  CORP_ROOT_SUPPORT_REZ,
+} from "../install/corp-sysop-root-support";
 import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
@@ -171,8 +175,16 @@ export function resolvePendingChoice(
     !host.state.winner
   )
     host.run.resumeRunStart(host.state, legalAction);
-  if (host.state.pendingCorpMulticompile && !host.state.pendingChoice && !host.state.eventModificationWindow && !host.state.winner) {
-    if (!host.corp.resumeMulticompileSubtype) throw new MissingChoiceResolverError("corp.multicompile_subtype_continuation");
+  if (
+    host.state.pendingCorpMulticompile &&
+    !host.state.pendingChoice &&
+    !host.state.eventModificationWindow &&
+    !host.state.winner
+  ) {
+    if (!host.corp.resumeMulticompileSubtype)
+      throw new MissingChoiceResolverError(
+        "corp.multicompile_subtype_continuation",
+      );
     host.corp.resumeMulticompileSubtype(host.state, legalAction);
   }
   if (
@@ -198,6 +210,12 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === DECK_HOST_SWITCH_CHOICE) {
+    if (!host.runner.resolveRunnerDeckHostSwitch)
+      throw new MissingChoiceResolverError(DECK_HOST_SWITCH_CHOICE);
+    host.runner.resolveRunnerDeckHostSwitch(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice?.source === INSTALLED_ICE_TRASH_PROTECTION) {
     if (!host.lifecycle.resolveInstalledIceTrashAttempt)
       throw new MissingChoiceResolverError(INSTALLED_ICE_TRASH_PROTECTION);
@@ -550,11 +568,15 @@ function resolvePendingChoiceDomain(
     return;
   }
   if (state.pendingChoice.source === MULTICOMPILE_CHOICE) {
-    if (!host.corp.resolveMulticompile) throw new MissingChoiceResolverError(state.pendingChoice.source);
+    if (!host.corp.resolveMulticompile)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveMulticompile(state, legalAction, playerAction);
     return;
   }
-  if (state.pendingChoice.source === CORP_ROOT_SUPPORT_INSTALL || state.pendingChoice.source === CORP_ROOT_SUPPORT_REZ) {
+  if (
+    state.pendingChoice.source === CORP_ROOT_SUPPORT_INSTALL ||
+    state.pendingChoice.source === CORP_ROOT_SUPPORT_REZ
+  ) {
     if (!host.run.resolveCorpRootSupportChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.run.resolveCorpRootSupportChoice(state, legalAction, playerAction);

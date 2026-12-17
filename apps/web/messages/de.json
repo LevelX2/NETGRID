@@ -1929,6 +1929,7 @@
       "graceOver": "Kulanz vorbei"
     },
     "hosted": {
+      "deckHostSlots": "Decks: {active} aktiv, {parked} geparkt (Platz für {capacity})",
       "sparePartsFor": "Ersatzteile für {host}",
       "spareParts": "{count, plural, one {Ersatzteil} other {Ersatzteile}}",
       "orderedProgramList": "Programmreihenfolge",
@@ -2898,6 +2899,12 @@
       "tagShieldOpened": "{source}: Die Korp kann bei {incoming} drohenden Tags je {price} Credit pro durchgelassenem Tag zahlen.",
       "tagShieldResolved": "{source}: Die Korp hat {paid} Credits für {passed} durchgelassene Tags gezahlt. {avoided} Tags wurden vermieden.",
       "connectionDamagePreventionPaid": "{source} wurde getappt und {target} (Ressource {position}) getrasht: {prevented} Netzwerkschaden verhindert.",
+      "deckHostParked": "{source}: Der Runner hat 1 Aktion ausgegeben und {deck} verdeckt. Das Deck ist aus dem Spiel.",
+      "deckHostMustChoose": "Der Runner muss jetzt für {source} ein aktives Deck wählen.",
+      "deckHostRestored": "{source}: Der Runner hat {deck} kostenlos aufgedeckt.",
+      "deckHostOrdinaryInstalled": "{source}: Der Runner hat {deck} für {paid} Credits installiert.",
+      "deckHostSwitchInstalled": "{source}: Der Runner hat das Deck gewechselt und {deck} für {paid} Credits installiert.",
+      "deckHostDeparted": "{source} hat das Spiel verlassen; alle enthaltenen Decks wurden getrasht: {cards}.",
       "namedIceRezOpened": "{source}: Die Korp darf {target} jetzt kostenlos rezzen.",
       "namedIceRezTaken": "{subject}: {target} durch {source} für 0 Credits gerezzt.",
       "namedIceRezDeclined": "{subject}: {target} nach {source} derezzt gelassen.",

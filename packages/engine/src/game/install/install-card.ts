@@ -86,6 +86,9 @@ import {
   type RunnerProgramInstallInstancePatch,
 } from "./runner-rig-install-finalization";
 
+import { deckHostHasRoom, isDeckDefinitionId, runnerDeckHostIds } from "../../mechanics/runner-deck-host-state";
+import { enforceDeckHostMemory, isPaidDeckHostSwitchInstall } from "./runner-deck-host-switch";
+
 export type InstallCardHost = {
   state: GameState;
   cards: {
@@ -220,6 +223,7 @@ export type InstallCardHost = {
     rollDeterministicDie: (purpose: RandomPurpose) => number;
   };
   lifecycle: {
+    executeOnLeavePlay?: (action: LegalAction, cardId: CardInstanceId) => void;
     executeOnInstall: (
       legalAction: LegalAction,
       definition: CardDefinition,
@@ -290,7 +294,9 @@ export function installCard(
     cardId,
     definition,
   );
+  const deckHostSwitchInstall = isPaidDeckHostSwitchInstall(host.state, legalAction, cardId);
   const noAdditionalAction =
+    deckHostSwitchInstall ||
     grantedHardwareInstall ||
     heapDiscount !== undefined ||
     payPreEncounterInstallCost(host.state, legalAction) ||
@@ -470,6 +476,14 @@ function installRunnerCard(
   freeStackInstall?: () => void,
 ): void {
   const { state } = host;
+  const requestedDeckHost = typeof legalAction.payload?.deckHostId === "string" ? legalAction.payload.deckHostId : undefined;
+  const deckHosts = isDeckDefinitionId(definition.id) ? runnerDeckHostIds(state) : [];
+  let deckInstallHost: CardInstanceId | undefined;
+  if (deckHosts.length) {
+    deckInstallHost = requestedDeckHost ?? deckHosts.find((id) => deckHostHasRoom(state, id));
+    if (!deckInstallHost || !deckHosts.includes(deckInstallHost) || !deckHostHasRoom(state, deckInstallHost))
+      throw Error("deck_host_install_target_full_or_missing");
+  } else if (requestedDeckHost) throw Error("deck_host_install_target_no_longer_valid");
   const hostOnCardId =
     typeof legalAction.payload?.hostOnCardId === "string"
       ? (String(legalAction.payload.hostOnCardId) as CardInstanceId)
@@ -717,6 +731,7 @@ function installRunnerCard(
       faceup: !concealedHiddenRunnerResource,
       rezzed: !concealedHiddenRunnerResource,
       zone: { side: "runner", zone: "rig" },
+      ...(deckInstallHost ? { hostedOn: deckInstallHost } : {}),
       ...(agendaSubtype ? { selectedSubtype: agendaSubtype } : {}),
       ...(host.runner.requiresDataFortInstallTarget(definition) &&
       restrictiveTargetServerId
@@ -745,7 +760,18 @@ function installRunnerCard(
     };
   recordRunnerReinstallation(state, cardId, definition, installationOrigin);
   freeStackInstall?.();
+  if (deckInstallHost) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      deckHostSourceDefinitionId: host.cards.definitionFor(deckInstallHost).id,
+      deckHostInstalledDefinitionId: definition.id,
+      deckHostCreditsPaid: Number(legalAction.payload?.installCostPaid ?? 0),
+      deckHostOrdinaryInstall: legalAction.payload?.deckHostPaidSwitchInstall !== true,
+    };
+    if (legalAction.payload?.deckHostPaidSwitchInstall === true) delete state.pendingRunnerDeckHostSwitch;
+  }
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
+  if (deckInstallHost && !state.pendingChoice && !state.winner) enforceDeckHostMemory(state);
 }
 
 function validateRunnerInstallCapabilities(

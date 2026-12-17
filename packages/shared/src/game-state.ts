@@ -270,6 +270,14 @@ export type GameState = {
     installAction?: LegalAction;
   };
   /** Optional hand installations without another action, following acquisition or a printed bundle grant. */
+  /** Paid Deck host switch. The parked Deck is out of play even during an intervening response. */
+  pendingRunnerDeckHostSwitch?: {
+    hostId: CardInstanceId;
+    parkedId: CardInstanceId;
+    memoryLimitBefore: number;
+    stage: "choosing" | "installing";
+    selectedId?: CardInstanceId;
+  };
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

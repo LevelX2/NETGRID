@@ -18,6 +18,8 @@ import type { RunnerProgramInstallOfferHost } from "./runner-program-install-off
 import type { buildRunnerHardwareInstallAction } from "./runner-install-actions";
 import type { buildRunnerAgendaPointInstallAction } from "./runner-install-context-actions";
 
+import { deckHostHasRoom, isDeckDefinitionId, runnerDeckHostIds } from "../../mechanics/runner-deck-host-state";
+
 type RunnerHardwareInstallOfferHost = Pick<
   RunnerProgramInstallOfferHost,
   "state" | "cards"
@@ -110,11 +112,12 @@ export function buildRunnerGripHardwareInstallActions(
     action.actionId += ":hardware_bundle_discount";
     action.payload = { ...action.payload, hardwareBundleUseDiscount: true };
   }
-  return expandRunnerDeckInstallPaymentActions(
-    state,
-    action,
-    definition,
-    price,
-    normalCreditCapacity,
-  );
+  const alternatives = expandRunnerDeckInstallPaymentActions(state, action, definition, price, normalCreditCapacity);
+  const deckHosts = isDeckDefinitionId(definition.id) ? runnerDeckHostIds(state) : [];
+  if (!deckHosts.length) return alternatives;
+  return deckHosts.filter((id) => deckHostHasRoom(state, id)).flatMap((deckHostId) => alternatives.map((candidate) => ({
+    ...candidate,
+    actionId: `${candidate.actionId}:deck_host:${deckHostId}`,
+    payload: { ...candidate.payload, deckHostId, deckHostTargetDefinitionId: host.cards.definitionFor(state, deckHostId).id },
+  })));
 }

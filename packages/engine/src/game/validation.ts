@@ -1,4 +1,5 @@
 import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
+import { runnerMemoryDeferredByDeckHostSwitch } from "../mechanics/runner-deck-host-state";
 import {
   isRandomHistory,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -83,7 +84,8 @@ export function validateGameState(state: GameState): ValidationResult {
     state.runner.memoryUsed > runnerMemoryLimit(state) &&
     !state.uniqueCleanup &&
     !runnerMemoryCheckpointChoiceStateIsValid(state) &&
-    !runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(state)
+    !runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(state) &&
+    !runnerMemoryDeferredByDeckHostSwitch(state)
   )
     errors.push("Runner memory limit exceeded.");
   validateRigAndCounters(errors, state);

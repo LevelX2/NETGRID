@@ -153,6 +153,7 @@ const ENGINE_KEY_LIST = [
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
@@ -298,6 +299,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
@@ -424,6 +426,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
         path,
         "requires public Runner hardware avoidance with a positive Corp price per tag",
       );
+  }
+  if (engine.runnerDeckHost !== undefined) {
+    const path = "$cardSpec.engine.runnerDeckHost";
+    const rule = closedObject(engine.runnerDeckHost, new Set(["capabilityKey", "addressability", "kind", "capacity", "switchActions", "visibility"]), path);
+    if (identity.side !== "runner" || identity.cardType !== "hardware" || rule.kind !== "exclusive_deck_host" || rule.capacity !== 2 || rule.switchActions !== 1 || rule.visibility !== "public")
+      invalid(path, "requires public Runner hardware, two Deck slots and a one-action switch");
   }
   const characteristics = closedObject(
     engine.characteristics,

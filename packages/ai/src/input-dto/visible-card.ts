@@ -574,6 +574,7 @@ export function sanitizeVisibleCardWithOptions(
         }
       : {}),
     ...(card.hostedOn !== undefined ? { hostedOn: card.hostedOn } : {}),
+    ...(card.known && card.deckHost?.capacity === 2 && [card.deckHost.activeDeckCount, card.deckHost.parkedDeckCount].every((n) => Number.isSafeInteger(n) && n >= 0) && card.deckHost.activeDeckCount <= 1 && card.deckHost.activeDeckCount + card.deckHost.parkedDeckCount <= 2 ? { deckHost: { ...card.deckHost } } : {}),
     ...(card.currentTraceIceRezQuotes && card.known && card.owner === "corp"
       ? {
           currentTraceIceRezQuotes: card.currentTraceIceRezQuotes.map((q) => ({

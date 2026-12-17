@@ -7,6 +7,9 @@ import {
   runnerInstalledProgramMemoryCost,
   runnerProgramUsesMemory,
 } from "../../mechanics/runner-program-memory-state";
+import { decksInHost } from "../../mechanics/runner-deck-host-state";
+import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
+import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import {
   type CardInstanceId,
   type CorpServer,
@@ -161,6 +164,36 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     clearCardCounters(state, id);
   }
   removeOrderedProgramFromHost(state, cardId);
+  if (
+    instanceBeforeMove?.hostedOn &&
+    cardImplementationForDefinitionId(
+      state.cardInstances[instanceBeforeMove.hostedOn]?.definitionId ?? -1,
+    )?.runnerDeckHost
+  )
+    delete instanceBeforeMove.hostedOn;
+  if (
+    instanceBeforeMove &&
+    state.runner.rig.hardware.includes(cardId) &&
+    cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
+      ?.runnerDeckHost
+  ) {
+    const { active, parked } = decksInHost(state, cardId);
+    if (state.pendingRunnerDeckHostSwitch?.hostId === cardId) {
+      delete state.pendingRunnerDeckHostSwitch;
+      if (state.pendingChoice?.source === DECK_HOST_SWITCH_CHOICE)
+        delete state.pendingChoice;
+    }
+    for (const id of active)
+      trashRunnerInstalledCardToHeap(state, id, undefined, "system");
+    for (const id of parked) {
+      const deck = state.cardInstances[id]!;
+      removeFromAllZones(state, id);
+      deck.faceup = true;
+      deck.rezzed = false;
+      deck.zone = { side: "runner", zone: "heap" };
+      state.runner.heap.push(id);
+    }
+  }
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
   forgetTurnDerezTarget(state, cardId);

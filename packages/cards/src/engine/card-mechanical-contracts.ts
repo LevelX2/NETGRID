@@ -464,6 +464,12 @@ export type CardMechanicalDefinition = {
   runnerEventLongtail?: CardRunnerEventLongtailImplementation;
   uniqueDirectLongtail?: CardUniqueDirectLongtailImplementation;
   remainingReplacementLongtail?: CardRemainingReplacementLongtailImplementation;
+  runnerDeckHost?: {
+    kind: "exclusive_deck_host";
+    capacity: 2;
+    switchActions: 1;
+    visibility: "public";
+  };
   hardwareDeck?: true;
   unique?: {
     kind: "unique_by_title";
@@ -567,6 +573,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -645,6 +652,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerSparePartMemory"
     | "runnerReserveTrade"
     | "runnerProgramSwap"
+  | "runnerDeckHost"
     | "runnerDamageDeferral"
     | "damagePreventionSources"
     | "flatlineReplacementSources"

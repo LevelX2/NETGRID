@@ -61,6 +61,7 @@ import {
 } from "./option-encounter";
 import {
   requirePublicCardTitle,
+  publicCardTitle,
   type PublicCardPresentationsById,
 } from "../public-card-presentation";
 import {
@@ -339,6 +340,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (!cardTitle)
         throw new Error("trash_prevention_target_presentation_missing");
       return cardTitle;
+    case "deck_host_switch": {
+      const target = publicCardTitle(metadata?.targetDefinitionId, cardPresentationsById, normalizedLocale) ?? cardTitle ?? option.label;
+      if (metadata?.optionKind === "restore_parked_deck")
+        return actionPresentationText(locale, "choiceRestoreHostedDeck", { target });
+      const credits = metadata?.creditCost ?? 0;
+      const points = metadata?.deckHostInstallAgendaPointCost ?? 0;
+      return actionPresentationText(locale, points ? "choiceInstallHostedDeckWithPoints" : "choiceInstallHostedDeck", { target, credits, creditUnit: creditLabel(credits), points });
+    }
     case "damage_prevention":
       return damagePreventionOption(data);
     case "investment_firm_redirect":

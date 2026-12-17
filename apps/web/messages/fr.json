@@ -1929,6 +1929,7 @@
       "graceOver": "Délai de grâce terminé"
     },
     "hosted": {
+      "deckHostSlots": "Decks : {active} actif(s), {parked} en réserve (capacité : {capacity})",
       "sparePartsFor": "Pièces de rechange de {host}",
       "spareParts": "{count, plural, one {Pièce de rechange} other {Pièces de rechange}}",
       "orderedProgramList": "Ordre des programmes",
@@ -2898,6 +2899,12 @@
       "tagShieldOpened": "{source} : la Corpo peut payer {price} crédit pour chacun des {incoming} tags qu’elle laisse passer.",
       "tagShieldResolved": "{source} : la Corpo a payé {paid} crédits pour laisser passer {passed} tags. {avoided} tags ont été évités.",
       "connectionDamagePreventionPaid": "{source} a été engagé et {target} (ressource {position}) détruit : {prevented} dégâts réseau évités.",
+      "deckHostParked": "{source} : le Runner a dépensé 1 action et retourné {deck} face cachée. Le deck est hors jeu.",
+      "deckHostMustChoose": "Le Runner doit maintenant choisir un deck actif pour {source}.",
+      "deckHostRestored": "{source} : le Runner a retourné {deck} face visible gratuitement.",
+      "deckHostOrdinaryInstalled": "{source} : le Runner a installé {deck} pour {paid} crédits.",
+      "deckHostSwitchInstalled": "{source} : le Runner a changé de deck et installé {deck} pour {paid} crédits.",
+      "deckHostDeparted": "{source} a quitté le jeu ; tous ses decks ont été détruits : {cards}.",
       "namedIceRezOpened": "{source} : la Corpo peut maintenant rezzer {target} gratuitement.",
       "namedIceRezTaken": "{subject} : {target} rezzée avec {source} pour 0 crédit.",
       "namedIceRezDeclined": "{subject} : {target} reste dérézzée après {source}.",

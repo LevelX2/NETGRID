@@ -16,6 +16,20 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck") {
+    const sourceId = candidate.sourceDefinitionId;
+    const rule = sourceId === undefined ? undefined : planningCardByDefinitionId(sourceId)?.engine.runnerDeckHost;
+    if (!rule || sourceId === undefined || action.side !== "runner" ||
+      action.abilityRef?.sourceAbilityId !== canonicalCapabilityId(sourceId, rule.capabilityKey) ||
+      action.abilityRef.sourceCardInstanceId !== action.source || typeof action.payload.deckHostParkedCandidateId !== "string")
+      throw Error("runner_deck_host_switch_semantics_unbound");
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger", primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter((i) => i !== "ability_unresolved"),
+      actionTacticSignals: [...new Set([...candidate.actionTacticSignals, "setup.deck_host"])],
+      evidence: [...candidate.evidence, "Paid engine-bound Deck host switch; the destination remains a later mandatory choice"],
+    };
+  }
   if (
     action.side === "corp" && action.type === "trigger_ability" &&
     candidate.sourceDefinitionId !== undefined &&

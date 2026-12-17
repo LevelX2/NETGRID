@@ -139,6 +139,7 @@ const FAMILIES = {
   runnerProgramReserve: "local",
   runnerSparePartMemory: "local",
   runnerReserveTrade: "local",
+  runnerDeckHost: "local",
   runnerProgramSwap: "local",
   corpBadPublicityDefense: "local",
   runnerDamageDeferral: "local",

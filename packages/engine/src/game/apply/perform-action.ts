@@ -1,3 +1,4 @@
+import { beginRunnerDeckHostSwitch } from "../install/runner-deck-host-switch";
 import { resolveStrengthBoundStealthTrash } from "../run/strength-bound-stealth-trash";
 import {
   runnerCurrentEncounterBreakerStrength,
@@ -250,6 +251,16 @@ export function createPerformActionExecutorFromDependencies(
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
         if (resolvePaidOrderedProgramRotation(state, legalAction)) return;
+        if (
+          beginRunnerDeckHostSwitch(state, legalAction, (id) => {
+            const leave =
+              dependencies.install.installCardHost(state).lifecycle
+                .executeOnLeavePlay;
+            if (!leave) throw Error("deck_host_leave_play_handler_missing");
+            leave(legalAction, id);
+          })
+        )
+          return;
         if (executeRunnerSparePartMemory(state, legalAction)) return;
         if (executeRunnerReserveTrade(state, legalAction)) return;
         if (

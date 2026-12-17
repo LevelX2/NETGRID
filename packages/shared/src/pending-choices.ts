@@ -53,6 +53,8 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
+
 export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
   "v120.event_modification.automatic_tag_avoidance";
 
@@ -157,6 +159,7 @@ export type ChoicePresentationKey =
   | "corp_start_rez"
   | "counter_prevention"
   | "crash_draw"
+  | "deck_host_switch"
   | "damage_prevention"
   | "trash_prevention_targets"
   | "damage_replacement"
@@ -289,6 +292,8 @@ export type ChoiceOption = {
     preventionSourceIndex?: number;
     /** Current pool debit if this paid trash-prevention target is confirmed; hosted/run credits and payment-support boundaries are already accounted for. */
     preventionPoolCreditCost?: number;
+    deckHostInstallAgendaPointCost?: number;
+    deckHostNewMemoryBonus?: number;
     damagePreventionSurcharge?: number;
     damagePreventionCostSourceDefinitionId?: CardDefinitionId;
     damagePreventionCostTargetPosition?: number;

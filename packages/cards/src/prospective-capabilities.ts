@@ -110,6 +110,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   runnerProgramReserve: "requires_engine_quote",
   runnerSparePartMemory: "requires_engine_quote",
   runnerReserveTrade: "requires_engine_quote",
+  runnerDeckHost: "requires_engine_quote",
   runnerProgramSwap: "requires_engine_quote",
   runnerRunStrengthBoost: "requires_engine_quote",
   runnerUtilityLongtail: "requires_engine_quote",

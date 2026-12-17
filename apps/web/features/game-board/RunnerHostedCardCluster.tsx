@@ -23,7 +23,8 @@ export function RunnerHostedCardCluster({
   if (
     hostedCards.length === 0 &&
     attached.length === 0 &&
-    orderedPrograms.length === 0
+    orderedPrograms.length === 0 &&
+    !hostCard.deckHost
   )
     return <>{renderCard(hostCard)}</>;
 
@@ -52,6 +53,15 @@ export function RunnerHostedCardCluster({
             </li>
           ))}
         </ol>
+      )}
+      {hostCard.deckHost && (
+        <span className="runnerHostedCardBadge" data-testid="deck-host-slots">
+          {t("deckHostSlots", {
+            active: hostCard.deckHost.activeDeckCount,
+            parked: hostCard.deckHost.parkedDeckCount,
+            capacity: hostCard.deckHost.capacity,
+          })}
+        </span>
       )}
       {attached.length > 0 && (
         <>

@@ -1,3 +1,4 @@
+import { resumeRunnerDeckHostSwitchChoice } from "./install/runner-deck-host-switch";
 import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
 import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
@@ -252,6 +253,7 @@ function performLegalActionTransition(
       resolveRunEndCreditRewards(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
+      resumeRunnerDeckHostSwitchChoice(next, legalAction);
     });
   } finally {
     endRunnerDepartureJournal(next);

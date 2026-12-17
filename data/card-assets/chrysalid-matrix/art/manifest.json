@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 43,
+  "setRevision": 44,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -62,7 +62,8 @@
     "chrysalid_matrix_cm-c036",
     "chrysalid_matrix_cm-c003",
     "chrysalid_matrix_cm-c035",
-    "chrysalid_matrix_cm-r015"
+    "chrysalid_matrix_cm-r015",
+    "chrysalid_matrix_cm-r014"
   ],
   "assets": [
     {
@@ -959,6 +960,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original standalone WIDESCREEN 16:9 horizontal source painting, approximately 1672×941, art only. Imagine a low foreshortened view from under an electromechanical jukebox: a graceful old metal sweep arm is visibly engaged with exactly the TOP chunky cartridge program in a crooked vertical pile of five, with the other four dwelling visibly idle in a rotating magazine. Catch the arm brushing the top orange-violet cartridge while the machine rattles a spring. The stack and arm are a sharply readable compact lower-center silhouette entirely in the center x27–73%, y32–75% under a future title edge. The handmade machine is mounted like a carnival fixture onto ugly 1990s analog engineering; internal hoops disappear naturally across the upper quarter and both side edges, never an empty fascia or title panel. Broad acrylic strokes and sharp two-color palette, electric violet on pale gray chassis, acid lime bouncing under the mechanism, scattered flecks of dusty black; distinctly hand-painted and not clinical marker product art or cool blue airbrush. Maintain a viewing angle different from a straight product photo. No readable text, numbers, logo, label, title, interface badges, panel borders, watermark, card or existing artwork."
+    },
+    {
+      "id": "cm-r014",
+      "cardId": "card:cm-r014",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r014",
+      "title": {
+        "de": "TENEBRUM™ Ringlokschuppen",
+        "en": "TENEBRUM™ Roundhouse"
+      },
+      "file": "chrysalid_matrix_cm-r014.png",
+      "sha256": "ccda83be8d3faa87e776263ee98f5bf01197124d6c84e9c2784a1852d5465608",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original full-bleed WIDE 16:9 horizontal illustration source (approximately 1672×941 native). A sci-fi rail turntable for old cyberdecks built as a plausible handmade basswood model photographed in a small hand-built depot. Two visually distinct 1990s cyberdeck bodies sit side by side in separate tray bays, one amber status window awake and the other physically blank/dark. The turntable's central brass socket bridges only the lit bay; both bays, central connector and circular rail should be close together in the central x27–73%, y31–75% of the image, easy to see in a tight centered crop. Highly elevated three-quarter angle looking down the shed with circular steel rail visibly cut across the foreground. Smoky matte soot, grainy basswood joinery, single practical orange amber LED, dusty old postcard shadows; no free-floating imagery, no gold print look. Roof rafters and far-side depot wall continue across the upper 22% and to the side edges; only unimportant context lives there, never a dull overpainted bar. Everything fictional; vintage industrial miniature, flat black screens and blank device casings, no legible glyphs, numbers, acrylic lettering, brand on either deck, border, cards, labels, signage, watermarks or UI."
     }
   ]
 }

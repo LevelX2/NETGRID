@@ -1,4 +1,10 @@
 import { scoredAgendaHostedOperationOrigin } from "../../mechanics/corp-operation-origin";
+import {
+  decksInHost,
+  isDeckDefinitionId,
+  isDeckParkedInHost,
+  runnerDeckHostRule,
+} from "../../mechanics/runner-deck-host-state";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { corpIceReserveBinding } from "../install/corp-ice-reserve";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
@@ -214,9 +220,37 @@ export function validateRigAndCounters(
           `Counter ${counterType} on ${id} must be a non-negative integer.`,
         );
     }
-    if (instance.scoredAgendaHostedOperation && !scoredAgendaHostedOperationOrigin(state,id))
-      errors.push(`CardInstance ${id} has an invalid scored-agenda hosted Operation.`);
+    if (
+      instance.scoredAgendaHostedOperation &&
+      !scoredAgendaHostedOperationOrigin(state, id)
+    )
+      errors.push(
+        `CardInstance ${id} has an invalid scored-agenda hosted Operation.`,
+      );
+    const deckHost = runnerDeckHostRule(state, id);
+    if (deckHost) {
+      const { active, parked } = decksInHost(state, id);
+      if (
+        active.length > 1 ||
+        active.length + parked.length > deckHost.capacity
+      )
+        errors.push(`Deck host ${id} exceeds its active or total slots.`);
+    }
     if (instance.hostedOn) {
+      const hostDefinition =
+        state.cardInstances[instance.hostedOn]?.definitionId;
+      if (
+        hostDefinition !== undefined &&
+        cardImplementationForDefinitionId(hostDefinition)?.runnerDeckHost &&
+        (!runnerDeckHostRule(state, instance.hostedOn) ||
+          !isDeckDefinitionId(instance.definitionId) ||
+          (!instance.faceup &&
+            !isDeckParkedInHost(state, id, instance.hostedOn)) ||
+          (instance.faceup && !state.runner.rig.hardware.includes(id)))
+      )
+        errors.push(
+          `CardInstance ${id} has an invalid open or parked Deck host placement.`,
+        );
       if (instance.hostedOn === id)
         errors.push(`CardInstance ${id} cannot host itself.`);
       if (!state.cardInstances[instance.hostedOn])
