@@ -2649,6 +2649,8 @@
       "runJackedOut": "{subject}: jacked out of the run on {server}.",
       "runJackedOutBeforeIce": "{subject}: jacked out of the run on {server} before ICE {number}.",
       "runJackedOutBeforeAccess": "{subject}: jacked out of the run on {server} before access.",
+      "criticalPathPaid": "{source}: paid {clicks, plural, =0 {} other {# action, }}{credits, plural, one {# credit} other {# credits}} and {points, plural, one {# agenda point} other {# agenda points}}; discarded one random HQ card. Permanent hand limit: {before} → {after}.",
+      "criticalPathResolved": "{source}: moved one card from R&D to HQ and shuffled R&D.",
       "multicompileOpened": "{source}: Corp plans the same-title HQ copies privately.",
       "multicompileCard": "{card} in {server}",
       "multicompileCompleted": "{source}: installed and rezzed {cards}. Install: {install, plural, one {# credit} other {# credits}}. Rez: {rez, plural, one {# credit} other {# credits}}.",

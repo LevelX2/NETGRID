@@ -582,6 +582,8 @@ export function choicePromptPresentationLabel(
       );
     case "runner_bad_publicity_response":
       return actionPresentationText(locale, "choicePromptRunnerBadPublicity");
+    case "corp_paid_rd_maintenance_search":
+      return actionPresentationText(locale, "choicePromptCriticalPath");
     case "corp_paid_multicompile":
       return actionPresentationText(locale, "choicePromptMulticompile");
     case "corp_root_support_install":

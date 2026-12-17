@@ -2649,6 +2649,8 @@
       "runJackedOut": "{subject} : déconnexion du piratage sur {server}.",
       "runJackedOutBeforeIce": "{subject} : déconnexion du piratage sur {server} avant la GLACE {number}.",
       "runJackedOutBeforeAccess": "{subject} : déconnexion du piratage sur {server} avant l’accès.",
+      "criticalPathPaid": "{source} : a payé {clicks, plural, =0 {} other {# action, }}{credits, plural, one {# crédit} other {# crédits}} et {points, plural, one {# point de projet} other {# points de projet}}, puis a défaussé au hasard une carte du QG. Limite de main permanente : {before} → {after}.",
+      "criticalPathResolved": "{source} : a ajouté une carte de R&D au QG et a mélangé R&D.",
       "multicompileOpened": "{source} : la Corpo planifie en privé les copies du QG de même nom.",
       "multicompileCard": "{card} dans {server}",
       "multicompileCompleted": "{source} : a installé et activé {cards}. Installation : {install, plural, one {# crédit} other {# crédits}}. Activation : {rez, plural, one {# crédit} other {# crédits}}.",

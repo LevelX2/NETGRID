@@ -88,6 +88,7 @@ export type ChoicePresentationKey =
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
+  | "corp_paid_rd_maintenance_search"
   | "corp_paid_multicompile"
   | "corp_root_support_install"
   | "corp_root_support_rez"
@@ -580,6 +581,12 @@ export type ChoiceRequest = {
     fortId: ServerId;
     subroutineIndex: number;
     originalSubroutine: SubroutineDefinition;
+  };
+  paidRdMaintenanceSearch?: {
+    sourceInstanceId: CardInstanceId;
+    mode: "click" | "credits";
+    handLimit: number;
+    rdCount: number;
   };
   corpMulticompile?: { sourceId: CardInstanceId; rows: CorpMulticompileStep[] };
   corpRootSupport?: {

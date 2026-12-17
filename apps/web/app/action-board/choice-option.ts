@@ -950,6 +950,11 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         ),
       });
     }
+    case "corp_paid_rd_maintenance_search": {
+      const id = metadata?.targetDefinitionId;
+      const title = publicCardTitle(id, cardPresentationsById, normalizedLocale) ?? cardTitle;
+      return title ? actionPresentationText(locale, "choiceCriticalPathTake", { card: title }) : undefined;
+    }
     case "corp_paid_multicompile": {
       if (option.id === "commit" && typeof metadata?.amount === "number")
         return actionPresentationText(locale, "choiceMulticompileCommit", { count: metadata.amount });

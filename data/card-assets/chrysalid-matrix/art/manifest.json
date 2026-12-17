@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 45,
+  "setRevision": 46,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -64,7 +64,8 @@
     "chrysalid_matrix_cm-c035",
     "chrysalid_matrix_cm-r015",
     "chrysalid_matrix_cm-r014",
-    "chrysalid_matrix_cm-c031"
+    "chrysalid_matrix_cm-c031",
+    "chrysalid_matrix_cm-c002"
   ],
   "assets": [
     {
@@ -991,6 +992,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "A single original horizontal WIDESCREEN 16:9 picture (native about 1672 by 941), an art-only still life from a 1996 low-budget cyberpunk setting. Looking absolutely straight down on a filthy workbench: an old improvised dual-head disk eraser patched together with crinkled tape is wiping TWO thick square anonymous cartridge disks at once. There is one flat scratched shadow of a hand at the edge but no figure. The two tape heads and cartridges are in a tight graphic group in the middle x28–72%, y34–75%, readable as two shapes being erased at playing-card scale, not a row of many hard-to-count things. Carry curled cable and chipped bench scraps into every edge, no artificial empty upper stripe, top quarter no main motif. Two-color aggressive rubber-stamp impression, flaking ink black over bold burnt-ochre paper, dirtying sponge splashes, flattened forms and flattened overhead shadow, unique handmade texture. Analog speculative machine, not a functional technical drawing. No words, digits, instructional labels, tiny code, logos, displays, headings, borders, watermark, branded case, card frame or copying existing art."
+    },
+    {
+      "id": "cm-c002",
+      "cardId": "card:cm-c002",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c002",
+      "title": {
+        "de": "Wartung am kritischen Pfad",
+        "en": "Critical Path Maintenance"
+      },
+      "file": "chrysalid_matrix_cm-c002.png",
+      "sha256": "cac7800c0b76867b1ce7e221fed06fe06ff68e05509e47bb60fb2f9c4b6e7a24",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original 16:9 horizontal WIDESCREEN full-bleed illustration (native approximately 1672 by 941), for a fictional 1996 cyberpunk strategy card, art only. Imagine a suspended aerial maintenance path crossing a cavernous old data exchange. A round-cheeked senior engineer in rolled fabric hood cinches her harness and at the same time uses a single gloved hand to prise exactly ONE square stone-like microchip panel from the narrow bridge, leaving a boldly readable rectangular gap beside the panel; two counterweights tilt underneath. Distant upturned view from the narrow path, sloped foreground edge into a huge dark void with softly lit machines all the way upward. Make gripped panel, gap and glove the center of the story, compact at middle x30–70%, y35–75%, well under top quarter and legible at thumbnail size, far edges only atmospheric girders. Charcoal and brown ink wash wicked into rough fiber paper, powder-black sharply placed shadows, deep well of sepia, one small sky-blue painted glint at her glove. Unnatural 1990s scale, tactile analog network, no holograms, no glossy effects, no horizontal blank strip. No lettering, serial numbers, text-like ticks, logo, writing, borders, UI, layout, signature, caption or copying existing artwork. No depiction of injury."
     }
   ]
 }
