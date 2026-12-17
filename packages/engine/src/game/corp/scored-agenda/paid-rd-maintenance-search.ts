@@ -1,3 +1,5 @@
+import { discardHandCard } from "../../state/zone-mutation";
+import { carryPublicCorpHqDiscardReceipts } from "../../counters/faceup-corp-hq-discards";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import {
   RandomPurposeCode,
@@ -230,14 +232,7 @@ export function payForRdMaintenanceSearch(
   const discarded = paid.corp.hq[index];
   if (!discarded || !ownedZone(paid, discarded, "hq"))
     throw Error("paid_rd_maintenance_discard_unbound");
-  paid.corp.hq.splice(index, 1);
-  paid.corp.archives.push(discarded);
-  paid.cardInstances[discarded] = {
-    ...paid.cardInstances[discarded]!,
-    faceup: false,
-    rezzed: false,
-    zone: { side: "corp", zone: "archives" },
-  };
+  discardHandCard(paid,"corp",discarded);
   paid.corp.permanentHandSizeLoss =
     (paid.corp.permanentHandSizeLoss ?? 0) + q.rule.handSizeReduction;
   const after = maxHandSize(paid, "corp");
@@ -267,6 +262,7 @@ export function payForRdMaintenanceSearch(
     },
   };
   Object.assign(state, paid);
+  carryPublicCorpHqDiscardReceipts(paid,state);
   action.payload = {
     ...action.payload,
     criticalPathStatus: "paid",

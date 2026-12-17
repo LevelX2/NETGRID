@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 47,
+  "setRevision": 48,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -66,7 +66,8 @@
     "chrysalid_matrix_cm-r014",
     "chrysalid_matrix_cm-c031",
     "chrysalid_matrix_cm-c002",
-    "chrysalid_matrix_cm-r019"
+    "chrysalid_matrix_cm-r019",
+    "chrysalid_matrix_cm-r011"
   ],
   "assets": [
     {
@@ -1023,6 +1024,21 @@
       "width": 1672,
       "height": 940,
       "prompt": "One fictional original widescreen 16:9 horizontal source painting, deliver approximately 1672 by 941 native, all image and no layout. A dignified late-career archive clerk with big sandy cheeks, tall knitted cap and long thick work vest is standing sideways in an otherwise EMPTY outmoded archive aisle. Their giant old cotton mitt clips one simple blank turquoise service token to a horizontal rack rail: foreground of clean and dusty empty archive shelves with empty bays clearly visible receding into distance. Mitten, hanging token and near empty bay make a crisp eye-level but wide lateral scene in middle x28–72%, y33–77%; no portrait framing, no resemblance to another figure. Analog hallway all the way to upper edge, with tall rack backs and warmed plaster beams, deliberate bright areas spread naturally not isolated in a title stripe. Broad flat opaque gouache brush with rakishly simplified poster shadows, dusty sandstone pink, vivid but not glowy turquoise and warm dark bronze, wobbly human linework. A little real dust here, not a polished data center. No text, shelving indexes, letters, digits, logo, visible signature, stamp, watermark, framing edge or caption, don't copy art."
+    },
+    {
+      "id": "cm-r011",
+      "cardId": "card:cm-r011",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r011",
+      "title": {
+        "de": "Müllcontainerkamera",
+        "en": "Dumpster Cam"
+      },
+      "file": "chrysalid_matrix_cm-r011.png",
+      "sha256": "8eaea2e28a710196af3eb718895f3409fe30b6b73cf9786139276334623f10cb",
+      "width": 1672,
+      "height": 941,
+      "prompt": "ONE original WIDESCREEN 16:9 horizontal PNG artwork (preferred native 1672 by 941), a fictional 1990s cyberpunk image with the obsessive grain of poorly washed cyanotype rather than a clean digital photograph. Extreme low floor-level angle looking toward the lip of an industrial dumpster in a plain analog warehouse. Just below its torn side panel a hidden small round button camera has caught a single falling anonymous piece of electronic junk in a hard pale diagonal of stray light above the chute. Both discrete camera lens and startling recognizable falling scrap must appear in one tight center zone x27–73%, y31–76%, their reflective spots match in a single visual gesture. Camera is a visual metaphor, not a diagram, no diagrams or how-to. Royal blue paper chemical blooms, crisp dry shadows, cyan-tag white contour reflection, uneven light-scattered dusty textures; no face, no modern UI and no spotlight vignette. Continuous pipe runs and perspective from the roof and waste chute fill upper image edge naturally above important object, side environment expendable, no blank title zone. Absolutely no text, label, stencil, logo, symbols resembling writing, cost marker, border, watermark, or copying existing artwork."
     }
   ]
 }

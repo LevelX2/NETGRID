@@ -44,6 +44,7 @@ const COUNTER_TYPES = new Set([
   "pox",
   "pattel",
   "cockroach",
+  "cam",
   "cascade",
   "skivviss",
   "socket",

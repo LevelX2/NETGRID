@@ -1318,6 +1318,7 @@ export type CardVirusCounterKindImplementation =
   | "boardwalk"
   | "successful_hq_run_pair_credit"
   | "cockroach"
+  | "cam"
   | "cascade"
   | "chaos"
   | "crumble"
@@ -1458,6 +1459,11 @@ export type CardVirusCounterImplementation = {
     | {
         kind: "randomize_corp_hq_discards_at_threshold";
         threshold: 2;
+        visibility: Extract<EventVisibilityClass, "public">;
+      }
+    | {
+        kind: "reveal_corp_hq_discards_at_threshold";
+        threshold: 3;
         visibility: Extract<EventVisibilityClass, "public">;
       }
     | {

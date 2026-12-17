@@ -209,6 +209,7 @@ Speicherbedarf und unterlässt den Wechsel ohne sinnvollen Folgeschritt.
 | --- | ---: | --- | --- | --- |
 | CM-C002 | 1002 | `chrysalid_matrix_cm-c002` | Wartung am kritischen Pfad / Critical Path Maintenance | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c002.png) |
 | CM-C031 | 1031 | `chrysalid_matrix_cm-c031` | Medienbereinigung auf die Schnelle / Quick and Dirty Media Wipe | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c031.png) |
+| CM-R011 | 1048 | `chrysalid_matrix_cm-r011` | Müllcontainerkamera / Dumpster Cam | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r011.png) |
 | CM-R019 | 1056 | `chrysalid_matrix_cm-r019` | Archivierungsdienst / Archive Storage Service | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r019.png) |
 
 CM-C031: Regulär 0 Credits und eine Korp-Aktion; alternativ vor der
@@ -234,3 +235,11 @@ offengelegt und zahlt einen Runner-Credit pro Marker und Karte;
 ein HQ-Abwurf oder die übliche Ablage einer gespielten Operation
 ist kein Trash. Die Korp entfernt einen einzelnen Marker für
 genau eine Aktion und einen Credit.
+
+CM-R011: Erfolgreiche Archiv-Runs erzeugen einen Kameramarker. Bei
+mindestens drei Markern werden künftige tatsächliche HQ-Abwürfe offen.
+Die gemeinsame Probe mit CM-C031 entfernt einen einzelnen Marker;
+derselbe folgende Abwurf ist bei 3 offen, bei 2 verdeckt. CM-R019
+vergütet einen echten Korp-Trash, aber nicht einen mit CM-R011
+gezeigten HQ-Abwurf. CM-C002s fester Zufallsabwurf verwendet dieselbe
+Abwurfroutine, ohne damit die nachfolgende F&E-Suche offenzulegen.

@@ -511,6 +511,18 @@ export function deriveGenericTypedHintOverlay(
       "virus.corp_purgeable_counter",
     );
   }
+  if (virus?.continuousEffect?.kind === "reveal_corp_hq_discards_at_threshold") {
+    overlay.effects.push({
+      kind: "hq_info",
+      scope: "hq",
+      timing: "persistent",
+      resource: "cards",
+      target: "public_hq_discards_at_counter_threshold",
+      amount: virus.continuousEffect.threshold,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("virus.public_hq_discard_information");
+  }
   if (virus?.iceRezCost !== undefined) {
     const cost = virus.iceRezCost;
     if (

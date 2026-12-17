@@ -99,6 +99,7 @@ export type CounterType =
   | "boardwalk"
   | "successful_hq_run_pair_credit"
   | "cockroach"
+  | "cam"
   | "cascade"
   | "chaos"
   | "doom"

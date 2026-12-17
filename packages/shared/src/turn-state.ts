@@ -7,6 +7,7 @@ export const PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES = [
   "boardwalk",
   "successful_hq_run_pair_credit",
   "cockroach",
+  "cam",
   "cascade",
   "chaos",
   "doom",

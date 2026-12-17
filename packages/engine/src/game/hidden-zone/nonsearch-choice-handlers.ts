@@ -62,6 +62,7 @@ export type HiddenZoneNonSearchChoiceHandlerHost = {
   };
   zones: {
     removeFromAllZones: (cardId: CardInstanceId) => void;
+    discardCorpHqCard: (cardId: CardInstanceId) => void;
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
   servers: {
@@ -742,16 +743,7 @@ function resolveCorpHqRetainPaymentChoice(
     (cardId) => !retainedSet.has(cardId),
   );
   host.callbacks.spendCorpCredits(cost);
-  for (const cardId of discardedIds) {
-    host.zones.removeFromAllZones(cardId);
-    host.state.corp.archives.push(cardId);
-    host.state.cardInstances[cardId] = {
-      ...host.cards.mustInstance(cardId),
-      faceup: false,
-      rezzed: false,
-      zone: { side: "corp", zone: "archives" },
-    };
-  }
+  discardedIds.forEach(host.zones.discardCorpHqCard);
   delete host.state.pendingChoice;
   const payload = {
     v1922RunnerEventAbility: "successful_hq_run_corp_pay_to_retain_hq",

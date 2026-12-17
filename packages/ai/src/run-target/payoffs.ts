@@ -1001,16 +1001,18 @@ export function installedRunPayoffForTarget(
     riskPenalty: 0,
   };
   let multiaccessAvailable = false;
+  let opensPublicHqDiscardInformation = false;
   const evidence = new Set<string>(
     receiptCreditPayoff > 0
       ? [`run_tag_credit_receipt_net:${receiptCreditPayoff}`]
       : [],
   );
-  for (const card of input.playerView.own.rig ?? []) {
-    if (card.known === false) continue;
-    if (!card.definitionId) continue;
-    const abilities = planningCardByDefinitionId(card.definitionId)?.engine
-      .abilities;
+  const rig = input.playerView.own.rig ?? [];
+  const quotedSharedReveals = new Set<string>();
+  for (const card of rig) {
+    if (card.known === false || !card.definitionId) continue;
+    const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+    const abilities = engine?.abilities;
     // A card whose only mechanics start their own activated runs grants no
     // passive payoff to this different route. Its own effect is evaluated
     // through that exact LegalAction's run projection instead.
@@ -1026,19 +1028,65 @@ export function installedRunPayoffForTarget(
     ) {
       continue;
     }
+    const virus = engine?.virusCounter;
+    const virusTrigger = virus?.addOnSuccessfulRun;
+    const triggerMatches =
+      virusTrigger === undefined ||
+      successfulRunVirusTriggerMatches(virusTrigger, {
+        targetKind,
+        hasPassedIce: hasPassedIceOnSuccess,
+      });
+    if (
+      virus?.continuousEffect?.kind ===
+        "reveal_corp_hq_discards_at_threshold" &&
+      virusTrigger?.counterScope.kind === "shared_corp_pool"
+    ) {
+      if (
+        !triggerMatches ||
+        card.maintenance ||
+        quotedSharedReveals.has(virus.counterKind)
+      )
+        continue;
+      quotedSharedReveals.add(virus.counterKind);
+      const current =
+        input.playerView.opponent.identity.counterDisplays?.find(
+          (counter) => counter.counterType === virus.counterKind,
+        )?.amount ?? 0;
+      const threshold = virus.continuousEffect.threshold;
+      if (current >= threshold) continue;
+      const copies = rig.filter(
+        (source) =>
+          source.known &&
+          !source.maintenance &&
+          source.definitionId === card.definitionId,
+      ).length;
+      const gap = threshold - current;
+      // This is public future discard information, not an HQ access or certainty
+      // that the Corp will discard. A much smaller hand can grow without discards.
+      const corp = input.playerView.opponent;
+      const nearDiscard = corp.handCount >= Math.max(1, corp.maxHandSize - 1);
+      const willReachThreshold = copies * virusTrigger.amount >= gap;
+      if (willReachThreshold && nearDiscard) {
+        values.futureSetupValue += 44;
+        opensPublicHqDiscardInformation = true;
+        evidence.add(
+          `installed_run_payoff:${targetKind}:public_hq_discard_threshold`,
+        );
+      } else if (nearDiscard) {
+        values.futureSetupValue += 8;
+        evidence.add(
+          `installed_run_payoff:${targetKind}:public_hq_discard_progress`,
+        );
+      }
+      continue;
+    }
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
-    const virusTrigger = planningCardByDefinitionId(card.definitionId)?.engine
-      .virusCounter?.addOnSuccessfulRun;
     const contribution = hint
       ? installedRunPayoffContributionForHint(
           hint,
           targetKind,
           creditsAfterKnownPath,
-          virusTrigger === undefined ||
-            successfulRunVirusTriggerMatches(virusTrigger, {
-              targetKind,
-              hasPassedIce: hasPassedIceOnSuccess,
-            }),
+          triggerMatches,
         )
       : undefined;
     if (!contribution) continue;
@@ -1064,6 +1112,9 @@ export function installedRunPayoffForTarget(
     ...values,
     scoreBonus,
     multiaccessAvailable,
+    ...(opensPublicHqDiscardInformation
+      ? { opensPublicHqDiscardInformation: true }
+      : {}),
     evidence: [...evidence].sort(),
   };
 }
