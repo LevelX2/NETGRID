@@ -1,3 +1,4 @@
+import { counterSabotageOption } from "./counter-sabotage-presentation";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
 import { type OptionContext, optionContext } from "./option-context";
@@ -1066,6 +1067,8 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.presentationKey === "successful_run_counter_sabotage")
+    return counterSabotageOption(option, locale, cardPresentationsById, view);
   if (choice.presentationKey === "corp_run_start_counter_rez") {
     if (option.value === "pass")
       return actionPresentationText(locale, "choiceRunStartCounterDecline");

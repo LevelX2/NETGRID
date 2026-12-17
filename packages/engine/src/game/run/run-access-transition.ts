@@ -1,4 +1,8 @@
 import { settleSuccessfulRunArchiveService } from "./successful-run-archive-service";
+import {
+  COUNTER_SABOTAGE,
+  startSuccessfulRunCounterSabotage,
+} from "./successful-run-counter-sabotage";
 import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "./fort-trash-protection";
@@ -262,7 +266,11 @@ export function enterAccessFromSuccessfulRun(
     }
   }
   if (settleSuccessfulRunArchiveService(host.state, legalAction))
-    return {handled:true,stateChanged:true,...resolvedPayloadFor(legalAction)};
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (openSuccessfulRunTagToll(host.state))
     return {
       handled: true,
@@ -308,6 +316,8 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  if (run.successfulRunAccessReplacement === COUNTER_SABOTAGE)
+    return startSuccessfulRunCounterSabotage(host, legalAction);
   if (run.successfulRunAccessReplacement === "optional_runner_gain_credits") {
     const amount = run.successfulRunRunnerCreditGain;
     if (
@@ -459,7 +469,10 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
-  const accessServerId = run.centralPileShunt?.to ?? run.accessServerOverride ?? run.attackedServerId;
+  const accessServerId =
+    run.centralPileShunt?.to ??
+    run.accessServerOverride ??
+    run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
     host.access.hasHiddenResourceAccessStartActions(

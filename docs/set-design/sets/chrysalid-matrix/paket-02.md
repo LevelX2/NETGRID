@@ -211,6 +211,7 @@ Speicherbedarf und unterlässt den Wechsel ohne sinnvollen Folgeschritt.
 | CM-C031 | 1031 | `chrysalid_matrix_cm-c031` | Medienbereinigung auf die Schnelle / Quick and Dirty Media Wipe | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c031.png) |
 | CM-R011 | 1048 | `chrysalid_matrix_cm-r011` | Müllcontainerkamera / Dumpster Cam | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r011.png) |
 | CM-R019 | 1056 | `chrysalid_matrix_cm-r019` | Archivierungsdienst / Archive Storage Service | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r019.png) |
+| CM-R037 | 1074 | `chrysalid_matrix_cm-r037` | Trotz oder Tücke? / Spite or Malice? | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r037.png) |
 
 CM-C031: Regulär 0 Credits und eine Korp-Aktion; alternativ vor der
 Pflichtziehung 6 Credits und null Aktionen. Null, ein oder zwei
@@ -243,3 +244,11 @@ derselbe folgende Abwurf ist bei 3 offen, bei 2 verdeckt. CM-R019
 vergütet einen echten Korp-Trash, aber nicht einen mit CM-R011
 gezeigten HQ-Abwurf. CM-C002s fester Zufallsabwurf verwendet dieselbe
 Abwurfroutine, ohne damit die nachfolgende F&E-Suche offenzulegen.
+
+CM-R037: Der erfolgreiche Run löst anstelle des Zugriffs genau eine
+Fortsetzung aus. Der Runner wählt die gebundene Quelle und Menge;
+die Korp wählt allein die andere entwickelbare Karte. Alternativ
+zahlt der Runner exakt das Doppelte und entfernt einzelne Marker
+vom gebundenen gerezzten ICE. Unterschiedliche Markertypen am
+selben ICE sind möglich; die Prüfung des Mindestbetrags erfolgt
+vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.

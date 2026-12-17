@@ -18,6 +18,25 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (p?.counterSabotageStep !== undefined) {
+    if (
+      !isCardDefinitionId(p.sourceDefinitionId) ||
+      typeof p.serverId !== "string"
+    )
+      throw Error("public_counter_sabotage_source_unbound");
+    context.sourceDefinitionId = p.sourceDefinitionId;
+    context.serverId = p.serverId;
+    context.serverLabel = publicServerLabel(state, p.serverId);
+    for (const key of [
+      "counterSabotageStep",
+      "counterSabotageAmount",
+      "counterSabotageCreditsPaid",
+      "counterSabotageIceDefinitionId",
+      "accessSkipped",
+    ] as const)
+      if (p[key] !== undefined) context[key] = p[key];
+  }
+
   if (
     p?.printedSubroutineDrawChoiceOpened === true ||
     typeof p?.printedSubroutineDrawDeclined === "boolean"

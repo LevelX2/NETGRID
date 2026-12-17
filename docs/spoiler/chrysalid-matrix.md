@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 64 registriert · 10 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 65 registriert · 9 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 28 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 29 von 37 Karten registriert
 
 ### Programm
 
@@ -798,7 +798,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R037 · Trotz oder Tücke? / Spite or Malice?
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 5 · Zeile 1 · Spalte 1
+**Prep** · Spielkosten 0 · Common · [ID 1074](../../packages/cards/src/specs/chrysalid-matrix/cm_r037_spite-or-malice.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 5 · Zeile 1 · Spalte 1
 
 **DE** Führe einen Run durch. Ist der Run erfolgreich, greife auf keine Karten zu. Stattdessen darfst du entweder [X] zahlen, um X Marker von einem gerezzten ICE an diesem Fort zu entfernen, oder beliebig viele Entwicklungsmarker von einer in diesem Fort installierten Karte auf eine andere installierte Karte verschieben, die entwickelt werden kann. Gibt es keine solche Karte, darfst du zweimal [X] zahlen, um X Entwicklungsmarker von dieser Karte zu entfernen.
 

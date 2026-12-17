@@ -55,7 +55,15 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
-export const SELECTIVE_VIRUS_REMOVAL_CHOICE = "corp.selective_virus_counter_removal";
+export const SELECTIVE_VIRUS_REMOVAL_CHOICE =
+  "corp.selective_virus_counter_removal";
+/** Four actor-bound steps of the mandatory no-access counter sabotage Prep. */
+export const COUNTER_SABOTAGE_CHOICES = {
+  source: "successful_run.counter_sabotage_source",
+  ice: "successful_run.counter_sabotage_ice",
+  destination: "successful_run.counter_sabotage_destination",
+  fallback: "successful_run.counter_sabotage_fallback",
+} as const;
 
 export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
 
@@ -68,6 +76,7 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
 export type ChoicePresentationKey =
+  | "successful_run_counter_sabotage"
   | "paid_break_countertrace"
   | "installed_ice_trash_protection"
   | "scored_agenda_host_operations"
@@ -358,6 +367,8 @@ export type ChoiceOption = {
     firstTargetTitle?: string;
     secondTargetTitle?: string;
     optionKind?: string;
+    counterSabotagePosition?: `ice:${number}` | `root:${number}`;
+    counterSabotageCounterType?: import("./game-types").CounterType;
     placements?: Array<{
       definitionId: CardDefinitionId;
       title: string;
@@ -461,6 +472,14 @@ export type ChoiceRequest = {
     paidCredits: number;
     mode: "main" | "turn_start";
     options: { id: string; key: string; count: number }[];
+  };
+  /** Engine-only selected scope; the actor view includes only current safe options. */
+  counterSabotageSourceTargets?: CardInstanceId[];
+  counterSabotage?: {
+    runId: import("./identifiers").RunId;
+    targetId: CardInstanceId;
+    amount?: number;
+    selected?: Partial<Record<import("./game-types").CounterType, number>>;
   };
   damageControlVirus?: {
     sourceId: CardInstanceId;

@@ -1,5 +1,7 @@
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { selectiveVirusMarkers } from "../corp/defense/selective-virus-removal";
+import { COUNTER_SABOTAGE_CHOICES } from "@netgrid/shared";
+import { selectCounterSabotageOption } from "../runner/run-window/counter-sabotage";
 import {
   SCORED_AGENDA_HOST_OPERATIONS,
   boundScoredAgendaOperationHostingChoices,
@@ -25,7 +27,10 @@ import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break
 import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
 import { isResourceControlDiscardChoice } from "./discard-choice-selection";
-import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
+import {
+  selectMurphyMarkerTarget,
+  selectProgramInstallMarkerChoice,
+} from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
@@ -602,10 +607,41 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
-  if (choice.source===SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side==="corp")
-    return validatedChoiceSelection(input,action,choice,selectableOptions,
-      selectiveVirusMarkers(input,selectableOptions,choice.maxSelections),"corp_selective_virus_removal");
+  if (choice.source === SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side === "corp")
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      selectiveVirusMarkers(input, selectableOptions, choice.maxSelections),
+      "corp_selective_virus_removal",
+    );
 
+  if (
+    Object.values(COUNTER_SABOTAGE_CHOICES).some(
+      (source) => source === choice.source,
+    )
+  ) {
+    const option = selectCounterSabotageOption(
+      input,
+      choice,
+      selectableOptions,
+    );
+    if (!option)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Counter sabotage requires a bound choice for the current actor.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [option.id],
+      "bound_counter_sabotage",
+    );
+  }
   if (choice.source === "runner_start.ordered_program_upkeep") {
     const option = chooseOrderedProgramUpkeep(input, selectableOptions);
     if (!option)
@@ -1248,9 +1284,11 @@ export function selectedChoicesForDecision(
   const murphy = selectMurphyMarkerTarget(input, action);
   if (murphy) return resolved(murphy, "bound_murphy_program_target");
   const programMarker = selectProgramInstallMarkerChoice(input, action);
-  if (programMarker) return resolved(programMarker, "bound_installed_program_software_marker");
+  if (programMarker)
+    return resolved(programMarker, "bound_installed_program_software_marker");
   const localAdvance = selectLocalDieAdvance(input, action);
-  if (localAdvance) return resolved(localAdvance, "bound_local_install_die_advance");
+  if (localAdvance)
+    return resolved(localAdvance, "bound_local_install_die_advance");
   const damageControl = selectDamageControlChoice(input, action);
   if (damageControl)
     return resolved(damageControl, "bound_damage_control_choice");
@@ -1646,7 +1684,8 @@ export function selectedChoicesForDecision(
   if (
     choice.kind === "select_cards" &&
     (choice.source === "discard_phase" ||
-      (input.side === "runner" && isResourceControlDiscardChoice(choice.source)) ||
+      (input.side === "runner" &&
+        isResourceControlDiscardChoice(choice.source)) ||
       (input.side === "corp" &&
         (choice.source === "corp.root_departure_discard" ||
           choice.source === matchedCorpDiscardSource)))
@@ -2304,8 +2343,14 @@ export function selectedChoicesForDecision(
       "corp_operation_optional_swapped_ice_rez",
     );
   }
-  if (input.side === "corp" && choice.source === "corp.paid_rd_maintenance_search")
-    return resolved(selectedCorpCriticalPathOptions(input, action, currentPortfolio), "corp_paid_rd_maintenance");
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.paid_rd_maintenance_search"
+  )
+    return resolved(
+      selectedCorpCriticalPathOptions(input, action, currentPortfolio),
+      "corp_paid_rd_maintenance",
+    );
   if (
     input.side === "corp" &&
     choice.source === "corp.paid_same_title_multicompile"

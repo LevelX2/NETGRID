@@ -1,4 +1,5 @@
 import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
+import { visibleCounterSabotagePayoff } from "../runner/run-window/counter-sabotage";
 import { assessRdFortStrengthSetup } from "../run-analysis/rd-fort-strength-setup";
 import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import { createAiHintsByCard, type AiCardHint } from "../ai-hints";
@@ -563,6 +564,27 @@ export function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (projection.accessReplacement === "successful_run_counter_sabotage") {
+    const value = visibleCounterSabotagePayoff(
+      params.input.playerView,
+      targetServerId,
+      creditsAfterRun,
+    );
+    return {
+      accessPayoff: value > 0 ? "access_bonus" : "known_low_value",
+      accessFacts: {
+        knownTargetDefinitionIds: [],
+        trashBudget: "not_applicable",
+      },
+      knownAccessState: value > 0 ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: value > 0 ? Math.min(350, 130 + value * 30) : -650,
+      evidence: [
+        "no_normal_access_counter_sabotage",
+        `counter_sabotage_public_payoff:${value}`,
+      ],
+    };
+  }
   if (
     projection.accessReplacement === "reduce_fort_ice_strength_for_turn" &&
     targetServerId === "hq" &&

@@ -1,13 +1,20 @@
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { resolveSelectiveVirusRemoval } from "../play/corp-selective-virus-removal";
-import { PAID_RD_MAINTENANCE_SEARCH, completePaidRdMaintenanceSearch } from "../corp/scored-agenda/paid-rd-maintenance-search";
+import {
+  PAID_RD_MAINTENANCE_SEARCH,
+  completePaidRdMaintenanceSearch,
+} from "../corp/scored-agenda/paid-rd-maintenance-search";
+import { isCounterSabotageChoice } from "../run/successful-run-counter-sabotage";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
 import { INSTALLED_ICE_TRASH_PROTECTION } from "../run/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
 import { RESOURCE_CONTROL_DISCARD_SOURCE } from "../corp/resource-control-draw";
-import { CORP_PROGRAM_INSTALL_MARKER, resolveCorpProgramInstallMarker } from "../install/corp-program-install-marker";
+import {
+  CORP_PROGRAM_INSTALL_MARKER,
+  resolveCorpProgramInstallMarker,
+} from "../install/corp-program-install-marker";
 import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
 import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
 import {
@@ -217,7 +224,17 @@ function resolvePendingChoiceDomain(
 ): void {
   const state = host.state;
   if (state.pendingChoice?.source === SELECTIVE_VIRUS_REMOVAL_CHOICE) {
-    resolveSelectiveVirusRemoval(state,legalAction,playerAction);
+    resolveSelectiveVirusRemoval(state, legalAction, playerAction);
+    return;
+  }
+  if (isCounterSabotageChoice(state.pendingChoice?.source)) {
+    if (!host.access.resolveSuccessfulRunCounterSabotage)
+      throw new MissingChoiceResolverError(state.pendingChoice!.source);
+    host.access.resolveSuccessfulRunCounterSabotage(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice?.source === DECK_HOST_SWITCH_CHOICE) {

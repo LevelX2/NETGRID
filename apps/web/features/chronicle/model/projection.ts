@@ -258,6 +258,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    typeof payload.counterSabotageStep === "string" ||
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||
     typeof payload.deckHostSwitchOpenedDefinitionId === "number" ||
