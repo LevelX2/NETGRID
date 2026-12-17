@@ -38,6 +38,9 @@ it.each(["hq", "rd"] as const)(
     ).toEqual(["hq", "rd"]);
     const started = markusRun(f.state, f.markus, f.breaker, server);
     expect(started.runner.clicks).toBe(0);
+    const ordinal = (f.state.runnerTurnFlags?.runnerActionOrdinal ?? 0) + 1;
+    expect(started.run?.runnerActionOrdinal).toBe(ordinal);
+    expect(started.runnerTurnFlags?.runnerActionOrdinal).toBe(ordinal);
     expect(
       started.cardInstances[f.breaker]?.counters?.breaker_strength_penalty,
     ).toBe(1);
@@ -205,6 +208,9 @@ it("banks the printed restricted action immediately, keeps it across an unrelate
   const ready = apply(f.state, bank);
   expect(ready.run).toBeUndefined();
   expect(ready.runner.clicks).toBe(f.state.runner.clicks);
+  expect(ready.runnerTurnFlags?.runnerActionOrdinal).toBe(
+    f.state.runnerTurnFlags?.runnerActionOrdinal,
+  );
   expect(
     ready.cardInstances[f.breaker]?.counters?.breaker_strength_penalty,
   ).toBe(1);
@@ -233,6 +239,9 @@ it("banks the printed restricted action immediately, keeps it across an unrelate
   );
   const started = apply(intervening, use);
   expect(started.runner.clicks).toBe(intervening.runner.clicks);
+  const ordinal = (intervening.runnerTurnFlags?.runnerActionOrdinal ?? 0) + 1;
+  expect(started.run?.runnerActionOrdinal).toBe(ordinal);
+  expect(started.runnerTurnFlags?.runnerActionOrdinal).toBe(ordinal);
   expect(
     started.cardInstances[f.breaker]?.counters?.breaker_strength_penalty,
   ).toBe(1);
