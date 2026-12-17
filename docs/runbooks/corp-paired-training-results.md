@@ -1,0 +1,71 @@
+# Corporation: gepaarter Versuch, aktueller Nachweis
+
+**Zwischenstand.** Die produktive Bewertung bleibt unverändert. Basis:
+`c714760124e047348065303012d52dae640e7eab`.
+Das [Ausführungsrunbook](corp-paired-training-execution.md) beschreibt
+die Fortsetzung. Das [Manifest](corp-paired-training-manifest.json) bindet
+den eingefrorenen Versuchsplan; der
+[maschinenlesbare Bericht](corp-paired-training-results.json) enthält nur
+aggregierte, geprüfte Werte.
+
+## Technischer Pilot
+
+| Kennzahl                                                           |             Bestätigt |
+| ------------------------------------------------------------------ | --------------------: |
+| Pilotstarts                                                        |               8 von 8 |
+| Vollständig nativ gespielt und per Replay geprüft                  |                    16 |
+| Gültige Gegenwegpaare                                              |                     8 |
+| Geeignete Entscheidungspunkte / zusätzliche Angebote               |               41 / 74 |
+| Paare mit anderem Sieger                                           |               0 von 8 |
+| Nachgewiesene wirksame Schutzalternativen bei sechs Runner-Punkten |                     0 |
+| Kumulierte Workerzeit für die acht Starts                          |                 507 s |
+| Laufzeit je Start                                                  |               9–151 s |
+| Maximale Prozessbelegung                                           | 651.072 KiB (636 MiB) |
+
+Ein zunächst auf dem gemeinsam genutzten Cloud-Rechner beendeter Prozess
+blieb unversiegelt. Derselbe Start wurde mit dem begrenzten, lokal
+gebündelten Worker erfolgreich erneut gespielt. Ein zweiter Start war
+bereits versiegelt und wurde mit identischer Prüfsumme ohne neue Simulation
+wiederverwendet. Vorgelagerte Diagnosepartien sind nicht in den 16 enthalten.
+Der Bericht unterscheidet geschützte Entscheidung, fortbestehende Bindung,
+einzelnes Angebot und unvollständig projizierte Zugenden.
+
+Alle 14 Katalogdecks wurden vorab vollständig geprüft. Die 309
+Decklistenpositionen beider Seiten lösen zur Laufzeit ausschließlich auf
+Originalset (203), Proteus (63) oder Classic (43) auf. Die technischen
+Seitenidentitäten sind separat gebunden. Es wurden weder eigene Decks
+noch persönliche Sammlungen verwendet.
+
+## Beobachtete Entscheidungen, keine Spielstärkeaussage
+
+- Im ersten Pilotpaar wurde im 7. Zug ein HQ-ICE installiert (A) oder
+  stattdessen ein Credit genommen (B). Der erste abweichende Befehl und
+  der identische Präfix sind belegt. Beide Partien endeten 9:4 für den
+  Runner.
+- Im sechsten Pilotpaar galt im 5. Zug die umgekehrte Wahl: Credit (A)
+  oder HQ-ICE (B). Die Corporation erzielte mit Schutz 6 statt 3
+  Agendapunkten, verlor beide Spiele aber gegen 7 Runner-Punkte. Das
+  zeigt veränderte Folgen bei unverändertem Sieger. Das registrierte
+  Siegdelta bleibt korrekt 0; Agendapunkte werden nicht als Ersatzlabel
+  verwendet.
+- Dass im Pilot kein Siegerwechsel und kein wirksamer Schutzkontrast bei
+  sechs Runner-Punkten beobachtet wurde, ist keine Aussage darüber, ob
+  genügend Trainingssignal in den 200 frischen Starts vorhanden ist.
+
+## Prüfungen und offene Phasen
+
+Fokussierte Prüfungen bestanden: stabile, inhaltlich getrennte Gruppen;
+Befehls-, Zufalls- und Präfixbindung; Vorzeichen beider Modelle; erneutes
+Öffnen eines versiegelten Manifests und Ablehnung einer manipulierten
+Prüfsumme; zwei bestehende Tests für das frühere Positionsmodell und ein
+gezielter nativer Test der deterministischen Referenzwahl. Der
+graphweite TypeScript-Lauf wurde in dieser Cloud vom Ressourcenwächter
+abgebrochen und ist nicht als bestanden ausgewiesen.
+
+Die Modellparameter und eine Empfehlung zur Spielstärke folgen erst aus
+dem verifizierten Trainingskorpus und der unabhängigen Prüfung. Bis
+dahin die deterministische Referenz unverändert lassen. Gemessen am
+Pilotmittel von rund 63 s je Start liegen 200 Gegenwegstarts mit einem
+Worker in der Größenordnung von 3½ Stunden; drei Partien je Prüfstart
+sind zusätzlich zu rechnen. Das ist eine Ressourcenabschätzung, keine
+Endzeitgarantie.

@@ -1,0 +1,258 @@
+{
+  "designHash": "60865cd9a50bed74246f8650f1a0352740f67ecab535171c2c5f3f97fe7fcd14",
+  "version": {
+    "source": "cab4a6a6c1720eff1ec1e8244a6d6336655bbb96f2cfaff3b5b0e5f977513cba",
+    "node": "v24.24.0",
+    "pnpm": "10.33.2"
+  },
+  "base": "c714760124e047348065303012d52dae640e7eab",
+  "phases": {
+    "pilot": {
+      "planned": 8,
+      "status": {
+        "pair": 8
+      },
+      "blocks": [
+        {
+          "block": 1,
+          "begun": 8,
+          "expected": 8,
+          "completedGames": 16,
+          "elapsedSeconds": 506.774262457,
+          "peakRssKiB": 651072,
+          "checksum": "3658a0a38eb7ab9ee0d5b5ca379be609ad506bd69f96bef62ce23b91a8bb8ad3"
+        }
+      ],
+      "pairs": 8,
+      "changedWinners": 0,
+      "corpGain": 0,
+      "corpLoss": 0,
+      "selection": {
+        "eligible": 74,
+        "eligibleDecisions": 41,
+        "sixPointProtection": 0,
+        "reachableScore": 0,
+        "priority": 75,
+        "retained": 64,
+        "outside_midgame": 103,
+        "incomplete_incumbent": 27,
+        "single_purpose": 65,
+        "binding": 19,
+        "incomplete_alternative": 17
+      }
+    },
+    "training": {
+      "planned": 200,
+      "status": {},
+      "blocks": [
+        {
+          "block": 1,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 2,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 3,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 4,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 5,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 6,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 7,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 8,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 9,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "block": 10,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "pairs": 0,
+      "changedWinners": 0,
+      "corpGain": 0,
+      "corpLoss": 0,
+      "selection": {}
+    },
+    "known": {
+      "planned": 20,
+      "status": {},
+      "blocks": [
+        {
+          "block": 1,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "pairs": 0,
+      "changedWinners": 0,
+      "corpGain": 0,
+      "corpLoss": 0,
+      "selection": {},
+      "evaluation": {
+        "linear": {
+          "matched": 0,
+          "referenceWins": 0,
+          "modelWins": 0,
+          "winnerGains": 0,
+          "winnerLosses": 0,
+          "unchangedWinners": 0,
+          "changedDecisions": 0,
+          "missingFollowUp": 0,
+          "scoringWindows": {
+            "reference": 0,
+            "model": 0
+          },
+          "pairedStartCI95": null,
+          "deckClusterCI95": null,
+          "examples": []
+        },
+        "neural": {
+          "matched": 0,
+          "referenceWins": 0,
+          "modelWins": 0,
+          "winnerGains": 0,
+          "winnerLosses": 0,
+          "unchangedWinners": 0,
+          "changedDecisions": 0,
+          "missingFollowUp": 0,
+          "scoringWindows": {
+            "reference": 0,
+            "model": 0
+          },
+          "pairedStartCI95": null,
+          "deckClusterCI95": null,
+          "examples": []
+        }
+      }
+    },
+    "heldout": {
+      "planned": 20,
+      "status": {},
+      "blocks": [
+        {
+          "block": 1,
+          "begun": 0,
+          "expected": 20,
+          "completedGames": 0,
+          "elapsedSeconds": 0,
+          "peakRssKiB": 0,
+          "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ],
+      "pairs": 0,
+      "changedWinners": 0,
+      "corpGain": 0,
+      "corpLoss": 0,
+      "selection": {},
+      "evaluation": {
+        "linear": {
+          "matched": 0,
+          "referenceWins": 0,
+          "modelWins": 0,
+          "winnerGains": 0,
+          "winnerLosses": 0,
+          "unchangedWinners": 0,
+          "changedDecisions": 0,
+          "missingFollowUp": 0,
+          "scoringWindows": {
+            "reference": 0,
+            "model": 0
+          },
+          "pairedStartCI95": null,
+          "deckClusterCI95": null,
+          "examples": []
+        },
+        "neural": {
+          "matched": 0,
+          "referenceWins": 0,
+          "modelWins": 0,
+          "winnerGains": 0,
+          "winnerLosses": 0,
+          "unchangedWinners": 0,
+          "changedDecisions": 0,
+          "missingFollowUp": 0,
+          "scoringWindows": {
+            "reference": 0,
+            "model": 0
+          },
+          "pairedStartCI95": null,
+          "deckClusterCI95": null,
+          "examples": []
+        }
+      }
+    }
+  }
+}
