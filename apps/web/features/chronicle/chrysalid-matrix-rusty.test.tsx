@@ -64,6 +64,9 @@ for (const locale of ["de", "en", "fr"] as const)
                 cardDetailsById={{}}
                 cardPresentationsById={cards}
                 cardLanguage={locale}
+                displayMode="text-card"
+                detailMode="full"
+                onFocusCard={() => undefined}
               />
             </IntlProvider>,
           ),

@@ -105,6 +105,8 @@ it("offers all 29 package-2 cards in the live catalog and accepts them in both r
       {
         ...template,
         deckId: `chrysalid-package-2-${side}`,
+        createdAt: "",
+        updatedAt: "",
         formatProfileId: "unlimited",
         cards,
       },
