@@ -1,5 +1,7 @@
-import { canonicalCapabilityId } from "@netgrid/cards";
-import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import {
+  canonicalCapabilityId,
+  engineCardByDefinitionId,
+} from "@netgrid/cards/engine";
 import {
   RandomPurposeCode,
   type CardInstanceId,
