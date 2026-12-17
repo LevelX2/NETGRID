@@ -29,7 +29,15 @@ import {
   ensureRunnerTurnFlags,
 } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
-import { addRunnerTagsWithPrevention, doDamage } from "../damage/damage-core";
+import {
+  addRunnerTagsWithPrevention,
+  doDamage,
+  openDamageResolutionWindow,
+  resolveDamageImminentEvent,
+  setDamagePayload,
+} from "../damage/damage-core";
+import { deferredDamageRepaymentEvent } from "../damage/damage-event-resolution";
+import { recordDeferredDamageDue } from "../damage/turn-end-deferred-damage";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { resolveCardImplementationEndOfRunnerTurnAction } from "../../ability-engine/card-implementation-runtime";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
@@ -45,6 +53,7 @@ type TurnEndRuntimeResolvers = Pick<
   | "endTurn"
   | "resumeEndTurnAfterTagPrevention"
   | "resumeRunnerEndTurnAfterDamage"
+  | "resumeTurnEndDeferredDamage"
   | "resolveTemporaryProgramInstallReturns"
   | "resolveCorpObligationEndOfTurn"
   | "startDiscardPhase"
@@ -307,8 +316,14 @@ export function createTurnEndRuntimeResolvers(
     side: Side,
     legalAction: LegalAction,
   ): void {
+    if (
+      side === "runner" &&
+      !state.deferredRunnerDamage?.endingSide &&
+      advanceRunnerEndProgramRoll(state, legalAction)
+    )
+      return;
+    if (resolveTurnEndDeferredDamage(state, side, legalAction)) return;
     if (side === "runner") {
-      if (advanceRunnerEndProgramRoll(state, legalAction)) return;
       resolveTemporaryConnectionReturns(
         state,
         legalAction,
@@ -364,6 +379,51 @@ export function createTurnEndRuntimeResolvers(
     if (side === "runner" && advanceTemporaryNamedIceRez(state, legalAction))
       return;
     startDiscardPhase(state, side, legalAction);
+  }
+
+  function resolveTurnEndDeferredDamage(
+    state: GameState,
+    side: Side,
+    action: LegalAction,
+  ): boolean {
+    const ledger = state.deferredRunnerDamage;
+    if (!ledger) return false;
+    if (
+      ledger.turnSerial !== state.turnSerial ||
+      (ledger.endingSide && ledger.endingSide !== side)
+    )
+      throw Error("deferred_runner_damage_end_turn_mismatch");
+    ledger.endingSide = side;
+    if (state.winner) {
+      delete state.deferredRunnerDamage;
+      return true;
+    }
+    if (state.pendingChoice || state.pendingFirstDamageRewards) return true;
+    while (ledger.debts.length > 0) {
+      const debt = ledger.debts.shift()!;
+      const event = deferredDamageRepaymentEvent(state, debt);
+      recordDeferredDamageDue(state, debt);
+      if (openDamageResolutionWindow(state, event, action)) return true;
+      setDamagePayload(action, resolveDamageImminentEvent(state, event));
+      if (state.winner) {
+        delete state.deferredRunnerDamage;
+        return true;
+      }
+      if (state.pendingChoice || state.pendingFirstDamageRewards) return true;
+    }
+    delete state.deferredRunnerDamage;
+    return false;
+  }
+
+  function resumeTurnEndDeferredDamage(state: GameState, action: LegalAction) {
+    const side = state.deferredRunnerDamage?.endingSide;
+    if (!side || state.pendingChoice || state.pendingFirstDamageRewards) return;
+    if (state.winner) {
+      delete state.deferredRunnerDamage;
+      return;
+    }
+    state.activeSide = side;
+    finishEndTurnAfterTagPrevention(state, side, action);
   }
 
   function resumeEndTurnAfterTagPrevention(
@@ -665,6 +725,7 @@ export function createTurnEndRuntimeResolvers(
     endTurn,
     resumeEndTurnAfterTagPrevention,
     resumeRunnerEndTurnAfterDamage,
+    resumeTurnEndDeferredDamage,
     resolveTemporaryProgramInstallReturns,
     resolveCorpObligationEndOfTurn,
     startDiscardPhase,

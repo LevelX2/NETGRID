@@ -32,6 +32,8 @@ export type EventModificationKind =
 export type ReplacementEventType = ImminentEventType | "prevent_damage";
 
 export type ImminentEvent = {
+  /** Repayment is ordinary preventable damage but cannot itself be deferred. */
+  deferredDamageRepayment?: true;
   eventId: string;
   eventType: ImminentEventType;
   source: {

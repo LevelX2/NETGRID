@@ -1,4 +1,8 @@
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
+import {
+  recordDeferredDamageRepayment,
+  runnerDamageDeferralSource,
+} from "./turn-end-deferred-damage";
 import type {
   CardDefinition,
   ChoiceRequest,
@@ -138,6 +142,7 @@ export function collectReplacementCandidates(
 ): ReplacementCandidate[] {
   if (event.eventType !== "damage") return [];
   if (event.payload.cannotBePrevented === true) return [];
+  if (runnerDamageDeferralSource(state, event)) return [];
   const candidates: ReplacementCandidate[] = [];
   const damageAmount = numberPayload(event, "amount");
   const damageType = damageTypePayload(event);
@@ -414,6 +419,12 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordDeferredDamageRepayment(state, event, {
+      damageType: damageTypePayload(event),
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+    });
     clearReplacementState(state);
     return;
   }

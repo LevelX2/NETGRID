@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 35,
+  "setRevision": 36,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -54,7 +54,8 @@
     "chrysalid_matrix_cm-c019",
     "chrysalid_matrix_cm-c037",
     "chrysalid_matrix_cm-r033",
-    "chrysalid_matrix_cm-c014"
+    "chrysalid_matrix_cm-c014",
+    "chrysalid_matrix_cm-r012"
   ],
   "assets": [
     {
@@ -831,6 +832,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Create a single 16:9 landscape artwork, original nonviolent black-comedy mid-1990s cyberpunk collage. In a dry bureaucratic intake cell, a skinny clerk feeds the blank torn edge of an unmistakably empty scrap into a corp pneumatic suction coil while a ludicrous hollow executive mannequin waves the matter away with an empty flat palm. Scraps are blank cut-out triangular and rounded shapes, not a depiction of a document with letters. The tube mouth, scrap and hands make a tight triangular composition inside the middle x29–71%, y36–74%, signifying a corporate denial machine rather than a portrait. Visibly assembled cut-paper editorial collage with rough scissor and deckle edges, newsprint beige PAPER TEXTURE only, cracked purple-black card stock, bilious green tubing and a peach flash. Tilted dollhouse cross section with a chunky monochrome monitor turned away from camera. The unimportant pipes and wildly angled ceiling recede to the very top of the image; no blank/artificial band. The card's 676×528 cover crop trims sides, top is under a future title, art itself carries no lettering, numbers, labels, logo, ink text, office signage, watermark, UI or frame. No emulation of existing card art.\n\nNative ImageGen outpaint prompt used for the selected original PNG: Return one true widescreen 16:9 full-bleed illustration (approximately 1672 by 941 pixels). Naturally extend this 1990s cut-paper artwork on both sides; keep the sharp central angle of the worker feeding a blank scrap into the hollow pipe while a hollow executive waves away responsibility. Keep central composition and material contrast, continue industrial roof, angled city window and office furniture at both new side edges. IMPORTANT: Convert any newsprint flecks, traces of lettering, printing or lines that look like columns to plain colored rag-paper fiber texture; absolutely no recognizable writing, even faint or microprint, anywhere. Preserve haphazard scissor edges and subtle fibers; no captions or border. Art file only. Do not change the overall look: deep mauve and tan with olive tubing and warm coral sky."
+    },
+    {
+      "id": "cm-r012",
+      "cardId": "card:cm-r012",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r012",
+      "title": {
+        "de": "Überspannungsschutz",
+        "en": "Surge Suppressor"
+      },
+      "file": "chrysalid_matrix_cm-r012.png",
+      "sha256": "ad56528ddb35fd5f92ce282a873d360861227b0ebe8808e63e77e8627df25ddd",
+      "width": 1672,
+      "height": 941,
+      "prompt": "ONE full-bleed 16:9 horizontal original illustration, hardware of a fictional 1996 cyberpunk future, artwork only. A big palm-sized cracked egg-white ceramic capacitor traps a thin vermilion pulse inside its visible mica seam while a physically attached analog hourglass has just tipped, warm sand dribbling. The capacitor's unmistakable ribbed chunky silhouette, glowing interior and tipping glass form one connected device in the center apparently squeezed by the lens, rather than a row of gadgets; no hands or portrait. Use vintage airbrush product cutaway with precise softened graphite edges, hard navy outer shell and intense vermilion only where the stored pulse is visible. Off-center close macro with strange extreme foreshortening and stark local luminous contrast. Keep those key details in x29–71%, y32–75%, well away from upper 22% and outer flanks that the 676×528 crop may lose. Top edge continues a natural dark-blue workshop with looming massive terminal geometry and coiled unlabelled wires, no empty stripe. No readable text, diagrams, measuring values, schematic labels, logo, signage, modern hologram, cost coin, watermark or frame. Invent the scene."
     }
   ]
 }

@@ -170,6 +170,14 @@ export function resolvePendingChoice(
     !host.state.winner
   )
     host.corp.resumeInstalledIceSwapRez?.(host.state, legalAction);
+  if (
+    host.state.deferredRunnerDamage?.endingSide &&
+    !host.state.pendingChoice
+  ) {
+    if (!host.turn.resumeTurnEndDeferredDamage)
+      throw new MissingChoiceResolverError("turn.end.deferred_runner_damage");
+    host.turn.resumeTurnEndDeferredDamage(host.state, legalAction);
+  }
 }
 
 function resolvePendingChoiceDomain(

@@ -18,7 +18,15 @@ export function derivedFunctionSignals(
 ): string[] {
   const engine = entry.planning.engine;
   const signals = new Set<string>();
-  if (engine.runEncounterInterventions?.some((effect) => effect.kind === "paid_break_prevention_trace"))
+  if (engine.runnerDamageDeferral) {
+    signals.add("defense.damage_deferral");
+    signals.add("risk.deferred_turn_end_damage");
+  }
+  if (
+    engine.runEncounterInterventions?.some(
+      (effect) => effect.kind === "paid_break_prevention_trace",
+    )
+  )
     signals.add("run.break_cost_penalty");
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {

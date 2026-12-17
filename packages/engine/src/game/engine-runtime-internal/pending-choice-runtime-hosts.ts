@@ -126,6 +126,7 @@ import {
   openCorpStartTurnRestrictedActionOffers,
   resumeEndTurnAfterTagPrevention,
   resumeRunnerEndTurnAfterDamage,
+  resumeTurnEndDeferredDamage,
   startDiscardPhase,
   resumeRunnerDrawSequenceAfterTagPrevention,
   resumeStartOfTurnAfterTagPrevention,
@@ -1589,6 +1590,7 @@ export function createPendingChoiceRuntimeHosts(
             startDiscardPhase(state, "runner", action);
         },
         resumeRunnerEndTurnAfterDamage,
+        resumeTurnEndDeferredDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,

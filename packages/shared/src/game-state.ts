@@ -173,6 +173,17 @@ export type GameState = {
   }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Damage already prevented, due as separate Runner-owned packets this turn. */
+  deferredRunnerDamage?: {
+    turnSerial: number;
+    debts: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: DamageType;
+      amount: number;
+    }>;
+    endingSide?: Side;
+  };
   /** First actual damage event, including turns without an active reward source. */
   firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
   pendingFirstDamageRewards?: {

@@ -74,6 +74,28 @@ export function validateTurnState(errors: string[], state: GameState): void {
   )
     errors.push("runner_run_quota_state_invalid");
 
+  const deferredDamage = state.deferredRunnerDamage;
+  if (
+    deferredDamage &&
+    (deferredDamage.turnSerial !== state.turnSerial ||
+      (!deferredDamage.endingSide && !deferredDamage.debts.length) ||
+      new Set(
+        deferredDamage.debts.map(
+          (entry) => `${entry.sourceDefinitionId}.${entry.damageType}`,
+        ),
+      ).size !== deferredDamage.debts.length ||
+      deferredDamage.debts.some(
+        (entry) =>
+          !Number.isSafeInteger(entry.amount) ||
+          entry.amount <= 0 ||
+          state.cardInstances[entry.sourceCardId]?.definitionId !==
+            entry.sourceDefinitionId ||
+          cardImplementationForDefinitionId(entry.sourceDefinitionId)
+            ?.runnerDamageDeferral?.damageType !== entry.damageType,
+      ))
+  )
+    errors.push("deferred_runner_damage_ledger_invalid");
+
   validateNormalAdvanceState(errors, state);
   validateFirstDamageRewards(errors, state);
   const installations = state.runnerInstalledCardTypesThisTurn;

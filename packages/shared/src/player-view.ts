@@ -24,6 +24,12 @@ import type { RunId, CardDefinitionId } from "./identifiers";
 import type { PurgeableRunnerVirusCounterType } from "./turn-state";
 
 export type PlayerView = {
+  /** Public turn-end debt. The minimum uses the Engine's legal prevention quotes. */
+  deferredRunnerDamage?: {
+    amount: number;
+    minimumDamage?: number;
+    turnSerial: number;
+  };
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
 

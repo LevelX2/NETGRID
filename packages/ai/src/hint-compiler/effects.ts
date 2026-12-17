@@ -60,10 +60,58 @@ export function deriveHintEffects(
   for (const effect of engine.runEncounterInterventions ?? []) {
     if (effect.kind !== "paid_break_prevention_trace") continue;
     countertraceEffects.push(
-      { kind: "trace", scope: "runner", timing: "during_ice_encounter", amountKind: "dynamic", target: "paid_break_prevention_trace" },
-      { kind: "run_tax", scope: "runner", timing: "trace_success", resource: "credits", amount: effect.retryAdditionalCreditCost, target: "prevented_subroutine_retry" },
-      { kind: "ice_trash", scope: "ice", timing: "encounter_resolution", amount: 1, target: "trace_success_encountered_ice" },
-      { kind: "action_penalty", scope: "corp", timing: "encounter_resolution", amount: effect.corpActionDebt, target: "trace_success_next_corp_action" },
+      {
+        kind: "trace",
+        scope: "runner",
+        timing: "during_ice_encounter",
+        amountKind: "dynamic",
+        target: "paid_break_prevention_trace",
+      },
+      {
+        kind: "run_tax",
+        scope: "runner",
+        timing: "trace_success",
+        resource: "credits",
+        amount: effect.retryAdditionalCreditCost,
+        target: "prevented_subroutine_retry",
+      },
+      {
+        kind: "ice_trash",
+        scope: "ice",
+        timing: "encounter_resolution",
+        amount: 1,
+        target: "trace_success_encountered_ice",
+      },
+      {
+        kind: "action_penalty",
+        scope: "corp",
+        timing: "encounter_resolution",
+        amount: effect.corpActionDebt,
+        target: "trace_success_next_corp_action",
+      },
+    );
+  }
+  if (engine.runnerDamageDeferral) {
+    const { damageType, incomingController, timing } =
+      engine.runnerDamageDeferral;
+    countertraceEffects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "damage_resolution",
+        resource: `${damageType}_damage`,
+        amountKind: "dynamic",
+        target: `defer_preventable_${incomingController}_damage_after_prevention`,
+        repeatable: true,
+      },
+      {
+        kind: "damage",
+        scope: "runner",
+        timing,
+        resource: `${damageType}_damage`,
+        amountKind: "dynamic",
+        target: "repay_accumulated_runner_damage_from_own_source",
+      },
     );
   }
   if (usesClosedExtendedMechanicalProfile(entry))

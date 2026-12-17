@@ -1,3 +1,4 @@
+import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
@@ -819,7 +820,9 @@ export function buildPlayerViewProjection(
     0,
     runnerActionsPerTurn(state) - runnerActionDebtPending(state),
   );
+  const deferredRunnerDamage = visibleDeferredRunnerDamage(state, side);
   const view: PlayerView = {
+    ...(deferredRunnerDamage ? { deferredRunnerDamage } : {}),
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
     side,

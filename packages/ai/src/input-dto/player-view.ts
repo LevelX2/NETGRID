@@ -50,7 +50,31 @@ export function sanitizePlayerView(
   validateEncounter(view);
   const forecasts = validateTurnForecasts(view);
   const resources = validateCorpResources(view);
+  const debt = view.deferredRunnerDamage;
+  if (
+    debt &&
+    (!Number.isSafeInteger(debt.amount) ||
+      debt.amount <= 0 ||
+      debt.turnSerial !== view.turnSerial ||
+      (debt.minimumDamage !== undefined &&
+        (view.side !== "runner" ||
+          !Number.isSafeInteger(debt.minimumDamage) ||
+          debt.minimumDamage < 0 ||
+          debt.minimumDamage > debt.amount)))
+  )
+    throw Error("ai_deferred_runner_damage_quote_invalid");
   return {
+    ...(debt
+      ? {
+          deferredRunnerDamage: {
+            amount: debt.amount,
+            turnSerial: debt.turnSerial,
+            ...(debt.minimumDamage !== undefined
+              ? { minimumDamage: debt.minimumDamage }
+              : {}),
+          },
+        }
+      : {}),
     side: view.side,
     stateVersion: view.stateVersion,
     ...(tagReceiptDamage
