@@ -113,3 +113,16 @@ zurückgelesen und mit dem unveränderten Runner geöffnet. Das Training
 wurde anschließend mit dem ursprünglichen ersten Trainingsseed neu
 gestartet. Der historische 3/200-Snapshot bleibt als solcher erhalten;
 die rekonstruierten und historischen Stichproben werden nicht addiert.
+
+Bei einer zweiten Cloud-Rücksetzung ging auch die neu gestartete
+Arbeitsumgebung verloren. Die private, externe Sicherung bewährte sich:
+Das vollständige Pilot-Gate und die Trainingsstarts 001/002 wurden
+unverändert zurückgeladen, bytegenau geprüft und vom Runner
+wiederverwendet. Der zuvor nicht versiegelte Trainingsstart 003 wurde
+erneut nativ vollständig gespielt. Alle drei Trainingspaare sind
+damit wieder vorhanden; der deterministische Digest der ersten drei
+entspricht exakt dem historischen Snapshot
+(`b8082f8fbb7dfbb6af4bb6c79abbbce0125b1e50262c0d3febacd8b7c3978a18`).
+Eine aktualisierte private Sicherung wurde erfolgreich zurückgeladen
+und vom Runner geprüft. Die 3/200 sind nun wieder aufnahmefähig, nicht
+zusätzlich zum historischen Stand zu zählen.
