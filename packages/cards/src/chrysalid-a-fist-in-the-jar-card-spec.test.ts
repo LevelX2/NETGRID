@@ -26,7 +26,7 @@ it("certifies the Corp Unique asset, bilingual text, and published printing", ()
 it.each(["central zone", "optional", "wrong counter"] as const)(
   "rejects a malformed Jar placement: %s",
   (problem) => {
-    const changed = structuredClone(cardSpec) as unknown as {
+    const changed = JSON.parse(JSON.stringify(cardSpec)) as {
       engine: {
         accessEffects: {
           sourceZones: string[];
@@ -39,8 +39,8 @@ it.each(["central zone", "optional", "wrong counter"] as const)(
     if (problem === "central zone") effect.sourceZones.push("hq");
     else if (problem === "optional") effect.optional = true;
     else effect.effects[0]!.counterType = "spy";
-    expect(() => assertCardSpecContract(changed as unknown as typeof cardSpec)).toThrow(
-      /mandatory installed access/,
-    );
+    expect(() =>
+      assertCardSpecContract(changed as unknown as typeof cardSpec),
+    ).toThrow(/mandatory installed access/);
   },
 );
