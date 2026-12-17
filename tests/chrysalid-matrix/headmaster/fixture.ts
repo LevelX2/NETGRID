@@ -80,10 +80,7 @@ export function finishRun(state: GameState) {
       legal.find((a) => a.type === "continue_run") ??
       legal.find((a) => a.type === "access_card") ??
       legal.find(
-        (a) =>
-          a.type === "decline_trash" ||
-          a.type === "steal_agenda" ||
-          a.type === "decline_steal",
+        (a) => a.type === "decline_trash" || a.type === "steal_agenda",
       );
     if (!action)
       throw Error(`academy_test_run_not_finished:${legal.map((a) => a.type)}`);
