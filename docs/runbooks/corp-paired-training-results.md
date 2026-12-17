@@ -126,3 +126,10 @@ entspricht exakt dem historischen Snapshot
 Eine aktualisierte private Sicherung wurde erfolgreich zurückgeladen
 und vom Runner geprüft. Die 3/200 sind nun wieder aufnahmefähig, nicht
 zusätzlich zum historischen Stand zu zählen.
+
+Der jüngste aggregierte Zwischenstand enthält 7 der 200 geplanten
+Trainingsstarts: 14 vollständig gespielte, replay-geprüfte Partien
+und 7 gültige Paare, bisher ohne Siegerwechsel. Alle 7 Startdateien
+wurden bereits privat außerhalb der Dot Cloud gesichert und
+bytegenau zurückgeprüft. Der Lauf ist noch nicht abgeschlossen;
+es gibt keine freigegebenen Modellparameter oder Prüfergebnisse.
