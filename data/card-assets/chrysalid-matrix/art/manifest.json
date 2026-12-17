@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 39,
+  "setRevision": 40,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -58,7 +58,8 @@
     "chrysalid_matrix_cm-r012",
     "chrysalid_matrix_cm-r017",
     "chrysalid_matrix_cm-c008",
-    "chrysalid_matrix_cm-c010"
+    "chrysalid_matrix_cm-c010",
+    "chrysalid_matrix_cm-c036"
   ],
   "assets": [
     {
@@ -895,6 +896,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original full-bleed 16:9 wide art scene, an analog underground network imagined in the middle 1990s. View two open narrow basement machine rooms separated by a shadowy service junction. An older plump systems custodian whose greying braid reaches down her jacket and whose rounded spectacles catch one lamp is pushing a squeaky boxy CRT trolley between the two rooms. A second unidentifiable, long-coated custodian rests one arm across a chunky mechanical throw lever, half their shape concealed in a deep shadow halfway down the opening. The braid, arm-on-lever and front wheels of the trolley are legible at playing-card scale in middle x27–73%, y31–76%. Blocky flat egg tempera painted in an exaggerated shadowbox perspective, maroon walls, pale mint cabinets, lamplit saturated teal at the junction, slightly rough visible gouache/tempera edges, no photographic polish and no electronic overlays. Top quarter is ceiling pipes, wall seams and receding light naturally joining the frame edge, not a reserved blank or horizontal band. The center cover crop of 676×528 will trim outer environment on both sides. No text, numbers, logos, graffiti, displays with writing, title, caption, border, cartoon speech bubbles, modern holograms, or copied art."
+    },
+    {
+      "id": "cm-c036",
+      "cardId": "card:cm-c036",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c036",
+      "title": {
+        "de": "Erzwungener Rückruf",
+        "en": "Forced Recall"
+      },
+      "file": "chrysalid_matrix_cm-c036.png",
+      "sha256": "0dd66bb5c42438cdda5c10e889b2a2067cddbf21c1c9519f96ae565803b39ee3",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Generate one standalone original full-bleed WIDESCREEN 16:9 illustration (ideally 1672×941 native PNG) for a world seen through an eccentric mid-1990s copy-shop zine. Three indistinguishable thick handheld electronic gadgets, each with a slotted corner and spare knob, all spring home toward the open deep charcoal trench-coat pocket of an alarmed adult runner. One hand draws open the pocket, three gadgets of the same model fly in from different directions, clutch uncertainty, don’t show a centered face portrait. Torn paper silhouettes and crude photocopy textures, hand-rubbed black charcoal, aggressive fluorescent red wax direction streaks against old gray ivory. Lurching tilted split diagonal collage, dramatic foreshortening; use tactile ordinary electronics and no digital HUD. Three devices, edge of pocket and glove make one readable silhouette in the center x28–72%, y34–76% of 16:9, with readable red traces only as curved motion marks, not arrows or annotations. The room naturally continues toward edges and into the title-overlay's upper quarter as blank scattered backing materials and architectural shadows, not an empty panel. No printed marks, magazines with text, subject labels, actual words or microprint, numerals, logos, panel layout, watermark, or border. Do not copy any existing cards or art."
     }
   ]
 }

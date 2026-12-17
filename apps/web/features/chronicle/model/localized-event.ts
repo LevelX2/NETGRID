@@ -1,3 +1,4 @@
+import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
 import { installedIceProtectionChronicle } from "./chronicle-installed-ice-protection";
 import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
@@ -1004,6 +1005,8 @@ export function formatSemanticChronicleEvent(
     context,
   );
   if (installedIceProtection) result.title = installedIceProtection;
+  const recallTitle = runnerTitleRecallChronicle(event, context);
+  if (recallTitle) result.title = recallTitle;
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;

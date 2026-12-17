@@ -170,6 +170,9 @@ export function corpFunctions(
         "damage.payoff",
       );
       break;
+    case "return_installed_runner_title_copies":
+      add("tag.payoff", "risk.requires_tagged_runner");
+      break;
     case "grant_runner_run_quota":
       add(
         "tag.payoff",

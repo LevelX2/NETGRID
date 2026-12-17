@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 55 registriert · 19 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 56 registriert · 18 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 31 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 32 von 37 Karten registriert
 
 ### Agenda
 
@@ -385,7 +385,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C036 · Erzwungener Rückruf / Forced Recall
 
-**Operation – Gray ops** · Spielkosten 5 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 3
+**Operation – Gray ops** · Spielkosten 5 · Rare · [ID 1036](../../packages/cards/src/specs/chrysalid-matrix/cm_c036_forced-recall.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 3 · Spalte 3
 
 **DE** Spiele diese Karte nur, wenn der Runner mindestens zwei Tags hat und in dieser Partie mindestens zwei Runs durchgeführt hat. Wähle ein installiertes Programm ohne die Untertypen Tarnung und Daemon oder eine installierte Hardware ohne die Untertypen Kybernetik und Chip. Hat der Runner mehr als eine Kopie dieser Karte im Spiel, zahle [1] für jede installierte Kopie einschließlich der gewählten Karte, um alle diese Karten zu deinstallieren und den Runner zu zwingen, sie auf die Hand zu nehmen.
 

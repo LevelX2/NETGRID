@@ -1717,6 +1717,23 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   const swap = engine.corpUtility as Record<string, unknown> | undefined;
+  if (swap?.kind === "return_installed_runner_title_copies") {
+    const path = "$cardSpec.engine.corpUtility";
+    closedObject(swap, new Set([
+      "kind", "capabilityKey", "addressability", "minimumRunnerTags",
+      "minimumLifetimeRuns", "creditPerCopy", "excludedProgramSubtypes",
+      "excludedHardwareSubtypes", "visibility",
+    ]), path);
+    if (identity.cardType !== "operation" || identity.side !== "corp" ||
+        swap.visibility !== "public" ||
+        ![swap.minimumRunnerTags, swap.minimumLifetimeRuns, swap.creditPerCopy]
+          .every((amount) => typeof amount === "number" && Number.isSafeInteger(amount) && amount > 0) ||
+        !Array.isArray(swap.excludedProgramSubtypes) ||
+        !swap.excludedProgramSubtypes.every((s) => s === "stealth" || s === "daemon") ||
+        !Array.isArray(swap.excludedHardwareSubtypes) ||
+        !swap.excludedHardwareSubtypes.every((s) => s === "cybernetics" || s === "chip"))
+      invalid(path, "requires a tagged Runner, actual game run history, and a public title-copy price");
+  }
   if (swap?.kind === "swap_two_installed_ice_then_optional_rez") {
     const path = "$cardSpec.engine.corpUtility";
     closedObject(

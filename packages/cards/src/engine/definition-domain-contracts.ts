@@ -106,6 +106,15 @@ export type CardCorpUtilityImplementation = (
       badPublicity: number;
     }
   | {
+      kind: "return_installed_runner_title_copies";
+      minimumRunnerTags: number;
+      minimumLifetimeRuns: number;
+      creditPerCopy: number;
+      excludedProgramSubtypes: readonly ("stealth" | "daemon")[];
+      excludedHardwareSubtypes: readonly ("cybernetics" | "chip")[];
+      visibility: "public";
+    }
+  | {
       kind: "trash_up_to_from_rd_gain_credits";
       maximum: number;
       creditsPerCard: number;

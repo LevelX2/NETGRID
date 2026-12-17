@@ -139,3 +139,18 @@ Beim Zugweg eines anderen Sysops erfolgen Derez, Bewegung und
 freiwilliger Rez separat. Bei knappen Mitteln oder fehlendem Ziel wird
 der betreffende Pfad nicht gewählt. Die native KI hat beide legalen
 Hauptangebote und die jeweilige Folgewahl tatsächlich ausgeführt.
+
+## Gruppe 3 · Hosts, Installationen und Rückgabe
+
+| Quellkennung | App-ID | Printing-ID | Titel | Illustration |
+| --- | ---: | --- | --- | --- |
+| CM-C036 | 1036 | `chrysalid_matrix_cm-c036` | Erzwungener Rückruf / Forced Recall | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c036.png) |
+
+CM-C036: Zählt alle tatsächlichen Runversuche der Partie, nicht nur
+Erfolge oder Runs des letzten Zugs. Mindestens zwei Tags und zwei Runs
+sind nötig. Legale Titel erscheinen jeweils einmal. Schattenkopien in
+Hand oder Stack und die gedruckten Ausschluss-Untertypen zählen nicht.
+Bei einer installierten Kopie werden nur die 5 Spielcredits bezahlt,
+ohne Rückgabe. Zwei bzw. drei Kopien benötigen vor dem Spiel insgesamt
+7 bzw. 8 Credits; bei unzureichendem Budget wird die teurere
+Titelwahl nicht angeboten.

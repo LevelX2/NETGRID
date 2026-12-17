@@ -1,5 +1,6 @@
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import { runnerTitleRecallSignal } from "./runner-title-recall";
 import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
@@ -771,6 +772,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (publicZone) return [publicZone];
+    const titleRecall = runnerTitleRecallSignal(input, candidate, legalAction);
+    if (titleRecall) return [titleRecall];
     const runQuotaPressure = runnerRunQuotaPressureSignal(
       input,
       candidate,

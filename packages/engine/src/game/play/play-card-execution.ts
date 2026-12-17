@@ -1,3 +1,4 @@
+import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
 import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
 import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
@@ -279,6 +280,8 @@ function executePlayOperationAction(
         "Diese Operation ist im aktuellen Zustand nicht spielbar.",
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
+    if (utility?.kind === "return_installed_runner_title_copies")
+      assertRunnerTitleRecallOffer(host.state, definition, legalAction, utility, surcharge.amount);
     if (utility?.kind === "pay_to_add_partition_counters")
       assertPartitionCounterOperationOffer(
         host.state,
