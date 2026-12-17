@@ -183,3 +183,35 @@ it("plays a stored C037 in its real Runner-turn countertrace window and removes 
   expect(traced.cardInstances[spike]?.hostedOn).toBeUndefined();
   assertReplay(starting, traced);
 });
+
+it("makes the Runner-visible score continuation identical when the Corp has zero private candidates", () => {
+  const withOps = vaultPosition(5, "pool");
+  const withoutOps = structuredClone(withOps);
+  for (const zone of ["hq", "archives"] as const) {
+    for (const instanceId of withoutOps.state.corp[zone].slice()) {
+      withoutOps.state.corp[zone] = withoutOps.state.corp[zone].filter(
+        (id) => id !== instanceId,
+      );
+      withoutOps.state.corp.rd.push(instanceId);
+      withoutOps.state.cardInstances[instanceId]!.zone = {
+        side: "corp",
+        zone: "rd",
+      };
+    }
+  }
+  const offered = score(withOps.state, withOps.vault);
+  const empty = score(withoutOps.state, withoutOps.vault);
+  expect(offered.pendingChoice?.maxSelections).toBe(1);
+  expect(empty.pendingChoice).toMatchObject({
+    options: [],
+    minSelections: 0,
+    maxSelections: 0,
+  });
+  expect(getPlayerView(empty, "runner").pendingChoice).toBeUndefined();
+  expect(empty.eventLog.at(-1)?.publicPayload).toEqual(
+    offered.eventLog.at(-1)?.publicPayload,
+  );
+  expect(hostOperations(empty, []).eventLog.at(-1)?.publicPayload).toEqual(
+    hostOperations(offered, []).eventLog.at(-1)?.publicPayload,
+  );
+});

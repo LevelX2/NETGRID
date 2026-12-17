@@ -63,8 +63,22 @@ export function SpecialZonesStrip({
       (action) =>
         card.controller === view.side && action.source === card.instanceId,
     );
+  const [selectedSourceId, setSelectedSourceId] = useState<string>();
+  const cardActionContextFor = (card: VisibleCard) => {
+    if (!onAction || actionDisabled || actionsFor(card).length === 0) return {};
+    const toggle = () =>
+      setSelectedSourceId((previous) =>
+        previous === card.instanceId ? undefined : card.instanceId,
+      );
+    return {
+      selected: selectedSourceId === card.instanceId,
+      onSelect: toggle,
+      onActionContextSelect: toggle,
+    };
+  };
   const actionProps = {
     actionsFor,
+    cardActionContextFor,
     actionLabelForAction,
     actionDisabled: actionDisabled || !onAction,
     ...(onAction ? { onAction } : {}),
@@ -152,6 +166,7 @@ export function SpecialZonesStrip({
                       displayMode={displayMode}
                       {...actionProps}
                       actions={actionsFor(card)}
+                      {...cardActionContextFor(card)}
                       {...(onFocus ? { onFocus } : {})}
                     />
                   );
@@ -172,6 +187,7 @@ function SpecialZoneOverlapRow({
   scalePercent,
   onFocus,
   actionsFor,
+  cardActionContextFor,
   actionLabelForAction,
   actionDisabled,
   onAction,
@@ -181,6 +197,11 @@ function SpecialZoneOverlapRow({
   displayMode: CardDisplayMode;
   scalePercent: number;
   actionsFor(card: VisibleCard): LegalAction[];
+  cardActionContextFor(card: VisibleCard): {
+    selected?: boolean;
+    onSelect?(): void;
+    onActionContextSelect?(): void;
+  };
   actionLabelForAction(action: LegalAction): string;
   actionDisabled: boolean;
   onAction?(action: LegalAction): void;
@@ -255,6 +276,7 @@ function SpecialZoneOverlapRow({
             compact
             displayMode={displayMode}
             actions={actionsFor(card)}
+            {...cardActionContextFor(card)}
             actionLabelForAction={actionLabelForAction}
             actionDisabled={actionDisabled}
             {...(onAction ? { onAction } : {})}

@@ -102,7 +102,7 @@ export function startScoredAgendaHostOperations(
   if (state.pendingChoice)
     throw Error("scored_agenda_operation_host_choice_collision");
   const choices = options(flow);
-  if (choices.length === 0) return;
+  // Keep the offer indistinguishable to Runner even if the private pool is empty.
   const receipt: Receipt = {
     agendaId,
     agendaDefinitionId: host.agenda.definitionId,
