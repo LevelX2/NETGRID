@@ -396,6 +396,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "encounterSourceWillTrashAtEndOfTurn",
   "shellTradersAbility",
   "runnerAbility",
+  "resourceSacrificeStoredGrant",
   "strengthMarkerStoredGrant",
   "licenseBreakIndexes",
   "licenseActionDebtCost",

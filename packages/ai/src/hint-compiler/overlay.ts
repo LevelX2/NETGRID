@@ -502,6 +502,12 @@ export function deriveGenericTypedHintOverlay(
     );
     overlay.functionSignals.push("run.central_limited_extra_action", "risk.negative_breaker_trash", "access.accessed_ice_installation");
   }
+  if (engine.runnerUtilityLongtail?.kind === "resource_sacrifice_remote_run_no_access_trash") {
+    overlay.effects.push(
+      { kind: "extra_action", scope: "runner", timing: "action", resource: "actions", target: "subsidiary_only_run_for_installed_resource", amount: 1 },
+    );
+    overlay.functionSignals.push("run.subsidiary_limited_extra_action", "risk.installed_card_trash_cost", "access.trash_forbidden_keeps_steal");
+  }
   const virus = engine.virusCounter;
   if (virus?.addOnSuccessfulRun !== undefined) {
     const successfulRunScope =

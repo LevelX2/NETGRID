@@ -564,6 +564,28 @@ export function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (
+    targetKind === "remote" &&
+    projection.action.payload?.runnerAbility === "resource_sacrifice_remote_run"
+  ) {
+    const base = payoffForTarget(params, targetServerId, targetKind, economyPosture);
+    const banked = projection.action.payload.resourceSacrificeStoredGrant === true;
+    const normallyReachable = params.input.legalActions.some((a) =>
+      a.type === "start_run" && a.source === "basic_action" &&
+      a.payload?.serverId === targetServerId,
+    );
+    if (base.accessPayoff === "agenda" && (banked || !normallyReachable))
+      return { ...base, evidence: [...base.evidence, "runner_subsidiary_run_keeps_real_agenda_steal"] };
+    const mustSpend = banked && !params.input.legalActions.some((a) => a.type === "end_turn");
+    return {
+      ...base,
+      accessPayoff: mustSpend ? "access_bonus" : "known_low_value",
+      accessFacts: { ...base.accessFacts, trashBudget: "not_applicable" },
+      knownAccessState: mustSpend ? "known_payoff" : "known_no_current_payoff",
+      scoreAdjustment: mustSpend ? Math.min(1, base.scoreAdjustment) : -650,
+      evidence: [...base.evidence, "runner_subsidiary_sacrifice_requires_actual_steal_payoff"],
+    };
+  }
   if (projection.accessReplacement === "accessed_ice_installation_no_steal_or_trash") {
     const view = params.input.playerView;
     const banked = projection.action.payload?.strengthMarkerStoredGrant === true;

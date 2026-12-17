@@ -1,3 +1,4 @@
+import { payResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
   bindRunnerEndRunPairRun,
@@ -169,6 +170,9 @@ export function executeStartRunAction(
   );
   if (accessedIceInstallation)
     host.run.sweepNegativeInstalledBreakers?.(legalAction);
+  const accessedCardTrashProhibitedBy = payResourceSacrificeRemoteRun(
+    host.state, legalAction, serverId,
+  );
   if (endTurnRunPair) {
     markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
   } else if (distinctFortRun) {
@@ -185,7 +189,7 @@ export function executeStartRunAction(
       if (bodyweightExtraRunPending)
         flags.successfulRunExtraRunUsedThisTurn = true;
     }
-  } else if (!accessedIceInstallation) {
+  } else if (!accessedIceInstallation && accessedCardTrashProhibitedBy === undefined) {
     host.payment.spendRunnerClick();
   }
   const startRunOptions =
@@ -194,7 +198,9 @@ export function executeStartRunAction(
       ? { activeSequence: pendingSequence }
       : accessedIceInstallation
         ? { accessedIceInstallation }
-        : undefined;
+        : accessedCardTrashProhibitedBy !== undefined
+          ? { accessedCardTrashProhibitedBy }
+          : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,

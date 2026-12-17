@@ -266,6 +266,7 @@ export function shouldSuppressChronicleEventItem(
     payload.runnerEndRunPairCompleted === true ||
     payload.accessedIceInstallation !== undefined ||
     payload.strengthMarkerCentralRun !== undefined ||
+    payload.resourceSacrificeRemoteRun !== undefined ||
     typeof payload.counterSabotageStep === "string" ||
     typeof payload.automaticDamagePrevention === "string" ||
     typeof payload.deckHostSourceDefinitionId === "number" ||

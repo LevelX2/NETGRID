@@ -35,6 +35,7 @@ export type StartRunOptions = Pick<
   RunState,
   | "freeTrashAccessZones"
   | "accessedIceInstallation"
+  | "accessedCardTrashProhibitedBy"
   | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
@@ -202,6 +203,9 @@ export function startRun(
     accessCount: effectiveAccessCount,
     ...(options?.cyberpunkBreach
       ? { cyberpunkBreach: { ...options.cyberpunkBreach } }
+      : {}),
+    ...(options?.accessedCardTrashProhibitedBy !== undefined
+      ? { accessedCardTrashProhibitedBy: options.accessedCardTrashProhibitedBy }
       : {}),
     ...(options?.accessedIceInstallation
       ? { accessedIceInstallation: { ...options.accessedIceInstallation } }

@@ -433,6 +433,13 @@ export type CardRunnerUtilityLongtailImplementation =
       visibility: "public";
     })
   | (AddressableCapabilityContract & {
+      kind: "resource_sacrifice_remote_run_no_access_trash";
+      cost: { kind: "trash_installed_resource"; amount: 1; allowsSource: true };
+      activation: "once_per_own_turn";
+      target: "subsidiary_fort";
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
       kind: "pass_unrezzed_ice_bug_counter";
       visibility: "public";
     })

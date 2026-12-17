@@ -225,6 +225,8 @@ export type RunState = {
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
   /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
+  /** Restriction is bound to this run, even if its access destination changes. */
+  accessedCardTrashProhibitedBy?: CardDefinitionId;
   accessedIceInstallation?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

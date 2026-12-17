@@ -326,6 +326,12 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     sourceDefinitionId: CardDefinitionId;
     discardedDefinitionId: CardDefinitionId;
   }>;
+  resourceSacrificeRemoteRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    paidResourceDefinitionId: CardDefinitionId;
+    stage: "banked" | "spent" | "direct";
+    serverId?: import("./server-ids").RemoteServerId;
+  };
   strengthMarkerCentralRun?: {
     sourceDefinitionId: CardDefinitionId;
     breakerDefinitionId: CardDefinitionId;

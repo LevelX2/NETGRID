@@ -12,8 +12,13 @@ export type RunnerRestrictedRunGrant = {
   sourceDefinitionId: CardDefinitionId;
   turnSerial: number;
   target: RestrictedRunGrantTarget;
-  effect: {
-    kind: "accessed_ice_installation";
-    breakerDefinitionId: CardDefinitionId;
-  };
+  effect:
+    | {
+        kind: "accessed_ice_installation";
+        breakerDefinitionId: CardDefinitionId;
+      }
+    | {
+        kind: "no_access_trash";
+        paidResourceDefinitionId: CardDefinitionId;
+      };
 };

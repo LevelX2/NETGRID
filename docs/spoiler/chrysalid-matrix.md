@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 70 registriert · 4 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 71 registriert · 3 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 33 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 34 von 37 Karten registriert
 
 ### Programm
 
@@ -685,7 +685,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R025 · Jayne, angehende Zynikerin / Jayne, Apprentice Cynic
 
-**Ressource – Connection** · Installation 4 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 3 · Spalte 1
+**Ressource – Connection** · Installation 4 · Rare · [ID 1062](../../packages/cards/src/specs/chrysalid-matrix/cm_r025_jayne-apprentice-cynic.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 3 · Spalte 1
 
 **DE** Trashe eine installierte Ressource: Erhalte eine Aktion, die du nur für einen Run auf ein Neben-Datenfort nutzen darfst. Während dieses Runs darfst du keine Karten trashen, auf die du zugreifst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.<br>
 T: Verhindere beliebig viel Fleischschaden.<br>

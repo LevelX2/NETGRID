@@ -29,7 +29,10 @@ export function runnerMayTrashCorpCards(state: GameState): boolean {
 
 /** Access-specific prohibitions do not apply to a different encounter or paid-effect trash. */
 export function runnerMayTrashAccessedCorpCards(state: GameState): boolean {
-  return !runnerCorpTrashProhibition(state, true);
+  return (
+    state.run?.accessedCardTrashProhibitedBy === undefined &&
+    !runnerCorpTrashProhibition(state, true)
+  );
 }
 
 export function assertRunnerMayTrashCorpCards(state: GameState): void {

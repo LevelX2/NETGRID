@@ -1,3 +1,4 @@
+import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
 import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
@@ -109,8 +110,9 @@ export function chronicleEventSupplement(
   }
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
   const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
-  outcomes.push(...discardOutcomes, ...accessedIceOutcomes);
-  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0;
+  const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
+  outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
+  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;
