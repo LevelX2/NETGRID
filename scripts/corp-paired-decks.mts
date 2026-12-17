@@ -50,20 +50,24 @@ export function prepare(id: string) {
     d.identityCardId,
     ...cards.map((entry) => entry.cardId),
   ]) {
+    const setIds = cardSpecSetIdsForDefinitionId(cardId);
+    assert(setIds?.length, `missing card set in ${id}: ${cardId}`);
     // Internal virtual identities are not draw cards; no other internal cards are allowed.
     if (
       cardId === d.identityCardId &&
       RUNTIME_CARDS[cardId]?.type === "identity" &&
-      cardSpecSetIdsForDefinitionId(cardId).every((s) => s === "system")
+      setIds.every((s) => s === "system")
     )
       continue;
     assert(
-      cardSpecSetIdsForDefinitionId(cardId).some((s) => stableSets.includes(s)),
-      `unstable card in ${id}: ${cardId} (${cardSpecSetIdsForDefinitionId(cardId).join(",")})`,
+      setIds.some((s) => stableSets.includes(s)),
+      `unstable card in ${id}: ${cardId} (${setIds.join(",")})`,
     );
   }
   const createdAt = `${catalog.curatedAt}T00:00:00.000Z`;
   const profile = classicFormatProfile("unlimited");
+  assert(d.cardPoolVersion, `missing card pool version for ${id}`);
+  assert(profile.version, `missing format version for ${profile.profileId}`);
   const snapshot = createDeckSnapshot(
     {
       deckId: id,
