@@ -902,6 +902,7 @@ export type GameState = {
       sourceDefinitionId: CardDefinitionId;
       amount: number;
       precedingActions: number;
+      reason?: "start_of_turn";
     }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;

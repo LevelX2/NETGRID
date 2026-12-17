@@ -150,8 +150,7 @@ export function selectCounterSabotageOption(
         if (card.type === "agenda") {
           const ready =
             count >=
-            (card.advancementRequirement ?? Infinity) +
-              (card.agendaDifficultyModifier ?? 0);
+            (card.advancementRequirement ?? Infinity);
           return {
             option,
             value:

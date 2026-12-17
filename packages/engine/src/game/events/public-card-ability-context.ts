@@ -73,6 +73,18 @@ export function applyPublicCardAbilityContext(
   if (
     legalAction.type === "score_agenda" &&
     legalAction.side === "corp" &&
+    typeof legalAction.payload?.sameTitleScorePreviouslyScored === "boolean"
+  )
+    for (const key of [
+      "sameTitleScoreDifficultySourceDefinitionIds",
+      "sameTitleScoreDifficultyIncrease",
+      "sameTitleScorePreviouslyScored",
+      "sameTitleScoreActualRequirement",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  if (
+    legalAction.type === "score_agenda" &&
+    legalAction.side === "corp" &&
     typeof legalAction.payload?.corpAgendaPointsAtScore === "number" &&
     typeof legalAction.payload.corpScoredAssetAgenda === "boolean"
   ) {

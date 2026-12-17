@@ -48,6 +48,7 @@ export type CardEffectExecutionContext = {
     kind: "standard" | "temporary_grant",
   ) => CardEffectCreditGainResult;
   grantSourceBoundActions?: (side: Side, amount: number) => number;
+  forgoRunnerActions?: (amount: number) => ResolvedGameEffect[];
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
   drawCards?: (

@@ -1,3 +1,7 @@
+import {
+  isCorpScoredTitleDifficultySource,
+  corpHasScoredAgendaTitle,
+} from "../mechanics/corp-scored-agenda-history";
 import { sparePartMemoryBonus } from "./card-reserve-facts";
 /**
  * Calculates effective game values derived from CardImplementation modifiers.
@@ -347,6 +351,7 @@ function cardImplementationAgendaDifficultyModifier(
       (modifier.operation === "reduce" ? -modifier.amount : modifier.amount)
     );
   }, 0);
+  let previouslyScored: boolean | undefined;
   const runnerInstalledModifier =
     activeCardImplementationModifiersForRunnerInstalled(
       state,
@@ -362,6 +367,11 @@ function cardImplementationAgendaDifficultyModifier(
         )
       )
         return sum;
+      if (modifier.appliesTo.corpScoredSameTitle) {
+        if (!isCorpScoredTitleDifficultySource(state, active)) return sum;
+        previouslyScored ??= corpHasScoredAgendaTitle(state, agendaDefinition);
+        if (!previouslyScored) return sum;
+      }
       if (
         typeof modifier.amount !== "number" ||
         !Number.isInteger(modifier.amount) ||

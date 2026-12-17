@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 55,
+  "setRevision": 56,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -74,7 +74,8 @@
     "chrysalid_matrix_cm-r021",
     "chrysalid_matrix_cm-r024",
     "chrysalid_matrix_cm-r022",
-    "chrysalid_matrix_cm-r025"
+    "chrysalid_matrix_cm-r025",
+    "chrysalid_matrix_cm-r029"
   ],
   "assets": [
     {
@@ -1151,6 +1152,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "A single original full-bleed WIDESCREEN 16:9 horizontal illustration (native approximately 1672 by 941), 1996 speculative cyberpunk card source artwork only. Seen from the side at shin level, a lanky older woman punk apprentice with long intricately sculpted braids, heavy denim/chambray work jacket, long angular nose and deeply unimpressed posture is seated cross-legged in the otherwise empty shadow of an outside server alley. She deliberately places one tiny lucky charm on a low sill next to a blocky blank monitor. A sliver of inaccessible information is implied only as a mystery yellow reflection across the glass, abstract shapes with no characters, no readable private data, not a practical depiction of intrusion. Charm, her open fingers and the small reflection fit in center x28–72%, y35–76%, forming a visually legible gesture, eye line follows the exchange. Dry brush ink across gritty plum pastel with pale faded aquamarine walls and one shot of warm sulfur yellow from the reflection. Old crouching analog cabinets and cable vents continue naturally across the upper edge and sides, no empty stripe; the main action stays below the upper quarter. Change silhouette, perspective and expressive handling from other apprentices; not a glamorous portrait. No typography or microprint, diagrams, symbols, numbers, labels, logo, borders, captions, card frame, cost symbols, stamped seals, watermark, or signature; wholly original image."
+    },
+    {
+      "id": "cm-r029",
+      "cardId": "card:cm-r029",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r029",
+      "title": {
+        "de": "Lars Dali, Verbraucherschützer",
+        "en": "Lars Dali, Consumer Advocate"
+      },
+      "file": "chrysalid_matrix_cm-r029.png",
+      "sha256": "cee186d54c4c8ba5bf1f3019c86cc7a45a173d5f62787e5d60fe01296717398e",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original full-bleed WIDESCREEN 16:9 horizontal art illustration (native approximately 1672 by 941), light 1990s speculative analog corporate satire. A wide-jowled middle-aged advocate with closely curling beard, corduroy coat, baleful sideways eyebrows and compressed determined posture shoves two clearly IDENTICAL little built-up red-tape stacks into the same overfed mechanical stamping machine, his other hand on the lever. A small simple butter-yellow tracking token catches the eye as it clings to his coat sleeve, visibly separate from the machine. Keep stamp, the two identical stacks, hands and little yellow tag plainly visible in one centered three-quarter slice within x27–73%, y31–76%. No more than waist-up, cartoon of a gesture in a scene, not a portrait photograph. Hand-pressed worn editorial colored-pencil caricature with precise crosshatching on rough paper and deliberate receding mundane office machinery. Deep petrol-blue against a clear paper-tape vermilion and small butter-yellow flash. Ticket counter diagrams, titling and signs are emphatically absent. Continuous glass pipes and cabinets in upper quarter and sides provide architecture but not the key information. No readable text, numbers, brand logo, actual stamps or values, drawing that looks like a card frame, signatures or watermark. No copying pre-existing artwork."
     }
   ]
 }

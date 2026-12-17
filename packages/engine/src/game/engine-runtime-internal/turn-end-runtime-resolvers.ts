@@ -1,3 +1,4 @@
+import { resolveTaggedRunnerEndSourceTrash } from "../turn/tagged-runner-end-source-trash";
 import { beginRunnerEndRunPair, resolveRunnerEndRunPairCompletionAction } from "../run/runner-end-run-pair";
 import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
@@ -329,6 +330,9 @@ export function createTurnEndRuntimeResolvers(
     if (side === "runner") {
       if (legalAction.payload?.runnerEndRunPairCompleted === true)
         legalAction.payload.runnerEndRunPairTurnClosed = true;
+      resolveTaggedRunnerEndSourceTrash(state, legalAction, (id) =>
+        deps.trashRunnerInstalledCardToHeap(state, id, legalAction, "runner"),
+      );
       resolveTemporaryConnectionReturns(
         state,
         legalAction,

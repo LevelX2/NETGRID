@@ -43,6 +43,7 @@ export type CardInstance = {
   strengthModifier: number;
   agendaPointsSpent?: number;
   /** Authoritative scoring transition; simultaneous scores share this value. */
+  /** Actual Corp scoring provenance; survives leaving the Corp score area. */
   scoredAtStateVersion?: number;
   /** Private receipt for scoring restrictions, reset by each actual installation. */
   installedAtTurnSerial?: number;

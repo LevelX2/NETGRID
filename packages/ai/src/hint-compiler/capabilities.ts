@@ -101,6 +101,25 @@ export function deriveActionCapabilitySemantics(
       };
     },
   );
+  for (const trigger of entry.planning.engine.lifecycle?.end_of_runner_turn ?? [])
+    if (
+      trigger.capabilityKey &&
+      trigger.mandatory &&
+      trigger.condition?.kind === "runner_is_tagged" &&
+      trigger.effects.some((effect) => effect.kind === "trash_source" && effect.preventable === false)
+    )
+      abilitySemantics.push({
+        capabilityKey: trigger.capabilityKey,
+        effects: [{
+          kind: "delayed_penalty",
+          scope: "runner",
+          timing: "end_of_turn",
+          target: "risk.tagged_unpreventable_source_trash",
+          finite: true,
+        }],
+        conditions: [{ kind: "requires_runner_tagged" }],
+        functionSignals: ["risk.tagged_unpreventable_source_trash"],
+      });
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
   if (runnerUtility?.kind === "end_turn_consecutive_run_pair")
     abilitySemantics.push({

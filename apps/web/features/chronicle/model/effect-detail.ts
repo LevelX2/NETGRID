@@ -880,7 +880,11 @@ export function chronicleEffectDetail(
     effect.kind === "trash_source"
   )
     return say(
-      effect.reason === "run_start" ? "sourceTrashedRunStart" : "sourceTrashed",
+      effect.reason === "run_start"
+        ? "sourceTrashedRunStart"
+        : effect.reason === "tagged_end_turn_unpreventable_self_trash"
+          ? "sourceTrashedTaggedTurnEndUnpreventably"
+          : "sourceTrashed",
     );
   if (effect.kind === "pay_credits_or_lose_game")
     return {
