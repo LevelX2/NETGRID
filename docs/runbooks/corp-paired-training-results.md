@@ -207,3 +207,15 @@ Blockprüfsumme
 `8b27002537aca7c39014e12085605398602412d850963ace0bb95a13993af765`.
 Alle 140 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Block 8 läuft; Modellfit und unabhängige Prüfung stehen aus.
+
+Achter vollständiger Block: **160 von 200** Trainingsstarts,
+298 nativ gespielte, replay-geprüfte Partien, 139 gültige Paare und
+20 Starts ohne geeignete Alternative. Start 152 wurde zusätzlich
+ohne Paar und ohne Ersatzlabel gesperrt: Die Referenzpartie lief
+ins vorab festgelegte Aktionslimit, ohne regulären Sieger.
+21 Paare wechselten den Sieger, sechs zugunsten und 15 zulasten
+der Corp. Block 8 umfasste 35 nachgewiesene Partien; kumulierte
+Workerzeit rund 35 Minuten, Blockprüfsumme
+`888d91f7baedf70c8ee2738bc566c345ce1fb7f28098470d9698ae50e817d34d`.
+Alle 160 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Block 9 läuft; Modellfit und unabhängige Prüfung stehen aus.
