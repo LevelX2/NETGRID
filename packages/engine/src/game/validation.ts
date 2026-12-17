@@ -1,3 +1,4 @@
+import { validRunnerDistinctFortProgramme } from "./run/runner-distinct-fort-programme";
 import { archiveServiceStateValid } from "./state/archive-service";
 import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
 import { runnerMemoryDeferredByDeckHostSwitch } from "../mechanics/runner-deck-host-state";
@@ -49,6 +50,7 @@ export function validateGameState(state: GameState): ValidationResult {
     errors.push("Unique conflicts require a bound cleanup choice.");
   validateRandomState(errors, state);
   if (!archiveServiceStateValid(state)) errors.push("Archives Service state is invalid.");
+  if (!validRunnerDistinctFortProgramme(state)) errors.push("runner_distinct_fort_programme_invalid");
   validateCorpActionDebt(errors, state);
   validatePurgeableRunnerVirusCounters(errors, state);
   validateBrokenIceVirusCounterChoice(errors, state);

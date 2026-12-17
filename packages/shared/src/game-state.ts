@@ -855,6 +855,8 @@ export type GameState = {
     trashedNodeLastTurn?: boolean;
     trashedAdvertisementThisTurn?: boolean;
     trashedTransactionsThisTurn?: boolean;
+    distinctFortRunSequence?: import("./run-state").RunnerDistinctFortRunSequence;
+    distinctFortRunSequenceUsedDefinitions?: CardDefinitionId[];
     pendingSequences?: MultiServerSuccessSequenceState[];
     /** Receipt for two consecutive no-click runs already paid for at this turn's end. */
     runnerEndRunPair?: {

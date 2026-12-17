@@ -35,6 +35,14 @@ export type RunTrashCostModifierSnapshot = {
   includeSource: boolean;
 };
 
+export type RunnerDistinctFortRunSequence = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  activationStateVersion: number;
+  usedServerIds: Exclude<ServerId, "new_remote">[];
+};
+
 export type MultiServerSuccessSequenceState = {
   kind: "multi_server_success_sequence";
   sequence: "run_each_data_fort";

@@ -249,6 +249,16 @@ export type CardMechanicalDefinition = {
       | "discard_grip_then_trash_public_black_ice";
     visibility: "public";
   };
+  runnerConnectionRunProgramme?: {
+    kind: "connection_upkeep_distinct_fort_runs";
+    tagAmount: 1;
+    connectionsPerCredit: 2;
+    playClicks: 2;
+    playCredits: 1;
+    runActions: 3;
+    limit: "once_per_turn_by_title";
+    visibility: "public";
+  };
   runnerStartPrivateInspection?:
     | {
         kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
@@ -590,6 +600,7 @@ type AddressableMechanicalFamilyKey =
   | "normalAdvanceReward"
   | "runnerStartAdvancementDebit"
   | "runnerStartBoardIncome"
+  | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
   | "runnerDiscardHardwareSalvage"
@@ -661,7 +672,8 @@ type CanonicalMechanicalFamilies = Omit<
     | "normalAdvanceReward"
     | "runnerStartAdvancementDebit"
     | "runnerStartBoardIncome"
-    | "runnerStartPrivateInspection"
+    | "runnerConnectionRunProgramme"
+  | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
     | "runnerDiscardHardwareSalvage"
     | "runnerCorpTrashReward"

@@ -1,3 +1,5 @@
+import { distinctFortProgrammeSignal } from "./distinct-fort-programme";
+import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
 import { publicRootDiscardSignal } from "./public-root-discard";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -17,6 +19,7 @@ export function runnerResourceLifecycleSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   findFundingRoute: ResourceLifecycleFundingSearch,
+  runTargets:readonly RunnerRunTargetEvaluation[] = [],
 ): RunnerResourceLifecycleSignal[] {
   if (input.side !== "runner") return [];
   const actionsById = new Map(input.legalActions.map((a) => [a.actionId, a]));
@@ -266,6 +269,10 @@ export function runnerResourceLifecycleSignals(
     [
       ...leavePlayPaymentSignals,
       ...voluntarySelfTrashSignals,
+      ...candidates.flatMap(candidate=>{
+        const signal=distinctFortProgrammeSignal(input,candidate,actionsById.get(candidate.actionId),runTargets);
+        return signal?[signal]:[];
+      }),
       ...publicRootDiscards,
     ],
     (signal) => signal.lifecycleId,

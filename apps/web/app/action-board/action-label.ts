@@ -276,6 +276,10 @@ export function actionButtonLabel(
       remaining,
     });
   }
+  if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme")
+    return actionPresentationText(locale,"actionDistinctFortProgramme");
+  if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme_forfeit")
+    return actionPresentationText(locale,"actionDistinctFortProgrammeForfeit");
   if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
     const language = locale === "de" ? "de" : "en";
     const cost = publicCardTitle(

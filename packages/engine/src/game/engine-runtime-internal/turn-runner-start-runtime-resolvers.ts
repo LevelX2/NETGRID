@@ -1,3 +1,4 @@
+import { openRunnerConnectionUpkeep } from "../turn/runner-connection-programme";
 import { runnerScoreLicenseEffects } from "../install/runner-agenda-score-license";
 import { openRunnerHardwareReserveRoll } from "../turn/runner-hardware-reserve-roll";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
@@ -166,6 +167,8 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.runnerStartOfTurnResolvedSourceIds = [];
     delete flags.privateStackPreview;
     delete flags.privateRdPreview;
+    delete flags.distinctFortRunSequence;
+    delete flags.distinctFortRunSequenceUsedDefinitions;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;
@@ -546,6 +549,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     if (openTerritoryUpkeep(state, sourceId)) return;
+    if (openRunnerConnectionUpkeep(state,sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
     applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(

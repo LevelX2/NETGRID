@@ -324,6 +324,12 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (
+      typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
+      (typeof payload.runnerConnectionUpkeepMode === "string" ||
+        typeof payload.runnerConnectionUpkeepIncome === "number")
+    )
+      return false;
     if (typeof payload.selectiveVirusRemovalStage === "string") return false;
     if (typeof payload.iceTrashAttemptResult === "string") return false;
     if (typeof payload.scoredAgendaHostedOperationStage === "string") return false;

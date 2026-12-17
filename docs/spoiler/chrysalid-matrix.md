@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 68 registriert · 6 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 69 registriert · 5 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 31 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 32 von 37 Karten registriert
 
 ### Programm
 
@@ -671,7 +671,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R024 · Schulleiter der Wilson Memorial Academy / Headmaster, Wilson Memorial Academy
 
-**Ressource – Position / Unique** · Installation 4 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 3
+**Ressource – Position / Unique** · Installation 4 · Rare · [ID 1061](../../packages/cards/src/specs/chrysalid-matrix/cm_r024_headmaster-wilson-memorial-academy.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 2 · Spalte 3
 
 **DE** Trashe zu Beginn jedes deiner Züge einen installierten Kontakt oder die Korp gibt dir einen Tag. Erhalte dann [1] je zwei installierte Kontakte.<br>
 A, A, [1]: Erhalte drei Aktionen, mit denen du drei Runs auf drei verschiedene Forts durchführen musst. Nutze diese Fähigkeit nur einmal pro Zug.<br>

@@ -1,4 +1,5 @@
 import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
+import { runnerConnectionProgrammeChronicle } from "./runner-connection-programme";
 import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
 import { archiveServiceChronicle } from "./archive-service-chronicle";
 import { counterSabotageChronicle } from "./chronicle-counter-sabotage";
@@ -1168,10 +1169,14 @@ export function formatSemanticChronicleEvent(
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
-  if(payload.mandatoryRunOnlyAction===true && actionType==="start_run"){
-    const id=cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
-    const source=publicCardTitle(id,context.cardPresentationsById);
-    if(source)supplemented.title+=` ${translate("details.mandatoryRunOnlyReceipt",{source})}`;
+  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
+    const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
+    const source = publicCardTitle(id, context.cardPresentationsById);
+    if (source)
+      supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
   }
+  const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
+  if (programmeDetails.length)
+    supplemented.title += " " + programmeDetails.join(" ");
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

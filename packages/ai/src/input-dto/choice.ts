@@ -465,6 +465,26 @@ export function sanitizeVisibleChoiceRequest(
           creditCost,
         };
       }
+      if (choice.source === "runner_start.connection_upkeep") {
+        const {targetDefinitionId,targetCardInstanceId,optionKind,amount}=option.metadata??{};
+        const source = ownRig.find(c=>c.known && c.instanceId===choice.sourceCardInstanceId &&
+          c.definitionId===choice.sourceCardDefinitionId);
+        if (!source || playerViewSide!=="runner" || choice.side!=="runner" ||
+            choice.stateVersion!==playerViewStateVersion) throw Error("invalid_connection_upkeep_source");
+        if (option.id==="take_tag") {
+          if (value!=="take_tag" || optionKind!=="take_tag" || amount!==1)
+            throw Error("invalid_connection_upkeep_tag");
+          metadata={...metadata,optionKind,amount};
+        } else {
+          const target=ownRig.find(c=>c.known && c.type==="resource" &&
+            c.instanceId===targetCardInstanceId && c.definitionId===targetDefinitionId &&
+            c.subtypes?.includes("connection"));
+          if (!target || !isCardDefinitionId(targetDefinitionId) || typeof targetCardInstanceId!=="string" ||
+              option.id!==`trash:${targetCardInstanceId}` || value!==targetCardInstanceId || optionKind!=="trash_connection")
+            throw Error("invalid_connection_upkeep_target");
+          metadata={...metadata,optionKind,targetDefinitionId,targetCardInstanceId};
+        }
+      }
       if (choice.source === "runner_start.ordered_program_upkeep") {
         const { targetDefinitionId, creditCost } = option.metadata ?? {};
         const host = context.ownRig.find(

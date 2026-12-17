@@ -3,6 +3,10 @@ import {
   runnerEndRunPairActivationActions,
   runnerEndRunPairContinuationActions,
 } from "../run/runner-end-run-pair";
+import {
+  forcedRunnerDistinctFortProgrammeActions,
+  runnerDistinctFortProgrammeActions,
+} from "../run/runner-distinct-fort-programme";
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
@@ -521,6 +525,15 @@ export function buildRunnerMainActions(
       state.runner.credits +
       restrictedHostedCredits(state, "play_events") +
       availableCostPenaltyCredits());
+  if (state.runnerTurnFlags?.distinctFortRunSequence) {
+    const forced = forcedRunnerDistinctFortProgrammeActions(
+      state,
+      action,
+      availableRunCredits(),
+    );
+    if (forced) return forced;
+  }
+  actions.push(...runnerDistinctFortProgrammeActions(state, action));
   const flags = state.runnerTurnFlags;
   const canStartRun = runnerCanStartRun(state);
   const hasClicks = state.runner.clicks > 0;

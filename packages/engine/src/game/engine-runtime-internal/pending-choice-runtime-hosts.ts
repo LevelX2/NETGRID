@@ -1,4 +1,8 @@
 import { canRunOnFort } from "../run/run-destination-lock";
+import {
+  resolveRunnerConnectionUpkeep,
+  resumeRunnerConnectionUpkeep,
+} from "../turn/runner-connection-programme";
 import { resolveSuccessfulRunCounterSabotage } from "../run/successful-run-counter-sabotage";
 import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
 import { installCard as executeDeckHostInstallCard } from "../install/install-card";
@@ -677,15 +681,28 @@ export function createPendingChoiceRuntimeHosts(
           legalAction,
         );
         return;
+      case "runner_connection_upkeep": {
+        resumeRunnerConnectionUpkeep(state, legalAction);
+        const effects: ResolvedGameEffect[] = [];
+        deps.resumeRunnerStartOfTurnOrdering(state, effects);
+        deps.appendResolvedEffectsToPayload(legalAction, effects);
+        return;
+      }
       case "runner_draw_tax":
         resumeRunnerDrawSequenceAfterTagPrevention(state, legalAction);
         return;
       case "successful_run_archive_service":
-        if (state.run?.runId !== continuation.runId ||
-            state.run.successfulRunSourceDefinitionId !== continuation.sourceDefinitionId)
+        if (
+          state.run?.runId !== continuation.runId ||
+          state.run.successfulRunSourceDefinitionId !==
+            continuation.sourceDefinitionId
+        )
           throw Error("archive_service_tag_continuation_unbound");
         delete state.pendingAddTagContinuation;
-        enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction);
+        enterAccessFromSuccessfulRun(
+          deps.runAccessTransitionHost(state),
+          legalAction,
+        );
         return;
       case "successful_run_tag_toll":
         resumeSuccessfulRunTagToll(
@@ -1792,6 +1809,19 @@ export function createPendingChoiceRuntimeHosts(
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,
         resumeCorpStartOfTurnOrdering: (state, legalAction) =>
           deps.resumeCorpStartOfTurnOrdering(state, undefined, legalAction),
+        resolveRunnerConnectionUpkeep: (state, action, player) =>
+          resolveRunnerConnectionUpkeep(
+            state,
+            action,
+            player,
+            (id, trashAction) =>
+              deps.trashRunnerInstalledCardToHeap(
+                state,
+                id,
+                trashAction,
+                "runner",
+              ),
+          ),
         resolveRunnerStartOfTurnOrderChoice:
           deps.resolveRunnerStartOfTurnOrderChoice,
         resumeRunnerStartOfTurnOrdering: (state, legalAction) => {

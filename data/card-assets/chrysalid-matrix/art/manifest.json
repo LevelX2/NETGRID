@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 52,
+  "setRevision": 53,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -71,7 +71,8 @@
     "chrysalid_matrix_cm-r037",
     "chrysalid_matrix_cm-r013",
     "chrysalid_matrix_cm-c011",
-    "chrysalid_matrix_cm-r021"
+    "chrysalid_matrix_cm-r021",
+    "chrysalid_matrix_cm-r024"
   ],
   "assets": [
     {
@@ -1103,6 +1104,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One invented full-bleed 16:9 WIDESCREEN illustration, native around 1672 by 941, no text or layout. A gleefully ungainly adult cowboy apprentice in floppy wide-brim headgear and exaggerated long terracotta limbs vaults a pair of waist-high analog rail turnstiles in one lopsided leap. Deep industrial 1990s network rails below, freestanding thick concrete barriers with blank hinges; cowboy is a slang runner, no weapons or realistic injury. Dramatic ground-up angled view, legs and boots in big readable silhouette below the ledge, one foot over a cobalt turnstile and one over a tomato-red companion at slightly different depth; shoes and both hinges remain grouped in x26–74%, y36–80%. Centered offset silhouette at small print size, not a standardized portrait. Original graphic gouache poster illustration rooted in hand-painted Latin American signage color blocking but no text or typographic signage: flat tomato red, cobalt blue, dense dark contours, one bright orange sock. Thermal pipes and ceiling return naturally to the upper corners, key action stays well below top quarter. No gang/brand/artist references, glyph, numbers, label, title, border, cost symbols, watermark or imitation of any card."
+    },
+    {
+      "id": "cm-r024",
+      "cardId": "card:cm-r024",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r024",
+      "title": {
+        "de": "Schulleiter der Wilson Memorial Academy",
+        "en": "Headmaster, Wilson Memorial Academy"
+      },
+      "file": "chrysalid_matrix_cm-r024.png",
+      "sha256": "575c773c89174f30572c5ffc7ca73f2870f027d33f1153cd681992fe9b587976",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original 16:9 horizontal WIDESCREEN full-bleed artwork, native around 1672 by 941 pixels, no words. A fictional stern older academy headmaster with cropped salt-and-pepper beard and a full dark blazer is a towering silhouette behind a hilariously enormous sloping wood desk in a retro-1996 imaginary school. He bends forward rather than poses, pointing a stubby brass pen at a tight central group of visibly distinct branching route tubes (three: round, rectangular, and ribbed) sunk in the desk. Student is not shown. Pen gesture, baffled eyebrow and three visually separate tube entrances all stay within x28–72%, y30–76%, important outlines below the upper quarter; architecture continues naturally past the cutaway sides and top. Use a handmade stage-front theatrical CARDBOARD SHADOWBOX: crisp squared shapes built from hand-painted card and wooden props, deliberately exaggerated perspective with a huge foreground desk, satin slate/petrol walls against dusty ocher footlight and muted golden hardware. No screens, labels, handwriting, text-like scratches, academic crest/logo, numbers, card frame, border, caption, title or watermark. Design is entirely original and evocative of the 1990s, not an existing card remake."
     }
   ]
 }

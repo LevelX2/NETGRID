@@ -193,6 +193,7 @@ export type PendingChoiceResolutionHost = {
     resolveCorpStartOfTurnRezChoice: ResolveChoice;
     resumeCorpStartOfTurnOrdering: ResumeChoice;
     resolveSatelliteMonitorsStartChoice: ResolveChoice;
+    resolveRunnerConnectionUpkeep: ResolveChoice;
     resolveRunnerStartOfTurnOrderChoice: ResolveChoice;
     resumeRunnerStartOfTurnOrdering: ResumeChoice;
     resumeRunnerEndTurnAfterDamage?: ResumeChoice;

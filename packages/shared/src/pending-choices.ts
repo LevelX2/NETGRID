@@ -76,6 +76,7 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
 export type ChoicePresentationKey =
+  | "runner_connection_upkeep"
   | "successful_run_counter_sabotage"
   | "paid_break_countertrace"
   | "installed_ice_trash_protection"
@@ -543,6 +544,12 @@ export type ChoiceRequest = {
       definitionId: CardDefinitionId;
       zoneKey: string;
     }[];
+  };
+  runnerConnectionUpkeep?: {
+    sourceId:CardInstanceId;
+    sourceDefinitionId:CardDefinitionId;
+    turnSerial:number;
+    eligibleConnectionIds:CardInstanceId[];
   };
   source: string;
   discardPriceHqInspection?: {

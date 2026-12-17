@@ -37,6 +37,19 @@ export function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   appendConditionalRuleHints(entry, overlay);
+  const programme=engine.runnerConnectionRunProgramme;
+  if (programme) {
+    overlay.effects.push(
+      {kind:"extra_action",scope:"runner",timing:"action",resource:"actions",
+        target:"run.three_distinct_forts",amount:programme.runActions,finite:true},
+      {kind:"tag",scope:"runner",timing:"start_of_turn",resource:"tags",
+        target:"runner.connection_upkeep_or_tag",amount:programme.tagAmount},
+      {kind:"conditional_start_of_turn_economy",scope:"runner",timing:"start_of_turn",resource:"credits",
+        target:"runner.installed_connections_after_upkeep",amountKind:"dynamic"},
+    );
+    overlay.functionSignals.push("run.future_payoff","economy.generic");
+  }
+
   for (const followup of engine.successfulRunFollowups ?? []) {
     if (followup.kind === "optional_tags_for_credits") {
       overlay.effects.push({
