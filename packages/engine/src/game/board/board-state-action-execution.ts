@@ -1,3 +1,4 @@
+import { retireScoredAgendaHostedOperations } from "../state/zone-mutation";
 import { isRunnerTerritory } from "../turn/runner-territory";
 import {
   basicAdvanceQuote,
@@ -316,6 +317,7 @@ function changeCardControl(
   }
   if (instance.controller === newController)
     throw new Error("Die Karte hat diesen Controller bereits.");
+  if (newController !== "corp") retireScoredAgendaHostedOperations(host.state,cardId);
   host.state.cardInstances[cardId] = { ...instance, controller: newController };
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

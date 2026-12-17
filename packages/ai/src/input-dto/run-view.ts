@@ -415,6 +415,8 @@ export function projectRun(
                   breach: {
                     breachId: view.run.breach.breachId,
                     serverId: view.run.breach.serverId,
+                    ...(view.run.breach.pileServerId === "hq" || view.run.breach.pileServerId === "rd"
+                      ? { pileServerId: view.run.breach.pileServerId } : {}),
                     currentIndex: view.run.breach.currentIndex,
                     remainingCount: view.run.breach.remainingCount,
                     completed: view.run.breach.completed,

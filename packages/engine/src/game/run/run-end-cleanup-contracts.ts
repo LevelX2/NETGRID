@@ -78,6 +78,8 @@ export type RunEndAftermathResult = {
 
 export type RunEndCleanupHost = {
   state: GameState;
+  trashInstalledIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
+  trashTemporaryIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
     cardInstanceFor: (cardId: CardInstanceId) => CardInstance;
@@ -199,6 +201,7 @@ export type RunEndCleanupHost = {
   };
   cleanup: {
     cleanupEmptyRemotes: () => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
     resolveRunnerInstalledProgramTrash: (
       cardId: CardInstanceId,
       source: string,

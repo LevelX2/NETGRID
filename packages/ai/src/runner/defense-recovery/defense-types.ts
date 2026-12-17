@@ -61,6 +61,8 @@ export type RunnerDefenseSignals = {
   visibleTagPunish: boolean;
   persistentHazardCounterRemovalAvailable: boolean;
   runQuotaRemovalValues?: Record<string, number>;
+  cyberPsychosisRemovalValues?: Record<string, number>;
+  murphyRemovalValues?: Record<string, number>;
   persistentHazardCounterFundingNeed?: {
     needId: "runner-defense-persistent-hazard-counter-funding";
     parentPlanInstanceId: string;
@@ -89,6 +91,14 @@ export type RunnerDefenseSignals = {
   forgoUnsafeRunCapacity: boolean;
   forgoExhaustedStandardCapacity?: boolean;
   forgoTerminalDeckPressureCapacity?: boolean;
+  agendaScoreLicenseInstallActionId?: string;
+  scoreBonusInstallActionId?: string;
+  trashShieldInstallActionId?: string;
+  ripCounterShieldInstallActionId?: string;
+  scoreBonusBinding?: import("./score-bonus-response").ScoreBonusDefenseBinding;
+  negotiatedInitiatorActionId?: string;
+  negotiatedInitiatorLowPool?: true;
+  negotiatedChoiceBinding?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
   discardChoiceBinding?: RunnerDiscardChoiceBinding;
   damageReplacementBinding?: {
     actionId: string;
@@ -163,6 +173,13 @@ export type DefenseState = {
     | "install_defense_support"
     | "build_hand_buffer"
     | "build_reaction_reserve"
+    | "negotiated_response"
+    | "score_bonus_response"
+    | "install_score_bonus_interrupt"
+    | "install_runner_trash_shield"
+    | "install_runner_rip_counter_shield"
+    | "negotiate_offer"
+    | "install_agenda_score_license"
     | "discard_window"
     | "replace_damage"
     | "back_up_trashed_programs"

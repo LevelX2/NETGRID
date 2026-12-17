@@ -32,6 +32,7 @@ function summarize(groups: readonly PurgeCounterGroup[]) {
   let totalCounters = 0;
   let activeCounterTotal = 0;
   let recurringActionLoss = 0;
+  let hqDiscardInformationCounters = 0;
   let criticalIceCount = 0;
   let runnerCounterGroups = 0;
   let affectsHq = false;
@@ -47,6 +48,8 @@ function summarize(groups: readonly PurgeCounterGroup[]) {
     affectsRd ||= group.serverId === "rd";
     if (group.runnerType) {
       activeRunnerCounterTypes.push(group.runnerType);
+      if (group.runnerType === "cam")
+        hqDiscardInformationCounters += group.activeAmount;
       if (group.runnerType === "pipe")
         recurringActionLoss += group.activeAmount;
     }
@@ -55,6 +58,7 @@ function summarize(groups: readonly PurgeCounterGroup[]) {
     totalCounters,
     activeCounterTotal,
     recurringActionLoss,
+    hqDiscardInformationCounters,
     criticalIceCount,
     runnerCounterGroups,
     affectsHq,

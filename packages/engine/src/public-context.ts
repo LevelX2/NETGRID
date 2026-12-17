@@ -48,6 +48,126 @@ export function publicContextForAction(
     };
   }
   const context: Record<string, unknown> = {};
+  for (const key of [
+    "runnerBadPublicityResponseOffered",
+    "runnerBadPublicityAttempted",
+    "runnerBadPublicityPreventedTotal",
+    "runnerBadPublicityApplied",
+    "badPublicityResponseRezDefinitionId",
+    "badPublicityResponseRezCredits",
+    "badPublicityPreventionDefinitionId",
+    "badPublicityPreventionSysopDefinitionId",
+    "badPublicityPreventionCredits",
+    "badPublicityPreventedByResponse",
+    "iceTrashAttemptOriginDefinitionId",
+    "iceTrashAttemptPosition",
+    "iceTrashAttemptTargetDefinitionId",
+    "iceTrashProtectorDefinitionId",
+    "iceTrashAttemptCredits",
+    "installedArchivesRecovery",
+    "installedArchivesRecoveryCredits",
+    "installedArchivesRecoveryActions",
+    "selectiveVirusRemovalDefinitionId",
+    "selectiveVirusRemovalPaid",
+    "selectiveVirusRemovalCount",
+    "runnerTitleRecallSourceDefinitionId",
+    "mandatoryRunOnlyAction",
+    "mandatoryRunSourceDefinitionId",
+    "runnerTitleRecallTargetDefinitionId",
+    "runnerTitleRecallCopyCount",
+    "runnerTitleRecallCredits",
+    "runnerTitleRecallRuns",
+    "runnerTitleRecallReturned",
+    "runnerTitleRecallPaidCredits",
+    "paidBreakerReactionWindow",
+    "paidBreakerReactionDeclined",
+    "paidBreakerContinued",
+    "paidBreakerCompletedIndexes",
+    "paidBreakerCountertracePlayed",
+    "paidBreakerCountertraceSourceDefinitionId",
+    "paidBreakerCountertraceIceDefinitionId",
+    "paidBreakerCountertracePlayCredits",
+    "paidBreakerCountertraceIndex",
+    "paidBreakerCountertraceSettled",
+    "paidBreakerCountertracePreventedIndex",
+    "paidBreakerCountertraceRetryCredits",
+    "paidBreakerCountertraceCleanupSourceDefinitionId",
+    "paidBreakerCountertraceCleanupIceDefinitionId",
+    "paidBreakerCountertraceTrashedIce",
+    "paidBreakerCountertraceCorpActionDebt",
+    "paidBreakerCountertraceCorpActionDebtAfter",
+  ]) {
+    const value = legalAction.payload?.[key];
+    if (
+      typeof value === "number" ||
+      typeof value === "boolean" ||
+      (key === "paidBreakerCompletedIndexes" &&
+        typeof value === "string" &&
+        /^(?:\d+(?:,\d+)*)?$/.test(value))
+    )
+      context[key] = value;
+  }
+
+  const virusRemoval=legalAction.payload;
+  if (virusRemoval?.selectiveVirusRemovalMode==="main" || virusRemoval?.selectiveVirusRemovalMode==="turn_start")
+    context.selectiveVirusRemovalMode=virusRemoval.selectiveVirusRemovalMode;
+  if (virusRemoval?.selectiveVirusRemovalStage==="opened" || virusRemoval?.selectiveVirusRemovalStage==="complete")
+    context.selectiveVirusRemovalStage=virusRemoval.selectiveVirusRemovalStage;
+
+  const scoredVault = legalAction.payload;
+  if (scoredVault?.scoredAgendaHostedOperationStage === "offered" ||
+      scoredVault?.scoredAgendaHostedOperationStage === "stored" ||
+      scoredVault?.scoredAgendaHostedOperationStage === "declined") {
+    const host = scoredVault.scoredAgendaHostedOperationHostDefinitionId;
+    if (typeof host !== "number" || !Number.isSafeInteger(host))
+      throw Error("public_scored_agenda_operation_host_unbound");
+    context.scoredAgendaHostedOperationHostDefinitionId = host;
+    context.scoredAgendaHostedOperationStage = scoredVault.scoredAgendaHostedOperationStage;
+    if (scoredVault.scoredAgendaHostedOperationStage === "offered") {
+      const amount = scoredVault.scoredAgendaHostedOperationMaximum;
+      if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0)
+        throw Error("public_scored_agenda_operation_host_allowance_unbound");
+      context.scoredAgendaHostedOperationMaximum = amount;
+    } else {
+      const count = scoredVault.scoredAgendaHostedOperationCount;
+      const ids = scoredVault.scoredAgendaHostedOperationDefinitionIds;
+      if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0 ||
+          typeof ids !== "string" || !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(ids) ||
+          (ids ? ids.split(",").length : 0) !== count)
+        throw Error("public_scored_agenda_operation_host_result_unbound");
+      context.scoredAgendaHostedOperationCount = count;
+      context.scoredAgendaHostedOperationDefinitionIds = ids;
+    }
+  }
+  if (scoredVault?.corpOperationOrigin === "scored_agenda_hosted" &&
+      typeof scoredVault.corpOperationHostDefinitionId === "number") {
+    context.corpOperationHostDefinitionId = scoredVault.corpOperationHostDefinitionId;
+    context.corpOperationOrigin = scoredVault.corpOperationOrigin;
+    context.corpOperationHostPlayCredits = legalAction.type === "play_operation"
+      ? legalAction.costs.reduce((sum,c)=>sum+(c.credits ?? 0),0)
+      : Number(scoredVault.paidBreakerCountertracePlayCredits ?? 0);
+    context.corpOperationHostPlayActions = legalAction.type === "play_operation"
+      ? legalAction.costs.reduce((sum,c)=>sum+(c.clicks ?? 0),0)
+      : 0;
+  }
+  const iceTrashResult = legalAction.payload?.iceTrashAttemptResult;
+  const iceTrashServer = legalAction.payload?.iceTrashAttemptServerId;
+  if (
+    typeof iceTrashResult === "string" &&
+    [
+      "offered",
+      "rezzed",
+      "rezzed_then_trashed",
+      "prevented",
+      "trashed",
+    ].includes(iceTrashResult) &&
+    typeof iceTrashServer === "string" &&
+    state.corp.servers.some((s) => s.id === iceTrashServer)
+  ) {
+    context.iceTrashAttemptResult = iceTrashResult;
+    context.iceTrashAttemptServerId = iceTrashServer;
+  }
+
   const cardId =
     typeof legalAction.payload?.cardId === "string"
       ? legalAction.payload.cardId
@@ -708,6 +828,52 @@ export function publicContextForAction(
       state,
       legalAction.payload.selectedServerId as Exclude<ServerId, "new_remote">,
     );
+  for (const key of [
+    "corpPaidRunSubroutineOpened",
+    "randomFortRunnerChoiceOpened",
+    "randomFortRunnerJackOutChosen",
+    "randomFortRedirected",
+    "randomFortHasIce",
+  ]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "boolean") context[key] = value;
+  }
+  if (typeof legalAction.payload?.corpPaidRunSubroutinePrice === "number")
+    context.corpPaidRunSubroutinePrice =
+      legalAction.payload.corpPaidRunSubroutinePrice;
+  if (typeof legalAction.payload?.criticalPathSourceDefinitionId === "number" &&
+      (legalAction.payload.criticalPathStatus === "paid" || legalAction.payload.criticalPathStatus === "resolved")) {
+    context.criticalPathSourceDefinitionId = legalAction.payload.criticalPathSourceDefinitionId;
+    context.criticalPathStatus = legalAction.payload.criticalPathStatus;
+    for (const key of ["criticalPathPaidCredits", "criticalPathSpentAgendaPoints", "criticalPathDiscardedCount",
+      "criticalPathHandLimitBefore", "criticalPathHandLimitAfter", "criticalPathSearchedCount"]) {
+      const value = legalAction.payload[key];
+      if (typeof value === "number") context[key] = value;
+    }
+    const mode = legalAction.payload.criticalPathMode;
+    if (mode === "click" || mode === "credits") context.criticalPathMode = mode;
+    if (legalAction.payload.criticalPathShuffledRd === true) context.criticalPathShuffledRd = true;
+  }
+  if (typeof legalAction.payload?.multicompileSourceDefinitionId === "number" &&
+      typeof legalAction.payload.multicompileStatus === "string") {
+    context.multicompileSourceDefinitionId = legalAction.payload.multicompileSourceDefinitionId;
+    context.multicompileStatus = legalAction.payload.multicompileStatus;
+    for (const key of ["multicompilePublicStepsJson", "multicompileInstallCredits", "multicompileRezCredits"]) {
+      const value = legalAction.payload[key];
+      if (typeof value === "number" || (key === "multicompilePublicStepsJson" && typeof value === "string"))
+        context[key] = value;
+    }
+  }
+  // The chosen Sysop becomes public only after the actual install/rez or move.
+  // Never publish the marked source's HQ options, indices, or chosen instance ID.
+  for (const key of ["rootSupportStatus", "rootSupportTargetServerId", "rootSupportOriginServerId"]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "string") context[key] = value;
+  }
+  for (const key of ["rootSupportSourceDefinitionId", "rootSupportTargetDefinitionId", "rootSupportPaid"]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
   if (legalAction.payload?.classicDeflector === true) {
     context.classicDeflector = true;
     for (const key of [

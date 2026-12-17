@@ -83,6 +83,10 @@ export function serverStatusTooltip(
   switch (status.kind) {
     case "run_prohibited":
       switch (status.reason) {
+        case "different_fort_has_persistent_run_lock":
+          return actionPresentationText(locale, "statusRunProhibitedByDestinationLock", {
+            source: status.sourceTitle,
+          });
         case "access_prohibition_until_turn_end":
           return actionPresentationText(
             locale,

@@ -14,7 +14,7 @@ export const cardSpec = {
       "Score an additional 1 agenda point when you score Beneficial Merger.",
     localizations: {
       de: {
-        title: "Beneficial Merger",
+        title: "Vorteilhafte Fusion",
         rulesText:
           "Wenn du diese Agenda wertest, erhältst du 1 zusätzlichen Agendapunkt.",
       },

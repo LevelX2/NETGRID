@@ -37,58 +37,39 @@ function facts(input: AiDecisionInput) {
   const run = input.playerView.run,
     ice = run?.encounteredIce,
     runId = run?.runId;
-  const effect =
-    ice?.definitionId === undefined
-      ? undefined
-      : planningCardByDefinitionId(ice.definitionId)?.engine.iceEncounter;
+  const engine = ice?.definitionId === undefined
+    ? undefined
+    : planningCardByDefinitionId(ice.definitionId)?.engine;
+  const effect = engine?.corpEncounterProfileCopy ?? engine?.iceEncounter;
+  const strengthCopy = effect?.kind === "copy_current_rezzed_ice_strength";
+  const profileCopy = effect?.kind === "copy_current_rezzed_ice_profile_for_half_rez";
   if (
-    !action ||
-    !run ||
-    !isRunId(runId) ||
-    run.phase !== "encounter_ice" ||
-    !ice?.known ||
-    ice.instanceId !== choice.sourceCardInstanceId ||
+    !action || !run || !isRunId(runId) || run.phase !== "encounter_ice" ||
+    !ice?.known || ice.instanceId !== choice.sourceCardInstanceId ||
     ice.definitionId !== choice.sourceCardDefinitionId ||
-    (choice.source === copySource &&
-      effect?.kind !== "copy_current_rezzed_ice_strength") ||
-    (effect?.kind !== "copy_current_rezzed_ice_strength" &&
-      effect?.kind !== "optional_counter_for_subroutine" &&
-      effect?.kind !== "optional_strength_with_encounter_end_counter") ||
-    (choice.source === strengthSource) !==
-      (effect.kind === "optional_strength_with_encounter_end_counter") ||
-    choice.kind !== "select_option" ||
-    choice.visibility !== "public" ||
-    choice.minSelections !== 1 ||
-    choice.maxSelections !== 1 ||
+    choice.kind !== "select_option" || choice.visibility !== "public" ||
+    choice.minSelections !== 1 || choice.maxSelections !== 1 ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    (effect.kind === "copy_current_rezzed_ice_strength"
-      ? choice.source !== copySource ||
-        choice.options.length < 2 ||
-        !choice.options.every(
-          (o) =>
-            o.id === "decline" ||
-            (typeof o.value === "string" &&
-              o.id === `copy_ice_${o.value}` &&
-              o.metadata?.creditCost === effect.credits &&
-              typeof o.metadata.strength === "number" &&
-              o.metadata.strength >= 0),
-        )
-      : choice.options.length !== 2 ||
+    !choice.options.some((option) => option.id === "decline" && option.value === "decline" && option.selectable !== false)
+  ) throw Error("corp_encounter_augmentation_engine_binding_invalid");
+  if (strengthCopy || profileCopy) {
+    if (choice.source !== copySource || choice.options.length < 2 || !choice.options.every((o) =>
+      o.id === "decline" || (typeof o.value === "string" && o.id === `copy_ice_${o.value}` &&
+        typeof o.metadata?.creditCost === "number" && Number.isSafeInteger(o.metadata.creditCost) &&
+        o.metadata.creditCost >= 0 && (!strengthCopy || o.metadata.creditCost === effect.credits) &&
+        typeof o.metadata.strength === "number" && o.metadata.strength >= 0),
+    )) throw Error("corp_encounter_copy_options_unbound");
+  } else {
+    if ((effect?.kind !== "optional_counter_for_subroutine" && effect?.kind !== "optional_strength_with_encounter_end_counter") ||
+        (choice.source === strengthSource) !== (effect.kind === "optional_strength_with_encounter_end_counter") ||
+        choice.source === copySource || choice.options.length !== 2 ||
         choice.options.find((o) => o.id === "use")?.metadata?.amount !==
-          (effect.kind === "optional_counter_for_subroutine"
-            ? effect.amount
-            : effect.effect.encounterEndCounter.amount) ||
+          (effect.kind === "optional_counter_for_subroutine" ? effect.amount : effect.effect.encounterEndCounter.amount) ||
         (effect.kind === "optional_strength_with_encounter_end_counter" &&
-          choice.options.find((o) => o.id === "use")?.metadata?.strength !==
-            effect.effect.amount) ||
-        ["use", "decline"].some(
-          (id) =>
-            !choice.options.some(
-              (o) => o.id === id && o.value === id && o.selectable !== false,
-            ),
-        ))
-  )
-    throw Error("corp_encounter_augmentation_engine_binding_invalid");
+          choice.options.find((o) => o.id === "use")?.metadata?.strength !== effect.effect.amount) ||
+        !choice.options.some((o) => o.id === "use" && o.value === "use" && o.selectable !== false)
+    ) throw Error("corp_encounter_augmentation_options_unbound");
+  }
   return { choice, action, run, runId, ice, effect };
 }
 
@@ -109,13 +90,15 @@ export function corpEncounterAugmentationSignal(
   )
     throw Error("corp_encounter_augmentation_semantics_missing");
   const strength =
-    f.effect.kind === "optional_strength_with_encounter_end_counter"
+    f.effect?.kind === "optional_strength_with_encounter_end_counter"
       ? assessEncounterAugmentationStrength(input, f.action)
       : undefined;
   const copy =
-    f.effect.kind === "copy_current_rezzed_ice_strength"
+    f.effect?.kind === "copy_current_rezzed_ice_strength"
       ? assessStrengthCopy(input, f)
-      : undefined;
+      : f.effect?.kind === "copy_current_rezzed_ice_profile_for_half_rez"
+        ? assessProfileCopy(input, f)
+        : undefined;
   const assessment =
     copy?.assessment ??
     strength ??
@@ -149,7 +132,7 @@ function assessStrengthCopy(
   input: AiDecisionInput,
   f: NonNullable<ReturnType<typeof facts>>,
 ) {
-  if (f.effect.kind !== "copy_current_rezzed_ice_strength")
+  if (f.effect?.kind !== "copy_current_rezzed_ice_strength")
     throw Error("corp_copy_strength_effect_invalid");
   const expectedCost = f.effect.credits;
   const capability = f.effect.capabilityKey;
@@ -208,6 +191,32 @@ function assessStrengthCopy(
       },
     }
   );
+}
+
+function assessProfileCopy(
+  input: AiDecisionInput,
+  f: NonNullable<ReturnType<typeof facts>>,
+) {
+  const view = input.playerView;
+  const rezzed = view.servers.flatMap((server) => server.ice).filter((c) => c.known && c.rezzed && !c.maintenance);
+  const candidates = f.choice.options.flatMap((option) => {
+    if (option.id === "decline" || option.selectable === false) return [];
+    const target = rezzed.find((card) => card.instanceId === option.value);
+    const cost = Number(option.metadata?.creditCost);
+    const strength = Number(option.metadata?.strength);
+    if (!target || target.definitionId === undefined || cost > view.own.credits || target.instanceId === f.ice.instanceId)
+      return [];
+    const definition = planningCardByDefinitionId(target.definitionId)?.engine;
+    const visibleRoutines = target.effectiveRunQuote?.subroutines;
+    const routines = visibleRoutines?.length ?? definition?.printedSubroutines?.length ?? 0;
+    if (routines === 0) return [];
+    const value = 70 * routines + Math.min(8, strength) * 12 - cost * 18;
+    return value > 0 ? [{ id: option.id, strength, value }] : [];
+  }).sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
+  const selected = candidates[0];
+  return selected ?
+    { id: selected.id, strength: selected.strength, assessment: { productive: true, reason: "copy_public_ice_profile", value: selected.value } } :
+    { id: "decline", assessment: { productive: false, reason: "no_productive_public_profile", value: 0 } };
 }
 
 /** Only transfers the selected Defense step's bound option. */

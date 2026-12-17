@@ -130,7 +130,11 @@ export function collectActiveModifiers(state: GameState): ActiveModifier[] {
     state,
     "break_ability_use_cost",
   )) {
-    if (!isPublicRezzedCorpRootModifier(active.modifier)) continue;
+    if (
+      active.modifier.sourceZone !== "corp_root" ||
+      !isPublicRezzedCorpRootModifier(active.modifier)
+    )
+      continue;
     const amount = positiveInteger(active.modifier.amount);
     if (amount <= 0) continue;
     modifiers.push({

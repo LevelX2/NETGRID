@@ -1,3 +1,4 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
@@ -55,6 +56,8 @@ export function runnerCentralPressureDevelopmentSignals(
       (candidate ? runnerCentralPayoffServer(candidate) : undefined) ??
       runnerCentralPayoffServerForDefinition(evaluation.definitionId);
     if (!serverId) return [];
+    const shunt = planningCardByDefinitionId(evaluation.definitionId)?.engine.runnerCentralPileShunt;
+    if (shunt && !shuntImprovesVisibleRoute(input, runTargets, shunt)) return [];
     const target = [...runTargets]
       .filter(
         (entry) =>
@@ -223,4 +226,17 @@ export function runnerCentralPressureDevelopmentSignals(
       },
     ];
   });
+}
+
+
+function shuntImprovesVisibleRoute(
+  input: AiDecisionInput,
+  targets: readonly RunnerRunTargetEvaluation[],
+  shunt: { from: "hq" | "rd"; to: "hq" | "rd" },
+): boolean {
+  const approach = targets.find((t) => t.targetServerId === shunt.from && t.pathPassability === "reachable");
+  const direct = targets.find((t) => t.targetServerId === shunt.to && t.pathPassability === "reachable");
+  const targetFort = input.playerView.servers.find((s) => s.id === shunt.to);
+  return !!approach && !!targetFort?.ice.length &&
+    (!direct || direct.pathCost >= approach.pathCost + 2);
 }

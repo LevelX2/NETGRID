@@ -559,13 +559,33 @@ export function validateChoiceContinuations(
       sequence.currentDrawTaxSourceIds.length
     )
       errors.push("Runner draw sequence tax sources must be unique.");
-    if (!resolvingDrawTax && !resolvingDrawTaxRez && !resolvingDrawTaxTag)
+    const resourceDiscard = sequence.resourceControlDiscard;
+    const resolvingResourceDiscard = Boolean(
+      resourceDiscard &&
+      resourceDiscard.drawOrdinal === sequence.drawnCardIds.length &&
+      state.pendingChoice?.source ===
+        `runner_draw.resource_control_discard:${sequence.sequenceId}:${resourceDiscard.drawOrdinal}` &&
+      state.pendingChoice.side === "runner" &&
+      state.pendingChoice.sourceCardDefinitionId === resourceDiscard.sourceDefinitionId &&
+      state.pendingChoice.sourceCardInstanceId === resourceDiscard.sourceId,
+    );
+    const resolvingResourceCredit = Boolean(
+      sequence.resourceControlAwaitingCreditReplacement &&
+      state.pendingCorpCreditGainReplacement &&
+      state.pendingChoice?.side === "corp",
+    );
+    if (!resolvingDrawTax && !resolvingDrawTaxRez && !resolvingDrawTaxTag &&
+        !resolvingResourceDiscard && !resolvingResourceCredit)
       errors.push("Runner draw sequence requires its pending choice.");
+    if (sequence.resourceControlSources &&
+        new Set(sequence.resourceControlSources).size !== sequence.resourceControlSources.length)
+      errors.push("Resource Control draw sources must be unique.");
   } else if (
     state.pendingChoice?.source.startsWith("runner_draw.draw_tax:") ||
-    state.pendingChoice?.source.startsWith("runner_draw.draw_tax_rez:")
+    state.pendingChoice?.source.startsWith("runner_draw.draw_tax_rez:") ||
+    state.pendingChoice?.source.startsWith("runner_draw.resource_control_discard:")
   ) {
-    errors.push("City Surveillance choice requires a runner draw sequence.");
+    errors.push("Runner draw choice requires a runner draw sequence.");
   }
 }
 

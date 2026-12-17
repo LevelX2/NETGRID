@@ -1,4 +1,4 @@
-import { visibleBugPreventsRez } from "../runtime/visible-bug-rez-lock";
+import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import { isCardDefinitionId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
@@ -197,7 +197,7 @@ export function runnerKnownAgendaRunEvaluationIsCertified(
     server !== undefined &&
     server.ice.every(
       (ice, index) =>
-        visibleBugPreventsRez(ice) ||
+        visibleIceCannotRez(ice) ||
         (boundRezLock && lockedPosition === index + 1 && !ice.rezzed) ||
         (ice.known !== false &&
           ice.rezzed === true &&

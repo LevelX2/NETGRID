@@ -48,6 +48,7 @@ export type CardEffectExecutionContext = {
     kind: "standard" | "temporary_grant",
   ) => CardEffectCreditGainResult;
   grantSourceBoundActions?: (side: Side, amount: number) => number;
+  forgoRunnerActions?: (amount: number) => ResolvedGameEffect[];
   addRunnerTagsWithPrevention?: (amount: number) => boolean;
   isEffectSuspended?: () => boolean;
   drawCards?: (
@@ -57,6 +58,9 @@ export type CardEffectExecutionContext = {
   ) => CardEffectDrawCardsResult;
   discardFromGrip?: (amount: number) => CardEffectHiddenInfoResult;
   startMatchedHandDiscard?: (maximum: number) => void;
+  startNegotiatedExchange?: (
+    effect: import("./definition-types").NegotiatedExchangeEffectImplementation,
+  ) => void;
   damageRunner?: (
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
@@ -138,8 +142,8 @@ export type CardEffectExecutionContext = {
     singleInstallDiscount: number,
   ) => void;
   startRunnerProgramInstallActionBundle?: (
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
   chosenRunIceStrengthSubtype?: () => "code_gate" | "wall" | undefined;
   chosenRunServerId?: () => Exclude<ServerId, "new_remote">;
@@ -149,13 +153,23 @@ export type CardEffectExecutionContext = {
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
+  startRunnerTemporaryConnectionChoice?: () => CardEffectHiddenInfoResult;
+  startRunnerUninstallForStackInstall?: () => CardEffectHiddenInfoResult;
+  startBadPublicityTrade?: (
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
+  exposeConcealedRunnerResource?: () => CardEffectHiddenInfoResult;
   exposeInstalledCard?: (
     scope: "inside_data_fort" | "any_installed",
   ) => CardEffectHiddenInfoResult;
   startExposeInstalledCards?: (
     min: number,
     max: number,
-    scope?: "any_installed" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "single_data_fort"
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachFort?: () => CardEffectHiddenInfoResult;
   startShowHqAgendasForCredits?: (
@@ -355,6 +369,7 @@ export type CardEffectMakeRunOptions = {
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
@@ -382,6 +397,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;

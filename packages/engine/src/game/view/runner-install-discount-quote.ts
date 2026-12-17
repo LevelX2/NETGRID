@@ -27,7 +27,7 @@ export function visibleRunnerInstallDiscountQuote(
   const source = state.cardInstances[action.source];
   const modifiers = source
     ? engineCardByDefinitionId(source.definitionId)?.engine.modifiers?.filter(
-        (m) => m.kind === "runner_install_cost",
+        (m) => m.kind === "runner_install_cost" && m.operation === "reduce",
       )
     : undefined;
   const recipientType = modifiers?.some(

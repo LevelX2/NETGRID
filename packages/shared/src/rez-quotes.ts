@@ -59,6 +59,13 @@ export type VisibleVariableCorpRezCostParameter =
       traceLimitFromValue?: true;
     }
   | {
+      kind: "x_counters";
+      additionalCreditsPerValue: number;
+      minValue: number;
+      minValueFinalCredits: number;
+      counterType: "deus";
+    }
+  | {
       kind: "paid_end_the_run_subroutines";
       additionalCreditsPerSubroutine: number;
       minSubroutines: number;

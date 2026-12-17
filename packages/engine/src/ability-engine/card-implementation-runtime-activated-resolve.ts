@@ -1,3 +1,4 @@
+import { discloseConcealedRunnerResource } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
   bindRunnerIcebreakerCounterTarget,
@@ -182,6 +183,55 @@ export function resolveActivatedCardImplementationAbility(
         singleVirusCounterRemoved: 1,
         singleVirusCounterCreditsPaid: legalAction.costs[0]?.credits ?? 0,
       };
+      return true;
+    }
+    if (
+      effect?.kind === "runner_choose_public_virus_counter" ||
+      effect?.kind === "corp_install_hq_in_sequence"
+    ) {
+      validateActivatedCardImplementationAbility(
+        deps,
+        state,
+        legalAction,
+        initialMatch,
+      );
+      if (
+        legalAction.side !== "corp" ||
+        initialMatch.ability.effects.length !== 1
+      )
+        throw Error("damage_control_activation_unbound");
+      const payment = payActivatedCardImplementationCosts(
+        deps,
+        state,
+        legalAction,
+        "corp",
+        initialMatch.cardId,
+        initialMatch.ability,
+      );
+      legalAction.payload = {
+        ...legalAction.payload,
+        ...payment,
+        sourceDefinitionId: initialMatch.definition.id,
+      };
+      if (effect.kind === "runner_choose_public_virus_counter") {
+        if (!deps.startDamageControlVirusChoice)
+          throw Error("damage_control_virus_choice_owner_missing");
+        deps.startDamageControlVirusChoice(
+          state,
+          legalAction,
+          initialMatch.cardId,
+        );
+      } else {
+        if (!deps.startCorpHqInstallSequence)
+          throw Error("corp_hq_install_sequence_owner_missing");
+        deps.startCorpHqInstallSequence(
+          state,
+          legalAction,
+          initialMatch.cardId,
+          effect.count,
+          effect.sameFortThenRoll,
+        );
+      }
       return true;
     }
     const heap = initialMatch.ability.effects.find(
@@ -438,6 +488,7 @@ export function resolveActivatedCardImplementationAbility(
   }
   const startEffectIndex = continuation?.nextEffectIndex ?? 0;
   let runnerDrawSuspended = false;
+  let tagsSuspended = false;
   const result = executeCardImplementationEffects(
     state,
     {
@@ -468,9 +519,24 @@ export function resolveActivatedCardImplementationAbility(
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>
         runnerDrawSuspended ||
+        tagsSuspended ||
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      exposeConcealedRunnerResource: () => ({
+        publicPayload: discloseConcealedRunnerResource(state, legalAction),
+      }),
+      addRunnerTagsWithPrevention: (amount) => {
+        if (match.ability.effects.length !== 1)
+          throw Error("activated_tag_prevention_continuation_not_supported");
+        tagsSuspended = deps.addRunnerTagsWithPrevention(
+          state,
+          legalAction,
+          amount,
+          match.definition.id,
+        );
+        return tagsSuspended;
+      },
       gainCredits: (side, amount, gainOrdinal, kind) =>
         deps.gainCredits(state, {
           side,
@@ -488,6 +554,13 @@ export function resolveActivatedCardImplementationAbility(
           sourceDefinitionId: match.definition.id,
           amount,
         }),
+      startRunnerProgramInstallActionBundle: (count, reserve) =>
+        deps.startRunnerProgramInstallActionBundle(
+          state,
+          legalAction,
+          count,
+          reserve,
+        ),
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, match.cardId, amount),
       drawCards: (side, amount, deckEnd) => {

@@ -17,6 +17,47 @@ export function applyCardImplementationEffectSemantics(
   action: LegalAction,
 ): ActionSemanticCandidate {
   if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.criticalPathMode === "click" || action.payload?.criticalPathMode === "credits") &&
+    action.payload.criticalPathSourceDefinitionId === candidate.sourceDefinitionId &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "The Engine-bound alternative pays a real point and permanently sacrifices hand capacity before its private R&D search."],
+    };
+  }
+  if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck") {
+    const sourceId = candidate.sourceDefinitionId;
+    const rule = sourceId === undefined ? undefined : planningCardByDefinitionId(sourceId)?.engine.runnerDeckHost;
+    if (!rule || sourceId === undefined || action.side !== "runner" ||
+      action.abilityRef?.sourceAbilityId !== canonicalCapabilityId(sourceId, rule.capabilityKey) ||
+      action.abilityRef.sourceCardInstanceId !== action.source || typeof action.payload.deckHostParkedCandidateId !== "string")
+      throw Error("runner_deck_host_switch_semantics_unbound");
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger", primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter((i) => i !== "ability_unresolved"),
+      actionTacticSignals: [...new Set([...candidate.actionTacticSignals, "setup.deck_host"])],
+      evidence: [...candidate.evidence, "Paid engine-bound Deck host switch; the destination remains a later mandatory choice"],
+    };
+  }
+  if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.corpRootSupportMode === "install" || action.payload?.corpRootSupportMode === "move") &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.corpUtility?.kind === "corp_sysop_root_support"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "Exact current Engine Sysop lifecycle action"],
+    };
+  }
+  if (
     action.payload?.runnerDiscardPriceInspection === true &&
     candidate.sourceDefinitionId !== undefined
   ) {

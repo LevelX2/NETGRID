@@ -16,6 +16,32 @@ export function executeHostedCreditEffect(
   } = input;
 
   switch (effect.kind) {
+    case "alternate_hosted_credit_at_turn_start": {
+      runtime.assertPublicVisibility(effect.kind, effect.visibility);
+      const source = state.cardInstances[context.sourceCardId];
+      if (
+        !source ||
+        context.controller !== "runner" ||
+        context.reason !== "start_of_turn"
+      )
+        throw Error("alternate_hosted_credit_source_not_at_runner_turn_start");
+      const replacement =
+        (source.counters?.bit ?? 0) > 0
+          ? ({
+              kind: "take_hosted_credits",
+              source: "source",
+              recipient: "controller",
+              amount: 1,
+              visibility: "public",
+            } as const)
+          : ({
+              kind: "add_hosted_credits",
+              target: "source",
+              amount: 1,
+              visibility: "public",
+            } as const);
+      return executeHostedCreditEffect({ ...input, effect: replacement });
+    }
     case "add_hosted_credits": {
       const result = executeHostedCreditAddition(state, context, effect, index);
       runtime.mergePublicPayload(publicPayload, result.publicPayload);

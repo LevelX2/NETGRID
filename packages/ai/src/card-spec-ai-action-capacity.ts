@@ -38,9 +38,40 @@ export function deriveActionCapacityProfiles(
       },
     ];
   });
+  for (const trigger of engine.lifecycle?.start_of_runner_turn ?? [])
+    for (const effect of trigger.effects)
+      if (effect.kind === "forgo_runner_actions")
+        profiles.push({
+          class: "action_debt",
+          timing: "start_of_turn",
+          recipient: "runner",
+          restriction: "unrestricted",
+          reliability: "mandatory",
+          sourceResource: "source_card",
+          expiresAt: "debt_paid",
+          amount: effect.amount,
+          amountKind: "fixed",
+          bankable: false,
+          repeatable: true,
+        });
   for (const ability of engine.abilities ?? []) {
     for (const effect of ability.effects)
-      if (effect.kind === "start_runner_program_install_action_bundle")
+      if (effect.kind === "grant_runner_hardware_install_action")
+        profiles.push({
+          class: "restricted_gain",
+          timing: "immediate",
+          recipient: "runner",
+          restriction: "hardware_install_only",
+          reliability: "guaranteed",
+          sourceResource: "source_card",
+          expiresAt: "side_turn_end",
+          amount: 1,
+          amountKind: "fixed",
+          bankable: false,
+          repeatable: true,
+          actionTypes: ["install_card"],
+        });
+      else if (effect.kind === "start_runner_program_install_action_bundle")
         profiles.push({
           class: "restricted_gain",
           timing: "immediate",

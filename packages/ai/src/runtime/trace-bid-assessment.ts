@@ -419,6 +419,9 @@ function traceOutcomeValue(
         return 13 + Math.max(0, effect.amount);
       case "trash_runner_resource_and_add_tag":
         return 9;
+      case "prevent_first_paid_break":
+        // This is a material complication, not a guaranteed run stop or tag.
+        return 4;
     }
   })();
   return effectCreatesTag(effect) && tagPunishFollowupKnown

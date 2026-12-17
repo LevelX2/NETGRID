@@ -1,3 +1,5 @@
+import { mutatePublicMurphyCounter } from "../../mechanics/murphy-program-markers";
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
@@ -393,6 +395,47 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
 ): AccessEffectHandlerResult {
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
+  if (choice?.source.startsWith("murphy.access_mark:")) {
+    const [, source = "", effectIndexRaw, stepIndexRaw, versionRaw] = choice.source.split(":");
+    const definition = host.cards.definitionFor(source);
+    const effectIndex = Number(effectIndexRaw);
+    const stepIndex = Number(stepIndexRaw);
+    const effect = host.cards.accessEffectsForDefinition(definition.id)[effectIndex];
+    const step = effect?.effects[stepIndex];
+    const accessZone = cardImplementationAccessZone(host, source);
+    if (
+      legalAction.side !== "corp" || choice.side !== "corp" ||
+      choice.sourceCardInstanceId !== source ||
+      choice.sourceCardDefinitionId !== definition.id ||
+      host.state.run?.accessedCardId !== source ||
+      Number(versionRaw) !== host.state.stateVersion || !effect ||
+      !accessEffectApplies(host, source, effect, accessZone) ||
+      step?.kind !== "choose_installed_runner_program_murphy_counter"
+    )
+      throw Error("murphy_program_counter_choice_unbound");
+    const targets = selectedCardIdsFromChoice(choice, selectedOptionIds);
+    const target = targets[0];
+    if (targets.length !== 1 || !target ||
+        !faceupRunnerControlledProgramIds(host.state).includes(target))
+      throw Error("murphy_program_counter_target_invalid");
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      mutatePublicMurphyCounter(host.state, target, step.amount, definition, legalAction),
+    ];
+    delete host.state.pendingChoice;
+    executeCardImplementationAccessEffectSteps(
+      host, source, definition, effect, effectIndex, stepIndex + 1,
+    );
+    return {
+      handled: true,
+      sourceCardId: source,
+      sourceDefinitionId: definition.id,
+      accessZone,
+      deletePendingChoice: true,
+      stateChanged: true,
+      resolvedEffects: legalAction.resolvedEffects,
+    };
+  }
   if (choice?.source.startsWith("rip.access_mark:")) {
     const [
       ,

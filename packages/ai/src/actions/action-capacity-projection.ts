@@ -131,7 +131,10 @@ function actionCapacityProjectionWithListedCost(
     restriction === "program_install_only" &&
     action.payload?.actionCapacityAllowedCardType === "program"
       ? "program"
-      : undefined;
+      : restriction === "hardware_install_only" &&
+          action.payload?.actionCapacityAllowedCardType === "hardware"
+        ? "hardware"
+        : undefined;
   const temporaryCredits = nonNegativeInteger(
     action.payload?.actionCapacityTemporaryCredits,
   );
@@ -243,6 +246,7 @@ function actionCapacityRestriction(
     restriction === "unrestricted" ||
     restriction === "install_only" ||
     restriction === "program_install_only" ||
+    restriction === "hardware_install_only" ||
     restriction === "run_only"
   )
     return restriction;
@@ -260,7 +264,11 @@ function allowedActionTypesFor(
   if (explicit) return [explicit];
   const existing = stringPayload(action, "restrictedActionGrantActionType");
   if (existing) return [existing];
-  if (restriction === "program_install_only" || restriction === "install_only")
+  if (
+    restriction === "program_install_only" ||
+    restriction === "hardware_install_only" ||
+    restriction === "install_only"
+  )
     return ["install_card"];
   if (restriction === "run_only") return ["start_run"];
   return [];

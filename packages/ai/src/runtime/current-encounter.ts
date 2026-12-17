@@ -1,8 +1,11 @@
-import { visibleBugPreventsRez } from "./visible-bug-rez-lock";
+import { visibleIceCannotRez } from "./visible-bug-rez-lock";
 import { uniqueBy } from "./collection";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
-import { isVisibleHardEndRunSubroutine } from "../run-analysis/visible-subroutine-semantics";
+import {
+  isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
+} from "../run-analysis/visible-subroutine-semantics";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { printedSubroutineChoiceFacts } from "../actions/printed-subroutine-choice-facts";
@@ -47,6 +50,11 @@ export function encounterHasImmediateUnbrokenThreat(
           : undefined;
       return (
         isVisibleHardEndRunSubroutine(subroutine) ||
+        visibleCorpPaidRunSubroutineCanResolve(
+          subroutine,
+          input.playerView.opponent.credits -
+            (input.playerView.opponent.installRezOnlyCredits ?? 0),
+        ) ||
         type === "end_the_run_unless_runner_pays" ||
         type === "do_damage" ||
         type === "random_damage" ||
@@ -300,7 +308,7 @@ export function currentRunRemainingIce(input: AiDecisionInput): VisibleCard[] {
       .filter(
         (ice) =>
           !currentRunBypassesIce(run, ice.instanceId) &&
-          !visibleBugPreventsRez(ice) &&
+          !visibleIceCannotRez(ice) &&
           (ice.rezzed || ice.instanceId !== run.rezLockedVisibleIceId),
       ) ?? []
   );

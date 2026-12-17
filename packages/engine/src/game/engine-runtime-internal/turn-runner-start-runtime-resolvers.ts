@@ -1,3 +1,6 @@
+import { openRunnerConnectionUpkeep } from "../turn/runner-connection-programme";
+import { runnerScoreLicenseEffects } from "../install/runner-agenda-score-license";
+import { openRunnerHardwareReserveRoll } from "../turn/runner-hardware-reserve-roll";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
@@ -53,6 +56,7 @@ import type {
   RuntimeDeps,
 } from "./runtime-shared";
 import {
+  addRunnerFutureActionDebt,
   addTurnBoundExtraActionGrant,
   applyFutureExtraActionGrantsAtTurnStart,
   consumeRunnerFutureActionDebt,
@@ -63,6 +67,7 @@ import {
   hasAdditionalRunnerStartOfTurnPath,
   runnerStartOrderingCandidate,
 } from "./turn-runner-start-ordering";
+import { openOrderedProgramUpkeep } from "../turn/runner-ordered-program-host";
 import { automaticStartSourceId } from "./turn-start-copy-ordering";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
@@ -163,6 +168,9 @@ export function createTurnRunnerStartRuntimeResolvers(
     flags.runnerStartOfTurnResolvedSourceIds = [];
     delete flags.privateStackPreview;
     delete flags.privateRdPreview;
+    delete flags.distinctFortRunSequence;
+    delete flags.distinctFortRunSequenceUsedDefinitions;
+    delete flags.storedAccessTrashRunUsedDefinitionIds;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;
@@ -328,7 +336,11 @@ export function createTurnRunnerStartRuntimeResolvers(
     state: GameState,
     effects?: AutomaticEffectCollector,
   ): void {
-    if (state.pendingChoice) return;
+    if (
+      state.pendingChoice ||
+      state.runnerTurnFlags?.orderedProgramStartMemoryPending
+    )
+      return;
     const flags = ensureRunnerTurnFlags(state);
     const resolved = new Set(flags.runnerStartOfTurnResolvedSourceIds ?? []);
     const remaining = runnerStartOfTurnSourceIds(state).filter(
@@ -447,6 +459,8 @@ export function createTurnRunnerStartRuntimeResolvers(
       rezzed: true,
       zone: { side: "runner", zone: "scoreArea" },
     };
+    const publicity = runnerScoreLicenseEffects(state, agendaId);
+    for (const effect of publicity) effects?.push(effect);
     effects?.push(
       links.automaticScoreAgendaEffect(
         `runner.start.delayed_agenda_access.${agendaId}`,
@@ -537,6 +551,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     if (openTerritoryUpkeep(state, sourceId)) return;
+    if (openRunnerConnectionUpkeep(state,sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
     applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(
@@ -544,12 +559,26 @@ export function createTurnRunnerStartRuntimeResolvers(
       state,
       effects,
       sourceId,
+      (sourceCardInstanceId, sourceDefinitionId, amount) => {
+        if (!effects)
+          throw Error("runner_start_action_loss_effect_collector_missing");
+        addRunnerFutureActionDebt(state, amount, {
+          sourceCardInstanceId,
+          sourceDefinitionId,
+          reason: "start_of_turn",
+        });
+        const lossEffects: AutomaticEffectCollector = [];
+        consumeRunnerFutureActionDebt(state, lossEffects);
+        return lossEffects;
+      },
     );
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyRunnerStartTurnActionEconomyEffects(state, effects, sourceId);
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyStartTurnRandomEffectTables(state, effects, sourceId);
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openOrderedProgramUpkeep(state, sourceId, effects)) return;
+    if (openRunnerHardwareReserveRoll(state, sourceId)) return;
     if (openReserveTrade(state, sourceId, deps)) return;
     const implementation = cardImplementationForDefinitionId(
       definitionFor(state, sourceId).id,

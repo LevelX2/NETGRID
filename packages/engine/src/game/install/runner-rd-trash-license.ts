@@ -1,3 +1,7 @@
+import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   RandomPurposeCode,
@@ -32,6 +36,7 @@ export function canTrashRdThroughLicense(
   const rule = licensedRdTrashRule(state, id);
   return (
     rule !== undefined &&
+    runnerMayTrashCorpCards(state) &&
     state.activeSide === "runner" &&
     state.timingPoint === "runner_action.main" &&
     state.runner.clicks > 0 &&
@@ -47,7 +52,8 @@ export function resolveLicensedRdTrash(
   const rule = licensedRdTrashRule(state, action.source);
   if (action.side !== "runner" || !rule)
     throw Error("licensed_rd_trash_source_unbound");
-  const ids = trashCorpRdTopFacedown(state, rule.amount);
+  assertRunnerMayTrashCorpCards(state);
+  const ids = trashCorpRdTopFacedown(state, rule.amount, "runner");
   action.payload = {
     ...action.payload,
     hiddenZoneBarrier: true,

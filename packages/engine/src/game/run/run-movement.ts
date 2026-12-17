@@ -1,3 +1,4 @@
+import { resolveFortLastIceLoop } from "./fort-last-ice-loop";
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { consumeNextApproachBypass } from "./next-approach-bypass";
@@ -40,6 +41,7 @@ import {
   spendRunnerRunCredits,
 } from "./run-duration-payment";
 import { clearEncounterTemporaryTraceCredits } from "./run-end-cleanup";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 type ActiveRun = NonNullable<GameState["run"]>;
@@ -89,6 +91,14 @@ export type RunMovementHost = {
     ) => void;
   };
   cleanup: {
+    trashInstalledIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
+    trashTemporaryIceByRule?: (
+      id: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     finishRun: (successful: boolean, legalAction?: LegalAction) => void;
   };
 };
@@ -547,7 +557,7 @@ function movePastCurrentIcePosition(
   if (run.position.kind !== "ice")
     throw new Error("Runner ist nicht an ICE positioniert.");
   const server = host.servers.mustServer(run.position.serverId);
-  const nextIndex = run.position.iceIndex - 1;
+  let nextIndex = run.position.iceIndex - 1;
   const passedIceId = removedEncounter
     ? undefined
     : (run.encounteredIceId ?? run.approachedIceId);
@@ -570,15 +580,51 @@ function movePastCurrentIcePosition(
     };
   }
   clearEncounterTemporaryTraceCredits(run, legalAction);
-  cleanupEncounterIceStrength(state, legalAction);
+  cleanupEncounterIceStrength(
+    state,
+    legalAction,
+    host.encounter.encounterResolutionHost().callbacks
+      ?.trashEncounteredCorpIceForCountertrace,
+  );
   const passedIceFollowups = removedEncounter
     ? {}
     : passedIceFollowupMarkersForCurrentIce(
         host.encounter.encounterResolutionHost(),
       );
+  if (
+    passedIceId &&
+    passedIceFollowups.fullyBrokenPassedIcePendingId === passedIceId
+  ) {
+    const sourceDefinitionId = host.cards.definitionFor(passedIceId).id;
+    const passRule =
+      cardImplementationForDefinitionId(
+        sourceDefinitionId,
+      )?.multiSubtypeIcePass;
+    if (passRule?.visibility === "public") {
+      const amount = passRule.corpCreditsAfterFullyBrokenPass;
+      const gain = credits(state, "corp", amount, {
+        kind: "card_effect",
+        sourceDefinitionId,
+        sourceCardId: passedIceId,
+        gainOrdinal: 1,
+        reason: "fully_broken_ice_pass",
+      });
+      if (legalAction)
+        legalAction.payload = {
+          ...(legalAction.payload ?? {}),
+          fullyBrokenIcePassCreditSourceDefinitionId: sourceDefinitionId,
+          fullyBrokenIcePassCreditsGained: gain.creditedAmount,
+        };
+    }
+  }
   // Only the just-completed rezzed encounter may supply a pass receipt.
   delete run.fullyBrokenPassedIcePendingId;
   delete run.fullyBrokenPassedIceTrashPendingId;
+  if (
+    passedIceFollowups.fullyBrokenPassedIcePendingId !==
+    run.fullyBrokenByOneBreakerPending?.iceId
+  )
+    delete run.fullyBrokenByOneBreakerPending;
   if (
     passedIceId &&
     host.cards.cardInstanceFor(passedIceId).rezzed &&
@@ -611,6 +657,20 @@ function movePastCurrentIcePosition(
       stateChanged: true,
     };
   }
+  // The recorded passage proves which ICE was innermost. Check that passage
+  // before mandatory counter decay can remove the just-passed card.
+  const loopReturnIndex =
+    nextIndex < 0 && passedIceId
+      ? resolveFortLastIceLoop(state, server, passedIceId, legalAction)
+      : undefined;
+  finishCounterReserveEncounter(
+    state,
+    legalAction,
+    host.cleanup.trashInstalledIceByRule,
+    host.cleanup.trashTemporaryIceByRule,
+  );
+  // A return is to the outermost ICE still installed after encounter cleanup.
+  if (loopReturnIndex !== undefined) nextIndex = server.ice.length - 1;
   if (nextIndex >= 0) {
     const approachedIceId = mustArrayValue(
       server.ice,
@@ -682,6 +742,7 @@ export function continueFromMovement(
   clearFullyBrokenPassedIcePostPassMarker(
     host.encounter.encounterResolutionHost(),
   );
+  if (state.run) delete state.run.fullyBrokenByOneBreakerPending;
   state.timingPoint = "run.movement_rez_window";
   state.activeSide = "corp";
   if (host.rules.corpRunRootRezWindowOpen())
@@ -1002,7 +1063,9 @@ function fortPassFollowupsForPassedIce(
   const passedIce = host.state.cardInstances[passedIceId];
   const passedIceLifecycle =
     passedIce?.rezzed === true ||
-    isBoundTemporaryEncounterIce(host, passedIceId)
+    (passedIce?.zone.side === "special" &&
+      passedIce.zone.zone === "set_aside" &&
+      isBoundTemporaryEncounterIce(host, passedIceId))
       ? fortRunWindowImplementationForCard(
           host,
           passedIceId,

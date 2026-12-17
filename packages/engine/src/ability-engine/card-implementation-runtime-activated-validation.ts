@@ -1,3 +1,4 @@
+import { concealedRunnerResourceExposureTarget } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedTagRemovalMaximum,
   selectedTagRemovalAmount,
@@ -549,6 +550,12 @@ export function validateActivatedCardImplementationAbility(
     cardId,
   );
   validateChosenIceStrengthTarget();
+  if (
+    ability.effects.some(
+      (effect) => effect.kind === "expose_concealed_runner_resource",
+    )
+  )
+    concealedRunnerResourceExposureTarget(state, legalAction);
   const trashRezzedIceEffect = trashOwnRezzedIceForCreditsEffect(ability);
   if (trashRezzedIceEffect) {
     const targetCardId = String(legalAction.payload?.targetCardId ?? "");

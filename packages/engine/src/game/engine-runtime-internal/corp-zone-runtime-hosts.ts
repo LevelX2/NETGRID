@@ -201,6 +201,16 @@ export function createCorpZoneRuntimeHosts(
     targetCardId: CardInstanceId,
     scope: "inside_data_fort" | "any_installed",
   ): { publicPayload: Record<string, string | number | boolean> } {
+    const batch = state.pendingScopedExposure;
+    if (
+      batch?.current === targetCardId &&
+      batch.sourceCardId === sourceCardId
+    ) {
+      batch.revealed.push(targetCardId);
+      delete batch.current;
+      state.activeSide = "runner";
+      return { publicPayload: {} };
+    }
     const targetDefinition = deps.definitionFor(state, targetCardId);
     const sourceDefinition = deps.CARD_DEFINITIONS_BY_ID[sourceDefinitionId];
     const context = installedCorpCardServerContext(state, targetCardId);
@@ -579,6 +589,79 @@ export function createCorpZoneRuntimeHosts(
     };
   }
 
+  function advanceScopedExposure(state: GameState, action: LegalAction): void {
+    const batch = state.pendingScopedExposure;
+    if (!batch || state.pendingChoice || batch.current) return;
+    if (
+      state.cardInstances[batch.sourceCardId]?.definitionId !==
+      batch.sourceDefinitionId
+    )
+      throw Error("scoped_exposure_source_drift");
+    while (batch.remaining.length) {
+      const target = batch.remaining.shift()!;
+      const context = installedCorpCardServerContext(state, target.cardId);
+      if (
+        !context ||
+        context.server.id !== target.serverId ||
+        context.area !== target.area ||
+        context.index !== target.index
+      )
+        throw Error("scoped_exposure_slot_changed");
+      const instance = state.cardInstances[target.cardId]!;
+      if (
+        instance.rezzed ||
+        instance.faceup ||
+        instance.publiclyKnownInstallation
+      )
+        continue;
+      batch.current = target.cardId;
+      exposeInstalledCorpCardForImplementation(
+        state,
+        action,
+        batch.sourceCardId,
+        batch.sourceDefinitionId,
+        target.cardId,
+        "any_installed",
+      );
+      if (state.pendingChoice) return;
+    }
+    delete state.pendingScopedExposure;
+    const { revealed, sourceCardId, sourceDefinitionId } = batch;
+    state.activeSide = "runner";
+    if (revealed.length)
+      state.pendingChoice = {
+        choiceId: `scoped_exposure_review_${state.stateVersion + 1}`,
+        side: "runner",
+        source: `p3_36.expose_installed_cards_review:${revealed.join("|")}:${sourceCardId}:${sourceDefinitionId}:${state.stateVersion + 1}`,
+        prompt: "Exponierte ICE ansehen",
+        presentationKey: "review_card",
+        kind: "select_option",
+        options: [{ id: "done", value: "done", label: "Ansehen beenden" }],
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: state.stateVersion + 1,
+        visibility: "hidden_info_barrier",
+      };
+    action.payload = {
+      ...action.payload,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: "scoped_fort_exposure",
+      publicRevealKind: "expose",
+      sourceDefinitionId,
+      sourceCardId,
+      scopedFortExposureResolved: true,
+      revealedCount: revealed.length,
+      ...(revealed.length
+        ? {
+            publicRevealDefinitionIds: revealed
+              .map((id) => deps.definitionFor(state, id).id)
+              .join(","),
+            ...installedCorpExposureBindings(state, revealed),
+          }
+        : {}),
+    };
+  }
+
   function startExposeInstalledCorpCardsChoice(
     state: GameState,
     legalAction: LegalAction,
@@ -586,10 +669,112 @@ export function createCorpZoneRuntimeHosts(
     sourceDefinitionId: CardDefinition["id"],
     min: number,
     max: number,
-    scope?: "any_installed" | "inside_data_fort" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "inside_data_fort"
+      | "single_data_fort"
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ): { publicPayload: Record<string, string | number | boolean> } {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
+    if (scope === "one_card_each_of_distinct_forts") {
+      if (
+        min !== 0 ||
+        max !== 5 ||
+        !state.runnerTurnRunHistory?.current?.includes("archives") ||
+        !Number.isSafeInteger(state.turnSerial)
+      )
+        throw Error("scoped_exposure_distinct_forts_prerequisite_invalid");
+      const targets = state.corp.servers.flatMap((server) =>
+        [...server.ice, ...server.root].flatMap((cardId) => {
+          const instance = state.cardInstances[cardId];
+          const slot = installedCorpCardServerContext(state, cardId);
+          if (
+            !slot ||
+            !instance ||
+            instance.rezzed ||
+            instance.faceup ||
+            instance.publiclyKnownInstallation
+          )
+            return [];
+          return [
+            {
+              optionId: exposeInstalledCorpCardChoiceOptionId(state, cardId),
+              cardId,
+              serverId: server.id,
+              area: slot.area,
+              index: slot.index,
+            },
+          ];
+        }),
+      );
+      if (targets.length)
+        state.pendingChoice = {
+          choiceId: `scoped_exposure_choose_one_per_fort_${state.stateVersion + 1}`,
+          source: "scoped_exposure.choose_one_per_fort",
+          sourceCardInstanceId: sourceCardId,
+          sourceCardDefinitionId: sourceDefinitionId,
+          scopedExposureTargets: { turnSerial: state.turnSerial!, targets },
+          side: "runner",
+          kind: "select_cards",
+          prompt: "Bis zu fünf Karten wählen: höchstens eine je Fort",
+          options: targets.map((slot) => ({
+            id: slot.optionId,
+            value: slot.optionId,
+            label: exposeInstalledCorpCardLabel(state, slot.cardId),
+            metadata: { targetServerId: slot.serverId, optionKind: slot.area },
+          })),
+          minSelections: 0,
+          maxSelections: Math.min(
+            5,
+            new Set(targets.map((slot) => slot.serverId)).size,
+          ),
+          visibility: "private_to_side",
+          stateVersion: state.stateVersion + 1,
+        };
+      const payload = {
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "scoped_exposure_choose_distinct_forts",
+        sourceCardId,
+        sourceDefinitionId,
+        ...(targets.length
+          ? {}
+          : { scopedFortExposureResolved: true, revealedCount: 0 }),
+      };
+      legalAction.payload = { ...legalAction.payload, ...payload };
+      return { publicPayload: payload };
+    }
+    if (scope === "all_ice_single_fort") {
+      state.pendingChoice = {
+        choiceId: `scoped_exposure_choose_ice_fort_${state.stateVersion + 1}`,
+        source: "scoped_exposure.choose_ice_fort",
+        sourceCardInstanceId: sourceCardId,
+        sourceCardDefinitionId: sourceDefinitionId,
+        side: "runner",
+        kind: "select_option",
+        prompt: "Ein Fort wählen und alle seine ICE exponieren",
+        presentationKey: "expose_fort",
+        options: state.corp.servers.map((server) => ({
+          id: `fort_${server.id}`,
+          value: server.id,
+          label: server.label,
+          metadata: { amount: server.ice.length, targetServerId: server.id },
+        })),
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: state.stateVersion + 1,
+        visibility: "private_to_side",
+      };
+      return {
+        publicPayload: {
+          hiddenZoneBarrier: true,
+          hiddenZoneAction: "scoped_exposure_choose_fort",
+          sourceCardId,
+          sourceDefinitionId,
+        },
+      };
+    }
     if (scope === "single_data_fort") {
       const options = dataFortSelectionOptions(state);
       if (options.length <= 1)
@@ -720,6 +905,107 @@ export function createCorpZoneRuntimeHosts(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
+    if (choice?.source === "scoped_exposure.choose_one_per_fort") {
+      const ids = deps.selectedChoiceIds(playerAction.selectedChoices);
+      const receipt = choice.scopedExposureTargets;
+      const sourceCardId = choice.sourceCardInstanceId,
+        sourceDefinitionId = choice.sourceCardDefinitionId;
+      if (
+        !receipt ||
+        !sourceCardId ||
+        sourceDefinitionId === undefined ||
+        receipt.turnSerial !== state.turnSerial ||
+        !state.runnerTurnRunHistory?.current?.includes("archives") ||
+        choice.stateVersion !== state.stateVersion ||
+        legalAction.side !== "runner" ||
+        state.cardInstances[sourceCardId]?.definitionId !==
+          sourceDefinitionId ||
+        state.cardInstances[sourceCardId]?.zone.zone !== "heap" ||
+        state.pendingScopedExposure ||
+        ids.length > 5 ||
+        ids.length !== new Set(ids).size ||
+        ids.some((id) => !choice.options.some((o) => o.id === id))
+      )
+        throw Error("scoped_exposure_distinct_forts_selection_invalid");
+      const remaining = ids.map((id) => {
+        const target = receipt.targets.find((item) => item.optionId === id);
+        const slot =
+          target && installedCorpCardServerContext(state, target.cardId);
+        const card = target && state.cardInstances[target.cardId];
+        if (
+          !target ||
+          !slot ||
+          !card ||
+          card.faceup ||
+          card.rezzed ||
+          card.publiclyKnownInstallation ||
+          slot.server.id !== target.serverId ||
+          slot.area !== target.area ||
+          slot.index !== target.index
+        )
+          throw Error("scoped_exposure_target_slot_changed");
+        return {
+          cardId: target.cardId,
+          serverId: target.serverId,
+          area: target.area,
+          index: target.index,
+        };
+      });
+      if (
+        new Set(remaining.map((target) => target.serverId)).size !==
+        remaining.length
+      )
+        throw Error("scoped_exposure_distinct_forts_requires_one_per_fort");
+      delete state.pendingChoice;
+      state.pendingScopedExposure = {
+        sourceCardId,
+        sourceDefinitionId,
+        revealed: [],
+        remaining,
+      };
+      advanceScopedExposure(state, legalAction);
+      return;
+    }
+    if (choice?.source === "scoped_exposure.choose_ice_fort") {
+      const [picked, ...rest] = deps.selectedChoiceIds(
+        playerAction.selectedChoices,
+      );
+      const option = choice.options.find((o) => o.id === picked);
+      const server = state.corp.servers.find(
+        (fort) =>
+          fort.id === option?.metadata?.targetServerId &&
+          option?.value === fort.id,
+      );
+      const sourceCardId = choice.sourceCardInstanceId,
+        sourceDefinitionId = choice.sourceCardDefinitionId;
+      if (
+        !server ||
+        rest.length ||
+        !sourceCardId ||
+        sourceDefinitionId === undefined ||
+        choice.stateVersion !== state.stateVersion ||
+        legalAction.side !== "runner" ||
+        state.cardInstances[sourceCardId]?.definitionId !==
+          sourceDefinitionId ||
+        state.cardInstances[sourceCardId]?.zone.zone !== "heap" ||
+        state.pendingScopedExposure
+      )
+        throw Error("scoped_exposure_fort_choice_invalid");
+      delete state.pendingChoice;
+      state.pendingScopedExposure = {
+        sourceCardId,
+        sourceDefinitionId,
+        revealed: [],
+        remaining: server.ice.map((cardId, index) => ({
+          cardId,
+          index,
+          serverId: server.id,
+          area: "ice",
+        })),
+      };
+      advanceScopedExposure(state, legalAction);
+      return;
+    }
     if (choice?.source.startsWith("p3_36.expose_installed_cards_review:")) {
       const [
         ,
@@ -1056,6 +1342,7 @@ export function createCorpZoneRuntimeHosts(
         ...(legalAction.payload ?? {}),
         exposePreventionDecision: "pass",
       };
+      advanceScopedExposure(state, legalAction);
       return;
     }
     const option = choice.options.find(
@@ -1130,6 +1417,10 @@ export function createCorpZoneRuntimeHosts(
       paidCredits: cost,
       corpCreditsAfter: state.corp.credits,
     };
+    if (state.pendingScopedExposure?.current === targetCardId) {
+      delete state.pendingScopedExposure.current;
+      advanceScopedExposure(state, legalAction);
+    }
   }
 
   function outermostIceExposures(

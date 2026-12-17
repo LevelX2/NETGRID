@@ -1,3 +1,4 @@
+import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
 import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,
@@ -228,6 +229,51 @@ export function pushActivatedCardImplementationActionsForTiming(
         );
       continue;
     }
+    const damageControl = ability.effects.find(
+      (effect) =>
+        effect.kind === "runner_choose_public_virus_counter" ||
+        effect.kind === "corp_install_hq_in_sequence",
+    );
+    if (damageControl) {
+      if (side !== "corp" || ability.effects.length !== 1)
+        throw Error("damage_control_activation_projection_invalid");
+      const payload = activatedAbilityPayload(
+        sourceCardId,
+        ability,
+        binding,
+        state,
+      );
+      const option =
+        damageControl.kind === "runner_choose_public_virus_counter"
+          ? {
+              damageControlMinCounterImpact: Math.min(
+                ...singleVirusCounterTargets(state).map(
+                  (target) =>
+                    2 +
+                    target.mandatoryDrawReduction * 3 +
+                    (target.type === "pipe" ? 5 : 0),
+                ),
+              ),
+            }
+          : damageControl.sameFortThenRoll
+            ? { localCorpInstallThenDie: true }
+            : { damageControlInstallCount: damageControl.count };
+      actions.push(
+        createBoundAction(
+          damageControl.kind === "runner_choose_public_virus_counter"
+            ? "Runner einen Virusmarker wählen lassen"
+            : damageControl.sameFortThenRoll
+              ? "In diesem Fort installieren und würfeln"
+              : "Drei Karten installieren",
+          {
+            ...payload,
+            ...option,
+            cardImplementationEffectKind: damageControl.kind,
+          },
+        ),
+      );
+      continue;
+    }
     const breakerCounter = activatedRunnerIcebreakerCounterEffect(ability);
     if (breakerCounter) {
       if (side !== "runner")
@@ -303,11 +349,53 @@ export function pushActivatedCardImplementationActionsForTiming(
       }
       continue;
     }
-    if (installedCardSacrificeCost(ability)) {
+    const sacrifice = installedCardSacrificeCost(ability);
+    if (sacrifice) {
       for (const sacrificeCardId of installedCardSacrificeTargets(
         state,
         sourceCardId,
+        sacrifice.scope,
       )) {
+        if (sacrifice.scope === "runner_rig_resource") {
+          const pass = ability.effects.some(
+            (effect) => effect.kind === "pass_current_encountered_ice",
+          );
+          const targetIceId = pass ? state.run?.encounteredIceId : undefined;
+          if (pass && !targetIceId)
+            throw Error("resource_sacrifice_pass_ice_missing");
+          const resource = deps.definitionFor(state, sacrificeCardId);
+          const position =
+            state.runner.rig.resources.indexOf(sacrificeCardId) + 1;
+          const action = createBoundAction(
+            `${definition.title}: ${resource.title} #${position} trashen`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              sacrificeCardId,
+              targetCardId: sacrificeCardId,
+              targetDefinitionId: resource.id,
+              targetResourcePosition: position,
+              sourceDefinitionId: definition.id,
+              ...(targetIceId
+                ? {
+                    cardImplementationEffectKind:
+                      "pass_current_encountered_ice",
+                    targetIceId,
+                    targetIceDefinitionId: deps.definitionFor(
+                      state,
+                      targetIceId,
+                    ).id,
+                  }
+                : {}),
+            },
+          );
+          action.costs = activatedAbilityLegalActionCosts(
+            ability,
+            sourceCardId,
+            sacrificeCardId,
+          );
+          actions.push(action);
+          continue;
+        }
         const card = state.cardInstances[sacrificeCardId]!;
         const zone = card.zone;
         const server = state.corp.servers.find(
@@ -513,6 +601,30 @@ export function pushActivatedCardImplementationActionsForTiming(
             }),
           );
         }
+      }
+      continue;
+    }
+    if (
+      ability.effects.some(
+        (effect) => effect.kind === "expose_concealed_runner_resource",
+      )
+    ) {
+      if (side !== "corp" || ability.timing !== "corp_main")
+        throw Error("concealed_runner_resource_expose_timing_invalid");
+      for (const { slot, position } of concealedRunnerResourceExposureSlots(
+        state,
+      )) {
+        actions.push(
+          createBoundAction(
+            `${definition.title}: Verborgene Ressource ${position + 1} exponieren`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              cardImplementationEffectKind: "expose_concealed_runner_resource",
+              hiddenRunnerResource: true,
+              hiddenResourceSlotId: slot,
+            },
+          ),
+        );
       }
       continue;
     }

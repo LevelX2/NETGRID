@@ -428,6 +428,18 @@ export function sanitizeVisibleCardWithOptions(
     instanceId: card.instanceId,
     ...(stealQuote ? { effectiveStealCostQuote: { ...stealQuote } } : {}),
     known: card.known,
+    ...(card.known && card.orderedHostedPrograms
+      ? {
+          orderedHostedPrograms: card.orderedHostedPrograms.map(
+            ({ instanceId, definitionId, title, inPlay }) => ({
+              instanceId,
+              definitionId,
+              title,
+              inPlay,
+            }),
+          ),
+        }
+      : {}),
     ...(card.title !== undefined ? { title: card.title } : {}),
     ...(card.definitionId !== undefined
       ? { definitionId: card.definitionId }
@@ -479,6 +491,13 @@ export function sanitizeVisibleCardWithOptions(
     ...(card.rezCost !== undefined ? { rezCost: card.rezCost } : {}),
     ...(card.baseLink !== undefined ? { baseLink: card.baseLink } : {}),
     ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
+    ...(card.known &&
+    card.type === "ice" &&
+    card.rezzed === false &&
+    card.temporaryTurnRezLocked === true
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(card.faceup !== undefined ? { faceup: card.faceup } : {}),
     ...(card.maintenance === true ? { maintenance: true as const } : {}),
     ...(card.advancementCounters !== undefined
@@ -555,6 +574,7 @@ export function sanitizeVisibleCardWithOptions(
         }
       : {}),
     ...(card.hostedOn !== undefined ? { hostedOn: card.hostedOn } : {}),
+    ...(card.known && card.deckHost?.capacity === 2 && [card.deckHost.activeDeckCount, card.deckHost.parkedDeckCount].every((n) => Number.isSafeInteger(n) && n >= 0) && card.deckHost.activeDeckCount <= 1 && card.deckHost.activeDeckCount + card.deckHost.parkedDeckCount <= 2 ? { deckHost: { ...card.deckHost } } : {}),
     ...(card.currentTraceIceRezQuotes && card.known && card.owner === "corp"
       ? {
           currentTraceIceRezQuotes: card.currentTraceIceRezQuotes.map((q) => ({

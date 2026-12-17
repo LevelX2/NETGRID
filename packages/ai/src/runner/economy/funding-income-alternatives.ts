@@ -70,6 +70,26 @@ function currentPureIncome(
 ):
   | { clickCost: number; creditCost: number; netLiquidCreditGain: number }
   | undefined {
+  const action = input.legalActions.find(
+    (entry) => entry.actionId === candidate.actionId,
+  );
+  const heapSource = input.playerView.own.heapOrArchives.at(-1);
+  const grant = input.playerView.own.rig?.find(
+    (card) =>
+      card.instanceId === action?.payload?.runnerHeapTopPlayGrantSourceId &&
+      card.known &&
+      card.faceup &&
+      !card.maintenance &&
+      card.definitionId === action?.payload?.runnerHeapTopPlayGrantDefinitionId,
+  );
+  const fromHeap =
+    grant?.definitionId !== undefined &&
+    planningCardByDefinitionId(grant.definitionId)?.engine
+      .runnerPlayTopOfHeap !== undefined &&
+    !!heapSource?.known &&
+    heapSource.instanceId === action?.source &&
+    heapSource.definitionId === candidate.sourceDefinitionId &&
+    heapSource.controller === "runner";
   const projection = candidate.economyProjection;
   if (
     candidate.actionType !== "play_event" ||
@@ -84,26 +104,24 @@ function currentPureIncome(
     projection.source !== "legal_action_payload" ||
     projection.confidence !== "high" ||
     projection.cardsDrawn !== 0 ||
-    projection.cardsConsumed !== 1 ||
-    projection.netHandDelta !== -1 ||
+    projection.cardsConsumed !== (fromHeap ? 0 : 1) ||
+    projection.netHandDelta !== (fromHeap ? 0 : -1) ||
     projection.clickCost !== candidate.costProfile.clickCost ||
     projection.creditCost !== (candidate.costProfile.creditCost ?? 0)
   )
     return;
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
   if (
     action?.type !== "play_event" ||
     action.side !== "runner" ||
     action.expiresAtStateVersion !== input.playerView.stateVersion ||
     action.source !== candidate.sourceCardInstanceId ||
-    !input.playerView.own.gripOrHq.some(
-      (card) =>
-        card.instanceId === action.source &&
-        card.definitionId === candidate.sourceDefinitionId &&
-        card.controller === "runner",
-    )
+    (!fromHeap &&
+      !input.playerView.own.gripOrHq.some(
+        (card) =>
+          card.instanceId === action.source &&
+          card.definitionId === candidate.sourceDefinitionId &&
+          card.controller === "runner",
+      ))
   )
     return;
   const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
@@ -115,7 +133,9 @@ function currentPureIncome(
     abilities[0].effects.length === 0 ||
     !abilities[0].effects.every(
       (effect) =>
-        effect.kind === "gain_credits" && effect.recipient === "controller",
+        (effect.kind === "gain_credits" && effect.recipient === "controller") ||
+        (effect.kind === "gain_runner_credits_per_last_corp_score" &&
+          effect.visibility === "public"),
     )
   )
     return;

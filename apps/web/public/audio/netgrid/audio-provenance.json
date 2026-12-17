@@ -21,6 +21,24 @@
   "selection": "Variant #1 of each generation was selected as the coherent provisional default. Unselected variants remain at the provider and are not stored in the repository.",
   "assets": [
     {
+      "cueKey": "menu-music",
+      "filename": "beyond-the-firewall.ogg",
+      "generatedAt": "2026-12-17",
+      "provider": "Local NETGRID synthesis",
+      "product": "Beyond the Firewall",
+      "model": null,
+      "accountTier": null,
+      "licenseBasis": {
+        "source": "Original procedural synthesis without samples or third-party recordings.",
+        "providerTerms": "ElevenLabs terms and attribution do not apply to this asset."
+      },
+      "originalExport": "WAV, 48 kHz, 24-bit PCM, stereo",
+      "technicalPostProcessing": "Opus at 192 kb/s in Ogg, full loop without trimming.",
+      "finalDurationSeconds": 48,
+      "channels": 2,
+      "sha256": "f92961895d0078d96f708bafba6f2e0de64430ce43210fe51fae1722ecc2c2c9"
+    },
+    {
       "cueKey": "match-start",
       "filename": "match/match-start.wav",
       "prompt": "Three-second cinematic science-fiction game logo sting. Deep controlled sub-bass pulse, reversed glass harmonic, granular encrypted-data shimmer, mysterious minor tonality, rising virtual-network energy and one precise final impact. Dark, elegant, spatial and technological. No vocals, no drums, no retro arcade sounds, no chiptune, no alarm, no long reverb tail.",

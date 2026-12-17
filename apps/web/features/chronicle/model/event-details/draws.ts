@@ -278,7 +278,12 @@ export function drawAndInstallDetail(
     const credits = n("operationRdTrashCredits");
     if (count === undefined || credits === undefined)
       throw Error("chronicle_rd_trash_income_unbound");
-    return say("operationRdTrashIncome", { count, credits });
+    return say(
+      count > 0 && n("archiveServiceTrashCount") === count
+        ? "operationRdTrashIncomeService"
+        : "operationRdTrashIncome",
+      { count, credits },
+    );
   }
   if (s("hiddenZoneAction") === "corp_draw_then_order_hq_on_rd") {
     const { say } = facts;
@@ -297,26 +302,38 @@ export function drawAndInstallDetail(
   const departures = (facts.event.publicPayload.resolvedEffects ?? []).filter(
     (effect) =>
       effect.kind === "trash_card" &&
-      effect.reason === "another_runner_installation_left_play" &&
+      (effect.reason === "another_runner_installation_left_play" ||
+        effect.reason === "another_runner_resource_left_play") &&
       effect.visibility === "public",
   );
   if (departures.length) {
     const lines = departures.map((effect) => {
       const source = name(effect.sourceDefinitionId);
       const target = name(effect.cardDefinitionId);
-      if (!source || !target)
+      if (
+        !target ||
+        (!source && effect.reason !== "another_runner_resource_left_play")
+      )
         throw Error("chronicle_runner_departure_trash_unbound");
       return {
         source,
         target,
-        line: t("details.runnerDepartureTrashedHardware", { source, target }),
+        line: source
+          ? t("details.runnerDepartureTrashedHardware", { source, target })
+          : t("details.runnerHiddenResourceDepartureTrash", { target }),
       };
     });
     return {
       title: lines.map((row) => row.line).join(" "),
       category: "card",
       visibility: "public",
-      chips: [...new Set(lines.flatMap((row) => [row.source, row.target]))],
+      chips: [
+        ...new Set(
+          lines.flatMap((row) =>
+            row.source ? [row.source, row.target] : [row.target],
+          ),
+        ),
+      ],
       ...(departures[0]!.cardDefinitionId !== undefined
         ? { cardDefinitionId: departures[0]!.cardDefinitionId }
         : {}),

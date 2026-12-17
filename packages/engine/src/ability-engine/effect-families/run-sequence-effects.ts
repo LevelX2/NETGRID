@@ -16,56 +16,6 @@ export function executeRunSequenceEffect(
   } = runtime;
 
   switch (effect.kind) {
-    case "install_corp_root_from_faceup_archives": {
-      if (
-        effect.installPayment !== "normal" ||
-        effect.optionalRez !== "normal" ||
-        effect.allowedTypes.join(",") !== "asset,upgrade" ||
-        effect.visibility !== "private_to_side" ||
-        !context.installCorpRootFromFaceupArchives
-      )
-        throw new Error(
-          "ARCHIVES_INSTALL_EFFECT: Der normale Installationsvertrag fehlt.",
-        );
-      const result = context.installCorpRootFromFaceupArchives();
-      mergePublicPayload(publicPayload, result.publicPayload);
-      return true;
-    }
-    case "start_runner_hardware_install_bundle": {
-      assertPublicVisibility(effect.kind, effect.visibility);
-      if (!context.startRunnerHardwareInstallBundle)
-        throw Error("RUNNER_HARDWARE_INSTALL_BUNDLE_CONTEXT_MISSING");
-      context.startRunnerHardwareInstallBundle(
-        effect.limit,
-        effect.singleInstallDiscount,
-      );
-      return true;
-    }
-    case "start_runner_program_install_action_bundle": {
-      assertPublicVisibility(
-        "start_runner_program_install_action_bundle",
-        effect.visibility,
-      );
-      if (
-        effect.actionCount !== 5 ||
-        effect.temporaryCredit !== 1 ||
-        effect.allowedActionKind !== "install_program" ||
-        effect.mayStopEarly !== true
-      )
-        throw new Error(
-          "start_runner_program_install_action_bundle supports only the Valu-Pak profile.",
-        );
-      if (!context.startRunnerProgramInstallActionBundle)
-        throw new Error(
-          "start_runner_program_install_action_bundle requires a restricted-action context.",
-        );
-      const result = context.startRunnerProgramInstallActionBundle(
-        effect.actionCount,
-        effect.temporaryCredit,
-      );
-      mergePublicPayload(publicPayload, result.publicPayload);
-      return true;
-    }
     case "make_run": {
       assertPublicVisibility("make_run", effect.visibility);
       if (!context.startRun)
@@ -142,7 +92,12 @@ export function executeRunSequenceEffect(
           repayment.unpreventableMeatDamage < 0)
       )
         throw Error("run_credit_repayment_contract_invalid");
+      if (effect.successfulRunArchiveService && (serverId !== "archives" ||
+        effect.target.kind !== "central_server" || effect.accessServerOverride ||
+        effect.successfulRunAccessReplacement || effect.successfulRunServerOverride))
+        throw Error("archive_service_run_contract_invalid");
       const runResult = context.startRun(serverId, {
+        ...(effect.successfulRunArchiveService ? { successfulRunArchiveService:effect.successfulRunArchiveService } : {}),
         ...(repayment ? { runnerCreditRepaymentAtRunEnd: repayment } : {}),
         ...(effect.ignoreApSubroutinesAndNetCoreDamage
           ? { ignoreApSubroutinesAndNetCoreDamage: true as const }

@@ -45,9 +45,46 @@ export function damagePreventionOption({
   creditLabel,
   cardTitle,
   tagLabel,
+  cardPresentationsById,
+  normalizedLocale,
 }: OptionContext): string | undefined {
   const kind = metadata?.optionKind;
   const amount = Number(metadata?.amount ?? 1);
+  if (kind === "buy_through_tag_avoidance") {
+    const credits = Number(metadata?.creditCost ?? 0);
+    return amount === 0
+      ? actionPresentationText(locale, "choiceTagShieldPass")
+      : actionPresentationText(locale, "choiceTagShieldPay", {
+          credits,
+          creditUnit: creditLabel(credits),
+          amount,
+          tags: tagLabel(amount),
+        });
+  }
+  if (
+    metadata?.damagePreventionTapsSource &&
+    metadata.damagePreventionCostSourceDefinitionId !== undefined &&
+    metadata.targetDefinitionId !== undefined &&
+    metadata.damagePreventionCostTargetPosition !== undefined
+  )
+    return actionPresentationText(
+      locale,
+      "choiceConnectionNetDamagePrevention",
+      {
+        source: requirePublicCardTitle(
+          metadata.damagePreventionCostSourceDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+        target: requirePublicCardTitle(
+          metadata.targetDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+        position: metadata.damagePreventionCostTargetPosition,
+        amount,
+      },
+    );
   if (kind === "allow_meat_damage") {
     const creditCost = Number(metadata?.creditCost ?? 0);
     return actionPresentationText(locale, "choiceAllowMeatDamage", {

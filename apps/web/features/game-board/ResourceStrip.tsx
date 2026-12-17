@@ -1,6 +1,14 @@
 "use client";
 
-import { Award, Brain, Goal, PanelTopClose, PanelTopOpen } from "lucide-react";
+import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
+import {
+  Award,
+  Brain,
+  Goal,
+  LockKeyhole,
+  PanelTopClose,
+  PanelTopOpen,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CSSProperties, ReactNode, Ref } from "react";
@@ -59,11 +67,15 @@ export function ActiveMatchResourceStrip({
         side={opponent}
         credits={view.opponent.credits}
         agendaPoints={view.opponent.agendaPoints}
+        agendaWinBlocked={
+          opponent === "runner" && view.runnerAgendaWinBlocked === true
+        }
         agendaPointsToWin={agendaPointsToWin}
         tags={opponent === "runner" ? view.opponent.tags : 0}
         runQuota={
           opponent === "runner" ? view.opponent.runnerRunQuota : undefined
         }
+        cyberPsychosis={opponent === "runner" ? view.opponent.runnerCyberPsychosis?.markers : undefined}
         coreDamage={opponent === "runner" ? (view.opponent.coreDamage ?? 0) : 0}
       />
       <div
@@ -92,9 +104,13 @@ export function ActiveMatchResourceStrip({
         side={view.side}
         credits={view.own.credits}
         agendaPoints={view.own.agendaPoints}
+        agendaWinBlocked={
+          view.side === "runner" && view.runnerAgendaWinBlocked === true
+        }
         agendaPointsToWin={agendaPointsToWin}
         tags={view.side === "runner" ? view.own.tags : 0}
         runQuota={view.side === "runner" ? view.own.runnerRunQuota : undefined}
+        cyberPsychosis={view.side === "runner" ? view.own.runnerCyberPsychosis?.markers : undefined}
         coreDamage={view.side === "runner" ? (view.own.coreDamage ?? 0) : 0}
       />
     </section>
@@ -107,30 +123,36 @@ function CompactResourceSide({
   credits,
   agendaPoints,
   agendaPointsToWin,
+  agendaWinBlocked,
   tags,
   coreDamage,
   runQuota,
+  cyberPsychosis,
 }: {
   label: string;
   side: Side;
   credits: number;
   agendaPoints: number;
   agendaPointsToWin: number;
+  agendaWinBlocked: boolean;
   tags: number;
   coreDamage: number;
   runQuota: VisibleRunnerRunQuota | undefined;
+  cyberPsychosis: number | undefined;
 }) {
   const t = useTranslations("Board.resources");
   return (
     <div
       className={`resourceStripSide side-${side}`}
-      aria-label={t("sideAria", {
-        label,
-        side: t(`side.${side}`),
-        credits,
-        points: agendaPoints,
-        target: agendaPointsToWin,
-      })}
+      aria-label={
+        t("sideAria", {
+          label,
+          side: t(`side.${side}`),
+          credits,
+          points: agendaPoints,
+          target: agendaPointsToWin,
+        }) + (agendaWinBlocked ? ` · ${t("runnerAgendaWinBlocked")}` : "")
+      }
     >
       <span className="resourceStripSideLabel">
         {label} · {t(`side.${side}`)}
@@ -142,8 +164,15 @@ function CompactResourceSide({
         />
         <strong>{credits}</strong>
       </span>
-      <span className="resourceStripMetric">
-        <AgendaIcon size={13} />
+      <span
+        className="resourceStripMetric"
+        title={agendaWinBlocked ? t("runnerAgendaWinBlocked") : undefined}
+      >
+        {agendaWinBlocked ? (
+          <LockKeyhole size={13} aria-label={t("runnerAgendaWinBlocked")} />
+        ) : (
+          <AgendaIcon size={13} />
+        )}
         <strong>
           {agendaPoints}/{agendaPointsToWin}
         </strong>
@@ -159,6 +188,7 @@ function CompactResourceSide({
         </span>
       ) : null}
       <RunnerRunQuotaBadge status={runQuota} />
+      <RunnerCyberPsychosisBadge markers={cyberPsychosis} />
       {coreDamage > 0 ? (
         <span
           className="resourceStripMetric quiet"
@@ -367,6 +397,7 @@ export function Stat({
 export function ScoreAreaStat({
   points,
   target,
+  winBlocked = false,
   open,
   highlighted,
   interactive,
@@ -374,6 +405,7 @@ export function ScoreAreaStat({
 }: {
   points: number | undefined;
   target: number;
+  winBlocked?: boolean;
   open: boolean;
   highlighted: boolean;
   interactive: boolean;
@@ -381,12 +413,15 @@ export function ScoreAreaStat({
 }) {
   const t = useTranslations("Board.resources");
   const toggleLabel = open ? t("hideAgendas") : t("showAgendas");
-  const agendaHelpText = t("agendaHelp");
+  const agendaHelpText = winBlocked
+    ? t("runnerAgendaWinBlocked")
+    : t("agendaHelp");
   const { playerBars } = useBoardLayout();
   const value = points === undefined ? undefined : `${points} / ${target}`;
   const progress =
     playerBars && points !== undefined ? (
       <span className="agendaProgress" aria-hidden="true">
+        {winBlocked ? <LockKeyhole size={13} /> : null}
         {points}
         <span className="agendaBoxes">
           {Array.from({ length: target }, (_, index) => (
@@ -402,7 +437,9 @@ export function ScoreAreaStat({
         <Stat
           resource="agenda"
           value={value}
-          icon={<AgendaIcon size={14} />}
+          icon={
+            winBlocked ? <LockKeyhole size={14} /> : <AgendaIcon size={14} />
+          }
           helpText={agendaHelpText}
           testId="agenda-points-stat"
         >

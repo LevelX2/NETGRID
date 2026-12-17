@@ -1,3 +1,6 @@
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -6,6 +9,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 import { definitionFor } from "../state/card-server-lookup";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { trashTemporaryEncounterIce } from "./successful-run-followups";
 
 export const STRENGTH_BOUND_STEALTH_TRASH = "paid_strength_bound_stealth_trash";
@@ -14,6 +18,7 @@ function currentFacts(state: GameState, source: CardInstanceId) {
   const iceId = run?.encounteredIceId;
   if (
     !iceId ||
+    !runnerMayTrashCorpCards(state) ||
     run.phase !== "encounter_ice" ||
     state.timingPoint !== "run.encounter_ice" ||
     state.activeSide !== "runner" ||
@@ -33,6 +38,7 @@ function currentFacts(state: GameState, source: CardInstanceId) {
     !temporary &&
     (!target?.rezzed ||
       !target.faceup ||
+      runnerTrashBlockedInFort(state, iceId) ||
       state.corp.servers.find((s) => s.id === run.attackedServerId)?.ice[
         run.position.iceIndex
       ] !== iceId)
@@ -152,6 +158,23 @@ export function resolveStrengthBoundStealthTrash(
   callbacks.trashRunner(id, action);
   if (!state.runner.heap.includes(id))
     throw Error("strength_bound_stealth_trash_cost_not_paid");
+  if (
+    openInstalledIceTrashAttempt(
+      state,
+      action,
+      f.iceId,
+      f.breaker.id,
+      "continue_encounter",
+      [],
+      undefined,
+      f.temporary,
+    ) ||
+    queueDamageControlIceTrash(state, f.iceId, action, undefined, {
+      temporary: f.temporary,
+      continueEncounterAfterTrash: true,
+    })
+  )
+    return true;
   if (f.temporary) {
     if (
       !trashTemporaryEncounterIce(

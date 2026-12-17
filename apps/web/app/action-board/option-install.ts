@@ -346,7 +346,11 @@ export function securityPurgeTargetsOption({
             );
     const variant = metadata.optionKind ?? "fixed";
     const amount = Number(variant.split(":")[1]);
-    if (variant.startsWith("x_strength:") && Number.isFinite(amount))
+    if (
+      (variant.startsWith("x_strength:") ||
+        variant.startsWith("x_counters:")) &&
+      Number.isFinite(amount)
+    )
       return actionPresentationText(locale, "choiceInstallIceAtServerWithX", {
         server,
         amount,

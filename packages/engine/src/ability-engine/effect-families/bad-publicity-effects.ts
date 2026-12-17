@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import type { CardEffectFamilyInput } from "./family-runtime";
 
 export function executeBadPublicityEffect(
@@ -14,6 +15,16 @@ export function executeBadPublicityEffect(
   } = input;
 
   switch (effect.kind) {
+    case "trade_bad_publicity": {
+      runtime.assertPublicVisibility(effect.kind, effect.visibility);
+      if (!context.startBadPublicityTrade)
+        throw Error("bad_publicity_trade_owner_missing");
+      runtime.mergePublicPayload(
+        publicPayload,
+        context.startBadPublicityTrade(effect.mode).publicPayload,
+      );
+      return true;
+    }
     case "add_bad_publicity": {
       runtime.assertPositiveIntegerAmount("add_bad_publicity", effect.amount);
       runtime.assertPublicVisibility("add_bad_publicity", effect.visibility);
@@ -23,7 +34,11 @@ export function executeBadPublicityEffect(
           "add_bad_publicity sourceVisibility must be public or redacted.",
         );
       const before = state.corp.badPublicity;
-      state.corp.badPublicity += effect.amount;
+      const source = sourceVisibility === "public" ? context.sourceDefinitionId : undefined;
+      if (context.controller === "runner") {
+        if (addRunnerCausedBadPublicity(state, effect.amount, source) === 0)
+          return true;
+      } else state.corp.badPublicity += effect.amount;
       publicPayload.badPublicityAdded =
         Number(publicPayload.badPublicityAdded ?? 0) + effect.amount;
       if (typeof publicPayload.corpBadPublicityBefore !== "number")
@@ -72,7 +87,13 @@ export function executeBadPublicityEffect(
           : 0;
       const amount = effect.baseAmount + additional;
       const before = state.corp.badPublicity;
-      state.corp.badPublicity += amount;
+      if (context.controller === "runner") {
+        if (addRunnerCausedBadPublicity(state, amount, context.sourceDefinitionId) === 0) {
+          publicPayload.frameUpBaseBadPublicity = effect.baseAmount;
+          publicPayload.frameUpAdditionalBadPublicity = additional;
+          return true;
+        }
+      } else state.corp.badPublicity += amount;
       publicPayload.badPublicityAdded =
         Number(publicPayload.badPublicityAdded ?? 0) + amount;
       publicPayload.frameUpBaseBadPublicity = effect.baseAmount;

@@ -23,12 +23,14 @@ export function takeRunnerDepartureJournal(
 export function runnerInstallationType(
   state: GameState,
   id: CardInstanceId,
-): "program" | "hardware" | undefined {
+): "program" | "hardware" | "resource" | undefined {
   return state.runner.rig.programs.includes(id)
     ? "program"
     : state.runner.rig.hardware.includes(id)
       ? "hardware"
-      : undefined;
+      : state.runner.rig.resources.includes(id)
+        ? "resource"
+        : undefined;
 }
 
 export function noteRunnerInstallationDeparture(
@@ -36,12 +38,33 @@ export function noteRunnerInstallationDeparture(
   id: CardInstanceId,
 ) {
   const journal = journals.get(state);
-  if (!journal || !state.runner.rig.hardware.length) return;
+  if (
+    !journal ||
+    !(state.runner.rig.hardware.length || state.runner.rig.resources.length)
+  )
+    return;
   const departedType = runnerInstallationType(state, id);
   const departed = state.cardInstances[id];
-  if (!departedType || departed?.controller !== "runner" || !departed.faceup)
+  if (
+    !departedType ||
+    departed?.controller !== "runner" ||
+    (!departed.faceup && departedType !== "resource")
+  )
     return;
-  for (const watcherId of state.runner.rig.hardware) {
+  if (
+    departed.faceup &&
+    !departed.maintenance &&
+    cardImplementationForDefinitionId(departed.definitionId)
+      ?.lifecycle?.on_own_runner_installation_departure_damage
+  ) {
+    const rows = (state.pendingRunnerOwnDepartureDamage ??= []);
+    if (!rows.some((row) => row.sourceCardId === id))
+      rows.push({ sourceCardId: id, sourceDefinitionId: departed.definitionId, nextPacket: 0 });
+  }
+  for (const watcherId of [
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ]) {
     const watcher = state.cardInstances[watcherId];
     if (
       watcherId === id ||
@@ -60,6 +83,7 @@ export function noteRunnerInstallationDeparture(
       departedId: id,
       departedDefinitionId: departed.definitionId,
       departedType,
+      ...(!departed.faceup ? { departedWasHidden: true } : {}),
     });
   }
 }

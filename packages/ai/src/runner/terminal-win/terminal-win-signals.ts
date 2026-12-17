@@ -11,6 +11,7 @@ export function runnerImmediateAgendaPointTerminalWinSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerTerminalWinSignal[] {
+  if (input.playerView.runnerAgendaWinBlocked) return [];
   return candidates.flatMap((candidate) => {
     const agendaPointAmount = runnerImmediateAgendaPointGain(candidate, input);
     if (

@@ -1,3 +1,4 @@
+import { aubreyRunPairIsWorthPaying } from "../../runner/run-window/aubrey-run-pair";
 import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
 import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
 import { territorySearchFacts } from "../../actions/territory-search-facts";
@@ -210,6 +211,15 @@ export function runnerActionDispositions(
       evidenceCode,
     });
   };
+  for (const action of input.legalActions) {
+    if (action.payload?.runnerAbility === "bank_strength_marker_central_run")
+      add(action.actionId, "runner.pressure_central", "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying");
+    if (action.payload?.runnerAbility === "bank_resource_sacrifice_remote_run")
+      add(action.actionId, "runner.contest_remote", "runner_can_bind_resource_sacrifice_to_actual_remote_run_instead_of_prepaying");
+    if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run" &&
+      !domain.centralPressure.some((s) => s.preparationActionIds?.includes(action.actionId)))
+      add(action.actionId, "runner.pressure_central", "runner_hardware_sacrifice_has_no_proven_conversion");
+  }
   addRunnerCoverageMemoryDispositions(domain, add);
   const remoteIncomePreparation = new Set(
     domain.remoteContests.flatMap((s) =>
@@ -320,6 +330,13 @@ export function runnerActionDispositions(
     turnKey(input),
   );
   for (const candidate of candidates) {
+    if (candidate.actionType === "end_turn") {
+      const offer = input.legalActions.find(a => a.actionId === candidate.actionId);
+      if (offer?.payload?.runnerEndRunPairAction === "begin" && !aubreyRunPairIsWorthPaying(input, offer)) {
+        add(candidate.actionId, "runner.resource_lifecycle", "runner_end_run_pair_not_worth_credit_and_future_actions");
+        continue;
+      }
+    }
     if (
       applyRunnerCoverageCandidateDisposition(
         {
@@ -467,6 +484,11 @@ export function runnerActionDispositions(
     );
     if (
       unconcreteDevelopment &&
+      candidate.actionId !== domain.defense.negotiatedInitiatorActionId &&
+      candidate.actionId !== domain.defense.agendaScoreLicenseInstallActionId &&
+      candidate.actionId !== domain.defense.scoreBonusInstallActionId &&
+      candidate.actionId !== domain.defense.trashShieldInstallActionId &&
+      candidate.actionId !== domain.defense.ripCounterShieldInstallActionId &&
       !cardDevelopmentOwnsActionRoute &&
       !delegatedFundingActionIds.has(candidate.actionId) &&
       !coverageOwnedActionIds.has(candidate.actionId) &&
@@ -920,6 +942,21 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
+    ...(domain.defense.trashShieldInstallActionId
+      ? [domain.defense.trashShieldInstallActionId]
+      : []),
+    ...(domain.defense.ripCounterShieldInstallActionId
+      ? [domain.defense.ripCounterShieldInstallActionId]
+      : []),
+    ...(domain.defense.scoreBonusInstallActionId
+      ? [domain.defense.scoreBonusInstallActionId]
+      : []),
+    ...(domain.defense.agendaScoreLicenseInstallActionId
+      ? [domain.defense.agendaScoreLicenseInstallActionId]
+      : []),
+    ...(domain.defense.negotiatedInitiatorActionId
+      ? [domain.defense.negotiatedInitiatorActionId]
+      : []),
     ...admittedCampaignPreparationActionIds,
     ...runnerDefenseCurrentHeadActionIds({
       input,

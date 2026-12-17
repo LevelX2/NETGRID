@@ -517,6 +517,7 @@ export function prepareRunnerDomain(
         candidates,
         (request) =>
           runnerExactFundingRouteContract(input, candidates, request),
+        runTargets,
       );
       const installedAgendaScores = runnerInstalledAgendaScoreSignals(
         input,

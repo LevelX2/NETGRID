@@ -83,6 +83,108 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run") {
+    const target = action.payload.targetDefinitionId;
+    const hardware = publicCardTitle(typeof target === "number" ? target : undefined,
+      cardPresentationsById, locale);
+    return actionPresentationText(locale, "actionBankHardwareTrashRun", {
+      hardware: hardware ?? actionPresentationText(locale, "actionHardwareCostTarget"),
+    });
+  }
+  if (action.payload?.runnerAbility === "spend_hardware_trash_restricted_run") {
+    const server = serverTargetIdForAction(action);
+    if (server) return actionPresentationText(locale, "actionSpendHardwareTrashRun", {
+      server: localizedServerDisplayLabel(server, locale),
+    });
+  }
+  if (action.payload?.mandatoryRunOnlyAction===true) {
+    const target=serverTargetIdForAction(action);
+    const id=action.payload.mandatoryRunSourceDefinitionId;
+    const source=publicCardTitle(typeof id==="number"?id:undefined,cardPresentationsById,locale);
+    if(target&&source)
+      return actionPresentationText(locale,"actionMandatoryRunOnly",{source,server:localizedServerDisplayLabel(target,locale)});
+  }
+  if (action.payload?.selectiveVirusRemovalMode === "turn_start")
+    return actionPresentationText(locale,"actionSelectiveVirusAtTurnStart");
+  if (action.type === "trigger_ability" &&
+      (action.payload?.criticalPathMode === "click" || action.payload?.criticalPathMode === "credits"))
+    return actionPresentationText(locale,
+      action.payload.criticalPathMode === "click" ? "actionCriticalPathClick" : "actionCriticalPathCredits");
+
+  if (action.payload?.runnerTitleRecall === true) {
+    const { runnerTitleRecallTargetDefinitionId, runnerTitleRecallCopyCount } = action.payload;
+    const target = publicCardTitle(
+      typeof runnerTitleRecallTargetDefinitionId === "number" ? runnerTitleRecallTargetDefinitionId : undefined,
+      cardPresentationsById,
+      locale,
+    );
+    if (target && typeof runnerTitleRecallCopyCount === "number")
+      return actionPresentationText(locale, "actionRunnerTitleRecall", { target, count: runnerTitleRecallCopyCount });
+  }
+  if (action.payload?.installedArchivesRecovery === true)
+    return actionPresentationText(
+      locale,
+      action.payload.installedArchivesRecoveryTargetType === "upgrade"
+        ? "actionRecoverUpgradeFromArchives"
+        : "actionRecoverIceFromArchives",
+    );
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.corpRootSupportMode === "install"
+  )
+    return actionPresentationText(locale, "actionRootSupportInstall");
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.corpRootSupportMode === "move"
+  ) {
+    const {
+      targetDefinitionId,
+      targetTitle,
+      fromServerId,
+      targetRootPosition,
+    } = action.payload;
+    const destination = serverTargetIdForAction(action);
+    if (
+      typeof fromServerId === "string" &&
+      destination &&
+      typeof targetRootPosition === "number"
+    ) {
+      const card =
+        publicCardTitle(
+          typeof targetDefinitionId === "number"
+            ? targetDefinitionId
+            : undefined,
+          cardPresentationsById,
+          locale,
+        ) ?? (typeof targetTitle === "string" ? targetTitle : undefined);
+      if (card)
+        return actionPresentationText(locale, "actionRootSupportMove", {
+          card,
+          from: localizedServerDisplayLabel(fromServerId, locale),
+          to: localizedServerDisplayLabel(destination, locale),
+          position: targetRootPosition,
+        });
+    }
+  }
+  if (
+    action.type === "install_card" &&
+    action.payload?.runnerHardwareInstallReservePayment === true
+  ) {
+    const amount = action.payload.runnerInstallPaymentHostedCredits;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("hardware_install_reserve_payment_label_unbound");
+    return actionPresentationText(
+      locale,
+      amount
+        ? "actionInstallHardwareWithBits"
+        : "actionInstallHardwareWithoutBits",
+      { amount },
+    );
+  }
   if (
     action.type === "install_card" &&
     action.payload?.runnerDeckInstallPayment === true
@@ -188,6 +290,20 @@ export function actionButtonLabel(
       remaining,
     });
   }
+  if (action.payload?.runnerAbility === "bank_stored_access_trash_run")
+    return actionPresentationText(locale,"actionStoredAccessTrashBank");
+  if (action.payload?.runnerAbility === "shuffle_grip_and_redraw")
+    return actionPresentationText(locale,"actionStoredAccessTrashRedraw");
+  if (action.payload?.runnerAbility === "spend_stored_access_trash_run") {
+    const server=serverTargetIdForAction(action);
+    if (server) return actionPresentationText(locale,"actionStoredAccessTrashRun",{server:localizedServerDisplayLabel(server,locale)});
+  }
+  if (typeof action.payload?.storedAccessTrashOfferSourceDefinitionId === "number")
+    return actionPresentationText(locale,"actionStoredAccessTrashCurrent");
+  if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme")
+    return actionPresentationText(locale,"actionDistinctFortProgramme");
+  if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme_forfeit")
+    return actionPresentationText(locale,"actionDistinctFortProgrammeForfeit");
   if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
     const language = locale === "de" ? "de" : "en";
     const cost = publicCardTitle(
@@ -228,7 +344,8 @@ export function actionButtonLabel(
       {},
     );
   }
-  if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter") {
+  if (action.payload?.runnerAbility === "remove_icebreaker_rip_counter" ||
+      action.payload?.runnerAbility === "remove_program_murphy_counter") {
     const id = action.payload.sourceDefinitionId;
     const target =
       publicCardTitle(
@@ -240,7 +357,8 @@ export function actionButtonLabel(
         ? action.payload.sourceTitle
         : undefined);
     if (!target) throw Error("rip_removal_target_title_missing");
-    return actionPresentationText(locale, "actionRemoveRipCounter", { target });
+    return actionPresentationText(locale, action.payload.runnerAbility === "remove_program_murphy_counter"
+      ? "actionRemoveMurphyCounter" : "actionRemoveRipCounter", { target });
   }
   if (action.payload?.requiredInstallRun === "start") {
     const server = serverTargetIdForAction(action);
