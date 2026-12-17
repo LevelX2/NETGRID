@@ -32,7 +32,8 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
     !c.options.some(
       (option) =>
         option.metadata?.maintenanceSourceCardId !== undefined ||
-        option.metadata?.tagAvoidanceDrawAmount !== undefined,
+        option.metadata?.tagAvoidanceDrawAmount !== undefined ||
+        option.metadata?.damagePreventionTapsSource === true,
     )
   )
     return false;

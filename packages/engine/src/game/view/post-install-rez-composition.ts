@@ -141,6 +141,7 @@ const FAMILIES = {
   runnerProgramSwap: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",
+  automaticTagAvoidance: "local",
   tagPreventionSources: "local",
   trashPreventionSources: "local",
   successfulRunFollowups: "local",

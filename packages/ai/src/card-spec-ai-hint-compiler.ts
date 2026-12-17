@@ -148,6 +148,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "selfStealCosts",
   "successfulRunFollowups",
   "tagPreventionSources",
+  "automaticTagAvoidance",
   "trashPreventionSources",
   "unique",
   "uniqueDirectLongtail",

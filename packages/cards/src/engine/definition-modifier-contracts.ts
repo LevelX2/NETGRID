@@ -586,6 +586,12 @@ export type CardInstallAdditionalCostImplementation = {
   amount: number;
 };
 
+export type CardAutomaticTagAvoidanceImplementation = {
+  kind: "automatic_tag_avoidance";
+  corpCostPerTag: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
   /** A public, free per-turn shield applies before optional prevention. */
@@ -632,6 +638,9 @@ export type CardDamagePreventionSourceImplementation = {
       }
     | {
         kind: "tap_source";
+      }
+    | {
+        kind: "trash_connection_and_tap_source";
       }
     | {
         kind: "credit_and_tap_source";

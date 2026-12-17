@@ -838,6 +838,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePreventTrashWithCard: "{card}: prevent {amount} trash effect(s)",
   choiceIncreaseDamageWithCard: "{card}: increase damage by {amount}",
   choiceDoNotPrevent: "Do not prevent",
+  choicePromptTagShield:
+    "The Corp can bypass {card}. Each tag it lets through is paid for separately.",
+  choiceTagShieldPass: "Avoid all tags (0 credits)",
+  choiceTagShieldPay: "Pay {credits} {creditUnit}: let {amount} {tags} through",
+  choiceConnectionNetDamagePrevention:
+    "Tap {source} and trash {target} (resource {position}): prevent {amount} net damage",
   choiceAllowMeatDamage:
     "Pay {creditsAmount} {credits}: allow {damageAmount} meat damage",
   choiceUseCard: "Use {card}",
@@ -1752,6 +1758,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventTrashWithCard: "{card}: {amount} Trash-Effekt(e) verhindern",
   choiceIncreaseDamageWithCard: "{card}: Schaden um {amount} erhöhen",
   choiceDoNotPrevent: "Nicht verhindern",
+  choicePromptTagShield:
+    "Die Korp kann die Vermeidung durch {card} umgehen. Für jedes durchgelassene Tag zahlt sie separat.",
+  choiceTagShieldPass: "Alle Tags vermeiden (0 Credits)",
+  choiceTagShieldPay:
+    "{credits} {creditUnit} zahlen: {amount} {tags} durchlassen",
+  choiceConnectionNetDamagePrevention:
+    "{source} tappen und {target} (Ressource {position}) trashen: {amount} Netzwerkschaden verhindern",
   choiceAllowMeatDamage:
     "{creditsAmount} {credits} zahlen: {damageAmount} Fleischschaden durchlassen",
   choiceUseCard: "{card} nutzen",
@@ -2688,6 +2701,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : empêcher {amount} effet(s) d’effacement",
   choiceIncreaseDamageWithCard: "{card} : augmenter les dégâts de {amount}",
   choiceDoNotPrevent: "Ne pas prévenir",
+  choicePromptTagShield:
+    "La Corpo peut contourner {card}. Chaque tag non évité est payé séparément.",
+  choiceTagShieldPass: "Éviter tous les tags (0 crédit)",
+  choiceTagShieldPay:
+    "Payer {credits} {creditUnit} : laisser passer {amount} {tags}",
+  choiceConnectionNetDamagePrevention:
+    "Engager {source} et détruire {target} (ressource {position}) : prévenir {amount} dégâts réseau",
   choiceAllowMeatDamage:
     "Payer {creditsAmount} {credits} : laisser passer {damageAmount} dégâts physiques",
   choiceUseCard: "Utiliser {card}",

@@ -399,7 +399,11 @@ export function deriveRoles(
     )
       for (const role of ["ambush", "tag_punishment"]) roles.add(role);
     if (engine.hardwareDeck === true) roles.add("deck");
-    if (engine.tagPreventionSources !== undefined) roles.add("tag_prevention");
+    if (
+      engine.tagPreventionSources !== undefined ||
+      engine.automaticTagAvoidance !== undefined
+    )
+      roles.add("tag_prevention");
     if (engine.damagePreventionSources !== undefined)
       roles.add("damage_prevention");
     for (const subroutine of engine.printedSubroutines ?? []) {

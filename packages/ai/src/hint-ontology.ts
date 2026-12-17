@@ -312,6 +312,7 @@ export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_runner_trashed_node_last_turn",
   "requires_runner_installed_resource_last_turn",
   "requires_installed_resource",
+  "requires_installed_connection",
   "requires_installed_hardware",
   "requires_grip_card",
   "requires_stack_search",

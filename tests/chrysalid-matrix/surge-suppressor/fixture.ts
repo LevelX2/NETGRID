@@ -48,12 +48,21 @@ export function surgeState(
     installed?: boolean;
     corp?: boolean;
     grip?: number;
+    sidecar?: boolean;
   } = {},
 ) {
   let state = createGameAfterSetup({
     seed: "surge-r012",
     corpDeck,
-    runnerDeck: surgeRunnerDeck,
+    runnerDeck: options.sidecar
+      ? {
+          ...surgeRunnerDeck,
+          cards: [
+            ...surgeRunnerDeck.cards,
+            ...[1054, 382].map((id) => ({ id, quantity: 1 })),
+          ],
+        }
+      : surgeRunnerDeck,
   });
   state = apply(
     state,

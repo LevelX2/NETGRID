@@ -1325,6 +1325,26 @@ export function deriveGenericTypedHintOverlay(
     });
     overlay.functionSignals.push("defense.damage_prevention");
   }
+  if (engine.automaticTagAvoidance) {
+    overlay.effects.push({
+      kind: "tag_prevention",
+      scope: "runner",
+      timing: "prevention_window",
+      resource: "tags",
+      target: "avoid_tags_unless_corp_pays",
+      repeatable: true,
+    });
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "corp",
+      timing: "prevention_window",
+      resource: "credits",
+      target: "bypass_automatic_avoidance_per_tag",
+      amount: engine.automaticTagAvoidance.corpCostPerTag,
+      repeatable: true,
+    });
+    overlay.functionSignals.push("defense.tag_prevention");
+  }
   for (const source of engine.tagPreventionSources ?? []) {
     if (source.kind !== "avoid_tag" || source.amount !== 1)
       throw new Error(

@@ -15,6 +15,7 @@ export function quoteRunnerTagReceipt(
   amount: number,
   source: string,
   credits = state.runner.credits,
+  issuer: "corp" | "runner" = "corp",
 ) {
   const prefix = cloneGameStateForAction(state);
   delete prefix.pendingChoice;
@@ -26,6 +27,7 @@ export function quoteRunnerTagReceipt(
       structuredClone(action),
       amount,
       source,
+      issuer,
     ),
   );
   if (

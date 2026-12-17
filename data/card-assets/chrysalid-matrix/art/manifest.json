@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 36,
+  "setRevision": 37,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -55,7 +55,8 @@
     "chrysalid_matrix_cm-c037",
     "chrysalid_matrix_cm-r033",
     "chrysalid_matrix_cm-c014",
-    "chrysalid_matrix_cm-r012"
+    "chrysalid_matrix_cm-r012",
+    "chrysalid_matrix_cm-r017"
   ],
   "assets": [
     {
@@ -847,6 +848,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "ONE full-bleed 16:9 horizontal original illustration, hardware of a fictional 1996 cyberpunk future, artwork only. A big palm-sized cracked egg-white ceramic capacitor traps a thin vermilion pulse inside its visible mica seam while a physically attached analog hourglass has just tipped, warm sand dribbling. The capacitor's unmistakable ribbed chunky silhouette, glowing interior and tipping glass form one connected device in the center apparently squeezed by the lens, rather than a row of gadgets; no hands or portrait. Use vintage airbrush product cutaway with precise softened graphite edges, hard navy outer shell and intense vermilion only where the stored pulse is visible. Off-center close macro with strange extreme foreshortening and stark local luminous contrast. Keep those key details in x29–71%, y32–75%, well away from upper 22% and outer flanks that the 676×528 crop may lose. Top edge continues a natural dark-blue workshop with looming massive terminal geometry and coiled unlabelled wires, no empty stripe. No readable text, diagrams, measuring values, schematic labels, logo, signage, modern hologram, cost coin, watermark or frame. Invent the scene."
+    },
+    {
+      "id": "cm-r017",
+      "cardId": "card:cm-r017",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r017",
+      "title": {
+        "de": "TENEBRUM™ Beiwagen",
+        "en": "TENEBRUM™ Sidecar"
+      },
+      "file": "chrysalid_matrix_cm-r017.png",
+      "sha256": "b1e8490255adcb2f1246765c4499a3d3072d29753951c3764b9b3e39b37d3059",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original horizontal 16:9 card illustration only, about a modular detachable sidecar bolted to a luggable retro cyberdeck in an alley workshop, as imagined in a 1996 zine. Hard rule: A recognizable bulky gray cyberdeck occupies one side of the central space and a smaller oblong separate sidecar occupies the other; two sturdy side-by-side mounting lugs, a fist-sized over-center latch and a short thick orange armored umbilical clearly join them. Both cases and attachment stay together inside central x26–74%, y31–77%, with definitive late-1990s rounded-corner portable word-processor design, heavy blank CRT glass and molded vents, no generic briefcase or motorcycle wheel. Front lower-quarter forced perspective, tilted wet asphalt below, background cable tray and the workshop entrance carry to the upper edge far above the lower center action, naturally, without a dark band or anything essential in upper 22%. Colored marker gadget illustration on warm paper with vigorous graphite thumbnail strokes and solvent marker halos; charcoal slate shaded with muddy cool gray, taped vivid orange and tiny worn turquoise details, not clean vector or photoreal. Composition retains the actions on the card's 676×528 picture-only cover crop. No writing not even fake notes, digits, logo, banners, border, UI, watermark, signature or existing artwork copy.\n\nNative ImageGen outpaint prompt used for the selected original PNG: Outpaint this original graphite-and-marker cyberpunk gadget illustration on both sides to one true widescreen 16:9 landscape canvas (around 1672 by 941 pixels). Preserve the central big CRT cyberdeck with unlettered keys, smaller rounded sidecar, connected hinge and curved orange umbilical exactly as the primary story. Preserve its composition and natural upper space above the two objects. Extend the timeworn concrete alley and the makers' wood/metal workshop along both edges, not empty mats. The two objects and their attachment remain wholly within the central two-thirds of the wide art. Full-bleed mid-1990s zine-style colored marker, no logos, writing, borders, values, watermark or UI. Single untouched original ImageGen output."
     }
   ]
 }

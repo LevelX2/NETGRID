@@ -4,6 +4,22 @@ export function applyPublicDamageContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  for (const key of [
+    "tagShieldWindowDefinitionId",
+    "tagShieldCostPerTag",
+    "tagShieldDefinitionId",
+    "tagShieldIncoming",
+    "tagShieldPassed",
+    "tagShieldAvoided",
+    "tagShieldCreditsPaid",
+    "damagePreventionCostSourceDefinitionId",
+    "damagePreventionCostTargetDefinitionId",
+    "damagePreventionCostTargetPosition",
+    "damagePreventionCostPrevented",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
   const passive = legalAction.payload?.automaticDamagePrevention;
   if (typeof passive === "string") context.automaticDamagePrevention = passive;
   if (legalAction.payload?.damageResolved === true) {

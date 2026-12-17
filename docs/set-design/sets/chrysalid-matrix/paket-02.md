@@ -98,6 +98,8 @@ Gegenversuch erkannt und rückgängig gemacht.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-C014 | 1014 | `chrysalid_matrix_cm-c014` | Abteilung für glaubhafte Dementis / Department of Plausible Deniability | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c014.png) |
+| CM-R012 | 1049 | `chrysalid_matrix_cm-r012` | Überspannungsschutz / Surge Suppressor | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r012.png) |
+| CM-R017 | 1054 | `chrysalid_matrix_cm-r017` | TENEBRUM™ Beiwagen / TENEBRUM™ Sidecar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r017.png) |
 
 CM-C014: Bei normalem Rez werden 3 Credits berechnet. Beim siebten
 drohenden, vom Runner verursachten Publicity-Punkt bezahlt die Korp
@@ -107,3 +109,16 @@ Verzicht gewinnt der Runner. Die native KI führt mit 2 Credits die
 korrigierte Folge aus und verzichtet bei 1 Credit. Das separate
 Archivangebot wirkt nur auf Upgrades und enthüllt das gewählte Upgrade;
 sein Preis ist 1 Aktion und 1 Credit.
+
+CM-R012: Verhinderbarer Netzschaden der Korp wird erst nach regulärer
+Prävention gestundet. Jede Quelle bleibt zugeordnet; am selben Zugende
+wird jeweils genau einmal ein verhinderbarer Runner-Schaden ausgelöst.
+Kernschaden und unverhinderbarer Netzschaden werden nicht gestundet.
+
+CM-R017: Die automatische Tagvermeidung lässt einen Korp-Tag nur bei
+tatsächlicher Gegenzahlung passieren. Für Netzschaden muss dieselbe
+nicht getappte Hardware gebunden und die ausdrücklich gewählte
+installierte Connection geopfert werden. Aus 3 Netzschaden werden nach
+dem bezahlten Schutz 2 verhinderte plus 1 gestundeter Punkt; bei später
+Zahlung im Rückzahlungsfenster bleibt genau 1 Punkt, der nicht erneut
+gestundet wird.
