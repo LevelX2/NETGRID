@@ -1,3 +1,4 @@
+import { lastCorpTurnScoring } from "./recent-corp-agenda-score";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -62,6 +63,12 @@ it("cancels the extra points from Project Babylon before comparing the victory t
   const pay = applyChoice(offered, "runner", `interrupt:${f.source}`);
   const pass = applyChoice(offered, "runner", "pass");
   expect(agendaPoints(pass, "corp")).toBeGreaterThan(agendaPoints(pay, "corp"));
+  for (const result of [pay, pass]) {
+    const nextTurn = { ...result, turnSerial: (result.turnSerial ?? 0) + 1 };
+    expect(lastCorpTurnScoring(nextTurn).points).toBe(
+      agendaPoints(result, "corp") - agendaPoints(f.state, "corp"),
+    );
+  }
   expect(pass.winner).toBe("corp");
   expect(pay.winner ?? null).toBeNull();
 });
