@@ -187,7 +187,10 @@ if (mode === "run") {
         if (p.error || p.status !== 0)
           result = {
             status: "worker-blocked",
-            reason: p.error?.code ?? p.signal ?? p.status,
+            reason:
+              (p.error as NodeJS.ErrnoException | undefined)?.code ??
+              p.signal ??
+              p.status,
             elapsedMs: performance.now() - started,
           };
         else {

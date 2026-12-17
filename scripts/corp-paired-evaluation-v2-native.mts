@@ -298,7 +298,7 @@ function describe(
       | null
     >;
     actions: Action[];
-    turnNumbers: number[];
+    turnNumbers: (number | undefined)[];
     scoreIndices: number[];
   },
   index: number,

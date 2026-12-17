@@ -50,7 +50,7 @@ test("policy values and equal-command intent are separate from neutral proof", (
 });
 test("rejects order, commands, RNG, inputs, rejected offers and unbound intent", () => {
   const corruptions: ((b: Evidence) => void)[] = [
-    (b) => b.receipts[0]![1]!.options.reverse(),
+    (b) => (b.receipts[0]![1]!.options as unknown as unknown[]).reverse(),
     (b) => {
       b.actions[0]!.randomness = "wrong";
     },
