@@ -1,4 +1,4 @@
-import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { runnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
@@ -104,7 +104,7 @@ export function buildRunnerAccessActions(
   host: RunnerAccessActionHost,
 ): RunnerAccessActionBuildResult {
   const base = buildOrdinaryRunnerAccessActions(host);
-  if (!runnerMayTrashCorpCards(host.state))
+  if (!runnerMayTrashAccessedCorpCards(host.state))
     return {
       ...base,
       legalActions: base.legalActions.filter(
@@ -600,7 +600,7 @@ export function quoteUnscorableAgendaTrash(host: RunnerAccessActionHost) {
   const state = host.state;
   const run = state.run;
   const targetId = run?.accessedCardId;
-  if (!run || !targetId || runnerTrashBlockedInFort(state, targetId) || isCurrentAccessFromArchives(host, run)) return;
+  if (!run || !targetId || !runnerMayTrashAccessedCorpCards(state) || runnerTrashBlockedInFort(state, targetId) || isCurrentAccessFromArchives(host, run)) return;
   const definition = host.cards.definitionFor(targetId);
   if (definition.type !== "agenda") return;
   const replacement = agendaAccessReplacementForDefinition(definition);
@@ -740,7 +740,7 @@ export function canFreeTrashCurrentAccessCard(
 ): boolean {
   if (run.accessedCardId && runnerTrashBlockedInFort(host.state, run.accessedCardId)) return false;
   return (
-    runnerMayTrashCorpCards(host.state) &&
+    runnerMayTrashAccessedCorpCards(host.state) &&
     (currentCyberpunkBreachTrash(host.state) !== undefined ||
       freeTrashAccessSourceForCurrentAccessCard(host, run, definition).enabled)
   );
@@ -770,7 +770,7 @@ export function freeTrashAccessSourceForContext(
     allowedZones: readonly string[];
   },
 ): AccessTrashCounterSource {
-  if (!runnerMayTrashCorpCards(state)) return { enabled: false };
+  if (!runnerMayTrashAccessedCorpCards(state)) return { enabled: false };
   const { zone: currentZone, serverId: accessServerId, allowedZones } = context;
   if (
     (currentZone === "rd" || currentZone === "hq") &&

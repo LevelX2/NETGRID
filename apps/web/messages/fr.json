@@ -3099,6 +3099,7 @@
       "iceTrashProtectionPrevented": "{source} a payé {credits} crédits et empêché la destruction de {target}.",
       "iceTrashProtectionTrashed": "La Corpo a laissé {cause} détruire {target}.",
       "iceTrashProtectionRezzedThenTrashed": "{source} activée pour {credits} crédits. {cause} a détruit {target}.",
+      "mandatoryRunOnlyReceipt": "Action de piratage obligatoire de {source} utilisée.",
       "selectiveVirusRemovalStart": "{source} : {credits} crédits payés avant la pioche obligatoire, sans action. Choisissez jusqu’à deux marqueurs Virus.",
       "selectiveVirusRemovalMain": "{source} : {credits} crédits et une action dépensés. Choisissez jusqu’à deux marqueurs Virus.",
       "selectiveVirusRemovalComplete": "{source} : {count} marqueurs Virus retirés.",

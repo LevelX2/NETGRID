@@ -412,6 +412,16 @@ export type CardBreakAbilityUseCostModifierImplementation = {
 /** An absolute prohibition on direct Runner trash of Corp-owned cards. */
 export type CardRunnerCorpTrashProhibition = {
   kind: "runner_corp_trash_prohibition";
+  accessOnly?: true;
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  side: "runner";
+  visibility: "public";
+};
+
+/** Once each Runner turn, a compulsory but otherwise normal run action. */
+export type CardRunnerMandatoryRunAction = {
+  kind: "runner_mandatory_run_action";
   activeWhile: "installed";
   sourceZone: "runner_installed";
   side: "runner";

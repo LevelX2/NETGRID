@@ -8,6 +8,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "selectiveVirusRemovalMode",
   "selectiveVirusDrawRelief",
   "selectiveVirusRemovalPressure",
+  "mandatoryRunOnlyAction",
   "runnerTitleRecall",
   "runnerTitleRecallTargetDefinitionId",
   "runnerTitleRecallCopyCount",

@@ -83,6 +83,13 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.mandatoryRunOnlyAction===true) {
+    const target=serverTargetIdForAction(action);
+    const id=action.payload.mandatoryRunSourceDefinitionId;
+    const source=publicCardTitle(typeof id==="number"?id:undefined,cardPresentationsById,locale);
+    if(target&&source)
+      return actionPresentationText(locale,"actionMandatoryRunOnly",{source,server:localizedServerDisplayLabel(target,locale)});
+  }
   if (action.payload?.selectiveVirusRemovalMode === "turn_start")
     return actionPresentationText(locale,"actionSelectiveVirusAtTurnStart");
   if (action.type === "trigger_ability" &&

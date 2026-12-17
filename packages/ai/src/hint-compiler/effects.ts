@@ -127,6 +127,10 @@ export function deriveHintEffects(
       },
     );
   }
+  if(engine.modifiers?.some(m=>m.kind==="runner_mandatory_run_action"))
+    countertraceEffects.push({kind:"extra_action",scope:"runner",timing:"start_of_turn",resource:"actions",amount:1,target:"mandatory_run_only_action",repeatable:true});
+  if(engine.modifiers?.some(m=>m.kind==="runner_corp_trash_prohibition"&&m.accessOnly===true))
+    countertraceEffects.push({kind:"global_modifier",scope:"runner",timing:"during_run",target:"cannot_trash_corp_cards_actually_accessed",repeatable:true});
   if (engine.corpUtility?.kind === "selective_virus_counter_removal") {
     const rule=engine.corpUtility;
     countertraceEffects.push(

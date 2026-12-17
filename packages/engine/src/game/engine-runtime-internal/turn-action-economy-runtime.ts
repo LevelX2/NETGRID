@@ -1,5 +1,6 @@
 import type { RandomPurposeCode } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -75,6 +76,15 @@ export function consumeRunnerFutureActionDebt(
     if (sourceConsumed <= 0) continue;
     pending -= sourceConsumed;
     consumed += sourceConsumed;
+    usedRunOnlySources.add(sourceCardId);
+  }
+  // The Classic forgoing-actions ruling lets purpose-restricted actions
+  // fulfill mandatory action debt, without turning them into normal clicks.
+  for (const sourceCardId of unusedMandatoryRunnerRunSources(state)) {
+    if (pending <= 0) break;
+    if (usedRunOnlySources.has(sourceCardId)) continue;
+    pending -= 1;
+    consumed += 1;
     usedRunOnlySources.add(sourceCardId);
   }
   flags.runOnlyActionUsedSourceIdsThisTurn = [...usedRunOnlySources].sort();
