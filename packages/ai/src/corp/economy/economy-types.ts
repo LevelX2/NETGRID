@@ -146,6 +146,7 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
       | "unsuccessful_run"
       | "repeatable_action_income"
       | "immediate_on_rez"
+      | "renewable_counter_on_rez"
       | "hosted_start_reserve"
       | "hosted_credit_bank_cycle"
       | "hosted_credit_bank_investment"
@@ -216,7 +217,7 @@ export type CorpEconomyImmediateOperationSignal = CorpEconomySignalBase & {
     grossLiquidCreditGain: number;
     netLiquidCreditGain: number;
     cardsDrawn: number;
-    cardsConsumed: 1;
+    cardsConsumed: 0 | 1;
     netHandDelta: number;
     payoutMode: "fixed";
     reliability: "guaranteed";
@@ -258,6 +259,7 @@ export type CorpEconomyVisibleCardWithdrawalSignal = CorpEconomySignalBase & {
     payoutSource:
       | "hosted_credit_pool"
       | "advancement_counter_cashout"
+      | "renewable_source_counter"
       | "repeatable_action_income"
       | "fixed_source_cashout";
     hostedCreditTakeMode?: "up_to_amount_if_available" | "all";

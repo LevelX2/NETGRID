@@ -1,5 +1,9 @@
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
-import type { CardDefinition, CardInstanceId } from "@netgrid/shared";
+import type {
+  CardDefinition,
+  CardInstanceId,
+  GameState,
+} from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
 import {
@@ -7,6 +11,25 @@ import {
   buildRunnerProgramInstallAction,
   buildRunnerResourceInstallAction,
 } from "./runner-install-actions";
+
+function addGripFixture(
+  state: GameState,
+  cardId: CardInstanceId,
+  definitionId: number,
+) {
+  state.runner.grip.push(cardId);
+  state.cardInstances[cardId] = {
+    instanceId: cardId,
+    definitionId,
+    owner: "runner",
+    controller: "runner",
+    zone: { side: "runner", zone: "grip" },
+    faceup: true,
+    rezzed: true,
+    advancementCounters: 0,
+    strengthModifier: 0,
+  };
+}
 
 function runnerCardDefinition(
   id: number | string,
@@ -34,6 +57,7 @@ describe("runner install main actions", () => {
       setupMode: "completed",
     });
     const cardId = "runner_program_test" as CardInstanceId;
+    addGripFixture(state, cardId, syntheticCardDefinitionId(cardId));
 
     expect(
       buildRunnerProgramInstallAction(
@@ -59,10 +83,12 @@ describe("runner install main actions", () => {
       seed: "arch-6-runner-resource-install-credit-quote",
       setupMode: "completed",
     });
+    const cardId = "loan-instance" as CardInstanceId;
+    addGripFixture(game, cardId, 380);
     expect(
       buildRunnerResourceInstallAction(
         game,
-        "loan-instance" as never,
+        cardId,
         runnerCardDefinition(380, "resource", "Credit Exchange", 0),
       ).payload,
     ).toMatchObject({
@@ -77,6 +103,7 @@ describe("runner install main actions", () => {
       setupMode: "completed",
     });
     const cardId = "runner_hardware_test" as CardInstanceId;
+    addGripFixture(state, cardId, syntheticCardDefinitionId(cardId));
 
     expect(
       buildRunnerHardwareInstallAction(
@@ -103,6 +130,7 @@ describe("runner install main actions", () => {
       setupMode: "completed",
     });
     const cardId = "runner_resource_test" as CardInstanceId;
+    addGripFixture(state, cardId, syntheticCardDefinitionId(cardId));
 
     expect(
       buildRunnerResourceInstallAction(

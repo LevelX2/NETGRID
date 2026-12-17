@@ -35,6 +35,7 @@ export type BreachStateHost = {
 export type AccessQueueEntryBuild = {
   cardInstanceId: CardInstanceId;
   zone: AccessQueueZone;
+  serverId?: "hq" | "rd";
 };
 
 export type AccessCountPayload = Partial<AccessProgress> & {
@@ -57,11 +58,12 @@ export function buildBreachState(
   return {
     breachId: `${run.runId}.breach`,
     serverId: server.id,
+    ...(run.centralPileShunt ? { pileServerId: run.centralPileShunt.to } : {}),
     accessMode: queue.length > 1 ? "multi" : "single",
     queue: queue.map((entry, index) => ({
       entryId: `${run.runId}.breach.${index}`,
       cardInstanceId: entry.cardInstanceId,
-      serverId: server.id,
+      serverId: entry.serverId ?? server.id,
       zone: entry.zone,
       status: "pending",
       hiddenInfo: isBreachEntryHidden(host, entry.cardInstanceId),
@@ -87,38 +89,21 @@ export function accessQueueEntries(
           : ++contents <= limit.maximum,
       )
     : server.root;
-  if (server.id === "rd")
+  if (server.id === "rd" || server.id === "hq") {
+    const pile = run.centralPileShunt?.to ?? server.id;
+    const bonus = server.id === "hq" ? runnerHqAccessBonus(host) : 0;
+    const count = remainingStoredAccessCount(run, pile, accessCount + bonus);
+    const pileCards = pile === "rd"
+      ? host.state.corp.rd.slice(0, count)
+      : randomHqAccessQueue(host, run.runId, count);
     return [
       ...root
-        .filter(
-          (cardInstanceId) =>
-            host.cards.definitionFor(cardInstanceId).type === "upgrade",
-        )
-        .map((cardInstanceId) => ({
-          cardInstanceId,
-          zone: "remote_root" as const,
-        })),
-      ...host.state.corp.rd
-        .slice(0, remainingStoredAccessCount(run, "rd", accessCount))
-        .map((cardInstanceId) => ({ cardInstanceId, zone: "rd" as const })),
-    ];
-  if (server.id === "hq") {
-    const bonus = runnerHqAccessBonus(host);
-    return [
-      ...root
-        .filter(
-          (cardInstanceId) =>
-            host.cards.definitionFor(cardInstanceId).type === "upgrade",
-        )
-        .map((cardInstanceId) => ({
-          cardInstanceId,
-          zone: "remote_root" as const,
-        })),
-      ...randomHqAccessQueue(
-        host,
-        run.runId,
-        remainingStoredAccessCount(run, "hq", accessCount + bonus),
-      ).map((cardInstanceId) => ({ cardInstanceId, zone: "hq" as const })),
+        .filter((cardInstanceId) => host.cards.definitionFor(cardInstanceId).type === "upgrade")
+        .map((cardInstanceId) => ({ cardInstanceId, zone: "remote_root" as const })),
+      ...pileCards.map((cardInstanceId) => ({
+        cardInstanceId, zone: pile,
+        ...(pile !== server.id ? { serverId: pile } : {}),
+      })),
     ];
   }
   if (server.id === "archives")

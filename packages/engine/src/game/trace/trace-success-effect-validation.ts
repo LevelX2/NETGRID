@@ -14,7 +14,8 @@ export function isSupportedTraceSuccessEffect(
       Number.isSafeInteger(effect.creditAmount) &&
       effect.creditAmount > 0
     );
-  if (effect.type === "none") return true;
+  if (effect.type === "none" || effect.type === "prevent_first_paid_break")
+    return true;
   if (effect.type === "add_counter") {
     return (
       Number.isInteger(effect.amount) &&

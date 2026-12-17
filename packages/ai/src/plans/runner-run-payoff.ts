@@ -1,9 +1,11 @@
+import { visibleRunCrewPayoutEstimate } from "../actions/visible-run-crew-payout";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../run-analysis/runner-run-target-types";
 import { visibleRunnerTraceThreatOnServer } from "../runner/visible-runner-threat";
 import {
   hasHardwareSearchOpportunity,
+  runnerBasicCentralAccessCoversStoredCards,
   runnerRunProjectionPreservesNormalAccess,
 } from "../actions/run-action-projection";
 import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/planning";
@@ -41,6 +43,159 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       evaluation.actionId === candidate.actionId &&
       evaluation.targetServerId === serverId,
   );
+  if (
+    route?.runActionProjection.runRepaymentFromOfferedEvent &&
+    route.runActionProjection.runRepayment
+  ) {
+    const advance = route.runActionProjection.runRepayment;
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    return (
+      input.playerView.own.gripOrHq.length > advance.meatDamage &&
+      route.pathPassability === "reachable" &&
+      route.routeQuote?.reachability === "guaranteed_access" &&
+      ordinary !== undefined &&
+      (ordinary.pathPassability !== "reachable" ||
+        ordinary.routeQuote?.reachability !== "guaranteed_access") &&
+      (route.accessPayoff === "agenda" || route.accessPayoff === "score_threat")
+    );
+  }
+  if (route?.runActionProjection.ignoreApSubroutinesAndNetCoreDamage) {
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    const protectedQuote = route.routeQuote;
+    const ordinaryQuote = ordinary?.routeQuote;
+    if (
+      !protectedQuote ||
+      !ordinaryQuote ||
+      protectedQuote.reachability !== "guaranteed_access" ||
+      route.pathPassability !== "reachable"
+    )
+      return false;
+    return (
+      ordinaryQuote.reachability !== "guaranteed_access" ||
+      (ordinary &&
+        route.pathCost < ordinary.pathCost &&
+        ordinary.pathCost - route.pathCost >= 2) ||
+      ordinaryQuote.effects.some(
+        (effect) =>
+          effect.kind === "damage" &&
+          (effect.amount ?? 0) > 0 &&
+          !protectedQuote.effects.some(
+            (other) =>
+              other.kind === "damage" &&
+              other.sourceDefinitionId === effect.sourceDefinitionId &&
+              (other.amount ?? 0) >= (effect.amount ?? 0),
+          ),
+      )
+    );
+  }
+  const activatedStrengthQuote = input.legalActions.find(
+    (action) =>
+      action.actionId === candidate.actionId &&
+      action.type === "activated_card_ability",
+  )?.runEncounterProjectionQuote;
+  if (
+    activatedStrengthQuote &&
+    (activatedStrengthQuote.encounterIceBaseStrengthZeroSubtype ||
+      (activatedStrengthQuote.encounterIceStrengthDelta ?? 0) < 0)
+  ) {
+    const ordinary = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route?.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    return !!(
+      route &&
+      ordinary &&
+      route.routeQuote?.reachability === "guaranteed_access" &&
+      route.pathPassability === "reachable" &&
+      (ordinary.routeQuote?.reachability !== "guaranteed_access" ||
+        route.creditsAfterRun > ordinary.creditsAfterRun)
+    );
+  }
+  if (route?.runActionProjection.accessReplacement === "successful_run_counter_sabotage")
+    return route.pathPassability === "reachable" && route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus";
+  const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
+  if (route && rezLockPosition !== undefined) {
+    const locked = server.ice[rezLockPosition - 1];
+    if (!locked || locked.rezzed || route.pathPassability !== "reachable")
+      return false;
+    const basic = runTargetEvaluations?.find(
+      (e) =>
+        e.targetServerId === serverId &&
+        e.accessServerId === route.accessServerId &&
+        e.runActionProjection.sourceKind === "basic_action",
+    );
+    // Denying rez is useful only if it changes a route the Corp could defend.
+    // A rezzed target is not derezzed and a safely free direct path dominates.
+    return (
+      basic !== undefined &&
+      basic.routeQuote?.reachability !== "guaranteed_access" &&
+      (route.routeQuote?.reachability === "guaranteed_access" ||
+        (basic.unknownUnrezzedIceCount ?? 0) >
+          (route.unknownUnrezzedIceCount ?? 0))
+    );
+  }
+  if (
+    route?.runActionProjection.accessReplacement ===
+    "reduce_fort_ice_strength_for_turn"
+  )
+    return (
+      serverId === "hq" &&
+      route.pathPassability === "reachable" &&
+      route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus"
+    );
+  if (
+    route?.runActionProjection.accessReplacement ===
+    "private_hq_operation_review"
+  )
+    return (
+      serverId === "hq" &&
+      route.pathPassability === "reachable" &&
+      route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus"
+    );
+  const crew = route?.runActionProjection.cyberpunkBreachProjection;
+  if (
+    route &&
+    crew &&
+    crew.server === serverId &&
+    (serverId === "hq" || serverId === "rd") &&
+    route.accessServerId === serverId &&
+    route.pathPassability === "reachable"
+  ) {
+    const stored =
+      serverId === "hq"
+        ? input.playerView.opponent.handCount
+        : input.playerView.opponent.deckCount;
+    return (
+      (crew.extraAccess > 0 &&
+        !runnerBasicCentralAccessCoversStoredCards(
+          input.playerView,
+          serverId,
+        )) ||
+      (crew.soloTrashes > 0 && (stored > 0 || server.root.length > 0))
+    );
+  }
+  if (
+    route &&
+    route.pathPassability === "reachable" &&
+    visibleRunCrewPayoutEstimate(input.playerView, route.runActionProjection) >
+      0
+  )
+    return true;
   if (route && hasHardwareSearchOpportunity(input, route.runActionProjection))
     return true;
   return (candidate.effectTargets ?? []).some((target) => {

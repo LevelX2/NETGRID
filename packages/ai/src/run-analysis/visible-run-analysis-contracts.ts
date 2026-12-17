@@ -106,6 +106,7 @@ export type BreakAssessment = {
   runStrengthGain?: number;
   postBreakStealthLosses?: Array<{
     amount: number;
+    fullDrain?: true;
     occurrences: number;
     trigger: "per_subroutine" | "per_ability_use";
     sourceMode: "single_stealth_card" | "any_stealth_cards";

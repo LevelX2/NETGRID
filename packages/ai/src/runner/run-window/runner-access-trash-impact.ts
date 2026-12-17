@@ -39,6 +39,38 @@ export function assessRunnerAccessTrashImpact(params: {
     trashAction,
     accessed,
   );
+  const p = trashAction.payload;
+  let creditedAfterActualTrash = 0;
+  if (p?.runnerTrashRewardOfferCredits !== undefined) {
+    const sources = (input.playerView.own.rig ?? []).flatMap((c) => {
+      if (
+        !c.known ||
+        c.controller !== "runner" ||
+        c.rezzed !== true ||
+        c.maintenance ||
+        !c.definitionId
+      )
+        return [];
+      const rule = planningCardByDefinitionId(c.definitionId)?.engine
+        .runnerCorpTrashReward;
+      return rule ? [{ id: c.definitionId, credits: rule.creditsPerCard }] : [];
+    });
+    const quotedIds = p.runnerTrashRewardOfferSourceDefinitionIds;
+    if (
+      (accessed.type !== "asset" && accessed.type !== "upgrade") ||
+      typeof quotedIds !== "string" ||
+      !sources.length ||
+      quotedIds.split(",").sort().join(",") !==
+        sources
+          .map((c) => c.id)
+          .sort()
+          .join(",") ||
+      p.runnerTrashRewardOfferCredits !==
+        sources.reduce((n, c) => n + c.credits, 0)
+    )
+      throw Error("runner_access_trash_reward_offer_unbound");
+    creditedAfterActualTrash = Number(p.runnerTrashRewardOfferCredits);
+  }
   const supplied = input.playerView.run?.agendaImpactQuote;
   const agendaImpact =
     supplied?.trashActionId === trashAction.actionId ? supplied : undefined;
@@ -53,6 +85,13 @@ export function assessRunnerAccessTrashImpact(params: {
     accessed,
     trashCost,
     dedicatedTrashCredits,
+    creditedAfterActualTrash,
+    finiteSoloGrant:
+      trashCost === 0 && (
+        (typeof p?.cyberpunkBreachTrashSource === "number" && Number(p.cyberpunkBreachFreeTrashes) > 0) ||
+        (typeof p?.storedAccessTrashOfferSourceDefinitionId === "number" &&
+          planningCardByDefinitionId(p.storedAccessTrashOfferSourceDefinitionId)?.engine.runnerUtilityLongtail?.kind === "central_stored_access_trash_and_grip_redraw")
+      ),
     runnerCredits: params.input.playerView.own.credits,
     economyReserve: params.economyReserve,
     ...(params.minimumCreditFloor === undefined

@@ -69,6 +69,7 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
+import { projectedPlanCheck } from "./corp-projected-plan-check";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 import {
   bindSimulationDecks,
@@ -315,16 +316,35 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          (((corpStrategyExperiment.continuation !== undefined ||
-            corpStrategyExperiment.purposeCredits !== undefined) &&
-            (corpStrategyExperiment.positionPlanning !== true ||
-              corpStrategyExperiment.actionIndex !== undefined ||
-              (corpStrategyExperiment.continuation !== undefined &&
-                !["observe", "bind"].includes(
-                  corpStrategyExperiment.continuation,
-                )) ||
-              (corpStrategyExperiment.purposeCredits !== undefined &&
-                corpStrategyExperiment.purposeCredits !== true))) ||
+          (((corpStrategyExperiment.planReview !== undefined ||
+            corpStrategyExperiment.goalPressure !== undefined) &&
+            (corpStrategyExperiment.earlyDefense !== true ||
+              corpStrategyExperiment.planReview !== true ||
+              (corpStrategyExperiment.goalPressure !== undefined &&
+                corpStrategyExperiment.goalPressure !== true))) ||
+            ((corpStrategyExperiment.incomeActions !== undefined ||
+              corpStrategyExperiment.earlyDefense !== undefined) &&
+              (corpStrategyExperiment.incomeActions !== true ||
+                corpStrategyExperiment.resolveTies !== true ||
+                corpStrategyExperiment.purposeCredits !== true ||
+                (corpStrategyExperiment.earlyDefense !== undefined &&
+                  corpStrategyExperiment.earlyDefense !== true))) ||
+            ((corpStrategyExperiment.followUpOffers !== undefined ||
+              corpStrategyExperiment.resolveTies !== undefined) &&
+              (corpStrategyExperiment.continuation !== "bind" ||
+                corpStrategyExperiment.followUpOffers !== true ||
+                (corpStrategyExperiment.resolveTies !== undefined &&
+                  corpStrategyExperiment.resolveTies !== true))) ||
+            ((corpStrategyExperiment.continuation !== undefined ||
+              corpStrategyExperiment.purposeCredits !== undefined) &&
+              (corpStrategyExperiment.positionPlanning !== true ||
+                corpStrategyExperiment.actionIndex !== undefined ||
+                (corpStrategyExperiment.continuation !== undefined &&
+                  !["observe", "bind"].includes(
+                    corpStrategyExperiment.continuation,
+                  )) ||
+                (corpStrategyExperiment.purposeCredits !== undefined &&
+                  corpStrategyExperiment.purposeCredits !== true))) ||
             (corpStrategyExperiment.positionPlanning &&
               corpStrategyExperiment.scope !== "portfolio") ||
             typeof corpStrategyExperiment.evaluate !== "function" ||
@@ -587,8 +607,35 @@ export function createAiGameSimulator(
                       corpStrategyExperiment.positionPlanning
                         ? {
                             ...strategyRequest,
-                            forecast: createCorpTurnForecast(state),
+                            forecast: createCorpTurnForecast(
+                              state,
+                              corpStrategyExperiment.incomeActions === true,
+                            ),
+                            ...(corpStrategyExperiment.incomeActions
+                              ? { incomeActions: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.earlyDefense
+                              ? { earlyDefense: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.planReview
+                              ? {
+                                  planCheck: projectedPlanCheck(
+                                    state,
+                                    input,
+                                    deckSnapshots.corp,
+                                  ),
+                                }
+                              : {}),
+                            ...(corpStrategyExperiment.goalPressure
+                              ? { goalPressure: true as const }
+                              : {}),
                             ...(positionPlan ? { plan: positionPlan } : {}),
+                            ...(corpStrategyExperiment.followUpOffers
+                              ? { followUpOffers: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.resolveTies
+                              ? { resolveTies: true as const }
+                              : {}),
                             ...(corpStrategyExperiment.purposeCredits
                               ? { purposeCredits: true as const }
                               : {}),

@@ -1,3 +1,4 @@
+import { corpTrashableInstalledRunnerResourceIds } from "../install/runner-corp-trash-prohibition";
 import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
 import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -15,6 +16,11 @@ import {
 import { fixedPlayCostCredits, playCostForDefinition } from "../payment";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import {
+  CORP_HARDWARE_THEN_DAMAGE,
+  completeHardwareTrashForDamage,
+  boundHardwareTrashDamageRule,
+} from "../play/corp-hardware-trash-damage";
 import { eligibleInstalledRunnerHardwareIds } from "../state/installed-runner-hardware";
 import { mustArrayValue } from "../state/draw-random";
 import { credits } from "../state/economy-mutation";
@@ -291,7 +297,10 @@ export function createCorpRuntimeResolvers(
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
-    effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
+    effectKind:
+      | "trash_runner_resources"
+      | "trash_runner_resources_if_tagged"
+      | "trash_cybernetics_then_unpreventable_meat_damage",
   ): void {
     if (
       !Number.isSafeInteger(minimumTargets) ||
@@ -302,11 +311,49 @@ export function createCorpRuntimeResolvers(
       (selectionOrdering !== "ordered" && selectionOrdering !== "unordered")
     )
       throw new Error("corp_resource_trash_target_range_invalid");
-    const resourceIds = state.runner.rig.resources.filter(
-      (id) =>
-        state.cardInstances[id]?.controller === "runner" &&
-        definitionFor(state, id).type === "resource",
-    );
+    if (effectKind === CORP_HARDWARE_THEN_DAMAGE) {
+      const sourceCardInstanceId = String(
+        legalAction.payload?.cardId ?? legalAction.source ?? "",
+      );
+      const binding = boundHardwareTrashDamageRule(state, sourceCardInstanceId);
+      if (
+        state.pendingCorpHardwareTrashThenDamage ||
+        !binding ||
+        state.runner.tags < binding.rule.minimumRunnerTags ||
+        minimumTargets !== 0 ||
+        maximumTargets !== binding.rule.maximumTargets ||
+        selectionOrdering !== "ordered"
+      )
+        throw Error("corp_hardware_then_damage_binding_invalid");
+      const ids = eligibleInstalledRunnerHardwareIds(
+        state,
+        "cybernetics",
+        "require",
+      );
+      state.pendingCorpHardwareTrashThenDamage = {
+        sourceCardInstanceId,
+        sourceDefinitionId: binding.definitionId,
+        stage: ids.length ? "selecting" : "damage",
+        selectedTargetIds: [],
+        trashedDefinitionIds: [],
+      };
+      if (ids.length)
+        startRunnerInstalledMultiTrashChoice(
+          state,
+          legalAction,
+          {
+            effectKind,
+            targetCardType: "hardware",
+            minimumTargets: 0,
+            maximumTargets: Math.min(ids.length, maximumTargets),
+            selectionOrdering: "ordered",
+            requiresSubtype: "cybernetics",
+          },
+          ids,
+        );
+      return;
+    }
+    const resourceIds = corpTrashableInstalledRunnerResourceIds(state);
     if (resourceIds.length < minimumTargets)
       throw new Error("Nicht genügend legale Runner-Ressourcen.");
     const boundedMaximum = Math.min(maximumTargets, resourceIds.length);
@@ -351,6 +398,7 @@ export function createCorpRuntimeResolvers(
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";
       excludesSubtype?: string;
+      requiresSubtype?: string;
     },
     eligibleCardIds: CardInstanceId[],
   ): void {
@@ -383,11 +431,13 @@ export function createCorpRuntimeResolvers(
       choiceId: `runner_installed_multi_trash_${state.stateVersion + 1}`,
       side: input.chooser ?? "corp",
       source: "card_implementation.runner_installed_multi_trash",
-      ...(input.accessTargetCounter
-        ? { presentationKey: "trash_rip_marked_programs" as const }
-        : input.chooser === "runner"
-          ? { presentationKey: "trash_own_installed_cards" as const }
-          : {}),
+      ...(input.effectKind === CORP_HARDWARE_THEN_DAMAGE
+        ? { presentationKey: "trash_cybernetics_before_meat_damage" as const }
+        : input.accessTargetCounter
+          ? { presentationKey: "trash_rip_marked_programs" as const }
+          : input.chooser === "runner"
+            ? { presentationKey: "trash_own_installed_cards" as const }
+            : {}),
       ...(input.targetCardType === "program" ||
       input.targetCardType === "daemon"
         ? { runnerProgramTrashProjection: true as const }
@@ -433,7 +483,13 @@ export function createCorpRuntimeResolvers(
             eligibleHardwareCount: eligibleCardIds.length,
             hardwareTrashByCounterTrashCount: input.maximumTargets,
           }
-        : { eligibleResourceCount: eligibleCardIds.length }),
+        : input.effectKind === CORP_HARDWARE_THEN_DAMAGE
+          ? {
+              eligibleHardwareCount: eligibleCardIds.length,
+              corpHardwareDamageStage: "choice",
+              sourceDefinitionId,
+            }
+          : { eligibleResourceCount: eligibleCardIds.length }),
     };
   }
 
@@ -481,23 +537,25 @@ export function createCorpRuntimeResolvers(
       throw new Error("Der Hardware-Multi-Trash braucht seine Subtypgrenze.");
     const currentLegalTargets = new Set(
       continuation.targetCardType === "hardware"
-        ? continuation.excludesSubtype
+        ? continuation.requiresSubtype
           ? eligibleInstalledRunnerHardwareIds(
               state,
-              continuation.excludesSubtype,
+              continuation.requiresSubtype,
+              "require",
             )
-          : state.runner.rig.hardware
+          : continuation.excludesSubtype
+            ? eligibleInstalledRunnerHardwareIds(
+                state,
+                continuation.excludesSubtype,
+              )
+            : state.runner.rig.hardware
         : continuation.targetCardType === "program"
           ? state.runner.rig.programs
           : continuation.targetCardType === "daemon"
             ? state.runner.rig.programs.filter((cardId) =>
                 definitionFor(state, cardId).subtypes.includes("daemon"),
               )
-            : state.runner.rig.resources.filter(
-                (id) =>
-                  state.cardInstances[id]?.controller === "runner" &&
-                  definitionFor(state, id).type === "resource",
-              ),
+            : corpTrashableInstalledRunnerResourceIds(state),
     );
     const counter = continuation.accessTargetCounter;
     if (counter) {
@@ -535,6 +593,31 @@ export function createCorpRuntimeResolvers(
       )
         throw new Error("Ein Runner-Multi-Trash-Ziel ist nicht mehr legal.");
     }
+    if (continuation.effectKind === CORP_HARDWARE_THEN_DAMAGE) {
+      const pending = state.pendingCorpHardwareTrashThenDamage;
+      const binding = boundHardwareTrashDamageRule(
+        state,
+        continuation.sourceCardInstanceId,
+      );
+      if (
+        !pending ||
+        pending.stage !== "selecting" ||
+        !binding ||
+        binding.definitionId !== continuation.sourceDefinitionId ||
+        pending.sourceCardInstanceId !== continuation.sourceCardInstanceId ||
+        pending.sourceDefinitionId !== continuation.sourceDefinitionId ||
+        continuation.requiresSubtype !== "cybernetics" ||
+        state.runner.tags < binding.rule.minimumRunnerTags ||
+        choice.stateVersion !== state.stateVersion ||
+        playerAction.selectedChoices?.choiceId !== choice.choiceId ||
+        choice.sourceCardInstanceId !== continuation.sourceCardInstanceId ||
+        choice.sourceCardDefinitionId !== continuation.sourceDefinitionId ||
+        selectedIds.length > binding.rule.maximumTargets
+      )
+        throw Error("corp_hardware_then_damage_stale_choice");
+      pending.stage = "trashing";
+      pending.selectedTargetIds = selectedIds.slice();
+    }
     delete state.pendingChoice;
     delete state.pendingRunnerInstalledMultiTrash;
     legalAction.payload = {
@@ -566,10 +649,13 @@ export function createCorpRuntimeResolvers(
       (cardId) => definitionFor(state, cardId).id,
     );
     if (targetIds.length === 0) {
+      if (effectKind === CORP_HARDWARE_THEN_DAMAGE)
+        completeHardwareTrashForDamage(state, targetIds, []);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         runnerInstalledMultiTrashTargetCount: 0,
-        ...(effectKind === "installed_hardware_trash_by_counter"
+        ...(effectKind === "installed_hardware_trash_by_counter" ||
+        effectKind === CORP_HARDWARE_THEN_DAMAGE
           ? { trashedHardwareCount: 0 }
           : effectKind === "access_hardware_trash_by_advancement"
             ? { trashedHardwareCount: 0 }
@@ -590,6 +676,8 @@ export function createCorpRuntimeResolvers(
     )
       return;
     deps.trashRunnerInstalledCardsToHeapBatch(state, targetIds, legalAction);
+    if (effectKind === CORP_HARDWARE_THEN_DAMAGE)
+      completeHardwareTrashForDamage(state, targetIds, definitionIds);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       runnerInstalledMultiTrashTargetCount: targetIds.length,
@@ -600,50 +688,55 @@ export function createCorpRuntimeResolvers(
             trashedHardwareCount: targetIds.length,
             trashedHardwareDefinitionIds: definitionIds.join(","),
           }
-        : effectKind === "access_hardware_trash_by_advancement" ||
-            effectKind === "access_program_trash_by_advancement" ||
-            effectKind === "access_daemon_trash"
+        : effectKind === CORP_HARDWARE_THEN_DAMAGE
           ? {
-              hiddenZoneBarrier: true,
-              hiddenZoneAction: "v1919_access_ambush_trash_installed",
-              ambushDefinitionId: definitionFor(
-                state,
-                String(legalAction.payload?.cardId ?? "") as CardInstanceId,
-              ).id,
-              ...(effectKind === "access_daemon_trash" ||
-              legalAction.payload?.accessTrashUsesAdvancement === false
-                ? {}
-                : {
-                    advancementCounterCount: Math.max(
-                      0,
-                      Math.floor(
-                        mustInstance(
-                          state.cardInstances,
-                          String(
-                            legalAction.payload?.cardId ?? "",
-                          ) as CardInstanceId,
-                        ).advancementCounters,
-                      ),
-                    ),
-                  }),
-              targetTrashCount: targetIds.length,
-              trashedCount: targetIds.length,
-              ...(effectKind === "access_hardware_trash_by_advancement"
-                ? { trashedHardwareCount: targetIds.length }
-                : { trashedProgramCount: targetIds.length }),
-              trashedCardType:
-                effectKind === "access_hardware_trash_by_advancement"
-                  ? "hardware"
-                  : effectKind === "access_daemon_trash"
-                    ? "daemon"
-                    : "program",
-              trashedCardDefinitionId: definitionIds[0] ?? "",
-              trashedCardDefinitionIds: definitionIds.join(","),
+              trashedHardwareCount: targetIds.length,
+              trashedHardwareDefinitionIds: definitionIds.join(","),
             }
-          : {
-              trashedResourceCount: targetIds.length,
-              trashedResourceDefinitionIds: definitionIds.join(","),
-            }),
+          : effectKind === "access_hardware_trash_by_advancement" ||
+              effectKind === "access_program_trash_by_advancement" ||
+              effectKind === "access_daemon_trash"
+            ? {
+                hiddenZoneBarrier: true,
+                hiddenZoneAction: "v1919_access_ambush_trash_installed",
+                ambushDefinitionId: definitionFor(
+                  state,
+                  String(legalAction.payload?.cardId ?? "") as CardInstanceId,
+                ).id,
+                ...(effectKind === "access_daemon_trash" ||
+                legalAction.payload?.accessTrashUsesAdvancement === false
+                  ? {}
+                  : {
+                      advancementCounterCount: Math.max(
+                        0,
+                        Math.floor(
+                          mustInstance(
+                            state.cardInstances,
+                            String(
+                              legalAction.payload?.cardId ?? "",
+                            ) as CardInstanceId,
+                          ).advancementCounters,
+                        ),
+                      ),
+                    }),
+                targetTrashCount: targetIds.length,
+                trashedCount: targetIds.length,
+                ...(effectKind === "access_hardware_trash_by_advancement"
+                  ? { trashedHardwareCount: targetIds.length }
+                  : { trashedProgramCount: targetIds.length }),
+                trashedCardType:
+                  effectKind === "access_hardware_trash_by_advancement"
+                    ? "hardware"
+                    : effectKind === "access_daemon_trash"
+                      ? "daemon"
+                      : "program",
+                trashedCardDefinitionId: definitionIds[0] ?? "",
+                trashedCardDefinitionIds: definitionIds.join(","),
+              }
+            : {
+                trashedResourceCount: targetIds.length,
+                trashedResourceDefinitionIds: definitionIds.join(","),
+              }),
     };
   }
 

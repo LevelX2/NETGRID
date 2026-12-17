@@ -3,7 +3,10 @@ import type {
   CatalogCardType,
   CatalogNumericFields,
 } from "@netgrid/catalog";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { describe, expect, it } from "vitest";
 
 import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "./ai-hints";
@@ -18,7 +21,9 @@ describe("AI card definition completeness", () => {
           runtimeCard.statuses.playable,
       )
       .flatMap(([definitionId, runtimeCard]) => {
-        const authoritative = planningCardFactsByDefinitionId(Number(definitionId));
+        const authoritative = planningCardFactsByDefinitionId(
+          Number(definitionId),
+        );
         return authoritative?.type &&
           runtimeCard.type &&
           authoritative.type === physicalRuntimeType(runtimeCard.type)
@@ -65,7 +70,9 @@ describe("AI card definition completeness", () => {
 
   it("keeps authoritative Shared numeric and strength models aligned with Catalog", () => {
     const invalid = playableRuntimeCards().flatMap<object>((runtimeCard) => {
-      const authoritative = planningCardFactsByDefinitionId(runtimeCard.catalogCardId);
+      const authoritative = planningCardFactsByDefinitionId(
+        runtimeCard.catalogCardId,
+      );
       if (!authoritative) {
         return [
           {
@@ -210,9 +217,16 @@ function numericContractErrors(card: CatalogCard): object[] {
     });
   }
 
+  // Strength is also authoritative for a non-breaker that compares it to
+  // encountered ICE. The exact typed route, not printed wording, admits it.
+  const strengthConsumer = planningCardByDefinitionId(card.catalogCardId)
+    ?.engine.runnerUtilityLongtail;
   const strengthRelevant =
     type === "ice" ||
-    (type === "program" && card.subtypes.includes("icebreaker"));
+    (type === "program" &&
+      (card.subtypes.includes("icebreaker") ||
+        (strengthConsumer?.kind === "strength_bound_stealth_bypass" ||
+          strengthConsumer?.kind === "strength_bound_die_bypass")));
   if (strengthRelevant) {
     if (
       card.strengthModel.kind === "not_applicable" ||

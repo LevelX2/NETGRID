@@ -1,3 +1,15 @@
+import { storedAccessTrashChronicle } from "./stored-access-trash";
+import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
+import { runnerConnectionProgrammeChronicle } from "./runner-connection-programme";
+import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
+import { archiveServiceChronicle } from "./archive-service-chronicle";
+import { counterSabotageChronicle } from "./chronicle-counter-sabotage";
+import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
+import { hostedOperationChronicle } from "./chronicle-hosted-operations";
+import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
+import { installedIceProtectionChronicle } from "./chronicle-installed-ice-protection";
+import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
+import { runnerTrashRewardChronicle } from "./chronicle-runner-trash-reward";
 import { visibleCardFields } from "./card-details";
 import type {
   ChronicleCategory,
@@ -28,6 +40,9 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
+import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
+import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
+import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
@@ -275,7 +290,124 @@ export function formatSemanticChronicleEvent(
         translate,
       )
     : undefined;
-  if (socialEngineeringPresentation) {
+  const criticalPathStatus = stringValue(payload.criticalPathStatus);
+  const isCriticalPath =
+    cardDefinitionIdValue(payload.criticalPathSourceDefinitionId) !==
+      undefined &&
+    (criticalPathStatus === "paid" || criticalPathStatus === "resolved");
+  const multicompileStatus = stringValue(payload.multicompileStatus);
+  const isMulticompile =
+    cardDefinitionIdValue(payload.multicompileSourceDefinitionId) !==
+      undefined &&
+    (multicompileStatus === "opened" ||
+      multicompileStatus === "complete" ||
+      multicompileStatus === "interrupted");
+  const rootSupportStatus = stringValue(payload.rootSupportStatus);
+  const rootSupportEvent = {
+    install_offered: "event.rootSupportInstallOffered",
+    install_declined: "event.rootSupportInstallDeclined",
+    installed_rezzed: "event.rootSupportInstalledRezzed",
+    install_interrupted: "event.rootSupportInstallInterrupted",
+    derez_move: "event.rootSupportDerezMove",
+    move_rezzed: "event.rootSupportMoveRezzed",
+    move_rez_declined: "event.rootSupportMoveRezDeclined",
+  } as const;
+  const rootSupportKey =
+    rootSupportStatus && Object.hasOwn(rootSupportEvent, rootSupportStatus)
+      ? rootSupportEvent[rootSupportStatus as keyof typeof rootSupportEvent]
+      : undefined;
+  if (isCriticalPath) {
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.criticalPathSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    explicitTitle = translate(
+      criticalPathStatus === "paid"
+        ? "event.criticalPathPaid"
+        : "event.criticalPathResolved",
+      {
+        source,
+        credits: numberValue(payload.criticalPathPaidCredits) ?? 0,
+        clicks: payload.criticalPathMode === "click" ? 1 : 0,
+        points: numberValue(payload.criticalPathSpentAgendaPoints) ?? 0,
+        before: numberValue(payload.criticalPathHandLimitBefore) ?? 0,
+        after: numberValue(payload.criticalPathHandLimitAfter) ?? 0,
+      },
+    );
+    category = "card";
+  } else if (isMulticompile) {
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.multicompileSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    const publicRows = stringValue(payload.multicompilePublicStepsJson);
+    let parsed: unknown = [];
+    if (publicRows) {
+      try {
+        parsed = JSON.parse(publicRows);
+      } catch {
+        /* Older/malformed replay payloads never reveal guessed cards. */
+      }
+    }
+    const cards = Array.isArray(parsed)
+      ? parsed.flatMap((row) => {
+          if (!row || typeof row.serverId !== "string") return [];
+          const cardId = cardDefinitionIdValue(row.definitionId);
+          const card = publicCardTitle(cardId, context.cardPresentationsById);
+          return card
+            ? [
+                translate("event.multicompileCard", {
+                  card,
+                  server: semanticServerLabel(row.serverId, translate),
+                }),
+              ]
+            : [];
+        })
+      : [];
+    explicitTitle = translate(
+      multicompileStatus === "opened"
+        ? "event.multicompileOpened"
+        : multicompileStatus === "interrupted"
+          ? "event.multicompileInterrupted"
+          : "event.multicompileCompleted",
+      {
+        source,
+        cards: cards.join("; "),
+        install: numberValue(payload.multicompileInstallCredits) ?? 0,
+        rez: numberValue(payload.multicompileRezCredits) ?? 0,
+      },
+    );
+    category = "card";
+  } else if (rootSupportKey) {
+    const source =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.rootSupportSourceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    const target =
+      publicCardTitle(
+        cardDefinitionIdValue(payload.rootSupportTargetDefinitionId),
+        context.cardPresentationsById,
+      ) ?? translate("card.unknown");
+    const paid = numberValue(payload.rootSupportPaid);
+    explicitTitle = translate(rootSupportKey, {
+      amount: paid ?? 0,
+      source,
+      target,
+      from: semanticServerLabel(
+        stringValue(payload.rootSupportOriginServerId),
+        translate,
+      ),
+      to: semanticServerLabel(
+        stringValue(payload.rootSupportTargetServerId),
+        translate,
+      ),
+    });
+
+    category = "card";
+  } else if (socialEngineeringPresentation) {
     explicitTitle = socialEngineeringPresentation.title;
     description = socialEngineeringPresentation.description;
     detailChips = socialEngineeringPresentation.chips;
@@ -476,7 +608,23 @@ export function formatSemanticChronicleEvent(
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
-    if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+    if (installPlacement === "root") {
+      if (
+        payload.corpRootExposedOnInstall === true &&
+        cardDefinitionId !== undefined
+      ) {
+        explicitTitle = translate("event.corpRootInstalledExposed", {
+          subject: titleSubject,
+          card:
+            publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
+            stringValue(payload.title) ??
+            cardTitle,
+          server,
+        });
+      } else {
+        titleKey = "event.corpRootInstalled";
+      }
+    }
   } else if (
     actionType === "install_card" &&
     actor === "runner" &&
@@ -612,6 +760,28 @@ export function formatSemanticChronicleEvent(
             sources: sources.join(", "),
           },
         );
+    }
+    const abilityUseSurcharge = numberValue(
+      payload.breakAbilityUseAdditionalCost,
+    );
+    if (abilityUseSurcharge !== undefined && abilityUseSurcharge > 0) {
+      const ids = stringValue(payload.breakAbilityUseCostSourceDefinitionIds)
+        ?.split(",")
+        .map(Number);
+      const sources = ids?.map((id) =>
+        publicCardTitle(
+          cardDefinitionIdValue(id),
+          context.cardPresentationsById,
+        ),
+      );
+      if (!sources?.length || sources.some((source) => !source))
+        throw Error("chronicle_break_ability_use_surcharge_sources_unbound");
+      explicitTitle +=
+        " " +
+        translate("details.breakAbilityUseSurcharge", {
+          amount: abilityUseSurcharge,
+          source: sources.join(", "),
+        });
     }
     if (payload.breakerTrashedAsCost === true) {
       if (!explicitTitle || !boundBreakerTitle)
@@ -761,6 +931,9 @@ export function formatSemanticChronicleEvent(
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
       : publiclyIdentifiedCardResult ||
+          isCriticalPath ||
+          isMulticompile ||
+          rootSupportKey !== undefined ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
@@ -885,6 +1058,64 @@ export function formatSemanticChronicleEvent(
   if (tracePayment) result.title = `${result.title} ${tracePayment}`;
   const runRezSurcharge = runRezSurchargeChronicle(event, context);
   if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
+  const cyberpunk = cyberpunkBreachChronicle(event, context);
+  if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
+  const privateReview = hqOperationReviewChronicle(event, context);
+  if (privateReview) result.title = privateReview;
+  const replacedTerritories =
+    typeof payload.territoryReplacedDefinitionIds === "string"
+      ? payload.territoryReplacedDefinitionIds
+          .split(",")
+          .map((id) =>
+            publicCardTitle(
+              cardDefinitionIdValue(Number(id)),
+              context.cardPresentationsById,
+            ),
+          )
+          .filter(Boolean)
+      : [];
+  if (replacedTerritories.length)
+    result.title +=
+      " " +
+      translate("details.territoryReplacement", {
+        cards: replacedTerritories.join(", "),
+      });
+  if (
+    typeof payload.territoryRunnerHandSizeBefore === "number" &&
+    typeof payload.territoryRunnerHandSizeAfter === "number"
+  )
+    result.title +=
+      " " +
+      translate("details.territoryHandSizeChanged", {
+        before: payload.territoryRunnerHandSizeBefore,
+        after: payload.territoryRunnerHandSizeAfter,
+      });
+  const trashReward = runnerTrashRewardChronicle(event, context);
+  if (trashReward) result.title = `${result.title} ${trashReward}`;
+  const publicityTitle = runnerBadPublicityChronicle(event, context);
+  if (publicityTitle) result.title = publicityTitle;
+  const installedIceProtection = installedIceProtectionChronicle(
+    event,
+    context,
+  );
+  if (installedIceProtection) result.title = installedIceProtection;
+  const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
+  const aubreyTitle = aubreyRunPairChronicle(event, context);
+  if (aubreyTitle) result.title = aubreyTitle;
+  const sabotageTitle = counterSabotageChronicle(event, context);
+  if (sabotageTitle) result.title = sabotageTitle;
+  const recallTitle = runnerTitleRecallChronicle(event, context);
+  if (recallTitle) result.title = recallTitle;
+  const countertrace = paidBreakCountertraceChronicle(event, context);
+  if (countertrace.title) result.title = countertrace.title;
+  if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
+  const hostedOperation = hostedOperationChronicle(event, context);
+  if (hostedOperation.title) result.title = hostedOperation.title;
+  if (hostedOperation.cleanup.length)
+    result.title += " " + hostedOperation.cleanup.join(" ");
+
+  const paidHqReview = discardPriceHqChronicle(event, context);
+  if (paidHqReview) result.title = paidHqReview;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -900,6 +1131,7 @@ export function formatSemanticChronicleEvent(
             mergedEffects.length > 0 &&
             mergedEffects.every((e) => e.kind === "draw_cards"))) &&
         !explicitTitle &&
+        !publicityTitle &&
         !detail?.title,
     },
   );
@@ -917,6 +1149,37 @@ export function formatSemanticChronicleEvent(
     );
     if (reduction && sources.length)
       supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+    const blocked =
+      stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
+        ?.split(",")
+        .flatMap((raw) => {
+          const id = cardDefinitionIdValue(Number(raw));
+          const title = publicCardTitle(id, context.cardPresentationsById);
+          return title ? [title] : [];
+        }) ?? [];
+    if (blocked.length)
+      supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
   }
+  if (virusRemovalTitle) {
+    supplemented.title =
+      actionType === "resolve_choice" &&
+      Number(payload.selectiveVirusRemovalCount) > 0
+        ? `${virusRemovalTitle} ${supplemented.title}`
+        : virusRemovalTitle;
+  }
+  const serviceDetails = archiveServiceChronicle(event, context);
+  if (serviceDetails.length)
+    supplemented.title += " " + serviceDetails.join(" ");
+  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
+    const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
+    const source = publicCardTitle(id, context.cardPresentationsById);
+    if (source)
+      supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
+  }
+  const storedAccessTrash = storedAccessTrashChronicle(event,context);
+  if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
+  const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
+  if (programmeDetails.length)
+    supplemented.title += " " + programmeDetails.join(" ");
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

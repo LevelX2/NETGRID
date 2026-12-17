@@ -300,6 +300,30 @@ function sanitizeVisibleVariableCorpRezCostParameter(
         : {}),
     };
   }
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    if (
+      !isPositiveSafeInteger(additionalCreditsPerValue) ||
+      !isNonNegativeSafeInteger(minValue) ||
+      !isNonNegativeSafeInteger(minValueFinalCredits) ||
+      counterType !== "deus" ||
+      minValueFinalCredits !==
+        safeCreditTotal(finalBaseCredits, minValue, additionalCreditsPerValue)
+    )
+      return undefined;
+    return {
+      kind: "x_counters",
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    };
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     const additionalCreditsPerSubroutine =
       parameter.additionalCreditsPerSubroutine;

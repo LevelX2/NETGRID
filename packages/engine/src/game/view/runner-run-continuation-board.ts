@@ -17,6 +17,7 @@ import {
   poxCounterDisplaysForServer,
   agendaCostCounterDisplaysForServer,
   purgeableRunnerVirusCounterDisplaysForServer,
+  runDestinationLockCounterDisplaysForServer,
   spyCounterDisplaysForServer,
 } from "./card-view";
 import { visibleRunnerTraceSupportQuote } from "./visible-runner-trace-support-quote";
@@ -62,6 +63,7 @@ export function visibleRunnerRunContinuationBoard(
           ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
           ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
             []),
+          ...(runDestinationLockCounterDisplaysForServer(state, server.id) ?? []),
           ...(spyCounterDisplaysForServer(state, server.id) ?? []),
         ]),
         root:

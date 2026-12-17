@@ -37,14 +37,16 @@ export function placementRetentionFixture(
   credits: number,
   hqAccess: "two_cards" | "blocked" = "two_cards",
 ) {
-  const handDefinitions = [426, 418, 65, 516, 79, 65, 428];
+  // Use two-point agendas throughout. A cheaper single-point discard would
+  // create a third retention option in the blocked-HQ comparison.
+  const handDefinitions = [406, 418, 65, 516, 79, 65, 428];
   const deck: DeckDefinition = {
     id: "current-placement-retention-corp",
     name: "Current matchpoint placement retention",
     side: "corp",
     identity: 3,
     cards: [
-      { id: 426, quantity: 1 },
+      { id: 406, quantity: 1 },
       { id: 418, quantity: 1 },
       { id: 65, quantity: 2 },
       { id: 516, quantity: 1 },

@@ -17,6 +17,44 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Run aufs Archiv für einen Dienstmarker",
+  1218: "Alle gelagerten Credits nehmen",
+  1219: "Zahle 2 Credits für zwei aufeinanderfolgende Runs am Zugende",
+  1220: "Drei verschiedene Forts angreifen",
+  1221: "Trashen, um sämtlichen Fleischschaden zu verhindern",
+  1223: "Jayne trashen, um Fleischschaden zu verhindern",
+  1224: "Ressource trashen und zusätzliche Aktion für ein Neben-Datenfort erhalten",
+  1225: "Alle HQ-Karten privat ansehen",
+  1226: "Lars bei bestehender Markierung unwiderruflich trashen",
+  1227: "HQ-/F&E-Run vorbereiten oder Hand neu ziehen",
+  1228: "Hardware für eine Run-Aktion trashen",
+  1146: "Zum Passieren würfeln oder Stärke erhöhen",
+  1147: "Subroutine verhindern",
+  1148: "Roberto trashen",
+  1141: "Programm mit Softwaremarker trashen",
+  1143: "In diesem Fort installieren und würfeln",
+  1134: "Drei Karten installieren",
+  1135: "Runner einen Virusmarker wählen lassen",
+  1182: "Dem getaggten Runner 1 Tag geben",
+  1181: "Eine verborgene Ressource exponieren",
+  1187: "Drei aufeinanderfolgende Programminstallationsaktionen erhalten",
+  1185: "Für den Basis-Link würfeln",
+  1176: "Wasserspeier an Fort mit gerezzter Wall verschieben",
+  1156: "Eine Ressource trashen und ICE passieren",
+  1168: "Passiertes ICE zu Code Gate ändern",
+  1172: "Schlüsselwort gerezzten ICEs wählen",
+  1162: "Hardware-Zusatzaktion kaufen",
+  1123: "Run mit −1 Stärke für begegnetes ICE",
+  1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
+  1125: "Alle Tags entfernen",
+  1126: "Einen Tag entfernen",
+  1121: "Ablage mischen",
+  1122: "Stack mischen und oberste Karte ansehen",
+  1120: "Geschützten Run starten",
+  1115: "Nicht stehlbare Agenda trashen",
+  1103: "Hardware im Stack suchen",
+  1105: "Ziehe drei Karten",
+  1102: "Ressource im Stack suchen",
   4: "Run beenden",
   8: "Als Agenda werten",
   36: "ICE-Stärke verdoppeln",
@@ -189,9 +227,53 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Einen Virusmarker entfernen",
   1044: "Lege einen +1-Stärkemarker",
   1045: "Entferne einen RIP-Marker",
+  1078: "Mit Tarnung passieren oder verstärken",
+  1079: "+1 Stärke",
+  1080: "Programm trashen und alle Subroutinen brechen",
+  1081: "+1 Stärke",
+  1082: "Tarnkarte opfern und aktuelles ICE trashen",
+  1088: "Dasselbe Programm kostenlos neu installieren, danach einen Tag erhalten",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Run on Archives to place a service counter",
+  1218: "Take all stored credits",
+  1219: "Pay 2 credits for two consecutive runs at the end of your turn",
+  1220: "Run on three different forts",
+  1221: "Trash to prevent all meat damage",
+  1223: "Trash Jayne to prevent meat damage",
+  1224: "Trash a resource to gain a run action for a subsidiary data fort",
+  1225: "Look privately at all cards in HQ",
+  1226: "Trash Lars permanently while tagged",
+  1227: "Prepare an HQ or R&D run, or redraw your hand",
+  1228: "Trash hardware to gain a run action",
+  1146: "Roll to pass the ice, or boost strength",
+  1147: "Prevent a subroutine",
+  1148: "Trash Roberto",
+  1141: "Trash a program with a software counter",
+  1143: "Install in this fort and roll",
+  1134: "Install three cards",
+  1135: "Have the Runner choose a virus counter",
+  1182: "Give the tagged Runner 1 tag",
+  1181: "Expose a hidden resource",
+  1187: "Gain three consecutive program installation actions",
+  1185: "Roll a die for Base Link",
+  1176: "Move Gargoyle to a fort with a rezzed Wall",
+  1156: "Trash a resource to pass the ICE",
+  1168: "Convert the passed ICE to Code Gate",
+  1172: "Choose a keyword on rezzed ICE",
+  1162: "Buy hardware install action",
+  1123: "Run with encountered ICE at −1 strength",
+  1124: "Run with chosen ICE type at base strength 0",
+  1125: "Remove all tags",
+  1126: "Remove one tag",
+  1121: "Shuffle trash",
+  1122: "Shuffle stack and look at the top card",
+  1120: "Make a protected run",
+  1115: "Trash the unscorable agenda",
+  1103: "Search your stack for hardware",
+  1105: "Draw three cards",
+  1102: "Search your stack for a resource",
   4: "Data Fort Remapping: End the run",
   36: "Sterdroid: double ICE strength",
   37: "Sterdroid: double ICE strength",
@@ -288,9 +370,53 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Remove one virus counter",
   1044: "Place one +1 strength counter",
   1045: "Remove one RIP counter",
+  1078: "Use stealth to pass or boost",
+  1079: "+1 strength",
+  1080: "Trash this program and break all subroutines",
+  1081: "+1 strength",
+  1082: "Trash a stealth card to trash the encountered ICE",
+  1088: "Reinstall the same program for free, then take a tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Pirater les Archives pour placer un marqueur Service sur cette carte",
+  1218: "Prendre tous les crédits stockés",
+  1219: "Payer 2 crédits pour deux piratages consécutifs en fin de tour",
+  1220: "Pirater trois forts différents",
+  1221: "Effacer cette carte pour prévenir tous les dégâts physiques",
+  1223: "Effacer Jayne pour prévenir les dégâts physiques",
+  1224: "Effacer une ressource pour gagner une action de piratage d’un fort secondaire",
+  1225: "Regarder en privé toutes les cartes du QG",
+  1226: "Effacer définitivement Lars si le Runner est marqué",
+  1227: "Préparer un piratage du QG ou de la R&D, ou repiocher sa main",
+  1228: "Effacer un matériel pour gagner une action de piratage",
+  1146: "Lancer le dé pour franchir la glace ou augmenter la force",
+  1147: "Neutraliser une sous-routine",
+  1148: "Effacer Roberto",
+  1141: "Détruire un programme portant un marqueur logiciel",
+  1143: "Installer dans ce fort et lancer le dé",
+  1134: "Installer trois cartes",
+  1135: "Laisser le Runner choisir un marqueur virus",
+  1182: "Donner 1 tag au Runner déjà marqué",
+  1181: "Exposer une ressource cachée",
+  1187: "Gagner trois actions consécutives d’installation de programme",
+  1185: "Lancer le dé pour la liaison de base",
+  1176: "Déplacer la Gargouille vers un fort doté d'un Mur activé",
+  1156: "Effacer une ressource pour franchir la glace",
+  1168: "Transformer la glace franchie en Verrou",
+  1172: "Choisir un mot-clé sur une glace activée",
+  1162: "Acheter une action d'installation de matériel",
+  1123: "Pirater avec −1 en force pour les glaces rencontrées",
+  1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
+  1125: "Retirer tous les tags",
+  1126: "Retirer un tag",
+  1121: "Mélanger la défausse",
+  1122: "Mélanger la pile et regarder la carte du dessus",
+  1120: "Lancer un piratage protégé",
+  1115: "Détruire le projet qui ne peut pas être marqué",
+  1103: "Chercher du matériel dans la pile",
+  1105: "Piocher trois cartes",
+  1102: "Chercher une ressource dans la pile",
   4: "Data Fort Remapping : Mettre fin au piratage",
   36: "Sterdroid : doubler la force de la glace",
   37: "Sterdroid : doubler la force de la glace",
@@ -387,6 +513,12 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   1042: "Retirer un marqueur virus",
   1044: "Placer un marqueur de force +1",
   1045: "Retirer un marqueur RIP",
+  1078: "Passer ou augmenter la force avec des crédits furtifs",
+  1079: "+1 force",
+  1080: "Effacer ce programme et briser toutes les routines",
+  1081: "+1 force",
+  1082: "Effacer une carte furtive pour effacer la glace rencontrée",
+  1088: "Réinstaller gratuitement le même programme, puis recevoir un tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
@@ -401,7 +533,9 @@ export function cardCapabilityIdForAction(
   action: Pick<LegalAction, "abilityRef" | "payload">,
 ): CanonicalCapabilityId | null {
   const abilityRefId = action.abilityRef?.sourceAbilityId;
-  const payloadId = action.payload?.cardImplementationAbilityId;
+  const payloadId =
+    action.payload?.cardImplementationAbilityId ??
+    action.payload?.agendaTrashProgramCapabilityId;
   if (
     (abilityRefId !== undefined && !isCanonicalCapabilityId(abilityRefId)) ||
     (payloadId !== undefined && !isCanonicalCapabilityId(payloadId))
@@ -445,6 +579,38 @@ export function localizedCardCapabilityActionLabel(
   locale: AppLocale,
   context: "action" | "card" = "action",
 ): string | null {
+  const runnerAbility = action.payload?.runnerAbility;
+  if (action.type === "trigger_ability") {
+    if (runnerAbility === "hidden_prevent_encountered_subroutine") {
+      const index = action.payload?.insideInformationSubroutineIndex;
+      if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0)
+        throw Error("card_action_invalid_prevented_subroutine_index");
+      return actionPresentationText(locale, "actionPreventIceSubroutine", {
+        number: index + 1,
+      });
+    }
+    if (runnerAbility === "paid_strength_bound_die_pass")
+      return actionPresentationText(locale, "actionRifleRollToPass");
+    if (runnerAbility === "paid_strength_bound_die_boost")
+      return actionPresentationText(locale, "actionRifleBoostStrength");
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    (action.payload?.cardImplementationSourceCounterType === "quality" ||
+      action.payload?.cardImplementationSourceCounterType === "ldl")
+  ) {
+    if (
+      action.payload.cardImplementationSourceCounterCost !== 1 ||
+      action.payload.gainCreditsAmount !== 1
+    )
+      throw Error("quality_cashout_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationSourceCounterType === "ldl"
+        ? "actionSpendLdlCounter"
+        : "actionSpendQualityCounter",
+    );
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "prepare_next_turn_reserve_trade"

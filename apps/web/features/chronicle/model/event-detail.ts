@@ -1,3 +1,6 @@
+import { deckHostDetail } from "./chronicle-deck-host";
+import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
+import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
 import type { Side } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 import { resolvedChoiceDetail } from "./resolved-choice-detail";
@@ -79,6 +82,7 @@ import {
 import {
   standaloneAdvanceDiscountDetail,
   advancementChoiceOpenedDetail,
+  scoredTitleDifficultyDetail,
   normalAdvanceDetail,
   agendaRevealIncomeDetail,
   agendaAccessOutcomeDetail,
@@ -103,7 +107,10 @@ import {
   breakerOutcomeDetail,
 } from "./event-details/encounters";
 import { repairDetail } from "./event-details/maintenance";
-import { preventionDetail } from "./event-details/prevention";
+import {
+  automaticDamagePreventionDetail,
+  preventionDetail,
+} from "./event-details/prevention";
 import {
   stackAndHeapSearchDetail,
   exposeDetail,
@@ -126,6 +133,9 @@ import {
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
+  temporaryNamedIceRezDetail,
+  deckHostDetail,
+  tagShieldAndConnectionPreventionDetail,
   resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,
   installedIcePositionDetail,
@@ -236,6 +246,172 @@ function appendEventDetail(
   };
 }
 
+function scoredRunStartTagTollDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const status = facts.s("scoredRunStartTollStatus");
+  if (status !== "offered" && status !== "paid" && status !== "ended") return;
+  const sourceId = facts.d("scoredRunStartTollSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const credits = facts.n("scoredRunStartTollCredits");
+  const tags = facts.n("scoredRunStartTollTags");
+  const remaining = facts.n("scoredRunStartTollOutstanding");
+  if (
+    !sourceId ||
+    !source ||
+    credits === undefined ||
+    tags === undefined ||
+    remaining === undefined
+  )
+    throw Error("chronicle_scored_run_start_tag_toll_unbound");
+  const key =
+    status === "offered"
+      ? "scoredRunStartTagTollOffered"
+      : status === "paid"
+        ? "scoredRunStartTagTollPaid"
+        : "scoredRunStartTagTollEnded";
+  return {
+    ...facts.say(key, { source, credits, tags, remaining }, undefined, "run"),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+  };
+}
+
+function corpHardwareThenDamageDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("corpHardwareDamageStage");
+  if (stage !== "choice" && stage !== "resolved") return;
+  if (!facts.sourceId || !facts.name(facts.sourceId))
+    throw Error("chronicle_corp_hardware_then_damage_source_missing");
+  if (stage === "choice") {
+    const limit = facts.n("runnerInstalledMultiTrashMaximumTargets");
+    if (limit === undefined)
+      throw Error("chronicle_corp_hardware_then_damage_limit_missing");
+    return facts.say(
+      "corpHardwareThenDamageOpened",
+      { limit },
+      undefined,
+      "danger",
+    );
+  }
+  const selected = facts.n("corpHardwareDamageSelectedCount");
+  const trashed = facts.n("corpHardwareDamageTrashedCount");
+  const damage = facts.n("damageAmount");
+  const names = facts.titles("corpHardwareDamageTrashedDefinitionIds");
+  if (
+    selected === undefined ||
+    trashed === undefined ||
+    damage === undefined ||
+    facts.b("unpreventableDamage") !== true
+  )
+    throw Error("chronicle_corp_hardware_then_damage_receipt_unbound");
+  return facts.say(
+    names.length
+      ? "corpHardwareThenDamageResolvedNamed"
+      : "corpHardwareThenDamageResolved",
+    { selected, trashed, damage, cards: names.join(", ") },
+    undefined,
+    "danger",
+  );
+}
+
+function ldlRunStartRezDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const credits = facts.n("corpRunStartCounterRezCredits");
+  if (credits === undefined) return;
+  const id = facts.d("corpRunStartCounterRezzedDefinitionId");
+  const source = facts.name(id);
+  if (id === undefined || !source)
+    throw Error("chronicle_ldl_run_start_rez_receipt_invalid");
+  return {
+    ...facts.say(
+      "ldlRunStartRezzed",
+      { source, credits },
+      undefined,
+      "economy",
+    ),
+    cardDefinitionId: id,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
+function qualityCounterCashoutDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const counter = facts.s("counterType");
+  if (counter !== "quality" && counter !== "ldl") return;
+  const spent = facts.n("removedCounterAmount");
+  if (spent === undefined) return;
+  const remaining = facts.n("remainingCounters");
+  const gain = facts.n("gainedCredits");
+  if (
+    remaining === undefined ||
+    gain === undefined ||
+    !facts.sourceId ||
+    !facts.name(facts.sourceId)
+  )
+    throw Error("chronicle_quality_counter_cashout_receipt_invalid");
+  return facts.say(
+    counter === "quality" ? "qualityCounterSpent" : "ldlCounterSpent",
+    { spent, remaining, gain },
+    undefined,
+    "economy",
+  );
+}
+
+function runnerRunQuotaDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("runnerRunQuotaStage");
+  if (
+    stage !== "granted" &&
+    stage !== "removed" &&
+    stage !== "damage" &&
+    stage !== "met"
+  )
+    return;
+  const sourceId = facts.d("runnerRunQuotaSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const markers = facts.n("runnerRunQuotaMarkers");
+  const runs = facts.n("runnerRunQuotaRuns");
+  if (
+    sourceId === undefined ||
+    !source ||
+    markers === undefined ||
+    runs === undefined
+  )
+    throw Error("chronicle_runner_run_quota_unbound");
+  const target = facts.name(facts.d("runnerRunQuotaProgramDefinitionId"));
+  const damage = facts.n("runnerRunQuotaDamage");
+  if (
+    (stage === "removed" && !target) ||
+    (stage === "damage" && damage === undefined)
+  )
+    throw Error("chronicle_runner_run_quota_result_unbound");
+  const key =
+    stage === "granted"
+      ? "runnerRunQuotaGranted"
+      : stage === "removed"
+        ? "runnerRunQuotaRemoved"
+        : stage === "damage"
+          ? "runnerRunQuotaDamage"
+          : "runnerRunQuotaMet";
+  return {
+    ...facts.say(
+      key,
+      { source, markers, runs, target: target ?? "", damage: damage ?? 0 },
+      undefined,
+      stage === "damage" ? "danger" : "card",
+    ),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
 export function chronicleEventDetail(
   event: ChoiceEvent,
   side: Side,
@@ -250,8 +426,16 @@ export function chronicleEventDetail(
   // payload fields. Display order is base, measurement, then next-rez discount.
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
-  const base = baseEventDetail(
-    createEventDetailContext(event, side, context, subject, server),
+  const facts = createEventDetailContext(event, side, context, subject, server);
+  const base = appendEventDetail(
+    ldlRunStartRezDetail(facts) ??
+      qualityCounterCashoutDetail(facts) ??
+      runnerRunQuotaDetail(facts) ??
+      corpHardwareThenDamageDetail(facts) ??
+      baseEventDetail(facts),
+    automaticDamagePreventionDetail(facts),
   );
-  return appendEventDetail(appendEventDetail(base, measurement), discount);
+  const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
+  const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
+  return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
 }

@@ -226,9 +226,24 @@ export function printedSubroutineDefinitionForImplementation(
       );
     return {
       ...identity,
-      type: "set_run_break_subroutine_cost_modifier",
+      type: subroutine.whileRunnerIcebreakerHasCounter
+        ? "set_run_rip_break_subroutine_cost_modifier"
+        : "set_run_break_subroutine_cost_modifier",
       amount,
       ...(breakTags.length ? { breakTags } : {}),
+    };
+  }
+  if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("run_unbroken_subroutine_damage_amount_invalid");
+    return {
+      ...identity,
+      type: "set_run_unbroken_subroutine_damage",
+      amount: subroutine.amount,
+      damageType: subroutine.damageType,
+      ...(subroutine.breakTags?.length
+        ? { breakTags: [...subroutine.breakTags] }
+        : {}),
     };
   }
   if (subroutine.kind === "run_duration_cannot_jack_out") {
@@ -351,6 +366,14 @@ export function printedSubroutineDefinitionForImplementation(
       type: "end_the_run_and_runner_forgoes_next_action",
       ...(breakTags.length ? { breakTags } : {}),
     };
+  }
+  if (
+    subroutine.kind === "corp_pay_to_end_run" ||
+    subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+  ) {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("corp_paid_run_subroutine_cost_invalid");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "deflect_run") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];

@@ -127,6 +127,11 @@ export function applyPublicInstallContext(
       "runnerInstallRecurringCreditsPaid",
       "runnerInstallTemporaryCreditsPaid",
       "runnerInstallPaymentSourceDefinitionIds",
+
+      "runnerHardwareInstallGrantSpent",
+      "runnerHardwareInstallGrantSourceDefinitionId",
+      "runnerResourceInstallSurchargeAmount",
+      "runnerResourceInstallSurchargeSourceDefinitionIds",
       "recurringCreditsLoaded",
       "replacedRootIndices",
       "rootReplacementSingleMainSlot",

@@ -499,16 +499,35 @@ it.each([false, true])(
     }
     state.corp.clicks = 0;
     const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
-    const { decision, next } = choose(cleanup, reserveDeck);
+    const { action, decision, next } = choose(cleanup, reserveDeck);
+    expect(action.type).toBe("resolve_choice");
+    expect(decision.selectedChoices?.choiceId).toBe(
+      cleanup.pendingChoice?.choiceId,
+    );
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.hand_and_agenda_management");
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
     ).toContain("corp_discard_compared_central_exposure");
     const moved = next.corp.archives.filter((id) =>
       cleanup.corp.hq.includes(id),
     );
-    expect(moved.map((id) => next.cardInstances[id]!.definitionId)).toEqual([
-      existing ? 703 : 688,
-    ]);
+    expect(moved).toHaveLength(1);
+    // Both spare defenses have the same keep cost. The decision under test
+    // is whether a second agenda can safely be exposed in Archives.
+    const discarded = next.cardInstances[moved[0]!]!.definitionId;
+    if (existing) expect([703, 1235]).toContain(discarded);
+    else expect(discarded).toBe(688);
+    expect(
+      next.corp.hq.filter((id) => next.cardInstances[id]!.definitionId === 688),
+    ).toHaveLength(existing ? 2 : 1);
+    const replay = replayEvents(
+      cleanup,
+      next.eventLog.slice(cleanup.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(next));
   },
 );
 

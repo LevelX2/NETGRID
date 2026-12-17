@@ -26,6 +26,75 @@ function start() {
 }
 
 describe("Corp forecast", () => {
+  it("binds installation, rez and actual collection to the same campaign", () => {
+    let state = createGameAfterSetup({
+      seed: "corp-income-test",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        id: "corp-income",
+        cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 521, quantity: 1 }],
+      },
+      runnerDeck: DEMO_DECKS.demo_runner_001,
+    });
+    function play(actionId: string) {
+      const r = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      if (!r.ok) throw Error(r.error.message);
+      state = r.state;
+    }
+    play(
+      getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!
+        .actionId,
+    );
+    const card = Object.values(state.cardInstances).find(
+      (c) => c.definitionId === 521,
+    )!;
+    if (!state.corp.hq.includes(card.instanceId)) {
+      state.corp.rd = state.corp.rd.filter((i) => i !== card.instanceId);
+      state.corp.hq.push(card.instanceId);
+      card.zone = { side: "corp", zone: "hq" };
+    }
+    const install = getLegalActions(state, "corp").find(
+      (a) =>
+        a.type === "install_card" &&
+        a.source === card.instanceId &&
+        a.payload?.serverId === "new_remote",
+    )!;
+    const start = createCorpTurnForecast(state, true).start(install.actionId);
+    if (!start.known) throw Error(start.reason);
+    const rez = start.continuations.find(
+      (x) => x.type === "rez_card" && x.source === card.instanceId,
+    )!;
+    const ready = rez.project();
+    if (!ready.known) throw Error(ready.reason);
+    const take = ready.continuations.find(
+      (x) => x.activation === "payout" && x.source === card.instanceId,
+    )!;
+    const paid = take.project();
+    if (!paid.known) throw Error(paid.reason);
+    expect(paid.view.own.credits).toBe(ready.view.own.credits + 2);
+    expect(paid.view.own.clicks).toBe(ready.view.own.clicks - 1);
+    play(install.actionId);
+    play(getLegalActions(state, "corp").find(rez.matches)!.actionId);
+    const actual = getLegalActions(state, "corp").find(take.matches)!;
+    expect(
+      take.matches({
+        ...actual,
+        payload: { ...actual.payload, gainCreditsAmount: 3 },
+      }),
+    ).toBe(false);
+    expect(createCorpTurnForecast(state).start(actual.actionId)).toEqual({
+      known: false,
+      reason: "outside_forecast",
+    });
+    play(actual.actionId);
+    expect(state.corp.credits).toBe(paid.view.own.credits);
+    expect(state.corp.clicks).toBe(paid.view.own.clicks);
+  });
   it("binds to a current action and version, and stops before a draw", () => {
     const s = start(),
       f = createCorpTurnForecast(s);

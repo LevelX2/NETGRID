@@ -1,3 +1,4 @@
+import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Side, VisibleCard } from "@netgrid/shared";
@@ -6,6 +7,7 @@ import { useTranslations } from "use-intl/react";
 
 import { CreditBadge, ScoreAreaStat, Stat } from "./ResourceStrip";
 import { IdentityCounterStrip } from "./CounterStrips";
+import { RunnerRunQuotaBadge } from "./RunnerRunQuotaBadge";
 import { useBoardLayout } from "./BoardLayout";
 import {
   currentTurnNumberForView,
@@ -54,6 +56,9 @@ export function OpponentPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.opponent.agendaPoints : undefined}
+            winBlocked={
+              side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
@@ -67,6 +72,12 @@ export function OpponentPanel({
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
             />
+          ) : null}
+          {showResourceStats && side === "runner" ? (
+            <RunnerRunQuotaBadge status={view.opponent.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.opponent.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && side === "runner" ? (
             <Stat
@@ -129,6 +140,9 @@ export function PlayerPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.own.agendaPoints : undefined}
+            winBlocked={
+              view.side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
@@ -142,6 +156,12 @@ export function PlayerPanel({
               icon={<Goal size={14} />}
               helpText={t("tagHelp")}
             />
+          ) : null}
+          {showResourceStats && view.side === "runner" ? (
+            <RunnerRunQuotaBadge status={view.own.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && view.side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.own.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <Stat

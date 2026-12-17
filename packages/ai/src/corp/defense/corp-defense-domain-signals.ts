@@ -253,7 +253,9 @@ export function corpIceInstallDefenseProfile(
     hasImmediateStop:
       profile.hasImmediateStop ||
       quote.conditionalEncounterEffects?.some(
-        (effect) => effect.kind === "corp_paid_add_end_the_run_subroutine",
+        (effect) =>
+          effect.kind === "corp_paid_add_end_the_run_subroutine" ||
+          effect.kind === "random_encounter_run_end",
       ) === true,
   };
 }
@@ -380,6 +382,7 @@ export function corpQualitativeIceStagingSignal(
   facts: CorpDefenseDomainSignalFacts,
   layeredParent?: CorpLayeredIceStagingParent,
   paymentBudget?: Readonly<{ credits: number; clicks: number }>,
+  requestedLayer?: string,
 ): CorpDefenseSignal | undefined {
   const isCentral = serverId === "hq" || serverId === "rd";
   const isExistingRemote = isRemoteServerId(serverId);
@@ -401,8 +404,13 @@ export function corpQualitativeIceStagingSignal(
       input,
       serverId: serverId as "hq" | "rd",
     })?.threat === "terminal";
+  const extraCentral =
+    isCentral &&
+    requestedLayer === candidate.actionId &&
+    centralAllocation?.status === "known";
   if (
     serverIce.length > 0 &&
+    !extraCentral &&
     !terminalCentralAdditionalLayer &&
     !(isExistingRemote && layeredParent)
   ) {
@@ -417,6 +425,7 @@ export function corpQualitativeIceStagingSignal(
   if (isCentral) {
     if (
       !terminalCentralAdditionalLayer &&
+      !extraCentral &&
       (centralAllocation?.status === "known"
         ? centralAllocation.selectedServerId !== serverId
         : !bothCentralsEmpty)
@@ -509,8 +518,9 @@ export function corpQualitativeIceStagingSignal(
   // Earlier staging retains its funding-prefix contract; funded layers remain
   // independently eligible for the existing protection assessment.
   if (
-    terminalCentralAdditionalLayer &&
-    available.clicks === candidate.costProfile.clickCost &&
+    (extraCentral ||
+      (terminalCentralAdditionalLayer &&
+        available.clicks === candidate.costProfile.clickCost)) &&
     rezFundingGap > 0
   ) {
     return undefined;
@@ -568,7 +578,8 @@ export function corpQualitativeIceStagingSignal(
     ...(centralPressure && centralPressure !== "none"
       ? { centralPressure }
       : {}),
-    immediateInstallSupport: true,
+    // A discretionary central investment does not continue a locked payment sequence.
+    immediateInstallSupport: !extraCentral,
     value: terminalCentralAdditionalLayer
       ? 18
       : layeredRemoteValue !== undefined

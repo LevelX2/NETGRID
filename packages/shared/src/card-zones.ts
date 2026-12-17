@@ -30,6 +30,8 @@ export type ZoneRef =
     };
 
 export type CardInstance = {
+  /** Public Prep source retained for an already-bound continuation after removal. */
+  playedFromHeapTurnSerial?: number;
   instanceId: CardInstanceId;
   definitionId: CardDefinitionId;
   owner: Side;
@@ -41,18 +43,27 @@ export type CardInstance = {
   strengthModifier: number;
   agendaPointsSpent?: number;
   /** Authoritative scoring transition; simultaneous scores share this value. */
+  /** Actual Corp scoring provenance; survives leaving the Corp score area. */
   scoredAtStateVersion?: number;
   /** Private receipt for scoring restrictions, reset by each actual installation. */
   installedAtTurnSerial?: number;
   counters?: Partial<Record<CounterType, number>>;
   /** Credits actually paid by this installation, due at its next Runner turn start. */
   hostedCreditsSpentSinceRefresh?: number;
+  /** Replacements owed for actually spent Corp quality counters on this installation. */
+  spentQualityCountersAwaitingRefresh?: number;
   /** Installed finite credit source excluded from automatic payments until released. */
   hostedCreditsReserved?: true;
   /** Public installed state; repair is independent of active card text. */
   maintenance?: true;
   tapped?: boolean;
   hostedOn?: CardInstanceId;
+  /** A face-down Operation playable only while its exact Corp scored agenda is current. */
+  scoredAgendaHostedOperation?: true;
+  /** Top-first direct program list; children below the top are out of play. */
+  orderedHostedProgramIds?: CardInstanceId[];
+  /** Identifies the public ordered host of this inactive program/subtree. */
+  inactiveOrderedProgramHost?: CardInstanceId;
   /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
   iceReserve?: { sourceCardId: CardInstanceId; preparedTurnSerial?: number };
   /** Public identity retained for this installation, without rezzing or turning face up. */
@@ -64,6 +75,7 @@ export type CardInstance = {
   };
   /** Bottom-to-top order for cards placed faceup on Microtech Backup Drive. */
   microtechBackupOrder?: number;
+  fortIceStrengthPaidForTurnSerial?: number;
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedCardId?: CardInstanceId;
   selectedSubtype?: string;
@@ -73,8 +85,15 @@ export type CardInstance = {
     removeFromGameOnLeavePlay?: true;
     originalType?: CardType;
   };
+  /** Last public encounter assignment; a fresh installation starts undefined. */
+  installedIceSubtypeConversions?: Array<"wall" | "sentry">;
+  encounterRolledIceSubtype?: "sentry" | "wall" | "code_gate";
   variableIceState?: {
-    family: "x_strength" | "paid_end_the_run_subroutines" | "alternate_subtype";
+    family:
+      | "x_strength"
+      | "x_counters"
+      | "paid_end_the_run_subroutines"
+      | "alternate_subtype";
     additionalCostPaid: number;
     value: number;
     cap?: number;
@@ -98,6 +117,8 @@ export type CorpState = {
   credits: number;
   clicks: number;
   maxHandSize: number;
+  /** Permanent, cumulative costs survive their scored source. */
+  permanentHandSizeLoss?: number;
   badPublicity: number;
   hq: CardInstanceId[];
   rd: CardInstanceId[];
@@ -122,6 +143,8 @@ export type RunnerState = {
   credits: number;
   clicks: number;
   maxHandSize: number;
+  /** Cumulative permanent reductions survive the resource that paid them. */
+  permanentHandSizeLoss?: number;
   coreDamage: number;
   tags: number;
   memoryUsed: number;

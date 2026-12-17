@@ -237,22 +237,21 @@ try {
   $null = New-Item -ItemType Directory -Path $bare
   $null = Invoke-FixtureGit $bare @('init', '--bare')
   $null = Invoke-FixtureGit $f.repository @('remote', 'add', 'origin', $bare)
-  $savedCommitterDate = $env:GIT_COMMITTER_DATE
-  try {
-    $env:GIT_COMMITTER_DATE = '2000-01-01T00:00:00Z'
-    $null = Invoke-FixtureGit $f.repository @('branch', 'codex/old-integrated')
-  } finally { $env:GIT_COMMITTER_DATE = $savedCommitterDate }
+  $active = Join-Path $f.worktreeRoot 'active task'
+  $null = Invoke-FixtureGit $f.repository @('worktree', 'add', '-b', 'codex/active-task', $active)
   $f.plan.branches = @(
     @{ name = 'codex/completed-task'; head = $f.plan.baseCommit },
-    @{ name = 'codex/old-integrated'; head = $f.plan.baseCommit }
+    @{ name = 'codex/active-task'; head = $f.plan.baseCommit }
   )
   Save-Plan $f
+  $preview = Run-Cleanup $f
+  Assert-True (@($preview.results | Where-Object { $_.kind -eq 'branch' -and $_.status -eq 'disabled' }).Count -eq 2) 'Ohne -IncludeBranches ist die Branchlöschung deaktiviert.'
   $result = Run-Cleanup $f -Execute -IncludeBranches
   $remaining = Invoke-FixtureGit $f.repository @('branch', '--format=%(refname:short)')
-  Assert-True ($remaining.Contains('codex/completed-task')) 'Frisch benutzter Branch bleibt erhalten.'
-  Assert-True (-not $remaining.Contains('codex/old-integrated')) 'Alter integrierter lokaler Branch wird gelöscht.'
-  Assert-True (@($result.results | Where-Object { $_.kind -eq 'branch' -and $_.reason -like 'Letzte protokollierte*' }).Count -eq 1) 'Dreitagesgrenze wird diagnostiziert.'
-  Pass 'Optionale Branchlöschung erhält frisch benutzte Branches'
+  Assert-True (-not $remaining.Contains('codex/completed-task')) 'Nach Entfernung des Worktrees wird der frisch integrierte Branch sofort gelöscht.'
+  Assert-True ($remaining.Contains('codex/active-task')) 'Ein ausgecheckter Branch bleibt erhalten.'
+  Assert-True (@($result.results | Where-Object { $_.target -eq 'codex/active-task' -and $_.status -eq 'skipped' }).Count -eq 1) 'Der aktive Branch wird als übersprungen gemeldet.'
+  Pass 'Optionale Branchlöschung ohne Wartefrist schützt ausgecheckte Branches'
 
   $f = New-Fixture 'report retention'
   $reportFile = Join-Path $f.repository 'docs/Berichte/closed-implementation.md'

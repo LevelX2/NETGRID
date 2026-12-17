@@ -1,4 +1,24 @@
 import {
+  deferResidualRunnerDamage,
+  recordDeferredDamageRepayment,
+  type DeferredDamageDebt,
+} from "./turn-end-deferred-damage";
+import { recordRunnerTakenDamagePoint } from "./known-damage-point-order";
+import {
+  recordRunnerCorpTrashProhibition,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
+import {
+  finishRunnerStackRecall,
+  RUNNER_STACK_RECALL_TRASH,
+} from "../state/runner-stack-recall";
+import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
+import { runIgnoresNetCoreDamage } from "../run/trode-set";
+import {
+  CORP_HARDWARE_THEN_DAMAGE,
+  completeHardwareTrashForDamage,
+} from "../play/corp-hardware-trash-damage";
+import {
   finishRunnerPublicZoneDisruption,
   RUNNER_PUBLIC_ZONE_RESOURCE_TRASH,
 } from "../state/runner-public-zone-operation";
@@ -15,7 +35,11 @@ import type {
   Side,
   TimingPointId,
 } from "@netgrid/shared";
-import { isDamageRandomSource, RandomPurposeCode } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isDamageRandomSource,
+  RandomPurposeCode,
+} from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { recordRunnerReceivedTags } from "./tag-receipt";
 import {
@@ -61,6 +85,15 @@ export function doDamage(
   // Dieser Finalresolver zieht sofort Zufall. Fenster müssen vor dem Aufruf
   // vollständig abgearbeitet sein, damit Replay und RandomCounter stabil bleiben.
   assertPositiveIntegerAmount(request.amount);
+  if (runIgnoresNetCoreDamage(state, request.damageType))
+    return {
+      damageType: request.damageType,
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+      ignoredRunDamage: request.amount,
+    };
+  recordRunnerTakenDamagePoint(state, request.damageType);
   const runnerGripBefore = state.runner.grip.length;
   const cardsToTrash = Math.min(request.amount, runnerGripBefore);
   const available = state.runner.grip.slice();
@@ -343,6 +376,9 @@ export function setDamagePayload(
     ...(summary.runnerGripAfter !== undefined
       ? { runnerGripAfter: summary.runnerGripAfter }
       : {}),
+    ...(summary.ignoredRunDamage !== undefined
+      ? { ignoredRunDamage: summary.ignoredRunDamage }
+      : {}),
     ...(summary.coreDamageAfter !== undefined
       ? { coreDamageAfter: summary.coreDamageAfter }
       : {}),
@@ -366,7 +402,12 @@ export function createDamageImminentEvent(
     throw new Error("runtime_damage_random_source_missing");
   const damageAmountModifier =
     request.damageType === "meat" ? corpScoredMeatDamageBonus(state) : 0;
-  const amount = request.amount + damageAmountModifier;
+  const ignoredRunDamage =
+    runIgnoresNetCoreDamage(state, request.damageType) && request.amount > 0
+      ? request.amount
+      : undefined;
+  const amount =
+    ignoredRunDamage === undefined ? request.amount + damageAmountModifier : 0;
   return {
     eventId: `imminent_damage_${state.stateVersion + 1}_${sanitizeId(request.damageId)}`,
     eventType: "damage",
@@ -377,6 +418,7 @@ export function createDamageImminentEvent(
       damageId: request.damageId,
       damageType: request.damageType,
       amount,
+      ...(ignoredRunDamage !== undefined ? { ignoredRunDamage } : {}),
       ...(damageAmountModifier > 0
         ? {
             baseDamageAmount: request.amount,
@@ -507,9 +549,22 @@ export function resolveDamageImminentEvent(
   const randomSource = event.payload.randomSource;
   if (!isDamageRandomSource(randomSource))
     throw new Error("runtime_damage_random_source_missing");
-  if (amount <= 0)
-    return { damageType, amount: 0, cardsTrashed: 0, flatline: false };
-  return doDamage(state, {
+  const deferred = deferResidualRunnerDamage(state, event, true);
+  if (amount <= 0 || deferred) {
+    const summary: DamageSummary = {
+      damageType,
+      amount: 0,
+      cardsTrashed: 0,
+      flatline: false,
+      ...(numberPayload(event, "ignoredRunDamage") > 0
+        ? { ignoredRunDamage: numberPayload(event, "ignoredRunDamage") }
+        : {}),
+    };
+    recordDeferredDamageRepayment(state, event, summary);
+    recordRunnerOwnDepartureDamageReceipt(state, event, summary);
+    return summary;
+  }
+  const summary = doDamage(state, {
     damageId: stringPayload(event, "damageId"),
     damageType,
     amount,
@@ -521,6 +576,36 @@ export function resolveDamageImminentEvent(
         }
       : {}),
   });
+  recordDeferredDamageRepayment(state, event, summary);
+  recordRunnerOwnDepartureDamageReceipt(state, event, summary);
+  return summary;
+}
+
+export function deferredDamageRepaymentEvent(
+  state: GameState,
+  debt: DeferredDamageDebt,
+): ImminentEvent {
+  const event = createDamageImminentEvent(state, {
+    damageId: damageResolutionId(
+      state,
+      debt.sourceCardId,
+      "turn_end_repayment",
+    ),
+    damageType: debt.damageType,
+    amount: debt.amount,
+    source: `runner_turn_end:${debt.sourceDefinitionId}:${debt.sourceCardId}`,
+    randomSource: ["c", debt.sourceDefinitionId, debt.sourceCardId],
+  });
+  return {
+    ...event,
+    source: {
+      kind: "card",
+      instanceId: debt.sourceCardId,
+      definitionId: debt.sourceDefinitionId,
+    },
+    controller: "runner",
+    deferredDamageRepayment: true,
+  };
 }
 
 export function resolvePdcaDamageReplacementChoice(
@@ -655,27 +740,74 @@ export function resolveRunnerInstalledTrashImminentEvent(
   event: ImminentEvent,
   legalAction: LegalAction,
   preventedTargetIds: CardInstanceId[],
-): { originalCount: number; preventedCount: number; trashedCount: number } {
+): {
+  originalCount: number;
+  preventedCount: number;
+  trashedCount: number;
+  returnedCount: number;
+} {
   if (event.eventType !== "runner_installed_trash")
     throw new Error("Nur Runner-Trash-ImminentEvents koennen Trash aufloesen.");
   const targetIds = trashTargetIdsFromEvent(event);
   const prevented = new Set(preventedTargetIds);
+  for (const id of targetIds) {
+    const shield = runnerCorpTrashProhibition(state, id, event.controller);
+    if (shield) {
+      prevented.add(id);
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, id);
+    }
+  }
   const trashedDefinitionIds: CardDefinitionId[] = [];
   const resolvedTargetIds = targetIds.filter(
     (targetId) =>
       !prevented.has(targetId) &&
       runnerInstalledCardIds(state).includes(targetId),
   );
-  trashedDefinitionIds.push(
-    ...resolvedTargetIds.map((targetId) => definitionFor(state, targetId).id),
-  );
   if (stringPayload(event, "resolutionMode") === "ordered_batch")
-    trashRunnerInstalledCardsToHeapBatch(state, resolvedTargetIds, legalAction);
+    trashRunnerInstalledCardsToHeapBatch(
+      state,
+      resolvedTargetIds,
+      legalAction,
+      event.controller,
+    );
   else
     for (const targetId of resolvedTargetIds)
-      trashRunnerInstalledCardToHeap(state, targetId, legalAction);
-  const trashedCount = resolvedTargetIds.length;
+      trashRunnerInstalledCardToHeap(
+        state,
+        targetId,
+        legalAction,
+        event.controller,
+      );
+  const returnedTargets = new Set(
+    resolvedTargetIds.filter((id) => state.runner.grip.includes(id)),
+  );
+  const trashedTargets = resolvedTargetIds.filter(
+    (id) => !returnedTargets.has(id),
+  );
+  const returnedCount = returnedTargets.size;
+  trashedDefinitionIds.push(
+    ...trashedTargets.map((targetId) => definitionFor(state, targetId).id),
+  );
+  const trashedCount = trashedTargets.length;
   const effectKind = stringPayload(event, "source");
+  if (
+    effectKind === "runner_license_breaker_trash" &&
+    event.source.definitionId
+  ) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      corpTrashedLicenseSourceDefinitionId: event.source.definitionId,
+      licenseBreakerTrashAppliedCount: trashedCount,
+      licenseBreakerTrashedDefinitionIds: trashedDefinitionIds.join(","),
+    };
+  }
+  if (effectKind === CORP_HARDWARE_THEN_DAMAGE)
+    completeHardwareTrashForDamage(
+      state,
+      targetIds,
+      trashedDefinitionIds,
+      event.source.instanceId,
+    );
   if (effectKind === RUNNER_PUBLIC_ZONE_RESOURCE_TRASH) {
     const target = targetIds[0];
     if (!event.source.instanceId || targetIds.length !== 1 || !target)
@@ -688,8 +820,23 @@ export function resolveRunnerInstalledTrashImminentEvent(
       trashedCount ? "trashed" : "prevented",
     );
   }
-  if (effectKind === "runner_hardware_departure" && event.source.definitionId) {
-    for (const id of resolvedTargetIds) {
+  if (effectKind === RUNNER_STACK_RECALL_TRASH) {
+    const chosen = event.payload.stackRecallTargetDefinitionId;
+    if (!isCardDefinitionId(chosen) || !event.source.instanceId)
+      throw Error("stack_recall_trash_event_unbound");
+    finishRunnerStackRecall(
+      state,
+      legalAction,
+      event.source.instanceId,
+      chosen,
+      targetIds,
+    );
+  }
+  if (
+    (effectKind === "runner_hardware_departure" && event.source.definitionId) ||
+    effectKind === "runner_resource_departure"
+  ) {
+    for (const id of trashedTargets) {
       const target = definitionFor(state, id);
       const cause =
         event.source.instanceId && state.cardInstances[event.source.instanceId];
@@ -700,10 +847,15 @@ export function resolveRunnerInstalledTrashImminentEvent(
           kind: "trash_card",
           visibility: "public",
           side: "runner",
-          reason: "another_runner_installation_left_play",
+          reason:
+            effectKind === "runner_resource_departure"
+              ? "another_runner_resource_left_play"
+              : "another_runner_installation_left_play",
           cardDefinitionId: target.id,
           cardTitle: target.title,
-          sourceDefinitionId: event.source.definitionId,
+          ...(event.source.definitionId !== undefined
+            ? { sourceDefinitionId: event.source.definitionId }
+            : {}),
           ...(cause
             ? { sourceTitle: definitionFor(state, cause.instanceId).title }
             : {}),
@@ -718,21 +870,30 @@ export function resolveRunnerInstalledTrashImminentEvent(
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    preventedTrashCount: preventedTargetIds.length,
-    preventedPublicCardDefinitionIds: preventedTargetIds
+    preventedTrashCount: prevented.size,
+    preventedPublicCardDefinitionIds: [...prevented]
       .filter((id) => state.cardInstances[id]?.faceup === true)
       .map((id) => definitionFor(state, id).id)
       .join(","),
     trashedCount,
     trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
     trashedCardDefinitionIds: trashedDefinitionIds.join(","),
+    ...(effectKind === "runner_hardware_trash_collateral" &&
+    event.source.definitionId
+      ? {
+          runnerHardwareCollateralSourceDefinitionId: event.source.definitionId,
+          runnerHardwareCollateralTrashedDefinitionIds:
+            trashedDefinitionIds.join(","),
+        }
+      : {}),
     ...(stringPayload(event, "resolutionMode") === "ordered_batch"
       ? {
           runnerInstalledMultiTrashTargetCount: targetIds.length,
           runnerInstalledMultiTrashOrdering: "ordered",
         }
       : {}),
-    ...(effectKind === "installed_hardware_trash_by_counter"
+    ...(effectKind === "installed_hardware_trash_by_counter" ||
+    effectKind === CORP_HARDWARE_THEN_DAMAGE
       ? {
           trashedHardwareCount: trashedCount,
           trashedHardwareDefinitionIds: trashedDefinitionIds.join(","),
@@ -768,7 +929,8 @@ export function resolveRunnerInstalledTrashImminentEvent(
   };
   return {
     originalCount: targetIds.length,
-    preventedCount: preventedTargetIds.length,
+    preventedCount: prevented.size,
     trashedCount,
+    returnedCount,
   };
 }

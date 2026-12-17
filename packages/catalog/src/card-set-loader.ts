@@ -608,9 +608,18 @@ export function validatePlayableNumericContract(card: CardSetCard): string[] {
     }
   }
 
+  // The CardSpec rule owner validates strength on the rare strength-bound
+  // non-breaker programs. Use that projection, not an ID or subtype list.
+  const printedNonBreakerStrength =
+    physicalType === "program" &&
+    !card.subtypes.includes("icebreaker")
+      ? getPublicCardView(card.cardId)?.strength
+      : undefined;
   const strengthRelevant =
     physicalType === "ice" ||
-    (physicalType === "program" && card.subtypes.includes("icebreaker"));
+    (physicalType === "program" && card.subtypes.includes("icebreaker")) ||
+    (printedNonBreakerStrength?.kind === "fixed" &&
+      printedNonBreakerStrength.value === card.numeric.strength);
   const hasFixedStrength = card.numeric.strength !== null;
   const hasVariableStrength = card.variableStrength !== undefined;
   if (strengthRelevant && hasFixedStrength === hasVariableStrength) {

@@ -13,7 +13,7 @@ export const cardSpec = {
     rulesText: "→ End the run.",
     localizations: {
       de: {
-        title: "Padlock",
+        title: "Vorhängeschloss",
         rulesText: "→ Beende den Run.",
       },
     },

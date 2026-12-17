@@ -7,7 +7,7 @@ import type {
 } from "@netgrid/shared";
 
 type SearchSourceZone = "heap" | "stack";
-type SearchInstallCost = "normal" | "free";
+type SearchInstallCost = "normal" | "free" | "two_reserved_credits";
 type SearchCardType = "program" | "event" | "hardware" | "resource";
 
 export type SearchToGripSelectionResult = {
@@ -118,6 +118,7 @@ export function resolveSearchToGripSelections(input: {
       filter !== "any_card" &&
       filter !== "non_icebreaker_program" &&
       filter !== "cyberpunk_resource" &&
+      filter !== "resource" &&
       filter !== "faceup_program")
   )
     throw new Error("Die CardImplementation-Search-Choice ist ungueltig.");
@@ -173,7 +174,9 @@ export function resolveSearchStackInstallSelection(input: {
     !sourceCardId ||
     !sourceDefinitionId ||
     filter !== "program" ||
-    (installCostRaw !== "normal" && installCostRaw !== "free") ||
+    (installCostRaw !== "normal" &&
+      installCostRaw !== "free" &&
+      installCostRaw !== "two_reserved_credits") ||
     shuffleRaw !== "shuffle"
   )
     throw new Error("Die CardImplementation-Install-Choice ist ungueltig.");

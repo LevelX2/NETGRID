@@ -160,6 +160,7 @@ export type CorpSelectedRezCost = Readonly<{
         kind: "x_strength";
         value: number;
       }>
+    | Readonly<{ kind: "x_counters"; value: number }>
     | Readonly<{
         kind: "paid_end_the_run_subroutines";
         subroutineCount: number;
@@ -2026,6 +2027,40 @@ function fundedRezOptionsForQuote(
       },
     ];
   }
+  if (parameter.kind === "x_counters") {
+    if (
+      !positiveSafeInteger(parameter.additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(parameter.minValue) ||
+      parameter.counterType !== "deus" ||
+      parameter.minValueFinalCredits !==
+        safeVariableCreditTotal(
+          quote.finalCredits,
+          parameter.minValue,
+          parameter.additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    // A stochastic stop does not prove a guaranteed threshold. A bound exact
+    // post-install quote may still be assessed by the ordinary path owner.
+    if (
+      quote.context !== "post_install" ||
+      !ice.effectiveRunQuote ||
+      !ice.effectiveRunQuote.conditionalEncounterEffects?.some(
+        (effect) =>
+          effect.kind === "random_encounter_run_end" &&
+          effect.diceCount === parameter.minValue,
+      )
+    )
+      return [];
+    return [
+      {
+        finalCredits: parameter.minValueFinalCredits,
+        mandatoryAgendaPoints: quote.mandatoryAdditionalCosts.agendaPoints,
+        projectedIce: ice,
+        variableRezChoice: { kind: "x_counters", value: parameter.minValue },
+      },
+    ];
+  }
   if (
     !canonicalSubtypeArray(parameter.baseSubtypes) ||
     !canonicalSubtypeArray(parameter.alternateSubtypes) ||
@@ -2207,6 +2242,34 @@ function postInstallVariableRezParameter(
       ...(payload.postInstallRezQuoteVariableTraceLimitFromValue === true
         ? { traceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (kind === "x_counters") {
+    const additionalCreditsPerValue =
+      payload.postInstallRezQuoteVariableAdditionalCreditsPerValue;
+    const minValue = payload.postInstallRezQuoteVariableMinValue;
+    const minValueFinalCredits =
+      payload.postInstallRezQuoteVariableMinValueFinalCredits;
+    const counterType = payload.postInstallRezQuoteVariableCounterType;
+    if (
+      !positiveSafeInteger(additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(minValue) ||
+      !nonNegativeSafeInteger(minValueFinalCredits) ||
+      counterType !== "deus" ||
+      minValueFinalCredits !==
+        safeVariableCreditTotal(
+          finalBaseCredits,
+          minValue,
+          additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    return {
+      kind,
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
     };
   }
   if (kind === "paid_end_the_run_subroutines") {

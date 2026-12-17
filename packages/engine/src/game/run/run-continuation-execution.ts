@@ -1,3 +1,7 @@
+import { startAccessedIceInstallation } from "../access/accessed-ice-installation";
+import { openCorpPaidRunSubroutine } from "./corp-paid-run-subroutine";
+import { openPrintedFortAdvance } from "./printed-fort-advance";
+import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -16,7 +20,9 @@ import type {
 } from "@netgrid/shared";
 import type { DamageSummary as CoreDamageSummary } from "../damage/damage-core";
 import {
+  aggregateDamageSummaries,
   appendResolvedSubroutineEffect,
+  encounterSubroutineIndexesForNextContinue,
   appendUnpaidPayOrEndRunEffects,
   cleanupEncounterDurationMarkers,
   preparePayOrEndRunSubroutinePayment,
@@ -43,7 +49,11 @@ import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
-import { movePastCurrentIce, type RunMovementHost } from "./run-movement";
+import {
+  movePastCurrentIce,
+  movePastRemovedEncounterIce,
+  type RunMovementHost,
+} from "./run-movement";
 import {
   finalizeDelayedSuccessfulRunAfterPassedIce,
   type SuccessfulRunInterventionHost,
@@ -99,12 +109,14 @@ export type RunContinuationExecutionHost = {
 export function continueRun(
   host: RunContinuationExecutionHost,
   legalAction?: LegalAction,
+  resumePrintedCorpChoice = false,
 ): void {
   assertRequiredHostGroups(host);
   const { state } = host;
   const run = mustRun(state);
   if (
     legalAction?.side === "corp" &&
+    !resumePrintedCorpChoice &&
     state.timingPoint === "run.encounter_ice"
   ) {
     if (
@@ -124,10 +136,39 @@ export function continueRun(
   }
   if (run.phase !== "encounter_ice" || !run.encounteredIceId) {
     if (run.phase === "access") {
+      if (startAccessedIceInstallation(state)) return;
       host.callbacks.finishRun(true, legalAction);
       return;
     }
     throw new Error("Run kann in diesem Schritt nicht fortgesetzt werden.");
+  }
+  if (legalAction?.payload?.removedEncounteredIceId !== undefined) {
+    const target = run.encounteredIceId;
+    if (
+      legalAction.type !== "trigger_ability" ||
+      legalAction.payload.removedEncounteredIceId !== target ||
+      !state.corp.archives.includes(target)
+    )
+      throw Error("removed_encounter_continuation_unbound");
+    cleanupEncounterDurationMarkers(
+      host.encounter.resolutionHost(),
+      legalAction,
+    );
+    host.cleanup.resetBreakerStrength();
+    applyBartmossPostEncounterTrigger(host, run, legalAction);
+    // Actual earlier breaker uses still happened; removal itself isn't a use.
+    markUsedIcebreakersAfterEncounter(state, legalAction);
+    const movement = movePastRemovedEncounterIce(
+      host.movement.host(),
+      legalAction,
+    );
+    if (!movement.runEnded && state.run?.delayedSuccessfulRun)
+      finalizeDelayedSuccessfulRunAfterPassedIce(
+        host.encounter.successfulRunInterventionHost(),
+        target,
+        legalAction,
+      );
+    return;
   }
   const definition = host.cards.definitionFor(run.encounteredIceId);
   let ended = false;
@@ -154,6 +195,32 @@ export function continueRun(
     host.cleanup.resetBreakerStrength();
     host.callbacks.finishRun(false, legalAction);
     return;
+  }
+  const applyBeforeUnbroken = (index: number) =>
+    applyRunUnbrokenSubroutineDamage(host, {
+      definition,
+      subroutine: subroutines[index]!,
+      index,
+      legalAction,
+      onDamage(summary) {
+        damageSummaries.push(summary);
+        if (legalAction)
+          host.damage.setDamagePayload(
+            legalAction,
+            aggregateDamageSummaries(damageSummaries),
+          );
+      },
+    });
+  // An explicit pay-or-consequence offer is always first. Its damage has to
+  // happen before spending, so a prevention suspension cannot charge twice.
+  if (run.runUnbrokenSubroutineDamageSources?.length) {
+    const [first] = encounterSubroutineIndexesForNextContinue(
+      state,
+      definition,
+      run,
+      subroutines,
+    );
+    if (first !== undefined && applyBeforeUnbroken(first)) return;
   }
   const payOrEndRunPayment = preparePayOrEndRunSubroutinePayment(
     host.encounter.resolutionHost(),
@@ -190,6 +257,14 @@ export function continueRun(
           ...(legalAction.payload ?? {}),
           runnerHardwareIgnoredApSubroutine: true,
           ignoredSubroutineIndexes: run.ignoredSubroutineIndexes.join(","),
+          ...(run.ignoreApSubroutinesAndNetCoreDamage
+            ? {
+                protectedRunSourceDefinitionId:
+                  run.successfulRunSourceDefinitionId,
+                protectedRunIgnoredApSubroutines:
+                  run.ignoredSubroutineIndexes.length,
+              }
+            : {}),
         };
       continue;
     }
@@ -207,6 +282,7 @@ export function continueRun(
         continue;
       }
     }
+    if (applyBeforeUnbroken(index)) return;
     run.executedSubroutineCountThisEncounter =
       (run.executedSubroutineCountThisEncounter ?? 0) + 1;
     if (subroutine.type === "choose_mode") {
@@ -236,6 +312,18 @@ export function continueRun(
       );
       if (resolvedEffect)
         resolvedEffect.runnerForgoneActionOrdinal = runnerForgoneActionOrdinal;
+    }
+    if (
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      if (!legalAction) throw Error("corp_paid_run_subroutine_action_missing");
+      if (openCorpPaidRunSubroutine(state, subroutine, index, legalAction))
+        return;
+    }
+    if (subroutine.type === "corp_optional_paid_same_fort_advancement") {
+      if (!legalAction) throw Error("printed_fort_advance_action_missing");
+      if (openPrintedFortAdvance(state, subroutine, index, legalAction)) return;
     }
     if (subroutine.type === "corp_optional_draw") {
       if (!legalAction) throw Error("printed_optional_draw_action_missing");

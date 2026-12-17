@@ -57,6 +57,7 @@ function corpIcePlacementRestriction(
     case "install_only_inside_subsidiary_data_fort":
       return capability;
     case "choose_position_on_normal_hq_install":
+    case "expose_corp_root_on_install":
     case "one_per_fort":
     case "rez_on_install":
     case "runner_made_successful_run_on_server_this_turn":

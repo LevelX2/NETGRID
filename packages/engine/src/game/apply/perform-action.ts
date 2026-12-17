@@ -1,3 +1,15 @@
+import { resolveStoredAccessTrashAbility } from "../run/stored-access-trash-run";
+import { bankHardwareTrashRun } from "../run/hardware-trash-restricted-run";
+import { bankStrengthMarkerCentralRun } from "../run/strength-marker-central-run";
+import { beginRunnerDeckHostSwitch } from "../install/runner-deck-host-switch";
+import { resolveHiddenSubroutinePrevention } from "../run/hidden-subroutine-prevention";
+import { resolveStrengthBoundStealthTrash } from "../run/strength-bound-stealth-trash";
+import {
+  runnerCurrentEncounterBreakerStrength,
+  type RunnerEncounterActionHost,
+} from "../run/encounter-actions";
+import { resolveStrengthBoundBypass } from "../run/strength-bound-bypass";
+import { resolvePaidOrderedProgramRotation } from "../turn/runner-ordered-program-host";
 import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
 import { executeRunnerProgramSwap } from "../play/runner-program-swap-execution";
@@ -100,6 +112,11 @@ export type PerformActionExecutionHost = {
     handleRunMovementAction: (legalAction: LegalAction) => HandledResult;
     handleRunnerBreakerActionExecution: (legalAction: LegalAction) => void;
     continueRun: (legalAction: LegalAction) => void;
+    bankStrengthMarkerCentralRun?: (legalAction: LegalAction) => boolean;
+    bankHardwareTrashRun?: (legalAction: LegalAction) => boolean;
+    resolveStrengthBoundStealthTrash?: (legalAction: LegalAction) => boolean;
+    resolveStrengthBoundBypass?: (legalAction: LegalAction) => boolean;
+    resolveHiddenSubroutinePrevention?: (legalAction: LegalAction) => boolean;
   };
   rez: {
     handleRezActionExecution: (legalAction: LegalAction) => void;
@@ -125,6 +142,10 @@ export type PerformActionExecutionDependencies = {
     ) => CreditEconomyExecutionHost;
   };
   abilities: {
+    executeInstalledArchivesRecovery?: (
+      state: GameState,
+      action: LegalAction,
+    ) => boolean;
     triggerAbilityExecutionHost: (
       state: GameState,
     ) => TriggerAbilityExecutionHost;
@@ -161,6 +182,15 @@ export type PerformActionExecutionDependencies = {
       state: GameState,
     ) => RunnerBreakerActionExecutionHost;
     continueRun: (state: GameState, legalAction: LegalAction) => void;
+    runnerEncounterActionHostForState?: (
+      state: GameState,
+    ) => RunnerEncounterActionHost;
+    trashRunner?: (
+      state: GameState,
+      id: CardInstanceId,
+      a: LegalAction,
+    ) => void;
+    trashCorp?: (state: GameState, id: CardInstanceId, a: LegalAction) => void;
   };
   rez: {
     rezActionExecutionHost: (state: GameState) => RezActionExecutionHost;
@@ -211,14 +241,41 @@ export function createPerformActionExecutorFromDependencies(
         ),
     },
     abilities: {
-      handleTriggerAbilityExecution: (legalAction) =>
-        handleTriggerAbilityExecution(
-          dependencies.abilities.triggerAbilityExecutionHost(state),
-          legalAction,
-        ),
+      handleTriggerAbilityExecution: (legalAction) => {
+        if (
+          dependencies.abilities.executeInstalledArchivesRecovery?.(
+            state,
+            legalAction,
+          )
+        )
+          return;
+        const trigger = dependencies.abilities.triggerAbilityExecutionHost(state);
+        if (resolveStoredAccessTrashAbility(state,legalAction,{
+          spendClick:()=>trigger.actions.spendClick(state,"runner"),
+          spendCredits:(amount)=>trigger.credits.spend(state,"runner",amount),
+          drawCards:(amount)=>{
+            const draw=dependencies.turn.turnBasicExecutionHost(state).draw;
+            const summary=draw.drawRunnerCards(state,amount,"auto");
+            draw.applyRunnerDrawSummaryPayload(state,legalAction,summary);
+            return summary.drawnCount;
+          },
+        })) return;
+        handleTriggerAbilityExecution(trigger,legalAction);
+      },
     },
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
+        if (resolvePaidOrderedProgramRotation(state, legalAction)) return;
+        if (
+          beginRunnerDeckHostSwitch(state, legalAction, (id) => {
+            const leave =
+              dependencies.install.installCardHost(state).lifecycle
+                .executeOnLeavePlay;
+            if (!leave) throw Error("deck_host_leave_play_handler_missing");
+            leave(legalAction, id);
+          })
+        )
+          return;
         if (executeRunnerSparePartMemory(state, legalAction)) return;
         if (executeRunnerReserveTrade(state, legalAction)) return;
         if (
@@ -283,6 +340,30 @@ export function createPerformActionExecutorFromDependencies(
         ),
       continueRun: (legalAction) =>
         dependencies.run.continueRun(state, legalAction),
+      bankStrengthMarkerCentralRun: (action) => bankStrengthMarkerCentralRun(state, action),
+      bankHardwareTrashRun: (action) => bankHardwareTrashRun(state, action),
+      resolveStrengthBoundStealthTrash: (action) => {
+        if (
+          !dependencies.run.runnerEncounterActionHostForState ||
+          !dependencies.run.trashRunner ||
+          !dependencies.run.trashCorp
+        )
+          return false;
+        const host = dependencies.run.runnerEncounterActionHostForState(state);
+        return resolveStrengthBoundStealthTrash(state, action, {
+          strength: (source, ice) =>
+            runnerCurrentEncounterBreakerStrength(host, source, ice),
+          iceStrength: (id) => host.ice.strengthForIce(id),
+          trashRunner: (id, a) => dependencies.run.trashRunner!(state, id, a),
+          trashCorp: (id, a) => dependencies.run.trashCorp!(state, id, a),
+          continueRun: (a) => dependencies.run.continueRun(state, a),
+        });
+      },
+      resolveHiddenSubroutinePrevention: (action) => resolveHiddenSubroutinePrevention(state, action),
+      resolveStrengthBoundBypass: (action) =>
+        resolveStrengthBoundBypass(state, action, (next) =>
+          dependencies.run.continueRun(state, next),
+        ),
     },
     rez: {
       handleRezActionExecution: (legalAction) =>
@@ -384,6 +465,11 @@ export function performAction(
       host.choices.resolvePendingChoice(legalAction, playerAction);
       return;
     case "trigger_ability":
+      if (host.run.bankStrengthMarkerCentralRun?.(legalAction)) return;
+      if (host.run.bankHardwareTrashRun?.(legalAction)) return;
+      if (host.run.resolveStrengthBoundBypass?.(legalAction)) return;
+      if (host.run.resolveHiddenSubroutinePrevention?.(legalAction)) return;
+      if (host.run.resolveStrengthBoundStealthTrash?.(legalAction)) return;
       host.abilities.handleTriggerAbilityExecution(legalAction);
       return;
   }

@@ -1,3 +1,11 @@
+import {
+  deferResidualRunnerDamage,
+  runnerDamageDeferralSource,
+} from "./turn-end-deferred-damage";
+import {
+  recordRunnerTakenDamagePoint,
+  runnerDamagePointNeedsTracking,
+} from "./known-damage-point-order";
 import type {
   DamageType,
   GameState,
@@ -7,6 +15,8 @@ import type {
 import { cloneGameStateForAction } from "../apply-action-state";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
+  applyAutomaticDamagePrevention,
+  hasAutomaticDamagePrevention,
   collectEventModificationCandidates,
   payDamagePreventionCandidate,
   cardImplementationDamagePreventionSourceForCandidate,
@@ -64,12 +74,12 @@ export function quoteDamagePacketSequence(
       outcomes.push(branch);
       return;
     }
-    const packet = event ?? structuredClone(packets[index]!);
-    const amount = Number(packet.payload.amount),
+    const packet = structuredClone(event ?? packets[index]!);
+    const originalAmount = Number(packet.payload.amount),
       type = damageTypePayload(packet);
     if (
-      !Number.isSafeInteger(amount) ||
-      amount < 0 ||
+      !Number.isSafeInteger(originalAmount) ||
+      originalAmount < 0 ||
       packet.eventType !== "damage"
     )
       throw Error("damage_packet_quote_invalid_packet");
@@ -88,23 +98,47 @@ export function quoteDamagePacketSequence(
         cardImplementationForDefinitionId(definitionFor(branch.state, id).id)
           ?.flatlineReplacementSources?.length,
     );
-    const effectiveAmount =
-      type === "meat" && branch.state.runnerPermanentMeatDamagePrevention
-        ? 0
-        : amount;
-    if (effectiveAmount > branch.handCount && replacements) {
+    const permanent =
+      type === "meat" &&
+      branch.state.runnerPermanentMeatDamagePrevention &&
+      packet.payload.cannotBePrevented !== true;
+    if (!permanent && hasAutomaticDamagePrevention(branch.state, packet)) {
+      if (
+        collectEventModificationCandidates(branch.state, packet).some(
+          (c) => c.kind === "increase",
+        )
+      ) {
+        reason = "damage_response_required";
+        return;
+      }
+      branch = { ...branch, state: cloneGameStateForAction(branch.state) };
+      applyAutomaticDamagePrevention(branch.state, packet);
+    }
+    const amount = Number(packet.payload.amount);
+    const effectiveAmount = permanent ? 0 : amount;
+    const deferral = !!runnerDamageDeferralSource(branch.state, packet);
+    if (!deferral && effectiveAmount > branch.handCount && replacements) {
       reason = "damage_response_required";
       return;
     }
-    // Passing is always an outcome. Prevention is never assumed to be mandatory.
+    // Passing is an outcome for optional prevention, after mandatory shields.
+    const resolvedAmount = deferral ? 0 : effectiveAmount;
+    const trackTaken =
+      resolvedAmount > 0 &&
+      runnerDamagePointNeedsTracking(branch.state, type, "public_installed");
+    const afterState =
+      deferral || trackTaken ? cloneGameStateForAction(branch.state) : branch.state;
+    if (deferral) deferResidualRunnerDamage(afterState, packet, false);
+    else if (trackTaken) recordRunnerTakenDamagePoint(afterState, type, "public_installed");
     const after: DamagePacketOutcome = {
       ...branch,
+      state: afterState,
       damage: {
         ...branch.damage,
-        [type]: branch.damage[type] + effectiveAmount,
+        [type]: branch.damage[type] + resolvedAmount,
       },
-      handCount: Math.max(0, branch.handCount - effectiveAmount),
-      flatline: effectiveAmount > branch.handCount,
+      handCount: Math.max(0, branch.handCount - resolvedAmount),
+      flatline: resolvedAmount > branch.handCount,
     };
     visit(after, index + 1);
     if (!effectiveAmount || reason) return;

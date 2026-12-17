@@ -99,6 +99,7 @@ export type CounterType =
   | "boardwalk"
   | "successful_hq_run_pair_credit"
   | "cockroach"
+  | "cam"
   | "cascade"
   | "chaos"
   | "doom"
@@ -117,7 +118,12 @@ export type CounterType =
   | "socket_rd"
   | "pipe"
   | "spy"
+  | "jar"
   | "doppelganger"
+  | "yank"
+  | "tangle"
+  | "obsolescence"
+  | "partition"
   | "pattel"
   | "link_reduction_counter"
   | "breaker_strength_penalty"
@@ -145,7 +151,9 @@ export type CounterType =
   | "boon"
   | "rebuild"
   | "pdca"
+  | "franchise"
   | "remap"
+  | "deus"
   | "kludge"
   | "term"
   | "strain"
@@ -153,12 +161,18 @@ export type CounterType =
   | "puzzle"
   | "acid"
   | "leech"
-  | "drip";
+  | "drip"
+  | "quality"
+  | "ldl"
+  | "bug"
+  | "software"
+  | "murphy";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
 export const CARD_VIRUS_COUNTER_TYPES = [
   "virus",
   "pattel",
+  "bug",
 ] as const satisfies readonly CounterType[];
 
 export type TraceRulesProfile =

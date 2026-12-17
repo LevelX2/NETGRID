@@ -9,6 +9,7 @@ import type {
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   applyRuntimeDamagePreventionCost,
+  payDamagePreventionCandidate,
   applyRuntimeTagPreventionCost,
   cardImplementationTagPreventionSourceForCandidate,
 } from "../damage/prevention-sources";
@@ -107,11 +108,13 @@ export function runnerPreventionOptionQuote(
   if (candidate) {
     const paid =
       event.eventType === "damage"
-        ? applyRuntimeDamagePreventionCost(
-            projected,
-            candidate,
-            preventedAmount,
-          )
+        ? candidate.damagePreventionSurcharge === undefined
+          ? applyRuntimeDamagePreventionCost(
+              projected,
+              candidate,
+              preventedAmount,
+            )
+          : payDamagePreventionCandidate(projected, candidate, preventedAmount)
         : applyRuntimeTagPreventionCost(projected, candidate, preventedAmount);
     creditCost = Number(paid.paidCredits ?? 0);
     if (event.eventType === "add_tag" && id)
@@ -121,10 +124,15 @@ export function runnerPreventionOptionQuote(
           candidate,
         )?.onAvoid?.amount ?? 0;
   }
+  const poolCreditCost = state.runner.credits - projected.runner.credits;
   if (
     projected.pendingCorpCreditGainReplacement ||
     projected.runnerCostPenaltySupportWindow ||
-    projected.runner.credits !== state.runner.credits - creditCost
+    (candidate?.damagePreventionSurcharge === undefined
+      ? poolCreditCost !== creditCost
+      : !Number.isSafeInteger(poolCreditCost) ||
+        poolCreditCost < 0 ||
+        poolCreditCost > creditCost)
   )
     return {
       ...binding,
@@ -148,7 +156,7 @@ export function runnerPreventionOptionQuote(
     ...binding,
     complete: true,
     creditCost,
-    poolCreditCost: creditCost,
+    poolCreditCost,
     creditsAfterSourcePayment: projected.runner.credits,
     handCountAfterSourcePayment: projected.runner.grip.length,
     maximumHandSizeAfterSourcePayment: maxHandSize(projected, "runner"),

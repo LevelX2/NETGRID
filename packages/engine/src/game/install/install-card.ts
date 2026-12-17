@@ -1,3 +1,23 @@
+import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
+import {
+  acceptsOrderedHostedProgram,
+  prepareOrderedProgramInstallation,
+  registerOrderedProgramInstallation,
+} from "../../mechanics/ordered-program-host";
+import { orderedProgramHostEffect } from "../turn/runner-ordered-program-host";
+import {
+  assertRunnerHardwareInstallAction,
+  consumeRunnerHardwareInstallAction,
+} from "../../mechanics/runner-hardware-action-grant";
+import {
+  agendaSubtypeLicenseChoice,
+  runnerAgendaSubtypeLicense,
+} from "./runner-agenda-subtype-license";
+import { maxHandSize } from "../../ability-engine/effective-values";
+import {
+  isRunnerTerritory,
+  runnerTerritoryRule,
+} from "../turn/runner-territory";
 import {
   insertCorpIceAtPosition,
   normalHqIceInstallIndex,
@@ -19,12 +39,19 @@ import {
   finishGrantedGripInstall,
   grantedGripInstallDiscount,
 } from "./runner-draw-install-state";
-import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
+import {
+  runnerLicenseInstallBlocked,
+  runnerInstallCapabilitiesMet,
+} from "./runner-install-capabilities";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
-import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
+import {
+  isPaidRunnerProgramSwapInstall,
+  runnerProgramSwapRule,
+} from "./runner-program-swap-state";
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import {
   runnerInstallCreditCost,
+  runnerResourceInstallSurcharge,
   runnerHardwareInstallCreditQuote,
 } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -59,6 +86,9 @@ import {
   completeRunnerProgramRigInstall,
   type RunnerProgramInstallInstancePatch,
 } from "./runner-rig-install-finalization";
+
+import { deckHostHasRoom, isDeckDefinitionId, runnerDeckHostIds } from "../../mechanics/runner-deck-host-state";
+import { enforceDeckHostMemory, isPaidDeckHostSwitchInstall } from "./runner-deck-host-switch";
 
 export type InstallCardHost = {
   state: GameState;
@@ -118,11 +148,16 @@ export type InstallCardHost = {
     trashCorpInstalledCardToArchives: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
-      visibility?: "preserve",
+      visibility?: "preserve" | "overwrite",
     ) => void;
   };
   runner: {
     ensureTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>;
+    addTagAfterFreeProgramReinstall?: (
+      action: LegalAction,
+      sourceDefinitionId: CardDefinitionId,
+      amount: number,
+    ) => void;
     requiresDataFortInstallTarget: (definition: CardDefinition) => boolean;
     startRunnerProgramTrashBeforeInstallChoice: (
       cardId: CardInstanceId,
@@ -161,6 +196,7 @@ export type InstallCardHost = {
     runnerCanPayInstallCost: (
       amount: number,
       cardType: CardDefinition["type"],
+      payload?: LegalAction["payload"],
     ) => boolean;
     openRunnerCostPenaltySupportWindow: (
       legalAction: LegalAction,
@@ -188,6 +224,7 @@ export type InstallCardHost = {
     rollDeterministicDie: (purpose: RandomPurpose) => number;
   };
   lifecycle: {
+    executeOnLeavePlay?: (action: LegalAction, cardId: CardInstanceId) => void;
     executeOnInstall: (
       legalAction: LegalAction,
       definition: CardDefinition,
@@ -203,7 +240,14 @@ export function installCard(
   heapDiscount?: number,
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  if (legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true)
+    assertRunnerHeapTopPlay(host.state, legalAction, cardId);
   const definition = host.cards.definitionFor(cardId);
+  if (
+    legalAction.side === "runner" &&
+    runnerLicenseInstallBlocked(host.state, definition)
+  )
+    throw Error("runner_can_only_install_one_license");
   if (
     legalAction.side === "runner" &&
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
@@ -219,6 +263,15 @@ export function installCard(
     host.state,
     legalAction,
   );
+  const swap = programSwapInstall
+    ? host.state.pendingRunnerProgramSwap
+    : undefined;
+  const swapRule =
+    swap && runnerProgramSwapRule(host.state, swap.sourceCardId)?.rule;
+  const reinstall =
+    swapRule?.kind === "return_and_reinstall_same_program"
+      ? swapRule
+      : undefined;
   const grantedTradeInstall = isGrantedReserveTradeInstall(
     host.state,
     legalAction,
@@ -238,7 +291,16 @@ export function installCard(
       heapDiscount < 0)
   )
     throw Error("heap_install_grant_invalid");
+  const grantedHardwareInstall = assertRunnerHardwareInstallAction(
+    host.state,
+    legalAction,
+    cardId,
+    definition,
+  );
+  const deckHostSwitchInstall = isPaidDeckHostSwitchInstall(host.state, legalAction, cardId);
   const noAdditionalAction =
+    deckHostSwitchInstall ||
+    grantedHardwareInstall ||
     heapDiscount !== undefined ||
     payPreEncounterInstallCost(host.state, legalAction) ||
     programSwapInstall ||
@@ -281,12 +343,14 @@ export function installCard(
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
   if (legalAction.side === "runner" && !runnerInstallCostsPrepaid) {
-    const installCost = Math.max(
-      0,
-      runnerInstallCreditCost(host.state, cardId, definition) -
-        (heapDiscount ?? 0) -
-        hardwareBundleDiscount,
-    );
+    const installCost = reinstall
+      ? 0
+      : Math.max(
+          0,
+          runnerInstallCreditCost(host.state, cardId, definition) -
+            (heapDiscount ?? 0) -
+            hardwareBundleDiscount,
+        );
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
         legalAction,
@@ -295,7 +359,13 @@ export function installCard(
       )
     )
       return;
-    if (!host.payment.runnerCanPayInstallCost(installCost, definition.type)) {
+    if (
+      !host.payment.runnerCanPayInstallCost(
+        installCost,
+        definition.type,
+        legalAction.payload,
+      )
+    ) {
       throw new Error(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );
@@ -313,10 +383,23 @@ export function installCard(
       cardId,
       definition,
       paidOrigin,
-      (heapDiscount ?? 0) + hardwareBundleDiscount,
+      reinstall
+        ? runnerInstallCreditCost(host.state, cardId, definition)
+        : (heapDiscount ?? 0) + hardwareBundleDiscount,
     );
     // Installation has completed even if its normal lifecycle immediately moves the card again.
     if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
+    if (reinstall && swap) {
+      if (!host.runner.addTagAfterFreeProgramReinstall)
+        throw Error("free_program_reinstall_tag_handler_missing");
+      host.runner.addTagAfterFreeProgramReinstall(
+        legalAction,
+        swap.sourceDefinitionId,
+        reinstall.tagsAfterInstall,
+      );
+    }
+    if (grantedHardwareInstall)
+      consumeRunnerHardwareInstallAction(host.state, legalAction);
     if (grantedGripInstall) finishGrantedGripInstall(host.state, legalAction);
     if (grantedTradeInstall) finishReserveTradeInstall(host.state, legalAction);
     return;
@@ -358,6 +441,53 @@ export function installFreeStackHardware(
   );
 }
 
+/** Used only by the validated immediate licence choice. The normal install
+ * lifecycle is preserved, but neither a click nor the printed credit cost is paid. */
+export function installFreeGripHardwareFromLicense(
+  host: InstallCardHost,
+  action: LegalAction,
+  id: CardInstanceId,
+): void {
+  const definition = host.cards.definitionFor(id);
+  if (
+    action.side !== "runner" ||
+    action.payload?.licenseFreeHardwareInstallDecision !== "install" ||
+    !host.state.runner.grip.includes(id) ||
+    definition.type !== "hardware" ||
+    definition.installCost == null
+  )
+    throw Error("free_grip_hardware_install_unbound");
+  installRunnerCard(host, action, id, definition, undefined, 0, () => {});
+}
+
+/** Actor-validated Stack choice supplies one temporary Connection and no click/credit payment. */
+export function installFreeStackConnection(
+  host: InstallCardHost,
+  action: LegalAction,
+  cardId: CardInstanceId,
+  shuffleRemainder: () => void,
+) {
+  const { state } = host;
+  const definition = host.cards.definitionFor(cardId);
+  if (
+    action.side !== "runner" ||
+    action.type !== "resolve_choice" ||
+    !state.runner.stack.includes(cardId) ||
+    definition.type !== "resource" ||
+    !host.cards.cardHasSubtype(definition, "connection")
+  )
+    throw Error("free_stack_connection_install_unbound");
+  installRunnerCard(
+    host,
+    action,
+    cardId,
+    definition,
+    undefined,
+    0,
+    shuffleRemainder,
+  );
+}
+
 function installRunnerCard(
   host: InstallCardHost,
   legalAction: LegalAction,
@@ -365,13 +495,34 @@ function installRunnerCard(
   definition: CardDefinition,
   paidOrigin?: RunnerInstallationOrigin,
   heapDiscount = 0,
-  freeStackInstall?: () => void,
+  freeInstall?: () => void,
 ): void {
   const { state } = host;
+  const requestedDeckHost = typeof legalAction.payload?.deckHostId === "string" ? legalAction.payload.deckHostId : undefined;
+  const deckHosts = isDeckDefinitionId(definition.id) ? runnerDeckHostIds(state) : [];
+  let deckInstallHost: CardInstanceId | undefined;
+  if (deckHosts.length) {
+    deckInstallHost = requestedDeckHost ?? deckHosts.find((id) => deckHostHasRoom(state, id));
+    if (!deckInstallHost || !deckHosts.includes(deckInstallHost) || !deckHostHasRoom(state, deckInstallHost))
+      throw Error("deck_host_install_target_full_or_missing");
+  } else if (requestedDeckHost) throw Error("deck_host_install_target_no_longer_valid");
   const hostOnCardId =
     typeof legalAction.payload?.hostOnCardId === "string"
       ? (String(legalAction.payload.hostOnCardId) as CardInstanceId)
       : undefined;
+  const orderedHostId =
+    legalAction.payload?.orderedProgramHostInstall === true
+      ? hostOnCardId
+      : undefined;
+  if (
+    legalAction.payload?.orderedProgramHostInstall === true &&
+    (!orderedHostId ||
+      !acceptsOrderedHostedProgram(state, orderedHostId, definition) ||
+      !state.runner.grip.includes(cardId) ||
+      state.timingPoint !== "runner_action.main" ||
+      !legalAction.costs.some((cost) => cost.clicks === 1))
+  )
+    throw Error("ordered_program_install_binding_invalid");
   const selectedServerId =
     typeof legalAction.payload?.selectedServerId === "string"
       ? String(legalAction.payload.selectedServerId)
@@ -402,6 +553,7 @@ function installRunnerCard(
   if (
     definition.type === "program" &&
     hostOnCardId &&
+    !orderedHostId &&
     !host.hosting.canHostProgramOnDaemon(hostOnCardId, definition)
   ) {
     throw new Error("Der angegebene Program-Host ist ungueltig.");
@@ -437,6 +589,13 @@ function installRunnerCard(
       );
   }
   validateRunnerInstallCapabilities(host, definition);
+  const agendaLicense = runnerAgendaSubtypeLicense(definition.id);
+  const agendaSubtype = agendaSubtypeLicenseChoice(
+    definition.id,
+    selectedSubtype,
+  );
+  if (agendaLicense && !agendaSubtype)
+    throw Error("agenda_subtype_license_install_target_missing");
   const restrictiveTargetServerId =
     selectedServerId && selectedServerId !== "new_remote"
       ? (selectedServerId as Exclude<ServerId, "new_remote">)
@@ -483,16 +642,20 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const hardware =
-      !freeStackInstall && definition.type === "hardware"
+      !freeInstall && definition.type === "hardware"
         ? runnerHardwareInstallCreditQuote(state, cardId, definition)
         : undefined;
-    const cost = freeStackInstall
+    const cost = freeInstall
       ? 0
       : Math.max(
           0,
           (hardware?.price ??
             runnerInstallCreditCost(state, cardId, definition)) - heapDiscount,
         );
+    const resourceSurcharge =
+      definition.type === "resource"
+        ? runnerResourceInstallSurcharge(state)
+        : undefined;
     const paymentResult = host.payment.spendRunnerInstallCredits(
       cost,
       definition.type,
@@ -501,6 +664,15 @@ function installRunnerCard(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPublicPayload(paymentResult),
+      ...(resourceSurcharge && resourceSurcharge.amount > 0
+        ? {
+            runnerResourceInstallSurchargeAmount: resourceSurcharge.amount,
+            runnerResourceInstallSurchargeSourceDefinitionIds:
+              resourceSurcharge.sources
+                .map(({ definitionId }) => definitionId)
+                .join(","),
+          }
+        : {}),
       ...(hardware && hardware.reduction > 0
         ? {
             hardwareInstallDiscountSourceDefinitionIds:
@@ -524,17 +696,38 @@ function installRunnerCard(
   if (definition.type === "hardware") {
     installRunnerHardware(host, legalAction, cardId, definition);
   } else if (definition.type === "program") {
-    installRunnerProgram(host, cardId, definition, hostOnCardId, {
-      ...(hostOnCardId ? { hostedOn: hostOnCardId } : {}),
-      ...(installTargetBinding?.kind === "choose_installed_ice_on_install" &&
-      selectedCardId
-        ? { selectedCardId }
-        : {}),
-      ...(installTargetBinding?.kind ===
-        "choose_icebreaker_subtype_on_install" && selectedSubtype
-        ? { selectedSubtype }
-        : {}),
-    });
+    const parked = orderedHostId
+      ? prepareOrderedProgramInstallation(state, orderedHostId)
+      : undefined;
+    installRunnerProgram(
+      host,
+      cardId,
+      definition,
+      orderedHostId ? undefined : hostOnCardId,
+      {
+        ...(hostOnCardId ? { hostedOn: hostOnCardId } : {}),
+        ...(installTargetBinding?.kind === "choose_installed_ice_on_install" &&
+        selectedCardId
+          ? { selectedCardId }
+          : {}),
+        ...(installTargetBinding?.kind ===
+          "choose_icebreaker_subtype_on_install" && selectedSubtype
+          ? { selectedSubtype }
+          : {}),
+      },
+    );
+    if (orderedHostId) {
+      registerOrderedProgramInstallation(state, orderedHostId, cardId);
+      (legalAction.resolvedEffects ??= []).push(
+        orderedProgramHostEffect(
+          state,
+          orderedHostId,
+          "ordered_program_installed",
+          parked,
+          cardId,
+        ),
+      );
+    }
     runnerRigInstallFinalized = true;
   } else if (definition.type === "resource") {
     installRunnerResource(
@@ -560,10 +753,19 @@ function installRunnerCard(
       faceup: !concealedHiddenRunnerResource,
       rezzed: !concealedHiddenRunnerResource,
       zone: { side: "runner", zone: "rig" },
+      ...(deckInstallHost ? { hostedOn: deckInstallHost } : {}),
+      ...(agendaSubtype ? { selectedSubtype: agendaSubtype } : {}),
       ...(host.runner.requiresDataFortInstallTarget(definition) &&
       restrictiveTargetServerId
         ? { selectedServerId: restrictiveTargetServerId }
         : {}),
+    };
+  if (agendaSubtype)
+    legalAction.payload = {
+      ...legalAction.payload,
+      licenseAgendaSubtype: agendaSubtype,
+      licenseAgendaSubtypeSourceDefinitionId: definition.id,
+      licenseAgendaSubtypeStage: "installed",
     };
   host.runner.consumeValuPakProgramInstallAction(legalAction);
   if (host.cards.shouldLoadLegacyRecurringCredits(definition)) {
@@ -579,8 +781,19 @@ function installRunnerCard(
       programReserveTargetDefinitionId: definition.id,
     };
   recordRunnerReinstallation(state, cardId, definition, installationOrigin);
-  freeStackInstall?.();
+  freeInstall?.();
+  if (deckInstallHost) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      deckHostSourceDefinitionId: host.cards.definitionFor(deckInstallHost).id,
+      deckHostInstalledDefinitionId: definition.id,
+      deckHostCreditsPaid: Number(legalAction.payload?.installCostPaid ?? 0),
+      deckHostOrdinaryInstall: legalAction.payload?.deckHostPaidSwitchInstall !== true,
+    };
+    if (legalAction.payload?.deckHostPaidSwitchInstall === true) delete state.pendingRunnerDeckHostSwitch;
+  }
   host.lifecycle.executeOnInstall(legalAction, definition, cardId);
+  if (deckInstallHost && !state.pendingChoice && !state.winner) enforceDeckHostMemory(state);
 }
 
 function validateRunnerInstallCapabilities(
@@ -609,8 +822,10 @@ function installRunnerHardware(
         )
       )
         continue;
-      trashedDeckDefinitionIds.push(host.cards.definitionFor(oldDeckId).id);
+      const oldDeckDefinitionId = host.cards.definitionFor(oldDeckId).id;
       host.zones.trashRunnerInstalledCardToHeap(oldDeckId, legalAction);
+      if (state.runner.heap.includes(oldDeckId))
+        trashedDeckDefinitionIds.push(oldDeckDefinitionId);
     }
   }
   state.runner.rig.hardware.push(cardId);
@@ -663,7 +878,34 @@ function installRunnerResource(
   definition: CardDefinition,
   concealedHiddenRunnerResource: boolean,
 ): void {
+  const territory = runnerTerritoryRule(definition.id);
+  const handSizeBefore =
+    territory && !concealedHiddenRunnerResource
+      ? maxHandSize(host.state, "runner")
+      : undefined;
+  if (territory) {
+    const older = host.state.runner.rig.resources.filter(
+      (id) => id !== cardId && isRunnerTerritory(host.state, id),
+    );
+    const definitions = older.map((id) => host.cards.definitionFor(id).id);
+    for (const id of older)
+      host.zones.trashRunnerInstalledCardToHeap(id, legalAction);
+    if (definitions.length)
+      legalAction.payload = {
+        ...legalAction.payload,
+        territoryReplacedDefinitionIds: definitions.join(","),
+      };
+  }
   host.state.runner.rig.resources.push(cardId);
+  if (handSizeBefore !== undefined) {
+    const handSizeAfter = maxHandSize(host.state, "runner");
+    if (handSizeAfter !== handSizeBefore)
+      legalAction.payload = {
+        ...legalAction.payload,
+        territoryRunnerHandSizeBefore: handSizeBefore,
+        territoryRunnerHandSizeAfter: handSizeAfter,
+      };
+  }
   if (
     host.cards.shouldLoadLegacyRecurringCredits(definition) &&
     !concealedHiddenRunnerResource
@@ -926,7 +1168,7 @@ function replaceCorpRootNodesForInstall(
     replacedNodes.includes(id) ? [index] : [],
   );
   for (const id of replacedNodes) {
-    host.zones.trashCorpInstalledCardToArchives(id, legalAction, "preserve");
+    host.zones.trashCorpInstalledCardToArchives(id, legalAction, "overwrite");
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

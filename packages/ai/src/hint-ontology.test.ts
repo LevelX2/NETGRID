@@ -101,6 +101,51 @@ describe("AI hint ontology validation", () => {
       );
   });
 
+  it("requires the actual post-upkeep Runner connection count for dynamic income", () => {
+    const generated = currentHints
+      .find((hint) => hint.cardId === 1061)
+      ?.effects?.find(
+        (effect) => effect.kind === "conditional_start_of_turn_economy",
+      );
+    const incomeCondition = {
+      kind: "runner_installed_connections_after_upkeep",
+      connectionsPerCredit: 2,
+    };
+    expect(generated).toMatchObject({
+      scope: "runner",
+      timing: "start_of_turn",
+      resource: "credits",
+      target: "runner.installed_connections_after_upkeep",
+      amountKind: "dynamic",
+      incomeCondition,
+    });
+    expect(
+      validateAiHintOntologyFields({ effects: [generated] }).errors,
+    ).toEqual([]);
+    for (const invalid of [
+      { ...generated, scope: "corp" },
+      { ...generated, amount: 1 },
+      { ...generated, target: "runner.connections_before_upkeep" },
+      { ...generated, incomeCondition: undefined },
+      {
+        ...generated,
+        incomeCondition: { ...incomeCondition, connectionsPerCredit: 0 },
+      },
+      {
+        ...generated,
+        incomeCondition: { ...incomeCondition, connectionsPerCredit: 1.5 },
+      },
+    ])
+      expect(
+        validateAiHintOntologyFields({ effects: [invalid] }).errors,
+      ).toContainEqual(
+        expect.objectContaining({
+          kind: "invalid_shape",
+          path: "$.effects[0].incomeCondition",
+        }),
+      );
+  });
+
   it("accepts all generated hints except the exact known asset-economy evidence debt", () => {
     const results = currentHints.map((hint) => ({
       cardId: hint.cardId,

@@ -14,6 +14,11 @@ export function corpFunctions(
   const add = (...ids: string[]) => {
     for (const id of ids) signals.add(id);
   };
+  if (
+    e.corpUtility?.kind === "corp_archives_to_hq" &&
+    e.corpUtility.installedIceTrashProtection
+  )
+    add("defense.installed_card_trash_prevention", "corp.remote_protection");
   for (const p of capacity ?? []) {
     if (p.recipient !== "corp" || p.restriction !== "unrestricted") continue;
     if (p.class === "finite_bank") {
@@ -52,8 +57,12 @@ export function corpFunctions(
         case "gain_temporary_trace_credits":
           add("economy.trace_credit");
           break;
+        case "runner_choose_public_virus_counter":
         case "remove_one_public_virus_counter":
           add("virus.corp_counter_clear");
+          break;
+        case "corp_install_hq_in_sequence":
+          add(f.sameFortThenRoll ? "score.place_counters" : "tempo.corp_install_burst");
           break;
         case "remove_same_fort_advancement_counters_for_run_credits":
           add("economy.corp_run_temporary_credit");
@@ -67,9 +76,32 @@ export function corpFunctions(
           break;
       }
     }
+  if (
+    e.printedSubroutines?.some(
+      (s) => s.kind === "corp_optional_paid_same_fort_advancement",
+    )
+  )
+    add("advance.corp_optional_paid_same_fort");
+  if (e.corpUtility?.kind === "pay_for_same_title_hq_install_then_rez") add("corp.remote_protection");
+  if (e.corpUtility?.kind === "swap_two_installed_ice_then_optional_rez")
+    add("ice.swap_installed_and_optionally_rez");
+  if (e.corpUtility?.kind === "pay_to_add_partition_counters")
+    add("defense.conditional_asset_trash_prevention");
+  if (
+    e.abilities?.some((a) =>
+      a.effects.some(
+        (f) =>
+          f.kind === "trade_bad_publicity" && f.mode === "corp_agenda_points",
+      ),
+    )
+  )
+    add("economy.corp_action_debt", "bad_publicity.trade_agenda_points");
   // A payoff at scoring has a specific partner and timing. It is not
   // general liquidity or a promise to execute the optional effect.
   switch (e.scoredAgenda?.kind) {
+    case "corp_start_turn_spend_counter_to_skip_base_draw":
+      add("draw.corp_skip_base_draw_for_counter");
+      break;
     case "shuffle_selected_hq_agendas_into_rd_gain_credits":
       add("score.hq_agenda_conversion");
       break;
@@ -129,7 +161,51 @@ export function corpFunctions(
       add("economy.trace_credit");
       break;
   }
+  const departure = e.lifecycle?.on_corp_root_departure;
+  if (departure && departure.drawPerAdvancementOnOverwrite > 0)
+    add("draw.corp_draw_on_overwrite");
+  if (departure && departure.discardPerAdvancementOnRunnerTrash > 0)
+    add("risk.hq_discard_on_runner_trash");
+  if (e.corpRunnerDrawDie)
+    add("economy.corp_reacts_to_runner_draw", "tag.payoff", "tag.runner_grip_discard");
+  if (e.corpProgramInstallMarker)
+    add("rig.software_counter", "tag.payoff", "tag.runner_rig_trash");
+  if (e.corpDamageControl?.preventRunnerIceTrashCredits)
+    add("ice.corp_trash_prevention");
+  if (e.corpDamageControl?.runnerTrashBadPublicityLimit)
+    add("bad_publicity.corp_reduction_on_runner_trash");
   switch (e.corpUtility?.kind) {
+    case "recall_runner_stack_definition":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "tag.runner_rig_trash",
+        "risk.bad_publicity",
+      );
+      break;
+    case "trash_cybernetics_then_unpreventable_meat_damage":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "tag.cybernetics_trash",
+        "damage.payoff",
+      );
+      break;
+    case "selective_virus_counter_removal":
+      add("virus.corp_counter_prevention");
+      break;
+    case "return_installed_runner_title_copies":
+    case "grant_runner_cyber_psychosis":
+      add("tag.payoff", "risk.requires_tagged_runner");
+      break;
+    case "grant_runner_run_quota":
+      add(
+        "tag.payoff",
+        "risk.requires_tagged_runner",
+        "run.runner_quota",
+        "damage.on_missed_run_quota",
+      );
+      break;
     case "gain_restricted_install_actions":
       add("tempo.corp_install_burst");
       break;
@@ -221,6 +297,8 @@ export function corpFunctions(
         add("ice.mark_breaker", "access.punish");
     }
   for (const m of e.modifiers ?? []) {
+    if (m.kind === "scored_run_start_tag_toll" && m.creditsPerTag > 0)
+      add("tax.runner_credit", "run.corp_pay_or_end_run", "tag.payoff");
     if (m.kind === "trash_cost" && m.operation === "increase")
       add("access.fort_trash_cost");
     if (
@@ -278,6 +356,7 @@ export function corpFunctions(
       case "trash_program_unless_runner_pays":
         add("corp_ice.conditional_program_trash", "tax.runner_credit");
         break;
+      case "run_duration_damage_per_unbroken_subroutine":
       case "next_encounter_unless_fully_break_damage":
         add("ice.future_pressure", "corp_ice.future_damage");
         break;
@@ -286,7 +365,11 @@ export function corpFunctions(
         break;
     }
   }
+  if (e.iceEncounter?.kind === "roll_die_set_ice_subtype")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
+  if (e.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.variableRez?.kind === "paid_end_the_run_subroutines")
     add("corp_ice.conditional_end_run", "corp_ice.paid_end_run");

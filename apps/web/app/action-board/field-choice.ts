@@ -38,7 +38,11 @@ export function shouldUseFieldCardChoice(
   if (choice.kind !== "select_cards") return false;
   if (isDataFortReclamationRezChoice(choice)) return false;
   if (isHandDiscardChoice(choice)) return false;
-  if (choice.source.startsWith("v1922.corp_archives_to_hq")) return false;
+  if (
+    choice.source.startsWith("v1922.corp_archives_to_hq") ||
+    choice.source.startsWith("corp.installed_archives_recovery:")
+  )
+    return false;
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
     return false;
   if (
@@ -65,7 +69,9 @@ export function shouldUseFieldCardChoice(
       ? view.own.gripOrHq
       : visibleFieldCards(view);
   return cardOptions.every((option) =>
-    fieldCards.some((card) => fieldCardChoiceOptionTargetsCard(option, card, choice, view)),
+    fieldCards.some((card) =>
+      fieldCardChoiceOptionTargetsCard(option, card, choice, view),
+    ),
   );
 }
 
@@ -115,9 +121,13 @@ function fieldCardChoiceOptionTargetsCard(
 ): boolean {
   if (choice.source.startsWith("card_implementation.trash_unrezzed_ice:")) {
     const position = option.metadata?.targetIcePosition;
-    const server = view.servers.find((s) => s.id === option.metadata?.targetServerId);
-    return typeof position === "number" &&
-      server?.ice[position]?.instanceId === card.instanceId;
+    const server = view.servers.find(
+      (s) => s.id === option.metadata?.targetServerId,
+    );
+    return (
+      typeof position === "number" &&
+      server?.ice[position]?.instanceId === card.instanceId
+    );
   }
   return (
     option.value === card.instanceId ||

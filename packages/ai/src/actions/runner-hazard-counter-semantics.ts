@@ -9,6 +9,7 @@ const REMOVABLE_RUNNER_HAZARD_COUNTERS = new Set([
   "mastiff",
   "doppelganger",
   "rip",
+  "murphy",
 ]);
 
 export function isRemovableRunnerHazardCounterType(
@@ -39,6 +40,33 @@ export function applyRunnerHazardCounterSemantics(
         "targeted_permanent_breaker_strength_counter",
       ],
     };
+  if (
+    action.side === "runner" &&
+    action.type === "trigger_ability" &&
+    action.payload?.runnerAbility === "remove_runner_run_quota" &&
+    Number.isSafeInteger(action.payload.runnerRunQuotaProgramDefinitionId) &&
+    Number.isSafeInteger(action.payload.runnerRunQuotaMarkers)
+  )
+    return {
+      ...candidate,
+      semanticActionType: "counter.remove_runner_hazard",
+      confidence: "high",
+      primaryProjectionStatus: "projected",
+      actionTacticSignals: uniqueStrings([
+        ...candidate.actionTacticSignals,
+        "survival.runner_run_quota",
+      ]),
+    };
+  if (action.side === "runner" && action.type === "trigger_ability" &&
+      action.payload?.runnerAbility === "remove_runner_cyber_psychosis" &&
+      Number.isSafeInteger(action.payload.cyberPsychosisMarkers) &&
+      Number.isSafeInteger(action.payload.cyberPsychosisHardwareDefinitionId)) {
+    return {
+      ...candidate, semanticActionType: "counter.remove_runner_hazard", confidence: "high",
+      primaryProjectionStatus: "projected",
+      actionTacticSignals: uniqueStrings([...candidate.actionTacticSignals, "survival.runner_cyber_psychosis"]),
+    };
+  }
   if (!removesPersistentRunnerHazardCounter(action)) return candidate;
   const traceTagCounter = removesPersistentTraceTagCounter(action);
   return {
@@ -52,6 +80,7 @@ export function applyRunnerHazardCounterSemantics(
       ...candidate.actionTacticSignals,
       "counter.remove_runner_hazard",
       "survival.persistent_runner_hazard_counter",
+      ...(action.payload?.counterType === "murphy" ? ["survival.murphy_marked_program"] : []),
       ...(traceTagCounter
         ? ["counter.remove_trace_tag", "survival.persistent_trace_counter"]
         : []),
@@ -77,6 +106,7 @@ export function removesPersistentRunnerHazardCounter(
         payload.counterDelta === -1 &&
         typeof payload.targetCardId === "string")) &&
     (payload?.runnerAbility === "remove_runner_trace_counter" ||
+      (payload?.runnerAbility === "remove_program_murphy_counter" && payload.counterType === "murphy") ||
       (payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
         payload.counterType === "rip") ||
       payload?.cardImplementationEffectKind ===

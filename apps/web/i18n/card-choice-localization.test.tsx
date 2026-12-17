@@ -3,12 +3,17 @@ import { createRequire } from "node:module";
 import ts from "typescript";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import {
+  COUNTER_SABOTAGE_CHOICES,
   installedBreakerCounterSource,
   type ChoicePresentationKey,
 } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import {
+  materialSampleFixture,
+  reachSampleOffer,
+} from "../../../packages/engine/src/test-fixtures/material-sample-fixture";
 import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
@@ -108,6 +113,12 @@ describe("card-choice language and compulsory selection audit", () => {
         throw new Error("Expected a string choice key");
       return member.value as ChoicePresentationKey;
     });
+    const hardwareSearch = getPlayerView(
+      reachSampleOffer(materialSampleFixture(), "hq"),
+      "runner",
+    ).pendingChoice;
+    if (hardwareSearch?.presentationKey !== "stack_hardware_search")
+      throw Error("missing Material Sample hardware search offer");
     for (const locale of ["de", "en", "fr"] as const)
       for (const presentationKey of keys) {
         // This producer explicitly creates an optional second installation (min = 0).
@@ -155,56 +166,77 @@ describe("card-choice language and compulsory selection audit", () => {
               }
             : {}),
           options:
-            presentationKey === "printed_subroutine_mode"
+            presentationKey === "corp_run_start_counter_rez"
               ? [
                   {
-                    id: 1,
+                    id: "rez",
+                    value: "rez",
                     label: "",
-                    subroutineModePresentation: {
-                      subroutineIndex: 0,
-                      costs: [],
-                      subroutine: {
-                        id: "normal",
-                        type: "runner_lose_credits",
-                        amount: 1,
-                      },
-                    },
+                    metadata: { creditCost: 1 },
                   },
                 ]
-              : [
-                  {
-                    id: [
-                      "normal_maintenance_draw",
-                      "first_damage_draw",
-                      "runner_installation_draw",
-                    ].includes(presentationKey)
-                      ? "draw"
-                      : presentationKey === "corp_hand_archive_recovery"
-                        ? "recover"
-                        : "use",
-                    label: "",
-                    metadata: {
-                      amount: 1,
-                      strength: 1,
-                      creditCost: 1,
-                      sourceCardInstanceId: "prompt-source",
-                      maintenanceSourceCardId: "prompt-source",
+              : presentationKey === "printed_subroutine_mode"
+                ? [
+                    {
+                      id: 1,
+                      label: "",
+                      subroutineModePresentation: {
+                        subroutineIndex: 0,
+                        costs: [],
+                        subroutine: {
+                          id: "normal",
+                          type: "runner_lose_credits",
+                          amount: 1,
+                        },
+                      },
                     },
-                  },
-                ],
+                  ]
+                : [
+                    {
+                      id: [
+                        "normal_maintenance_draw",
+                        "first_damage_draw",
+                        "runner_installation_draw",
+                      ].includes(presentationKey)
+                        ? "draw"
+                        : presentationKey === "corp_hand_archive_recovery"
+                          ? "recover"
+                          : "use",
+                      label: "",
+                      metadata: {
+                        amount: 1,
+                        strength: 1,
+                        creditCost: 1,
+                        sourceCardInstanceId: "prompt-source",
+                        maintenanceSourceCardId: "prompt-source",
+                      },
+                    },
+                  ],
           minSelections: optionalInstall ? 0 : 1,
           maxSelections: 1,
           stateVersion: 1,
           visibility: "private_to_side",
         };
-        const prompt = choicePromptPresentationLabel(choice, locale, cards);
-        expect(prompt, `${locale}/${presentationKey}`).not.toContain(
-          "[missing",
-        );
-        if (!optionalInstall)
-          expect(prompt, `${locale}/${presentationKey}`).not.toMatch(
-            /Zum Passen|Choose none|Ne choisissez aucune|Optional:|freiwillig/i,
-          );
+        const offeredChoices =
+          presentationKey === "stack_hardware_search"
+            ? [hardwareSearch]
+            : presentationKey === "successful_run_counter_sabotage"
+              ? Object.values(COUNTER_SABOTAGE_CHOICES).map((source) => ({
+                  ...choice,
+                  source,
+                }))
+              : [choice];
+        const prompts = offeredChoices.map((offered) => {
+          const prompt = choicePromptPresentationLabel(offered, locale, cards);
+          const auditLabel = `${locale}/${presentationKey}/${offered.source}`;
+          expect(prompt, auditLabel).not.toContain("[missing");
+          if (!optionalInstall)
+            expect(prompt, auditLabel).not.toMatch(
+              /Zum Passen|Choose none|Ne choisissez aucune|Optional:|freiwillig/i,
+            );
+          return prompt;
+        });
+        expect(new Set(prompts).size).toBe(offeredChoices.length);
       }
   });
 

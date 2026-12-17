@@ -181,6 +181,15 @@ function makeHost(
       installedResourceTrashCreditGain: () => 2,
     },
     zones: {
+      discardCorpHqCard: (cardId) => {
+        state.corp.hq = state.corp.hq.filter((id) => id !== cardId);
+        state.corp.archives.push(cardId);
+        Object.assign(state.cardInstances[cardId]!, {
+          faceup: false,
+          rezzed: false,
+          zone: { side: "corp", zone: "archives" },
+        });
+      },
       removeFromAllZones: (cardId) => {
         state.runner.grip = state.runner.grip.filter((id) => id !== cardId);
         state.runner.heap = state.runner.heap.filter((id) => id !== cardId);

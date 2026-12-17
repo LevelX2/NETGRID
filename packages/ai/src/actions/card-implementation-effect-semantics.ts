@@ -16,6 +16,167 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.criticalPathMode === "click" || action.payload?.criticalPathMode === "credits") &&
+    action.payload.criticalPathSourceDefinitionId === candidate.sourceDefinitionId &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "The Engine-bound alternative pays a real point and permanently sacrifices hand capacity before its private R&D search."],
+    };
+  }
+  if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck") {
+    const sourceId = candidate.sourceDefinitionId;
+    const rule = sourceId === undefined ? undefined : planningCardByDefinitionId(sourceId)?.engine.runnerDeckHost;
+    if (!rule || sourceId === undefined || action.side !== "runner" ||
+      action.abilityRef?.sourceAbilityId !== canonicalCapabilityId(sourceId, rule.capabilityKey) ||
+      action.abilityRef.sourceCardInstanceId !== action.source || typeof action.payload.deckHostParkedCandidateId !== "string")
+      throw Error("runner_deck_host_switch_semantics_unbound");
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger", primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter((i) => i !== "ability_unresolved"),
+      actionTacticSignals: [...new Set([...candidate.actionTacticSignals, "setup.deck_host"])],
+      evidence: [...candidate.evidence, "Paid engine-bound Deck host switch; the destination remains a later mandatory choice"],
+    };
+  }
+  if (
+    action.side === "corp" && action.type === "trigger_ability" &&
+    candidate.sourceDefinitionId !== undefined &&
+    (action.payload?.corpRootSupportMode === "install" || action.payload?.corpRootSupportMode === "move") &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine.corpUtility?.kind === "corp_sysop_root_support"
+  ) {
+    return {
+      ...candidate, semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected", confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(i => i !== "ability_unresolved"),
+      evidence: [...candidate.evidence, "Exact current Engine Sysop lifecycle action"],
+    };
+  }
+  if (
+    action.payload?.runnerDiscardPriceInspection === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerDiscardPriceInspection;
+    if (
+      rule?.kind !== "discard_grip_then_corp_reveals_hq" ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_discard_price_hq_capability_invalid");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (i) => i !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Exact paid Grip card reveals a publicly bounded number of HQ cards privately",
+      ],
+    };
+  }
+  if (
+    action.payload?.runnerCoreDamageRepair === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerCoreDamageRepair;
+    if (
+      !rule ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_core_damage_repair_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Paid action removes one core damage unit without drawing cards",
+      ],
+    };
+  }
+  if (
+    action.payload?.runnerDiscardHardwareSalvage === true &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const rule = planningCardByDefinitionId(candidate.sourceDefinitionId)
+      ?.engine.runnerDiscardHardwareSalvage;
+    if (
+      !rule ||
+      action.abilityRef?.sourceAbilityId !==
+        canonicalCapabilityId(candidate.sourceDefinitionId, rule.capabilityKey)
+    )
+      throw Error("runner_hardware_salvage_semantics_unbound");
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (i) => i !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Exact conditional hardware discard yields only the rounded-up printed half",
+      ],
+    };
+  }
+  const territorySearchFilter = action.payload?.cardImplementationSearchFilter;
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind === "search_stack_to_grip" &&
+    (territorySearchFilter === "resource" ||
+      territorySearchFilter === "hardware") &&
+    candidate.sourceDefinitionId !== undefined
+  ) {
+    const def = planningCardByDefinitionId(candidate.sourceDefinitionId);
+    const ability = def?.engine.abilities?.find(
+      (a) =>
+        a.kind === "activated" &&
+        canonicalCapabilityId(
+          candidate.sourceDefinitionId!,
+          a.capabilityKey,
+        ) === action.abilityRef?.sourceAbilityId,
+    );
+    if (
+      def?.engine.runnerTerritory &&
+      ability?.effects.some(
+        (effect) =>
+          effect.kind === "search_stack_to_grip" &&
+          effect.filter === territorySearchFilter &&
+          effect.revealToCorp,
+      )
+    ) {
+      return {
+        ...candidate,
+        semanticActionType: "card_ability.trigger",
+        primaryProjectionStatus: "projected",
+        confidence: "high",
+        projectionIssues: candidate.projectionIssues.filter(
+          (i) =>
+            i !== "ability_unresolved" && i !== "target_context_unavailable",
+        ),
+        evidence: [
+          ...candidate.evidence,
+          "A legal Territory activation opens a private filtered stack search",
+        ],
+      };
+    }
+  }
   const paidSourceDisposition = corpSourceResourceTrashProfile(action);
   if (paidSourceDisposition) {
     return {

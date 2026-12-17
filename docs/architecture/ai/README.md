@@ -267,7 +267,13 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md#fünf-große-entwicklungsschritte) bündelt die weitere Entwicklung in fünf Schritten. Der [gemeinsame Vergleich der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung) ist im Simulator umgesetzt. Nach [40 Pilotstarts](learned-evaluation.md#ergebnis-des-ersten-großen-schritts) und [80 freien Vergleichspartien](learned-evaluation.md#ergebnis-des-zweiten-großen-schritts) bleibt die bisherige Corp die Referenz. Die [200 Entwicklungspartien](learned-evaluation.md#ergebnis-des-dritten-großen-schritts) liefern 144 Lernpaare. Der [Modellvergleich auf 80 neuen Starts](learned-evaluation.md#ergebnis-des-vierten-großen-schritts) trennt 25 Aufgabenentscheidungen von 36 Varianten derselben Aufgabe. Die [Aufgabenwahl auf neuen Deckfamilien](learned-evaluation.md#aufgabenwahl-auf-neuen-deckfamilien) liefert aus 240 Entwicklungs- und 80 Prüfstarts 101 Trainings- und 31 Prüfpaare. Für die [Schutzwahl in der Eröffnung](learned-evaluation.md#schutzwahl-in-der-eröffnung) liegen 35 neue Paare mit derselben ICE-Kopie und unterschiedlichen Zielen vor. Das lineare Modell und die Referenz gewinnen jeweils acht von zwölf Prüfspielen. Bei den [vollständigen Eröffnungszügen](learned-evaluation.md#vollständige-eröffnungszüge) gewinnen die Zugmodelle mit und ohne Deckstrategie sowie die feste Zentralenwahl jeweils neun von 15 Prüfspielen. Der [Schutzbedarf im Runner-Zug](learned-evaluation.md#schutzbedarf-im-runner-zug) wurde auf sieben Corp-Decks trainiert und mit vier weiteren geprüft. Die gemeinsame Reserve liegt näher an den tatsächlichen Ausgaben. Beide Deckmodelle gewinnen 17 von 20 Prüfstarts. Die [Aufgabenwahl im laufenden Spiel](learned-evaluation.md#aufgabenwahl-im-laufenden-spiel) lernt aus 88 Paaren und gewinnt 25 von 40 Prüfstarts. Mit sechs zusätzlichen Anteilen aus den KI-Kartenhinweisen gewinnt sie 23. Die bisherige Corp gewinnt 24 und bleibt aktiv.
+- [Lernende Corporation](learned-evaluation.md#einstieg-für-die-fortsetzung)
+  verbindet die [Planangebote der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
+  mit der automatischen Deckanalyse. Der [gepaarte Versuch](../../runbooks/corp-paired-training.md)
+  ist einschließlich [Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
+  abgeschlossen. Die Modelle bleiben auf den Simulator beschränkt.
+  Der [Entwicklungsplan](learned-evaluation.md#fünf-große-entwicklungsschritte)
+  führt durch die vorangegangenen Versuche.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

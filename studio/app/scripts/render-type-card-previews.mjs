@@ -10,7 +10,7 @@ import {
   ruleTextGroups,
 } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
-import { normalCardImageImplementations } from "../src/normal-card-implementations.ts";
+import { chrysalidImageLanguages, normalCardImageImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 import {
   readAuthoringCatalog,
@@ -183,10 +183,15 @@ const labels = {
 };
 const subtypeLabels = {
   access_control: { de: "Zugriffsschutz", en: "Access Control" },
+  bad_publicity: { de: "Schlechte Publicity", en: "Bad Publicity" },
   control_system: { de: "Leittechnik", en: "Control System" },
   asset: { de: "Anlage", en: "Asset" },
   black_ops: { de: "Schwarze Operation", en: "Black Ops" },
   gray_ops: { de: "Graue Operation", en: "Gray Ops" },
+  base_link: { de: "Basislink", en: "Base Link" },
+  position: "Position",
+  sword: "Sword",
+  unique: { de: "Einzigartig", en: "Unique" },
   research: { de: "Forschung", en: "Research" },
   chip: "Chip",
   "base link": {de:"Basislink",en:"Base Link"},
@@ -200,7 +205,9 @@ const subtypeLabels = {
   sentry: "Sentry",
   wall: "Wall",
   random: { de: "Zufall", en: "Random" },
+  x: "X",
   ap: "AP",
+  ai: { de: "KI", en: "AI" },
   killer: "Killer",
   bloodhound: "Bloodhound",
   worm: "Worm",
@@ -213,6 +220,11 @@ const subtypeLabels = {
   stealth: { de: "Tarnung", en: "Stealth" },
 };
 const subtypeLabel = (value, locale) => {
+  if (value === "gray-ops" || value === "gray ops") value = "gray_ops";
+  if (setId === "chrysalid-matrix" && locale === "de") {
+    if (value === "connection") return "Kontakt";
+    if (value === "detection") return "Erkennung";
+  }
   if (
     locale === "de" &&
     Object.hasOwn(maintenanceWindowGermanCardTerms.subtype, value)
@@ -227,12 +239,16 @@ const subtypeLabel = (value, locale) => {
     throw Error(`Missing explicit subtype label: ${value}/${locale}`);
   return label[locale];
 };
+const cmLanguages = normalCardImages && setId === "chrysalid-matrix"
+  ? chrysalidImageLanguages(snapshot.sourceRepository)
+  : null;
 const cards = [];
 for (const revision of revisions) {
   const registration = printedSources?.get(revision.artifactId);
   let content = revision.content;
   let printedCollectorNumber = null;
   let consoleKind;
+  let encounterFrame;
   if (normalCardImages) {
     if (!registration || (registration.source === "studio" && !registration.matchesStudioReference))
       throw Error(
@@ -251,7 +267,8 @@ for (const revision of revisions) {
       registration.specPath,
       setId,
     );
-    if (printed.cardType === "program") {
+    const variableIce = printed.cardType === "ice" && printed.characteristics.subtypes.includes("x");
+    if (printed.cardType === "program" || variableIce) {
       const { cardSpec } = await tsImport(
         pathToFileURL(
           path.join(snapshot.sourceRepository, registration.specPath),
@@ -262,9 +279,16 @@ for (const revision of revisions) {
         cardSpec?.identity?.cardDefinitionId !== registration.cardDefinitionId
       )
         throw Error(
-          `Native Runner profile CardSpec binding differs: ${revision.artifactId}`,
+          `Native frame profile CardSpec binding differs: ${revision.artifactId}`,
         );
-      consoleKind = runnerConsoleKindForCardSpec(cardSpec);
+      if (variableIce) {
+        const encounter = cardSpec.engine.iceEncounter;
+        if (encounter?.kind !== "roll_die_set_ice_subtype")
+          throw Error(`Missing variable ICE profile: ${revision.artifactId}`);
+        encounterFrame = encounter.defaultSubtype;
+      } else {
+        consoleKind = runnerConsoleKindForCardSpec(cardSpec);
+      }
     }
     const printings = printed.printings.filter(
       (printing) => printing.setId === registration.setId,
@@ -300,10 +324,12 @@ for (const revision of revisions) {
   const iceKinds = header.subtypes.filter((type) =>
     ["wall", "code_gate", "sentry"].includes(type),
   );
+  // X remains printed as X. Only the frame uses the pre-encounter subtype.
+  if (encounterFrame) iceKinds.push(encounterFrame);
   if (family === "ice" && iceKinds.length !== 1)
     throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
   for (const locale of selectedLocale === null
-    ? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
+    ? cmLanguages ?? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
     : [selectedLocale]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
@@ -319,7 +345,8 @@ for (const revision of revisions) {
     const extraSubtypes = header.subtypes.filter(
       (subtype) =>
         !(family === "icebreaker" && subtype === "icebreaker") &&
-        !(family === "node" && subtype === "node"),
+        !(family === "node" && subtype === "node") &&
+        !(header.unique && subtype === "unique"),
     );
     if (extraSubtypes.length)
       typeLabel += `${family === "ice" ? "-" : " – "}${extraSubtypes.map((subtype) => subtypeLabel(subtype, locale)).join(" / ")}`;
@@ -424,7 +451,46 @@ try {
   await page.setContent("<html><body></body></html>");
   if (new Set(cards.map((card) => card.id)).size !== cards.length)
     throw Error("Duplicate card face layout identity.");
-  const layouts = await layoutCardFaces(page, cards);
+  const impact = normalCardImages && setId === "chrysalid-matrix"
+    ? await import("../../../scripts/lib/rip-title-font.mjs")
+    : null;
+  const cdp = impact ? await page.context().newCDPSession(page) : null;
+  if (impact) {
+    const fonts = await impact.preflightRipImpact(page, cdp, cards);
+    console.log("CM_TITLE_PLATFORM_FONTS", fonts.join(", "));
+  }
+  // Editorial breaks for full CM names that exceed even the 90% width limit.
+  // Both lines stay in the existing title strip at its minimum Impact size.
+  const breaks = new Map([
+    ["cm-c035-de", 1],
+    ["cm-r024-de", 3],
+    ["cm-r024-en", 1],
+    ["cm-r023-de", 2],
+    ["cm-r026-de", 2],
+    ["cm-r026-en", 2],
+    ["cm-r035-de", 1],
+    ["cm-r036-de", 4],
+  ]);
+  const titleLines = new Map();
+  const measuredCards = cards.map((card) => {
+    if (!impact || !breaks.has(card.id)) return card;
+    const words = card.title.split(" ");
+    const at = breaks.get(card.id);
+    const lines = [words.slice(0, at).join(" "), words.slice(at).join(" ")];
+    if (lines.some((line) => !line) || lines.join(" ") !== card.title)
+      throw Error(`Invalid CM title break: ${card.id}`);
+    titleLines.set(card.id, lines);
+    const { title } = card.geometry;
+    return {
+      ...card,
+      title: lines[0],
+      geometry: { ...card.geometry, title: { ...title, max: title.min } },
+    };
+  });
+  const layouts = await layoutCardFaces(page, measuredCards);
+  const overflows = cards.filter((card) => layouts[card.id].belowProfileMinimum);
+  if (!measureOnly && overflows.length)
+    throw Error(`RULE_TEXT_EXCEEDS_FRAME: ${overflows.map(({ id }) => id + " " + layouts[id].ruleFont + "px").join(", ")}`);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
     if (normalCardImages && setId === "maintenance-window") {
@@ -437,10 +503,7 @@ try {
       if (expected !== ruleLines && expected !== ruleLines + reminder)
         throw Error(`Printed rules do not match CardSpec: ${card.id}`);
     }
-    if (!measureOnly && layouts[card.id].belowProfileMinimum)
-      throw Error(
-        `RULE_TEXT_EXCEEDS_FRAME: ${card.id}: ${layouts[card.id].ruleFont}px < ${card.geometry.rules.min}px. Shorten the canonical text; retain the standard illustration and text window.`,
-      );
+
   }
 
   const records = [];
@@ -498,6 +561,7 @@ try {
         artFit: "xMidYMid slice",
         artPlacement,
       });
+      if (impact) svg = impact.bindRipImpactTitle(svg, card, layout);
       if (!normalCardImages)
         svg = svg.replace(
           `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
@@ -512,6 +576,32 @@ try {
         await document.fonts.ready;
         await Promise.all([...document.images].map((image) => image.decode()));
       });
+      if (titleLines.has(card.id)) {
+        await page.evaluate(({ selector, lines, x, width }) => {
+          const title = document.querySelector(selector);
+          if (title.textContent !== lines.join(" ") || title.hasAttribute("textLength"))
+            throw Error(`Unexpected CM title: ${selector}`);
+          title.replaceChildren();
+          for (const [index, line] of lines.entries()) {
+            const span = document.createElementNS(title.namespaceURI, "tspan");
+            span.setAttribute("x", x);
+            span.setAttribute("y", index === 0 ? 70 : 102);
+            span.textContent = line;
+            title.append(span);
+            if (span.getComputedTextLength() > width)
+              throw Error(`Title line exceeds frame: ${selector}`);
+          }
+        }, { selector: impact.ripTitleSelector(card.id), lines: titleLines.get(card.id),
+          // In the prep frame the lower left corner is bevelled.
+          x: card.geometry.title.x + (card.family === "prep" ? 19 : 0),
+          width: card.geometry.title.width - (card.family === "prep" ? 19 : 0) });
+      }
+      if (impact)
+        await impact.assertRipImpactGlyphs(
+          cdp,
+          impact.ripTitleSelector(card.id),
+          card.id,
+        );
       await page.screenshot({
         path: path.join(output, filename),
         omitBackground: true,

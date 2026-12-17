@@ -1,3 +1,5 @@
+export { hiddenRunnerResourceRevealPayload } from "../../mechanics/concealed-runner-resource-state";
+import type { Side } from "@netgrid/shared";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -11,12 +13,9 @@ import type {
   LegalAction,
   ReplacementCandidate,
 } from "@netgrid/shared";
-import {
-  hiddenRunnerResourceSlotId,
-  isConcealedRunnerResource,
-} from "../view/card-view";
 
 export type DamageSummary = {
+  ignoredRunDamage?: number;
   damageType: DamageType;
   amount: number;
   cardsTrashed: number;
@@ -49,11 +48,13 @@ export type DamageCoreHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction?: LegalAction,
+      trashController?: Side | "system",
     ) => void;
     trashRunnerInstalledCardsToHeapBatch?: (
       state: GameState,
       cardIds: readonly CardInstanceId[],
       legalAction?: LegalAction,
+      trashController?: Side | "system",
     ) => void;
     returnRunnerInstalledCardToGrip: (
       state: GameState,
@@ -165,11 +166,13 @@ export function trashRunnerInstalledCardToHeap(
   state: GameState,
   cardId: CardInstanceId,
   legalAction?: LegalAction,
+  trashController?: Side | "system",
 ): void {
   requireDamageCoreHost().zones.trashRunnerInstalledCardToHeap(
     state,
     cardId,
     legalAction,
+    trashController,
   );
 }
 
@@ -177,15 +180,16 @@ export function trashRunnerInstalledCardsToHeapBatch(
   state: GameState,
   cardIds: readonly CardInstanceId[],
   legalAction?: LegalAction,
+  trashController?: Side | "system",
 ): void {
   const batch =
     requireDamageCoreHost().zones.trashRunnerInstalledCardsToHeapBatch;
   if (batch) {
-    batch(state, cardIds, legalAction);
+    batch(state, cardIds, legalAction, trashController);
     return;
   }
   for (const cardId of cardIds)
-    trashRunnerInstalledCardToHeap(state, cardId, legalAction);
+    trashRunnerInstalledCardToHeap(state, cardId, legalAction, trashController);
 }
 
 export function returnRunnerInstalledCardToGrip(
@@ -407,20 +411,6 @@ export function stringPayload(event: ImminentEvent, key: string): string {
 export function damageTypePayload(event: ImminentEvent): DamageType {
   const value = event.payload.damageType;
   return value === "meat" || value === "core" ? value : "net";
-}
-
-export function hiddenRunnerResourceRevealPayload(
-  state: GameState,
-  cardId: CardInstanceId,
-): Record<string, string | number | boolean> {
-  if (!isConcealedRunnerResource(state, cardId)) return {};
-  const definition = definitionFor(state, cardId);
-  return {
-    hiddenRunnerResource: true,
-    hiddenRunnerResourceRevealed: true,
-    hiddenResourceSlotId: hiddenRunnerResourceSlotId(state, cardId),
-    publicRevealDefinitionId: definition.id,
-  };
 }
 
 export function recordRunnerDamageDuringCurrentAction(

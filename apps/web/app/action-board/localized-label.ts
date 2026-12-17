@@ -33,6 +33,109 @@ export function localizedActionButtonLabel(
   actionCard?: VisibleCard,
   cardContext = false,
 ): string {
+  const pair = action.payload?.runnerEndRunPairAction;
+  if (pair !== undefined) {
+    const source =
+      localizedActionDefinitionTitle(
+        action.payload?.runnerEndRunPairSourceDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
+    if (!source) throw Error("aubrey_action_presentation_source_missing");
+    if (pair === "begin") {
+      const credits = action.costs[0]?.credits;
+      if (typeof credits !== "number")
+        throw Error("aubrey_action_presentation_cost_missing");
+      return actionPresentationText(locale, "aubreyActivate", {
+        source,
+        credits,
+      });
+    }
+    if (
+      pair === "run" &&
+      typeof action.payload?.serverId === "string" &&
+      typeof action.payload?.runnerEndRunPairOrdinal === "number"
+    )
+      return actionPresentationText(locale, "aubreyRun", {
+        source,
+        ordinal: action.payload.runnerEndRunPairOrdinal,
+        server: localizedServerDisplayLabel(action.payload.serverId, locale),
+      });
+    if (pair === "blocked")
+      return actionPresentationText(locale, "aubreyBlocked", { source });
+    if (pair === "finish")
+      return actionPresentationText(locale, "aubreyFinish", { source });
+  }
+  const resourceRun = action.payload?.runnerAbility;
+  if (resourceRun === "bank_resource_sacrifice_remote_run" || resourceRun === "resource_sacrifice_remote_run") {
+    const language = locale === "de" ? "de" : "en";
+    const source = typeof action.payload?.sourceDefinitionId === "number"
+      ? publicCardTitle(action.payload.sourceDefinitionId, cardPresentationsById, language) : undefined;
+    const resource = typeof action.payload?.targetDefinitionId === "number"
+      ? publicCardTitle(action.payload.targetDefinitionId, cardPresentationsById, language) : undefined;
+    const serverId = serverTargetIdForAction(action);
+    if (source && resource && resourceRun === "bank_resource_sacrifice_remote_run")
+      return actionPresentationText(locale, "actionBankResourceSacrificeRun", {source,resource});
+    if (source && serverId && action.payload?.resourceSacrificeStoredGrant === true)
+      return actionPresentationText(locale, "actionSpendResourceSacrificeRun", {source,server:localizedServerDisplayLabel(serverId,locale)});
+    if (source && resource && serverId)
+      return actionPresentationText(locale, "actionResourceSacrificeRun", {source,resource,server:localizedServerDisplayLabel(serverId,locale)});
+    return action.label;
+  }
+  if (action.payload?.runnerAbility === "bank_strength_marker_central_run") {
+    const language = locale === "de" ? "de" : "en";
+    const source =
+      typeof action.payload.sourceDefinitionId === "number"
+        ? publicCardTitle(
+            action.payload.sourceDefinitionId,
+            cardPresentationsById,
+            language,
+          )
+        : undefined;
+    const breaker =
+      typeof action.payload.targetDefinitionId === "number"
+        ? publicCardTitle(
+            action.payload.targetDefinitionId,
+            cardPresentationsById,
+            language,
+          )
+        : undefined;
+    return source && breaker
+      ? actionPresentationText(locale, "actionBankStrengthMarkerCentralRun", {
+          source,
+          breaker,
+        })
+      : action.label;
+  }
+  if (typeof action.payload?.namedIceDerezMatchingCount === "number")
+    return actionPresentationText(locale, "actionTemporarilyDerezNamedIce", {
+      count: action.payload.namedIceDerezMatchingCount,
+    });
+  if (action.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
+    const target =
+      localizedActionDefinitionTitle(
+        action.payload.cyberPsychosisHardwareDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
+    const position = action.payload.cyberPsychosisHardwarePosition;
+    if (!target || typeof position !== "number")
+      throw Error("cyber_psychosis_hardware_presentation_unbound");
+    return actionPresentationText(locale, "actionRemoveCyberPsychosis", {
+      target: `${target} #${position}`,
+    });
+  }
+  if (action.payload?.runnerAbility === "remove_runner_run_quota") {
+    const target =
+      localizedActionDefinitionTitle(
+        action.payload.runnerRunQuotaProgramDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
+    const position = action.payload.runnerRunQuotaProgramPosition;
+    if (!target || typeof position !== "number")
+      throw Error("runner_run_quota_target_presentation_unbound");
+    return actionPresentationText(locale, "actionRemoveRunnerRunQuota", {
+      target: `${target} #${position}`,
+    });
+  }
   if (action.payload?.runnerHackStrengthCounterPlacement === 3) {
     const target = localizedActionDefinitionTitle(
       action.payload.targetCardDefinitionId,
@@ -44,6 +147,24 @@ export function localizedActionButtonLabel(
     return actionPresentationText(locale, "placeHackCountersOnBreaker", {
       target: `${target} #${position}`,
     });
+  }
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "park_and_switch_hosted_deck"
+  )
+    return actionPresentationText(locale, "actionSwitchHostedDeck");
+  if (
+    action.type === "install_card" &&
+    typeof action.payload?.deckHostTargetDefinitionId === "number"
+  ) {
+    const host = localizedActionDefinitionTitle(
+      action.payload.deckHostTargetDefinitionId,
+      cardPresentationsById,
+    );
+    if (host)
+      return actionPresentationText(locale, "actionInstallDeckInHost", {
+        host,
+      });
   }
   if (
     action.payload?.cardImplementationEffectKind ===
@@ -217,6 +338,12 @@ export function localizedActionButtonLabel(
     case "draw_card":
       return actionPresentationText(locale, "actionDrawCard");
     case "activated_card_ability":
+      if (
+        action.payload?.cardImplementationEffectKind ===
+        "rotate_ordered_runner_program_host"
+      )
+        return actionPresentationText(locale, "actionRotateOrderedProgram");
+      return named("actionUseNamedCardAbility", "actionUseCardAbility");
     case "trigger_ability":
       return named("actionUseNamedCardAbility", "actionUseCardAbility");
     case "install_card":
@@ -233,6 +360,45 @@ export function localizedActionButtonLabel(
       return named("actionScoreCard", "actionScore");
     case "start_run": {
       const serverId = serverTargetIdForAction(action);
+      if (
+        serverId &&
+        action.payload?.runnerAbility === "strength_marker_central_run"
+      ) {
+        const language = locale === "de" ? "de" : "en";
+        const source =
+          typeof action.payload.sourceDefinitionId === "number"
+            ? publicCardTitle(
+                action.payload.sourceDefinitionId,
+                cardPresentationsById,
+                language,
+              )
+            : undefined;
+        const breaker =
+          typeof action.payload.targetDefinitionId === "number"
+            ? publicCardTitle(
+                action.payload.targetDefinitionId,
+                cardPresentationsById,
+                language,
+              )
+            : undefined;
+        if (source && action.payload.strengthMarkerStoredGrant === true)
+          return actionPresentationText(
+            locale,
+            "actionSpendStrengthMarkerCentralRun",
+            { source, server: localizedServerDisplayLabel(serverId, locale) },
+          );
+        if (source && breaker)
+          return actionPresentationText(
+            locale,
+            "actionStrengthMarkerCentralRun",
+            {
+              source,
+              breaker,
+              server: localizedServerDisplayLabel(serverId, locale),
+            },
+          );
+        return action.label;
+      }
       return serverId
         ? actionPresentationText(locale, "actionRunOn", {
             server: localizedServerDisplayLabel(serverId, locale),
@@ -289,8 +455,19 @@ export function localizedActionButtonLabel(
       return actionPresentationText(locale, "actionContinueRun");
     case "access_card":
       return actionPresentationText(locale, "actionAccessCard");
-    case "decline_trash":
+    case "decline_trash": {
+      const gain = action.payload?.accessAgendaDeclineGainCredits;
+      if (typeof gain === "number" && Number.isSafeInteger(gain) && gain >= 0)
+        return actionPresentationText(locale, "actionDeclineAgendaForCredits", {
+          credits: gain,
+        });
+      if (
+        typeof action.payload?.agendaVoluntaryDeclineSourceDefinitionId ===
+        "number"
+      )
+        return actionPresentationText(locale, "actionDeclineAgendaVoluntarily");
       return actionPresentationText(locale, "actionFinishAccess");
+    }
     case "steal_agenda":
       return named("actionStealCard", "actionStealAgenda");
     case "trash_accessed_card":

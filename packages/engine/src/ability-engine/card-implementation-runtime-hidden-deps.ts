@@ -12,12 +12,19 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeHiddenDependencies = {
+  shuffleRunnerPile: (
+    state: GameState,
+    legalAction: LegalAction,
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    pile: "stack" | "heap",
+  ) => CardEffectHiddenInfoResult;
   startPrivateLook: (
     state: GameState,
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    zone: Extract<ServerId, "rd" | "hq">,
+    zone: Extract<ServerId, "rd" | "hq"> | "runner_stack",
     count: number | "all",
     insteadOfAccess?: true,
   ) => CardEffectPrivateLookResult;
@@ -40,7 +47,12 @@ export type CardImplementationRuntimeHiddenDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     min: number,
     max: number,
-    scope?: "any_installed" | "inside_data_fort" | "single_data_fort",
+    scope?:
+      | "any_installed"
+      | "inside_data_fort"
+      | "single_data_fort"
+      | "all_ice_single_fort"
+      | "one_card_each_of_distinct_forts",
   ) => CardEffectHiddenInfoResult;
   exposeOutermostIceEachDataFort: (
     state: GameState,

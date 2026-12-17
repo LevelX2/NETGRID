@@ -1,3 +1,4 @@
+import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardDefinition,
@@ -150,6 +151,13 @@ export function executeOnPlayCardImplementationAbility(
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      startMatchedHandDiscard: (maximum) =>
+        startMatchedHandDiscard(state, legalAction, cardId, maximum),
+      startNegotiatedExchange: (effect) => {
+        if (!deps.startNegotiatedExchange)
+          throw Error("negotiated_exchange_owner_missing");
+        deps.startNegotiatedExchange(state, legalAction, cardId, effect);
+      },
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
       drawCards: (side, amount, deckEnd) => {
@@ -397,6 +405,28 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startRunnerTemporaryConnectionChoice: () =>
+        deps.startRunnerTemporaryConnectionChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startRunnerUninstallForStackInstall: () =>
+        deps.startRunnerUninstallForStackInstall(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startBadPublicityTrade: (mode) =>
+        deps.startBadPublicityTrade(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          mode,
+        ),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>

@@ -58,7 +58,7 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cardLanguage: "en",
   cardImageSourcePreference: "netgrid",
   resourceStripMode: "auto",
-  fortColumns: false,
+  fortColumns: true,
   iceOverlap: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
@@ -102,7 +102,10 @@ export function loadReplayBoardSettings(
     cardImageSourcePreference: normalizeCardImageSourcePreference(
       cardImageSettings.cardImageSourcePreference,
     ),
-    fortColumns: gameplaySettings.fortColumns === true,
+    fortColumns: storedBoolean(
+      gameplaySettings.fortColumns,
+      DEFAULT_REPLAY_BOARD_SETTINGS.fortColumns,
+    ),
     iceOverlap: normalizeIceOverlap(gameplaySettings.iceOverlap),
     resourceStripMode: normalizeResourceStripMode(
       gameplaySettings.resourceStripMode,

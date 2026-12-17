@@ -33,6 +33,7 @@ export type EncounterResolutionHost = {
   callbacks?: {
     applyRunnerForgoNextAction?: () => void;
     trashRunnerInstalledProgram?: (cardId: CardInstanceId) => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
   };
 };
 
@@ -244,6 +245,49 @@ export function resolveRunDurationMarkerSubroutine(
         "encounterTaxSourceDefinitionId",
       ],
       encounterTaxAmount: amount,
+      stateChanged: amount > 0,
+    };
+  }
+  if (subroutine.type === "set_run_unbroken_subroutine_damage") {
+    if (
+      !run.encounteredIceId ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      (subroutine.amount ?? 0) <= 0 ||
+      subroutine.damageType !== "net"
+    )
+      throw Error("run_unbroken_subroutine_damage_invalid");
+    run.runUnbrokenSubroutineDamageSources = [
+      ...(run.runUnbrokenSubroutineDamageSources ?? []),
+      {
+        sourceDefinitionId: definition.id,
+        sourceCardInstanceId: run.encounteredIceId,
+        amount: subroutine.amount!,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runUnbrokenSubroutineDamageSources"],
+      stateChanged: true,
+    };
+  }
+  if (subroutine.type === "set_run_rip_break_subroutine_cost_modifier") {
+    if (!run.encounteredIceId) throw Error("rip_break_cost_source_missing");
+    const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
+    run.runRipBreakCostModifiers = [
+      ...(run.runRipBreakCostModifiers ?? []),
+      {
+        sourceCardInstanceId: run.encounteredIceId,
+        sourceDefinitionId: definition.id,
+        amount,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runRipBreakCostModifiers"],
       stateChanged: amount > 0,
     };
   }
@@ -531,6 +575,32 @@ export function resolvePostEncounterNetDamage(
   )
     run.fullyBrokenPassedIcePendingId = encounteredIceId;
   else delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
+  if (
+    run.fullyBrokenPassedIcePendingId === encounteredIceId &&
+    encounteredIceId &&
+    options.subroutines.length > 0
+  ) {
+    const sourceByIndex = run.breakerState?.brokenSubroutineBreakerByIndex;
+    const breakerId = sourceByIndex?.[0];
+    const breaker = breakerId ? host.state.cardInstances[breakerId] : undefined;
+    const conversion =
+      breaker &&
+      cardImplementationForDefinitionId(breaker.definitionId)
+        ?.runnerUtilityLongtail;
+    if (
+      breakerId &&
+      conversion?.kind === "convert_just_passed_ice_subtype" &&
+      options.subroutines.every(
+        (_, index) => sourceByIndex?.[index] === breakerId,
+      )
+    ) {
+      run.fullyBrokenByOneBreakerPending = {
+        iceId: encounteredIceId,
+        breakerId,
+      };
+    }
+  }
   if (run.fatalDamageActiveForEncounter) {
     const fatalDamageAmount = Math.max(
       0,
@@ -574,7 +644,13 @@ export function cleanupEncounterDurationMarkers(
   legalAction?: LegalAction,
 ): void {
   const run = mustRun(host.state);
-  cleanupEncounterIceStrength(host.state, legalAction);
+  cleanupEncounterIceStrength(
+    host.state,
+    legalAction,
+    host.callbacks?.trashEncounteredCorpIceForCountertrace,
+  );
+  delete run.encounterIceProfileCopy;
+  delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(
       (record) => record.position === "after_all_other",
@@ -1126,6 +1202,9 @@ export function encounterSubroutineIndexesForNextContinue(
       subroutine.endRunAfterDamage === true ||
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
+      subroutine.type === "corp_optional_paid_same_fort_advancement" ||
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"
@@ -1149,7 +1228,9 @@ function encounteredIceDefinition(
   return definition;
 }
 
-function aggregateDamageSummaries(summaries: DamageSummary[]): DamageSummary {
+export function aggregateDamageSummaries(
+  summaries: DamageSummary[],
+): DamageSummary {
   return summaries.reduce<DamageSummary>(
     (aggregate, summary) => ({
       damageType: summary.damageType,

@@ -47,6 +47,13 @@ export type VisibleRunnerTraceSupportQuote = {
   }>;
 };
 
+/** Public Runner status; identity fields are card definitions, not instances. */
+export type VisibleRunnerRunQuota = {
+  sourceDefinitionId: CardDefinitionId;
+  markers: number;
+  runsThisTurn: number;
+};
+
 export type OwnPlayerView = {
   identity: VisibleCard;
   credits: number;
@@ -64,6 +71,8 @@ export type OwnPlayerView = {
   maxHandSize: number;
   coreDamage?: number;
   tags: number;
+  runnerRunQuota?: VisibleRunnerRunQuota;
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   /** Runner-private, currently available free Net/Core prevention. */
   freeNetOrCoreDamagePreventionRemaining?: number;
   /** Corp-private flexible clicks for the next two Corp turns from currently known grants and debt. */
@@ -83,8 +92,18 @@ export type OwnPlayerView = {
   runnerHqAccessBonus?: number;
   /** Exact Runner-private peek for the decision immediately following acknowledgment. */
   runnerStackPreview?: readonly VisibleCard[];
+  runnerRdPreview?: readonly VisibleCard[];
   /** Public Bad Publicity converted into run-only credits at run start. */
   availableBadPublicityRunCredits?: number;
+  /** Authoritative effects of installed hardware on the next actual run start. */
+  runnerRunAdvanceQuote?: {
+    stateVersion: number;
+    runNumber: number;
+    sourceDefinitionIds: readonly CardDefinitionId[];
+    advance: number;
+    due: number;
+    meatDamage: number;
+  };
 };
 
 export type OpponentView = {
@@ -95,6 +114,8 @@ export type OpponentView = {
   clicks: number;
   agendaPoints: number;
   tags: number;
+  runnerRunQuota?: VisibleRunnerRunQuota;
+  runnerCyberPsychosis?: { sourceDefinitionId: CardDefinitionId; markers: number };
   handCount: number;
   maxHandSize: number;
   coreDamage?: number;

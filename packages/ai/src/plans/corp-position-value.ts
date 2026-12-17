@@ -41,6 +41,8 @@ export function positionBoard(
   input: AiDecisionInput,
   v: Board,
   window: CorpRunnerWindowRiskProjection,
+  earlyDefense = false,
+  goalPressure = false,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const risk = next
@@ -61,6 +63,7 @@ export function positionBoard(
   const agendas = v.servers.flatMap((s) =>
     s.root.filter((a) => a.known && a.type === "agenda"),
   );
+  const horizon = { draws: own.stackOrRdCount, nextPoints: 0, secondPoints: 0 };
   let progress = 0,
     nextTurn = 0,
     secondTurn = 0;
@@ -70,13 +73,23 @@ export function positionBoard(
     if (!budget || a.advancementRequirement === undefined) continue;
     const missing = Math.max(
       0,
-      a.advancementRequirement + (a.agendaDifficultyModifier ?? 0) - done,
+      a.advancementRequirement - done,
     );
     // Ordinary one-credit advances only. Excludes unobserved future draws
     // and income. Alternatives compete for the same clicks and reserve.
     const effort = missing + Math.max(0, missing - free);
-    if (effort <= budget[0]) nextTurn++;
-    else if (effort <= budget[0] + budget[1]) secondTurn++;
+    if (effort <= budget[0] && (!goalPressure || horizon.draws >= 1)) {
+      nextTurn++;
+      if (a.agendaPoints !== undefined)
+        horizon.nextPoints = Math.max(horizon.nextPoints, a.agendaPoints);
+    } else if (
+      effort <= budget[0] + budget[1] &&
+      (!goalPressure || horizon.draws >= 2)
+    ) {
+      secondTurn++;
+      if (a.agendaPoints !== undefined)
+        horizon.secondPoints = Math.max(horizon.secondPoints, a.agendaPoints);
+    }
   }
   const ice = v.servers.flatMap((s) => s.ice);
   return {
@@ -89,8 +102,17 @@ export function positionBoard(
     progress,
     nextTurn,
     secondTurn,
+    ...(goalPressure ? { horizon } : {}),
     futureBudget: !!budget,
     ice: ice.length,
+    ...(earlyDefense
+      ? {
+          centralLayers: {
+            hq: v.servers.find((s) => s.id === "hq")!.ice.length,
+            rd: v.servers.find((s) => s.id === "rd")!.ice.length,
+          },
+        }
+      : {}),
     activeIce: ice.filter((i) => i.rezzed).length,
     pressureHQ: own.gripOrHq.filter((c) => c.type === "agenda").length,
     overload: Math.max(0, own.gripOrHq.length - own.maxHandSize),
@@ -106,10 +128,18 @@ export function positionBoard(
 }
 type Position = Frozen<ReturnType<typeof positionBoard>>;
 
-type ReceiptStep = { type: string; cashAfter: number; credits: number };
+type ReceiptStep = {
+  activation?: "ice_sale" | "payout";
+  clicks?: number;
+  type: string;
+  cashAfter: number;
+  credits: number;
+};
 export type IncomeUse = {
   kind: "no_income" | "payment" | "defense" | "reserve" | "buffer" | "surplus";
   amount: number;
+  activationAt?: number;
+  tempo?: number;
   required: number;
   payment: string | null;
   at: number | null;
@@ -125,18 +155,64 @@ export function traceIncome(
 ): IncomeUse {
   const first = steps[0];
   if (!first) throw Error("corp_position:missing_receipt");
-  const amount =
+  const receipt = steps.findIndex((s) => s.activation);
+  const start =
     first.type === "gain_credit" || first.type === "play_operation"
-      ? Math.max(0, first.cashAfter - c.position.corpCredits)
-      : 0;
+      ? 0
+      : receipt;
+  const amount =
+    start < 0
+      ? 0
+      : Math.max(
+          0,
+          steps[start]!.cashAfter -
+            (start === 0
+              ? c.position.corpCredits
+              : steps[start - 1]!.cashAfter),
+        );
+  // Count only consecutive collections. Compare with the same clicks
+  // spent on basic credits, including investment costs. Never reward a
+  // sacrifice for cash alone or a credit already used to fund the plan.
+  let extra = 0;
+  if (
+    receipt >= 0 &&
+    steps[receipt]!.activation === "payout" &&
+    steps
+      .slice(0, receipt)
+      .every((s) => s.type === "install_card" || s.type === "rez_card")
+  ) {
+    let end = receipt;
+    while (steps[end + 1]?.activation === "payout") end++;
+    const clicks = steps.slice(0, end + 1).reduce((n, s) => {
+      if (s.clicks === undefined)
+        throw Error("corp_position:missing_income_clicks");
+      return n + s.clicks;
+    }, 0);
+    extra = Math.max(
+      0,
+      steps[end]!.cashAfter - c.position.corpCredits - clicks,
+    );
+  }
   const use = (
     kind: IncomeUse["kind"],
     required = 0,
     at: number | null = null,
     payment: string | null = null,
-  ): IncomeUse => ({ kind, amount, required, at, payment });
+  ): IncomeUse => ({
+    kind,
+    amount,
+    required,
+    at,
+    payment,
+    ...(receipt >= 0
+      ? {
+          activationAt: receipt,
+          tempo: kind === "surplus" ? Math.min(3, extra) : 0,
+        }
+      : {}),
+  });
   if (!amount) return use("no_income");
-  for (let i = 1; i < steps.length; i++) {
+  for (let i = start + 1; i < steps.length; i++) {
     const prev = steps[i - 1]!,
       step = steps[i]!;
     if (
@@ -155,7 +231,14 @@ export function traceIncome(
     after.free < amount
   )
     return use("defense", after.attack.rez);
-  if (reserve > 0 && after.free - amount < reserve && after.free > before.free)
+  // A new joint rez quote can reduce the available balance even after
+  // a collection. That receipt still funds the reserve. It cannot also
+  // earn a surplus bonus by comparison with an unpriced initial window.
+  if (
+    reserve > 0 &&
+    after.free - amount < reserve &&
+    (after.free > before.free || steps[start]?.activation === "payout")
+  )
     return use("reserve", reserve);
   return use(after.free - amount < 2 ? "buffer" : "surplus");
 }
@@ -215,18 +298,76 @@ export function positionComponents(c: Context, b: Position, purpose = false) {
     abilities: 0,
   };
 }
+// One ordinary scoring window, never the sum of competing agendas.
+// A possible winning access is a risk, not an observed runner win.
+export function raceValue(target: number, b: Position) {
+  if (!b.horizon) throw Error("corp_position:missing_horizon");
+  if (b.points >= target || b.runnerPoints >= target) return 0;
+  const { draws, nextPoints, secondPoints } = b.horizon;
+  const needed = target - b.points;
+  const threat = b.attack?.terminal === true;
+  const deadline = draws <= 2;
+  const window =
+    draws >= 1 && nextPoints >= needed
+      ? deadline
+        ? 94
+        : 52
+      : draws >= 2 && secondPoints >= needed
+        ? deadline
+          ? 48
+          : 24
+        : 0;
+  const clock = draws === 0 ? -180 : draws <= 3 ? -12 * (4 - draws) : 0;
+  return (
+    clock + (threat ? -148 : 0) + (threat ? Math.round(window / 4) : window)
+  );
+}
 export function positionDelta(
   c: Context,
   before: Position,
   after: Position,
   income?: IncomeUse,
+  earlyDefense = false,
+  goalPressure = false,
 ) {
   const a = positionComponents(c, before, !!income),
     b = positionComponents(c, after, !!income);
   for (const key of Object.keys(b) as (keyof typeof b)[]) b[key] -= a[key];
   // A demonstrated payment earns one click of tempo, never a second
   // credit for the receipt or the rez already present on the final board.
+  if (goalPressure)
+    b.opportunity =
+      raceValue(c.pointsToWin, after) - raceValue(c.pointsToWin, before);
   if (income?.kind === "payment") b.funding += 3;
+  b.resources += income?.tempo ?? 0;
+  if (earlyDefense && before.attack && after.attack) {
+    // Reward reducing the worst accessible central, then breaking the
+    // symmetry if both had been open. No premium per installed layer.
+    const risk = (r: NonNullable<Position["attack"]>) =>
+      Math.max(r.hq, r.rd) + 0.5 * (r.hq + r.rd);
+    b.defense += Math.round(6 * (risk(before.attack) - risk(after.attack)));
+    if (!before.centralLayers || !after.centralLayers)
+      throw Error("corp_position:missing_central_layers");
+    for (const site of ["hq", "rd"] as const) {
+      const layers =
+        after.centralLayers[site] - Math.max(1, before.centralLayers[site]);
+      if (layers > 0 && after.attack[site] >= before.attack[site]) {
+        // Remove the generic construction and deck bonuses plus the
+        // opportunity cost of an extra install with no measured benefit.
+        b.defense -= layers * 6;
+        b.deck -=
+          layers *
+          (c.tools.some(
+            (w) =>
+              w.goal === "central_protection" &&
+              w.groups.length > 0 &&
+              w.groups.every((g) => g.inHand > 0),
+          )
+            ? 2
+            : 0);
+      }
+    }
+  }
   return b;
 }
 export function totalPosition(parts: ReturnType<typeof positionComponents>) {

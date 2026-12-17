@@ -1,3 +1,4 @@
+import { paidRdMaintenanceSearchActions } from "../corp/scored-agenda/paid-rd-maintenance-search";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -344,6 +345,8 @@ export function buildCorpDuringRunCardImplementationActions(
       ["corp_during_run", "corp_paid"],
     );
   }
+  for (const id of scoredCorpAgendaIds(host.state))
+    legalActions.push(...paidRdMaintenanceSearchActions(host.state, id));
   return { handled: true, legalActions };
 }
 

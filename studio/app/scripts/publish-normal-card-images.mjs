@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
-import { normalCardImageImplementations } from "../src/normal-card-implementations.ts";
+import { chrysalidImageLanguages, normalCardImageImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
 // Run with `node --import tsx`: publishing reads the target repository's normal
@@ -61,6 +61,7 @@ async function readSnapshot() {
   return response.json();
 }
 const snapshot = await readSnapshot();
+const cmLanguages = setId === "chrysalid-matrix" ? chrysalidImageLanguages(repository) : null;
 const faces = JSON.parse(
   await fs.readFile(path.join(input, "manifest.json"), "utf8"),
 );
@@ -115,7 +116,7 @@ for (const registration of registrations) {
     title: {
       de: printed.texts.de.title,
       en: printed.texts.en.title,
-      ...(printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
+      ...(!cmLanguages && printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
     },
     ...(registration.source === "card-spec"
       ? { artworkSHA256: registration.artifactHash }
@@ -124,7 +125,7 @@ for (const registration of registrations) {
       ? { printedSpecSHA256: registration.specSHA256 }
       : {}),
   };
-  for (const locale of ["en", "de", ...(printed.texts.fr ? ["fr"] : [])]) {
+  for (const locale of cmLanguages ?? ["en", "de", ...(printed.texts.fr ? ["fr"] : [])]) {
     const record = faces.records.find(
       (record) =>
         record.cardId === registration.cardId && record.locale === locale,

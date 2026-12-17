@@ -250,6 +250,145 @@ privaten Nachweis der Planprüfung.
   Grund und tatsächliche Übereinstimmung getrennt. Auch ein geschützter
   Plan kann unabhängig zum selben Befehl führen.
 
+### Angeforderte Installation erneut prüfen
+
+Mit `followUpOffers: true` und `continuation: "bind"` merkt sich die
+Vorschau zu jedem Installationsschritt das zuständige Modul. Bei einem
+Wirtschaftsauftrag kann der nächste Schritt beispielsweise zur Wertung
+gehören. Die Zuordnung stammt aus dem konkreten Angebot oder dem
+gebundenen Finanzierungsziel. Sie bleibt im privaten Folgeauftrag.
+Eine weitere ICE-Installation vor `new_remote` würde nach der ersten
+Gründung ein zweites Fort eröffnen. Die Vorschau verfolgt dieses zweite
+Bauvorhaben im selben Weg nicht weiter. Sie ersetzt das Ziel auch nicht
+eigenmächtig durch das soeben gegründete Fort.
+
+Die [Prüfung der Installation](../../../packages/ai/src/plans/corp-installation-review.ts)
+beginnt erst bei passender Version, legaler Aktion, passenden Restmitteln
+und bestätigter Folge. Die aktuellen Signale für Wertung, Wirtschaft,
+Hand und Verteidigung führen. Die Wirtschaft kann den Ertrag der
+angeforderten Kampagne gezielt erneut berechnen. Bei der Wertung
+bleiben die konkrete Agenda und das Fort maßgeblich. Eine andere
+Karte mit gleichen Bewertungsmerkmalen verdrängt den angeforderten
+Befehl bei der Zusammenfassung der Angebote nicht mehr.
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+kann genau eine angeforderte weitere ICE-Schicht auf einem bestehenden
+Fort zur Prüfung stellen. Sie braucht ein passendes Schutzprojekt am
+Außenfort oder eine bekannte, frei verfügbare Zuteilung für HQ oder F&E.
+Bei akuter Sieggefahr bleibt die reguläre Priorisierung maßgeblich.
+Installation und Rez müssen zusammen aus allgemeinen Credits finanzierbar
+sein und den nächsten Finanzierungsbedarf der Wertung wahren. Auch
+dieser Vorschlag durchläuft den Planer mit eigener Bindung. Er belegt
+weder ein erzwungenes Rez noch einen sicheren Stopp des Runners.
+
+`positionReviews[].installation` trennt das zuständige Modul, die
+tatsächliche Aktion, die Stufe und den Grund. Die Stufen unterscheiden
+Bedarf, Planweg, Suche, Angebotsvergleich, vorhandenes Angebot und
+geschützte Entscheidung. Ein vorhandenes Angebot kann im Vergleich
+verlieren. `matched` prüft davon unabhängig die tatsächliche Ausführung
+mit den erwarteten Restmitteln. Diese Daten bleiben lokal und gelangen
+nicht in den Merkmalsvektor. Die [Regel für gleiche Werte](corp-plan-decisions.md#gleiche-stellungswerte-im-versuch)
+ist separat zuschaltbar.
+
+### Aktivierte Einnahmen im Zugvergleich
+
+Die Versuchsoption `incomeActions: true` verlangt im Simulator die
+gebundene Planung mit `purposeCredits`, `followUpOffers` und
+`resolveTies`. Der reguläre Betrieb aktiviert diese Erweiterung nicht.
+Die [Engine-Vorschau](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+führt jede Variante aus der aktuellen LegalAction in einem eigenen
+Zweig aus. Die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+teilt weiterhin höchstens 24 Übergänge auf alle Angebote auf und
+verfolgt höchstens vier Schritte je Weg. Ein Rez ohne Klickkosten
+verbraucht dabei einen Schritt.
+
+- Zugelassen sind im Corp-Hauptfenster aktuelle Fähigkeiten einer
+  bekannten, gerezzten eigenen Karte in der Serverwurzel mit genau
+  einem positiven Aktionskostenposten. Die Effekte können Credits an
+  den Controller auszahlen, gehostete Credits entnehmen oder ein
+  bestimmtes gerezztes ICE für Credits abgeben. Bei Entnahme darf
+  das automatische Entfernen der leeren Quelle folgen. Die Engine
+  prüft auch den letzten Restbetrag. Offene Choices, Zufall und neue
+  verdeckte Information bleiben Wissensgrenzen.
+- Ein angebotenes Wirtschaftsprojekt mit endlichem Guthaben,
+  wiederholter Aktionsauszahlung oder Verkaufsvorbereitung kann nach
+  der Installation das Rez derselben Quelle untersuchen. Für eine
+  andere Auszahlung braucht die Suche einen eigenen angebotenen
+  Einstieg. Die Suche zieht eine unmittelbar folgende Auszahlung
+  derselben Quelle nach der Vorbereitung innerhalb ihres eigenen
+  Suchanteils vor, wenn keine priorisierte Fortsetzung vor ihr liegt.
+  Bei einer reinen Verkaufsvorbereitung wird die zusätzliche Rez-Variante
+  erst mit gedecktem Zweck untersucht. Die Auswahl der Folgeaktion
+  bleibt an Fähigkeit, Quelle, Fassung, Betrag, Kosten und gegebenenfalls
+  das genaue ICE gebunden.
+  Vor der echten Ausführung sind Planangebot und Freigabe des
+  zuständigen Moduls erneut erforderlich.
+- Für einen Verkauf nach der Vorbereitung prüft die
+  [Verteidigung](../../../packages/ai/src/corp/defense/corp-ice-liquidation.ts)
+  jede konkrete Schicht anhand der von der Engine berechneten Stellung nach dem Verkauf.
+  Das letzte ICE, unbestätigter Restschutz und fehlende Finanzierung
+  schließen diese Fortsetzung aus. Es muss einen rechtzeitig gedeckten
+  Bedarf aus Wertung, Verteidigung oder vorbereiteter Operation geben.
+  Ein Umweg macht die Prognose für diesen Verkauf ungültig.
+  Ein gewöhnlicher Geldklick bleibt eine Alternative. Bei freiem Platz
+  kann ein zweites geschütztes Ziel in die Suche kommen.
+- `outlook.receipts` zählt besuchte Auszahlungs- und Verkaufsschritte,
+  geschützte Verkaufsziele und die Deckung eines Bedarfs. Die
+  `steps` beschreiben die beste berechnete Folge je Einstieg.
+  Erst das private Ausführungsprotokoll zeigt tatsächlich gespielte
+  Schritte. Die Bewertungsdaten enthalten keine Instanz- oder Aktions-IDs.
+
+Die zusätzliche Variante `earlyDefense: true` setzt diese Vorschau voraus.
+Für die ersten drei Corp-Züge prüft die
+[Verteidigung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+bei bekanntem Zentralschutzbedarf je einen zusätzlichen finanzierbaren
+Stopp vor HQ und F&E. Anlass sind erwarteter Agendaverlust, Mehrfachzugriff
+oder ein jüngerer erfolgreicher Zugriff. Unter geeigneten Kandidaten
+bevorzugt sie die geringeren Installations- und Rez-Kosten. Der Planer
+prüft die konkrete Investition samt Wertungsetat erneut. In Zug 0 ist
+der zusätzliche Vergleich an ein Verteidigungsangebot zur Installation
+vor einer Zentrale gebunden. Harte Verpflichtungen, akute Gefahren,
+geschützte Wertungen und die Engine-Auswahl bei nahezu gleichen
+ICE-Installationen behalten ihren Vorrang.
+
+### Folgeangebote vor der Wahl prüfen
+
+Der Simulator schaltet `planReview` nur mit `earlyDefense` und der
+gebundenen Folgeprüfung frei. Erst nach einem von der Engine als bekannt
+bestätigten Präfix erstellt `simulation/corp-projected-plan-check.ts`
+für eine Installation, Entwicklung oder Operation den Corp-Input neu. Die
+Simulation prüft Version, Geld, Klicks und Seitenwissen. Die Projektion
+muss den Befehl einschließlich Quelle, Ziel und Kosten genau einmal
+wiederfinden. Die Zustandskopie bleibt im Simulator.
+
+`corpContext` berechnet die Bedarfe der Planmodule aus dieser Stellung
+und dem bisherigen Portfoliostand. Die Vorschau wählt keinen Befehl und
+schreibt keine neue Planbindung. Die gemeinsame Installationsprüfung
+berücksichtigt etwa Schutzkosten, Handdruck und Kampagnenertrag. Für
+ICE gelten weiterhin die Prüfung durch Defense, die freigegebenen
+frühen Zentralen und die vom Modul zugelassenen alternativen
+Wertungsforts. Bei einer Agendaentwicklung muss das Wertungsprojekt
+genau diese Aktion tragen. Der interne Verweis des ursprünglichen
+Wertungsprojekts bindet finanzierende und schützende Schritte an die
+Agenda und bei der Installation an ihr Fort. Eine konkurrierende Agenda
+braucht ein eigenes Angebot. Für den Ausbau eines Außenforts übernimmt
+die Vorschau das offene Aktionsbudget des gemeinsamen Projekts. Jeder
+gebundene Unterstützungsschritt verbraucht einen Platz. Ein Wechsel des
+Forts eröffnet kein weiteres Budget. Bei Operationen muss das Modul die
+konkrete Variante einschließlich Ziel in der neuen Stellung tragen.
+Gleiche Quelle, Kosten und Fort reichen dafür nicht aus.
+
+Ein abgelehnter Schritt verbraucht keinen der drei Folgeplätze. Die
+Suche prüft weitere Kandidaten derselben Priorität. Sie bleibt auf
+24 projizierte Knoten und vier Schritte je Pfad begrenzt. Die erneute
+Ausführung bekannter Präfixe für die Prüfung kostet zusätzliche Zeit.
+Die Diagnose zählt geprüfte und abgelehnte Zweige einschließlich
+Mehrfachprüfungen. Der Bewertungsfunktion stehen weder Befehle noch
+die internen Agenda- und Fortbindungen zur Verfügung. Am echten
+Folgepunkt gelten erneut alle aktuellen Prioritäten und Bindungen.
+Die Prognose kann insbesondere eine künftig neu gebildete
+Planbindung oder einen Vorrang noch verfehlen.
+
 ### Mehrere Wege zum selben Ziel
 
 Im Simulator erweitert `corpStrategyExperiment` mit `scope: "portfolio"`
@@ -674,6 +813,16 @@ verwenden eigene Teststapel und einen Runner, der seinen Zug sofort beendet.
 Die Tests prüfen die ausgeführten Aktionen und den StateHash des Replays.
 
 ## 2. `corp.score_agenda`
+
+
+Ein aktuelles, an Quelle und StateVersion gebundenes Engine-Angebot kann
+trotz erreichter Agendapunkte am Bad-Publicity-Checkpoint verlieren. Der
+Score-Owner führt diese Route weder als unmittelbare Wertung noch als
+`score_ready`-Konversion. Die Action bleibt im Regelangebot und erhält eine
+explizite Score-Disposition; andere tatsächlich spielbare Linien bleiben
+erhalten. Die native Gegenprobe in `rip-admission-of-guilt.native.test.ts`
+führt beide kostenlosen Angebote aus demselben Brettzustand aus und vergleicht
+Punktesieg, Bad-Publicity-Niederlage und Replay.
 
 Für kurze Agendawege vergleicht Score die native Installation mit HQ-Verbleib
 und konkreter ICE-/Creditvorbereitung über das nächste Runnerfenster.

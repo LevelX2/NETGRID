@@ -2,12 +2,72 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { legalActionsFor } from "@netgrid/engine";
+import type { LegalAction } from "@netgrid/shared";
+import { materialSampleFixture } from "../../../../engine/src/test-fixtures/material-sample-fixture";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
+
+// These captures preserve their historical legal action sets. In the regression
+// harness only, use the current Engine offer for Material Sample: the old
+// heap-return capability was retired when the card changed to stack search.
+function useCurrentMaterialSampleOffer(
+  captured: AiDecisionInputWithDeckCapabilities,
+): AiDecisionInputWithDeckCapabilities {
+  const historical = captured.legalActions.filter(
+    (action) =>
+      action.abilityRef?.sourceAbilityId === 962 &&
+      action.payload?.cardImplementationAbilityKey ===
+        "successful_run_return_heap_hardware",
+  );
+  if (!historical.length) return captured;
+  const fixture = materialSampleFixture();
+  const nativeOffers = legalActionsFor(fixture.state, "runner").filter(
+    (action) => action.type === "play_event" && action.source === fixture.event,
+  );
+  const rebind = (action: LegalAction): LegalAction => {
+    const known = historical.find((entry) => entry.actionId === action.actionId);
+    if (!known) return action;
+    const source = captured.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === action.source,
+    );
+    expect(source).toMatchObject({ definitionId: 1256 });
+    expect(action.abilityRef).toEqual(known.abilityRef);
+    expect(action.payload?.serverId).toBe(known.payload?.serverId);
+    const native = nativeOffers.find(
+      (option) => option.payload?.serverId === action.payload?.serverId,
+    );
+    if (!native?.payload || !native.abilityRef)
+      throw Error("current_material_sample_checkpoint_offer_missing");
+    expect(native.costs).toEqual(action.costs);
+    expect(native.targetRequirements).toEqual(action.targetRequirements);
+    expect(native.timingPoint).toBe(action.timingPoint);
+    expect(native.payload.cardImplementationAbilityKey).toBe(
+      "successful_run_search_install_hardware",
+    );
+    return {
+      ...action,
+      actionId: native.actionId.replaceAll(fixture.event, action.source),
+      abilityRef: {
+        ...native.abilityRef,
+        sourceCardInstanceId: action.source,
+      },
+      payload: { ...native.payload, cardId: action.source },
+    };
+  };
+  return {
+    ...captured,
+    legalActions: captured.legalActions.map(rebind),
+    playerView: {
+      ...captured.playerView,
+      legalActions: captured.playerView.legalActions.map(rebind),
+    },
+  };
+}
 
 function decide(index: number) {
   const capture = JSON.parse(
@@ -27,9 +87,10 @@ function decide(index: number) {
   ).toBe(true);
   expect(capture.validation.humanPrivateHandExcluded).toBe(true);
 
+  const current = useCurrentMaterialSampleOffer(capture.input);
   const input: AiDecisionInputWithDeckCapabilities = {
-    ...capture.input,
-    ...buildAiDecisionInputDto(capture.input),
+    ...current,
+    ...buildAiDecisionInputDto(current),
   };
   expect(input.matchId).toBe("match_75210290f4104eff");
   restoreAiRuntimeCheckpoint(
@@ -61,14 +122,34 @@ function decide(index: number) {
   return { input, action, plan };
 }
 
+function expectContestOfRemote(
+  input: AiDecisionInputWithDeckCapabilities,
+  action: LegalAction,
+): void {
+  expect(action.payload?.serverId).toBe("r1");
+  if (action.type === "play_event") {
+    // The contest is the contract, not the historic basic-action entry point.
+    // The only permitted card-driven alternative is the current Material Sample.
+    expect(action.payload).toMatchObject({
+      runnerEventRun: true,
+      cardImplementationAbilityKey: "successful_run_search_install_hardware",
+    });
+    expect(action.abilityRef?.sourceCardInstanceId).toBe(action.source);
+    expect(
+      input.playerView.own.gripOrHq.find(
+        (card) => card.instanceId === action.source,
+      ),
+    ).toMatchObject({ definitionId: 1256 });
+  } else {
+    expect(action.type).toBe("start_run");
+  }
+}
+
 it.each([110, 161, 164])(
   "D%i contests the existing accelerator before another installation",
   (n) => {
     const { input, action, plan } = decide(n);
-    expect(action).toMatchObject({
-      type: "start_run",
-      payload: { serverId: "r1" },
-    });
+    expectContestOfRemote(input, action);
     expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
     const target = evaluateRunnerRunTargets({ input }).find(
       (t) => t.actionId === action.actionId,
@@ -83,11 +164,8 @@ it.each([110, 161, 164])(
   },
 );
 it.each([113, 167])("D%i still contests a newly occupied fort", (n) => {
-  const { action, plan } = decide(n);
-  expect(action).toMatchObject({
-    type: "start_run",
-    payload: { serverId: "r1" },
-  });
+  const { input, action, plan } = decide(n);
+  expectContestOfRemote(input, action);
   expect(plan.selectedPlan?.moduleId).toBe("runner.contest_remote");
 });
 it.each([82, 124, 183])(

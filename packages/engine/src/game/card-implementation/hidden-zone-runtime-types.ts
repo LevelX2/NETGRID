@@ -10,6 +10,7 @@ import type {
 
 export type HiddenZoneRuntimeDepsKey =
   | "startPrivateLook"
+  | "shuffleRunnerPile"
   | "exposeInstalledCorpCardTargets"
   | "exposeInstalledCorpCard"
   | "startExposeInstalledCorpCardsChoice"

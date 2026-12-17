@@ -31,11 +31,13 @@ describe("account UI preferences", () => {
       });
       await service.save(alpha.accountId, { chronicleWidth: "narrow" });
       await service.save(beta.accountId, { chronicleWidth: "off" });
+      await service.save(alpha.accountId, { options: { cards: "compact" } });
       storage.close();
       storage = new SqliteAccountUiPreferenceStorage({ dbPath });
       service = new AccountUiPreferenceService(storage);
       expect(await service.load(alpha.accountId)).toEqual({
         chronicleWidth: "narrow",
+        options: { cards: "compact" },
       });
       expect(await service.load(beta.accountId)).toEqual({
         chronicleWidth: "off",
@@ -45,6 +47,7 @@ describe("account UI preferences", () => {
       ).rejects.toMatchObject({ code: "account_ui_preferences_invalid" });
       expect(await service.load(alpha.accountId)).toEqual({
         chronicleWidth: "narrow",
+        options: { cards: "compact" },
       });
 
       const database = new DatabaseSync(dbPath);

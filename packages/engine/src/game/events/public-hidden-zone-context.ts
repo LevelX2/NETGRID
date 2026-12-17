@@ -1,3 +1,4 @@
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 
 export function applyPublicHandArchiveChoiceContext(
@@ -75,6 +76,14 @@ export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const pile = legalAction.payload?.runnerPileShuffled;
+  if (
+    (pile === "stack" || pile === "heap") &&
+    typeof legalAction.payload?.runnerPileShuffleCount === "number"
+  ) {
+    context.runnerPileShuffled = pile;
+    context.runnerPileShuffleCount = legalAction.payload.runnerPileShuffleCount;
+  }
   const p = legalAction.payload;
   if (
     p?.corpRdReorderDrawResolved === true ||
@@ -93,9 +102,55 @@ export function applyPublicHiddenZoneContext(
       if (typeof p[key] === "number" || typeof p[key] === "boolean")
         context[key] = p[key];
   }
+  if (
+    p?.runnerRdInspectionDecision === "shuffled" ||
+    p?.runnerRdInspectionDecision === "declined"
+  ) {
+    if (
+      !Number.isSafeInteger(p.sourceDefinitionId) ||
+      !Number.isSafeInteger(p.runnerInspectionCount) ||
+      !Number.isSafeInteger(p.runnerRdShuffleDeckCount) ||
+      p.runnerRdShuffleCreditsPaid !==
+        (p.runnerRdInspectionDecision === "shuffled" ? 1 : 0)
+    )
+      throw Error("public_runner_rd_inspection_shuffle_unbound");
+    for (const key of [
+      "sourceDefinitionId",
+      "runnerRdInspectionDecision",
+      "runnerInspectionCount",
+      "runnerRdShuffleDeckCount",
+      "runnerRdShuffleCreditsPaid",
+    ] as const)
+      context[key] = p[key];
+  }
   if (legalAction.payload?.hiddenZoneBarrier === true) {
     context.hiddenZoneBarrier = true;
     context.hiddenZoneAction = legalAction.payload.hiddenZoneAction;
+    if (
+      context.hiddenZoneAction === "license_trash_rd_top" ||
+      context.hiddenZoneAction === "license_archives_into_rd"
+    ) {
+      const p = legalAction.payload;
+      const moved = p.hiddenZoneAffectedCardCount;
+      if (
+        !Number.isSafeInteger(moved) ||
+        Number(moved) <= 0 ||
+        p.hiddenZoneContentsChanged !== true ||
+        p.hiddenZoneChangesRd !== true ||
+        (context.hiddenZoneAction === "license_trash_rd_top"
+          ? p.hiddenZoneMutationKind !== "move" || moved !== 1
+          : p.hiddenZoneMutationKind !== "shuffle" ||
+            typeof p.hiddenZoneOrderChanged !== "boolean")
+      )
+        throw Error("public_license_hidden_rd_change_unbound");
+      context.hiddenZoneMutationKind = p.hiddenZoneMutationKind;
+      context.hiddenZoneAffectedCardCount = moved;
+      context.hiddenZoneContentsChanged = true;
+      context.hiddenZoneChangesRd = true;
+      if (typeof p.hiddenZoneOrderChanged === "boolean")
+        context.hiddenZoneOrderChanged = p.hiddenZoneOrderChanged;
+    }
+
     if (
       legalAction.payload.hiddenZoneAction === "runner_start_private_inspection"
     ) {
@@ -108,8 +163,11 @@ export function applyPublicHiddenZoneContext(
         throw Error("public_runner_inspection_unbound");
       context.runnerInspectionCount = p.runnerInspectionCount;
       context.runnerInspectionStatus = p.runnerInspectionStatus;
-      if (p.runnerInspectionZone === "stack")
-        context.runnerInspectionZone = "stack";
+      if (p.runnerInspectionZone === "stack" || p.runnerInspectionZone === "rd")
+        context.runnerInspectionZone = p.runnerInspectionZone;
+      if (typeof p.runnerRdInspectionShuffleOffered === "boolean")
+        context.runnerRdInspectionShuffleOffered =
+          p.runnerRdInspectionShuffleOffered;
     }
     if (legalAction.payload.hiddenZoneAction === "trash_rd_for_income") {
       const p = legalAction.payload;
@@ -165,9 +223,14 @@ export function applyPublicHiddenZoneContext(
     }
     if (
       legalAction.payload.hiddenZoneAction === "p3_37_search_stack_to_grip" &&
-      legalAction.payload.searchFilter === "cyberpunk_resource"
+      (legalAction.payload.searchFilter === "cyberpunk_resource" ||
+        legalAction.payload.searchFilter === "resource" ||
+        (legalAction.payload.searchFilter === "hardware" &&
+          typeof legalAction.payload.sourceDefinitionId === "number" &&
+          engineCardByDefinitionId(legalAction.payload.sourceDefinitionId)
+            ?.engine.runnerTerritory))
     ) {
-      context.searchFilter = "cyberpunk_resource";
+      context.searchFilter = legalAction.payload.searchFilter;
       for (const key of [
         "selectedCount",
         "revealedCount",
@@ -359,6 +422,8 @@ export function applyPublicHiddenZoneContext(
     if (typeof legalAction.payload.ambushPaymentChoiceOpened === "boolean")
       context.ambushPaymentChoiceOpened =
         legalAction.payload.ambushPaymentChoiceOpened;
+    if (legalAction.payload.ambushPaymentScaled === true)
+      context.ambushPaymentScaled = true;
     if (typeof legalAction.payload.ambushPaymentAmount === "number")
       context.ambushPaymentAmount = legalAction.payload.ambushPaymentAmount;
     if (typeof legalAction.payload.installedConnectionTrashCount === "number")

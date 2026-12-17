@@ -29,7 +29,7 @@ export function primeAudio(volume: number): void {
   void premiumAudioEngine.preloadImportant().catch(() => undefined);
 }
 
-function audioContext(): AudioContext | null {
+export function audioContext(): AudioContext | null {
   const AudioCtor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext })

@@ -137,7 +137,23 @@ export function serverRunStartRestrictions(
         sourceSide: "corp",
       }),
     );
-  return [...persistent, ...turnBound];
+  const lock = state.runnerRunDestinationLock;
+  const destinationBound: VisibleServerRunProhibitedStatus[] =
+    lock && lock.serverId !== targetServerId
+      ? [{
+          id: `server_status:${targetServerId}:run_destination_locked:${lock.serverId}`,
+          kind: "run_prohibited",
+          scope: "target_server",
+          reason: "different_fort_has_persistent_run_lock",
+          targetServerId,
+          permittedServerId: lock.serverId,
+          sourceDefinitionId: lock.sourceDefinitionId,
+          sourceAbilityId: lock.sourceAbilityId,
+          sourceTitle: CARD_DEFINITIONS_BY_ID[lock.sourceDefinitionId]!.title,
+          sourceSide: "corp",
+        }]
+      : [];
+  return [...destinationBound, ...persistent, ...turnBound];
 }
 
 /** Resolved effects are independent of later source activity/location. */

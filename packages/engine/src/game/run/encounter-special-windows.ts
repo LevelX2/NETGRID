@@ -1,3 +1,10 @@
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
+import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -32,7 +39,10 @@ export type EncounterSpecialWindowHost = {
     resetBreakerStrength?: () => void;
     rollDie?: (purpose: RandomPurpose) => number;
     spendCredits?: (side: Side, amount: number) => void;
-    trashCorpInstalledCard?: (cardId: CardInstanceId) => void;
+    trashCorpInstalledCard?: (
+      cardId: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     trashRunnerInstalledCardToHeap?: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
@@ -487,7 +497,14 @@ export function fullyBrokenPassedIceTrashPostPassActions(
   const state = host.state;
   const run = state.run;
   const targetIceId = run?.fullyBrokenPassedIceTrashPendingId;
-  if (!run || !targetIceId || !state.cardInstances[targetIceId]) return [];
+  if (
+    !runnerMayTrashCorpCards(state) ||
+    !run ||
+    !targetIceId ||
+    !state.cardInstances[targetIceId] ||
+    runnerTrashBlockedInFort(state, targetIceId)
+  )
+    return [];
   if (!rezzedInstalledIceIds(state).includes(targetIceId)) return [];
   if (!run.fullyBrokenIceIds?.includes(targetIceId)) return [];
   const rezCost = printedIceRezCost(state, targetIceId);
@@ -797,7 +814,12 @@ export function resolveFullyBrokenPassedIceDerez(
   const amount = cost.kind === "credit" ? cost.amount : 0;
   if (cost.kind === "credit" && legalAction.payload?.paymentAmount !== amount)
     throw new Error("post_pass_maintenance_cost_invalid");
-  applyContinuingPostPassDerezTransition(host, sourceCardId, targetIceId, legalAction);
+  applyContinuingPostPassDerezTransition(
+    host,
+    sourceCardId,
+    targetIceId,
+    legalAction,
+  );
   // Keep the historical pass receipt for other eligible sources. Derez
   // abilities independently require a still-rezzed target.
   legalAction.payload = {
@@ -838,19 +860,28 @@ export function applyContinuingPostPassDerezTransition(
   legalAction?: LegalAction,
 ): void {
   const state = host.state;
-  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(state, sourceCardId);
-  if (!state.runner.rig.programs.includes(sourceCardId) || !rule ||
-      state.cardInstances[sourceCardId]?.maintenance ||
-      !rezzedInstalledIceIds(state).includes(targetIceId))
+  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(
+    state,
+    sourceCardId,
+  );
+  if (
+    !state.runner.rig.programs.includes(sourceCardId) ||
+    !rule ||
+    state.cardInstances[sourceCardId]?.maintenance ||
+    !rezzedInstalledIceIds(state).includes(targetIceId)
+  )
     throw Error("post_pass_derez_board_binding_invalid");
   if (!host.callbacks?.derezCorpInstalledCard)
     throw Error("post_pass_derez_callback_missing");
   const cost = rule.cost;
   if (cost.kind === "credit") {
-    if (!Number.isSafeInteger(cost.amount) || cost.amount < 0 ||
-        state.runner.credits < cost.amount ||
-        !canPayMaintenanceEntryCost(state, sourceCardId) ||
-        (cost.amount > 0 && !host.callbacks.spendCredits))
+    if (
+      !Number.isSafeInteger(cost.amount) ||
+      cost.amount < 0 ||
+      state.runner.credits < cost.amount ||
+      !canPayMaintenanceEntryCost(state, sourceCardId) ||
+      (cost.amount > 0 && !host.callbacks.spendCredits)
+    )
       throw Error("post_pass_maintenance_cost_invalid");
   } else if (!host.callbacks.trashRunnerInstalledCardToHeap) {
     throw Error("post_pass_trash_callback_missing");
@@ -870,6 +901,7 @@ export function resolveFullyBrokenPassedIceTrash(
   legalAction: LegalAction,
 ): FullyBrokenPassedIceTrashWindowResult {
   const state = host.state;
+  assertRunnerMayTrashCorpCards(state);
   if (legalAction.side !== "runner")
     throw new Error("Nur der Runner darf diese Post-Pass-Faehigkeit nutzen.");
   const run = mustRun(state);
@@ -890,6 +922,7 @@ export function resolveFullyBrokenPassedIceTrash(
     throw new Error("Die Post-Pass-Faehigkeit passt nicht zur Karte.");
   if (
     !targetIceId ||
+    runnerTrashBlockedInFort(state, targetIceId) ||
     run.fullyBrokenPassedIceTrashPendingId !== targetIceId ||
     !run.fullyBrokenIceIds?.includes(targetIceId as CardInstanceId) ||
     !rezzedInstalledIceIds(state).includes(targetIceId as CardInstanceId)
@@ -913,7 +946,27 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceCardId as CardInstanceId,
     legalAction,
   );
-  host.callbacks.trashCorpInstalledCard(targetIceId as CardInstanceId);
+  const suspended = openInstalledIceTrashAttempt(
+    state,
+    legalAction,
+    targetIceId as CardInstanceId,
+    definitionFor(state, sourceCardId as CardInstanceId).id,
+  );
+  const deferred =
+    !suspended &&
+    queueDamageControlIceTrash(
+      state,
+      targetIceId as CardInstanceId,
+      legalAction,
+    );
+  if (!suspended && !deferred)
+    host.callbacks.trashCorpInstalledCard(
+      targetIceId as CardInstanceId,
+      legalAction,
+    );
+  const actuallyTrashed = state.corp.archives.includes(
+    targetIceId as CardInstanceId,
+  );
   const {
     fullyBrokenPassedIceTrashPendingId: _fullyBrokenPassedIceTrashPending,
     ...runWithoutFullyBrokenPassedIceTrashPending
@@ -927,8 +980,8 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceDefinitionId: definitionFor(state, sourceCardId as CardInstanceId).id,
     targetIceDefinitionId: targetDefinitionId,
     rezCostPaid: rezCost,
-    trashedCount: 1,
-    trashedCardDefinitionId: targetDefinitionId,
+    trashedCount: actuallyTrashed ? 1 : 0,
+    ...(actuallyTrashed ? { trashedCardDefinitionId: targetDefinitionId } : {}),
     runnerCreditsAfter: state.runner.credits,
     sourceTrashed: true,
     cardImplementationTrashSourceCost: true,
@@ -940,7 +993,7 @@ export function resolveFullyBrokenPassedIceTrash(
     iceId: targetIceId as CardInstanceId,
     paymentAmount: rezCost,
     paid: rezCost > 0,
-    iceTrashed: true,
+    iceTrashed: actuallyTrashed,
     stateChanged: true,
   };
 }
