@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 49,
+  "setRevision": 50,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -68,7 +68,8 @@
     "chrysalid_matrix_cm-c002",
     "chrysalid_matrix_cm-r019",
     "chrysalid_matrix_cm-r011",
-    "chrysalid_matrix_cm-r037"
+    "chrysalid_matrix_cm-r037",
+    "chrysalid_matrix_cm-r013"
   ],
   "assets": [
     {
@@ -1055,6 +1056,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original WIDESCREEN 16:9 landscape piece of art, approximately 1672 by 941 native, a late-1990s fictional cyberpunk parable shot from tilted slightly above. Chronically overengineered hand-built mechanical balance on a cramped desk; two anonymous gloved hands weigh a sliced anonymous triangular token on one pan against a compact rearranged column of mechanical circuit weights on the other. Both hands, balance beam, torn blank token and shifted slugs sit together in center x26–74%, y36–74%, alert contrast at tiny size. Nothing about text; shapes alone make black-comic malice and calculation. Precision black wood engraving with sharp warm ocher printed blocks and hand-applied icy blue highlights, bright light catching deliberate clean diagonal incisions, unlike photorealism, cyanotype or glowing 3D. Tilted down slightly, leaning across a precarious hand-packed desk, walls and hand cranks naturally extend to top edge and lateral spare environment so no top panel. Absolutely NO readable or imitation writing, no diagram callouts, weight values, card or game marks, logos, headings, border, watermark, title or copying published art."
+    },
+    {
+      "id": "cm-r013",
+      "cardId": "card:cm-r013",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r013",
+      "title": {
+        "de": "Fest verdrahtet",
+        "en": "Hardwired Customization"
+      },
+      "file": "chrysalid_matrix_cm-r013.png",
+      "sha256": "40d9005673ceb92eb658faf0fed0ba22b7b80d68fc84ccf42286334490b3ae57",
+      "width": 1672,
+      "height": 941,
+      "prompt": "ONE original WIDESCREEN 16:9 horizontal full-bleed drawing, native approximately 1672 by 941, fictional underground 1996 cyberpunk board game art only. A narrow, wiry adult runner with severe pointed nose and oversized elbow pads tries to turn away, sitting at an awkward low side-crouch astride the start of a single forward-only slot-car track cutting through an impossible room. An orange chunky cable from their built-in forearm analog I/O block is physically plugged into the obvious track lock. Focus on the runner’s anxious sharp profile, clenched gloved hand atop the orange plug and socket, all as a compact chain in middle x28–72%, y33–77% of the full landscape; no bound hands, simply a decisive hardware connection. Strong foreshortened diagonal, low foreground camera, playful severe bold black crow-quill newsstand comic brushwork, vivid teal space, orange glints and very few warm skin tones. Analog ceiling shapes, outlets without labels, bends and vents carry to the upper and outer edges; only natural expendable detail in top quarter and sides, never a horizontal cover stripe. No typography, letters, costume logos, plug writing, graphics interface, card symbols, title frame, border, caption, watermark or copy of existing art."
     }
   ]
 }

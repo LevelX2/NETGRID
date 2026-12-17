@@ -4490,10 +4490,11 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
   denseArray(value, "$cardSpec.engine.modifiers").forEach((entry, index) => {
     const raw = entry as Record<string, unknown> | null;
     const isTrash = raw?.kind === "runner_corp_trash_prohibition";
+    const isMandatoryRun = raw?.kind === "runner_mandatory_run_action";
     const isBreak =
       raw?.kind === "break_ability_use_cost" &&
       raw?.sourceZone === "runner_installed";
-    if (!isTrash && !isBreak) return;
+    if (!isTrash && !isBreak && !isMandatoryRun) return;
     const path = `$cardSpec.engine.modifiers[${index}]`;
     const modifier = closedObject(
       raw,
@@ -4503,6 +4504,7 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
         "sourceZone",
         "side",
         "visibility",
+        ...(isTrash ? ["accessOnly"] : []),
         ...(isBreak
           ? [
               "operation",
@@ -4518,7 +4520,8 @@ function assertRunnerCorpTrashAndBreakAbilityModifiers(
       modifier.side !== "runner" ||
       modifier.activeWhile !== "installed" ||
       modifier.sourceZone !== "runner_installed" ||
-      modifier.visibility !== "public"
+      modifier.visibility !== "public" ||
+      (isTrash && modifier.accessOnly !== undefined && modifier.accessOnly !== true)
     )
       invalid(path, "requires a public installed Runner modifier");
     if (isBreak) {

@@ -71,6 +71,8 @@ export function publicContextForAction(
     "selectiveVirusRemovalPaid",
     "selectiveVirusRemovalCount",
     "runnerTitleRecallSourceDefinitionId",
+    "mandatoryRunOnlyAction",
+    "mandatoryRunSourceDefinitionId",
     "runnerTitleRecallTargetDefinitionId",
     "runnerTitleRecallCopyCount",
     "runnerTitleRecallCredits",

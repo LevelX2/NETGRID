@@ -1,3 +1,4 @@
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-switch";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
@@ -517,12 +518,16 @@ export function buildRunnerMainActions(
   const flags = state.runnerTurnFlags;
   const canStartRun = runnerCanStartRun(state);
   const hasClicks = state.runner.clicks > 0;
-  const unusedRunOnlyActionSourceIds = activeRunActionSpendingCapSourceIds(
+  const mandatoryRunSources = unusedMandatoryRunnerRunSources(state);
+  const optionalRunActionSources = activeRunActionSpendingCapSourceIds(
     runnerRunPayment,
   ).filter(
     (sourceCardId) =>
       !flags?.runOnlyActionUsedSourceIdsThisTurn?.includes(sourceCardId),
   );
+  const unusedRunOnlyActionSourceIds = [
+    ...new Set([...optionalRunActionSources, ...mandatoryRunSources]),
+  ];
   const bodyweightExtraRunPending =
     flags?.successfulRunExtraRunPending === true;
   const pendingSequence = nextMultiServerSuccessSequence(flags);
@@ -1560,7 +1565,12 @@ export function buildRunnerMainActions(
               restrictedActionGrantRemainingActions: 1,
               runOnlyAction: true,
               runOnlyActionSourceCardId: sourceCardId,
-              runSpendingCap: 3,
+              ...(mandatoryRunSources.includes(sourceCardId)
+                ? {
+                    mandatoryRunOnlyAction: true,
+                    mandatoryRunSourceDefinitionId: sourceDefinition.id,
+                  }
+                : { runSpendingCap: 3 }),
             },
           ),
         );
@@ -1629,8 +1639,16 @@ export function buildRunnerMainActions(
     );
   }
   actions.push(...specialZoneHarnessActions(state, "runner"));
-  pushCardImplementationEndOfRunnerTurnActions(state, actions);
-  actions.push(buildRunnerEndTurnAction(state));
+  // Do not open end-of-turn card actions while a legally fundable required
+  // run is still an option. No legal path (e.g. a prohibited bound fort)
+  // means the unspendable restricted capacity expires, rather than deadlocking.
+  const mandatoryRunCanBeUsed = actions.some(
+    (a) => a.payload?.mandatoryRunOnlyAction === true,
+  );
+  if (!mandatoryRunCanBeUsed) {
+    pushCardImplementationEndOfRunnerTurnActions(state, actions);
+    actions.push(buildRunnerEndTurnAction(state));
+  }
   const filteredActions = filterActionsForRestrictedExtraActions(
     state,
     "runner",

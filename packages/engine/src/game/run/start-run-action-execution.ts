@@ -1,3 +1,4 @@
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
   isCardDefinitionId,
   type CardInstanceId,
@@ -94,6 +95,10 @@ export function executeStartRunAction(
     throw new Error("Es ist keine passende Run-Sequenz offen.");
   }
   let runOnlyActionSourceCardId: CardInstanceId | undefined;
+  const mandatory = legalAction.payload?.mandatoryRunOnlyAction === true;
+  if (mandatory && legalAction.payload?.runOnlyAction !== true)
+    throw Error("mandatory_run_action_missing_binding");
+
   if (legalAction.payload?.runOnlyAction === true) {
     const explicitSourceCardId = String(
       legalAction.payload?.runOnlyActionSourceCardId ??
@@ -104,7 +109,15 @@ export function executeStartRunAction(
       throw new Error("Diese Run-Aktion benoetigt eine installierte Quelle.");
     const activeRunActionSpendingCapSourceIds =
       host.run.activeRunActionSpendingCapSourceIds();
-    if (!activeRunActionSpendingCapSourceIds.includes(explicitSourceCardId))
+    const isMandatory = unusedMandatoryRunnerRunSources(host.state).includes(
+      explicitSourceCardId,
+    );
+    if (
+      mandatory !== isMandatory ||
+      legalAction.source !== explicitSourceCardId ||
+      (!mandatory &&
+        !activeRunActionSpendingCapSourceIds.includes(explicitSourceCardId))
+    )
       throw new Error("Die Quelle dieser Run-Aktion ist nicht installiert.");
     const used = flags.runOnlyActionUsedSourceIdsThisTurn ?? [];
     if (used.includes(explicitSourceCardId))
@@ -161,7 +174,11 @@ export function executeStartRunAction(
       serverId,
       runStartLossCredits,
     );
-  if (legalAction.payload?.runOnlyAction === true && host.state.run) {
+  if (
+    legalAction.payload?.runOnlyAction === true &&
+    !mandatory &&
+    host.state.run
+  ) {
     if (!runOnlyActionSourceCardId)
       throw new Error("Diese Run-Aktion benoetigt eine installierte Quelle.");
     const sourceCardId = runOnlyActionSourceCardId;

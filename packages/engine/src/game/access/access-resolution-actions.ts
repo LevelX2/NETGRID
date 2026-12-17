@@ -1,4 +1,4 @@
-import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { assertRunnerMayTrashAccessedCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { recordCorpProgramInstallMarkerOpportunity } from "../install/corp-program-install-marker";
 import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
@@ -152,7 +152,7 @@ function openMercenaryCurrentAccessTrashChoice(
   host: AccessFlowHost,
   legalAction: LegalAction,
 ): AccessExecutionResult {
-  assertRunnerMayTrashCorpCards(host.state);
+  assertRunnerMayTrashAccessedCorpCards(host.state);
   const run = mustRun(host);
   const sourceCardId = String(
     legalAction.payload?.hiddenResourceSourceCardId ?? "",
@@ -249,7 +249,7 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
-  assertRunnerMayTrashCorpCards(host.state);
+  assertRunnerMayTrashAccessedCorpCards(host.state);
   const choice = host.state.pendingChoice;
   if (
     !choice?.source.startsWith(
@@ -749,7 +749,7 @@ export function trashAccessedCard(
   legalAction?: LegalAction,
 ): AccessExecutionResult {
   const run = mustRun(host);
-  assertRunnerMayTrashCorpCards(host.state);
+  assertRunnerMayTrashAccessedCorpCards(host.state);
   const targetCardId = cardId as CardInstanceId;
   const cyberpunk =
     legalAction?.payload?.cyberpunkBreachTrashSource !== undefined

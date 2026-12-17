@@ -252,3 +252,18 @@ zahlt der Runner exakt das Doppelte und entfernt einzelne Marker
 vom gebundenen gerezzten ICE. Unterschiedliche Markertypen am
 selben ICE sind möglich; die Prüfung des Mindestbetrags erfolgt
 vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.
+
+## Gruppe 5 · Runziele und Zuggrenzen
+
+| Quellkennung | App-ID | Printing-ID | Titel | Illustration |
+| --- | ---: | --- | --- | --- |
+| CM-R013 | 1050 | `chrysalid_matrix_cm-r013` | Fest verdrahtet / Hardwired Customization | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png) |
+
+CM-R013: Eine zusätzliche, an die installierte Quelle gebundene
+Run-Aktion je Runner-Zug. Sie hat kein eigenes Ausgabenlimit und
+wird erst nach der Zahlung der Run-Steuer eingesetzt. Kann der
+Runner keinen legalen Run starten, bleibt das Zugende möglich.
+Entsprechend der Classic-Errata kann die Aktion eine erzwungene
+Aktionsschuld erfüllen. Das Trash-Verbot schränkt nur Korp-Karten
+ein, auf die der Runner während eines Runs zugreift; es schränkt
+keine anderen Trash-Effekte ein.

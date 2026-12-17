@@ -1165,5 +1165,10 @@ export function formatSemanticChronicleEvent(
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
+  if(payload.mandatoryRunOnlyAction===true && actionType==="start_run"){
+    const id=cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
+    const source=publicCardTitle(id,context.cardPresentationsById);
+    if(source)supplemented.title+=` ${translate("details.mandatoryRunOnlyReceipt",{source})}`;
+  }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

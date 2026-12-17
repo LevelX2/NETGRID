@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 65 registriert · 9 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 66 registriert · 8 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 29 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 30 von 37 Karten registriert
 
 ### Programm
 
@@ -552,7 +552,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R013 · Fest verdrahtet / Hardwired Customization
 
-**Hardware – Unique** · Installation 2 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**Hardware – Unique** · Installation 2 · Rare · [ID 1050](../../packages/cards/src/specs/chrysalid-matrix/cm_r013_hardwired-customization.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie nutzen und darfst damit nur einen Run durchführen. Du darfst keine Karten der Korp trashen, auf die du während eines Runs zugreifst.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.
