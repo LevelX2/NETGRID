@@ -1306,4 +1306,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1058, "runner_end_turn_consecutive_run_pair"],
   [1061, "connection_upkeep_distinct_fort_runs"],
   [1061, "damage_prevention_sources_damage_prevention"],
+  [1059, "central_run_strength_marker_access_ice_install"],
 ];

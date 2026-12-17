@@ -1,3 +1,4 @@
+import { consumeRestrictedRunGrant } from "../../mechanics/restricted-run-grants";
 import type { RandomPurposeCode } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
@@ -31,6 +32,10 @@ type ActionEconomyGrant = NonNullable<
 >[number];
 
 export function applyRunnerForgoNextAction(state: GameState): void {
+  if ((state.phase === "run" || state.activeSide === "runner") && consumeRestrictedRunGrant(state, () => true)) {
+    recordRunnerActionCapacityConsumed(state, 1);
+    return;
+  }
   if (state.runner.clicks > 0) {
     state.runner.clicks = Math.max(0, state.runner.clicks - 1);
     recordRunnerActionCapacityConsumed(state, 1);

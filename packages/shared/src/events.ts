@@ -326,6 +326,18 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     sourceDefinitionId: CardDefinitionId;
     discardedDefinitionId: CardDefinitionId;
   }>;
+  strengthMarkerCentralRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    breakerDefinitionId: CardDefinitionId;
+    serverId?: "hq" | "rd";
+    stage?: "banked" | "spent";
+  };
+  accessedIceInstallation?: {
+    sourceDefinitionId: CardDefinitionId;
+    iceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    rezzed: boolean;
+  };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;

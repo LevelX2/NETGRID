@@ -564,6 +564,27 @@ export function accessReplacementPayoffForTarget(
   creditsAfterRun: number,
   creditsAfterAction: number,
 ): ReturnType<typeof payoffForTarget> | undefined {
+  if (projection.accessReplacement === "accessed_ice_installation_no_steal_or_trash") {
+    const view = params.input.playerView;
+    const banked = projection.action.payload?.strengthMarkerStoredGrant === true;
+    const breaker = view.own.rig?.find((card) => card.known && card.instanceId === projection.action.payload?.targetCardId);
+    const idleArchives = view.servers.some((fort) => fort.id === "archives" && fort.ice.length === 0 && fort.root.length === 0);
+    const knownIceToMove = targetServerId === "rd" && view.own.runnerRdPreview?.[0]?.type === "ice" &&
+      view.servers.some((fort) => fort.id === "rd" && fort.ice.length === 0) &&
+      (banked || (typeof breaker?.strength === "number" && breaker.strength > 1)) && idleArchives;
+    const mustSpend = banked && !params.input.legalActions.some((a) => a.type === "end_turn");
+    // Access does happen, but may not score or trash. Value only known safe
+    // clearance of an ICE from the R&D top, never the next hidden card. A paid
+    // restricted action that may not be declined should favor a safe legal run.
+    return {
+      accessPayoff: knownIceToMove || mustSpend ? "access_bonus" : "known_low_value",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
+      knownAccessState: knownIceToMove || mustSpend ? "known_payoff" : "known_no_current_payoff",
+      accessNoveltyRatio: 0,
+      scoreAdjustment: knownIceToMove ? 75 : mustSpend ? 1 : -650,
+      evidence: ["accessed_ice_run_no_steal_or_trash", ...(knownIceToMove ? ["runner_can_clear_known_ice_from_rd_top"] : []), ...(mustSpend ? ["runner_must_spend_banked_central_run_action"] : [])],
+    };
+  }
   if (projection.accessReplacement === "successful_run_counter_sabotage") {
     const value = visibleCounterSabotagePayoff(
       params.input.playerView,

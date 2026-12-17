@@ -96,6 +96,15 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     });
   }
   switch (choice.presentationKey) {
+    case "accessed_ice_installation": {
+      const target = metadata?.targetDefinitionId;
+      const serverId = metadata?.targetServerId;
+      if (!target || !serverId) throw Error("accessed_ice_choice_missing_visible_binding");
+      const ice = publicCardTitle(target, cardPresentationsById, normalizedLocale === "de" ? "de" : "en") ?? metadata?.targetTitle;
+      if (!ice) return option.label;
+      const fort = localizedServerDisplayLabel(serverId, normalizedLocale);
+      return actionPresentationText(locale, "choiceAccessedIceFort", { ice, fort });
+    }
     case "corp_program_install_software_marker": {
       if (option.id === "pass")
         return actionPresentationText(locale, "choiceProgramSoftwareMarkDecline");

@@ -75,8 +75,11 @@ export const DISCARD_PRICE_HQ_VIEW = "runner.discard_price_hq_view";
 export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
   "successful_run.hq_operation_review";
 
+export const ACCESSED_ICE_INSTALLATION = "runner.accessed_ice_installation";
+
 export type ChoicePresentationKey =
   | "runner_connection_upkeep"
+  | "accessed_ice_installation"
   | "successful_run_counter_sabotage"
   | "paid_break_countertrace"
   | "installed_ice_trash_protection"
@@ -546,10 +549,10 @@ export type ChoiceRequest = {
     }[];
   };
   runnerConnectionUpkeep?: {
-    sourceId:CardInstanceId;
-    sourceDefinitionId:CardDefinitionId;
-    turnSerial:number;
-    eligibleConnectionIds:CardInstanceId[];
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    turnSerial: number;
+    eligibleConnectionIds: CardInstanceId[];
   };
   source: string;
   discardPriceHqInspection?: {

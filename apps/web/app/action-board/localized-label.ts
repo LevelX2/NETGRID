@@ -35,36 +35,77 @@ export function localizedActionButtonLabel(
 ): string {
   const pair = action.payload?.runnerEndRunPairAction;
   if (pair !== undefined) {
-    const source = localizedActionDefinitionTitle(
-      action.payload?.runnerEndRunPairSourceDefinitionId, cardPresentationsById,
-    ) ?? actionCard?.title;
+    const source =
+      localizedActionDefinitionTitle(
+        action.payload?.runnerEndRunPairSourceDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
     if (!source) throw Error("aubrey_action_presentation_source_missing");
     if (pair === "begin") {
       const credits = action.costs[0]?.credits;
-      if (typeof credits !== "number") throw Error("aubrey_action_presentation_cost_missing");
-      return actionPresentationText(locale, "aubreyActivate", { source, credits });
+      if (typeof credits !== "number")
+        throw Error("aubrey_action_presentation_cost_missing");
+      return actionPresentationText(locale, "aubreyActivate", {
+        source,
+        credits,
+      });
     }
-    if (pair === "run" && typeof action.payload?.serverId === "string" &&
-        typeof action.payload?.runnerEndRunPairOrdinal === "number")
+    if (
+      pair === "run" &&
+      typeof action.payload?.serverId === "string" &&
+      typeof action.payload?.runnerEndRunPairOrdinal === "number"
+    )
       return actionPresentationText(locale, "aubreyRun", {
-        source, ordinal: action.payload.runnerEndRunPairOrdinal,
+        source,
+        ordinal: action.payload.runnerEndRunPairOrdinal,
         server: localizedServerDisplayLabel(action.payload.serverId, locale),
       });
-    if (pair === "blocked") return actionPresentationText(locale, "aubreyBlocked", { source });
-    if (pair === "finish") return actionPresentationText(locale, "aubreyFinish", { source });
+    if (pair === "blocked")
+      return actionPresentationText(locale, "aubreyBlocked", { source });
+    if (pair === "finish")
+      return actionPresentationText(locale, "aubreyFinish", { source });
+  }
+  if (action.payload?.runnerAbility === "bank_strength_marker_central_run") {
+    const language = locale === "de" ? "de" : "en";
+    const source =
+      typeof action.payload.sourceDefinitionId === "number"
+        ? publicCardTitle(
+            action.payload.sourceDefinitionId,
+            cardPresentationsById,
+            language,
+          )
+        : undefined;
+    const breaker =
+      typeof action.payload.targetDefinitionId === "number"
+        ? publicCardTitle(
+            action.payload.targetDefinitionId,
+            cardPresentationsById,
+            language,
+          )
+        : undefined;
+    return source && breaker
+      ? actionPresentationText(locale, "actionBankStrengthMarkerCentralRun", {
+          source,
+          breaker,
+        })
+      : action.label;
   }
   if (typeof action.payload?.namedIceDerezMatchingCount === "number")
     return actionPresentationText(locale, "actionTemporarilyDerezNamedIce", {
       count: action.payload.namedIceDerezMatchingCount,
     });
   if (action.payload?.runnerAbility === "remove_runner_cyber_psychosis") {
-    const target = localizedActionDefinitionTitle(
-      action.payload.cyberPsychosisHardwareDefinitionId, cardPresentationsById,
-    ) ?? actionCard?.title;
+    const target =
+      localizedActionDefinitionTitle(
+        action.payload.cyberPsychosisHardwareDefinitionId,
+        cardPresentationsById,
+      ) ?? actionCard?.title;
     const position = action.payload.cyberPsychosisHardwarePosition;
     if (!target || typeof position !== "number")
       throw Error("cyber_psychosis_hardware_presentation_unbound");
-    return actionPresentationText(locale, "actionRemoveCyberPsychosis", { target: `${target} #${position}` });
+    return actionPresentationText(locale, "actionRemoveCyberPsychosis", {
+      target: `${target} #${position}`,
+    });
   }
   if (action.payload?.runnerAbility === "remove_runner_run_quota") {
     const target =
@@ -91,11 +132,23 @@ export function localizedActionButtonLabel(
       target: `${target} #${position}`,
     });
   }
-  if (action.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck")
+  if (
+    action.payload?.cardImplementationEffectKind ===
+    "park_and_switch_hosted_deck"
+  )
     return actionPresentationText(locale, "actionSwitchHostedDeck");
-  if (action.type === "install_card" && typeof action.payload?.deckHostTargetDefinitionId === "number") {
-    const host = localizedActionDefinitionTitle(action.payload.deckHostTargetDefinitionId, cardPresentationsById);
-    if (host) return actionPresentationText(locale, "actionInstallDeckInHost", { host });
+  if (
+    action.type === "install_card" &&
+    typeof action.payload?.deckHostTargetDefinitionId === "number"
+  ) {
+    const host = localizedActionDefinitionTitle(
+      action.payload.deckHostTargetDefinitionId,
+      cardPresentationsById,
+    );
+    if (host)
+      return actionPresentationText(locale, "actionInstallDeckInHost", {
+        host,
+      });
   }
   if (
     action.payload?.cardImplementationEffectKind ===
@@ -291,6 +344,45 @@ export function localizedActionButtonLabel(
       return named("actionScoreCard", "actionScore");
     case "start_run": {
       const serverId = serverTargetIdForAction(action);
+      if (
+        serverId &&
+        action.payload?.runnerAbility === "strength_marker_central_run"
+      ) {
+        const language = locale === "de" ? "de" : "en";
+        const source =
+          typeof action.payload.sourceDefinitionId === "number"
+            ? publicCardTitle(
+                action.payload.sourceDefinitionId,
+                cardPresentationsById,
+                language,
+              )
+            : undefined;
+        const breaker =
+          typeof action.payload.targetDefinitionId === "number"
+            ? publicCardTitle(
+                action.payload.targetDefinitionId,
+                cardPresentationsById,
+                language,
+              )
+            : undefined;
+        if (source && action.payload.strengthMarkerStoredGrant === true)
+          return actionPresentationText(
+            locale,
+            "actionSpendStrengthMarkerCentralRun",
+            { source, server: localizedServerDisplayLabel(serverId, locale) },
+          );
+        if (source && breaker)
+          return actionPresentationText(
+            locale,
+            "actionStrengthMarkerCentralRun",
+            {
+              source,
+              breaker,
+              server: localizedServerDisplayLabel(serverId, locale),
+            },
+          );
+        return action.label;
+      }
       return serverId
         ? actionPresentationText(locale, "actionRunOn", {
             server: localizedServerDisplayLabel(serverId, locale),

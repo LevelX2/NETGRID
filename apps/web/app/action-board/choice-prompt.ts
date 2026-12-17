@@ -36,6 +36,8 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.presentationKey === "accessed_ice_installation")
+    return actionPresentationText(locale, "choiceAccessedIceInstallation");
   if (choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
     return actionPresentationText(locale, "choicePromptTagShield", {
       card: requirePublicCardTitle(

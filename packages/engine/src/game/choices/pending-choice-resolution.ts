@@ -1,3 +1,4 @@
+import { ACCESSED_ICE_INSTALLATION } from "../access/accessed-ice-installation";
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { resolveSelectiveVirusRemoval } from "../play/corp-selective-virus-removal";
 import {
@@ -225,6 +226,12 @@ function resolvePendingChoiceDomain(
   const state = host.state;
   if (state.pendingChoice?.source === SELECTIVE_VIRUS_REMOVAL_CHOICE) {
     resolveSelectiveVirusRemoval(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice?.source === ACCESSED_ICE_INSTALLATION) {
+    if (!host.run.resolveAccessedIceInstallation)
+      throw new MissingChoiceResolverError(ACCESSED_ICE_INSTALLATION);
+    host.run.resolveAccessedIceInstallation(state, legalAction, playerAction);
     return;
   }
   if (isCounterSabotageChoice(state.pendingChoice?.source)) {

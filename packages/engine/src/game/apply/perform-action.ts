@@ -1,3 +1,4 @@
+import { bankStrengthMarkerCentralRun } from "../run/strength-marker-central-run";
 import { beginRunnerDeckHostSwitch } from "../install/runner-deck-host-switch";
 import { resolveHiddenSubroutinePrevention } from "../run/hidden-subroutine-prevention";
 import { resolveStrengthBoundStealthTrash } from "../run/strength-bound-stealth-trash";
@@ -109,6 +110,7 @@ export type PerformActionExecutionHost = {
     handleRunMovementAction: (legalAction: LegalAction) => HandledResult;
     handleRunnerBreakerActionExecution: (legalAction: LegalAction) => void;
     continueRun: (legalAction: LegalAction) => void;
+    bankStrengthMarkerCentralRun?: (legalAction: LegalAction) => boolean;
     resolveStrengthBoundStealthTrash?: (legalAction: LegalAction) => boolean;
     resolveStrengthBoundBypass?: (legalAction: LegalAction) => boolean;
     resolveHiddenSubroutinePrevention?: (legalAction: LegalAction) => boolean;
@@ -327,6 +329,7 @@ export function createPerformActionExecutorFromDependencies(
         ),
       continueRun: (legalAction) =>
         dependencies.run.continueRun(state, legalAction),
+      bankStrengthMarkerCentralRun: (action) => bankStrengthMarkerCentralRun(state, action),
       resolveStrengthBoundStealthTrash: (action) => {
         if (
           !dependencies.run.runnerEncounterActionHostForState ||
@@ -450,6 +453,7 @@ export function performAction(
       host.choices.resolvePendingChoice(legalAction, playerAction);
       return;
     case "trigger_ability":
+      if (host.run.bankStrengthMarkerCentralRun?.(legalAction)) return;
       if (host.run.resolveStrengthBoundBypass?.(legalAction)) return;
       if (host.run.resolveHiddenSubroutinePrevention?.(legalAction)) return;
       if (host.run.resolveStrengthBoundStealthTrash?.(legalAction)) return;

@@ -409,6 +409,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipSocket:
     "{amount} × Socket · {server}\nDuring the Runner’s action phase or a paid ability window on a run, the Runner may use Viral Pipeline to exchange 1 Socket each from HQ, R&D and Archives for 1 Pipe counter on the Corp. This costs no action.\n“{purgeAction}” removes all Runner virus counters. The Corp skips its next 3 actions.",
   badgeCam: "Cam counter",
+  actionBankStrengthMarkerCentralRun: "{source}: Prepare a central run action (−1 strength counter on {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source}: Use the prepared run action on {server}",
+  actionStrengthMarkerCentralRun: "{source}: Run on {server} (−1 strength counter on {breaker})",
+  choiceAccessedIceInstallation: "Choose an ICE actually accessed and a fort. The Corp installs and rezzes that ICE for free at the outermost position.",
+  choiceAccessedIceFort: "{ice} → {fort} (free)",
   tooltipCam:
     "The Corp has {amount} Cam counter(s). Each active Dumpster Cam adds one after a successful Archives run. At three or more, HQ discards go face up to Archives. A virus purge removes all Virus counters, costing the Corp its next three actions.",
   tooltipThought:
@@ -1472,6 +1477,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipSocket:
     "{amount} × Socket · {server}\nMit der Virenpipeline kann der Runner je 1 Socket aus HQ, F&E und Archiv gegen 1 Pipe-Counter für die Korp tauschen. Das kostet keine Aktion und geht in der eigenen Aktionsphase sowie in passenden Zeitfenstern während eines Runs.\nMit „{purgeAction}“ entfernt die Korp alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   badgeCam: "Kameramarker",
+  actionBankStrengthMarkerCentralRun: "{source}: Zentral-Run vorbereiten (−1-Stärkemarker auf {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source}: Vorbereitete Run-Aktion auf {server} nutzen",
+  actionStrengthMarkerCentralRun: "{source}: Run auf {server} (−1-Stärkemarker auf {breaker})",
+  choiceAccessedIceInstallation: "Wähle ein tatsächlich zugegriffenes ICE und ein Fort. Die Korp installiert und rezzt das ICE kostenlos ganz außen.",
+  choiceAccessedIceFort: "{ice} → {fort} (kostenlos)",
   tooltipCam:
     "Die Korp hat {amount} Kameramarker. Jede aktive Müllcontainerkamera fügt nach einem erfolgreichen Archiv-Run einen hinzu. Ab drei werden HQ-Karten offen ins Archiv abgeworfen. Eine Virenbereinigung entfernt alle Virus-Counter; die Korp verzichtet dafür auf ihre nächsten drei Aktionen.",
   tooltipThought:
@@ -2560,6 +2570,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipSocket:
     "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Viral Pipeline pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   badgeCam: "Pion Cam",
+  actionBankStrengthMarkerCentralRun: "{source} : préparer une action de piratage (pion −1 de force sur {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source} : utiliser l’action préparée pour pirater {server}",
+  actionStrengthMarkerCentralRun: "{source} : pirater {server} (pion −1 de force sur {breaker})",
+  choiceAccessedIceInstallation: "Choisissez une glace effectivement accédée et un fort. La Corpo installe et active gratuitement cette glace en position extérieure.",
+  choiceAccessedIceFort: "{ice} → {fort} (gratuit)",
   tooltipCam:
     "La Corpo a {amount} pion(s) Cam. Chaque Dumpster Cam active en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du QG vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
   tooltipThought:

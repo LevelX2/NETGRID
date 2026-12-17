@@ -1,4 +1,6 @@
 import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
+import { publicAccessedIceInstallationResult } from "../access/accessed-ice-installation";
+import { strengthMarkerRunPublicResult } from "../run/strength-marker-central-run";
 import { archiveServicePublicEvent } from "../state/archive-service";
 import { publicCorpHqDiscardReceipts } from "../counters/faceup-corp-hq-discards";
 import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
@@ -329,8 +331,10 @@ export function buildEventWithHost(
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
     ...runnerConnectionProgrammePublicContext(legalAction),
-    ...archiveServicePublicEvent(previousState,state,legalAction),
+    ...archiveServicePublicEvent(previousState, state, legalAction),
     ...publicCorpHqDiscardReceipts(state),
+    ...strengthMarkerRunPublicResult(legalAction),
+    ...publicAccessedIceInstallationResult(state, legalAction),
     ...publicCreditGainContext(previousState, state, legalAction),
     ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
     ...installedPositionContext,

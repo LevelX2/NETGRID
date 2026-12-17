@@ -1,3 +1,4 @@
+import { startAccessedIceInstallation } from "../access/accessed-ice-installation";
 import { openCorpPaidRunSubroutine } from "./corp-paid-run-subroutine";
 import { openPrintedFortAdvance } from "./printed-fort-advance";
 import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
@@ -135,6 +136,7 @@ export function continueRun(
   }
   if (run.phase !== "encounter_ice" || !run.encounteredIceId) {
     if (run.phase === "access") {
+      if (startAccessedIceInstallation(state)) return;
       host.callbacks.finishRun(true, legalAction);
       return;
     }
