@@ -187,3 +187,13 @@ Blockprüfsumme
 `726705aa1e6a8eb56ef74c4f787be115c0ebb9c496d8536b3a628baf8a13d789`.
 Alle 100 Startdateien wurden extern privat gesichert und bytegenau
 zurückgeprüft. Block 6 läuft; Modellfit und unabhängige Prüfung stehen aus.
+
+Sechster vollständiger Block: **120 von 200** Trainingsstarts,
+226 nativ gespielte, replay-geprüfte Partien, 106 gültige Paare und
+14 Starts ohne geeignete Alternative. Vierzehn Paare wechselten den
+Sieger, vier zugunsten und zehn zulasten der Corp. Block 6 brachte
+36 Partien und 16 gültige Paare; kumulierte Workerzeit rund 22 Minuten,
+Blockprüfsumme
+`f4f6981bc9792a3a8280dd696b543e934027151f04ee46cdc1f31e65e5030401`.
+Alle 120 Startdateien wurden extern privat gesichert und bytegenau
+zurückgeprüft. Block 7 läuft; Modellfit und unabhängige Prüfung stehen aus.
