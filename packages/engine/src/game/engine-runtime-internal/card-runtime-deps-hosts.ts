@@ -235,7 +235,7 @@ export function createCardRuntimeDepsHosts(
     if (!subroutine) throw new Error("Subroutine existiert nicht mehr.");
     if (breakRestrictedByRunnerResources(state, subroutine))
       throw new Error(
-        "Eine installierte Runner-Ressource verbietet diesen Trace-Bruch.",
+        "Eine Runner-Einschränkung verbietet es, diese Subroutine zu brechen.",
       );
     const expectedSubroutineId =
       typeof legalAction.payload?.subroutineId === "string"

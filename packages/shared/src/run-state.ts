@@ -231,9 +231,13 @@ export type RunState = {
     serverId: "hq" | "rd";
     used?: true;
   };
-  /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
   /** Restriction is bound to this run, even if its access destination changes. */
   accessedCardTrashProhibitedBy?: CardDefinitionId;
+  nontraceDamageBreakRestriction?: {
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: CanonicalCapabilityId;
+  };
+  /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
   accessedIceInstallation?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

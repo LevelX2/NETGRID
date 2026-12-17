@@ -37,6 +37,7 @@ export type StartRunOptions = Pick<
   | "accessedIceInstallation"
   | "accessedCardTrashProhibitedBy"
   | "storedAccessTrashRunGrant"
+  | "nontraceDamageBreakRestriction"
   | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
@@ -212,6 +213,9 @@ export function startRun(
       : {}),
     ...(options?.storedAccessTrashRunGrant
       ? { storedAccessTrashRunGrant: { ...options.storedAccessTrashRunGrant } }
+      : {}),
+    ...(options?.nontraceDamageBreakRestriction
+      ? { nontraceDamageBreakRestriction: { ...options.nontraceDamageBreakRestriction } }
       : {}),
     ...(options?.accessedIceInstallation
       ? { accessedIceInstallation: { ...options.accessedIceInstallation } }

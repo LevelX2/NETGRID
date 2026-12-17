@@ -719,6 +719,10 @@ export function createTurnEndRuntimeResolvers(
         });
       history.previous = history.current.slice();
       history.current = null;
+      if (state.runnerTurnFlags) {
+        delete state.runnerTurnFlags.restrictedRunGrants;
+        delete state.runnerTurnFlags.hardwareTrashRestrictedRunUsed;
+      }
       links.startCorpTurn(state, effects, legalAction);
       links.appendResolvedEffectsToPayload(legalAction, effects);
       return;

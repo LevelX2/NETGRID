@@ -9,6 +9,7 @@ import {
   assertRunnerDistinctFortProgrammeRun,
   consumeRunnerDistinctFortProgrammeRun,
 } from "./runner-distinct-fort-programme";
+import { spendHardwareTrashRun } from "./hardware-trash-restricted-run";
 import { payStrengthMarkerCentralRun } from "./strength-marker-central-run";
 import {
   isCardDefinitionId,
@@ -164,6 +165,7 @@ export function executeStartRunAction(
     ].sort();
     host.state.runner.clicks += 1;
   }
+  const nontraceDamageBreakRestriction = spendHardwareTrashRun(host.state, legalAction, serverId);
   const accessedIceInstallation = payStrengthMarkerCentralRun(
     host.state,
     legalAction,
@@ -200,7 +202,8 @@ export function executeStartRunAction(
   } else if (
     !accessedIceInstallation &&
     accessedCardTrashProhibitedBy === undefined &&
-    !storedAccessTrashRunGrant
+    !storedAccessTrashRunGrant &&
+    !nontraceDamageBreakRestriction
   ) {
     host.payment.spendRunnerClick();
   }
@@ -214,7 +217,9 @@ export function executeStartRunAction(
           ? { accessedCardTrashProhibitedBy }
           : storedAccessTrashRunGrant
             ? { storedAccessTrashRunGrant }
-            : undefined;
+            : nontraceDamageBreakRestriction
+              ? { nontraceDamageBreakRestriction }
+              : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,

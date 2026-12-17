@@ -1312,4 +1312,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1062, "successful_hq_run_inspect_all_hq"],
   [1066, "tagged_end_turn_unpreventable_self_trash"],
   [1065, "central_stored_access_trash_and_grip_redraw"],
+  [1064, "trash_hardware_bank_nontrace_damage_restricted_run"],
 ];

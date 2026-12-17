@@ -1,3 +1,4 @@
+import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import {
   recordDeferredDamageRepayment,
@@ -408,6 +409,9 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }
@@ -425,11 +429,17 @@ export function resolveReplacementChoice(
       cardsTrashed: 0,
       flatline: false,
     });
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }
   if (isIdentityDonorReplacementCandidate(state, candidate)) {
     resolveIdentityDonorReplacement(state, legalAction, event, candidate);
+    recordRunnerOwnDepartureDamageReceipt(state, event, {
+      damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
+    });
     clearReplacementState(state);
     return;
   }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 57,
+  "setRevision": 58,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -76,7 +76,8 @@
     "chrysalid_matrix_cm-r022",
     "chrysalid_matrix_cm-r025",
     "chrysalid_matrix_cm-r029",
-    "chrysalid_matrix_cm-r028"
+    "chrysalid_matrix_cm-r028",
+    "chrysalid_matrix_cm-r027"
   ],
   "assets": [
     {
@@ -1183,6 +1184,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Create exactly one original landscape widescreen 16:9 artwork, native approximately 1672 by 941, art only. A wiry adult apprentice with shaved graphic striped scalp and a simple blank shop-dust mask crawls sideways out of the side of a low cramped machine crawlspace. With great leverage, bent elbow and one foot visibly braced, the person wrestles a massive, supposedly immovable linked mechanical component out of its rigid housing with bare gloved hands. No weapon or injury, theatrical surreal physical metaphor from an analogue 1996 world. The braced heel, hands and tortured housing stay compact within x26–74%, y36–74% below the upper quarter, legible at small print size, interior cables and stair-steps can extend to sides and upper edge as one unbroken scene. Very graphic black and candy-magenta torn-paper punk collage, touching the saturated puce only where the stiff housing starts to lift, coarse speckled charcoal gray and graphite felt accents, fragile torn edges, deliberately narrow angular view in a wide landscape; no high detail digital glow. No printed magazine words in paper, letters, digits, symbols imitating labels, signage, logos, layout, watermark or border, avoid obvious resemblance to any existing illustrations."
+    },
+    {
+      "id": "cm-r027",
+      "cardId": "card:cm-r027",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r027",
+      "title": {
+        "de": "Mateo, angehender Versager",
+        "en": "Mateo, Apprentice Incompetent"
+      },
+      "file": "chrysalid_matrix_cm-r027.png",
+      "sha256": "7f77c5c3d60c7423ad9699c3eed3f02fcc20292642f0fcfab6b02794358f801c",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Create one original 16:9 WIDESCREEN full-bleed horizontal painting, native approximately 1672 by 941, art only. A heavyset adult apprentice with small rounded shaved head (no glasses), bright green dungarees and flabbergasted expression crouches very low inside a cramped odd analog loft, cheeks puffed because he has just reluctantly unplugged his chunky spare box. Two humorously incompatible contraptions hang down like warning rigs over him, one orange brass horn and one coiled circuit spring, comic contrived menace but no weapons, no gore, no injury. His slouch, visible hand near the chunky disconnected yellow lead and the fallen unmarked spare box are a single compact event in the center x28–72%, y35–75%. Extremely high oblique attic angle, almost overhead down the sloping roof, jittering broad expressive pen line and freely spattered watercolor. Aggressively bright yellow-green, terrific red-orange, deeper olive study; no neat gloss or fantasy armor. Roof slats and cable silhouettes therefore run naturally to the top without an empty strip and no important action above y24%. Peripheral floorboards expendable in a centered crop. No handwriting, letters, numerals, markings on the warnings or box, logos, cards, titles, badges, watermark, UI or border. Original illustrated black humor."
     }
   ]
 }

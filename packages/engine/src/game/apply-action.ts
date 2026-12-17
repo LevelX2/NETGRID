@@ -10,6 +10,8 @@ import {
   beginRunnerDepartureJournal,
   endRunnerDepartureJournal,
 } from "./install/runner-departure-journal";
+import { resumeRunnerOwnDepartureDamage } from "./install/runner-own-departure-damage";
+import { appendRunnerOwnDepartureDamageReceipts } from "./damage/runner-own-departure-damage-receipts";
 import { resolveRunnerDepartureReactions } from "./install/runner-departure-reactions";
 import { resumeHackCounterDecayAfterRun } from "./run/hack-counter-run-end";
 import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
@@ -256,6 +258,7 @@ function performLegalActionTransition(
       resumeNormalMaintenanceRewards(next, legalAction);
       resumeNormalAdvanceRewards(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction);
       resumeRunnerDrawInstall(
         next,
         legalAction,
@@ -266,6 +269,7 @@ function performLegalActionTransition(
       resolveRunEndCreditRewards(next, legalAction);
       if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
@@ -275,6 +279,7 @@ function performLegalActionTransition(
   }
   advanceRunnerBadPublicityResponse(next, legalAction);
   checkWinConditions(next);
+  if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
   openNextDamageControlReaction(next);
@@ -293,6 +298,7 @@ function performLegalActionTransition(
         trashEmptyRunnerCreditSources(next, legalAction);
         resumeFirstDamageRewards(next, legalAction);
         resolveRunnerDepartureReactions(next, legalAction);
+        resumeRunnerOwnDepartureDamage(next, legalAction);
         host.actions.afterRunnerDepartureReactions?.(next, legalAction);
         cleanupUninstalledMaintenance(next);
         appendResourceControlDrawReceipts(next, legalAction);
@@ -303,6 +309,7 @@ function performLegalActionTransition(
     if (ended) {
       advanceRunnerBadPublicityResponse(next, legalAction);
       checkWinConditions(next);
+      if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
       advanceCorpRootDepartures(next, legalAction);
       openNextDamageControlReaction(next);
     }
@@ -363,6 +370,7 @@ function applyLegalAction(
   }
 
   appendDeferredDamageReceipts(next, legalAction);
+  appendRunnerOwnDepartureDamageReceipts(next, legalAction);
   const stateHash = hashState(next);
   const event = buildEvent(
     before,

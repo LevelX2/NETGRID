@@ -121,6 +121,18 @@ export function deriveActionCapabilitySemantics(
         functionSignals: ["risk.tagged_unpreventable_source_trash"],
       });
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
+  if (runnerUtility?.kind === "hardware_trash_restricted_run")
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      effects: [
+        { kind: "future_run_effect", scope: "runner", timing: "runner_turn",
+          target: "bank_one_run_action_after_trashing_installed_hardware", amount: 1, finite: true },
+        { kind: "future_encounter_effect", scope: "run_path", timing: "during_run",
+          target: runnerUtility.restriction, finite: true },
+      ],
+      functionSignals: ["run.break_cost_penalty"],
+      conditions: [{ kind: "requires_installed_card" }],
+    });
   if (runnerUtility?.kind === "end_turn_consecutive_run_pair")
     abilitySemantics.push({
       capabilityKey: runnerUtility.capabilityKey,

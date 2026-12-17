@@ -1,3 +1,4 @@
+import { prepareHardwareTrashRun } from "./prepare-hardware-trash-run";
 import { archiveServiceDevelopmentValue } from "../../run-target/archive-service-payoff";
 import { deckTactic } from "../../deck-tactics";
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
@@ -2158,6 +2159,7 @@ export function buildRunnerCentralPressureSignals({
     ],
     (signal) => signal.pressureId,
   );
+  const hardwareTrashRun = prepareHardwareTrashRun(input, candidates);
   const centralPressure: RunnerPlanDomain["centralPressure"] = uniqueBy(
     [
       ...baseCentralPressure,
@@ -2197,6 +2199,7 @@ export function buildRunnerCentralPressureSignals({
         previous,
         [strategicIntent.primaryWinIntent],
       ),
+      ...(hardwareTrashRun ? [hardwareTrashRun] : []),
       ...(activeRunRoot?.parentBinding?.moduleId === "runner.pressure_central"
         ? [activeRunRoot.parentBinding.signal]
         : []),

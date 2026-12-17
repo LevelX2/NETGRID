@@ -1,3 +1,4 @@
+import { prepareHardwareTrashRun } from "./prepare-hardware-trash-run";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
@@ -130,12 +131,17 @@ export function centralPressureModule(): PlanModule {
       const winningArchivesProof =
         priority === "P1" &&
         routeExists &&
-        domain(context).runTargetEvaluations?.some(
+        (domain(context).runTargetEvaluations?.some(
           (target) =>
             candidates.some(
               ({ candidate }) => candidate.actionId === target.actionId,
             ) && runnerVisibleArchivesWinningRun(context.input, target),
-        );
+        ) ||
+          (current.signal.routePreparation === "develop_payoff" &&
+            prepareHardwareTrashRun(context.input, runnerTacticalAvailableCandidates(context))
+              ?.preparationActionIds?.some((id) =>
+                candidates.some(({ candidate }) => candidate.actionId === id),
+              )));
       const result = assessment(
         instance,
         priority,

@@ -37,6 +37,19 @@ export function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   appendConditionalRuleHints(entry, overlay);
+  const ownDeparture = engine.lifecycle?.on_own_runner_installation_departure_damage;
+  if (ownDeparture)
+    for (const [index, packet] of ownDeparture.packets.entries())
+      overlay.effects.push({
+        kind: "delayed_penalty",
+        scope: "runner",
+        timing: "on_leave_play",
+        target: `ordered_departure_damage_packet:${index + 1}`,
+        resource: packet.damageType === "core" ? "brain_damage"
+          : packet.damageType === "meat" ? "meat_damage" : "net_damage",
+        amount: packet.amount,
+        finite: true,
+      });
   const programme = engine.runnerConnectionRunProgramme;
   if (programme) {
     overlay.effects.push(

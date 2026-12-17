@@ -37,6 +37,34 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  if (
+    base.visibility === "public" &&
+    ["restricted_run_hardware_cost", "restricted_run_nontrace_damage_started", "runner_own_departure_damage"].includes(effect.reason ?? "")
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_hardware_run_or_departure_source_missing");
+    if (effect.reason === "restricted_run_hardware_cost") {
+      const hardware = publicCardTitle(effect.targetCardDefinitionId, catalog) ?? effect.cardTitle;
+      if (!hardware || effect.amount !== 1) throw Error("chronicle_hardware_run_cost_missing");
+      return { title: t("details.hardwareTrashRunBanked", { source, hardware }), category: "run" };
+    }
+    if (effect.reason === "restricted_run_nontrace_damage_started") {
+      if (!effect.serverId) throw Error("chronicle_hardware_run_fort_missing");
+      return {
+        title: t("details.hardwareTrashRunStarted", { source, server: chronicleServerLabel(effect.serverId, t) }),
+        category: "run",
+      };
+    }
+    if (!effect.damageType || typeof effect.amount !== "number" || !Number.isSafeInteger(effect.amount) || effect.amount < 0)
+      throw Error("chronicle_runner_departure_damage_amount_missing");
+    const damage = t(`damageType.${effect.damageType}`);
+    return {
+      title: effect.amount === 0
+        ? t("details.runnerDepartureDamagePrevented", { source, damage })
+        : t("details.runnerDepartureDamageResolved", { source, damage, amount: effect.amount }),
+      category: "danger",
+    };
+  }
   const orderedProgram = chronicleOrderedProgramHostOutcome(effect, t, catalog);
   if (orderedProgram) return { title: orderedProgram, category: "card" };
   const software = softwareMarkerChronicleText(effect, catalog, t);

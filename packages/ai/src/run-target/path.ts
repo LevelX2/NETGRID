@@ -1,3 +1,5 @@
+import { nontraceSubroutineDealsDamage } from "@netgrid/shared";
+import { boundRunnerHardwareTrashRun } from "../actions/runner-hardware-trash-run-facts";
 import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
@@ -654,13 +656,26 @@ function evaluateRunnerRunPath(
         };
       })
     : routeIce;
-  const projectedServerIce =
+  const iceAfterStrengthProjection =
     projection.encounterIceStrengthDelta === undefined &&
     projection.encounterIceBaseStrengthZeroSubtype === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
           projectRunEncounterIce(params.input, projection.action, ice),
         );
+  const projectedServerIce = boundRunnerHardwareTrashRun(params.input, projection.action, "spend")
+    ? iceAfterStrengthProjection.map((ice) => !ice.effectiveRunQuote ? ice : ({
+        ...ice,
+        effectiveRunQuote: {
+          ...ice.effectiveRunQuote,
+          subroutines: ice.effectiveRunQuote.subroutines.map((subroutine) =>
+            nontraceSubroutineDealsDamage(subroutine)
+              ? { ...subroutine, runnerBreakProhibited: true as const }
+              : subroutine,
+          ),
+        },
+      }))
+    : iceAfterStrengthProjection;
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
   const stealthCreditsBlocked =

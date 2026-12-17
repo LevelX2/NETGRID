@@ -328,6 +328,11 @@ export type GameState = {
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   }>;
+  pendingRunnerOwnDepartureDamage?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    nextPacket: number;
+  }>;
   pendingRunnerDepartureReactions?: Array<{
     watcherId: CardInstanceId;
     watcherDefinitionId: CardDefinitionId;
@@ -887,6 +892,10 @@ export type GameState = {
     strengthMarkerCentralRunUsedSourceIds?: CardInstanceId[];
     resourceSacrificeRemoteRunUsedSourceIds?: CardInstanceId[];
     storedAccessTrashRunUsedDefinitionIds?: CardDefinitionId[];
+    hardwareTrashRestrictedRunUsed?: {
+      turnSerial: number;
+      sourceIds: CardInstanceId[];
+    };
     restrictedRunGrants?: import("./restricted-run-grant").RunnerRestrictedRunGrant[];
     startOfTurnFloatingCreditsApplied?: boolean;
     incubatorPendingTransforms?: number;

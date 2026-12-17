@@ -12,6 +12,7 @@ import {
   finishRunnerStackRecall,
   RUNNER_STACK_RECALL_TRASH,
 } from "../state/runner-stack-recall";
+import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { runIgnoresNetCoreDamage } from "../run/trode-set";
 import {
   CORP_HARDWARE_THEN_DAMAGE,
@@ -560,6 +561,7 @@ export function resolveDamageImminentEvent(
         : {}),
     };
     recordDeferredDamageRepayment(state, event, summary);
+    recordRunnerOwnDepartureDamageReceipt(state, event, summary);
     return summary;
   }
   const summary = doDamage(state, {
@@ -575,6 +577,7 @@ export function resolveDamageImminentEvent(
       : {}),
   });
   recordDeferredDamageRepayment(state, event, summary);
+  recordRunnerOwnDepartureDamageReceipt(state, event, summary);
   return summary;
 }
 
