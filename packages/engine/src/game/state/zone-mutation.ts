@@ -11,6 +11,7 @@ import { clearCardCounters } from "./turn-flags-counters";
 import { removeNextApproachRezDiscountTarget } from "../../mechanics/next-approach-rez-discount";
 import { removePreparedIceEncountersForCard } from "../../ability-engine/prepared-ice-encounters";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { forgetTurnDerezTarget } from "../../mechanics/turn-ice-derez-state";
 import { noteRunnerInstallationDeparture } from "../install/runner-departure-journal";
 
 /** Hand-card trash has no installed-card leave effects or installed prevention. */
@@ -97,6 +98,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
+  forgetTurnDerezTarget(state, cardId);
   if (
     state.temporaryRunnerConnectionReturns?.some(
       (entry) => entry.cardId === cardId,

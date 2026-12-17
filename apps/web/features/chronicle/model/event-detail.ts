@@ -1,3 +1,4 @@
+import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
 import type { Side } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 import { resolvedChoiceDetail } from "./resolved-choice-detail";
@@ -129,6 +130,7 @@ import {
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
+  temporaryNamedIceRezDetail,
   resolvedChoiceDetail,
   printedSubroutineDrawOpenedDetail,
   installedIcePositionDetail,

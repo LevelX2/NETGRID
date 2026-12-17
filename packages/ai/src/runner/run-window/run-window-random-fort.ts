@@ -61,6 +61,9 @@ export function resolvePlanBoundRunnerRandomFortChoice(
     previous.stateVersion >= input.playerView.stateVersion ||
     !previous.rootForegroundInstanceId ||
     !run ||
+    typeof run.runId !== "number" ||
+    !Number.isSafeInteger(run.runId) ||
+    run.runId <= 0 ||
     run.phase !== "encounter_ice" ||
     !run.encounteredIce?.instanceId ||
     !run.encounteredIce.known ||

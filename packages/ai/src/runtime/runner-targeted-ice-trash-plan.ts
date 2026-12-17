@@ -1,3 +1,4 @@
+import { actionClickCost, actionCreditCost } from "./action-cost";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -16,7 +17,8 @@ const ROUTE_OPENING_PAYOFF_FLOOR = 120;
 export type RunnerTargetedIceTrashState =
   | "rezzed"
   | "unrezzed"
-  | "rez_or_trash";
+  | "rez_or_trash"
+  | "temporarily_derez_title";
 
 export type RunnerTargetedIceTrashCommitment = {
   kind: "targeted_ice_trash";
@@ -71,6 +73,11 @@ export function runnerTargetedIceTrashState(
     return undefined;
   }
   const targets = new Set(candidate.effectTargets ?? []);
+  if (
+    targets.has("temporarily_derez_rezzed_ice_by_title") ||
+    candidate.abilityKey === "temporarily_derez_rezzed_ice_by_title"
+  )
+    return "temporarily_derez_title";
   if (targets.has(PAY_REZ_COST_TO_TRASH_REZZED_ICE)) return "rezzed";
   if (targets.has(CORP_CHOICE_REZ_OR_TRASH_ICE)) return "rez_or_trash";
   if (
@@ -217,50 +224,52 @@ export function runnerTargetedIceTrashPlanCommitment(params: {
           ];
         });
       }
-      return runnerRezzedIceTrashPathQuotes(input, server.id).flatMap(
-        (quote) => {
-          const {
-            targetRezCost,
-            originalPathProvenBlocked,
-            guaranteedVisibleBreakSavings,
-            remainingPathCost,
-          } = quote;
-          const routeNetValue =
-            target.payoffValue -
-            ((targetRezCost as number) + remainingPathCost) * 10;
-          if (routeNetValue <= 0) return [];
-          return [
-            {
-              commitment: {
-                kind: "targeted_ice_trash" as const,
-                sourceActionId: candidate.actionId,
-                sourceCardInstanceId: candidate.sourceCardInstanceId!,
-                sourceDefinitionId: candidate.sourceDefinitionId!,
-                plannedAtStateVersion: input.playerView.stateVersion,
-                ownerModuleId: target.ownerModuleId,
-                ownerDedupeKey: target.ownerDedupeKey,
-                serverId: target.serverId,
-                targetIceInstanceId: quote.targetIceInstanceId,
-                targetIcePosition: quote.targetIcePosition,
-                targetIceState,
-                targetRezCost: targetRezCost as number,
-                evidenceCodes: [
-                  "runner_targeted_ice_trash_preflight:complete",
-                  `runner_targeted_ice_trash_owner:${target.ownerModuleId}`,
-                  `runner_targeted_ice_trash_server:${target.serverId}`,
-                  `runner_targeted_ice_trash_target:${quote.targetIceInstanceId}`,
-                  `runner_targeted_ice_trash_rez_cost:${targetRezCost}`,
-                  `runner_targeted_ice_trash_original_path_blocked:${originalPathProvenBlocked}`,
-                  `runner_targeted_ice_trash_guaranteed_savings:${guaranteedVisibleBreakSavings}`,
-                  `runner_targeted_ice_trash_remaining_path_cost:${remainingPathCost}`,
-                  `runner_targeted_ice_trash_route_net_value:${routeNetValue}`,
-                ],
-              },
-              score: routeNetValue - quote.remainingIceCount,
+      const pricedRoutes =
+        targetIceState === "temporarily_derez_title"
+          ? runnerTemporarilyDerezNamedIcePathQuote(input, candidate, server.id)
+          : runnerRezzedIceTrashPathQuotes(input, server.id);
+      return pricedRoutes.flatMap((quote) => {
+        const {
+          targetRezCost,
+          originalPathProvenBlocked,
+          guaranteedVisibleBreakSavings,
+          remainingPathCost,
+        } = quote;
+        const routeNetValue =
+          target.payoffValue -
+          ((targetRezCost as number) + remainingPathCost) * 10;
+        if (routeNetValue <= 0) return [];
+        return [
+          {
+            commitment: {
+              kind: "targeted_ice_trash" as const,
+              sourceActionId: candidate.actionId,
+              sourceCardInstanceId: candidate.sourceCardInstanceId!,
+              sourceDefinitionId: candidate.sourceDefinitionId!,
+              plannedAtStateVersion: input.playerView.stateVersion,
+              ownerModuleId: target.ownerModuleId,
+              ownerDedupeKey: target.ownerDedupeKey,
+              serverId: target.serverId,
+              targetIceInstanceId: quote.targetIceInstanceId,
+              targetIcePosition: quote.targetIcePosition,
+              targetIceState,
+              targetRezCost: targetRezCost as number,
+              evidenceCodes: [
+                "runner_targeted_ice_trash_preflight:complete",
+                `runner_targeted_ice_trash_owner:${target.ownerModuleId}`,
+                `runner_targeted_ice_trash_server:${target.serverId}`,
+                `runner_targeted_ice_trash_target:${quote.targetIceInstanceId}`,
+                `runner_targeted_ice_trash_rez_cost:${targetRezCost}`,
+                `runner_targeted_ice_trash_original_path_blocked:${originalPathProvenBlocked}`,
+                `runner_targeted_ice_trash_guaranteed_savings:${guaranteedVisibleBreakSavings}`,
+                `runner_targeted_ice_trash_remaining_path_cost:${remainingPathCost}`,
+                `runner_targeted_ice_trash_route_net_value:${routeNetValue}`,
+              ],
             },
-          ];
-        },
-      );
+            score: routeNetValue - quote.remainingIceCount,
+          },
+        ];
+      });
     },
   );
   return routes.sort(
@@ -355,6 +364,97 @@ export function runnerRezzedIceTrashPathQuotes(
       },
     ];
   });
+}
+
+/**
+ * A temporary title-wide derez must pay for its exact offered action and
+ * convert on this turn. It is not permanent removal or a guaranteed future
+ * Corp rez choice. Both the targeted ICE and the other currently rezzed
+ * copies in the route are public.
+ */
+function runnerTemporarilyDerezNamedIcePathQuote(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  serverId: string,
+) {
+  const view = input.playerView;
+  const action = input.legalActions.find(
+    ({ actionId }) => actionId === candidate.actionId,
+  );
+  const targetId = action?.payload?.targetCardId;
+  const selected = view.servers
+    .flatMap(({ ice }) => ice)
+    .find(({ instanceId }) => instanceId === targetId);
+  const server = view.servers.find(({ id }) => id === serverId);
+  if (
+    !action ||
+    !server ||
+    typeof targetId !== "string" ||
+    !selected?.known ||
+    !selected.rezzed ||
+    !selected.title ||
+    selected.definitionId !== action.payload?.targetCardDefinitionId ||
+    action.expiresAtStateVersion !== view.stateVersion
+  )
+    return [];
+  const ownCredits = view.own.credits;
+  const exactCost = actionCreditCost(action);
+  const clickCost = actionClickCost(action);
+  if (ownCredits < exactCost || clickCost >= view.own.clicks) return [];
+  if (
+    !input.legalActions.some(
+      (a) =>
+        a.type === "start_run" &&
+        a.payload?.serverId === serverId &&
+        clickCost + actionClickCost(a) <= view.own.clicks,
+    )
+  )
+    return [];
+  const currentIce = server.ice.filter((ice) => !ice.temporaryTurnRezLocked);
+  const sameTitle = currentIce.filter(
+    (c) => c.known && c.rezzed && c.title === selected.title,
+  );
+  if (sameTitle.length === 0) return [];
+  const remainingIce = currentIce.filter((c) => !sameTitle.includes(c));
+  // Do not assume an unidentified or ordinarily rezzable blocker will stay
+  // inactive after the prep. Forecast only a fully witnessed route.
+  if (remainingIce.some((c) => !c.known || !c.rezzed)) return [];
+  const rig = view.own.rig ?? [];
+  const trace = targetedIceTrashTraceContext(input);
+  const assess = (ice: typeof currentIce, credits: number) =>
+    assessKnownRezzedIcePath(
+      ice,
+      rig,
+      runnerRunPathCreditBudgetWithVisiblePools(credits, rig),
+      server.root,
+      view.opponent.credits,
+      trace,
+    );
+  const remaining = assess(remainingIce, ownCredits - exactCost);
+  if (
+    !remaining.canReachAccess ||
+    (remaining.unavoidableVisibleIceHazardCount ?? 0) > 0
+  )
+    return [];
+  const before = assess(currentIce, ownCredits);
+  const guaranteedVisibleBreakSavings = Math.max(
+    0,
+    (before.visibleBreakCost ?? 0) - (remaining.visibleBreakCost ?? 0),
+  );
+  if (before.canReachAccess && guaranteedVisibleBreakSavings <= exactCost)
+    return [];
+  const representative = sameTitle[0]!;
+  return [
+    {
+      targetIceInstanceId: representative.instanceId,
+      targetIcePosition: server.ice.indexOf(representative),
+      targetRezCost: exactCost,
+      originalPathProvenBlocked: !before.canReachAccess,
+      guaranteedVisibleBreakSavings,
+      remainingPathCost: remaining.visibleBreakCost ?? 0,
+      remainingIceCount: remainingIce.length,
+    },
+  ];
 }
 
 function targetedIceTrashTraceContext(input: AiDecisionInput) {

@@ -1,3 +1,4 @@
+import { installedIceTargetPresentation } from "./targets";
 import type { PlayerView } from "../../lib/presented-player-view";
 import type { AppLocale } from "../../i18n/locale";
 import {
@@ -33,6 +34,31 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.source === "runner_end.rez_temporarily_derezzed_ice") {
+    const option = choice.options[0];
+    const target = option?.metadata;
+    const targetTitle = option?.card?.title ?? target?.cardTitle;
+    if (
+      target?.targetServerId === undefined ||
+      target.targetIcePosition === undefined ||
+      !targetTitle
+    )
+      throw Error("temporary_named_ice_rez_presentation_missing");
+    const title =
+      publicCardTitle(
+        option?.card?.definitionId ?? target.targetDefinitionId,
+        cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
+      ) ?? targetTitle;
+    return actionPresentationText(locale, "choiceFreeRezTempDerezzedIce", {
+      card: installedIceTargetPresentation(
+        target.targetServerId,
+        target.targetIcePosition,
+        title,
+        normalizeActionPresentationLocale(locale),
+      ),
+    });
+  }
   const search = choice.cardSearchPresentation;
   if (
     search?.distinctTitleLimit !== undefined &&

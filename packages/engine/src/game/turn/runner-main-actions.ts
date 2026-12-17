@@ -1,3 +1,4 @@
+import { namedIceDerezOffers } from "../play/named-ice-derez-event";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
@@ -278,6 +279,10 @@ function runnerEventCapabilityBinding(
   const capability =
     ability ??
     implementation?.hiddenReplacementLongtail ??
+    (implementation?.runnerEventTargetedEffect?.kind ===
+    "temporarily_derez_rezzed_ice_by_title"
+      ? implementation.runnerEventTargetedEffect
+      : undefined) ??
     (implementation?.runnerEventLongtail?.kind ===
     "draw_then_optional_grip_install"
       ? implementation.runnerEventLongtail
@@ -955,6 +960,38 @@ export function buildRunnerMainActions(
       const targetedEvent = cardImplementationForDefinitionId(
         definition.id,
       )?.runnerEventTargetedEffect;
+      if (targetedEvent?.kind === "temporarily_derez_rezzed_ice_by_title") {
+        for (const offer of namedIceDerezOffers(
+          state,
+          availableEventCredits() - eventPlayCost,
+        )) {
+          actions.push(
+            action(
+              state,
+              "runner",
+              "play_event",
+              "Gleichnamige ICE derezzen",
+              id,
+              [
+                { clicks: 1, credits: eventPlayCost },
+                { credits: offer.rezCost },
+              ],
+              {
+                cardId: id,
+                targetCardId: offer.target,
+                targetCardDefinitionId: offer.definitionId,
+                targetServerId: offer.targetServerId,
+                targetIcePosition: offer.targetIcePosition,
+                namedIceDerezAdditionalCredits: offer.rezCost,
+                namedIceDerezMatchingCount: offer.copies.length,
+                ...eventCapabilityBinding?.payload,
+              },
+              eventAbilityMetadata,
+            ),
+          );
+        }
+        continue;
+      }
       if (
         targetedEvent?.kind ===
           "return_installed_program_then_install_grip_program" ||

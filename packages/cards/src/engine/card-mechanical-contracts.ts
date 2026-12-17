@@ -374,6 +374,13 @@ export type CardMechanicalDefinition = {
     visibility: "hidden_info_barrier";
   };
   runnerEventTargetedEffect?:
+    | {
+        kind: "temporarily_derez_rezzed_ice_by_title";
+        prerequisite: "successful_hq_run_this_turn";
+        targetCost: "target_rez_cost";
+        expiry: "runner_turn_end_optional_free_rez";
+        visibility: "public";
+      }
     | ({
         kind: "add_strength_counter_to_installed_icebreaker";
         visibility: "public";

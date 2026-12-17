@@ -1462,6 +1462,17 @@ function deriveClosedExtendedTargetProfile(
       targetType: "program",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
+  if (
+    engine.runnerEventTargetedEffect?.kind ===
+    "temporarily_derez_rezzed_ice_by_title"
+  )
+    return {
+      ...planningFields,
+      kind: "use_target",
+      timing: "on_play",
+      targetType: "installed_ice",
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    };
   if (engine.runnerEventTargetedEffect !== undefined)
     return {
       ...planningFields,

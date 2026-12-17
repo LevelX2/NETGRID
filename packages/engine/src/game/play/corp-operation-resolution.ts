@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import {
   installedIceSwapTargets,
   openInstalledIceSwap,
@@ -1156,7 +1157,11 @@ export function cardImplementationOperationLegalActions(
   if (freeRezEffect) {
     const actions: LegalAction[] = [];
     for (const targetCardId of host.cards.unrezzedInstalledIceIds?.() ?? []) {
-      if (iceIsBugRezLocked(host.state.cardInstances[targetCardId])) continue;
+      if (
+        isTurnDerezLocked(host.state, targetCardId) ||
+        iceIsBugRezLocked(host.state.cardInstances[targetCardId])
+      )
+        continue;
       const targetDefinition = definitionFor(host.state, targetCardId);
       const targetRezCost = host.cards.rezCostForCard?.(targetCardId) ?? 0;
       if (freeRezEffect.counterType === "kludge") {

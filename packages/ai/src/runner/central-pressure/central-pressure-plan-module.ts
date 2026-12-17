@@ -134,8 +134,7 @@ export function centralPressureModule(): PlanModule {
           (target) =>
             candidates.some(
               ({ candidate }) => candidate.actionId === target.actionId,
-            ) &&
-            runnerVisibleArchivesWinningRun(context.input, target),
+            ) && runnerVisibleArchivesWinningRun(context.input, target),
         );
       const result = assessment(
         instance,
@@ -270,6 +269,8 @@ function targetedIcePreparationPurpose(signal: RunnerPressureSignal): string {
     case "rezzed":
     case "unrezzed":
       return `Remove the preflighted ${targetState} ICE target from ${signal.serverId}.`;
+    case "temporarily_derez_title":
+      return `Open the preflighted route on ${signal.serverId} for this turn only.`;
     case "rez_or_trash":
       return `Make the Corp rez or trash the preflighted ICE target on ${signal.serverId}.`;
     default:

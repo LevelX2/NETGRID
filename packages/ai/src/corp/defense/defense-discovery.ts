@@ -1,4 +1,5 @@
 import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
+import { temporaryNamedIceRezSignal } from "./temporary-named-ice-rez";
 import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
@@ -995,6 +996,7 @@ export function buildCorpDefenseNeeds({
       ...(runRedirectDefenseChoice ? [runRedirectDefenseChoice] : []),
       ...[
         corpRezOrTrashDefenseChoiceSignal(input, candidates, scoreProjects),
+        temporaryNamedIceRezSignal(input, candidates),
       ].filter(
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
       ),

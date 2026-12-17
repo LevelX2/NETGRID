@@ -144,8 +144,53 @@ export function openPaidBreakerCountertrace(
   const rules = traceRulesDefinitionForState(state);
   const maximum = visibleRunnerMaximumPreRevealTraceStrength(state);
   const strength = Math.max(0, currentEffectiveIceStrength(state, iceId));
-  const receipt = structuredClone(action);
-  delete receipt.resolvedEffects; // Payment effects have already been emitted.
+  const {
+    actionId,
+    label,
+    source,
+    timingPoint,
+    costs,
+    targetRequirements,
+    choiceRequirements,
+    abilityRef,
+    effectRef,
+    visibility,
+    expiresAtStateVersion,
+    encounterSubroutineIds,
+    encounterRemainingSubroutineIds,
+    subroutineIndexes,
+  } = action;
+  const payload: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(action.payload ?? {})) {
+    if (
+      typeof value !== "string" &&
+      typeof value !== "number" &&
+      typeof value !== "boolean"
+    )
+      throw Error("non_scalar_paid_break_execution_payload");
+    payload[key] = value;
+  }
+  const receipt = structuredClone({
+    actionId,
+    side: "runner" as const,
+    type: "break_subroutine" as const,
+    label,
+    source,
+    timingPoint,
+    costs,
+    targetRequirements,
+    visibility,
+    expiresAtStateVersion,
+    payload,
+    ...(choiceRequirements ? { choiceRequirements } : {}),
+    ...(abilityRef ? { abilityRef } : {}),
+    ...(effectRef ? { effectRef } : {}),
+    ...(encounterSubroutineIds ? { encounterSubroutineIds } : {}),
+    ...(encounterRemainingSubroutineIds
+      ? { encounterRemainingSubroutineIds }
+      : {}),
+    ...(subroutineIndexes ? { subroutineIndexes } : {}),
+  });
   run.paidBreakerTraceInterruption = {
     iceId: run.encounteredIceId,
     originalAction: receipt,
@@ -336,11 +381,12 @@ function completePaidBreak(
   )
     throw new Error("invalid_paid_break_countertrace_resume");
   delete run.paidBreakerTraceInterruption;
-  resume(receipt.originalAction, preventedIndex);
-  if (receipt.originalAction.resolvedEffects?.length)
+  const paidAction: LegalAction = receipt.originalAction;
+  resume(paidAction, preventedIndex);
+  if (paidAction.resolvedEffects?.length)
     action.resolvedEffects = [
       ...(action.resolvedEffects ?? []),
-      ...receipt.originalAction.resolvedEffects,
+      ...paidAction.resolvedEffects,
     ];
   action.payload = {
     ...action.payload,

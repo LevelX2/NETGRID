@@ -128,6 +128,8 @@ export function shouldSuppressChronicleEventItem(
     isCardDefinitionId(payload.discardPriceHqSource)
   )
     return false;
+  if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
+    return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
   if (payload.paidBreakerReactionWindow === true ||
       payload.paidBreakerReactionDeclined === true ||

@@ -24,6 +24,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_archives_root_rez" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
+          signal.phase === "resolve_temporary_named_ice_rez" ||
           signal.phase === "resolve_ice_rez_payment" ||
           signal.phase === "resolve_program_trash" ||
           signal.phase === "resolve_breaker_counter" ||

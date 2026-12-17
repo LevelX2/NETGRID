@@ -206,6 +206,8 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",
     ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_end.rez_temporarily_derezzed_ice" ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "card_implementation.corp_choice_rez_or_trash_ice_decision:",
     ) ||

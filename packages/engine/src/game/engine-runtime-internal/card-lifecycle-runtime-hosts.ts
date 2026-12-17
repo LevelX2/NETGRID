@@ -1,3 +1,4 @@
+import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -414,6 +415,10 @@ export function createCardLifecycleRuntimeHosts(
     const effect = cardImplementationForDefinitionId(
       definition.id,
     )?.runnerEventTargetedEffect;
+    if (effect?.kind === "temporarily_derez_rezzed_ice_by_title") {
+      resolveNamedIceDerez(state, definition, legalAction);
+      return true;
+    }
     if (effect?.kind !== "add_strength_counter_to_installed_icebreaker")
       return false;
     const targetCardId = String(

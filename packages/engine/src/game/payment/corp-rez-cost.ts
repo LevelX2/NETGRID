@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
@@ -1885,6 +1886,7 @@ export function quoteCorpRezCost(
     canPay:
       (definition.type !== "ice" ||
         (state.run?.rezLockedIceId !== iceId &&
+          !isTurnDerezLocked(state, iceId) &&
           !iceIsBugRezLocked(state.cardInstances[iceId]))) &&
       state.corp.credits +
         (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=

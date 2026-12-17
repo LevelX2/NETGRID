@@ -101,6 +101,9 @@ export type VisibleCard = {
   rezCost?: number;
   baseLink?: number;
   rezzed?: boolean;
+  /** Public engine fact for a previously rezzed ICE bound to a temporary turn lock. */
+  temporaryTurnRezLocked?: true;
+
   /** Unrezzed remote root visible to both players while faceup or under persistent fort exposure. */
   publiclyExposedInRoot?: true;
   advancementCounters?: number;

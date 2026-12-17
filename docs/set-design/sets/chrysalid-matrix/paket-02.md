@@ -16,6 +16,7 @@ Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
 | CM-C024 | 1024 | `chrysalid_matrix_cm-c024` | Sprachbox / Voicemail | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c024.png) |
 | CM-C019 | 1019 | `chrysalid_matrix_cm-c019` | Deus ex Machina / Deus Ex Machina | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c019.png) |
 | CM-C037 | 1037 | `chrysalid_matrix_cm-c037` | Gezielte Spannungsspitze / Selective Power Spike | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c037.png) |
+| CM-R033 | 1070 | `chrysalid_matrix_cm-r033` | Resonanzschwingungen / Sympathetic Vibrations | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r033.png) |
 
 CM-R003: Der Begegnungsabzug von zwei Stärke endet mit der Begegnung. Die
 Kostenquote zählt verschiedene installierte Icebreaker-Titel, nicht die
@@ -79,3 +80,15 @@ Stärke), reduziert auf 1. Der Trace liegt deshalb bei 2. Zwerg kostet
 4 Credits: zuerst 3, danach 7. Die native Runner-KI bricht bei 7
 Restcredits und nimmt bei 6 eine andere legale Aktion. Der Korp-Trash
 tritt in beiden Fällen ein und das Replay ergibt denselben StateHash.
+
+CM-R033: Nach einem nachgewiesenen HQ-Erfolg bindet die Runner-Aktion
+ein öffentliches gerezztes ICE und dessen Rezkosten zusätzlich zu
+den gedruckten Spielkosten von 1. Die Engine derezzt nur derzeit
+gerezzte ICE mit gleichem Titel. Verdeckte Kopien und andere Titel
+bleiben unberührt. Für jeden berechtigten Zielkartensatz folgt separat
+die Kosten-0-Entscheidung der Korp am Zugende. Die native Runner-KI
+wählt mit genügend Aktionen die Prep und stiehlt tatsächlich eine
+Agenda im Folgerun; ohne Folgeaktion wählt sie eine Alternative.
+Die native Korp führt die gebundenen Gratis-Rezzes aus. Eine
+absichtlich um einen Credit zu geringe Abbuchung wurde vom
+Gegenversuch erkannt und rückgängig gemacht.

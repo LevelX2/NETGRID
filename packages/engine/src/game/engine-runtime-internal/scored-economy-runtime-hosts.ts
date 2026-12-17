@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { startScoredIceReserve } from "../install/corp-ice-reserve-lifecycle";
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
@@ -191,6 +192,7 @@ export function createScoredEconomyRuntimeHosts(
     const availableEffectDrivenRezVariants = (cardId: CardInstanceId) => {
       if (
         state.run?.rezLockedIceId === cardId ||
+        isTurnDerezLocked(state, cardId) ||
         iceIsBugRezLocked(state.cardInstances[cardId])
       )
         return [];

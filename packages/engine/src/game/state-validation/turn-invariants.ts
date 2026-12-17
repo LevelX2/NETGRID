@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
 import { validateFirstDamageRewards } from "./first-damage-invariants";
@@ -41,6 +42,28 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const temporaryDerez = state.runnerTurnFlags?.temporaryNamedIceDerez;
+  if (
+    temporaryDerez !== undefined &&
+    (!Array.isArray(temporaryDerez) ||
+      temporaryDerez.length === 0 ||
+      new Set(temporaryDerez.map(({ target }) => target)).size !==
+        temporaryDerez.length ||
+      temporaryDerez.some((entry) => {
+        const instance = state.cardInstances[entry.target];
+        const rule = cardImplementationForDefinitionId(
+          entry.sourceDefinitionId,
+        )?.runnerEventTargetedEffect;
+        return (
+          rule?.kind !== "temporarily_derez_rezzed_ice_by_title" ||
+          instance?.definitionId !== entry.targetDefinitionId ||
+          instance.controller !== "corp" ||
+          instance.rezzed ||
+          !state.corp.servers.some(({ ice }) => ice.includes(entry.target))
+        );
+      }))
+  )
+    errors.push("temporary_named_ice_derez_state_invalid");
   const quota = state.runnerRunQuota;
   if (
     quota &&

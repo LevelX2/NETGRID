@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 49 registriert · 25 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 50 registriert · 24 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 21 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 22 von 37 Karten registriert
 
 ### Programm
 
@@ -765,7 +765,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R033 · Resonanzschwingungen / Sympathetic Vibrations
 
-**Prep – Sabotage** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 3
+**Prep – Sabotage** · Spielkosten 1 · Common · [ID 1070](../../packages/cards/src/specs/chrysalid-matrix/cm_r033_sympathetic-vibrations.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 3
 
 **DE** Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast. Zahle die Rezkosten eines gerezzten ICE, um es und alle gerezzten Kopien dieses ICE für den Rest des Zuges zu derezzen. Am Ende des Zuges darf die Korp alle so derezzten ICE kostenlos rezzen.
 

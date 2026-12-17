@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
 import { heapProgramInstallActionsForEffect } from "../legal-actions";
@@ -367,6 +368,7 @@ export function configureCardRuntimeBootstrap() {
       target.zone.zone !== "serverIce" ||
       definition.type !== "ice" ||
       target.rezzed === true ||
+      isTurnDerezLocked(state, targetCardId) ||
       iceIsBugRezLocked(target)
     )
       throw new Error("Das Rez-Ziel ist nicht legal.");

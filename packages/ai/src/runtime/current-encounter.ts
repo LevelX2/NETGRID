@@ -1,4 +1,4 @@
-import { visibleBugPreventsRez } from "./visible-bug-rez-lock";
+import { visibleIceCannotRez } from "./visible-bug-rez-lock";
 import { uniqueBy } from "./collection";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -308,7 +308,7 @@ export function currentRunRemainingIce(input: AiDecisionInput): VisibleCard[] {
       .filter(
         (ice) =>
           !currentRunBypassesIce(run, ice.instanceId) &&
-          !visibleBugPreventsRez(ice) &&
+          !visibleIceCannotRez(ice) &&
           (ice.rezzed || ice.instanceId !== run.rezLockedVisibleIceId),
       ) ?? []
   );

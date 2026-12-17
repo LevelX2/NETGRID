@@ -1,4 +1,4 @@
-import { visibleBugPreventsRez } from "../runtime/visible-bug-rez-lock";
+import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import {
   type InternalRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
@@ -623,7 +623,7 @@ function evaluateRunnerRunPath(
     rawRouteIce.some((ice) => ice.instanceId === locked.instanceId);
   const routeIce = rawRouteIce.filter(
     (ice) =>
-      !visibleBugPreventsRez(ice) &&
+      !visibleIceCannotRez(ice) &&
       (!rezLockRemovesThreat || ice.instanceId !== locked.instanceId),
   );
   const decline = params.declinedIceDeflection;
