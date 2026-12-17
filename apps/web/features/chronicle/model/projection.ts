@@ -125,7 +125,8 @@ export function shouldSuppressChronicleEventItem(
   // only public counts and the printed event source.
   if (
     isCardDefinitionId(payload.hqOperationReviewSource) ||
-    isCardDefinitionId(payload.discardPriceHqSource)
+    isCardDefinitionId(payload.discardPriceHqSource) ||
+    (isCardDefinitionId(payload.rootSupportSourceDefinitionId) && typeof payload.rootSupportStatus === "string")
   )
     return false;
   if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))

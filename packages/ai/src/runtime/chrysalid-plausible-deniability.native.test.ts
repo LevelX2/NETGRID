@@ -2,7 +2,11 @@ import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import {
-  apply, assertReplay, corpDeck, impending, offer,
+  apply,
+  assertReplay,
+  corpDeck,
+  impending,
+  offer,
 } from "../../../../tests/chrysalid-matrix/plausible-deniability/fixture";
 import type { GameState } from "@netgrid/shared";
 
@@ -13,15 +17,21 @@ function respond(state: GameState, id: string) {
     ownDeckSnapshot: {
       deckSnapshotId: corpDeck.id,
       side: "corp",
-      cards: corpDeck.cards.map(({ id, quantity }) => ({ cardId: id, quantity })),
+      cards: corpDeck.cards.map(({ id, quantity }) => ({
+        cardId: id,
+        quantity,
+      })),
     },
   });
   const result = chooseAiAction(input);
   expect(result.fallbackUsed).toBe(false);
-  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "corp.defend_servers",
+  );
   const actual = offer(state, "corp", (a) => a.actionId === result.actionId);
+  const options = result.selectedChoices?.selectedOptionIds;
   return {
-    choice: result.selectedChoices?.selectedOptionIds?.[0],
+    choice: Array.isArray(options) ? options[0] : undefined,
     next: apply(state, actual, result.selectedChoices),
   };
 }
@@ -31,7 +41,9 @@ it("pays for the complete two-step prevention but does not pay for a doomed part
   expect(rezzed.choice).toBe("rez:" + enough.source);
   expect(rezzed.next.corp.credits).toBe(1);
   const prevented = respond(rezzed.next, "cm-c014-prevent-seven");
-  expect(prevented.choice).toBe("prevent:" + enough.source + ":" + enough.sysop);
+  expect(prevented.choice).toBe(
+    "prevent:" + enough.source + ":" + enough.sysop,
+  );
   expect(prevented.next.corp.badPublicity).toBe(6);
   expect(prevented.next.corp.archives).toContain(enough.sysop);
   assertReplay(enough.before, prevented.next);

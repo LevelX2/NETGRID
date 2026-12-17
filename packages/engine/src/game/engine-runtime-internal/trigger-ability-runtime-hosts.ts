@@ -21,6 +21,7 @@ import {
   spendCardCounter,
 } from "../state/turn-flags-counters";
 import { ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
+import { executeMainRootSupport } from "../install/corp-sysop-root-support";
 import { newDataFortCreationLockForSource } from "../turn/corp-data-fort-lock";
 import { type TriggerAbilityExecutionHost } from "../abilities/trigger-ability-execution";
 import {
@@ -286,6 +287,8 @@ export function createTriggerAbilityRuntimeHosts(
         activeObligationCount: deps.activeObligationCount,
         removeActiveObligation: deps.removeActiveObligation,
       },
+      resolveRootSupportAction: (action) =>
+        executeMainRootSupport(state, action),
       actionEconomy: {
         acceptExtraActionOffer: deps.acceptExtraActionOffer,
         declineExtraActionOffer: deps.declineExtraActionOffer,

@@ -66,6 +66,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   creditLossRecovery: "requires_engine_quote",
   corpTrashInstalledRunnerSource: "requires_engine_quote",
   corpUtility: "requires_engine_quote",
+  corpBadPublicityDefense: "requires_engine_quote",
   runnerDamageDeferral: "requires_engine_quote",
   damagePreventionSources: "requires_engine_quote",
   flatlineReplacementSources: "requires_engine_quote",

@@ -1,3 +1,4 @@
+import { mainRootSupportActions } from "../install/corp-sysop-root-support";
 import { paidFortIceStrengthEndTurnActions } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { isRunnerTerritory } from "./runner-territory";
 import { corpOperationCreditAvailability } from "../payment/corp-operation-surcharge";
@@ -1022,6 +1023,7 @@ function appendCorpInstalledAbilityActions(
     | undefined;
   for (const assetId of rezzedRootIds.sort()) {
     const definition = definitionFor(state, assetId);
+    actions.push(...mainRootSupportActions(state, assetId));
     pushTraceDamageActions(actions, assetId);
     buildSpecialDamageActions ??=
       host.abilities.bindSpecialDamageActions(state);

@@ -122,6 +122,7 @@ export type PendingChoiceResolutionHost = {
     resolveSuccessfulRunTagToll?: ResolveChoice;
     resolveScoredRunStartTagToll?: ResolveChoice;
     resolveCorpRunStartCounterRez?: ResolveChoice;
+    resolveCorpRootSupportChoice?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
     resolvePrintedFortAdvanceChoice?: ResolveChoice;
     resolveCorpPaidRunSubroutineChoice?: ResolveChoice;

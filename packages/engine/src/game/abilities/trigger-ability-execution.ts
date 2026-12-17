@@ -114,6 +114,7 @@ export type TriggerAbilityExecutionHost = {
       legalAction: LegalAction,
     ) => RunnerSpecialTriggerExecutionResult;
   };
+  resolveRootSupportAction?: (action: LegalAction) => void;
   runFort: {
     handleRunFortTriggerExecution: (
       legalAction: LegalAction,
@@ -143,6 +144,11 @@ export function handleTriggerAbilityExecution(
   if (legalAction.type !== "trigger_ability") return { handled: false };
 
   const { state } = host;
+  if (legalAction.payload?.corpRootSupportMode !== undefined) {
+    if (!host.resolveRootSupportAction) throw Error("corp_root_support_owner_missing");
+    host.resolveRootSupportAction(legalAction);
+    return handled(legalAction);
+  }
   if (
     legalAction.payload?.runnerUtilityAbility ===
     "convert_just_passed_ice_subtype"

@@ -499,6 +499,10 @@ export function choicePromptPresentationLabel(
       );
     case "runner_bad_publicity_response":
       return actionPresentationText(locale, "choicePromptRunnerBadPublicity");
+    case "corp_root_support_install":
+      return actionPresentationText(locale, "choicePromptRootSupportInstall");
+    case "corp_root_support_rez":
+      return actionPresentationText(locale, "choicePromptRootSupportRez");
     case "corp_paid_run_subroutine":
       return actionPresentationText(
         locale,

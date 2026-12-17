@@ -39,7 +39,9 @@ function decide(state: GameState, side: Side) {
   return {
     input,
     state: apply(state, a!, result.selectedChoices),
-    selected: result.selectedChoices?.selectedOptionIds?.[0],
+    selected: Array.isArray(result.selectedChoices?.selectedOptionIds)
+      ? result.selectedChoices.selectedOptionIds[0]
+      : undefined,
   };
 }
 

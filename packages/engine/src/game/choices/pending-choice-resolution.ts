@@ -21,6 +21,7 @@ import {
   CORP_PAID_RUN_CHOICE,
   RANDOM_FORT_OR_JACK_OUT_CHOICE,
 } from "../run/corp-paid-run-subroutine";
+import { CORP_ROOT_SUPPORT_INSTALL, CORP_ROOT_SUPPORT_REZ } from "../install/corp-sysop-root-support";
 import { PRINTED_FORT_ADVANCE_CHOICE } from "../run/printed-fort-advance";
 import {
   isLicenseArchivesShuffleChoice,
@@ -531,6 +532,12 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (state.pendingChoice.source === CORP_ROOT_SUPPORT_INSTALL || state.pendingChoice.source === CORP_ROOT_SUPPORT_REZ) {
+    if (!host.run.resolveCorpRootSupportChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolveCorpRootSupportChoice(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === PRINTED_FORT_ADVANCE_CHOICE) {

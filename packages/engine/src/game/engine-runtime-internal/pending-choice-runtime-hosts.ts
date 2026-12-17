@@ -18,6 +18,7 @@ import { resolveCorpPaidRunSubroutine } from "../run/corp-paid-run-subroutine";
 import { approachOrEncounterIce, jackOutRunner } from "../run/run-movement";
 import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
 import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
+import { resolveCorpRootSupportChoice } from "../install/corp-sysop-root-support";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
@@ -1325,6 +1326,13 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveCorpRootSupportChoice: (state, action, player) =>
+          resolveCorpRootSupportChoice(state, action, player, {
+            install: () => deps.installCardHost(state),
+            rez: () => deps.rezCardHost(state),
+            trashSource: (id) => deps.trashCorpInstalledCardToArchives(state, id, action),
+            continueRun: () => continueRunStartAfterScoredToll(deps.runFlow.runCoreExecutionHost(state), action),
+          }),
         resolveCorpRunStartCounterRez: (state, action, player) =>
           resolveCorpRunStartCounterRez(
             state,

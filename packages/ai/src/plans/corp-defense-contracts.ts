@@ -40,6 +40,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_rez_subtype"
     | "resolve_trace_boost"
     | "resolve_archives_root_rez"
+    | "resolve_sysop_root_support"
+    | "deploy_sysop_root_support"
     | "resolve_run_redirect"
     | "resolve_temporary_named_ice_rez"
     | "resolve_rez_or_trash"
@@ -207,6 +209,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         targetIceInstanceId: string;
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
+      }
+    | {
+        kind: "corp_sysop_root_support";
+        choiceId: string;
+        choiceSource: "corp.root_support_install" | "corp.root_support_rez";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
       }
     | {
         kind: "corp_paid_run_subroutine";

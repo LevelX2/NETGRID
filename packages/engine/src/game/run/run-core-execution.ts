@@ -1,3 +1,4 @@
+import { beginRunStartRootSupport } from "../install/corp-sysop-root-support";
 import { applyInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
 import { beginCorpRunStartCounterRez } from "./corp-run-start-counter-rez";
 import { openScoredRunStartTagToll } from "./scored-run-start-tag-toll";
@@ -418,6 +419,7 @@ export function continueRunStartAfterScoredToll(
   legalAction?: LegalAction,
 ): void {
   const { state } = host;
+  if (beginRunStartRootSupport(state, legalAction)) return;
   if (openScoredRunStartTagToll(state, legalAction)) return;
   captureRunStartOtherFortIceMoves(state);
   captureRunStartIceStrength(state);

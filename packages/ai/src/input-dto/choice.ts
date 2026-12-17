@@ -295,6 +295,26 @@ export function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, runnerStartDelayedAgendaPoints };
       }
 
+      if (
+        playerViewSide === "corp" && choice.side === "corp" &&
+        (choice.source === "corp.root_support_install" || choice.source === "corp.root_support_rez") &&
+        option.id !== "decline"
+      ) {
+        const { targetServerId, targetDefinitionId, targetCardInstanceId, creditCost } = option.metadata ?? {};
+        const install = choice.source === "corp.root_support_install";
+        const server = servers.find((s) => s.id === targetServerId);
+        const card = (install ? context.ownGrip : server?.root)?.find((c) =>
+          c.known && c.instanceId === targetCardInstanceId && c.definitionId === targetDefinitionId && c.rezzed !== true
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !card || !targetCardInstanceId || !isCardDefinitionId(targetDefinitionId) ||
+          !targetServerId || (!server && (!install || targetServerId !== "new_remote")) ||
+          !isNonNegativeSafeInteger(creditCost) ||
+          ! (install ? (value === targetCardInstanceId && option.id === `install:${targetCardInstanceId}:${targetServerId}`) : (value === true && option.id === "rez"))
+        ) throw Error("invalid_sysop_root_support_option");
+        metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
+      }
       metadata = sanitizeEventMetadata(context, option, metadata);
       const {
         hqInstallRezOptionQuote,

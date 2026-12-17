@@ -98,6 +98,7 @@ Gegenversuch erkannt und rückgängig gemacht.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-C008 | 1008 | `chrysalid_matrix_cm-c008` | Golden-Master-Sicherung / Golden Master Security | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c008.png) |
+| CM-C010 | 1010 | `chrysalid_matrix_cm-c010` | Gestalt im Schatten / Figure in the Shadows | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c010.png) |
 | CM-C014 | 1014 | `chrysalid_matrix_cm-c014` | Abteilung für glaubhafte Dementis / Department of Plausible Deniability | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c014.png) |
 | CM-R012 | 1049 | `chrysalid_matrix_cm-r012` | Überspannungsschutz / Surge Suppressor | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r012.png) |
 | CM-R017 | 1054 | `chrysalid_matrix_cm-r017` | TENEBRUM™ Beiwagen / TENEBRUM™ Sidecar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r017.png) |
@@ -131,3 +132,10 @@ bei 2 Credits verzichtet die native KI. Der unverhinderbare C037-Trash
 und eine nur vorübergehende Dr.-Dreff-Begegnung öffnen kein Angebot.
 Die separate Archive-Fähigkeit bindet und bezahlt genau ein ICE und
 macht den Fund sichtbar.
+
+CM-C010: Bei Runbeginn wird das gewählte Sysop aus HQ installiert und
+gerezzt; ein Installationsfenster kann den Ablauf vorher unterbrechen.
+Beim Zugweg eines anderen Sysops erfolgen Derez, Bewegung und
+freiwilliger Rez separat. Bei knappen Mitteln oder fehlendem Ziel wird
+der betreffende Pfad nicht gewählt. Die native KI hat beide legalen
+Hauptangebote und die jeweilige Folgewahl tatsächlich ausgeführt.

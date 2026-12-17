@@ -27,9 +27,10 @@ function decide(state: GameState, id: string) {
   const a = input.legalActions.find((l) => l.actionId === ai.actionId);
   expect(ai.fallbackUsed).toBe(false);
   expect(a).toBeDefined();
+  const options = ai.selectedChoices?.selectedOptionIds;
   return {
     action: a!,
-    chosen: ai.selectedChoices?.selectedOptionIds[0],
+    chosen: Array.isArray(options) ? options[0] : undefined,
     state: apply(state, a!, ai.selectedChoices),
   };
 }

@@ -91,6 +91,44 @@ export function actionButtonLabel(
         : "actionRecoverIceFromArchives",
     );
   if (
+    action.type === "trigger_ability" &&
+    action.payload?.corpRootSupportMode === "install"
+  )
+    return actionPresentationText(locale, "actionRootSupportInstall");
+  if (
+    action.type === "trigger_ability" &&
+    action.payload?.corpRootSupportMode === "move"
+  ) {
+    const {
+      targetDefinitionId,
+      targetTitle,
+      fromServerId,
+      targetRootPosition,
+    } = action.payload;
+    const destination = serverTargetIdForAction(action);
+    if (
+      typeof fromServerId === "string" &&
+      destination &&
+      typeof targetRootPosition === "number"
+    ) {
+      const card =
+        publicCardTitle(
+          typeof targetDefinitionId === "number"
+            ? targetDefinitionId
+            : undefined,
+          cardPresentationsById,
+          locale,
+        ) ?? (typeof targetTitle === "string" ? targetTitle : undefined);
+      if (card)
+        return actionPresentationText(locale, "actionRootSupportMove", {
+          card,
+          from: localizedServerDisplayLabel(fromServerId, locale),
+          to: localizedServerDisplayLabel(destination, locale),
+          position: targetRootPosition,
+        });
+    }
+  }
+  if (
     action.type === "install_card" &&
     action.payload?.runnerHardwareInstallReservePayment === true
   ) {
