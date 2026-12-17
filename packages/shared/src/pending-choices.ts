@@ -55,6 +55,8 @@ export type ChoiceKind =
   | "bid_amount"
   | "confirm";
 
+export const SELECTIVE_VIRUS_REMOVAL_CHOICE = "corp.selective_virus_counter_removal";
+
 export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
 
 export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
@@ -103,6 +105,7 @@ export type ChoicePresentationKey =
   | "turn_start_order"
   | "scored_agenda_runner_response"
   | "runner_stack_recall"
+  | "selective_virus_counter_removal"
   | "damage_control_virus_choice"
   | "damage_control_ice_trash"
   | "damage_control_bad_publicity"
@@ -452,6 +455,12 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  selectiveVirusRemoval?: {
+    sourceId: CardInstanceId;
+    paidCredits: number;
+    mode: "main" | "turn_start";
+    options: { id: string; key: string; count: number }[];
+  };
   damageControlVirus?: {
     sourceId: CardInstanceId;
     paidCredits: 2;

@@ -111,6 +111,12 @@ export type CardCorpUtilityImplementation = (
       badPublicity: number;
     }
   | {
+      kind: "selective_virus_counter_removal";
+      maximum: 2;
+      turnStartCredits: 6;
+      visibility: "public";
+    }
+  | {
       kind: "return_installed_runner_title_copies";
       minimumRunnerTags: number;
       minimumLifetimeRuns: number;

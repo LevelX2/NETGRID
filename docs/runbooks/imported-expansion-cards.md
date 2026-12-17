@@ -287,16 +287,15 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 [Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
 
-### Chrysalid Matrix: 14 offen
+### Chrysalid Matrix: 13 offen
 
-60 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+61 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
 | CM-C002 | Critical Path Maintenance             | G      | Wahlkosten, Agendapunkt, Zufallsdiscard und dauerhafte Handgrößenreduktion atomar vor R&D-Suche verbinden.               |
 | CM-C011 | A Fist in the Jar                     | E      | Fortmarker erzwingt künftige Runziele bis zu einem Erfolg auf genau diesem Fort.                                         |
-| CM-C031 | Quick and Dirty Media Wipe            | G      | Bis zwei einzelne Virusmarker; alternativer Operationsspielpfad bei Zugbeginn ohne Aktion gegen 6 Credits.               |
 | CM-R011 | Dumpster Cam                          | E      | Viruszähler auf Korp vorhanden; ab Schwelle alle HQ-Discards offen statt bisheriger anderer Discardwirkung.              |
 | CM-R013 | Hardwired Customization               | G      | Pflichtaktion nur für Runs je Zug und dauerhaftes Verbot, beim Zugriff Korp-Karten zu trashen.                           |
 | CM-R019 | Archive Storage Service               | G      | Leeres Archives prüfen; fortbestehender Archives-Marker ändert alle Korp-Trashvorgänge und zahlt Runnercredits.          |

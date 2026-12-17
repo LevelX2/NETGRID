@@ -42,6 +42,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_archives_root_rez"
     | "resolve_sysop_root_support"
     | "deploy_sysop_root_support"
+    | "remove_selective_virus"
     | "deploy_multicompile"
     | "resolve_multicompile"
     | "resolve_run_redirect"

@@ -256,6 +256,8 @@ export function choicePromptPresentationLabel(
       );
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
+    case "selective_virus_counter_removal":
+      return actionPresentationText(locale,"choicePromptSelectiveVirusRemoval");
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choicePromptDamageControlVirus");
     case "damage_control_ice_trash":

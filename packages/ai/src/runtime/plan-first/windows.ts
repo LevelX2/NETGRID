@@ -1,3 +1,4 @@
+import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
 import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
 import { isResourceControlDiscardChoice } from "../discard-choice-selection";
@@ -42,6 +43,21 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
+  const startVirusDecision=selectiveVirusStartAction(context.input);
+  if(startVirusDecision) return {
+    actionId:startVirusDecision.action.actionId,
+    reasonCode:startVirusDecision.reason,
+    origin: {
+      rootPlanInstanceId:"rules",
+      leafPlanInstanceId:"rules.window_resolution",
+      side:"corp",
+      windowKind:"automatic_resolution",
+      windowId:`${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+      stateVersion:context.input.playerView.stateVersion,
+      timingPoint:context.input.playerView.timingPoint,
+    },
+  };
+
   const protectionChoice = context.input.playerView.pendingChoice;
   if (
     protectionChoice &&

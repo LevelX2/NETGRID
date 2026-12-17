@@ -1,3 +1,4 @@
+import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
 import { corpIceProtectionAndRecoverySignals } from "./installed-ice-trash-protection";
 import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
@@ -302,6 +303,11 @@ export function buildCorpDefenseNeeds({
       }),
       ...corpSysopRootSupportSignals(input, candidates),
       ...corpMulticompileChoiceSignal(input, candidates),
+      ...candidates.flatMap(candidate=>{
+        const signal=selectiveVirusRemovalPlan(input,candidate);
+        return signal?[signal]:[];
+      }),
+
       ...candidates.flatMap(candidate => {
         const deployment = corpPaidMulticompileSignal(input, candidate);
         return deployment ? [deployment] : [];

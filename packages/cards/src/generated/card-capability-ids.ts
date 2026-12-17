@@ -1296,4 +1296,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1054, "automatic_tag_avoidance_corp_buythrough"],
   [1054, "connection_and_tap_net_prevention"],
   [1070, "temporarily_derez_rezzed_ice_by_title"],
+  [1031, "corp_select_individual_virus_counters_to_remove"],
 ];

@@ -1,3 +1,4 @@
+import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
 import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
 import { hostedOperationChronicle } from "./chronicle-hosted-operations";
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
@@ -1034,6 +1035,7 @@ export function formatSemanticChronicleEvent(
     context,
   );
   if (installedIceProtection) result.title = installedIceProtection;
+  const virusRemovalTitle=selectiveVirusRemovalChronicle(event,context);
   const recallTitle = runnerTitleRecallChronicle(event, context);
   if (recallTitle) result.title = recallTitle;
   const countertrace = paidBreakCountertraceChronicle(event, context);
@@ -1088,6 +1090,12 @@ export function formatSemanticChronicleEvent(
         }) ?? [];
     if (blocked.length)
       supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
+  }
+  if (virusRemovalTitle) {
+    supplemented.title =
+      actionType === "resolve_choice" && Number(payload.selectiveVirusRemovalCount)>0
+        ? `${virusRemovalTitle} ${supplemented.title}`
+        : virusRemovalTitle;
   }
   return chronicleTurnNarration(supplemented, side, context, translate);
 }

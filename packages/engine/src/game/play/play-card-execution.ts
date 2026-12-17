@@ -1,3 +1,4 @@
+import { validateSelectiveVirusRemovalPlay } from "./corp-selective-virus-removal";
 import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
 import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
 import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
@@ -289,11 +290,14 @@ function executePlayOperationAction(
     "Die Operation hat keine gueltigen Credit-Kosten.",
   );
   const surcharge = assertCorpOperationSurchargeOffer(host.state, legalAction);
+  let waivePlayClick = false;
 
   {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
     const definition = definitionFor(host.state, cardId);
-    if (!host.operations.canPlayCorpOperation(definition))
+    waivePlayClick =
+      validateSelectiveVirusRemovalPlay(host.state, legalAction, definition, surcharge.amount) === "turn_start";
+    if (!waivePlayClick && !host.operations.canPlayCorpOperation(definition))
       throw new Error(
         "Diese Operation ist im aktuellen Zustand nicht spielbar.",
       );
@@ -350,7 +354,8 @@ function executePlayOperationAction(
     throw new Error(
       "Die Operation benötigt ausreichend nicht zweckgebundene Credits.",
     );
-  spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
+  if (!waivePlayClick)
+    spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
   host.payment.spendCredits("corp", operationCreditCost);
   if (legalAction.payload?.cardId) {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;

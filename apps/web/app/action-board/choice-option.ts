@@ -139,6 +139,18 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "local_install_then_die_advance":
       return actionPresentationText(locale, option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass");
+    case "selective_virus_counter_removal": {
+      const location=metadata?.targetServerId
+        ? localizedServerDisplayLabel(metadata.targetServerId,normalizedLocale)
+        : cardTitle ?? (metadata?.targetTitle==="Korp"
+          ? actionPresentationText(locale,"choiceNegotiationLocationCorp")
+          : metadata?.targetTitle ?? actionPresentationText(locale,"choiceNegotiationLocationCorp"));
+      const target=metadata?.targetIcePosition===undefined ? location :
+        actionPresentationText(locale,"choiceSelectiveVirusIceLocation",{location,position:metadata.targetIcePosition});
+      const kind=metadata?.optionKind;
+      const name=kind && kind!=="virus" ? kind.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()) : "";
+      return actionPresentationText(locale,"choiceSelectiveVirusCounter",{location:target,number:metadata?.amount??1,name});
+    }
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choiceDamageControlVirus", {
         location:

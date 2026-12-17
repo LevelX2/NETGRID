@@ -1,3 +1,5 @@
+import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
+import { selectiveVirusMarkers } from "../corp/defense/selective-virus-removal";
 import {
   SCORED_AGENDA_HOST_OPERATIONS,
   boundScoredAgendaOperationHostingChoices,
@@ -599,6 +601,10 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (choice.source===SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side==="corp")
+    return validatedChoiceSelection(input,action,choice,selectableOptions,
+      selectiveVirusMarkers(input,selectableOptions,choice.maxSelections),"corp_selective_virus_removal");
+
   if (choice.source === "runner_start.ordered_program_upkeep") {
     const option = chooseOrderedProgramUpkeep(input, selectableOptions);
     if (!option)

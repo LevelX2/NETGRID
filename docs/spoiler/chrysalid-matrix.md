@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 60 registriert · 14 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 61 registriert · 13 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 34 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 35 von 37 Karten registriert
 
 ### Agenda
 
@@ -346,7 +346,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C031 · Medienbereinigung auf die Schnelle / Quick and Dirty Media Wipe
 
-**Operation** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**Operation** · Spielkosten 0 · Uncommon · [ID 1031](../../packages/cards/src/specs/chrysalid-matrix/cm_c031_quick-and-dirty-media-wipe.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** Entferne bis zu zwei Virus-Counter. Du darfst [6] zahlen, um diese Karte zu Beginn deines Zuges zu spielen, ohne dafür eine Aktion auszugeben.
 

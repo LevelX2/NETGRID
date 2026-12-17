@@ -83,6 +83,8 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.selectiveVirusRemovalMode === "turn_start")
+    return actionPresentationText(locale,"actionSelectiveVirusAtTurnStart");
   if (action.payload?.runnerTitleRecall === true) {
     const { runnerTitleRecallTargetDefinitionId, runnerTitleRecallCopyCount } = action.payload;
     const target = publicCardTitle(

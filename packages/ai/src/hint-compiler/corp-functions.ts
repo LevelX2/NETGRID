@@ -191,6 +191,9 @@ export function corpFunctions(
         "damage.payoff",
       );
       break;
+    case "selective_virus_counter_removal":
+      add("virus.corp_counter_prevention");
+      break;
     case "return_installed_runner_title_copies":
     case "grant_runner_cyber_psychosis":
       add("tag.payoff", "risk.requires_tagged_runner");
