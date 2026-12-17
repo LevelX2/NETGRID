@@ -298,6 +298,8 @@ export type RunFlowHost = {
       state: GameState,
       cardId: CardInstanceId,
       legalAction?: LegalAction,
+      visibility?: "preserve" | "overwrite",
+      attribution?: "direct" | "rule",
     ) => void;
     trashRunnerInstalledCardToHeap: (
       state: GameState,
