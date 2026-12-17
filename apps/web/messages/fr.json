@@ -3057,6 +3057,8 @@
       "iceTrashProtectionPrevented": "{source} a payé {credits} crédits et empêché la destruction de {target}.",
       "iceTrashProtectionTrashed": "La Corpo a laissé {cause} détruire {target}.",
       "iceTrashProtectionRezzedThenTrashed": "{source} activée pour {credits} crédits. {cause} a détruit {target}.",
+      "runnerTitleRecallResolved": "{source} : {count} exemplaires de {target} renvoyés dans la main du Runner. {total} crédits payés, dont {additional} pour les exemplaires.",
+      "runnerTitleRecallNone": "{source} : un seul exemplaire installé de {target} reste en jeu. {total} crédits payés, dont {additional} pour les exemplaires.",
       "installedArchivesRecoveryOpen": "{source} : {actions} action et {credits} crédit payés pour chercher dans les Archives.",
       "installedArchivesRecoveryResolved": "{source} : {target} révélée et déplacée des Archives vers le QG.",
       "temporaryIceTrashTarget": "Glace rencontrée · {card}",

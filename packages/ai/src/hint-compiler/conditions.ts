@@ -46,6 +46,11 @@ export function deriveConditions(
     conditions.push({ kind: "requires_corp_scored_asset_agenda_last_turn" });
   if (engine.lifecycle?.start_of_runner_turn !== undefined)
     conditions.push({ kind: "requires_start_of_turn" });
+  if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+    conditions.push(
+      { kind: "requires_multiple_runner_tags" },
+      { kind: "requires_runner_attempted_multiple_runs_this_game" },
+    );
   if (engine.scoredAgenda !== undefined)
     conditions.push(
       { kind: "requires_score_window" },

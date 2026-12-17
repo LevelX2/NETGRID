@@ -9,7 +9,7 @@ import { definitionFor, mustServer } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
 import { credits, spendClick, spendCredits } from "../state/economy-mutation";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import { hostedCardsOn, removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import {
   addRunnerTagsWithPrevention,
@@ -43,6 +43,7 @@ import {
 import {
   canPlayPrintedCostOnPlayImplementation,
   executeOnPlayCardImplementationAbility,
+  executeCardImplementationLifecycleEffects,
 } from "../../ability-engine/card-implementation-runtime";
 import type { RuntimeDeps } from "./runtime-shared";
 
@@ -208,6 +209,29 @@ export function createPlayBoardRuntimeHosts(
       zones: {
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId),
+        returnRunnerTitleCopies: (cardIds, legalAction) => {
+          const selected = new Set(cardIds);
+          const completed = new Set<string>();
+          function returnOne(cardId: string): void {
+            if (completed.has(cardId)) return;
+            for (const hostedId of hostedCardsOn(state, cardId)) {
+              if (selected.has(hostedId)) returnOne(hostedId);
+              else deps.trashRunnerInstalledCardToHeap(state, hostedId, legalAction, "corp");
+            }
+            executeCardImplementationLifecycleEffects(
+              deps.cardImplementationRuntimeDeps,
+              state,
+              legalAction,
+              definitionFor(state, cardId),
+              cardId,
+              "on_leave_play",
+            );
+            deps.returnRunnerInstalledCardToGrip(state, cardId);
+            completed.add(cardId);
+          }
+          for (const id of cardIds) returnOne(id);
+          return cardIds.filter((id) => state.runner.grip.includes(id)).length;
+        },
       },
       damage: {
         resolveDamageOperation: (

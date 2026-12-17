@@ -83,6 +83,16 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerTitleRecall === true) {
+    const { runnerTitleRecallTargetDefinitionId, runnerTitleRecallCopyCount } = action.payload;
+    const target = publicCardTitle(
+      typeof runnerTitleRecallTargetDefinitionId === "number" ? runnerTitleRecallTargetDefinitionId : undefined,
+      cardPresentationsById,
+      locale,
+    );
+    if (target && typeof runnerTitleRecallCopyCount === "number")
+      return actionPresentationText(locale, "actionRunnerTitleRecall", { target, count: runnerTitleRecallCopyCount });
+  }
   if (action.payload?.installedArchivesRecovery === true)
     return actionPresentationText(
       locale,

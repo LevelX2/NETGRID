@@ -357,6 +357,8 @@ export function deriveRoles(
       )
     )
       roles.add("run_support");
+    if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+      roles.add("tag_punishment_operation");
     if (
       engine.corpUtility?.kind ===
       "runner_memory_limit_modifier_until_end_of_turn"

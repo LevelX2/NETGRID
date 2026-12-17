@@ -3057,6 +3057,8 @@
       "iceTrashProtectionPrevented": "{source} paid {credits} credits and prevented the trash of {target}.",
       "iceTrashProtectionTrashed": "Corp allowed {cause} to trash {target}.",
       "iceTrashProtectionRezzedThenTrashed": "{source} rezzed for {credits} credits. {cause} trashed {target}.",
+      "runnerTitleRecallResolved": "{source}: returned {count} copies of {target} to the Runner’s hand. Paid {total} credits, including {additional} for the copies.",
+      "runnerTitleRecallNone": "{source}: {target} has one installed copy and stays in play. Paid {total} credits, {additional} for copies.",
       "installedArchivesRecoveryOpen": "{source}: paid {actions} action and {credits} credits to search Archives.",
       "installedArchivesRecoveryResolved": "{source}: revealed {target} and moved it from Archives to HQ.",
       "temporaryIceTrashTarget": "Encountered ICE · {card}",

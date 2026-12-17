@@ -114,6 +114,15 @@ export function deriveHintEffects(
       },
     );
   }
+  if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+    countertraceEffects.push({
+      kind: "return_installed_cards_to_grip",
+      scope: "runner",
+      timing: "action",
+      amountKind: "dynamic",
+      target: "all_installed_copies_of_one_eligible_title_if_multiple",
+      resource: "cards",
+    });
   if (usesClosedExtendedMechanicalProfile(entry))
     return [...countertraceEffects, ...deriveClosedExtendedHintEffects(entry)];
   const effects: NonNullable<AiCardHint["effects"]> = countertraceEffects;

@@ -762,6 +762,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceInstalledIceTrashPrevent:
     "Prevent trash of {target} with {source} ({location}, {credits})",
   actionRecoverIceFromArchives: "Recover ICE from Archives",
+  actionRunnerTitleRecall: "Recall {target} ({count})",
   actionRecoverUpgradeFromArchives: "Recover an upgrade from Archives",
   choiceTemporaryEncounterIce: "Encountered ICE · {card}",
   choicePromptPaidBreakCountertrace:
@@ -1696,6 +1697,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceInstalledIceTrashPrevent:
     "Trash von {target} mit {source} verhindern ({location}, {credits})",
   actionRecoverIceFromArchives: "ICE aus dem Archiv ins HQ nehmen",
+  actionRunnerTitleRecall: "{target} zurückrufen ({count})",
   actionRecoverUpgradeFromArchives: "Upgrade aus dem Archiv ins HQ nehmen",
   choiceTemporaryEncounterIce: "Begegnetes ICE · {card}",
   choicePromptPaidBreakCountertrace:
@@ -2651,6 +2653,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceInstalledIceTrashPrevent:
     "Empêcher la destruction de {target} avec {source} ({location}, {credits})",
   actionRecoverIceFromArchives: "Récupérer une glace des Archives",
+  actionRunnerTitleRecall: "Rappeler {target} ({count})",
   actionRecoverUpgradeFromArchives: "Récupérer une extension des Archives",
   choiceTemporaryEncounterIce: "Glace rencontrée · {card}",
   choicePromptPaidBreakCountertrace:

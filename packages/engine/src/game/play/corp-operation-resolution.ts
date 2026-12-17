@@ -22,6 +22,11 @@ import {
   runnerPublicZoneDisruptionActions,
   runnerPublicZoneDisruptionTargets,
 } from "./corp-operation-runner-public-zones";
+import {
+  canPlayRunnerTitleRecall,
+  resolveRunnerTitleRecall,
+  runnerTitleRecallActions,
+} from "./corp-operation-runner-title-recall";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
 import {
   innermostHqIcePlacementTargets,
@@ -157,6 +162,7 @@ export type CorpOperationResolutionHost = {
   };
   zones: {
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
+    returnRunnerTitleCopies?: (cardIds: readonly CardInstanceId[], action: LegalAction) => number;
   };
   damage: {
     resolveDamageOperation: (
@@ -340,6 +346,8 @@ export function canPlayCorpUtilityOperation(
   switch (utility.kind) {
     case "swap_two_installed_ice_then_optional_rez":
       return installedIceSwapTargets(host.state).length >= utility.targets;
+    case "return_installed_runner_title_copies":
+      return canPlayRunnerTitleRecall(host.state, _definition, utility);
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
@@ -444,6 +452,11 @@ export function resolveCorpUtilityOperation(
         sourceCardIdFromAction(legalAction),
         definition.id,
       );
+      return;
+    case "return_installed_runner_title_copies":
+      if (!host.zones.returnRunnerTitleCopies)
+        throw Error("runner_title_recall_host_missing");
+      resolveRunnerTitleRecall(host.state, definition, legalAction, utility, host.zones.returnRunnerTitleCopies);
       return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
@@ -912,6 +925,8 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "return_installed_runner_title_copies")
+    return runnerTitleRecallActions(host.state, cardId, definition, utility);
   if (
     utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
   )

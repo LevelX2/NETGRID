@@ -3057,6 +3057,8 @@
       "iceTrashProtectionPrevented": "{source} verhinderte für {credits} Credits den Trash von {target}.",
       "iceTrashProtectionTrashed": "Die Korp ließ zu, dass {cause} {target} trashte.",
       "iceTrashProtectionRezzedThenTrashed": "{source} für {credits} Credits gerezzt. {cause} trashte {target}.",
+      "runnerTitleRecallResolved": "{source}: {count} Kopien von {target} auf die Runner-Hand zurückgegeben. {total} Credits bezahlt, davon {additional} für die Kopien.",
+      "runnerTitleRecallNone": "{source}: {target} hat nur eine installierte Kopie und bleibt im Spiel. {total} Credits bezahlt, {additional} für Kopien.",
       "installedArchivesRecoveryOpen": "{source}: {actions} Aktion und {credits} Credit für die Suche im Archiv bezahlt.",
       "installedArchivesRecoveryResolved": "{source}: {target} gezeigt und aus dem Archiv ins HQ genommen.",
       "temporaryIceTrashTarget": "Begegnetes ICE · {card}",

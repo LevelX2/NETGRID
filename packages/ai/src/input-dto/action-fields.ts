@@ -5,6 +5,11 @@ import { ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS } from "@netgrid/shared";
 export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "installedArchivesRecovery",
   "installedArchivesRecoveryTargetType",
+  "runnerTitleRecall",
+  "runnerTitleRecallTargetDefinitionId",
+  "runnerTitleRecallCopyCount",
+  "runnerTitleRecallCredits",
+  "runnerTitleRecallRuns",
   "cardImplementationRunBaseStrengthZeroSubtype",
   "runnerPileShuffleTarget",
   "runnerPileShufflePrivateTop",
