@@ -23,6 +23,7 @@ it("selects an exact publicly payable removal natively and can replay the zero a
   expect(action.type).toBe("resolve_choice");
   const selected = ai.selectedChoices?.selectedOptionIds[0];
   const spent = Number(selected?.replace("amount_", ""));
+  expect(spent).toBe(3);
   const actual = apply(f.opened, action, ai.selectedChoices);
   expect(actual.corp.badPublicity).toBe(f.state.corp.badPublicity - spent);
   expect(actual.runner.credits).toBe(f.state.runner.credits + 3 * spent);
