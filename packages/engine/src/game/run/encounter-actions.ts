@@ -1,3 +1,8 @@
+import { quotePreventedPaidBreakRetry } from "../../ability-engine/break-subroutine-cost-modifiers";
+import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
+import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
+import { visibleRezzedIceKeywordChoices } from "./visible-rezzed-ice-keyword-choice";
+import { passedIceSubtypeConversionActions } from "./passed-ice-subtype-conversion";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
@@ -120,6 +125,7 @@ export type RunnerEncounterActionHost = {
       subroutineCount?: number,
       breakerId?: CardInstanceId,
       subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
+      subroutineIndexes?: readonly number[],
     ) => BreakSubroutineCostBreakdown;
   };
   callbacks: {
@@ -190,21 +196,31 @@ export function buildRunnerEncounterActions(
   const actions: LegalAction[] = [];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...strengthBoundBypassActions(host.state));
+  actions.push(...hiddenSubroutinePreventionActions(host.state));
   for (const id of host.state.runner.rig.resources) {
     const license = licenseEncounterBreakFacts(host.state, id);
-    if (!license) continue;
+    if (
+      !license ||
+      host.payment.availableRunnerRunCredits() < license.retryCredits
+    )
+      continue;
     actions.push(
       host.actions.buildLegalAction(
         "trigger_ability",
-        "Alle Subroutinen brechen, auf die nächste Aktion verzichten",
+        license.retryCredits > 0
+          ? `Alle Subroutinen brechen, ${license.retryCredits} Credits zahlen, auf die nächste Aktion verzichten`
+          : "Alle Subroutinen brechen, auf die nächste Aktion verzichten",
         id,
-        [],
+        license.retryCredits > 0 ? [{ credits: license.retryCredits }] : [],
         {
           cardId: id,
           runnerAbility: "license_break_encounter",
           targetIceId: license.targetIceId,
           licenseBreakIndexes: license.indexes.join(","),
           licenseActionDebtCost: license.debt,
+          ...(license.retryCredits
+            ? { paidBreakRetryCredits: license.retryCredits }
+            : {}),
         },
       ),
     );
@@ -248,6 +264,8 @@ export function buildRunnerEncounterActions(
         );
       }
     }
+    if (subtypeChange?.timing === "runner_main_or_encounter")
+      actions.push(...visibleRezzedIceKeywordChoices(host.state, breakerId));
     const breakerStrength = runnerCurrentEncounterBreakerStrength(
       host,
       breakerId,
@@ -409,6 +427,7 @@ export function buildRunnerEncounterActions(
             1,
             breakerId,
             [subroutine.type],
+            [index],
           );
           if (
             host.payment.availableRunnerRunCredits(breakerId) <
@@ -417,6 +436,7 @@ export function buildRunnerEncounterActions(
             return;
           if (
             !subroutineIsUnavailable(run, index) &&
+            !breakRestrictedByRunnerResources(host.state, subroutine) &&
             !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
           ) {
             const subroutineLabel =
@@ -805,15 +825,23 @@ function nextSentryFreeBreakActions(
   return subroutines.flatMap((subroutine, index) => {
     if (
       subroutineIsUnavailable(run, index) ||
+      breakRestrictedByRunnerResources(host.state, subroutine) ||
       trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
     )
       return [];
+    const retry = quotePreventedPaidBreakRetry(host.state, encounteredIceId, [
+      index,
+    ]);
+    const credits = retry?.amount ?? 0;
+    if (credits > host.payment.availableRunnerRunCredits(breakerId)) return [];
     return [
       host.actions.buildLegalAction(
         "break_subroutine",
-        `${breakerTitle}: nächste Sentry-Subroutine kostenlos brechen`,
+        credits > 0
+          ? `${breakerTitle}: Sentry-Subroutine für ${credits} Credits erneut brechen`
+          : `${breakerTitle}: nächste Sentry-Subroutine kostenlos brechen`,
         breakerId,
-        [{ credits: 0 }],
+        [{ credits }],
         {
           breakerId,
           iceId: encounteredIceId,
@@ -822,6 +850,7 @@ function nextSentryFreeBreakActions(
           targetIceDefinitionId: iceDefinition.id,
           targetIceTitle: iceDefinition.title,
           nextSentryFreeBreak: true,
+          ...(retry ? { paidBreakRetryCredits: credits } : {}),
           ...icebreakerAbilityBindingPayload(sourceAbility, breakerId),
         },
         host.actions.abilityMetadata(
@@ -843,6 +872,7 @@ export function buildRunnerMovementActions(
       handled: true,
       legalActions: postPassPayOrEndRunActions(host, run),
     };
+  const subtypeConversions = passedIceSubtypeConversionActions(host.state);
   if (
     run.jackOutLockedUntilEncounterEnds ||
     run.nextEncounterJackOutLock ||
@@ -851,6 +881,7 @@ export function buildRunnerMovementActions(
     return {
       handled: true,
       legalActions: [
+        ...subtypeConversions,
         host.actions.buildLegalAction(
           "continue_run",
           "Run fortsetzen",
@@ -859,7 +890,7 @@ export function buildRunnerMovementActions(
       ],
     };
   }
-  const actions: LegalAction[] = [];
+  const actions: LegalAction[] = [...subtypeConversions];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...host.callbacks.postPassSpecialWindowActions());
   actions.push(...buildRevealedStackProgramInstallRunActions(host, run));
@@ -909,16 +940,17 @@ function multiBreakSubroutineActions(
   breakAbility: RuntimeIcebreakerAbility,
 ): LegalAction[] {
   const run = host.run.currentRun();
+  const iceSubtypes = host.cards.effectiveSubtypesForCard(
+    encounteredIceId,
+    iceDefinition,
+  );
   const eligibleIndexes = subroutines
     .map((subroutine, index) => ({ subroutine, index }))
     .filter(
       ({ subroutine, index }) =>
-        breakAbilityMatchesSubroutine(
-          breakAbility,
-          subroutine,
-          iceDefinition.subtypes,
-        ) &&
+        breakAbilityMatchesSubroutine(breakAbility, subroutine, iceSubtypes) &&
         !subroutineIsUnavailable(run, index) &&
+        !breakRestrictedByRunnerResources(host.state, subroutine) &&
         !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),
     )
     .map(({ index }) => index);
@@ -929,6 +961,7 @@ function multiBreakSubroutineActions(
       eligibleIndexes.length,
       breakerId,
       eligibleIndexes.map((index) => subroutines[index]!.type),
+      eligibleIndexes,
     );
     if (host.payment.availableRunnerRunCredits(breakerId) < breakCost.totalCost)
       return [];
@@ -1005,6 +1038,7 @@ function multiBreakSubroutineActions(
           subroutineIndexes.length,
           breakerId,
           subroutineIndexes.map((index) => subroutines[index]!.type),
+          subroutineIndexes,
         );
         if (
           host.payment.availableRunnerRunCredits(breakerId) <

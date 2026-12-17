@@ -142,6 +142,8 @@ export type CorpScoreProtectionAssessmentInput = Readonly<{
   serverIce: readonly CorpScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   runnerRig: readonly VisibleCard[];
+  /** Bound general post-payment credits for a single paid encounter stop. */
+  corpEncounterCredits?: number;
   runnerDeckCount?: number;
   /**
    * Public, engine-derived delayed-install cards. A Corp-side projection may
@@ -385,6 +387,7 @@ type SupportedIce = Readonly<{
   effectiveStrength: number;
   effectiveSubtypes: readonly string[];
   additionalBreakCostPerSubroutine: number;
+  encounterPassProbability?: Rational;
   modalPressure?: Readonly<
     {
       printed: VisibleEffectiveSubroutine;
@@ -616,7 +619,10 @@ export function assessCorpScoreProtection(
   );
   const supportedIce: SupportedIce[] = [];
   for (const card of activeIce) {
-    const readResult = readSupportedIce(card);
+    const readResult = readSupportedIce(
+      card,
+      activeIce.length === 1 ? input.corpEncounterCredits : undefined,
+    );
     if (readResult.knowledge === "unknown") {
       return unknownAssessment(
         input.maximumRunnerAccessSuccessProbability,
@@ -756,7 +762,11 @@ export function assessCorpScoreProtection(
       ],
     );
   }
-  let passProbability = ONE;
+  let passProbability = supportedIce.reduce(
+    (probability, ice) =>
+      multiplyRational(probability, ice.encounterPassProbability ?? ONE),
+    ONE,
+  );
   for (const source of input.serverRoot ?? []) {
     if (!source.rezzed) continue;
     const quote = visibleFortPassProtection(source);
@@ -834,7 +844,10 @@ export function assessCorpScoreProtection(
   };
 }
 
-function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
+function readSupportedIce(
+  card: CorpScoreProtectionIceInput,
+  corpEncounterCredits?: number,
+): IceReadResult {
   if (!card.known || !card.definitionId || !validIdentifier(card.instanceId)) {
     return { knowledge: "unknown", reason: "unknown_rezzed_ice" };
   }
@@ -859,16 +872,55 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
   if (!quote && !matchesStaticCatalogIceFacts(card, definition)) {
     return { knowledge: "unknown", reason: "unknown_rezzed_ice" };
   }
-  if ((quote?.conditionalEncounterEffects?.length ?? 0) > 0) {
-    return {
-      knowledge: "unknown",
-      reason: "unsupported_access_relevant_ice_effect",
-    };
+  const effects = quote?.conditionalEncounterEffects ?? [];
+  let encounterPassProbability: Rational | undefined;
+  if (effects.length > 0) {
+    if (effects.some((effect) => effect.kind !== "random_encounter_run_end"))
+      return {
+        knowledge: "unknown",
+        reason: "unsupported_access_relevant_ice_effect",
+      };
+    encounterPassProbability = ONE;
+    for (const effect of effects) {
+      if (
+        effect.kind !== "random_encounter_run_end" ||
+        effect.dieFaces !== 6 ||
+        !positiveSafeInteger(effect.endingFaceCount) ||
+        effect.endingFaceCount > effect.dieFaces ||
+        !positiveSafeInteger(effect.diceCount) ||
+        effect.diceCount > 64
+      )
+        return { knowledge: "unknown", reason: "invalid_effective_run_quote" };
+      encounterPassProbability = multiplyRational(
+        encounterPassProbability,
+        powerRational(
+          normalizeRational(
+            BigInt(effect.dieFaces - effect.endingFaceCount),
+            BigInt(effect.dieFaces),
+          ),
+          effect.diceCount,
+        ),
+      );
+    }
   }
   const subroutines: readonly (
     | CardPlanningSubroutine
     | VisibleEffectiveSubroutine
   )[] = quote?.subroutines ?? definition.subroutines ?? [];
+  const paidStop = subroutines.find(
+    (subroutine) => subroutine.type === "corp_pay_to_end_run",
+  );
+  if (
+    paidStop &&
+    (subroutines.length !== 1 ||
+      !positiveSafeInteger(paidStop.amount) ||
+      !nonNegativeSafeInteger(corpEncounterCredits))
+  )
+    return {
+      knowledge: "unknown",
+      reason: "unsupported_access_relevant_ice_effect",
+    };
+  const fundedPaidStop = paidStop && corpEncounterCredits! >= paidStop.amount!;
   const modal = subroutines.filter(
     (subroutine) => subroutine.type === "choose_mode",
   );
@@ -900,6 +952,7 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
     subroutine: CardPlanningSubroutine | VisibleEffectiveSubroutine,
   ) =>
     isHardEndTheRunSubroutine(subroutine) ||
+    (fundedPaidStop === true && subroutine === paidStop) ||
     (subroutine.type === "initiate_trace" &&
       subroutine.id === card.certifiedZeroBidTraceStopId);
   const engine = planningCardByDefinitionId(card.definitionId)?.engine;
@@ -921,12 +974,16 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       subroutines.length ||
     subroutines.some(
       (subroutine) =>
-        !isAccessStop(subroutine) && !supportedSubroutine(subroutine),
+        subroutine !== paidStop &&
+        !isAccessStop(subroutine) &&
+        !supportedSubroutine(subroutine),
     ) ||
     // Empty maintained/dynamic Engine packets contain no current ETR.
     // Keep other catalog/profile contradictions explicitly unknown.
     (!(card.maintenance === true && quote?.subroutines.length === 0) &&
       !emptyDynamicPacket &&
+      !encounterPassProbability &&
+      !paidStop &&
       catalogMechanicsContradictDirectSubroutines(
         definition.mechanics,
         subroutines,
@@ -951,6 +1008,7 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       effectiveSubtypes: card.subtypes!,
       additionalBreakCostPerSubroutine:
         quote?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+      ...(encounterPassProbability ? { encounterPassProbability } : {}),
       ...(family &&
       !(
         family.family === "action_loss_or_end_run" &&
@@ -1781,6 +1839,10 @@ function validSubtype(value: unknown): value is string {
 
 function validIdentifier(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
+}
+
+function positiveSafeInteger(value: unknown): value is number {
+  return nonNegativeSafeInteger(value) && value > 0;
 }
 
 function nonNegativeSafeInteger(value: unknown): value is number {

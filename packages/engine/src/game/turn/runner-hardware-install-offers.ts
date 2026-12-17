@@ -1,3 +1,4 @@
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -17,6 +18,8 @@ import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabili
 import type { RunnerProgramInstallOfferHost } from "./runner-program-install-offers";
 import type { buildRunnerHardwareInstallAction } from "./runner-install-actions";
 import type { buildRunnerAgendaPointInstallAction } from "./runner-install-context-actions";
+
+import { deckHostHasRoom, isDeckDefinitionId, runnerDeckHostIds } from "../../mechanics/runner-deck-host-state";
 
 type RunnerHardwareInstallOfferHost = Pick<
   RunnerProgramInstallOfferHost,
@@ -45,7 +48,7 @@ export function buildRunnerGripHardwareInstallActions(
   host: RunnerHardwareInstallOfferHost,
   id: CardInstanceId,
   spendAction: boolean,
-  from: "grip" | "reserve_trade" = "grip",
+  from: "grip" | "reserve_trade" | "heap_top" = "grip",
   hardwareBundleDiscount = 0,
 ): LegalAction[] {
   const { state } = host;
@@ -62,7 +65,9 @@ export function buildRunnerGripHardwareInstallActions(
     card.controller !== "runner" ||
     (from === "reserve_trade"
       ? spendAction || !reserveTradeInstallReady(state, id)
-      : card.zone.zone !== "grip" || !state.runner.grip.includes(id))
+      : from === "heap_top"
+        ? !spendAction || runnerHeapTopPlayBinding(state)?.cardId !== id
+        : card.zone.zone !== "grip" || !state.runner.grip.includes(id))
   )
     return [];
   const definition = host.cards.definitionFor(state, id);
@@ -110,11 +115,12 @@ export function buildRunnerGripHardwareInstallActions(
     action.actionId += ":hardware_bundle_discount";
     action.payload = { ...action.payload, hardwareBundleUseDiscount: true };
   }
-  return expandRunnerDeckInstallPaymentActions(
-    state,
-    action,
-    definition,
-    price,
-    normalCreditCapacity,
-  );
+  const alternatives = expandRunnerDeckInstallPaymentActions(state, action, definition, price, normalCreditCapacity);
+  const deckHosts = isDeckDefinitionId(definition.id) ? runnerDeckHostIds(state) : [];
+  if (!deckHosts.length) return alternatives;
+  return deckHosts.filter((id) => deckHostHasRoom(state, id)).flatMap((deckHostId) => alternatives.map((candidate) => ({
+    ...candidate,
+    actionId: `${candidate.actionId}:deck_host:${deckHostId}`,
+    payload: { ...candidate.payload, deckHostId, deckHostTargetDefinitionId: host.cards.definitionFor(state, deckHostId).id },
+  })));
 }

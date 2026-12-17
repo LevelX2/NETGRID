@@ -65,7 +65,7 @@ import {
 } from "../install/runner-program-install-memory";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
-type SearchInstallCost = "normal" | "free";
+type SearchInstallCost = "normal" | "free" | "two_reserved_credits";
 type SearchInstallSourceZone = "heap" | "stack";
 
 export type HiddenZoneSearchChoiceHandlerHost = {
@@ -306,6 +306,40 @@ export function handleSearchStackInstallChoice(
     throw new Error("Die CardImplementation-Install-Choice ist ungueltig.");
   const cardId = selection.selectedCardId;
   const definition = host.cards.definitionFor(cardId);
+  const reserved = selection.installCost === "two_reserved_credits";
+  if (
+    reserved &&
+    !host.install.canInstallRunnerProgramFromZone(
+      cardId,
+      "stack",
+      selection.installCost,
+    )
+  ) {
+    host.shuffleRunnerStack([41, choice.stateVersion]);
+    host.legalAction.payload = {
+      ...host.legalAction.payload,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: "p3_38_search_stack_install",
+      searchedZone: "runner_stack",
+      sourceDefinitionId: selection.sourceDefinitionId,
+      selectedCount: 1,
+      installed: false,
+      shufflePerformed: true,
+      shuffled: true,
+      runnerRecombinedSourceDefinitionId: selection.sourceDefinitionId,
+      runnerRecombinedInstallResolved: true,
+      runnerRecombinedInstalled: false,
+      runnerRecombinedReserveSpent: 0,
+      runnerRecombinedReserveReturned: 2,
+    };
+    return {
+      handled: true,
+      stateChanged: true,
+      deletePendingChoice: true,
+      resolvedPayload: host.legalAction.payload as HiddenZonePayload,
+      shufflePerformed: true,
+    };
+  }
   const deferred = deferHiddenSearchProgramInstallForMemory(host, cardId);
   if (deferred) return deferred;
   const installed = host.install.installRunnerProgramFromZoneWithoutClick(
@@ -328,6 +362,13 @@ export function handleSearchStackInstallChoice(
     publicRevealDefinitionId: definition.id,
     installed: true,
     installedProgramCount: 1,
+    ...(reserved
+      ? {
+          runnerRecombinedSourceDefinitionId: selection.sourceDefinitionId,
+          runnerRecombinedInstallResolved: true,
+          runnerRecombinedInstalled: true,
+        }
+      : {}),
     searchDestination: "runner_rig",
     shufflePerformed: true,
     shuffled: true,

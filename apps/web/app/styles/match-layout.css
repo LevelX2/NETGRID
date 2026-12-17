@@ -3,6 +3,35 @@
   color: var(--match-strip-text);
 }
 
+.activeMatchChrome > .topbar[hidden] {
+  display: none;
+}
+
+.matchStatusRow {
+  display: flex;
+  flex: 0 0 28px;
+  background: var(--panel);
+}
+
+.matchStatusRow > :is(.playerBar, .matchResourceStrip) {
+  min-width: 0;
+}
+
+.matchTopbarToggle {
+  flex: 0 0 28px;
+}
+
+/* Without a second bar, share the open header's row. */
+.activeMatchChrome:has(> .matchStatusRow.inlineToggle) {
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+.activeMatchChrome:has(> .matchStatusRow.inlineToggle) > .topbar {
+  flex: 1;
+  min-width: 0;
+}
+
 .matchResourceStrip {
   display: none;
   box-sizing: border-box;
@@ -177,6 +206,51 @@
   background: var(--board-runner-zone-bg);
 }
 
+.section:is(.cardPreviewPanel, .chroniclePanel) {
+  padding: 0 8px 6px;
+}
+
+.section:is(.cardPreviewPanel, .chroniclePanel).collapsed {
+  padding-bottom: 0;
+}
+
+.railToggle,
+.matchTopbarToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  background: var(--panel-soft);
+  cursor: pointer;
+}
+
+.railToggle {
+  flex: none;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  height: 16px;
+}
+
+.railToggle[aria-expanded="true"] {
+  margin-bottom: 4px;
+}
+
+:is(.railToggle, .matchTopbarToggle):is(:hover, :focus-visible) {
+  background: var(--line);
+  color: var(--text);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .railToggle,
+  .matchTopbarToggle {
+    min-height: 28px;
+  }
+}
+
 .sidePanel,
 .rightRail {
   position: sticky;
@@ -227,9 +301,6 @@
     flex-direction: column;
     min-height: 0;
     flex: 1 1 auto;
-  }
-  .activeMatch .rightRail .chroniclePanel .sectionTitleLine {
-    flex: none;
   }
   .activeMatch .rightRail .chronicleList {
     min-height: 0;

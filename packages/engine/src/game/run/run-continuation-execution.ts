@@ -1,3 +1,6 @@
+import { startAccessedIceInstallation } from "../access/accessed-ice-installation";
+import { openCorpPaidRunSubroutine } from "./corp-paid-run-subroutine";
+import { openPrintedFortAdvance } from "./printed-fort-advance";
 import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
 import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -106,12 +109,14 @@ export type RunContinuationExecutionHost = {
 export function continueRun(
   host: RunContinuationExecutionHost,
   legalAction?: LegalAction,
+  resumePrintedCorpChoice = false,
 ): void {
   assertRequiredHostGroups(host);
   const { state } = host;
   const run = mustRun(state);
   if (
     legalAction?.side === "corp" &&
+    !resumePrintedCorpChoice &&
     state.timingPoint === "run.encounter_ice"
   ) {
     if (
@@ -131,6 +136,7 @@ export function continueRun(
   }
   if (run.phase !== "encounter_ice" || !run.encounteredIceId) {
     if (run.phase === "access") {
+      if (startAccessedIceInstallation(state)) return;
       host.callbacks.finishRun(true, legalAction);
       return;
     }
@@ -306,6 +312,18 @@ export function continueRun(
       );
       if (resolvedEffect)
         resolvedEffect.runnerForgoneActionOrdinal = runnerForgoneActionOrdinal;
+    }
+    if (
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      if (!legalAction) throw Error("corp_paid_run_subroutine_action_missing");
+      if (openCorpPaidRunSubroutine(state, subroutine, index, legalAction))
+        return;
+    }
+    if (subroutine.type === "corp_optional_paid_same_fort_advancement") {
+      if (!legalAction) throw Error("printed_fort_advance_action_missing");
+      if (openPrintedFortAdvance(state, subroutine, index, legalAction)) return;
     }
     if (subroutine.type === "corp_optional_draw") {
       if (!legalAction) throw Error("printed_optional_draw_action_missing");

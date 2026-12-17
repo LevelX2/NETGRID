@@ -44,6 +44,21 @@ export function hasScoredRunEndCounterConsumer(
 export function deriveRequiredMechanics(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): string[] {
+  if (entry.planning.engine.runnerUtilityLongtail?.kind === "hardware_trash_restricted_run")
+    return [...new Set([...deriveExtendedRequiredMechanics(entry), "installed_hardware_trash_cost",
+      "banked_run_action", "nontrace_damage_break_restriction", "ordered_departure_damage"])].sort();
+  if (entry.planning.engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost")
+    return [...new Set([...deriveExtendedRequiredMechanics(entry), "paid_private_rd_search", "corp_agenda_point_cost", "random_hq_discard_cost", "persistent_corp_hand_size_cost"])].sort();
+  if (entry.planning.engine.corpUtility?.kind === "pay_for_same_title_hq_install_then_rez")
+    return [...new Set([...deriveExtendedRequiredMechanics(entry), "same_title_hq_selection", "full_install_rez_prepayment_proof"])].sort();
+  if (entry.planning.engine.corpUtility?.kind === "corp_sysop_root_support")
+    return [...new Set([
+      ...deriveExtendedRequiredMechanics(entry),
+      "install_sysop_from_hq_then_rez",
+      "start_of_run",
+      "move_rezzed_sysop_to_other_fort",
+      "optional_rez",
+    ])].sort();
   if (usesClosedExtendedMechanicalProfile(entry))
     return deriveExtendedRequiredMechanics(entry);
   const mechanics = new Set(entry.facts.mechanics);
@@ -649,6 +664,10 @@ function deriveExtendedRequiredMechanics(
       mechanics.add(token);
   if (runnerUtilityKind === "start_turn_random_effect_table")
     mechanics.add("random_start_turn_damage");
+  if (runnerUtilityKind === "optional_start_turn_hardware_credit_roll") {
+    mechanics.add("random_start_turn_hardware_credit");
+    mechanics.add("restricted_hardware_install_credit");
+  }
   if (runnerUtilityKind === "first_prep_credit_gain_bonus")
     mechanics.add("prep_credit_gain_bonus");
 

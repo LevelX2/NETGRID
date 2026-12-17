@@ -1,3 +1,4 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
   quoteRunnerStartCreditRefresh,
   applyRunnerStartCreditRefresh,
@@ -284,13 +285,23 @@ export function createStateRuntimeResolvers(
       throw new Error(
         "Die Runner-Resource ist fuer diesen Trace nicht mehr legal.",
       );
+    if (runnerCorpTrashProhibition(state, targetCardId, "corp")) {
+      return {
+        traceSuccessEffect: "trash_runner_resource_and_add_tag",
+        sourceDefinitionId,
+        sourceCardInstanceId,
+        traceId,
+        trashedCount: 0,
+        preventedTrashCount: 1,
+      };
+    }
     const hiddenResource = isConcealedRunnerResource(state, targetCardId);
     const hiddenResourceSlotId = hiddenRunnerResourceSlotId(
       state,
       targetCardId,
     );
     const targetDefinitionId = definitionFor(state, targetCardId).id;
-    deps.trashRunnerInstalledCardToHeap(state, targetCardId);
+    deps.trashRunnerInstalledCardToHeap(state, targetCardId, undefined, "corp");
     return {
       traceSuccessEffect: "trash_runner_resource_and_add_tag",
       sourceDefinitionId,
@@ -488,7 +499,8 @@ export function createStateRuntimeResolvers(
     );
     return side === "corp"
       ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-      : scoredPoints;
+      : scoredPoints +
+          Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
   }
 
   function addVirusCounterWithCounterPrevention(

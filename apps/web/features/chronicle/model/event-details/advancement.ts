@@ -396,3 +396,23 @@ export function advancementPlacementDetail(
       "agenda",
     );
 }
+
+
+export function scoredTitleDifficultyDetail(
+  { action, b, d, n, name, titles, say }: EventDetailContext,
+): ChronicleDetail | undefined {
+  const prior = b("sameTitleScorePreviouslyScored");
+  if (action !== "score_agenda" || prior === undefined) return;
+  const sources = titles("sameTitleScoreDifficultySourceDefinitionIds");
+  const amount = n("sameTitleScoreDifficultyIncrease");
+  const requirement = n("sameTitleScoreActualRequirement");
+  const agenda = name(d("cardDefinitionId"));
+  if (!sources.length || !agenda || amount === undefined || requirement === undefined)
+    throw Error("chronicle_same_title_score_difficulty_receipt_invalid");
+  return say(
+    prior ? "scoreWithPreviouslyScoredTitleDifficulty" : "scoreStartsSameTitleDifficulty",
+    { agenda, sources: sources.join(", "), amount, requirement },
+    undefined,
+    "agenda",
+  );
+}

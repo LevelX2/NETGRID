@@ -12,10 +12,320 @@ export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (
+    legalAction.type === "resolve_choice" &&
+    legalAction.side === "runner" &&
+    typeof legalAction.payload?.corpDeferredScoreBonus === "number" &&
+    legalAction.payload.corpDeferredScoreBonus > 0
+  )
+    context.corpDeferredScoreBonus = legalAction.payload.corpDeferredScoreBonus;
   applyPublicRunStartIceMoveContext(legalAction, context);
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  if (
+    legalAction.payload?.namedIceDerezSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezOpenedSourceDefinitionId !== undefined ||
+    legalAction.payload?.namedIceRezResolvedSourceDefinitionId !== undefined
+  ) {
+    for (const key of [
+      "namedIceDerezSourceDefinitionId",
+      "namedIceDerezAdditionalCredits",
+      "namedIceDerezCreditsPaidTotal",
+      "namedIceDerezReceiptsJson",
+      "namedIceRezOpenedSourceDefinitionId",
+      "namedIceRezOpenedTargetDefinitionId",
+      "namedIceRezOpenedServerId",
+      "namedIceRezOpenedPosition",
+      "namedIceRezResolvedSourceDefinitionId",
+      "namedIceRezResolvedTargetDefinitionId",
+      "namedIceRezResolvedServerId",
+      "namedIceRezResolvedPosition",
+      "namedIceRezResolved",
+      "namedIceRezCreditsPaid",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
+
+  if (
+    isCardDefinitionId(
+      legalAction.payload?.runnerTemporaryConnectionSourceDefinitionId,
+    )
+  ) {
+    for (const key of [
+      "runnerTemporaryConnectionSourceDefinitionId",
+      "runnerTemporaryConnectionInstallResolved",
+      "runnerTemporaryConnectionInstalled",
+      "runnerTemporaryConnectionDefinitionId",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    typeof legalAction.payload?.runnerTemporaryConnectionReturnsJson ===
+    "string"
+  )
+    context.runnerTemporaryConnectionReturnsJson =
+      legalAction.payload.runnerTemporaryConnectionReturnsJson;
+
+  if (
+    legalAction.type === "score_agenda" &&
+    legalAction.side === "corp" &&
+    typeof legalAction.payload?.sameTitleScorePreviouslyScored === "boolean"
+  )
+    for (const key of [
+      "sameTitleScoreDifficultySourceDefinitionIds",
+      "sameTitleScoreDifficultyIncrease",
+      "sameTitleScorePreviouslyScored",
+      "sameTitleScoreActualRequirement",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  if (
+    legalAction.type === "score_agenda" &&
+    legalAction.side === "corp" &&
+    typeof legalAction.payload?.corpAgendaPointsAtScore === "number" &&
+    typeof legalAction.payload.corpScoredAssetAgenda === "boolean"
+  ) {
+    context.corpAgendaPointsAtScore =
+      legalAction.payload.corpAgendaPointsAtScore;
+    context.corpScoredAssetAgenda = legalAction.payload.corpScoredAssetAgenda;
+  }
+  if (
+    legalAction.type === "play_event" &&
+    legalAction.side === "runner" &&
+    legalAction.payload?.runnerLastCorpScorePayout === true
+  ) {
+    context.runnerLastCorpScorePayout = true;
+    context.runnerLastCorpScoredPoints =
+      legalAction.payload.runnerLastCorpScoredPoints;
+    context.runnerLastCorpScorePayoutCredits =
+      legalAction.payload.runnerLastCorpScorePayoutCredits;
+  }
+
+  if (
+    isCardDefinitionId(legalAction.payload?.runnerRecombinedSourceDefinitionId)
+  ) {
+    for (const key of [
+      "runnerRecombinedSourceDefinitionId",
+      "runnerRecombinedUninstalledDefinitionIds",
+      "runnerRecombinedUninstalledCount",
+      "runnerRecombinedInstallResolved",
+      "runnerRecombinedInstalled",
+      "runnerRecombinedReserveSpent",
+      "runnerRecombinedReserveReturned",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    isCardDefinitionId(legalAction.payload?.badPublicityTradeSourceDefinitionId)
+  ) {
+    for (const key of [
+      "badPublicityTradeSourceDefinitionId",
+      "badPublicityTradeMode",
+      "badPublicityTradeResolved",
+      "badPublicityTradeRemoved",
+      "badPublicityTradeAgendaPaid",
+      "badPublicityTradeCreditsGained",
+      "corpBadPublicityAfter",
+      "actionDebtAdded",
+      "corpActionDebtTotalAfter",
+    ] as const) {
+      const value = legalAction.payload?.[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
+  for (const key of [
+    "runnerConsecutiveProgramInstallGrantSourceDefinitionId",
+    "runnerEndProgramReturnSourceDefinitionId",
+    "runnerEndProgramReturnedDefinitionId",
+  ] as const)
+    if (isCardDefinitionId(legalAction.payload?.[key]))
+      context[key] = legalAction.payload![key];
+  if (typeof legalAction.payload?.runnerEndProgramRollReceiptsJson === "string")
+    context.runnerEndProgramRollReceiptsJson =
+      legalAction.payload.runnerEndProgramRollReceiptsJson;
+  if (legalAction.payload?.runnerEndProgramReturned === true)
+    context.runnerEndProgramReturned = true;
+  if (
+    legalAction.payload?.traceBidsRevealed === true &&
+    isCardDefinitionId(
+      legalAction.payload.traceBaseLinkDieSourceDefinitionId,
+    ) &&
+    typeof legalAction.payload.traceBaseLinkDieResult === "number"
+  ) {
+    context.traceBaseLinkDieSourceDefinitionId =
+      legalAction.payload.traceBaseLinkDieSourceDefinitionId;
+    context.traceBaseLinkDieResult = legalAction.payload.traceBaseLinkDieResult;
+  }
+  if (
+    isCardDefinitionId(
+      legalAction.payload?.runnerHardwareReserveRollSourceDefinitionId,
+    )
+  ) {
+    for (const key of [
+      "runnerHardwareReserveRollSourceDefinitionId",
+      "runnerHardwareReserveRollDeclined",
+      "runnerHardwareReserveRollDie",
+      "runnerHardwareReserveCreditsLoaded",
+    ] as const)
+      if (legalAction.payload[key] !== undefined)
+        context[key] = legalAction.payload[key];
+  }
+  if (
+    typeof legalAction.payload?.runnerHardwareReserveCreditsExpiredJson ===
+    "string"
+  )
+    context.runnerHardwareReserveCreditsExpiredJson =
+      legalAction.payload.runnerHardwareReserveCreditsExpiredJson;
+
+  if (
+    legalAction.payload?.concealedRunnerResourceExposed === true &&
+    isCardDefinitionId(legalAction.payload.sourceDefinitionId) &&
+    isCardDefinitionId(legalAction.payload.publicRevealDefinitionId)
+  ) {
+    context.concealedRunnerResourceExposed = true;
+    context.concealedRunnerResourceExposureSourceDefinitionId =
+      legalAction.payload.sourceDefinitionId;
+    context.publicRevealDefinitionId =
+      legalAction.payload.publicRevealDefinitionId;
+    context.hiddenResourceSlotId = legalAction.payload.hiddenResourceSlotId;
+  }
+  if (
+    legalAction.payload?.scopedFortExposureResolved === true &&
+    isCardDefinitionId(legalAction.payload.sourceDefinitionId)
+  ) {
+    context.scopedFortExposureResolved = true;
+    context.scopedFortExposureSourceDefinitionId =
+      legalAction.payload.sourceDefinitionId;
+    context.scopedFortExposureCount = legalAction.payload.revealedCount;
+    context.publicRevealDefinitionIds =
+      legalAction.payload.publicRevealDefinitionIds;
+    context.exposedServerIds = legalAction.payload.exposedServerIds;
+    context.exposedPositionKeys = legalAction.payload.exposedPositionKeys;
+  }
+  if (
+    legalAction.payload?.runStartSelfIceMoved === true &&
+    isCardDefinitionId(legalAction.payload.runStartSelfIceSourceDefinitionId)
+  ) {
+    for (const key of [
+      "runStartSelfIceMoved",
+      "runStartSelfIceSourceDefinitionId",
+      "runStartSelfIceFromFort",
+      "runStartSelfIceToFort",
+      "runStartSelfIceFromPosition",
+      "runStartSelfIceToPosition",
+      "runStartSelfIceRevealed",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (
+    isCardDefinitionId(legalAction.payload?.installedIceSwapSourceDefinitionId)
+  ) {
+    for (const key of [
+      "installedIceSwapSourceDefinitionId",
+      "installedIceSwapFromFort",
+      "installedIceSwapSecondFort",
+      "installedIceSwapFromPosition",
+      "installedIceSwapSecondPosition",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (
+    isCardDefinitionId(legalAction.payload?.installedIceSwapRezDefinitionId)
+  ) {
+    context.installedIceSwapRezDefinitionId =
+      legalAction.payload.installedIceSwapRezDefinitionId;
+    context.installedIceSwapRezPaid =
+      legalAction.payload.installedIceSwapRezPaid;
+  }
+  if (
+    typeof legalAction.payload?.printedFortAdvanceResolved === "boolean" &&
+    isCardDefinitionId(legalAction.payload.printedFortAdvanceSourceDefinitionId)
+  ) {
+    context.printedFortAdvanceResolved =
+      legalAction.payload.printedFortAdvanceResolved;
+    context.printedFortAdvanceSourceDefinitionId =
+      legalAction.payload.printedFortAdvanceSourceDefinitionId;
+  }
+  if (
+    legalAction.payload?.selectedIceKeywordApplied === true &&
+    isCardDefinitionId(
+      legalAction.payload.selectedIceKeywordSourceDefinitionId,
+    ) &&
+    isCardDefinitionId(
+      legalAction.payload.selectedIceKeywordTargetDefinitionId,
+    ) &&
+    typeof legalAction.payload.selectedSubtype === "string"
+  ) {
+    context.selectedIceKeywordApplied = true;
+    context.selectedIceKeywordSourceDefinitionId =
+      legalAction.payload.selectedIceKeywordSourceDefinitionId;
+    context.selectedIceKeywordTargetDefinitionId =
+      legalAction.payload.selectedIceKeywordTargetDefinitionId;
+    context.selectedIceKeyword = legalAction.payload.selectedSubtype;
+  }
+  if (
+    legalAction.payload?.convertedIceSubtypeApplied === true &&
+    isCardDefinitionId(legalAction.payload.sourceDefinitionId) &&
+    isCardDefinitionId(legalAction.payload.targetIceDefinitionId)
+  ) {
+    context.convertedIceSubtypeApplied = true;
+    context.convertedIceSubtypeFrom =
+      legalAction.payload.convertedIceSubtypeFrom;
+    context.convertedIceSubtypeTo = legalAction.payload.convertedIceSubtypeTo;
+    context.convertedIceSubtypeSourceDefinitionId =
+      legalAction.payload.sourceDefinitionId;
+    context.convertedIceSubtypeTargetDefinitionId =
+      legalAction.payload.targetIceDefinitionId;
+  }
+  if (
+    isCardDefinitionId(
+      legalAction.payload?.fullyBrokenIcePassCreditSourceDefinitionId,
+    ) &&
+    typeof legalAction.payload?.fullyBrokenIcePassCreditsGained === "number"
+  ) {
+    context.fullyBrokenIcePassCreditSourceDefinitionId =
+      legalAction.payload.fullyBrokenIcePassCreditSourceDefinitionId;
+    context.fullyBrokenIcePassCreditsGained =
+      legalAction.payload.fullyBrokenIcePassCreditsGained;
+  }
+  if (
+    typeof legalAction.payload?.iceEncounterSubtypeRolled === "string" &&
+    isCardDefinitionId(
+      legalAction.payload.iceEncounterSubtypeSourceDefinitionId,
+    )
+  ) {
+    context.iceEncounterSubtypeRolled =
+      legalAction.payload.iceEncounterSubtypeRolled;
+    context.iceEncounterSubtypeSourceDefinitionId =
+      legalAction.payload.iceEncounterSubtypeSourceDefinitionId;
+    context.iceEncounterSubtypeDie = legalAction.payload.dieRoll;
+  }
+  if (legalAction.payload?.paidFortIceStrengthResolved === true) {
+    for (const key of [
+      "paidFortIceStrengthResolved",
+      "paidFortIceStrengthSourceDefinitionId",
+      "paidFortIceStrengthServerId",
+      "paidFortIceStrengthCost",
+      "paidFortIceStrengthAmount",
+      "paidFortIceStrengthRunnerTurnSerial",
+    ] as const)
+      context[key] = legalAction.payload[key];
+  }
+  if (legalAction.payload?.runnerHardwareInstallGrantBought === true) {
+    if (
+      !isCardDefinitionId(
+        legalAction.payload.runnerHardwareInstallGrantSourceDefinitionId,
+      )
+    )
+      throw Error("public_runner_hardware_install_grant_source_unbound");
+    context.runnerHardwareInstallGrantBought = true;
+    context.runnerHardwareInstallGrantSourceDefinitionId =
+      legalAction.payload.runnerHardwareInstallGrantSourceDefinitionId;
+  }
   if (
     legalAction.type === "play_operation" &&
     typeof legalAction.payload?.corpOperationSurchargePaid === "number"
@@ -804,6 +1114,14 @@ export function applyPublicCardAbilityContext(
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];
   if (
+    typeof legalAction.payload?.runnerHeapTopPlayGrantDefinitionId === "number"
+  ) {
+    context.runnerHeapTopPlayGrantDefinitionId =
+      legalAction.payload.runnerHeapTopPlayGrantDefinitionId;
+    if (legalAction.payload.runnerHeapTopPrepRemoved === true)
+      context.runnerHeapTopPrepRemoved = true;
+  }
+  if (
     typeof legalAction.payload?.corpTrashedLicenseSourceDefinitionId ===
     "number"
   )
@@ -817,6 +1135,8 @@ export function applyPublicCardAbilityContext(
       "licenseBreakerTrashDecision",
       "licenseBreakerTrashAppliedCount",
       "licenseBreakerTrashedDefinitionIds",
+      "licenseFreeHardwareInstallDecision",
+      "licenseFreeHardwareInstalledDefinitionId",
     ] as const)
       if (legalAction.payload[key] !== undefined)
         context[key] = legalAction.payload[key];

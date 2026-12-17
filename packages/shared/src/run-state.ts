@@ -1,3 +1,4 @@
+import type { PaidBreakerActionReceipt } from "./action-binding";
 import type {
   CardInstanceId,
   CardDefinitionId,
@@ -32,6 +33,14 @@ export type RunTrashCostModifierSnapshot = {
   appliesToCardType: Extract<CardType, "asset" | "upgrade">;
   targetScope: "installed" | "stored_and_installed";
   includeSource: boolean;
+};
+
+export type RunnerDistinctFortRunSequence = {
+  sourceCardId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  turnSerial: number;
+  activationStateVersion: number;
+  usedServerIds: Exclude<ServerId, "new_remote">[];
 };
 
 export type MultiServerSuccessSequenceState = {
@@ -99,7 +108,27 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** A private paid-action receipt, never included in the run projection. */
+  paidBreakerTraceInterruption?: {
+    iceId: CardInstanceId;
+    originalAction: PaidBreakerActionReceipt;
+    indexes: number[];
+    openedAtStateVersion: number;
+    playedSource?: { cardId: CardInstanceId; definitionId: CardDefinitionId };
+  };
+  /** Once-per-run use follows the printed operation title, not a particular copy. */
+  paidBreakerTracePlayedTitles?: string[];
+  /** A successful operation trace binds a retry surcharge and mandatory ICE departure. */
+  paidBreakerTracePrevention?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    iceId: CardInstanceId;
+    preventedIndex: number;
+    retryAdditionalCreditCost: number;
+    corpActionDebt: number;
+  };
   /** A run already counted for the beginning-of-run credit sources. */
+  corpRunStartRootSupportSourceIds?: CardInstanceId[];
   corpRunStartCounterHandled?: true;
   /** Private queue for the Corp's one-shot opening rez choices; never projected. */
   corpRunStartCounterRezWindow?: {
@@ -116,6 +145,8 @@ export type RunState = {
     previousPassage: IcePassageReceipt | null;
   };
   executedSubroutineCountThisEncounter?: number;
+  /** Private debts recorded only after paying for effective damage prevention. */
+  damagePreventionRunEndBreakerPenalties?: Record<CardInstanceId, number>;
   bypassedCurrentIce?: true;
   /** Installed sources captured at the actual run initiation, never at approach. */
   runStartExposure?: {
@@ -188,8 +219,30 @@ export type RunState = {
   encounterIceBaseStrengthZeroSubtype?: "code_gate" | "wall";
   ignoreApSubroutinesAndNetCoreDamage?: true;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
+  cyberPsychosisQuoteBoundary?: true;
+  /** A pile-only replacement never changes run success or the installed root. */
+  centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
+  /** A once-per-run privilege for the stored pile of the bound central only. */
+  storedAccessTrashRunGrant?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: "hq" | "rd";
+    used?: true;
+  };
+  /** Restriction is bound to this run, even if its access destination changes. */
+  accessedCardTrashProhibitedBy?: CardDefinitionId;
+  nontraceDamageBreakRestriction?: {
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: CanonicalCapabilityId;
+  };
+  /** A source-bound run paid with a breaker penalty; no steal/trash of accessed cards. */
+  accessedIceInstallation?: {
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    used?: true;
+  };
   /** One central breach; counts are committed only when that breach opens. */
   cyberpunkBreach?: {
     serverId: "hq" | "rd";
@@ -206,6 +259,7 @@ export type RunState = {
   }>;
   grantBonusRunOnFinish?: boolean;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
@@ -273,6 +327,7 @@ export type RunState = {
   successfulRunRunnerTagGain?: number;
   successfulRunCorpDraw?: number;
   successfulRunRunnerCreditGain?: number;
+  successfulRunArchiveService?: import("./archive-service").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   hardwareSearchStage?: "offer" | "select" | "resume";
@@ -331,6 +386,11 @@ export type RunState = {
     expires: "encounter_end";
   }>;
   /** Current-encounter aftermath; independent of source activity. Cleared on target departure. */
+  encounterReserveDecay?: {
+    sourceId: CardInstanceId;
+    definitionId: CardDefinitionId;
+    temporary: boolean;
+  };
   encounterEndIceCounters?: Array<{
     runId: RunId;
     sourceCardInstanceId: CardInstanceId;
@@ -452,6 +512,20 @@ export type RunState = {
     remainingModifierIds: string[];
   };
   jackOutAdditionalCostForRun?: number;
+  fortTrashProtectionAfterSourceTrash?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceId: CardInstanceId;
+  }[];
+  encounterRdExchangeQuoteBoundary?: true;
+  strengthBoundPassQuoteBoundary?: true;
+  encounterIceProfileCopy?: {
+    sourceIceId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    subtypes: readonly string[];
+    subroutines: readonly SubroutineDefinition[];
+  };
+  lastIceLoopSurchargeSourceIds?: CardInstanceId[];
+  lastIceLoopQuoteBoundary?: true;
   jackOutRipMultiplierForRun?: number;
   vacuumLinkRewindChoice?: {
     sourceIceId: CardInstanceId;
@@ -537,6 +611,10 @@ export type RunState = {
   fatalDamageSourceDefinitionId?: CardDefinitionId;
   fullyBrokenIceIds?: CardInstanceId[];
   fullyBrokenPassedIcePendingId?: CardInstanceId;
+  fullyBrokenByOneBreakerPending?: {
+    iceId: CardInstanceId;
+    breakerId: CardInstanceId;
+  };
   /** Successful counter activations, independently limited per installed source and run. */
   fullyBrokenPassCounterUsedSourceIdsThisRun?: CardInstanceId[];
   fullyBrokenPassedIceTrashPendingId?: CardInstanceId;
@@ -700,6 +778,7 @@ export type AccessQueueEntry = {
 export type BreachState = {
   breachId: string;
   serverId: Exclude<ServerId, "new_remote">;
+  pileServerId?: "hq" | "rd";
   accessMode: "single" | "multi";
   queue: AccessQueueEntry[];
   currentIndex: number;

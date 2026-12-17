@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -51,7 +52,12 @@ export function buildRunnerResourceInstallAction(
     "install_card",
     `${definition.title} installieren`,
     cardId,
-    [{ clicks: 1, credits: definition.installCost ?? 0 }],
+    [
+      {
+        clicks: 1,
+        credits: runnerInstallCreditCost(state, cardId, definition),
+      },
+    ],
     {
       cardId,
       ...deterministicOnInstallResourcePayload(definition, "runner"),

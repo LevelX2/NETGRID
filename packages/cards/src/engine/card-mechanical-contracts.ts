@@ -39,6 +39,7 @@ import type {
   CardSelfStealCostImplementation,
   CardSuccessfulRunFollowupImplementation,
   CardTagPreventionSourceImplementation,
+  CardAutomaticTagAvoidanceImplementation,
   CardTrashPreventionSourceImplementation,
   CardUniqueDirectLongtailImplementation,
   CardVariableRezImplementation,
@@ -157,6 +158,33 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  corpProgramInstallMarker?: {
+    kind: "mark_installed_program_then_trash_when_tagged";
+    markCredits: number;
+    trashCost: { clicks: number; credits: number };
+    visibility: "public";
+  };
+  corpFortLastIceLoop?: { hit: 1; extraJackOutCredits: 4 };
+  corpEncounterRdExchange?: { kind: "reveal_top_and_replace_installed_source_with_rezzed_ice" };
+  corpEncounterProfileCopy?: { kind: "copy_current_rezzed_ice_profile_for_half_rez" };
+  corpFortTrashProtection?: { kind: "other_cards_and_return_advanced_root_on_runner_trash" };
+  runnerCentralPileShunt?: { from: "rd"; to: "hq" } | { from: "hq"; to: "rd" };
+  corpRunnerDrawDie?: { kind: "gain_one_or_tagged_discard_per_runner_draw" };
+  corpDamageControl?: {
+    preventRunnerIceTrashCredits: 4;
+    runnerTrashBadPublicityLimit: 4;
+  };
+  runnerInstalledCorpTrashProhibition?: {
+    kind: "protect_installed_runner_hardware" | "protect_other_installed_runner_resources";
+  };
+  runnerScoreBonusInterrupt?: {
+    kind: "prevent_scored_agenda_bonus";
+    creditCost: 6;
+  };
+  runnerAgendaScoreLicense?: {
+    kind: "bad_publicity_on_score_no_runner_agenda_win";
+    scoreBadPublicity: 1;
+  };
   runnerAgendaSubtypeLicense?: {
     kind: "bonus_for_stealing_chosen_agenda_subtype";
     choices: readonly ("black_ops" | "gray_ops" | "research")[];
@@ -174,7 +202,15 @@ export type CardMechanicalDefinition = {
     | { kind: "corp_may_trash_two_icebreakers" }
     | { kind: "corp_may_shuffle_archives_into_rd" }
     | { kind: "runner_forgo_actions"; amount: 2 }
-    | { kind: "runner_draw_cards"; count: number };
+    | { kind: "runner_draw_cards"; count: number }
+    | { kind: "runner_may_install_hardware_from_grip_free" }
+    | { kind: "remove_corp_bad_publicity"; count: 3 };
+  runnerProgramRipCounterSink?: {
+    kind: "redirect_rip_counter_then_trash_at_run_end";
+    trashThreshold: number;
+  };
+  runnerPlayTopOfHeap?: { kind: "play_top_as_from_grip_exile_prep" };
+  runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
   };
@@ -213,6 +249,16 @@ export type CardMechanicalDefinition = {
       | "discard_grip_then_trash_public_black_ice";
     visibility: "public";
   };
+  runnerConnectionRunProgramme?: {
+    kind: "connection_upkeep_distinct_fort_runs";
+    tagAmount: 1;
+    connectionsPerCredit: 2;
+    playClicks: 2;
+    playCredits: 1;
+    runActions: 3;
+    limit: "once_per_turn_by_title";
+    visibility: "public";
+  };
   runnerStartPrivateInspection?:
     | {
         kind: "corp_select_hq_per_source" | "look_runner_stack_per_source";
@@ -236,6 +282,14 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   /** Restricts Corp scoring only; accessing and stealing remain independent. */
+  /** Public Corp response to impending Runner-caused bad publicity. */
+  corpBadPublicityDefense?: {
+    kind: "prevent_runner_bad_publicity_with_rezzed_sysop";
+    responseRezCredits: number;
+    preventionCredits: number;
+    preventedPoints: number;
+    visibility: "public";
+  };
   scoreRestriction?: {
     kind: "not_installed_this_turn";
   };
@@ -244,9 +298,23 @@ export type CardMechanicalDefinition = {
   selfRezAdditionalCosts?: readonly CardSelfRezAdditionalCostImplementation[];
   selfRezWindows?: readonly CardSelfRezWindowImplementation[];
   iceEncounter?: CardIceEncounterImplementation;
+  multiSubtypeIcePass?: AddressableCapabilityContract & {
+    kind: "multi_subtype_ice_fully_broken_pass";
+    extraNonStrengthSubtypes: readonly ["sentry", "wall"];
+    ignoreStrengthIncreases: true;
+    corpCreditsAfterFullyBrokenPass: 1;
+    visibility: "public";
+  };
   icebreakerAbilities?: readonly CardIcebreakerAbilityImplementation[];
   /** Applies to the complete price of every use, including pump and break taxes. */
   icebreakerCreditSourceRestriction?: "stealth";
+  /** Only the top ordinary-memory program on this host is in play. */
+  orderedRunnerProgramHost?: {
+    installExcludesSubtype: string;
+    rotateActions: number;
+    rotateCredits: number;
+    upkeepCredits: number;
+  };
   hostedProgramCapacity?: HostedProgramCapacityImplementation;
   hostedProgramModifiers?: readonly HostedProgramModifierImplementation[];
   modifiers?: readonly CardModifierImplementation[];
@@ -273,14 +341,19 @@ export type CardMechanicalDefinition = {
         iceSubtype: string;
         visibility: "public";
       };
-  icebreakerSubtypeChange?: {
+  icebreakerSubtypeChange?: Partial<AddressableCapabilityContract> & {
     timing:
       | "runner_main"
       | "during_run"
       | "runner_cost_penalty_support"
-      | "access_start";
+      | "access_start"
+      | "runner_main_or_encounter";
     cost: { clicks: 0 | 1; credits: number };
     choices: readonly ("code_gate" | "sentry" | "wall")[];
+    fromRezzedIce?: {
+      excludedKeywords: readonly ["ice", "code_gate", "wall", "sentry"];
+      resetOnLeave: true;
+    };
     limit?: "once_until_selected";
     visibility: "public";
   };
@@ -362,6 +435,13 @@ export type CardMechanicalDefinition = {
     visibility: "hidden_info_barrier";
   };
   runnerEventTargetedEffect?:
+    | {
+        kind: "temporarily_derez_rezzed_ice_by_title";
+        prerequisite: "successful_hq_run_this_turn";
+        targetCost: "target_rez_cost";
+        expiry: "runner_turn_end_optional_free_rez";
+        visibility: "public";
+      }
     | ({
         kind: "add_strength_counter_to_installed_icebreaker";
         visibility: "public";
@@ -395,8 +475,15 @@ export type CardMechanicalDefinition = {
         tagsAfterInstall: 1;
         visibility: "public";
       };
+  /** Prevent the residual damage now and create a source-owned turn-end packet. */
+  runnerDamageDeferral?: {
+    damageType: "net" | "meat" | "core";
+    incomingController: "corp" | "runner";
+    timing: "end_of_turn";
+  };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];
+  automaticTagAvoidance?: CardAutomaticTagAvoidanceImplementation;
   tagPreventionSources?: readonly CardTagPreventionSourceImplementation[];
   trashPreventionSources?: readonly CardTrashPreventionSourceImplementation[];
   successfulRunFollowups?: readonly CardSuccessfulRunFollowupImplementation[];
@@ -422,6 +509,12 @@ export type CardMechanicalDefinition = {
   runnerEventLongtail?: CardRunnerEventLongtailImplementation;
   uniqueDirectLongtail?: CardUniqueDirectLongtailImplementation;
   remainingReplacementLongtail?: CardRemainingReplacementLongtailImplementation;
+  runnerDeckHost?: {
+    kind: "exclusive_deck_host";
+    capacity: 2;
+    switchActions: 1;
+    visibility: "public";
+  };
   hardwareDeck?: true;
   unique?: {
     kind: "unique_by_title";
@@ -485,12 +578,16 @@ type AddressableMechanicalFamilyKey =
   | "accessHooks"
   | "agendaAccessReplacement"
   | "corpTrashInstalledRunnerSource"
+  | "corpProgramInstallMarker"
   | "corpUtility"
+  | "runnerDamageDeferral"
+  | "orderedRunnerProgramHost"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortRunWindows"
   | "hiddenReplacementLongtail"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerSubtypeChange"
   | "installTargetBinding"
@@ -503,6 +600,7 @@ type AddressableMechanicalFamilyKey =
   | "normalAdvanceReward"
   | "runnerStartAdvancementDebit"
   | "runnerStartBoardIncome"
+  | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
   | "runnerDiscardHardwareSalvage"
@@ -522,10 +620,12 @@ type AddressableMechanicalFamilyKey =
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "uniqueDirectLongtail"
@@ -553,12 +653,14 @@ type CanonicalMechanicalFamilies = Omit<
     | "creditLossRecovery"
     | "advanceable"
     | "rezRestriction"
+    | "corpBadPublicityDefense"
     | "scoreRestriction"
     | "printedSubroutines"
     | "selfRezCostModifiers"
     | "selfRezAdditionalCosts"
     | "selfRezWindows"
     | "iceEncounter"
+    | "orderedRunnerProgramHost"
     | "hostedProgramCapacity"
     | "hostedProgramModifiers"
     | "maintenance"
@@ -570,7 +672,8 @@ type CanonicalMechanicalFamilies = Omit<
     | "normalAdvanceReward"
     | "runnerStartAdvancementDebit"
     | "runnerStartBoardIncome"
-    | "runnerStartPrivateInspection"
+    | "runnerConnectionRunProgramme"
+  | "runnerStartPrivateInspection"
     | "runnerDiscardPriceRootTrash"
     | "runnerDiscardHardwareSalvage"
     | "runnerCorpTrashReward"
@@ -597,8 +700,11 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerSparePartMemory"
     | "runnerReserveTrade"
     | "runnerProgramSwap"
+  | "runnerDeckHost"
+    | "runnerDamageDeferral"
     | "damagePreventionSources"
     | "flatlineReplacementSources"
+    | "automaticTagAvoidance"
     | "tagPreventionSources"
     | "trashPreventionSources"
     | "runEncounterInterventions"
@@ -620,6 +726,19 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerHardwareCollateralOnTrash"
     | "runnerLicenseCorpTrash"
     | "runnerAgendaSubtypeLicense"
+    | "runnerAgendaScoreLicense"
+    | "runnerScoreBonusInterrupt"
+    | "runnerInstalledCorpTrashProhibition"
+    | "runnerHardwareTrashReplacement"
+    | "runnerProgramRipCounterSink"
+    | "runnerPlayTopOfHeap"
+    | "corpFortLastIceLoop"
+    | "corpEncounterRdExchange"
+    | "corpEncounterProfileCopy"
+    | "corpFortTrashProtection"
+    | "runnerCentralPileShunt"
+    | "corpRunnerDrawDie"
+    | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"
     | "runnerRunCreditAdvance"

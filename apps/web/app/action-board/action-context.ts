@@ -118,10 +118,13 @@ export function opponentRunnerRigCardActions(
   if (card.known) return matchingActions;
   return matchingActions.filter(
     (action) =>
-      action.type === "trash_resource" &&
+      ((action.type === "trash_resource" &&
+        action.payload?.cardId === card.instanceId) ||
+        (action.type === "activated_card_ability" &&
+          action.payload?.cardImplementationEffectKind ===
+            "expose_concealed_runner_resource")) &&
       action.payload?.hiddenRunnerResource === true &&
-      action.payload?.hiddenResourceSlotId === card.instanceId &&
-      action.payload?.cardId === card.instanceId,
+      action.payload?.hiddenResourceSlotId === card.instanceId,
   );
 }
 

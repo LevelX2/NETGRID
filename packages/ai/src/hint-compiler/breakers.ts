@@ -114,13 +114,18 @@ export function deriveBreakerProfile(
     };
   if (breaker.matches.kind === "selected_ice_subtype")
     return {
-      configurableCoverage: true,
-      coverageCandidates: [
-        ...(engine.installTargetBinding?.kind ===
-        "choose_icebreaker_subtype_on_install"
-          ? (engine.installTargetBinding.choices ?? [])
-          : (engine.icebreakerSubtypeChange?.choices ?? [])),
-      ],
+      // A choice from visible ICE offers no static primary-type coverage in a deck.
+      ...(engine.icebreakerSubtypeChange?.fromRezzedIce
+        ? { coverage: ["unknown_special" as const] }
+        : {
+            configurableCoverage: true,
+            coverageCandidates: [
+              ...(engine.installTargetBinding?.kind ===
+              "choose_icebreaker_subtype_on_install"
+                ? (engine.installTargetBinding.choices ?? [])
+                : (engine.icebreakerSubtypeChange?.choices ?? [])),
+            ],
+          }),
       breakCost: breaker.cost.amount,
       ...(breaker.count === undefined && breaker.breakTarget === undefined
         ? { maxSubroutinesPerBreak: 1 }

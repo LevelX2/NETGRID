@@ -3,6 +3,49 @@ import { isAppLocale, type AppLocale } from "./locale";
 export const DEFAULT_ACTION_PRESENTATION_LOCALE: AppLocale = "en";
 
 const EN_ACTION_PRESENTATION_MESSAGES = {
+  counterSabotagePromptSource: "No access. Choose a card to affect or leave the counters unchanged.",
+  counterSabotagePromptIce: "Choose counters on this ICE, then confirm the total at 1 credit per counter.",
+  counterSabotagePromptDestination: "Choose a different installed advanceable card to receive the counters.",
+  counterSabotagePromptFallback: "No other qualifying card. Remove advancement counters at 2 credits each?",
+  counterSabotageDecline: "Leave the counters unchanged",
+  counterSabotageChooseIce: "Choose counters on {target}",
+  counterSabotageChooseAdvance: "Choose {amount} advancement counters from {target}",
+  counterSabotageRootSlot: "Root card {number} in {server}",
+  counterSabotageAdvancement: "Advancement",
+  counterSabotageAddIce: "Select one {counter} counter",
+  counterSabotageCommitIce: "Remove {amount} counters for {cost} credits",
+  counterSabotagePayAdvance: "Remove {amount} advancement counters for {cost} credits",
+  aubreyActivate: "{source}: Pay {credits} credits for two end-of-turn runs",
+  aubreyRun: "{source}: Run {ordinal} of 2 on {server}",
+  aubreyBlocked: "{source}: No legal target for the remaining run",
+  aubreyFinish: "{source}: Finish the turn",
+  actionPreventIceSubroutine: "Prevent subroutine {number}",
+  actionRifleRollToPass: "Roll to try to pass the ice",
+  actionRifleBoostStrength: "Increase strength by 1",
+  choiceRunnerTemporaryConnectionSearch:
+    "Choose a Connection from your stack to install for this turn.",
+  choiceRunnerReservedProgramSearch:
+    "Choose a program from the stack. Up to 2 credits are reserved for its installation only.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Uninstall two different programs and shuffle them into the stack",
+  actionRotateOrderedProgram: "Rotate the top program to the bottom",
+  choicePromptRunnerOrderedProgram:
+    "Keep the top program or rotate it to the bottom?",
+  choiceOrderedProgramKeep: "Pay {credits} credit(s) to keep {program}",
+  choiceOrderedProgramRotate: "Rotate to {program}",
+  choicePromptRunnerHardwareReserveRoll:
+    "Roll for hardware installation credits?",
+  choiceHardwareReserveRoll: "Roll the die",
+  choiceHardwareReserveSkip: "Do not roll",
+  choicePromptCorpRunStartSelfMove: "Move your ICE at the start of this run?",
+  choicePromptCorpSwappedIceRez:
+    "Rez one of the swapped pieces of ICE at its normal cost?",
+  choicePromptCorpFortAdvance: "Pay 1 credit to advance a card in this fort?",
+  choicePromptBadPublicityTradeAmount:
+    "Choose how much Bad Publicity to remove",
+  choiceCorpRunStartSelfMove: "Move {card} to {server} ({amount} credits)",
+  choiceCorpFortAdvance: "Pay 1 credit: advance {card}",
+  choiceBadPublicityTradeAmount: "Remove {amount} Bad Publicity",
   actionUpgradeExchange: "Exchange {card} in {server}",
   actionUpgradeExchangeDetails:
     "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
@@ -41,6 +84,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionSingleVirusCounterRemoval:
     "Remove one virus counter from {target} ({cost} credits)",
   actionVirusCounterCorpPool: "the Corp pool",
+  actionTemporarilyDerezNamedIce: "Derez {count} ICE with this title",
+  choiceFreeRezTempDerezzedIce: "Rez {card} for free",
+  choiceKeepTemporarilyDerezzedIce: "Leave derezzed",
   placeHackCountersOnBreaker: "Place three hack counters on {target}",
   choiceRunnerInspectionSelectHq: "Choose the HQ cards the Runner may see",
   choiceRunnerInspectionViewStack:
@@ -49,6 +95,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceRunnerInspectionViewRd: "View the top cards of R&D in order",
   choiceRunnerInspectionShuffleRd: "Pay 1 credit to shuffle R&D?",
   choiceRunnerInspectionShufflePay: "Pay 1 and shuffle R&D",
+  actionRemoveCyberPsychosis: "Trash {target} to remove one Cyber-Psychosis counter",
   actionRemoveRunnerRunQuota:
     "Trash {target} to remove 1 Net-Psychosis counter",
   choiceRunnerInspectionShuffleDecline: "Leave R&D in order",
@@ -60,6 +107,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionLicenseRunBaseZero: "Run on {server}: {ice} have base strength 0",
   actionLicenseIceCodeGates: "Code gates",
   actionLicenseIceWalls: "Walls",
+  choicePromptLicenseHardwareInstall:
+    "Install one piece of hardware from your grip at no cost?",
+  choiceLicenseHardwareTarget: "Install {card} for free",
+  choiceLicenseHardwareDecline: "Do not install hardware",
   choicePromptLicenseBreakerTrash:
     "Choose which icebreakers to trash for free, or decline",
   choiceLicenseBreakerTarget: "Trash {targets} for free",
@@ -79,6 +130,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRunAndLockIceRez: "Run on {server}; block rez of ICE {position}",
   actionTrashBreakDrainStealth:
     "Trash this program: break all subroutines ({count}) and lose stealth credits",
+  actionRemoveMurphyCounter: "Remove one Murphy counter from {target}",
+  choiceResourceControlDiscard: "Choose one card from your grip to discard.",
+  choiceMurphyProgramCounterTarget: "Choose an installed program for a Murphy counter.",
+  counterMurphyMarker: "Murphy counter",
   actionRemoveRipCounter: "Remove 1 RIP counter from {target}",
   actionRequiredInstallRun: "Required run on {server}",
   actionRequiredInstallRunUnavailable: "No legal target for required run",
@@ -115,6 +170,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionFinishAccess: "Finish access",
   actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
   actionInstallDeckWithoutBits: "Install deck without deck-install bits",
+  actionInstallHardwareWithBits:
+    "Install hardware using {amount} reserved bits",
+  actionInstallHardwareWithoutBits: "Install hardware without reserve",
+  tooltipHardwareInstallCredits: "{amount} bits, only for installing hardware.",
   tooltipDeckInstallCredits: "{amount} bits, only for installing a deck.",
   actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
   actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
@@ -305,6 +364,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeTerm: "Term",
   tooltipTerm:
     "Term counters: {amount}. Rent-to-Own Contract adds one per credit of rez cost. At the start of its turn, the Corp loses 2 credits and removes one counter if it can. Otherwise, add one.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Deus-Marker werden nach jeder Begegnung abgebaut.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Kludge counters: {amount}. Emergency Rig adds one per credit paid for X. Remove one at the start of each Corp turn. Trash this ICE when the last one is removed.",
@@ -347,6 +408,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
   tooltipSocket:
     "{amount} × Socket · {server}\nDuring the Runner’s action phase or a paid ability window on a run, the Runner may use Viral Pipeline to exchange 1 Socket each from HQ, R&D and Archives for 1 Pipe counter on the Corp. This costs no action.\n“{purgeAction}” removes all Runner virus counters. The Corp skips its next 3 actions.",
+  badgeCam: "Cam counter",
+  actionBankResourceSacrificeRun: "{source}: Trash {resource} to gain a subsidiary-fort run action",
+  actionSpendResourceSacrificeRun: "{source}: Use the prepared run action on {server}",
+  actionResourceSacrificeRun: "{source}: Trash {resource} and use the extra run action on {server}",
+  actionBankStrengthMarkerCentralRun: "{source}: Prepare a central run action (−1 strength counter on {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source}: Use the prepared run action on {server}",
+  actionStrengthMarkerCentralRun: "{source}: Run on {server} (−1 strength counter on {breaker})",
+  choiceAccessedIceInstallation: "Choose an ICE actually accessed and a fort. The Corp installs and rezzes that ICE for free at the outermost position.",
+  choiceAccessedIceFort: "{ice} → {fort} (free)",
+  tooltipCam:
+    "The Corp has {amount} Cam counter(s). Each active Dumpster Cam adds one after a successful Archives run. At three or more, HQ discards go face up to Archives. A virus purge removes all Virus counters, costing the Corp its next three actions.",
   tooltipThought:
     "{amount} × Thought\nWith 3 or more counters, the Runner may look at the top card of R&D at the start of each of their turns. Each installed copy of Deep Thought gives the Corp 1 counter per successful run on R&D.\n“{purgeAction}” removes all Runner virus counters immediately. The Corp skips its next 3 actions.",
   tooltipTesseractAria:
@@ -365,6 +437,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipVariableSubtypeAria: "{card} is currently rezzed as {current}",
   tooltipVariableSubtype:
     "{card} is currently rezzed as {current}. Printed subtypes: {printed}.",
+  statusRunProhibitedByDestinationLock: "{source}: The Runner may only run on the fort with the Jar counter.",
+  badgeJar: "Jar",
+  tooltipJar: "Jar counter: only this fort may be run until a successful run here.",
   statusRunProhibitedUntilTurnEnd:
     "{source}: No new runs on this fort until the end of this turn. The current run continues.",
   statusRunProhibited:
@@ -401,6 +476,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceMulligan: "Take a mulligan",
   choiceSkip: "Skip",
   choiceDone: "Done",
+  choiceConnectionUpkeepTag: "Take one tag",
+  choiceConnectionUpkeepTrash: "Trash {card}",
+  choiceConnectionUpkeepPrompt: "Trash an installed connection or take one tag. Then gain one credit per two installed connections.",
+  actionStoredAccessTrashBank: "Prepare an HQ or R&D run (permanent hand size −2)",
+  actionStoredAccessTrashRedraw: "Shuffle grip into Stack and draw two",
+  actionStoredAccessTrashRun: "Use the prepared run on {server}",
+  actionStoredAccessTrashCurrent: "Trash the currently accessed stored card for free",
+  actionDistinctFortProgramme: "Prepare runs on three distinct forts",
+  actionDistinctFortProgrammeForfeit: "Forfeit the impossible remaining runs",
   choicePass: "Pass",
   choicePreventDamagePaid:
     "{card}: pay {credits} {creditUnit} to prevent {amount} damage",
@@ -438,6 +522,78 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptMatchedRunnerDiscard:
     "Discard up to {count} cards. The Corp will match the chosen number.",
   choicePromptMatchedCorpDiscard: "Discard {count} cards from HQ.",
+  choicePromptNegotiationAmount: "Choose how many credits to offer.",
+  choicePromptNegotiationTargets: "Choose the card to bind to the offer.",
+  choicePromptDamageControlVirus:
+    "Choose the virus counter the Corp will remove.",
+  choicePromptDamageControlIce: "Prevent the Runner from trashing this ICE?",
+  choicePromptDamageControlPublicity: "Remove up to four Bad Publicity points.",
+  choicePromptLocalInstallDie: "Choose a card to install in this fort.",
+  choicePromptLocalDieAdvance: "Place one advancement counter on the card you just installed?",
+  choicePlaceLocalDieAdvance: "Place one advancement counter",
+  choicePromptDamageControlInstall:
+    "Choose the next HQ installation. Remaining: {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Select up to two individual Virus counters.",
+  choiceSelectiveVirusIceLocation: "{location} · ICE position {position}",
+  choiceSelectiveVirusCounter: "{location} · Virus counter {number} {name}",
+  actionBankHardwareTrashRun: "Trash {hardware} to gain a run action",
+  actionSpendHardwareTrashRun: "Run on {server} (banked action; damage subroutines unbreakable except traces)",
+  actionHardwareCostTarget: "hardware",
+  actionMandatoryRunOnly: "{source}: required run on {server}",
+  actionSelectiveVirusAtTurnStart: "Play Media Wipe before drawing (no action)",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Let the Runner trash the ICE",
+  choiceDamageControlIcePay:
+    "{card}: pay {amount} credits to prevent the trash",
+  choiceDamageControlPublicity: "Remove {amount} Bad Publicity",
+  choiceLocalInstallDieIce: "{card} → {fort}, ICE position {position} · {cost} credits",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} credits",
+  choicePromptStackRecall:
+    "Privately select a card from the Runner’s stack. The grip is not searched.",
+  choiceStackRecallTarget:
+    "{card} · stack: {stack}, known installed: {installed}",
+  choicePromptScoreBonusResponse: "Respond to the agenda just scored?",
+  choiceScoreBonusPass: "Let the bonus resolve",
+  choiceScoreBonusPrevent:
+    "{card}: pay {amount} credits and trash to prevent the bonus",
+  choicePromptNegotiationResponse: "Accept or decline the offer.",
+  choiceNegotiationCredits: "Offer {amount} credits",
+  choiceNegotiationHiddenTarget: "Unrevealed installation",
+  choiceNegotiationAccept: "Accept {amount} credits for the removal",
+  choiceNegotiationAcceptKnown: "Accept {amount} credits to remove {card}",
+  choicePromptNegotiationAgendaTargets:
+    "Choose up to two cards to bind to the agenda-point offer.",
+  choiceNegotiationAgendaAccept:
+    "Accept 1 agenda point (cards to remove: {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "Accept 1 agenda point (cards to remove: {count}; known: {cards})",
+  choiceProgramSoftwareMarkPrompt: "Mark the newly installed program?",
+  choiceProgramSoftwareMarkPay: "Pay {amount} credits to mark {card}",
+  choiceProgramSoftwareMarkDecline: "Do not mark",
+  counterSoftwareMarker: "Software counter",
+  choicePromptNegotiationExposureTargets:
+    "Bind up to five installed cards to the exposure offer.",
+  choiceNegotiationExposureAcceptNone: "Accept without exposures or credits",
+  choiceNegotiationExposureIce: "{server} ICE {position}",
+  choiceNegotiationExposureRoot: "{server} root {position}",
+  choiceNegotiationExposureAccept:
+    "Expose {positions}; Corp gains {amount} credits per exposure",
+  choicePromptNegotiationVirusPrice: "Set the amount the Corp would pay.",
+  choicePromptNegotiationVirusTargets:
+    "Bind up to three virus counters on the Corp.",
+  choiceNegotiationLocationCorp: "Corp",
+  choiceNegotiationVirusPrice: "Request {amount} credits from the Corp",
+  choiceNegotiationVirusTarget: "{location}: {counter} counter {ordinal}",
+  choiceNegotiationVirusAccept: "Pay {amount} credits to remove {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "Pay {amount} credits without removing any counters",
+  choiceNegotiationPublicityAccept:
+    "Pay {amount} credits to remove 1 Bad Publicity point",
+  choicePromptNegotiationScoredAmount:
+    "Choose how many scored agenda points to offer.",
+  choiceNegotiationScoredOffer: "Offer scored agenda points: {amount}",
+  choiceNegotiationScoredAccept:
+    "Accept agenda points: {amount}; trash six from R&D face down",
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
@@ -613,6 +769,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptExposeFort: "Choose a remote server to expose",
   choicePromptExposePrevention: "Prevent the expose effect?",
   choicePromptExtraDraw: "Draw an additional card?",
+  choicePromptEncounterProfileCopy: "Copy the profile of rezzed ICE",
+  choiceEncounterProfileDecline: "Do not copy a profile",
+  choiceEncounterProfileCopy: "{card}: copy its profile with strength {strength} for {cost} credits",
   choicePromptEncounterCopy: "Choose rezzed ICE to copy for this encounter",
   choiceEncounterCopy: "{card} · strength {strength} · {cost} credits",
   choiceEncounterCopyDecline: "Keep current strength",
@@ -727,7 +886,47 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePrintedOverloadCost:
     "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
+  choicePromptInstalledIceTrashProtection:
+    "Respond to the attempt to trash ICE?",
+  choiceInstalledIceTrashAllow: "Allow trash",
+  choiceInstalledIceTrashRez: "Rez {source} ({location}, {credits}): {target}",
+  choiceInstalledIceTrashPrevent:
+    "Prevent trash of {target} with {source} ({location}, {credits})",
+  actionRecoverIceFromArchives: "Recover ICE from Archives",
+  actionRunnerTitleRecall: "Recall {target} ({count})",
+  actionRecoverUpgradeFromArchives: "Recover an upgrade from Archives",
+  choiceTemporaryEncounterIce: "Encountered ICE · {card}",
+  choicePromptScoredAgendaHostOperations: "Host up to {amount} Operations from HQ or Archives",
+  choiceScoredAgendaHostOperation: "{card} ({location}, position {position})",
+  choiceHostedCountertrace: "Play {card} from {host} (position {position}, {credits} credits), trace {trace}",
+  choicePromptPaidBreakCountertrace:
+    "Respond to the paid icebreaker activation?",
+  choicePaidBreakCountertracePlay:
+    "Play {card} (HQ position {position}, {credits} credits), trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Choose a mode",
+  actionRootSupportInstall: "Trash to install and rez a Sysop from HQ",
+  actionRootSupportMove: "Derez and move {card} (position {position}) from {from} to {to}",
+  choicePromptCriticalPath: "Choose one card from R&D and shuffle the remainder.",
+  choiceCriticalPathTake: "Bring {card} into HQ",
+  actionCriticalPathClick: "Search R&D: 1 action + 2 credits; also pay 1 agenda point, discard a random HQ card and lose 1 hand size",
+  actionCriticalPathCredits: "Search R&D: 6 credits; also pay 1 agenda point, discard a random HQ card and lose 1 hand size",
+  choicePromptMulticompile: "Plan up to five same-title HQ copies to install and rez.",
+  choiceMulticompileCommit: "Confirm and install / rez ({count})",
+  choiceMulticompileAdd: "{card} (HQ {position}) → {server}: {amount} {credits}",
+  choicePromptRootSupportInstall: "Trash the source to install and rez a Sysop from HQ?",
+  choicePromptRootSupportRez: "Rez the moved Sysop?",
+  choiceRootSupportInstall:
+    "{card} (HQ {position}) → {server}: install and rez for {amount} {credits}",
+  choiceRootSupportRez: "Rez for {amount} {credits}",
+  choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
+  choicePromptRunnerBadPublicity:
+    "Respond before the Corp gains bad publicity?",
+  choiceRunnerBadPublicityRez: "Rez {card} in {server} for {amount} {credits}",
+  choiceRunnerBadPublicityPrevent:
+    "Pay {amount} {credits} and trash {sysop} to prevent bad publicity",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Jack out or continue on a random other data fort?",
+  choiceRandomOtherFort: "Continue on a random other data fort",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
   choiceTraceLinkOverload: "{card}: overload for +{amount} link for this trace",
@@ -778,6 +977,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceDoNotRez: "Do not rez",
   choiceResolveDiceSeries: "Resolve the dice series",
   choiceContinueFromDesignatedIce: "Continue the run from the designated ICE",
+  choiceJackOutWithCost: "Jack out ({amount} {credits})",
   choiceJackOut: "Jack out",
   choiceShuffleRunnerGrip: "Shuffle the Runner's grip and draw a new grip",
   choiceSelectIce: "Select {card}",
@@ -800,6 +1000,18 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePreventTrashWithCard: "{card}: prevent {amount} trash effect(s)",
   choiceIncreaseDamageWithCard: "{card}: increase damage by {amount}",
   choiceDoNotPrevent: "Do not prevent",
+  choicePromptTagShield:
+    "The Corp can bypass {card}. Each tag it lets through is paid for separately.",
+  choiceTagShieldPass: "Avoid all tags (0 credits)",
+  choiceTagShieldPay: "Pay {credits} {creditUnit}: let {amount} {tags} through",
+  choiceConnectionNetDamagePrevention:
+    "Tap {source} and trash {target} (resource {position}): prevent {amount} net damage",
+  actionSwitchHostedDeck: "Switch the hosted Deck",
+  actionInstallDeckInHost: "Install Deck in {host}",
+  choicePromptDeckHostSwitch: "{card}: install a Deck from your hand or turn a parked Deck face up.",
+  choiceRestoreHostedDeck: "Turn {target} face up (free)",
+  choiceInstallHostedDeck: "Install {target} ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "Install {target} ({credits} {creditUnit} and {points} agenda point)",
   choiceAllowMeatDamage:
     "Pay {creditsAmount} {credits}: allow {damageAmount} meat damage",
   choiceUseCard: "Use {card}",
@@ -853,6 +1065,51 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  counterSabotagePromptSource: "Kein Zugriff. Wähle eine Karte oder lass die Marker unverändert.",
+  counterSabotagePromptIce: "Wähle die ICE-Marker und bestätige anschließend den Gesamtpreis von 1 Credit je Marker.",
+  counterSabotagePromptDestination: "Wähle eine andere installierte, entwickelbare Karte, die die Marker erhält.",
+  counterSabotagePromptFallback: "Keine andere geeignete Karte. Entwicklungsmarker für je 2 Credits entfernen?",
+  counterSabotageDecline: "Marker unverändert lassen",
+  counterSabotageChooseIce: "Marker auf {target} auswählen",
+  counterSabotageChooseAdvance: "{amount} Entwicklungsmarker von {target} auswählen",
+  counterSabotageRootSlot: "Root-Karte {number} in {server}",
+  counterSabotageAdvancement: "Entwicklung",
+  counterSabotageAddIce: "Einen Marker des Typs {counter} auswählen",
+  counterSabotageCommitIce: "{amount} Marker für {cost} Credits entfernen",
+  counterSabotagePayAdvance: "{amount} Entwicklungsmarker für {cost} Credits entfernen",
+  aubreyActivate: "{source}: Zahle {credits} Credits für zwei Runs am Zugende",
+  aubreyRun: "{source}: Run {ordinal} von 2 auf {server}",
+  aubreyBlocked: "{source}: Kein legales Ziel für den verbleibenden Run",
+  aubreyFinish: "{source}: Zug abschließen",
+  actionPreventIceSubroutine: "Subroutine {number} verhindern",
+  actionRifleRollToPass: "Würfeln, um das ICE zu passieren",
+  actionRifleBoostStrength: "Stärke um 1 erhöhen",
+  choiceRunnerTemporaryConnectionSearch:
+    "Wähle einen Kontakt aus dem Stack zur Installation für diesen Zug.",
+  choiceRunnerReservedProgramSearch:
+    "Wähle ein Programm aus dem Stack. Bis zu 2 Credits sind nur für seine Installation reserviert.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Zwei verschiedene Programme deinstallieren und in den Stack mischen",
+  actionRotateOrderedProgram: "Oberstes Programm nach unten legen",
+  choicePromptRunnerOrderedProgram:
+    "Oberstes Programm behalten oder nach unten legen?",
+  choiceOrderedProgramKeep: "Für {credits} Credit(s) {program} behalten",
+  choiceOrderedProgramRotate: "{program} nach oben drehen",
+  choicePromptRunnerHardwareReserveRoll: "Für Hardware-Credits würfeln?",
+  choiceHardwareReserveRoll: "Würfeln",
+  choiceHardwareReserveSkip: "Nicht würfeln",
+  choicePromptCorpRunStartSelfMove:
+    "Eigenes ICE beim Start dieses Runs verschieben?",
+  choicePromptCorpSwappedIceRez:
+    "Eines der vertauschten ICE zu seinen normalen Kosten rezzen?",
+  choicePromptCorpFortAdvance:
+    "1 Credit zahlen, um eine Karte in diesem Fort zu entwickeln?",
+  choicePromptBadPublicityTradeAmount:
+    "Anzahl zu entfernender Punkte schlechter Publicity wählen",
+  choiceCorpRunStartSelfMove:
+    "{card} nach {server} verschieben ({amount} Credit)",
+  choiceCorpFortAdvance: "1 Credit zahlen: {card} entwickeln",
+  choiceBadPublicityTradeAmount: "Schlechte Publicity entfernen: {amount}",
   actionUpgradeExchange: "{card} in {server} austauschen",
   actionUpgradeExchangeDetails:
     "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
@@ -892,6 +1149,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Einen Virusmarker bei {target} entfernen ({cost} Credits)",
   actionVirusCounterCorpPool: "der Korp",
+  actionTemporarilyDerezNamedIce: "{count} gleichnamige ICE derezzen",
+  choiceFreeRezTempDerezzedIce: "{card} kostenlos rezzen",
+  choiceKeepTemporarilyDerezzedIce: "Derezzed lassen",
   placeHackCountersOnBreaker: "Drei Hackmarker auf {target} legen",
   choiceRunnerInspectionSelectHq: "HQ-Karten wählen, die der Runner sehen darf",
   choiceRunnerInspectionViewStack:
@@ -901,6 +1161,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Oberste F&E-Karten in Stapelreihenfolge ansehen",
   choiceRunnerInspectionShuffleRd: "1 Credit für das Mischen von F&E zahlen?",
   choiceRunnerInspectionShufflePay: "1 Credit zahlen und F&E mischen",
+  actionRemoveCyberPsychosis: "{target} trashen und einen Cyberpsychosemarker entfernen",
   actionRemoveRunnerRunQuota:
     "{target} trashen und 1 Netzpsychosemarker entfernen",
   choiceRunnerInspectionShuffleDecline: "F&E unverändert lassen",
@@ -914,6 +1175,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionLicenseRunBaseZero: "Run auf {server}: {ice} mit Grundstärke 0",
   actionLicenseIceCodeGates: "Code Gates",
   actionLicenseIceWalls: "Walls",
+  choicePromptLicenseHardwareInstall:
+    "Eine Hardware von der Hand kostenlos installieren?",
+  choiceLicenseHardwareTarget: "{card} kostenlos installieren",
+  choiceLicenseHardwareDecline: "Keine Hardware installieren",
   choicePromptLicenseBreakerTrash:
     "Wähle Icebreaker zum kostenlosen Trash oder verzichte",
   choiceLicenseBreakerTarget: "{targets} kostenlos trashen",
@@ -933,6 +1198,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRunAndLockIceRez: "Run auf {server}; Rez von ICE {position} sperren",
   actionTrashBreakDrainStealth:
     "Programm trashen: alle Subroutinen ({count}) brechen und Tarncredits verlieren",
+  actionRemoveMurphyCounter: "1 Murphy-Marker von {target} entfernen",
+  choiceResourceControlDiscard: "Wähle eine Handkarte zum Abwerfen.",
+  choiceMurphyProgramCounterTarget: "Wähle ein installiertes Programm für einen Murphy-Marker.",
+  counterMurphyMarker: "Murphy-Marker",
   actionRemoveRipCounter: "1 RIP-Marker von {target} entfernen",
   actionRequiredInstallRun: "Pflicht-Run auf {server}",
   actionRequiredInstallRunUnavailable: "Kein legales Ziel für den Pflicht-Run",
@@ -974,6 +1243,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Deck mit {amount} Deck-Installations-Bits installieren",
   actionInstallDeckWithoutBits:
     "Deck ohne Deck-Installations-Bits installieren",
+  actionInstallHardwareWithBits:
+    "Hardware mit {amount} reservierten Bits installieren",
+  actionInstallHardwareWithoutBits: "Hardware ohne Reserve installieren",
+  tooltipHardwareInstallCredits:
+    "{amount} Bits, nur zum Installieren von Hardware.",
   tooltipDeckInstallCredits: "{amount} Bits, nur zum Installieren eines Decks.",
   actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
   actionDeclineAgendaForCredits:
@@ -1169,6 +1443,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTerm: "Term",
   tooltipTerm:
     "{amount} Term-Marker aus dem Mietkaufvertrag. Die Rezkosten bestimmen die Startzahl. Zu Zugbeginn verliert der Konzern 2 Credits und entfernt einen Marker, wenn er mindestens 2 Credits hat. Sonst kommt einer hinzu.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Remove a Deus counter after each encounter.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "{amount} Kludge-Marker aus der Notverschaltung. Jeder für X gezahlte Credit legt einen Marker auf dieses ICE. Zu Beginn jedes Konzernzugs fällt einer weg. Mit dem letzten wird das ICE getrasht.",
@@ -1210,6 +1486,17 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
   tooltipSocket:
     "{amount} × Socket · {server}\nMit der Virenpipeline kann der Runner je 1 Socket aus HQ, F&E und Archiv gegen 1 Pipe-Counter für die Korp tauschen. Das kostet keine Aktion und geht in der eigenen Aktionsphase sowie in passenden Zeitfenstern während eines Runs.\nMit „{purgeAction}“ entfernt die Korp alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
+  badgeCam: "Kameramarker",
+  actionBankResourceSacrificeRun: "{source}: {resource} für eine Aktion auf ein Neben-Datenfort trashen",
+  actionSpendResourceSacrificeRun: "{source}: Vorbereitete Run-Aktion auf {server} nutzen",
+  actionResourceSacrificeRun: "{source}: {resource} trashen und Zusatzaktion für einen Run auf {server} nutzen",
+  actionBankStrengthMarkerCentralRun: "{source}: Zentral-Run vorbereiten (−1-Stärkemarker auf {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source}: Vorbereitete Run-Aktion auf {server} nutzen",
+  actionStrengthMarkerCentralRun: "{source}: Run auf {server} (−1-Stärkemarker auf {breaker})",
+  choiceAccessedIceInstallation: "Wähle ein tatsächlich zugegriffenes ICE und ein Fort. Die Korp installiert und rezzt das ICE kostenlos ganz außen.",
+  choiceAccessedIceFort: "{ice} → {fort} (kostenlos)",
+  tooltipCam:
+    "Die Korp hat {amount} Kameramarker. Jede aktive Müllcontainerkamera fügt nach einem erfolgreichen Archiv-Run einen hinzu. Ab drei werden HQ-Karten offen ins Archiv abgeworfen. Eine Virenbereinigung entfernt alle Virus-Counter; die Korp verzichtet dafür auf ihre nächsten drei Aktionen.",
   tooltipThought:
     "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von F&E ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf F&E 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipTesseractAria:
@@ -1228,6 +1515,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtypeAria: "{card} ist aktuell als {current} gerezzt",
   tooltipVariableSubtype:
     "{card} ist aktuell als {current} gerezzt. Gedruckte Subtypen: {printed}.",
+  statusRunProhibitedByDestinationLock: "{source}: Der Runner darf nur auf das Fort mit dem Glasmarker einen Run machen.",
+  badgeJar: "Glas",
+  tooltipJar: "Glasmarker: Nur auf dieses Fort sind Runs erlaubt, bis dort ein Run erfolgreich ist.",
   statusRunProhibitedUntilTurnEnd:
     "{source}: Bis Zugende sind keine neuen Runs auf dieses Fort erlaubt. Der laufende Run geht weiter.",
   statusRunProhibited:
@@ -1264,6 +1554,15 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulligan: "Mulligan nehmen",
   choiceSkip: "Überspringen",
   choiceDone: "Fertig",
+  choiceConnectionUpkeepTag: "Einen Tag erhalten",
+  choiceConnectionUpkeepTrash: "{card} trashen",
+  choiceConnectionUpkeepPrompt: "Einen installierten Kontakt trashen oder einen Tag erhalten. Danach erhältst du für je zwei installierte Kontakte einen Credit.",
+  actionStoredAccessTrashBank: "HQ-/F&E-Run vorbereiten (Handkartenlimit dauerhaft −2)",
+  actionStoredAccessTrashRedraw: "Hand in den Stack mischen und zwei Karten ziehen",
+  actionStoredAccessTrashRun: "Vorbereitete Aktion für Run auf {server} nutzen",
+  actionStoredAccessTrashCurrent: "Aktuell aufgerufene gespeicherte Karte kostenlos trashen",
+  actionDistinctFortProgramme: "Drei Runs auf verschiedenen Forts vorbereiten",
+  actionDistinctFortProgrammeForfeit: "Nicht durchführbare Runs verfallen lassen",
   choicePass: "Passen",
   choicePreventDamagePaid:
     "{card}: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
@@ -1301,6 +1600,85 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedRunnerDiscard:
     "Wirf bis zu {count} Karten ab. Die Korp muss dieselbe Anzahl abwerfen.",
   choicePromptMatchedCorpDiscard: "Wirf {count} Karten aus HQ ab.",
+  choicePromptNegotiationAmount: "Wähle die Anzahl Credits für das Angebot.",
+  choicePromptNegotiationTargets:
+    "Wähle die Karte, die an das Angebot gebunden wird.",
+  choicePromptDamageControlVirus:
+    "Wähle den Virusmarker, den die Korp entfernen muss.",
+  choicePromptDamageControlIce:
+    "Verhindern, dass der Runner dieses ICE trasht?",
+  choicePromptDamageControlPublicity:
+    "Entferne bis zu vier Punkte schlechte Publicity.",
+  choicePromptLocalInstallDie: "Wähle eine Karte zur Installation in diesem Fort.",
+  choicePromptLocalDieAdvance: "Einen Entwicklungsmarker auf die gerade installierte Karte legen?",
+  choicePlaceLocalDieAdvance: "Einen Entwicklungsmarker legen",
+  choicePromptDamageControlInstall:
+    "Wähle die nächste Installation aus dem HQ. Verbleibend: {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Wähle bis zu zwei einzelne Virusmarker.",
+  choiceSelectiveVirusIceLocation: "{location} · ICE-Position {position}",
+  choiceSelectiveVirusCounter: "{location} · Virusmarker {number} {name}",
+  actionBankHardwareTrashRun: "{hardware} für eine Run-Aktion trashen",
+  actionSpendHardwareTrashRun: "Run auf {server} (vorbereitet; Schadenssubroutinen nur bei Traces brechbar)",
+  actionHardwareCostTarget: "Hardware",
+  actionMandatoryRunOnly: "{source}: Pflicht-Run auf {server}",
+  actionSelectiveVirusAtTurnStart: "Medienbereinigung vor dem Pflichtzug (ohne Aktion)",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Runner das ICE trashen lassen",
+  choiceDamageControlIcePay:
+    "{card}: {amount} Credits zahlen, um den Trash zu verhindern",
+  choiceDamageControlPublicity: "{amount} Punkte schlechte Publicity entfernen",
+  choiceLocalInstallDieIce: "{card} → {fort}, ICE-Position {position} · {cost} Credits",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} Credits",
+  choicePromptStackRecall:
+    "Wähle privat eine Karte aus dem Runner-Stack. Die Hand wird nicht durchsucht.",
+  choiceStackRecallTarget:
+    "{card} · im Stack: {stack}, bekannt installiert: {installed}",
+  choicePromptScoreBonusResponse: "Auf die gerade gewertete Agenda reagieren?",
+  choiceScoreBonusPass: "Bonus zulassen",
+  choiceScoreBonusPrevent:
+    "{card}: {amount} Credits zahlen und trashen, um den Bonus zu verhindern",
+  choicePromptNegotiationResponse: "Nimm das Angebot an oder lehne es ab.",
+  choiceNegotiationCredits: "{amount} Credits anbieten",
+  choiceNegotiationHiddenTarget: "Verdeckte Installation",
+  choiceNegotiationAccept: "{amount} Credits für die Entfernung annehmen",
+  choiceNegotiationAcceptKnown:
+    "{amount} Credits annehmen und {card} entfernen",
+  choicePromptNegotiationAgendaTargets:
+    "Binde bis zu zwei Karten an das Angebot über einen Agendapunkt.",
+  choiceNegotiationAgendaAccept:
+    "1 Agendapunkt annehmen (zu entfernende Karten: {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "1 Agendapunkt annehmen (zu entfernende Karten: {count}; bekannt: {cards})",
+  choiceProgramSoftwareMarkPrompt: "Das soeben installierte Programm markieren?",
+  choiceProgramSoftwareMarkPay: "{amount} Credits zahlen und {card} markieren",
+  choiceProgramSoftwareMarkDecline: "Nicht markieren",
+  counterSoftwareMarker: "Softwaremarker",
+  choicePromptNegotiationExposureTargets:
+    "Wähle für dieses Angebot bis zu fünf installierte Karten zum Exponieren.",
+  choiceNegotiationExposureAcceptNone:
+    "Ohne Exponierung und ohne Credits annehmen",
+  choiceNegotiationExposureIce: "{server} ICE {position}",
+  choiceNegotiationExposureRoot: "{server} Root {position}",
+  choiceNegotiationExposureAccept:
+    "{positions} exponieren; die Korp erhält {amount} Credits je Exponierung",
+  choicePromptNegotiationVirusPrice:
+    "Lege den Betrag fest, den die Korp zahlen würde.",
+  choicePromptNegotiationVirusTargets:
+    "Binde bis zu drei Virusmarker bei der Korp.",
+  choiceNegotiationLocationCorp: "Korp",
+  choiceNegotiationVirusPrice: "{amount} Credits von der Korp verlangen",
+  choiceNegotiationVirusTarget: "{location}: {counter}-Marker {ordinal}",
+  choiceNegotiationVirusAccept:
+    "{amount} Credits zahlen, um diese Marker zu entfernen: {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "{amount} Credits zahlen, ohne Marker zu entfernen",
+  choiceNegotiationPublicityAccept:
+    "{amount} Credits zahlen, um 1 Punkt schlechte Publicity zu entfernen",
+  choicePromptNegotiationScoredAmount:
+    "Lege die Anzahl der erzielten Agendapunkte für das Angebot fest.",
+  choiceNegotiationScoredOffer: "Erzielte Agendapunkte anbieten: {amount}",
+  choiceNegotiationScoredAccept:
+    "Agendapunkte annehmen: {amount}; sechs Karten von F&E verdeckt trashen",
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter F&E legen",
   choicePromptCorpHandArchiveHq:
@@ -1478,6 +1856,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Fort zum Aufdecken wählen",
   choicePromptExposePrevention: "Aufdecken verhindern?",
   choicePromptExtraDraw: "Zusätzliche Karte ziehen?",
+  choicePromptEncounterProfileCopy: "Profil eines gerezzten ICE übernehmen",
+  choiceEncounterProfileDecline: "Profil nicht übernehmen",
+  choiceEncounterProfileCopy: "{card}: Profil mit Stärke {strength} für {cost} Credits übernehmen",
   choicePromptEncounterCopy: "Gerezztes ICE für diese Begegnung auswählen",
   choiceEncounterCopy: "{card} · Stärke {strength} · {cost} Credits",
   choiceEncounterCopyDecline: "Aktuelle Stärke beibehalten",
@@ -1596,7 +1977,48 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
+  choicePromptInstalledIceTrashProtection:
+    "Auf den Versuch reagieren, ein ICE zu trashen?",
+  choiceInstalledIceTrashAllow: "Trash zulassen",
+  choiceInstalledIceTrashRez:
+    "{source} rezzen ({location}, {credits}): {target}",
+  choiceInstalledIceTrashPrevent:
+    "Trash von {target} mit {source} verhindern ({location}, {credits})",
+  actionRecoverIceFromArchives: "ICE aus dem Archiv ins HQ nehmen",
+  actionRunnerTitleRecall: "{target} zurückrufen ({count})",
+  actionRecoverUpgradeFromArchives: "Upgrade aus dem Archiv ins HQ nehmen",
+  choiceTemporaryEncounterIce: "Begegnetes ICE · {card}",
+  choicePromptScoredAgendaHostOperations: "Bis zu {amount} Operationen aus HQ oder Archiv hosten",
+  choiceScoredAgendaHostOperation: "{card} ({location}, Position {position})",
+  choiceHostedCountertrace: "{card} von {host} spielen (Position {position}, {credits} Credits), Trace {trace}",
+  choicePromptPaidBreakCountertrace:
+    "Auf den bezahlten Icebreaker-Einsatz reagieren?",
+  choicePaidBreakCountertracePlay:
+    "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
+  actionRootSupportInstall: "Verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen",
+  actionRootSupportMove: "{card} (Position {position}) derezzen und von {from} nach {to} verschieben",
+  choicePromptCriticalPath: "Eine Karte aus F&E wählen und den Rest mischen.",
+  choiceCriticalPathTake: "{card} ins HQ nehmen",
+  actionCriticalPathClick: "F&E durchsuchen: 1 Aktion + 2 Credits; zusätzlich 1 Agendapunkt, zufälliger HQ-Abwurf und −1 Handkartenlimit",
+  actionCriticalPathCredits: "F&E durchsuchen: 6 Credits; zusätzlich 1 Agendapunkt, zufälliger HQ-Abwurf und −1 Handkartenlimit",
+  choicePromptMulticompile: "Bis zu fünf gleichnamige HQ-Karten zur Installation und zum Rez planen.",
+  choiceMulticompileCommit: "Bestätigen und installieren / rezzen ({count})",
+  choiceMulticompileAdd: "{card} (HQ {position}) → {server}: {amount} {credits}",
+  choicePromptRootSupportInstall: "Die Quelle verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
+  choicePromptRootSupportRez: "Den verschobenen Sysop rezzen?",
+  choiceRootSupportInstall:
+    "{card} (HQ {position}) → {server}: für {amount} {credits} installieren und rezzen",
+  choiceRootSupportRez: "Für {amount} {credits} rezzen",
+  choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
+  choicePromptRunnerBadPublicity: "Auf drohende schlechte Publicity reagieren?",
+  choiceRunnerBadPublicityRez:
+    "{card} in {server} für {amount} {credits} rezzen",
+  choiceRunnerBadPublicityPrevent:
+    "{amount} {credits} zahlen und {sysop} für die Verhinderung trashen",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Ausstöpseln oder den Run an einem zufälligen anderen Datenfort fortsetzen?",
+  choiceRandomOtherFort: "Run an einem zufälligen anderen Datenfort fortsetzen",
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
@@ -1651,6 +2073,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDoNotRez: "Nicht rezzen",
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
+  choiceJackOutWithCost: "Ausstöpseln ({amount} {credits})",
   choiceJackOut: "Ausjacken",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
@@ -1673,6 +2096,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventTrashWithCard: "{card}: {amount} Trash-Effekt(e) verhindern",
   choiceIncreaseDamageWithCard: "{card}: Schaden um {amount} erhöhen",
   choiceDoNotPrevent: "Nicht verhindern",
+  choicePromptTagShield:
+    "Die Korp kann die Vermeidung durch {card} umgehen. Für jedes durchgelassene Tag zahlt sie separat.",
+  choiceTagShieldPass: "Alle Tags vermeiden (0 Credits)",
+  choiceTagShieldPay:
+    "{credits} {creditUnit} zahlen: {amount} {tags} durchlassen",
+  choiceConnectionNetDamagePrevention:
+    "{source} tappen und {target} (Ressource {position}) trashen: {amount} Netzwerkschaden verhindern",
+  actionSwitchHostedDeck: "Gehostetes Deck wechseln",
+  actionInstallDeckInHost: "Deck in {host} installieren",
+  choicePromptDeckHostSwitch: "{card}: Installiere ein Deck aus deiner Hand oder drehe ein geparktes Deck auf.",
+  choiceRestoreHostedDeck: "{target} aufdecken (kostenlos)",
+  choiceInstallHostedDeck: "{target} installieren ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "{target} installieren ({credits} {creditUnit} und {points} Agendapunkt)",
   choiceAllowMeatDamage:
     "{creditsAmount} {credits} zahlen: {damageAmount} Fleischschaden durchlassen",
   choiceUseCard: "{card} nutzen",
@@ -1722,6 +2158,52 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   ActionPresentationMessageKey,
   string
 > = {
+  counterSabotagePromptSource: "Aucun accès. Choisissez une carte ou laissez les compteurs inchangés.",
+  counterSabotagePromptIce: "Choisissez les compteurs de cette glace, puis confirmez pour 1 crédit par compteur.",
+  counterSabotagePromptDestination: "Choisissez une autre carte installée pouvant recevoir les compteurs Avancement.",
+  counterSabotagePromptFallback: "Aucune autre carte éligible. Retirer les compteurs Avancement pour 2 crédits chacun ?",
+  counterSabotageDecline: "Laisser les compteurs inchangés",
+  counterSabotageChooseIce: "Choisir les compteurs de {target}",
+  counterSabotageChooseAdvance: "Choisir {amount} compteurs Avancement sur {target}",
+  counterSabotageRootSlot: "Carte {number} dans la racine de {server}",
+  counterSabotageAdvancement: "Avancement",
+  counterSabotageAddIce: "Sélectionner un compteur {counter}",
+  counterSabotageCommitIce: "Retirer {amount} compteurs pour {cost} crédits",
+  counterSabotagePayAdvance: "Retirer {amount} compteurs Avancement pour {cost} crédits",
+  aubreyActivate: "{source} : payer {credits} crédits pour deux piratages en fin de tour",
+  aubreyRun: "{source} : piratage {ordinal} sur 2 sur {server}",
+  aubreyBlocked: "{source} : aucune cible légale pour le piratage restant",
+  aubreyFinish: "{source} : terminer le tour",
+  actionPreventIceSubroutine: "Neutraliser la sous-routine {number}",
+  actionRifleRollToPass: "Lancer le dé pour tenter de franchir la glace",
+  actionRifleBoostStrength: "Augmenter la force de 1",
+  choiceRunnerTemporaryConnectionSearch:
+    "Choisir un Contact dans le Stack à installer pour ce tour.",
+  choiceRunnerReservedProgramSearch:
+    "Choisir un programme dans le Stack. Jusqu’à 2 crédits sont réservés uniquement à son installation.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Désinstaller deux programmes différents et les mélanger dans le Stack",
+  actionRotateOrderedProgram: "Placer le programme du dessus en dessous",
+  choicePromptRunnerOrderedProgram:
+    "Garder le programme du dessus ou le placer en dessous ?",
+  choiceOrderedProgramKeep: "Payer {credits} crédit(s) pour garder {program}",
+  choiceOrderedProgramRotate: "Faire remonter {program}",
+  choicePromptRunnerHardwareReserveRoll:
+    "Lancer le dé pour obtenir des crédits d’installation de matériel ?",
+  choiceHardwareReserveRoll: "Lancer le dé",
+  choiceHardwareReserveSkip: "Ne pas lancer le dé",
+  choicePromptCorpRunStartSelfMove:
+    "Déplacer votre glace au début de ce piratage ?",
+  choicePromptCorpSwappedIceRez:
+    "Activer l’une des glaces échangées à son coût normal ?",
+  choicePromptCorpFortAdvance:
+    "Payer 1 crédit pour avancer une carte dans ce fort ?",
+  choicePromptBadPublicityTradeAmount:
+    "Choisir le nombre de points de mauvaise publicité à retirer",
+  choiceCorpRunStartSelfMove: "Déplacer {card} vers {server} ({amount} crédit)",
+  choiceCorpFortAdvance: "Payer 1 crédit : avancer {card}",
+  choiceBadPublicityTradeAmount:
+    "Retirer {amount} point(s) de mauvaise publicité",
   actionUpgradeExchange: "Remplacer {card} dans {server}",
   actionUpgradeExchangeDetails:
     "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",
@@ -1761,6 +2243,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSingleVirusCounterRemoval:
     "Retirer un marqueur virus de {target} ({cost} crédits)",
   actionVirusCounterCorpPool: "la réserve Corpo",
+  actionTemporarilyDerezNamedIce: "Dérézzer {count} glaces de même nom",
+  choiceFreeRezTempDerezzedIce: "Rezzer {card} gratuitement",
+  choiceKeepTemporarilyDerezzedIce: "Laisser dérézzée",
   placeHackCountersOnBreaker: "Poser trois marqueurs Hack sur {target}",
   choiceRunnerInspectionSelectHq:
     "Choisir les cartes du QG que le Runner peut voir",
@@ -1771,6 +2256,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Regarder les premières cartes de R&D dans l’ordre",
   choiceRunnerInspectionShuffleRd: "Payer 1 crédit pour mélanger R&D ?",
   choiceRunnerInspectionShufflePay: "Payer 1 crédit et mélanger R&D",
+  actionRemoveCyberPsychosis: "Détruire {target} pour retirer un marqueur Cyber-psychose",
   actionRemoveRunnerRunQuota:
     "Effacer {target} pour retirer 1 marqueur de psychose réseau",
   choiceRunnerInspectionShuffleDecline: "Laisser R&D dans cet ordre",
@@ -1786,6 +2272,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionLicenseRunBaseZero: "Pirater {server} : {ice} à une force de base de 0",
   actionLicenseIceCodeGates: "Les verrous",
   actionLicenseIceWalls: "Les murs",
+  choicePromptLicenseHardwareInstall:
+    "Installer gratuitement un matériel depuis la main ?",
+  choiceLicenseHardwareTarget: "Installer {card} gratuitement",
+  choiceLicenseHardwareDecline: "Ne pas installer de matériel",
   choicePromptLicenseBreakerTrash:
     "Choisissez les brise-glaces à détruire gratuitement ou renoncez",
   choiceLicenseBreakerTarget: "Détruire gratuitement {targets}",
@@ -1807,6 +2297,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Pirater {server} ; bloquer l’activation de la glace {position}",
   actionTrashBreakDrainStealth:
     "Effacer ce programme : briser toutes les routines ({count}) et perdre les crédits furtifs",
+  actionRemoveMurphyCounter: "Retirer 1 marqueur Murphy de {target}",
+  choiceResourceControlDiscard: "Choisissez une carte de votre main à défausser.",
+  choiceMurphyProgramCounterTarget: "Choisissez un programme installé pour y placer un marqueur Murphy.",
+  counterMurphyMarker: "Marqueur Murphy",
   actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
@@ -1848,6 +2342,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer le deck avec {amount} bits d’installation de deck",
   actionInstallDeckWithoutBits:
     "Installer le deck sans bits d’installation de deck",
+  actionInstallHardwareWithBits:
+    "Installer le matériel avec {amount} bits réservés",
+  actionInstallHardwareWithoutBits: "Installer le matériel sans réserve",
+  tooltipHardwareInstallCredits:
+    "{amount} bits réservés à l’installation de matériel.",
   tooltipDeckInstallCredits:
     "{amount} bits réservés à l’installation d’un deck.",
   actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",
@@ -2046,6 +2545,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTerm: "Terme",
   tooltipTerm:
     "Marqueurs Terme : {amount}. Rent-to-Own Contract en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
+  badgeDeus: "Deus",
+  tooltipDeus: "Retirez un marqueur Deus après chaque rencontre.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
@@ -2088,6 +2589,17 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
   tooltipSocket:
     "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Viral Pipeline pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
+  badgeCam: "Pion Cam",
+  actionBankResourceSacrificeRun: "{source} : détruire {resource} pour gagner une action de piratage d’un fort secondaire",
+  actionSpendResourceSacrificeRun: "{source} : utiliser l’action préparée pour pirater {server}",
+  actionResourceSacrificeRun: "{source} : détruire {resource} et utiliser l’action supplémentaire pour pirater {server}",
+  actionBankStrengthMarkerCentralRun: "{source} : préparer une action de piratage (pion −1 de force sur {breaker})",
+  actionSpendStrengthMarkerCentralRun: "{source} : utiliser l’action préparée pour pirater {server}",
+  actionStrengthMarkerCentralRun: "{source} : pirater {server} (pion −1 de force sur {breaker})",
+  choiceAccessedIceInstallation: "Choisissez une glace effectivement accédée et un fort. La Corpo installe et active gratuitement cette glace en position extérieure.",
+  choiceAccessedIceFort: "{ice} → {fort} (gratuit)",
+  tooltipCam:
+    "La Corpo a {amount} pion(s) Cam. Chaque Dumpster Cam active en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du QG vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
   tooltipThought:
     "{amount} × Thought\nÀ partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours. Chaque exemplaire installé de Deep Thought donne 1 pion à la Corpo par piratage réussi de R&D.\n« {purgeAction} » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   tooltipTesseractAria:
@@ -2107,6 +2619,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} est actuellement activée en tant que {current}",
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
+  statusRunProhibitedByDestinationLock: "{source} : le Runner ne peut pirater que le fort qui porte le marqueur Bocal.",
+  badgeJar: "Bocal",
+  tooltipJar: "Marqueur Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
   statusRunProhibitedUntilTurnEnd:
     "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:
@@ -2144,6 +2659,15 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulligan: "Faire un mulligan",
   choiceSkip: "Passer",
   choiceDone: "Terminé",
+  choiceConnectionUpkeepTag: "Recevoir une balise",
+  choiceConnectionUpkeepTrash: "Détruire {card}",
+  choiceConnectionUpkeepPrompt: "Détruisez un contact installé ou recevez une balise. Gagnez ensuite un crédit par paire de contacts installés.",
+  actionStoredAccessTrashBank: "Préparer une intrusion au QG ou en R&D (taille de main permanente −2)",
+  actionStoredAccessTrashRedraw: "Mélanger la main à la pile et piocher deux cartes",
+  actionStoredAccessTrashRun: "Utiliser l’action préparée pour une intrusion sur {server}",
+  actionStoredAccessTrashCurrent: "Détruire gratuitement la carte stockée actuellement consultée",
+  actionDistinctFortProgramme: "Préparer des intrusions sur trois forts distincts",
+  actionDistinctFortProgrammeForfeit: "Abandonner les intrusions restantes impossibles",
   choicePass: "Passer",
   choicePreventDamagePaid:
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
@@ -2182,6 +2706,81 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptMatchedRunnerDiscard:
     "Défaussez jusqu’à {count} cartes. Le Corps en défaussera autant.",
   choicePromptMatchedCorpDiscard: "Défaussez {count} cartes du QG.",
+  choicePromptNegotiationAmount: "Choisissez le nombre de crédits à proposer.",
+  choicePromptNegotiationTargets: "Choisissez la carte à lier à cette offre.",
+  choicePromptDamageControlVirus:
+    "Choisissez le marqueur virus que le Corps doit retirer.",
+  choicePromptDamageControlIce: "Empêcher le Runner de détruire cette glace ?",
+  choicePromptDamageControlPublicity:
+    "Retirez jusqu’à quatre points de mauvaise publicité.",
+  choicePromptLocalInstallDie: "Choisissez une carte à installer dans ce fort.",
+  choicePromptLocalDieAdvance: "Placer un marqueur avancement sur la carte qui vient d’être installée ?",
+  choicePlaceLocalDieAdvance: "Placer un marqueur avancement",
+  choicePromptDamageControlInstall:
+    "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Choisissez jusqu’à deux marqueurs Virus distincts.",
+  choiceSelectiveVirusIceLocation: "{location} · position de la glace {position}",
+  choiceSelectiveVirusCounter: "{location} · marqueur Virus {number} {name}",
+  actionBankHardwareTrashRun: "Effacer {hardware} pour gagner une action de piratage",
+  actionSpendHardwareTrashRun: "Pirater {server} (action réservée ; sous-routines de dégâts incassables sauf traques)",
+  actionHardwareCostTarget: "un matériel",
+  actionMandatoryRunOnly: "{source} : piratage obligatoire sur {server}",
+  actionSelectiveVirusAtTurnStart: "Jouer le nettoyage avant la pioche (sans action)",
+  choiceDamageControlVirus: "{location} · {counter}",
+  choiceDamageControlIcePass: "Laisser le Runner détruire la glace",
+  choiceDamageControlIcePay:
+    "{card} : payer {amount} crédits pour empêcher la destruction",
+  choiceDamageControlPublicity: "Retirer {amount} points de mauvaise publicité",
+  choiceLocalInstallDieIce: "{card} → {fort}, position {position} de la glace · {cost} crédits",
+  choiceDamageControlInstall: "{card} → {fort} · {cost} crédits",
+  choicePromptStackRecall:
+    "Choisissez secrètement une carte dans la pile du Runner. Sa main n’est pas fouillée.",
+  choiceStackRecallTarget:
+    "{card} · dans la pile : {stack}, installées connues : {installed}",
+  choicePromptScoreBonusResponse:
+    "Réagir à l’objectif qui vient d’être marqué ?",
+  choiceScoreBonusPass: "Laisser le bonus se résoudre",
+  choiceScoreBonusPrevent:
+    "{card} : payer {amount} crédits et détruire la carte pour annuler le bonus",
+  choicePromptNegotiationResponse: "Acceptez ou refusez l’offre.",
+  choiceNegotiationCredits: "Proposer {amount} crédits",
+  choiceNegotiationHiddenTarget: "Installation non révélée",
+  choiceNegotiationAccept: "Accepter {amount} crédits pour le retrait",
+  choiceNegotiationAcceptKnown: "Accepter {amount} crédits pour retirer {card}",
+  choicePromptNegotiationAgendaTargets:
+    "Liez jusqu’à deux cartes à l’offre de point de projet.",
+  choiceNegotiationAgendaAccept:
+    "Accepter 1 point de projet (cartes à retirer : {count})",
+  choiceNegotiationAgendaAcceptKnown:
+    "Accepter 1 point de projet (cartes à retirer : {count} ; connues : {cards})",
+  choiceProgramSoftwareMarkPrompt: "Marquer le programme qui vient d’être installé ?",
+  choiceProgramSoftwareMarkPay: "Payer {amount} crédits pour marquer {card}",
+  choiceProgramSoftwareMarkDecline: "Ne pas marquer",
+  counterSoftwareMarker: "Marqueur logiciel",
+  choicePromptNegotiationExposureTargets:
+    "Liez jusqu’à cinq cartes installées à l’offre de révélation.",
+  choiceNegotiationExposureAcceptNone: "Accepter sans révélation ni crédits",
+  choiceNegotiationExposureIce: "{server} GLACE {position}",
+  choiceNegotiationExposureRoot: "{server} racine {position}",
+  choiceNegotiationExposureAccept:
+    "Révéler {positions} ; le Corps gagne {amount} crédits par révélation",
+  choicePromptNegotiationVirusPrice: "Fixez la somme que le Corps paierait.",
+  choicePromptNegotiationVirusTargets:
+    "Liez jusqu’à trois compteurs virus sur le Corps.",
+  choiceNegotiationLocationCorp: "Corps",
+  choiceNegotiationVirusPrice: "Demander {amount} crédits au Corps",
+  choiceNegotiationVirusTarget: "{location} : compteur {counter} {ordinal}",
+  choiceNegotiationVirusAccept:
+    "Payer {amount} crédits pour retirer {counters}",
+  choiceNegotiationVirusAcceptNone:
+    "Payer {amount} crédits sans retirer de compteur",
+  choiceNegotiationPublicityAccept:
+    "Payer {amount} crédits pour retirer 1 point de mauvaise publicité",
+  choicePromptNegotiationScoredAmount:
+    "Choisissez combien de points de projet marqués proposer.",
+  choiceNegotiationScoredOffer: "Points de projet marqués proposés : {amount}",
+  choiceNegotiationScoredAccept:
+    "Accepter les points de projet : {amount} ; détruire six cartes de R&D face cachée",
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:
@@ -2361,6 +2960,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptExposeFort: "Choisir un serveur distant à exposer",
   choicePromptExposePrevention: "Empêcher l'exposition ?",
   choicePromptExtraDraw: "Piocher une carte supplémentaire ?",
+  choicePromptEncounterProfileCopy: "Copier le profil d’une glace rezzée",
+  choiceEncounterProfileDecline: "Ne pas copier de profil",
+  choiceEncounterProfileCopy: "{card} : copier son profil de force {strength} pour {cost} crédits",
   choicePromptEncounterCopy: "Choisir la glace à copier pour cette rencontre",
   choiceEncounterCopy: "{card} · force {strength} · {cost} crédits",
   choiceEncounterCopyDecline: "Conserver la force actuelle",
@@ -2484,7 +3086,49 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePrintedOverloadCost:
     "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
+  choicePromptInstalledIceTrashProtection:
+    "Réagir à la tentative de destruction de la glace ?",
+  choiceInstalledIceTrashAllow: "Laisser détruire",
+  choiceInstalledIceTrashRez:
+    "Activer {source} ({location}, {credits}) : {target}",
+  choiceInstalledIceTrashPrevent:
+    "Empêcher la destruction de {target} avec {source} ({location}, {credits})",
+  actionRecoverIceFromArchives: "Récupérer une glace des Archives",
+  actionRunnerTitleRecall: "Rappeler {target} ({count})",
+  actionRecoverUpgradeFromArchives: "Récupérer une extension des Archives",
+  choiceTemporaryEncounterIce: "Glace rencontrée · {card}",
+  choicePromptScoredAgendaHostOperations: "Héberger jusqu’à {amount} opérations du QG ou des Archives",
+  choiceScoredAgendaHostOperation: "{card} ({location}, position {position})",
+  choiceHostedCountertrace: "Jouer {card} depuis {host} (position {position}, {credits} crédits), traque {trace}",
+  choicePromptPaidBreakCountertrace:
+    "Réagir à l’activation payée du brise-glace ?",
+  choicePaidBreakCountertracePlay:
+    "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
+  actionRootSupportInstall: "Détruire pour installer et activer un Sysop depuis le QG",
+  actionRootSupportMove: "Désactiver et déplacer {card} (position {position}) de {from} vers {to}",
+  choicePromptCriticalPath: "Choisir une carte de R&D et mélanger le reste.",
+  choiceCriticalPathTake: "Ajouter {card} au QG",
+  actionCriticalPathClick: "Fouiller R&D : 1 action + 2 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+  actionCriticalPathCredits: "Fouiller R&D : 6 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+  choicePromptMulticompile: "Planifier jusqu’à cinq copies du QG de même nom à installer et à activer.",
+  choiceMulticompileCommit: "Confirmer l’installation et l’activation ({count})",
+  choiceMulticompileAdd: "{card} (QG {position}) → {server} : {amount} {credits}",
+  choicePromptRootSupportInstall: "Détruire la source pour installer et activer un Sysop depuis le QG ?",
+  choicePromptRootSupportRez: "Activer le Sysop déplacé ?",
+  choiceRootSupportInstall:
+    "{card} (QG {position}) → {server} : installer et activer pour {amount} {credits}",
+  choiceRootSupportRez: "Activer pour {amount} {credits}",
+  choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
+  choicePromptRunnerBadPublicity:
+    "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
+  choiceRunnerBadPublicityRez:
+    "Activer {card} dans {server} pour {amount} {credits}",
+  choiceRunnerBadPublicityPrevent:
+    "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
+  choicePromptRunnerRandomFortOrJackOut:
+    "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
+  choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
@@ -2543,6 +3187,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Résoudre la série de dés",
   choiceContinueFromDesignatedIce:
     "Continuer le piratage depuis la glace désignée",
+  choiceJackOutWithCost: "Se déconnecter ({amount} {credits})",
   choiceJackOut: "Se déconnecter",
   choiceShuffleRunnerGrip: "Mélanger la main du Runner et repiocher",
   choiceSelectIce: "Choisir {card}",
@@ -2567,6 +3212,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : empêcher {amount} effet(s) d’effacement",
   choiceIncreaseDamageWithCard: "{card} : augmenter les dégâts de {amount}",
   choiceDoNotPrevent: "Ne pas prévenir",
+  choicePromptTagShield:
+    "La Corpo peut contourner {card}. Chaque tag non évité est payé séparément.",
+  choiceTagShieldPass: "Éviter tous les tags (0 crédit)",
+  choiceTagShieldPay:
+    "Payer {credits} {creditUnit} : laisser passer {amount} {tags}",
+  choiceConnectionNetDamagePrevention:
+    "Engager {source} et détruire {target} (ressource {position}) : prévenir {amount} dégâts réseau",
+  actionSwitchHostedDeck: "Changer de deck hébergé",
+  actionInstallDeckInHost: "Installer un deck dans {host}",
+  choicePromptDeckHostSwitch: "{card} : installez un deck de votre main ou retournez un deck en réserve face visible.",
+  choiceRestoreHostedDeck: "Retourner {target} face visible (gratuit)",
+  choiceInstallHostedDeck: "Installer {target} ({credits} {creditUnit})",
+  choiceInstallHostedDeckWithPoints: "Installer {target} ({credits} {creditUnit} et {points} point de projet)",
   choiceAllowMeatDamage:
     "Payer {creditsAmount} {credits} : laisser passer {damageAmount} dégâts physiques",
   choiceUseCard: "Utiliser {card}",

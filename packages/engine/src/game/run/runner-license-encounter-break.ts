@@ -1,3 +1,9 @@
+import { quotePreventedPaidBreakRetry } from "../../ability-engine/break-subroutine-cost-modifiers";
+import {
+  runDurationPaymentHost,
+  spendRunnerRunCredits,
+} from "./run-duration-payment";
+import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardDefinitionId,
@@ -47,13 +53,16 @@ export function licenseEncounterBreakFacts(
   const indexes = subroutines.flatMap((sub, index) =>
     sub && !subroutineIsUnavailable(run, index) ? [index] : [],
   );
-  if (!indexes.length) return;
+  if (!indexes.length || indexes.some((index) => breakRestrictedByRunnerResources(state, subroutines[index]!))) return;
   return {
     sourceDefinitionId: instance.definitionId,
     targetIceId: run.encounteredIceId,
     targetIceDefinitionId: ice.id,
     indexes,
     debt: rule.debt,
+    retryCredits:
+      quotePreventedPaidBreakRetry(state, run.encounteredIceId, indexes)
+        ?.amount ?? 0,
   };
 }
 
@@ -93,9 +102,21 @@ export function resolveLicenseEncounterBreak(
     !state.run ||
     action.payload?.targetIceId !== facts.targetIceId ||
     action.payload.licenseBreakIndexes !== facts.indexes.join(",") ||
-    action.payload.licenseActionDebtCost !== facts.debt
+    action.payload.licenseActionDebtCost !== facts.debt ||
+    (action.costs[0]?.credits ?? 0) !== facts.retryCredits ||
+    (action.payload.paidBreakRetryCredits ?? 0) !== facts.retryCredits
   )
     throw Error("licensed_encounter_break_unbound");
+  if (
+    facts.retryCredits > 0 &&
+    !spendRunnerRunCredits(
+      runDurationPaymentHost(state),
+      facts.retryCredits,
+      undefined,
+      action,
+    ).paid
+  )
+    return;
   recordLicensedActionDebt(
     state,
     action,

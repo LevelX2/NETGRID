@@ -235,6 +235,9 @@ export function startRunForCardImplementation(
     serverId,
     forwardedOptions.accessCount ?? 1,
     {
+      ...(options.successfulRunArchiveService
+        ? { successfulRunArchiveService:options.successfulRunArchiveService }
+        : {}),
       ...(options.successfulRunBeforeAccessCreditGain !== undefined
         ? {
             successfulRunBeforeAccessCreditGain:

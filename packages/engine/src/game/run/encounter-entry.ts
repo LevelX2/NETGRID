@@ -1,3 +1,7 @@
+import { startCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
+import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
+import type { EncounterEntryHost } from "./encounter-entry-host";
+import { resolveEncounterRolledIceSubtype } from "./encounter-rolled-ice-subtype";
 import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
@@ -8,13 +12,10 @@ import { openEncounterAugmentation } from "./encounter-augmentation";
 import { openEncounterStrengthCopy } from "./encounter-strength-copy";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
-import type { RandomPurpose } from "@netgrid/shared";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import type {
   CardDefinition,
-  CardInstance,
   CardInstanceId,
-  CorpServer,
   GameState,
   LegalAction,
   ServerId,
@@ -33,36 +34,9 @@ import {
   runDurationPaymentHost,
 } from "./run-duration-payment";
 
-type ActiveRun = NonNullable<GameState["run"]>;
+export type { EncounterEntryHost } from "./encounter-entry-host";
 
-export type EncounterEntryHost = {
-  state: GameState;
-  cards: {
-    definitionFor: (cardId: CardInstanceId) => CardDefinition;
-    cardInstanceFor: (cardId: CardInstanceId) => CardInstance;
-    runnerInstalledCardIds: () => CardInstanceId[];
-    effectiveSubtypesForCard: (
-      cardId: CardInstanceId,
-      definition: CardDefinition,
-    ) => readonly string[];
-  };
-  servers: {
-    mustServer: (
-      serverId: Exclude<ServerId, "new_remote"> | string,
-    ) => CorpServer;
-    publicServerLabel: (
-      serverId: Exclude<ServerId, "new_remote">,
-    ) => string | undefined;
-  };
-  run: {
-    corpRootRezActionsAvailable: () => boolean;
-  };
-  callbacks: {
-    finishRun: (successful: boolean, legalAction?: LegalAction) => void;
-    continueRun?: (legalAction?: LegalAction) => void;
-    rollDie?: (purpose: RandomPurpose) => number;
-  };
-};
+type ActiveRun = NonNullable<GameState["run"]>;
 
 export type EncounterEntryResult = {
   handled: boolean;
@@ -88,12 +62,12 @@ export function beginEncounter(
 ): EncounterEntryResult {
   const run = mustRun(host.state);
   expireNextApproachRezDiscounts(host.state, encounteredIceId, legalAction);
-  if (run.encounterEndIceCounters?.length)
+  if (run.encounterEndIceCounters?.length || run.encounterReserveDecay)
     throw Error("ENCOUNTER_ENTRY_HAS_UNRESOLVED_ICE_COUNTERS");
   if (openPreEncounterInstallWindow(host.state, encounteredIceId))
     return { handled: true, iceId: encounteredIceId, stateChanged: true };
   delete run.startOfRunIceRepositionOpen;
-  const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
+  const entryDefinition = host.cards.definitionFor(encounteredIceId);
   // Closing a Corp rez window can enter the next encounter. Its tax is a
   // Runner payment, so any optional bank support resumes a Runner action,
   // never the already completed Corp rez/decline action.
@@ -117,7 +91,7 @@ export function beginEncounter(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...(paymentAction?.payload ?? {}),
-      targetIceDefinitionId: encounteredDefinition.id,
+      targetIceDefinitionId: entryDefinition.id,
     };
   }
   if (
@@ -144,6 +118,15 @@ export function beginEncounter(
       resolvedPayload: legalAction?.payload,
     };
   }
+  encounteredIceId = resolveEncounterRdExchange(host, encounteredIceId, legalAction);
+  const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
+  resolveEncounterRolledIceSubtype(
+    host.state,
+    encounteredIceId,
+    encounteredDefinition,
+    host.callbacks.rollDie,
+    legalAction,
+  );
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
@@ -157,6 +140,7 @@ export function beginEncounter(
   )
     grantRunCrewOccurrencePayout(host.state, "ap_encounter", legalAction);
   delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
   cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];
@@ -227,6 +211,26 @@ export function beginEncounter(
     legalAction,
   );
   consumePreparedIceEncounters(host.state, legalAction);
+  if (
+    startCounterReserveEncounter(
+      host.state,
+      encounteredIceId,
+      encounteredDefinition,
+      host.callbacks.rollDie,
+      legalAction,
+    )
+  ) {
+    host.callbacks.finishRun(false, legalAction);
+    return {
+      handled: true,
+      encounterStarted: true,
+      runShouldEnd: true,
+      iceId: encounteredIceId,
+      sourceDefinitionId: encounteredDefinition.id,
+      resolvedPayload: legalAction?.payload,
+      stateChanged: true,
+    };
+  }
   const roadblockResult = resolveRandomStrengthOrDerezAutoPassEncounter(
     host,
     run,

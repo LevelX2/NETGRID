@@ -25,11 +25,25 @@ export type CardSpecCardImplementation = {
   | "rezRestriction"
   | "runnerStartAdvancementDebit"
   | "runnerStartBoardIncome"
+  | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
   | "runnerDiscardPriceRootTrash"
   | "runnerHardwareCollateralOnTrash"
   | "runnerLicenseCorpTrash"
   | "runnerAgendaSubtypeLicense"
+  | "runnerAgendaScoreLicense"
+  | "runnerScoreBonusInterrupt"
+  | "runnerInstalledCorpTrashProhibition"
+  | "runnerHardwareTrashReplacement"
+  | "runnerProgramRipCounterSink"
+  | "runnerPlayTopOfHeap"
+  | "corpFortLastIceLoop"
+  | "corpEncounterRdExchange"
+  | "corpEncounterProfileCopy"
+  | "corpFortTrashProtection"
+  | "runnerCentralPileShunt"
+  | "corpRunnerDrawDie"
+  | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
   | "runnerRunCreditAdvance"
@@ -40,19 +54,24 @@ export type CardSpecCardImplementation = {
   | "runnerCoreDamageRepair"
   | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
+  | "corpProgramInstallMarker"
   | "corpTrashInstalledRunnerSource"
+  | "corpBadPublicityDefense"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
   | "creditLossRecovery"
+  | "runnerDamageDeferral"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortCapacityModifiers"
   | "fortRunWindows"
   | "hardwareDeck"
   | "hiddenReplacementLongtail"
+  | "orderedRunnerProgramHost"
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerCreditSourceRestriction"
   | "icebreakerEncounterStrengthBonus"
@@ -83,6 +102,7 @@ export type CardSpecCardImplementation = {
   | "runnerSparePartMemory"
   | "runnerReserveTrade"
   | "runnerProgramSwap"
+  | "runnerDeckHost"
   | "runnerRunStrengthBoost"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
@@ -92,6 +112,7 @@ export type CardSpecCardImplementation = {
   | "selfRezWindows"
   | "selfStealCosts"
   | "successfulRunFollowups"
+  | "automaticTagAvoidance"
   | "tagPreventionSources"
   | "trashPreventionSources"
   | "unique"
@@ -221,11 +242,25 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "rezRestriction",
   "runnerStartAdvancementDebit",
   "runnerStartBoardIncome",
+  "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
   "runnerDiscardPriceRootTrash",
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
+  "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
+  "corpFortTrashProtection",
+  "runnerCentralPileShunt",
+  "corpRunnerDrawDie",
+  "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -236,19 +271,24 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
+  "corpBadPublicityDefense",
   "corpUtility",
   "corpRootRezCreditOutcome",
   "creditLossRecovery",
+  "runnerDamageDeferral",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -279,6 +319,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerSparePartMemory",
   "runnerReserveTrade",
   "runnerProgramSwap",
+  "runnerDeckHost",
   "runnerRunStrengthBoost",
   "runnerUtilityLongtail",
   "scoredAgenda",
@@ -288,6 +329,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "selfRezWindows",
   "selfStealCosts",
   "successfulRunFollowups",
+  "automaticTagAvoidance",
   "tagPreventionSources",
   "trashPreventionSources",
   "unique",
@@ -492,6 +534,18 @@ export function projectPrintedSubroutines(
           type: "trash_installed_program_unless_runner_pays",
           amount: subroutine.amount,
         } satisfies SubroutineDefinition;
+      if (
+        subroutine.kind === "corp_pay_to_end_run" ||
+        subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+      )
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+        } satisfies SubroutineDefinition;
       if (subroutine.kind === "end_the_run_unless_runner_pays")
         return {
           id: subroutine.capabilityKey,
@@ -627,6 +681,13 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "rewind_run_to_rezzed_ice_by_die",
           ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_optional_paid_same_fort_advancement")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.counterAmount,
+          creditAmount: subroutine.creditCost,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "next_encounter_unless_fully_break_damage")
         return {

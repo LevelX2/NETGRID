@@ -199,6 +199,19 @@ export function CardChoicePanel({
     setSelected((current) => {
       if (current.includes(optionId))
         return current.filter((id) => id !== optionId);
+      if (choice.source === "scoped_exposure.choose_one_per_fort") {
+        const fort = option.metadata?.targetServerId;
+        if (fort) {
+          const otherForts = current.filter(
+            (id) =>
+              choice.options.find((candidate) => candidate.id === id)?.metadata
+                ?.targetServerId !== fort,
+          );
+          if (otherForts.length < maxSelections)
+            return [...otherForts, optionId];
+        }
+        return current;
+      }
       if (current.length >= maxSelections)
         return singleSelection ? [optionId] : current;
       return [...current, optionId];
@@ -782,6 +795,8 @@ function cardChoiceEffectHint(
     return t("effect.sneakFreeMu");
   }
   const heapPositionHint = cardChoiceHeapPositionHint(choice);
+  if (presentation?.destination === "install_resource")
+    return t("effect.installTemporaryConnection");
   if (resolution?.destination === "install_program") {
     return t("effect.installProgram", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",

@@ -1,3 +1,5 @@
+import { placeProgramsOnMicrotechBackupDrive } from "../state/microtech-backup";
+import { removeFromAllZones } from "../state/zone-mutation";
 import type {
   CardDefinition,
   CardInstance,
@@ -17,7 +19,7 @@ import {
   type RunFortTriggerExecutionHost,
 } from "./run-fort-trigger-execution";
 
-const MICROTECH_BACKUP_DRIVE_ID = 2993267245;
+const MICROTECH_BACKUP_DRIVE_ID = 343;
 
 describe("run fort trigger execution", () => {
   it("returns unhandled for actions outside the run/fort trigger boundary", () => {
@@ -81,8 +83,8 @@ describe("run fort trigger execution", () => {
 
   it("returns the top hosted Microtech program to grip with stable payload shape", () => {
     const microtechId = "microtech_1" as CardInstanceId;
-    const olderHostedId = "hosted_old" as CardInstanceId;
-    const topHostedId = "hosted_top" as CardInstanceId;
+    const olderHostedId = "hosted_z_old" as CardInstanceId;
+    const topHostedId = "hosted_a_top" as CardInstanceId;
     const state = baseState();
     state.runner.clicks = 2;
     state.runner.rig.hardware = [microtechId];
@@ -92,14 +94,23 @@ describe("run fort trigger execution", () => {
       "runner",
       "rig",
     );
-    state.cardInstances[olderHostedId] = {
-      ...instance(olderHostedId, 597, "runner", "rig"),
-      hostedOn: microtechId,
-    } as CardInstance;
-    state.cardInstances[topHostedId] = {
-      ...instance(topHostedId, 591, "runner", "rig"),
-      hostedOn: microtechId,
-    } as CardInstance;
+    state.cardInstances[olderHostedId] = instance(
+      olderHostedId,
+      597,
+      "runner",
+      "rig",
+    );
+    state.cardInstances[topHostedId] = instance(
+      topHostedId,
+      591,
+      "runner",
+      "rig",
+    );
+    state.runner.rig.programs = [olderHostedId, topHostedId];
+    placeProgramsOnMicrotechBackupDrive(state, microtechId, [
+      olderHostedId,
+      topHostedId,
+    ]);
     const host = testHost(state, {
       [MICROTECH_BACKUP_DRIVE_ID]: definition(
         MICROTECH_BACKUP_DRIVE_ID,
@@ -123,6 +134,7 @@ describe("run fort trigger execution", () => {
 
     expect(state.runner.clicks).toBe(1);
     expect(state.runner.grip).toEqual([topHostedId]);
+    expect(state.specialZones?.setAside).toEqual([olderHostedId]);
     expect(state.cardInstances[topHostedId]?.hostedOn).toBeUndefined();
     expect(state.cardInstances[topHostedId]?.zone).toEqual({
       side: "runner",
@@ -247,16 +259,6 @@ function testHost(
       startHqIceSwapChoice: overrides.startHqIceSwapChoice ?? (() => undefined),
     },
   };
-}
-
-function removeFromAllZones(state: GameState, cardId: CardInstanceId): void {
-  state.runner.grip = state.runner.grip.filter((id) => id !== cardId);
-  state.runner.rig.programs = state.runner.rig.programs.filter(
-    (id) => id !== cardId,
-  );
-  state.runner.rig.hardware = state.runner.rig.hardware.filter(
-    (id) => id !== cardId,
-  );
 }
 
 function instance(

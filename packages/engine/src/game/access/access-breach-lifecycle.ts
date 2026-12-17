@@ -1,3 +1,4 @@
+import { startAccessedIceInstallation } from "./accessed-ice-installation";
 import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import type {
   CardDefinition,
@@ -46,10 +47,10 @@ export function accessCurrentCard(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       accessedCardId: cardId,
-      serverId: breach.serverId,
+      serverId: entry.serverId,
       breachId: breach.breachId,
       accessIndex: breach.currentIndex,
-      accessOrigin: publicAccessOrigin(breach.serverId, entry.zone),
+      accessOrigin: publicAccessOrigin(entry.serverId, entry.zone),
       ...accessCountPayloadForBreach(accessFlowBreachStateHost(host), breach),
     };
     markV1915InstalledRevealAccess(host, entry, legalAction);
@@ -74,7 +75,7 @@ export function accessCurrentCard(
       return {
         handled: true,
         accessedCardId: cardId,
-        serverId: breach.serverId,
+        serverId: entry.serverId,
         runFinished: true,
         accessFinished: true,
         resolvedPayload: legalAction.payload,
@@ -102,7 +103,7 @@ export function accessCurrentCard(
       return {
         ...completeResult,
         accessedCardId: cardId,
-        serverId: breach.serverId,
+        serverId: entry.serverId,
         resolvedPayload: legalAction.payload,
         stateChanged: true,
       };
@@ -110,7 +111,7 @@ export function accessCurrentCard(
     return {
       handled: true,
       accessedCardId: cardId,
-      serverId: breach.serverId,
+      serverId: entry.serverId,
       resolvedPayload: legalAction.payload,
       stateChanged: true,
     };
@@ -424,10 +425,10 @@ export function completeCurrentBreachAccess(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      serverId: breach.serverId,
+      serverId: current.serverId,
       breachId: breach.breachId,
       accessIndex: breach.currentIndex,
-      accessOrigin: publicAccessOrigin(breach.serverId, current.zone),
+      accessOrigin: publicAccessOrigin(current.serverId, current.zone),
       ...accessProgressForBreach(breach),
     };
   }
@@ -462,6 +463,7 @@ export function completeCurrentBreachAccess(
     };
     host.state.run = completedRun;
     if (
+      startAccessedIceInstallation(host.state) ||
       host.run.startPostAccessInstalledProgramChoice(completedRun, legalAction)
     )
       return {

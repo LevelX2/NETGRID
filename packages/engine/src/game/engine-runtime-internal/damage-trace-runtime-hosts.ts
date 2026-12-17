@@ -39,6 +39,7 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     if (counterType === "baskerville") return "Baskerville-Counter";
     if (counterType === "cerberus") return "Cerberus-Counter";
     if (counterType === "mastiff") return "Mastiff-Counter";
+    if (counterType === "obsolescence") return "Obsoleszenzmarker";
     if (counterType === "doppelganger") return "Doppelganger-Counter";
     return "Counter";
   }
@@ -164,6 +165,29 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     );
   }
 
+  function appendRunnerCounterRunStartDamage(
+    action: LegalAction,
+    sourceDefinitionId: CardDefinitionId,
+    counterType: CounterType,
+    damageType: "net" | "core",
+    amount: number,
+    cardsTrashed: number,
+  ): void {
+    const effects = (action.resolvedEffects ??= []);
+    effects.push({
+      effectId: `${counterType}:run_start_damage:${effects.length}`,
+      kind: "damage",
+      reason: "runner_counter_run_start_damage",
+      visibility: "public",
+      sourceDefinitionId,
+      counterType,
+      side: "runner",
+      damageType,
+      amount,
+      cardsTrashed,
+    });
+  }
+
   function applyRunnerTraceCounterRunStartEffects(
     state: GameState,
     legalAction?: LegalAction,
@@ -195,6 +219,14 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
     const currentCardsTrashed = Math.max(
       0,
       Number(legalAction.payload?.cardsTrashed ?? 0),
+    );
+    appendRunnerCounterRunStartDamage(
+      legalAction,
+      continuation.sourceDefinitionId,
+      continuation.counterType,
+      continuation.damageType,
+      currentDamage,
+      currentCardsTrashed,
     );
     delete state.pendingRunStartDamageContinuation;
     return resolveRunnerTraceCounterRunStartEffects(
@@ -285,6 +317,14 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
         aggregate.totalDamageAmount += summary.amount;
         aggregate.totalCardsTrashed += summary.cardsTrashed;
         setDamagePayload(legalAction, summary);
+        appendRunnerCounterRunStartDamage(
+          legalAction,
+          counterEffect.sourceDefinitionId,
+          counterEffect.counterType,
+          damageType,
+          summary.amount,
+          summary.cardsTrashed,
+        );
         if (state.winner) return false;
       }
     }

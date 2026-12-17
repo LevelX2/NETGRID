@@ -1,3 +1,8 @@
+import { resourceSacrificeRemoteRunPreparationActions } from "./resource-sacrifice-remote-run";
+import { storedAccessTrashAbilities } from "./stored-access-trash-run";
+import { hardwareTrashRunPreparationActions } from "./hardware-trash-restricted-run";
+import { strengthMarkerPreparationActions } from "./strength-marker-central-run";
+import { buildLegalAction } from "../turn/action-builders";
 import type { GameState } from "@netgrid/shared";
 import {
   createAccessFlowAdapters,
@@ -127,10 +132,18 @@ export function createRunAccessLegalActionHostComposition(
       currentEncounterSubroutines: run.currentEncounterSubroutines,
       runRemainderStrengthBonusForBreaker:
         run.runRemainderStrengthBonusForBreaker,
-      runnerDuringRunCardImplementationLegalActions: (state) =>
-        buildRunnerDuringRunCardImplementationActions(
+      runnerDuringRunCardImplementationLegalActions: (state) => [
+        ...buildRunnerDuringRunCardImplementationActions(
           cardImplementation.runCardImplementationActionHost(state),
         ).legalActions,
+        ...strengthMarkerPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(
+          state,
+          buildLegalAction,
+        ),
+        ...storedAccessTrashAbilities(state, buildLegalAction),
+        ...hardwareTrashRunPreparationActions(state, buildLegalAction),
+      ],
       corpDuringRunCardImplementationLegalActions: (state) =>
         buildCorpDuringRunCardImplementationActions(
           cardImplementation.runCardImplementationActionHost(state),
@@ -189,10 +202,18 @@ export function createRunAccessLegalActionHostComposition(
           run.successfulRunInterventionHost(state),
           activeRun,
         ),
-      runnerDuringRunCardImplementationLegalActions: (state) =>
-        buildRunnerDuringRunCardImplementationActions(
+      runnerDuringRunCardImplementationLegalActions: (state) => [
+        ...buildRunnerDuringRunCardImplementationActions(
           cardImplementation.runCardImplementationActionHost(state),
         ).legalActions,
+        ...strengthMarkerPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(
+          state,
+          buildLegalAction,
+        ),
+        ...storedAccessTrashAbilities(state, buildLegalAction),
+        ...hardwareTrashRunPreparationActions(state, buildLegalAction),
+      ],
       hiddenStackInstallRunActions: (state, activeRun) =>
         buildRevealedStackProgramInstallRunActions(
           runFlow.runnerEncounterActionHostForState(state),

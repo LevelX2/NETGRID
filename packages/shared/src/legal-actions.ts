@@ -17,33 +17,16 @@ import type {
 } from "./action-payload";
 import type { VisibleCorpRezCostQuote } from "./rez-quotes";
 
-export type ChoiceRequirement = {
-  choiceId: string;
-  minSelections: number;
-  maxSelections: number;
-  optionIds: string[];
-};
-
-export type TargetRequirement = {
-  id: string;
-  kind: "card" | "server" | "subroutine" | "side";
-  zoneScope?: string[];
-  side?: Side;
-  visibility?: "known_to_actor" | "public" | "engine_only";
-  allowedServers?: ServerId[];
-  sourceIceRef?: CardInstanceId;
-  targetCardRef?: CardInstanceId;
-  allowedSides?: Side[];
-};
-
-/** The exact encounter scope and array indexes in the current offer. */
-export type EncounterActionTargets = {
-  encounterSubroutineIds?: readonly string[];
-  encounterRemainingSubroutineIds?: readonly string[];
-  subroutineIndexes?: readonly number[];
-  payOrEndRunSubroutineIndexes?: readonly number[];
-  payOrTrashProgramSubroutineIndexes?: readonly number[];
-};
+import type {
+  ChoiceRequirement,
+  EncounterActionTargets,
+  TargetRequirement,
+} from "./action-binding";
+export type {
+  ChoiceRequirement,
+  EncounterActionTargets,
+  TargetRequirement,
+} from "./action-binding";
 
 export type RunnerMaintenanceHandRepairQuote = {
   schemaVersion: "runner-maintenance-hand-repair-v1";

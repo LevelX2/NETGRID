@@ -7,6 +7,7 @@ export const PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES = [
   "boardwalk",
   "successful_hq_run_pair_credit",
   "cockroach",
+  "cam",
   "cascade",
   "chaos",
   "doom",
@@ -106,6 +107,7 @@ export type RestrictedActionGrantState = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   actionType: ActionType;
+  allowedCardType?: "hardware";
   remainingActions: number;
   costProfile:
     | "normal_click"

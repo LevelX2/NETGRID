@@ -147,7 +147,9 @@ export function installedTraceBaseLinkCardImplementation(
   definition: CardDefinition,
 ): boolean {
   return activatedCardImplementationTraceBaseLinkAbilities(definition).some(
-    ({ ability }) => useBaseLinkEffect(ability),
+    ({ ability }) =>
+      useBaseLinkEffect(ability) ||
+      ability.effects.some((e) => e.kind === "roll_die_for_base_link"),
   );
 }
 
@@ -341,4 +343,59 @@ export function assertTraceBaseLinkChoiceValid(
   const quote = quoteTraceBaseLinkChoice(state, sourceCardInstanceId);
   if (!quote.canUse) throw new Error("Diese Base-Link-Quelle ist nicht legal.");
   return quote;
+}
+
+/** A die offer has no numeric link quote until the Runner uses it. */
+export function quoteRolledTraceBaseLinkChoices(
+  state: GameState,
+  trace = state.trace,
+) {
+  if (
+    !trace ||
+    trace.status !== "base_link" ||
+    trace.baseLinkSourceId !== undefined
+  )
+    return [];
+  return runnerInstalledCardIds(state)
+    .sort()
+    .flatMap((id) => {
+      const instance = state.cardInstances[id];
+      if (
+        !instance ||
+        instance.controller !== "runner" ||
+        !instance.faceup ||
+        instance.maintenance
+      )
+        return [];
+      const definition = definitionFor(state, id);
+      const bindings = activatedCardImplementationTraceBaseLinkAbilities(
+        definition,
+      ).filter(({ ability }) =>
+        ability.effects.some((e) => e.kind === "roll_die_for_base_link"),
+      );
+      if (!bindings.length) return [];
+      const ability = bindings[0]!.ability;
+      const effect = ability.effects[0];
+      if (
+        bindings.length !== 1 ||
+        ability.effects.length !== 1 ||
+        effect?.kind !== "roll_die_for_base_link" ||
+        effect.dieFaces !== 6 ||
+        effect.rewardCreditsOnAvoidTrace !== 1 ||
+        effect.visibility !== "public" ||
+        creditCostForTraceBaseLinkAbility(ability) !== 0 ||
+        ability.limit?.kind !== "one_base_link_card_per_trace_attempt" ||
+        ability.limit.scope !== "trace_attempt"
+      )
+        throw Error("trace_die_base_link_contract_invalid");
+      return [
+        {
+          sourceCardInstanceId: id,
+          sourceDefinitionId: definition.id,
+          label: definition.title,
+          creditCost: 0,
+          rewardCreditsOnAvoidTrace: effect.rewardCreditsOnAvoidTrace,
+        },
+      ];
+    });
 }

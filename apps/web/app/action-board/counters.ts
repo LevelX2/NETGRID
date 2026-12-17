@@ -66,12 +66,16 @@ export function counterDisplayBadgeView(
     ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
     : display.counterType === "breaker_strength_penalty"
       ? actionPresentationText(locale, "counterStrengthPenalty")
-      : display.label;
+      : display.counterType === "software"
+        ? actionPresentationText(locale, "counterSoftwareMarker")
+        : display.counterType === "murphy"
+          ? actionPresentationText(locale, "counterMurphyMarker")
+          : display.label;
   return {
     amount,
     label: `${amount} ${label}`,
     ariaLabel:
-      maintenancePool || display.counterType === "breaker_strength_penalty"
+      maintenancePool || display.counterType === "breaker_strength_penalty" || display.counterType === "software" || display.counterType === "murphy"
         ? `${amount} ${label}`
         : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
@@ -105,12 +109,15 @@ const cardCounterMessages: Partial<
   >
 > = {
   term: ["badgeTerm", "tooltipTerm"],
+  cam: ["badgeCam", "tooltipCam"],
+  deus: ["badgeDeus", "tooltipDeus"],
   kludge: ["badgeKludge", "tooltipKludge"],
   drip: ["badgeDrip", "tooltipDrip"],
   quality: ["badgeQuality", "tooltipQuality"],
   ldl: ["badgeLdl", "tooltipLdl"],
   bug: ["badgeBug", "tooltipBug"],
   boon: ["badgeBoon", "tooltipBoon"],
+  jar: ["badgeJar", "tooltipJar"],
   pdca: ["badgePdca", "tooltipPdca"],
   franchise: ["badgeFranchise", "tooltipFranchise"],
   rebuild: ["badgeRebuild", "tooltipRebuild"],
@@ -151,6 +158,13 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipHostedCreditsReserved", {
       amount,
       credits: actionPresentationNoun(locale, "credit", amount),
+    });
+  if (
+    display.creditPool?.uses?.length === 1 &&
+    display.creditPool.uses[0] === "install_hardware"
+  )
+    return actionPresentationText(locale, "tooltipHardwareInstallCredits", {
+      amount,
     });
   if (
     display.creditPool?.uses?.length === 1 &&
@@ -259,6 +273,14 @@ export function counterDisplayTooltipText(
       return "I Spy: Solange der Spy-Counter auf diesem Fort liegt, bleiben alle installierten Korp-Karten in oder auf diesem Fort für den Runner sichtbar. Die Korp kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Spy-Counter zu entfernen.";
     case "trace_tag_counter":
       return `Data Raven: Zu Beginn jedes Runner-Zugs erhält der Runner pro Data-Raven-Counter 1 Tag. Der Runner kann 1 Aktion nehmen und 1 Credit zahlen, um 1 Data-Raven-Counter zu entfernen.`;
+    case "partition":
+      return "Jeder Partitionsmarker erhöht die Trashkosten dieser Karte um 1 Credit.";
+    case "obsolescence":
+      return "Gezielte Obsoleszenz: Je zwei Marker verringern die MU um 1. Für 1 Aktion und 4 Credits lässt sich ein Marker entfernen.";
+    case "tangle":
+      return "Verstrickung: Jeder Marker verursacht zu Beginn jedes Runs 3 Netzwerkschaden. Alle Marker verfallen am Zugende.";
+    case "yank":
+      return "Hirnriss: Jeder Marker verursacht zu Beginn jedes Runs 1 Hirnschaden. Alle Marker verfallen am Zugende.";
     case "link_reduction_counter":
       return `Doppelganger Antibody: Zu Beginn jedes Runner-Zugs verliert der Runner pro Doppelganger-Counter 1 Credit. Der Runner kann 1 Aktion nehmen und 4 Credits zahlen, um 1 Doppelganger-Counter zu entfernen.`;
     case "mark":
@@ -332,12 +354,15 @@ export function serverCounterChipsForDisplays(
     )
     .map((display) => {
       const tooltip = counterDisplayTooltipText(display, locale);
+      const isJar = display.counterType === "jar";
       return {
         key: display.id,
         amount: safeCounterDisplayAmount(display.amount),
-        label: serverCounterChipLabel(display),
+        label: serverCounterChipLabel(
+          isJar ? localizedCardCounterDisplay(display, locale) : display,
+        ),
         ariaLabel:
-          normalizeActionPresentationLocale(locale) === "de"
+          !isJar && normalizeActionPresentationLocale(locale) === "de"
             ? display.ariaLabel
             : tooltip,
         tooltip,

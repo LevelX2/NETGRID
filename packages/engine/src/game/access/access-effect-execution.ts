@@ -1,8 +1,11 @@
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isRemoteServerId } from "@netgrid/shared";
+import { placeAccessedFortRunDestinationLock } from "../run/run-destination-lock";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
   CardDefinition,
@@ -575,6 +578,7 @@ export function executeCardImplementationAccessEffectSteps(
     if (
       host.state.winner ||
       host.state.pendingChoice?.source.startsWith("rip.access_mark:") ||
+      host.state.pendingChoice?.source.startsWith("murphy.access_mark:") ||
       host.state.pendingAddTagContinuation ||
       host.state.pendingAccessEffectDamageContinuation
     ) {
@@ -636,6 +640,20 @@ export function executeCardImplementationAccessEffectStep(
       });
       return;
     }
+    case "lock_runs_to_accessed_fort_until_success": {
+      if (!("capabilityKey" in effect) || typeof effect.capabilityKey !== "string")
+        throw Error("run_destination_lock_access_capability_missing");
+      const result = placeAccessedFortRunDestinationLock(
+        host.state,
+        cardId,
+        definition.id,
+        effect.capabilityKey,
+        step.counterType,
+        `${definition.id}.access_effect.${effectIndex}.${index}.${step.kind}`,
+      );
+      if (result) resolvedEffects.push(result);
+      return;
+    }
     case "prohibit_accessed_fort_runs_until_turn_end": {
       const run = host.state.run;
       const breach = run?.breach;
@@ -644,8 +662,9 @@ export function executeCardImplementationAccessEffectStep(
           code: "access_fort_binding_missing",
           owner: "executeCardImplementationAccessEffectStep",
         });
+      const accessFort = breach.queue[breach.currentIndex]?.serverId ?? breach.serverId;
       prohibitServerRunsUntilTurnEnd(host.state, {
-        serverId: breach.serverId,
+        serverId: accessFort,
         sourceCardInstanceId: cardId,
         sourceDefinitionId: definition.id,
         sourceAbilityId: `access_effect.${effectIndex}`,
@@ -655,7 +674,7 @@ export function executeCardImplementationAccessEffectStep(
         kind: "prohibit_server_run",
         visibility: "public",
         side: "runner",
-        serverId: breach.serverId,
+        serverId: accessFort,
         reason: "until_turn_end",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
@@ -874,10 +893,48 @@ export function executeCardImplementationAccessEffectStep(
         counterType: step.counterType,
         addedCounterAmount: step.amount,
         remainingCounters,
+        ...(step.counterType === "obsolescence"
+          ? {
+              counterMutation: publicCounterMutation({
+                operation: "add",
+                counterType: step.counterType,
+                scope: { kind: "side", side: "runner" },
+                before: remainingCounters - step.amount,
+                after: remainingCounters,
+              }),
+            }
+          : {}),
         reason: "access_effect",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
       });
+      return;
+    }
+    case "choose_installed_runner_program_murphy_counter": {
+      const targets = faceupRunnerControlledProgramIds(host.state);
+      if (!targets.length) return;
+      if (host.state.pendingChoice)
+        throw Error("murphy_program_counter_choice_already_open");
+      const version = host.state.stateVersion + 1;
+      host.state.pendingChoice = {
+        choiceId: `murphy_access_mark_${version}`,
+        side: "corp",
+        source: `murphy.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+        sourceCardInstanceId: cardId,
+        sourceCardDefinitionId: definition.id,
+        presentationKey: "murphy_program_counter_target",
+        prompt: "Wähle ein installiertes Programm für einen Murphy-Marker.",
+        kind: "select_cards",
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: version,
+        visibility: "public",
+        options: targets.map((id) => ({
+          id: `card_${id}`,
+          value: id,
+          label: host.cards.definitionFor(id).title,
+        })),
+      };
       return;
     }
     case "choose_installed_icebreaker_counter": {

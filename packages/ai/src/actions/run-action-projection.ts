@@ -83,6 +83,18 @@ export function runnerRunProjectionPreservesNormalAccess(
   );
 }
 
+export function runnerCentralPileShuntDestination(
+  input: AiDecisionInput,
+  physicalServerId: string,
+): "hq" | "rd" | undefined {
+  for (const card of input.playerView.own.rig ?? []) {
+    if (card.definitionId === undefined || !card.known || !card.rezzed || card.maintenance) continue;
+    const shunt = planningCardByDefinitionId(card.definitionId)?.engine.runnerCentralPileShunt;
+    if (shunt?.from === physicalServerId) return shunt.to;
+  }
+  return undefined;
+}
+
 export type InternalRunActionProjection = RunActionProjection & {
   action: LegalAction;
 };
@@ -230,7 +242,9 @@ export function projectInternalRunnerRunActions(
       sourceCardId,
     );
 
-    const successfulRunSelfTags = makeRun?.successfulRunRunnerTagGain ?? 0;
+    const successfulRunSelfTags = makeRun?.successfulRunRunnerTagGain ??
+      (makeRun?.successfulRunArchiveService && params.input.playerView.opponent.discardCount === 0
+        ? makeRun.successfulRunArchiveService.runnerTagAmount : 0);
     const successfulRunRunnerCreditGain =
       makeRun?.successfulRunRunnerCreditGain;
     const successfulRunRunnerCreditGainRequiresOpponentCredits =
@@ -240,10 +254,18 @@ export function projectInternalRunnerRunActions(
       "damagePreventionPool",
     ]);
     const corpRezCostSurcharge = corpRezCostSurchargeForRunAction(action);
-    const accessReplacement = runAccessReplacement(action, makeRun);
+    const accessReplacement = sourceCardId && action.payload?.runnerAbility === "strength_marker_central_run" &&
+      planningCardByDefinitionId(sourceCardId)?.engine.runnerUtilityLongtail?.kind === "central_run_strength_marker_access_ice_install"
+      ? { accessReplacement: "accessed_ice_installation_no_steal_or_trash" }
+      : runAccessReplacement(action, makeRun);
     const accessReplacementLookCount =
       makeRun?.successfulRunPrivateLookCount ??
       numberPayloadValue(action, ["successfulRunPrivateLookCount"]);
+    const storedAccessTrashRun = sourceCardId !== undefined &&
+      action.payload?.runnerAbility === "spend_stored_access_trash_run" &&
+      planningCardByDefinitionId(sourceCardId)?.engine.runnerUtilityLongtail?.kind === "central_stored_access_trash_and_grip_redraw";
+    const storedAccessTrashAvailable = storedAccessTrashRun && action.payload?.storedAccessTrashPermittedAtStart === true;
+    const nativeAccessSignals = accessPayoffSignalsForRunAction(action, candidate, hint, signals);
     const baseProjection = {
       action,
       actionId: action.actionId,
@@ -252,7 +274,11 @@ export function projectInternalRunnerRunActions(
       ...(sourceCardId ? { sourceCardId } : {}),
       structure,
       accessPayoffSignals: uniqueStrings([
-        ...accessPayoffSignalsForRunAction(action, candidate, hint, signals),
+        ...(storedAccessTrashRun && !storedAccessTrashAvailable
+          ? nativeAccessSignals.filter(signal=>!/free[^a-z]*trash|access[^a-z]*trash/i.test(signal))
+          : nativeAccessSignals),
+        ...(storedAccessTrashAvailable && (action.payload?.serverId==="hq" || action.payload?.serverId==="rd")
+          ? [`free_trash:${action.payload.serverId}:current_stored_card`] : []),
         ...(makeRun?.successfulRunAccessReplacement ===
         "private_hq_operation_review"
           ? ["access.hq_info"]
@@ -297,6 +323,9 @@ export function projectInternalRunnerRunActions(
             successfulRunHardwareInstallMaxCost:
               makeRun.successfulRunHardwareInstallMaxCost,
           }
+        : {}),
+      ...(makeRun?.successfulRunArchiveService
+        ? { successfulRunArchiveService:makeRun.successfulRunArchiveService }
         : {}),
       ...(makeRun?.successfulRunBeforeAccessCreditGain !== undefined
         ? {
@@ -355,11 +384,11 @@ export function projectInternalRunnerRunActions(
     for (const targetServerId of targetServerIds) {
       const targetKind = targetKindForServerId(targetServerId);
       if (!targetKind) continue;
-      const accessServerId = accessServerIdForRunAction(
-        action,
-        signals,
-        targetServerId,
-      );
+      const printedAccessServer = accessServerIdForRunAction(action, signals, targetServerId);
+      const accessServerId = printedAccessServer ??
+        (action.type === "start_run" && action.source === "basic_action" && !action.abilityRef
+          ? runnerCentralPileShuntDestination(params.input, targetServerId)
+          : undefined);
       const accessKind = accessServerId
         ? targetKindForServerId(accessServerId)
         : undefined;

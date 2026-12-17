@@ -85,6 +85,20 @@ const FAMILIES = {
   runnerHardwareCollateralOnTrash: "global",
   runnerLicenseCorpTrash: "global",
   runnerAgendaSubtypeLicense: "global",
+  runnerAgendaScoreLicense: "global",
+  runnerScoreBonusInterrupt: "local",
+  runnerInstalledCorpTrashProhibition: "local",
+  runnerHardwareTrashReplacement: "global",
+  runnerProgramRipCounterSink: "global",
+  runnerPlayTopOfHeap: "global",
+  corpRunnerDrawDie: "global",
+  runnerCentralPileShunt: "global",
+  corpFortLastIceLoop: "local",
+  corpEncounterRdExchange: "local",
+  corpEncounterProfileCopy: "local",
+  // This protection governs a Runner trash, not the rez of another card.
+  corpFortTrashProtection: "static",
+  corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",
   runnerRunCreditAdvance: "local",
@@ -96,6 +110,7 @@ const FAMILIES = {
   runnerDiscardPriceInspection: "local",
   runnerStartPrivateInspection: "local",
   runnerStartBoardIncome: "local",
+  runnerConnectionRunProgramme: "local",
   runnerStartAdvancementDebit: "local",
   // Scoring legality never changes installation/rez/run behavior.
   scoreRestriction: "static",
@@ -104,8 +119,10 @@ const FAMILIES = {
   selfRezAdditionalCosts: "rez_cost",
   selfRezWindows: "local",
   iceEncounter: "local",
+  multiSubtypeIcePass: "local",
   icebreakerAbilities: "local",
   icebreakerCreditSourceRestriction: "local",
+  orderedRunnerProgramHost: "local",
   hostedProgramCapacity: "local",
   hostedProgramModifiers: "global",
   maintenance: "global",
@@ -137,9 +154,13 @@ const FAMILIES = {
   runnerProgramReserve: "local",
   runnerSparePartMemory: "local",
   runnerReserveTrade: "local",
+  runnerDeckHost: "local",
   runnerProgramSwap: "local",
+  corpBadPublicityDefense: "local",
+  runnerDamageDeferral: "local",
   damagePreventionSources: "local",
   flatlineReplacementSources: "local",
+  automaticTagAvoidance: "local",
   tagPreventionSources: "local",
   trashPreventionSources: "local",
   successfulRunFollowups: "local",
@@ -154,6 +175,7 @@ const FAMILIES = {
   virusCounter: "global",
   scoredAgenda: "scored_trigger",
   corpUtility: "global",
+  corpProgramInstallMarker: "global",
   corpTrashInstalledRunnerSource: "local",
   hiddenReplacementLongtail: "delayed_install",
   runnerUtilityLongtail: "prep_credit_bonus",
@@ -171,6 +193,7 @@ const LIFECYCLE = {
   on_install: true,
   on_score: true,
   on_leave_play: true,
+  on_own_runner_installation_departure_damage: true,
   on_corp_root_departure: true,
   on_other_runner_installation_leaves: true,
   start_of_corp_turn: true,
@@ -220,6 +243,7 @@ const SELF_STRENGTH_TARGET_FIELDS = {
   encounteredOnly: true,
   sourceCardOnly: true,
   position: true,
+  subroutineComposition: true,
 } as const satisfies Record<
   keyof CardIceStrengthModifierImplementation["appliesTo"],
   true
@@ -336,6 +360,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   endRunAfterDamage: false,
   traceLimit: false,
   additionalBreakCost: false,
+  runnerBreakProhibited: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
   deflectorTarget: false,
@@ -404,6 +429,7 @@ const AGENDA_DIFFICULTY_TARGET_FIELDS = {
   cardType: true,
   subtype: true,
   sameServerAsSource: true,
+  corpScoredSameTitle: true,
 } as const satisfies Record<
   keyof CardAgendaDifficultyModifierImplementation["appliesTo"],
   true
@@ -640,6 +666,9 @@ function unchangedScoredAgendaDifficulty(
     (modifier.operation === "increase" || modifier.operation === "reduce") &&
     fixedNonnegative(modifier.amount) &&
     modifier.appliesTo.cardType === "agenda" &&
+    // The title-history predicate belongs to installed Runner sources, not
+    // this closed class of unchanged scored-Corp sources.
+    modifier.appliesTo.corpScoredSameTitle === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
@@ -756,6 +785,7 @@ function fixedSelfStrength(
     modifier.appliesTo.side === "corp" &&
     modifier.appliesTo.cardType === "ice" &&
     modifier.appliesTo.sourceCardOnly === true &&
+    modifier.appliesTo.subroutineComposition === undefined &&
     (modifier.appliesTo.subtype === undefined ||
       typeof modifier.appliesTo.subtype === "string") &&
     (modifier.appliesTo.sameServerAsSource === undefined ||
@@ -827,6 +857,12 @@ function implementationRefusal(
               controller: true,
             }) ||
               implementation.unique!.kind !== "unique_by_title")) ||
+          (key === "corpFortTrashProtection" &&
+            (!onlyKnownFields(implementation.corpFortTrashProtection!, {
+              kind: true,
+            }) ||
+              implementation.corpFortTrashProtection!.kind !==
+                "other_cards_and_return_advanced_root_on_runner_trash")) ||
           (key === "hardwareDeck" && value !== true)
         )
           return "unmodeled_card_mechanics";

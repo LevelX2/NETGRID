@@ -135,6 +135,7 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
       }
     | {
         phase:
+          | "public_resource_intelligence"
           | "hand_archive_preparation"
           | "hand_archive_restoration"
           | "hq_upgrade_activation"

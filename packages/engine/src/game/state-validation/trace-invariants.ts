@@ -18,9 +18,11 @@ export function validateTraceState(errors: string[], state: GameState): void {
       state.trace.sourceRunId !== undefined &&
       (!isRunId(state.trace.sourceRunId) ||
         state.trace.sourceRunId > state.trace.traceId ||
-        state.trace.subroutineIndex === undefined ||
-        !Number.isSafeInteger(state.trace.subroutineIndex) ||
-        state.trace.subroutineIndex < 0)
+        (state.trace.successEffect.type === "prevent_first_paid_break"
+          ? state.trace.subroutineIndex !== undefined
+          : state.trace.subroutineIndex === undefined ||
+            !Number.isSafeInteger(state.trace.subroutineIndex) ||
+            state.trace.subroutineIndex < 0))
     )
       errors.push(
         "Encounter Trace must identify its originating run and subroutine.",

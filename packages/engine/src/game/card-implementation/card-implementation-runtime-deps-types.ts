@@ -46,6 +46,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunArchiveService"
   | "successfulRunBeforeAccessCreditGain"
   | "successfulRunHardwareInstallMaxCost"
   | "lockSparePartOnRun"

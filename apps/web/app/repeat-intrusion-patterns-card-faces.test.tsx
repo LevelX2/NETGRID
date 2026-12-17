@@ -1,10 +1,41 @@
 import { describe, expect, it } from "vitest";
+import { getPublicCardView } from "@netgrid/cards/server";
 import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
 
 const cards = [
+  { cardId: 1315, kind: "resource", number: "r067" },
+  { cardId: 1314, kind: "resource", number: "r060" },
+  { cardId: 1313, kind: "program", number: "r016" },
+  { cardId: 1312, kind: "ice", number: "c022" },
+  { cardId: 1311, kind: "ice", number: "c012" },
+  { cardId: 1310, kind: "upgrade", number: "c075" },
+  { cardId: 1309, kind: "upgrade", number: "c076" },
+  { cardId: 1308, kind: "operation", number: "c048" },
+  { cardId: 1307, kind: "hardware", number: "r042" },
+  { cardId: 1306, kind: "hardware", number: "r040" },
+  { cardId: 1305, kind: "upgrade", number: "c074" },
+  { cardId: 1304, kind: "asset", number: "c068" },
+  { cardId: 1303, kind: "asset", number: "c065" },
+  { cardId: 1302, kind: "asset", number: "c061" },
+  { cardId: 1301, kind: "program", number: "r014" },
+  { cardId: 1300, kind: "resource", number: "r068" },
+  { cardId: 1299, kind: "resource", number: "r062" },
+  { cardId: 1298, kind: "resource", number: "r055" },
+  { cardId: 1297, kind: "resource", number: "r065" },
+  { cardId: 1296, kind: "resource", number: "r063" },
+  { cardId: 1295, kind: "asset", number: "c057" },
+  { cardId: 1294, kind: "operation", number: "c052" },
+  { cardId: 1293, kind: "resource", number: "r058" },
+  { cardId: 1292, kind: "resource", number: "r075" },
+  { cardId: 1291, kind: "event", number: "r029" },
+  { cardId: 1290, kind: "event", number: "r031" },
+  { cardId: 1289, kind: "event", number: "r026" },
+  { cardId: 1288, kind: "operation", number: "c051" },
+  { cardId: 1287, kind: "operation", number: "c046" },
+  { cardId: 1286, kind: "operation", number: "c047" },
   { cardId: 1281, kind: "resource", number: "r048" },
   { cardId: 1282, kind: "resource", number: "r053" },
   { cardId: 1283, kind: "resource", number: "r059" },
@@ -111,11 +142,25 @@ describe("Repeat Intrusion Patterns added card faces", () => {
   it.each(cards)(
     "publishes both full-card faces for $cardId in the deck and game views",
     ({ cardId, kind, number }) => {
+      const view = getPublicCardView(cardId);
+      if (!view) throw new Error(`Missing RIP card view: ${cardId}`);
+      expect(view).toMatchObject({
+        cardType: kind,
+        printings: expect.arrayContaining([
+          expect.objectContaining({
+            printingId: `repeat_intrusion_patterns_rip-${number}`,
+          }),
+        ]),
+      });
       const entry = repeatIntrusionPatternsCardImageData.cards.find(
         (card) => card.cardId === cardId,
       );
       expect(entry).toBeDefined();
       expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
+      expect(entry!.title).toEqual({
+        de: view.localizations?.de?.title,
+        en: view.title,
+      });
       for (const locale of ["de", "en"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);
         expect(fullCardImageAsset(cardId, locale)).toEqual({

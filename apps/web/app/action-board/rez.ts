@@ -46,7 +46,11 @@ export function rezActionLabel(
   const variant = payload?.variableRezKind;
   const amount = payload?.variableRezValue;
   const values = title ? { card: title } : {};
-  if (variant === "x_strength" || variant === "paid_end_the_run_subroutines") {
+  if (
+    variant === "x_strength" ||
+    variant === "x_counters" ||
+    variant === "paid_end_the_run_subroutines"
+  ) {
     if (
       typeof amount !== "number" ||
       !Number.isSafeInteger(amount) ||
@@ -57,7 +61,7 @@ export function rezActionLabel(
       );
     return actionPresentationText(
       locale,
-      variant === "x_strength"
+      variant === "x_strength" || variant === "x_counters"
         ? title
           ? "choiceRezCardWithX"
           : "actionRezWithX"

@@ -363,7 +363,7 @@ function breakAbilityMatches(
   iceSubtypes: readonly string[],
   subroutine?: VisibleEffectiveSubroutine,
 ): boolean {
-  if (ability.type !== "break_subroutine") return false;
+  if (ability.type !== "break_subroutine" || subroutine?.runnerBreakProhibited) return false;
   if (ability.selectedIceSubtypeFromBreaker)
     return (
       selectedSubtype !== undefined && hasSubtype(iceSubtypes, selectedSubtype)

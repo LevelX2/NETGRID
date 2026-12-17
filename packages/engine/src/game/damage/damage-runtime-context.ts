@@ -1,3 +1,4 @@
+export { hiddenRunnerResourceRevealPayload } from "../../mechanics/concealed-runner-resource-state";
 import type { Side } from "@netgrid/shared";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
@@ -12,10 +13,6 @@ import type {
   LegalAction,
   ReplacementCandidate,
 } from "@netgrid/shared";
-import {
-  hiddenRunnerResourceSlotId,
-  isConcealedRunnerResource,
-} from "../view/card-view";
 
 export type DamageSummary = {
   ignoredRunDamage?: number;
@@ -414,20 +411,6 @@ export function stringPayload(event: ImminentEvent, key: string): string {
 export function damageTypePayload(event: ImminentEvent): DamageType {
   const value = event.payload.damageType;
   return value === "meat" || value === "core" ? value : "net";
-}
-
-export function hiddenRunnerResourceRevealPayload(
-  state: GameState,
-  cardId: CardInstanceId,
-): Record<string, string | number | boolean> {
-  if (!isConcealedRunnerResource(state, cardId)) return {};
-  const definition = definitionFor(state, cardId);
-  return {
-    hiddenRunnerResource: true,
-    hiddenRunnerResourceRevealed: true,
-    hiddenResourceSlotId: hiddenRunnerResourceSlotId(state, cardId),
-    publicRevealDefinitionId: definition.id,
-  };
 }
 
 export function recordRunnerDamageDuringCurrentAction(

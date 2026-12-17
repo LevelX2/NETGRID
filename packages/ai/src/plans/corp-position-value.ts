@@ -73,7 +73,7 @@ export function positionBoard(
     if (!budget || a.advancementRequirement === undefined) continue;
     const missing = Math.max(
       0,
-      a.advancementRequirement + (a.agendaDifficultyModifier ?? 0) - done,
+      a.advancementRequirement - done,
     );
     // Ordinary one-credit advances only. Excludes unobserved future draws
     // and income. Alternatives compete for the same clicks and reserve.

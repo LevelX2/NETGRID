@@ -12,12 +12,12 @@ export function accessProgressForBreach(
     breach.currentIndex >= breach.queue.length
   )
     throw new Error("access_progress_current_index_invalid");
-  const serverCardOrigin =
+  const serverCardOrigin = breach.pileServerId ?? (
     breach.serverId === "hq" ||
     breach.serverId === "rd" ||
     breach.serverId === "archives"
       ? breach.serverId
-      : "remote_root";
+      : "remote_root");
   const progress: AccessProgress = {
     serverCardOrigin,
     currentAccessGroup: "server_cards",

@@ -324,6 +324,13 @@ function runnerTransientPlanSignals(
     defense.handSize < defense.minimumHandBuffer ||
     defense.forgoUnsafeRunCapacity ||
     defense.discardChoiceBinding !== undefined ||
+    defense.scoreBonusBinding !== undefined ||
+    defense.trashShieldInstallActionId !== undefined ||
+    defense.ripCounterShieldInstallActionId !== undefined ||
+    defense.scoreBonusInstallActionId !== undefined ||
+    defense.negotiatedChoiceBinding !== undefined ||
+    defense.negotiatedInitiatorActionId !== undefined ||
+    defense.agendaScoreLicenseInstallActionId !== undefined ||
     defense.damageReplacementBinding !== undefined ||
     defense.maintenancePreventionChoice !== undefined ||
     defense.programTrashBackupBinding !== undefined ||

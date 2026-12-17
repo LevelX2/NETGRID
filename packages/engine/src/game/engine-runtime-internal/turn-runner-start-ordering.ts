@@ -1,5 +1,8 @@
+import { connectionProgrammeRule } from "../turn/runner-connection-programme";
+import { runnerHardwareReserveRollRule } from "../turn/runner-hardware-reserve-roll";
 import { territoryUpkeepDue } from "../turn/runner-territory";
 import { runnerStartInspectionRepresentative } from "../turn/runner-start-private-inspection";
+import { orderedProgramUpkeepDue } from "../turn/runner-ordered-program-host";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { reserveTradeDueTarget } from "../install/reserve-trade-state";
 import { definitionFor } from "../state/card-server-lookup";
@@ -51,6 +54,7 @@ export function hasAdditionalRunnerStartOfTurnPath(
 ): boolean {
   if (
     isDelayedAgendaSource ||
+    orderedProgramUpkeepDue(state, sourceId) ||
     reserveTradeDueTarget(state, sourceId) ||
     territoryUpkeepDue(state, sourceId)
   )
@@ -59,11 +63,16 @@ export function hasAdditionalRunnerStartOfTurnPath(
     state,
     sourceId,
   );
-  if (runnerUtility?.kind === "start_turn_random_effect_table") return true;
+  if (
+    runnerUtility?.kind === "start_turn_random_effect_table" ||
+    runnerHardwareReserveRollRule(state, sourceId)
+  )
+    return true;
   const implementation = cardImplementationForDefinitionId(
     definitionFor(state, sourceId).id,
   );
   if (
+    connectionProgrammeRule(state,sourceId) ||
     implementation?.runnerStartBoardIncome ||
     runnerStartInspectionRepresentative(state, sourceId)
   )

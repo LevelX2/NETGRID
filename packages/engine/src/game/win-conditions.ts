@@ -1,5 +1,7 @@
+import { runnerAgendaWinBlocked } from "./install/runner-agenda-score-license";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
+  BAD_PUBLICITY_LOSS_THRESHOLD,
   type CardInstanceId,
   type CounterType,
   type GameState,
@@ -7,7 +9,7 @@ import {
   type Winner,
 } from "@netgrid/shared";
 
-export const BAD_PUBLICITY_LOSS_THRESHOLD = 7;
+export { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 
 export function checkWinConditions(state: GameState): Winner | null {
   if (state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD) {
@@ -16,6 +18,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
     delete state.run;
     return state.winner;
   }
@@ -24,22 +27,27 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.timingPoint = "game.checkpoint";
     state.gameEndReason ??= "unknown";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
     return state.winner;
   }
+  // A scored card is already public during this reaction. Its base value
+  // counts, but the scoring checkpoint cannot decide the game before its
+  // source-bound bonus has either resolved or been prevented.
+  if (state.pendingChoice?.scoredAgendaRunnerResponse) return null;
   const runnerPoints = agendaPoints(state, "runner");
   const corpPoints = agendaPoints(state, "corp");
-  if (
-    runnerPoints >= state.agendaPointsToWin &&
-    corpPoints >= state.agendaPointsToWin
-  )
+  const runnerAgendaWin =
+    runnerPoints >= state.agendaPointsToWin && !runnerAgendaWinBlocked(state);
+  if (runnerAgendaWin && corpPoints >= state.agendaPointsToWin)
     state.winner = "draw";
-  else if (runnerPoints >= state.agendaPointsToWin) state.winner = "runner";
+  else if (runnerAgendaWin) state.winner = "runner";
   else if (corpPoints >= state.agendaPointsToWin) state.winner = "corp";
   if (state.winner) {
     state.gameEndReason = "agenda_points";
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
   }
   return state.winner;
 }
@@ -52,7 +60,8 @@ export function agendaPoints(state: GameState, side: Side): number {
   );
   return side === "corp"
     ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-    : scoredPoints;
+    : scoredPoints +
+        Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
 }
 
 export function agendaPointsForScoredCard(
@@ -77,7 +86,10 @@ function cardCounter(
   return state.cardInstances[cardId]?.counters?.[counterType] ?? 0;
 }
 
-function definitionFor(state: Pick<GameState, "cardInstances">, id: CardInstanceId) {
+function definitionFor(
+  state: Pick<GameState, "cardInstances">,
+  id: CardInstanceId,
+) {
   const instance = state.cardInstances[id];
   if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];

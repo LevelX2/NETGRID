@@ -1,13 +1,9 @@
+import { scoredFortIceStrengthBonus } from "../../mechanics/scored-fort-ice-strength";
 import { runRemainderStrengthBonusForBreaker } from "../state/temporary-breaker-strength";
 import { currentEffectiveIceStrength } from "../state/current-effective-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
-import {
-  definitionFor,
-  mustInstance,
-  mustRun,
-  scoredCorpAgendaIds,
-} from "../state/card-server-lookup";
+import { definitionFor, mustRun } from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
@@ -29,20 +25,7 @@ export function createCardStrengthCostRuntimeServices(
     iceId: CardInstanceId,
   ): number {
     const iceServerId = corpServerIdForInstalledCard(state, iceId);
-    let bonus = 0;
-    for (const agendaId of scoredCorpAgendaIds(state)) {
-      const agendaDefinition = definitionFor(state, agendaId);
-      const scoredAgenda =
-        deps.scoredAgendaImplementationForDefinition(agendaDefinition);
-      if (scoredAgenda?.kind === "choose_fort_ice_strength_bonus") {
-        if (
-          iceServerId &&
-          mustInstance(state.cardInstances, agendaId).selectedServerId ===
-            iceServerId
-        )
-          bonus += scoredAgenda.amount;
-      }
-    }
+    let bonus = scoredFortIceStrengthBonus(state, iceServerId);
     bonus += iceStrengthModifierBonusFor(state, iceId);
     bonus += cardCounter(state, iceId, "mark");
     return bonus;
@@ -75,6 +58,7 @@ export function createCardStrengthCostRuntimeServices(
     subroutineCount = 1,
     breakerId?: CardInstanceId,
     subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
+    subroutineIndexes?: readonly number[],
   ): BreakSubroutineCostBreakdown {
     const run = mustRun(state);
     const encounteredIceId = run.encounteredIceId;
@@ -90,6 +74,7 @@ export function createCardStrengthCostRuntimeServices(
       subroutineCount,
       breakerId,
       subroutineTypes,
+      subroutineIndexes,
     );
     const cardImplementationAdditionalCost =
       cardImplementationQuote.totalAdditionalCost;

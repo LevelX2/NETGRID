@@ -1,6 +1,8 @@
+import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
 import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
 import { assessStealthTrash } from "./stealth-trash-assessment";
 import { assessDrainingBreak } from "./draining-break-assessment";
+import { assessHiddenSubroutinePrevention } from "./hidden-subroutine-prevention-assessment";
 import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
 import {
   hasVisibleTerminalEncounterPass,
@@ -75,6 +77,7 @@ import {
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
 } from "../../run-analysis/visible-subroutine-semantics";
 import {
@@ -816,6 +819,10 @@ function runnerRunWindowActionAssessment(
   if (stealthTrash) return stealthTrash;
   const drainingBreak = assessDrainingBreak(input, action);
   if (drainingBreak) return drainingBreak;
+  const prevention = assessHiddenSubroutinePrevention(input, action);
+  if (prevention) return prevention;
+  const sacrificePass = assessResourceSacrificePass(input, action);
+  if (sacrificePass) return sacrificePass;
   const strengthBypass = assessStrengthBoundBypass(input, action);
   if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
@@ -1864,21 +1871,34 @@ export function runnerExactRunWindowPhaseActionIds(
         const action = actionsById.get(candidate.actionId);
         return (
           action &&
-          (assessStrengthBoundBypass(input, action)?.admissible ||
+          (assessHiddenSubroutinePrevention(input, action)?.admissible ||
+           assessResourceSacrificePass(input, action)?.admissible ||
+            assessStrengthBoundBypass(input, action)?.admissible ||
             assessDrainingBreak(input, action)?.admissible ||
             assessStealthTrash(input, action)?.admissible)
         );
       },
     );
     if (boundEncounterHeads.length > 0) {
-      // Admit special funded routes next to already valid alternatives.
+      const hasUncertainBoundHead = boundEncounterHeads.some((candidate) =>
+        String(actionsById.get(candidate.actionId)?.payload?.runnerAbility ?? "")
+          .startsWith("paid_strength_bound_die_"),
+      );
+      const visibleAgendaContest = hasUncertainBoundHead && input.playerView.servers
+        .find((server) => server.id === run.attackedServerId)
+        ?.root.some((card) => card.known && card.type === "agenda") === true;
+      // A gamble never displaces the safe jack-out alternative. In a visible
+      // agenda contest, do not rank certain failure as an access route.
       return admissibleRunWindowCandidates
         .filter(
           (candidate) =>
             boundEncounterHeads.includes(candidate) ||
             candidate.actionType === "pump_breaker" ||
             candidate.actionType === "break_subroutine" ||
-            candidate.actionType === "continue_run",
+            (candidate.actionType === "continue_run" &&
+              (!visibleAgendaContest ||
+                actionsById.get(candidate.actionId)?.payload?.encounterWillEndRun !== true)) ||
+            (hasUncertainBoundHead && candidate.actionType === "jack_out"),
         )
         .map((candidate) => candidate.actionId);
     }
@@ -2523,8 +2543,13 @@ export function currentEncounterHasUnbrokenResolvableDeflector(
       input.playerView.opponent.credits -
       (input.playerView.opponent.installRezOnlyCredits ?? 0),
   };
-  return quote.subroutines.some((subroutine) =>
-    visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),
+  return quote.subroutines.some(
+    (subroutine) =>
+      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext) ||
+      visibleCorpPaidRunSubroutineCanResolve(
+        subroutine,
+        deflectorContext.visibleCorpCredits,
+      ),
   );
 }
 

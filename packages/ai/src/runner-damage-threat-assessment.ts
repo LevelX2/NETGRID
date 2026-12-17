@@ -621,7 +621,12 @@ export function runnerDamageThreatAssessment(
     .filter((server) => serverHasRunnerExposureRisk(server))
     .map((server) => server.id)
     .sort();
-  const flatlineRiskLevel = runnerFlatlineRiskLevel({
+  const deferredDamage =
+    input.playerView.phase === "runner_action_phase" &&
+    (damageTypes === undefined || damageTypes.includes("net"))
+      ? (input.playerView.deferredRunnerDamage?.minimumDamage ?? 0)
+      : 0;
+  const independentRisk = runnerFlatlineRiskLevel({
     deckBelief,
     handCount,
     effectiveMaxHandSize,
@@ -633,8 +638,12 @@ export function runnerDamageThreatAssessment(
       deckBelief.level === "confirmed" &&
       observedAffordableOperationPunishRisk(input, history),
   });
-  const uncappedRecommendedHandFloor =
-    runnerDamageThreatHandFloor(flatlineRiskLevel);
+  const flatlineRiskLevel =
+    deferredDamage > handCount ? "critical" : independentRisk;
+  const uncappedRecommendedHandFloor = Math.max(
+    runnerDamageThreatHandFloor(independentRisk),
+    deferredDamage,
+  );
   const recommendedHandFloor = Math.min(
     uncappedRecommendedHandFloor,
     effectiveMaxHandSize,
@@ -670,6 +679,9 @@ export function runnerDamageThreatAssessment(
     criticalRunSuppression,
     evidence: [
       `runner_flatline_risk_level:${flatlineRiskLevel}`,
+      ...(deferredDamage > 0
+        ? [`runner_due_minimum_net_damage:${deferredDamage}`]
+        : []),
       `runner_flatline_risk_hand:${handCount}`,
       `runner_flatline_risk_effective_max_hand:${effectiveMaxHandSize}`,
       `runner_flatline_risk_hand_buffer_headroom:${handBufferHeadroom}`,

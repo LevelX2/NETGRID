@@ -63,6 +63,20 @@ export function appendHostedCreditLifecycleEffect(
   timing: NonNullable<AiCardHint["effects"]>[number]["timing"],
   restricted: boolean,
 ): void {
+  if (effect.kind === "alternate_hosted_credit_at_turn_start") {
+    overlay.effects.push({
+      kind: "economy",
+      scope: side,
+      timing,
+      resource: "credits",
+      target: "economy.alternating_hosted_credit",
+      amountKind: "dynamic",
+      withdrawalMaximum: 1,
+      economyMode: "bank_cashout",
+    });
+    overlay.functionSignals.push("economy.hosted_credit_cashout");
+    return;
+  }
   if (effect.kind === "add_hosted_credits") {
     if (
       effect.target !== "source" ||
@@ -1314,6 +1328,8 @@ function appendMakeRunProjection(
   overlay: GenericTypedHintOverlay,
   effect: Extract<PlanningEffect, { kind: "make_run" }>,
 ): void {
+  const remoteOnly =
+    effect.target.kind === "chosen_server" && effect.target.remoteOnly === true;
   const server =
     effect.target.kind === "central_server"
       ? effect.target.server === "rd"
@@ -1321,9 +1337,11 @@ function appendMakeRunProjection(
         : effect.target.server
       : "runner";
   const runScopes: NonNullable<AiCardHint["effects"]>[number]["scope"][] =
-    effect.target.kind === "chosen_server" && effect.target.allowedServers
-      ? effect.target.allowedServers.map((s) => (s === "rd" ? "rnd" : s))
-      : [server];
+    remoteOnly
+      ? ["remote"]
+      : effect.target.kind === "chosen_server" && effect.target.allowedServers
+        ? effect.target.allowedServers.map((s) => (s === "rd" ? "rnd" : s))
+        : [server];
   for (const scope of runScopes)
     overlay.effects.push({
       kind: "future_run_effect",
@@ -1357,15 +1375,33 @@ function appendMakeRunProjection(
       { kind: "requires_runner_overloaded_before_run_success" },
     );
   }
+  if (remoteOnly) overlay.conditions.push({ kind: "requires_remote_server" });
+  if (effect.crewOccurrencePayout !== undefined) {
+    for (const [timing, target] of [
+      ["encounter", "economy.credit_on_ap_ice_encounter_per_eligible_crew"],
+      ["on_access", "economy.credit_on_ambush_access_per_eligible_crew"],
+    ] as const)
+      overlay.effects.push({
+        kind: "economy",
+        scope: "runner",
+        timing,
+        resource: "credits",
+        target,
+        amountKind: "dynamic",
+        repeatable: true,
+      });
+  }
   overlay.functionSignals.push(
     "run.make_run",
     ...(effect.target.kind === "central_server"
       ? [`run.${effect.target.server === "rd" ? "rnd" : effect.target.server}`]
-      : effect.target.allowedServers
-        ? effect.target.allowedServers.map(
-            (server) => `run.${server === "rd" ? "rnd" : server}`,
-          )
-        : ["run.any_server"]),
+      : remoteOnly
+        ? []
+        : effect.target.allowedServers
+          ? effect.target.allowedServers.map(
+              (server) => `run.${server === "rd" ? "rnd" : server}`,
+            )
+          : ["run.any_server"]),
   );
   if (effect.successfulRunRdTopReorderCount !== undefined) {
     if (
@@ -1496,6 +1532,15 @@ function appendMakeRunProjection(
       finite: true,
     });
     overlay.functionSignals.push("economy.run_credits");
+  }
+  if (effect.successfulRunArchiveService) {
+    overlay.effects.push(
+      {kind:"tag",scope:"runner",timing:"successful_run",resource:"tags",
+        target:"run.archive_service_empty_archives",amount:effect.successfulRunArchiveService.runnerTagAmount},
+      {kind:"economy",scope:"runner",timing:"persistent",resource:"credits",
+        target:"archives.corp_trash_service_counter",amount:effect.successfulRunArchiveService.runnerCreditsPerCorpTrash,finite:false},
+    );
+    overlay.functionSignals.push("economy.generic");
   }
   if (effect.successfulRunBeforeAccessCreditGain !== undefined) {
     overlay.effects.push({
@@ -1746,6 +1791,18 @@ export function appendScoredAgendaProjection(
   const engine = entry.planning.engine;
   const scored = engine.scoredAgenda;
   if (scored === undefined) return;
+  if (scored.kind === "score_host_operations_per_excess_advancement") {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "score_area",
+      timing: "when_scored",
+      resource: "cards",
+      target: "corp.score_host_operations_from_hq_or_archives",
+      finite: true,
+      amountKind: "dynamic",
+    });
+    overlay.functionSignals.push("corp.score_host_operations");
+  }
   if (scored.kind === "first_runner_tag_each_turn_damage") {
     if (!Number.isSafeInteger(scored.amount) || scored.amount <= 0)
       throw Error("card_spec_tag_receipt_damage_amount_invalid");
@@ -1997,7 +2054,9 @@ export function appendScoredAgendaProjection(
       resource: "strength",
       target:
         scored.kind === "choose_fort_ice_strength_bonus"
-          ? "score.fort_ice_strength_modifier"
+          ? scored.timing === "paid_corp_end_of_turn_next_runner_turn"
+            ? "score.paid_fort_ice_strength_next_runner_turn"
+            : "score.fort_ice_strength_modifier"
           : "score.selected_ice_strength_modifier",
       amount:
         scored.kind === "choose_fort_ice_strength_bonus"

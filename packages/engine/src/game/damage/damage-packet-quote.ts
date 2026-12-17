@@ -1,3 +1,11 @@
+import {
+  deferResidualRunnerDamage,
+  runnerDamageDeferralSource,
+} from "./turn-end-deferred-damage";
+import {
+  recordRunnerTakenDamagePoint,
+  runnerDamagePointNeedsTracking,
+} from "./known-damage-point-order";
 import type {
   DamageType,
   GameState,
@@ -108,19 +116,29 @@ export function quoteDamagePacketSequence(
     }
     const amount = Number(packet.payload.amount);
     const effectiveAmount = permanent ? 0 : amount;
-    if (effectiveAmount > branch.handCount && replacements) {
+    const deferral = !!runnerDamageDeferralSource(branch.state, packet);
+    if (!deferral && effectiveAmount > branch.handCount && replacements) {
       reason = "damage_response_required";
       return;
     }
     // Passing is an outcome for optional prevention, after mandatory shields.
+    const resolvedAmount = deferral ? 0 : effectiveAmount;
+    const trackTaken =
+      resolvedAmount > 0 &&
+      runnerDamagePointNeedsTracking(branch.state, type, "public_installed");
+    const afterState =
+      deferral || trackTaken ? cloneGameStateForAction(branch.state) : branch.state;
+    if (deferral) deferResidualRunnerDamage(afterState, packet, false);
+    else if (trackTaken) recordRunnerTakenDamagePoint(afterState, type, "public_installed");
     const after: DamagePacketOutcome = {
       ...branch,
+      state: afterState,
       damage: {
         ...branch.damage,
-        [type]: branch.damage[type] + effectiveAmount,
+        [type]: branch.damage[type] + resolvedAmount,
       },
-      handCount: Math.max(0, branch.handCount - effectiveAmount),
-      flatline: effectiveAmount > branch.handCount,
+      handCount: Math.max(0, branch.handCount - resolvedAmount),
+      flatline: resolvedAmount > branch.handCount,
     };
     visit(after, index + 1);
     if (!effectiveAmount || reason) return;

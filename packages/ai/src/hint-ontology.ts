@@ -41,6 +41,7 @@ export const KNOWN_HINT_EFFECT_KINDS = [
   "install_discount",
   "rez_discount",
   "program_trash",
+  "return_installed_cards_to_grip",
   "ice_trash",
   "hardware_trash",
   "run_lock",
@@ -213,6 +214,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_RESTRICTIONS = [
   "unrestricted",
   "install_only",
   "program_install_only",
+  "hardware_install_only",
   "run_only",
   "purge_only",
   "random_action",
@@ -267,6 +269,7 @@ export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_liberated_gray_ops_agenda",
   "requires_liberated_black_ops_agenda",
   "requires_corp_scored_black_ops_agenda_last_turn",
+  "requires_corp_scored_asset_agenda_last_turn",
   "requires_accessed_card",
   "requires_remote_server",
   "requires_hq_pressure",
@@ -307,9 +310,12 @@ export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_runner_attempted_run_last_turn",
   "requires_runner_attempted_multiple_runs_last_turn",
   "requires_runner_attempted_run_this_game",
+  "requires_runner_attempted_multiple_runs_this_game",
+  "requires_multiple_runner_tags",
   "requires_runner_trashed_node_last_turn",
   "requires_runner_installed_resource_last_turn",
   "requires_installed_resource",
+  "requires_installed_connection",
   "requires_installed_hardware",
   "requires_grip_card",
   "requires_stack_search",
@@ -689,6 +695,12 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  runDestinationLock?: {
+    counterType: "jar";
+    activation: "installed_access_only";
+    limit: "one_global_counter";
+    expiresOn: "successful_run_on_marked_fort";
+  };
   searchToGrip?: {
     optional: boolean;
     revealToCorp: boolean;
@@ -707,7 +719,13 @@ export type AiHintStructuredEffect = {
     capabilityId: number;
     damageType: "net" | "meat" | "core";
   };
-  incomeCondition?: { kind: "source_fort_no_successful_run_last_runner_turn" };
+  incomeCondition?:
+    | { kind: "source_fort_no_successful_run_last_runner_turn" }
+    | {
+        kind: "runner_installed_connections_after_upkeep";
+        connectionsPerCredit: number;
+      };
+  agendaDifficultyCondition?: { kind: "corp_previously_scored_same_title" };
   unsuccessfulRunLimit?: "each" | "first_per_fort_per_runner_turn";
   kind: KnownHintEffectKind;
   timing: KnownHintEffectTiming;
@@ -1234,6 +1252,7 @@ function validateActionCapacityProfiles(
       [
         "install_only",
         "program_install_only",
+        "hardware_install_only",
         "run_only",
         "purge_only",
       ].includes(String(profile.restriction)) &&
@@ -1376,19 +1395,16 @@ function validateEffects(
         );
     }
     validateOptionalNumber(effect.amount, `${effectPath}.amount`, issues);
-    if (
-      effect.incomeCondition !== undefined ||
-      effect.kind === "conditional_start_of_turn_economy"
-    ) {
-      const c = effect.incomeCondition;
+    if (effect.agendaDifficultyCondition !== undefined) {
+      const condition = effect.agendaDifficultyCondition;
       if (
-        !isRecord(c) ||
-        c.kind !== "source_fort_no_successful_run_last_runner_turn" ||
-        Object.keys(c).length !== 1 ||
-        effect.kind !== "conditional_start_of_turn_economy" ||
+        !isRecord(condition) ||
+        Object.keys(condition).length !== 1 ||
+        condition.kind !== "corp_previously_scored_same_title" ||
+        effect.kind !== "global_modifier" ||
         effect.scope !== "corp" ||
-        effect.timing !== "start_of_turn" ||
-        effect.resource !== "credits" ||
+        effect.timing !== "persistent" ||
+        effect.target !== "score.agenda_difficulty_increase" ||
         !Number.isSafeInteger(effect.amount) ||
         Number(effect.amount) <= 0
       )
@@ -1396,8 +1412,42 @@ function validateEffects(
           issues,
           "error",
           "invalid_shape",
+          `${effectPath}.agendaDifficultyCondition`,
+          "Expected a conditional agenda difficulty increase from actual Corp score history.",
+        );
+    }
+    if (
+      effect.incomeCondition !== undefined ||
+      effect.kind === "conditional_start_of_turn_economy"
+    ) {
+      const c = effect.incomeCondition;
+      const validIncomeCondition =
+        isRecord(c) &&
+        ((c.kind === "source_fort_no_successful_run_last_runner_turn" &&
+          Object.keys(c).length === 1 &&
+          effect.scope === "corp" &&
+          Number.isSafeInteger(effect.amount) &&
+          Number(effect.amount) > 0) ||
+          (c.kind === "runner_installed_connections_after_upkeep" &&
+            Object.keys(c).length === 2 &&
+            effect.scope === "runner" &&
+            effect.target === "runner.installed_connections_after_upkeep" &&
+            effect.amountKind === "dynamic" &&
+            effect.amount === undefined &&
+            Number.isSafeInteger(c.connectionsPerCredit) &&
+            Number(c.connectionsPerCredit) > 0));
+      if (
+        !validIncomeCondition ||
+        effect.kind !== "conditional_start_of_turn_economy" ||
+        effect.timing !== "start_of_turn" ||
+        effect.resource !== "credits"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
           `${effectPath}.incomeCondition`,
-          "Expected the complete conditional Corp start-income profile.",
+          "Expected a complete side-bound conditional start-income profile.",
         );
     }
 
@@ -1447,6 +1497,27 @@ function validateEffects(
       `${effectPath}.withdrawalMaximum`,
       issues,
     );
+    if (effect.runDestinationLock !== undefined) {
+      const lock = effect.runDestinationLock;
+      if (
+        !isRecord(lock) ||
+        lock.counterType !== "jar" ||
+        lock.activation !== "installed_access_only" ||
+        lock.limit !== "one_global_counter" ||
+        lock.expiresOn !== "successful_run_on_marked_fort" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "on_access" ||
+        effect.target !== "run.lock_to_accessed_fort"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.runDestinationLock`,
+          "Expected a globally unique fort marker applied on installed access and cleared by a successful run there.",
+        );
+    }
     if (effect.installedCardSacrifice !== undefined) {
       const cost = effect.installedCardSacrifice;
       if (

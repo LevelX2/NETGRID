@@ -1,3 +1,5 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
@@ -106,10 +108,9 @@ export function operationIceRezCreditReduction(
   if (
     !source ||
     source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
     !(
-      (source.zone.zone === "hq" && state.corp.hq.includes(sourceId)) ||
-      (source.zone.zone === "archives" &&
+      corpOperationOrigin(state,sourceId) ||
+      (source.zone.side === "corp" && source.zone.zone === "archives" &&
         state.corp.archives.includes(sourceId))
     ) ||
     definitionFor(state, sourceId).type !== "operation"
@@ -281,6 +282,33 @@ function projectVariableCorpRezParameter(
     };
   }
 
+  if (variableRez.kind === "x_counters") {
+    const { additionalCostPerValue, minValue, counterType } = variableRez;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCostPerValue) ||
+      additionalCostPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCostPerValue,
+    );
+    const minValueFinalCredits =
+      minAdditionalCredits === undefined
+        ? undefined
+        : exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits);
+    return minValueFinalCredits === undefined
+      ? undefined
+      : {
+          kind: variableRez.kind,
+          additionalCreditsPerValue: additionalCostPerValue,
+          minValue,
+          minValueFinalCredits,
+          counterType,
+        };
+  }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     if (
       !isExactNonNegativeInteger(variableRez.additionalCostPerSubroutine) ||
@@ -1015,6 +1043,39 @@ function projectCertifiedVariableRezPayload(
       ...(parameter.traceLimitFromValue
         ? { postInstallRezQuoteVariableTraceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCreditsPerValue) ||
+      additionalCreditsPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCreditsPerValue,
+    );
+    if (
+      minAdditionalCredits === undefined ||
+      minValueFinalCredits !==
+        exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits)
+    )
+      return undefined;
+    return {
+      postInstallRezQuoteVariableRezKind: parameter.kind,
+      postInstallRezQuoteVariableAdditionalCreditsPerValue:
+        additionalCreditsPerValue,
+      postInstallRezQuoteVariableMinValue: minValue,
+      postInstallRezQuoteVariableMinValueFinalCredits: minValueFinalCredits,
+      postInstallRezQuoteVariableCounterType: counterType,
     };
   }
   if (parameter.kind === "paid_end_the_run_subroutines") {
@@ -1825,6 +1886,7 @@ export function quoteCorpRezCost(
     canPay:
       (definition.type !== "ice" ||
         (state.run?.rezLockedIceId !== iceId &&
+          !isTurnDerezLocked(state, iceId) &&
           !iceIsBugRezLocked(state.cardInstances[iceId]))) &&
       state.corp.credits +
         (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=
@@ -2154,8 +2216,44 @@ export function assertCorpRezCostQuoteValid(
     throw new Error(
       "Rez-Ziel ist nicht mehr unter Corp-Kontrolle installiert.",
     );
+  const swapSourceId = legalAction.payload?.installedIceSwapRezSourceCardId;
+  const swappedRez = swapSourceId !== undefined;
+  if (
+    swappedRez &&
+    (typeof swapSourceId !== "string" ||
+      state.run ||
+      state.activeSide !== "corp" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.pendingSwappedIceRez?.sourceId !== swapSourceId ||
+      state.pendingSwappedIceRez.currentlyResolving !== iceId ||
+      state.cardInstances[swapSourceId]?.zone.zone !== "archives" ||
+      cardImplementationForDefinitionId(
+        state.cardInstances[swapSourceId]!.definitionId,
+      )?.corpUtility?.kind !== "swap_two_installed_ice_then_optional_rez" ||
+      legalAction.type !== "rez_ice" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== iceId ||
+      legalAction.payload?.cardId !== iceId)
+  )
+    throw Error("swapped_ice_rez_binding_invalid");
+  const multicompileSourceId = legalAction.payload?.multicompileRezSourceCardId;
+  const multicompileRez = multicompileSourceId !== undefined;
+  if (multicompileRez && (
+    typeof multicompileSourceId !== "string" ||
+    state.run || state.pendingChoice || state.activeSide !== "corp" ||
+    state.phase !== "corp_action_phase" || state.timingPoint !== "corp_action.main" ||
+    legalAction.expiresAtStateVersion !== state.stateVersion ||
+    !state.corp.archives.includes(multicompileSourceId) ||
+    state.cardInstances[multicompileSourceId]?.zone.zone !== "archives" ||
+    cardImplementationForDefinitionId(definitionFor(state, multicompileSourceId).id)
+      ?.corpUtility?.kind !== "pay_for_same_title_hq_install_then_rez" ||
+    legalAction.type !== "rez_ice" || legalAction.side !== "corp" ||
+    legalAction.source !== iceId || legalAction.payload?.cardId !== iceId
+  )) throw Error("multicompile_ice_rez_binding_invalid");
   const run =
-    forcedRezOrTrashEffect || operationRezEffect ? state.run : mustRun(state);
+    forcedRezOrTrashEffect || operationRezEffect || swappedRez || multicompileRez
+      ? state.run
+      : mustRun(state);
   const successfulRunForceRezQuote =
     legalAction.payload?.successfulRunForceRezQuote === true &&
     run?.successful === true &&
@@ -2165,6 +2263,8 @@ export function assertCorpRezCostQuoteValid(
   if (
     !forcedRezOrTrashEffect &&
     !operationRezEffect &&
+    !swappedRez &&
+    !multicompileRez &&
     !successfulRunForceRezQuote &&
     (state.timingPoint !== "run.approach_ice" ||
       run?.phase !== "approach_ice" ||
@@ -2196,6 +2296,8 @@ export function assertCorpRezCostQuoteValid(
   const derezDiscount = iceRezDerezDiscountForAction(state, legalAction);
   const quotesAdditionalCost =
     operationRezEffect ||
+    swappedRez ||
+    multicompileRez ||
     derezDiscount ||
     currentNextApproachRezDiscounts(state, iceId).length > 0;
   const quote = quoteCorpRezCost(state, iceId, {

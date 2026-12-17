@@ -38,6 +38,7 @@ nur im laufenden Spiel zur Verfügung.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
+- `useMenuMusic` spielt nach der ersten Eingabe im Startbereich ohne Sitzung den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Spielbeginn, Zugwechsel und Ergebnis. Das Audio-Labor bleibt frei von Hintergrundmusik.
 
 ## Fachliche Zuständigkeiten und Ladegrenzen
 

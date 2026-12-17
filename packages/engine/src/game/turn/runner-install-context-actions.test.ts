@@ -1,11 +1,35 @@
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
-import type { CardDefinition, CardInstanceId, ServerId } from "@netgrid/shared";
+import type {
+  CardDefinition,
+  CardInstanceId,
+  GameState,
+  ServerId,
+} from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
 import {
   buildRunnerAgendaPointInstallAction,
   buildRunnerSelectedServerInstallAction,
 } from "./runner-install-context-actions";
+
+function addGripFixture(
+  state: GameState,
+  cardId: CardInstanceId,
+  definitionId: number,
+) {
+  state.runner.grip.push(cardId);
+  state.cardInstances[cardId] = {
+    instanceId: cardId,
+    definitionId,
+    owner: "runner",
+    controller: "runner",
+    zone: { side: "runner", zone: "grip" },
+    faceup: true,
+    rezzed: true,
+    advancementCounters: 0,
+    strengthModifier: 0,
+  };
+}
 
 function runnerCardDefinition(
   id: number | string,
@@ -32,10 +56,11 @@ describe("runner install context action builders", () => {
       seed: "arch-11-runner-agenda-point-install",
       setupMode: "completed",
     });
-    const before = structuredClone(state);
     const cardId = "runner_agenda_point_hardware" as CardInstanceId;
+    addGripFixture(state, cardId, syntheticCardDefinitionId(cardId));
     const spentAgendaCardId = "runner_scored_agenda" as CardInstanceId;
 
+    const before = structuredClone(state);
     const action = buildRunnerAgendaPointInstallAction(state, {
       cardId,
       definition: runnerCardDefinition(
@@ -50,8 +75,7 @@ describe("runner install context action builders", () => {
     });
 
     expect(action).toMatchObject({
-      actionId:
-        "rc.runner_agenda_point_hardware.runner_agenda_point_hardware",
+      actionId: "rc.runner_agenda_point_hardware.runner_agenda_point_hardware",
       side: "runner",
       type: "install_card",
       label: "Agenda Cost Hardware installieren",
@@ -82,9 +106,10 @@ describe("runner install context action builders", () => {
       seed: "arch-11-runner-selected-server-install",
       setupMode: "completed",
     });
-    const before = structuredClone(state);
     const cardId = "runner_data_fort_resource" as CardInstanceId;
+    addGripFixture(state, cardId, syntheticCardDefinitionId(cardId));
 
+    const before = structuredClone(state);
     const action = buildRunnerSelectedServerInstallAction(state, {
       cardId,
       definition: runnerCardDefinition(
@@ -98,8 +123,7 @@ describe("runner install context action builders", () => {
     });
 
     expect(action).toMatchObject({
-      actionId:
-        "rc.runner_data_fort_resource.rd.runner_data_fort_resource",
+      actionId: "rc.runner_data_fort_resource.rd.runner_data_fort_resource",
       side: "runner",
       type: "install_card",
       label: "Data Fort Resource auf R&D ausrichten",

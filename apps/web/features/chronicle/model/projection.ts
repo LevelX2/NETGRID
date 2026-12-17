@@ -125,10 +125,36 @@ export function shouldSuppressChronicleEventItem(
   // only public counts and the printed event source.
   if (
     isCardDefinitionId(payload.hqOperationReviewSource) ||
-    isCardDefinitionId(payload.discardPriceHqSource)
+    isCardDefinitionId(payload.discardPriceHqSource) ||
+    (isCardDefinitionId(payload.rootSupportSourceDefinitionId) &&
+      typeof payload.rootSupportStatus === "string")
   )
     return false;
+  if (isCardDefinitionId(payload.criticalPathSourceDefinitionId)) return false;
+  if (isCardDefinitionId(payload.multicompileSourceDefinitionId))
+    return (
+      payload.multicompileStatus === "planning" ||
+      payload.multicompileStatus === "settling"
+    );
+  if (isCardDefinitionId(payload.namedIceRezResolvedSourceDefinitionId))
+    return false;
   if (typeof payload.runnerTrashRewardCreditsGained === "number") return false;
+  if (
+    typeof payload.runnerBadPublicityResponseOffered === "number" ||
+    typeof payload.runnerBadPublicityApplied === "number" ||
+    isCardDefinitionId(payload.badPublicityResponseRezDefinitionId) ||
+    isCardDefinitionId(payload.badPublicityPreventionDefinitionId)
+  )
+    return false;
+  if (
+    payload.paidBreakerReactionWindow === true ||
+    payload.paidBreakerReactionDeclined === true ||
+    payload.paidBreakerCountertracePlayed === true ||
+    payload.paidBreakerCountertraceSettled === true ||
+    payload.paidBreakerCountertraceCleanupSourceDefinitionId !== undefined
+  )
+    return false;
+
   if (typeof payload.territoryUpkeepResult === "string") return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
@@ -189,6 +215,27 @@ export function shouldSuppressChronicleEventItem(
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
+    typeof payload.iceEncounterSubtypeRolled === "string" ||
+    payload.convertedIceSubtypeApplied === true ||
+    payload.selectedIceKeywordApplied === true ||
+    payload.runnerTemporaryConnectionInstallResolved === true ||
+    typeof payload.runnerTemporaryConnectionReturnsJson === "string" ||
+    payload.runnerRecombinedInstallResolved === true ||
+    payload.runnerLastCorpScorePayout === true ||
+    payload.badPublicityTradeResolved === true ||
+    typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
+    payload.runnerEndProgramReturned === true ||
+    typeof payload.runnerHardwareReserveRollSourceDefinitionId === "number" ||
+    payload.concealedRunnerResourceExposed === true ||
+    payload.scopedFortExposureResolved === true ||
+    payload.runStartSelfIceMoved === true ||
+    typeof payload.installedIceSwapSourceDefinitionId === "number" ||
+    typeof payload.installedIceSwapRezDefinitionId === "number" ||
+    typeof payload.printedFortAdvanceResolved === "boolean" ||
+    typeof payload.fullyBrokenIcePassCreditsGained === "number" ||
+    payload.paidFortIceStrengthResolved === true ||
+    payload.runnerHardwareInstallGrantBought === true ||
+    payload.runnerHardwareInstallGrantSpent === true ||
     payload.hardwareInstallBundleStatus !== undefined ||
     payload.hardwareInstallDiscountAmount !== undefined ||
     payload.drawInstallStatus !== undefined ||
@@ -215,7 +262,20 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    typeof payload.runnerEndRunPairReceipt === "string" ||
+    payload.runnerEndRunPairCompleted === true ||
+    payload.accessedIceInstallation !== undefined ||
+    payload.strengthMarkerCentralRun !== undefined ||
+    payload.resourceSacrificeRemoteRun !== undefined ||
+    typeof payload.counterSabotageStep === "string" ||
     typeof payload.automaticDamagePrevention === "string" ||
+    typeof payload.deckHostSourceDefinitionId === "number" ||
+    typeof payload.deckHostSwitchOpenedDefinitionId === "number" ||
+    typeof payload.deckHostDeparturesJson === "string" ||
+    typeof payload.tagShieldWindowDefinitionId === "number" ||
+    typeof payload.tagShieldDefinitionId === "number" ||
+    typeof payload.damagePreventionCostSourceDefinitionId === "number" ||
+    typeof payload.runnerHeapTopPlayGrantDefinitionId === "number" ||
     typeof payload.scoredRunStartTollStatus === "string" ||
     typeof payload.corpHardwareDamageStage === "string" ||
     typeof payload.runnerRunQuotaStage === "string" ||
@@ -236,6 +296,12 @@ export function shouldSuppressChronicleEventItem(
     ((payload.imminentEventType === "damage" &&
       payload.damageResolved === true) ||
       payload.imminentEventType === "add_tag")
+  )
+    return false;
+  // Generic continuation events can carry the only public reserve receipt.
+  if (
+    isCardDefinitionId(payload.counterReserveEncounterDefinitionId) ||
+    isCardDefinitionId(payload.counterReserveDecayDefinitionId)
   )
     return false;
   if (typeof payload.runRepaymentCreditsDue === "number") return false;
@@ -271,7 +337,21 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
-    if (typeof payload.licenseBreakerTrashDecision === "string") return false;
+    if (
+      typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
+      (typeof payload.runnerConnectionUpkeepMode === "string" ||
+        typeof payload.runnerConnectionUpkeepIncome === "number")
+    )
+      return false;
+    if (typeof payload.selectiveVirusRemovalStage === "string") return false;
+    if (typeof payload.iceTrashAttemptResult === "string") return false;
+    if (typeof payload.scoredAgendaHostedOperationStage === "string")
+      return false;
+    if (
+      typeof payload.licenseBreakerTrashDecision === "string" ||
+      typeof payload.licenseFreeHardwareInstallDecision === "string"
+    )
+      return false;
     if (
       typeof payload.licenseRunnerDrawStage === "string" ||
       typeof payload.licenseArchivesShuffleStage === "string"
@@ -348,6 +428,16 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   );
 }
 
+function chronicleEndedSide(
+  event: PublicGameEvent,
+  actionType: string,
+  actor: Side,
+): Side | undefined {
+  if (event.publicPayload.runnerEndRunPairTurnClosed === true) return "runner";
+  if (event.publicPayload.runnerEndRunPairReceipt === "paid") return;
+  return actionType === "end_turn" ? actor : undefined;
+}
+
 export function chronicleTurnNumberByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, number> {
@@ -383,10 +473,15 @@ export function chronicleTurnNumberByEventId(
 
     numbers[event.eventId] = activeTurnNumber;
 
-    if (actionType === "end_turn") {
-      if (activeSide !== actor) activeSide = actor;
-      justEndedTurn = { side: actor, turnNumber: activeTurnNumber };
-      activeSide = actor === "corp" ? "runner" : "corp";
+    const ending: Side | undefined = chronicleEndedSide(
+      event,
+      actionType,
+      actor,
+    );
+    if (ending) {
+      if (activeSide !== ending) activeSide = ending;
+      justEndedTurn = { side: ending, turnNumber: activeTurnNumber };
+      activeSide = ending === "corp" ? "runner" : "corp";
       activeTurnNumber += 1;
     }
   }
@@ -423,12 +518,13 @@ export function chronicleTurnSideByEventId(
       continue;
     }
 
-    if (actionType === "end_turn" && activeSide !== actor) activeSide = actor;
+    const ending = chronicleEndedSide(event, actionType, actor);
+    if (ending && activeSide !== ending) activeSide = ending;
     sides[event.eventId] = activeSide;
 
-    if (actionType === "end_turn") {
-      justEndedTurn = { side: actor };
-      activeSide = actor === "corp" ? "runner" : "corp";
+    if (ending) {
+      justEndedTurn = { side: ending };
+      activeSide = ending === "corp" ? "runner" : "corp";
     }
   }
 
@@ -459,7 +555,8 @@ export function chronicleActionUseByEventId(
       spentBySide[actor] = end;
     }
 
-    if (actionType === "end_turn") spentBySide[actor] = 0;
+    const ending = chronicleEndedSide(event, actionType, actor);
+    if (ending) spentBySide[ending] = 0;
   }
 
   return result;

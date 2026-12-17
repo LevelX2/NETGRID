@@ -4,7 +4,10 @@ import {
   validateGameState,
 } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
-import { apply as applyFixtureAction } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply as applyFixtureAction,
+  applyChoice as applyFixtureChoice,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
@@ -209,6 +212,14 @@ describe("Rent-I-Con vs. CODE ROT cycle-three remediation checkpoints", () => {
     });
     after = applyNativeDecision(after, "corp", score.decision);
     expect(after.corp.scoreArea).toContain(agenda);
+    // Finish the private blind response before expecting the agenda payout.
+    expect(after.pendingChoice).toMatchObject({
+      source: "scored_agenda.runner_bonus_response",
+      side: "runner",
+      sourceCardDefinitionId: after.cardInstances[agenda]!.definitionId,
+      options: [{ id: "pass" }],
+    });
+    after = applyFixtureChoice(after, "runner", "pass");
     expect(getPlayerView(after, "corp").own).toMatchObject({
       agendaPoints: 5,
       credits: 6,

@@ -13,6 +13,16 @@ export function deriveConditions(
   const engine = entry.planning.engine;
   const conditions: NonNullable<AiCardHint["conditions"]> = [];
   if (
+    engine.runEncounterInterventions?.some(
+      (effect) => effect.kind === "paid_break_prevention_trace",
+    )
+  )
+    conditions.push(
+      { kind: "requires_encounter" },
+      { kind: "requires_trace_success" },
+    );
+
+  if (
     engine.abilities?.some(
       (ability) => ability.condition?.kind === "source_has_hosted_credits",
     )
@@ -24,8 +34,23 @@ export function deriveConditions(
     )
   )
     conditions.push({ kind: "requires_runner_tagged" });
+  if (
+    engine.abilities?.some((ability) =>
+      ability.effects.some(
+        (effect) =>
+          effect.kind === "gain_runner_credits_per_last_corp_score" &&
+          effect.requiresSubtype === "asset",
+      ),
+    )
+  )
+    conditions.push({ kind: "requires_corp_scored_asset_agenda_last_turn" });
   if (engine.lifecycle?.start_of_runner_turn !== undefined)
     conditions.push({ kind: "requires_start_of_turn" });
+  if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+    conditions.push(
+      { kind: "requires_multiple_runner_tags" },
+      { kind: "requires_runner_attempted_multiple_runs_this_game" },
+    );
   if (engine.scoredAgenda !== undefined)
     conditions.push(
       { kind: "requires_score_window" },
@@ -245,22 +270,29 @@ export function deriveConditions(
         }
         if (effect.kind === "make_run" && effect.corpRezCostSurcharge)
           conditions.push({ kind: "requires_during_run" });
-        if (effect.kind === "private_look")
-          conditions.push(
-            { kind: "requires_runner_action" },
-            {
-              kind:
-                effect.zone === "hq"
-                  ? "requires_hq_pressure"
-                  : "requires_rnd_pressure",
-            },
-          );
+        if (effect.kind === "private_look") {
+          conditions.push({ kind: "requires_runner_action" });
+          if (effect.zone === "hq")
+            conditions.push({ kind: "requires_hq_pressure" });
+          if (effect.zone === "rd")
+            conditions.push({ kind: "requires_rnd_pressure" });
+        }
       }
     if (engine.damagePreventionSources !== undefined)
       conditions.push({ kind: "requires_damage" });
     if (engine.tagPreventionSources !== undefined)
       conditions.push({ kind: "requires_prevention_window" });
-    if (engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table")
+    if (
+      engine.damagePreventionSources?.some(
+        ({ cost }) => cost.kind === "trash_connection_and_tap_source",
+      )
+    )
+      conditions.push({ kind: "requires_installed_connection" });
+    if (
+      engine.runnerUtilityLongtail?.kind === "start_turn_random_effect_table" ||
+      engine.runnerUtilityLongtail?.kind ===
+        "optional_start_turn_hardware_credit_roll"
+    )
       conditions.push({ kind: "requires_start_of_turn" });
   }
   return uniqueConditions(conditions);

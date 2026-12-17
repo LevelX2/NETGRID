@@ -101,10 +101,11 @@ function declaredParameters(discount: number, trashPrice = 1) {
           ...card,
           engine: {
             ...card.engine,
-            modifiers: card.engine.modifiers!.map((modifier) => ({
-              ...modifier,
-              amount: discount,
-            })),
+            modifiers: card.engine.modifiers!.map((modifier) =>
+              modifier.kind === "trash_cost"
+                ? { ...modifier, amount: discount }
+                : modifier,
+            ),
             corpTrashInstalledRunnerSource: {
               ...card.engine.corpTrashInstalledRunnerSource!,
               cost: { clicks: 1, credits: trashPrice },
@@ -119,10 +120,11 @@ function declaredParameters(discount: number, trashPrice = 1) {
         ? card
         : {
             ...card,
-            modifiers: card.modifiers!.map((modifier) => ({
-              ...modifier,
-              amount: discount,
-            })),
+            modifiers: card.modifiers!.map((modifier) =>
+              modifier.kind === "trash_cost"
+                ? { ...modifier, amount: discount }
+                : modifier,
+            ),
             corpTrashInstalledRunnerSource: {
               ...card.corpTrashInstalledRunnerSource!,
               cost: { clicks: 1, credits: trashPrice },

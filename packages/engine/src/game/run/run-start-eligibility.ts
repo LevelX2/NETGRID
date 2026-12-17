@@ -35,6 +35,15 @@ export function assertRunStartEligible(
   assertRunnerCanStartRun(state);
   const restriction = serverRunStartRestrictions(state, serverId)[0];
   if (!restriction) return;
+  if (restriction.reason === "different_fort_has_persistent_run_lock")
+    throw Object.assign(
+      new Error("The Runner may only run on the fort with the Jar counter."),
+      {
+        code: "runner_run_destination_locked",
+        serverId,
+        permittedServerId: restriction.permittedServerId,
+      },
+    );
   if (restriction.reason === "access_prohibition_until_turn_end")
     throw Object.assign(
       new Error("New runs on this fort are prohibited until turn end."),

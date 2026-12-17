@@ -1,3 +1,44 @@
+import { canRunOnFort } from "../run/run-destination-lock";
+import {
+  resolveRunnerConnectionUpkeep,
+  resumeRunnerConnectionUpkeep,
+} from "../turn/runner-connection-programme";
+import { resolveAccessedIceInstallation } from "../access/accessed-ice-installation";
+import { resolveSuccessfulRunCounterSabotage } from "../run/successful-run-counter-sabotage";
+import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
+import { installCard as executeDeckHostInstallCard } from "../install/install-card";
+import { resolveRunnerBadPublicityResponse } from "../choices/runner-bad-publicity-prevention";
+import {
+  resolveInstalledIceTrashAttempt,
+  resumeInstalledIceTrashAttempt,
+  type InstalledIceTrashCallbacks,
+} from "../run/installed-ice-trash-protection";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { trashTemporaryEncounterIce } from "../run/successful-run-followups";
+import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
+import { resolvePaidBreakerCountertraceChoice } from "../run/paid-break-countertrace";
+import { startTraceFromOperation } from "../trace/trace-orchestration-core";
+import { resumePaidRunnerBreakerAction } from "../run/runner-breaker-action-execution";
+import { resolveRunnerLicenseHardwareInstallChoice } from "../install/runner-license-trash";
+import { continueRun as resumeDamageControlEncounter } from "./runtime-port-bindings";
+import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
+import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { resolveTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
+import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
+import {
+  resumeSwappedIceRez,
+  resolveInstalledIceSwapChoice,
+} from "../play/installed-ice-swap-then-rez";
+import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
+import { resolveCorpPaidRunSubroutine } from "../run/corp-paid-run-subroutine";
+import { approachOrEncounterIce, jackOutRunner } from "../run/run-movement";
+import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
+import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
+import {
+  resolveMulticompile,
+  resumeMulticompileSubtype,
+} from "../play/corp-operation-paid-multicompile";
+import { resolveCorpRootSupportChoice } from "../install/corp-sysop-root-support";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
@@ -108,6 +149,8 @@ import {
   openCorpStartTurnRestrictedActionOffers,
   resumeEndTurnAfterTagPrevention,
   resumeRunnerEndTurnAfterDamage,
+  resumeTurnEndDeferredDamage,
+  startDiscardPhase,
   resumeRunnerDrawSequenceAfterTagPrevention,
   resumeStartOfTurnAfterTagPrevention,
   resolveFortCapacityCleanupChoice,
@@ -123,7 +166,7 @@ import { addRunnerTagsWithPrevention } from "../damage/damage-core";
 import { rollDeterministicDie } from "../state/draw-random";
 import { resumeObligationDebtRootRezAfterCreditGain } from "../run/run-rez-window";
 import { resolveCorpIceRezPaymentChoice } from "../rez/ice-rez-payment-choice";
-import { rezCard } from "../rez/rez-card";
+import { finalizeCorpRezAfterExternalPayment, rezCard } from "../rez/rez-card";
 import { resolvePrintedSubroutineChoice } from "../run/printed-subroutine-modes";
 
 export function createPendingChoiceRuntimeHosts(
@@ -303,6 +346,29 @@ export function createPendingChoiceRuntimeHosts(
       continueRunAfterStartOfRunFortUtility(state, legalAction);
       return;
     }
+    if (choice?.source.startsWith("corp.start_of_run_self_ice_move:") && run) {
+      const selected =
+        deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected === "pass") {
+        const selfIds = new Set(
+          choice.options.flatMap((option) =>
+            option.metadata?.sourceCardInstanceId
+              ? [option.metadata.sourceCardInstanceId]
+              : [],
+          ),
+        );
+        if (run.runStartIceMoveWindow)
+          run.runStartIceMoveWindow.sources =
+            run.runStartIceMoveWindow.sources.filter(
+              (binding) => !selfIds.has(binding.sourceCardInstanceId),
+            );
+        delete state.pendingChoice;
+      } else resolveRunStartOtherFortIceMove(state, legalAction, selected);
+      const host = deps.runFlow.runCoreExecutionHost(state);
+      if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+        enterRunStartApproach(host, legalAction);
+      return;
+    }
     if (
       choice?.source.startsWith("corp.start_of_run_redirect") &&
       !choice.source.startsWith("corp.start_of_run_redirect.herman_reorder") &&
@@ -463,6 +529,7 @@ export function createPendingChoiceRuntimeHosts(
         !intervention ||
         !targetServerId ||
         targetServerId !== intervention.targetServerId ||
+        !canRunOnFort(state, targetServerId) ||
         source.rezzed !== true ||
         deps.corpUtilityImplementationForCard(state, sourceCardId)?.kind !==
           "start_run_redirect_to_source_fort"
@@ -615,8 +682,28 @@ export function createPendingChoiceRuntimeHosts(
           legalAction,
         );
         return;
+      case "runner_connection_upkeep": {
+        resumeRunnerConnectionUpkeep(state, legalAction);
+        const effects: ResolvedGameEffect[] = [];
+        deps.resumeRunnerStartOfTurnOrdering(state, effects);
+        deps.appendResolvedEffectsToPayload(legalAction, effects);
+        return;
+      }
       case "runner_draw_tax":
         resumeRunnerDrawSequenceAfterTagPrevention(state, legalAction);
+        return;
+      case "successful_run_archive_service":
+        if (
+          state.run?.runId !== continuation.runId ||
+          state.run.successfulRunSourceDefinitionId !==
+            continuation.sourceDefinitionId
+        )
+          throw Error("archive_service_tag_continuation_unbound");
+        delete state.pendingAddTagContinuation;
+        enterAccessFromSuccessfulRun(
+          deps.runAccessTransitionHost(state),
+          legalAction,
+        );
         return;
       case "successful_run_tag_toll":
         resumeSuccessfulRunTagToll(
@@ -843,6 +930,98 @@ export function createPendingChoiceRuntimeHosts(
     return { state, ...pendingChoiceServices };
   }
 
+  function installedIceTrashCallbacks(
+    state: GameState,
+  ): InstalledIceTrashCallbacks {
+    return {
+      rez: (id, rezAction) =>
+        rezCard(deps.rezCardHost(state), id, true, rezAction, {
+          runContinuation: "none",
+        }),
+      trash: (receipt, trashAction) => {
+        const id = receipt.targetId;
+        const attributedAction = { ...trashAction, side: "runner" as const };
+        if (
+          queueDamageControlIceTrash(state, id, attributedAction, undefined, {
+            ...(receipt.temporary ? { temporary: true } : {}),
+            afterGoldenMaster: receipt,
+          })
+        )
+          return "deferred";
+        if (receipt.temporary) {
+          if (
+            !trashTemporaryEncounterIce(
+              {
+                state,
+                zones: {
+                  removeFromAllZones: (id) =>
+                    deps.removeFromAllZones(state, id),
+                },
+              },
+              id,
+              attributedAction,
+            )
+          )
+            throw Error("ice_trash_attempt_temporary_target_changed");
+        } else {
+          trashCorpInstalledCardToArchives(state, id, attributedAction);
+        }
+        if (!state.corp.archives.includes(id))
+          throw Error("ice_trash_attempt_target_not_moved");
+        if (attributedAction.payload)
+          trashAction.payload = attributedAction.payload;
+        if (attributedAction.resolvedEffects)
+          trashAction.resolvedEffects = attributedAction.resolvedEffects;
+        return "trashed";
+      },
+      complete: (receipt, trashed, action) => {
+        if (receipt.after === "continue_encounter" && trashed) {
+          const continuation = {
+            ...action,
+            side: "runner" as const,
+            type: "trigger_ability" as const,
+            payload: {
+              ...action.payload,
+              removedEncounteredIceId: receipt.targetId,
+            },
+          };
+          resumeRunAfterPrintedFortAdvance(
+            deps.runFlow.runContinuationExecutionHost(state),
+            continuation,
+            true,
+          );
+          action.payload = continuation.payload;
+          if (continuation.resolvedEffects)
+            action.resolvedEffects = continuation.resolvedEffects;
+        }
+        if (receipt.after === "finish_successful_run")
+          deps.runAccessTransitionHost(state).run.finishRun(true, action);
+        if (receipt.printedTagAfter !== undefined) {
+          state.pendingAddTagContinuation = {
+            kind: "terminal",
+            sourceDefinitionId: receipt.originDefinitionId,
+          };
+          const before = state.runner.tags;
+          if (
+            !addRunnerTagsWithPrevention(
+              state,
+              action,
+              receipt.printedTagAfter,
+              receipt.originDefinitionId,
+            )
+          ) {
+            delete state.pendingAddTagContinuation;
+            action.payload = {
+              ...action.payload,
+              tagsAdded: Math.max(0, state.runner.tags - before),
+              runnerTagsAfter: state.runner.tags,
+            };
+          }
+        }
+      },
+    };
+  }
+
   function createPendingChoiceServices(): Omit<
     PendingChoiceResolutionHost,
     "state"
@@ -850,6 +1029,27 @@ export function createPendingChoiceRuntimeHosts(
     return {
       lifecycle: {
         trashCorpInstalledCardToArchives,
+        resolveInstalledIceTrashAttempt: (state, action, player) =>
+          resolveInstalledIceTrashAttempt(
+            state,
+            action,
+            player,
+            installedIceTrashCallbacks(state),
+          ),
+        resumeGoldenMasterAfterDamageControl: (
+          state,
+          receipt,
+          trashed,
+          action,
+        ) =>
+          resumeInstalledIceTrashAttempt(
+            state,
+            receipt,
+            trashed,
+            action,
+            installedIceTrashCallbacks(state),
+          ),
+        resumeDamageControlEncounter,
         resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
           const continuation = state.pendingChoice?.continuation;
           const paid =
@@ -1009,6 +1209,61 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resumeMulticompileSubtype: (state, action) =>
+          resumeMulticompileSubtype(
+            state,
+            {
+              install: deps.installCardHost,
+              rez: deps.rezCardHost,
+              runRez: deps.runRezWindowHostForState,
+            },
+            action,
+          ),
+        resolveMulticompile: (state, action, player) =>
+          resolveMulticompile(
+            state,
+            {
+              install: deps.installCardHost,
+              rez: deps.rezCardHost,
+              runRez: deps.runRezWindowHostForState,
+            },
+            action,
+            player,
+          ),
+        resolveRunnerBadPublicityResponse: (state, legalAction, playerAction) =>
+          resolveRunnerBadPublicityResponse(state, legalAction, playerAction, {
+            rez: (cardId, action) =>
+              finalizeCorpRezAfterExternalPayment(
+                deps.rezCardHost(state),
+                cardId,
+                action,
+              ),
+            trashSysop: (cardId, action) =>
+              trashCorpInstalledCardToArchives(state, cardId, action),
+          }),
+        resolveInstalledIceSwapChoice: (state, legalAction, playerAction) =>
+          resolveInstalledIceSwapChoice(
+            state,
+            legalAction,
+            playerAction,
+            (id) =>
+              buildCanonicalPaidIceRezActions(
+                deps.runRezWindowHostForState(state),
+                id,
+              ),
+            (id, candidate) =>
+              rezCard(deps.rezCardHost(state), id, false, candidate, {
+                runContinuation: "none",
+                originAction: legalAction,
+              }),
+          ),
+        resumeInstalledIceSwapRez: (state) =>
+          resumeSwappedIceRez(state, (id) =>
+            buildCanonicalPaidIceRezActions(
+              deps.runRezWindowHostForState(state),
+              id,
+            ),
+          ),
         resolveRezSubtypeChoice: (state, legalAction, playerAction) => {
           const continuation = resolveCorpRezSubtypeChoice(
             state,
@@ -1084,6 +1339,34 @@ export function createPendingChoiceRuntimeHosts(
           ),
       },
       runner: {
+        resolveRunnerDeckHostSwitch: (state, action, player) =>
+          resolveRunnerDeckHostSwitchChoice(state, action, player, (route) =>
+            executeDeckHostInstallCard(deps.installCardHost(state), route),
+          ),
+        resolveRunnerLicenseHardwareInstallChoice: (state, action, player) =>
+          resolveRunnerLicenseHardwareInstallChoice(
+            deps.installCardHost(state),
+            action,
+            player,
+          ),
+        resolveRunnerTemporaryConnectionChoice: (state, action, player) =>
+          resolveRunnerTemporaryConnectionChoice(
+            deps.installCardHost(state),
+            action,
+            player,
+          ),
+        resolveRunnerUninstallForStackInstall: (state, action, player) =>
+          resolveRunnerUninstallForStackInstall(state, action, player, {
+            returnInstalledProgramsToGrip: (ids) => {
+              deps.returnRunnerInstalledProgramsToGripForAccess(state, ids);
+            },
+            searchActivationHost: () =>
+              deps.hiddenZoneSearchActivationHandlerHost(state, action),
+          }),
+        resolveRunnerEndProgramRoll: (state, action, player) =>
+          resolveRunnerEndProgramRoll(state, action, player, (ids) =>
+            deps.returnRunnerInstalledProgramsToGripForAccess(state, ids),
+          ),
         resolveRunnerProgramTrashBeforeInstallChoice:
           deps.resolveRunnerProgramTrashBeforeInstallChoice,
         resolveRunnerMemoryCheckpointChoice: (
@@ -1148,6 +1431,36 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolveAccessedIceInstallation: (state, action, player) => {
+          resolveAccessedIceInstallation(
+            deps.installCardHost(state),
+            () => deps.rezCardHost(state),
+            action,
+            player,
+          );
+          const run = state.run;
+          const access = deps.accessFlow.accessFlowHost(state);
+          if (
+            run &&
+            !state.pendingChoice &&
+            !state.eventModificationWindow &&
+            !state.winner &&
+            !access.run.startPostAccessInstalledProgramChoice(run, action)
+          )
+            access.run.finishRun(true, action);
+        },
+        resolveCorpRootSupportChoice: (state, action, player) =>
+          resolveCorpRootSupportChoice(state, action, player, {
+            install: () => deps.installCardHost(state),
+            rez: () => deps.rezCardHost(state),
+            trashSource: (id) =>
+              deps.trashCorpInstalledCardToArchives(state, id, action),
+            continueRun: () =>
+              continueRunStartAfterScoredToll(
+                deps.runFlow.runCoreExecutionHost(state),
+                action,
+              ),
+          }),
         resolveCorpRunStartCounterRez: (state, action, player) =>
           resolveCorpRunStartCounterRez(
             state,
@@ -1179,6 +1492,41 @@ export function createPendingChoiceRuntimeHosts(
             player,
             corpHandArchiveResumeHost(state, action).beforeAccess,
           ),
+        resolveCorpPaidRunSubroutineChoice: (state, action, player) => {
+          const core = deps.runFlow.runContinuationExecutionHost(state);
+          resolveCorpPaidRunSubroutine(state, action, player, {
+            resumeEncounter: () =>
+              resumeRunAfterPrintedFortAdvance(core, action, true),
+            finishRun: () => core.callbacks.finishRun(false, action),
+            jackOut: () => {
+              jackOutRunner(core.movement.host(), action);
+            },
+            approach: (id) => {
+              approachOrEncounterIce(core.movement.host(), id, action);
+            },
+            abandonDelayedSuccess: () => {
+              const run = state.run;
+              if (!run?.delayedSuccessfulRun)
+                throw Error("redirect_delayed_success_missing");
+              cleanupDelayedSuccessfulRunTemporaryIce(
+                core.encounter.successfulRunInterventionHost(),
+                run,
+                action,
+              );
+              delete run.delayedSuccessfulRun;
+              run.successfulRunInterventionWindowClosed = false;
+              run.successfulRunInterventionDeclinedSourceIds = [];
+            },
+          });
+        },
+        resolvePrintedFortAdvanceChoice: (state, legalAction, playerAction) => {
+          resolvePrintedFortAdvance(state, legalAction, playerAction);
+          resumeRunAfterPrintedFortAdvance(
+            deps.runFlow.runContinuationExecutionHost(state),
+            legalAction,
+            true,
+          );
+        },
         resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolvePrintedSubroutineChoice(
@@ -1249,6 +1597,32 @@ export function createPendingChoiceRuntimeHosts(
             deps.runEndCleanupHost(state),
             legalAction,
             playerAction,
+          ),
+        resolvePaidBreakerCountertraceChoice: (
+          state,
+          legalAction,
+          playerAction,
+        ) =>
+          resolvePaidBreakerCountertraceChoice(
+            state,
+            legalAction,
+            playerAction,
+            (source, base) =>
+              startTraceFromOperation(
+                deps.traceOrchestrationHost(state),
+                source,
+                base,
+                legalAction,
+                { type: "prevent_first_paid_break" },
+              ),
+            (paid, prevented) =>
+              resumePaidRunnerBreakerAction(
+                deps.runnerBreakerActionExecutionHost(state),
+                paid,
+                prevented !== undefined
+                  ? { preventedSubroutineIndex: prevented }
+                  : {},
+              ),
           ),
         resolveAardvarkInterceptionChoice: (state, legalAction, playerAction) =>
           deps.resolveAardvarkInterceptionChoice(
@@ -1321,6 +1695,16 @@ export function createPendingChoiceRuntimeHosts(
             action,
             player,
             links.shuffleRunnerStack,
+          ),
+        resolveSuccessfulRunCounterSabotage: (
+          state,
+          legalAction,
+          playerAction,
+        ) =>
+          resolveSuccessfulRunCounterSabotage(
+            deps.runAccessTransitionHost(state),
+            legalAction,
+            playerAction,
           ),
         resolveSuccessfulRunSparePart: (state, legalAction, playerAction) =>
           resolveSuccessfulRunSparePart(
@@ -1421,12 +1805,42 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolveCardImplementationMoveAdvancementChoice,
       },
       turn: {
+        resolveTemporaryNamedIceRez: (state, action, player) => {
+          if (
+            !resolveTemporaryNamedIceRez(
+              state,
+              action,
+              player,
+              (target, rezAction) =>
+                rezCard(deps.rezCardHost(state), target, false, rezAction, {
+                  runContinuation: "none",
+                  waiveBaseCreditCost: true,
+                  originAction: action,
+                }),
+            )
+          )
+            startDiscardPhase(state, "runner", action);
+        },
         resumeRunnerEndTurnAfterDamage,
+        resumeTurnEndDeferredDamage,
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,
         resumeCorpStartOfTurnOrdering: (state, legalAction) =>
           deps.resumeCorpStartOfTurnOrdering(state, undefined, legalAction),
+        resolveRunnerConnectionUpkeep: (state, action, player) =>
+          resolveRunnerConnectionUpkeep(
+            state,
+            action,
+            player,
+            (id, trashAction) =>
+              deps.trashRunnerInstalledCardToHeap(
+                state,
+                id,
+                trashAction,
+                "runner",
+              ),
+          ),
         resolveRunnerStartOfTurnOrderChoice:
           deps.resolveRunnerStartOfTurnOrderChoice,
         resumeRunnerStartOfTurnOrdering: (state, legalAction) => {

@@ -29,7 +29,9 @@ function stillBound(state: GameState, row: RunnerDepartureReaction) {
     watcher.controller !== "runner" ||
     watcher.maintenance ||
     !watcher.faceup ||
-    runnerInstallationType(state, row.watcherId) !== "hardware" ||
+    !["hardware", "resource"].includes(
+      runnerInstallationType(state, row.watcherId) ?? "",
+    ) ||
     runnerInstallationType(state, row.departedId)
   )
     return false;
@@ -159,10 +161,12 @@ export function resolveRunnerDepartureReactions(
     const event = createRunnerInstalledTrashImminentEvent(
       state,
       targets,
-      "runner_hardware_departure",
+      row.departedType === "resource"
+        ? "runner_resource_departure"
+        : "runner_hardware_departure",
       "ordered_batch",
-      row.departedId,
-      row.departedDefinitionId,
+      row.departedWasHidden ? undefined : row.departedId,
+      row.departedWasHidden ? undefined : row.departedDefinitionId,
     );
     event.controller = "runner";
     if (
@@ -173,13 +177,12 @@ export function resolveRunnerDepartureReactions(
       return;
     }
     const isolated = { ...action, payload: {} };
-    const result = resolveRunnerInstalledTrashImminentEvent(
-      state,
-      event,
-      isolated,
-      [],
+    resolveRunnerInstalledTrashImminentEvent(state, event, isolated, []);
+    removedHardware ||= targets.some(
+      (id) =>
+        definitionFor(state, id).type === "hardware" &&
+        (state.runner.heap.includes(id) || state.runner.grip.includes(id)),
     );
-    removedHardware ||= result.trashedCount > 0;
     if (isolated.resolvedEffects)
       action.resolvedEffects = isolated.resolvedEffects;
     removedHardware =

@@ -14,6 +14,8 @@ import type {
   CardConditionalSubroutineModifierImplementation,
   CardAgendaDifficultyModifierImplementation,
   CardBreakAbilityUseCostModifierImplementation,
+  CardRunnerCorpTrashProhibition,
+  CardRunnerMandatoryRunAction,
   CardBreakSubroutineCostModifierImplementation,
   CardHandSizeModifierImplementation,
   CardScoredRunStartTagTollModifier,
@@ -48,6 +50,8 @@ export type CardModifierImplementation =
   | CardAgendaDifficultyModifierImplementation
   | CardTrashCostModifierImplementation
   | CardBreakSubroutineCostModifierImplementation
+  | CardRunnerCorpTrashProhibition
+  | CardRunnerMandatoryRunAction
   | CardBreakAbilityUseCostModifierImplementation
   | CardAccessCountModifierImplementation;
 
