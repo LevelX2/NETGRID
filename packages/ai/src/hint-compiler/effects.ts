@@ -1305,12 +1305,6 @@ function deriveClosedExtendedHintEffects(
         finite: true,
       });
 
-  if (engine.scoredAgenda?.kind === "score_host_operations_per_excess_advancement")
-    effects.push({
-      kind:"card_recovery",scope:"score_area",timing:"when_scored",resource:"cards",
-      target:"corp.score_host_operations_from_hq_or_archives",finite:true,
-      amountKind:"dynamic",
-    });
   appendClosedCorpUtilityEffects(effects, engine.corpUtility);
   appendClosedAccessEffects(effects, engine.accessEffects);
   appendClosedBreakerEffects(effects, engine);

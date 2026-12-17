@@ -77,6 +77,10 @@ export function deriveGenericTypedHintOverlay(
         resource: "credits",
         target: "runner.installed_connections_after_upkeep",
         amountKind: "dynamic",
+        incomeCondition: {
+          kind: "runner_installed_connections_after_upkeep",
+          connectionsPerCredit: programme.connectionsPerCredit,
+        },
       },
     );
     overlay.functionSignals.push("run.future_payoff", "economy.generic");

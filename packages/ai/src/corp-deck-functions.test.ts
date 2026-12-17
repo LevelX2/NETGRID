@@ -75,6 +75,20 @@ describe("Corp functions from CardSpec through deck doctrine", () => {
       ).toBeLessThanOrEqual(Number(p.cardType === "asset"));
     },
   );
+  it("describes Vault operations as hosted after scoring, not recovered to HQ", () => {
+    const hint = AI_HINTS_BY_CARD.get(1003)!;
+    expect(hint.functionSignals).toContain("corp.score_host_operations");
+    expect(hint.functionSignals).not.toContain("archives.corp_recovery");
+    expect(hint.effects).toContainEqual({
+      kind: "card_recovery",
+      scope: "score_area",
+      timing: "when_scored",
+      resource: "cards",
+      target: "corp.score_host_operations_from_hq_or_archives",
+      finite: true,
+      amountKind: "dynamic",
+    });
+  });
   it("distinguishes scored draw control, run tolls and conditional RIP payoffs", () => {
     const signals = (id: number) => AI_HINTS_BY_CARD.get(id)!.functionSignals;
     expect(signals(1104)).toContain("draw.corp_skip_base_draw_for_counter");

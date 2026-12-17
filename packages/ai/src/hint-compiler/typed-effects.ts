@@ -1791,6 +1791,18 @@ export function appendScoredAgendaProjection(
   const engine = entry.planning.engine;
   const scored = engine.scoredAgenda;
   if (scored === undefined) return;
+  if (scored.kind === "score_host_operations_per_excess_advancement") {
+    overlay.effects.push({
+      kind: "card_recovery",
+      scope: "score_area",
+      timing: "when_scored",
+      resource: "cards",
+      target: "corp.score_host_operations_from_hq_or_archives",
+      finite: true,
+      amountKind: "dynamic",
+    });
+    overlay.functionSignals.push("corp.score_host_operations");
+  }
   if (scored.kind === "first_runner_tag_each_turn_damage") {
     if (!Number.isSafeInteger(scored.amount) || scored.amount <= 0)
       throw Error("card_spec_tag_receipt_damage_amount_invalid");
