@@ -44,17 +44,18 @@
     "training": {
       "planned": 200,
       "status": {
-        "pair": 7
+        "pair": 16,
+        "no-pair": 4
       },
       "blocks": [
         {
           "block": 1,
-          "begun": 7,
+          "begun": 20,
           "expected": 20,
-          "completedGames": 14,
-          "elapsedSeconds": 663.466357128,
-          "peakRssKiB": 477172,
-          "checksum": "e96faabe97b3490eccdbc2aaae1b91986b80e208aca812374a8598a6d57dd699"
+          "completedGames": 36,
+          "elapsedSeconds": 1448.183639009,
+          "peakRssKiB": 535688,
+          "checksum": "76a9b4f25e0f4bf8065efc84b97ee2445eda720a9c2edd08f5bcd5a4a3b44e04"
         },
         {
           "block": 2,
@@ -138,23 +139,23 @@
           "checksum": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         }
       ],
-      "pairs": 7,
+      "pairs": 16,
       "changedWinners": 0,
       "corpGain": 0,
       "corpLoss": 0,
       "selection": {
-        "eligible": 33,
-        "eligibleDecisions": 23,
+        "eligible": 151,
+        "eligibleDecisions": 92,
         "sixPointProtection": 0,
         "reachableScore": 0,
-        "outside_midgame": 132,
-        "priority": 120,
-        "single_purpose": 79,
-        "retained": 102,
-        "incomplete_incumbent": 23,
-        "incomplete_alternative": 11,
-        "binding": 5,
-        "locked_sequence": 1
+        "outside_midgame": 324,
+        "priority": 297,
+        "single_purpose": 196,
+        "retained": 232,
+        "incomplete_incumbent": 58,
+        "incomplete_alternative": 32,
+        "binding": 32,
+        "locked_sequence": 3
       }
     },
     "known": {
