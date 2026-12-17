@@ -1,4 +1,5 @@
 import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
+import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
 import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
 import { publicAccessedIceInstallationResult } from "../access/accessed-ice-installation";
 import { strengthMarkerRunPublicResult } from "../run/strength-marker-central-run";
@@ -336,6 +337,7 @@ export function buildEventWithHost(
     ...publicCorpHqDiscardReceipts(state),
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
+    ...storedAccessTrashPublicContext(legalAction),
     ...publicAccessedIceInstallationResult(state, legalAction),
     ...publicCreditGainContext(previousState, state, legalAction),
     ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),

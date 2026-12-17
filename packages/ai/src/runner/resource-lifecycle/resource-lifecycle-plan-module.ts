@@ -88,7 +88,7 @@ export function createRunnerResourceLifecycleModule(): PlanModule {
             signal.phase === "leave_play"
               ? "Resolve the assessed, source-bound resource leave-play route."
               : signal.phase === "programme"
-                ? "Buy the profitable three-fort programme with three current safe paths."
+                ? "Execute the assessed source-bound resource action or restricted run."
                 : "Retain the resource while its leave-play route is not productive.",
         },
         candidates,

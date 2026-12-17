@@ -90,6 +90,7 @@ export const RandomPurposeCode = {
   PrintedRandomOtherFort: 80,
   PaidMaintenanceHqDiscard: 81,
   PaidMaintenanceRdShuffle: 82,
+  StoredAccessTrashGripRedraw: 83,
 } as const;
 
 type SideCode = 0 | 1;
@@ -161,6 +162,7 @@ type RandomPurposeArguments = {
     sourceCardId: CardInstanceId,
   ];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
+  [RandomPurposeCode.StoredAccessTrashGripRedraw]: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
     sourceCardId: CardInstanceId,
@@ -364,6 +366,7 @@ const shapes = {
   55: ["integer", "integer"],
   56: ["positive", "card", "integer"],
   64: ["card", "integer"],
+  [RandomPurposeCode.StoredAccessTrashGripRedraw]: ["card", "integer"],
   65: ["positive", "card", "card"],
   60: ["side", "integer", "fingerprint"],
   61: ["integer", "fingerprint"],

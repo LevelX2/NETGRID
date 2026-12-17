@@ -261,6 +261,11 @@ export function projectInternalRunnerRunActions(
     const accessReplacementLookCount =
       makeRun?.successfulRunPrivateLookCount ??
       numberPayloadValue(action, ["successfulRunPrivateLookCount"]);
+    const storedAccessTrashRun = sourceCardId !== undefined &&
+      action.payload?.runnerAbility === "spend_stored_access_trash_run" &&
+      planningCardByDefinitionId(sourceCardId)?.engine.runnerUtilityLongtail?.kind === "central_stored_access_trash_and_grip_redraw";
+    const storedAccessTrashAvailable = storedAccessTrashRun && action.payload?.storedAccessTrashPermittedAtStart === true;
+    const nativeAccessSignals = accessPayoffSignalsForRunAction(action, candidate, hint, signals);
     const baseProjection = {
       action,
       actionId: action.actionId,
@@ -269,7 +274,11 @@ export function projectInternalRunnerRunActions(
       ...(sourceCardId ? { sourceCardId } : {}),
       structure,
       accessPayoffSignals: uniqueStrings([
-        ...accessPayoffSignalsForRunAction(action, candidate, hint, signals),
+        ...(storedAccessTrashRun && !storedAccessTrashAvailable
+          ? nativeAccessSignals.filter(signal=>!/free[^a-z]*trash|access[^a-z]*trash/i.test(signal))
+          : nativeAccessSignals),
+        ...(storedAccessTrashAvailable && (action.payload?.serverId==="hq" || action.payload?.serverId==="rd")
+          ? [`free_trash:${action.payload.serverId}:current_stored_card`] : []),
         ...(makeRun?.successfulRunAccessReplacement ===
         "private_hq_operation_review"
           ? ["access.hq_info"]

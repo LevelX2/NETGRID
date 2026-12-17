@@ -127,7 +127,8 @@ export function maxHandSize(state: GameState, side: Side): number {
   return (
     state.runner.maxHandSize +
     cardImplementationHandSizeModifier(state, "runner") -
-    state.runner.coreDamage
+    state.runner.coreDamage -
+    (state.runner.permanentHandSizeLoss ?? 0)
   );
 }
 

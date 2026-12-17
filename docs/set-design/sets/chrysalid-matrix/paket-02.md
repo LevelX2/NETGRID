@@ -325,6 +325,7 @@ offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-R025 | 1062 | `chrysalid_matrix_cm-r025` | Jayne, angehende Zynikerin / Jayne, Apprentice Cynic | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png) |
+| CM-R028 | 1065 | `chrysalid_matrix_cm-r028` | Rusty, angehender Vandale / Rusty, Apprentice Vandal | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r028.png) |
 | CM-R029 | 1066 | `chrysalid_matrix_cm-r029` | Lars Dali, Verbraucherschützer / Lars Dali, Consumer Advocate | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r029.png) |
 
 CM-R025: Eine tatsächlich installierte Ressource ist der Preis
@@ -347,3 +348,14 @@ werden beide abgewickelt; eine passende Zusatzaktion wie R013
 kann die Schuld erfüllen. Hat der Runner beim tatsächlichen
 Zugende einen Tag, muss Lars unverhinderbar gehen, auch wenn
 R021 das Zugende automatisch abschließt.
+
+CM-R028: Der dauerhafte Handgrößenabzug wird schon für die
+erhaltene Aktion bezahlt und bleibt auch nach Rustys Abgang.
+Nur HQ/F&E sind zulässig. Im erfolgreichen bezahlten Run entsteht
+höchstens ein kostenloser Trash der tatsächlich zugegriffenen
+gespeicherten Karte, auch einer normalerweise untrashbaren
+Operation. Installierte Karten am selben Fort gehören nicht dazu.
+R003s absolutes Verbot und andere wirksame Zugriff-Trashverbote
+bleiben maßgeblich. Das getrennte Mischen kostet eine Aktion und
+zwei Credits; der verdeckte Stack wird reproduzierbar gemischt
+und danach werden zwei Karten regulär gezogen.

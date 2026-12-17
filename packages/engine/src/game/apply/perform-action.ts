@@ -1,3 +1,4 @@
+import { resolveStoredAccessTrashAbility } from "../run/stored-access-trash-run";
 import { bankStrengthMarkerCentralRun } from "../run/strength-marker-central-run";
 import { beginRunnerDeckHostSwitch } from "../install/runner-deck-host-switch";
 import { resolveHiddenSubroutinePrevention } from "../run/hidden-subroutine-prevention";
@@ -246,10 +247,18 @@ export function createPerformActionExecutorFromDependencies(
           )
         )
           return;
-        handleTriggerAbilityExecution(
-          dependencies.abilities.triggerAbilityExecutionHost(state),
-          legalAction,
-        );
+        const trigger = dependencies.abilities.triggerAbilityExecutionHost(state);
+        if (resolveStoredAccessTrashAbility(state,legalAction,{
+          spendClick:()=>trigger.actions.spendClick(state,"runner"),
+          spendCredits:(amount)=>trigger.credits.spend(state,"runner",amount),
+          drawCards:(amount)=>{
+            const draw=dependencies.turn.turnBasicExecutionHost(state).draw;
+            const summary=draw.drawRunnerCards(state,amount,"auto");
+            draw.applyRunnerDrawSummaryPayload(state,legalAction,summary);
+            return summary.drawnCount;
+          },
+        })) return;
+        handleTriggerAbilityExecution(trigger,legalAction);
       },
     },
     cardImplementation: {

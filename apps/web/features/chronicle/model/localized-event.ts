@@ -1,3 +1,4 @@
+import { storedAccessTrashChronicle } from "./stored-access-trash";
 import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
 import { runnerConnectionProgrammeChronicle } from "./runner-connection-programme";
 import { selectiveVirusRemovalChronicle } from "./chronicle-selective-virus-removal";
@@ -1175,6 +1176,8 @@ export function formatSemanticChronicleEvent(
     if (source)
       supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
   }
+  const storedAccessTrash = storedAccessTrashChronicle(event,context);
+  if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
   if (programmeDetails.length)
     supplemented.title += " " + programmeDetails.join(" ");

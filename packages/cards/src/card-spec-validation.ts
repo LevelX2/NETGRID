@@ -2110,6 +2110,17 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a free once-per-installation choice from public ICE using non-primary keywords",
       );
   }
+  if (bypass?.kind === "central_stored_access_trash_and_grip_redraw") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    const cost = bypass.redrawCost as Record<string, unknown> | undefined;
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      bypass.handSizeReduction !== 2 || bypass.activation !== "once_per_own_turn" ||
+      JSON.stringify(bypass.permittedServers) !== '["hq","rd"]' ||
+      bypass.trashOneStoredCard !== true || bypass.includeNormallyUntrashable !== true ||
+      !cost || cost.clicks !== 1 || cost.credits !== 2 || Object.keys(cost).length !== 2 ||
+      bypass.redrawCount !== 2 || bypass.visibility !== "public")
+      invalid(path,"requires the exact permanent hand-size central action, single free stored trash and paid two-card redraw");
+  }
   if (bypass?.kind === "optional_start_turn_hardware_credit_roll") {
     const path = "$cardSpec.engine.runnerUtilityLongtail";
     const reserve = engine.restrictedHostedCreditSource as

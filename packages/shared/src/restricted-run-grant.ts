@@ -20,5 +20,6 @@ export type RunnerRestrictedRunGrant = {
     | {
         kind: "no_access_trash";
         paidResourceDefinitionId: CardDefinitionId;
-      };
+      }
+    | { kind: "one_free_stored_access_trash" };
 };

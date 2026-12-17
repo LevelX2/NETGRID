@@ -1,4 +1,5 @@
 import { payResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import { spendStoredAccessTrashRunAction } from "./stored-access-trash-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
   bindRunnerEndRunPairRun,
@@ -171,7 +172,14 @@ export function executeStartRunAction(
   if (accessedIceInstallation)
     host.run.sweepNegativeInstalledBreakers?.(legalAction);
   const accessedCardTrashProhibitedBy = payResourceSacrificeRemoteRun(
-    host.state, legalAction, serverId,
+    host.state,
+    legalAction,
+    serverId,
+  );
+  const storedAccessTrashRunGrant = spendStoredAccessTrashRunAction(
+    host.state,
+    legalAction,
+    serverId,
   );
   if (endTurnRunPair) {
     markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
@@ -189,10 +197,14 @@ export function executeStartRunAction(
       if (bodyweightExtraRunPending)
         flags.successfulRunExtraRunUsedThisTurn = true;
     }
-  } else if (!accessedIceInstallation && accessedCardTrashProhibitedBy === undefined) {
+  } else if (
+    !accessedIceInstallation &&
+    accessedCardTrashProhibitedBy === undefined &&
+    !storedAccessTrashRunGrant
+  ) {
     host.payment.spendRunnerClick();
   }
-  const startRunOptions =
+  const startRunOptions: StartRunOptions | undefined =
     legalAction.payload?.multiServerSuccessSequenceRun === true &&
     pendingSequence
       ? { activeSequence: pendingSequence }
@@ -200,7 +212,9 @@ export function executeStartRunAction(
         ? { accessedIceInstallation }
         : accessedCardTrashProhibitedBy !== undefined
           ? { accessedCardTrashProhibitedBy }
-          : undefined;
+          : storedAccessTrashRunGrant
+            ? { storedAccessTrashRunGrant }
+            : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,
@@ -213,7 +227,11 @@ export function executeStartRunAction(
       serverId,
       runStartLossCredits,
     );
-  host.run.startRun(serverId, legalAction, startRunOptions);
+  host.run.startRun(
+    serverId,
+    legalAction,
+    Object.keys(startRunOptions).length ? startRunOptions : undefined,
+  );
   if (runStartLossCredits > 0 && !payScoredToll)
     applyRunStartCreditLoss(
       host.state,

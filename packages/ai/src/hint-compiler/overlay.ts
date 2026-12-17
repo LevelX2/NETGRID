@@ -37,17 +37,36 @@ export function deriveGenericTypedHintOverlay(
   };
   const engine = entry.planning.engine;
   appendConditionalRuleHints(entry, overlay);
-  const programme=engine.runnerConnectionRunProgramme;
+  const programme = engine.runnerConnectionRunProgramme;
   if (programme) {
     overlay.effects.push(
-      {kind:"extra_action",scope:"runner",timing:"action",resource:"actions",
-        target:"run.three_distinct_forts",amount:programme.runActions,finite:true},
-      {kind:"tag",scope:"runner",timing:"start_of_turn",resource:"tags",
-        target:"runner.connection_upkeep_or_tag",amount:programme.tagAmount},
-      {kind:"conditional_start_of_turn_economy",scope:"runner",timing:"start_of_turn",resource:"credits",
-        target:"runner.installed_connections_after_upkeep",amountKind:"dynamic"},
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "run.three_distinct_forts",
+        amount: programme.runActions,
+        finite: true,
+      },
+      {
+        kind: "tag",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "tags",
+        target: "runner.connection_upkeep_or_tag",
+        amount: programme.tagAmount,
+      },
+      {
+        kind: "conditional_start_of_turn_economy",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "credits",
+        target: "runner.installed_connections_after_upkeep",
+        amountKind: "dynamic",
+      },
     );
-    overlay.functionSignals.push("run.future_payoff","economy.generic");
+    overlay.functionSignals.push("run.future_payoff", "economy.generic");
   }
 
   for (const followup of engine.successfulRunFollowups ?? []) {
@@ -495,18 +514,87 @@ export function deriveGenericTypedHintOverlay(
     }
   }
 
-  if (engine.runnerUtilityLongtail?.kind === "central_run_strength_marker_access_ice_install") {
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "central_run_strength_marker_access_ice_install"
+  ) {
     overlay.effects.push(
-      { kind: "extra_action", scope: "runner", timing: "action", resource: "actions", target: "central_only_run_for_icebreaker_strength_counter", amount: 1 },
-      { kind: "access_replacement", scope: "central", timing: "successful_run", target: "corp_outermost_free_install_rez_of_actually_accessed_ice_no_steal_no_trash", repeatable: false },
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "central_only_run_for_icebreaker_strength_counter",
+        amount: 1,
+      },
+      {
+        kind: "access_replacement",
+        scope: "central",
+        timing: "successful_run",
+        target:
+          "corp_outermost_free_install_rez_of_actually_accessed_ice_no_steal_no_trash",
+        repeatable: false,
+      },
     );
-    overlay.functionSignals.push("run.central_limited_extra_action", "risk.negative_breaker_trash", "access.accessed_ice_installation");
+    overlay.functionSignals.push(
+      "run.central_limited_extra_action",
+      "risk.negative_breaker_trash",
+      "access.accessed_ice_installation",
+    );
   }
-  if (engine.runnerUtilityLongtail?.kind === "resource_sacrifice_remote_run_no_access_trash") {
-    overlay.effects.push(
-      { kind: "extra_action", scope: "runner", timing: "action", resource: "actions", target: "subsidiary_only_run_for_installed_resource", amount: 1 },
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "resource_sacrifice_remote_run_no_access_trash"
+  ) {
+    overlay.effects.push({
+      kind: "extra_action",
+      scope: "runner",
+      timing: "action",
+      resource: "actions",
+      target: "subsidiary_only_run_for_installed_resource",
+      amount: 1,
+    });
+    overlay.functionSignals.push(
+      "run.subsidiary_limited_extra_action",
+      "risk.installed_card_trash_cost",
+      "access.trash_forbidden_keeps_steal",
     );
-    overlay.functionSignals.push("run.subsidiary_limited_extra_action", "risk.installed_card_trash_cost", "access.trash_forbidden_keeps_steal");
+  }
+  if (
+    engine.runnerUtilityLongtail?.kind ===
+    "central_stored_access_trash_and_grip_redraw"
+  ) {
+    overlay.effects.push(
+      {
+        kind: "extra_action",
+        scope: "runner",
+        timing: "action",
+        resource: "actions",
+        target: "central_only_run_for_permanent_hand_size_reduction",
+        amount: 1,
+      },
+      {
+        kind: "access_replacement",
+        scope: "central",
+        timing: "on_access",
+        target:
+          "one_current_stored_card_free_trash_absolute_prohibitions_apply",
+        amount: 1,
+        repeatable: false,
+      },
+      {
+        kind: "draw",
+        scope: "runner",
+        timing: "action",
+        resource: "cards",
+        target: "shuffle_grip_into_stack_then_redraw",
+        amount: 2,
+      },
+    );
+    overlay.functionSignals.push(
+      "run.central_limited_extra_action",
+      "access.free_trash",
+    );
   }
   const virus = engine.virusCounter;
   if (virus?.addOnSuccessfulRun !== undefined) {
@@ -537,7 +625,9 @@ export function deriveGenericTypedHintOverlay(
       "virus.corp_purgeable_counter",
     );
   }
-  if (virus?.continuousEffect?.kind === "reveal_corp_hq_discards_at_threshold") {
+  if (
+    virus?.continuousEffect?.kind === "reveal_corp_hq_discards_at_threshold"
+  ) {
     overlay.effects.push({
       kind: "hq_info",
       scope: "hq",
@@ -788,7 +878,11 @@ export function deriveGenericTypedHintOverlay(
         timing: "persistent",
         target: `score.${modifier.appliesTo.subtype ?? "agenda"}_difficulty_${operation}`,
         ...(modifier.appliesTo.corpScoredSameTitle
-          ? { agendaDifficultyCondition: { kind: "corp_previously_scored_same_title" as const } }
+          ? {
+              agendaDifficultyCondition: {
+                kind: "corp_previously_scored_same_title" as const,
+              },
+            }
           : {}),
         amount: modifier.amount,
         repeatable: true,
@@ -1387,15 +1481,28 @@ export function deriveGenericTypedHintOverlay(
     if (source.leaveFirstDamagePointEachTurn) {
       // The shield can protect a packet containing the first point, but that
       // point itself still goes through. The per-turn limit is not per packet.
-      overlay.functionSignals.push("defense.leaves_first_damage_point_each_turn");
+      overlay.functionSignals.push(
+        "defense.leaves_first_damage_point_each_turn",
+      );
     }
   }
   if (engine.runnerDeckHost) {
-    overlay.effects.push({
-      kind: "global_modifier", scope: "runner", timing: "persistent", target: "deck_host.maximum_slots", amount: engine.runnerDeckHost.capacity,
-    }, {
-      kind: "global_modifier", scope: "runner", timing: "persistent", target: "deck_host.one_active_deck", amount: 1,
-    });
+    overlay.effects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "deck_host.maximum_slots",
+        amount: engine.runnerDeckHost.capacity,
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "deck_host.one_active_deck",
+        amount: 1,
+      },
+    );
     overlay.functionSignals.push("setup.deck_host");
   }
   if (engine.automaticTagAvoidance) {

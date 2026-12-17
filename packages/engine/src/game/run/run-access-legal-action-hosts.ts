@@ -1,4 +1,5 @@
 import { resourceSacrificeRemoteRunPreparationActions } from "./resource-sacrifice-remote-run";
+import { storedAccessTrashAbilities } from "./stored-access-trash-run";
 import { strengthMarkerPreparationActions } from "./strength-marker-central-run";
 import { buildLegalAction } from "../turn/action-builders";
 import type { GameState } from "@netgrid/shared";
@@ -131,9 +132,15 @@ export function createRunAccessLegalActionHostComposition(
       runRemainderStrengthBonusForBreaker:
         run.runRemainderStrengthBonusForBreaker,
       runnerDuringRunCardImplementationLegalActions: (state) => [
-        ...buildRunnerDuringRunCardImplementationActions(cardImplementation.runCardImplementationActionHost(state)).legalActions,
+        ...buildRunnerDuringRunCardImplementationActions(
+          cardImplementation.runCardImplementationActionHost(state),
+        ).legalActions,
         ...strengthMarkerPreparationActions(state, buildLegalAction),
-        ...resourceSacrificeRemoteRunPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(
+          state,
+          buildLegalAction,
+        ),
+        ...storedAccessTrashAbilities(state, buildLegalAction),
       ],
       corpDuringRunCardImplementationLegalActions: (state) =>
         buildCorpDuringRunCardImplementationActions(
@@ -194,9 +201,15 @@ export function createRunAccessLegalActionHostComposition(
           activeRun,
         ),
       runnerDuringRunCardImplementationLegalActions: (state) => [
-        ...buildRunnerDuringRunCardImplementationActions(cardImplementation.runCardImplementationActionHost(state)).legalActions,
+        ...buildRunnerDuringRunCardImplementationActions(
+          cardImplementation.runCardImplementationActionHost(state),
+        ).legalActions,
         ...strengthMarkerPreparationActions(state, buildLegalAction),
-        ...resourceSacrificeRemoteRunPreparationActions(state, buildLegalAction),
+        ...resourceSacrificeRemoteRunPreparationActions(
+          state,
+          buildLegalAction,
+        ),
+        ...storedAccessTrashAbilities(state, buildLegalAction),
       ],
       hiddenStackInstallRunActions: (state, activeRun) =>
         buildRevealedStackProgramInstallRunActions(

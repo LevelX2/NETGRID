@@ -143,6 +143,8 @@ export type RunnerState = {
   credits: number;
   clicks: number;
   maxHandSize: number;
+  /** Cumulative permanent reductions survive the resource that paid them. */
+  permanentHandSizeLoss?: number;
   coreDamage: number;
   tags: number;
   memoryUsed: number;

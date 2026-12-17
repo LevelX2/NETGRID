@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 56,
+  "setRevision": 57,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -75,7 +75,8 @@
     "chrysalid_matrix_cm-r024",
     "chrysalid_matrix_cm-r022",
     "chrysalid_matrix_cm-r025",
-    "chrysalid_matrix_cm-r029"
+    "chrysalid_matrix_cm-r029",
+    "chrysalid_matrix_cm-r028"
   ],
   "assets": [
     {
@@ -1167,6 +1168,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original full-bleed WIDESCREEN 16:9 horizontal art illustration (native approximately 1672 by 941), light 1990s speculative analog corporate satire. A wide-jowled middle-aged advocate with closely curling beard, corduroy coat, baleful sideways eyebrows and compressed determined posture shoves two clearly IDENTICAL little built-up red-tape stacks into the same overfed mechanical stamping machine, his other hand on the lever. A small simple butter-yellow tracking token catches the eye as it clings to his coat sleeve, visibly separate from the machine. Keep stamp, the two identical stacks, hands and little yellow tag plainly visible in one centered three-quarter slice within x27–73%, y31–76%. No more than waist-up, cartoon of a gesture in a scene, not a portrait photograph. Hand-pressed worn editorial colored-pencil caricature with precise crosshatching on rough paper and deliberate receding mundane office machinery. Deep petrol-blue against a clear paper-tape vermilion and small butter-yellow flash. Ticket counter diagrams, titling and signs are emphatically absent. Continuous glass pipes and cabinets in upper quarter and sides provide architecture but not the key information. No readable text, numbers, brand logo, actual stamps or values, drawing that looks like a card frame, signatures or watermark. No copying pre-existing artwork."
+    },
+    {
+      "id": "cm-r028",
+      "cardId": "card:cm-r028",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r028",
+      "title": {
+        "de": "Rusty, angehender Vandale",
+        "en": "Rusty, Apprentice Vandal"
+      },
+      "file": "chrysalid_matrix_cm-r028.png",
+      "sha256": "ce691ff0b13f27b1afa2bd94c7cbb057f1e00aab48375d61554e2362d88a592e",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Create exactly one original landscape widescreen 16:9 artwork, native approximately 1672 by 941, art only. A wiry adult apprentice with shaved graphic striped scalp and a simple blank shop-dust mask crawls sideways out of the side of a low cramped machine crawlspace. With great leverage, bent elbow and one foot visibly braced, the person wrestles a massive, supposedly immovable linked mechanical component out of its rigid housing with bare gloved hands. No weapon or injury, theatrical surreal physical metaphor from an analogue 1996 world. The braced heel, hands and tortured housing stay compact within x26–74%, y36–74% below the upper quarter, legible at small print size, interior cables and stair-steps can extend to sides and upper edge as one unbroken scene. Very graphic black and candy-magenta torn-paper punk collage, touching the saturated puce only where the stiff housing starts to lift, coarse speckled charcoal gray and graphite felt accents, fragile torn edges, deliberately narrow angular view in a wide landscape; no high detail digital glow. No printed magazine words in paper, letters, digits, symbols imitating labels, signage, logos, layout, watermark or border, avoid obvious resemblance to any existing illustrations."
     }
   ]
 }

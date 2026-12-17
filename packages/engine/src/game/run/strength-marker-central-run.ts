@@ -78,31 +78,31 @@ export function strengthMarkerCentralRunActions(
     return [];
   const targets = installedBreakerCounterTargets(state);
   const banked = currentRestrictedRunGrants(state)
-    .filter(
-      (grant) =>
-        grant.effect.kind === "accessed_ice_installation" &&
-        restrictedRunGrantAllows(grant, serverId),
-    )
+    .filter((grant) => restrictedRunGrantAllows(grant, serverId))
     .flatMap((grant) =>
-      grant.effect.kind !== "accessed_ice_installation" ? [] : [action(
-        state,
-        "runner",
-        "start_run",
-        `${definitionFor(state, grant.sourceCardId).title}: ${label} (vorbereitete Aktion)`,
-        grant.sourceCardId,
-        tax ? [{ credits: tax }] : [],
-        {
-          ...runPayload,
-          cardId: grant.sourceCardId,
-          sourceDefinitionId: grant.sourceDefinitionId,
-          targetDefinitionId: grant.effect.breakerDefinitionId,
-          runnerAbility: STRENGTH_MARKER_CENTRAL_RUN,
-          strengthMarkerStoredGrant: true,
-          restrictedActionGrantActionType: "start_run",
-          restrictedActionGrantCostProfile: "no_click",
-          restrictedActionGrantRemainingActions: 1,
-        },
-      )],
+      grant.effect.kind !== "accessed_ice_installation"
+        ? []
+        : [
+            action(
+              state,
+              "runner",
+              "start_run",
+              `${definitionFor(state, grant.sourceCardId).title}: ${label} (vorbereitete Aktion)`,
+              grant.sourceCardId,
+              tax ? [{ credits: tax }] : [],
+              {
+                ...runPayload,
+                cardId: grant.sourceCardId,
+                sourceDefinitionId: grant.sourceDefinitionId,
+                targetDefinitionId: grant.effect.breakerDefinitionId,
+                runnerAbility: STRENGTH_MARKER_CENTRAL_RUN,
+                strengthMarkerStoredGrant: true,
+                restrictedActionGrantActionType: "start_run",
+                restrictedActionGrantCostProfile: "no_click",
+                restrictedActionGrantRemainingActions: 1,
+              },
+            ),
+          ],
     );
   return [
     ...banked,

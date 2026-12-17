@@ -170,6 +170,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     delete flags.privateRdPreview;
     delete flags.distinctFortRunSequence;
     delete flags.distinctFortRunSequenceUsedDefinitions;
+    delete flags.storedAccessTrashRunUsedDefinitionIds;
     flags.runOnlyActionUsedSourceIdsThisTurn = [];
     flags.successfulRunExtraRunPending = false;
     flags.successfulRunExtraRunUsedThisTurn = false;
