@@ -250,6 +250,7 @@
       "volume": "Master volume",
       "actions": "Game actions",
       "warnings": "Alerts and damage",
+      "menuMusic": "Menu music",
       "music": "Match start, turns and result",
       "disable": "Disable audio effects",
       "enable": "Enable audio effects · test sound"

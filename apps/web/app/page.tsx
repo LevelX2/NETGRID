@@ -46,6 +46,7 @@ import { useMatchSetup } from "../features/match-start/useMatchSetup";
 import { useMatchSetupPreferences } from "../features/match-start/useMatchSetupPreferences";
 import { PreferenceStorageNotice } from "../features/settings/PreferenceStorageNotice";
 import { useActionCuePreferences } from "../features/settings/useActionCuePreferences";
+import { useMenuMusic } from "../features/settings/useMenuMusic";
 import { useAudioPreferences } from "../features/settings/useAudioPreferences";
 import { useCardPreferences } from "../features/settings/useCardPreferences";
 import { useGameplayPreferences } from "../features/settings/useGameplayPreferences";
@@ -577,6 +578,7 @@ export default function Page() {
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
   const {
     storageIssues: audioStorageIssues,
+    audioLoaded,
     audioEnabled,
     audioVolume,
     audioMix,
@@ -951,6 +953,12 @@ export default function Page() {
   }, []);
 
   const activeView = payload?.playerView;
+  useMenuMusic(
+    audioLoaded && audioEnabled && audioMix.menuMusic > 0 &&
+      !audioLabEnabled && !session && !matchStartLogoMatchId &&
+      (!accountSession.required || Boolean(accountSession.account)),
+    audioVolume,
+  );
   const turnStartOrderSettings = useTurnStartOrderPreferences(
     session?.matchId,
     session?.side,

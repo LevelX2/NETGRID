@@ -14,6 +14,7 @@ describe("live audio mix", () => {
       warnings: 0,
       actions: 1,
       music: 0.4,
+      menuMusic: DEFAULT_AUDIO_MIX.menuMusic,
     });
     expect(readAudioMix({ warnings: NaN, actions: "1" })).toEqual(
       DEFAULT_AUDIO_MIX,
@@ -56,12 +57,19 @@ describe("live audio mix", () => {
     expect(audioOutput(context, "credit")).toBe(actions);
     const warnings = audioOutput(context, "damage-net") as GainNode;
     const music = audioOutput(context, "match-start") as GainNode;
-    const levels = { actions: 0.7, warnings: 0.25, music: 0.45 };
+    const menu = audioOutput(context, "menu-music") as GainNode;
+    const levels = {
+      actions: 0.7,
+      warnings: 0.25,
+      music: 0.45,
+      menuMusic: 0.2,
+    };
     setAudioMix(levels, true);
     for (const [bus, value] of [
       [actions, 0.7],
       [warnings, 0.25],
       [music, 0.45],
+      [menu, 0.2],
     ] as const)
       expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
         value,
@@ -69,7 +77,7 @@ describe("live audio mix", () => {
         0.008,
       );
     setAudioMix(levels, false);
-    for (const bus of [actions, warnings, music])
+    for (const bus of [actions, warnings, music, menu])
       expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.008);
     setAudioMix(DEFAULT_AUDIO_MIX, true);
   });

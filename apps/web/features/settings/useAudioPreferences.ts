@@ -48,6 +48,7 @@ export function useAudioPreferences() {
     if (next) primeAudio(volume);
   };
   return {
+    audioLoaded: preferences.loaded,
     audioEnabled: enabled,
     audioVolume: volume,
     audioMix: mix,
