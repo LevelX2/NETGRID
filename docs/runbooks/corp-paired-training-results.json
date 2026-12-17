@@ -254,5 +254,10 @@
         }
       }
     }
+  },
+  "pilotRepeat": {
+    "start": "pilot-001",
+    "outcomeHash": "aa027e0fcc41b315bc08806eae3406850de9f48ba6298995d4c27da39061ab52",
+    "completedGames": 2
   }
 }
