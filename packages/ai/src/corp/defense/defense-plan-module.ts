@@ -31,6 +31,7 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import {
   assessIceMaintenanceRepair,
   iceMaintenanceRepairSignal,
@@ -847,6 +848,8 @@ function bindDefenseCandidates(
         );
       }
       if (signal.phase === "prepare_access_protection") {
+        if (signal.defenseId.startsWith("partition-trash-protection:"))
+          return partitionTrashProtectionSignal(context.input, candidate)?.defenseId === signal.defenseId;
         if (signal.defenseId.startsWith("innermost-hq-ice-operation:"))
           return (
             innermostHqIceOperationDefenseSignal(context.input, candidate)

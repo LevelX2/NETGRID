@@ -6,6 +6,25 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionPreventIceSubroutine: "Prevent subroutine {number}",
   actionRifleRollToPass: "Roll to try to pass the ice",
   actionRifleBoostStrength: "Increase strength by 1",
+  choiceRunnerTemporaryConnectionSearch:
+    "Choose a Connection from your stack to install for this turn.",
+  choiceRunnerReservedProgramSearch:
+    "Choose a program from the stack. Up to 2 credits are reserved for its installation only.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Uninstall two different programs and shuffle them into the stack",
+  choicePromptRunnerHardwareReserveRoll:
+    "Roll for hardware installation credits?",
+  choiceHardwareReserveRoll: "Roll the die",
+  choiceHardwareReserveSkip: "Do not roll",
+  choicePromptCorpRunStartSelfMove: "Move your ICE at the start of this run?",
+  choicePromptCorpSwappedIceRez:
+    "Rez one of the swapped pieces of ICE at its normal cost?",
+  choicePromptCorpFortAdvance: "Pay 1 credit to advance a card in this fort?",
+  choicePromptBadPublicityTradeAmount:
+    "Choose how much Bad Publicity to remove",
+  choiceCorpRunStartSelfMove: "Move {card} to {server} ({amount} credits)",
+  choiceCorpFortAdvance: "Pay 1 credit: advance {card}",
+  choiceBadPublicityTradeAmount: "Remove {amount} Bad Publicity",
   actionUpgradeExchange: "Exchange {card} in {server}",
   actionUpgradeExchangeDetails:
     "Search R&D for a differently named compatible replacement for {card} in {server}. Pay normal installation and mandatory rez costs; shuffle R&D.",
@@ -127,6 +146,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionFinishAccess: "Finish access",
   actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
   actionInstallDeckWithoutBits: "Install deck without deck-install bits",
+  actionInstallHardwareWithBits:
+    "Install hardware using {amount} reserved bits",
+  actionInstallHardwareWithoutBits: "Install hardware without reserve",
+  tooltipHardwareInstallCredits: "{amount} bits, only for installing hardware.",
   tooltipDeckInstallCredits: "{amount} bits, only for installing a deck.",
   actionDeclineAgendaVoluntarily: "Voluntarily leave the agenda unscored",
   actionDeclineAgendaForCredits: "Do not steal · gain {credits} credits",
@@ -935,6 +958,27 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionPreventIceSubroutine: "Subroutine {number} verhindern",
   actionRifleRollToPass: "Würfeln, um das ICE zu passieren",
   actionRifleBoostStrength: "Stärke um 1 erhöhen",
+  choiceRunnerTemporaryConnectionSearch:
+    "Wähle einen Kontakt aus dem Stack zur Installation für diesen Zug.",
+  choiceRunnerReservedProgramSearch:
+    "Wähle ein Programm aus dem Stack. Bis zu 2 Credits sind nur für seine Installation reserviert.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Zwei verschiedene Programme deinstallieren und in den Stack mischen",
+  choicePromptRunnerHardwareReserveRoll: "Für Hardware-Credits würfeln?",
+  choiceHardwareReserveRoll: "Würfeln",
+  choiceHardwareReserveSkip: "Nicht würfeln",
+  choicePromptCorpRunStartSelfMove:
+    "Eigenes ICE beim Start dieses Runs verschieben?",
+  choicePromptCorpSwappedIceRez:
+    "Eines der vertauschten ICE zu seinen normalen Kosten rezzen?",
+  choicePromptCorpFortAdvance:
+    "1 Credit zahlen, um eine Karte in diesem Fort zu entwickeln?",
+  choicePromptBadPublicityTradeAmount:
+    "Anzahl zu entfernender Punkte schlechter Publicity wählen",
+  choiceCorpRunStartSelfMove:
+    "{card} nach {server} verschieben ({amount} Credit)",
+  choiceCorpFortAdvance: "1 Credit zahlen: {card} entwickeln",
+  choiceBadPublicityTradeAmount: "Schlechte Publicity entfernen: {amount}",
   actionUpgradeExchange: "{card} in {server} austauschen",
   actionUpgradeExchangeDetails:
     "Suche in F&E einen andersnamigen passenden Ersatz für {card} in {server}. Zahle normale Installations- und Pflicht-Rezkosten; mische F&E.",
@@ -1065,6 +1109,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Deck mit {amount} Deck-Installations-Bits installieren",
   actionInstallDeckWithoutBits:
     "Deck ohne Deck-Installations-Bits installieren",
+  actionInstallHardwareWithBits:
+    "Hardware mit {amount} reservierten Bits installieren",
+  actionInstallHardwareWithoutBits: "Hardware ohne Reserve installieren",
+  tooltipHardwareInstallCredits:
+    "{amount} Bits, nur zum Installieren von Hardware.",
   tooltipDeckInstallCredits: "{amount} Bits, nur zum Installieren eines Decks.",
   actionDeclineAgendaVoluntarily: "Agenda freiwillig nicht stehlen",
   actionDeclineAgendaForCredits:
@@ -1890,6 +1939,28 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPreventIceSubroutine: "Neutraliser la sous-routine {number}",
   actionRifleRollToPass: "Lancer le dé pour tenter de franchir la glace",
   actionRifleBoostStrength: "Augmenter la force de 1",
+  choiceRunnerTemporaryConnectionSearch:
+    "Choisir un Contact dans le Stack à installer pour ce tour.",
+  choiceRunnerReservedProgramSearch:
+    "Choisir un programme dans le Stack. Jusqu’à 2 crédits sont réservés uniquement à son installation.",
+  choicePromptRunnerUninstallTwoPrograms:
+    "Désinstaller deux programmes différents et les mélanger dans le Stack",
+  choicePromptRunnerHardwareReserveRoll:
+    "Lancer le dé pour obtenir des crédits d’installation de matériel ?",
+  choiceHardwareReserveRoll: "Lancer le dé",
+  choiceHardwareReserveSkip: "Ne pas lancer le dé",
+  choicePromptCorpRunStartSelfMove:
+    "Déplacer votre glace au début de ce piratage ?",
+  choicePromptCorpSwappedIceRez:
+    "Activer l’une des glaces échangées à son coût normal ?",
+  choicePromptCorpFortAdvance:
+    "Payer 1 crédit pour avancer une carte dans ce fort ?",
+  choicePromptBadPublicityTradeAmount:
+    "Choisir le nombre de points de mauvaise publicité à retirer",
+  choiceCorpRunStartSelfMove: "Déplacer {card} vers {server} ({amount} crédit)",
+  choiceCorpFortAdvance: "Payer 1 crédit : avancer {card}",
+  choiceBadPublicityTradeAmount:
+    "Retirer {amount} point(s) de mauvaise publicité",
   actionUpgradeExchange: "Remplacer {card} dans {server}",
   actionUpgradeExchangeDetails:
     "Cherchez dans R&D un remplacement compatible de nom différent pour {card} dans {server}. Payez les frais normaux d’installation et d’activation obligatoire ; mélangez R&D.",
@@ -2025,6 +2096,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer le deck avec {amount} bits d’installation de deck",
   actionInstallDeckWithoutBits:
     "Installer le deck sans bits d’installation de deck",
+  actionInstallHardwareWithBits:
+    "Installer le matériel avec {amount} bits réservés",
+  actionInstallHardwareWithoutBits: "Installer le matériel sans réserve",
+  tooltipHardwareInstallCredits:
+    "{amount} bits réservés à l’installation de matériel.",
   tooltipDeckInstallCredits:
     "{amount} bits réservés à l’installation d’un deck.",
   actionDeclineAgendaVoluntarily: "Renoncer volontairement à marquer le projet",

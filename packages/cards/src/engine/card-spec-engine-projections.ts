@@ -67,6 +67,7 @@ export type CardSpecCardImplementation = {
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
+  | "multiSubtypeIcePass"
   | "icebreakerAbilities"
   | "icebreakerCreditSourceRestriction"
   | "icebreakerEncounterStrengthBonus"
@@ -277,6 +278,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",
+  "multiSubtypeIcePass",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -655,6 +657,13 @@ export function projectPrintedSubroutines(
           id: subroutine.capabilityKey,
           type: "rewind_run_to_rezzed_ice_by_die",
           ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_optional_paid_same_fort_advancement")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.counterAmount,
+          creditAmount: subroutine.creditCost,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "next_encounter_unless_fully_break_damage")
         return {

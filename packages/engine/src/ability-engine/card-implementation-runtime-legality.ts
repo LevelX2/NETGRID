@@ -1,3 +1,10 @@
+import { ownUninstallablePrograms } from "../mechanics/own-uninstallable-programs";
+import {
+  lastCorpTurnScoring,
+  runnerAgendaScorePayoutUses,
+} from "../mechanics/recent-corp-agenda-score";
+import { concealedRunnerResourceExposureSlots } from "../mechanics/concealed-runner-resource-exposure";
+import { canAcquireRunnerHardwareInstallAction } from "../mechanics/runner-hardware-action-grant";
 import {
   activatedRunnerIcebreakerCounterEffect,
   runnerIcebreakerCounterTargets,
@@ -45,14 +52,28 @@ export function canResolveOnPlayCardImplementationAbility(
   )
     return false;
   return ability.effects.every((effect) => {
+    if (effect.kind === "uninstall_programs_search_stack_install")
+      return (
+        state.activeSide === "runner" &&
+        ownUninstallablePrograms(state).length >= effect.uninstallCount
+      );
+    if (effect.kind === "gain_runner_credits_per_last_corp_score")
+      return (
+        state.activeSide === "runner" &&
+        lastCorpTurnScoring(state).scoredAsset &&
+        runnerAgendaScorePayoutUses(state) < effect.maxPerRunnerTurn
+      );
+
     if (effect.kind === "remove_one_public_virus_counter")
       return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "distribute_advancement_counters")
       return quoteAdvancementDistribution(state, effect).placements.length > 0;
     if (effect.kind === "expose_installed_cards")
-      return (
-        deps.exposeInstalledCorpCardTargets(state, "any_installed").length > 0
-      );
+      return effect.scope === "all_ice_single_fort" ||
+        effect.scope === "one_card_each_of_distinct_forts"
+        ? state.corp.servers.length > 0
+        : deps.exposeInstalledCorpCardTargets(state, "any_installed").length >
+            0;
     if (effect.kind === "expose_outermost_ice_each_fort")
       return deps.outermostIceEachDataFortExposeCount(state) > 0;
     if (effect.kind === "search_trash_to_grip")
@@ -164,6 +185,10 @@ export function canResolveActivatedCardImplementationAbility(
         deps.canStartCorpHqInstallSequence?.(
           effectLegalityState, effect.count, effect.sameFortThenRoll ? sourceCardId : undefined,
         ) === true;
+    if (effect.kind === "expose_concealed_runner_resource")
+      return concealedRunnerResourceExposureSlots(state).length > 0;
+    if (effect.kind === "grant_runner_hardware_install_action")
+      return canAcquireRunnerHardwareInstallAction(state);
     if (effect.kind === "distribute_advancement_counters")
       return (
         quoteAdvancementDistribution(

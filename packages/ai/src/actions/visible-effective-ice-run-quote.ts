@@ -56,6 +56,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   reorder_corp_rd_top2: true,
   deflect_run: true,
   rewind_run_to_rezzed_ice_by_die: true,
+  corp_optional_paid_same_fort_advancement: true,
 } satisfies Record<SubroutineType, true>;
 
 const TRACE_COUNTER_TYPES = {
@@ -125,6 +126,10 @@ const TRACE_COUNTER_TYPES = {
   acid: true,
   leech: true,
   rebuild: true,
+  yank: true,
+  tangle: true,
+  obsolescence: true,
+  partition: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleIceRunQuoteUnavailable(
@@ -745,6 +750,17 @@ function sanitizeVisibleConditionalEncounterEffects(
           }
         : undefined;
     }
+    if (
+      effect.kind === "random_encounter_subtype" &&
+      effect.dieFaces === 6 &&
+      Array.isArray(effect.subtypesByPair) &&
+      effect.subtypesByPair.join(",") === "sentry,wall,code_gate"
+    )
+      return {
+        kind: "random_encounter_subtype" as const,
+        dieFaces: 6 as const,
+        subtypesByPair: ["sentry", "wall", "code_gate"] as const,
+      };
     if (
       effect.kind === "random_strength_or_derez_auto_pass" &&
       effect.dieFaces === 6 &&

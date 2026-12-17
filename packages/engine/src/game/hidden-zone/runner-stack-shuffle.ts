@@ -1,4 +1,10 @@
-import type { CardInstance, CardInstanceId } from "@netgrid/shared";
+import { shuffleStateIds } from "../state/draw-random";
+import type {
+  CardInstance,
+  CardInstanceId,
+  GameState,
+  RandomPurpose,
+} from "@netgrid/shared";
 
 export type RunnerStackZoneRefreshResult = {
   updatedCardIds: CardInstanceId[];
@@ -59,4 +65,16 @@ function assertExactStackPermutation(
   const expected = new Set(original);
   if (shuffled.some((cardId) => !expected.has(cardId)))
     throw new Error("Runner-Stack-Shuffle enthaelt eine fremde Karte.");
+}
+
+/** Shuffle the authoritative Stack with the caller's existing replay purpose. */
+export function shuffleRunnerStackInState(
+  state: GameState,
+  purpose: RandomPurpose,
+): void {
+  state.runner.stack = shuffleRunnerStackAndRefreshZones({
+    stack: state.runner.stack,
+    cardInstances: state.cardInstances,
+    shuffle: (ids) => shuffleStateIds(state, ids, purpose),
+  }).shuffledStack;
 }

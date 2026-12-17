@@ -105,6 +105,8 @@ export type PendingChoiceResolutionHost = {
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
+    resolveInstalledIceSwapChoice?: ResolveChoice;
+    resumeInstalledIceSwapRez?: ResumeChoice;
     resolveRezSubtypeChoice?: ResolveChoice;
     resolveIceRezPaymentChoice: ResolveChoice;
     handleCorpInstallRezSequenceChoice: ResolveChoice<{ handled: boolean }>;
@@ -112,6 +114,9 @@ export type PendingChoiceResolutionHost = {
   };
   runner: {
     resolveRunnerLicenseHardwareInstallChoice?: ResolveChoice;
+    resolveRunnerTemporaryConnectionChoice: ResolveChoice;
+    resolveRunnerUninstallForStackInstall: ResolveChoice;
+    resolveRunnerEndProgramRoll: ResolveChoice;
     resolveRunnerProgramTrashBeforeInstallChoice: ResolveChoice;
     resolveRunnerMemoryCheckpointChoice: ResolveChoice;
     resolveDelayedInstallStartTurnChoice: ResolveChoice;
@@ -122,6 +127,7 @@ export type PendingChoiceResolutionHost = {
     resolveScoredRunStartTagToll?: ResolveChoice;
     resolveCorpRunStartCounterRez?: ResolveChoice;
     resolvePrintedSubroutineChoice?: ResolveChoice;
+    resolvePrintedFortAdvanceChoice?: ResolveChoice;
     resolveHqIceSwapChoice: ResolveChoice;
     resolveSecretSpendCompareChoiceInRunModule: ResolveChoice;
     resolveHammerStealthLossChoice: ResolveChoice;

@@ -133,7 +133,9 @@ function currentPureIncome(
     abilities[0].effects.length === 0 ||
     !abilities[0].effects.every(
       (effect) =>
-        effect.kind === "gain_credits" && effect.recipient === "controller",
+        (effect.kind === "gain_credits" && effect.recipient === "controller") ||
+        (effect.kind === "gain_runner_credits_per_last_corp_score" &&
+          effect.visibility === "public"),
     )
   )
     return;

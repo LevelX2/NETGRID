@@ -432,6 +432,12 @@ export function activatedAbilityPayload(
           cardImplementationSearchFilter: trashToGripSearchEffect.filter,
         }
       : {}),
+    ...(ability.effects.length === 1 && ability.effects[0]?.kind === "add_tags"
+      ? {
+          cardImplementationEffectKind: "add_tags",
+          cardImplementationTagAmount: ability.effects[0].amount,
+        }
+      : {}),
     ...(removeTagsEffect?.kind === "remove_tags"
       ? {
           cardImplementationEffectKind: "remove_tags",

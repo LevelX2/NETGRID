@@ -1,3 +1,4 @@
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -344,6 +345,8 @@ export function buildCorpDefenseNeeds({
           );
           return rescue ? [rescue] : [];
         }
+        const partition = partitionTrashProtectionSignal(input, candidate);
+        if (partition) return [partition];
         const restructured = innermostHqIceOperationDefenseSignal(
           input,
           candidate,

@@ -1,5 +1,6 @@
 import { resolveEncounterRdExchange } from "./encounter-rd-exchange";
 import type { EncounterEntryHost } from "./encounter-entry-host";
+import { resolveEncounterRolledIceSubtype } from "./encounter-rolled-ice-subtype";
 import { grantRunCrewOccurrencePayout } from "./crew-occurrence-payout";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { bindEncounterPassageContext } from "./ice-passage-history";
@@ -118,6 +119,13 @@ export function beginEncounter(
   }
   encounteredIceId = resolveEncounterRdExchange(host, encounteredIceId, legalAction);
   const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
+  resolveEncounterRolledIceSubtype(
+    host.state,
+    encounteredIceId,
+    encounteredDefinition,
+    host.callbacks.rollDie,
+    legalAction,
+  );
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
@@ -131,6 +139,7 @@ export function beginEncounter(
   )
     grantRunCrewOccurrencePayout(host.state, "ap_encounter", legalAction);
   delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
   cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];

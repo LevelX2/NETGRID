@@ -2,6 +2,7 @@ import {
   assertRunnerHeapTopPlay,
   removeRunnerHeapPlayedPrep,
 } from "./runner-heap-top-play";
+import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
@@ -279,6 +280,8 @@ function executePlayOperationAction(
         "Diese Operation ist im aktuellen Zustand nicht spielbar.",
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
+    if (utility?.kind === "pay_to_add_partition_counters")
+      assertPartitionCounterOperationOffer(host.state, definition, legalAction, utility, surcharge.amount);
     const expectedUtilityClicks = corpUtilityPlayClickCost(utility);
     if (
       expectedUtilityClicks > 1 &&

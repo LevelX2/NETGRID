@@ -195,11 +195,12 @@ export function buildSearchStackInstallChoice(input: {
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   filter: "program";
-  installCost: "normal" | "free";
+  installCost: "normal" | "free" | "two_reserved_credits";
   shuffleAfterwards: true;
   options: ChoiceOptions;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
+  const reserved = input.installCost === "two_reserved_credits";
   return {
     choiceId: `p3_38_search_stack_install_${nextStateVersion}`,
     side: "runner",
@@ -207,6 +208,9 @@ export function buildSearchStackInstallChoice(input: {
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Stack durchsuchen und Programm installieren",
+    ...(reserved
+      ? { presentationKey: "runner_reserved_program_search" as const }
+      : {}),
     kind: "select_cards",
     options: input.options,
     minSelections: 1,
@@ -214,18 +218,18 @@ export function buildSearchStackInstallChoice(input: {
     stateVersion: nextStateVersion,
     visibility: "hidden_info_barrier",
     stackSearchResolution: {
-      reveal: "public",
+      reveal: reserved ? "hidden" : "public",
       destination: "install_program",
       shuffleAfter: true,
-      publicRevealKind: "reveal",
+      ...(!reserved ? { publicRevealKind: "reveal" } : {}),
     },
     cardSearchPresentation: {
       sourceZone: "stack",
       selectableFilter: input.filter,
-      reveal: "public",
+      reveal: reserved ? "hidden" : "public",
       destination: "install_program",
       shuffleAfter: true,
-      publicRevealKind: "reveal",
+      ...(!reserved ? { publicRevealKind: "reveal" } : {}),
       showNonMatchingCards: true,
     },
   };

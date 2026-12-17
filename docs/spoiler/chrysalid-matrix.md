@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 15 spielbar · 59 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 45 spielbar · 29 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,13 +12,13 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 10 von 37 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 13 von 37 Karten spielbar
 
 ### Agenda
 
 #### CM-C001 · Projekt Metaframe / Project Metaframe
 
-**Agenda – Gray Ops** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Agenda – Gray Ops** · Entwicklungsbedarf 3 · Agendapunkte 2 · Common · [ID 1001](../../packages/cards/src/specs/chrysalid-matrix/cm_c001_project-metaframe.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** Wenn du diese Agenda wertest, wähle ein Fort.<br>
 [X]: Im nächsten Zug des Runners erhalten alle ICE an diesem Fort +1 Stärke. X ist die Anzahl der ICE an diesem Fort. Nutze diese Fähigkeit nur am Ende deines Zuges.
@@ -46,7 +46,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 #### CM-C004 · Hirnriss / Lobe Yank
 
-**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 1
+**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · [ID 1004](../../packages/cards/src/specs/chrysalid-matrix/cm_c004_lobe-yank.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 1
 
 **DE** Greift der Runner auf diese Karte zu, gib ihm einen Hirnrissmarker, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.<br>
 Jeder Hirnrissmarker verursacht zu Beginn jedes Runs 1 Hirnschaden. Entferne am Ende des Zuges alle Hirnrissmarker.
@@ -55,25 +55,26 @@ Jeder Hirnrissmarker verursacht zu Beginn jedes Runs 1 Hirnschaden. Entferne am 
 
 #### CM-C005 · Verstrickung / Tangled Web
 
-**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 2
+**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · [ID 1005](../../packages/cards/src/specs/chrysalid-matrix/cm_c005_tangled-web.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
-**DE** Greift der Runner auf diese Karte zu, gib ihm einen Verstrickungsmarker, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.<br>
-Jeder Verstrickungsmarker verursacht zu Beginn jedes Runs 3 Netzwerkschaden. Entferne am Ende des Zuges alle Verstrickungsmarker.
+**DE** Beim Zugriff erhält der Runner 1 Verstrickungsmarker, auch wenn diese Karte nicht installiert ist. Kein Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.<br>
+Zu Beginn jedes Runs verursacht jeder Verstrickungsmarker 3 Netzwerkschaden. Entferne alle Verstrickungsmarker am Zugende.
 
 **EN** If Runner accesses Tangled Web, give Runner a Tangle counter, even if Tangled Web is not installed. Ignore this effect if Runner accesses Tangled Web from the Archives. If Tangled Web is accessed from R&D, Runner must show it to you. Each Tangle counter does 3 Net damage at the start of each run. Remove all Tangle counters at the end of the turn.
 
 #### CM-C006 · Gezielte Obsoleszenz / Targeted Obsolescence
 
-**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Node – Ambush / Virus** · Rez 0 · Trashkosten 0 · Uncommon · [ID 1006](../../packages/cards/src/specs/chrysalid-matrix/cm_c006_targeted-obsolescence.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 3
 
-**DE** Greift der Runner auf diese Karte zu, darfst du [2] zahlen, um ihm einen Obsoleszenzmarker zu geben, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.<br>
-Je zwei Obsoleszenzmarker verringern die MU des Runners um 1. Der Runner darf eine Aktion ausgeben und [4] zahlen, um einen Obsoleszenzmarker zu entfernen.
+**DE** Beim Zugriff darfst du dem Runner für [2] 1 Obsoleszenzmarker geben, auch wenn diese Karte nicht installiert ist. Kein Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.<br>
+Je 2 Obsoleszenzmarker hat der Runner 1 MU weniger.<br>
+Runner, 1 Aktion + [4]: Entferne 1 Obsoleszenzmarker.
 
 **EN** When Runner accesses Targeted Obsolescence, you may pay [2] to give Runner an Obsolescence counter, even if Targeted Obsolescence is not installed. Ignore this effect if Runner accesses Targeted Obsolescence from the Archives. If Targeted Obsolescence is accessed from R&D, Runner must show it to you. Every two Obsolescence counters reduce Runner’s MU by 1. Runner may take an action to pay [4] to remove an Obsolescence counter.
 
 #### CM-C007 · Hintergrundanalyse / Background Profiler
 
-**Node – Gray Ops** · Rez 0 · Trashkosten 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 3 · Spalte 1
+**Node – Gray Ops** · Rez 0 · Trashkosten 2 · Uncommon · [ID 1007](../../packages/cards/src/specs/chrysalid-matrix/cm_c007_background-profiler.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 3 · Spalte 1
 
 **DE** Du kannst diese Karte nur rezzen, wenn der Runner getaggt ist.<br>
 [5]: Gib dem Runner einen Tag. Nutze diese Fähigkeit nur, wenn der Runner getaggt ist.<br>
@@ -97,7 +98,7 @@ A, [1]: Search the Archives for any ice card, show it to Runner, and store it in
 
 #### CM-C009 · Verzahnte Datensicherung / Interleaved Data Integrity
 
-**Node** · Rez 1 · Trashkosten 0 · Common · **Nur Quelle** · PDF S. 1 · Zeile 3 · Spalte 3
+**Node** · Rez 1 · Trashkosten 0 · Common · [ID 1009](../../packages/cards/src/specs/chrysalid-matrix/cm_c009_interleaved-data-integrity.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 3 · Spalte 3
 
 **DE** Der Runner muss für jede Node, die er trasht, zusätzlich zu allen anderen Kosten [1] zahlen. Das gilt auch für diese Node.
 
@@ -125,7 +126,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-C012 · Krumz’ Braut / Bride of Krumz
 
-**Node – AI** · Rez 2 · Trashkosten 3 · Common · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 3
+**Node – AI** · Rez 2 · Trashkosten 3 · Common · [ID 1012](../../packages/cards/src/specs/chrysalid-matrix/cm_c012_bride-of-krumz.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 3
 
 **DE** Lege beim Rezzen dieser Karte [1] aus der Bank darauf. Verwende diesen Credit nur für Traces. Wenn du ihn ausgibst, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank.<br>
 Alle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.
@@ -134,7 +135,7 @@ Alle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.
 
 #### CM-C013 · Stadtgespräch / Word on the Street
 
-**Node – Gray Ops / Unique** · Rez 3 · Trashkosten 2 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 1
+**Node – Gray Ops / Unique** · Rez 3 · Trashkosten 2 · Rare · [ID 1013](../../packages/cards/src/specs/chrysalid-matrix/cm_c013_word-on-the-street.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 2 · Spalte 1
 
 **DE** Der Runner muss zusätzlich zu allen anderen Kosten [2] zahlen, um Ressourcen zu installieren. Ignoriere diesen Effekt, solange der Runner nicht getaggt ist.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.
@@ -213,7 +214,7 @@ Wirf zu Beginn jeder Begegnung mit diesem ICE X Würfel. Zeigt mindestens einer 
 
 #### CM-C020 · Hekate / Hecate
 
-**ICE – X / Random** · Rez 4 · Stärke 3 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**ICE – X / Random** · Rez 4 · Stärke 3 · Common · [ID 1020](../../packages/cards/src/specs/chrysalid-matrix/cm_c020_hecate.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** Solange X nicht festgelegt ist, steht X für das Schlüsselwort Code Gate. Wirf zu Beginn jeder Begegnung mit Hekate einen Würfel. Bei 1 oder 2 steht X für Sentry. Bei 3 oder 4 steht X für Wall. Bei 5 oder 6 steht X für Code Gate.<br>
 → Beende den Run.
@@ -239,7 +240,7 @@ No Puzzle counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C022 · Drehkreuz / Turnstile
 
-**ICE – Code Gate** · Rez 3 · Stärke 0 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 1
+**ICE – Code Gate** · Rez 3 · Stärke 0 · Common · [ID 1022](../../packages/cards/src/specs/chrysalid-matrix/cm_c022_turnstile.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 1
 
 **DE** Ignoriere bei Drehkreuz alle Effekte und Marker, die seine Stärke erhöhen. Behandle Drehkreuz für alle anderen Effekte und Marker so, als hätte es zusätzlich die Schlüsselwörter Wall und Sentry. Bricht der Runner alle Subroutinen von Drehkreuz und passiert es erfolgreich, erhalte [1].<br>
 → Beende den Run.
@@ -307,7 +308,7 @@ No Acid counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C028 · Wasserspeier / Gargoyle
 
-**ICE – Sentry / AP / Sword** · Rez 6 · Stärke 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 1
+**ICE – Sentry / AP / Sword** · Rez 6 · Stärke 2 · Common · [ID 1028](../../packages/cards/src/specs/chrysalid-matrix/cm_c028_gargoyle.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 1
 
 **DE** → Verursache 1 Netzwerkschaden.<br>
 → Beende den Run.<br>
@@ -335,7 +336,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C030 · Perpetuum mobile / Perpetual Motion Machine
 
-**ICE – Sentry / AI** · Rez 5 · Stärke 5 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**ICE – Sentry / AI** · Rez 5 · Stärke 5 · Rare · [ID 1030](../../packages/cards/src/specs/chrysalid-matrix/cm_c030_perpetual-motion-machine.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** → Du darfst [1] zahlen, um einen Entwicklungsmarker auf eine in diesem Fort installierte Karte zu legen, die entwickelt werden kann.
 
@@ -353,7 +354,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C032 · Mikromanagement von oben / Top-Down Micromanagement
 
-**Operation** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 2
+**Operation** · Spielkosten 0 · Common · [ID 1032](../../packages/cards/src/specs/chrysalid-matrix/cm_c032_top-down-micromanagement.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Wähle zwei installierte ICE und vertausche sie. Danach darfst du eines davon oder beide rezzen.
 
@@ -361,7 +362,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C033 · Isolierte Partitionen / Isolated Partition Scheme
 
-**Operation** · Spielkosten 2 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 3
+**Operation** · Spielkosten 2 · Uncommon · [ID 1033](../../packages/cards/src/specs/chrysalid-matrix/cm_c033_isolated-partition-scheme.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 3
 
 **DE** Zahle [X], um X Partitionsmarker auf eine gerezzte Node oder ein gerezztes Upgrade zu legen. X darf höchstens 2 sein. Jeder Partitionsmarker auf einer Karte erhöht ihre Trashkosten um [1].
 
@@ -369,7 +370,7 @@ No Leech counters: Trash this ice (cannot be prevented).<br>
 
 #### CM-C034 · Freiwilliger Rückruf / Voluntary Recall
 
-**Operation** · Spielkosten 2 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 1
+**Operation** · Spielkosten 2 · Rare · [ID 1034](../../packages/cards/src/specs/chrysalid-matrix/cm_c034_voluntary-recall.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 1
 
 **DE** Verzichte beim Spielen dieser Karte auf deine nächste Aktion. Zahle beliebig viele Agendapunkte, um ebenso viele Punkte schlechte Publicity zu entfernen.
 
@@ -403,13 +404,13 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 5 von 37 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 7 von 37 Karten spielbar
 
 ### Programm
 
 #### CM-R001 · KI-Vorlage / AI Template
 
-**Programm – AI** · Installation 0 · MU 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 1
+**Programm – AI** · Installation 0 · MU 2 · Uncommon · [ID 1038](../../packages/cards/src/specs/chrysalid-matrix/cm_r001_ai-template.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 1
 
 **DE** Entferne diese Karte aus dem Spiel, trashe eine installierte Ressource: Passiere ein ICE. Nutze diese Fähigkeit nur während einer Begegnung mit einem ICE.
 
@@ -417,7 +418,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 #### CM-R002 · Diagnoseagent / Diagnostic Agent
 
-**Programm – AI / Random** · Installation 0 · MU 1 · Common · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 2
+**Programm – AI / Random** · Installation 0 · MU 1 · Common · [ID 1039](../../packages/cards/src/specs/chrysalid-matrix/cm_r002_diagnostic-agent.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 2
 
 **DE** Zu Beginn jedes deiner Züge darfst du einen Würfel werfen. Lege bei 1, 2 oder 3 [1] aus der Bank auf den Diagnoseagenten, bei 4 oder 5 [2] und bei 6 [3]. Verwende diese Credits nur zur Installation von Hardware. Gib am Ende deines Zuges alle ungenutzten Credits davon an die Bank zurück.
 
@@ -448,11 +449,11 @@ Use credits on Patience only to pay for using Patience. You may spend only credi
 
 #### CM-R005 · Vom Maulkorb zum Rätsel / Muzzle-to-Puzzle
 
-**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 2
+**Programm – Icebreaker** · Installation 3 · MU 1 · Stärke 0 · Uncommon · [ID 1042](../../packages/cards/src/specs/chrysalid-matrix/cm_r005_muzzle-to-puzzle.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
 **DE** [2]: Brich eine ICE-Subroutine.<br>
 [3]: +2 Stärke.<br>
-[3], T: Hast du gerade eine Wall oder einen Sentry erfolgreich passiert, ersetze auf diesem ICE das Schlüsselwort Wall oder Sentry durch Code Gate. Verlässt dieses ICE das Spiel, erhält es wieder sein ursprüngliches Schlüsselwort. Nutze diese Fähigkeit nur unmittelbar nach der Begegnung und nur, wenn du alle Subroutinen dieses ICE mit diesem Programm gebrochen hast.
+[3], T: Ersetze beim gerade passierten ICE Wall oder Sentry durch Code Gate, bis es das Spiel verlässt. Nur direkt nach der Begegnung, wenn dieses Programm alle seine Subroutinen gebrochen hat.
 
 **EN** [2]: Break ice subroutine.<br>
 [3]: +2 strength<br>
@@ -460,7 +461,7 @@ Use credits on Patience only to pay for using Patience. You may spend only credi
 
 #### CM-R006 · Regenmacher / Rainmaker
 
-**Programm – Icebreaker** · Installation 4 · MU 2 · Stärke 0 · Rare · **Nur Quelle** · PDF S. 1 · Zeile 2 · Spalte 3
+**Programm – Icebreaker** · Installation 4 · MU 2 · Stärke 0 · Rare · [ID 1043](../../packages/cards/src/specs/chrysalid-matrix/cm_r006_rainmaker.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 3
 
 **DE** [0]: Brich eine Subroutine eines ICE mit dem gewählten Schlüsselwort.<br>
 [4]: +2 Stärke.<br>
@@ -517,12 +518,12 @@ Use only credits from stealth sources to pay for using One Hand Clapping.
 
 #### CM-R010 · Märtyrer / Martyr
 
-**Programm – Icebreaker / Killer** · Installation 5 · MU 1 · Stärke 1 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 1
+**Programm – Icebreaker / Killer** · Installation 5 · MU 1 · Stärke 1 · Uncommon · [ID 1047](../../packages/cards/src/specs/chrysalid-matrix/cm_r010_martyr.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 1 · Spalte 1
 
 **DE** [2]: Brich eine Sentry-Subroutine.<br>
 [1]: +1 Stärke.<br>
-[1]: Verhindere bis zu 1 Hirnschaden. Nutze diese Fähigkeit nur während eines Runs. Nutzt du sie in diesem Run mindestens einmal, lege am Ende des Runs einen −1-Stärkemarker auf Märtyrer.<br>
-T: Verhindere, dass ein anderer installierter Icebreaker getrasht wird. Nutze diese Fähigkeit nur während einer Begegnung mit einem ICE.
+[1]: Verhindere im Run bis zu 1 Hirnschaden. Bei Nutzung erhält Märtyrer am Runende genau 1 −1-Stärkemarker pro Run.<br>
+T: Verhindere während einer ICE-Begegnung den Trash eines anderen installierten Icebreakers.
 
 **EN** [2]: Break sentry subroutine.<br>
 [1]: +1 strength<br>
@@ -608,7 +609,7 @@ Only one deck can be in play at a time. Trash any older decks.
 
 #### CM-R018 · Privater Algentank / Private Kelp Tank
 
-**Ressource** · Installation 0 · Common · **Nur Quelle** · PDF S. 2 · Zeile 3 · Spalte 3
+**Ressource** · Installation 0 · Common · [ID 1055](../../packages/cards/src/specs/chrysalid-matrix/cm_r018_private-kelp-tank.card-spec.ts) · **Spielbar** · PDF S. 2 · Zeile 3 · Spalte 3
 
 **DE** Liegt zu Beginn deines Zuges ein Credit auf dem privaten Algentank, nimm ihn in deinen Vorrat. Andernfalls lege einen Credit aus der Bank darauf. Verlässt eine deiner anderen installierten Ressourcen das Spiel, trashe den privaten Algentank.
 
@@ -628,7 +629,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R020 · Club der Monatsbeta / Beta-of-the-Month Club
 
-**Ressource – Position / Random** · Installation 2 · Common · **Nur Quelle** · PDF S. 3 · Zeile 1 · Spalte 2
+**Ressource – Position / Random** · Installation 2 · Common · [ID 1057](../../packages/cards/src/specs/chrysalid-matrix/cm_r020_beta-of-the-month-club.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 2
 
 **DE** A, A: Erhalte drei aufeinanderfolgende Aktionen, die du nur zur Installation von Programmen nutzen darfst.<br>
 Wirf am Ende deines Zuges einen Würfel. Nimm bei einer 1 ein installiertes Programm zurück auf die Hand.
@@ -660,7 +661,7 @@ Lege einen −1-Stärkemarker auf einen installierten Icebreaker: Erhalte eine A
 
 #### CM-R023 · Pug Underwood, Mechaniker auf eigene Faust / Pug Underwood, Rogue Mechanic
 
-**Ressource – Connection / Unique** · Installation 3 · Common · **Nur Quelle** · PDF S. 3 · Zeile 2 · Spalte 2
+**Ressource – Connection / Unique** · Installation 3 · Common · [ID 1060](../../packages/cards/src/specs/chrysalid-matrix/cm_r023_pug-underwood-rogue-mechanic.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 2
 
 **DE** [1]: Erhalte eine Aktion, die du nur zur Installation von Hardware nutzen darfst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.
@@ -696,7 +697,7 @@ A, [2]: Look at all cards stored in HQ. Use this ability only if you made a succ
 
 #### CM-R026 · Madame Rousseaus Haus der Konstrukte / Madame Rousseau’s House of Constructs
 
-**Ressource – Base Link / Position / Random** · Installation 4 · Common · **Nur Quelle** · PDF S. 3 · Zeile 3 · Spalte 2
+**Ressource – Base Link / Position / Random** · Installation 4 · Common · [ID 1063](../../packages/cards/src/specs/chrysalid-matrix/cm_r026_madame-rousseaus-house-of-constructs.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 3 · Spalte 2
 
 **DE** [0]: Wirf einen Würfel. Basis-Link X, wobei X das Würfelergebnis ist. Nutze diese Fähigkeit nur einmal pro Trace-Versuch.<br>
 Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.<br>
@@ -741,7 +742,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R030 · Insiderhandel / Insider Trading
 
-**Prep** · Spielkosten 0 · Rare · **Nur Quelle** · PDF S. 4 · Zeile 1 · Spalte 3
+**Prep** · Spielkosten 0 · Rare · [ID 1067](../../packages/cards/src/specs/chrysalid-matrix/cm_r030_insider-trading.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 3
 
 **DE** Spiele diese Karte nur, wenn die Korp in ihrem letzten Zug mindestens eine Agenda mit dem Untertyp Anlage gewertet hat. Erhalte [3] für jeden Agendapunkt, den die Korp in ihrem letzten Zug erzielt hat. Du kannst in jedem deiner Züge höchstens zwei Kopien von Insiderhandel spielen.
 
@@ -749,7 +750,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R031 · Rekombinanter Quellcode / Recombinant Source Code
 
-**Prep** · Spielkosten 0 · Common · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 1
+**Prep** · Spielkosten 0 · Common · [ID 1068](../../packages/cards/src/specs/chrysalid-matrix/cm_r031_recombinant-source-code.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 1
 
 **DE** Deinstalliere zwei deiner installierten Programme und mische sie in deinen Stack. Durchsuche dann deinen Stack nach einem Programm und erhalte [2], die du nur zur Installation dieses Programms verwenden darfst. Installiere es, falls möglich. Mische es andernfalls in deinen Stack. Mische anschließend deinen Stack. Gib den ungenutzten Anteil der [2] an die Bank zurück.
 
@@ -757,7 +758,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R032 · Videorechte / Vid Rights
 
-**Prep** · Spielkosten 0 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 2 · Spalte 2
+**Prep** · Spielkosten 0 · Uncommon · [ID 1069](../../packages/cards/src/specs/chrysalid-matrix/cm_r032_vid-rights.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 2 · Spalte 2
 
 **DE** Entferne beliebig viele Punkte schlechte Publicity von der Korp. Erhalte [3] für jeden so entfernten Punkt.
 
@@ -773,7 +774,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R034 · Was du nicht weißt / What You Don’t Know
 
-**Prep – Detection** · Spielkosten 1 · Common · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 1
+**Prep – Detection** · Spielkosten 1 · Common · [ID 1071](../../packages/cards/src/specs/chrysalid-matrix/cm_r034_what-you-dont-know.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 1
 
 **DE** Exponiere alle ICE an einem einzigen Datenfort.
 
@@ -781,7 +782,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R035 · Rekonstruiertes Anforderungsformular / Requisition Form Rebuild
 
-**Prep – Detection** · Spielkosten 2 · Common · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 2
+**Prep – Detection** · Spielkosten 2 · Common · [ID 1072](../../packages/cards/src/specs/chrysalid-matrix/cm_r035_requisition-form-rebuild.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 2
 
 **DE** Spiele diese Karte nur, wenn du in diesem Zug einen erfolgreichen Run auf das Archiv durchgeführt hast. Wähle bis zu fünf verschiedene Datenforts und exponiere an oder in jedem dieser Forts eine Karte.
 
@@ -789,7 +790,7 @@ Only one unique card of a particular name can be in play at a time. If for some 
 
 #### CM-R036 · Ein Freund eines Freundes eines Freundes / Friend of a Friend of a Friend
 
-**Prep** · Spielkosten 3 · Uncommon · **Nur Quelle** · PDF S. 4 · Zeile 3 · Spalte 3
+**Prep** · Spielkosten 3 · Uncommon · [ID 1073](../../packages/cards/src/specs/chrysalid-matrix/cm_r036_friend-of-a-friend-of-a-friend.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 3 · Spalte 3
 
 **DE** Durchsuche deinen Stack nach einem Kontakt und installiere ihn kostenlos. Mische anschließend deinen Stack. Ist der Kontakt am Ende des Zuges noch im Spiel, deinstalliere ihn und nimm ihn auf die Hand.
 

@@ -324,6 +324,22 @@ export function sanitizeVisibleChoiceRequest(
         };
       }
 
+      if (choice.source === "scoped_exposure.choose_one_per_fort") {
+        const targetServerId = option.metadata?.targetServerId;
+        const optionKind = option.metadata?.optionKind;
+        if (
+          playerViewSide !== "runner" ||
+          choice.side !== "runner" ||
+          choice.stateVersion !== playerViewStateVersion ||
+          value !== option.id ||
+          !targetServerId ||
+          !servers.some((s) => s.id === targetServerId) ||
+          (optionKind !== "ice" && optionKind !== "root")
+        )
+          throw Error("invalid_one_per_fort_exposure_option");
+        metadata = { ...metadata, targetServerId, optionKind };
+      }
+
       metadata = sanitizeRunMetadata(context, option, value, metadata);
       metadata = sanitizeCorpMetadata(context, option, value, metadata);
       const source = option.metadata?.traceCorpPaymentSource;

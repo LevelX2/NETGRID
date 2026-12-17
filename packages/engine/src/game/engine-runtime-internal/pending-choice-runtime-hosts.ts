@@ -1,5 +1,15 @@
 import { resolveRunnerLicenseHardwareInstallChoice } from "../install/runner-license-trash";
 import { continueRun as resumeDamageControlEncounter } from "./runtime-port-bindings";
+import { resolveRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
+import { resolveRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { resolveRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
+import {
+  resumeSwappedIceRez,
+  resolveInstalledIceSwapChoice,
+} from "../play/installed-ice-swap-then-rez";
+import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
+import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
+import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
 import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
@@ -303,6 +313,29 @@ export function createPendingChoiceRuntimeHosts(
         runCreditSpentDuringRun: 0,
       };
       continueRunAfterStartOfRunFortUtility(state, legalAction);
+      return;
+    }
+    if (choice?.source.startsWith("corp.start_of_run_self_ice_move:") && run) {
+      const selected =
+        deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected === "pass") {
+        const selfIds = new Set(
+          choice.options.flatMap((option) =>
+            option.metadata?.sourceCardInstanceId
+              ? [option.metadata.sourceCardInstanceId]
+              : [],
+          ),
+        );
+        if (run.runStartIceMoveWindow)
+          run.runStartIceMoveWindow.sources =
+            run.runStartIceMoveWindow.sources.filter(
+              (binding) => !selfIds.has(binding.sourceCardInstanceId),
+            );
+        delete state.pendingChoice;
+      } else resolveRunStartOtherFortIceMove(state, legalAction, selected);
+      const host = deps.runFlow.runCoreExecutionHost(state);
+      if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+        enterRunStartApproach(host, legalAction);
       return;
     }
     if (
@@ -1012,6 +1045,29 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resolveInstalledIceSwapChoice: (state, legalAction, playerAction) =>
+          resolveInstalledIceSwapChoice(
+            state,
+            legalAction,
+            playerAction,
+            (id) =>
+              buildCanonicalPaidIceRezActions(
+                deps.runRezWindowHostForState(state),
+                id,
+              ),
+            (id, candidate) =>
+              rezCard(deps.rezCardHost(state), id, false, candidate, {
+                runContinuation: "none",
+                originAction: legalAction,
+              }),
+          ),
+        resumeInstalledIceSwapRez: (state) =>
+          resumeSwappedIceRez(state, (id) =>
+            buildCanonicalPaidIceRezActions(
+              deps.runRezWindowHostForState(state),
+              id,
+            ),
+          ),
         resolveRezSubtypeChoice: (state, legalAction, playerAction) => {
           const continuation = resolveCorpRezSubtypeChoice(
             state,
@@ -1092,6 +1148,24 @@ export function createPendingChoiceRuntimeHosts(
             deps.installCardHost(state),
             action,
             player,
+          ),
+        resolveRunnerTemporaryConnectionChoice: (state, action, player) =>
+          resolveRunnerTemporaryConnectionChoice(
+            deps.installCardHost(state),
+            action,
+            player,
+          ),
+        resolveRunnerUninstallForStackInstall: (state, action, player) =>
+          resolveRunnerUninstallForStackInstall(state, action, player, {
+            returnInstalledProgramsToGrip: (ids) => {
+              deps.returnRunnerInstalledProgramsToGripForAccess(state, ids);
+            },
+            searchActivationHost: () =>
+              deps.hiddenZoneSearchActivationHandlerHost(state, action),
+          }),
+        resolveRunnerEndProgramRoll: (state, action, player) =>
+          resolveRunnerEndProgramRoll(state, action, player, (ids) =>
+            deps.returnRunnerInstalledProgramsToGripForAccess(state, ids),
           ),
         resolveRunnerProgramTrashBeforeInstallChoice:
           deps.resolveRunnerProgramTrashBeforeInstallChoice,
@@ -1188,6 +1262,14 @@ export function createPendingChoiceRuntimeHosts(
             player,
             corpHandArchiveResumeHost(state, action).beforeAccess,
           ),
+        resolvePrintedFortAdvanceChoice: (state, legalAction, playerAction) => {
+          resolvePrintedFortAdvance(state, legalAction, playerAction);
+          resumeRunAfterPrintedFortAdvance(
+            deps.runFlow.runContinuationExecutionHost(state),
+            legalAction,
+            true,
+          );
+        },
         resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
           const core = deps.runFlow.runContinuationExecutionHost(state);
           resolvePrintedSubroutineChoice(

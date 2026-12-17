@@ -76,21 +76,22 @@ export function expandRunnerProgramInstallPaymentActions(
   );
 }
 
-/** Deck is a printed hardware capability, not a synonym for hardware or the Stack. */
+/** Hardware reserves apply to all hardware; printed Deck-only reserves remain narrow. */
 export function runnerDeckInstallCreditSourceIds(
   state: GameState,
   target: CardDefinition,
 ): CardInstanceId[] {
-  if (
-    target.type !== "hardware" ||
-    cardImplementationForDefinitionId(target.id)?.hardwareDeck !== true
-  )
-    return [];
-  return restrictedHostedCreditSourceIds(state, "install_decks", {
-    installTargetDefinition: target,
-  });
+  if (target.type !== "hardware") return [];
+  const options = { installTargetDefinition: target };
+  return [
+    ...new Set([
+      ...restrictedHostedCreditSourceIds(state, "install_hardware", options),
+      ...(cardImplementationForDefinitionId(target.id)?.hardwareDeck === true
+        ? restrictedHostedCreditSourceIds(state, "install_decks", options)
+        : []),
+    ]),
+  ].sort();
 }
-
 export function runnerDeckInstallCreditTotal(
   state: GameState,
   target: CardDefinition,
@@ -162,7 +163,14 @@ export function expandRunnerDeckInstallPaymentActions(
       state,
       {
         ...action,
-        payload: { ...action.payload, runnerDeckInstallPayment: true },
+        payload: {
+          ...action.payload,
+          ...(restrictedHostedCreditSourceIds(state, "install_hardware", {
+            installTargetDefinition: target,
+          }).length > 0
+            ? { runnerHardwareInstallReservePayment: true }
+            : { runnerDeckInstallPayment: true }),
+        },
       },
       payment,
     ),

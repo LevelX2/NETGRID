@@ -41,6 +41,11 @@ export function cardRefsForAction(action: LegalAction): string[] {
   if (action.source !== "basic_action" && action.source !== "game_rule")
     refs.add(action.source);
   const payload = action.payload ?? {};
+  if (
+    action.type === "activated_card_ability" &&
+    payload.cardImplementationEffectKind === "expose_concealed_runner_resource"
+  )
+    addStringRef(refs, payload.hiddenResourceSlotId);
   addStringRef(refs, payload.cardId);
   addStringRef(refs, payload.resourceId);
   addStringRef(refs, payload.breakerId);

@@ -189,6 +189,27 @@ export function shouldSuppressChronicleEventItem(
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
+    typeof payload.iceEncounterSubtypeRolled === "string" ||
+    payload.convertedIceSubtypeApplied === true ||
+    payload.selectedIceKeywordApplied === true ||
+    payload.runnerTemporaryConnectionInstallResolved === true ||
+    typeof payload.runnerTemporaryConnectionReturnsJson === "string" ||
+    payload.runnerRecombinedInstallResolved === true ||
+    payload.runnerLastCorpScorePayout === true ||
+    payload.badPublicityTradeResolved === true ||
+    typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
+    payload.runnerEndProgramReturned === true ||
+    typeof payload.runnerHardwareReserveRollSourceDefinitionId === "number" ||
+    payload.concealedRunnerResourceExposed === true ||
+    payload.scopedFortExposureResolved === true ||
+    payload.runStartSelfIceMoved === true ||
+    typeof payload.installedIceSwapSourceDefinitionId === "number" ||
+    typeof payload.installedIceSwapRezDefinitionId === "number" ||
+    typeof payload.printedFortAdvanceResolved === "boolean" ||
+    typeof payload.fullyBrokenIcePassCreditsGained === "number" ||
+    payload.paidFortIceStrengthResolved === true ||
+    payload.runnerHardwareInstallGrantBought === true ||
+    payload.runnerHardwareInstallGrantSpent === true ||
     payload.hardwareInstallBundleStatus !== undefined ||
     payload.hardwareInstallDiscountAmount !== undefined ||
     payload.drawInstallStatus !== undefined ||

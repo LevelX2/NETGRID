@@ -130,7 +130,10 @@ export function corpOptionalActionCapacityConversions(
         projection.reliability !== "guaranteed" ||
         projection.followupActionCapacity <= 0 ||
         projection.preExistingActionCost !== 0 ||
-        projection.restriction === "unknown" ||
+        (projection.restriction !== "unrestricted" &&
+          projection.restriction !== "install_only" &&
+          projection.restriction !== "program_install_only" &&
+          projection.restriction !== "run_only") ||
         !accept
       ) {
         return [];

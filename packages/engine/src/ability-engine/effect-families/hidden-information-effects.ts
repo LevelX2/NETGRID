@@ -104,6 +104,16 @@ export function executeHiddenInformationEffect(
         );
       return true;
     }
+    case "expose_concealed_runner_resource": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (!context.exposeConcealedRunnerResource)
+        throw Error("concealed_runner_resource_expose_context_missing");
+      mergePublicPayload(
+        publicPayload,
+        context.exposeConcealedRunnerResource().publicPayload,
+      );
+      return true;
+    }
     case "expose_installed_card": {
       assertPublicVisibility("expose_installed_card", effect.visibility);
       if (effect.target !== "chosen_installed_corp_card")

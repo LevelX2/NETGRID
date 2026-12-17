@@ -1,3 +1,4 @@
+import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
 import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
 import { assessStealthTrash } from "./stealth-trash-assessment";
 import { assessDrainingBreak } from "./draining-break-assessment";
@@ -819,6 +820,8 @@ function runnerRunWindowActionAssessment(
   if (drainingBreak) return drainingBreak;
   const prevention = assessHiddenSubroutinePrevention(input, action);
   if (prevention) return prevention;
+  const sacrificePass = assessResourceSacrificePass(input, action);
+  if (sacrificePass) return sacrificePass;
   const strengthBypass = assessStrengthBoundBypass(input, action);
   if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
@@ -1868,6 +1871,7 @@ export function runnerExactRunWindowPhaseActionIds(
         return (
           action &&
           (assessHiddenSubroutinePrevention(input, action)?.admissible ||
+           assessResourceSacrificePass(input, action)?.admissible ||
             assessStrengthBoundBypass(input, action)?.admissible ||
             assessDrainingBreak(input, action)?.admissible ||
             assessStealthTrash(input, action)?.admissible)

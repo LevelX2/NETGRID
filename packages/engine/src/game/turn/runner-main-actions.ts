@@ -4,6 +4,16 @@ import {
   runnerHeapTopPlayBinding,
   isPlayedRunnerPrepSource,
 } from "../play/runner-heap-top-play";
+import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
+import {
+  RESTRICTED_ACTION_GRANT_KEYS,
+  restrictedActionGrant,
+} from "../state/restricted-action-grants";
+import { visibleRezzedIceKeywordChoices } from "../run/visible-rezzed-ice-keyword-choice";
+import {
+  availableRunnerHardwareInstallAction,
+  bindRunnerHardwareInstallAction,
+} from "../../mechanics/runner-hardware-action-grant";
 import { canTrashRdThroughLicense } from "../install/runner-rd-trash-license";
 import { runnerAgendaSubtypeLicense } from "../install/runner-agenda-subtype-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
@@ -561,6 +571,17 @@ export function buildRunnerMainActions(
     );
   }
   if (
+    !valuPakProgramInstallActionsRemaining(state) &&
+    availableRunnerHardwareInstallAction(state)
+  ) {
+    for (const id of state.runner.grip)
+      actions.push(
+        ...buildRunnerGripHardwareInstallActions(host, id, false).map((offer) =>
+          bindRunnerHardwareInstallAction(state, offer),
+        ),
+      );
+  }
+  if (
     !hasClicks &&
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0
@@ -572,6 +593,18 @@ export function buildRunnerMainActions(
   const valuPakRestrictedActionsRemaining =
     valuPakProgramInstallActionsRemaining(state);
   if (valuPakRestrictedActionsRemaining > 0) {
+    const programBundle = restrictedActionGrant(
+      state.runnerTurnFlags,
+      RESTRICTED_ACTION_GRANT_KEYS.valuPakProgramInstall,
+    );
+    const normalInstallSource =
+      programBundle?.costProfile === "normal_click"
+        ? programBundle.sourceDefinitionId
+        : undefined;
+    if (normalInstallSource !== undefined)
+      for (let i = actions.length - 1; i >= 0; i--)
+        if (actions[i]!.costs.some((c) => (c.clicks ?? 0) > 0))
+          actions.splice(i, 1);
     for (const id of runnerInstallableProgramIdsForValuPak(state)) {
       const offers = buildRunnerGripProgramInstallActions(host, id, {
         spendAction: true,
@@ -583,6 +616,7 @@ export function buildRunnerMainActions(
           buildRunnerValuPakInstallAction(
             offer,
             valuPakRestrictedActionsRemaining,
+            normalInstallSource,
           ),
         );
     }
@@ -591,6 +625,7 @@ export function buildRunnerMainActions(
       buildRunnerValuPakSequenceEndAction(
         state,
         valuPakRestrictedActionsRemaining,
+        normalInstallSource,
       ),
     );
     return actions;
@@ -638,7 +673,11 @@ export function buildRunnerMainActions(
       );
     }
     for (const counterEffect of runnerTraceCounterEffectDefinitions()) {
-      if (counterEffect.counterType === "crying") continue;
+      if (
+        counterEffect.counterType === "crying" ||
+        counterEffect.removeCost === undefined
+      )
+        continue;
       if (
         cardCounter(state, state.runner.identity, counterEffect.counterType) <=
         0
@@ -674,6 +713,10 @@ export function buildRunnerMainActions(
     const subtypeChange = cardImplementationForDefinitionId(
       sourceDefinition.id,
     )?.icebreakerSubtypeChange;
+    if (subtypeChange?.timing === "runner_main_or_encounter") {
+      actions.push(...visibleRezzedIceKeywordChoices(state, sourceCardId));
+      continue;
+    }
     if (!subtypeChange || subtypeChange.timing !== "runner_main") continue;
     const clickCost = subtypeChange.cost.clicks;
     if (clickCost > 0 && !hasClicks) continue;
@@ -855,7 +898,21 @@ export function buildRunnerMainActions(
             (effect) => effect.kind === "start_runner_hardware_install_bundle",
           )
         : undefined;
+      const lastScorePayout = canPlayCardImplementation
+        ? printedCostOnPlayImplementation(definition)?.effects.find(
+            (effect) =>
+              effect.kind === "gain_runner_credits_per_last_corp_score",
+          )
+        : undefined;
       const deterministicResourcePayload = {
+        ...(lastScorePayout
+          ? {
+              effectKind: "gain_credits",
+              gainCreditsAmount:
+                lastCorpTurnScoring(state).points *
+                lastScorePayout.amountPerAgendaPoint,
+            }
+          : {}),
         ...(hardwareBundle
           ? {
               runnerHardwareBundleQuoteJson: JSON.stringify({

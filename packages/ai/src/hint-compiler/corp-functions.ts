@@ -71,6 +71,25 @@ export function corpFunctions(
           break;
       }
     }
+  if (
+    e.printedSubroutines?.some(
+      (s) => s.kind === "corp_optional_paid_same_fort_advancement",
+    )
+  )
+    add("advance.corp_optional_paid_same_fort");
+  if (e.corpUtility?.kind === "swap_two_installed_ice_then_optional_rez")
+    add("ice.swap_installed_and_optionally_rez");
+  if (e.corpUtility?.kind === "pay_to_add_partition_counters")
+    add("defense.conditional_asset_trash_prevention");
+  if (
+    e.abilities?.some((a) =>
+      a.effects.some(
+        (f) =>
+          f.kind === "trade_bad_publicity" && f.mode === "corp_agenda_points",
+      ),
+    )
+  )
+    add("economy.corp_action_debt", "bad_publicity.trade_agenda_points");
   // A payoff at scoring has a specific partner and timing. It is not
   // general liquidity or a promise to execute the optional effect.
   switch (e.scoredAgenda?.kind) {
@@ -336,6 +355,8 @@ export function corpFunctions(
         break;
     }
   }
+  if (e.iceEncounter?.kind === "roll_die_set_ice_subtype")
+    add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.variableRez?.kind === "paid_end_the_run_subroutines")

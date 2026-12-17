@@ -23,12 +23,14 @@ export function takeRunnerDepartureJournal(
 export function runnerInstallationType(
   state: GameState,
   id: CardInstanceId,
-): "program" | "hardware" | undefined {
+): "program" | "hardware" | "resource" | undefined {
   return state.runner.rig.programs.includes(id)
     ? "program"
     : state.runner.rig.hardware.includes(id)
       ? "hardware"
-      : undefined;
+      : state.runner.rig.resources.includes(id)
+        ? "resource"
+        : undefined;
 }
 
 export function noteRunnerInstallationDeparture(
@@ -36,12 +38,23 @@ export function noteRunnerInstallationDeparture(
   id: CardInstanceId,
 ) {
   const journal = journals.get(state);
-  if (!journal || !state.runner.rig.hardware.length) return;
+  if (
+    !journal ||
+    !(state.runner.rig.hardware.length || state.runner.rig.resources.length)
+  )
+    return;
   const departedType = runnerInstallationType(state, id);
   const departed = state.cardInstances[id];
-  if (!departedType || departed?.controller !== "runner" || !departed.faceup)
+  if (
+    !departedType ||
+    departed?.controller !== "runner" ||
+    (!departed.faceup && departedType !== "resource")
+  )
     return;
-  for (const watcherId of state.runner.rig.hardware) {
+  for (const watcherId of [
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ]) {
     const watcher = state.cardInstances[watcherId];
     if (
       watcherId === id ||
@@ -60,6 +73,7 @@ export function noteRunnerInstallationDeparture(
       departedId: id,
       departedDefinitionId: departed.definitionId,
       departedType,
+      ...(!departed.faceup ? { departedWasHidden: true } : {}),
     });
   }
 }

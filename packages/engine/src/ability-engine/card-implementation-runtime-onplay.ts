@@ -405,6 +405,28 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startRunnerTemporaryConnectionChoice: () =>
+        deps.startRunnerTemporaryConnectionChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startRunnerUninstallForStackInstall: () =>
+        deps.startRunnerUninstallForStackInstall(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startBadPublicityTrade: (mode) =>
+        deps.startBadPublicityTrade(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          mode,
+        ),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>

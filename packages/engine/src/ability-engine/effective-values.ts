@@ -167,6 +167,32 @@ function cardImplementationCorpHandSizeVirusReduction(
   }, 0);
 }
 
+const runnerMemoryCounterReductions = CARD_IMPLEMENTATIONS.flatMap((card) =>
+  (card.runnerCounterEffects ?? []).flatMap((counter) => {
+    const reduction = counter.memoryLimitReduction;
+    if (!reduction) return [];
+    if (
+      !Number.isSafeInteger(reduction.countersPerGroup) ||
+      reduction.countersPerGroup < 1 ||
+      !Number.isSafeInteger(reduction.amountPerGroup) ||
+      reduction.amountPerGroup < 1
+    )
+      throw Error("RUNNER_MEMORY_LIMIT_COUNTER_REDUCTION_INVALID");
+    return [{ counterType: counter.counterType, ...reduction }];
+  }),
+);
+function runnerMemoryLimitCounterReduction(state: GameState): number {
+  return runnerMemoryCounterReductions.reduce((sum, rule) => {
+    const counter =
+      state.cardInstances[state.runner.identity]?.counters?.[
+        rule.counterType
+      ] ?? 0;
+    return (
+      sum + Math.floor(counter / rule.countersPerGroup) * rule.amountPerGroup
+    );
+  }, 0);
+}
+
 /**
  * Returns the effective Runner memory limit used by PlayerView and install
  * legality. The base state remains the legacy/base value; modifiers are added
@@ -178,7 +204,8 @@ export function runnerMemoryLimit(state: GameState): number {
     runnerBaseMemoryLimit(state) +
       cardImplementationMemoryUnitModifier(state) +
       sparePartMemoryBonus(state) +
-      temporaryRunnerMemoryLimitModifier(state),
+      temporaryRunnerMemoryLimitModifier(state) -
+      runnerMemoryLimitCounterReduction(state),
   );
 }
 

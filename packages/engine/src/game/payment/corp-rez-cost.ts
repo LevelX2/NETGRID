@@ -2154,8 +2154,30 @@ export function assertCorpRezCostQuoteValid(
     throw new Error(
       "Rez-Ziel ist nicht mehr unter Corp-Kontrolle installiert.",
     );
+  const swapSourceId = legalAction.payload?.installedIceSwapRezSourceCardId;
+  const swappedRez = swapSourceId !== undefined;
+  if (
+    swappedRez &&
+    (typeof swapSourceId !== "string" ||
+      state.run ||
+      state.activeSide !== "corp" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.pendingSwappedIceRez?.sourceId !== swapSourceId ||
+      state.pendingSwappedIceRez.currentlyResolving !== iceId ||
+      state.cardInstances[swapSourceId]?.zone.zone !== "archives" ||
+      cardImplementationForDefinitionId(
+        state.cardInstances[swapSourceId]!.definitionId,
+      )?.corpUtility?.kind !== "swap_two_installed_ice_then_optional_rez" ||
+      legalAction.type !== "rez_ice" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== iceId ||
+      legalAction.payload?.cardId !== iceId)
+  )
+    throw Error("swapped_ice_rez_binding_invalid");
   const run =
-    forcedRezOrTrashEffect || operationRezEffect ? state.run : mustRun(state);
+    forcedRezOrTrashEffect || operationRezEffect || swappedRez
+      ? state.run
+      : mustRun(state);
   const successfulRunForceRezQuote =
     legalAction.payload?.successfulRunForceRezQuote === true &&
     run?.successful === true &&
@@ -2165,6 +2187,7 @@ export function assertCorpRezCostQuoteValid(
   if (
     !forcedRezOrTrashEffect &&
     !operationRezEffect &&
+    !swappedRez &&
     !successfulRunForceRezQuote &&
     (state.timingPoint !== "run.approach_ice" ||
       run?.phase !== "approach_ice" ||
@@ -2196,6 +2219,7 @@ export function assertCorpRezCostQuoteValid(
   const derezDiscount = iceRezDerezDiscountForAction(state, legalAction);
   const quotesAdditionalCost =
     operationRezEffect ||
+    swappedRez ||
     derezDiscount ||
     currentNextApproachRezDiscounts(state, iceId).length > 0;
   const quote = quoteCorpRezCost(state, iceId, {

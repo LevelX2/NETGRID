@@ -203,6 +203,8 @@ function deriveClosedExtendedRiskTags(
     )
       risks.add("self_bounce_or_maintenance_cost");
   }
+  if (engine.iceEncounter?.kind === "roll_die_set_ice_subtype")
+    risks.add("deterministic_random");
   if (engine.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
     for (const risk of [
       "deterministic_random",

@@ -14,6 +14,16 @@ export function executeBadPublicityEffect(
   } = input;
 
   switch (effect.kind) {
+    case "trade_bad_publicity": {
+      runtime.assertPublicVisibility(effect.kind, effect.visibility);
+      if (!context.startBadPublicityTrade)
+        throw Error("bad_publicity_trade_owner_missing");
+      runtime.mergePublicPayload(
+        publicPayload,
+        context.startBadPublicityTrade(effect.mode).publicPayload,
+      );
+      return true;
+    }
     case "add_bad_publicity": {
       runtime.assertPositiveIntegerAmount("add_bad_publicity", effect.amount);
       runtime.assertPublicVisibility("add_bad_publicity", effect.visibility);

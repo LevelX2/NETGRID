@@ -769,6 +769,7 @@ function demandRestriction(
     restriction === "unrestricted" ||
     restriction === "install_only" ||
     restriction === "program_install_only" ||
+    restriction === "hardware_install_only" ||
     restriction === "run_only"
   )
     return restriction;

@@ -577,9 +577,40 @@ function movePastCurrentIcePosition(
     : passedIceFollowupMarkersForCurrentIce(
         host.encounter.encounterResolutionHost(),
       );
+  if (
+    passedIceId &&
+    passedIceFollowups.fullyBrokenPassedIcePendingId === passedIceId
+  ) {
+    const sourceDefinitionId = host.cards.definitionFor(passedIceId).id;
+    const passRule =
+      cardImplementationForDefinitionId(
+        sourceDefinitionId,
+      )?.multiSubtypeIcePass;
+    if (passRule?.visibility === "public") {
+      const amount = passRule.corpCreditsAfterFullyBrokenPass;
+      const gain = credits(state, "corp", amount, {
+        kind: "card_effect",
+        sourceDefinitionId,
+        sourceCardId: passedIceId,
+        gainOrdinal: 1,
+        reason: "fully_broken_ice_pass",
+      });
+      if (legalAction)
+        legalAction.payload = {
+          ...(legalAction.payload ?? {}),
+          fullyBrokenIcePassCreditSourceDefinitionId: sourceDefinitionId,
+          fullyBrokenIcePassCreditsGained: gain.creditedAmount,
+        };
+    }
+  }
   // Only the just-completed rezzed encounter may supply a pass receipt.
   delete run.fullyBrokenPassedIcePendingId;
   delete run.fullyBrokenPassedIceTrashPendingId;
+  if (
+    passedIceFollowups.fullyBrokenPassedIcePendingId !==
+    run.fullyBrokenByOneBreakerPending?.iceId
+  )
+    delete run.fullyBrokenByOneBreakerPending;
   if (
     passedIceId &&
     host.cards.cardInstanceFor(passedIceId).rezzed &&
@@ -687,6 +718,7 @@ export function continueFromMovement(
   clearFullyBrokenPassedIcePostPassMarker(
     host.encounter.encounterResolutionHost(),
   );
+  if (state.run) delete state.run.fullyBrokenByOneBreakerPending;
   state.timingPoint = "run.movement_rez_window";
   state.activeSide = "corp";
   if (host.rules.corpRunRootRezWindowOpen())

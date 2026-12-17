@@ -91,6 +91,10 @@ export function deriveRoles(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+        roles.add("economy");
+        roles.add(cardType);
+      }
       if (effect.kind === "gain_credits") {
         roles.add("economy");
         roles.add(cardType);

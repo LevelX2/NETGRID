@@ -1,3 +1,4 @@
+import { executeCardInstallationEffect } from "./card-installation-effects";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import { executeAgendaHandDisruptionEffect } from "./agenda-hand-disruption-effects";
 import { executeEncounterTraceMovementEffect } from "./encounter-trace-movement-effects";
@@ -14,6 +15,7 @@ export function executeContextualEffect(input: CardEffectFamilyInput): void {
   if (
     executeEncounterTraceMovementEffect(input) ||
     executeAgendaHandDisruptionEffect(input) ||
+    executeCardInstallationEffect(input) ||
     executeRunSequenceEffect(input) ||
     executeNegotiatedExchange(input) ||
     executeHiddenInformationEffect(input) ||

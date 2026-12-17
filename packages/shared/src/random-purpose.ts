@@ -84,6 +84,8 @@ export const RandomPurposeCode = {
   CyberPsychosisRunDie: 74,
   FortLastIceLoopDie: 75,
   RunnerStrengthBoundPassDie: 76,
+  TraceBaseLinkDie: 77,
+  RunnerEndProgramReturnDie: 78,
 } as const;
 
 type SideCode = 0 | 1;
@@ -131,6 +133,16 @@ type RandomPurposeArguments = {
   74: [sourceDefinitionId: CardDefinitionId, runId: number];
   75: [sourceId: CardInstanceId, runId: number, passageNumber: number];
   76: [sourceId: CardInstanceId, runId: RunId, iceId: CardInstanceId, stateVersion: number];
+  78: [
+    sourceDefinitionId: CardDefinitionId,
+    stateVersion: number,
+    sourceCardId: CardInstanceId,
+  ];
+  77: [
+    traceId: TraceId,
+    sourceDefinitionId: CardDefinitionId,
+    sourceCardId: CardInstanceId,
+  ];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
@@ -283,6 +295,8 @@ const shapes = {
   74: ["positive", "integer"],
   75: ["card", "integer", "positive"],
   76: ["card", "positive", "card", "integer"],
+  77: ["positive", "positive", "card"],
+  78: ["positive", "integer", "card"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],

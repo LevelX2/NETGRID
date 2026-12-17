@@ -3,6 +3,8 @@ import { isResourceControlDiscardChoice } from "./discard-choice-selection";
 import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
+import { selectEndProgramReturn } from "./runner-program-install-sequence";
+import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
 import { pickTerritorySearch } from "../runner/hand-development/territory-search-development";
 import {
@@ -575,6 +577,186 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_start.hardware_reserve_roll"
+  ) {
+    const valid =
+      selectableOptions.some((o) => o.id === "roll") &&
+      selectableOptions.some((o) => o.id === "decline");
+    if (!valid)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Missing the native optional hardware reserve roll.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      ["roll"],
+      "runner_optional_hardware_reserve_roll",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "scoped_exposure.choose_one_per_fort"
+  ) {
+    const picked = new Map<string, string>();
+    const priority = (o: (typeof selectableOptions)[number]) =>
+      o.metadata?.optionKind === "root" ? 0 : 1;
+    const ordered = selectableOptions
+      .slice()
+      .sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id));
+    for (const option of ordered) {
+      const target = option.metadata?.targetServerId;
+      if (target !== undefined && !picked.has(target))
+        picked.set(target, option.id);
+      if (picked.size === 5) break;
+    }
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [...picked.values()],
+      "runner_expose_one_per_fort",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "scoped_exposure.choose_ice_fort"
+  ) {
+    const rank = (option: (typeof selectableOptions)[number]) => {
+      const fort = input.playerView.servers.find(
+        (server) => server.id === option.value,
+      );
+      return fort?.ice.filter((ice) => ice.known === false).length ?? -1;
+    };
+    const ordered = selectableOptions
+      .slice()
+      .sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id));
+    const picked = ordered[0];
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      picked ? [picked.id] : [],
+      "runner_expose_all_ice_one_fort",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_end.program_return_roll"
+  ) {
+    const selected = selectEndProgramReturn(input);
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Choose the actual installed program offered by the current end-turn roll.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [selected],
+      "runner_required_end_program_return",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_effect.stack_temporary_connection"
+  ) {
+    const options = selectableOptions.filter(
+      (o) =>
+        o.card?.known &&
+        typeof o.value === "string" &&
+        o.id === `card_${o.value}`,
+    );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      options.slice(0, 1).map((o) => o.id),
+      "runner_install_exact_temporary_connection",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_effect.uninstall_two_programs_for_stack_install"
+  ) {
+    const installed = new Set(
+      input.playerView.own.rig?.filter((c) => c.known).map((c) => c.instanceId),
+    );
+    const targets = selectableOptions
+      .filter(
+        (o) =>
+          typeof o.value === "string" &&
+          installed.has(o.value) &&
+          o.id === `card_${o.value}`,
+      )
+      .slice(0, 2);
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      targets.map((o) => o.id),
+      "runner_recombine_two_installed_programs",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source.startsWith("p3_38.search_stack_install:") &&
+    choice.source.includes(":two_reserved_credits:")
+  ) {
+    const candidates = selectableOptions
+      .filter((o) => o.card?.known)
+      .sort((a, b) => {
+        const rank = (o: typeof a) =>
+          o.metadata?.optionKind === "installable_with_reserve" ? 0 : 1;
+        return rank(a) - rank(b) || a.id.localeCompare(b.id);
+      });
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      candidates.slice(0, 1).map((o) => o.id),
+      "runner_recombine_selected_stack_program",
+    );
+  }
+  if (choice.source === "card_effect.bad_publicity_trade") {
+    const amounts = selectableOptions
+      .filter(
+        (o) =>
+          typeof o.value === "number" &&
+          Number.isSafeInteger(o.value) &&
+          o.value >= 0 &&
+          o.id === `amount_${o.value}`,
+      )
+      .sort((a, b) => Number(b.value) - Number(a.value));
+    const selected = amounts[0];
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The visible Bad Publicity exchange must offer a current payable amount.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [selected.id],
+      "current_bad_publicity_trade",
+    );
+  }
   if (choice.source === "corp.ice_rez_payment")
     return selectedDefenseIceRezPayment(
       input,
@@ -1806,6 +1988,31 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
+    choice.source.startsWith("corp.start_of_run_self_ice_move:")
+  ) {
+    const moves = selectableOptions.filter((o) =>
+      o.id.startsWith("ice_self_move_"),
+    );
+    if (moves.length) {
+      const attacked = input.playerView.run?.attackedServerId;
+      const useful = moves.find(
+        (o) =>
+          o.metadata?.targetServerId === attacked &&
+          o.metadata?.sourceServerId !== attacked,
+      );
+      if (useful) return resolved([useful.id], "corp_run_start_self_ice_move");
+      if (
+        selectableOptions.every(
+          (o) => o.id === "pass" || o.id.startsWith("ice_self_move_"),
+        )
+      ) {
+        const pass = selectableOptions.find((o) => o.id === "pass");
+        return resolved(pass ? [pass.id] : [], "corp_run_start_self_ice_move");
+      }
+    }
+  }
+  if (
+    input.side === "corp" &&
     choice.source.startsWith("corp.start_of_run_redirect:")
   ) {
     const executor = currentPortfolio?.instances.find(
@@ -1932,6 +2139,105 @@ export function selectedChoicesForDecision(
       ),
       "corp_scored_ice_install",
     );
+  if (
+    input.side === "corp" &&
+    choice.source === "printed_subroutine.same_fort_advance"
+  ) {
+    const placed = input.playerView.servers.flatMap((server) =>
+      server.id === "archives"
+        ? (server.archivesInstalledRoot ?? [])
+        : server.root,
+    );
+    const options = selectableOptions.filter(
+      (option) => option.id !== "decline",
+    );
+    const rank = (option: (typeof options)[number]) => {
+      const known = placed.find((card) => card.instanceId === option.value);
+      return known?.type === "agenda"
+        ? 4
+        : known?.type === "asset" || known?.type === "upgrade"
+          ? 2
+          : 0;
+    };
+    options.sort((a, b) => rank(b) - rank(a) || a.id.localeCompare(b.id));
+    const decline = selectableOptions.find((o) => o.id === "decline");
+    const preferred = options[0];
+    const chosen =
+      preferred && rank(preferred) >= (input.playerView.own.credits > 1 ? 2 : 4)
+        ? preferred
+        : decline;
+    return resolved(
+      chosen ? [chosen.id] : [],
+      "corp_printed_subroutine_fort_advance",
+    );
+  }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.operation_choose_installed_ice_swap_pair"
+  ) {
+    const slots = input.playerView.servers.flatMap((server) => {
+      const root =
+        server.id === "archives"
+          ? (server.archivesInstalledRoot ?? [])
+          : server.root;
+      const weight = root.some((card) => card.type === "agenda")
+        ? 8
+        : server.id === "hq" || server.id === "rd"
+          ? 5
+          : 2;
+      return server.ice.map((card, index) => ({
+        card,
+        priority: weight + index / 10,
+      }));
+    });
+    const scored = selectableOptions.flatMap((option) => {
+      const slot = slots.find((s) => s.card.instanceId === option.value);
+      return slot ? [{ id: option.id, slot }] : [];
+    });
+    const value = (slot: (typeof slots)[number]) =>
+      Number(slot.card.strength ?? 0) + (slot.card.rezzed ? 2 : 0);
+    const pairs = scored
+      .flatMap((first, index) =>
+        scored.slice(index + 1).map((second) => ({
+          ids: [first.id, second.id],
+          delta:
+            (value(second.slot) - value(first.slot)) *
+            (first.slot.priority - second.slot.priority),
+        })),
+      )
+      .sort(
+        (a, b) =>
+          b.delta - a.delta || a.ids.join(":").localeCompare(b.ids.join(":")),
+      );
+    return resolved(
+      pairs[0]?.ids ?? [],
+      "corp_operation_installed_ice_swap_pair",
+    );
+  }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.operation_optional_swapped_ice_rez"
+  ) {
+    const done = selectableOptions.find((option) => option.id === "done");
+    const affordable = selectableOptions
+      .filter(
+        (option) =>
+          option.id !== "done" &&
+          typeof option.metadata?.creditCost === "number" &&
+          option.metadata.creditCost <=
+            Math.max(0, input.playerView.own.credits - 1),
+      )
+      .sort(
+        (a, b) =>
+          a.metadata!.creditCost! - b.metadata!.creditCost! ||
+          a.id.localeCompare(b.id),
+      );
+    const selected = affordable[0] ?? done;
+    return resolved(
+      selected ? [selected.id] : [],
+      "corp_operation_optional_swapped_ice_rez",
+    );
+  }
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(
@@ -2252,6 +2558,9 @@ export function selectedChoicesForDecision(
     choice.kind === "select_option" &&
     choice.source.startsWith("trace_base_link:")
   ) {
+    const dieChoice = traceBaseLinkDieSelection(input);
+    if (dieChoice)
+      return resolved([dieChoice], "runner_current_trace_base_link_roll");
     return resolved(
       selectedRunnerTraceBaseLinkOptionId(
         input,

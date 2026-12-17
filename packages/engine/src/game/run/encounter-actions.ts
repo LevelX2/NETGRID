@@ -1,5 +1,7 @@
 import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
 import { hiddenSubroutinePreventionActions } from "./hidden-subroutine-prevention";
+import { visibleRezzedIceKeywordChoices } from "./visible-rezzed-ice-keyword-choice";
+import { passedIceSubtypeConversionActions } from "./passed-ice-subtype-conversion";
 import { licenseEncounterBreakFacts } from "./runner-license-encounter-break";
 import { strengthBoundStealthTrashActions } from "./strength-bound-stealth-trash";
 import { strengthBoundBypassActions } from "./strength-bound-bypass";
@@ -251,6 +253,8 @@ export function buildRunnerEncounterActions(
         );
       }
     }
+    if (subtypeChange?.timing === "runner_main_or_encounter")
+      actions.push(...visibleRezzedIceKeywordChoices(host.state, breakerId));
     const breakerStrength = runnerCurrentEncounterBreakerStrength(
       host,
       breakerId,
@@ -848,6 +852,7 @@ export function buildRunnerMovementActions(
       handled: true,
       legalActions: postPassPayOrEndRunActions(host, run),
     };
+  const subtypeConversions = passedIceSubtypeConversionActions(host.state);
   if (
     run.jackOutLockedUntilEncounterEnds ||
     run.nextEncounterJackOutLock ||
@@ -856,6 +861,7 @@ export function buildRunnerMovementActions(
     return {
       handled: true,
       legalActions: [
+        ...subtypeConversions,
         host.actions.buildLegalAction(
           "continue_run",
           "Run fortsetzen",
@@ -864,7 +870,7 @@ export function buildRunnerMovementActions(
       ],
     };
   }
-  const actions: LegalAction[] = [];
+  const actions: LegalAction[] = [...subtypeConversions];
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   actions.push(...host.callbacks.postPassSpecialWindowActions());
   actions.push(...buildRevealedStackProgramInstallRunActions(host, run));
@@ -914,15 +920,15 @@ function multiBreakSubroutineActions(
   breakAbility: RuntimeIcebreakerAbility,
 ): LegalAction[] {
   const run = host.run.currentRun();
+  const iceSubtypes = host.cards.effectiveSubtypesForCard(
+    encounteredIceId,
+    iceDefinition,
+  );
   const eligibleIndexes = subroutines
     .map((subroutine, index) => ({ subroutine, index }))
     .filter(
       ({ subroutine, index }) =>
-        breakAbilityMatchesSubroutine(
-          breakAbility,
-          subroutine,
-          host.cards.effectiveSubtypesForCard(encounteredIceId, iceDefinition),
-        ) &&
+        breakAbilityMatchesSubroutine(breakAbility, subroutine, iceSubtypes) &&
         !subroutineIsUnavailable(run, index) &&
         !breakRestrictedByRunnerResources(host.state, subroutine) &&
         !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine),

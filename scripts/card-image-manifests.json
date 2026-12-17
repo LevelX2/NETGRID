@@ -19,7 +19,7 @@
       "id": "chrysalid-matrix",
       "exportName": "chrysalidMatrixCardImageData",
       "schemaVersion": "generated-set-card-images-v1",
-      "cardCount": 15,
+      "cardCount": 45,
       "languages": ["de", "en"],
       "renderer": "scripts/render-chrysalid-matrix-card-assets.mjs"
     },

@@ -63,21 +63,31 @@ export type CardRezCostModifierImplementation = {
     }
 );
 
-export type CardRunnerInstallCostModifierImplementation = {
-  kind: "runner_install_cost";
-  operation: "reduce";
-  amount: number;
-  activeWhile: "installed";
-  sourceZone: "runner_installed";
-  appliesTo:
-    | { cardType: "program"; fromZone: "grip" }
-    | {
-        cardType: "hardware";
-        requiredSubtype: string;
-        excludedSubtype?: string;
-      };
-  visibility: Extract<EventVisibilityClass, "public">;
-};
+export type CardRunnerInstallCostModifierImplementation =
+  | {
+      kind: "runner_install_cost";
+      operation: "reduce";
+      amount: number;
+      activeWhile: "installed";
+      sourceZone: "runner_installed";
+      appliesTo:
+        | { cardType: "program"; fromZone: "grip" }
+        | {
+            cardType: "hardware";
+            requiredSubtype: string;
+            excludedSubtype?: string;
+          };
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "runner_install_cost";
+      operation: "increase";
+      amount: number;
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      appliesTo: { cardType: "resource"; runnerTagged: true };
+      visibility: Extract<EventVisibilityClass, "public">;
+    };
 
 export type CardBasicAdvanceCostModifierImplementation = {
   kind: "basic_advance_cost";
@@ -172,6 +182,8 @@ export type CardIceStrengthModifierImplementation = {
     sameServerAsSource?: boolean;
     encounteredOnly?: boolean;
     sourceCardOnly?: boolean;
+    /** Requires a nonempty effective sequence consisting entirely of trace subroutines. */
+    subroutineComposition?: "all_trace";
     /** Uses installed ICE order, including unrezzed and unidentified ICE. */
     position?: "outermost" | "innermost" | "only";
   };
@@ -302,7 +314,6 @@ export type CardTrashCostModifierImplementation = {
    * HQ/R&D/Archives origin; the attacked fort is not a substitute. */
   targetScope?: "installed" | "stored_and_installed";
   includeSource?: boolean;
-  persistsUntilRunEndIfSourceTrashed?: boolean;
 } & (
   | {
       operation: "increase";
@@ -310,6 +321,17 @@ export type CardTrashCostModifierImplementation = {
       sourceZone: "corp_root";
       side: "corp";
       sameServerAsSource: true;
+      persistsUntilRunEndIfSourceTrashed?: boolean;
+    }
+  | {
+      operation: "increase";
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      side: "corp";
+      sameServerAsSource: false;
+      appliesTo: { cardType: "asset" };
+      targetScope: "stored_and_installed";
+      persistsUntilRunEndIfSourceTrashed?: never;
     }
   | {
       operation: "decrease";
@@ -487,6 +509,7 @@ export type RestrictedHostedCreditUse =
   | "trash_upgrades"
   | "install_programs"
   | "install_decks"
+  | "install_hardware"
   | "remove_tags"
   | "play_events"
   | "normal_maintenance"
@@ -553,6 +576,11 @@ export type CardDamagePreventionSourceImplementation = {
   additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];
   amount: number | "all";
+  /** One persistent penalty on the same installed breaker when that run ends. */
+  onRunEndAfterUse?: {
+    kind: "add_source_breaker_strength_penalty";
+    amount: number;
+  };
   /** A source that says "up to" offers every positive amount through amount. */
   amountMode?: "exact" | "up_to";
   corpMayPayToBypass?: {
@@ -674,7 +702,8 @@ export type CardTrashPreventionSourceImplementation = {
     "program" | "hardware" | "resource"
   >[];
   excludesSelf?: true;
-  activeOnlyDuring?: "corp_turn" | "own_run";
+  activeOnlyDuring?: "corp_turn" | "own_run" | "ice_encounter";
+  protectsProgramSubtype?: "icebreaker";
   eventSourceType?: "ice";
   additionalCost?: { kind: "enter_maintenance"; amount: 1 };
   mode: "one_card" | "one_or_more_simultaneous";
@@ -696,6 +725,13 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
+  | {
+      kind: "corp_optional_paid_same_fort_advancement";
+      creditCost: 1;
+      counterAmount: 1;
+      target: "installed_advanceable_same_fort";
+      visibility: "public";
+    }
   | {
       kind: "roll_below_runner_icebreaker_counter_to_end_run";
       dieFaces: 6;
@@ -995,6 +1031,13 @@ export type CardIceEncounterImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "roll_die_set_ice_subtype";
+      dieFaces: 6;
+      defaultSubtype: "code_gate";
+      subtypesByPair: readonly ["sentry", "wall", "code_gate"];
+      visibility: "public";
+    }
+  | {
       kind: "roll_die_strength_or_derez_auto_pass";
       dieFaces: 6;
       successValue: 6;
@@ -1012,8 +1055,11 @@ export type RunnerTraceCounterEffectImplementation = {
     | "crying"
     | "doppelganger"
     | "link_reduction_counter"
+    | "yank"
+    | "tangle"
+    | "obsolescence"
   >;
-  removeCost: number;
+  memoryLimitReduction?: { countersPerGroup: number; amountPerGroup: number };
   startOfRunnerTurn?:
     | {
         kind: "add_tags";
@@ -1032,7 +1078,10 @@ export type RunnerTraceCounterEffectImplementation = {
     preventable: true;
     visibility: EventVisibilityClass;
   };
-};
+} & (
+  | { removeCost: number; expiresAtTurnEnd?: true }
+  | { removeCost?: never; expiresAtTurnEnd: true }
+);
 
 export type CardSelfRezCostModifierImplementation = {
   kind: "self_rez_cost_reduction_during_run_after_noisy_icebreaker";

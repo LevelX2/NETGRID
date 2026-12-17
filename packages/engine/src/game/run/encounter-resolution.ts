@@ -574,6 +574,32 @@ export function resolvePostEncounterNetDamage(
   )
     run.fullyBrokenPassedIcePendingId = encounteredIceId;
   else delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
+  if (
+    run.fullyBrokenPassedIcePendingId === encounteredIceId &&
+    encounteredIceId &&
+    options.subroutines.length > 0
+  ) {
+    const sourceByIndex = run.breakerState?.brokenSubroutineBreakerByIndex;
+    const breakerId = sourceByIndex?.[0];
+    const breaker = breakerId ? host.state.cardInstances[breakerId] : undefined;
+    const conversion =
+      breaker &&
+      cardImplementationForDefinitionId(breaker.definitionId)
+        ?.runnerUtilityLongtail;
+    if (
+      breakerId &&
+      conversion?.kind === "convert_just_passed_ice_subtype" &&
+      options.subroutines.every(
+        (_, index) => sourceByIndex?.[index] === breakerId,
+      )
+    ) {
+      run.fullyBrokenByOneBreakerPending = {
+        iceId: encounteredIceId,
+        breakerId,
+      };
+    }
+  }
   if (run.fatalDamageActiveForEncounter) {
     const fatalDamageAmount = Math.max(
       0,
@@ -1171,6 +1197,7 @@ export function encounterSubroutineIndexesForNextContinue(
       subroutine.endRunAfterDamage === true ||
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
+      subroutine.type === "corp_optional_paid_same_fort_advancement" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"

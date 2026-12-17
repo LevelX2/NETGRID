@@ -4,6 +4,15 @@ import {
   runnerCorpTrashProhibition,
 } from "../install/runner-corp-trash-prohibition";
 import { startRunnerStackRecall } from "./corp-operation-stack-recall";
+import {
+  installedIceSwapTargets,
+  openInstalledIceSwap,
+} from "./installed-ice-swap-then-rez";
+import {
+  partitionCounterOperationOffers,
+  partitionCounterTargets,
+  resolvePartitionCounterOperation,
+} from "./corp-operation-partition-counters";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import {
   canGrantRunnerRunQuota,
@@ -328,6 +337,8 @@ export function canPlayCorpUtilityOperation(
   switch (utility.kind) {
     case "recall_runner_stack_definition":
       return host.state.runner.tags > 0;
+    case "swap_two_installed_ice_then_optional_rez":
+      return installedIceSwapTargets(host.state).length >= utility.targets;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       return runnerPublicZoneDisruptionTargets(host.state).length > 0;
     case "trash_up_to_from_rd_gain_credits":
@@ -395,6 +406,8 @@ export function canPlayCorpUtilityOperation(
         corpTrashableInstalledRunnerResourceIds(host.state).length >=
           utility.min
       );
+    case "pay_to_add_partition_counters":
+      return partitionCounterTargets(host.state).length > 0;
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
       if (playCost.kind !== "variable_x") return false;
@@ -423,6 +436,13 @@ export function resolveCorpUtilityOperation(
   switch (utility.kind) {
     case "recall_runner_stack_definition":
       startRunnerStackRecall(host.state, legalAction, definition);
+      return;
+    case "swap_two_installed_ice_then_optional_rez":
+      openInstalledIceSwap(
+        host.state,
+        sourceCardIdFromAction(legalAction),
+        definition.id,
+      );
       return;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
@@ -733,6 +753,14 @@ export function resolveCorpUtilityOperation(
       };
       return;
     }
+    case "pay_to_add_partition_counters":
+      resolvePartitionCounterOperation(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+      );
+      return;
     case "installed_hardware_trash_by_counter": {
       host.runner.requireRunnerTagged();
       host.operations.resolveHardwareTrashByCounterOperation(legalAction);
@@ -921,6 +949,14 @@ export function cardImplementationOperationLegalActions(
     );
   if (utility?.kind === "purge_virus_location_or_draw_then_bottom_hq")
     return corpVirusHandOperationActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
+  if (utility?.kind === "pay_to_add_partition_counters")
+    return partitionCounterOperationOffers(
       host.state,
       host.actions.buildLegalAction,
       cardId,
