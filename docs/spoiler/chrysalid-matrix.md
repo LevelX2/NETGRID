@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 58 registriert · 16 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 59 registriert · 15 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -403,7 +403,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 24 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 25 von 37 Karten registriert
 
 ### Programm
 
@@ -571,7 +571,7 @@ A: Flip face-down the current face-up deck installed in Tenebrum Roundhouse. The
 
 #### CM-R015 · TENEBRUM™ Musikbox / TENEBRUM™ Jukebox
 
-**Hardware** · Installation 6 · Uncommon · **Nur Quelle** · PDF S. 2 · Zeile 2 · Spalte 3
+**Hardware** · Installation 6 · Uncommon · [ID 1052](../../packages/cards/src/specs/chrysalid-matrix/cm_r015_tenebrum-jukebox.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 2 · Spalte 3
 
 **DE** Nur das oberste Programm auf der TENEBRUM Musikbox gilt als im Spiel. Zahle zu Beginn jedes deiner Züge [1] oder lege das oberste Programm auf der Musikbox unter alle anderen Programme darauf. Verlässt die Musikbox das Spiel, trashe alle Programme darauf.<br>
 A: Installiere ein Programm, das kein Icebreaker ist, zuoberst auf der Musikbox.<br>

@@ -1,3 +1,4 @@
+import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
 import { INSTALLED_ICE_TRASH_PROTECTION } from "../run/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE } from "../run/paid-break-countertrace";
@@ -99,6 +100,10 @@ import type {
 } from "@netgrid/shared";
 import { resolveInvestmentFirmCreditGainChoice } from "../economy/credit-gain";
 
+import {
+  ORDERED_PROGRAM_UPKEEP,
+  resolveOrderedProgramUpkeep,
+} from "../turn/runner-ordered-program-host";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 import { MissingChoiceResolverError } from "./choice-validation";
 import {
@@ -220,6 +225,11 @@ function resolvePendingChoiceDomain(
     if (!host.corp.resolveInstalledIceSwapChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.corp.resolveInstalledIceSwapChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice?.source === ORDERED_PROGRAM_UPKEEP) {
+    resolveOrderedProgramUpkeep(state, legalAction, playerAction);
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
     return;
   }
   if (state.pendingChoice?.source === RUNNER_HARDWARE_RESERVE_ROLL_SOURCE) {
@@ -746,6 +756,13 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    if (
+      state.runnerTurnFlags?.orderedProgramStartMemoryPending &&
+      state.runner.memoryUsed <= runnerMemoryLimit(state)
+    ) {
+      delete state.runnerTurnFlags.orderedProgramStartMemoryPending;
+      host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+    }
     return;
   }
   if (state.pendingChoice.source.startsWith("runner_start.delayed_install:")) {

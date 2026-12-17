@@ -123,6 +123,34 @@ export function deriveHintEffects(
       target: "all_installed_copies_of_one_eligible_title_if_multiple",
       resource: "cards",
     });
+  if (engine.orderedRunnerProgramHost) {
+    const host = engine.orderedRunnerProgramHost;
+    countertraceEffects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "ordered_non_icebreaker_programs_only_top_in_play",
+        repeatable: true,
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "credits",
+        amount: host.upkeepCredits,
+        target: "retain_top_or_rotate_hosted_program",
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "action",
+        resource: "credits",
+        amount: host.rotateCredits,
+        target: "rotate_top_program_to_bottom",
+      },
+    );
+  }
   if (usesClosedExtendedMechanicalProfile(entry))
     return [...countertraceEffects, ...deriveClosedExtendedHintEffects(entry)];
   const effects: NonNullable<AiCardHint["effects"]> = countertraceEffects;

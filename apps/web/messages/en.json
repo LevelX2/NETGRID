@@ -1931,6 +1931,9 @@
     "hosted": {
       "sparePartsFor": "Spare parts for {host}",
       "spareParts": "{count, plural, one {Spare part} other {Spare parts}}",
+      "orderedProgramList": "Program order",
+      "orderedProgramActive": "{program} (active)",
+      "orderedProgramInactive": "{program} (out of play)",
       "runnerHost": "Runner host",
       "ariaLabel": "Programs hosted on {host}",
       "badge": "Hosted"
@@ -2819,6 +2822,13 @@
       }
     },
     "details": {
+      "orderedProgramInstalled": "{source}: {program} was installed on top and is now active.",
+      "orderedProgramPaidRotation": "{source}: Paid {credits} credits to rotate {prior} to the bottom. {program} is active.",
+      "orderedProgramUpkeepRotated": "{source}: Rotated {prior} to the bottom without paying. {program} is active.",
+      "orderedProgramUpkeepForced": "{source}: Could not pay upkeep; {prior} rotated to the bottom. {program} is active.",
+      "orderedProgramUpkeepPaid": "{source}: Paid {credits} credits. {program} remains active.",
+      "orderedProgramUpkeepOpened": "{source}: Pay {credits} credits to keep {prior} or rotate to {program}.",
+      "orderedProgramTrashed": "{source} left play. {program} was trashed.",
       "deferredRunnerDamage": "{source} prevents {amount} {damageType, select, net {Net} meat {meat} core {brain} other {}} damage now and defers it until the end of the turn.",
       "deferredRunnerDamageDue": "End of turn: {amount} deferred {damageType, select, net {Net} meat {meat} core {brain} other {}} damage is due from {source}.",
       "deferredRunnerDamageSettled": "The Runner suffers {amount} {damageType, select, net {Net} meat {meat} core {brain} other {}} damage from {source} after prevention.",

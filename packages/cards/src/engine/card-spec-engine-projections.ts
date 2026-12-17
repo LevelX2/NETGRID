@@ -52,6 +52,7 @@ export type CardSpecCardImplementation = {
   | "fortRunWindows"
   | "hardwareDeck"
   | "hiddenReplacementLongtail"
+  | "orderedRunnerProgramHost"
   | "hostedProgramCapacity"
   | "hostedProgramModifiers"
   | "iceEncounter"
@@ -252,6 +253,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",

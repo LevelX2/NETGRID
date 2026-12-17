@@ -1,3 +1,4 @@
+import { buildOrderedProgramRotationAction } from "./runner-ordered-program-host";
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
@@ -473,6 +474,8 @@ export function buildRunnerMainActions(
     ...state.runner.rig.hardware,
     ...state.runner.rig.resources,
   ]) {
+    const orderedRotation = buildOrderedProgramRotationAction(state, id);
+    if (orderedRotation) actions.push(orderedRotation);
     actions.push(...buildRunnerSparePartMemoryActions(state, id));
     actions.push(...buildRunnerReserveTradeActions(state, id));
     if (

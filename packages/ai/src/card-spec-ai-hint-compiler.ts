@@ -96,6 +96,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "fortRunWindows",
   "hardwareDeck",
   "hiddenReplacementLongtail",
+  "orderedRunnerProgramHost",
   "hostedProgramCapacity",
   "hostedProgramModifiers",
   "iceEncounter",

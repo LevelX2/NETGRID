@@ -9,6 +9,11 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Choose a program from the stack. Up to 2 credits are reserved for its installation only.",
   choicePromptRunnerUninstallTwoPrograms:
     "Uninstall two different programs and shuffle them into the stack",
+  actionRotateOrderedProgram: "Rotate the top program to the bottom",
+  choicePromptRunnerOrderedProgram:
+    "Keep the top program or rotate it to the bottom?",
+  choiceOrderedProgramKeep: "Pay {credits} credit(s) to keep {program}",
+  choiceOrderedProgramRotate: "Rotate to {program}",
   choicePromptRunnerHardwareReserveRoll:
     "Roll for hardware installation credits?",
   choiceHardwareReserveRoll: "Roll the die",
@@ -780,12 +785,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceMulticompileAdd: "{card} (HQ {position}) → {server}: {amount} {credits}",
   choicePromptRootSupportInstall: "Trash the source to install and rez a Sysop from HQ?",
   choicePromptRootSupportRez: "Rez the moved Sysop?",
-  choiceRootSupportInstall: "{card} (HQ {position}) → {server}: install and rez for {amount} {credits}",
+  choiceRootSupportInstall:
+    "{card} (HQ {position}) → {server}: install and rez for {amount} {credits}",
   choiceRootSupportRez: "Rez for {amount} {credits}",
   choicePromptCorpPaidRunSubroutine: "Pay to resolve this subroutine?",
-  choicePromptRunnerBadPublicity: "Respond before the Corp gains bad publicity?",
+  choicePromptRunnerBadPublicity:
+    "Respond before the Corp gains bad publicity?",
   choiceRunnerBadPublicityRez: "Rez {card} in {server} for {amount} {credits}",
-  choiceRunnerBadPublicityPrevent: "Pay {amount} {credits} and trash {sysop} to prevent bad publicity",
+  choiceRunnerBadPublicityPrevent:
+    "Pay {amount} {credits} and trash {sysop} to prevent bad publicity",
   choicePromptRunnerRandomFortOrJackOut:
     "Jack out or continue on a random other data fort?",
   choiceRandomOtherFort: "Continue on a random other data fort",
@@ -927,6 +935,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Wähle ein Programm aus dem Stack. Bis zu 2 Credits sind nur für seine Installation reserviert.",
   choicePromptRunnerUninstallTwoPrograms:
     "Zwei verschiedene Programme deinstallieren und in den Stack mischen",
+  actionRotateOrderedProgram: "Oberstes Programm nach unten legen",
+  choicePromptRunnerOrderedProgram:
+    "Oberstes Programm behalten oder nach unten legen?",
+  choiceOrderedProgramKeep: "Für {credits} Credit(s) {program} behalten",
+  choiceOrderedProgramRotate: "{program} nach oben drehen",
   choicePromptRunnerHardwareReserveRoll: "Für Hardware-Credits würfeln?",
   choiceHardwareReserveRoll: "Würfeln",
   choiceHardwareReserveSkip: "Nicht würfeln",
@@ -1721,12 +1734,15 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulticompileAdd: "{card} (HQ {position}) → {server}: {amount} {credits}",
   choicePromptRootSupportInstall: "Die Quelle verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
   choicePromptRootSupportRez: "Den verschobenen Sysop rezzen?",
-  choiceRootSupportInstall: "{card} (HQ {position}) → {server}: für {amount} {credits} installieren und rezzen",
+  choiceRootSupportInstall:
+    "{card} (HQ {position}) → {server}: für {amount} {credits} installieren und rezzen",
   choiceRootSupportRez: "Für {amount} {credits} rezzen",
   choicePromptCorpPaidRunSubroutine: "Für diese Subroutine zahlen?",
   choicePromptRunnerBadPublicity: "Auf drohende schlechte Publicity reagieren?",
-  choiceRunnerBadPublicityRez: "{card} in {server} für {amount} {credits} rezzen",
-  choiceRunnerBadPublicityPrevent: "{amount} {credits} zahlen und {sysop} für die Verhinderung trashen",
+  choiceRunnerBadPublicityRez:
+    "{card} in {server} für {amount} {credits} rezzen",
+  choiceRunnerBadPublicityPrevent:
+    "{amount} {credits} zahlen und {sysop} für die Verhinderung trashen",
   choicePromptRunnerRandomFortOrJackOut:
     "Ausstöpseln oder den Run an einem zufälligen anderen Datenfort fortsetzen?",
   choiceRandomOtherFort: "Run an einem zufälligen anderen Datenfort fortsetzen",
@@ -1869,6 +1885,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisir un programme dans le Stack. Jusqu’à 2 crédits sont réservés uniquement à son installation.",
   choicePromptRunnerUninstallTwoPrograms:
     "Désinstaller deux programmes différents et les mélanger dans le Stack",
+  actionRotateOrderedProgram: "Placer le programme du dessus en dessous",
+  choicePromptRunnerOrderedProgram:
+    "Garder le programme du dessus ou le placer en dessous ?",
+  choiceOrderedProgramKeep: "Payer {credits} crédit(s) pour garder {program}",
+  choiceOrderedProgramRotate: "Faire remonter {program}",
   choicePromptRunnerHardwareReserveRoll:
     "Lancer le dé pour obtenir des crédits d’installation de matériel ?",
   choiceHardwareReserveRoll: "Lancer le dé",
@@ -2683,12 +2704,16 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulticompileAdd: "{card} (QG {position}) → {server} : {amount} {credits}",
   choicePromptRootSupportInstall: "Détruire la source pour installer et activer un Sysop depuis le QG ?",
   choicePromptRootSupportRez: "Activer le Sysop déplacé ?",
-  choiceRootSupportInstall: "{card} (QG {position}) → {server} : installer et activer pour {amount} {credits}",
+  choiceRootSupportInstall:
+    "{card} (QG {position}) → {server} : installer et activer pour {amount} {credits}",
   choiceRootSupportRez: "Activer pour {amount} {credits}",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
-  choicePromptRunnerBadPublicity: "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
-  choiceRunnerBadPublicityRez: "Activer {card} dans {server} pour {amount} {credits}",
-  choiceRunnerBadPublicityPrevent: "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
+  choicePromptRunnerBadPublicity:
+    "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
+  choiceRunnerBadPublicityRez:
+    "Activer {card} dans {server} pour {amount} {credits}",
+  choiceRunnerBadPublicityPrevent:
+    "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
   choicePromptRunnerRandomFortOrJackOut:
     "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
   choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",

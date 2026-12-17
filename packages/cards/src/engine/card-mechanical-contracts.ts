@@ -263,6 +263,13 @@ export type CardMechanicalDefinition = {
   icebreakerAbilities?: readonly CardIcebreakerAbilityImplementation[];
   /** Applies to the complete price of every use, including pump and break taxes. */
   icebreakerCreditSourceRestriction?: "stealth";
+  /** Only the top ordinary-memory program on this host is in play. */
+  orderedRunnerProgramHost?: {
+    installExcludesSubtype: string;
+    rotateActions: number;
+    rotateCredits: number;
+    upkeepCredits: number;
+  };
   hostedProgramCapacity?: HostedProgramCapacityImplementation;
   hostedProgramModifiers?: readonly HostedProgramModifierImplementation[];
   modifiers?: readonly CardModifierImplementation[];
@@ -522,6 +529,7 @@ type AddressableMechanicalFamilyKey =
   | "corpTrashInstalledRunnerSource"
   | "corpUtility"
   | "runnerDamageDeferral"
+  | "orderedRunnerProgramHost"
   | "damagePreventionSources"
   | "flatlineReplacementSources"
   | "fortRunWindows"
@@ -598,6 +606,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "selfRezAdditionalCosts"
     | "selfRezWindows"
     | "iceEncounter"
+    | "orderedRunnerProgramHost"
     | "hostedProgramCapacity"
     | "hostedProgramModifiers"
     | "maintenance"

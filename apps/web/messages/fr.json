@@ -1931,6 +1931,9 @@
     "hosted": {
       "sparePartsFor": "Pièces de rechange de {host}",
       "spareParts": "{count, plural, one {Pièce de rechange} other {Pièces de rechange}}",
+      "orderedProgramList": "Ordre des programmes",
+      "orderedProgramActive": "{program} (actif)",
+      "orderedProgramInactive": "{program} (hors jeu)",
       "runnerHost": "Hôte Runner",
       "ariaLabel": "Programmes hébergés sur {host}",
       "badge": "Hébergé"
@@ -2819,6 +2822,13 @@
       }
     },
     "details": {
+      "orderedProgramInstalled": "{source} : {program} est installé au-dessus et devient actif.",
+      "orderedProgramPaidRotation": "{source} : {credits} crédits payés pour placer {prior} en dessous. {program} devient actif.",
+      "orderedProgramUpkeepRotated": "{source} : {prior} passe en dessous sans paiement. {program} devient actif.",
+      "orderedProgramUpkeepForced": "{source} : entretien impayable ; {prior} passe en dessous. {program} devient actif.",
+      "orderedProgramUpkeepPaid": "{source} : {credits} crédits payés. {program} reste actif.",
+      "orderedProgramUpkeepOpened": "{source} : payer {credits} crédits pour garder {prior} ou faire remonter {program}.",
+      "orderedProgramTrashed": "{source} quitte le jeu. {program} est détruit.",
       "deferredRunnerDamage": "{source} prévient maintenant {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} et les reporte à la fin du tour.",
       "deferredRunnerDamageDue": "Fin du tour : {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} sont dus à {source}.",
       "deferredRunnerDamageSettled": "Le Runner subit {amount} dégât(s) {damageType, select, net {Réseau} meat {physique(s)} core {cérébral(aux)} other {}} de {source} après prévention.",

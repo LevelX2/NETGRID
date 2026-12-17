@@ -1,4 +1,10 @@
 import {
+  acceptsOrderedHostedProgram,
+  prepareOrderedProgramInstallation,
+  registerOrderedProgramInstallation,
+} from "../../mechanics/ordered-program-host";
+import { orderedProgramHostEffect } from "../turn/runner-ordered-program-host";
+import {
   assertRunnerHardwareInstallAction,
   consumeRunnerHardwareInstallAction,
 } from "../../mechanics/runner-hardware-action-grant";
@@ -468,6 +474,19 @@ function installRunnerCard(
     typeof legalAction.payload?.hostOnCardId === "string"
       ? (String(legalAction.payload.hostOnCardId) as CardInstanceId)
       : undefined;
+  const orderedHostId =
+    legalAction.payload?.orderedProgramHostInstall === true
+      ? hostOnCardId
+      : undefined;
+  if (
+    legalAction.payload?.orderedProgramHostInstall === true &&
+    (!orderedHostId ||
+      !acceptsOrderedHostedProgram(state, orderedHostId, definition) ||
+      !state.runner.grip.includes(cardId) ||
+      state.timingPoint !== "runner_action.main" ||
+      !legalAction.costs.some((cost) => cost.clicks === 1))
+  )
+    throw Error("ordered_program_install_binding_invalid");
   const selectedServerId =
     typeof legalAction.payload?.selectedServerId === "string"
       ? String(legalAction.payload.selectedServerId)
@@ -498,6 +517,7 @@ function installRunnerCard(
   if (
     definition.type === "program" &&
     hostOnCardId &&
+    !orderedHostId &&
     !host.hosting.canHostProgramOnDaemon(hostOnCardId, definition)
   ) {
     throw new Error("Der angegebene Program-Host ist ungueltig.");
@@ -640,17 +660,38 @@ function installRunnerCard(
   if (definition.type === "hardware") {
     installRunnerHardware(host, legalAction, cardId, definition);
   } else if (definition.type === "program") {
-    installRunnerProgram(host, cardId, definition, hostOnCardId, {
-      ...(hostOnCardId ? { hostedOn: hostOnCardId } : {}),
-      ...(installTargetBinding?.kind === "choose_installed_ice_on_install" &&
-      selectedCardId
-        ? { selectedCardId }
-        : {}),
-      ...(installTargetBinding?.kind ===
-        "choose_icebreaker_subtype_on_install" && selectedSubtype
-        ? { selectedSubtype }
-        : {}),
-    });
+    const parked = orderedHostId
+      ? prepareOrderedProgramInstallation(state, orderedHostId)
+      : undefined;
+    installRunnerProgram(
+      host,
+      cardId,
+      definition,
+      orderedHostId ? undefined : hostOnCardId,
+      {
+        ...(hostOnCardId ? { hostedOn: hostOnCardId } : {}),
+        ...(installTargetBinding?.kind === "choose_installed_ice_on_install" &&
+        selectedCardId
+          ? { selectedCardId }
+          : {}),
+        ...(installTargetBinding?.kind ===
+          "choose_icebreaker_subtype_on_install" && selectedSubtype
+          ? { selectedSubtype }
+          : {}),
+      },
+    );
+    if (orderedHostId) {
+      registerOrderedProgramInstallation(state, orderedHostId, cardId);
+      (legalAction.resolvedEffects ??= []).push(
+        orderedProgramHostEffect(
+          state,
+          orderedHostId,
+          "ordered_program_installed",
+          parked,
+          cardId,
+        ),
+      );
+    }
     runnerRigInstallFinalized = true;
   } else if (definition.type === "resource") {
     installRunnerResource(

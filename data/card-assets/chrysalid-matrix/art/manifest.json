@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 42,
+  "setRevision": 43,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -61,7 +61,8 @@
     "chrysalid_matrix_cm-c010",
     "chrysalid_matrix_cm-c036",
     "chrysalid_matrix_cm-c003",
-    "chrysalid_matrix_cm-c035"
+    "chrysalid_matrix_cm-c035",
+    "chrysalid_matrix_cm-r015"
   ],
   "assets": [
     {
@@ -943,6 +944,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "ONE wide 16:9 horizontal picture, prefer native approximately 1672×941, no text or layout. A hastily rented factory line rolls five IDENTICAL squat analog CRT terminals on individual rollers toward camera, several have a distinctive single oversize square punched socket under one corner, a repeating DNA-like rhythm. Low, nearly orthographic side perspective made dynamic by the foremost three front faces, not a portrait. Their empty glass, shared recognizable controls, consecutive vents and visible rollers align in x25–75%, y36–74%; let peripheral shape detail crop away. Artwork rendered as late-1980s-to-1990s underground silkscreen print: deep graphite shadow, dusty hot magenta on engineered casings, coral ink smear, a small chalk white glare; flat ink silhouette and coarse clean stencil, marked tonal blocks, no glossy gradients. Physical punched hardware inside an industrial space, beams and ventilation rise into a substantial upper quarter without a reserved area, the exterior side gutters are more process hardware. Entirely original fictional artwork. Absolutely no lettering on cases, interface or numerals on glass, caption, typography, marks like measurements, labels, logos, border, watermark, or format that looks like a card."
+    },
+    {
+      "id": "cm-r015",
+      "cardId": "card:cm-r015",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r015",
+      "title": {
+        "de": "TENEBRUM™ Musikbox",
+        "en": "TENEBRUM™ Jukebox"
+      },
+      "file": "chrysalid_matrix_cm-r015.png",
+      "sha256": "991a70ad733ceeadfc85dcdb94228ccc7628e656de772ee81c27b806d2597df9",
+      "width": 1672,
+      "height": 941,
+      "prompt": "One original standalone WIDESCREEN 16:9 horizontal source painting, approximately 1672×941, art only. Imagine a low foreshortened view from under an electromechanical jukebox: a graceful old metal sweep arm is visibly engaged with exactly the TOP chunky cartridge program in a crooked vertical pile of five, with the other four dwelling visibly idle in a rotating magazine. Catch the arm brushing the top orange-violet cartridge while the machine rattles a spring. The stack and arm are a sharply readable compact lower-center silhouette entirely in the center x27–73%, y32–75% under a future title edge. The handmade machine is mounted like a carnival fixture onto ugly 1990s analog engineering; internal hoops disappear naturally across the upper quarter and both side edges, never an empty fascia or title panel. Broad acrylic strokes and sharp two-color palette, electric violet on pale gray chassis, acid lime bouncing under the mechanism, scattered flecks of dusty black; distinctly hand-painted and not clinical marker product art or cool blue airbrush. Maintain a viewing angle different from a straight product photo. No readable text, numbers, logo, label, title, interface badges, panel borders, watermark, card or existing artwork."
     }
   ]
 }

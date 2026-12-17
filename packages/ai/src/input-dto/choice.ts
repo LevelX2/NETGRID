@@ -296,24 +296,69 @@ export function sanitizeVisibleChoiceRequest(
       }
 
       if (
-        playerViewSide === "corp" && choice.side === "corp" &&
-        (choice.source === "corp.root_support_install" || choice.source === "corp.root_support_rez") &&
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        (choice.source === "corp.root_support_install" ||
+          choice.source === "corp.root_support_rez") &&
         option.id !== "decline"
       ) {
-        const { targetServerId, targetDefinitionId, targetCardInstanceId, creditCost } = option.metadata ?? {};
+        const {
+          targetServerId,
+          targetDefinitionId,
+          targetCardInstanceId,
+          creditCost,
+        } = option.metadata ?? {};
         const install = choice.source === "corp.root_support_install";
         const server = servers.find((s) => s.id === targetServerId);
-        const card = (install ? context.ownGrip : server?.root)?.find((c) =>
-          c.known && c.instanceId === targetCardInstanceId && c.definitionId === targetDefinitionId && c.rezzed !== true
+        const card = (install ? context.ownGrip : server?.root)?.find(
+          (c) =>
+            c.known &&
+            c.instanceId === targetCardInstanceId &&
+            c.definitionId === targetDefinitionId &&
+            c.rezzed !== true,
         );
         if (
           choice.stateVersion !== playerViewStateVersion ||
-          !card || !targetCardInstanceId || !isCardDefinitionId(targetDefinitionId) ||
-          !targetServerId || (!server && (!install || targetServerId !== "new_remote")) ||
+          !card ||
+          !targetCardInstanceId ||
+          !isCardDefinitionId(targetDefinitionId) ||
+          !targetServerId ||
+          (!server && (!install || targetServerId !== "new_remote")) ||
           !isNonNegativeSafeInteger(creditCost) ||
-          ! (install ? (value === targetCardInstanceId && option.id === `install:${targetCardInstanceId}:${targetServerId}`) : (value === true && option.id === "rez"))
-        ) throw Error("invalid_sysop_root_support_option");
-        metadata = { ...metadata, targetServerId, targetDefinitionId, targetCardInstanceId, creditCost };
+          !(install
+            ? value === targetCardInstanceId &&
+              option.id === `install:${targetCardInstanceId}:${targetServerId}`
+            : value === true && option.id === "rez")
+        )
+          throw Error("invalid_sysop_root_support_option");
+        metadata = {
+          ...metadata,
+          targetServerId,
+          targetDefinitionId,
+          targetCardInstanceId,
+          creditCost,
+        };
+      }
+      if (choice.source === "runner_start.ordered_program_upkeep") {
+        const { targetDefinitionId, creditCost } = option.metadata ?? {};
+        const host = context.ownRig.find(
+          (card) =>
+            card.instanceId === choice.sourceCardInstanceId &&
+            card.definitionId === choice.sourceCardDefinitionId,
+        );
+        const cards = host?.orderedHostedPrograms;
+        const expected =
+          option.id === "keep" ? cards?.[0] : (cards?.[1] ?? cards?.[0]);
+        if (
+          !expected ||
+          choice.stateVersion !== playerViewStateVersion ||
+          targetDefinitionId !== expected.definitionId ||
+          (option.id !== "keep" && option.id !== "rotate") ||
+          !isNonNegativeSafeInteger(creditCost) ||
+          (option.id === "keep" ? creditCost <= 0 : creditCost !== 0)
+        )
+          throw Error("invalid_ordered_program_upkeep_option");
+        metadata = { ...metadata, targetDefinitionId, creditCost };
       }
       if (choice.source === "corp.paid_same_title_multicompile" && playerViewSide === "corp" && choice.side === "corp") {
         if (choice.stateVersion !== playerViewStateVersion) throw Error("multicompile_dto_stale");

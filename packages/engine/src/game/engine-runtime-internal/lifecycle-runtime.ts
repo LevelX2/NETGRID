@@ -107,7 +107,11 @@ export function createLifecycleRuntime(
       "on_leave_play",
     );
     const microtechBackedIds = microtechHostedProgramIds(state, cardId);
-    for (const hostedId of deps.hostedCardsOn(state, cardId)) {
+    // An ordered host departs as a whole; no parked program is promoted
+    // transiently while its common host is being trashed.
+    for (const hostedId of sourceInstance.orderedHostedProgramIds?.length
+      ? []
+      : deps.hostedCardsOn(state, cardId)) {
       const hostedDefinition = deps.definitionFor(state, hostedId);
       if (microtechBackedIds.includes(hostedId))
         trashMicrotechBackedProgram(state, hostedId);
@@ -118,7 +122,12 @@ export function createLifecycleRuntime(
       state.cardInstances,
       cardId,
     );
-    const { hostedOn: _hostedOn, ...withoutHost } = instanceAfterLifecycle;
+    const {
+      hostedOn: _hostedOn,
+      orderedHostedProgramIds: _ordered,
+      ...withoutHost
+    } = instanceAfterLifecycle;
+    void _ordered;
     void _hostedOn;
     deps.removeFromAllZones(state, cardId);
     if (
@@ -208,10 +217,31 @@ export function createLifecycleRuntime(
 
     // The selected cards leave play as one batch before any leave-play,
     // hosted-card, memory, or other consequential processing begins.
-    for (const snapshot of snapshots) {
-      const { hostedOn: _hostedOn, ...withoutHost } = snapshot.instance;
+    // Clear ordered hosts in the simultaneous zone-move stage first. A
+    // separately targeted active child is then already removed as collateral.
+    const hostFirst = snapshots
+      .slice()
+      .sort(
+        (a, b) =>
+          Number(!!b.instance.orderedHostedProgramIds?.length) -
+          Number(!!a.instance.orderedHostedProgramIds?.length),
+      );
+    const orderedHostCollateral = new Set<CardInstanceId>();
+    for (const snapshot of hostFirst) {
+      if (orderedHostCollateral.has(snapshot.cardId)) continue;
+      const siblingPrograms = snapshot.instance.orderedHostedProgramIds?.length
+        ? state.runner.rig.programs.slice()
+        : undefined;
+      const {
+        hostedOn: _hostedOn,
+        orderedHostedProgramIds: _ordered,
+        ...withoutHost
+      } = snapshot.instance;
+      void _ordered;
       void _hostedOn;
       deps.removeFromAllZones(state, snapshot.cardId);
+      for (const id of siblingPrograms ?? [])
+        if (state.runner.heap.includes(id)) orderedHostCollateral.add(id);
       state.runner.heap.push(snapshot.cardId);
       state.cardInstances[snapshot.cardId] = {
         ...withoutHost,
@@ -249,7 +279,10 @@ export function createLifecycleRuntime(
           state.runner.memoryLimit -
             (snapshot.definition.memoryLimitBonus ?? 0),
         );
-      if (snapshot.programMemoryCost > 0)
+      if (
+        snapshot.programMemoryCost > 0 &&
+        !orderedHostCollateral.has(snapshot.cardId)
+      )
         state.runner.memoryUsed = Math.max(
           0,
           state.runner.memoryUsed - snapshot.programMemoryCost,
@@ -294,8 +327,9 @@ export function createLifecycleRuntime(
       cardId,
       "on_leave_play",
     );
-    for (const hostedId of deps.hostedCardsOn(state, cardId))
-      trashRunnerInstalledCardToHeap(state, hostedId, legalAction);
+    if (!state.cardInstances[cardId]?.orderedHostedProgramIds?.length)
+      for (const hostedId of deps.hostedCardsOn(state, cardId))
+        trashRunnerInstalledCardToHeap(state, hostedId, legalAction);
     moveRunnerInstalledCardToDestination(state, cardId, "removed_from_game");
   }
 
@@ -330,10 +364,12 @@ export function createLifecycleRuntime(
     ) {
       const {
         hostedOn: _hostedOn,
+        orderedHostedProgramIds: _ordered,
         installedAsRunnerProgram: _installedAsRunnerProgram,
         ...withoutHost
       } = sourceInstance;
       void _hostedOn;
+      void _ordered;
       void _installedAsRunnerProgram;
       deps.removeFromAllZones(state, cardId);
       removedFromGameZone(state).push(cardId);
@@ -355,8 +391,13 @@ export function createLifecycleRuntime(
       state.cardInstances,
       cardId,
     );
-    const { hostedOn: _hostedOn, ...withoutHost } = instanceAfterLifecycle;
+    const {
+      hostedOn: _hostedOn,
+      orderedHostedProgramIds: _ordered,
+      ...withoutHost
+    } = instanceAfterLifecycle;
     void _hostedOn;
+    void _ordered;
     deps.removeFromAllZones(state, cardId);
     state.runner.grip.push(cardId);
     state.cardInstances[cardId] = {

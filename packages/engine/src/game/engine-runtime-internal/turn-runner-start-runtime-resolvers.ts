@@ -64,6 +64,7 @@ import {
   hasAdditionalRunnerStartOfTurnPath,
   runnerStartOrderingCandidate,
 } from "./turn-runner-start-ordering";
+import { openOrderedProgramUpkeep } from "../turn/runner-ordered-program-host";
 import { automaticStartSourceId } from "./turn-start-copy-ordering";
 
 type TurnRuntimePort = import("./turn-runtime-port").TurnRuntimePort;
@@ -329,7 +330,11 @@ export function createTurnRunnerStartRuntimeResolvers(
     state: GameState,
     effects?: AutomaticEffectCollector,
   ): void {
-    if (state.pendingChoice) return;
+    if (
+      state.pendingChoice ||
+      state.runnerTurnFlags?.orderedProgramStartMemoryPending
+    )
+      return;
     const flags = ensureRunnerTurnFlags(state);
     const resolved = new Set(flags.runnerStartOfTurnResolvedSourceIds ?? []);
     const remaining = runnerStartOfTurnSourceIds(state).filter(
@@ -551,6 +556,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     applyStartTurnRandomEffectTables(state, effects, sourceId);
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
+    if (openOrderedProgramUpkeep(state, sourceId, effects)) return;
     if (openRunnerHardwareReserveRoll(state, sourceId)) return;
     if (openReserveTrade(state, sourceId, deps)) return;
     const implementation = cardImplementationForDefinitionId(

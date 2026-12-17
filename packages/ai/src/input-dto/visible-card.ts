@@ -428,6 +428,18 @@ export function sanitizeVisibleCardWithOptions(
     instanceId: card.instanceId,
     ...(stealQuote ? { effectiveStealCostQuote: { ...stealQuote } } : {}),
     known: card.known,
+    ...(card.known && card.orderedHostedPrograms
+      ? {
+          orderedHostedPrograms: card.orderedHostedPrograms.map(
+            ({ instanceId, definitionId, title, inPlay }) => ({
+              instanceId,
+              definitionId,
+              title,
+              inPlay,
+            }),
+          ),
+        }
+      : {}),
     ...(card.title !== undefined ? { title: card.title } : {}),
     ...(card.definitionId !== undefined
       ? { definitionId: card.definitionId }

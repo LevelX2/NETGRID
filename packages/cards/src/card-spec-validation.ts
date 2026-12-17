@@ -110,6 +110,7 @@ const ENGINE_KEY_LIST = [
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "runnerDamageDeferral",
+  "orderedRunnerProgramHost",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortCapacityModifiers",
@@ -259,6 +260,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "corpTrashInstalledRunnerSource",
   "corpUtility",
   "runnerDamageDeferral",
+  "orderedRunnerProgramHost",
   "damagePreventionSources",
   "flatlineReplacementSources",
   "fortRunWindows",
@@ -1485,17 +1487,31 @@ export function assertCardSpecContract(spec: CardSpec): void {
     const path = "$cardSpec.engine.corpBadPublicityDefense";
     const rule = closedObject(
       engine.corpBadPublicityDefense,
-      new Set(["kind", "responseRezCredits", "preventionCredits", "preventedPoints", "visibility"]),
+      new Set([
+        "kind",
+        "responseRezCredits",
+        "preventionCredits",
+        "preventedPoints",
+        "visibility",
+      ]),
       path,
     );
     if (
-      identity.side !== "corp" || identity.cardType !== "asset" ||
+      identity.side !== "corp" ||
+      identity.cardType !== "asset" ||
       rule.kind !== "prevent_runner_bad_publicity_with_rezzed_sysop" ||
       rule.visibility !== "public" ||
-      !Number.isSafeInteger(rule.responseRezCredits) || Number(rule.responseRezCredits) < 0 ||
-      !Number.isSafeInteger(rule.preventionCredits) || Number(rule.preventionCredits) < 0 ||
-      !Number.isSafeInteger(rule.preventedPoints) || Number(rule.preventedPoints) <= 0
-    ) invalid(path, "requires a public Corp asset with independent non-negative response prices and a positive prevention amount");
+      !Number.isSafeInteger(rule.responseRezCredits) ||
+      Number(rule.responseRezCredits) < 0 ||
+      !Number.isSafeInteger(rule.preventionCredits) ||
+      Number(rule.preventionCredits) < 0 ||
+      !Number.isSafeInteger(rule.preventedPoints) ||
+      Number(rule.preventedPoints) <= 0
+    )
+      invalid(
+        path,
+        "requires a public Corp asset with independent non-negative response prices and a positive prevention amount",
+      );
   }
   const encounter = engine.iceEncounter as Record<string, unknown> | undefined;
   if (encounter?.kind === "roll_paid_rez_value_dice_to_end_run") {
@@ -2279,6 +2295,34 @@ export function assertCardSpecContract(spec: CardSpec): void {
       invalid(
         path,
         "requires a Runner permanent and a scoped turn-end damage packet",
+      );
+  }
+  if (engine.orderedRunnerProgramHost !== undefined) {
+    const path = "$cardSpec.engine.orderedRunnerProgramHost";
+    const host = closedObject(
+      engine.orderedRunnerProgramHost,
+      new Set([
+        "installExcludesSubtype",
+        "rotateActions",
+        "rotateCredits",
+        "upkeepCredits",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "hardware" ||
+      typeof host.installExcludesSubtype !== "string" ||
+      !/^[a-z_]+$/.test(host.installExcludesSubtype) ||
+      ![host.rotateActions, host.rotateCredits, host.upkeepCredits].every(
+        (v) => typeof v === "number" && Number.isSafeInteger(v) && v > 0,
+      )
+    )
+      invalid(
+        path,
+        "requires a Runner hardware host with nonzero exact payable costs and an excluded subtype",
       );
   }
   if (engine.flatlineReplacementSources !== undefined)

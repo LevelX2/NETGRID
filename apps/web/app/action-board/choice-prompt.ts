@@ -425,6 +425,8 @@ export function choicePromptPresentationLabel(
         locale,
         "choicePromptRunnerUninstallTwoPrograms",
       );
+    case "runner_ordered_program_upkeep":
+      return actionPresentationText(locale, "choicePromptRunnerOrderedProgram");
     case "runner_hardware_reserve_roll":
       return actionPresentationText(
         locale,

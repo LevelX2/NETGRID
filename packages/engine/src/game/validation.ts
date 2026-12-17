@@ -1,3 +1,4 @@
+import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
 import {
   isRandomHistory,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
@@ -53,6 +54,7 @@ export function validateGameState(state: GameState): ValidationResult {
   )
     errors.push("Trace rules profile is invalid.");
   validateCardPlacement(errors, state);
+  validateOrderedProgramHosting(errors, state);
   validatePendingDrawAndPayment(errors, state);
   if (state.corp.credits < 0 || state.runner.credits < 0)
     errors.push("Credits must not be negative.");

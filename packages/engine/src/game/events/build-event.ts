@@ -1,3 +1,4 @@
+import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
 import { publicMaintenanceCompletion } from "./public-maintenance-completion";
 import { publicNextApproachRezDiscountChanges } from "./public-next-approach-rez-discount-context";
 import { publicIceReserveChanges } from "./public-ice-reserve-context";
@@ -207,6 +208,10 @@ export function buildEventWithHost(
       ...effect,
       effectId,
     }));
+  for (const effect of orderedProgramDepartureEffects(previousState, state)) {
+    resolvedEffects ??= [];
+    resolvedEffects.push({ ...effect, effectId: resolvedEffects.length });
+  }
   for (const change of publicIcebreakerStrengthChanges(previousState, state)) {
     resolvedEffects ??= [];
     resolvedEffects.push({ ...change, effectId: resolvedEffects.length });

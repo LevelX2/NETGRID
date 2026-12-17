@@ -57,6 +57,10 @@ export type CardInstance = {
   hostedOn?: CardInstanceId;
   /** A face-down Operation playable only while its exact Corp scored agenda is current. */
   scoredAgendaHostedOperation?: true;
+  /** Top-first direct program list; children below the top are out of play. */
+  orderedHostedProgramIds?: CardInstanceId[];
+  /** Identifies the public ordered host of this inactive program/subtree. */
+  inactiveOrderedProgramHost?: CardInstanceId;
   /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
   iceReserve?: { sourceCardId: CardInstanceId; preparedTurnSerial?: number };
   /** Public identity retained for this installation, without rezzing or turning face up. */

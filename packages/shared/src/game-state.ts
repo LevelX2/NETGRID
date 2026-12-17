@@ -789,6 +789,8 @@ export type GameState = {
     >
   >;
   runnerTurnFlags?: {
+    /** Pause remaining start effects until an ordered-program MU checkpoint clears. */
+    orderedProgramStartMemoryPending?: true;
     stoleAgendaThisTurn: boolean;
     stoleAgendaLastTurn: boolean;
     stolenAgendaIdsThisTurn?: CardInstanceId[];

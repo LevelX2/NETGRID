@@ -151,6 +151,12 @@ export type VisibleCard = {
   concealed?: boolean;
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
+  orderedHostedPrograms?: Array<{
+    instanceId: CardInstanceId;
+    definitionId: CardDefinitionId;
+    title: string;
+    inPlay: boolean;
+  }>;
   hostedOnLabel?: string;
   iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];

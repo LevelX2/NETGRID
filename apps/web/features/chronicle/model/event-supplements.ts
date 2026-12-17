@@ -1,3 +1,4 @@
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
 import { trashProtectionOutcomes } from "./chronicle-trash-protection";
 import {
@@ -52,6 +53,14 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  for (const effect of p.resolvedEffects ?? []) {
+    const ordered = chronicleOrderedProgramHostOutcome(
+      effect,
+      t,
+      context.cardPresentationsById,
+    );
+    if (ordered) outcomes.push(ordered);
+  }
   for (const effect of p.resolvedEffects ?? []) {
     const key =
       effect.reason === "damage_deferred_until_turn_end"

@@ -19,7 +19,12 @@ export function RunnerHostedCardCluster({
   const attached = spareParts.filter(
     (card) => card.programReserve?.sourceCardId === hostCard.instanceId,
   );
-  if (hostedCards.length === 0 && attached.length === 0)
+  const orderedPrograms = hostCard.orderedHostedPrograms ?? [];
+  if (
+    hostedCards.length === 0 &&
+    attached.length === 0 &&
+    orderedPrograms.length === 0
+  )
     return <>{renderCard(hostCard)}</>;
 
   const hostLabel =
@@ -31,6 +36,23 @@ export function RunnerHostedCardCluster({
       data-host-card-id={hostCard.instanceId}
     >
       {renderCard(hostCard)}
+      {orderedPrograms.length > 0 && (
+        <ol
+          aria-label={t("orderedProgramList")}
+          className="runnerHostedCardLane"
+        >
+          {orderedPrograms.map((entry) => (
+            <li key={entry.instanceId}>
+              {t(
+                entry.inPlay
+                  ? "orderedProgramActive"
+                  : "orderedProgramInactive",
+                { program: entry.title },
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
       {attached.length > 0 && (
         <>
           <span className="runnerHostedCardConnector" aria-hidden="true">

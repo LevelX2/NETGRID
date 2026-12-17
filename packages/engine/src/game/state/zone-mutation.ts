@@ -1,3 +1,12 @@
+import { returnProgramReserveOnSourceDeparture } from "../../mechanics/program-reserve-departure";
+import {
+  detachOrderedProgramHost,
+  removeOrderedProgramFromHost,
+} from "../../mechanics/ordered-program-host";
+import {
+  runnerInstalledProgramMemoryCost,
+  runnerProgramUsesMemory,
+} from "../../mechanics/runner-program-memory-state";
 import {
   type CardInstanceId,
   type CorpServer,
@@ -135,6 +144,23 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     delete instanceBeforeMove.hostedOn;
   }
   retireScoredAgendaHostedOperations(state, cardId);
+  for (const id of detachOrderedProgramHost(state, cardId)) {
+    if (
+      state.runner.rig.programs.includes(id) &&
+      runnerProgramUsesMemory(state, id)
+    )
+      state.runner.memoryUsed -= runnerInstalledProgramMemoryCost(state, id);
+    removeFromAllZones(state, id);
+    const child = state.cardInstances[id]!;
+    delete child.hostedOn;
+    delete child.inactiveOrderedProgramHost;
+    state.runner.heap.push(id);
+    child.zone = { side: "runner", zone: "heap" };
+    child.faceup = true;
+    child.rezzed = true;
+    clearCardCounters(state, id);
+  }
+  removeOrderedProgramFromHost(state, cardId);
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
   forgetTurnDerezTarget(state, cardId);
@@ -163,17 +189,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   // only still-bound cards, without invoking installed-card trash effects.
   if (instanceBeforeMove?.programReserve)
     delete instanceBeforeMove.programReserve;
-  for (const [reservedId, reserved] of Object.entries(state.cardInstances)) {
-    if (reserved.programReserve?.sourceCardId !== cardId) continue;
-    removeFromAllZones(state, reservedId);
-    state.runner.heap.unshift(reservedId);
-    state.cardInstances[reservedId] = {
-      ...reserved,
-      faceup: true,
-      rezzed: false,
-      zone: { side: "runner", zone: "heap" },
-    };
-  }
+  returnProgramReserveOnSourceDeparture(state, cardId);
   const wasInstalledCard =
     runnerInstalledCardIds(state).includes(cardId) ||
     state.corp.servers.some(
