@@ -1,3 +1,7 @@
+import {
+  activeCorpScoredTitleDifficultySources,
+  corpHasScoredAgendaTitle,
+} from "../../mechanics/corp-scored-agenda-history";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
@@ -781,6 +785,15 @@ export function createScoredEconomyRuntimeHosts(
             state,
             cardId,
           ),
+        quoteSameTitleScoreDifficulty(definition) {
+          const sources = activeCorpScoredTitleDifficultySources(state);
+          if (!sources.length) return undefined;
+          return {
+            sourceDefinitionIds: sources.map((source) => source.sourceDefinitionId),
+            increase: sources.reduce((sum, source) => sum + source.modifier.amount, 0),
+            previouslyScored: corpHasScoredAgendaTitle(state, definition),
+          };
+        },
         hasSubtype: (definition, subtype) =>
           deps.cardHasSubtype(definition, subtype),
         effectiveHasSubtype: (cardId, subtype) =>

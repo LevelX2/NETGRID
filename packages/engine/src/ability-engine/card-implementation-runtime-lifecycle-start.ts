@@ -360,7 +360,10 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
           controller: instance.controller,
           reason: "start_of_turn",
           ...(forgoActions
-            ? { forgoRunnerActions: (amount) => forgoActions(cardId, definition.id, amount) }
+            ? {
+                forgoRunnerActions: (amount: number) =>
+                  forgoActions(cardId, definition.id, amount),
+              }
             : {}),
           gainCredits: (side, amount, gainOrdinal, kind) =>
             deps.gainCredits(state, {
@@ -371,9 +374,6 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
               gainOrdinal,
               kind,
               reason: "start_of_turn",
-          ...(forgoActions
-            ? { forgoRunnerActions: (amount) => forgoActions(cardId, definition.id, amount) }
-            : {}),
             }),
           grantSourceBoundActions: (side, amount) =>
             deps.grantSourceBoundActions(state, {
