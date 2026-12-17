@@ -17,6 +17,17 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Run aufs Archiv für einen Dienstmarker",
+  1218: "Alle gelagerten Credits nehmen",
+  1219: "Zahle 2 Credits für zwei aufeinanderfolgende Runs am Zugende",
+  1220: "Drei verschiedene Forts angreifen",
+  1221: "Trashen, um sämtlichen Fleischschaden zu verhindern",
+  1223: "Jayne trashen, um Fleischschaden zu verhindern",
+  1224: "Ressource trashen und zusätzliche Aktion für ein Neben-Datenfort erhalten",
+  1225: "Alle HQ-Karten privat ansehen",
+  1226: "Lars bei bestehender Markierung unwiderruflich trashen",
+  1227: "HQ-/F&E-Run vorbereiten oder Hand neu ziehen",
+  1228: "Hardware für eine Run-Aktion trashen",
   1146: "Zum Passieren würfeln oder Stärke erhöhen",
   1147: "Subroutine verhindern",
   1148: "Roberto trashen",
@@ -225,6 +236,17 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Run on Archives to place a service counter",
+  1218: "Take all stored credits",
+  1219: "Pay 2 credits for two consecutive runs at the end of your turn",
+  1220: "Run on three different forts",
+  1221: "Trash to prevent all meat damage",
+  1223: "Trash Jayne to prevent meat damage",
+  1224: "Trash a resource to gain a run action for a subsidiary data fort",
+  1225: "Look privately at all cards in HQ",
+  1226: "Trash Lars permanently while tagged",
+  1227: "Prepare an HQ or R&D run, or redraw your hand",
+  1228: "Trash hardware to gain a run action",
   1146: "Roll to pass the ice, or boost strength",
   1147: "Prevent a subroutine",
   1148: "Trash Roberto",
@@ -357,6 +379,17 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Pirater les Archives pour placer un marqueur Service sur cette carte",
+  1218: "Prendre tous les crédits stockés",
+  1219: "Payer 2 crédits pour deux piratages consécutifs en fin de tour",
+  1220: "Pirater trois forts différents",
+  1221: "Effacer cette carte pour prévenir tous les dégâts physiques",
+  1223: "Effacer Jayne pour prévenir les dégâts physiques",
+  1224: "Effacer une ressource pour gagner une action de piratage d’un fort secondaire",
+  1225: "Regarder en privé toutes les cartes du QG",
+  1226: "Effacer définitivement Lars si le Runner est marqué",
+  1227: "Préparer un piratage du QG ou de la R&D, ou repiocher sa main",
+  1228: "Effacer un matériel pour gagner une action de piratage",
   1146: "Lancer le dé pour franchir la glace ou augmenter la force",
   1147: "Neutraliser une sous-routine",
   1148: "Effacer Roberto",

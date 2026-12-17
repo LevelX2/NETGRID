@@ -31,7 +31,7 @@ it.each(
 )(
   "shows paid reserve rolls, spent markers, and exhaustion to $side in $locale",
   ({ locale, side }) => {
-    const f = deusExMachina({ credits: 2 });
+    const f = deusExMachina({ credits: 2, seed: "cm-c019-main-v2-0" });
     const ready = approach(f.state, f.ice);
     let state = settleEncounter(
       apply(
