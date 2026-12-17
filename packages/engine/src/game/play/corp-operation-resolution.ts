@@ -1,3 +1,4 @@
+import { mainSelectiveVirusRemovalActions, openSelectiveVirusRemoval } from "./corp-selective-virus-removal";
 import {
   beginMulticompile,
   canPlayMulticompile,
@@ -376,6 +377,8 @@ export function canPlayCorpUtilityOperation(
       return host.state.runner.tags > 0;
     case "swap_two_installed_ice_then_optional_rez":
       return installedIceSwapTargets(host.state).length >= utility.targets;
+    case "selective_virus_counter_removal":
+      return true;
     case "return_installed_runner_title_copies":
       return canPlayRunnerTitleRecall(host.state, _definition, utility);
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
@@ -490,6 +493,9 @@ export function resolveCorpUtilityOperation(
         sourceCardIdFromAction(legalAction),
         definition.id,
       );
+      return;
+    case "selective_virus_counter_removal":
+      openSelectiveVirusRemoval(host.state,legalAction,definition);
       return;
     case "return_installed_runner_title_copies":
       if (!host.zones.returnRunnerTitleCopies)
@@ -977,6 +983,8 @@ export function cardImplementationOperationLegalActions(
   const modes = corpOnPlaySelectionActions(host.state, cardId, definition);
   if (modes) return modes;
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "selective_virus_counter_removal")
+    return mainSelectiveVirusRemovalActions(host.state,cardId,definition);
   if (utility?.kind === "return_installed_runner_title_copies")
     return runnerTitleRecallActions(host.state, cardId, definition, utility);
   if (utility?.kind === "pay_for_same_title_hq_install_then_rez") {

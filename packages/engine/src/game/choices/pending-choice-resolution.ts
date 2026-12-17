@@ -1,3 +1,5 @@
+import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
+import { resolveSelectiveVirusRemoval } from "../play/corp-selective-virus-removal";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
 import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "./runner-bad-publicity-prevention";
@@ -213,6 +215,10 @@ function resolvePendingChoiceDomain(
   playerAction: PlayerAction,
 ): void {
   const state = host.state;
+  if (state.pendingChoice?.source === SELECTIVE_VIRUS_REMOVAL_CHOICE) {
+    resolveSelectiveVirusRemoval(state,legalAction,playerAction);
+    return;
+  }
   if (state.pendingChoice?.source === DECK_HOST_SWITCH_CHOICE) {
     if (!host.runner.resolveRunnerDeckHostSwitch)
       throw new MissingChoiceResolverError(DECK_HOST_SWITCH_CHOICE);

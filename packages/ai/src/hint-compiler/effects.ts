@@ -114,6 +114,13 @@ export function deriveHintEffects(
       },
     );
   }
+  if (engine.corpUtility?.kind === "selective_virus_counter_removal") {
+    const rule=engine.corpUtility;
+    countertraceEffects.push(
+      {kind:"global_modifier",scope:"runner",timing:"action",resource:"counters",amount:rule.maximum,target:"remove_up_to_individual_virus_counters"},
+      {kind:"global_modifier",scope:"corp",timing:"start_of_turn",resource:"credits",amount:rule.turnStartCredits,target:"optional_virus_removal_without_action"},
+    );
+  }
   if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
     countertraceEffects.push({
       kind: "return_installed_cards_to_grip",

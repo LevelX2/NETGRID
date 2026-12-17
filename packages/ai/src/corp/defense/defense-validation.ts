@@ -678,6 +678,7 @@ export function genericDefensePhase(
     value === "resolve_archives_root_rez" ||
     value === "resolve_sysop_root_support" ||
     value === "deploy_sysop_root_support" ||
+    value === "remove_selective_virus" ||
     value === "deploy_multicompile" ||
     value === "resolve_multicompile" ||
     value === "resolve_run_redirect" ||

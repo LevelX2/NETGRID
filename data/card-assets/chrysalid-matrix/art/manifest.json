@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 44,
+  "setRevision": 45,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -63,7 +63,8 @@
     "chrysalid_matrix_cm-c003",
     "chrysalid_matrix_cm-c035",
     "chrysalid_matrix_cm-r015",
-    "chrysalid_matrix_cm-r014"
+    "chrysalid_matrix_cm-r014",
+    "chrysalid_matrix_cm-c031"
   ],
   "assets": [
     {
@@ -975,6 +976,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original full-bleed WIDE 16:9 horizontal illustration source (approximately 1672×941 native). A sci-fi rail turntable for old cyberdecks built as a plausible handmade basswood model photographed in a small hand-built depot. Two visually distinct 1990s cyberdeck bodies sit side by side in separate tray bays, one amber status window awake and the other physically blank/dark. The turntable's central brass socket bridges only the lit bay; both bays, central connector and circular rail should be close together in the central x27–73%, y31–75% of the image, easy to see in a tight centered crop. Highly elevated three-quarter angle looking down the shed with circular steel rail visibly cut across the foreground. Smoky matte soot, grainy basswood joinery, single practical orange amber LED, dusty old postcard shadows; no free-floating imagery, no gold print look. Roof rafters and far-side depot wall continue across the upper 22% and to the side edges; only unimportant context lives there, never a dull overpainted bar. Everything fictional; vintage industrial miniature, flat black screens and blank device casings, no legible glyphs, numbers, acrylic lettering, brand on either deck, border, cards, labels, signage, watermarks or UI."
+    },
+    {
+      "id": "cm-c031",
+      "cardId": "card:cm-c031",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c031",
+      "title": {
+        "de": "Medienbereinigung auf die Schnelle",
+        "en": "Quick and Dirty Media Wipe"
+      },
+      "file": "chrysalid_matrix_cm-c031.png",
+      "sha256": "b0cb48226318d055fd681d1c63c4074719a8d5f8e0ae8a855c7e5bcdd3e616cb",
+      "width": 1672,
+      "height": 941,
+      "prompt": "A single original horizontal WIDESCREEN 16:9 picture (native about 1672 by 941), an art-only still life from a 1996 low-budget cyberpunk setting. Looking absolutely straight down on a filthy workbench: an old improvised dual-head disk eraser patched together with crinkled tape is wiping TWO thick square anonymous cartridge disks at once. There is one flat scratched shadow of a hand at the edge but no figure. The two tape heads and cartridges are in a tight graphic group in the middle x28–72%, y34–75%, readable as two shapes being erased at playing-card scale, not a row of many hard-to-count things. Carry curled cable and chipped bench scraps into every edge, no artificial empty upper stripe, top quarter no main motif. Two-color aggressive rubber-stamp impression, flaking ink black over bold burnt-ochre paper, dirtying sponge splashes, flattened forms and flattened overhead shadow, unique handmade texture. Analog speculative machine, not a functional technical drawing. No words, digits, instructional labels, tiny code, logos, displays, headings, borders, watermark, branded case, card frame or copying existing art."
     }
   ]
 }

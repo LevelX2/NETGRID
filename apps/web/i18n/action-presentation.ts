@@ -494,6 +494,10 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePlaceLocalDieAdvance: "Place one advancement counter",
   choicePromptDamageControlInstall:
     "Choose the next HQ installation. Remaining: {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Select up to two individual Virus counters.",
+  choiceSelectiveVirusIceLocation: "{location} · ICE position {position}",
+  choiceSelectiveVirusCounter: "{location} · Virus counter {number} {name}",
+  actionSelectiveVirusAtTurnStart: "Play Media Wipe before drawing (no action)",
   choiceDamageControlVirus: "{location} · {counter}",
   choiceDamageControlIcePass: "Let the Runner trash the ICE",
   choiceDamageControlIcePay:
@@ -1524,6 +1528,10 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePlaceLocalDieAdvance: "Einen Entwicklungsmarker legen",
   choicePromptDamageControlInstall:
     "Wähle die nächste Installation aus dem HQ. Verbleibend: {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Wähle bis zu zwei einzelne Virusmarker.",
+  choiceSelectiveVirusIceLocation: "{location} · ICE-Position {position}",
+  choiceSelectiveVirusCounter: "{location} · Virusmarker {number} {name}",
+  actionSelectiveVirusAtTurnStart: "Medienbereinigung vor dem Pflichtzug (ohne Aktion)",
   choiceDamageControlVirus: "{location} · {counter}",
   choiceDamageControlIcePass: "Runner das ICE trashen lassen",
   choiceDamageControlIcePay:
@@ -2577,6 +2585,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePlaceLocalDieAdvance: "Placer un marqueur avancement",
   choicePromptDamageControlInstall:
     "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
+  choicePromptSelectiveVirusRemoval: "Choisissez jusqu’à deux marqueurs Virus distincts.",
+  choiceSelectiveVirusIceLocation: "{location} · position de la glace {position}",
+  choiceSelectiveVirusCounter: "{location} · marqueur Virus {number} {name}",
+  actionSelectiveVirusAtTurnStart: "Jouer le nettoyage avant la pioche (sans action)",
   choiceDamageControlVirus: "{location} · {counter}",
   choiceDamageControlIcePass: "Laisser le Runner détruire la glace",
   choiceDamageControlIcePay:

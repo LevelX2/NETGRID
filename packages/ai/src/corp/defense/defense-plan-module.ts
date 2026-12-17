@@ -1,3 +1,4 @@
+import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { reviewIceLayer } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
@@ -953,6 +954,8 @@ function bindDefenseCandidates(
                 context.input.playerView.stateVersion,
           )
         );
+      if (signal.phase==="remove_selective_virus")
+        return selectiveVirusRemovalPlan(context.input,candidate)?.defenseId===signal.defenseId;
       if (signal.phase === "deploy_multicompile")
         return corpPaidMulticompileSignal(context.input, candidate)?.defenseId === signal.defenseId;
       if (signal.phase === "deploy_sysop_root_support")

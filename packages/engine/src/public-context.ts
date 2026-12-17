@@ -67,6 +67,9 @@ export function publicContextForAction(
     "installedArchivesRecovery",
     "installedArchivesRecoveryCredits",
     "installedArchivesRecoveryActions",
+    "selectiveVirusRemovalDefinitionId",
+    "selectiveVirusRemovalPaid",
+    "selectiveVirusRemovalCount",
     "runnerTitleRecallSourceDefinitionId",
     "runnerTitleRecallTargetDefinitionId",
     "runnerTitleRecallCopyCount",
@@ -102,6 +105,12 @@ export function publicContextForAction(
     )
       context[key] = value;
   }
+
+  const virusRemoval=legalAction.payload;
+  if (virusRemoval?.selectiveVirusRemovalMode==="main" || virusRemoval?.selectiveVirusRemovalMode==="turn_start")
+    context.selectiveVirusRemovalMode=virusRemoval.selectiveVirusRemovalMode;
+  if (virusRemoval?.selectiveVirusRemovalStage==="opened" || virusRemoval?.selectiveVirusRemovalStage==="complete")
+    context.selectiveVirusRemovalStage=virusRemoval.selectiveVirusRemovalStage;
 
   const scoredVault = legalAction.payload;
   if (scoredVault?.scoredAgendaHostedOperationStage === "offered" ||

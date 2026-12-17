@@ -1907,6 +1907,13 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   const swap = engine.corpUtility as Record<string, unknown> | undefined;
+  if (swap?.kind === "selective_virus_counter_removal") {
+    const path = "$cardSpec.engine.corpUtility";
+    closedObject(swap, new Set(["kind", "capabilityKey", "addressability", "maximum", "turnStartCredits", "visibility"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "operation" ||
+        swap.maximum !== 2 || swap.turnStartCredits !== 6 || swap.visibility !== "public")
+      invalid(path, "requires zero to two public virus counters and a six-credit turn-start alternative");
+  }
   if (swap?.kind === "return_installed_runner_title_copies") {
     const path = "$cardSpec.engine.corpUtility";
     closedObject(swap, new Set([
