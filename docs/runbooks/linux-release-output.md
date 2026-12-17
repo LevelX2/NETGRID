@@ -98,7 +98,18 @@ unter `card-images/` und lokalisierte deutsche Bilder unter
 ## Dauerbetrieb auf dem Ubuntu-VPS
 
 Die gemeinsame Adresse für Administrator und Spieler lautet
-[https://vmd216724.contaboserver.net/](https://vmd216724.contaboserver.net/).
+[https://netgrid-game.de/](https://netgrid-game.de/).
+Für die Hauptadresse und `www.netgrid-game.de` gilt das gemeinsame
+Zertifikat `netgrid-game.de`. Das eigene Zertifikat für
+`vmd216724.contaboserver.net` weiter erneuern. Beide Nebenadressen
+leiten HTTPS-Aufrufe per GET und HEAD mit 302 auf die Hauptadresse
+weiter. Pfad und Abfrage bleiben erhalten. Für alte Einladungen die
+Weiterleitung ohne eigenes Fragment belassen, damit der Browser
+`#invite=…` übernimmt. Nach dem Wechsel ist eine neue Anmeldung nötig.
+Beide NETGRID-Dienste verwenden ausschließlich die Hauptadresse als Origin.
+Bei einer Neuinstallation vor dem Aktivieren der vollständigen Vorlage
+beide Zertifikate über den HTTP-Webroot bereitstellen.
+
 Anmeldung, Codeeinlösung und Passwortwechsel laufen direkt im Browser.
 Der frühere Windows-Starter und der lokale Vertrauenseintrag für
 `127.0.0.1` wurden entfernt. Die Spielersicherung verwendet den SSH-Agent
@@ -113,7 +124,7 @@ Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 | netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
 
 Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
-für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://vmd216724.contaboserver.net`.
+für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
 Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
@@ -164,6 +175,8 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 ### Versionswechsel
 
+Die Anmeldeseite liegt unter `/opt/netgrid/private-access/`.
+nginx verwendet `/etc/netgrid/nginx.conf`.
 Der öffentliche Stand ist Build `12071` aus `b6176b3ea`. Das vorherige
 Paket `12011` aus `fb59cf313` liegt als Rückkehrversion bereit. Beide
 Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
@@ -241,7 +254,7 @@ systemctl is-enabled nginx netgrid-web netgrid-server
 systemctl is-active nginx netgrid-web netgrid-server
 sudo nginx -t -c /etc/netgrid/nginx.conf
 sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
-curl -fsS https://vmd216724.contaboserver.net/ -o /dev/null
+curl -fsS https://netgrid-game.de/ -o /dev/null
 sudo certbot certificates
 ss -ltn
 ```
