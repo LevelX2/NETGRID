@@ -312,7 +312,7 @@ Stärke null wird der betroffene Breaker entfernt, ohne den
 bereits korrekt bezahlten Run zu stornieren. Nach Erfolg
 kann der Runner genau ein tatsächlich zugegriffenes ICE
 auswählen, das die Korp am gewählten bestehenden Fort ohne
-normalen Installation- und Rez-Grundpreis installiert und rezzt.
+normalen Installations- und Rez-Grundpreis installiert und rezzt.
 Zwingende Zusatzkosten werden regulär bezahlt, beispielsweise
 ein Agendapunkt für Glacier plus eine separate Fortsteuer.
 Ist diese Zahlung nicht möglich, erscheint keine geeignete Wahl. Ein
@@ -370,3 +370,25 @@ Zugbeginn zahlt Mateo einen Credit. Jede echte Entfernung
 aus der Installation führt erst zu einem Hirn-, dann zu
 einem Fleischschaden. Beide Präventionsfenster bleiben
 getrennt; nach Spielende wird kein zweiter Schaden ausgeführt.
+
+Kombinierte Ablaufprobe CM-R025/CM-R027: Jayne opfert Mateo
+tatsächlich als Preis. Der Hirnschaden löst zuerst aus.
+Anschließend kann Jayne sich opfern, um den Fleischschaden zu
+verhindern. In beiden Gegenproben bleibt die bereits bezahlte
+Nebenfort-Aktion verfügbar und startet ohne normalen Klick.
+Die vollständige Folge ist per Replay überprüfbar.
+
+## Bildquellen und lokale Übergabe
+
+Alle 29 neuen PNGs haben unterschiedliche SHA-256-Werte und
+wurden einzeln im tatsächlichen Bildfenster sowie gemeinsam in
+einer Übersicht geprüft. 27 Bilder verwenden den mittigen
+Ausschnitt, CM-C019 und CM-C024 das schmale ICE-Bildfenster
+mit Bleed und Ausschnittmaske. Die Prüfübersicht
+(SHA-256 `541bb0e10d94e130593619d35ae68242816cf5d2b8c2cb852e276917dbfc270d`)
+enthält keine gerenderten Vollkarten. Die tatsächliche
+Render-Zuordnung bestätigt 74 Printings, Quell-IDs, Titel, Maße
+und Dateihashes. Die 45 vorhandenen Manifestbestände, WebPs,
+Aktivierungszähler und Anzeige-Registrierungen wurden nicht
+verändert. Erst lokal sind die 58 DE/EN-Vollkarten mit Impact
+zu setzen, zu sichten und regulär zu aktivieren.
