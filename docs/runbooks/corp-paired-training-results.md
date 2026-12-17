@@ -77,3 +77,26 @@ Pilotmittel von rund 63 s je Start liegen 200 Gegenwegstarts mit einem
 Worker in der Größenordnung von 3½ Stunden; drei Partien je Prüfstart
 sind zusätzlich zu rechnen. Das ist eine Ressourcenabschätzung, keine
 Endzeitgarantie.
+
+## Cloud-Rücksetzung und Wiederherstellung
+
+Der Dot-Cloud-Arbeitsrechner wurde während des Trainings auf einen
+früheren Zustand zurückgesetzt. Der laufende Prozess, die lokalen
+versiegelten Laufdateien und ihre zusätzliche Kopie auf dem Dateisystem
+derselben Cloud waren danach nicht mehr vorhanden. Die in diesem PR
+bereits veröffentlichte Aggregation (3 Trainingsstarts, 6 replay-geprüfte
+Partien) bleibt ein geprüfter historischer Stand. Sie enthält aber nicht
+die Trainingsbeispiele und ist kein Ersatz für die verlorenen
+Laufdateien. Ein höherer zwischenzeitlich beobachteter Betriebsstand
+lässt sich ohne diese Dateien nicht als wiederhergestelltes Korpus
+ausweisen.
+
+Die Wiederherstellung verwendet denselben öffentlichen Quellhash und
+denselben Designhash. Selbst die Prüfsumme des ursprünglichen Manifests
+wurde exakt wiederhergestellt. Das Manifest wurde zusätzlich über einen
+privaten Speicher außerhalb des Cloud-Dateisystems gespeichert,
+zurückgelesen und bytegenau geprüft. Die Pilotstarts und die
+Wiederholungsprüfung werden mit den ursprünglichen Seeds neu gespielt,
+bevor das Training erneut freigegeben wird. Wiederholte Starts werden
+nicht doppelt gezählt. Kurzfristige Laufzeitdaten werden weiterhin
+nicht in Git gespeichert.
