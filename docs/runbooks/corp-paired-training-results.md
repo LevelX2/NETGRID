@@ -144,3 +144,16 @@ Der Block benötigte kumuliert rund 24 Minuten Workerzeit und höchstens
 535.688 KiB Prozessspeicher. Der zweite Block läuft. Das ist noch kein
 belastbarer Spielstärkevergleich und kein Anlass, die Referenz-KI zu
 ändern.
+
+Zweiter vollständiger Block: Stand **40 von 200** vorbereiteten
+Trainingsstarts, insgesamt 75 vollständig gespielte, replay-geprüfte
+Trainingspartien, 35 gültige Gegenwegpaare und 5 Starts ohne
+geeignete Alternative. Ein Paar wechselte von einem Corp-Sieg zu
+einer Corp-Niederlage; es gab bisher keinen Wechsel zugunsten der
+Corp. Das ist karg, aber nicht mehr null beobachtetes Signal und
+kein Modell- oder Spielstärkenachweis. Block 2 trug 39 Partien und
+19 Paare bei, bei rund 24 Minuten kumulierter Workerzeit. Die
+Blockprüfsumme ist
+`d2512ddfe724a8d1601b7a6ae6d07b5195b86de93f7026ae021c19ba9f31d386`.
+Alle 40 Startdateien wurden extern privat gesichert und bytegenau mit
+dem unveränderten Runner zurückgeprüft. Block 3 läuft.
