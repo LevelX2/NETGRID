@@ -133,3 +133,14 @@ und 7 gültige Paare, bisher ohne Siegerwechsel. Alle 7 Startdateien
 wurden bereits privat außerhalb der Dot Cloud gesichert und
 bytegenau zurückgeprüft. Der Lauf ist noch nicht abgeschlossen;
 es gibt keine freigegebenen Modellparameter oder Prüfergebnisse.
+
+Der erste Trainingsblock ist vollständig und zusätzlich privat
+zurückgeprüft: **20 von 200 Starts**, 36 nativ gespielte und
+replay-geprüfte Partien, 16 gültige Gegenwegpaare und 4 Starts ohne
+geeignete Alternative. Unter den gültigen Paaren gab es bislang
+keinen Siegerwechsel. Die 92 geeigneten Entscheidungspunkte und 151
+ausführbaren Gegenangebote wurden ohne Ersatzlabels protokolliert.
+Der Block benötigte kumuliert rund 24 Minuten Workerzeit und höchstens
+535.688 KiB Prozessspeicher. Der zweite Block läuft. Das ist noch kein
+belastbarer Spielstärkevergleich und kein Anlass, die Referenz-KI zu
+ändern.
