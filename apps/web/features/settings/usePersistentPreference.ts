@@ -1,5 +1,11 @@
 "use client";
 
+import { useProfileStorage } from "./ProfilePreferences";
+import {
+  profileGroup,
+  createProfilePreference,
+  type ProfileStorage,
+} from "./profile-storage";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import {
   createPreferenceStorage,
@@ -16,14 +22,26 @@ export type PreferenceStorageIssue = PreferenceStorageFailure & {
 export function usePersistentPreference<Value>(
   options: PreferenceStorageOptions<Value>,
 ) {
+  const group = profileGroup(options.key);
+  const scope = useProfileStorage();
+  const profile = group ? scope : undefined;
   const owner = useRef<{
+    profile: ProfileStorage | null | undefined;
     key: string;
     storage: ReturnType<typeof createPreferenceStorage<Value>>;
   } | null>(null);
-  if (!owner.current || owner.current.key !== options.key) {
+  if (
+    !owner.current ||
+    owner.current.key !== options.key ||
+    owner.current.profile !== profile
+  ) {
     owner.current = {
       key: options.key,
-      storage: createPreferenceStorage(options, () => window.localStorage),
+      profile,
+      storage:
+        group && profile !== undefined
+          ? createProfilePreference(options, profile, group)
+          : createPreferenceStorage(options, () => window.localStorage),
     };
   }
   const storage = owner.current.storage;

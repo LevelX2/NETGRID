@@ -143,7 +143,7 @@
     },
     "tooltip": {
       "title": "Affichage de l’infobulle",
-      "localHelp": "Modifie uniquement l’aperçu au survol ; enregistré localement et sans effet sur la partie",
+      "localHelp": "Modifie uniquement l’aperçu au survol sans affecter la partie",
       "mode": "Mode",
       "simple": "Compact",
       "enhanced": "Carte textuelle",
@@ -193,7 +193,7 @@
       "on": "Sur",
       "off": "Désactivé",
       "optionHelp": {
-        "highlightPlayableHandCards": "Ajoute un fin contour vert aux cartes de votre main que vous pouvez actuellement jouer ou installer. La mise en évidence suit les actions proposées et le réglage est enregistré localement.",
+        "highlightPlayableHandCards": "Ajoute un fin contour vert aux cartes de votre main que vous pouvez actuellement jouer ou installer. La mise en évidence suit les actions proposées.",
         "corpDraw": "Confirme automatiquement la pioche obligatoire de la Corp en début de tour dès qu’aucune autre action Corp n’est ouverte. Cette option est locale et ne change aucune règle.",
         "autoEndTurn": "Termine automatiquement votre tour lorsque Fin du tour est la seule action légale. Cette option est locale et n’ignore aucune autre décision.",
         "autoDiscard": "Confirme une sélection de défausse dès que le nombre exact de cartes requis est choisi. Vous gardez le contrôle de chaque carte.",
@@ -256,12 +256,16 @@
       "enable": "Activer les effets audio · tester le son"
     },
     "storage": {
+      "guestHint": "Les options des invités sont enregistrées dans ce navigateur.",
+      "profileHint": "Les options de jeu sont enregistrées dans votre profil. Les positions des fenêtres et les diagnostics restent sur cet appareil.",
+      "pendingHint": "Les options du profil ne sont pas encore disponibles.",
       "title": "Impossible de charger ou d’enregistrer les paramètres",
       "readFailed": "{setting} : impossible de lire les paramètres enregistrés.",
       "parseFailed": "{setting} : les paramètres enregistrés ne sont pas valides.",
       "writeFailed": "{setting} : la modification n’a pas pu être enregistrée. Les valeurs enregistrées restent inchangées.",
       "retry": "Réessayer",
       "areas": {
+        "profile": "Profil joueur",
         "gameplay": "Déroulement de la partie",
         "actionPanelPosition": "Position du panneau d’actions",
         "debugPosition": "Position du diagnostic IA",
@@ -308,7 +312,7 @@
       "decksHelp": "Créez, modifiez et vérifiez vos decks Runner et Corpo.",
       "gamesHelp": "Trouvez des parties publiques ou rejoignez un lobby ouvert.",
       "recentHelp": "Ouvrez vos parties récentes, vos replays et vos gamebooks.",
-      "optionsHelp": "Réglez la langue, l’affichage, les infobulles, l’audio et les options de confort locales.",
+      "optionsHelp": "Réglez la langue, l’affichage, les infobulles, l’audio et les options de confort.",
       "ariaLabel": "Partie en cours et outils",
       "startAriaLabel": "Sections de démarrage",
       "play": "Jouer",

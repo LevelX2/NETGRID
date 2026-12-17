@@ -78,7 +78,11 @@ niemals selbst ein Neuladen aus.
 ## Einstellungen, Dialoge und erneutes Laden
 
 `features/settings/usePersistentPreference.ts` bindet eine Einstellung an
-ihren Speicherschlüssel. Ein Schreibfehler ändert den wirksamen Wert nicht;
+ihren Speicherschlüssel. Für die [profilgebundenen Spieloptionen](options-defaults.md)
+stellt `ProfilePreferences` in Spiel und Replay die zur Sitzung gehörenden
+Werte bereit. Gäste verwenden den lokalen Speicher. Beim Profilwechsel
+bleiben ausstehende Antworten an die frühere Sitzung gebunden.
+Ein Schreibfehler ändert den wirksamen Wert nicht;
 Fehler bei Lesen oder Parsing bleiben sichtbar und sperren diesen Pfad.
 Automatische Aktionen warten auf erfolgreich geladene Gameplay- und
 KI-Tempo-Einstellungen. Ungültige gespeicherte Werte können ausschließlich

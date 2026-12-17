@@ -61,6 +61,21 @@ export type CardScaleSettings = {
   specialZonePercent: number;
 };
 
+export const DEFAULT_ADAPTIVE_MINIMUM = 80;
+export const DEFAULT_SCALE_SETTINGS = {
+  minimums: {
+    boardPercent: DEFAULT_ADAPTIVE_MINIMUM,
+    rigPercent: DEFAULT_ADAPTIVE_MINIMUM,
+  } as ScaleMinimums,
+  tooltipPercent: CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
+  handPercent: CARD_SCALE_DEFAULT_PERCENT,
+  archivePercent: CARD_SCALE_DEFAULT_PERCENT,
+  zonePercent: CARD_SCALE_DEFAULT_PERCENT,
+  boardPercent: 115,
+  rigPercent: 115,
+  specialZonePercent: CARD_SCALE_DEFAULT_PERCENT,
+};
+
 export function normalizeCueAutoDismissMs(value: unknown): CueAutoDismissMs {
   const numeric = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(numeric) || numeric === 0) return 2500;
@@ -128,7 +143,7 @@ export function normalizeResourceStripMode(value: unknown): ResourceStripMode {
 }
 
 export function normalizeHandPlacement(value: unknown): HandPlacement {
-  return value === "desktop" ? "desktop" : "board";
+  return value === "board" ? "board" : "desktop";
 }
 
 export function normalizeActionPanelMode(value: unknown): ActionPanelMode {

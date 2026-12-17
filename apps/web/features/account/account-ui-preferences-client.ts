@@ -19,7 +19,7 @@ export async function loadAccountUiPreferences(
 }
 
 export async function saveAccountUiPreferences(
-  preferences: ApiAccountUiPreferences,
+  preferences: Partial<ApiAccountUiPreferences>,
   csrfToken: string,
   fetcher: AccountFetch = fetch,
 ): Promise<ApiAccountUiPreferences> {
@@ -40,5 +40,8 @@ function parseResponse(payload: unknown): ApiAccountUiPreferences {
       200,
     );
   }
-  return { chronicleWidth: payload.chronicleWidth };
+  return {
+    chronicleWidth: payload.chronicleWidth,
+    ...(payload.options && { options: payload.options }),
+  };
 }
