@@ -298,6 +298,10 @@ import {
 } from "../features/game-board/board-view-helpers";
 
 import { standardDeckCatalogBlocksSources } from "../features/account/standard-deck-catalog-state";
+import {
+  useProfileIssues,
+  ProfilePreferences,
+} from "../features/settings/ProfilePreferences";
 import { useAccountSession } from "../features/account/useAccountSession";
 
 const APP_NAME = "NETGRID";
@@ -322,6 +326,19 @@ type FocusedCard = {
 };
 
 export default function Page() {
+  const accountSession = useAccountSession();
+  return (
+    <ProfilePreferences session={accountSession}>
+      <GamePage accountSession={accountSession} />
+    </ProfilePreferences>
+  );
+}
+function GamePage({
+  accountSession,
+}: {
+  accountSession: ReturnType<typeof useAccountSession>;
+}) {
+  const profileIssues = useProfileIssues();
   const router = useRouter();
   const locale = useLocale();
   const gameT = useTranslations("Board.page");
@@ -343,7 +360,6 @@ export default function Page() {
   const [activeMatchWorkspace, setActiveMatchWorkspace] =
     useState<ActiveMatchWorkspace>("game");
   const [deckEditorMode, setDeckEditorMode] = useState<DeckEditorMode>("list");
-  const accountSession = useAccountSession();
   const {
     session,
     sessionRef,
@@ -2756,6 +2772,7 @@ export default function Page() {
   const preferenceNotices = (
     <PreferenceStorageNotice
       issues={[
+        ...profileIssues,
         ...cardStorageIssues,
         ...audioStorageIssues,
         ...cueStorageIssues,

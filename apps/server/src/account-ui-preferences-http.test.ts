@@ -94,11 +94,47 @@ describe("account UI preferences HTTP API", () => {
         expect(saved.headers.get("cache-control")).toBe("no-store");
         expect(await saved.json()).toEqual({ chronicleWidth: width });
       }
+      const put = (body: unknown) =>
+        fetch(url, {
+          method: "PUT",
+          headers: authHeaders(alpha),
+          body: JSON.stringify(body),
+        });
+      const options = {
+        theme: "white",
+        pacing: "manual",
+        sizes: JSON.stringify({
+          minimums: { boardPercent: 80, rigPercent: 80 },
+          tooltipPercent: 135,
+          boardPercent: 115,
+          rigPercent: 115,
+          handPercent: 100,
+          archivePercent: 100,
+          zonePercent: 100,
+          specialZonePercent: 100,
+        }),
+      };
+      for (const response of await Promise.all([
+        put({ options: { theme: options.theme } }),
+        put({ options: { pacing: options.pacing, sizes: options.sizes } }),
+      ]))
+        expect(response.status).toBe(200);
+      expect((await put({ chronicleWidth: "narrow" })).status).toBe(200);
+      for (const invalid of [
+        { theme: "red" },
+        { debug: "true" },
+        { gameplay: '{"aiDecisionDebugOverlayEnabled":true}' },
+        { sizes: options.sizes.replace("80", "150") },
+      ])
+        expect((await put({ options: invalid })).status).toBe(400);
       const otherDevice = await login(baseUrl, "alpha");
       const restored = await fetch(url, {
         headers: { cookie: otherDevice.cookie },
       });
-      expect(await restored.json()).toEqual({ chronicleWidth: "off" });
+      expect(await restored.json()).toEqual({
+        chronicleWidth: "narrow",
+        options,
+      });
       expect(
         await (await fetch(url, { headers: { cookie: beta.cookie } })).json(),
       ).toEqual({ chronicleWidth: "wide" });
@@ -107,7 +143,7 @@ describe("account UI preferences HTTP API", () => {
       });
       expect(await exported.json()).toMatchObject({
         schemaVersion: "netgrid-account-export-v4",
-        uiPreferences: { chronicleWidth: "off" },
+        uiPreferences: { chronicleWidth: "narrow", options },
       });
       const deleted = await fetch(`${baseUrl}/api/account`, {
         method: "DELETE",

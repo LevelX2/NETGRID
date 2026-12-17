@@ -30,17 +30,38 @@ describe("account UI preferences client", () => {
     expect(new Headers(request?.headers).get("x-netgrid-csrf")).toBe("csrf");
   });
 
-  it.each([{}, { chronicleWidth: "invalid" }, null, { chronicleWidth: 300 }])(
-    "rejects an invalid successful response %j",
-    async (payload) => {
-      const fetcher: AccountFetch = async () =>
-        new Response(JSON.stringify(payload));
-      await expect(loadAccountUiPreferences(fetcher)).rejects.toMatchObject({
-        code: "account_ui_preferences_invalid",
-      });
-      await expect(
-        saveAccountUiPreferences({ chronicleWidth: "wide" }, "csrf", fetcher),
-      ).rejects.toMatchObject({ code: "account_ui_preferences_invalid" });
-    },
-  );
+  it("sends a single group without overwriting the width and reads the confirmed profile", async () => {
+    const data = {
+      chronicleWidth: "medium",
+      options: { theme: "white", pacing: "paced" },
+    };
+    const fetcher = vi.fn<AccountFetch>(async () => Response.json(data));
+    expect(
+      await saveAccountUiPreferences(
+        { options: { theme: "white" } },
+        "csrf",
+        fetcher,
+      ),
+    ).toEqual(data);
+    expect(fetcher.mock.calls[0]?.[1]?.body).toBe(
+      '{"options":{"theme":"white"}}',
+    );
+    expect(await loadAccountUiPreferences(fetcher)).toEqual(data);
+  });
+  it.each([
+    { chronicleWidth: "wide", options: { theme: "bad" } },
+    {},
+    { chronicleWidth: "invalid" },
+    null,
+    { chronicleWidth: 300 },
+  ])("rejects an invalid successful response %j", async (payload) => {
+    const fetcher: AccountFetch = async () =>
+      new Response(JSON.stringify(payload));
+    await expect(loadAccountUiPreferences(fetcher)).rejects.toMatchObject({
+      code: "account_ui_preferences_invalid",
+    });
+    await expect(
+      saveAccountUiPreferences({ chronicleWidth: "wide" }, "csrf", fetcher),
+    ).rejects.toMatchObject({ code: "account_ui_preferences_invalid" });
+  });
 });
