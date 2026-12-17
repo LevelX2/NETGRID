@@ -92,3 +92,27 @@ Prüfstrata werden separat ausgewiesen. Start- und Deckcluster-Bootstrap
 sind beschreibend; insbesondere bei nur zwei neuen Decks keine belastbare
 Aussage für die gesamte Deckpopulation. Ein Modellfehler belegt für sich
 keine höhere Spielstärke.
+
+## Cloud-Fortsetzung bei einem abgebrochenen Worker
+
+Die Cloud beendete den Worker vor dem Abschluss von Trainingsstart 003
+zweimal mit `SIGKILL`. Es entstand dabei kein Ergebnis für diesen Start.
+Die Fortsetzung nutzte ausschließlich eine kleinere V8-Young-Generation
+(`NODE_OPTIONS=--max-semi-space-size=4`). Seeds, Ablauf, Evidenz, Zulassung,
+420-Sekunden-Grenze und versiegelte Checkpoints blieben unverändert.
+Mit dieser Einstellung wurde dasselbe Paar 003 regulär abgeschlossen:
+zwei replay-geprüfte Partien mit 486 beziehungsweise 487 Aktionen,
+243 s Workerzeit und rund 500 MiB Spitzen-RSS. Pilot-007 wurde separat
+mit der kleineren Speicherreserve vollständig wiederholt und lieferte
+dieselbe Ergebnisprüfsumme; diese Diagnose ist kein Trainingsbeispiel.
+
+Falls der Treiber tatsächlich beendet ist, denselben Block und privaten
+Laufpfad wiederverwenden, zum Beispiel für Block 1:
+
+```sh
+NODE_OPTIONS=--max-semi-space-size=4 node --import tsx \
+  scripts/corp-paired-training.mts training "$RUN_DIR" 1
+```
+
+Der Runner liest bestätigte Starts erneut ein und spielt nur offene Starts.
+Keinen zweiten Treiber parallel auf dasselbe Laufverzeichnis starten.
